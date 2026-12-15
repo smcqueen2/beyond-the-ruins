@@ -1,0 +1,37 @@
+# Evidence and interpretation
+
+The goal is to show how the approach to Ogmore might have felt when the castle was in use. The scene uses an illustrative date around 1280. Modern measurements, architectural interpretation and invented details have different roles.
+
+## The site and crossing
+
+[View the plan comparison](Review.png) · [Aerial layout](Aerial.png) · [Architectural study](Ward.png) · [Crossing study](Waterline.png)
+
+The local grid uses metres with X east and Y north. Add E 288186 and N 176960 to obtain British National Grid coordinates (EPSG:27700). The 140 m square keeps the castle, outer bailey, moat and a short reach of the Ewenny. Its 19,600 faces retain the 1 m spacing. The modern terrain is a starting point. The banks and landing have been adjusted. Only the cropped arrays needed for this interpretation are included.
+
+[Cadw GM184](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2875&lang=en) informs the 41 blocks and roughly 35 m crossing. Individual spacing, wear, water height and medieval use are interpretive. The 4.38 m water surface is an artistic setting. The film provides no guidance about actual crossing conditions.
+
+## Which buildings belong in the scene?
+
+The [castle record GM037](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en), [Cadw listing 21793](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793), [architectural account](https://medievalheritage.eu/en/main-page/heritage/wales/ogmore-castle/) and [plan on page 26](https://drtomsbooks.com/wp-content/uploads/2020/06/castles-wales-south-2020.pdf#page=26) informed the reconstruction. The following dimensions refer to the model.
+
+| Collection | What is shown and what is uncertain |
+| --- | --- |
+| 06, 07 | A kiln around 1300 predates the later courthouse. The courthouse outline stays hidden. The earlier 8 × 5 m masonry house is conjectural and can be hidden independently. |
+| 10, 11 | The 9.6 × 14.3 m keep, projecting turret and curtain wall follow the working plan. Upper levels, windows, roof, battlements and timber walk involve inference. |
+| 12 | The 3.5 × 5.1 m gate has a clear vaulted passage. The lowered bridge, supports, rails and open leaves are interpreted. |
+| 13, 14 | The single-storey north hall has an inferred roof louvre. The kitchen, shutters and timber lodging over the eastern undercroft show plausible choices. |
+| 15, 34 | The outer palisade, projected doorway surround, extra steps, handcart, barrels, benches, firewood, tree screen and fill light are removable additions. |
+
+The building shells are intended for exterior and courtyard views. The low light, smoke, cloth, cloud colour and wind are art direction. The sky suggests first light without reproducing a particular historical date or solar bearing.
+
+## Data and asset credits
+
+Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Welsh Government and Natural Resources Wales [LiDAR](https://datamap.gov.wales/maps/lidar-data-download/) and Cadw [scheduled monuments](https://datamap.gov.wales/layers/geonode:cadw_sam_constraints/metadata_detail) via DataMapWales.
+
+The following [Poly Haven CC0 assets](https://polyhaven.com/license) are included for an offline rebuild. [maps.json](../source/maps.json) records the initial surface maps and sky. The first-light setup uses the separate sky.hdr file.
+
+- [Grass Ground](https://polyhaven.com/a/grass_ground) by Charlotte Baglioni and [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock) by Rob Tuytel
+- [Rock Path](https://polyhaven.com/a/rock_path) by Amal Kumar and [River Small Rocks](https://polyhaven.com/a/river_small_rocks) by Rob Tuytel and Rico Cilliers
+- [Mossy Rock](https://polyhaven.com/a/mossy_rock) by Dario Barresi and [Bark Willow](https://polyhaven.com/a/bark_willow) by Dimitrios Savva
+- [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) by Greg Zaal and Jarod Guest
+- [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky) by Dimitrios Savva, Greg Zaal and Jarod Guest

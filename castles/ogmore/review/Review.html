@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Into the Ward · Ogmore Castle</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f9efdc;--gold:#f0c18d;--quiet:#c0c5ba;--line:#424b45}
+body{background:#171e1d;color:var(--paper);margin:0 auto;max-width:1450px;padding:clamp(14px,3vw,48px) 4vw 3rem;font:16px/1.55 system-ui,sans-serif}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1.5rem}
+header{align-items:baseline;margin-bottom:1.3rem}
+h1,h2,figcaption{font:normal clamp(2.3rem,4.2vw,4.2rem)/1.1 Georgia,serif;margin:0}
+h2{font-size:clamp(1.6rem,2.5vw,2.35rem)}
+small,.meta,time{color:var(--gold);font-size:.74rem;font-weight:500;letter-spacing:.13em;text-transform:uppercase}
+a{color:var(--gold);text-underline-offset:.3em;text-decoration-color:#927859}
+a:hover{color:white}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+video{display:block;background:#0d1110;width:min(100%,128vh);margin-inline:auto;aspect-ratio:2;object-fit:contain}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:1rem 0}
+button{font:inherit;color:inherit;background:transparent;cursor:pointer;border:1px solid #566056;border-radius:4px;padding:.35rem .78rem}
+nav button{border:0;border-radius:0;border-top:2px solid var(--line);text-align:left;padding:.6rem .3rem .4rem}
+time{display:block;margin-bottom:.18rem;color:var(--quiet);font-variant-numeric:tabular-nums}
+button:hover,button[aria-pressed=true],nav button[aria-current=true]{background:#29332e;border-color:var(--gold);color:var(--gold)}
+nav button[aria-current=true] time{color:var(--gold)}
+.row,.row div{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;font-size:.9rem}
+output{font-variant-numeric:tabular-nums;min-width:7.2rem}
+p,footer,.row{color:var(--quiet)}
+p{max-width:74ch;margin:.7rem 0 1.2rem}
+section,footer{margin-top:2rem;border-top:1px solid var(--line);padding-top:1.4rem}
+article{display:grid;grid-template-columns:repeat(3,1fr);gap:1.35rem}
+article a{text-decoration:none;color:var(--paper)}
+img{width:100%;height:auto;display:block;aspect-ratio:2}
+figure{margin:0}
+figcaption{font-size:1.3rem;display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;margin:.7rem 0}
+footer{font-size:.83rem}
+@media(max-width:720px){body{font-size:15px}header{display:block}header small{display:block;margin-top:.6rem}nav{font-size:.82rem;gap:3px}nav button{padding:.45rem .15rem;align-content:start}time{letter-spacing:normal}article{grid-template-columns:1fr}.meta,small{font-size:.66rem}video{width:100%}.row div{gap:.45rem}.row button{padding:.45rem .65rem}}
+@media(max-width:359px){nav{grid-template-columns:repeat(3,1fr)}}
+.intro{display:flex;align-items:center;gap:.55rem 1rem;flex-wrap:wrap;margin:0 0 1.1rem;color:var(--quiet);font-size:.91rem}
+#new{background:var(--gold);border:1px solid var(--gold);color:#191e1e;font-weight:600}
+#new:hover{background:var(--paper)}nav{margin:.72rem 0}nav button{padding-block:.31rem}nav button:nth-child(n+6) time{color:var(--gold)}
+@media(min-width:721px){video{width:min(100%,112vh)}}
+@media(max-width:390px){nav{font-size:.76rem}}
+</style>
+</head>
+<body>
+<header><h1>Into the Ward</h1><small>Ogmore Castle &nbsp; / &nbsp; c. 1280 &nbsp; / &nbsp; Phase 05B</small></header>
+<main>
+<div class="intro"><button id="new">Play from the bridge &nbsp; ▸</button> <span>The new flight starts at 00:22 and continues through the gate into the inner courtyard.</span></div>
+<video controls muted playsinline preload="auto" src="Into-the-Ward.mp4" poster="stills/f0960.png" aria-label="A silent flight following the stepping stones across the river, rising to the keep, then passing through the gate and circling the inner courtyard."></video>
+<nav aria-label="Play from a point in the flight">
+<button data-time="0"><time>00:00</time>Waterline</button>
+<button data-time="5"><time>00:05</time>The keep</button>
+<button data-time="10"><time>00:10</time>Riverbank</button>
+<button data-time="16"><time>00:16</time>West wall</button>
+<button data-time="20"><time>00:20</time>The gate</button>
+<button data-time="22"><time>00:22</time>Bridge</button>
+<button data-time="26.5"><time>00:26.5</time>Passage</button>
+<button data-time="29"><time>00:29</time>Lodging</button>
+<button data-time="33"><time>00:33</time>Hall</button>
+<button data-time="37"><time>00:37</time>Courtyard</button>
+</nav>
+<div class="row">
+<div><output aria-live="off">Frame 1 / 960</output><button id="prev" aria-label="Previous frame">−1</button><button id="next" aria-label="Next frame">+1</button><button id="slow" aria-pressed="false">Half speed</button></div>
+<div><span>40 s &nbsp;·&nbsp; 24 fps &nbsp;·&nbsp; Silent</span> &nbsp; <a href="Into-the-Ward.mp4">Full film</a> &nbsp; <a href="Gate-study.mp4">HD gate study</a></div>
+</div>
+<section>
+<h2>Inside the walls</h2>
+<p>Open a still to inspect the passage, the hall and the keep at higher resolution. To review the camera movement, choose a time above or step through the film one frame at a time.</p>
+<article>
+<a href="stills/f0599.png"><figure><img src="stills/f0599.png" alt="The open oak gate framing the timber lodging"><figcaption>Through the gate <small>Frame 599</small></figcaption></figure></a>
+<a href="stills/f0818.png"><figure><img src="stills/f0818.png" alt="The handcart and the hall inside the curtain wall"><figcaption>The north hall <small>Frame 818</small></figcaption></figure></a>
+<a href="stills/f0960.png"><figure><img src="stills/f0960.png" alt="Looking over the courtyard to the keep and kitchen"><figcaption>The inner ward <small>Frame 960</small></figcaption></figure></a>
+</article>
+<p>The hall, lodging and keep follow the earlier reconstruction. The handcart, casks, benches and woodpile are imagined details. The flight finishes above the courtyard.</p>
+<a href="Contact.jpg">View the full sequence</a>
+</section>
+<footer>
+<div><a href="../README.md">Production notes and credits</a></div>
+<div>Interpretive reconstruction &nbsp;·&nbsp; Welsh Government, Natural Resources Wales and Cadw via DataMapWales (OGL v3.0) &nbsp;·&nbsp; Poly Haven (CC0)</div>
+</footer>
+</main>
+<script>
+const $=selector=>document.querySelector(selector),film=$('video'),stops=[...document.querySelectorAll('nav button')]
+const frame=()=>Math.min(960,1+Math.floor(film.currentTime*24+.00001))
+function refresh(){
+ $('output').value='Frame '+frame()+' / 960'
+ const active=stops.filter(btn=>Number(btn.dataset.time)<=film.currentTime).pop()
+ for(const btn of stops)btn.setAttribute('aria-current',String(active===btn))
+}
+function step(by){
+ film.pause()
+ const target=Math.max(1,Math.min(960,frame()+by))
+ film.currentTime=(target-1+.25)/24
+ refresh()
+}
+stops.forEach(btn=>btn.onclick=()=>{film.currentTime=Number(btn.dataset.time);film.play().catch(()=>refresh())})
+$('#new').onclick=()=>{stops[5].click();film.scrollIntoView({block:'nearest'})}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+$('#slow').onclick=()=>{film.playbackRate=film.playbackRate===.5?1:.5}
+film.onratechange=()=>$('#slow').setAttribute('aria-pressed',String(film.playbackRate===.5))
+for(const event of ['timeupdate','loadedmetadata','pause','seeked','ended'])film.addEventListener(event,refresh)
+refresh()
+</script>
+</body>
+</html>
