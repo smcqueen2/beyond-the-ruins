@@ -1,0 +1,9 @@
+{
+  "frames": 192,
+  "horizontalRaysPerFrame": 8,
+  "minimumHorizontalClearance": 1.2895274974598727,
+  "minimumHeight": 1.5862371913314988,
+  "maximumHeight": 1.8130951303598568,
+  "throughWindow": true,
+  "grilleAndJamb": true
+}

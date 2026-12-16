@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ogmore Castle · Phase 4 · The current · Glamorgan, c. 1280</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d2423;color:#fffbf2;font:14px 'Segoe UI',sans-serif;overflow:hidden}canvas{display:block;touch-action:none}header,footer{position:fixed;left:0;right:0;display:flex;pointer-events:none;justify-content:space-between;padding:30px 3.2vw;transition:opacity .24s}
+header{top:0;background:linear-gradient(#08141989,transparent);padding-bottom:80px;align-items:start}h1{font:normal clamp(30px,3.3vw,55px)/1 Georgia,serif;letter-spacing:-.04em;margin:0 0 11px;text-shadow:0 1px 10px #16282e54}small,#count{font-size:10px;letter-spacing:.23em;font-weight:600;text-transform:uppercase}small{display:block;padding-left:3px}
+footer{bottom:0;align-items:end;background:linear-gradient(transparent,#0b100e9c);padding-top:80px}button{display:grid;place-items:center;color:inherit;background:none;cursor:pointer;border:0;font:inherit;width:42px;height:42px;border-radius:50%;pointer-events:auto}button:hover,button:focus-visible{background:#fff2}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.tools,.switch{display:flex;align-items:center;background:#0b1819a6;border:1px solid #fff4;border-radius:40px;padding:4px;backdrop-filter:blur(14px)}
+.switch{width:max-content;margin:auto;border-radius:40px;padding:6px 9px}
+#reset{width:162px;height:51px;gap:3px;border-radius:14px;align-content:center}#name{font:20px Georgia,serif}#count{font-size:10px;color:#f1d7ab}
+nav{display:flex;justify-content:center}nav button{width:27px;height:30px}nav button:after{content:'';width:6px;height:6px;border-radius:100%;background:#fffa}nav button[aria-pressed=true]:after{background:#ffe1aa;outline:1px solid #ffe1aa;outline-offset:4px}aside{font-size:12px;letter-spacing:.04em;text-shadow:0 1px 3px #000}
+.clean header,.clean footer{opacity:0}.clean button{pointer-events:none}.clean #hide{pointer-events:auto}body.clean header:has(#hide:hover){opacity:1}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#1d2423;font:24px Georgia;color:#e8d6b4}
+#light{display:flex;font-size:12px;gap:9px;width:116px;border-radius:22px;padding-left:12px}
+@media(max-width:760px){#light{width:34px;padding-left:6px}#light span{display:none}header,footer{padding:22px 18px}footer{justify-content:center}aside{display:none}.tools button{width:34px;height:36px}small{font-size:8px}header{padding-bottom:48px}}
+@media(max-width:420px){.tools{display:grid;grid-template-columns:repeat(2,1fr);border-radius:21px}h1{font-size:28px}}
+
+#studio{width:auto;padding:0 13px;border-radius:30px;font-size:13px}
+#capture{display:none}
+.studio{background:#0d1413;display:grid;height:100dvh;place-items:center}
+.studio canvas{max-height:100dvh;object-fit:contain}
+.studio header,.studio footer{display:none}
+.studio #capture{display:flex;position:fixed;bottom:14px;align-items:center;justify-content:center;gap:10px;background:#10201eee;border:1px solid #ffffff48;padding:10px 15px;border-radius:16px;flex-wrap:wrap;max-width:96vw}
+#capture select,#capture button{color:#fff7ea;background:#32443e;border:1px solid #fff3;border-radius:10px;padding:8px 12px;font:inherit;width:auto;height:auto}
+#capture button:hover,#studio:hover{background:#627669}
+#tc{font-variant-numeric:tabular-nums;min-width:94px;text-align:center}
+#time{accent-color:#e9c487}
+@media(max-width:600px){.tools{display:grid;grid-template-columns:repeat(2,1fr);border-radius:18px}#studio{grid-column:span 2;height:27px}#capture{font-size:12px}}
+.clean .tools .gi{pointer-events:none}
+.gi{pointer-events:auto;appearance:auto;padding:6px;border:0;color:#ffe8bc;background:#1c2927;border-radius:12px;cursor:pointer;font:inherit}
+.gi:disabled{color:#c4cbc7;cursor:default}
+.tools select{pointer-events:auto;margin-left:6px}
+#position{accent-color:#e7c38a;width:106px}
+#probe{accent-color:#c3995a}
+@media(max-width:710px){.tools .gi{grid-column:span 2;width:134px;font-size:11px}#capture{gap:5px;padding:7px}#capture select,#capture button{padding:6px}.tools{display:grid;grid-template-columns:repeat(2,1fr)}#studio{grid-column:span 2}h1{max-width:47vw}}
+#motion{width:88px;font-size:13px;border-radius:18px}
+#motion[aria-pressed=true]{background:#f0d198;color:#1a2622}
+@media(max-width:910px){.tools{display:grid;grid-template-columns:repeat(2,1fr);border-radius:19px;justify-items:center}.tools .gi,#light{grid-column:span 2}#light{width:auto;padding:6px 10px}#studio{grid-column:auto;padding:0 4px}#motion{width:75px;font-size:12px}#hide{grid-column:span 2}#light span{display:inline}.tools button{height:30px}}
+@media(max-width:910px) and (max-height:550px){.tools{display:flex;border-radius:15px}#light span,header small{display:none}header{padding:8px 10px}h1{font-size:20px}.tools .gi{width:85px}footer{padding-bottom:4px}footer nav{display:none}}
+[hidden]{display:none!important}
+#clay{accent-color:#e7c38a}
+#capture label{white-space:nowrap}
+@media(max-width:510px){nav button{width:min(21px,5.7vw);padding:0}}
+#layers{position:relative;pointer-events:auto;font-size:13px}
+#layers summary{cursor:pointer;list-style:none;padding:7px 11px;border-radius:15px}
+#layers summary:after{content:' ⌄';color:#eec792}
+#layers[open] summary{background:#ffffff24}
+#layers>div{position:absolute;z-index:2;right:0;top:calc(100% + 16px);background:#101c1bf7;width:234px;padding:16px;border:1px solid #ffffff38;box-shadow:0 10px 30px #0004;border-radius:16px;max-height:64vh;overflow:auto}
+#layers strong{color:#edd09c;font:20px Georgia;display:block;margin-bottom:10px}
+#layers label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:6px 0}
+#layers input{accent-color:#e7c38a}
+#layers p{font-size:12px;color:#cdd7d0;line-height:1.5}
+#layers #restore{width:auto;height:29px;color:#f1d7ab}
+.clean #layers{display:none}
+nav button{width:min(23px,3.94vw);padding:0}
+@media(max-width:1060px){aside{display:none}}
+@media(max-width:910px){#layers{grid-column:span 2}#layers>div{top:30px;right:-6px}#hide{grid-column:auto}.tools #hide{width:42px}}
+@media(max-width:910px) and (max-height:550px){#layers>div{top:35px;right:-80px}}
+@media(max-width:540px){#layers>div{width:211px;max-height:58vh}nav button{width:3.85vw}}
+#viewpoint{display:block;pointer-events:auto;margin:7px auto 0;max-width:196px;cursor:pointer;border-radius:20px;border:1px solid #fff3;padding:6px 13px;background:#112221dd;color:#f5e1b8;font-size:12px}
+#viewpoint option{color:#fff;background:#182723}
+.clean #viewpoint{pointer-events:none}
+@media(max-height:480px){#viewpoint{display:none}}
+</style></head><body>
+<header><div><h1>Ogmore Castle</h1><small>Glamorgan &nbsp; · &nbsp; c. 1280</small></div><div class="tools">
+<select aria-label="Scene lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><details id="layers"><summary>Details</summary><div>
+<strong>Reconstruction</strong>
+<label><input type="checkbox" checked data-part="lodging"> Timber upper floor</label>
+<label><input type="checkbox" checked data-part="house"> Outer house</label>
+<label><input type="checkbox" checked data-part="flags"> Chaworth banner</label>
+<label><input type="checkbox" checked data-part="yard"> Yard furnishings</label>
+<label><input type="checkbox" checked id="wash"> Partial limewash</label>
+<p id="layerHint">The banner interprets Patrick de Chaworth’s arms around 1280. Its use here is conjectural.</p>
+<button id="restore">Restore all</button></div></details><button id="motion" title="Play the river and banner" aria-pressed="false">▶ Motion</button><button id="studio" title="Open fixed cameras and frame controls">Capture</button><button id="light" title="Change lighting" aria-label="Change lighting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Afternoon</span></button>
+<button id="save" aria-label="Save image" title="Save view as PNG"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+<button id="hide" aria-label="Hide or show controls" title="Hide controls (H)"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
+<footer><div><div class="switch"><button id="prev" title="Previous view" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="reset" title="Reset viewpoint"><span id="count"></span><span id="name"></span></button><button id="next" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><select id="viewpoint" aria-label="Viewpoints"></select></div>
+<aside>Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; H to hide controls</aside></footer>
+<section id="capture"><button id="back">Orbit</button><select id="shot" aria-label="Fixed camera"></select><select id="illum" aria-label="Lighting"></select><select aria-label="Capture lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><label><input id="clay" type="checkbox"> Grey</label><label><input id="probe" type="checkbox"> Probe</label><input id="position" aria-label="Probe path from bridge to hall" hidden value=".130435" type="range" min="0" max="1" step=".01"><input type="range" id="time" min="0" step="1" aria-label="Camera frame"><button hidden id="play">▶ Play</button><span id="tc"></span><button id="still">Save PNG</button></section>
+<div id="loading">Building Ogmore Castle…</div>
+<script>/*BUNDLE*/</script></body></html>

@@ -1,0 +1,29 @@
+import {build} from 'esbuild'
+import fs from 'node:fs/promises'
+import sharp from 'sharp'
+import {createHash} from 'node:crypto'
+const hash=b=>createHash('sha256').update(b).digest('hex')
+let extra='window.GATE_LIGHT=null;'
+if(!process.argv.includes('--no-bake')){
+ try{
+  const m=JSON.parse(await fs.readFile('bake/manifest.json'))
+  for(let [f,expected] of Object.entries(m.sources))if(hash(await fs.readFile(f))!==expected)throw Error('Changed source '+f)
+  let map=await fs.readFile('bake/energy.png'),index=await fs.readFile('bake/charts.json')
+  if(hash(map)!==m.image||hash(index)!==m.chartIndex)throw Error('Bad lighting digest')
+  extra='window.GATE_LIGHT='+JSON.stringify({...JSON.parse(index),image:'data:image/png;base64,'+map.toString('base64')})+';'
+ }catch(e){console.warn('Using the original lighting:',e.message)}
+}
+const field=JSON.parse(await fs.readFile('bake/banks.json'))
+for(const [file,digest] of Object.entries(field.sources))if(hash(await fs.readFile(file))!==digest)throw Error('Refresh terrain map with node tools/banks.mjs after edits to '+file)
+const data={banks:'data:image/png;base64,'+(await fs.readFile('bake/banks.png')).toString('base64')}
+for (let file of await fs.readdir('assets')) {
+ if(!file.endsWith('.jpg'))continue
+ const sky=file.includes('puresky'), big=file.includes('old_stone_wall')
+ const bytes=await sharp('assets/'+file).resize(sky?4096:big?2048:1024).jpeg({quality:sky?91:86,chromaSubsampling:'4:4:4'}).toBuffer()
+ data[file.slice(0,-4)]='data:image/jpeg;base64,'+bytes.toString('base64')
+}
+data.land=(await fs.readFile('assets/land.bin')).toString('base64')
+let bundle=await build({entryPoints:['src/app.js'],bundle:true,minify:true,write:false,legalComments:'inline'})
+const template=await fs.readFile('src/view.html','utf8')
+await fs.writeFile(process.argv.includes('--no-bake')?'work/missing.html':'Ogmore.html',template.replace('/*BUNDLE*/',()=> extra+'const ASSETS='+JSON.stringify(data)+';\n'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script')))
+console.log('Built Ogmore.html')

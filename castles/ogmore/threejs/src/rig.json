@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "units": "metres, east north elevation",
+  "originBNG": [
+    288186,
+    176960
+  ],
+  "seeds": {
+    "architecture": 1257,
+    "river": 338997245,
+    "stones": 2263265277,
+    "vegetation": 1245585883
+  },
+  "exposure": 1,
+  "skyIntensity": 1.62,
+  "skyColor": 14544127,
+  "groundColor": 13877412,
+  "shadowSize": 3072,
+  "clips": [
+    0.13,
+    2350
+  ],
+  "lights": [
+    [
+      "Afternoon",
+      [
+        -0.25,
+        -1,
+        0.68
+      ],
+      16769723,
+      4.14,
+      1.53,
+      1.21
+    ],
+    [
+      "Morning",
+      [
+        0.97,
+        -0.21,
+        0.59
+      ],
+      16765855,
+      4.45,
+      1.72,
+      -1.21
+    ],
+    [
+      "High sun",
+      [
+        -0.79,
+        0.17,
+        1.4
+      ],
+      16774894,
+      3.46,
+      1.79,
+      1.06
+    ],
+    [
+      "Neutral",
+      [
+        -0.25,
+        -1,
+        0.68
+      ],
+      16777215,
+      4.14,
+      1.53,
+      1.21
+    ]
+  ],
+  "referenceSize": [
+    1600,
+    900
+  ],
+  "cameras": [
+    [
+      "The stronghold",
+      [
+        -63,
+        -8,
+        18.2
+      ],
+      [
+        -5,
+        3,
+        13.32
+      ],
+      37
+    ],
+    [
+      "The crossing",
+      [
+        -49.3,
+        46.6,
+        5.92
+      ],
+      [
+        -30.4,
+        8,
+        12.28
+      ],
+      36
+    ],
+    [
+      "The bridge",
+      [
+        -22.6,
+        -23.4,
+        11.18
+      ],
+      [
+        -4,
+        -6,
+        15.7
+      ],
+      55
+    ],
+    [
+      "Inner ward",
+      [
+        14,
+        -3.1,
+        11.13
+      ],
+      [
+        -4,
+        7,
+        16.85
+      ],
+      64
+    ],
+    [
+      "Great hall",
+      [
+        9,
+        2.1,
+        10.67
+      ],
+      [
+        2,
+        21,
+        11.16
+      ],
+      45
+    ],
+    [
+      "From above",
+      [
+        45,
+        -55,
+        74
+      ],
+      [
+        -9,
+        5,
+        7
+      ],
+      48
+    ]
+  ],
+  "match": {
+    "name": "Gate · 0529",
+    "frame": 529,
+    "position": [
+      -14.1,
+      -16.63,
+      11.52
+    ],
+    "headingDegrees": 40.3,
+    "tiltDegrees": 5.4,
+    "sensorWidthMM": 36,
+    "lensMM": 25.8,
+    "size": [
+      1920,
+      960
+    ],
+    "source": "Ogmore Phase 5 / Courtyard / tour.py, camera 09, first keyframe"
+  },
+  "motion": {
+    "fps": 24,
+    "count": 48,
+    "travelMetres": 1.1,
+    "size": [
+      960,
+      480
+    ],
+    "description": "Lateral move to camera right from the matched bridge view. Only frame zero matches the Blender camera."
+  }
+}

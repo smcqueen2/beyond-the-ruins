@@ -1,0 +1,141 @@
+[
+  {
+    "name": "old_stone_wall",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "source": "https://polyhaven.com/a/old_stone_wall",
+    "files": {
+      "old_stone_wall-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_stone_wall/old_stone_wall_diff_2k.jpg",
+        "md5": "139dbf185244e9db6c211e2e87d234c1",
+        "size": 3603324
+      },
+      "old_stone_wall-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_stone_wall/old_stone_wall_nor_gl_2k.jpg",
+        "md5": "3ed463bbf1bc272affa62876087cf0a0",
+        "size": 4329690
+      }
+    }
+  },
+  {
+    "name": "roof_slates_03",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/roof_slates_03",
+    "files": {
+      "roof_slates_03-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_diff_1k.jpg",
+        "md5": "b416c53d9720ff8b057631ccc6331bf3",
+        "size": 654296
+      },
+      "roof_slates_03-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_nor_gl_1k.jpg",
+        "md5": "bc28f302d4f9345ba462e19436aed93a",
+        "size": 788841
+      }
+    }
+  },
+  {
+    "name": "medieval_wood",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/medieval_wood",
+    "files": {
+      "medieval_wood-Diffuse.jpg": {
+        "size": 747216,
+        "md5": "6c464ccb8e5dc5b1ab1b93c05dcc4a8c",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wood/medieval_wood_diff_1k.jpg"
+      },
+      "medieval_wood-nor_gl.jpg": {
+        "size": 827061,
+        "md5": "f392a90a1e5155b0cfdc0c9534275594",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wood/medieval_wood_nor_gl_1k.jpg"
+      }
+    }
+  },
+  {
+    "name": "leafy_grass",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "source": "https://polyhaven.com/a/leafy_grass",
+    "files": {
+      "leafy_grass-Diffuse.jpg": {
+        "size": 1195394,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+        "md5": "0dbc071e91d6905edfcfbe8eb785a1ab"
+      },
+      "leafy_grass-nor_gl.jpg": {
+        "size": 1466049,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+        "md5": "8279e096e204ea326d57a318869f99df"
+      }
+    }
+  },
+  {
+    "name": "stony_dirt_path",
+    "authors": [
+      "eye-candy.xyz"
+    ],
+    "source": "https://polyhaven.com/a/stony_dirt_path",
+    "files": {
+      "stony_dirt_path-Diffuse.jpg": {
+        "size": 1234067,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stony_dirt_path/stony_dirt_path_diff_1k.jpg",
+        "md5": "8fd2cfd0f6498288510429bd5a0bf0a1"
+      },
+      "stony_dirt_path-nor_gl.jpg": {
+        "size": 1416394,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stony_dirt_path/stony_dirt_path_nor_gl_1k.jpg",
+        "md5": "4a7c5fc32e1a057bd54507212554114b"
+      }
+    }
+  },
+  {
+    "name": "kloppenheim_03_puresky",
+    "authors": [
+      "Greg Zaal",
+      "Jarod Guest"
+    ],
+    "source": "https://polyhaven.com/a/kloppenheim_03_puresky",
+    "files": {
+      "kloppenheim_03_puresky-tonemapped.jpg": {
+        "size": 16119759,
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloppenheim_03_puresky.jpg",
+        "md5": "05c8325777aa95286a57370ca0dd9b65"
+      }
+    }
+  },
+  {
+    "name": "white_plaster_rough_01",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/white_plaster_rough_01",
+    "files": {
+      "white_plaster_rough_01-Diffuse.jpg": {
+        "size": 628421,
+        "md5": "c0964b0628920619f0364f19f2d9973d",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_diff_1k.jpg"
+      }
+    }
+  },
+  {
+    "name": "rock_pitted_mossy",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "source": "https://polyhaven.com/a/rock_pitted_mossy",
+    "files": {
+      "rock_pitted_mossy-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_pitted_mossy/rock_pitted_mossy_diff_1k.jpg",
+        "size": 1087680,
+        "md5": "03b18a8408cda2cd99c08da2b567c6ce"
+      }
+    }
+  }
+]

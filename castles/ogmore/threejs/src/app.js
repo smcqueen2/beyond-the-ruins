@@ -1,0 +1,211 @@
+import waters from './river-views.json'
+import {surfaces,washStrength} from './surfaces.js'
+import detailViews from './detail.json'
+import {setVariant,loadBake,switchPass,install,probeBall,current as giMode,fallback} from './hybrid.js'
+import siteViews from './site-views.json'
+import rig from './rig.json'
+import {finishes} from './finishes.js'
+import {weather} from './weather.js'
+import {studio,additions} from './session.js'
+import {finish} from './finish.js'
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {load,flush,scene,tex,V,pi} from './model.js'
+import {castle} from './castle.js'
+import {landscape,height} from './land.js'
+const $=q=>document.querySelector(q)
+const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1))
+const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
+const dir=modes[0][1]
+async function start(){
+ let renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true})
+ document.body.prepend(renderer.domElement)
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=rig.exposure;renderer.info.autoReset=false
+ let camera=new T.PerspectiveCamera(40,1,...rig.clips)
+ let control=new OrbitControls(camera,renderer.domElement)
+ control.minDistance=2;control.maxDistance=152;control.maxPolarAngle=pi*.584;control.zoomSpeed=.8
+ await Promise.all([load(),loadBake()])
+ tex.banks.flipY=false;tex.banks.wrapS=tex.banks.wrapT=T.ClampToEdgeWrapping;tex.banks.needsUpdate=true
+ const sky=tex['kloppenheim_03_puresky-tonemapped']
+ sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;scene.backgroundRotation.y=modes[0][5]
+ scene.backgroundIntensity=rig.skyIntensity
+ scene.fog=new T.FogExp2(0xadbdca,.0036)
+ // Match the distant aerial perspective to the horizon of the sky panorama.
+ T.ShaderChunk.fog_fragment=T.ShaderChunk.fog_fragment.replace('vFogDepth * vFogDepth','pow(max(0.,vFogDepth - 42.),2.)')
+ const skyShader=T.ShaderLib.backgroundCube
+ skyShader.fragmentShader=skyShader.fragmentShader.replace('gl_FragColor = texColor;',`
+   float t=smoothstep(.034,.18,normalize(vWorldDirection).y);
+   gl_FragColor=vec4(mix(vec3(.418,.509,.59),texColor.rgb,t),1.);
+ `)
+ const light=new T.HemisphereLight(rig.skyColor,rig.groundColor,modes[0][4])
+ const sun=new T.DirectionalLight(modes[0][2],modes[0][3])
+ sun.position.copy(dir).multiplyScalar(98);sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-53,top:53,near:10,far:186})
+ sun.shadow.mapSize.set(rig.shadowSize,rig.shadowSize);sun.shadow.bias=-.00014;sun.shadow.normalBias=.041
+ scene.add(light,sun)
+ castle();let water=landscape(dir);flush();finishes(scene,sky);surfaces(scene,tex);install(scene)
+ const moveProbe=probeBall(scene)
+ let mode=0,session
+ function lightAt(next){
+  mode=next;switchPass(undefined,mode)
+  const [label,direction,color,power,fill,yaw]=modes[mode]
+  $('#light span').textContent=label
+  sun.position.copy(direction).multiplyScalar(98);sun.color.setHex(color);sun.intensity=power
+  light.intensity=fill;scene.backgroundRotation.y=yaw
+  water.material.uniforms.sunDirection.value=direction.clone()
+  renderer.shadowMap.needsUpdate=true
+ }
+ $('#light').onclick=()=>{lightAt((mode+1)%modes.length);request()}
+ const pass=finish(renderer,scene,camera)
+ const render=()=>{renderer.info.reset();pass()}
+ const pose=weather(scene,renderer,water)
+ let playing=false,elapsed=0,lastTime=null,job=0
+ function tick(now){
+  job=0
+  if(!playing||session?.active||document.hidden)return
+  if(lastTime!==null&&now-lastTime>=40){
+   elapsed+=Math.min(.75,(now-lastTime)*.001)
+   lastTime=now
+   pose(elapsed)
+   if(!dirty)draw()
+  }
+  if(lastTime===null)lastTime=now
+  job=requestAnimationFrame(tick)
+ }
+ function resume(){
+  lastTime=null
+  if(!job&&playing&&!document.hidden&&!session?.active)job=requestAnimationFrame(tick)
+ }
+ function toggle(){
+  playing=!playing
+  $('#motion').setAttribute('aria-pressed',String(playing))
+  $('#motion').textContent=playing?'Ⅱ Pause':'▶ Motion'
+  $('#motion').title=playing?'Pause the river and banner':'Play the river and banner'
+  resize();resume()
+ }
+ $('#motion').onclick=toggle
+ document.addEventListener('visibilitychange',resume)
+ let current=0,dirty=true
+ const draw=()=>{
+  if(session?.active){dirty=false;return}
+  const p=camera.position
+  p.y=Math.max(p.y,height(p.x,-p.z)+.75,4.8)
+  camera.lookAt(control.target)
+  render()
+  dirty=false
+ }
+ const request=()=>{if(!dirty){dirty=true;requestAnimationFrame(draw)}}
+ function resize(){
+  if(session?.active)return
+  renderer.setPixelRatio(playing?Math.min(1,1120/innerWidth,800/innerHeight):Math.min(devicePixelRatio,1.75,2300/innerWidth,1850/innerHeight))
+  renderer.setSize(innerWidth,innerHeight)
+  camera.aspect=innerWidth/innerHeight
+  camera.fov=Math.min(86,views[current][3]*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
+  camera.updateProjectionMatrix();request()
+ }
+ function select(i){
+  current=(i+views.length)%views.length
+  const [title,p,t]=views[current]
+  camera.position.copy(V(...p));control.target.copy(V(...t))
+  control.update();resize()
+  $('#name').textContent=title
+  $('#count').textContent=String(current+1).padStart(2,'0')+' / '+views.length
+  $('#viewpoint').value=current
+  document.body.dataset.view=current
+ }
+ const viewpoint=$('#viewpoint')
+ for(let [name,start,end] of [['River and banks',23,34],['Palisade',34,views.length],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
+  const group=document.createElement('optgroup')
+  group.label=name
+  for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
+  viewpoint.append(group)
+ }
+ viewpoint.onchange=()=>select(+viewpoint.value)
+ control.addEventListener('change',request)
+ control.addEventListener('start',()=>{renderer.setPixelRatio(Math.min(.86,1040/innerWidth));request()})
+ control.addEventListener('end',resize)
+ $('#prev').onclick=()=>select(current-1)
+ $('#next').onclick=()=>select(current+1)
+ $('#reset').onclick=()=>select(current)
+ $('#save').onclick=()=>{
+  draw()
+  const a=document.createElement('a');a.download='Ogmore-'+views[current][0]+'.png';a.href=renderer.domElement.toDataURL();a.click()
+ }
+ $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+ $('#hide').onclick=()=>document.body.classList.toggle('clean')
+ window.addEventListener('keydown',e=>{
+  if(session?.active){
+   if(e.key==='Escape')$('#back').click()
+   return
+  }
+  if(e.target===viewpoint)return
+  if(e.key=='ArrowRight')select(current+1)
+  if(e.key=='ArrowLeft')select(current-1)
+  if(e.key=='h'||e.key=='H')$('#hide').click()
+  if(e.key=='Escape')document.body.classList.remove('clean')
+  if(/^[1-9]$/.test(e.key))select(+e.key-1)
+ })
+ window.addEventListener('resize',resize)
+ const preview={'#river':8,'#flags':7,'#approach':6,'#banners':7}
+ siteViews.forEach((v,i)=>preview['#'+v[4]]=9+i)
+ detailViews.slice(0,-1).forEach((v,i)=>preview['#'+v[4]]=15+i)
+ ;['stronghold','crossing','entrance','inner','great-hall','aerial'].forEach((name,i)=>preview['#'+name]=i)
+ waters.slice(0,-1).forEach((v,i)=>preview['#'+v[4]]=23+i)
+ select(preview[location.hash]??23)
+ const readyAt=performance.now()
+ draw()
+ session=window.phase1=studio({renderer,camera,control,lightAt,render,water,scene,readyAt,pose,close:()=>{pose(elapsed);lightAt(0);select(current);resume()}})
+ const refresh=()=>{if(session.active)render();else request()}
+ const choose=i=>{switchPass(i,mode);refresh()}
+ const ball=t=>{moveProbe(t);refresh()}
+ for(let el of document.querySelectorAll('.gi'))el.onchange=()=>choose(+el.value)
+ const probe=document.querySelector('#probe')
+ probe.disabled=!!fallback()
+ const position=document.querySelector('#position')
+ probe.onchange=()=>{position.hidden=!probe.checked;ball(probe.checked?+position.value:null)}
+ position.oninput=()=>ball(+position.value)
+ document.querySelector('#back').addEventListener('click',()=>{probe.checked=false;position.hidden=true;ball(null)})
+ const grey=new T.MeshStandardMaterial({color:0xb9b9b9,roughness:.93,side:T.DoubleSide})
+ const built=[]
+ scene.traverse(o=>{if(o.material?.surfaceId<22)built.push([o,o.material])})
+ const clay=on=>{
+  for(const [o,material] of built)o.material=on?grey:material
+  renderer.shadowMap.needsUpdate=true
+  $('#clay').checked=on;$('#capture .gi').hidden=on;refresh()
+ }
+ $('#clay').onchange=e=>clay(e.target.checked)
+ $('#back').addEventListener('click',()=>{if($('#clay').checked)clay(false)})
+ const menu=$('#layers'),hint=$('#layerHint'),initialHint=hint.textContent
+ const items=[...menu.querySelectorAll('[data-part]')]
+ const updateLayers=()=>{
+  const hidden=new Set(items.filter(input=>!input.checked).map(input=>input.dataset.part))
+  for(const o of scene.children)if(o.userData.option)o.visible=!hidden.has(o.userData.option)
+  washStrength.value=$('#wash').checked?1:0
+  const variant=hidden.has('lodging')||hidden.has('house')||hidden.has('yard')
+  setVariant(variant)
+  hint.textContent=variant?'Using live lighting to clear shadows from hidden structures. Restore all to use the afternoon bake.':initialHint
+  renderer.shadowMap.needsUpdate=true
+  probe.disabled=variant||!!fallback()
+  if(variant){probe.checked=false;position.hidden=true;moveProbe(null)}
+  refresh()
+ }
+ menu.onchange=updateLayers
+ $('#restore').onclick=()=>{for(const el of menu.querySelectorAll('input'))el.checked=true;updateLayers()}
+ document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
+ window.lab={choose,ball,clay,current:giMode,fallback}
+ const detail={'#bridge':2,'#exit':8,'#window':13,'#iron':14,'#vault':15,'#deck':16,'#walk':17}
+ siteViews.forEach((v,i)=>detail['#fixed-'+v[4]]=18+i)
+ detailViews.forEach((v,i)=>detail['#fixed-'+v[4]]=24+i)
+ detail['#glide']=24+detailViews.length-1
+ waters.slice(0,-1).forEach((v,i)=>detail['#fixed-'+v[4]]=33+i+(i>=10?1:0))
+ detail['#current']=43
+ if(detail[location.hash])session.take(detail[location.hash])
+ if(['','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+ if(location.hash==='#gate')session.take()
+ if(location.hash==='#threshold')session.take(7)
+ document.body.dataset.ready='yes';$('#loading').remove()
+}
+start().catch(e=>{console.error(e);$('#loading').textContent='Could not load the scene. Check WebGL 2 support. '+e.message})

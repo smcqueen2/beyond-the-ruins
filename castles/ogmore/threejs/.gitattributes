@@ -1,0 +1,7 @@
+# Preserve original bytes across clones and GitHub archives. The offline
+# viewer, bake manifests and film checks use byte-level SHA-256 hashes.
+* -text !eol
+*.bin binary
+*.webp binary
+Ogmore.html binary
+bake/charts.json binary

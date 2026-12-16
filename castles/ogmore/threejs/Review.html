@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ogmore Castle · The current at Ogmore</title>
+<style>
+:root{color-scheme:dark;--paper:#f5edde;--gold:#edd09c;--muted:#a9b4ad;--line:#36443f}
+*{box-sizing:border-box}
+body{max-width:1580px;width:94%;margin:0 auto;padding:23px 0 36px;background:#101917;color:var(--paper);font:15px/1.48 'Segoe UI',sans-serif}
+header,nav,.toolbar,.strip,footer,.notes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.toolbar,.notes{justify-content:space-between}
+header{padding:0 0 18px;border-bottom:1px solid var(--line)}
+small{color:var(--gold);font-size:11px;text-transform:uppercase;font-weight:600;letter-spacing:.20em}
+h1{font:normal clamp(34px,3.3vw,51px)/1.05 Georgia,serif;letter-spacing:-.045em;margin:6px 0 0}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+button,select,.action{color:inherit;cursor:pointer;border:1px solid #43524b;border-radius:7px;background:#1f2b27;padding:9px 14px;font:inherit}
+button:hover,select:hover,.action:hover{border-color:var(--gold);text-decoration:none}
+button[aria-pressed=true],.action{color:#19221f;background:var(--gold);border-color:var(--gold)}
+nav{gap:6px}.toolbar{padding:15px 0}
+[hidden]{display:none!important}
+main{margin:auto;width:min(100%,112vh);--split:50%}
+#stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#080e0d;border-radius:6px}
+#stage img,#slider{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#slider{cursor:ew-resize;opacity:0;margin:0;touch-action:none}
+#divider{position:absolute;top:0;bottom:0;width:2px;background:#fffaea;left:var(--split);box-shadow:0 0 5px #171714}
+#divider:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--paper);box-shadow:0 4px 22px #0004;color:#1c2721;display:grid;place-items:center;font:25px Georgia;width:43px;height:43px}
+#stage:focus-within{outline:2px solid var(--gold)}
+#left,#right{position:absolute;top:13px;padding:6px 12px;color:white;background:#0c1614dc;font-size:13px;border-radius:5px}
+#left{left:12px}#right{right:12px}
+video{display:block;width:100%;border-radius:7px;background:black}
+.notes{margin:12px 0 15px;gap:8px}.notes span{color:#cad3cd;max-width:82%}.notes a{font-size:14px}
+.strip{align-items:stretch;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:5px 0 20px}
+.strip button{padding:0;overflow:hidden;font-size:13px}.strip img{width:100%;height:clamp(50px,5.2vw,88px);object-fit:cover;display:block}.strip span{display:block;padding:6px 2px}
+footer{padding-top:18px;border-top:1px solid var(--line);font-size:14px;gap:20px}
+aside{color:var(--muted);font-size:14px;margin:6px 0 20px;max-width:103ch}
+@media(max-width:940px){.strip{grid-template-columns:repeat(3,1fr)}.toolbar{gap:8px}header{gap:8px}.notes span{max-width:100%}body{font-size:14px;padding-top:14px}button,select,.action{font-size:13px;padding:8px 9px}.strip button{font-size:12px}#divider:after{width:31px;height:31px;font-size:20px}#left,#right{font-size:11px;top:6px;padding:4px 7px}#left{left:6px}#right{right:6px}}
+@media(max-width:530px){small{font-size:10px}.strip{gap:4px}.strip span{font-size:11px}nav{gap:4px}.toolbar{padding:10px 0}nav button{padding:7px 8px}footer{gap:10px}header{padding-bottom:10px}}
+
+main{width:min(100%,122vh)}
+.toolbar strong{font:normal 23px Georgia,serif}
+.strip{margin-top:12px}.notes span{max-width:86%}
+#right,#left{pointer-events:none}
+details{margin:20px 0;max-width:92ch;color:#c4cfc8}
+summary{cursor:pointer;color:var(--paper)}
+@media(max-width:630px){.notes span{max-width:100%}.toolbar strong{font-size:19px}h1{font-size:30px}#left,#right{padding:3px 6px;top:6px;font-size:11px}}
+</style>
+<style>
+.strip{grid-template-columns:repeat(5,1fr);gap:7px}
+.strip img{height:clamp(42px,4.8vw,77px)}
+#film{position:relative}
+#film a{color:#f7e6c7}
+#film video{aspect-ratio:16/9}
+@media(max-width:940px){.strip{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:620px){.strip{grid-template-columns:repeat(3,1fr)}.toolbar{align-items:start;flex-direction:column}nav{gap:5px}nav button{padding:7px 9px}.toolbar strong{font-size:21px}.strip img{height:52px}}
+</style>
+</head><body>
+<header><div><small>Ogmore Castle &nbsp; / &nbsp; c. 1280 &nbsp; / &nbsp; Phase 4 update</small><h1>The current at Ogmore</h1></div>
+<a class="action" href="Ogmore.html#flow">Explore in 3D ↗</a></header>
+<main>
+<div class="toolbar"><strong id="title"></strong>
+<nav aria-label="Compare versions"><button>Original</button><button>Compare</button><button>Revised</button><button>▶ River film</button></nav></div>
+<div id="stage"><img id="after" alt=""><img id="before" alt=""><div id="divider"></div>
+<input id="slider" type="range" min="0" max="100" value="50" step=".1" aria-label="Comparison divider">
+<span id="left">Original</span><span id="right">Revised</span></div>
+<div id="film" hidden><video src="review/river.mp4" controls loop muted playsinline preload="metadata" aria-label="The current through the crossing and the Chaworth banner"></video></div>
+<div class="notes"><span id="caption" aria-live="polite"></span><a id="link">Full size ↗</a></div>
+<div class="strip" aria-label="Camera views"></div>
+<aside>Play the film to follow the current from right to left in the first shot. Choose Compare and move the divider to see the original and revised Phase 4 views.</aside>
+<details><summary>Whose banner is this?</summary>
+<p>Patrick de Chaworth held Ogmore around 1280. His entry in the Camden Roll records his arms. This reconstruction uses red and white bars with black martlets, the small heraldic birds. Their arrangement on cloth and the use of a banner on this particular day are interpretations.</p>
+<p>The original wall hangings have been removed. You can also hide the single banner in Details. The <a href="https://casgliadywerin.cymru/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf">Ogmore guide</a> describes a timber palisade joining the stone walls. It does not specify where the braces stood.</p>
+<p><a href="https://searcharchives.bl.uk/catalog/040-004066384">Camden Roll, no. 149</a> · <a href="https://armorial.dk/ordinary/families20.pdf#page=1728">Chaworth heraldry</a></p></details>
+<footer><a href="Ogmore.html#flow">Current in 3D</a><a href="Ogmore.html#current">Moving camera</a><a href="Ogmore.html#flags">Banner in 3D</a><a href="review/river.mp4">Film</a><a href="Phase-4.md">Production notes</a></footer>
+</main>
+<script>
+const views=[["flow", "Along the current", "Follow the pale flecks from the right, through the gaps and out to the left."], ["wakes", "Stone wakes", "Water runs towards the camera. Look for a slower patch behind each stone."], ["ewenny", "By the Ewenny", "Watch the reflection of the keep break up as ripples travel past."], ["landing", "Castle bank", "The landing and the spacing of the treads are unchanged."], ["bend", "River bend", "Trace the route from behind the keep round the bend towards the outer ward."], ["inside", "Yard side", "The rails, uprights and diagonal braces now face into the outer ward."], ["outside", "Outside the fence", "Compare the timber faces below the small outer building."], ["flags", "Chaworth banner", "One banner carries the arms attributed to Patrick de Chaworth around 1280."], ["entrance", "The bridge", "The two speculative decorative hangings have been removed from the gate."], ["slopes", "Outer slopes", "From the slopes you can see the revised enclosure and a single banner above the keep."]]
+const $=s=>document.querySelector(s),buttons=Array.from(document.querySelectorAll('nav button'))
+let active=0,mode=2
+function split(){
+ const pct=mode===1?Number($('#slider').value):mode===0?100:0
+ $('main').style.setProperty('--split',pct+'%')
+ $('#slider').hidden=$('#divider').hidden=mode!==1
+ $('#left').hidden=pct<16
+ $('#right').hidden=pct>84
+ $('#link').href=mode===3?'review/river.mp4':$(mode===0?'#before':'#after').src
+ $('#link').textContent=mode===1?'Revised ↗':mode===3?'Film ↗':'Full size ↗'
+ buttons.forEach((e,i)=>e.setAttribute('aria-pressed',i===mode))
+}
+function show(i){
+ const [key,label,note]=views[i],film=mode===3
+ active=i
+ $('#after').src='review/'+key+'-new.webp'
+ $('#before').src='review/'+key+'-old.webp'
+ $('#after').alt=label+' · Revised'
+ $('#before').alt=label+' · Original'
+ $('.action').href=film?'Ogmore.html#flow':'Ogmore.html#'+key
+ $('#caption').textContent=film?'Watch the current pass the stones, then look across to the keep and its banner.':note
+ $('#title').textContent=film?'Water and cloth':label
+ $('#stage').hidden=film
+ $('#film').hidden=!film
+ if(film)$('video').play().catch(()=>{})
+ else $('video').pause()
+ Array.from($('.strip').children).forEach((el,j)=>el.setAttribute('aria-pressed',!film&&i===j))
+ split()
+}
+views.forEach(([key,label],i)=>{
+ const el=document.createElement('button')
+ el.innerHTML='<img alt="" src="review/'+key+'-new.webp"><span>'+label+'</span>'
+ el.onclick=()=>{if(mode===3)mode=2;history.replaceState(null,'','#'+key);show(i)}
+ $('.strip').append(el)
+})
+buttons.forEach((b,i)=>b.onclick=()=>{mode=i;history.replaceState(null,'','#'+(mode===3?'current':views[active][0]));show(active)})
+$('#slider').oninput=split
+function follow(){
+ const i=views.findIndex(v=>'#'+v[0]===location.hash)
+ mode=location.hash==='#current'?3:2
+ show(i<0?0:i)
+}
+window.onhashchange=follow
+follow()
+</script></body></html>

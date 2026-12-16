@@ -1,0 +1,15 @@
+{
+  "referenceMatch": true,
+  "presets": 4,
+  "detailToggles": 5,
+  "gliding": true,
+  "riverScrubAndReplay": true,
+  "hallProbe": true,
+  "scrubAndPlay": true,
+  "riverAnimation": true,
+  "missingBake": true,
+  "motionPreferences": true,
+  "comparisons": 60,
+  "mobile": true,
+  "orbitAndCapture": true
+}

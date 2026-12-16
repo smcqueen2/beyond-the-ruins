@@ -1,0 +1,132 @@
+[
+  {
+    "key": "flow",
+    "draws": 94,
+    "triangles": 2909279,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  },
+  {
+    "key": "wakes",
+    "draws": 96,
+    "triangles": 2686836,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  },
+  {
+    "key": "ewenny",
+    "draws": 137,
+    "triangles": 2734422,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  },
+  {
+    "key": "landing",
+    "draws": 81,
+    "triangles": 2689822,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  },
+  {
+    "key": "bend",
+    "draws": 138,
+    "triangles": 2734434,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  },
+  {
+    "key": "inside",
+    "draws": 35,
+    "triangles": 2509910,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  },
+  {
+    "key": "outside",
+    "draws": 117,
+    "triangles": 2701446,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  },
+  {
+    "key": "flags",
+    "draws": 43,
+    "triangles": 2552304,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  },
+  {
+    "key": "entrance",
+    "draws": 101,
+    "triangles": 2680070,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  },
+  {
+    "key": "slopes",
+    "draws": 125,
+    "triangles": 2727058,
+    "allocatedTextures": 23,
+    "habitat": {
+      "shrubs": 193,
+      "trees": 84,
+      "grass": 14766,
+      "rushes": 3388,
+      "shingle": 3697
+    }
+  }
+]
