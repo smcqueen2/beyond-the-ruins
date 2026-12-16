@@ -1,3 +1,5 @@
+import days from './day-views.json'
+import {daylight} from './daylight.js'
 import waters from './river-views.json'
 import {surfaces,washStrength} from './surfaces.js'
 import detailViews from './detail.json'
@@ -14,13 +16,13 @@ import {load,flush,scene,tex,V,pi} from './model.js'
 import {castle} from './castle.js'
 import {landscape,height} from './land.js'
 const $=q=>document.querySelector(q)
-const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1))
+const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1),days)
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
 async function start(){
  let renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true})
  document.body.prepend(renderer.domElement)
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=rig.exposure;renderer.info.autoReset=false
  let camera=new T.PerspectiveCamera(40,1,...rig.clips)
@@ -29,21 +31,12 @@ async function start(){
  await Promise.all([load(),loadBake()])
  tex.banks.flipY=false;tex.banks.wrapS=tex.banks.wrapT=T.ClampToEdgeWrapping;tex.banks.needsUpdate=true
  const sky=tex['kloppenheim_03_puresky-tonemapped']
- sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;scene.backgroundRotation.y=modes[0][5]
- scene.backgroundIntensity=rig.skyIntensity
- scene.fog=new T.FogExp2(0xadbdca,.0036)
- // Match the distant aerial perspective to the horizon of the sky panorama.
- T.ShaderChunk.fog_fragment=T.ShaderChunk.fog_fragment.replace('vFogDepth * vFogDepth','pow(max(0.,vFogDepth - 42.),2.)')
- const skyShader=T.ShaderLib.backgroundCube
- skyShader.fragmentShader=skyShader.fragmentShader.replace('gl_FragColor = texColor;',`
-   float t=smoothstep(.034,.18,normalize(vWorldDirection).y);
-   gl_FragColor=vec4(mix(vec3(.418,.509,.59),texColor.rgb,t),1.);
- `)
+ const alignSky=daylight(scene,sky)
  const light=new T.HemisphereLight(rig.skyColor,rig.groundColor,modes[0][4])
  const sun=new T.DirectionalLight(modes[0][2],modes[0][3])
  sun.position.copy(dir).multiplyScalar(98);sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-53,top:53,near:10,far:186})
- sun.shadow.mapSize.set(rig.shadowSize,rig.shadowSize);sun.shadow.bias=-.00014;sun.shadow.normalBias=.041
+ sun.shadow.radius=1.65;sun.shadow.mapSize.set(rig.shadowSize,rig.shadowSize);sun.shadow.bias=-.00014;sun.shadow.normalBias=.041
  scene.add(light,sun)
  castle();let water=landscape(dir);flush();finishes(scene,sky);surfaces(scene,tex);install(scene)
  const moveProbe=probeBall(scene)
@@ -53,14 +46,24 @@ async function start(){
   const [label,direction,color,power,fill,yaw]=modes[mode]
   $('#light span').textContent=label
   sun.position.copy(direction).multiplyScalar(98);sun.color.setHex(color);sun.intensity=power
-  light.intensity=fill;scene.backgroundRotation.y=yaw
+  light.intensity=fill;alignSky(mode,direction)
+  water.material.uniforms.sunColor.value.copy(sun.color).multiplyScalar(power/4.14)
   water.material.uniforms.sunDirection.value=direction.clone()
   renderer.shadowMap.needsUpdate=true
  }
- $('#light').onclick=()=>{lightAt((mode+1)%modes.length);request()}
- const pass=finish(renderer,scene,camera)
+ $('#light').onclick=()=>{lightAt((mode+1)%modes.length);pose(elapsed);request()}
+ const pass=finish(renderer,scene,camera,sun)
  const render=()=>{renderer.info.reset();pass()}
  const pose=weather(scene,renderer,water)
+ lightAt(0);pose(0)
+ const style=()=>{
+  sun.shadow.radius=$('#soft').checked?1.65:.72
+  renderer.shadowMap.needsUpdate=true
+  $('#raw').checked=!$('#grade').checked
+  pass.grade.value=$('#grade').checked?1:0
+  pass.mist.value=$('#mist').checked?1:0
+ }
+ style()
  let playing=false,elapsed=0,lastTime=null,job=0
  function tick(now){
   job=0
@@ -82,7 +85,7 @@ async function start(){
   playing=!playing
   $('#motion').setAttribute('aria-pressed',String(playing))
   $('#motion').textContent=playing?'Ⅱ Pause':'▶ Motion'
-  $('#motion').title=playing?'Pause the river and banner':'Play the river and banner'
+  $('#motion').title=playing?'Pause the wind and current':'Play the wind and current'
   resize();resume()
  }
  $('#motion').onclick=toggle
@@ -116,7 +119,7 @@ async function start(){
   document.body.dataset.view=current
  }
  const viewpoint=$('#viewpoint')
- for(let [name,start,end] of [['River and banks',23,34],['Palisade',34,views.length],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
+ for(let [name,start,end] of [['River and banks',23,34],['Life at Ogmore',36,views.length],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
   const group=document.createElement('optgroup')
   group.label=name
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
@@ -153,11 +156,13 @@ async function start(){
  detailViews.slice(0,-1).forEach((v,i)=>preview['#'+v[4]]=15+i)
  ;['stronghold','crossing','entrance','inner','great-hall','aerial'].forEach((name,i)=>preview['#'+name]=i)
  waters.slice(0,-1).forEach((v,i)=>preview['#'+v[4]]=23+i)
- select(preview[location.hash]??23)
+ days.forEach((v,i)=>preview['#'+v[4]]=36+i)
+ select(preview[location.hash]??36)
  const readyAt=performance.now()
  draw()
  session=window.phase1=studio({renderer,camera,control,lightAt,render,water,scene,readyAt,pose,close:()=>{pose(elapsed);lightAt(0);select(current);resume()}})
  const refresh=()=>{if(session.active)render();else request()}
+ $('#raw').onchange=()=>{$('#grade').checked=!$('#raw').checked;style();refresh()}
  const choose=i=>{switchPass(i,mode);refresh()}
  const ball=t=>{moveProbe(t);refresh()}
  for(let el of document.querySelectorAll('.gi'))el.onchange=()=>choose(+el.value)
@@ -182,10 +187,11 @@ async function start(){
  const updateLayers=()=>{
   const hidden=new Set(items.filter(input=>!input.checked).map(input=>input.dataset.part))
   for(const o of scene.children)if(o.userData.option)o.visible=!hidden.has(o.userData.option)
+  style()
   washStrength.value=$('#wash').checked?1:0
   const variant=hidden.has('lodging')||hidden.has('house')||hidden.has('yard')
   setVariant(variant)
-  hint.textContent=variant?'Using live lighting to clear shadows from hidden structures. Restore all to use the afternoon bake.':initialHint
+  hint.textContent=variant?'Using live lighting to clear shadows from hidden structures. Restore all to use the baked light.':initialHint
   renderer.shadowMap.needsUpdate=true
   probe.disabled=variant||!!fallback()
   if(variant){probe.checked=false;position.hidden=true;moveProbe(null)}
@@ -202,8 +208,10 @@ async function start(){
  detail['#glide']=24+detailViews.length-1
  waters.slice(0,-1).forEach((v,i)=>detail['#fixed-'+v[4]]=33+i+(i>=10?1:0))
  detail['#current']=43
+ detail['#stillness']=47
+ days.forEach((v,i)=>detail['#fixed-'+v[4]]=47+i)
  if(detail[location.hash])session.take(detail[location.hash])
- if(['','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+ if(['','#breeze','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
  if(location.hash==='#gate')session.take()
  if(location.hash==='#threshold')session.take(7)
  document.body.dataset.ready='yes';$('#loading').remove()

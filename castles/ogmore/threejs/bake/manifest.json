@@ -238,15 +238,16 @@
   ],
   "bands": {
     "bridge": 0,
-    "curtain": 286,
-    "gate": 784,
-    "hall": 1977,
-    "keep": 2596,
-    "kitchen": 3714,
-    "lodging": 3950,
-    "outer": 4203,
-    "probe": 4404,
-    "wings": 4432
+    "curtain": 312,
+    "gate": 868,
+    "hall": 2162,
+    "keep": 2844,
+    "kitchen": 4070,
+    "lodging": 4334,
+    "outer": 4614,
+    "probe": 4842,
+    "wings": 4870,
+    "yard": 4962
   },
   "sky": [
     0.36,
@@ -264,6 +265,56 @@
     4.14,
     1.53,
     1.21
+  ],
+  "lights": [
+    [
+      "Afternoon",
+      [
+        -0.25,
+        -1,
+        0.68
+      ],
+      16769723,
+      4.14,
+      1.53,
+      1.21
+    ],
+    [
+      "Morning",
+      [
+        0.97,
+        -0.21,
+        0.59
+      ],
+      16765855,
+      4.45,
+      1.72,
+      -1.21
+    ],
+    [
+      "High sun",
+      [
+        -0.79,
+        0.17,
+        1.4
+      ],
+      16774894,
+      3.46,
+      1.79,
+      1.06
+    ],
+    [
+      "Overcast",
+      [
+        -0.25,
+        -1,
+        0.68
+      ],
+      16777215,
+      0,
+      2.18,
+      1.21
+    ]
   ],
   "colors": [
     [
@@ -383,16 +434,16 @@
     ]
   ],
   "density": 16,
-  "samples": 40,
+  "samples": 28,
   "bounces": 4,
-  "seconds": 459.35,
+  "seconds": 552.65,
   "device": "CPU, three threads",
   "version": "5.3.1",
-  "scene": "1b02b5565fbcfaa75e9609dc24225d7e064787358db331d4ea3adb0f1f91c21f",
-  "script": "36fd56b5880084ca5f1fb8316af217f64de636cf929c7ea94241ec3aace7948b",
-  "name": "ward",
+  "scene": "7ef1afe13e2328c13ac3943571130d0599fed0b56e84d6f164d4aa8f533b2121",
+  "script": "641ce490344bddc4b9b99116ff4b82058996e8f94fee71b68615b9fe3d031176",
+  "name": "daylight",
   "w": 2048,
-  "h": 4544,
+  "h": 5120,
   "zones": {
     "bridge": 2034,
     "curtain": 5154,
@@ -403,23 +454,54 @@
     "lodging": 2065,
     "outer": 2579,
     "probe": 282,
-    "wings": 468
+    "wings": 468,
+    "yard": 1003
   },
+  "maps": [
+    {
+      "file": "energy",
+      "width": 2048,
+      "height": 5120,
+      "hash": "a517849cf0955404f6c981766d1ed094296542878c5075477fd535fb7970d6e9",
+      "bytes": 3314186
+    },
+    {
+      "file": "sun0",
+      "width": 1024,
+      "height": 2560,
+      "hash": "862679ee16a00db4e48e46c9ee91553f716cc53ae66bb570929ad16f1dfffcfb",
+      "bytes": 791083
+    },
+    {
+      "file": "sun1",
+      "width": 1024,
+      "height": 2560,
+      "hash": "eac1c9829f751d80d2cb882a8ced4732965d7acce1a1570135b71ce18912ec87",
+      "bytes": 779439
+    },
+    {
+      "file": "sun2",
+      "width": 1024,
+      "height": 2560,
+      "hash": "1ed1889cf1ddfc5539d379da88f0d3b5c0930545fe283aff52ca7317462ae28e",
+      "bytes": 815598
+    }
+  ],
   "sources": {
     "src/architecture.js": "d37d0b1732b8e7c1438a68a323e5a879a684732d9ab9303fec819eece2044ca9",
     "src/masonry.js": "3e3070801b53c48837479e2d603291401b0325460bd8042afc567bc87696f6e3",
     "src/model.js": "c247c6444d043cf726ae9f98fc12bb3c1a22e878e82ec021d4052f480efaa666",
-    "src/rig.json": "38ed099831e71bf72539763b4e2ea95ccdff5e63460c16ee3b145ed45ff33ba2",
+    "src/rig.json": "cd24cf5761d092b7a6dc5a2179460a9d7a0d049c495a8d5951e5232a9cf4d9ec",
     "src/Layout.json": "fe33d1af16324733f5ef9e3fcfa51db9cc434520efd518910372e94b47b3c8ec",
-    "src/land.js": "1c90735ae5ce68b986b7568b1db39178a725c40ce010202678f8c81e05eaba52",
-    "src/castle.js": "520171b8e9fbdd96bbed3aadaa2332482148b5eb1b2eaa36bf3c0cd12eb5ee41",
+    "src/land.js": "02522311199449c6f6cee914d281f34b45bf2134703d953a1f7a06151268c270",
+    "src/castle.js": "b341f32d643ca9e8e3db6c3cd0a5a63b110bf58e83ecdb88c005f1317427dcd6",
     "assets/land.bin": "0557b82a47758846fc098f5315f3c0b82dac5836efe3c11db62bc72cf8716975",
     "src/axis.json": "6857f4fdd190cfa4779f3bf1e92e14d958186fa9405cb546a6e273b2aa9e368c",
-    "tools/cycles.py": "36fd56b5880084ca5f1fb8316af217f64de636cf929c7ea94241ec3aace7948b",
+    "tools/cycles.py": "641ce490344bddc4b9b99116ff4b82058996e8f94fee71b68615b9fe3d031176",
     "tools/export.mjs": "f35a4a37e76943e31549fd83376d53dc49d053f53696e7223299fbea674110d2",
-    "tools/pack.mjs": "7f3bdabdcf3e31dbf497003b01b77ea05543bf3e3f36403b081ebf97eb6e0caa"
+    "tools/pack.mjs": "73076d4f8867818cd440bce320173c1142bad62e64f4fa3257abffac633a84cb"
   },
-  "image": "efac7b4891b120ca0c851aa1d8382068d1a5a777af0bc84b074f6666276c649c",
-  "chartIndex": "e023a7ef98157a856989e2c5dbdda7cb00775f291fd8119a9208466fc15c9170",
-  "imageBytes": 2936831
+  "image": "a517849cf0955404f6c981766d1ed094296542878c5075477fd535fb7970d6e9",
+  "chartIndex": "4412816c3b7ccb950b240dbdb96e90c04988a9c773387db81482ae48bb6f6c3a",
+  "imageBytes": 3314186
 }

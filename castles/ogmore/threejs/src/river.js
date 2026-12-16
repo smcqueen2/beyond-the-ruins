@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {breeze} from './breeze.js'
 import {driftMap} from './drift.js'
 import {Water} from 'three/addons/objects/Water.js'
 import {scene,tex,Frame,surface,pi,plan} from './model.js'
@@ -82,6 +83,7 @@ function waveField(){
 export function river(sun){
  const water=new Water(new T.PlaneGeometry(1500,1500),{textureWidth:1280,textureHeight:720,waterNormals:waveField(),sunDirection:sun,waterColor:0x355148,sunColor:0xffedd2,fog:true})
  const m=water.material
+ Object.assign(m.uniforms,breeze)
  m.uniforms.hydro={value:tex.banks}
  m.uniforms.gravel={value:tex['stony_dirt_path-Diffuse']}
  m.uniforms.driftMap={value:typeof document==='undefined'?null:driftMap()}
@@ -92,7 +94,8 @@ export function river(sun){
  if(start<0||end<0)throw Error('Water shader changed')
  m.fragmentShader=`uniform sampler2D hydro,gravel,driftMap;
  uniform vec4 blocks[41];
- uniform float flowSpeed;
+ uniform float flowSpeed,clock,strength;
+ uniform vec2 heading;
  `+m.fragmentShader.slice(0,start)+`
  vec2 p=vec2(worldPosition.x,-worldPosition.z);
  vec3 eyeRay=normalize(eye-worldPosition.xyz);
@@ -170,6 +173,10 @@ export function river(sun){
  float train=sin(lead*11.+2.8*sin(thread*2.71)+2.*flotsam.b);
  slope+=downstream*(train*(.012+.042*flotsam.b)+.022*(ribbons.b-.3))*
    (.26+.74*nearDetail)*energy*(1.-.68*clamp(quiet,0.,1.));
+ float gustPhase=1.42*clock+.041*p.x-.23*p.y;
+ float squall=.82+.23*sin(gustPhase)+.12*sin(2.14*gustPhase+.32*p.x);
+ slope+=strength*heading*(.007+.013*squall)*sin(32.*dot(p,heading)-clock*7.4+chop.y*3.)*
+    (1.-smoothstep(4.,25.,rangeM))*energy;
  vec3 N=normalize(vec3(slope.x,1.,-slope.y));
  float ndv=clamp(dot(eyeRay,N),0.,1.);
  float fresnel=.057+.943*pow(1.-ndv,5.);

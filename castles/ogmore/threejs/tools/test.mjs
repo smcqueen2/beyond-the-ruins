@@ -27,7 +27,7 @@ await launch(async({page:p,open,take,get})=>{
  }
  for(let preset of ['1','2','3']){
   await $('#illum').selectOption(preset)
-  assert.equal(await p.evaluate(()=>lab.current()),0)
+  assert.equal(await p.evaluate(()=>lab.current()),1)
  }
  await $('#illum').selectOption('0')
  assert.equal(await p.evaluate(()=>lab.current()),1)
@@ -52,7 +52,7 @@ await launch(async({page:p,open,take,get})=>{
  assert.notEqual(digest(await get()),fullHall)
  await $('#probe').uncheck()
  await p.keyboard.press('Escape')
- for(const [part,index] of [['house',9],['flags',7],['lodging',19],['yard',4],['wash',15]]){
+ for(const [part,index] of [['house',9],['flags',7],['smoke',37],['lodging',19],['yard',4],['wash',15]]){
   await $('#viewpoint').selectOption(String(index))
   await p.waitForTimeout(340)
   await $('#layers summary').click()
@@ -61,14 +61,25 @@ await launch(async({page:p,open,take,get})=>{
   await box.uncheck()
   await p.waitForTimeout(380)
   assert.notEqual(digest(await get()),before,part)
-  assert.equal(await p.evaluate(()=>lab.current()),['flags','wash'].includes(part)?1:0)
+  assert.equal(await p.evaluate(()=>lab.current()),['flags','wash','smoke'].includes(part)?1:0)
   await $('#restore').click()
   await p.waitForTimeout(380)
   assert.equal(await p.evaluate(()=>lab.current()),1)
   assert.equal(digest(await get()),before,part)
   await $('#layers summary').click()
  }
- report.detailToggles=5
+ report.detailToggles=6
+ await take(47,0,0)
+ assert.equal(await $('#time').getAttribute('max'),'143')
+ await input('#time',95)
+ const hold=digest(await get())
+ await take(47,0,95)
+ assert.equal(hold,digest(await get()))
+ await $('#raw').check()
+ assert.notEqual(hold,digest(await get()))
+ await $('#raw').uncheck()
+ assert.equal(hold,digest(await get()))
+ report.daylightReplay=true
  report.gliding=true
  await take(43,0,0)
  assert.equal(await $('#time').getAttribute('max'),'359')
@@ -130,7 +141,7 @@ await launch(async({page:p,open,take,get})=>{
  await p.emulateMedia({reducedMotion:'reduce'})
  if(process.argv.includes('--wait')){
   const t=Date.now()
-  while(!(await fs.readFile('work/encode.log','utf8').catch(()=>'' )).includes('Verified 360 unique frames')){
+  while(!(await fs.readFile('work/encode.log','utf8').catch(()=>'' )).includes('Verified 144 unique frames')){
    if(Date.now()-t>210000)throw Error('Film is not ready')
    await p.waitForTimeout(1200)
   }
@@ -160,20 +171,29 @@ await launch(async({page:p,open,take,get})=>{
    }
    await checkWidth()
   }
+  await $('nav button').nth(4).click()
+  for(const lens of ['47','2','3'])for(const light of ['3','0','1','2']){
+   await $('#where').selectOption(lens)
+   await $('#sky').selectOption(light)
+   await decode()
+   assert.equal(await $('#after').getAttribute('src'),'review/light-'+lens+'-'+light+'.webp')
+   await checkWidth()
+  }
+  report.daylightViews=12
   await $('nav button').nth(3).click()
   await p.waitForFunction(()=>document.querySelector('video').currentTime>.15)
-  assert.equal(await $('video').evaluate(e=>e.duration),15)
-  await $('.strip button').nth(width===390?2:0).click()
+  assert.equal(await $('video').evaluate(e=>e.duration),6)
+  await $('.strip button').nth(width===390?0:5).click()
   await decode()
   await sharp(await p.screenshot({fullPage:true})).resize(width===390?390:900).jpeg({quality:90}).toFile('work/review-'+width+'.jpg')
  }
  report.comparisons=views.length*6
  await $('.action').click()
  await p.waitForSelector('body[data-ready]')
- assert.equal(await $('#name').innerText(),'By the Ewenny')
+ assert.equal(await $('#name').innerText(),'Ewenny breeze')
  await checkWidth()
  await $('#next').click()
- assert.equal(await $('#name').innerText(),'River bend')
+ assert.equal(await $('#name').innerText(),'Hearth')
  await $('#prev').click()
  await p.screenshot({path:'work/phone-3d.jpg',quality:90})
  await $('#layers summary').click()
@@ -182,11 +202,11 @@ await launch(async({page:p,open,take,get})=>{
  await $('#layers summary').click()
  await $('#studio').click()
  for(let i=0;i<10;i++){
-  await $('#shot').selectOption(String([44,35,33,36,34,45,46,10,2,41][i]))
+  await $('#shot').selectOption(String([47,48,49,50,51,52,2,3,0,33][i]))
   assert.equal(await $('#shot option:checked').textContent(),views[i].name)
  }
  await p.keyboard.press('Escape')
- assert.equal(await $('#name').innerText(),'By the Ewenny')
+ assert.equal(await $('#name').innerText(),'Ewenny breeze')
  report.mobile=true
  report.orbitAndCapture=true
 },{intelOnly:process.argv.includes('--intel')})

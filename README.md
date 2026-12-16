@@ -4,7 +4,7 @@ A collection of 3D reconstructions exploring how ruined castles might have looke
 
 ![Ogmore Castle seen from the Ewenny, with the keep, gate and bridge](castles/ogmore/review/Ogmore.jpg)
 
-## Ogmore Castle, Wales · around 1280
+## Ogmore Castle, Wales Â· around 1280
 
 *Into the Ward* starts just above the stepping stones on the River Ewenny. At 22 seconds the view cuts to the bridge, travels through the gate, then rises over the inner courtyard.
 
@@ -15,13 +15,13 @@ A collection of 3D reconstructions exploring how ruined castles might have looke
 
 To use the timeline controls and inspect individual frames, clone or download the repository, then open [Review.html](castles/ogmore/review/Review.html) locally. The film is silent. The reconstruction is interpretive and shows the exterior and courtyard.
 
-## Ogmore in Three.js · Phase 4
+## Ogmore in Three.js · Phase 5
 
-![The reconstructed keep reflected in the Ewenny above the crossing](castles/ogmore/threejs/review/ewenny-new.webp)
+![Ogmore Castle seen across the stepping stones on the Ewenny](castles/ogmore/threejs/review/breeze-new.webp)
 
-[Watch the 15-second river film](castles/ogmore/threejs/review/river.mp4) or [read the reconstruction notes](castles/ogmore/threejs/Phase-4.md). This independent browser scene shares the researched layout with the Blender project. It includes the revised river current, inward-facing palisade supports and a banner based on Patrick de Chaworth’s arms.
+Clone or extract the repository and open [Review.html](castles/ogmore/threejs/Review.html) locally. Compare ten matching views with Phase 4, switch between four lighting conditions or choose Explore in 3D to move around the castle. [Ogmore.html](castles/ogmore/threejs/Ogmore.html) also works as a single offline file in a WebGL 2 browser.
 
-After cloning or extracting the repository, open [Ogmore.html](castles/ogmore/threejs/Ogmore.html) locally in a WebGL 2 browser. Open [Review.html](castles/ogmore/threejs/Review.html) to compare ten matching camera views before and after the revision. Both run offline. [Three.js source, rebuild steps and credits](castles/ogmore/threejs/README.md)
+The browser scene shares the researched layout with the Blender project. The [six-second shot](castles/ogmore/threejs/review/breeze.mp4) holds the camera still to show the breeze over the keep and the current through the crossing. See the [lighting and motion tests](castles/ogmore/threejs/Phase-5.md) and [source, rebuild steps and credits](castles/ogmore/threejs/README.md).
 
 ## Project conventions
 

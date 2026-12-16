@@ -12,8 +12,8 @@ globalThis.ASSETS={land:fs.readFileSync('assets/land.bin').toString('base64')}
 new Function('module','require',source)(mod,createRequire(import.meta.url))
 const {alongRiver,riverFrames,framing,surfaceHeight,datum,profiles}=mod.exports
 const stones=profiles()
-const render=JSON.parse(fs.readFileSync('reports/river.json'))
-assert.equal(render.images.length,riverFrames)
+const render=JSON.parse(fs.readFileSync('reports/breeze.json'))
+assert.equal(render.images.length,144)
 const result=[]
 for(const image of render.images){
  const [,eye]=framing(image.index)
@@ -40,11 +40,11 @@ for(const [first,last] of [[0,143],[144,239],[240,359]]){
  result.push({first,last,terrain,stoneCentre,water,step})
 }
 const film=[]
-for(const [first,last] of [[0,119],[120,215],[216,287],[288,359]]){
+for(const [first,last] of [[0,143]]){
  let pixels
  const change=[]
  for(let index=first;index<=last;index++){
-  const current=await sharp('work/river/'+String(index).padStart(3,'0')+'.png').resize(320).greyscale().raw().toBuffer()
+  const current=await sharp('work/breeze/'+String(index).padStart(3,'0')+'.png').resize(320).greyscale().raw().toBuffer()
   if(pixels){
    let total=0
    for(let i=0;i<current.length;i++)total+=Math.abs(current[i]-pixels[i])

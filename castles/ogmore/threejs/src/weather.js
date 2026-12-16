@@ -1,3 +1,4 @@
+import {breeze,chimney,gust as movingAir} from './breeze.js'
 // Displace only the marked cloth ranges. The rest mesh, including all fixtures,
 // stays immutable. Surface normals and real-time shadow casters follow the folds.
 export function weather(scene,renderer,water){
@@ -28,13 +29,16 @@ export function weather(scene,renderer,water){
   }
   return line
  }
- let last=0
+ const smoke=chimney(scene)
+ let last=-1
  return seconds=>{
+  breeze.clock.value=seconds
+  smoke(seconds,water.material.uniforms.sunColor.value.r)
   if(seconds===last)return
   last=seconds
-  const gust=.86+.16*Math.sin(1.3*seconds)+.07*Math.sin(2.8*seconds)
+  const gust=movingAir(seconds,-5.61,-3.44)*breeze.strength.value
   const line=fly(seconds,gust)
-  const ramp=Math.min(1,seconds/.65)
+  const ramp=Math.min(1,seconds/.35)
   const weight=ramp*ramp*(3-2*ramp)
   for(const {g,pos,rest,panels} of cloth){
    pos.array.set(rest)

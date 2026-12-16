@@ -1,34 +1,30 @@
-# Ogmore Castle in its prime · Phase 4
+# Ogmore Castle in its prime · Phase 5
 
-[Compare the two versions](Review.html) · [Explore in 3D](Ogmore.html) · [Watch the 15-second film](review/river.mp4)
+[Compare the two versions](Review.html) · [Explore in 3D](Ogmore.html) · [Watch the six-second film](review/breeze.mp4)
 
-Unzip first and keep the review folder beside Review.html. Choose **Compare** to drag between the original and revised Phase 4 from ten identical viewpoints. The [viewer](Ogmore.html) also works as a single offline file in a WebGL 2 browser.
+Extract the ZIP first. Keep the `review` directory beside `Review.html`. The 3D viewer is also a single offline file. Open `Ogmore.html` in a WebGL 2 browser. No server or installation is needed to watch or explore.
 
-## Repository snapshot
+## Light over the Ewenny
 
-Open the HTML files locally after downloading or cloning the repository. No web server or package installation is required for viewing. The source, lighting maps, review media and reports are included here. The [file checksums](SHA256SUMS) cover this directory. Run `node tools/check-snapshot.mjs` here before making changes.
+Start with the [river](Ogmore.html#breeze). Watch the banner on the keep, the smoke rising behind the parapet and the water breaking around the stones. The wind travels north while the river continues downstream towards the front of the castle. [Scrub the same six seconds](Ogmore.html#stillness) to inspect individual frames.
 
-For the [rebuild steps](Phase-4.md), work in this directory. Node.js 22 and npm 10 were used for the snapshot. Rebuilding may change file hashes. The earlier build is represented by the ten original stills and comparison reports. Only the optional commands with `--old` require a separate copy of its viewer.
+In the gallery choose **Compare** and drag the divider across any of ten matched views. The left side shows the approved Phase 4 Current scene. The right side shows Phase 5. Choose [Daylight](Review.html#daylight) for four lighting conditions from the crossing, gatehouse or inner ward.
 
-## Phase 4 revision
+[Hearth](Ogmore.html#hearth) · [Market awning](Ogmore.html#market) · [Delivery](Ogmore.html#cart) · [Trestles](Ogmore.html#trestles) · [Across the reeds](Ogmore.html#reeds)
 
-[Watch the flow](Ogmore.html#flow) · [Inside the palisade](Ogmore.html#inside) · [Outside](Ogmore.html#outside) · [Chaworth banner](Ogmore.html#flags)
+## Explore
 
-The new short film keeps the camera still so the direction of the moving water is easier to see. The earlier camera path is also available in the viewer.
+Drag to orbit, use the wheel to zoom and choose a location from the view menu. The river opens in motion unless the browser requests reduced motion. **Motion** starts playback and **Pause** restores the full-resolution still. H hides the controls and Escape leaves **Capture**. Orbit can pass through walls. The MP4 plays at a fixed pace on slower machines.
 
-## Follow the crossing
+Use **Afternoon** to cycle through morning, high sun, overcast and back to afternoon. **B · Baked** uses the offline lighting for all four conditions. **A · Original** uses the earlier live lighting and **C · Lifted** brightens the shadows. In **Details** try the film colour, softer shadows and light in the passage separately. Hiding the yard furnishings, upper lodging or outer building switches to live lighting to clear obsolete shadows. Choose **Restore all** to reinstate the complete scene.
 
-[By the Ewenny](Ogmore.html#ewenny) · [Close to the stones](Ogmore.html#wakes) · [Castle bank](Ogmore.html#landing) · [River bend](Ogmore.html#bend) · [Play or scrub the moving camera](Ogmore.html#current)
+[Watch the current](Ogmore.html#flow) · [Follow the river](Ogmore.html#current) · [Inside the palisade](Ogmore.html#inside) · [Chaworth banner](Ogmore.html#flags) · [Keep pass](Ogmore.html#glide) · [Gate walk](Ogmore.html#walk) · [Arch](Ogmore.html#threshold)
 
-Drag to orbit, use the wheel to zoom, and choose a location from the view menu. The opening view starts the river and banner automatically unless reduced motion is requested. **Motion** starts playback manually. **Pause** returns to a full-resolution still. Use H to hide the controls and Escape to leave Capture. Orbit can pass through buildings. The MP4 is the smoothest way to judge the movement on slower hardware.
+## Source and checks
 
-## Return to the castle
+The package includes the editable scene, prepared lighting, comparison media and test reports. From this directory run `node tools/check-snapshot.mjs` before editing or rebuilding. The [checksums](SHA256SUMS) describe the supplied files. Rebuilding can change them.
 
-[Keep windows](Ogmore.html#keep) · [Lodging](Ogmore.html#lodging) · [Keep pass](Ogmore.html#glide) · [Gate walk](Ogmore.html#walk) · [Arch](Ogmore.html#threshold)
-
-Open **Details** to change the limewash or hide the Chaworth banner, upper lodging, outer house and yard furnishings. Changes to buildings or furniture switch to live light to clear their shadows. Restore all returns to the afternoon bake. A shows the original lighting, B includes the afternoon bake and C lifts the shadows. Other times of day use A. Capture includes the fixed cameras, grey materials and a probe that moves through the passage to the hall.
-
-[Production notes](Phase-4.md) · [Cinematic plan](Cinematic-plan.md) · [Three.js licence](THREE-LICENSE.txt)
+[Production notes and rebuild steps](Phase-5.md) · [Cinematic plan](Cinematic-plan.md) · [Three.js licence](THREE-LICENSE.txt)
 
 ## What carries over
 

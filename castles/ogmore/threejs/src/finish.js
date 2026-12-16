@@ -2,18 +2,40 @@ import {pass} from './hybrid.js'
 import * as T from 'three'
 // Depth-based obscurance. Use the nearer slope to avoid outlining the silhouette.
 // Everything is lit in linear space. Apply the camera response only at the end.
-export function finish(renderer,scene,camera){
+export function finish(renderer,scene,camera,sun){
+ const grade={value:1},mist={value:1},shadow={value:null},beam={value:1}
  const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
  const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),size=new T.Vector2()
  const m=new T.ShaderMaterial({
-  uniforms:{technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
+  uniforms:{grade,mist,shadow,beam,fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 v;
   uniform int technique;
   uniform sampler2D image,depth;
   uniform vec2 res;
-  uniform mat4 projectionInv;
+  uniform mat4 projectionInv,fromView,toSun;
+  uniform float grade,mist,beam;
+  uniform sampler2D shadow;
+  #include <packing>
+  float passage(vec3 p){
+   vec3 eye=fromView[3].xyz;
+   vec3 gate=vec3(-2.7,10.73,6.95);
+   vec3 ray=mat3(fromView)*normalize(p);
+   float t=dot(gate-eye,ray);
+   float lo=max(t-5.,0.),hi=min(t+5.,length(p));
+   if(hi<=lo||distance(eye+ray*t,gate)>5.||distance(eye,gate)>39.)return 0.;
+   float sum=0.;
+   for(int j=0;j<14;j++){
+    vec3 q=eye+ray*mix(lo,hi,(float(j)+.5)/14.);
+    vec3 d=q-gate;
+    float r=length(vec3(dot(d.xz,vec2(.602,.799))*.82,d.y*.51,dot(d.xz,vec2(.799,-.602))*.24));
+    vec3 uv=(toSun*vec4(q,1.)).xyz;
+    float z=unpackRGBAToDepth(texture2D(shadow,uv.xy));
+    sum+=smoothstep(-.0002,.0002,z-uv.z)*(1.-smoothstep(.46,1.51,r));
+   }
+   return sum*(hi-lo)*.00109*(1.-smoothstep(22.,39.,distance(eye,gate)));
+  }
   vec3 pointAt(vec2 q){
     vec4 a=projectionInv*vec4(q*2.-1.,texture2D(depth,q).x*2.-1.,1.);
     return a.xyz/a.w;
@@ -48,24 +70,31 @@ export function finish(renderer,scene,camera){
    }
    if(p.z > -140. && (technique==0||coverage<.5))rgb*=mix(occlusion(p,seed),1.,smoothstep(72.,140.,-p.z));
    vec2 xy=(v-.5);
-   rgb*=1.06-.61*dot(xy,xy);
+   if(mist>.5&&beam>0.)rgb+=vec3(1.,.87,.63)*beam*passage(p);
+   if(grade>.5)rgb*=1.075-.64*dot(xy,xy);
    gl_FragColor=vec4(rgb,1.);
    #include <tonemapping_fragment>
    vec3 col=gl_FragColor.rgb;
-   col=mix(vec3(dot(col,vec3(.24,.66,.1))),col,.97);
+   if(grade>.5){
+   float y=dot(col,vec3(.22,.69,.09));
+   col=mix(vec3(y),col,.945);
+   col*=mix(vec3(.97,1.,1.032),vec3(1.046,1.009,.96),smoothstep(.025,.59,y));
    col+=vec3(.002,.005,.011)*(1.-smoothstep(.0,.2,col.g));
+   }
    gl_FragColor.rgb=col;
    #include <colorspace_fragment>
    gl_FragColor.rgb+=(seed-.5)*.013;
   }`
  })
  post.add(new T.Mesh(new T.PlaneGeometry(2,2),m))
- return ()=>{
+ const draw=()=>{
   renderer.getDrawingBufferSize(size)
   rt.setSize(size.x,size.y)
   renderer.setRenderTarget(rt)
   renderer.render(scene,camera)
+  shadow.value=sun.shadow.map?.texture||null;beam.value=sun.intensity/4.14
   renderer.setRenderTarget(null)
   renderer.render(post,ortho)
  }
+ return Object.assign(draw,{grade,mist})
 }

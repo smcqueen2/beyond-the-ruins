@@ -1,132 +1,62 @@
 [
   {
-    "key": "flow",
-    "draws": 94,
-    "triangles": 2909279,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
+    "key": "breeze",
+    "draws": 192,
+    "triangles": 3149735,
+    "allocatedTextures": 25
   },
   {
-    "key": "wakes",
-    "draws": 96,
-    "triangles": 2686836,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
+    "key": "hearth",
+    "draws": 68,
+    "triangles": 2649598,
+    "allocatedTextures": 25
   },
   {
-    "key": "ewenny",
-    "draws": 137,
-    "triangles": 2734422,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
+    "key": "market",
+    "draws": 60,
+    "triangles": 2664276,
+    "allocatedTextures": 25
   },
   {
-    "key": "landing",
-    "draws": 81,
-    "triangles": 2689822,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
+    "key": "cart",
+    "draws": 71,
+    "triangles": 2637248,
+    "allocatedTextures": 25
   },
   {
-    "key": "bend",
-    "draws": 138,
-    "triangles": 2734434,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
+    "key": "trestles",
+    "draws": 68,
+    "triangles": 2680846,
+    "allocatedTextures": 25
   },
   {
-    "key": "inside",
-    "draws": 35,
-    "triangles": 2509910,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
-  },
-  {
-    "key": "outside",
-    "draws": 117,
-    "triangles": 2701446,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
-  },
-  {
-    "key": "flags",
-    "draws": 43,
-    "triangles": 2552304,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
+    "key": "reeds",
+    "draws": 131,
+    "triangles": 2731078,
+    "allocatedTextures": 25
   },
   {
     "key": "entrance",
-    "draws": 101,
-    "triangles": 2680070,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
+    "draws": 99,
+    "triangles": 2678476,
+    "allocatedTextures": 25
   },
   {
-    "key": "slopes",
-    "draws": 125,
-    "triangles": 2727058,
-    "allocatedTextures": 23,
-    "habitat": {
-      "shrubs": 193,
-      "trees": 84,
-      "grass": 14766,
-      "rushes": 3388,
-      "shingle": 3697
-    }
+    "key": "inner",
+    "draws": 102,
+    "triangles": 2711840,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "stronghold",
+    "draws": 120,
+    "triangles": 2723726,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "ewenny",
+    "draws": 132,
+    "triangles": 2731090,
+    "allocatedTextures": 25
   }
 ]

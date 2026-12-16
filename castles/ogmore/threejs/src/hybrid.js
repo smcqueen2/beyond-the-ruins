@@ -2,15 +2,21 @@ import * as T from 'three'
 import {collect,V} from './model.js'
 export const pass={value:0}
 let atlas=null,settings=null,problem='',chosen=1,lighting=0
-let variant=false
+const bounced={value:null},skyGain={value:1},sunGain={value:1}
+const suns=[]
+let variant=false,updateProbe=()=>{}
 export function setVariant(value){variant=value;switchPass()}
 export function current(){return pass.value}
 export function switchPass(value=chosen,sun=lighting){
  chosen=value;lighting=sun
- pass.value=atlas&&!variant&&sun===0?chosen:0
+ pass.value=atlas&&!variant?chosen:0
+ bounced.value=suns[sun]||suns[0]
+ skyGain.value=[1,1.03,1.12,1.48][sun]
+ sunGain.value=sun===3?0:1
+ updateProbe()
  for(const el of document.querySelectorAll('.gi')){
-  el.value=pass.value;el.disabled=!atlas||variant||sun!==0
-  el.options[0].textContent=problem?'Original · no map':variant?'Live · details':sun?'Original · preset':'A · Original'
+  el.value=pass.value;el.disabled=!atlas||variant
+  el.options[0].textContent=problem?'Original · no map':variant?'Live · details':'A · Original'
  }
  return pass.value
 }
@@ -23,6 +29,13 @@ export async function loadBake(){
   if(t.image.width!==settings.w||t.image.height!==settings.h)throw Error('Incomplete map')
   t.flipY=false;t.colorSpace=T.NoColorSpace;t.generateMipmaps=false
   t.magFilter=t.minFilter=T.LinearFilter
+  for(const item of settings.solar){
+   const map=await new T.TextureLoader().loadAsync(item)
+   if(map.image.width!==settings.w/2||map.image.height!==settings.h/2)throw Error('Bad solar dimensions')
+   map.flipY=false;map.colorSpace=T.NoColorSpace;map.generateMipmaps=false
+   map.magFilter=map.minFilter=T.LinearFilter
+   suns.push(map)
+  }
   atlas=t
   collect((id,zone,m,p,c,b)=>{
    const uv=settings.coords[id]
@@ -39,9 +52,10 @@ function decorate(material,probe=null){
   s.uniforms.technique=pass
   if(!probe){
    s.uniforms.energyMap={value:atlas}
+   Object.assign(s.uniforms,{bounced,skyGain,sunGain})
    s.vertexShader='attribute vec2 bakeUV; varying vec2 vBake;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBake=bakeUV;')
   }else s.uniforms.coeff={value:probe}
-  const head=probe?'uniform vec3 coeff[6];':'uniform sampler2D energyMap; varying vec2 vBake;'
+  const head=probe?'uniform vec3 coeff[6];':'uniform float skyGain,sunGain; uniform sampler2D energyMap,bounced; varying vec2 vBake;'
   const value=probe?`
     vec3 axisN=inverseTransformDirection(normal,viewMatrix);
     vec3 energy=(axisN.x>0.?coeff[0]:coeff[1])*axisN.x*axisN.x+
@@ -51,12 +65,13 @@ function decorate(material,probe=null){
   `:`
     bool mapped=technique>0 && vBake.x>0.0;
     vec3 encoded=texture2D(energyMap,vBake).rgb;
-    vec3 energy=encoded*encoded;
+    vec3 solar=texture2D(bounced,vBake).rgb;
+    vec3 energy=encoded*encoded*skyGain+solar*solar*sunGain;
   `
   // DIFFUSE without COLOR returns irradiance divided by pi for a white Lambertian.
   // Replace the hemisphere term before Three.js evaluates its diffuse BRDF.
   s.fragmentShader='uniform int technique; '+head+'\n'+s.fragmentShader
-   .replace('#include <lights_fragment_end>',value+'\nif(mapped){\n  float level=dot(energy,vec3(.2126,.7152,.0722));\n  float fill=technique==3?1.+.9*(1.-smoothstep(.07,.38,level)):1.;\n  irradiance=PI*energy*fill;\n}\n#include <lights_fragment_end>')
+   .replace('#include <lights_fragment_end>',value+'\nif(mapped){\n  float level=dot(energy,vec3(.2126,.7152,.0722));\n  float fill=1.+(technique==3?1.42:.85)*(1.-smoothstep(.025,.27,level));\n  vec3 yardPoint=cameraPosition-vViewPosition*mat3(viewMatrix);\n  float linen=(1.-smoothstep(.42,1.,length((yardPoint-vec3(-.64,9.22,-19.24))/vec3(4.83,2.52,3.72))));\n  irradiance=PI*(energy*fill+vec3(.19,.13,.076)*linen*(1.-smoothstep(.18,.43,level)));\n}\n#include <lights_fragment_end>')
    .replace('#include <dithering_fragment>',`#include <dithering_fragment>
     if(mapped){
       if(technique==2)gl_FragColor.rgb=energy;
@@ -80,12 +95,17 @@ export function probeBall(scene){
  ball.visible=false;ball.receiveShadow=true
  if(atlas)decorate(mat,coeff)
  scene.add(ball)
- return (fraction=null)=>{
+ let fraction=null
+ updateProbe=()=>{
   ball.visible=fraction!==null&&!!atlas
   if(!ball.visible)return
   const last=settings.positions.length-1
   const t=Math.max(0,Math.min(1,fraction))*last,i=Math.min(last-1,Math.floor(t))
   ball.position.copy(V(...settings.positions[i])).lerp(V(...settings.positions[i+1]),t-i)
-  for(let k=0;k<6;k++)coeff[k].fromArray(settings.probes[i][k]).lerp(new T.Vector3(...settings.probes[i+1][k]),t-i)
+  const sample=(j,k)=>new T.Vector3(...settings.probes[j][k]).multiplyScalar(skyGain.value)
+   .addScaledVector(new T.Vector3(...settings.solarProbes[lighting%3][j][k]),sunGain.value)
+  for(let k=0;k<6;k++)coeff[k].copy(sample(i,k)).lerp(sample(i+1,k),t-i)
+ }
+ return value=>{fraction=value;updateProbe()
  }
 }

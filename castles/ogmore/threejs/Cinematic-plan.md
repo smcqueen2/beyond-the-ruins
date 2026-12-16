@@ -4,7 +4,7 @@
 
 **Agreed direction.** Calculate indirect light offline with a path tracer. Save the results with the scene and let Three.js draw the direct sunlight, shadows, reflections and movement in real time. The same scene will serve the interactive browser experience and the higher-quality film.
 
-The Phase 4 revision is ready for review. [Compare the river and landscape](Review.html) from ten matching viewpoints or [watch the film](review/river.mp4). The [production notes](Phase-4.md) record the current tests and evidence for the banner. GPU comparisons remain deferred.
+Phase 5 is ready for review. [Compare ten fixed views](Review.html), [switch the daylight](Review.html#daylight) or [watch the six-second film](review/breeze.mp4). The [production notes](Phase-5.md) include the lighting tests and the decision on temporal smoothing. GPU comparisons remain deferred.
 
 **Aim.** Make a viewer feel the distance across the Ewenny, the weight of the gatehouse and the change from the open valley to the enclosed ward. Keep Ogmore in its prime around 1280, with the researched layout, independent art direction and offline viewer. Use [Afterlight](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) as the benchmark for browser realism. Use the Blender film for matched camera comparisons. Afterlight's assets, abandoned setting and camera style stay out of this reconstruction.
 
@@ -82,7 +82,7 @@ At each phase keep the last accepted build, show matched before and after images
 
 **Review** — deliver a low crossing shot and a high overview. Reflections must track camera movement. Look for floating vegetation, shimmering leaves, repeated stone shapes and sudden detail changes.
 
-### 5. Unify daylight, atmosphere and signs of life
+### 5. Unify daylight, atmosphere and signs of life · built
 
 - Align sky brightness and sun direction. Test the same frame in diffuse daylight and a break in the clouds. Improve bounced light under the awning and gate. Control distant contrast with height-dependent haze.
 - Extend the approved bake to the other sun positions. Compare separate preset maps with a shared sky contribution and smaller sun-dependent maps. Check the shadowed face of the keep in each preset. Retain fixed exposure for comparisons.
@@ -122,6 +122,6 @@ Use measured camera paths, restrained acceleration and a level horizon. Check cl
 
 ## Next review
 
-Start with the fixed view of the flow, then inspect both sides of the palisade and the banner. Use the moving camera to check the reflected keep. Check the wakes, wet edges, both landings and the path around the outer enclosure. From above, compare the immediate banks and the valley. Keep the corrected bridge approach, wing walls and crossing alignment fixed.
+Watch the [fixed river view](review/breeze.mp4) at normal speed. Does the eye stay on the keep while the water, trees and smoke move? Switch between afternoon and overcast at the same exposure in [Daylight](Review.html#daylight). Compare the texture inside the [gate](Ogmore.html#threshold) with the pottery beneath the [awning](Ogmore.html#market).
 
-Phase 5 will bring daylight, atmosphere and wind together. Keep the current independent of the wind, retain the afternoon comparison and test a locked six-second shot before introducing further activity.
+Phase 6 starts with a first-person route and a low-resolution edit of the five shots above. Keep the approved crossing, bridge and enclosure fixed. Review the pace and the move into shade before allocating time to a full-quality film.

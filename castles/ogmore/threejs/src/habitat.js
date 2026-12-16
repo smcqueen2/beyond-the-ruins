@@ -1,3 +1,4 @@
+import {animatePlants} from './breeze.js'
 import * as T from 'three'
 import {V,pi,scene,tex,clamp,Frame,surface,plan} from './model.js'
 let seed=0
@@ -44,6 +45,7 @@ function brush(){
 }
 function forest(h,track,stats){
  const bark=new Batch(),leaves=new Batch(),shoots=new Batch()
+ const flecks=[],crowns=[]
  // Tapering branch tube with a joint sunk into its parent.
  function limb(a,b,r,q,light){
   const d=b.clone().sub(a).normalize()
@@ -109,6 +111,8 @@ function forest(h,track,stats){
     spray(tip,size*R(.121,.22)*(shrub?1.38:near?1:1.13),tint(color,light),near&&!shrub)
    }
   }
+  for(const [batch,weights] of [[leaves,crowns],[shoots,flecks]])
+   for(let i=weights.length;i<batch.vertices.length/3;i++)weights.push(Math.min(.158,Math.max(0,(batch.vertices[i*3+1]-z)*.018)))
  }
  // A few trees frame the water without obscuring the line to the keep.
  for(const [x,y,n,d,s] of [[-69,41,4,6,8],[-63,60,5,9,9],[-24,65,3,6,8],[-90,13,5,8,9],[-33,3,2,3,5.5],[-21,13,2,3,4.8],[-8,33,2,2,5],[29,30,5,9,10],[51,10,6,12,11],[39,-39,6,12,10],[2,-68,6,11,13],[-70,-58,5,8,9],[-98,-39,6,8,11],[-60,95,7,13,11],[10,92,8,13,13],[83,44,7,11,13],[-108,50,7,13,11]]){
@@ -122,12 +126,12 @@ function forest(h,track,stats){
   #include <normal_fragment_begin>
   normal=normalize(normal*.52+mat3(viewMatrix)*vec3((vMapUv.x-.5)*.8,1.,(vMapUv.y-.5)*.84));
  `)}
- leaves.draw('Branch sprays',leafMat)
- shoots.draw('Outer leaves',lambert({}),false)
+ animatePlants(leaves.draw('Branch sprays',leafMat),crowns)
+ animatePlants(shoots.draw('Outer leaves',lambert({}),false),flecks)
  bark.draw('Branching trees',lambert({map:tex['medieval_wood-Diffuse']}))
 }
 function grass(h,track,stats){
- const blades=new Batch(),seeds=new Batch()
+ const blades=new Batch(),seeds=new Batch(),bladeFlex=[],seedFlex=[]
  const fill=(x,y,tall=false)=>{
   const z=h(x,y),line=Math.abs(.948*(x+37.53)+.317*(y-12.88))
   if(z<4.368||track(x,y)>.24||Math.hypot(x-4,y-8)<23||line<1.33&&y>3&&y<54)return
@@ -147,6 +151,7 @@ function grass(h,track,stats){
    blades.pt(px+.24*bend*u+w*.7*v,py+.24*bend*v-w*.7*u,h0+.04+.63*L,mid)
    blades.pt(px+.24*bend*u-w*.7*v,py+.24*bend*v+w*.7*u,h0+.04+.63*L,mid)
    blades.pt(px+bend*u-.12*L,py+bend*v,h0+.04+L,tip)
+   bladeFlex.push(0,0,L*.074,L*.074,L*.216)
    blades.quad(n,n+1,n+2,n+3);blades.indices.push(n+3,n+2,n+4)
   }
   if(tall&&R()<.24){
@@ -155,6 +160,7 @@ function grass(h,track,stats){
    seeds.pt(x+r,y,z-.062,mid)
    seeds.pt(x+dx+r*.37,y,z+L,tip)
    seeds.pt(x+dx-r*.37,y,z+L,tip)
+   seedFlex.push(0,0,...Array(20).fill(L*.216))
    seeds.quad(n,n+1,n+2,n+3)
    const tone=R()>.32?[.33,.279,.111]:[.189,.10,.045]
    for(let j=0;j<6;j++){
@@ -188,7 +194,7 @@ function grass(h,track,stats){
    #include <normal_fragment_begin>
    normal=normalize(normal*.48+mat3(viewMatrix)*vec3(0.,1.,.08));
   `)}
-  batch.draw(name,m,false)
+  animatePlants(batch.draw(name,m,false),batch===blades?bladeFlex:seedFlex)
  }
 }
 function gravel(h,track,stats){

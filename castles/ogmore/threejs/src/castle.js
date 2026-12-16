@@ -210,6 +210,7 @@ function bailey(){
   stall.box(m,a+.2,-1.44,10.32,.399,.04,.24)
  }
  stall.box(oak,0,-.99,8.31,3.78,.77,.93)
+ provisions(stall)
 }
 export function castle(){palette();zone('keep');tower(banner,pennant,arrow);zone('curtain');curtain();zone('gate');gate();zone('hall');bailey();yard();option();zone('')}
 
@@ -244,10 +245,11 @@ function yard(){
  }
  c.box(oak,0,0,z+.61,.2,2,.2)
  c.box(oak,0,0,z+.718,1.87,1.35,.12)
+ logs(c,z+.775,7,3)
  // Family of small lathed pots and woven baskets, on the counter and floor.
  let clay=surface('white_plaster_rough_01',.68,0xce8150)
  for(let j=0;j<19;j++){
-  const t=j<10?axis(plan.hall)[0].sub(-7.41+j*.34,-7.56):new Frame(R(7.55,9.96),R(19.5,20.39))
+  const t=j<10?axis(plan.hall)[0].sub(-7.35+j*.333,-7.57):new Frame(8.55+((j-10)%3)*.68,18.89+Math.floor((j-10)/3)*.66)
   let h=j<10?8.78:height(t.x,t.y),r=R(.094,.151)*(j<10?1:1.9),steps=[.63,1,.94,.55,.56],m=j%3?clay:trim
   for(let k=0;k<12;k++){
    let pt=(i,b)=>[Math.cos(i*pi/6)*steps[b]*r,Math.sin(i*pi/6)*steps[b]*r,h+b*r*.51]
@@ -255,4 +257,43 @@ function yard(){
    t.face(shadow,[pt(k,4),pt(k+1,4),[0,0,h+r*2]])
   }
  }
+}
+// Supplies for the hearth. The cut ends sit flush with the bark.
+function logs(f,z,count,rows){
+ for(let j=0;j<rows;j++)for(let i=0;i<count-j;i++){
+  const x=(i-(count-j-1)*.5)*.172,h=z+.081+.148*j,y=.06*Math.sin(3*i+j*7)
+  const r=.085+.004*Math.cos(4*i+j)
+  const pt=(k,b)=>[x+r*Math.cos(k*pi/4),y+b,h+r*Math.sin(k*pi/4)]
+  const l=.52+.056*Math.sin(i*1.56+j)
+  for(let k=0;k<8;k++){
+   f.face(dark,[pt(k,-l),pt(k,l),pt(k+1,l),pt(k+1,-l)],.61+.25*Math.sin(i+4*k))
+   for(let s of [-1,1])f.face(oak,[pt(k,s*l),pt(k+1,s*l),[x,y+s*l,h]],1.34)
+  }
+ }
+}
+function provisions(stall){
+ const t=stall.sub(2.96,.45)
+ logs(t,height(t.x,t.y)-.02,9,5)
+ // Open osier baskets with alternating courses and arched handles.
+ function basket(f,r,h){
+  const z=height(f.x,f.y)-.028
+  const pt=(i,j)=>{
+   const a=pi*i/12,l=r*(.63+.37*Math.sin(j*.19))+.006*Math.cos(pi*(j+i))
+   return [l*Math.cos(a),l*Math.sin(a),z+h*j/10]
+  }
+  for(let i=0;i<24;i++){
+   for(let j=0;j<10;j++)f.face(oak,[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],.87+.23*Math.cos(i*pi+j*pi))
+   f.beam(pt(i,10),pt(i+1,10),.032,oak)
+   f.face(dark,[pt(i,0),pt(i+1,0),[0,0,z]])
+   if(i%2===0)f.beam(pt(i,0),pt(i,10),.014,dark)
+  }
+  const a=j=>[r*Math.cos(pi*j/16),0,z+h-.015+.84*r*Math.sin(pi*j/16)]
+  for(let i=0;i<16;i++)f.beam(a(i),a(i+1),.026,oak)
+ }
+ for(const [x,y,r] of [[-2.5,-.5,.37],[-2.75,.29,.3],[2.5,-1.1,.33],[3.21,-1.36,.28]])basket(stall.sub(x,y,x),r,r*1.21)
+ // A wooden mallet and a folded length of cloth on the near trestle.
+ const f=new Frame(4.48,13.52,.3).sub(.45,0,-.09),z=height(f.x,f.y)+.877
+ f.beam([-.95,-.29,z+.031],[-.48,.17,z+.055],.053,oak)
+ f.beam([-.581,.238,z+.074],[-.39,.042,z+.074],.146,dark)
+ for(let i=0;i<4;i++)f.box(wool,.72,-.004+i*.011,z+.014+i*.027,.69,.66,.028,.65)
 }

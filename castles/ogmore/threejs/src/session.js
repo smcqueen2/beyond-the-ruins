@@ -1,3 +1,4 @@
+import days from './day-views.json'
 import waters from './river-views.json'
 import details from './detail.json'
 import siteViews from './site-views.json'
@@ -18,7 +19,7 @@ const extraViews=[
  ['Oak and iron',[-2.76,-8.25,10.57],[-4.12,-6.46,10.5],53],
  ['Vault',[-4.47,-8.30,10.76],[-2.26,-6.83,12.33],67],
  ['Bridge detail',[-10.12,-12.66,10.6],[-7.76,-11.84,9.61],58],
- ['Passage walk',null,null,62],...siteViews,...details,...waters.slice(0,10),waters.at(-1),...waters.slice(10,-1)
+ ['Passage walk',null,null,62],...siteViews,...details,...waters.slice(0,10),waters.at(-1),...waters.slice(10,-1),...days
 ]
 export const walkIndex=17,walkFrames=192
 export function walk(frame){
@@ -29,8 +30,8 @@ export function walk(frame){
  return ['Passage walk',[x,y,z],[x+7*Math.cos(b),y+7*Math.sin(b),z+.71+.47*Math.sin(u*1.8*Math.PI)],62]
 }
 export const glideIndex=32,glideFrames=120,riverIndex=43,riverFrames=360
-const hasPlayback=i=>i===walkIndex||i===glideIndex||i===riverIndex
-const frames=i=>i===walkIndex?walkFrames:i===glideIndex?glideFrames:i===riverIndex?riverFrames:rig.motion.count
+const hasPlayback=i=>i===walkIndex||i===glideIndex||i===riverIndex||i===47
+const frames=i=>i===walkIndex?walkFrames:i===glideIndex?glideFrames:i===riverIndex?riverFrames:i===47?144:rig.motion.count
 export function glide(frame){
  const u=frame/(glideFrames-1),s=.61*u+.39*u*u*(3-2*u)
  const a=37*Math.PI/180,c=Math.cos(a),b=Math.sin(a)
@@ -98,7 +99,7 @@ export function studio({renderer,camera,control,lightAt,render,water,scene,close
   if(obj.material)for(const v of Object.values(obj.material))if(v?.isTexture)textures.add(v)
  })
  textures.add(water.material.uniforms.normalSampler.value)
- textures.add(scene.background)
+ if(scene.background)textures.add(scene.background)
  const maps=[...textures].map(t=>[t.image?.width,t.image?.height]).filter(([w,h])=>w&&h)
  const label=()=>({habitat:scene.userData.habitat,gpu,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,allocatedTextures:renderer.info.memory.textures,sourceMaps:maps,canvas:[canvas.width,canvas.height]})
  function sync(){
@@ -110,7 +111,7 @@ export function studio({renderer,camera,control,lightAt,render,water,scene,close
  const startup={...label(),elapsedMs:performance.now(),setupMs:readyAt}
  function take(index=6,light=0,frame=0,size=null,environmentTime=0){
   if(!Number.isInteger(index)||index<0||index>6+extraViews.length||!rig.lights[light]||
-     !Number.isInteger(frame)||frame<0||frame>=frames(index)||(![6,walkIndex,glideIndex,riverIndex].includes(index)&&frame!==0))throw RangeError('Invalid shot')
+     !Number.isInteger(frame)||frame<0||frame>=frames(index)||(![6,walkIndex,glideIndex,riverIndex,47].includes(index)&&frame!==0))throw RangeError('Invalid shot')
   if(job&&state.index!==index)stop()
   $('#play').hidden=!hasPlayback(index)
   const fixed=index===6?rig.match.size:rig.referenceSize
@@ -121,7 +122,7 @@ export function studio({renderer,camera,control,lightAt,render,water,scene,close
   if(!state||state.light!==light)lightAt(light)
   state={index,title,position,target,fov,aspect:w/h,light,lighting:rig.lights[light],frame,seconds:frame/rig.motion.fps,exposure:rig.exposure}
   // The river sequence advances in fixed steps. Other comparisons start at rest.
-  pose(index===riverIndex?frame/24:environmentTime)
+  pose(index===riverIndex||index===47?frame/24:environmentTime)
   if(renderer.getPixelRatio()!==1)renderer.setPixelRatio(1)
   if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false)
   canvas.style.width='min(100vw,'+(100*w/h)+'vh)';canvas.style.height='auto'
@@ -137,8 +138,8 @@ export function studio({renderer,camera,control,lightAt,render,water,scene,close
   camera.lookAt(control.target)
   $('#shot').value=index;$('#illum').value=light;$('#time').value=frame
   $('#time').max=frames(index)-1;$('#time').value=frame
-  $('#time').disabled=![6,walkIndex,glideIndex,riverIndex].includes(index)
-  $('#tc').textContent=[6,walkIndex,glideIndex,riverIndex].includes(index)?'Frame '+frame+' / '+$('#time').max:w+' × '+h
+  $('#time').disabled=![6,walkIndex,glideIndex,riverIndex,47].includes(index)
+  $('#tc').textContent=[6,walkIndex,glideIndex,riverIndex,47].includes(index)?'Frame '+frame+' / '+$('#time').max:w+' × '+h
   render()
   return {...state,...label()}
  }

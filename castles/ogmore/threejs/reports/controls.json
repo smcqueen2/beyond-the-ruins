@@ -1,7 +1,8 @@
 {
   "referenceMatch": true,
   "presets": 4,
-  "detailToggles": 5,
+  "detailToggles": 6,
+  "daylightReplay": true,
   "gliding": true,
   "riverScrubAndReplay": true,
   "hallProbe": true,
@@ -9,6 +10,7 @@
   "riverAnimation": true,
   "missingBake": true,
   "motionPreferences": true,
+  "daylightViews": 12,
   "comparisons": 60,
   "mobile": true,
   "orbitAndCapture": true

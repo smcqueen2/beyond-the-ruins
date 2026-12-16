@@ -1,0 +1,31 @@
+{
+  "shared": 5700306,
+  "separate": 17720911,
+  "modes": [
+    {
+      "name": "Afternoon",
+      "bytes": 4783945,
+      "minProbe": 0.04366141066666666,
+      "maxProbe": 0.22057843833333332
+    },
+    {
+      "name": "Morning",
+      "bytes": 4808184,
+      "minProbe": 0.06685016778666665,
+      "maxProbe": 0.21019814851333332
+    },
+    {
+      "name": "High sun",
+      "bytes": 4811206,
+      "minProbe": 0.06289390014666667,
+      "maxProbe": 0.23539370978666666
+    },
+    {
+      "name": "Overcast",
+      "bytes": 3317576,
+      "minProbe": 0.056734917919999996,
+      "maxProbe": 0.23410420614666663
+    }
+  ],
+  "savingPercent": 67.83288398660768
+}

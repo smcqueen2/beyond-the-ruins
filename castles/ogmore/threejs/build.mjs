@@ -10,7 +10,13 @@ if(!process.argv.includes('--no-bake')){
   for(let [f,expected] of Object.entries(m.sources))if(hash(await fs.readFile(f))!==expected)throw Error('Changed source '+f)
   let map=await fs.readFile('bake/energy.png'),index=await fs.readFile('bake/charts.json')
   if(hash(map)!==m.image||hash(index)!==m.chartIndex)throw Error('Bad lighting digest')
-  extra='window.GATE_LIGHT='+JSON.stringify({...JSON.parse(index),image:'data:image/png;base64,'+map.toString('base64')})+';'
+  const solar=[]
+  for(const {file,hash:digest} of m.maps.slice(1)){
+   const bytes=await fs.readFile('bake/'+file+'.png')
+   if(hash(bytes)!==digest)throw Error('Bad solar digest')
+   solar.push('data:image/png;base64,'+bytes.toString('base64'))
+  }
+  extra='window.GATE_LIGHT='+JSON.stringify({...JSON.parse(index),solar,image:'data:image/png;base64,'+map.toString('base64')})+';'
  }catch(e){console.warn('Using the original lighting:',e.message)}
 }
 const field=JSON.parse(await fs.readFile('bake/banks.json'))

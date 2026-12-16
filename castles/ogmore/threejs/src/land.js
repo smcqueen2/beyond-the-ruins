@@ -171,6 +171,17 @@ function ground(){
    float trail=abs(dot(p-vec2(-30.,-43.),normalize(vec2(.8575,-.5145)))+.13*sin(.48*p.y));
    float rut=(1.-smoothstep(.058,.21,abs(trail-.792)))*smoothstep(-46.,-41.,p.y)*(1.-smoothstep(-21.,-17.,p.y));
    soil*=1.-rut*(.19+.24*tuft);
+   // Paired compressed tracks centred on the cart axle, and wear between
+   // the trestles and the awning. Break up their edges with local gravel.
+   vec2 axle=p-vec2(9.3,9.31);
+   float along=dot(axle,vec2(.6294,-.7771));
+   float trackAcross=dot(axle,vec2(.7771,.6294))+.035*sin(along*2.1)+.034*min(0.,along)*min(0.,along);
+   float wheel=(1.-smoothstep(.022,.11+.07*tuft,abs(abs(trackAcross)-.87)))*
+       smoothstep(-6.1,-2.7,along)*(1.-smoothstep(1.,3.9,along));
+   float walked=(1.-smoothstep(.35,1.31,abs(p.y-16.2-.28*sin(p.x*.72))))*
+       smoothstep(-5.,-1.,p.x)*(1.-smoothstep(7.,11.,p.x));
+   soil*=1.-(.5+.36*tuft)*wheel-.18*walked*broken;
+   blend=max(blend,max(wheel,walked*(.57+broken)));
    vec3 earth=mix(grass,soil,blend)*mix(vec3(.31,.34,.33),vec3(1.),damp);
    diffuseColor.rgb=earth*relief*texture2D(contact,vMapUv*(3.7*7./1024.)+.5).r;
     `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('texture2D( normalMap, vNormalMapUv )','mix(texture2D(normalMap,vNormalMapUv),texture2D(pathN,vMapUv*1.33),blend)'))

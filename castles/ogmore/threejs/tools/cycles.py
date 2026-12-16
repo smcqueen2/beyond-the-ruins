@@ -33,6 +33,7 @@ for id,zone,m,vertices,tone in data['polygons']:
  if zone=='wings':size=.33
  if zone=='hall':size=.59 if c.y<26 else .34
  if zone in ('lodging','kitchen'):size=.38
+ if zone=='yard':size=.72
  if zone=='outer':size=.26
  if not size or max(q.z for q in pts)<7.5 or id in ids:
   context.append(f);continue
@@ -47,7 +48,7 @@ for id,zone,m,vertices,tone in data['polygons']:
  if zone not in ('gate','bridge') and (min(dims)<.078 or dims[0]*dims[1]<.035):
   context.append(f);continue
  ids.add(id)
- bounds=[max(3,math.ceil(k*density*size)) for k in dims]
+ bounds=[max(4,2*math.ceil(k*density*size/2)) for k in dims]
  uv=[[(q[j]-lo[j])/dims[j] for j in [0,1]] for q in xy]
  target.append((bounds,id,vertices,m,uv,zone))
 # A small, separately traced probe strip. Directions are world axes.
@@ -79,9 +80,11 @@ for (w,h),id,verts,m,uv,zone in sorted(target,key=lambda item:(item[-1],-item[0]
  (probe if zone=='probe' else receivers).append(entry)
  x+=w+8;row=max(row,h+8)
 height=math.ceil((y+row)/32)*32
-for i in range(72*72):
- if i%72==71 or i>=71*72:continue
- for tri in [(i,i+1,i+72),(i+1,i+73,i+72)]:context.append(([data['grid'][j] for j in tri],22))
+stride=math.isqrt(len(data['grid']))
+assert stride*stride==len(data['grid'])
+for i in range(stride*(stride-1)):
+ if i%stride==stride-1:continue
+ for tri in [(i,i+1,i+stride),(i+1,i+stride+1,i+stride)]:context.append(([data['grid'][j] for j in tri],22))
 print('Atlas',width,height,len(receivers),len(context),Counter(e[-1] for e in target),flush=True)
 image=b.data.images.new('Energy',width,height,alpha=True,float_buffer=True)
 image.colorspace_settings.name='Non-Color'
@@ -115,21 +118,28 @@ world=s.world=b.data.worlds.new('Sky');world.use_nodes=True
 world.node_tree.nodes.get('Background').inputs[0].default_value=(*sky,1)
 light=b.data.lights.new('Afternoon sun','SUN')
 sun=b.data.objects.new('Sun',light);s.collection.objects.link(sun)
-_,direction,rgb,power,*_=rig['lights'][0]
-sun.rotation_euler=(-Vector(direction)).to_track_quat('-Z','Y').to_euler()
-light.color=[(((rgb>>i&255)/255+.055)/1.055)**2.4 for i in [16,8,0]]
+# Shared diffuse sky at full density. Each sun adds indirect light only.
+# All chart origins and widths are even, so half-scale texels never straddle charts.
 light.angle=.009
-# Direct sky alone, then diffuse indirect from sun and sky. Exclude COLOR and direct sunlight.
-for kind in ['DIRECT','INDIRECT']:
- light.energy=0 if kind=='DIRECT' else power
+def bake(kind,key,w,h):
  b.context.view_layer.update()
- res=b.ops.object.bake(type='DIFFUSE',pass_filter={kind},margin=3,margin_type='EXTEND',use_clear=True)
+ res=b.ops.object.bake(type='DIFFUSE',pass_filter={kind},margin=2,margin_type='EXTEND',use_clear=True)
  assert 'FINISHED' in res
- pixels=np.empty(width*height*4,dtype='f')
+ pixels=np.empty(w*h*4,dtype='f')
  image.pixels.foreach_get(pixels)
- pixels.reshape(height,width,4)[:,:,:3].copy().tofile(path/(kind+'.f32'))
- print('Pass',kind,round(time.perf_counter()-started,2),np.percentile(pixels[::4],[50,90,99,100]),flush=True)
-meta=dict(positions=[list(q) for q in positions],bands=bands,width=width,height=height,rects=rects,charts=charts,sky=sky,sun=rig['lights'][0],colors=colors,
+ pixels.reshape(h,w,4)[:,:,:3].copy().tofile(path/(key+'.f32'))
+ print('Pass',key,round(time.perf_counter()-started,2),np.percentile(pixels[::4],[50,90,99,100]),flush=True)
+light.energy=0
+for kind in ['DIRECT','INDIRECT']:bake(kind,kind,width,height)
+world.node_tree.nodes.get('Background').inputs[1].default_value=0
+image.scale(width//2,height//2)
+s.cycles.samples=max(24,samples)
+for i,(_,direction,rgb,power,*_) in enumerate(rig['lights'][:3]):
+ sun.rotation_euler=(-Vector(direction)).to_track_quat('-Z','Y').to_euler()
+ light.color=[(((rgb>>k&255)/255+.055)/1.055)**2.4 for k in [16,8,0]]
+ light.energy=power
+ bake('INDIRECT','sun'+str(i),width//2,height//2)
+meta=dict(positions=[list(q) for q in positions],bands=bands,width=width,height=height,rects=rects,charts=charts,sky=sky,sun=rig['lights'][0],lights=rig['lights'],colors=colors,
  density=density,samples=samples,bounces=bounces,seconds=round(time.perf_counter()-started,2),device='CPU, three threads',version=b.app.version_string,
  scene=digest('work/scene.json'),script=digest(__file__))
 (path/'meta.json').write_text(json.dumps(meta))

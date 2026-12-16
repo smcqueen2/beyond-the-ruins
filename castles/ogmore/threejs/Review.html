@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ogmore Castle · The current at Ogmore</title>
+<title>Ogmore Castle · Light over the Ewenny</title>
 <style>
 :root{color-scheme:dark;--paper:#f5edde;--gold:#edd09c;--muted:#a9b4ad;--line:#36443f}
 *{box-sizing:border-box}
@@ -52,27 +52,36 @@ summary{cursor:pointer;color:var(--paper)}
 @media(max-width:940px){.strip{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:620px){.strip{grid-template-columns:repeat(3,1fr)}.toolbar{align-items:start;flex-direction:column}nav{gap:5px}nav button{padding:7px 9px}.toolbar strong{font-size:21px}.strip img{height:52px}}
 </style>
-</head><body>
-<header><div><small>Ogmore Castle &nbsp; / &nbsp; c. 1280 &nbsp; / &nbsp; Phase 4 update</small><h1>The current at Ogmore</h1></div>
-<a class="action" href="Ogmore.html#flow">Explore in 3D ↗</a></header>
+<style>
+#conditions{margin:0 0 14px;padding:11px;background:#192622;border:1px solid var(--line);border-radius:10px}
+#conditions:not([hidden]){display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#conditions select{color:var(--paper);font:inherit;background:#263831;border:1px solid #58635c;border-radius:7px;padding:7px}
+#conditions strong{font-size:13px;font-weight:400;color:var(--gold);margin-left:auto}
+@media(max-width:640px){nav{gap:3px}nav button{font-size:12px;padding:7px 6px}#conditions{font-size:12px}#conditions strong{display:none}}
+</style></head><body>
+<header><div><small>Ogmore Castle &nbsp; / &nbsp; c. 1280 &nbsp; / &nbsp; Phase 5</small><h1>Light over the Ewenny</h1></div>
+<a class="action" href="Ogmore.html#breeze">Explore in 3D ↗</a></header>
 <main>
 <div class="toolbar"><strong id="title"></strong>
-<nav aria-label="Compare versions"><button>Original</button><button>Compare</button><button>Revised</button><button>▶ River film</button></nav></div>
+<nav aria-label="Compare versions"><button>Phase 4</button><button>Compare</button><button>Phase 5</button><button>▶ Film</button><button>Daylight</button></nav></div>
+<div id="conditions" hidden>
+<select id="where" aria-label="Daylight view"><option value="47">Ewenny</option><option value="2">Gatehouse</option><option value="3">Inner ward</option></select>
+<select id="sky" aria-label="Light"><option value="0">Afternoon</option><option value="1">Morning</option><option value="2">High sun</option><option value="3">Overcast</option></select>
+<strong>Same lens and exposure</strong></div>
 <div id="stage"><img id="after" alt=""><img id="before" alt=""><div id="divider"></div>
 <input id="slider" type="range" min="0" max="100" value="50" step=".1" aria-label="Comparison divider">
-<span id="left">Original</span><span id="right">Revised</span></div>
-<div id="film" hidden><video src="review/river.mp4" controls loop muted playsinline preload="metadata" aria-label="The current through the crossing and the Chaworth banner"></video></div>
+<span id="left">Phase 4</span><span id="right">Phase 5</span></div>
+<div id="film" hidden><video src="review/breeze.mp4" controls loop muted playsinline preload="metadata" aria-label="Six seconds at the crossing"></video></div>
 <div class="notes"><span id="caption" aria-live="polite"></span><a id="link">Full size ↗</a></div>
 <div class="strip" aria-label="Camera views"></div>
-<aside>Play the film to follow the current from right to left in the first shot. Choose Compare and move the divider to see the original and revised Phase 4 views.</aside>
-<details><summary>Whose banner is this?</summary>
-<p>Patrick de Chaworth held Ogmore around 1280. His entry in the Camden Roll records his arms. This reconstruction uses red and white bars with black martlets, the small heraldic birds. Their arrangement on cloth and the use of a banner on this particular day are interpretations.</p>
-<p>The original wall hangings have been removed. You can also hide the single banner in Details. The <a href="https://casgliadywerin.cymru/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf">Ogmore guide</a> describes a timber palisade joining the stone walls. It does not specify where the braces stood.</p>
-<p><a href="https://searcharchives.bl.uk/catalog/040-004066384">Camden Roll, no. 149</a> · <a href="https://armorial.dk/ordinary/families20.pdf#page=1728">Chaworth heraldry</a></p></details>
-<footer><a href="Ogmore.html#flow">Current in 3D</a><a href="Ogmore.html#current">Moving camera</a><a href="Ogmore.html#flags">Banner in 3D</a><a href="review/river.mp4">Film</a><a href="Phase-4.md">Production notes</a></footer>
+<aside>Choose Compare and drag the divider between Phase 4 and Phase 5. Daylight holds the camera steady while you change the light. The six-second film holds the view across the crossing.</aside>
+<details><summary>What moves with the wind?</summary>
+<p>The banner, chimney smoke, foliage and the smallest ripples respond to the same wind blowing north. The river carries foam downstream independently. Select Motion in the viewer to start or pause the scene.</p>
+<p>The afternoon sun, morning sun and high sun have separate maps for bounced light. An overcast sky illuminates the fourth view. The arrangement of supplies in the ward and the lit hearth are interpretations of a working household.</p></details>
+<footer><a href="Ogmore.html#stillness">Scrub the six-second shot</a><a href="Ogmore.html#hearth">See the banner</a><a href="Ogmore.html#walk">Enter the ward</a><a href="review/breeze.mp4">Film</a><a href="Phase-5.md">Production notes</a></footer>
 </main>
 <script>
-const views=[["flow", "Along the current", "Follow the pale flecks from the right, through the gaps and out to the left."], ["wakes", "Stone wakes", "Water runs towards the camera. Look for a slower patch behind each stone."], ["ewenny", "By the Ewenny", "Watch the reflection of the keep break up as ripples travel past."], ["landing", "Castle bank", "The landing and the spacing of the treads are unchanged."], ["bend", "River bend", "Trace the route from behind the keep round the bend towards the outer ward."], ["inside", "Yard side", "The rails, uprights and diagonal braces now face into the outer ward."], ["outside", "Outside the fence", "Compare the timber faces below the small outer building."], ["flags", "Chaworth banner", "One banner carries the arms attributed to Patrick de Chaworth around 1280."], ["entrance", "The bridge", "The two speculative decorative hangings have been removed from the gate."], ["slopes", "Outer slopes", "From the slopes you can see the revised enclosure and a single banner above the keep."]]
+const views=[["breeze", "Ewenny breeze", "Watch the smoke drift over the keep and the reflections move below the stones."], ["hearth", "Hearth", "The folds of the banner and the thin plume respond to the same passing gusts."], ["market", "Market awning", "Look beneath the cloth for pottery, woven baskets and a stack of split wood."], ["cart", "Delivery", "The cart now carries firewood. Follow its wheel marks across the yard."], ["trestles", "Trestles", "A mallet and folded cloth lie on the trestle beside the benches."], ["reeds", "Across the reeds", "Compare the silhouette of the trees and the depth of the hills beyond the reeds."], ["entrance", "The bridge", "The gate passage picks up reflected light from the open ends."], ["inner", "Inner ward", "Look at the shaded walls of the keep and the transition into the gateway."], ["stronghold", "The stronghold", "The rising ground and distant haze give the keep a different backdrop."], ["ewenny", "By the Ewenny", "The stepping stones, banks and palisade keep the alignment of the previous version."]]
 const $=s=>document.querySelector(s),buttons=Array.from(document.querySelectorAll('nav button'))
 let active=0,mode=2
 function split(){
@@ -80,9 +89,9 @@ function split(){
  $('main').style.setProperty('--split',pct+'%')
  $('#slider').hidden=$('#divider').hidden=mode!==1
  $('#left').hidden=pct<16
- $('#right').hidden=pct>84
- $('#link').href=mode===3?'review/river.mp4':$(mode===0?'#before':'#after').src
- $('#link').textContent=mode===1?'Revised ↗':mode===3?'Film ↗':'Full size ↗'
+ $('#right').hidden=pct>84||mode===4
+ $('#link').href=mode===3?'review/breeze.mp4':$(mode===0?'#before':'#after').src
+ $('#link').textContent=mode===1?'Phase 5 ↗':mode===3?'Film ↗':'Full size ↗'
  buttons.forEach((e,i)=>e.setAttribute('aria-pressed',i===mode))
 }
 function show(i){
@@ -90,29 +99,39 @@ function show(i){
  active=i
  $('#after').src='review/'+key+'-new.webp'
  $('#before').src='review/'+key+'-old.webp'
- $('#after').alt=label+' · Revised'
- $('#before').alt=label+' · Original'
- $('.action').href=film?'Ogmore.html#flow':'Ogmore.html#'+key
- $('#caption').textContent=film?'Watch the current pass the stones, then look across to the keep and its banner.':note
- $('#title').textContent=film?'Water and cloth':label
+ $('#after').alt=label+' · Phase 5'
+ $('#before').alt=label+' · Phase 4'
+ $('.action').href=film?'Ogmore.html#breeze':'Ogmore.html#'+key
+ $('#caption').textContent=film?'Six seconds at 24 fps. Follow the smoke above the keep and the water below.':note
+ $('#title').textContent=film?'A breeze at the crossing':label
+ $('#conditions').hidden=mode!==4
+ if(mode===4){
+   const lens=$('#where').value,light=$('#sky').value
+   const label=$('#where').selectedOptions[0].textContent+' · '+$('#sky').selectedOptions[0].textContent
+   $('#after').src='review/light-'+lens+'-'+light+'.webp'
+   $('#after').alt=$('#title').textContent=label
+   $('#caption').textContent='Compare the shadowed stonework and the hills. Both camera position and exposure remain fixed for each view.'
+   $('.action').href='Ogmore.html#'+({47:'breeze',2:'entrance',3:'inner'})[lens]
+ }
  $('#stage').hidden=film
  $('#film').hidden=!film
  if(film)$('video').play().catch(()=>{})
  else $('video').pause()
- Array.from($('.strip').children).forEach((el,j)=>el.setAttribute('aria-pressed',!film&&i===j))
+ Array.from($('.strip').children).forEach((el,j)=>el.setAttribute('aria-pressed',mode<3&&i===j))
  split()
 }
 views.forEach(([key,label],i)=>{
  const el=document.createElement('button')
  el.innerHTML='<img alt="" src="review/'+key+'-new.webp"><span>'+label+'</span>'
- el.onclick=()=>{if(mode===3)mode=2;history.replaceState(null,'','#'+key);show(i)}
+ el.onclick=()=>{if(mode>=3)mode=2;history.replaceState(null,'','#'+key);show(i)}
  $('.strip').append(el)
 })
-buttons.forEach((b,i)=>b.onclick=()=>{mode=i;history.replaceState(null,'','#'+(mode===3?'current':views[active][0]));show(active)})
+buttons.forEach((b,i)=>b.onclick=()=>{mode=i;history.replaceState(null,'','#'+(mode===3?'film':mode===4?'daylight':views[active][0]));show(active)})
 $('#slider').oninput=split
+$('#where').onchange=$('#sky').onchange=()=>show(active)
 function follow(){
  const i=views.findIndex(v=>'#'+v[0]===location.hash)
- mode=location.hash==='#current'?3:2
+ mode=location.hash==='#film'?3:location.hash==='#daylight'?4:2
  show(i<0?0:i)
 }
 window.onhashchange=follow

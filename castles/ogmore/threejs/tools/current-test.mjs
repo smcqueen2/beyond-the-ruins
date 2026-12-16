@@ -5,7 +5,7 @@ import sharp from 'sharp'
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const preview=process.argv.includes('--preview'), old=process.argv.includes('--old')
-const initial=old?'../Ogmore-Three-Phase4/Ogmore.html':preview?'work/missing.html':'Ogmore.html'
+const initial=old?'../Ogmore-Three-Phase4-Current/Ogmore.html':preview?'work/missing.html':'Ogmore.html'
 const report=[]
 await launch(async({page,take,get})=>{
  const frame=async t=>{

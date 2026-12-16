@@ -117,6 +117,16 @@ export function surfaces(scene,tex){
    flag.emissiveMap=flag.map;flag.emissive.setScalar(.085)
    return
   }
+  if(id===10 && o.userData.option==='yard'){
+   // Muted flax on the trestles and canopy. Keep the heraldic cloth independent.
+   o.material=m.clone()
+   o.material.color.setHex(0xf7ebd0)
+   o.material.emissive.setHex(0x493623)
+   o.material.map=tex['white_plaster_rough_01-Diffuse']
+   o.material.roughness=.97
+   o.material.surfaceId=id
+   return
+  }
   if([2,3,4,16].includes(id))orient(o.geometry,id)
   if(done.has(m))return
   done.add(m)
