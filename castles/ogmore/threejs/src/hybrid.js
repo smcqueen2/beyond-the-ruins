@@ -71,7 +71,7 @@ function decorate(material,probe=null){
   // DIFFUSE without COLOR returns irradiance divided by pi for a white Lambertian.
   // Replace the hemisphere term before Three.js evaluates its diffuse BRDF.
   s.fragmentShader='uniform int technique; '+head+'\n'+s.fragmentShader
-   .replace('#include <lights_fragment_end>',value+'\nif(mapped){\n  float level=dot(energy,vec3(.2126,.7152,.0722));\n  float fill=1.+(technique==3?1.42:.85)*(1.-smoothstep(.025,.27,level));\n  vec3 yardPoint=cameraPosition-vViewPosition*mat3(viewMatrix);\n  float linen=(1.-smoothstep(.42,1.,length((yardPoint-vec3(-.64,9.22,-19.24))/vec3(4.83,2.52,3.72))));\n  irradiance=PI*(energy*fill+vec3(.19,.13,.076)*linen*(1.-smoothstep(.18,.43,level)));\n}\n#include <lights_fragment_end>')
+   .replace('#include <lights_fragment_end>',value+'\nif(mapped){\n  float level=dot(energy,vec3(.2126,.7152,.0722));\n  float fill=1.+(technique==3?1.68:1.01)*(1.-smoothstep(.025,.27,level));\n  vec3 yardPoint=cameraPosition-vViewPosition*mat3(viewMatrix);\n  float linen=(1.-smoothstep(.42,1.,length((yardPoint-vec3(-.64,9.22,-19.24))/vec3(4.83,2.52,3.72))));\n  vec3 normalWorld=normal*mat3(viewMatrix);\n  vec3 flatWorld=nonPerturbedNormal*mat3(viewMatrix);\n  float tilt=clamp(normalWorld.y-flatWorld.y,-.65,.65);\n  float skyResponse=1.+tilt*.59;\n  irradiance=PI*(energy*fill*skyResponse+vec3(.29,.208,.126)*linen*(1.-smoothstep(.18,.43,level)));\n}\n#include <lights_fragment_end>')
    .replace('#include <dithering_fragment>',`#include <dithering_fragment>
     if(mapped){
       if(technique==2)gl_FragColor.rgb=energy;

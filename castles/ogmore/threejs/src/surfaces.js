@@ -44,20 +44,25 @@ function timber(m){
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
    vec3 grainA=texture2D(map,oakUV(vMapUv)).rgb;
    vec3 grainB=texture2D(map,oakUV(vMapUv+vec2(.20,.213))).rgb;
-   diffuseColor.rgb*=mix(grainA,grainB,.37)*vec3(.92,.99,1.09);
+   vec3 oak=mix(grainA,grainB,.28);
+   float fibre=texture2D(map,oakUV(vMapUv*vec2(2.65,.43)+.317)).g;
+   float silver=smoothstep(.18,.56,fibre+grainB.g*.48);
+   oak=mix(oak,vec3(dot(oak,vec3(.32,.6,.08)))*vec3(1.16,1.13,1.05),.21+.47*silver);
+   diffuseColor.rgb*=oak*(.93+.59*fibre)*vec3(1.05,1.06,1.07);
   `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replaceAll('vNormalMapUv','oakUV(vNormalMapUv)'))
  }
 }
 export const washStrength={value:1}
 function wall(m,tex){
- m.normalScale.setScalar(.92)
+ m.normalScale.setScalar(1.09)
  m.customProgramCacheKey=()=> 'washedRubble'
  m.onBeforeCompile=s=>{
+  s.uniforms.reliefMap={value:tex['relief-nor_gl']}
   s.uniforms.washStrength=washStrength
   s.uniforms.limeMap={value:tex['white_plaster_rough_01-Diffuse']}
   s.uniforms.grainMap={value:tex['rock_pitted_mossy-Diffuse']}
   s.vertexShader='varying vec3 masonryPoint;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmasonryPoint=position;')
-  s.fragmentShader='varying vec3 masonryPoint;uniform float washStrength;uniform sampler2D limeMap,grainMap;\n'+s.fragmentShader
+  s.fragmentShader='varying vec3 masonryPoint;uniform float washStrength;uniform sampler2D limeMap,grainMap,reliefMap;\n'+s.fragmentShader
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
    vec3 P=masonryPoint;
    vec2 p=vec2(.82*P.x+.59*P.z,P.y-.071*P.x+.098*P.z);
@@ -70,29 +75,66 @@ function wall(m,tex){
    float edge=min(abs(P.y-17.48),abs(P.y-13.37));
    float drip=(1.-smoothstep(.08,1.52,edge))*(.17+.76*run);
    // Soft-edged changes of coursing break up the repeated fieldstone scan.
-   float areaMix=smoothstep(.18,.36,salt*.79+.22*rough);
-   vec3 wallA=texture2D(map,vMapUv).rgb;
-   vec3 wallB=texture2D(map,vMapUv*vec2(1.071,.954)+vec2(.406,.173)).rgb;
+   float areaMix=smoothstep(.199,.292,salt*.79+.22*rough);
+   vec2 stoneUV=vMapUv,patched=stoneUV*vec2(1.071,.954)+vec2(.406,.173);
+   vec3 relief=mix(texture2D(reliefMap,stoneUV).rgb,texture2D(reliefMap,patched).rgb,areaMix);
+   // A 30 mm height range across a 2.98 m scan. Bound the tangent offset
+   // at glancing angles and blend it away as the stone reaches its mip tail.
+   vec3 N=normalize(vNormal)*(gl_FrontFacing?1.:-1.);
+   vec3 sight=normalize(vViewPosition)*getTangentFrame(-vViewPosition,N,vMapUv);
+   vec2 ray=(1.-smoothstep(7.,28.,length(vViewPosition)))*.0102*sight.xy/max(.43,abs(sight.z));
+   vec2 offset=ray*(relief.r-.46);
+   vec3 ledge=mix(texture2D(reliefMap,stoneUV+offset).rgb,texture2D(reliefMap,patched+offset).rgb,areaMix);
+   offset=ray*(.45*relief.r+.55*ledge.r-.46);
+   stoneUV+=offset; patched+=offset;
+   vec3 wallA=texture2D(map,stoneUV).rgb;
+   vec3 wallB=texture2D(map,patched).rgb;
    vec3 laid=mix(wallA,wallB,areaMix);
-   laid=mix(laid,vec3(dot(laid,vec3(.29,.56,.15))),.57);
+   laid=mix(laid,vec3(dot(laid,vec3(.29,.56,.15))),.46);
+   float seam=1.-smoothstep(.27,.89,ledge.g);
+   float flake=smoothstep(.36,.69,ledge.r);
+   vec3 tint=mix(vec3(.80,.91,1.04),vec3(1.06,.986,.89),smoothstep(.16,.51,stain+.26*salt));
+   laid*=tint*(.87+.24*flake+.26*(ledge.b-.5));
    vec3 plaster=texture2D(limeMap,q*.52).rgb;
    float wash=smoothstep(.16,.54,.39*rough+.42*stain+.37*salt-.08*run);
-   wash*=washStrength*.455*smoothstep(8.1,13.2,P.y+stain*2.1);
+   wash*=washStrength*.39*smoothstep(8.1,13.2,P.y+stain*2.1);
    vec3 chalk=vec3(.495,.445,.365)*(.61+.69*plaster.g);
    vec3 lime=mix(laid*vec3(1.15,1.23,1.28),chalk,clamp(wash,0.,.67));
    diffuseColor.rgb*=lime*clamp(.59+.79*stain+.6*rough,.61,1.33);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.46,.53,.398),base);
-   diffuseColor.rgb*=1.-.34*drip;
-  `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('texture2D( normalMap, vNormalMapUv )','mix(texture2D(normalMap,vNormalMapUv),texture2D(normalMap,vNormalMapUv*vec2(1.071,.954)+vec2(.406,.173)),areaMix)').replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-.61*wash);'))
+   float streak=smoothstep(.17,.48,run+.18*salt)*(1.-smoothstep(.02,2.05,edge));
+   diffuseColor.rgb*=1.-.33*drip-.17*streak;
+   diffuseColor.rgb*=mix(.55,1.085,ledge.g)*(1.-.135*seam);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.61,.76,.44),base*smoothstep(.23,.53,rough+.27*stain));
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=clamp(.84+.14*seam-.085*flake-.21*base+.12*rough,.44,.99);
+  `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('texture2D( normalMap, vNormalMapUv )','mix(texture2D(normalMap,stoneUV),texture2D(normalMap,patched),areaMix)').replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-.61*wash);'))
  }
 }
 export function surfaces(scene,tex){
  const done=new Set()
+ groundDetail(scene,tex)
  scene.traverse(o=>{
   const m=o.material,id=m?.surfaceId
   if(id===undefined)return
   // Blend adjacent normals on worn corners while retaining broad stone faces.
   if(m.name==='Ewenny stones'){
+   const baseStone=m.onBeforeCompile
+   m.customProgramCacheKey=()=> 'wet-crossing'
+   m.onBeforeCompile=(s,r)=>{
+    baseStone.call(m,s,r)
+    s.fragmentShader=s.fragmentShader.replace('vec3 chips=texture2D(map,vMapUv).rgb;',`
+      vec3 chips=texture2D(map,vMapUv).rgb;
+      vec3 fissure=texture2D(map,bankP.xz*.52+st*.73).rgb;
+      float wetEdge=1.-smoothstep(4.424,4.565,bankP.y-.075*fissure.r);
+      chips=mix(chips,fissure,.28);
+     `).replace('roughnessFactor=mix(.83,.235,waterline);',`
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.64,.62),wetEdge);
+      roughnessFactor=mix(.79,.195,max(waterline,.69*wetEdge));
+     `)
+   }
+   m.bumpScale=.009
    const {position,normal}=o.geometry.attributes,groups=new Map()
    for(let i=0;i<position.count;i++){
     const key=[position.getX(i),position.getY(i),position.getZ(i)].join('/')
@@ -117,11 +159,25 @@ export function surfaces(scene,tex){
    flag.emissiveMap=flag.map;flag.emissive.setScalar(.085)
    return
   }
-  if(id===10 && o.userData.option==='yard'){
+  if([9,10].includes(id) && o.userData.option==='yard'){
    // Muted flax on the trestles and canopy. Keep the heraldic cloth independent.
    o.material=m.clone()
-   o.material.color.setHex(0xf7ebd0)
-   o.material.emissive.setHex(0x493623)
+   o.material.color.setHex(id===10?0xf7ebd0:0xb83224)
+   o.material.emissive.setHex(id===10?0x493623:0x290905)
+   o.material.customProgramCacheKey=()=> 'canopy'
+   o.material.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
+     vec2 cloth=vec2(at.x+at.z*.21,at.y*.6-at.z);
+     vec2 weave=cloth*vec2(556.,690.);
+     float warp=sin(weave.x)*sin(weave.y);
+     float fold=sin(23.*cloth.x+.6*sin(5.*cloth.y)+.67*sin(16.*cloth.x));
+     float thread=1.-smoothstep(1.,3.15,length(fwidth(weave)));
+     diffuseColor.rgb*=1.+thread*.22*warp+.07*fold;
+     diffuseColor.rgb*=.84+.49*texture2D(map,cloth*vec2(1.36,.39)).r;
+    `)
+   }
    o.material.map=tex['white_plaster_rough_01-Diffuse']
    o.material.roughness=.97
    o.material.surfaceId=id
@@ -131,9 +187,65 @@ export function surfaces(scene,tex){
   if(done.has(m))return
   done.add(m)
   if(id===0)wall(m,tex)
-  if(id===2){m.normalScale.setScalar(.66);m.color.setHex(0x93a2ba)}
+  if(id===2){
+   m.normalScale.setScalar(.87);m.color.setHex(0xabbcd0)
+   m.customProgramCacheKey=()=> 'slates'
+   m.onBeforeCompile=s=>{
+    s.uniforms.patina={value:tex['rock_pitted_mossy-Diffuse']}
+    s.fragmentShader='uniform sampler2D patina;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     vec3 point=cameraPosition-vViewPosition*mat3(viewMatrix);
+     float grain=texture2D(patina,point.xz*.89).g;
+     float patinaLevel=texture2D(patina,point.xz*.146).r;
+     float edge=fract(vMapUv.y*30.);
+     float wet=1.-smoothstep(.23,.58,.67*patinaLevel+.44*grain+.055*edge);
+     float lichen=smoothstep(.80,.98,.61*patinaLevel+.73*grain)*smoothstep(.38,.69,grain);
+     diffuseColor.rgb*=mix(vec3(.91,.98,1.075),vec3(.54,.63,.74),wet);
+     diffuseColor.rgb*=.74+.26*smoothstep(.0,.115,edge);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.152,.087),lichen*.23);
+    `).replace('#include <roughnessmap_fragment>',`
+     #include <roughnessmap_fragment>
+     roughnessFactor=.78-.43*wet+.17*lichen;`)
+   }
+  }
   if([3,4,16].includes(id))timber(m)
   if(id===7){m.color.setHex(0xf0f1ef);m.bumpMap=m.map;m.bumpScale=.008}
   if(id===1)m.color.setHex(0xe6e5df)
+  if(id===21&&m.map){
+   m.roughness=.57
+   m.bumpMap=m.map;m.bumpScale=.002
+   m.customProgramCacheKey=()=> 'earthenware'
+   m.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     float kiln=(cameraPosition-vViewPosition*mat3(viewMatrix)).y;
+     diffuseColor.rgb*=vec3(1.23,1.09,.95)*(1.+.083*sin(kiln*349.));
+    `)
+   }
+  }
  })
+}
+
+// Preserve the surveyed terrain, UVs and bank light field. Blend a second
+// orientation into the path and expose gravel on steep cuts in the turf.
+function groundDetail(scene,images){
+ const m=scene.children.find(o=>o.material?.map===images['leafy_grass-Diffuse'])?.material
+ if(!m)return
+ const prior=m.onBeforeCompile
+ m.customProgramCacheKey=()=> 'ground-detail'
+ m.onBeforeCompile=(s,r)=>{
+  prior.call(m,s,r)
+  s.fragmentShader=s.fragmentShader.replace('vec3 earth=mix(grass,soil,blend)',`
+   float slope=1.-abs((normalize(vNormal)*mat3(viewMatrix)).y);
+   float scuff=smoothstep(.092,.32,slope+.09*(tuft-.33));
+   vec2 scatter=mat2(.61,-.79,.79,.61)*p;
+   vec3 grit=texture2D(road,scatter*.56).rgb;
+   float localCover=texture2D(map,scatter*vec2(.33,.24)).r;
+   float closeUp=1.-smoothstep(15.,59.,length(vViewPosition));
+   soil=mix(soil,grit*vec3(.91,.82,.73),closeUp*(.19+.34*tuft));
+   soil*=.82+.42*smoothstep(.11,.37,localCover+.37*broken);
+   grass*=mix(vec3(.68,.74,.82),vec3(1.17,1.08,.86),smoothstep(.06,.39,localCover+.22*tuft));
+   blend=max(blend,scuff*smoothstep(.15,.54,.69*broken+localCover+.12*tuft)*.86);
+   vec3 earth=mix(grass,soil,blend)`)
+ }
 }

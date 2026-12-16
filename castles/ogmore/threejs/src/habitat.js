@@ -46,6 +46,17 @@ function brush(){
 function forest(h,track,stats){
  const bark=new Batch(),leaves=new Batch(),shoots=new Batch()
  const flecks=[],crowns=[]
+ const shade=tex.contact.image.getContext('2d')
+ shade.save();shade.filter='none'
+ function rootShade(x,y,r){
+  if(Math.abs(x)+r>72||Math.abs(y)+r>72)return
+  const gradient=shade.createRadialGradient(x,y,0,x,y,r)
+  gradient.addColorStop(0,'rgba(0,0,0,.77)')
+  gradient.addColorStop(.21,'rgba(0,0,0,.38)')
+  gradient.addColorStop(.59,'rgba(0,0,0,.155)')
+  gradient.addColorStop(1,'rgba(0,0,0,0)')
+  shade.fillStyle=gradient;shade.fillRect(x-r,y-r,2*r,2*r)
+ }
  // Tapering branch tube with a joint sunk into its parent.
  function limb(a,b,r,q,light){
   const d=b.clone().sub(a).normalize()
@@ -54,9 +65,9 @@ function forest(h,track,stats){
   const count=r>.12?7:4,offset=R(0,1),k=bark.vertices.length/3
   for(let j=0;j<=count;j++){
    const t=j*tau/count,dir=u.clone().multiplyScalar(Math.cos(t)).addScaledVector(v,Math.sin(t))
-   const c=tint([.31,.27,.215],light*R(.77,1.15))
+   const c=tint([.36,.32,.26],light*R(.71,1.17))
    for(const [p,w,y] of [[a,r,0],[b,q,a.distanceTo(b)]]){
-    const pt=p.clone().addScaledVector(dir,w)
+    const pt=p.clone().addScaledVector(dir,w*(1.+.11*Math.cos(3*t+a.x)+.06*Math.sin(2*t+b.z)))
     bark.pt(pt.x,-pt.z,pt.y,c,offset+.16*j/count,y*.35)
    }
    if(j>0){const m=k+2*j;bark.quad(m-2,m,m+1,m-1)}
@@ -69,10 +80,13 @@ function forest(h,track,stats){
   for(let j=0;j<size;j++){
    const a=j*2.399+R(-.3,.3),l=R(.12,.68)*r,x=point.x+Math.cos(a)*l,y=-point.z+Math.sin(a)*l,z=point.y+R(-.28,.6)*r
    const u=Math.cos(a),v=Math.sin(a),bend=R(.17,1.15),w=R(.73,1.27)*r
-   const base=leaves.pt(x,y,z+.23*w,col,.5,.5)
+   const phase=Math.sin(x*3+z*4.56+y*.57)
+   const crown=tint(col,.79+.17*phase)
+   const base=leaves.pt(x,y,z+.21*w,crown,.5,.5)
    for(let k=0;k<6;k++){
     const b=tau*k/6,dx=Math.cos(b),dy=Math.sin(b)
-    leaves.pt(x+w*(dx*u-dy*v*Math.cos(bend)),y+w*(dx*v+dy*u*Math.cos(bend)),z+dy*w*Math.sin(bend),tint(col,.91+.19*dy),.5+.58*dx,.5+.58*dy)
+    const reach=w*(.9+.205*Math.sin(2*b+x+phase)+.11*Math.sin(b*3.+y))
+    leaves.pt(x+reach*(dx*u-dy*v*Math.cos(bend)),y+reach*(dx*v+dy*u*Math.cos(bend)),z+dy*reach*Math.sin(bend)+.11*w*Math.cos(3*b+phase),tint(col,1.03+.28*dy+.085*phase),.5+.58*dx,.5+.58*dy)
     leaves.indices.push(base,base+1+k,base+1+((k+1)%6))
    }
   }
@@ -95,7 +109,34 @@ function forest(h,track,stats){
   const crotch=V(x+lean*size,y+size*.05,z+size*(shrub?.037:.21+.068*Math.cos(x)))
   const foliage=R(),color=foliage<.28?[.18,.29,.089]:foliage<.6?[.26,.33,.1]:[.22,.28,.092]
   const moss=R(.68,1.13)
-  limb(base,crotch,size*.041,size*.022,1)
+  rootShade(x,y,size*(shrub?.55:.38))
+  limb(base,crotch,size*.036,size*.0205,1)
+  // Root flares and secondary forks have their own random stream. Changing
+  // branch detail must never move the next tree on the surveyed terrain.
+  if(!shrub&&near){
+   const saved=seed
+   for(let j=0;j<6;j++){
+    const a=j*1.047+angle+R(-.23,.23),reach=size*R(.038,.083)
+    const dx=Math.cos(a)*reach,dy=Math.sin(a)*reach
+    const anchor=V(x+dx,y+dy,h(x+dx,y+dy)-.077)
+    const start=base.clone().lerp(crotch,Math.min(.43,(.29+.045*size)/(crotch.y-base.y)))
+    const elbow=V(x+dx*.57,y+dy*.57,h(x+dx*.57,y+dy*.57)+.03)
+    limb(start,elbow,.018*size,.014*size,.89)
+    limb(elbow,anchor,.014*size,.003*size,.73)
+   }
+   seed=saved
+  }
+  if(!near&&!shrub){
+   const saved=seed
+   for(let j=0;j<3;j++){
+    const a=angle+j*2.18
+    const from=base.clone().lerp(crotch,R(.57,.91))
+    const tip=from.clone().add(V(.176*size*Math.cos(a),.176*size*Math.sin(a),size*R(.057,.21)))
+    limb(from,tip,.011*size,.002*size,.74)
+    spray(tip,size*R(.092,.142),tint(color,.46),false)
+   }
+   seed=saved
+  }
   const spread=shrub?5:near?7:5
   for(let j=0;j<spread;j++){
    const a=angle+j*2.4,l=R(.055,.235)*size
@@ -107,7 +148,17 @@ function forest(h,track,stats){
     if(shrub)tip.y=z+.59*(tip.y-z)
     else tip.y+=.124*size*Math.sin(b+x)
     limb(joint,tip,size*.012,size*.0038,.73)
-    const light=moss*R(.65,1.18)*(.4+.74*(tip.y-z)/size)
+    if(near&&!shrub){
+     const saved=seed
+     for(const sign of [-1,1]){
+      const a=b+sign*R(.55,1.28)
+      const bud=tip.clone().add(V(.119*size*Math.cos(a),.119*size*Math.sin(a),size*R(-.075,.142)))
+      limb(joint.clone().lerp(tip,.7),bud,.006*size,.0018*size,.68)
+      spray(bud,.076*size,tint(color,.51+.58*(bud.y-z)/size),false)
+     }
+     seed=saved
+    }
+    const light=moss*R(.65,1.18)*(.29+.97*(tip.y-z)/size)
     spray(tip,size*R(.121,.22)*(shrub?1.38:near?1:1.13),tint(color,light),near&&!shrub)
    }
   }
@@ -121,10 +172,20 @@ function forest(h,track,stats){
  for(const [x,y] of [[-40,2],[-29,11],[-20,14],[-12,32],[-55,51],[-41,51],[-64,34],[-65,18],[-72,17],[-28,-5],[14,39],[32,20],[31,-21],[-43,-31],[8,-34],[-72,50],[-52,-6],[54,-14],[-85,23],[4,69]]){
   for(let j=0;j<11;j++)tree(x+R(-4,4),y+R(-4,4),R(.55,1.94),true)
  }
- const leafMat=lambert({map:brush(),alphaTest:.39,alphaToCoverage:true})
+ shade.restore();tex.contact.needsUpdate=true
+ const leafMat=lambert({map:brush(),alphaTest:.43,alphaToCoverage:true})
  leafMat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`
   #include <normal_fragment_begin>
-  normal=normalize(normal*.52+mat3(viewMatrix)*vec3((vMapUv.x-.5)*.8,1.,(vMapUv.y-.5)*.84));
+  normal=normalize(normal*.67+mat3(viewMatrix)*vec3((vMapUv.x-.5)*1.12,.91,(vMapUv.y-.5)*1.21));
+  // Thin leaves transmit a little warm light at the tips in backlight.
+  vec3 eye=normalize(vViewPosition);
+  float rim=pow(1.-abs(dot(eye,normal)),2.);
+  float leafTips=smoothstep(.14,.53,length(vMapUv-.5));
+  diffuseColor.rgb*=mix(vec3(.68,.79,.68),vec3(1.15,1.19,.89),leafTips);
+  #if NUM_DIR_LIGHTS > 0
+   float back=pow(max(dot(-eye,directionalLights[0].direction),0.),3.);
+   totalEmissiveRadiance+=diffuseColor.rgb*directionalLights[0].color*(.016+.14*back)*(.29+.7*rim+.72*leafTips);
+  #endif
  `)}
  animatePlants(leaves.draw('Branch sprays',leafMat),crowns)
  animatePlants(shoots.draw('Outer leaves',lambert({}),false),flecks)
@@ -134,7 +195,7 @@ function grass(h,track,stats){
  const blades=new Batch(),seeds=new Batch(),bladeFlex=[],seedFlex=[]
  const fill=(x,y,tall=false)=>{
   const z=h(x,y),line=Math.abs(.948*(x+37.53)+.317*(y-12.88))
-  if(z<4.368||track(x,y)>.24||Math.hypot(x-4,y-8)<23||line<1.33&&y>3&&y<54)return
+  if(z<4.368||track(x,y)>.24||Math.hypot(x-4,y-8)<23&&z>8.83||line<1.33&&y>3&&y<54)return
   const rush=tall&&z<4.81&&z>4.37&&Math.hypot(x+51.4,y-42.2)>1.86
   const length=(rush?R(.36,.85):R(.088,.294))*(1+.17*Math.sin(y*.9+x))
   const k=R(.63,1.14),gold=R()+.28*Math.sin(.31*x-.4*y)
@@ -187,6 +248,12 @@ function grass(h,track,stats){
  }
  for(const [x,y] of [[-40,8],[-36,11],[-34.4,15],[-29,20],[-24,26],[-54,43],[-51,45],[-45,47],[-60,34],[-64,26],[-65,21],[-58,39]]){
   for(let j=0;j<175;j++)fill(x+R(-1.84,1.84),y+R(-1.9,1.9),j%3!==0)
+ }
+ // Ungrazed clumps along the outer slope. Keep the bridge path clear.
+ for(let j=0;j<460;j++){
+  const x=R(-29,11),y=R(-25,13)
+  if(h(x,y)>8.85||h(x,y)<4.61||x> -10&&y> -13)continue
+  for(let k=0;k<8;k++)fill(x+R(-.72,.72),y+R(-.62,.62))
  }
  for(const [batch,name] of [[blades,'Meadow and rushes'],[seeds,'Grass seed heads']]){
   const m=lambert({})

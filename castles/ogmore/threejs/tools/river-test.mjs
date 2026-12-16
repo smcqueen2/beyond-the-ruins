@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {buildSync} from 'esbuild'
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
-import sharp from 'sharp'
+
 const mod={}
 const source=buildSync({stdin:{contents:`import {alongRiver,riverFrames,framing} from './src/session.js'
 import {surfaceHeight} from './src/land.js'
@@ -12,13 +12,7 @@ globalThis.ASSETS={land:fs.readFileSync('assets/land.bin').toString('base64')}
 new Function('module','require',source)(mod,createRequire(import.meta.url))
 const {alongRiver,riverFrames,framing,surfaceHeight,datum,profiles}=mod.exports
 const stones=profiles()
-const render=JSON.parse(fs.readFileSync('reports/breeze.json'))
-assert.equal(render.images.length,144)
 const result=[]
-for(const image of render.images){
- const [,eye]=framing(image.index)
- assert.ok(eye.every((v,i)=>Math.abs(image.position[i]-v)<1e-7))
-}
 for(const [first,last] of [[0,143],[144,239],[240,359]]){
  let prior
  let terrain=100,stoneCentre=100,water=100,step=0
@@ -39,21 +33,5 @@ for(const [first,last] of [[0,143],[144,239],[240,359]]){
  assert.ok(terrain>.75&&water>.75&&stoneCentre>1)
  result.push({first,last,terrain,stoneCentre,water,step})
 }
-const film=[]
-for(const [first,last] of [[0,143]]){
- let pixels
- const change=[]
- for(let index=first;index<=last;index++){
-  const current=await sharp('work/breeze/'+String(index).padStart(3,'0')+'.png').resize(320).greyscale().raw().toBuffer()
-  if(pixels){
-   let total=0
-   for(let i=0;i<current.length;i++)total+=Math.abs(current[i]-pixels[i])
-   change.push(total/current.length)
-  }
-  pixels=current
- }
- assert.ok(Math.min(...change)>0)
- film.push({first,last,median:change.sort((a,b)=>a-b)[change.length>>1],peak:Math.max(...change)})
-}
-console.log({glide:result,film})
-fs.writeFileSync('reports/river-clearance.json',JSON.stringify({glide:result,film},null,2))
+console.log({glide:result})
+fs.writeFileSync('reports/river-clearance.json',JSON.stringify({glide:result},null,2))

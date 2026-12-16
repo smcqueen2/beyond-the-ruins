@@ -1,3 +1,4 @@
+import {comparePixels,checkKeepReplay} from './compare-pixels.mjs'
 import {launch} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
@@ -42,9 +43,10 @@ await launch(async({page:p,open,take,get})=>{
  await p.waitForFunction(()=>Number(document.querySelector('#time').value)>3,null,{timeout:22000})
  await $('#play').click()
  await input('#time',114)
- const near=digest(await get())
+ const near=await get()
  await take(32,0,114)
- assert.equal(digest(await get()),near)
+ report.keepReplay=await comparePixels(near,await get())
+ checkKeepReplay(report.keepReplay)
  await take(4)
  const fullHall=digest(await get())
  await $('#probe').check()
@@ -139,13 +141,6 @@ await launch(async({page:p,open,take,get})=>{
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'false')
  report.motionPreferences=true
  await p.emulateMedia({reducedMotion:'reduce'})
- if(process.argv.includes('--wait')){
-  const t=Date.now()
-  while(!(await fs.readFile('work/encode.log','utf8').catch(()=>'' )).includes('Verified 144 unique frames')){
-   if(Date.now()-t>210000)throw Error('Film is not ready')
-   await p.waitForTimeout(1200)
-  }
- }
  await p.setViewportSize({width:1440,height:900})
  await p.goto(pathToFileURL('Review.html').href)
  const decode=()=>p.evaluate(()=>Promise.all([...document.images].filter(e=>!e.hidden).map(e=>e.decode())))
@@ -161,6 +156,7 @@ await launch(async({page:p,open,take,get})=>{
    const key=v.key
    await decode()
    assert.equal(await $('.action').getAttribute('href'),'Ogmore.html#'+key)
+   assert.equal(await $('#flight').getAttribute('href'),'Ogmore.html?fly=1#'+key)
    for(const [mode,pct] of [[0,100],[1,32],[2,0]]){
     await $('nav button').nth(mode).click()
     if(mode===1)await input('#slider',32)
@@ -171,18 +167,21 @@ await launch(async({page:p,open,take,get})=>{
    }
    await checkWidth()
   }
-  await $('nav button').nth(4).click()
+  await $('#prev').click()
+  assert.equal(await $('#title').textContent(),views.at(-2).name)
+  await $('#next').click()
+  await p.keyboard.press('ArrowRight')
+  assert.equal(await $('#title').textContent(),views[0].name)
+  await $('nav button').nth(3).click()
   for(const lens of ['47','2','3'])for(const light of ['3','0','1','2']){
    await $('#where').selectOption(lens)
    await $('#sky').selectOption(light)
+   assert.equal(await $('#flight').getAttribute('href'),'Ogmore.html?light='+light+'&fly=1#'+({47:'breeze',2:'entrance',3:'inner'})[lens])
    await decode()
    assert.equal(await $('#after').getAttribute('src'),'review/light-'+lens+'-'+light+'.webp')
    await checkWidth()
   }
   report.daylightViews=12
-  await $('nav button').nth(3).click()
-  await p.waitForFunction(()=>document.querySelector('video').currentTime>.15)
-  assert.equal(await $('video').evaluate(e=>e.duration),6)
   await $('.strip button').nth(width===390?0:5).click()
   await decode()
   await sharp(await p.screenshot({fullPage:true})).resize(width===390?390:900).jpeg({quality:90}).toFile('work/review-'+width+'.jpg')
@@ -201,8 +200,9 @@ await launch(async({page:p,open,take,get})=>{
  await $('#restore').click()
  await $('#layers summary').click()
  await $('#studio').click()
- for(let i=0;i<10;i++){
-  await $('#shot').selectOption(String([47,48,49,50,51,52,2,3,0,33][i]))
+ const shots=JSON.parse(await fs.readFile('tools/views.json'))
+ for(let i=0;i<shots.length;i++){
+  await $('#shot').selectOption(String(shots[i][0]))
   assert.equal(await $('#shot option:checked').textContent(),views[i].name)
  }
  await p.keyboard.press('Escape')

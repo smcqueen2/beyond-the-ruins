@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ogmore Castle · Light over the Ewenny</title>
+<title>Ogmore Castle · Stone and leaf</title>
 <style>
 :root{color-scheme:dark;--paper:#f5edde;--gold:#edd09c;--muted:#a9b4ad;--line:#36443f}
 *{box-sizing:border-box}
@@ -26,7 +26,6 @@ main{margin:auto;width:min(100%,112vh);--split:50%}
 #stage:focus-within{outline:2px solid var(--gold)}
 #left,#right{position:absolute;top:13px;padding:6px 12px;color:white;background:#0c1614dc;font-size:13px;border-radius:5px}
 #left{left:12px}#right{right:12px}
-video{display:block;width:100%;border-radius:7px;background:black}
 .notes{margin:12px 0 15px;gap:8px}.notes span{color:#cad3cd;max-width:82%}.notes a{font-size:14px}
 .strip{align-items:stretch;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:5px 0 20px}
 .strip button{padding:0;overflow:hidden;font-size:13px}.strip img{width:100%;height:clamp(50px,5.2vw,88px);object-fit:cover;display:block}.strip span{display:block;padding:6px 2px}
@@ -44,11 +43,8 @@ summary{cursor:pointer;color:var(--paper)}
 @media(max-width:630px){.notes span{max-width:100%}.toolbar strong{font-size:19px}h1{font-size:30px}#left,#right{padding:3px 6px;top:6px;font-size:11px}}
 </style>
 <style>
-.strip{grid-template-columns:repeat(5,1fr);gap:7px}
+.strip{grid-template-columns:repeat(6,1fr);gap:7px}
 .strip img{height:clamp(42px,4.8vw,77px)}
-#film{position:relative}
-#film a{color:#f7e6c7}
-#film video{aspect-ratio:16/9}
 @media(max-width:940px){.strip{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:620px){.strip{grid-template-columns:repeat(3,1fr)}.toolbar{align-items:start;flex-direction:column}nav{gap:5px}nav button{padding:7px 9px}.toolbar strong{font-size:21px}.strip img{height:52px}}
 </style>
@@ -58,30 +54,37 @@ summary{cursor:pointer;color:var(--paper)}
 #conditions select{color:var(--paper);font:inherit;background:#263831;border:1px solid #58635c;border-radius:7px;padding:7px}
 #conditions strong{font-size:13px;font-weight:400;color:var(--gold);margin-left:auto}
 @media(max-width:640px){nav{gap:3px}nav button{font-size:12px;padding:7px 6px}#conditions{font-size:12px}#conditions strong{display:none}}
+
+.launch,.browse{display:flex;align-items:center;gap:9px}
+#flight{padding:9px 14px;border:1px solid #8f866e;border-radius:7px}
+#flight:hover{background:#ffffff0b;text-decoration:none}
+.browse button{border-radius:100%;width:32px;height:32px;font:24px/1 Georgia;padding:0 0 3px}
+#title{min-width:153px;text-align:center}
+.strip button[aria-pressed=true] img{outline:2px solid var(--gold);outline-offset:-2px}
+@media(max-width:620px){#flight,.action{padding:7px 10px;font-size:13px}.toolbar{gap:9px}.browse{width:100%;justify-content:space-between}.browse strong{font-size:19px}nav{width:100%;justify-content:space-between}nav button{flex:1;white-space:nowrap}}
 </style></head><body>
-<header><div><small>Ogmore Castle &nbsp; / &nbsp; c. 1280 &nbsp; / &nbsp; Phase 5</small><h1>Light over the Ewenny</h1></div>
-<a class="action" href="Ogmore.html#breeze">Explore in 3D ↗</a></header>
+<header><div><small>Ogmore Castle &nbsp; / &nbsp; c. 1280 &nbsp; / &nbsp; Phase 5B</small><h1>Stone and leaf</h1></div>
+<div class="launch"><a id="flight" href="Ogmore.html?fly=1#breeze">Fly from here ↗</a><a class="action" href="Ogmore.html#breeze">Explore in 3D ↗</a></div></header>
 <main>
-<div class="toolbar"><strong id="title"></strong>
-<nav aria-label="Compare versions"><button>Phase 4</button><button>Compare</button><button>Phase 5</button><button>▶ Film</button><button>Daylight</button></nav></div>
+<div class="toolbar"><div class="browse"><button aria-label="Previous perspective" id="prev">‹</button><strong id="title"></strong><button aria-label="Next perspective" id="next">›</button></div>
+<nav aria-label="Compare versions"><button>Phase 5</button><button>Compare</button><button>Phase 5B</button><button>Daylight</button></nav></div>
 <div id="conditions" hidden>
 <select id="where" aria-label="Daylight view"><option value="47">Ewenny</option><option value="2">Gatehouse</option><option value="3">Inner ward</option></select>
 <select id="sky" aria-label="Light"><option value="0">Afternoon</option><option value="1">Morning</option><option value="2">High sun</option><option value="3">Overcast</option></select>
 <strong>Same lens and exposure</strong></div>
 <div id="stage"><img id="after" alt=""><img id="before" alt=""><div id="divider"></div>
 <input id="slider" type="range" min="0" max="100" value="50" step=".1" aria-label="Comparison divider">
-<span id="left">Phase 4</span><span id="right">Phase 5</span></div>
-<div id="film" hidden><video src="review/breeze.mp4" controls loop muted playsinline preload="metadata" aria-label="Six seconds at the crossing"></video></div>
+<span id="left">Phase 5</span><span id="right">Phase 5B</span></div>
 <div class="notes"><span id="caption" aria-live="polite"></span><a id="link">Full size ↗</a></div>
 <div class="strip" aria-label="Camera views"></div>
-<aside>Choose Compare and drag the divider between Phase 4 and Phase 5. Daylight holds the camera steady while you change the light. The six-second film holds the view across the crossing.</aside>
-<details><summary>What moves with the wind?</summary>
-<p>The banner, chimney smoke, foliage and the smallest ripples respond to the same wind blowing north. The river carries foam downstream independently. Select Motion in the viewer to start or pause the scene.</p>
-<p>The afternoon sun, morning sun and high sun have separate maps for bounced light. An overcast sky illuminates the fourth view. The arrangement of supplies in the ward and the lit hearth are interpretations of a working household.</p></details>
-<footer><a href="Ogmore.html#stillness">Scrub the six-second shot</a><a href="Ogmore.html#hearth">See the banner</a><a href="Ogmore.html#walk">Enter the ward</a><a href="review/breeze.mp4">Film</a><a href="Phase-5.md">Production notes</a></footer>
+<aside>Pick a view or use the left and right arrow keys. Choose Compare to drag between versions. Open the scene in orbit or start flying from the selected position.</aside>
+<details><summary>How to explore the castle</summary>
+<p>In orbit, drag to turn around a subject and scroll to zoom. Choose Fly or press F to look around from where you are. Drag to look, use W A S D to move and Q or E to descend or rise. Hold Shift to fly faster. On a touch screen, use the arrows and the minus and plus buttons.</p>
+<p>Fly passes through walls. Press Escape to return to orbit. Select the view name to reset. For sharper moving views on a capable computer, open Details and enable High detail in motion. Pause for a full-resolution still.</p></details>
+<footer><a href="Ogmore.html#stillness">Scrub the crossing</a><a href="Ogmore.html#hearth">See the banner</a><a href="Ogmore.html#walk">Enter the ward</a><a href="Phase-5B.md">Production notes</a></footer>
 </main>
 <script>
-const views=[["breeze", "Ewenny breeze", "Watch the smoke drift over the keep and the reflections move below the stones."], ["hearth", "Hearth", "The folds of the banner and the thin plume respond to the same passing gusts."], ["market", "Market awning", "Look beneath the cloth for pottery, woven baskets and a stack of split wood."], ["cart", "Delivery", "The cart now carries firewood. Follow its wheel marks across the yard."], ["trestles", "Trestles", "A mallet and folded cloth lie on the trestle beside the benches."], ["reeds", "Across the reeds", "Compare the silhouette of the trees and the depth of the hills beyond the reeds."], ["entrance", "The bridge", "The gate passage picks up reflected light from the open ends."], ["inner", "Inner ward", "Look at the shaded walls of the keep and the transition into the gateway."], ["stronghold", "The stronghold", "The rising ground and distant haze give the keep a different backdrop."], ["ewenny", "By the Ewenny", "The stepping stones, banks and palisade keep the alignment of the previous version."]]
+const views=[["breeze", "Ewenny breeze", "Follow the light from the upper stonework to the trees on the bank."], ["entrance", "The bridge", "Look at the colour and depth of the stone around the arch."], ["keep", "Keep windows", "Compare the rubble wall with the dressed stones at the windows."], ["door", "Courtyard door", "Look at the grain, ironwork and joints in the stone surround."], ["inner", "Inner ward", "Inspect the shaded face of the keep and its lower courses."], ["tiles", "Ridge tiles", "Follow the slate courses from the ridge to the eaves."], ["market", "Market awning", "Compare the woven canopy, pottery and firewood in the shade."], ["lodging", "Lodging", "Look at the timber frame, plaster and shadows below the upper storey."], ["north", "Keep end", "Inspect the wall base, grass and branches in front of the curtain."], ["reeds", "Across the reeds", "Check the near bank and the trees beyond the river."], ["wakes", "Stone wakes", "Look at the worn tops of the stones and the wet margins."], ["stronghold", "The stronghold", "Compare the far hillside with the wood and grass on the near slope."]]
 const $=s=>document.querySelector(s),buttons=Array.from(document.querySelectorAll('nav button'))
 let active=0,mode=2
 function split(){
@@ -89,49 +92,73 @@ function split(){
  $('main').style.setProperty('--split',pct+'%')
  $('#slider').hidden=$('#divider').hidden=mode!==1
  $('#left').hidden=pct<16
- $('#right').hidden=pct>84||mode===4
- $('#link').href=mode===3?'review/breeze.mp4':$(mode===0?'#before':'#after').src
- $('#link').textContent=mode===1?'Phase 5 ↗':mode===3?'Film ↗':'Full size ↗'
+ $('#right').hidden=pct>84||mode===3
+ $('#link').href=$(mode===0?'#before':'#after').src
+ $('#link').textContent=mode===1?'Phase 5B ↗':'Full size ↗'
  buttons.forEach((e,i)=>e.setAttribute('aria-pressed',i===mode))
 }
 function show(i){
- const [key,label,note]=views[i],film=mode===3
+ const [key,label,note]=views[i]
  active=i
  $('#after').src='review/'+key+'-new.webp'
  $('#before').src='review/'+key+'-old.webp'
- $('#after').alt=label+' · Phase 5'
- $('#before').alt=label+' · Phase 4'
- $('.action').href=film?'Ogmore.html#breeze':'Ogmore.html#'+key
- $('#caption').textContent=film?'Six seconds at 24 fps. Follow the smoke above the keep and the water below.':note
- $('#title').textContent=film?'A breeze at the crossing':label
- $('#conditions').hidden=mode!==4
- if(mode===4){
+ $('#after').alt=label+' · Phase 5B'
+ $('#before').alt=label+' · Phase 5'
+ $('.action').href='Ogmore.html#'+key
+ $('#caption').textContent=note
+ $('#title').textContent=label
+ $('#conditions').hidden=mode!==3
+ if(mode===3){
    const lens=$('#where').value,light=$('#sky').value
    const label=$('#where').selectedOptions[0].textContent+' · '+$('#sky').selectedOptions[0].textContent
    $('#after').src='review/light-'+lens+'-'+light+'.webp'
    $('#after').alt=$('#title').textContent=label
    $('#caption').textContent='Compare the shadowed stonework and the hills. Both camera position and exposure remain fixed for each view.'
-   $('.action').href='Ogmore.html#'+({47:'breeze',2:'entrance',3:'inner'})[lens]
+   $('.action').href='Ogmore.html?light='+light+'#'+({47:'breeze',2:'entrance',3:'inner'})[lens]
  }
- $('#stage').hidden=film
- $('#film').hidden=!film
- if(film)$('video').play().catch(()=>{})
- else $('video').pause()
+ const target=new URL($('.action').href)
+ target.searchParams.set('fly','1')
+ $('#flight').href='Ogmore.html'+target.search+target.hash
  Array.from($('.strip').children).forEach((el,j)=>el.setAttribute('aria-pressed',mode<3&&i===j))
  split()
 }
 views.forEach(([key,label],i)=>{
  const el=document.createElement('button')
  el.innerHTML='<img alt="" src="review/'+key+'-new.webp"><span>'+label+'</span>'
- el.onclick=()=>{if(mode>=3)mode=2;history.replaceState(null,'','#'+key);show(i)}
+ el.onclick=()=>navigate(i)
  $('.strip').append(el)
 })
-buttons.forEach((b,i)=>b.onclick=()=>{mode=i;history.replaceState(null,'','#'+(mode===3?'film':mode===4?'daylight':views[active][0]));show(active)})
+function navigate(i){
+ if(mode===3)mode=2
+ i=(i+views.length)%views.length
+ history.replaceState(null,'','#'+views[i][0])
+ show(i)
+}
+$('#prev').onclick=()=>navigate(active-1)
+$('#next').onclick=()=>navigate(active+1)
+window.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  navigate(active+(e.key==='ArrowRight'?1:-1))
+ }
+})
+function saveLight(){
+ history.replaceState(null,'','#daylight-'+$('#where').value+'-'+$('#sky').value)
+ show(active)
+}
+buttons.forEach((b,i)=>b.onclick=()=>{
+ mode=i
+ if(mode===3)saveLight()
+ else navigate(active)
+})
 $('#slider').oninput=split
-$('#where').onchange=$('#sky').onchange=()=>show(active)
+$('#where').onchange=$('#sky').onchange=saveLight
 function follow(){
  const i=views.findIndex(v=>'#'+v[0]===location.hash)
- mode=location.hash==='#film'?3:location.hash==='#daylight'?4:2
+ const day=location.hash.match(/^#daylight(?:-(47|2|3)-([0-3]))?$/)
+ mode=day?3:2
+ if(day?.[1]){$('#where').value=day[1];$('#sky').value=day[2]}
  show(i<0?0:i)
 }
 window.onhashchange=follow

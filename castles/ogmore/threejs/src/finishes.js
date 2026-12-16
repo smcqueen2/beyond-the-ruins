@@ -11,7 +11,7 @@ export function finishes(scene,sky){
   if(stone){
    // Temper the warm flecks in the local sandstone scan and vary the wash on
    // a larger scale than individual blocks. Retain contact darkening at grade.
-   m.color.multiply(new T.Color(1.38,1.16,1.02))
+   m.color.multiply(new T.Color(1.41,1.21,1.1));m.bumpScale=.011
    m.customProgramCacheKey=()=> 'limestone'
    m.onBeforeCompile=s=>{
     s.vertexShader='varying vec3 coursePoint;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncoursePoint=position;')
@@ -41,7 +41,7 @@ export function finishes(scene,sky){
    }
   }else if(timber){
    m.color.multiplyScalar(1.18)
-   m.normalScale.setScalar(.43)
+   m.normalScale.setScalar(.66)
    m.customProgramCacheKey=()=> 'sawnOak'
    m.onBeforeCompile=s=>{
     // Fold the grain inside the centre of the source boards, away from the
@@ -51,7 +51,11 @@ export function finishes(scene,sky){
      .replace('#include <map_fragment>',`
      vec3 grain=texture2D(map,timberUV(vMapUv)).rgb;
      vec3 second=texture2D(map,timberUV(vMapUv*vec2(.94,1.25)+vec2(.12,.42))).rgb;
-     diffuseColor.rgb*=mix(grain,second,.32);
+     vec3 oak=mix(grain,second,.22);
+     float fine=texture2D(map,timberUV(vMapUv*vec2(2.47,.53)+.064)).r;
+     float pale=smoothstep(.18,.47,second.r+.21*fine);
+     oak=mix(oak,vec3(dot(oak,vec3(.31,.56,.13)))*vec3(1.21,1.16,1.07),.13+.46*pale);
+     diffuseColor.rgb*=oak*(.87+.52*fine+.24*pale);
     `)
    }
   }

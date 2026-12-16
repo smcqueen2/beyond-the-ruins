@@ -4,7 +4,7 @@ A collection of 3D reconstructions exploring how ruined castles might have looke
 
 ![Ogmore Castle seen from the Ewenny, with the keep, gate and bridge](castles/ogmore/review/Ogmore.jpg)
 
-## Ogmore Castle, Wales Â· around 1280
+## Ogmore Castle, Wales · around 1280
 
 *Into the Ward* starts just above the stepping stones on the River Ewenny. At 22 seconds the view cuts to the bridge, travels through the gate, then rises over the inner courtyard.
 
@@ -15,13 +15,13 @@ A collection of 3D reconstructions exploring how ruined castles might have looke
 
 To use the timeline controls and inspect individual frames, clone or download the repository, then open [Review.html](castles/ogmore/review/Review.html) locally. The film is silent. The reconstruction is interpretive and shows the exterior and courtyard.
 
-## Ogmore in Three.js · Phase 5
+## Ogmore in Three.js · Phase 5B
 
 ![Ogmore Castle seen across the stepping stones on the Ewenny](castles/ogmore/threejs/review/breeze-new.webp)
 
-Clone or extract the repository and open [Review.html](castles/ogmore/threejs/Review.html) locally. Compare ten matching views with Phase 4, switch between four lighting conditions or choose Explore in 3D to move around the castle. [Ogmore.html](castles/ogmore/threejs/Ogmore.html) also works as a single offline file in a WebGL 2 browser.
+Clone or extract the repository and open [Review.html](castles/ogmore/threejs/Review.html) locally. Compare twelve perspectives with Phase 5 or switch between four daylight conditions. Choose **Explore in 3D** to orbit the castle or **Fly from here** to move freely from the selected view. [Ogmore.html](castles/ogmore/threejs/Ogmore.html) also works as a single offline file in a WebGL 2 browser.
 
-The browser scene shares the researched layout with the Blender project. The [six-second shot](castles/ogmore/threejs/review/breeze.mp4) holds the camera still to show the breeze over the keep and the current through the crossing. See the [lighting and motion tests](castles/ogmore/threejs/Phase-5.md) and [source, rebuild steps and credits](castles/ogmore/threejs/README.md).
+Phase 5B refines the stonework, timber, slate, vegetation and riverbank while preserving the researched layout. See the [production notes and tests](castles/ogmore/threejs/Phase-5B.md), [controls and credits](castles/ogmore/threejs/README.md) and [earlier Phase 5 film](https://github.com/smcqueen2/castles-in-their-prime/blob/6849a996029e7f29ada52930c219706e69a27144/castles/ogmore/threejs/review/breeze.mp4).
 
 ## Project conventions
 

@@ -68,7 +68,11 @@ export function finish(renderer,scene,camera,sun){
     #include <colorspace_fragment>
     return;
    }
-   if(p.z > -140. && (technique==0||coverage<.5))rgb*=mix(occlusion(p,seed),1.,smoothstep(72.,140.,-p.z));
+   if(p.z > -140.){
+    // Small contact shadows anchor props and joints below the lightmap resolution.
+    float influence=(technique==0||coverage<.5)?1.:.32*(1.-smoothstep(12.,44.,-p.z));
+    if(influence>.001)rgb*=mix(1.,occlusion(p,seed),influence*(1.-smoothstep(72.,140.,-p.z)));
+   }
    vec2 xy=(v-.5);
    if(mist>.5&&beam>0.)rgb+=vec3(1.,.87,.63)*beam*passage(p);
    if(grade>.5)rgb*=1.075-.64*dot(xy,xy);
@@ -79,7 +83,8 @@ export function finish(renderer,scene,camera,sun){
    float y=dot(col,vec3(.22,.69,.09));
    col=mix(vec3(y),col,.945);
    col*=mix(vec3(.97,1.,1.032),vec3(1.046,1.009,.96),smoothstep(.025,.59,y));
-   col+=vec3(.002,.005,.011)*(1.-smoothstep(.0,.2,col.g));
+   col+=vec3(.002,.004,.007)*(1.-smoothstep(.0,.2,col.g));
+   col*=1.+.47*(1.-smoothstep(.008,.136,y));
    }
    gl_FragColor.rgb=col;
    #include <colorspace_fragment>

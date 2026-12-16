@@ -2,9 +2,9 @@
 
 ## Three.js production plan · 16 December 2026
 
-**Agreed direction.** Calculate indirect light offline with a path tracer. Save the results with the scene and let Three.js draw the direct sunlight, shadows, reflections and movement in real time. The same scene will serve the interactive browser experience and the higher-quality film.
+**Agreed direction.** Calculate indirect light offline with a path tracer. Save the results with the scene and let Three.js draw the direct sunlight, shadows, reflections and movement in real time. The primary deliverable is a photorealistic interactive scene with a gallery of starting positions. Keep the option of producing a film from that scene.
 
-Phase 5 is ready for review. [Compare ten fixed views](Review.html), [switch the daylight](Review.html#daylight) or [watch the six-second film](review/breeze.mp4). The [production notes](Phase-5.md) include the lighting tests and the decision on temporal smoothing. GPU comparisons remain deferred.
+Phase 5 is approved and preserved at commit 6849a99. [Review Phase 5B](Review.html) or [fly from the crossing](Ogmore.html?fly=1#breeze). The [production notes](Phase-5B.md) describe the surface and foliage work. First-person walking, a film edit and GPU comparisons are deferred.
 
 **Aim.** Make a viewer feel the distance across the Ewenny, the weight of the gatehouse and the change from the open valley to the enclosed ward. Keep Ogmore in its prime around 1280, with the researched layout, independent art direction and offline viewer. Use [Afterlight](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) as the benchmark for browser realism. Use the Blender film for matched camera comparisons. Afterlight's assets, abandoned setting and camera style stay out of this reconstruction.
 
@@ -20,7 +20,7 @@ Phase 5 is ready for review. [Compare ten fixed views](Review.html), [switch the
 | Stronghold and aerial | Repetition over long walls and in tree groups | The site reads at landscape scale, without obvious tiles, cutout silhouettes or abrupt transitions. |
 | Inner ward | Flat openings and little visible wall thickness | The camera can turn from the gate to the keep without revealing a false facade. |
 
-At each phase keep the last accepted build, show matched before and after images and a short movement test, record the cost and pause for review. Change one major variable at a time. If a change only works at one angle, fix it or confine it to the film and document that choice.
+At each phase keep the last accepted build, show matched before and after images, test motion in the viewer, record the cost and pause for review. Change one major variable at a time. If a change only works at one angle, fix it or confine it to the film and document that choice.
 
 ## How the lighting will work
 
@@ -92,7 +92,14 @@ At each phase keep the last accepted build, show matched before and after images
 
 **Review** — a locked six-second shot should feel alive without distracting from the building. Check a clean, ungraded image before choosing the final colour treatment.
 
-### 6. Test first-person exploration and compose the film
+### 5B. Refine the interactive scene · built
+
+- Keep the gallery as the entry point. Carry the selected camera and light into orbit or free flight. Allow quick changes of view, reset and optional higher moving resolution.
+- Add surface relief derived from the existing scans, contact shading, varied timber and roof finishes, irregular foliage and rooted vegetation. Check in motion from any heading.
+- Hold the researched layout, four lighting conditions and corrected crossing fixed. Review matched views at the keep, roof, banks and ward.
+- Free flight is an inspection tool. A colliding eye-level walking mode is a separate deferred project.
+
+### 6. Test first-person exploration and compose the film · deferred
 
 Keep free orbit and fixed capture. Add an eye-level walking route from the bridge through the gate into the ward, with collision, ground clearance and a reset. Check the view looking back towards daylight. If automatic exposure helps the walk, limit its speed and range and keep it disabled for the benchmark cameras.
 
@@ -110,7 +117,7 @@ Use measured camera paths, restrained acceleration and a level horizon. Check cl
 
 **Review** — watch the whole edit at playback speed, then inspect the gate transition frame by frame for clipping, shimmer, exposure jumps and abrupt speed changes.
 
-### 7. Produce the master and preserve the viewer
+### 7. Produce the master and preserve the viewer · film deferred
 
 - Keep one scene with two outputs. The interactive viewer can reduce reflection resolution, distant detail and shadows during motion. The film renderer advances by fixed time steps, with higher detail, subpixel sampling, stable shadows and controlled motion blur. Benchmark a short section before committing to the whole sequence.
 - Package the baked data with the offline viewer. Test a cold start, constrained graphics settings, all presets, missing-map fallback and repeated transitions between walking, orbit and capture. Record memory and frame times on each available adapter. Keep the last approved version available for comparison.
@@ -122,6 +129,4 @@ Use measured camera paths, restrained acceleration and a level horizon. Check cl
 
 ## Next review
 
-Watch the [fixed river view](review/breeze.mp4) at normal speed. Does the eye stay on the keep while the water, trees and smoke move? Switch between afternoon and overcast at the same exposure in [Daylight](Review.html#daylight). Compare the texture inside the [gate](Ogmore.html#threshold) with the pottery beneath the [awning](Ogmore.html#market).
-
-Phase 6 starts with a first-person route and a low-resolution edit of the five shots above. Keep the approved crossing, bridge and enclosure fixed. Review the pace and the move into shade before allocating time to a full-quality film.
+Use [Compare](Review.html) on the masonry around the keep windows and the tree line at the crossing. Fly along the wall and change the light. Check how quickly the image settles after motion and whether the smaller details hold together up close. Use that feedback to set the next interactive quality priorities. Resume the walking route or film only when requested.

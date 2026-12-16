@@ -1,0 +1,98 @@
+{
+  "reference": "dfc37bd69a57629829e8b39fabdac624fca8a13afc57190fa468ec82c5f4ba1c",
+  "frames": [
+    {
+      "from": 2,
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": [],
+      "hash": "dfc37bd69a57629829e8b39fabdac624fca8a13afc57190fa468ec82c5f4ba1c"
+    },
+    {
+      "from": 47,
+      "width": 1600,
+      "height": 900,
+      "changed": 2,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 139,
+          "y": 493,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 138,
+          "y": 494,
+          "channel": 1,
+          "step": 1
+        }
+      ],
+      "hash": "fdfe6778b7618ca5fd2aae1c035d979cf65bc79e645446f4074be50e8db7d255"
+    },
+    {
+      "from": 86,
+      "width": 1600,
+      "height": 900,
+      "changed": 2,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 139,
+          "y": 493,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 138,
+          "y": 494,
+          "channel": 1,
+          "step": 1
+        }
+      ],
+      "hash": "fdfe6778b7618ca5fd2aae1c035d979cf65bc79e645446f4074be50e8db7d255"
+    },
+    {
+      "from": 118,
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": [],
+      "hash": "dfc37bd69a57629829e8b39fabdac624fca8a13afc57190fa468ec82c5f4ba1c"
+    },
+    {
+      "from": 0,
+      "width": 1600,
+      "height": 900,
+      "changed": 2,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 139,
+          "y": 493,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 138,
+          "y": 494,
+          "channel": 1,
+          "step": 1
+        }
+      ],
+      "hash": "fdfe6778b7618ca5fd2aae1c035d979cf65bc79e645446f4074be50e8db7d255"
+    },
+    {
+      "from": 114,
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": [],
+      "hash": "dfc37bd69a57629829e8b39fabdac624fca8a13afc57190fa468ec82c5f4ba1c"
+    }
+  ]
+}

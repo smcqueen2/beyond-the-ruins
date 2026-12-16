@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ogmore Castle · Phase 5 · Light and wind · Glamorgan, c. 1280</title>
+<title>Ogmore Castle · Phase 5B · Stone and leaf · Glamorgan, c. 1280</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#1d2423;color:#fffbf2;font:14px 'Segoe UI',sans-serif;overflow:hidden}canvas{display:block;touch-action:none}header,footer{position:fixed;left:0;right:0;display:flex;pointer-events:none;justify-content:space-between;padding:30px 3.2vw;transition:opacity .24s}
 header{top:0;background:linear-gradient(#08141989,transparent);padding-bottom:80px;align-items:start}h1{font:normal clamp(30px,3.3vw,55px)/1 Georgia,serif;letter-spacing:-.04em;margin:0 0 11px;text-shadow:0 1px 10px #16282e54}small,#count{font-size:10px;letter-spacing:.23em;font-weight:600;text-transform:uppercase}small{display:block;padding-left:3px}
@@ -61,6 +61,20 @@ nav button{width:min(23px,3.94vw);padding:0}
 #viewpoint option{color:#fff;background:#182723}
 .clean #viewpoint{pointer-events:none}
 @media(max-height:480px){#viewpoint{display:none}}
+#fly{width:57px;border-radius:24px;font-size:13px;border:1px solid #ffffff45}
+#fly[aria-pressed=true]{background:#f2d39f;color:#192628}
+#pad{display:none}
+@media(max-width:910px) and (min-height:551px){.tools{grid-template-columns:repeat(2,minmax(0,1fr));width:164px}.tools #fly{grid-column:span 2}}
+body.flying canvas{cursor:grab}
+body.flying canvas:active{cursor:grabbing}
+@media(pointer:coarse),(max-width:910px){
+ .flying:not(.clean):not(.studio) #pad{display:grid;grid-template-columns:repeat(3,43px);position:fixed;left:18px;bottom:147px;border-radius:18px;background:#0c201fc9;border:1px solid #fff3;backdrop-filter:blur(8px);padding:4px}
+ #pad button{touch-action:none;font:20px Georgia;user-select:none}
+ #pad button:active{background:#ffdfae;color:#263731}
+}
+@media(max-height:540px){#pad{bottom:12px!important;left:auto!important;right:18px}}
+@media(max-width:910px){#fly{width:57px}#light{grid-column:span 2}}
+@media(min-width:911px) and (max-width:1120px){.tools{font-size:12px}.tools button{width:34px}h1{font-size:29px}}
 </style></head><body>
 <header><div><h1>Ogmore Castle</h1><small>Glamorgan &nbsp; · &nbsp; c. 1280</small></div><div class="tools">
 <select aria-label="Scene lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><details id="layers"><summary>Details</summary><div>
@@ -74,13 +88,15 @@ nav button{width:min(23px,3.94vw);padding:0}
 <label><input type="checkbox" checked id="soft"> Softer shadows</label>
 <label><input type="checkbox" checked id="mist"> Light in the passage</label>
 <label><input type="checkbox" checked id="grade"> Film colour</label>
+<label><input type="checkbox" id="native"> High detail in motion</label>
 <p id="layerHint">The banner interprets Patrick de Chaworth’s arms around 1280. Its use here is conjectural.</p>
 <button id="restore">Restore all</button></div></details><button id="motion" title="Play the wind and current" aria-pressed="false">▶ Motion</button><button id="studio" title="Open fixed cameras and frame controls">Capture</button><button id="light" title="Change lighting" aria-label="Change lighting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Afternoon</span></button>
-<button id="save" aria-label="Save image" title="Save view as PNG"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="fly" aria-pressed="false" title="Fly from this view (F)">Fly</button><button id="save" aria-label="Save image" title="Save view as PNG"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
 <button id="hide" aria-label="Hide or show controls" title="Hide controls (H)"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
 <footer><div><div class="switch"><button id="prev" title="Previous view" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="reset" title="Reset viewpoint"><span id="count"></span><span id="name"></span></button><button id="next" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><select id="viewpoint" aria-label="Viewpoints"></select></div>
-<aside>Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; H to hide controls</aside></footer>
+<aside>Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; F to fly &nbsp; · &nbsp; H to hide controls</aside></footer>
+<div id="pad" aria-label="Flight controls"><button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button><button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button></div>
 <section id="capture"><button id="back">Orbit</button><select id="shot" aria-label="Fixed camera"></select><select id="illum" aria-label="Lighting"></select><select aria-label="Capture lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><label><input id="raw" type="checkbox"> Ungraded</label><label><input id="clay" type="checkbox"> Grey</label><label><input id="probe" type="checkbox"> Probe</label><input id="position" aria-label="Probe path from bridge to hall" hidden value=".130435" type="range" min="0" max="1" step=".01"><input type="range" id="time" min="0" step="1" aria-label="Camera frame"><button hidden id="play">▶ Play</button><span id="tc"></span><button id="still">Save PNG</button></section>
 <div id="loading">Building Ogmore Castle…</div>
 <script>/*BUNDLE*/</script></body></html>

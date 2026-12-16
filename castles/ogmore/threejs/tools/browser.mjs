@@ -20,7 +20,8 @@ export async function launch(task,{software=false,intelOnly=false,initial="Ogmor
   if(!software)assert.doesNotMatch(probe,/SwiftShader|Microsoft Basic|llvmpipe/i)
   const open=async(file='Ogmore.html')=>{
    await page.goto(pathToFileURL(file).href)
-   await page.waitForSelector('body[data-ready]')
+   await page.waitForFunction(()=>document.body.dataset.ready||document.querySelector('#loading')?.textContent.startsWith('Could not load'))
+   assert.deepEqual(errors,[])
   }
   await open(initial)
   const get=async()=>Buffer.from(await page.evaluate(()=>document.querySelector('canvas').toDataURL().split(',')[1]),'base64')

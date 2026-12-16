@@ -1,0 +1,10 @@
+{
+  "deepLink": true,
+  "keyboardDragAndReset": true,
+  "highDetail": true,
+  "png": [
+    2560,
+    1621
+  ],
+  "narrowScreen": true
+}

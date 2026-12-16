@@ -21,11 +21,13 @@ if(!process.argv.includes('--no-bake')){
 }
 const field=JSON.parse(await fs.readFile('bake/banks.json'))
 for(const [file,digest] of Object.entries(field.sources))if(hash(await fs.readFile(file))!==digest)throw Error('Refresh terrain map with node tools/banks.mjs after edits to '+file)
-const data={banks:'data:image/png;base64,'+(await fs.readFile('bake/banks.png')).toString('base64')}
+await import('./tools/relief.mjs')
+const relief=await sharp('work/relief.png').jpeg({quality:94,chromaSubsampling:'4:4:4'}).toBuffer()
+const data={'relief-nor_gl':'data:image/jpeg;base64,'+relief.toString('base64'),banks:'data:image/png;base64,'+(await fs.readFile('bake/banks.png')).toString('base64')}
 for (let file of await fs.readdir('assets')) {
  if(!file.endsWith('.jpg'))continue
  const sky=file.includes('puresky'), big=file.includes('old_stone_wall')
- const bytes=await sharp('assets/'+file).resize(sky?4096:big?2048:1024).jpeg({quality:sky?91:86,chromaSubsampling:'4:4:4'}).toBuffer()
+ const bytes=await sharp('assets/'+file).resize({width:sky?4096:big?3072:file.startsWith('medieval_wood')||file.startsWith('roof_')||file.startsWith('rock_')?2048:1024,withoutEnlargement:true}).jpeg({quality:91,chromaSubsampling:'4:4:4'}).toBuffer()
  data[file.slice(0,-4)]='data:image/jpeg;base64,'+bytes.toString('base64')
 }
 data.land=(await fs.readFile('assets/land.bin')).toString('base64')

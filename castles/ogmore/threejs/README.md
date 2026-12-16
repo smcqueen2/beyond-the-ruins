@@ -1,30 +1,38 @@
-# Ogmore Castle in its prime · Phase 5
+# Ogmore Castle in its prime · Phase 5B
 
-[Compare the two versions](Review.html) · [Explore in 3D](Ogmore.html) · [Watch the six-second film](review/breeze.mp4)
+[Open the comparison gallery](Review.html) · [Explore in 3D](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance)
 
-Extract the ZIP first. Keep the `review` directory beside `Review.html`. The 3D viewer is also a single offline file. Open `Ogmore.html` in a WebGL 2 browser. No server or installation is needed to watch or explore.
+Extract the ZIP first. Keep the `review` directory alongside `Review.html`. The 3D viewer also works on its own. Open `Ogmore.html` in a WebGL 2 browser. Both pages run offline.
 
-## Light over the Ewenny
+## Stone and leaf
 
-Start with the [river](Ogmore.html#breeze). Watch the banner on the keep, the smoke rising behind the parapet and the water breaking around the stones. The wind travels north while the river continues downstream towards the front of the castle. [Scrub the same six seconds](Ogmore.html#stillness) to inspect individual frames.
+Start with [Ewenny breeze](Review.html#breeze), then [Keep windows](Review.html#keep), [Ridge tiles](Review.html#tiles) and [Keep end](Review.html#north). Choose **Compare** and drag the divider between the approved Phase 5 on the left and Phase 5B on the right. Use the arrows or a thumbnail to move between twelve starting positions.
 
-In the gallery choose **Compare** and drag the divider across any of ten matched views. The left side shows the approved Phase 4 Current scene. The right side shows Phase 5. Choose [Daylight](Review.html#daylight) for four lighting conditions from the crossing, gatehouse or inner ward.
+**Daylight** holds the lens and exposure fixed as you change light at the crossing, bridge or inner ward. **Explore in 3D** and **Fly from here** both open Phase 5B at the selected perspective with the selected daylight. Return to the gallery with the browser back button.
 
-[Hearth](Ogmore.html#hearth) · [Market awning](Ogmore.html#market) · [Delivery](Ogmore.html#cart) · [Trestles](Ogmore.html#trestles) · [Across the reeds](Ogmore.html#reeds)
+## Explore the castle
 
-## Explore
+| Action | Control |
+| --- | --- |
+| Orbit a subject | Drag and scroll to zoom. |
+| Fly from the current eye position | Choose **Fly** or press F. Drag to turn. Scroll to travel along the sightline. |
+| Move in flight | W and S move forward and back. A and D move sideways. Q lowers and E raises the camera. Hold Shift to speed up. On a touch screen use the arrows and − / +. |
+| Return to orbit | Press Escape or F or choose **Orbit**. The camera stays where you left it. |
+| Start again | Click the current view name to reset. Pick a new view from the menu or use the left and right keys. |
+| Review details | **Pause** restores still quality. **Details → High detail in motion** keeps more pixels while navigating at a higher graphics cost. H hides the controls. The camera icon saves a larger PNG. |
+| Check a fixed frame | **Capture** opens the fixed cameras, playback and lighting tools. Escape returns to the selected viewpoint. |
 
-Drag to orbit, use the wheel to zoom and choose a location from the view menu. The river opens in motion unless the browser requests reduced motion. **Motion** starts playback and **Pause** restores the full-resolution still. H hides the controls and Escape leaves **Capture**. Orbit can pass through walls. The MP4 plays at a fixed pace on slower machines.
+The free camera stays above the ground and can pass through walls and furniture. It is intended for inspecting the model from any angle. The river opens in motion unless reduced motion is requested.
 
-Use **Afternoon** to cycle through morning, high sun, overcast and back to afternoon. **B · Baked** uses the offline lighting for all four conditions. **A · Original** uses the earlier live lighting and **C · Lifted** brightens the shadows. In **Details** try the film colour, softer shadows and light in the passage separately. Hiding the yard furnishings, upper lodging or outer building switches to live lighting to clear obsolete shadows. Choose **Restore all** to reinstate the complete scene.
+Use **Afternoon** to cycle the time and weather. **B · Baked** uses the shared skylight and directional bounce maps. **A · Original** uses the earlier live lighting and **C · Lifted** brightens shade. Hiding the yard furnishings, upper lodging or outer building switches to live lighting to clear their shadows. **Restore all** returns the complete scene.
 
-[Watch the current](Ogmore.html#flow) · [Follow the river](Ogmore.html#current) · [Inside the palisade](Ogmore.html#inside) · [Chaworth banner](Ogmore.html#flags) · [Keep pass](Ogmore.html#glide) · [Gate walk](Ogmore.html#walk) · [Arch](Ogmore.html#threshold)
+[River current](Ogmore.html#flow) · [Inside the palisade](Ogmore.html#inside) · [Chaworth banner](Ogmore.html#flags) · [Keep pass](Ogmore.html#glide) · [Gate walk](Ogmore.html#walk)
 
 ## Source and checks
 
-The package includes the editable scene, prepared lighting, comparison media and test reports. From this directory run `node tools/check-snapshot.mjs` before editing or rebuilding. The [checksums](SHA256SUMS) describe the supplied files. Rebuilding can change them.
+Run `node tools/check-snapshot.mjs` here before editing or rebuilding. The [checksums](SHA256SUMS) describe the supplied files. Rebuilding can change them.
 
-[Production notes and rebuild steps](Phase-5.md) · [Cinematic plan](Cinematic-plan.md) · [Three.js licence](THREE-LICENSE.txt)
+[Production notes and rebuild steps](Phase-5B.md) · [Project plan](Cinematic-plan.md) · [Three.js licence](THREE-LICENSE.txt)
 
 ## What carries over
 

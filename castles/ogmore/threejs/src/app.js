@@ -1,3 +1,4 @@
+import {flight} from './flight.js'
 import days from './day-views.json'
 import {daylight} from './daylight.js'
 import waters from './river-views.json'
@@ -55,7 +56,8 @@ async function start(){
  const pass=finish(renderer,scene,camera,sun)
  const render=()=>{renderer.info.reset();pass()}
  const pose=weather(scene,renderer,water)
- lightAt(0);pose(0)
+ const initial=Number(new URLSearchParams(location.search).get('light'))
+ lightAt([0,1,2,3].includes(initial)?initial:0);pose(0)
  const style=()=>{
   sun.shadow.radius=$('#soft').checked?1.65:.72
   renderer.shadowMap.needsUpdate=true
@@ -100,15 +102,25 @@ async function start(){
   dirty=false
  }
  const request=()=>{if(!dirty){dirty=true;requestAnimationFrame(draw)}}
- function resize(){
+ function resize(moving=false){
   if(session?.active)return
-  renderer.setPixelRatio(playing?Math.min(1,1120/innerWidth,800/innerHeight):Math.min(devicePixelRatio,1.75,2300/innerWidth,1850/innerHeight))
-  renderer.setSize(innerWidth,innerHeight)
+  const native=document.querySelector('#native').checked
+  const ratio=native?Math.min(Math.max(devicePixelRatio,1.2),2,2560/innerWidth,1700/innerHeight)
+   :moving===true?Math.min(1,1100/innerWidth,840/innerHeight)
+   :playing?Math.min(devicePixelRatio,1440/innerWidth,970/innerHeight):Math.min(devicePixelRatio,1.75,2300/innerWidth,1850/innerHeight)
+  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+  const canvas=renderer.domElement
+  if(canvas.width!==Math.floor(innerWidth*ratio)||canvas.height!==Math.floor(innerHeight*ratio)||canvas.style.width!==innerWidth+'px')renderer.setSize(innerWidth,innerHeight)
   camera.aspect=innerWidth/innerHeight
   camera.fov=Math.min(86,views[current][3]*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
   camera.updateProjectionMatrix();request()
  }
+ const leaveFlight=flight({camera,control,canvas:renderer.domElement,height,resize,request,busy:()=>!!session?.active})
+ $('#native').onchange=()=>resize()
+ document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
+ $('#studio').addEventListener('click',leaveFlight)
  function select(i){
+  leaveFlight()
   current=(i+views.length)%views.length
   const [title,p,t]=views[current]
   camera.position.copy(V(...p));control.target.copy(V(...t))
@@ -125,16 +137,18 @@ async function start(){
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
   viewpoint.append(group)
  }
- viewpoint.onchange=()=>select(+viewpoint.value)
+ viewpoint.onchange=()=>{select(+viewpoint.value);viewpoint.blur()}
  control.addEventListener('change',request)
- control.addEventListener('start',()=>{renderer.setPixelRatio(Math.min(.86,1040/innerWidth));request()})
+ control.addEventListener('start',()=>resize(true))
  control.addEventListener('end',resize)
  $('#prev').onclick=()=>select(current-1)
  $('#next').onclick=()=>select(current+1)
  $('#reset').onclick=()=>select(current)
  $('#save').onclick=()=>{
-  draw()
+  const ratio=renderer.getPixelRatio()
+  renderer.setPixelRatio(Math.min(2560/innerWidth,1700/innerHeight));draw()
   const a=document.createElement('a');a.download='Ogmore-'+views[current][0]+'.png';a.href=renderer.domElement.toDataURL();a.click()
+  renderer.setPixelRatio(ratio);request()
  }
  $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
  $('#hide').onclick=()=>document.body.classList.toggle('clean')
@@ -143,7 +157,7 @@ async function start(){
    if(e.key==='Escape')$('#back').click()
    return
   }
-  if(e.target===viewpoint)return
+  if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return
   if(e.key=='ArrowRight')select(current+1)
   if(e.key=='ArrowLeft')select(current-1)
   if(e.key=='h'||e.key=='H')$('#hide').click()
@@ -198,7 +212,7 @@ async function start(){
   refresh()
  }
  menu.onchange=updateLayers
- $('#restore').onclick=()=>{for(const el of menu.querySelectorAll('input'))el.checked=true;updateLayers()}
+ $('#restore').onclick=()=>{for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
  window.lab={choose,ball,clay,current:giMode,fallback}
@@ -214,6 +228,7 @@ async function start(){
  if(['','#breeze','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
  if(location.hash==='#gate')session.take()
  if(location.hash==='#threshold')session.take(7)
+ if(!session.active&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()
  document.body.dataset.ready='yes';$('#loading').remove()
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='Could not load the scene. Check WebGL 2 support. '+e.message})

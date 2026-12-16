@@ -1,62 +1,74 @@
 [
   {
     "key": "breeze",
-    "draws": 192,
-    "triangles": 3149735,
-    "allocatedTextures": 25
-  },
-  {
-    "key": "hearth",
-    "draws": 68,
-    "triangles": 2649598,
-    "allocatedTextures": 25
-  },
-  {
-    "key": "market",
-    "draws": 60,
-    "triangles": 2664276,
-    "allocatedTextures": 25
-  },
-  {
-    "key": "cart",
-    "draws": 71,
-    "triangles": 2637248,
-    "allocatedTextures": 25
-  },
-  {
-    "key": "trestles",
-    "draws": 68,
-    "triangles": 2680846,
-    "allocatedTextures": 25
-  },
-  {
-    "key": "reeds",
-    "draws": 131,
-    "triangles": 2731078,
+    "draws": 194,
+    "triangles": 3173303,
     "allocatedTextures": 25
   },
   {
     "key": "entrance",
-    "draws": 99,
-    "triangles": 2678476,
+    "draws": 101,
+    "triangles": 2695764,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "keep",
+    "draws": 79,
+    "triangles": 2677250,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "door",
+    "draws": 88,
+    "triangles": 2717200,
     "allocatedTextures": 25
   },
   {
     "key": "inner",
-    "draws": 102,
-    "triangles": 2711840,
+    "draws": 105,
+    "triangles": 2729198,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "tiles",
+    "draws": 58,
+    "triangles": 2653872,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "market",
+    "draws": 62,
+    "triangles": 2681516,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "lodging",
+    "draws": 68,
+    "triangles": 2628726,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "north",
+    "draws": 97,
+    "triangles": 2716886,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "reeds",
+    "draws": 133,
+    "triangles": 2748366,
+    "allocatedTextures": 25
+  },
+  {
+    "key": "wakes",
+    "draws": 95,
+    "triangles": 2702458,
     "allocatedTextures": 25
   },
   {
     "key": "stronghold",
-    "draws": 120,
-    "triangles": 2723726,
-    "allocatedTextures": 25
-  },
-  {
-    "key": "ewenny",
-    "draws": 132,
-    "triangles": 2731090,
+    "draws": 122,
+    "triangles": 2741014,
     "allocatedTextures": 25
   }
 ]
