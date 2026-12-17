@@ -68,6 +68,8 @@ The repository currently has no project-wide licence. Existing assets and third-
 
 ## Add a 3D reconstruction
 
+Start with the [Ogmore reconstruction guide](docs/realism/README.md). It covers survey controls, masonry, terrain, Cycles daylight and matched visual checks. The [Coity and Newcastle studies](docs/realism/studies.md) include a reversible material trial. Give a contributor or language model [one feature brief](docs/realism/brief.md) and keep the review record with the scene.
+
 Use `castles/<id>/` for the reconstruction and a short README covering the period shown, evidence, credits, how to open the scene and any rebuild steps. Follow Ogmore’s layout and put the browser viewer under `castles/<id>/threejs/`. Keep large Blender archives and finished masters for versioned releases. Source scripts, evidence notes, manageable previews and checksums belong with the reconstruction. [Ogmore source and rebuild notes](castles/ogmore/README.md)
 
 When the viewer is ready, point the catalogue entry to its HTML page and set the status to `ready`. Use paths relative to the site or viewer so the files work under the `/beyond-the-ruins/` GitHub Pages path. Keep Three.js on the viewer page. Update the **Prepare static site** step to include the viewer, its runtime assets and licence notices at their intended relative paths. [Pages workflow](.github/workflows/pages.yml)

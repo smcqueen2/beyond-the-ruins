@@ -12,6 +12,7 @@ You can contribute a site suggestion, a photograph with reuse permission, histor
 
 - [Propose a ruin](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=propose-a-ruin.md) with its location, sources and any material you can share.
 - [Read the contributing guide](CONTRIBUTING.md) for the catalogue format, photo credits, reconstruction stages and pull request checks.
+- [Build a 3D reconstruction](docs/realism/README.md) with the Ogmore workflow, comparison images and a task template for human and AI contributors.
 - [Browse open issues](https://github.com/smcqueen2/beyond-the-ruins/issues) to find work already under discussion.
 
 ## Preview locally
