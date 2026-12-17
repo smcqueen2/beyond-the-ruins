@@ -2,7 +2,7 @@
 
 ## Coity Castle · 2026-12-17
 
-The live c.1500 third pass was verified after GitHub Pages run 50106664714 on 2026-12-17. The local Pass 7 viewer extends the stonework and modelling of the gate sample through the west route, both wards and the keep vaults. It keeps a refreshed opt-in north-east gate daylight atlas and both chapel alternatives. The gallery is `castles/coity/threejs/Review.html#architecture-study`. Pass 8 addresses the landscape. Physical-phone timing, east curtain alignment, historic threshold levels and missing upper fabric remain open.
+Passes 8–10 finish the c.1500 viewer’s landscape, weather, Cycles daylight and interactive review. GitHub Pages run 50127235171 published main commit 8b2bfec on 2026-12-17. The live catalogue opens the viewer, and the complete west approach, comparison gallery and desktop and touch-layout controls passed. The standalone SHA-256 is `096fc4f372b2c14abcf825a9435d89b812b6d84fece5eff8992a1539e79d54a6`. The comparison gallery is `castles/coity/threejs/Review.html#release-review`. The M4 Pro sustained no more than 16.8 ms p95 across the two timed moves. Touch-layout checks used the Mac. Physical-phone timing, east curtain alignment, historic threshold levels and missing upper fabric remain open.
 
 ## Newcastle Castle · 2026-12-17
 
