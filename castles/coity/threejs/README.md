@@ -1,13 +1,14 @@
-# Coity Castle around 1500 · third reconstruction pass
+# Coity Castle around 1500 · architecture pass
 
-[Open the viewer](Coity.html) · [Modelling brief](../README.md) · [Finishes and modelling decisions](../evidence/README.md#third-3d-pass--2026-12-17)
+[Open the viewer](Coity.html) · [Review Pass 7 architecture](Review.html#architecture-study) · [Compare the Pass 6 lighting](Review.html#lighting-study) · [Modelling brief](../README.md) · [Evidence and modelling decisions](../evidence/README.md) · [Photorealism plan](Photorealism-plan.md)
 
-![The western outer ward and the raised eastern enclosure in the third reconstruction](review/Coity.webp)
+![The south hall and garderobe tower across the ditch](review/pass-7/hall-south.webp)
 
 Open `Coity.html` directly from a local copy of the repository in a WebGL 2 browser. Drag to orbit and scroll or pinch to zoom. Choose **Keep undercroft** to inspect the reconstructed vault. **Play west approach** gives a 22-second view from outside the west gate to inside the inner ward. Press Escape or **Stop west approach** to inspect the current view.
 
-- **North-east gate close-up** and the **Light** selector show the rubble sandstone, cut dressings and reconstructed gate fittings. Try **Raking sun** for relief and **Diffuse light** for material colour.
-- **Keep undercroft** and **Upper keep vault** show the difference between the heavy plain ribs and the chamfered ribs above.
+- **North-east gate close-up**, **North-east gate passage** and **North-east gate from the ward** show both openings and their connected reveals. Try **Raking sun** for relief and **Diffuse light** for material colour.
+- **Trial gate bounce** shows the baked sky and reflected light on the passage and the start of the deck under **Daylight**. Other light presets and evidence settings use live light. [Lighting trial](review/pass-6/README.md)
+- **Keep undercroft** and **Upper keep vault** show the difference between the heavy plain ribs and the chamfered ribs above. **Vault inspection light** adds a local light for examining the ribs and piers.
 - **Highlight inferred details** marks the selected masonry, vault completions, gate fittings, roofs and crossings in ochre.
 - **Chapel roof** compares the earlier lower gable and the default later gable on the same c.1500 walls. **Show inferred roofs** toggles both profiles and the other roofs.
 
@@ -20,6 +21,8 @@ The scene follows Ogmore’s metric local grid, sampled LiDAR terrain, procedura
 | [Layout.json](src/Layout.json) | Curtain centrelines, footprints, working wall heights and approach |
 | [architecture.js](src/architecture.js) | Ward walls and evidence-group assembly |
 | [surveyed-buildings.js](src/surveyed-buildings.js) | Keep and vaults, gate façades and passages, chapel east end |
+| [north-east-gate.js](src/north-east-gate.js) | Portal profiles, passage, sill and timber crossing |
+| [gate-light.js](src/gate-light.js) | Mapping and shading for the gate’s optional Cycles daylight |
 | [facing.js](src/facing.js) and [slate.js](src/slate.js) | Opening-aware facing courses and overlapping roof slates |
 | [ground.js](src/ground.js) | Terrain interpolation and path colours |
 | [app.js](src/app.js) | Views, route playback, lighting and tree belts |

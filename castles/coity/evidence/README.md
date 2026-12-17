@@ -1,8 +1,20 @@
 # Coity Castle · evidence and modelling constraints
 
-Desk study and third reconstruction pass completed **2026-12-17**. The pack covers the late medieval exterior, wards, ground relationships and keep vaults. The [site relationships schematic](site-relationships.svg) and [keep volume schematic](keep-volume.svg) show the starting assumptions for the first pass.
+Desk study and architectural reconstruction updated **2026-12-17**. The pack covers the late medieval exterior, wards, ground relationships and keep vaults. The [site relationships schematic](site-relationships.svg) and [keep volume schematic](keep-volume.svg) show the starting assumptions for the first pass.
 
 AI assistance was used to find and summarise sources, cross-check measurements and draft the original schematics. The records linked below are the evidence for the claims. No site survey or new field measurements were made for this pack.
+
+## Pass 7 architecture · 2026-12-17
+
+The west approach joins the outer gate, outer ward, middle gate and keep in one detailed view. The south hall openings use the shared curtain wall, the garderobe receives curved and battered courses, and both vaults retain their recorded rib profiles. The evidence overlay marks the completed upper walls, crowns, floors and roofs. [Architectural decisions and evidence](pass-7-architecture.md) · [Matched views](../threejs/Review.html#architecture-study)
+
+## Pass 5 north-east gate study · 2026-12-17
+
+The Royal Commission’s plans, elevations and enlarged doorway detail guide the stepped reveals, markedly simpler ward-side arch, two-centred church-facing arch and corbels. The actual run of the completed lining and its stone sizes are modelled from the available section and remain inferred, as do the reconstructed timber fittings, sill, paving, bridge grade and missing parapet. The working gate footprint and curtain lines carry forward the baseline registration. [Gate study and timings](../threejs/review/pass-5/README.md) · [Royal Commission gate plate](https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-plan-22.jpg)
+
+## Pass 4 survey review · 2026-12-17
+
+The baseline review records the fit residuals, checks several surviving wall profiles away from the control points and samples modern approach grades. The north-east gate reference sheet records the measured scale anchors, inside and outside photographs, and the unresolved curtain and threshold levels. [Pass 4 survey check and gate references](pass-4-north-east-gate.md)
 
 ## Third 3D pass · 2026-12-17
 

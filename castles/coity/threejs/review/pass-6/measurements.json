@@ -1,0 +1,120 @@
+{
+  "browser": "Chrome 159.0.8154.59",
+  "desktop": {
+    "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "viewport": [
+      1440,
+      960
+    ],
+    "canvas": [
+      1390,
+      634
+    ],
+    "firstDrawMs": 357.9000000357628,
+    "noHorizontalOverflow": true
+  },
+  "captures": {
+    "portal": {
+      "live": "portal-live.webp",
+      "baked": "portal-baked.webp"
+    },
+    "gate-passage": {
+      "live": "gate-passage-live.webp",
+      "baked": "gate-passage-baked.webp"
+    },
+    "gate-reverse": {
+      "live": "gate-reverse-live.webp",
+      "baked": "gate-reverse-baked.webp"
+    }
+  },
+  "live": [
+    {
+      "frames": 181,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "medianSubmissionMs": 1.3,
+      "p95SubmissionMs": 2.1,
+      "medianDrawCalls": 108
+    },
+    {
+      "frames": 181,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "medianSubmissionMs": 1.1,
+      "p95SubmissionMs": 1.9,
+      "medianDrawCalls": 108
+    }
+  ],
+  "baked": [
+    {
+      "frames": 181,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "medianSubmissionMs": 1.5,
+      "p95SubmissionMs": 2,
+      "medianDrawCalls": 108
+    },
+    {
+      "frames": 181,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.8,
+      "medianSubmissionMs": 1.3,
+      "p95SubmissionMs": 2,
+      "medianDrawCalls": 108
+    }
+  ],
+  "passageCodeLevels": {
+    "shadedLeftJamb": {
+      "live": 70.37,
+      "baked": 33.89
+    },
+    "shadedRightJamb": {
+      "live": 69.57,
+      "baked": 32.83
+    },
+    "sunlitExit": {
+      "live": 108.6,
+      "baked": 108.6
+    }
+  },
+  "compatibilityFallback": [
+    "raking",
+    "diffuse",
+    "earlier chapel",
+    "hidden roofs",
+    "evidence highlighting"
+  ],
+  "liveMatchesArchived": [
+    "portal",
+    "gate-passage",
+    "gate-reverse"
+  ],
+  "archived": {
+    "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "viewport": [
+      1440,
+      960
+    ],
+    "canvas": [
+      1390,
+      634
+    ],
+    "firstDrawMs": 338.30000001192093,
+    "noHorizontalOverflow": true,
+    "checksum": "8170b058376eafce6494f4aa668ac3770f21b0c454cc63d35a6abe43dff67c22"
+  },
+  "noAtlasMatchesLive": true,
+  "mobileViewportOnly": {
+    "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "viewport": [
+      393,
+      852
+    ],
+    "canvas": [
+      615,
+      801
+    ],
+    "firstDrawMs": 351.0999999642372,
+    "noHorizontalOverflow": true
+  }
+}

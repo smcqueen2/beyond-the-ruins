@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import plan from "./Layout.json";
+import { northGateFrame } from "./north-east-gate.js";
 
 const packed = Uint8Array.from(atob(GROUND), char => char.charCodeAt(0));
 const data = new DataView(packed.buffer);
@@ -61,6 +62,10 @@ export function landscape(map) {
   const eastAxis = Math.cos(turn);
   const northAxis = Math.sin(turn);
   const undercroftGround = groundHeight(keepE, keepN) - .66;
+  const gate = plan.gates.northeast;
+  const [gateE, gateN] = gate.center;
+  const [gateEast, gateNorth] = northGateFrame(gate);
+  const gateUnderfloor = groundHeight(gateE, gateN) - .17;
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < columns; i++) {
       const x = east[i];
@@ -69,7 +74,15 @@ export function landscape(map) {
       const v = (x - keepE) * northAxis - (y - keepN) * eastAxis;
       // Keep the modern surface below the stone floor inside the modelled undercroft.
       const interior = Math.abs(u) < keepWidth / 2 - .38 && Math.abs(v) < keepDepth / 2 - .38;
-      const height = sample(i, j);
+      const gateSide = Math.abs((x - gateE) * -gateNorth + (y - gateN) * gateEast);
+      const gateAxis = (x - gateE) * gateEast + (y - gateN) * gateNorth;
+      // Blend down the displayed modern surface below the modelled floor.
+      // The packed LiDAR and ground queries retain their original elevations.
+      const sideBlend = 1 - THREE.MathUtils.smoothstep(gateSide, 1.38, 2.58);
+      const endBlend = THREE.MathUtils.smoothstep(gateAxis, -gate.depth / 2 - 3.1, -gate.depth / 2 - .68) *
+        (1 - THREE.MathUtils.smoothstep(gateAxis, gate.depth / 2, gate.depth / 2 + .55));
+      const modernHeight = sample(i, j);
+      const height = THREE.MathUtils.lerp(modernHeight, Math.min(modernHeight, gateUnderfloor), sideBlend * endBlend);
       positions.push(x, interior ? Math.min(height, undercroftGround) : height, -y);
       uv.push(x / 5, y / 5);
       const change = .50 + .18 * Math.sin(.19 * x - .08 * y) + .24 * Math.sin(.04 * x + .086 * y);

@@ -1,0 +1,10 @@
+{
+  "position": [-60, 76, 45],
+  "target": [15, 0, 6],
+  "sun": 2.20,
+  "ambient": 1.88,
+  "colour": 16773082,
+  "hemisphereSky": 14937850,
+  "hemisphereGround": 13222826,
+  "sky": 0.87
+}

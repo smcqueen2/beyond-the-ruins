@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coity Castle · Photorealism review</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101917;
+  --text: #f3eadb;
+  --muted: #c2cdc4;
+  --accent: #edd09c;
+  --line: #384740;
+}
+* { box-sizing: border-box; }
+body {
+  width: min(94%, 1440px);
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 56px) 0 40px;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+header { padding-bottom: 23px; border-bottom: 1px solid var(--line); }
+h1, h2 { font-family: Georgia, serif; font-weight: normal; line-height: 1.12; }
+h1 { margin: 0; font-size: clamp(2.15rem, 5vw, 3.5rem); }
+h2 { margin: 0 0 13px; font-size: clamp(1.4rem, 3vw, 1.85rem); }
+p { margin: 10px 0 0; color: var(--muted); }
+nav { display: flex; flex-wrap: wrap; gap: 7px 22px; margin-top: 17px; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+section { margin-top: clamp(25px, 4vw, 42px); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.motion { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+figure { margin: 0; min-width: 0; background: #17241e; border: 1px solid var(--line); }
+figure > a { display: block; }
+img, video { display: block; width: 100%; height: auto; background: #0b1110; }
+video { aspect-ratio: 1390 / 634; }
+figcaption { padding: 9px 12px; }
+.motion figcaption { color: var(--muted); }
+.compare { max-width: 1000px; }
+.compare-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .7rem 0; }
+.compare-controls select { padding: .35rem; font: inherit; }
+.compare-controls input { width: min(100%, 19rem); accent-color: var(--accent); }
+.compare-view { position: relative; --split: 50%; }
+.compare-view img:first-of-type { clip-path: inset(0 calc(100% - var(--split)) 0 0); position: absolute; inset: 0; }
+.compare-view::after { content: ""; position: absolute; inset: 0 auto 0 var(--split); width: 2px; background: #fff6de; }
+.compare-labels { display: flex; justify-content: space-between; gap: .5rem; font-size: .9rem; padding: .4rem 0; }
+@media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Coity Castle · Photorealism review</h1>
+  <p>The architecture, north-east gate and lighting studies, with the published third-pass baseline for comparison.</p>
+  <nav aria-label="Coity references">
+    <a href="Coity.html#portal">Explore in 3D</a>
+    <a href="#architecture-study">Review the architecture</a>
+    <a href="#lighting-study">Compare gate lighting</a>
+    <a href="review/pass-5/README.md">Gate study and timings</a>
+    <a href="#baseline">Third-pass baseline</a>
+    <a href="../evidence/pass-4-north-east-gate.md">Survey and gate references</a>
+    <a href="https://github.com/smcqueen2/beyond-the-ruins/blob/170fd6984a8fedacdca43ea3d0e87c8eeab2fb05/castles/coity/threejs/Coity.html">Archive revision</a>
+  </nav>
+</header>
+<main>
+  <section aria-labelledby="architecture-study" class="compare">
+    <h2 id="architecture-study">Pass 7 · The west approach and both wards</h2>
+    <div class="compare-controls">
+      <label>View
+        <select id="architecture-view">
+          <option value="west">West gate</option>
+          <option value="middle">Middle gate and keep</option>
+          <option value="inner">South range from the ward</option>
+          <option value="vault">Keep undercroft</option>
+        </select>
+      </label>
+      <label for="architecture-split">Share of Pass 6 visible</label>
+      <input id="architecture-split" type="range" min="0" max="100" value="50">
+    </div>
+    <div class="compare-labels"><span>Pass 6 viewer</span><span>Pass 7 architecture</span></div>
+    <div class="compare-view" id="architecture-comparison">
+      <img id="architecture-before" width="1390" height="635" src="review/pass-7/pass-6-west.webp"
+           alt="The selected architectural view in the Pass 6 viewer.">
+      <img id="architecture-after" width="1390" height="635" src="review/pass-7/west.webp"
+           alt="The same architectural view with the Pass 7 detail.">
+    </div>
+    <p><a href="review/pass-7/README.md">Architecture, evidence and measurements</a> ·
+      <a href="Coity.html#west">Open the west approach in 3D</a></p>
+  </section>
+  <section aria-labelledby="architecture-details">
+    <h2 id="architecture-details">South range, keep vaults and outer ward</h2>
+    <div class="grid">
+      <figure><a href="review/pass-7/hall-south.webp">
+        <img loading="lazy" width="1390" height="635" src="review/pass-7/hall-south.webp" alt="The south hall and curved garderobe tower seen across the ditch.">
+      </a><figcaption>Hall and garderobe</figcaption></figure>
+      <figure><a href="review/pass-7/upper-vault.webp">
+        <img loading="lazy" width="1390" height="635" src="review/pass-7/upper-vault.webp" alt="The narrow chamfered ribs of the upper keep vault.">
+      </a><figcaption>Upper keep vault</figcaption></figure>
+      <figure><a href="review/pass-7/barn.webp">
+        <img loading="lazy" width="1390" height="635" src="review/pass-7/barn.webp" alt="The barn and central porch from the outer ward.">
+      </a><figcaption>Barn and porch</figcaption></figure>
+    </div>
+  </section>
+  <section aria-labelledby="architecture-walk" class="compare">
+    <h2 id="architecture-walk">Pass 7 west approach</h2>
+    <figure>
+      <video aria-label="West gate through both wards of Coity Castle" controls playsinline preload="metadata"
+             poster="review/pass-7/west.webp" src="review/pass-7/west-approach.mp4"></video>
+      <figcaption><a href="review/pass-7/west-approach.mp4">Full west approach</a> · 22 s, daylight.</figcaption>
+    </figure>
+  </section>
+  <section aria-labelledby="lighting-study" class="compare">
+    <h2 id="lighting-study">Pass 6 · Light through the gate</h2>
+    <p>The camera, exposure, masonry and direct sun match on both sides.</p>
+    <div class="compare-controls">
+      <label>View
+        <select id="gate-light-view">
+          <option value="gate-passage">Inside the passage</option>
+          <option value="portal">Church-facing portal</option>
+          <option value="gate-reverse">Ward-side entrance</option>
+        </select>
+      </label>
+      <label for="gate-light-split">Share of live lighting visible</label>
+      <input id="gate-light-split" type="range" min="0" max="100" value="50">
+    </div>
+    <div class="compare-labels"><span>Live daylight</span><span>Daylight with Cycles bounce</span></div>
+    <div class="compare-view" id="gate-light-comparison">
+      <img id="gate-light-before" width="1390" height="635" src="review/pass-6/gate-passage-live.webp"
+           alt="The selected gate view with the live Daylight preset.">
+      <img id="gate-light-after" width="1390" height="635" src="review/pass-6/gate-passage-baked.webp"
+           alt="The same gate view with baked skylight and reflected light.">
+    </div>
+    <p><a href="review/pass-6/README.md">Lighting trial, coverage and timings</a></p>
+  </section>
+  <section aria-labelledby="gate-study" class="compare">
+    <h2 id="gate-study">North-east gate comparison</h2>
+    <div class="compare-controls">
+      <label>Light
+        <select id="comparison-light">
+          <option value="portal-diffuse">Diffuse light</option>
+          <option value="portal-raking">Raking sun</option>
+          <option value="portal">Daylight</option>
+        </select>
+      </label>
+      <label for="comparison-split">Share of baseline visible</label>
+      <input id="comparison-split" type="range" min="0" max="100" value="50">
+    </div>
+    <div class="compare-labels"><span>Published third pass</span><span>Pass 5 gate study</span></div>
+    <div class="compare-view" id="comparison-view">
+      <img id="comparison-before" width="1390" height="635" src="review/pass-4/media/portal-diffuse.webp"
+           alt="The third-pass portal, with simplified masonry around the entrance.">
+      <img id="comparison-after" width="1390" height="635" src="review/pass-5/media/portal-diffuse.webp"
+           alt="The Pass 5 portal, with a deeper dressed opening, refined passage and timber crossing.">
+    </div>
+    <p><a href="review/pass-5/media/portal-geometry.webp">Plain geometry</a> ·
+      <a href="review/pass-5/media/portal-evidence.webp">Inferred details in ochre</a></p>
+  </section>
+  <section aria-labelledby="gate-passage">
+    <h2 id="gate-passage">Gate and passage</h2>
+    <div class="grid">
+      <figure>
+        <a href="review/pass-5/media/northeast.webp">
+          <img loading="lazy" width="1390" height="635" src="review/pass-5/media/northeast.webp"
+               alt="Churchyard view of the gate tower and the curtain walls above the ditch.">
+        </a>
+        <figcaption>Churchyard approach</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-5/media/gate-passage.webp">
+          <img loading="lazy" width="1390" height="635" src="review/pass-5/media/gate-passage.webp"
+               alt="View through the lined passage between the north-east gate and the inner ward.">
+        </a>
+        <figcaption>Inside the passage</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-5/media/gate-reverse.webp">
+          <img loading="lazy" width="1390" height="635" src="review/pass-5/media/gate-reverse.webp"
+               alt="The narrower ward-side arch looking out towards the timber deck.">
+        </a>
+        <figcaption>Ward-side entrance</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="gate-moves">
+    <h2 id="gate-moves">Pass 5 camera moves</h2>
+    <div class="grid motion">
+      <figure>
+        <video aria-label="Sideways move across the north-east entrance" controls playsinline preload="metadata"
+               poster="review/pass-5/media/portal-raking.webp" src="review/pass-5/media/portal-traverse.mp4"></video>
+        <figcaption><a href="review/pass-5/media/portal-traverse.mp4">Portal traverse</a> · 3 s, raking sun.
+          The camera moves 1.5 m sideways on the same line used for the third-pass clip.</figcaption>
+      </figure>
+      <figure>
+        <video aria-label="Approach across the timber deck and through the north-east passage" controls playsinline
+               preload="metadata" poster="review/pass-5/media/portal.webp" src="review/pass-5/media/portal-walk.mp4"></video>
+        <figcaption><a href="review/pass-5/media/portal-walk.mp4">Into the passage</a> · 6.5 s, daylight.
+          The camera crosses the sill, passes under the raised gate and enters the ward.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="baseline">
+    <h2 id="baseline">Published third-pass baseline</h2>
+    <p><a href="review/pass-4/README.md">Baseline captures and hardware timings</a></p>
+  </section>
+  <section aria-labelledby="portal-conditions">
+    <h2 id="portal-conditions">North-east portal in three light settings</h2>
+    <div class="grid">
+      <figure>
+        <a href="review/pass-4/media/portal.webp" aria-label="Open full-size still of Portal · daylight">
+          <img fetchpriority="high" width="1390" height="635" src="review/pass-4/media/portal.webp" alt="Close view of the pointed arch, flanking stonework and wooden crossing.">
+        </a>
+        <figcaption>Portal · daylight</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/portal-diffuse.webp" aria-label="Open full-size still of Portal · diffuse light">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/portal-diffuse.webp" alt="The same arch and crossing under soft overcast light.">
+        </a>
+        <figcaption>Portal · diffuse light</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/portal-raking.webp" aria-label="Open full-size still of Portal · raking sun">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/portal-raking.webp" alt="Low sun catches the rubble faces, mortar and square dressings around the arch.">
+        </a>
+        <figcaption>Portal · raking sun</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="gate-context">
+    <h2 id="gate-context">Gate, passage and evidence</h2>
+    <div class="grid">
+      <figure>
+        <a href="review/pass-4/media/northeast.webp" aria-label="Open full-size still of Churchyard approach">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/northeast.webp" alt="The tower rises between the curtain walls and above the modern ditch.">
+        </a>
+        <figcaption>Churchyard approach</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/gate-reverse.webp" aria-label="Open full-size still of Ward-side passage">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/gate-reverse.webp" alt="View from the ward through the recessed inner arch and out towards the crossing.">
+        </a>
+        <figcaption>Ward-side passage</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/portal-evidence.webp" aria-label="Open full-size still of Portal · inferred details">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/portal-evidence.webp" alt="Ochre marks the reconstructed timber crossing, fittings and other inferred fabric.">
+        </a>
+        <figcaption>Portal · inferred details</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="motion">
+    <h2 id="motion">Camera moves</h2>
+    <div class="grid motion">
+      <figure>
+        <video aria-label="Three-second sideways move across the north-east entrance" controls playsinline
+               preload="metadata" poster="review/pass-4/media/portal-raking.webp"
+               src="review/pass-4/media/portal-traverse.mp4"></video>
+        <figcaption><a href="review/pass-4/media/portal-traverse.mp4">North-east portal traverse</a> · 3 s, raking sun.
+          The camera moves 1.5 m sideways to show the arch reveal and the edge of the timber deck.</figcaption>
+      </figure>
+      <figure>
+        <video aria-label="Twenty-two-second route from the west gate to the inner ward" controls playsinline
+               preload="metadata" poster="review/pass-4/media/west.webp"
+               src="review/pass-4/media/west-approach.mp4"></video>
+        <figcaption><a href="review/pass-4/media/west-approach.mp4">Full west approach</a> · 22 s, daylight.
+          The camera enters the west gate, crosses the outer ward and passes through the middle gate.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="ward-route">
+    <h2 id="ward-route">West gate to keep</h2>
+    <div class="grid">
+      <figure>
+        <a href="review/pass-4/media/west.webp" aria-label="Open full-size still of West gate">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/west.webp" alt="The approach looks through the outer west gateway into the outer ward.">
+        </a>
+        <figcaption>West gate</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/middle.webp" aria-label="Open full-size still of Middle gate">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/middle.webp" alt="The inner gate meets the keep, with the passage beside the guardroom.">
+        </a>
+        <figcaption>Middle gate</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/keep.webp" aria-label="Open full-size still of Keep and annexe">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/keep.webp" alt="The keep and adjacent roofed buildings viewed across the outer ward.">
+        </a>
+        <figcaption>Keep and annexe</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/vault.webp" aria-label="Open full-size still of Keep undercroft">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/vault.webp" alt="Heavy, plain ribs spring from the undercroft’s central pier.">
+        </a>
+        <figcaption>Keep undercroft</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/upper-vault.webp" aria-label="Open full-size still of Upper keep vault">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/upper-vault.webp" alt="Chamfered ribs rise from the central pier of the upper vault.">
+        </a>
+        <figcaption>Upper keep vault</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/inner.webp" aria-label="Open full-size still of Inner ward">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/inner.webp" alt="The south domestic range seen from inside the inner ward.">
+        </a>
+        <figcaption>Inner ward</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="chapel-and-wards">
+    <h2 id="chapel-and-wards">South gate, chapel and castle overview</h2>
+    <div class="grid">
+      <figure>
+        <a href="review/pass-4/media/south.webp" aria-label="Open full-size still of South gate">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/south.webp" alt="The south approach crosses the ditch to the off-centre gate.">
+        </a>
+        <figcaption>South gate</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/chapel.webp" aria-label="Open full-size still of Chapel · later gable">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/chapel.webp" alt="The chapel’s east end with the taller gable selected.">
+        </a>
+        <figcaption>Chapel · later gable</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/chapel-earlier.webp" aria-label="Open full-size still of Chapel · earlier gable">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/chapel-earlier.webp" alt="The same view with the earlier, lower gable selected.">
+        </a>
+        <figcaption>Chapel · earlier gable</figcaption>
+      </figure>
+      <figure>
+        <a href="review/pass-4/media/overview.webp" aria-label="Open full-size still of Both wards">
+          <img loading="lazy" width="1390" height="635" src="review/pass-4/media/overview.webp" alt="Aerial view of the larger outer ward, smaller inner ward and surrounding ditch.">
+        </a>
+        <figcaption>Both wards</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+<script>
+function bindSplit(inputId, comparisonId) {
+  const split = document.getElementById(inputId);
+  const comparison = document.getElementById(comparisonId);
+  split.addEventListener("input", () => comparison.style.setProperty("--split", split.value + "%"));
+}
+bindSplit("comparison-split", "comparison-view");
+bindSplit("gate-light-split", "gate-light-comparison");
+bindSplit("architecture-split", "architecture-comparison");
+document.querySelector("#architecture-view").addEventListener("change", event => {
+  const root = "review/pass-7/";
+  const image = event.target.value + ".webp";
+  document.querySelector("#architecture-before").src = root + "pass-6-" + image;
+  document.querySelector("#architecture-after").src = root + image;
+});
+document.querySelector("#gate-light-view").addEventListener("change", event => {
+  const root = "review/pass-6/" + event.target.value;
+  document.querySelector("#gate-light-before").src = root + "-live.webp";
+  document.querySelector("#gate-light-after").src = root + "-baked.webp";
+});
+document.querySelector("#comparison-light").addEventListener("change", event => {
+  const file = event.target.value + ".webp";
+  document.querySelector("#comparison-before").src = "review/pass-4/media/" + file;
+  document.querySelector("#comparison-after").src = "review/pass-5/media/" + file;
+});
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { slateCover } from "./slate.js";
+import { masonryFacing } from "./facing.js";
 
 const point = (x, y) => new THREE.Vector2(x, y);
 
@@ -24,6 +25,7 @@ export function block(group, material, w, h, d, x, y, z, yaw = 0) {
   mesh.position.set(x, y, z);
   mesh.rotation.y = yaw;
   group.add(mesh);
+  return mesh;
 }
 
 export function section(group, material, outline, depth, x = 0, y = 0, z = 0, yaw = 0, holes = []) {
@@ -56,28 +58,23 @@ export function crenellate(group, material, start, end, height, z, depth) {
   }
 }
 
+export function coping(group, m, from, to, level, z, depth, height = .12) {
+  const count = Math.max(1, Math.round((to - from) / .64));
+  const width = (to - from) / count;
+  const profile = [[-depth / 2, 0], [depth / 2, 0], [depth / 2 - .04, height],
+    [0, height + .026], [-depth / 2 + .04, height]];
+  for (let i = 0; i < count; i++) {
+    section(group, m.ashlar[i % m.ashlar.length], profile, width - .012,
+      from + width * i + .006, level, z, Math.PI / 2);
+  }
+}
+
 export function archProfile(width, spring, rise, pointed) {
   return Array.from({ length: 13 }, (_, i) => {
     const x = i / 6 - 1;
     const curvature = pointed ? 1 - Math.abs(x) : 1 - x * x;
     return [x * width / 2, spring + rise * Math.sqrt(curvature)];
   });
-}
-
-export function archRing(group, m, width, spring, rise, face, pointed) {
-  const inside = archProfile(width, spring, rise, pointed);
-  const outside = archProfile(width + .52, spring, rise + .26, pointed);
-  for (let i = 1; i < inside.length; i++) {
-    section(group, i % 3 === 0 ? m.stone : m.trim, [inside[i - 1], inside[i], outside[i], outside[i - 1]],
-      .14, 0, 0, face - .07);
-  }
-  for (const sign of [-1, 1]) {
-    const count = Math.max(1, Math.ceil(spring / .47));
-    for (let i = 0; i < count; i++) {
-      block(group, i % 3 === 1 ? m.stone : m.trim, .27, spring / count - .025, .15,
-        sign * (width / 2 + .135), spring / count * (i + .5), face);
-    }
-  }
 }
 
 export function roof(frame, m, w, d, level, rise, gable = true) {
@@ -92,10 +89,33 @@ export function roof(frame, m, w, d, level, rise, gable = true) {
     mesh.rotation.x = side * pitch;
     mesh.position.set(0, level + rise / 2 - .04, side * run / 2);
     frame.add(mesh);
-    if (gable) section(frame, m.stone, [[-d/2,0],[d/2,0],[0,rise-.04]], .24,
-      side * w/2 - .12, level, 0, Math.PI / 2);
+    if (gable) {
+      const end = new THREE.Group();
+      end.rotation.y = side * Math.PI / 2;
+      end.translateZ(w / 2 + .005);
+      frame.add(end);
+      section(end, m.gate.mortar, [[-d/2,0],[d/2,0],[0,rise-.04]], .24, 0, level, -.125);
+      masonryFacing(end, m.gate.rubble, {
+        left: -d / 2, right: d / 2, bottom: level, top: level + rise - .09, gate: true,
+        seed: Math.round(w * 83 + d * 127 + side * 3), kind: "plinth", surface: () => .112,
+        runs: y => {
+          const half = d / 2 * (1 - (y - level) / (rise - .04)) - .018;
+          return [[-half, half]];
+        },
+      });
+      for (const bank of [-1, 1]) {
+        const verge = new THREE.Group();
+        verge.position.set(bank * run / 2, level + rise / 2 - .042, .035);
+        verge.rotation.z = -bank * pitch;
+        end.add(verge);
+        block(verge, m.gate.timber[0], slope + .015, .145, .115, 0, 0, 0);
+      }
+    }
   }
   const span = w + eaves * 2;
+  for (const side of [-1, 1]) {
+    block(frame, m.gate.timber[0], span, .115, .091, 0, level - .075, side * (run - .035));
+  }
   slateCover(frame, m.slateFace, span, run, level, rise);
   const caps = Math.ceil(span / .46);
   const length = span / caps;

@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import plan from "./Layout.json";
 import { groundHeight } from "./ground.js";
-import { archProfile, block, crenellate, drum, groupAt, roof, section } from "./masonry.js";
+import { archProfile, block, coping, crenellate, drum, groupAt, roof, section } from "./masonry.js";
 import { masonryFacing } from "./facing.js";
+import { gateCorbels, gateDoorDress, gatePortcullis, gateQuoins, northGateMouth } from "./north-east-gate.js";
 
 const quarter = Math.PI / 2;
-const aperture = (x, y, width, height, style = "pointed", extra = {}) => ({ x, y, width, height, style, ...extra });
+export const aperture = (x, y, width, height, style = "pointed", extra = {}) => ({ x, y, width, height, style, ...extra });
 
 function openingHead({ width, height, style, rise = height * .27 }) {
   if (style === "square") return [[-width / 2, height], [width / 2, height]];
@@ -23,7 +24,7 @@ function apertureOutline(spec) {
     .map(([u, v]) => [u + x, v + y]);
 }
 
-function dressOpening(frame, material, spec) {
+export function dressOpening(frame, material, spec) {
   const { x, y, width, height, style, dressing = .14, hood = false, mullion = false } = spec;
   const inset = .03;
   const face = .045;
@@ -65,19 +66,65 @@ function dressOpening(frame, material, spec) {
   if (mullion) block(frame, material, .115, height - .04, .29, x, y + (height - .04) / 2, -.08);
 }
 
-function wallPanel(frame, material, from, to, bottom, top, thickness, openings = [], facing) {
+// Face quads with a repeatable masonry UV scale, independent of their shape.
+function lining(frame, material, quads) {
+  if (!quads.length) return;
+  const positions = [];
+  const uvs = [];
+  for (const quad of quads) {
+    const [a, b, , d] = quad.map(p => new THREE.Vector3(...p));
+    const u = a.distanceTo(b), v = a.distanceTo(d);
+    const anchor = a.x * .63 + a.z * .51;
+    const coords = [[anchor, a.y], [anchor + u, a.y], [anchor + u, a.y + v], [anchor, a.y + v]];
+    for (const index of [0, 1, 2, 0, 2, 3]) {
+      positions.push(...quad[index]);
+      uvs.push(...coords[index]);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.computeVertexNormals();
+  frame.add(new THREE.Mesh(geometry, material));
+}
+
+export function wallPanel(frame, material, from, to, bottom, top, thickness, openings = [], facing) {
   const outline = [[from, bottom], [to, bottom], [to, top], [from, top]];
-  const holes = openings.map(apertureOutline);
-  section(frame, material, outline, thickness, 0, 0, -thickness, 0, holes);
+  const holes = openings.map(opening => opening.outline ?? apertureOutline(opening));
+  if (openings.some(opening => opening.splay)) {
+    const reveal = Math.min(.26, thickness * .36);
+    const rear = openings.map((opening, i) => {
+      if (!opening.splay) return holes[i];
+      // Widen the working aperture inside the wall and retain its front jambs.
+      const width = opening.width + 2 * opening.splay;
+      return apertureOutline({ ...opening, width });
+    });
+    section(frame, material, outline, reveal, 0, 0, -reveal, 0, holes);
+    section(frame, material, outline, thickness - reveal, 0, 0, -thickness, 0, rear);
+    for (const [i, opening] of openings.entries()) {
+      if (!opening.splay) continue;
+      const outer = holes[i];
+      const inner = rear[i];
+      const quads = outer.map((point, j) => {
+        const next = (j + 1) % outer.length;
+        return [[...point, -reveal], [...outer[next], -reveal],
+          [...inner[next], -thickness], [...inner[j], -thickness]];
+      });
+      lining(frame, material, quads);
+    }
+  } else {
+    section(frame, material, outline, thickness, 0, 0, -thickness, 0, holes);
+  }
   if (facing) {
     masonryFacing(frame, facing.material, {
+      ...facing,
       left: from, right: to, bottom: Math.max(facing.bottom ?? bottom, bottom), top,
-      outlines: holes, seed: facing.seed, ironBeds: facing.ironBeds,
+      outlines: holes,
     });
   }
 }
 
-function facade(frame, side, offset) {
+export function facade(frame, side, offset) {
   const face = new THREE.Group();
   face.rotation.y = side * quarter;
   face.translateZ(offset);
@@ -85,16 +132,21 @@ function facade(frame, side, offset) {
   return face;
 }
 
-function batter(frame, material, span, outward = 0.39, low = -1.45, top = 1.15) {
+function batter(frame, m, span, outward = 0.39, low = -1.45, top = 1.15) {
   const rake = [[0, low], [outward, low], [0, top], [-.13, top], [-.13, low]];
-  section(frame, material, rake, span, span / 2, 0, 0, -quarter);
+  section(frame, m.mortar, rake, span, span / 2, 0, 0, -quarter);
+  masonryFacing(frame, m.rubble, {
+    left: -span / 2, right: span / 2, bottom: low, top, seed: Math.round(span * 887),
+    kind: "plinth", gate: true, surface: (_, y) => outward * (top - y) / (top - low),
+  });
+  block(frame, m.ashlar[1], span, .105, .21, 0, top - .037, -.021);
 }
 
-function batterBetween(frame, material, from, to, projection, bottom, top) {
+function batterBetween(frame, m, from, to, projection, bottom, top) {
   const flank = new THREE.Group();
   flank.position.x = (from + to) / 2;
   frame.add(flank);
-  batter(flank, material, to - from, projection, bottom, top);
+  batter(flank, m, to - from, projection, bottom, top);
 }
 
 function quoins(frame, material, from, to, bottom, top, thickness = .11) {
@@ -147,14 +199,23 @@ function vault(anchored, reconstructed, m, chamber, level, rise, upper) {
   const drumTop = spring - .18;
   const ribs = [[a,0],[a,b],[0,b],[-a,b],[-a,0],[-a,-b],[0,-b],[a,-b]];
   const intrados = t => level + spring + (rise - spring) * Math.sin(Math.PI * t) ** .72 + (t - .5) * .34;
-  drum(anchored, m.dressed, upper ? .61 : .63, drumTop, 0, level + drumTop / 2, 0, 1, 8);
-  drum(anchored, m.dressed, .68, .17, 0, level + drumTop, 0, 1, 8);
+  const pierRadius = upper ? .61 : .63;
+  drum(anchored, m.gate.mortar, pierRadius - .026, drumTop, 0, level + drumTop / 2, 0, 1, 8);
+  const pierCourses = Math.max(1, Math.round(drumTop / .31));
+  const bed = drumTop / pierCourses;
+  for (let i = 0; i < pierCourses; i++) {
+    drum(anchored, m.gate.ashlar[(i + Number(upper)) % 4], pierRadius, bed - .01,
+      0, level + bed * (i + .5), 0, 1, 8);
+  }
+  drum(reconstructed, m.gate.ashlar[0], .73, .115, 0, level + .048, 0, 1, 8);
+  drum(reconstructed, m.gate.ashlar[2], .68, .17, 0, level + drumTop, 0, 1, 8);
 
   // The surveyed springers and centre pier carry eight interpreted rib runs.
   const positions = [];
   const uv = [];
   const indices = [];
-  const divisions = 10;
+  const divisions = 24;
+  const voussoirs = m.gate.lining.map(() => []);
   for (let i = 0; i < ribs.length; i++) {
     const [x, z] = ribs[i];
     const [nextX, nextZ] = ribs[(i + 1) % ribs.length];
@@ -170,6 +231,29 @@ function vault(anchored, reconstructed, m, chamber, level, rise, upper) {
         indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
       }
     }
+    const rows = 12;
+    const faceAt = (t, across) => [
+      t * THREE.MathUtils.lerp(x, nextX, across),
+      intrados(t) - .024,
+      t * THREE.MathUtils.lerp(z, nextZ, across),
+    ];
+    for (let row = 0; row < rows; row++) {
+      const start = (row + .014) / rows;
+      const end = (row + .986) / rows;
+      const cols = Math.max(1, Math.round(Math.hypot(nextX - x, nextZ - z) * end / .47));
+      const shift = row % 2 ? .45 : 0;
+      for (let j = 0; j <= cols; j++) {
+        const left = Math.max(0, (j - shift) / cols) + .003;
+        const right = Math.min(1, (j + 1 - shift) / cols) - .003;
+        if (right <= left) continue;
+        const t = (start + end) / 2;
+        const pick = ((i * 9 + row * 13 + j * 11) ^ (j >> 1)) % voussoirs.length;
+        voussoirs[pick].push(
+          [faceAt(start, left), faceAt(t, left), faceAt(t, right), faceAt(start, right)],
+          [faceAt(t, left), faceAt(end, left), faceAt(end, right), faceAt(t, right)],
+        );
+      }
+    }
     ribStones(reconstructed, m.ribs, x, z, intrados, upper);
     block(anchored, m.dressed, .30, .33, .36, x * .95, level + spring + .08, z * .95);
   }
@@ -180,6 +264,26 @@ function vault(anchored, reconstructed, m, chamber, level, rise, upper) {
   shell.setIndex(indices);
   shell.computeVertexNormals();
   reconstructed.add(new THREE.Mesh(shell, m.vault));
+  voussoirs.forEach((quads, i) => lining(reconstructed, m.gate.lining[i], quads));
+}
+
+function vaultFlags(frame, m, [width, depth], level, seed) {
+  const rows = Math.ceil(depth / .61);
+  const cols = Math.ceil(width / .83);
+  const step = depth / rows;
+  const span = width / cols;
+  for (let i = 0; i < rows; i++) {
+    const shift = i % 2 ? .49 : 0;
+    for (let j = -1; j < cols; j++) {
+      const a = Math.max(-width / 2, -width / 2 + (j + shift) * span) + .008;
+      const b = Math.min(width / 2, -width / 2 + (j + 1 + shift) * span) - .008;
+      if (b <= a) continue;
+      const z = -depth / 2 + step * (i + .5);
+      const nudge = .006 * Math.sin(75 * i + 84 * j + seed);
+      block(frame, m.ashlar[(i * 7 + (j + 1) * 13 + seed) % m.ashlar.length],
+        b - a, .09, step - .016, (a + b) / 2, level - .025 + nudge, z);
+    }
+  }
 }
 
 export function keepMasonry(anchored, reconstructed, roofs, m) {
@@ -194,15 +298,15 @@ export function keepMasonry(anchored, reconstructed, roofs, m) {
 
   const baseOpenings = [
     [aperture(3.58, -.10, 1.31, 2.30)],
-    [aperture(1.12, .77, .20, .66, "round")],
+    [aperture(1.12, .77, .20, .66, "round", { splay: .26 })],
     [],
-    [aperture(2.48, .84, .21, .64, "round")],
+    [aperture(2.48, .84, .21, .64, "round", { splay: .26 })],
   ];
   const midOpenings = [
-    [aperture(-1.05, 5.35, .72, 1.48)],
+    [aperture(-1.05, 5.35, .72, 1.48, "pointed", { splay: .18 })],
     [],
-    [aperture(-.92, 4.78, .67, 1.25), aperture(.85, 8.58, 1.03, 1.51, "pointed", { mullion: true })],
-    [aperture(.8, 8.85, .65, 1.29)],
+    [aperture(-.92, 4.78, .67, 1.25, "pointed", { splay: .23 }), aperture(.85, 8.58, 1.03, 1.51, "pointed", { mullion: true, splay: .12 })],
+    [aperture(.8, 8.85, .65, 1.29, "pointed", { splay: .17 })],
   ];
   for (let side = 0; side < 4; side++) {
     const [w, d] = side % 2 ? [depth, width] : [width, depth];
@@ -210,32 +314,45 @@ export function keepMasonry(anchored, reconstructed, roofs, m) {
     const to = w / 2;
     const lower = facade(planWalls, side, d / 2);
     const upper = facade(rebuilt, side, d / 2);
-    const faced = side >= 2;
-    wallPanel(lower, m.stone, from, to, -1.6, 3.35, keep.wall, baseOpenings[side],
-      faced && { material: m.facing, seed: 220 + side, bottom: 1.22 });
-    wallPanel(upper, m.stone, from, to, 3.35, keep.height, keep.wall, midOpenings[side],
-      faced && { material: m.facing, seed: 270 + side });
+    wallPanel(lower, m.gate.mortar, from, to, -1.6, 3.35, keep.wall, baseOpenings[side],
+      { material: m.gate.rubble, seed: 220 + side, bottom: 1.15, gate: true, kind: "plinth" });
+    wallPanel(upper, m.gate.mortar, from, to, 3.35, keep.height, keep.wall, midOpenings[side],
+      { material: m.gate.rubble, seed: 270 + side, gate: true });
     for (const opening of baseOpenings[side]) dressOpening(lower, m.dressed, opening);
     for (const opening of midOpenings[side]) dressOpening(upper, m.dressed, opening);
     if (side === 0) {
-      batterBetween(lower, m.stone, from + .06, 2.64);
-      batterBetween(lower, m.stone, 4.50, to - .06);
+      batterBetween(lower, m.gate, from + .06, 2.64);
+      batterBetween(lower, m.gate, 4.50, to - .06);
       block(lower, m.dressed, 1.46, .19, .92, 3.58, -.075, .21);
     } else {
-      batter(lower, m.stone, w - .18);
+      batter(lower, m.gate, w - .18);
     }
-    quoins(lower, m.dressed, from, to, 1.24, 3.35);
-    quoins(upper, m.dressed, from, to, 3.35, keep.height);
     corbelTable(side === 2 ? lower : upper, m.dressed, from + .50, to - .50, 11.31, 1.03, 1.18);
-    block(upper, m.stone, w, .70, .53, 0, keep.height + .35, -.22);
-    if (faced) crownFacing(upper, m.facing, .045, from, to, keep.height, keep.height + .70, 283 + side);
+    block(upper, m.gate.mortar, w, .70, .53, 0, keep.height + .35, -.22);
+    crownFacing(upper, m.gate.rubble, .045, from, to, keep.height, keep.height + .70, 283 + side);
+    coping(upper, m.gate, from, to, keep.height + .70, -.20, .64);
+    const span = w / 2 - keep.wall + .025;
+    const inward = facade(planWalls, side + 2, keep.wall - d / 2);
+    const mirror = opening => apertureOutline({ ...opening, x: -opening.x,
+      width: opening.width + 2 * (opening.splay ?? 0) });
+    for (const [level, top, openings, seed] of [
+      [-.02, 3.28, baseOpenings[side], 1215], [3.45, 7.12, midOpenings[side], 1261],
+    ]) {
+      masonryFacing(inward, m.gate.rubble, {
+        left: -span, right: span, bottom: level, top, outlines: openings.map(mirror),
+        seed: seed + side, gate: true, surface: () => -.019,
+      });
+    }
   }
+  gateQuoins(planWalls, m.gate, -width / 2, width / 2, depth, 1.24, 3.34);
+  gateQuoins(rebuilt, m.gate, -width / 2, width / 2, depth, 3.35, keep.height);
 
-  block(planWalls, m.stone, width - .55, .25, depth - .65, 0, -.14, 0);
+  block(planWalls, m.gate.mortar, width - .55, .25, depth - .65, 0, -.14, 0);
   for (const [index, [level, crown]] of keep.vaults.entries()) {
     vault(planWalls, rebuilt, m, keep.chamber, level, crown - level - .12, index === 1);
+    vaultFlags(rebuilt, m.gate, keep.chamber, level, 116 + index);
     const deck = index === 0 ? keep.vaults[1][0] : 7.20;
-    block(rebuilt, m.stone, width - .43, .19, depth - .43, 0, deck - .09, 0);
+    block(rebuilt, m.gate.mortar, width - .43, .19, depth - .43, 0, deck - .09, 0);
   }
   const pitched = groupAt(keep.center, base, yaw);
   roofs.add(pitched);
@@ -255,15 +372,26 @@ export function keepMasonry(anchored, reconstructed, roofs, m) {
     const top = facade(annexeUpper, side, d / 2);
     const openings = side === 1 ? [aperture(-1.52, 6.20, .60, 1.26), aperture(1.47, 6.20, .60, 1.26)] :
       [aperture(.3, 7.3, .47, .94, "square")];
-    wallPanel(bottom, m.stone, -w / 2, w / 2, -2.15, 3.5, annexe.wall);
-    wallPanel(top, m.stone, -w / 2, w / 2, 3.5, annexe.height, annexe.wall, openings,
-      side === 1 && { material: m.facing, seed: 322 });
+    for (const opening of openings) opening.splay = .14;
+    wallPanel(bottom, m.gate.mortar, -w / 2, w / 2, -2.15, 3.5, annexe.wall, [],
+      { material: m.gate.rubble, seed: 309 + side, gate: true, kind: "plinth" });
+    wallPanel(top, m.gate.mortar, -w / 2, w / 2, 3.5, annexe.height, annexe.wall, openings,
+      { material: m.gate.rubble, seed: 322 + side, gate: true });
     for (const opening of openings) dressOpening(top, m.dressed, opening);
     quoins(bottom, m.dressed, -w / 2, w / 2, 0, 3.5);
     quoins(top, m.dressed, -w / 2, w / 2, 3.5, annexe.height);
   }
   block(annexeUpper, m.stone, aw, .20, ad, 0, annexe.height - .09, 0);
   roof(annexeRoof, m, aw, ad, annexe.height, annexe.roof);
+  const reach = ad / 2;
+  const pitch = Math.atan2(annexe.roof, reach);
+  for (const side of [-1, 1]) {
+    const flashing = new THREE.Group();
+    flashing.position.set(-aw / 2 + .24, annexe.height + annexe.roof / 2 + .067, side * reach / 2);
+    flashing.rotation.x = side * pitch;
+    annexeRoof.add(flashing);
+    block(flashing, m.gate.iron, .28, .035, Math.hypot(reach, annexe.roof), 0, 0, 0);
+  }
 }
 
 export function chapelMasonry(anchored, reconstructed, m) {
@@ -274,12 +402,13 @@ export function chapelMasonry(anchored, reconstructed, m) {
   const dressing = groupAt(center, datum, yaw);
   anchored.add(walls);
   reconstructed.add(dressing);
-  const eastWindow = aperture(.04, 4.16, 1.28, 3.48, "pointed", { rise: .96, mullion: true, dressing: .18 });
+  const eastWindow = aperture(.04, 4.16, 1.28, 3.48, "pointed", { rise: .96, mullion: true, dressing: .18, splay: .21 });
   for (let side = 0; side < 4; side++) {
     const [w, d] = side % 2 ? [depth, width] : [width, depth];
-    wallPanel(facade(walls, side, d / 2), m.stone,
+    wallPanel(facade(walls, side, d / 2), m.gate.mortar,
       -w / 2, w / 2, -1.65, height, .95, side === 1 ? [eastWindow] : [],
-      side === 1 && { material: m.facing, seed: 670 });
+      { material: m.gate.rubble, seed: 670 + side, gate: true, kind: "plinth" });
+    quoins(facade(dressing, side, d / 2), m.gate.ashlar[1], -w / 2, w / 2, -.15, height);
   }
   dressOpening(facade(dressing, 1, width / 2), m.dressed, eastWindow);
   block(walls, m.stone, width - .3, .22, depth - .3, 0, 3.94, 0);
@@ -321,45 +450,50 @@ function gateFront(root, additions, m, spec, detail, side, key) {
   const northeastern = key === "northeast";
   const west = key === "west";
   const doorway = aperture(0, -.105, spec.opening, spec.spring + spec.rise + .105, detail.mouth, {
-    rise: spec.rise, dressing: west ? .20 : .19, hood: front && (northeastern || key === "south"),
+    rise: spec.rise, dressing: west ? .20 : .19, hood: front && key === "south",
   });
   const windows = front ? detail.front : detail.rear;
   const lowerWindows = windows.filter(spec => spec.y < detail.join);
   const upperWindows = windows.filter(spec => spec.y >= detail.join);
   const putlogs = northeastern && front ? [1.62, 3.69, 4.98].flatMap(y =>
     [-2.04, 2.04].map(x => aperture(x, y, .19, .18, "square"))) : [];
-  const mouth = northeastern && front ? aperture(0, -.22, 2.39, 3.88, "square") : doorway;
-  const facing = (front || northeastern) && {
-    material: m.facing,
+  const mouth = northeastern ? { outline: northGateMouth(front) } : doorway;
+  const core = m.gate.mortar;
+  const ashlar = m.gate.ashlar[2];
+  const facing = {
+    material: m.gate.rubble,
     seed: detail.seed + side,
     ironBeds: northeastern && front,
+    gate: true,
   };
 
-  wallPanel(lower, m.stone, from, to, detail.bottom, detail.join, .84, [mouth, ...lowerWindows, ...putlogs], facing);
-  if (mouth !== doorway) {
-    const recess = facade(root, side, offset - .24);
-    wallPanel(recess, m.stone, -1.37, 1.37, -.40, 3.98, .45, [doorway]);
-    dressOpening(recess, m.dressed, doorway);
+  wallPanel(lower, core, from, to, detail.bottom, detail.join, .84, [mouth, ...lowerWindows, ...putlogs], facing);
+  if (northeastern) {
+    gateDoorDress(lower, m.gate, spec, front);
+    for (const { x, y, width, height } of putlogs) {
+      block(lower, core, width + .03, height + .03, .13, x, y + height / 2, -.41);
+    }
   } else {
     // The west outer arch and middle gate upper arch are inferred completions.
-    dressOpening((west && front) || key === "middle" ? upper : lower, m.dressed, doorway);
+    dressOpening((west && front) || key === "middle" ? upper : lower, ashlar, doorway);
   }
-  for (const opening of lowerWindows) dressOpening(lower, m.dressed, opening);
-  wallPanel(northeastern ? lower : upper, m.stone, from, to, detail.join, spec.height, .76, upperWindows,
+  for (const opening of lowerWindows) dressOpening(lower, ashlar, opening);
+  wallPanel(northeastern ? lower : upper, core, from, to, detail.join, spec.height, .76, upperWindows,
     facing && { ...facing, seed: facing.seed + 27 });
-  for (const opening of upperWindows) dressOpening(upper, m.dressed, opening);
-  if (northeastern || key === "south") {
-    quoins(lower, m.dressed, from, to, -.28, northeastern ? spec.height - .34 : detail.join);
-    if (key === "south" && front) {
-      batterBetween(lower, m.stone, from, -1.52, .43, -1.75, 2.02);
-      batterBetween(lower, m.stone, 1.54, to, .43, -1.75, 2.02);
+  for (const opening of upperWindows) dressOpening(upper, ashlar, opening);
+  if (key === "south") {
+    quoins(lower, m.dressed, from, to, -.28, detail.join);
+    if (front) {
+      batterBetween(lower, m.gate, from, -1.52, .43, -1.75, 2.02);
+      batterBetween(lower, m.gate, 1.54, to, .43, -1.75, 2.02);
     }
   }
   return upper;
 }
 
 function vaultPassage(frame, m, width, spring, rise, from, to, pointed, openSide = false) {
-  const profile = archProfile(width, spring, rise, pointed).reverse();
+  const head = archProfile(width, spring, rise, pointed);
+  const profile = head.slice().reverse();
   const jamb = openSide ? spring : -.34;
   const outline = [
     [-width / 2 - .46, jamb], [-width / 2 - .46, spring + rise + .48],
@@ -367,7 +501,31 @@ function vaultPassage(frame, m, width, spring, rise, from, to, pointed, openSide
   ];
   if (openSide) outline.push(...profile);
   else outline.push([width / 2, jamb], ...profile, [-width / 2, jamb]);
-  section(frame, m.stone, outline, to - from, 0, 0, from);
+  section(frame, m.gate.mortar, outline, to - from, 0, 0, from);
+  const shape = openSide ? head : [
+    [head[0][0], jamb], [head[0][0], spring * .36], [head[0][0], spring * .68],
+    ...head, [head.at(-1)[0], spring * .68], [head.at(-1)[0], spring * .36], [head.at(-1)[0], jamb],
+  ];
+  const tiles = m.gate.lining.map(() => []);
+  const depth = to - from;
+  const across = Math.round(depth / .58);
+  for (let row = 0; row < shape.length - 1; row++) {
+    const [a, b] = shape.slice(row, row + 2);
+    const point = (t, z) => [
+      THREE.MathUtils.lerp(a[0], b[0], t) * .992,
+      THREE.MathUtils.lerp(a[1], b[1], t) - (a[1] === b[1] ? .012 : .008),
+      z,
+    ];
+    const offset = row % 2 ? .36 : 0;
+    for (let j = 0; j <= across; j++) {
+      const start = from + depth * Math.max(0, (j - offset) / across) + .008;
+      const end = from + depth * Math.min(1, (j + 1 - offset) / across) - .008;
+      if (end <= start) continue;
+      tiles[((row * 7 + j * 19) ^ (j >> 1)) % tiles.length]
+        .push([point(.025, start), point(.975, start), point(.975, end), point(.025, end)]);
+    }
+  }
+  tiles.forEach((quads, i) => lining(frame, m.gate.lining[i], quads));
 }
 
 function gateFittings(frame, m, spec, key) {
@@ -405,6 +563,7 @@ export function gateMasonry(anchored, reconstructed, roofs, m, key, fittings = n
   const spec = plan.gates[key];
   const detail = gateDetails[key];
   const { center, outward: [e,n], flanks: [left,right], depth, height, opening } = spec;
+  const northeastern = key === "northeast";
   const floor = groundHeight(...center) - .10;
   const yaw = Math.atan2(e, -n);
   const lower = groupAt(center, floor, yaw);
@@ -414,7 +573,8 @@ export function gateMasonry(anchored, reconstructed, roofs, m, key, fittings = n
   if (fittings) {
     const timber = groupAt(center, floor, yaw);
     fittings.add(timber);
-    gateFittings(timber, m, spec, key);
+    if (northeastern) gatePortcullis(timber, m.gate, spec);
+    else gateFittings(timber, m, spec, key);
   }
   const limits = [-depth / 2 + .77, depth / 2 - .77];
   const width = right - left;
@@ -423,11 +583,11 @@ export function gateMasonry(anchored, reconstructed, roofs, m, key, fittings = n
   for (const side of [0, 2]) {
     const front = gateFront(lower, upper, m, spec, detail, side, key);
     const [from,to] = side === 0 ? spec.flanks : [-right,-left];
-    if (key === "northeast" || key === "south") {
-      const corbels = key === "northeast" && side === 0 ? lower : upper;
+    if (northeastern || key === "south") {
+      const corbels = northeastern && side === 0 ? lower : upper;
       const face = corbels === lower ? facade(lower, side, depth / 2) : front;
-      if (key === "northeast" && side === 0) {
-        corbelTable(face, m.dressed, from + .54, to - .54, height - .27, 5.1, 1.42);
+      if (northeastern && side === 0) {
+        gateCorbels(face, m.gate, [-1.56, 1.64], height - .30);
       } else {
         corbelTable(face, m.dressed, from + .18, to - .18, height - .27, .61, .83);
       }
@@ -448,12 +608,16 @@ export function gateMasonry(anchored, reconstructed, roofs, m, key, fittings = n
     const x = side === 1 ? right : left;
     const faceAt = side === 1 ? x : -x;
     const sideWall = facade(lower, side, faceAt);
-    const sideUpper = facade(key === "northeast" ? lower : upper, side, faceAt);
-    const loop = key === "northeast" && side === 1 ? [aperture(.47, 7.0, .44, 1.13, "square")] : [];
-    wallPanel(sideWall, m.stone, -depth / 2 + .75, depth / 2 - .75, detail.bottom, detail.join, sideDepth);
-    wallPanel(sideUpper, m.stone, -depth / 2 + .75, depth / 2 - .75, detail.join, height, sideDepth, loop);
-    for (const opening of loop) dressOpening(sideUpper, m.dressed, opening);
-    if (key === "northeast" || key === "south") {
+    const sideUpper = facade(northeastern ? lower : upper, side, faceAt);
+    const loop = northeastern && side === 1 ? [aperture(.47, 7.0, .44, 1.13, "square")] : [];
+    const inset = .12;
+    const core = m.gate.mortar;
+    const facing = { material: m.gate.rubble, seed: detail.seed + 16 * side, gate: true };
+    wallPanel(sideWall, core, -depth / 2 + inset, depth / 2 - inset, detail.bottom, detail.join, sideDepth, [], facing);
+    wallPanel(sideUpper, core, -depth / 2 + inset, depth / 2 - inset, detail.join, height, sideDepth, loop,
+      facing && { ...facing, seed: facing.seed + 17 });
+    for (const opening of loop) dressOpening(sideUpper, northeastern ? m.gate.ashlar[2] : m.dressed, opening);
+    if (northeastern || key === "south") {
       const raised = facade(upper, side, faceAt);
       corbelTable(sideUpper, m.dressed, -depth / 2 + .4, depth / 2 - .4, height - .27, .64);
       block(raised, m.stone, depth + .33, 1.22, .54, 0, height + .42, .13);
@@ -462,24 +626,31 @@ export function gateMasonry(anchored, reconstructed, roofs, m, key, fittings = n
   }
 
   const [from, to] = limits;
-  if (key === "middle") {
+  if (northeastern) {
+    gateQuoins(lower, m.gate, left, right, depth, -.24, height - .25);
+  } else if (key === "middle") {
     // The gate runs beside the guardroom. The opening in its partition is cut through the wall.
     const partition = facade(lower, 1, opening / 2 + .48);
     const guardDoor = aperture(.89, -.09, .94, 2.03, "pointed");
-    wallPanel(partition, m.stone, from, to, -.65, 2.85, .49, [guardDoor]);
+    wallPanel(partition, m.gate.mortar, from, to, -.65, 2.85, .49, [guardDoor],
+      { material: m.gate.rubble, seed: 483, gate: true });
     dressOpening(partition, m.dressed, guardDoor);
     block(lower, m.stone, .54, 2.96, to - from, -opening / 2 - .29, 1.15, 0);
     vaultPassage(upper, m, opening + .16, spec.spring + .03, spec.rise + .05, from, to, true, true);
   } else {
-    const innerWidth = opening + (key === "northeast" ? .30 : .14);
+    const innerWidth = opening + .14;
     const frame = key === "south" ? upper : lower;
     vaultPassage(frame, m, innerWidth, spec.spring + .05, spec.rise + .04, from, to, detail.mouth === "pointed");
-    if (key === "northeast") {
-      for (const sign of [-1, 1]) {
-        for (const shift of [0, .19]) {
-          block(lower, m.dressed, .11, 2.62, .10, sign * (innerWidth / 2 - .04), 1.31, to - .45 + shift);
-        }
-      }
+  }
+  if (!northeastern) {
+    gateQuoins(lower, m.gate, left, right, depth, -.27, detail.join);
+    gateQuoins(upper, m.gate, left, right, depth, detail.join, height);
+    const norm = Math.hypot(e,n);
+    for (const end of [-1, 1]) {
+      const z = end * (depth / 2 - .20);
+      const grade = groundHeight(center[0] + e / norm * z, center[1] + n / norm * z);
+      block(upper, m.gate.ashlar[end === 1 ? 0 : 2], opening + .22, .19, .38,
+        0, grade - floor - .065, z);
     }
   }
   block(upper, m.stone, width - .04, .30, depth - .05, lateral, height - .155, 0);

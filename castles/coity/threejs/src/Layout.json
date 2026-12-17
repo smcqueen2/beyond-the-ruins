@@ -13,7 +13,7 @@
   "gates": {
     "west": {"center":[-37.0,7.4],"outward":[-1,0.05],"flanks":[-3.65,3.75],"depth":5.3,"height":6.45,"opening":3.25,"spring":3.05,"rise":0.95,"roof":1.9},
     "middle": {"center":[21.4,-0.7],"outward":[-0.92,0.39],"flanks":[-1.92,7.35],"depth":9.7,"height":5.85,"opening":2.8,"spring":2.35,"rise":0.88,"roof":2.25},
-    "northeast": {"center":[60.9,2.0],"outward":[0.83,0.55],"flanks":[-3.03,3.12],"depth":7.15,"height":10.4,"opening":1.82,"spring":2.38,"rise":0.76},
+    "northeast": {"center":[60.9,2.0],"outward":[0.83,0.55],"flanks":[-3.03,3.12],"depth":7.15,"height":10.4,"opening":1.82,"spring":2.18,"rise":0.96},
     "south": {"center":[2.4,-16.3],"outward":[-0.06,-1],"flanks":[-3.62,5.93],"depth":6.9,"height":7.55,"opening":1.62,"spring":2.18,"rise":0.79,"roof":2.1}
   },
   "buildings": {

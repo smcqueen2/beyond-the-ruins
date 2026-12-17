@@ -1,8 +1,11 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import plan from "./Layout.json";
+import daylight from "./daylight.json";
 import { castle } from "./architecture.js";
 import { groundHeight, landscape } from "./ground.js";
+import { gateStoneFinish } from "./facing.js";
+import { bakedGateMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
 const views = {
   overview: { eye: [-46, -68, 53], target: [10, -5, 4], note: "The broad outer ward leads to the smaller, raised inner ward." },
@@ -12,8 +15,12 @@ const views = {
   vault: { eye: [26.77, 2.27, 1.70], target: [27.22, 7.16, 1.30], vault: 0, note: "Surviving piers and springers guide the vault. Individual rib stones give the undercroft its heavy, plain section." },
   "upper-vault": { eye: [26.77, 2.27, 1.76], target: [27.22, 7.16, 1.43], vault: 1, note: "The vault above the undercroft has narrower ribs with chamfered edges. The complete rib layout is inferred from the survey and springers." },
   inner: { eye: [36.4, 1.1, 19.3], target: [42, -25, 6.2], note: "The hall, kitchen, chapel and garderobe occupy the south side of the inner ward." },
+  "hall-south": { eye: [52, -51.2, 12.7], target: [43.8, -29.6, 6.1], note: "The hall rises above the southern curtain beside the curved garderobe. The completed upper walls, roof and chimney are inferred." },
+  barn: { eye: [-25.2, 9.5, 6.1], target: [-16.7, -7.1, 4.6], note: "The barn follows the recorded outer-ward footprint, bay divisions and porch. Its upper walls and roof are inferred." },
   northeast: { eye: [80, 15.5, 9.8], target: [61, 1.8, 8.0], note: "The two-centred arch, square recess, paired lights and corbels follow the surviving north-east gate. The crown and crossing are inferred." },
-  portal: { eye: [70.8, 9.8, 5.1], target: [63.7, 4.0, 4.95], note: "Grey and reddish sandstone courses frame the north-east gate. The raised portcullis illustrates the fittings indicated in the measured passage." },
+  portal: { eye: [70.8, 9.8, 5.1], target: [63.7, 4.0, 4.95], note: "A square recess frames the pointed outer arch. The dressed stones turn into the reveal, and the deck meets the working sill. The sill level and timberwork are inferred." },
+  "gate-passage": { eye: [61.86, 2.56, 3.92], target: [57.60, -.14, 4.10], note: "The passage widens behind the outer arch and narrows again towards the inner ward. The raised portcullis and completed floor are inferred." },
+  "gate-reverse": { eye: [54.565, -2.198, 4.637], target: [61.73, 2.55, 3.92], note: "The simpler ward-side arch looks back through the gate towards the churchyard. The complete vault and threshold remain working interpretations." },
   south: { eye: [12.5, -42.2, 10.6], target: [6.5, -15.8, 6.6], note: "The south gate passage is off centre in the former tower. The illustrated upper chamber and roof follow a published reconstruction." },
   chapel: { eye: [73.0, -31.0, 14.3], target: [56.1, -20.9, 8.30], note: "Two gable lines survive at the chapel’s east end. Compare the earlier and later lines with the chapel roof selector." },
 };
@@ -25,6 +32,9 @@ const roofs = document.querySelector("#roofs");
 const highlight = document.querySelector("#highlight");
 const chapelRoof = document.querySelector("#chapel-roof");
 const illumination = document.querySelector("#light");
+const gateBounce = document.querySelector("#gate-bounce");
+const gateLightState = document.querySelector("#gate-light-state");
+const inspection = document.querySelector("#vault-inspection");
 const confidenceKey = document.querySelector("#confidence-key");
 const tour = document.querySelector("#tour");
 const note = document.querySelector("#view-note");
@@ -43,6 +53,7 @@ async function start() {
   renderer.shadowMap.autoUpdate = false;
 
   const loader = new THREE.TextureLoader();
+  const gateLightRequest = readGateLight(loader, GATE_BAKE);
   const maps = Object.fromEntries(await Promise.all(Object.entries(TEXTURES).map(async ([id, source]) => {
     const texture = await loader.loadAsync(source);
     if (id !== "stoneNormal") texture.colorSpace = THREE.SRGBColorSpace;
@@ -63,10 +74,10 @@ async function start() {
   scene.backgroundRotation.y = 1.4;
   scene.backgroundIntensity = .84;
   scene.fog = new THREE.FogExp2(0xaab6ad, .00245);
-  const skyLight = new THREE.HemisphereLight(0xe3eefa, 0xc9c3aa, 1.82);
+  const skyLight = new THREE.HemisphereLight(daylight.hemisphereSky, daylight.hemisphereGround, 1.82);
   scene.add(skyLight);
   const sun = new THREE.DirectionalLight();
-  sun.target.position.set(15, 0, 6);
+  sun.target.position.set(...daylight.target);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -74, right: 74, top: 64, bottom: -64, near: 1, far: 190 });
@@ -77,8 +88,12 @@ async function start() {
   const material = (colour, extra = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: .90, ...extra });
   const stone = material(0xd2ccbf, { map: maps.stone, normalMap: maps.stoneNormal, normalScale: new THREE.Vector2(.65,.65) });
   const facing = material(0xb0a28e, { map: maps.grain, bumpMap: maps.grain, bumpScale: .030, vertexColors: true });
-  const vault = stone.clone();
-  vault.setValues({ side: THREE.DoubleSide, color: 0xbdb29e });
+  const gateFinish = (colour, strength, extra) => gateStoneFinish(material(colour, {
+    map: maps.grain, bumpMap: maps.grain, bumpScale: .017, ...extra,
+  }), maps.grain, strength);
+  const vault = gateFinish(0x8a8071, .19, { side: THREE.DoubleSide, roughness: .96, bumpScale: .007 });
+  const gateBake = await gateLightRequest;
+  const gateCoordinates = gateLightCoordinates(gateBake);
   const layers = castle({
     stone,
     facing,
@@ -93,14 +108,46 @@ async function start() {
     wood: material(0x9e7c55, { map: maps.wood }),
     iron: material(0x443c33, { metalness: .43, roughness: .64 }),
     recess: material(0x211d18),
-  });
+    gate: {
+      mortar: gateFinish(0x958a7a, .29, { roughness: .98, bumpScale: .011 }),
+      rubble: gateFinish(0xb7a892, .72, { vertexColors: true }),
+      ashlar: [0x827c71, 0x928876, 0x9c9282, 0x8e8376].map(colour =>
+        material(colour, { map: maps.grain, bumpMap: maps.grain, bumpScale: .008, roughness: .84 })),
+      lining: [0x8c8173, 0x928777, 0x968b7b, 0x8b8579].map(colour =>
+        gateFinish(colour, .42, { bumpScale: .011, roughness: .87 })),
+      timber: [0x98816a, 0xa08a72, 0xa88f76].map(colour =>
+        material(colour, { map: maps.wood, bumpMap: maps.wood, bumpScale: .007, roughness: .88 })),
+      iron: material(0x524d46, { metalness: .48, roughness: .69 }),
+    },
+  }, gateCoordinates.attach);
+  const mappedGateMaterials = gateCoordinates.ready() ? bakedGateMaterials(layers, gateBake) : new Map();
   scene.add(landscape(maps.grass), ...layers.values());
   const [keepE, keepN] = plan.buildings.keep.center;
   const keepFloor = groundHeight(keepE, keepN) - .28;
-  const vaultLight = new THREE.PointLight(0xffecd6, 13, 7.8);
-  vaultLight.position.copy(vector([keepE + 1.8, keepN - 2, keepFloor + 1.88]));
-  vaultLight.visible = false;
-  scene.add(vaultLight);
+  const inspectionLight = new THREE.PointLight(0xffecd6, 9.0, 6.8);
+  const windowLights = [new THREE.PointLight(0xdbe9ff, 2.0, 5.2), new THREE.PointLight(0xe9edff, 1.8, 4.7)];
+  const apertureLights = [
+    [[3.20, 1.02, -1.12], [-3.20, 1.15, 2.48]],
+    [[.92, 2.02, -2.43], [-1.05, 2.52, 2.40]],
+  ];
+  const keepAngle = THREE.MathUtils.degToRad(plan.buildings.keep.angle);
+  const keepRotation = new THREE.Matrix4().makeRotationY(keepAngle);
+  const keepOrigin = vector([keepE, keepN, keepFloor]);
+  scene.add(inspectionLight, ...windowLights);
+  let activeVault;
+  function updateVaultLighting() {
+    const visible = activeVault !== undefined;
+    inspection.disabled = !visible;
+    windowLights.forEach(light => { light.visible = visible; });
+    inspectionLight.visible = visible && inspection.checked;
+    if (!visible) return;
+    const floor = plan.buildings.keep.vaults[activeVault][0];
+    apertureLights[activeVault].forEach(([x, y, z], i) => {
+      windowLights[i].position.set(x, floor + y, z).applyMatrix4(keepRotation).add(keepOrigin);
+    });
+    inspectionLight.position.copy(vector([keepE + 1.8, keepN - 2, keepFloor + floor + 1.88]));
+  }
+  updateVaultLighting();
   frameTrees(scene);
 
   const camera = new THREE.PerspectiveCamera(45, 1, .12, 1200);
@@ -140,14 +187,14 @@ async function start() {
     picker.value = id;
     note.textContent = view.note;
     const vaultLevel = plan.buildings.keep.vaults[view.vault]?.[0];
-    vaultLight.visible = vaultLevel !== undefined;
+    activeVault = view.vault;
+    updateVaultLighting();
     camera.position.copy(vector(view.eye));
     if (view.ground) camera.position.y += groundHeight(view.eye[0], view.eye[1]);
     controls.target.copy(vector(view.target));
-    if (vaultLight.visible) {
+    if (vaultLevel !== undefined) {
       camera.position.y += keepFloor + vaultLevel;
       controls.target.y += keepFloor + vaultLevel;
-      vaultLight.position.y = keepFloor + vaultLevel + 1.88;
     }
     // Back the overview away a little so the whole enclosure fits on a narrow screen.
     if (id === "overview" && camera.aspect < 1.58) {
@@ -181,7 +228,8 @@ async function start() {
     }
     running = true;
     controls.enabled = false;
-    vaultLight.visible = false;
+    activeVault = undefined;
+    updateVaultLighting();
     picker.value = "";
     tour.textContent = "Stop west approach";
     note.textContent = "Enter from the west, cross the outer ward and pass through the middle gate.";
@@ -231,6 +279,22 @@ async function start() {
       }
     }
   }
+  const gateLightAvailable = mappedGateMaterials.size > 0;
+  gateBounce.disabled = !gateLightAvailable;
+  gateBounce.title = gateLightAvailable ? "Compare Cycles daylight bounce on the gate passage and crossing" :
+    "Live lighting is available in this copy of the viewer.";
+  function updateGateLighting() {
+    const active = gateLightAvailable && gateBounce.checked && illumination.value === daylightPreset &&
+      roofs.checked && chapelRoof.value === "later" && !highlight.checked;
+    for (const [mesh, baked] of mappedGateMaterials) {
+      const base = originalMaterials.get(mesh);
+      mesh.material = active ? baked : highlight.checked ? highlightedMaterials.get(base) : base;
+    }
+    gateLightState.hidden = !gateBounce.checked;
+    gateLightState.textContent = active ? "Cycles gate bounce active." :
+      "Live lighting active. The gate bake uses Daylight with the default evidence and roofs.";
+    gateLightState.dataset.mode = active ? "baked" : "live";
+  }
   function updateEvidence() {
     for (const layer of layers.values()) {
       const { roof, variant } = layer.userData;
@@ -241,11 +305,13 @@ async function start() {
     }
     chapelRoof.disabled = !roofs.checked;
     confidenceKey.hidden = !highlight.checked;
+    updateGateLighting();
     renderer.shadowMap.needsUpdate = true;
     render();
   }
+  const daylightPreset = "daylight";
   const lightPresets = {
-    daylight: { position: [-60,76,45], sun: 2.20, ambient: 1.88, colour: 0xffefda, sky: .87 },
+    [daylightPreset]: daylight,
     raking: { position: [-20,34,-118], sun: 2.58, ambient: 1.58, colour: 0xffe3bf, sky: .82 },
     diffuse: { position: [-60,76,45], sun: .28, ambient: 2.67, colour: 0xebf0ff, sky: .82 },
   };
@@ -257,11 +323,20 @@ async function start() {
     sun.castShadow = illumination.value !== "diffuse";
     skyLight.intensity = ambient;
     scene.backgroundIntensity = sky;
+    updateGateLighting();
     renderer.shadowMap.needsUpdate = true;
     render();
   }
   for (const control of [roofs, chapelRoof, highlight]) control.addEventListener("change", updateEvidence);
   illumination.addEventListener("change", updateLighting);
+  gateBounce.addEventListener("change", () => {
+    updateGateLighting();
+    render();
+  });
+  inspection.addEventListener("change", () => {
+    updateVaultLighting();
+    render();
+  });
   tour.addEventListener("click", playTour);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && running) playTour();
