@@ -1,14 +1,18 @@
-# Ogmore Castle in its prime · Phase 5B
+# Ogmore Castle in its prime | Phase 5C+ interactive
 
-[Open the comparison gallery](Review.html) · [Explore in 3D](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance)
+On Windows with two graphics cards, double-click **Launch-Ogmore.cmd**. This opens the crossing with the performance readout in a separate Edge profile and requests the faster graphics card. Check the GPU name displayed below the frame rate. On a Mac open **Ogmore.html** and press **P**. Select **Motion** if the river is paused. Read the [performance results and quality settings](Performance.md).
 
-Extract the ZIP first. Keep the `review` directory alongside `Review.html`. The 3D viewer also works on its own. Open `Ogmore.html` in a WebGL 2 browser. Both pages run offline.
+The 5C trial and expanded stills remain the two sides of the gallery. Both 3D buttons use 5C+. **Adaptive motion** is enabled by default. Pause and stop moving to inspect the full scene.
 
-## Stone and leaf
+[Open the comparison gallery](Review.html) / [Explore in 3D](Ogmore.html#riverfront) / [Fly over the river](Ogmore.html?fly=1#riverfront)
 
-Start with [Ewenny breeze](Review.html#breeze), then [Keep windows](Review.html#keep), [Ridge tiles](Review.html#tiles) and [Keep end](Review.html#north). Choose **Compare** and drag the divider between the approved Phase 5 on the left and Phase 5B on the right. Use the arrows or a thumbnail to move between twelve starting positions.
+Extract the ZIP first and keep the `review` directory alongside `Review.html`. The 3D viewer also works on its own. Open `Ogmore.html` in a WebGL 2 browser. Both pages run offline.
 
-**Daylight** holds the lens and exposure fixed as you change light at the crossing, bridge or inner ward. **Explore in 3D** and **Fly from here** both open Phase 5B at the selected perspective with the selected daylight. Return to the gallery with the browser back button.
+## Castle and river
+
+Start at [The river front](Review.html#riverfront) and choose **Compare**. The approved 5C trial is on the left and the expanded scene is on the right. Use the arrows or a thumbnail to move between 18 views. Inspect the curve of the [stair turret](Review.html#stair), the [gate junction](Review.html#gate-return), the [hall](Review.html#hall) and the turf above the water at the [far reed bed](Review.html#shallows).
+
+**Daylight** gives four conditions at six positions. Try the [south curtain in morning light](Review.html#daylight-59-1) and the [hall shutters in overcast light](Review.html#daylight-27-3). **Explore in 3D** and **Fly from here** open the expanded scene at the selected viewpoint and light. Use the browser back button to return.
 
 ## Explore the castle
 
@@ -32,7 +36,7 @@ Use **Afternoon** to cycle the time and weather. **B · Baked** uses the shared 
 
 Run `node tools/check-snapshot.mjs` here before editing or rebuilding. The [checksums](SHA256SUMS) describe the supplied files. Rebuilding can change them.
 
-[Production notes and rebuild steps](Phase-5B.md) · [Project plan](Cinematic-plan.md) · [Three.js licence](THREE-LICENSE.txt)
+[Production notes and rebuild steps](Rollout.md) · [Project plan](Cinematic-plan.md) · [Three.js licence](THREE-LICENSE.txt)
 
 ## What carries over
 

@@ -1,3 +1,4 @@
+import {cutBank} from './shore.js'
 import {animatePlants} from './breeze.js'
 import * as T from 'three'
 import {V,pi,scene,tex,clamp,Frame,surface,plan} from './model.js'
@@ -299,4 +300,5 @@ export function habitat(h,track){
  seed=572134;forest(h,track,stats)
  seed=210476;grass(h,track,stats)
  seed=95512;gravel(h,track,stats)
+ cutBank(h,Batch)
 }

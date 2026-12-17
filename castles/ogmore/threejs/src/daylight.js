@@ -32,7 +32,11 @@ export function daylight(scene,panorama){
    float tilt=1.59*length(keyDir.xz)/max(.15,keyDir.y);
    float elevation=atan(max(.001,d.y)*tilt,length(d.xz));
    vec2 uv=vec2(.596+turn/6.2831853,.5+elevation/3.1415926);
-   vec3 c=texture2D(panorama,uv).rgb;
+   // The longitude jumps by one turn across atan's branch cut. Avoid
+   // choosing the coarsest mip for just the two pixels at that seam.
+   vec2 dx=dFdx(uv),dy=dFdy(uv);
+   dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
+   vec3 c=textureGrad(panorama,uv,dx,dy).rgb;
    float l=dot(c,vec3(.213,.715,.072));
    float bloom=max(0.,dot(keyDir,d));
    c=mix(c,vec3(.76,.84,.92)*(.29+.55*l),soft);

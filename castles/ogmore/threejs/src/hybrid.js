@@ -1,3 +1,4 @@
+import {fitGate} from './gate-clearance.js'
 import * as T from 'three'
 import {collect,V} from './model.js'
 export const pass={value:0}
@@ -37,11 +38,21 @@ export async function loadBake(){
    suns.push(map)
   }
   atlas=t
+  let frontUV,edge
   collect((id,zone,m,p,c,b)=>{
-   const uv=settings.coords[id]
+   fitGate(id,zone,m,p)
+   let uv=settings.coords[id]
+   if(zone==='facing'){frontUV=uv;edge=0}
+   if(zone==='arrises'&&frontUV){
+    // Pull the narrow stone bevel back to the two adjacent chart corners.
+    // Keep edge irradiance continuous even below one lightmap texel.
+    const next=(edge+2)%frontUV.length
+    uv=[edge,edge,next,next].flatMap(k=>frontUV.slice(k,k+2))
+    edge=next
+   }
    for(let j=0;j<p.length;j++)b.lm.push(uv?uv[2*j]/settings.w:-1,uv?uv[2*j+1]/settings.h:-1)
   })
- }catch(e){problem=e.message;console.warn('Lighting fallback',problem)}
+ }catch(e){collect(fitGate);problem=e.message;console.warn('Lighting fallback',problem)}
 }
 function decorate(material,probe=null){
  const prior=material.onBeforeCompile

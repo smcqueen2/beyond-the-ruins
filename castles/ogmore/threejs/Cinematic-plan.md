@@ -1,10 +1,10 @@
 # Ogmore Castle in its prime
 
-## Three.js production plan · 16 December 2026
+## Three.js production plan · 17 December 2026
 
 **Agreed direction.** Calculate indirect light offline with a path tracer. Save the results with the scene and let Three.js draw the direct sunlight, shadows, reflections and movement in real time. The primary deliverable is a photorealistic interactive scene with a gallery of starting positions. Keep the option of producing a film from that scene.
 
-Phase 5 is approved and preserved at commit 6849a99. [Review Phase 5B](Review.html) or [fly from the crossing](Ogmore.html?fly=1#breeze). The [production notes](Phase-5B.md) describe the surface and foliage work. First-person walking, a film edit and GPU comparisons are deferred.
+Phase 5B is the last private checkpoint at commit 625e37b. The local 5C west wall and riverbank study is approved. [Compare the expanded scene with that study](Review.html) or [fly from the river front](Ogmore.html?fly=1#riverfront). [Production notes](Rollout.md) describe coverage, testing and limitations. [5C+ performance results](Performance.md) cover two Windows graphics adapters. Mac testing, walking and film remain outstanding.
 
 **Aim.** Make a viewer feel the distance across the Ewenny, the weight of the gatehouse and the change from the open valley to the enclosed ward. Keep Ogmore in its prime around 1280, with the researched layout, independent art direction and offline viewer. Use [Afterlight](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) as the benchmark for browser realism. Use the Blender film for matched camera comparisons. Afterlight's assets, abandoned setting and camera style stay out of this reconstruction.
 
@@ -99,6 +99,29 @@ At each phase keep the last accepted build, show matched before and after images
 - Hold the researched layout, four lighting conditions and corrected crossing fixed. Review matched views at the keep, roof, banks and ward.
 - Free flight is an inspection tool. A colliding eye-level walking mode is a separate deferred project.
 
+### 5C. Test materials against photographs of Ogmore · approved
+
+Build a sample wall, cut through the lower arrow slits and model one stretch of eroded bank. Compare matched views against Phase 5B. Check whether the sample holds up from the crossing, at arm's length and at a grazing angle. Record render cost and image measurements to guide later work.
+
+### 5C expanded. Carry the trial across the site · ready for review
+
+Adapt the courses to straight and curved walls, the two faces of the defences, housings, battlements, wing walls and bridge supports. Replace the remaining flat slits. Trace turf, soil, roots and fine grass along the waterline. Preserve the original trial and compare at 18 positions, including new close and aerial views.
+
+### 5C+ · Interactive performance · ready for review
+
+Keep the 5C expanded model, light bake and reference images. Remove the animation interval, measure the active graphics adapter and reduce work in motion. Cache stationary scenery with depth, reuse fixed shadows and reduce distant geometry. Check the crossing, ward and free flight on both adapters, then repeat on the MacBook Pro. Preserve full-quality pause, PNG and capture paths.
+
+### Further interactive work · proposed
+
+- **5D. Vegetation.** Start at the cut bank. Vary plant species, leaf silhouettes, density and wind response. Rebuild one foreground tree before extending the approach into the valley.
+- **5E. Architecture.** Review transitions between fine facing, dressed surrounds, roof edges and thresholds. The curved turret and defences are now included in 5C expanded.
+- **5F. Light.** Test the brightness of the sky, indirect light inside openings, contact shade and atmospheric depth across the four skies.
+- **5G. Signs of occupation.** Improve the handles, hinges, shutters, tools and worn paths visible from ground level. Record the basis for each addition.
+- **5H. River.** Bring the moving current, wet stones, reflected bank and shallows together at eye height.
+- **5I. Whole scene.** Review consistency during flight, detail at distance, memory use and the transition back to still quality.
+
+Keep a matched gallery, offline viewer and reproducible source at each review. Use the preceding approved version for comparison.
+
 ### 6. Test first-person exploration and compose the film · deferred
 
 Keep free orbit and fixed capture. Add an eye-level walking route from the bridge through the gate into the ward, with collision, ground clearance and a reset. Check the view looking back towards daylight. If automatic exposure helps the walk, limit its speed and range and keep it disabled for the benchmark cameras.
@@ -129,4 +152,4 @@ Use measured camera paths, restrained acceleration and a level horizon. Check cl
 
 ## Next review
 
-Use [Compare](Review.html) on the masonry around the keep windows and the tree line at the crossing. Fly along the wall and change the light. Check how quickly the image settles after motion and whether the smaller details hold together up close. Use that feedback to set the next interactive quality priorities. Resume the walking route or film only when requested.
+Start with [the river front](Review.html#riverfront), [stair slit](Review.html#stair) and [south curtain](Review.html#defences). Check distance and shadow changes from the [wall walk](Review.html#curtain). Look along the [far bank](Review.html#shallows) at water level. Check the [aerial view](Review.html#aerial) and fly back down to the crossing.

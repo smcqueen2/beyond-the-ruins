@@ -12,10 +12,10 @@ path.mkdir(exist_ok=True)
 data=json.loads(Path('work/scene.json').read_bytes())
 rig=json.loads(Path('src/rig.json').read_text())
 # Average linear albedo proxies for diffuse interreflection. No surface colour in output.
-colors=[(.25,.225,.19),(.49,.405,.31),(.075,.085,.10),(.175,.09,.042),(.089,.046,.023),(.03,.028,.026),(.29,.17,.055),(.59,.49,.38),(.011,.009,.007),(.36,.021,.018),(.58,.43,.21),(.38,.2,.095),(.32,.305,.255),(.42,.36,.268),(.29,.27,.251),(.14,.132,.114),(.19,.114,.066),(.092,.062,.038),(.036,.026,.017),(.079,.063,.051),(.212,.186,.14),(.225,.206,.18),(.135,.125,.058)]
+colors=[(.25,.225,.19),(.49,.405,.31),(.075,.085,.10),(.175,.09,.042),(.089,.046,.023),(.03,.028,.026),(.29,.17,.055),(.59,.49,.38),(.011,.009,.007),(.36,.021,.018),(.58,.43,.21),(.38,.2,.095),(.32,.305,.255),(.42,.36,.268),(.29,.27,.251),(.14,.132,.114),(.19,.114,.066),(.092,.062,.038),(.036,.026,.017),(.079,.063,.051),(.212,.186,.14),(.225,.206,.18),(.29,.263,.22),(.135,.125,.058)]
 b.ops.wm.read_factory_settings(use_empty=True)
 s=b.context.scene
-s.render.engine='CYCLES';s.cycles.device='CPU';s.render.threads_mode='FIXED';s.render.threads=3
+s.render.engine='CYCLES';s.cycles.device='CPU';s.render.threads_mode='FIXED';s.render.threads=5
 s.cycles.samples=samples;s.cycles.max_bounces=bounces;s.cycles.diffuse_bounces=bounces
 s.cycles.use_adaptive_sampling=False;s.cycles.use_denoising=False;s.cycles.seed=129
 s.render.bake.use_clear=True;s.render.bake.margin=3;s.render.bake.margin_type='EXTEND'
@@ -26,6 +26,7 @@ for id,zone,m,vertices,tone in data['polygons']:
  if m in (9,10) and zone in ('keep','gate'):continue
  f=(vertices,m)
  size=0
+ if zone=='facing':size=.89 if c.z>10 and -16<c.x<2 and -6<c.y<13 else .58
  if zone=='gate':size=1
  if zone=='bridge':size=.74
  if zone=='keep':size=.6 if c.z<18.2 else .42
@@ -35,7 +36,7 @@ for id,zone,m,vertices,tone in data['polygons']:
  if zone in ('lodging','kitchen'):size=.38
  if zone=='yard':size=.72
  if zone=='outer':size=.26
- if not size or max(q.z for q in pts)<7.5 or id in ids:
+ if not size or (zone!='facing' and max(q.z for q in pts)<7.5) or id in ids:
   context.append(f);continue
  u=(pts[1]-pts[0]).normalized()
  v=(pts[-1]-pts[0]);v=(v-u*v.dot(u)).normalized()
@@ -45,7 +46,7 @@ for id,zone,m,vertices,tone in data['polygons']:
  dims=[hi[j]-lo[j] for j in [0,1]]
  if min(dims)<.0001:continue
  # Tiny bevels and metalwork cast shadows but need no dedicated charts.
- if zone not in ('gate','bridge') and (min(dims)<.078 or dims[0]*dims[1]<.035):
+ if zone not in ('gate','bridge','facing') and (min(dims)<.078 or dims[0]*dims[1]<.035):
   context.append(f);continue
  ids.add(id)
  bounds=[max(4,2*math.ceil(k*density*size/2)) for k in dims]
@@ -64,7 +65,7 @@ for j,center in enumerate(positions):
   n=Vector(normal);u=n.orthogonal().normalized();v=n.cross(u)
   vertices=[tuple(center+.035*(n+x*u+y*v)) for x,y in [(-1,-1),(1,-1),(1,1),(-1,1)]]
   target.append(([6,6],f'sample-{j}-{k}',vertices,0,[[0,0],[1,0],[1,1],[0,1]],'probe'))
-width=2048
+width=3072
 rects=[];charts={};x=0;y=0;row=0;receivers=[]
 # Independent bands within the shared atlas. All groups see all occluders.
 bands={};last=None
@@ -80,11 +81,12 @@ for (w,h),id,verts,m,uv,zone in sorted(target,key=lambda item:(item[-1],-item[0]
  (probe if zone=='probe' else receivers).append(entry)
  x+=w+8;row=max(row,h+8)
 height=math.ceil((y+row)/32)*32
+assert height<=8192
 stride=math.isqrt(len(data['grid']))
 assert stride*stride==len(data['grid'])
 for i in range(stride*(stride-1)):
  if i%stride==stride-1:continue
- for tri in [(i,i+1,i+stride),(i+1,i+stride+1,i+stride)]:context.append(([data['grid'][j] for j in tri],22))
+ for tri in [(i,i+1,i+stride),(i+1,i+stride+1,i+stride)]:context.append(([data['grid'][j] for j in tri],23))
 print('Atlas',width,height,len(receivers),len(context),Counter(e[-1] for e in target),flush=True)
 image=b.data.images.new('Energy',width,height,alpha=True,float_buffer=True)
 image.colorspace_settings.name='Non-Color'

@@ -57,7 +57,7 @@ const image=await sharp(raw,{raw:{width,height,channels:3}}).png({compressionLev
 const image=fs.readFileSync('bake/energy.png'),probes=allProbes[0]
 const index=JSON.stringify({w,h,coords,probes,solarProbes:allProbes.slice(1),positions:meta.positions})
 fs.writeFileSync('bake/charts.json',index)
-const files=['src/architecture.js','src/masonry.js','src/model.js','src/rig.json','src/Layout.json','src/land.js','src/castle.js','assets/land.bin','src/axis.json','tools/cycles.py','tools/export.mjs','tools/pack.mjs']
+const files=['src/architecture.js','src/study.js','src/courses.js','src/masonry.js','src/model.js','src/rig.json','src/Layout.json','src/land.js','src/castle.js','assets/land.bin','src/axis.json','tools/cycles.py','tools/export.mjs','tools/pack.mjs']
 const sources=Object.fromEntries(files.map(f=>[f,hash(fs.readFileSync(f))]))
 if(sources['tools/cycles.py']!==meta.script||meta.scene!==hash(fs.readFileSync('work/scene.json')))throw Error('Stale bake')
 fs.writeFileSync('bake/manifest.json',JSON.stringify({...meta,name,w,h,zones,maps,sources,image:hash(image),chartIndex:hash(index),imageBytes:image.length},null,2))

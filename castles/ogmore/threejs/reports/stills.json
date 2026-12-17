@@ -1,0 +1,216 @@
+{
+  "identical": 42,
+  "pixelMatches": 42,
+  "frames": [
+    {
+      "file": "aerial-new.webp",
+      "before": "986d4133e97a83c7371f995614fff8c30f3df1d16524099c0b3f4cd75cee59c1",
+      "after": "986d4133e97a83c7371f995614fff8c30f3df1d16524099c0b3f4cd75cee59c1"
+    },
+    {
+      "file": "bendbank-new.webp",
+      "before": "f7b12b9f74b8548660048aa681938498dd076e24eb3fbbf6fcba94aa9a8d675b",
+      "after": "f7b12b9f74b8548660048aa681938498dd076e24eb3fbbf6fcba94aa9a8d675b"
+    },
+    {
+      "file": "breeze-new.webp",
+      "before": "df40902b49bf45424335ac4f3bf053756153b0ae3120035584d774c0a7ccf9da",
+      "after": "df40902b49bf45424335ac4f3bf053756153b0ae3120035584d774c0a7ccf9da"
+    },
+    {
+      "file": "curtain-new.webp",
+      "before": "60ce85c59b0a67a896988dd6370ad161b9035ffc7ae42b60e148d2516c103167",
+      "after": "60ce85c59b0a67a896988dd6370ad161b9035ffc7ae42b60e148d2516c103167"
+    },
+    {
+      "file": "defences-new.webp",
+      "before": "a0ad0444fe6650e0330bac62f18a511286f2dc554c7b1e43fd9dde359aa5996b",
+      "after": "a0ad0444fe6650e0330bac62f18a511286f2dc554c7b1e43fd9dde359aa5996b"
+    },
+    {
+      "file": "door-new.webp",
+      "before": "fbfbcf6f4c05a99555961eb8f256702779e8822cac56bae4327a600435c8ab80",
+      "after": "fbfbcf6f4c05a99555961eb8f256702779e8822cac56bae4327a600435c8ab80"
+    },
+    {
+      "file": "entrance-new.webp",
+      "before": "547477b411813f7bfa7e1e928a9d0cb39dffbc368f579809f0bd7f0f364d7516",
+      "after": "547477b411813f7bfa7e1e928a9d0cb39dffbc368f579809f0bd7f0f364d7516"
+    },
+    {
+      "file": "gate-return-new.webp",
+      "before": "42aee3a955d3e6b8ffd913df37caf4ad47b2f706d0ad4be8b4e3fecde336f53e",
+      "after": "42aee3a955d3e6b8ffd913df37caf4ad47b2f706d0ad4be8b4e3fecde336f53e"
+    },
+    {
+      "file": "hall-new.webp",
+      "before": "4d12feb42703059738d625825eeb953ff41ed3992aa13bef6acf4514a11a5209",
+      "after": "4d12feb42703059738d625825eeb953ff41ed3992aa13bef6acf4514a11a5209"
+    },
+    {
+      "file": "kitchen-new.webp",
+      "before": "3e335c5c52dd0ee70545f66d877db6b1d3ace282710d1a05eb80162bb0db12fb",
+      "after": "3e335c5c52dd0ee70545f66d877db6b1d3ace282710d1a05eb80162bb0db12fb"
+    },
+    {
+      "file": "light-25-0.webp",
+      "before": "743f26c378ba0a826bc67741b7c31fc4e95a63f6f4929c2ebce9bb7d8750ade6",
+      "after": "743f26c378ba0a826bc67741b7c31fc4e95a63f6f4929c2ebce9bb7d8750ade6"
+    },
+    {
+      "file": "light-25-1.webp",
+      "before": "d8b3a678085d35c9977a5bd0954ded80b9d358cbdce44ee7e45c07c499d97ea0",
+      "after": "d8b3a678085d35c9977a5bd0954ded80b9d358cbdce44ee7e45c07c499d97ea0"
+    },
+    {
+      "file": "light-25-2.webp",
+      "before": "1a216cc137ba491a88f1b6c4f4be49a5cbd0dc5c0cf2d985333835453bc49b34",
+      "after": "1a216cc137ba491a88f1b6c4f4be49a5cbd0dc5c0cf2d985333835453bc49b34"
+    },
+    {
+      "file": "light-25-3.webp",
+      "before": "fa10873e762177e3c1df4f125ed1d10999934e6829b14adaf7771bdd5f878763",
+      "after": "fa10873e762177e3c1df4f125ed1d10999934e6829b14adaf7771bdd5f878763"
+    },
+    {
+      "file": "light-27-0.webp",
+      "before": "6ba120a6803240ec9abbab91d3e66eda9adb27635a3b10c702d833aad994918f",
+      "after": "6ba120a6803240ec9abbab91d3e66eda9adb27635a3b10c702d833aad994918f"
+    },
+    {
+      "file": "light-27-1.webp",
+      "before": "73e525bc61a41229f1da362b9f3cf8dcf4402f005db3dbbf53f6edc75a02fef2",
+      "after": "73e525bc61a41229f1da362b9f3cf8dcf4402f005db3dbbf53f6edc75a02fef2"
+    },
+    {
+      "file": "light-27-2.webp",
+      "before": "45f200f2cf71cf0c3cd144ac4c3f8e00802c7262068da261a02e22d96927fe8e",
+      "after": "45f200f2cf71cf0c3cd144ac4c3f8e00802c7262068da261a02e22d96927fe8e"
+    },
+    {
+      "file": "light-27-3.webp",
+      "before": "63b0a7762b3b2ab2fb93c68381a9c52ea9d03ffa062c1feb55c0e19074390f42",
+      "after": "63b0a7762b3b2ab2fb93c68381a9c52ea9d03ffa062c1feb55c0e19074390f42"
+    },
+    {
+      "file": "light-47-0.webp",
+      "before": "4392512f0dd4db433f905cfda8c818f586275c85339499336f5c7de34eb5011f",
+      "after": "4392512f0dd4db433f905cfda8c818f586275c85339499336f5c7de34eb5011f"
+    },
+    {
+      "file": "light-47-1.webp",
+      "before": "ffbc4018bd841ee2d76ecde34193c60daa888b31519f48e0de50472fea571358",
+      "after": "ffbc4018bd841ee2d76ecde34193c60daa888b31519f48e0de50472fea571358"
+    },
+    {
+      "file": "light-47-2.webp",
+      "before": "45b2775f6c850cc66369637f6d29b029b1ed85210e45c3f38ae89f09a875fba6",
+      "after": "45b2775f6c850cc66369637f6d29b029b1ed85210e45c3f38ae89f09a875fba6"
+    },
+    {
+      "file": "light-47-3.webp",
+      "before": "19634ef090faf355f8f3592c33f2b4f9a6d3cf6bb1c3ca1b7f3860278aadbf32",
+      "after": "19634ef090faf355f8f3592c33f2b4f9a6d3cf6bb1c3ca1b7f3860278aadbf32"
+    },
+    {
+      "file": "light-59-0.webp",
+      "before": "2343ea0ec3d0350db85c9025a5dcf96aae187a5ce011848d7539f3bde204fc7b",
+      "after": "2343ea0ec3d0350db85c9025a5dcf96aae187a5ce011848d7539f3bde204fc7b"
+    },
+    {
+      "file": "light-59-1.webp",
+      "before": "8230282836fd8687774bd201a184adb4fc86ee9149e4d1368625ca8abf9ee74f",
+      "after": "8230282836fd8687774bd201a184adb4fc86ee9149e4d1368625ca8abf9ee74f"
+    },
+    {
+      "file": "light-59-2.webp",
+      "before": "825c8658a8006a60900d00528945e222e9d002ce42d66ad8eba132cd4b53c44a",
+      "after": "825c8658a8006a60900d00528945e222e9d002ce42d66ad8eba132cd4b53c44a"
+    },
+    {
+      "file": "light-59-3.webp",
+      "before": "78ca67fa4a8c43ebbe280d619cee560e62947018845fe78a0cfdd6d855d47e95",
+      "after": "78ca67fa4a8c43ebbe280d619cee560e62947018845fe78a0cfdd6d855d47e95"
+    },
+    {
+      "file": "light-60-0.webp",
+      "before": "e669cd848fbd034ea22832e586b0e43b28a520dae5bf884ea50b36b34feb3aa8",
+      "after": "e669cd848fbd034ea22832e586b0e43b28a520dae5bf884ea50b36b34feb3aa8"
+    },
+    {
+      "file": "light-60-1.webp",
+      "before": "d9ca11d8f68cc58e2b836ebe9d0ed04b6bc024e269bfdef4a442c814dff23896",
+      "after": "d9ca11d8f68cc58e2b836ebe9d0ed04b6bc024e269bfdef4a442c814dff23896"
+    },
+    {
+      "file": "light-60-2.webp",
+      "before": "4b23bedda1fb5a8f1d278b877aaa1c194f80dd9908103655f594ed9d82d3943a",
+      "after": "4b23bedda1fb5a8f1d278b877aaa1c194f80dd9908103655f594ed9d82d3943a"
+    },
+    {
+      "file": "light-60-3.webp",
+      "before": "262a80bed6a631b670f76154a730a6a11f58aae309a34668e028141fe53c0d77",
+      "after": "262a80bed6a631b670f76154a730a6a11f58aae309a34668e028141fe53c0d77"
+    },
+    {
+      "file": "light-61-0.webp",
+      "before": "285252f885b6af24129c985dcac103077a2eba9f2dec18d7c0e4e1be78a91ae5",
+      "after": "285252f885b6af24129c985dcac103077a2eba9f2dec18d7c0e4e1be78a91ae5"
+    },
+    {
+      "file": "light-61-1.webp",
+      "before": "5b080b93ce21d4a57c31024d7f26913ec5e7a4a45c8550c9ea320eefc657fe2e",
+      "after": "5b080b93ce21d4a57c31024d7f26913ec5e7a4a45c8550c9ea320eefc657fe2e"
+    },
+    {
+      "file": "light-61-2.webp",
+      "before": "003453e2fd266bba08caee06ef32907491c270e69d551193bb9261613b50db62",
+      "after": "003453e2fd266bba08caee06ef32907491c270e69d551193bb9261613b50db62"
+    },
+    {
+      "file": "light-61-3.webp",
+      "before": "52bd63037e4c32ee181df2faddf3d167b97be85e4d6fbbf792ba1896d128ac3d",
+      "after": "52bd63037e4c32ee181df2faddf3d167b97be85e4d6fbbf792ba1896d128ac3d"
+    },
+    {
+      "file": "lodging-new.webp",
+      "before": "00a29da9709da3570c8a7694b5a49641aa9efe3b92e259d8b16c853595c2cdd7",
+      "after": "00a29da9709da3570c8a7694b5a49641aa9efe3b92e259d8b16c853595c2cdd7"
+    },
+    {
+      "file": "north-new.webp",
+      "before": "5e75060f227247801fa820bc6512fff52a3f17266978de5b8f90872bbd18a606",
+      "after": "5e75060f227247801fa820bc6512fff52a3f17266978de5b8f90872bbd18a606"
+    },
+    {
+      "file": "outbuilding-new.webp",
+      "before": "113ddcc3b22d690bc104e054768a90b1b1a5f61d51ffd137f945ae85bb969fff",
+      "after": "113ddcc3b22d690bc104e054768a90b1b1a5f61d51ffd137f945ae85bb969fff"
+    },
+    {
+      "file": "riverfront-new.webp",
+      "before": "14c6bcd1fe3ca292090733deedd82ca6aa9eaf88877e35719be05a2ee8d1552f",
+      "after": "14c6bcd1fe3ca292090733deedd82ca6aa9eaf88877e35719be05a2ee8d1552f"
+    },
+    {
+      "file": "shallows-new.webp",
+      "before": "f24c722200f0abf9aaaf279013a9d1dbf3da8bedded63165220ea761653b90d5",
+      "after": "f24c722200f0abf9aaaf279013a9d1dbf3da8bedded63165220ea761653b90d5"
+    },
+    {
+      "file": "stair-new.webp",
+      "before": "431e173bedae561f5c75932beb8bfec4d5822c0898d4dba1ec8ecaa3f6b859d8",
+      "after": "431e173bedae561f5c75932beb8bfec4d5822c0898d4dba1ec8ecaa3f6b859d8"
+    },
+    {
+      "file": "stronghold-new.webp",
+      "before": "286fb406c9b2d34424d145b4f72ee1e12ec45b829dc9268e2cf5f7a3ace079f6",
+      "after": "286fb406c9b2d34424d145b4f72ee1e12ec45b829dc9268e2cf5f7a3ace079f6"
+    },
+    {
+      "file": "turret-new.webp",
+      "before": "c4cc7c8be8ddd09b5aabece85b4d9dfdae53d9e03f236536e431796b4854d70b",
+      "after": "c4cc7c8be8ddd09b5aabece85b4d9dfdae53d9e03f236536e431796b4854d70b"
+    }
+  ]
+}

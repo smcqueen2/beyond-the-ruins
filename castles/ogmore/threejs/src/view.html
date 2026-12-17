@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ogmore Castle · Phase 5B · Stone and leaf · Glamorgan, c. 1280</title>
+<title>Ogmore Castle · Phase 5C+ · Castle and river · Glamorgan, c. 1280</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#1d2423;color:#fffbf2;font:14px 'Segoe UI',sans-serif;overflow:hidden}canvas{display:block;touch-action:none}header,footer{position:fixed;left:0;right:0;display:flex;pointer-events:none;justify-content:space-between;padding:30px 3.2vw;transition:opacity .24s}
 header{top:0;background:linear-gradient(#08141989,transparent);padding-bottom:80px;align-items:start}h1{font:normal clamp(30px,3.3vw,55px)/1 Georgia,serif;letter-spacing:-.04em;margin:0 0 11px;text-shadow:0 1px 10px #16282e54}small,#count{font-size:10px;letter-spacing:.23em;font-weight:600;text-transform:uppercase}small{display:block;padding-left:3px}
@@ -75,6 +75,13 @@ body.flying canvas:active{cursor:grabbing}
 @media(max-height:540px){#pad{bottom:12px!important;left:auto!important;right:18px}}
 @media(max-width:910px){#fly{width:57px}#light{grid-column:span 2}}
 @media(min-width:911px) and (max-width:1120px){.tools{font-size:12px}.tools button{width:34px}h1{font-size:29px}}
+</style><style>
+#stats{position:fixed;z-index:1;left:clamp(14px,3vw,48px);top:111px;color:#edf1eb;padding:12px 16px;pointer-events:none;background:#0c1b1cea;border:1px solid #d1cfb843;border-radius:12px;box-shadow:0 3px 12px #09181820;max-width:310px;font:12px/1.7 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+#stats strong{font:22px Georgia;color:#f5d49f}
+#stats small{display:block;color:#c2cecb;max-width:255px;overflow-wrap:anywhere;font-size:11px}
+.clean #stats,.studio #stats{display:none}
+@media(max-width:760px){#stats{top:98px;max-width:48vw;padding:8px;font-size:10px}#stats strong{font-size:17px}#stats small{font-size:9px}}
+@media(max-height:540px){#stats{top:58px}#stats small{display:none}}
 </style></head><body>
 <header><div><h1>Ogmore Castle</h1><small>Glamorgan &nbsp; · &nbsp; c. 1280</small></div><div class="tools">
 <select aria-label="Scene lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><details id="layers"><summary>Details</summary><div>
@@ -88,6 +95,8 @@ body.flying canvas:active{cursor:grabbing}
 <label><input type="checkbox" checked id="soft"> Softer shadows</label>
 <label><input type="checkbox" checked id="mist"> Light in the passage</label>
 <label><input type="checkbox" checked id="grade"> Film colour</label>
+<label><input type="checkbox" id="auto" checked> Adaptive motion</label>
+<label><input type="checkbox" id="meter"> Performance (P)</label>
 <label><input type="checkbox" id="native"> High detail in motion</label>
 <p id="layerHint">The banner interprets Patrick de Chaworth’s arms around 1280. Its use here is conjectural.</p>
 <button id="restore">Restore all</button></div></details><button id="motion" title="Play the wind and current" aria-pressed="false">▶ Motion</button><button id="studio" title="Open fixed cameras and frame controls">Capture</button><button id="light" title="Change lighting" aria-label="Change lighting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Afternoon</span></button>
@@ -98,5 +107,6 @@ body.flying canvas:active{cursor:grabbing}
 <aside>Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; F to fly &nbsp; · &nbsp; H to hide controls</aside></footer>
 <div id="pad" aria-label="Flight controls"><button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button><button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button></div>
 <section id="capture"><button id="back">Orbit</button><select id="shot" aria-label="Fixed camera"></select><select id="illum" aria-label="Lighting"></select><select aria-label="Capture lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><label><input id="raw" type="checkbox"> Ungraded</label><label><input id="clay" type="checkbox"> Grey</label><label><input id="probe" type="checkbox"> Probe</label><input id="position" aria-label="Probe path from bridge to hall" hidden value=".130435" type="range" min="0" max="1" step=".01"><input type="range" id="time" min="0" step="1" aria-label="Camera frame"><button hidden id="play">▶ Play</button><span id="tc"></span><button id="still">Save PNG</button></section>
+<div id="stats" hidden><strong></strong><div></div><small></small></div>
 <div id="loading">Building Ogmore Castle…</div>
 <script>/*BUNDLE*/</script></body></html>

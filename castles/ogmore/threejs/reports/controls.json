@@ -4,22 +4,9 @@
   "keepReplay": {
     "width": 1600,
     "height": 900,
-    "changed": 2,
-    "peak": 1,
-    "examples": [
-      {
-        "x": 139,
-        "y": 493,
-        "channel": 0,
-        "step": 1
-      },
-      {
-        "x": 138,
-        "y": 494,
-        "channel": 1,
-        "step": 1
-      }
-    ]
+    "changed": 0,
+    "peak": 0,
+    "examples": []
   },
   "detailToggles": 6,
   "daylightReplay": true,
@@ -30,8 +17,8 @@
   "riverAnimation": true,
   "missingBake": true,
   "motionPreferences": true,
-  "daylightViews": 12,
-  "comparisons": 72,
+  "daylightViews": 24,
+  "comparisons": 108,
   "mobile": true,
   "orbitAndCapture": true
 }

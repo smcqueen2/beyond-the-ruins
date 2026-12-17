@@ -1,74 +1,110 @@
 [
   {
-    "key": "breeze",
-    "draws": 194,
-    "triangles": 3486655,
-    "allocatedTextures": 26
+    "key": "riverfront",
+    "draws": 277,
+    "triangles": 7419571,
+    "allocatedTextures": 27
   },
   {
-    "key": "entrance",
-    "draws": 101,
-    "triangles": 2942726,
-    "allocatedTextures": 26
+    "key": "turret",
+    "draws": 146,
+    "triangles": 5273208,
+    "allocatedTextures": 27
   },
   {
-    "key": "keep",
-    "draws": 79,
-    "triangles": 2924212,
-    "allocatedTextures": 26
+    "key": "stair",
+    "draws": 141,
+    "triangles": 5209276,
+    "allocatedTextures": 27
   },
   {
     "key": "door",
-    "draws": 88,
-    "triangles": 2964162,
-    "allocatedTextures": 26
+    "draws": 119,
+    "triangles": 4595206,
+    "allocatedTextures": 27
   },
   {
-    "key": "inner",
-    "draws": 105,
-    "triangles": 2976160,
-    "allocatedTextures": 26
-  },
-  {
-    "key": "tiles",
-    "draws": 58,
-    "triangles": 2900834,
-    "allocatedTextures": 26
-  },
-  {
-    "key": "market",
-    "draws": 62,
-    "triangles": 2928478,
-    "allocatedTextures": 26
+    "key": "hall",
+    "draws": 83,
+    "triangles": 4399032,
+    "allocatedTextures": 27
   },
   {
     "key": "lodging",
-    "draws": 68,
-    "triangles": 2875688,
-    "allocatedTextures": 26
+    "draws": 88,
+    "triangles": 4199986,
+    "allocatedTextures": 27
+  },
+  {
+    "key": "outbuilding",
+    "draws": 69,
+    "triangles": 3715236,
+    "allocatedTextures": 27
+  },
+  {
+    "key": "kitchen",
+    "draws": 91,
+    "triangles": 4644244,
+    "allocatedTextures": 27
+  },
+  {
+    "key": "defences",
+    "draws": 143,
+    "triangles": 5463596,
+    "allocatedTextures": 27
+  },
+  {
+    "key": "curtain",
+    "draws": 64,
+    "triangles": 4007920,
+    "allocatedTextures": 27
+  },
+  {
+    "key": "breeze",
+    "draws": 214,
+    "triangles": 5911568,
+    "allocatedTextures": 27
+  },
+  {
+    "key": "shallows",
+    "draws": 32,
+    "triangles": 3526090,
+    "allocatedTextures": 27
+  },
+  {
+    "key": "bendbank",
+    "draws": 121,
+    "triangles": 4512742,
+    "allocatedTextures": 27
   },
   {
     "key": "north",
-    "draws": 97,
-    "triangles": 2963848,
-    "allocatedTextures": 26
+    "draws": 155,
+    "triangles": 5394944,
+    "allocatedTextures": 27
   },
   {
-    "key": "reeds",
-    "draws": 133,
-    "triangles": 2995328,
-    "allocatedTextures": 26
+    "key": "gate-return",
+    "draws": 154,
+    "triangles": 5413702,
+    "allocatedTextures": 27
   },
   {
-    "key": "wakes",
-    "draws": 95,
-    "triangles": 2949420,
-    "allocatedTextures": 26
+    "key": "entrance",
+    "draws": 171,
+    "triangles": 5620354,
+    "allocatedTextures": 27
+  },
+  {
+    "key": "aerial",
+    "draws": 218,
+    "triangles": 5912038,
+    "allocatedTextures": 27
   },
   {
     "key": "stronghold",
-    "draws": 122,
-    "triangles": 2987976,
-    "allocatedTextures": 26
+    "draws": 203,
+    "triangles": 5899552,
+    "allocatedTextures": 27
   }
 ]

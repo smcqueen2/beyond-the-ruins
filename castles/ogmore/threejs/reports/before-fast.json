@@ -1,0 +1,43 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 970M (0x000013D8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "label": "before",
+  "device": "fast",
+  "rows": [
+    {
+      "name": "Ewenny breeze",
+      "fps": 20.03,
+      "frames": 104,
+      "medianMs": 50,
+      "p95Ms": 59,
+      "size": [
+        1440,
+        810
+      ],
+      "ms": 5203
+    },
+    {
+      "name": "Flight right",
+      "fps": 59.09,
+      "frames": 307,
+      "medianMs": 17,
+      "p95Ms": 22,
+      "size": [
+        1100,
+        618
+      ],
+      "ms": 5206
+    },
+    {
+      "name": "Inner ward",
+      "fps": 20.01,
+      "frames": 104,
+      "medianMs": 50,
+      "p95Ms": 58,
+      "size": [
+        1440,
+        810
+      ],
+      "ms": 5203
+    }
+  ]
+}

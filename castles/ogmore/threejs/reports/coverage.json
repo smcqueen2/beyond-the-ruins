@@ -1,0 +1,134 @@
+{
+  "newStones": 44829,
+  "westStudy": 1986,
+  "total": 46815,
+  "openings": 50,
+  "views": [
+    {
+      "key": "riverfront",
+      "changed": 0.1878,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 3741516
+    },
+    {
+      "key": "turret",
+      "changed": 0.256,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 2207848
+    },
+    {
+      "key": "stair",
+      "changed": 0.4468,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 2153156
+    },
+    {
+      "key": "door",
+      "changed": 0.4079,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 1506708
+    },
+    {
+      "key": "hall",
+      "changed": 0.1672,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 1389910
+    },
+    {
+      "key": "lodging",
+      "changed": 0.2456,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 1322450
+    },
+    {
+      "key": "outbuilding",
+      "changed": 0.1171,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 835204
+    },
+    {
+      "key": "kitchen",
+      "changed": 0.0854,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 1655142
+    },
+    {
+      "key": "defences",
+      "changed": 0.4627,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 2388996
+    },
+    {
+      "key": "curtain",
+      "changed": 0.2799,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 1145224
+    },
+    {
+      "key": "breeze",
+      "changed": 0.1176,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 2748212
+    },
+    {
+      "key": "shallows",
+      "changed": 0.0521,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 844522
+    },
+    {
+      "key": "bendbank",
+      "changed": 0.1864,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 1579410
+    },
+    {
+      "key": "north",
+      "changed": 0.1935,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 2263068
+    },
+    {
+      "key": "gate-return",
+      "changed": 0.3753,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 2331378
+    },
+    {
+      "key": "entrance",
+      "changed": 0.1311,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 2553292
+    },
+    {
+      "key": "aerial",
+      "changed": 0.0236,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 2748586
+    },
+    {
+      "key": "stronghold",
+      "changed": 0.0976,
+      "nearBlack": 0,
+      "nearWhite": 0,
+      "extraTriangles": 2743548
+    }
+  ]
+}

@@ -1,10 +1,31 @@
 {
   "deepLink": true,
+  "resetPixels": {
+    "width": 1200,
+    "height": 760,
+    "changed": 2,
+    "peak": 1,
+    "examples": [
+      {
+        "x": 192,
+        "y": 483,
+        "channel": 0,
+        "step": 1
+      },
+      {
+        "x": 195,
+        "y": 484,
+        "channel": 2,
+        "step": 1
+      }
+    ]
+  },
   "keyboardDragAndReset": true,
   "highDetail": true,
   "png": [
     2560,
     1621
   ],
-  "narrowScreen": true
+  "narrowScreen": true,
+  "studyTour": true
 }

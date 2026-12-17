@@ -1,4 +1,8 @@
+import {liveRenderer} from './live.js'
+import {meter} from './meter.js'
+import {clusterFacing} from './facing.js'
 import {flight} from './flight.js'
+import studies from './study-views.json'
 import days from './day-views.json'
 import {daylight} from './daylight.js'
 import waters from './river-views.json'
@@ -17,7 +21,7 @@ import {load,flush,scene,tex,V,pi} from './model.js'
 import {castle} from './castle.js'
 import {landscape,height} from './land.js'
 const $=q=>document.querySelector(q)
-const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1),days)
+const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1),days,studies)
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
 async function start(){
@@ -39,10 +43,11 @@ async function start(){
  Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-53,top:53,near:10,far:186})
  sun.shadow.radius=1.65;sun.shadow.mapSize.set(rig.shadowSize,rig.shadowSize);sun.shadow.bias=-.00014;sun.shadow.normalBias=.041
  scene.add(light,sun)
- castle();let water=landscape(dir);flush();finishes(scene,sky);surfaces(scene,tex);install(scene)
+ castle();let water=landscape(dir);flush();finishes(scene,sky);surfaces(scene,tex);clusterFacing(scene);install(scene)
  const moveProbe=probeBall(scene)
  let mode=0,session
  function lightAt(next){
+  live.invalidate()
   mode=next;switchPass(undefined,mode)
   const [label,direction,color,power,fill,yaw]=modes[mode]
   $('#light span').textContent=label
@@ -54,11 +59,15 @@ async function start(){
  }
  $('#light').onclick=()=>{lightAt((mode+1)%modes.length);pose(elapsed);request()}
  const pass=finish(renderer,scene,camera,sun)
- const render=()=>{renderer.info.reset();pass()}
+ const live=liveRenderer(renderer,scene,camera,sun,water,pass)
+ const status=meter(renderer,live)
+ const render=()=>{live.reset();renderer.info.reset();pass()}
+ let movingView=false
  const pose=weather(scene,renderer,water)
  const initial=Number(new URLSearchParams(location.search).get('light'))
  lightAt([0,1,2,3].includes(initial)?initial:0);pose(0)
  const style=()=>{
+  live.invalidate()
   sun.shadow.radius=$('#soft').checked?1.65:.72
   renderer.shadowMap.needsUpdate=true
   $('#raw').checked=!$('#grade').checked
@@ -70,7 +79,7 @@ async function start(){
  function tick(now){
   job=0
   if(!playing||session?.active||document.hidden)return
-  if(lastTime!==null&&now-lastTime>=40){
+  if(lastTime!==null&&now>lastTime){
    elapsed+=Math.min(.75,(now-lastTime)*.001)
    lastTime=now
    pose(elapsed)
@@ -93,21 +102,26 @@ async function start(){
  $('#motion').onclick=toggle
  document.addEventListener('visibilitychange',resume)
  let current=0,dirty=true
- const draw=()=>{
+ const draw=(stamp,force=false)=>{
   if(session?.active){dirty=false;return}
   const p=camera.position
   p.y=Math.max(p.y,height(p.x,-p.z)+.75,4.8)
   camera.lookAt(control.target)
-  render()
+  const optimise=!force&&!$('#native').checked&&$('#auto').checked&&(playing||movingView)
+  if(optimise){renderer.info.reset();live.draw(movingView)}
+  else render()
+  if(!force&&status.frame(movingView,optimise))queueMicrotask(()=>resize(movingView))
   dirty=false
  }
- const request=()=>{if(!dirty){dirty=true;requestAnimationFrame(draw)}}
+ const request=()=>{if(!dirty){dirty=true;requestAnimationFrame(t=>{if(dirty)draw(t)})}}
  function resize(moving=false){
   if(session?.active)return
+  movingView=moving===true
   const native=document.querySelector('#native').checked
+  const adaptive=$('#auto').checked?status.scale(movingView):1
   const ratio=native?Math.min(Math.max(devicePixelRatio,1.2),2,2560/innerWidth,1700/innerHeight)
-   :moving===true?Math.min(1,1100/innerWidth,840/innerHeight)
-   :playing?Math.min(devicePixelRatio,1440/innerWidth,970/innerHeight):Math.min(devicePixelRatio,1.75,2300/innerWidth,1850/innerHeight)
+   :moving===true?Math.min(1,1100/innerWidth,840/innerHeight)*adaptive
+   :playing?Math.min(devicePixelRatio,1440/innerWidth,970/innerHeight)*adaptive:Math.min(devicePixelRatio,1.75,2300/innerWidth,1850/innerHeight)
   if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
   const canvas=renderer.domElement
   if(canvas.width!==Math.floor(innerWidth*ratio)||canvas.height!==Math.floor(innerHeight*ratio)||canvas.style.width!==innerWidth+'px')renderer.setSize(innerWidth,innerHeight)
@@ -116,11 +130,12 @@ async function start(){
   camera.updateProjectionMatrix();request()
  }
  const leaveFlight=flight({camera,control,canvas:renderer.domElement,height,resize,request,busy:()=>!!session?.active})
- $('#native').onchange=()=>resize()
+ $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
  $('#studio').addEventListener('click',leaveFlight)
  function select(i){
   leaveFlight()
+  live.invalidate()
   current=(i+views.length)%views.length
   const [title,p,t]=views[current]
   camera.position.copy(V(...p));control.target.copy(V(...t))
@@ -131,7 +146,7 @@ async function start(){
   document.body.dataset.view=current
  }
  const viewpoint=$('#viewpoint')
- for(let [name,start,end] of [['River and banks',23,34],['Life at Ogmore',36,views.length],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
+ for(let [name,start,end] of [['River and banks',23,34],['Masonry and riverbanks',42,views.length],['Life at Ogmore',36,42],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
   const group=document.createElement('optgroup')
   group.label=name
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
@@ -146,7 +161,7 @@ async function start(){
  $('#reset').onclick=()=>select(current)
  $('#save').onclick=()=>{
   const ratio=renderer.getPixelRatio()
-  renderer.setPixelRatio(Math.min(2560/innerWidth,1700/innerHeight));draw()
+  renderer.setPixelRatio(Math.min(2560/innerWidth,1700/innerHeight));draw(0,true)
   const a=document.createElement('a');a.download='Ogmore-'+views[current][0]+'.png';a.href=renderer.domElement.toDataURL();a.click()
   renderer.setPixelRatio(ratio);request()
  }
@@ -171,11 +186,12 @@ async function start(){
  ;['stronghold','crossing','entrance','inner','great-hall','aerial'].forEach((name,i)=>preview['#'+name]=i)
  waters.slice(0,-1).forEach((v,i)=>preview['#'+v[4]]=23+i)
  days.forEach((v,i)=>preview['#'+v[4]]=36+i)
+ studies.forEach((v,i)=>preview['#'+v[4]]=42+i)
  select(preview[location.hash]??36)
  const readyAt=performance.now()
  draw()
  session=window.phase1=studio({renderer,camera,control,lightAt,render,water,scene,readyAt,pose,close:()=>{pose(elapsed);lightAt(0);select(current);resume()}})
- const refresh=()=>{if(session.active)render();else request()}
+ const refresh=()=>{live.invalidate();if(session.active)render();else request()}
  $('#raw').onchange=()=>{$('#grade').checked=!$('#raw').checked;style();refresh()}
  const choose=i=>{switchPass(i,mode);refresh()}
  const ball=t=>{moveProbe(t);refresh()}
@@ -188,7 +204,7 @@ async function start(){
  document.querySelector('#back').addEventListener('click',()=>{probe.checked=false;position.hidden=true;ball(null)})
  const grey=new T.MeshStandardMaterial({color:0xb9b9b9,roughness:.93,side:T.DoubleSide})
  const built=[]
- scene.traverse(o=>{if(o.material?.surfaceId<22)built.push([o,o.material])})
+ scene.traverse(o=>{if(o.material?.surfaceId<=22)built.push([o,o.material])})
  const clay=on=>{
   for(const [o,material] of built)o.material=on?grey:material
   renderer.shadowMap.needsUpdate=true
@@ -199,6 +215,7 @@ async function start(){
  const menu=$('#layers'),hint=$('#layerHint'),initialHint=hint.textContent
  const items=[...menu.querySelectorAll('[data-part]')]
  const updateLayers=()=>{
+  if(!session.active)resize()
   const hidden=new Set(items.filter(input=>!input.checked).map(input=>input.dataset.part))
   for(const o of scene.children)if(o.userData.option)o.visible=!hidden.has(o.userData.option)
   style()
@@ -224,8 +241,9 @@ async function start(){
  detail['#current']=43
  detail['#stillness']=47
  days.forEach((v,i)=>detail['#fixed-'+v[4]]=47+i)
+ studies.forEach((v,i)=>detail['#fixed-'+v[4]]=53+i)
  if(detail[location.hash])session.take(detail[location.hash])
- if(['','#breeze','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+ if(['','#breeze','#edge','#waterline','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
  if(location.hash==='#gate')session.take()
  if(location.hash==='#threshold')session.take(7)
  if(!session.active&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()

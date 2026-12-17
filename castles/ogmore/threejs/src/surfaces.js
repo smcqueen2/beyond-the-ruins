@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {facingMaterial} from './facing.js'
 import {chaworth} from './heraldry.js'
 // Display-only UVs. The exported face order and lightmap coordinates stay fixed.
 function orient(g,id){
@@ -118,6 +119,7 @@ export function surfaces(scene,tex){
  scene.traverse(o=>{
   const m=o.material,id=m?.surfaceId
   if(id===undefined)return
+  if(m.name==='Ogmore trial facing'){facingMaterial(o,tex,washStrength);return}
   // Blend adjacent normals on worn corners while retaining broad stone faces.
   if(m.name==='Ewenny stones'){
    const baseStone=m.onBeforeCompile

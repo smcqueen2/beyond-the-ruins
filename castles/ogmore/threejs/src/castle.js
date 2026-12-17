@@ -1,3 +1,5 @@
+import {panel,slit,slotted} from './courses.js'
+import {facing} from './study.js'
 import {option} from './model.js'
 import {tower,dwelling as house,crown as battlements,roof,start,curtainDetails,stockade} from './architecture.js'
 import {prepare,entrance,bridgeDeck,curtainStrip} from './masonry.js'
@@ -66,11 +68,6 @@ function arch(f,x,z,r,h,door=false,band=.17){
   f.prism(trim,[pt(i,0),pt(i,t),pt(i+.98,t),pt(i+.98,0)],-.173,.025,R(.71,1))
  }
 }
-function arrow(f,x,z){
- f.box(shadow,x,-.018,z,.074,.05,.79)
- f.box(shadow,x,-.02,z+.1,.18,.052,.047)
- for(let s of [-1,1])f.box(trim,x,-.037,z+s*.49,.32,.082,.11,.83)
-}
 // Remove the speculative wall hangings. Retain the random sequence so
 // mortar, roofs, yard furnishings and all other construction stay stable.
 function banner(){for(let i=0;i<24;i++)R(.92,1)}
@@ -90,16 +87,28 @@ function pennant(f,z){
 function curtain(){
  for(let i=0;i<10;i++){
   let [f,l]=span(plan.ward[i],plan.ward[i+1]),w=i>=7?1.13:1.44,z=13.62+i*.003
-  f.box(stone,0,0,(z+4)/2,l+.41,w,z-4)
+  const outward=f.sub(0,w/2,pi),slots=[]
+  if(i!==9)for(let x=-l/2+1.4;x<l/2;x+=3.95){
+   if(l/2-x<.8||([5,7].includes(i)&&Math.abs(x-l*.23)<1.54))continue
+   slots.push(-x)
+  }
+  slots.reverse()
+  slotted(outward,l+.41,w,4,z,slots,11.94,stone,'curtain')
+  if(i!==9)panel('curtain exterior',outward,l+.41,4.94,z-.243,slots.map(x=>slit(x,11.94)),1.29)
+  panel('curtain interior',f.sub(0,-w/2),l+.41,5.46,z-.219,slots.map(x=>[-x,.395,11.175,.87,'slot']),1.24)
+  for(const side of [-1,1])panel('curtain ends',f.sub(side*(l+.41)/2,0,side*pi/2),w,6,z-.22,[],1.23)
   f.box(trim,0,0,z-.124,l+.44,w+.18,.19,.66)
   battlements(f.sub(0,w/2-.295),l+.35,z)
   if(i===9)curtainStrip(f,l,w)
-  if(i!==9)for(let x=-l/2+1.4;x<l/2;x+=3.95)arrow(f.sub(x,w/2,pi),0,11.94)
+
   if(i===5||i===7){
    const t=f.sub(l*.23,w/2+1.02,pi)
-   t.box(stone,0,0,9.7,2.48,2.33,10.6)
+   for(const [k,[g,len]] of sides(t,2.48,2.33).entries()){
+    slotted(g,len,.55,4.4,15,k===0?[0]:[],13.13,stone,'flank')
+    panel('flank',g,len,5.8,14.98,k===0?[slit(0,13.13)]:[],1.13)
+   }
    t.box(trim,0,0,14.64,2.64,2.5,.18,.68)
-   arrow(t.sub(0,-1.17),0,13.13)
+
    roof(t,2.52,2.35,15,.83,.17)
   }
   if(i>=7){
@@ -114,7 +123,7 @@ function curtain(){
 }
 function gate(){
  const [a,d,w]=axis(plan.gate),g=a.sub(0,0,-pi/2)
- entrance(g,w,d,stone,battlements,arrow,banner,rand)
+ entrance(g,w,d,stone,battlements,banner,rand)
  zone('bridge')
  bridgeDeck(...axis(plan.bridge),stone,oak,dark,rand)
 }
@@ -125,6 +134,11 @@ function wingWalls(){
   const [axis,length]=span(start,end),f=axis.sub(-length/2,0)
   const top=x=>crest+rise*Math.max(0,(x/length-.45)/.55)
   const r=.92,spring=6.03,left=throat-r,right=throat+r
+  for(const side of [-1,1]){
+   const g=f.sub(length/2,.55*side,side===1?pi:0)
+   panel('wings',g,length,4,crest+rise,[[side*(length/2-throat),1.18,4,spring-4]],1.15,'',x=>top(length/2-side*x)-.015)
+  }
+  for(const [g,len] of sides(f,1.13,1.38))panel('wing pier',g,len,4,crest,[],1.19)
   const section=(a,b,lo,hi)=>f.prism(stone,[[a,lo],[b,hi],[b,top(b)],[a,top(a)]],-.55,.55,.89)
   section(-.19,left,3.7,3.7)
   section(right,length*.45,3.7,3.7)
@@ -165,9 +179,9 @@ function bailey(){
  option()
  let face=e.sub(0,ew/2,pi)
  arch(face,0,8.86,.75,1.66,true)
- for(let x of [-3,3])arrow(face,x,10.1)
+
  zone('outer');option('house')
- house(...axis(plan.precursor),7.59,10.89,2.25)
+ house(...axis(plan.precursor),7.59,10.89,2.25,false,'house')
  option();zone('wings');wingWalls();zone('bailey')
  for(let i=0;i<plan.outer.length-1;i++){
   let [t,l]=span(plan.outer[i],plan.outer[i+1]),n=Math.ceil(l/.237)
@@ -212,7 +226,7 @@ function bailey(){
  stall.box(oak,0,-.99,8.31,3.78,.77,.93)
  provisions(stall)
 }
-export function castle(){palette();zone('keep');tower(banner,pennant,arrow);zone('curtain');curtain();zone('gate');gate();zone('hall');bailey();yard();option();zone('')}
+export function castle(){palette();zone('keep');tower(banner,pennant);zone('curtain');curtain();zone('gate');gate();zone('hall');bailey();yard();option();facing();zone('')}
 
 function yard(){
  const f=new Frame(4.48,13.52,.3)

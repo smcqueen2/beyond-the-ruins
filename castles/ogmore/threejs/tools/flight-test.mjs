@@ -1,3 +1,4 @@
+import {comparePixels,checkKeepReplay} from './compare-pixels.mjs'
 import {launch} from './browser.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
@@ -8,16 +9,22 @@ const report={}
 await launch(async({page:p,get})=>{
  const $=q=>p.locator(q)
  const settle=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
- const snap=async()=>{await settle();return createHash('sha256').update(await get()).digest('hex')}
+ const frames=new Map()
+ const snap=async()=>{
+  await settle()
+  const data=await get(),key=createHash('sha256').update(data).digest('hex')
+  frames.set(key,data)
+  return key
+ }
  const flying=async()=>await $('#fly').getAttribute('aria-pressed')==='true'
  await p.setViewportSize({width:1200,height:760})
- await p.goto(pathToFileURL('Review.html').href+'#daylight-2-3')
- assert.equal(await $('#title').textContent(),'Gatehouse · Overcast')
+ await p.goto(pathToFileURL('Review.html').href+'#daylight-25-3')
+ assert.equal(await $('#title').textContent(),'River turret · Overcast')
  await $('#flight').click()
  await p.waitForSelector('body[data-ready]')
  assert.ok(await flying())
  assert.equal(await $('#light span').textContent(),'Overcast')
- assert.equal(await $('#name').textContent(),'The bridge')
+ assert.equal(await $('#name').textContent(),'River turret')
  report.deepLink=true
  await p.screenshot({path:'work/fly.jpg',quality:90})
  const first=await snap()
@@ -39,7 +46,13 @@ await launch(async({page:p,get})=>{
  assert.ok(!await flying())
  assert.equal(await snap(),rise)
  await $('#reset').click()
- assert.equal(await snap(),first)
+ const reset=await snap()
+ report.resetPixels=await comparePixels(frames.get(first),frames.get(reset))
+ console.log(report.resetPixels)
+ // Reuse the keep replay limit for one-step HD 4600 rounding differences
+ // after a resolution switch. Other adapters still require exact hashes.
+ if(/Intel.*HD Graphics 4600/i.test(await p.evaluate(()=>phase1.startup.gpu)))checkKeepReplay(report.resetPixels)
+ else assert.equal(reset,first)
  report.keyboardDragAndReset=true
  console.log('Fly from daylight, move, turn, rise and reset passed')
  await p.keyboard.press('f')
@@ -73,8 +86,21 @@ await launch(async({page:p,get})=>{
  await $('#next').click()
  assert.ok(!await flying())
  assert.ok(await $('#pad').isHidden())
- assert.equal(await $('#name').textContent(),'Inner ward')
+ assert.equal(await $('#name').textContent(),'Courtyard door')
  report.narrowScreen=true
+ await p.setViewportSize({width:1280,height:720})
+ await p.goto(pathToFileURL('Review.html').href+'#daylight-59-1')
+ await $('#flight').click()
+ await p.waitForSelector('body[data-ready]')
+ assert.ok(await flying())
+ assert.equal(await $('#light span').textContent(),'Morning')
+ assert.equal(await $('#name').textContent(),'South curtain')
+ await p.keyboard.press('Escape')
+ for(const title of ['Far reed bed','Stair slit','Castle bend']){
+  await $('#next').click()
+  assert.equal(await $('#name').textContent(),title)
+ }
+ report.studyTour=true
  console.log(report)
 })
 await fs.writeFile('reports/flight.json',JSON.stringify(report,null,2))

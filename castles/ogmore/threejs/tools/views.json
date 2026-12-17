@@ -1,74 +1,110 @@
 [
  [
-  47,
-  "breeze",
-  "Ewenny breeze",
-  "Follow the light from the upper stonework to the trees on the bank."
+  63,
+  "riverfront",
+  "The river front",
+  "Follow the courses from the foreground wall to the stair and upper keep."
  ],
  [
-  2,
-  "entrance",
-  "The bridge",
-  "Look at the colour and depth of the stone around the arch."
+  25,
+  "turret",
+  "River turret",
+  "Follow the new courses around the curved stair and onto the adjoining wall."
  ],
  [
-  24,
-  "keep",
-  "Keep windows",
-  "Compare the rubble wall with the dressed stones at the windows."
+  61,
+  "stair",
+  "Stair slit",
+  "Look into the narrow openings from the side. Each now has a stone lining."
  ],
  [
   26,
   "door",
   "Courtyard door",
-  "Look at the grain, ironwork and joints in the stone surround."
+  "Compare the surround and the smaller facing stones at the foot of the keep."
  ],
  [
-  3,
-  "inner",
-  "Inner ward",
-  "Inspect the shaded face of the keep and its lower courses."
- ],
- [
-  30,
-  "tiles",
-  "Ridge tiles",
-  "Follow the slate courses from the ridge to the eaves."
- ],
- [
-  49,
-  "market",
-  "Market awning",
-  "Compare the woven canopy, pottery and firewood in the shade."
+  27,
+  "hall",
+  "Hall shutters",
+  "Follow the courses past the dressed window surrounds."
  ],
  [
   28,
   "lodging",
   "Lodging",
-  "Look at the timber frame, plaster and shadows below the upper storey."
+  "Compare the stone undercroft with the timber storey above it."
+ ],
+ [
+  58,
+  "outbuilding",
+  "Outer house",
+  "Look for the changing course heights across the outer building."
+ ],
+ [
+  65,
+  "kitchen",
+  "Kitchen yard",
+  "Compare the corner stones and the rubble courses below the eaves."
+ ],
+ [
+  59,
+  "defences",
+  "South curtain",
+  "Compare the arrow slits, projecting tower and stonework between the battlements."
+ ],
+ [
+  29,
+  "curtain",
+  "Wall walk",
+  "Check the inside of the defences and the stone returns along the parapet."
+ ],
+ [
+  47,
+  "breeze",
+  "Ewenny breeze",
+  "Follow both riverbanks past the stepping stones towards the keep."
+ ],
+ [
+  60,
+  "shallows",
+  "Far reed bed",
+  "Look at the soil under the grass on the far bank of the Ewenny."
+ ],
+ [
+  62,
+  "bendbank",
+  "Castle bend",
+  "Look across the moving water at the newly modelled edge around the bend."
  ],
  [
   19,
   "north",
   "Keep end",
-  "Inspect the wall base, grass and branches in front of the curtain."
+  "Trace the dressed wing wall down to the turf at the ditch."
  ],
  [
-  52,
-  "reeds",
-  "Across the reeds",
-  "Check the near bank and the trees beyond the river."
+  64,
+  "gate-return",
+  "Gate return",
+  "Look at the junction where the curtain steps down below the gatehouse slit."
  ],
  [
-  35,
-  "wakes",
-  "Stone wakes",
-  "Look at the worn tops of the stones and the wet margins."
+  2,
+  "entrance",
+  "The bridge",
+  "Check how the stonework around the passage joins the walls on either side."
+ ],
+ [
+  5,
+  "aerial",
+  "From above",
+  "Follow the inner and outer faces of the curtain around the ward."
  ],
  [
   0,
   "stronghold",
   "The stronghold",
-  "Compare the far hillside with the wood and grass on the near slope."
+  "Check the whole castle from downstream."
  ]
 ]

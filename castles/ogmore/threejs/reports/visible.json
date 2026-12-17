@@ -1,0 +1,14 @@
+{
+  "masonry": {
+    "stones": 46815,
+    "cells": 37,
+    "triangles": 1029930
+  },
+  "shore": {
+    "crossSections": 11738,
+    "roots": 9792,
+    "tufts": 45559,
+    "protected": 149,
+    "metres": 7369.064999999452
+  }
+}

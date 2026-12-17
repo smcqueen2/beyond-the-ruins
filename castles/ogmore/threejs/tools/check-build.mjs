@@ -15,7 +15,7 @@ try{
  assert.ok(fallback.includes('window.GATE_LIGHT=null;'))
  assert.equal(hash(fallback),hash(await read('work/missing.html')))
  const src=await read('Ogmore.html')
- assert.ok(src.includes('window.GATE_LIGHT={"w":2048'))
+ assert.ok(src.includes('window.GATE_LIGHT={"w":3072'))
  const report={staleSourceFallback:true,viewer:hash(src),bytes:src.length,withoutBake:fallback.length}
  console.log(report)
  await fs.writeFile('reports/build.json',JSON.stringify(report,null,2))

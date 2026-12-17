@@ -1,31 +1,31 @@
 {
-  "shared": 5700306,
-  "separate": 17720911,
+  "shared": 8779348,
+  "separate": 28441954,
   "modes": [
     {
       "name": "Afternoon",
-      "bytes": 4783945,
-      "minProbe": 0.04366141066666666,
-      "maxProbe": 0.22057843833333332
+      "bytes": 7722711,
+      "minProbe": 0.043768513,
+      "maxProbe": 0.21922756333333335
     },
     {
       "name": "Morning",
-      "bytes": 4808184,
-      "minProbe": 0.06685016778666665,
-      "maxProbe": 0.21019814851333332
+      "bytes": 7761916,
+      "minProbe": 0.06699377571,
+      "maxProbe": 0.21907425938666666
     },
     {
       "name": "High sun",
-      "bytes": 4811206,
-      "minProbe": 0.06289390014666667,
-      "maxProbe": 0.23539370978666666
+      "bytes": 7800965,
+      "minProbe": 0.06401555784000001,
+      "maxProbe": 0.23764617915999997
     },
     {
       "name": "Overcast",
-      "bytes": 3317576,
-      "minProbe": 0.056734917919999996,
-      "maxProbe": 0.23410420614666663
+      "bytes": 5156362,
+      "minProbe": 0.05635567236,
+      "maxProbe": 0.23494806563999995
     }
   ],
-  "savingPercent": 67.83288398660768
+  "savingPercent": 69.13240208461065
 }

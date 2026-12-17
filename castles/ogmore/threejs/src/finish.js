@@ -92,11 +92,16 @@ export function finish(renderer,scene,camera,sun){
   }`
  })
  post.add(new T.Mesh(new T.PlaneGeometry(2,2),m))
- const draw=()=>{
+ const light=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
+ const draw=(live,fast=false)=>{
+  const target=fast?light:rt
   renderer.getDrawingBufferSize(size)
-  rt.setSize(size.x,size.y)
-  renderer.setRenderTarget(rt)
-  renderer.render(scene,camera)
+  target.setSize(size.x,size.y)
+  m.uniforms.image.value=target.texture
+  m.uniforms.depth.value=target.depthTexture
+  renderer.setRenderTarget(target)
+  if(live)live(target)
+  else renderer.render(scene,camera)
   shadow.value=sun.shadow.map?.texture||null;beam.value=sun.intensity/4.14
   renderer.setRenderTarget(null)
   renderer.render(post,ortho)

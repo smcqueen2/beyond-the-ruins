@@ -173,16 +173,16 @@ await launch(async({page:p,open,take,get})=>{
   await p.keyboard.press('ArrowRight')
   assert.equal(await $('#title').textContent(),views[0].name)
   await $('nav button').nth(3).click()
-  for(const lens of ['47','2','3'])for(const light of ['3','0','1','2']){
+  for(const lens of ['47','25','27','59','60','61'])for(const light of ['3','0','1','2']){
    await $('#where').selectOption(lens)
    await $('#sky').selectOption(light)
-   assert.equal(await $('#flight').getAttribute('href'),'Ogmore.html?light='+light+'&fly=1#'+({47:'breeze',2:'entrance',3:'inner'})[lens])
+   assert.equal(await $('#flight').getAttribute('href'),'Ogmore.html?light='+light+'&fly=1#'+({47:'breeze',25:'turret',27:'hall',59:'defences',60:'shallows',61:'stair'})[lens])
    await decode()
    assert.equal(await $('#after').getAttribute('src'),'review/light-'+lens+'-'+light+'.webp')
    await checkWidth()
   }
-  report.daylightViews=12
-  await $('.strip button').nth(width===390?0:5).click()
+  report.daylightViews=24
+  await $('.strip button').nth(width===390?10:0).click()
   await decode()
   await sharp(await p.screenshot({fullPage:true})).resize(width===390?390:900).jpeg({quality:90}).toFile('work/review-'+width+'.jpg')
  }

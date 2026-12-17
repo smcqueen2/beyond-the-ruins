@@ -1,5 +1,7 @@
+import {panel,slit,slotted,turret} from './courses.js'
 import {pi,axis,plan,sides,zone,option} from './model.js'
 import {block,rectangle,relief,ring,grain,dress,grey,rock,bed,wood,endgrain,strap,stud,damp} from './masonry.js'
+import {openingSlit,mouths} from './study.js'
 let seed
 const R=(a=0,b=1)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return a+(b-a)*seed/4294967296}
 let stone,oak,dark,shadow,tile,plaster
@@ -79,6 +81,11 @@ function wall(g,l,base,top,mat,depth,bays){
  for(const [x,r,z,h,kind,scale=.5] of bays){
   fill(left,x-r,base,top)
   fill(x-r,x+r,base,z)
+  if(kind==='slit'){
+   fill(x-r,x+r,z+h,top)
+   openingSlit(g,mat,depth,x,z+h/2)
+   left=x+r;continue
+  }
   fill(x-r,x+r,z+h+r+.027,top)
   opening(g.sub(x,0),r,z,z+h,mat,depth,kind==='door',kind==='shutters',scale)
   left=x+r
@@ -101,10 +108,15 @@ function course(g,l,h,b,depth,unit=.94){
 export function crown(g,w,z){
  const n=Math.max(1,Math.round(w/2.04)),step=w/n
  g.box(stone,0,0,z+.33,w,.59,.66)
+ for(const side of [-1,1])panel('parapet',g.sub(0,side*.295,side===1?pi:0),w,z+.015,z+.59,[],1.18)
  for(let i=0;i<n;i++){
   const x=(i+.5)*step-w/2,b=step*.594
   g.box(grey,x,0,z+.653,step-.006,.66,.117,R(.77,.98))
   g.box(stone,x,0,z+1.133,b,.59,.894,R(.83,1))
+  for(const side of [-1,1]){
+   panel('merlon',g.sub(x,side*.295,side===1?pi:0),b-.396,z+.715,z+1.53)
+   panel('merlon return',g.sub(x+side*b/2,0,side*pi/2),.59,z+.715,z+1.53)
+  }
   for(let s of [-1,1])for(let j=0;j<3;j++){
    const u=j===1?.205:.287
    g.box(grey,x+s*(b/2-u/2+.014),0,z+.85+j*.291,u,.635,.28,R(.74,1.06))
@@ -148,7 +160,7 @@ export function roof(f,w,d,z,h,e=.32){
  }
 }
 
-export function tower(banner,pennant,arrow){
+export function tower(banner,pennant){
  const [f,w,d]=axis(plan.keep),top=23.05
  f.box(stone,0,0,7.86,w+.565,d+.565,4.03,.84)
  f.box(stone,0,0,9.45,w,d,1.14)
@@ -158,7 +170,7 @@ export function tower(banner,pennant,arrow){
   const upper=slots.filter(x=>!(i===3&&x< -3))
   // Deep-set upper windows. The public door and steps face the ward.
   const depth=1.24
-  wall(g,l,9.86,13.48,stone,depth,i===1?[[0,.893,9.94,1.88,'door']]:[])
+  wall(g,l,9.86,13.48,stone,depth,[...mouths(lower),...(i===1?[[0,.893,9.94,1.88,'door']]:[])].sort((a,b)=>a[0]-b[0]))
   wall(g,l,13.48,17.72,stone,depth,lower.map(x=>[x,.427,14.03,1.54,'shutters',R()]))
   wall(g,l,17.72,top,stone,depth,upper.map(x=>[x,.306,19.19,1.17,'plain']))
   if(!i)f.box(dark,0,0,top-.113,w-.36,d-.36,.18)
@@ -173,7 +185,7 @@ export function tower(banner,pennant,arrow){
    const a=g.sub(x,0,pi/2)
    a.prism(grey,[[-.182,22.693],[-.054,22.444],[.04,22.444],[.04,22.794],[-.182,22.794]],-.131,.131,.93)
   }
-  for(let x of slots)if(x!==0&&!(i===3&&x< -3))arrow(g,x,11.61)
+  // Lower openings are already cut through the structural wall.
   if(i===1){
    banner(g,0,17.43,3.61)
    for(let j=0;j<9;j++){
@@ -193,15 +205,16 @@ export function tower(banner,pennant,arrow){
  pennant(f.sub(-4,-6.3),24.2)
  const c=f.sub(-5.84,5.63,pi/2),radius=1.56
  c.box(stone,0,-.68,13.9,3.13,1.5,17.7)
+ turret(c,radius,stone)
  const n=32
  for(let i=0;i<n;i++){
   const a=i*pi/n,b=(i+1)*pi/n
   const pt=(k,h,r=radius)=>[r*Math.cos(k),r*Math.sin(k),h]
   const u=radius*a,v=radius*b
-  c.face(stone,[pt(a,5),pt(b,5),pt(b,22.85),pt(a,22.85)],1,[[u,5],[v,5],[v,22.85],[u,22.85]])
+
   const edge=c.sub(0,0,(a+b)/2).sub(radius,0,pi/2)
   for(let h of [9.83,17.72,22.81])edge.box(grey,0,-.031,h,v-u+.021,.179,.155,R(.76,1.02))
-  if([5,16,26].includes(i))for(let z of [11,15,19.8])arrow(edge,0,z)
+
   for(let j=0;j<9;j++){
    const p=(k,t)=>pt(k,22.91+t*1.55,1.71*(1-t)+.067)
    const A=j/9,B=(j+1)/9
@@ -212,8 +225,14 @@ export function tower(banner,pennant,arrow){
  c.box(grey,0,0,24.49,.193,.19,.192)
  for(const s of [-1,1])c.face(tile,[[s*1.78,0,22.91],[0,0,24.46],[0,-1.46,24.46],[s*1.78,-1.46,22.91]])
 }
-export function dwelling(f,w,d,base,z,rise,timber=false){
- f.box(stone,0,0,(base+4)/2,w,d,base-4)
+export function dwelling(f,w,d,base,z,rise,timber=false,buildingLayer=''){
+ if(!timber)f.box(stone,0,0,(base+4)/2,w,d,base-4)
+ for(const [i,[g,l]] of sides(f,w,d).entries()){
+  const slits=i===2&&timber?[-3,3]:[]
+  if(timber)slotted(g,l,.68,4,base,slits,10.1,stone,'undercroft')
+  const cuts=slits.length?[...slits.map(x=>slit(x,10.1)),[0,.75,8.86,1.66,'door']]:[]
+  panel(timber?'undercroft':'footing',g,l,5.8,base-.015,cuts,1.21,timber?'':buildingLayer)
+ }
  if(timber)option('lodging')
  roof(f,w,d,z,rise)
  for(const [i,[g,l]] of sides(f,w,d).entries()){
@@ -244,6 +263,7 @@ export function dwelling(f,w,d,base,z,rise,timber=false){
     g.box(oak,x,-.156,base-.114,.18,.58,.157)
    }
   }else{
+   panel(buildingLayer?'outer house':w<7?'kitchen':'hall',g,l-.58,base,z-.23,bays,1.03,buildingLayer)
    quoins(g,l,base,z,i)
    course(g,l+.12,z-.15,.178,.113)
    if(i%2===0){

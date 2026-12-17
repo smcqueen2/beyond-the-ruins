@@ -1,3 +1,4 @@
+import {panel,slit,slotted} from './courses.js'
 import * as T from 'three'
 import {axis,face,plan,pi,surface,tex,zone,sides,span} from './model.js'
 
@@ -207,7 +208,7 @@ function doors(g){
   for(let j=0;j<18;j++)f.beam(p(j),p(j+1),.018,stud)
  }
 }
-export function entrance(g,w,d,stone,battlements,arrow,banner,rand){
+export function entrance(g,w,d,stone,battlements,banner,rand){
  const r=1.49,h=11.31,top=16.55
  g.box(stone,-3.32,0,10.35,1.62,2.44,7.55)
  battlements(g.sub(-3.31,-.91),1.64,14.1)
@@ -216,7 +217,7 @@ export function entrance(g,w,d,stone,battlements,arrow,banner,rand){
   const p=i=>[r*Math.cos(pi*i/32),h+r*Math.sin(pi*i/32)]
   g.prism(bed,[p(j+1),p(j),[p(j)[0],13.89],[p(j+1)[0],13.89]],-d/2,d/2)
  }
- for(const s of [-1,1])g.box(stone,s*(w/2-.38),0,15.22,.76,d-.06,2.66)
+ for(const [f,len] of sides(g.sub(-3.32,0),1.62,2.44))panel('gate pier',f,len,6.6,14.1,[],1.13)
  g.box(endgrain,0,0,16.49,w-.07,d-.07,.117)
  for(let j=-1;j<=1;j++)g.box(wood,0,j*.72,16.34,w-.06,.145,.176)
  for(let [j,[f,l]] of sides(g,w,d).entries()){
@@ -245,7 +246,10 @@ export function entrance(g,w,d,stone,battlements,arrow,banner,rand){
    portal(f,1.41,h,9.2)
    windowBay(f,l,top)
    for(const s of [-1,1])if(!j)banner(f,s*1.76,16,2.62)
-  }else arrow(f,0,15.32)
+  }else{
+   slotted(f,l-.06,.76,13.89,16.55,[0],15.32,stone,'gate')
+   panel('gate sides',f,l-.06,5.7,16.32,[slit(0,15.32)],1.07)
+  }
  }
  passage(g,d)
  doors(g)
@@ -299,6 +303,8 @@ export function bridgeDeck(br,l,width,stone,oak,dark,rand){
   }
   const start=2.965,end=6.75
   br.box(stone,(start+end)*.5,s*1.68,7.2,end-start,.56,5.04)
+  panel('bridge cheeks',br.sub((start+end)*.5,s*1.96,s===1?pi:0),end-start,5,9.69,[],1.18)
+  for(const sign of [-1,1])panel('bridge ends',br.sub(sign===1?end:start,s*1.68,sign*pi/2),.56,5,9.69)
   const f=br.sub((start+end)*.5,s*1.4,s===1?0:pi)
   ashlar(f,-(end-start)/2,(end-start)/2,9.19,9.7,2,0,.47)
   for(let j=0;j<7;j++){
@@ -308,4 +314,5 @@ export function bridgeDeck(br,l,width,stone,oak,dark,rand){
   }
  }
  br.box(stone,5.52,0,6.54,4.81,3,5.04)
+ for(const [side,len] of sides(br.sub(5.52,0),4.81,3))panel('abutment',side,len,4.1,9.05,[],1.23)
 }

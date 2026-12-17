@@ -1,3 +1,4 @@
+import studies from './study-views.json'
 import days from './day-views.json'
 import waters from './river-views.json'
 import details from './detail.json'
@@ -19,7 +20,7 @@ const extraViews=[
  ['Oak and iron',[-2.76,-8.25,10.57],[-4.12,-6.46,10.5],53],
  ['Vault',[-4.47,-8.30,10.76],[-2.26,-6.83,12.33],67],
  ['Bridge detail',[-10.12,-12.66,10.6],[-7.76,-11.84,9.61],58],
- ['Passage walk',null,null,62],...siteViews,...details,...waters.slice(0,10),waters.at(-1),...waters.slice(10,-1),...days
+ ['Passage walk',null,null,62],...siteViews,...details,...waters.slice(0,10),waters.at(-1),...waters.slice(10,-1),...days,...studies
 ]
 export const walkIndex=17,walkFrames=192
 export function walk(frame){
@@ -101,7 +102,7 @@ export function studio({renderer,camera,control,lightAt,render,water,scene,close
  textures.add(water.material.uniforms.normalSampler.value)
  if(scene.background)textures.add(scene.background)
  const maps=[...textures].map(t=>[t.image?.width,t.image?.height]).filter(([w,h])=>w&&h)
- const label=()=>({habitat:scene.userData.habitat,gpu,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,allocatedTextures:renderer.info.memory.textures,sourceMaps:maps,canvas:[canvas.width,canvas.height]})
+ const label=()=>({habitat:scene.userData.habitat,masonry:scene.userData.masonry,shore:scene.userData.shore,gpu,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,allocatedTextures:renderer.info.memory.textures,sourceMaps:maps,canvas:[canvas.width,canvas.height]})
  function sync(){
   // Force a read of the completed framebuffer instead of counting queued draws.
   gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))

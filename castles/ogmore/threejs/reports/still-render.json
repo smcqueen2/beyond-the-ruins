@@ -1,0 +1,698 @@
+{
+  "frames": [
+    {
+      "key": "riverfront",
+      "width": 1600,
+      "height": 900,
+      "changed": 1,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1180,
+          "y": 354,
+          "channel": 0,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "turret",
+      "width": 1600,
+      "height": 900,
+      "changed": 4,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1378,
+          "y": 205,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1423,
+          "y": 364,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1444,
+          "y": 371,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1138,
+          "y": 382,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "stair",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "door",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "hall",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "lodging",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "outbuilding",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "kitchen",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "defences",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "curtain",
+      "width": 1600,
+      "height": 900,
+      "changed": 9,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 636,
+          "y": 18,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 79,
+          "y": 39,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 79,
+          "y": 39,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 1048,
+          "y": 81,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "breeze",
+      "width": 1600,
+      "height": 900,
+      "changed": 3,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1333,
+          "y": 365,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 1203,
+          "y": 419,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 924,
+          "y": 445,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "shallows",
+      "width": 1600,
+      "height": 900,
+      "changed": 4,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 841,
+          "y": 346,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 15,
+          "y": 347,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1145,
+          "y": 360,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 1452,
+          "y": 367,
+          "channel": 0,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "bendbank",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "north",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "gate-return",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "entrance",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "aerial",
+      "width": 1600,
+      "height": 900,
+      "changed": 6,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 232,
+          "y": 6,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 1420,
+          "y": 107,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1394,
+          "y": 108,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 1531,
+          "y": 118,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "stronghold",
+      "width": 1600,
+      "height": 900,
+      "changed": 1,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 120,
+          "y": 396,
+          "channel": 0,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-47-0",
+      "width": 1600,
+      "height": 900,
+      "changed": 3,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1333,
+          "y": 365,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 1203,
+          "y": 419,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 924,
+          "y": 445,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-47-1",
+      "width": 1600,
+      "height": 900,
+      "changed": 1,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 924,
+          "y": 445,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-47-2",
+      "width": 1600,
+      "height": 900,
+      "changed": 2,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1138,
+          "y": 360,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1203,
+          "y": 419,
+          "channel": 0,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-47-3",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-25-0",
+      "width": 1600,
+      "height": 900,
+      "changed": 4,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1378,
+          "y": 205,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1423,
+          "y": 364,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1444,
+          "y": 371,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1138,
+          "y": 382,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-25-1",
+      "width": 1600,
+      "height": 900,
+      "changed": 3,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1457,
+          "y": 274,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1176,
+          "y": 351,
+          "channel": 2,
+          "step": 1
+        },
+        {
+          "x": 1140,
+          "y": 382,
+          "channel": 0,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-25-2",
+      "width": 1600,
+      "height": 900,
+      "changed": 6,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1302,
+          "y": 249,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 1302,
+          "y": 249,
+          "channel": 2,
+          "step": 1
+        },
+        {
+          "x": 1146,
+          "y": 314,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1579,
+          "y": 364,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-25-3",
+      "width": 1600,
+      "height": 900,
+      "changed": 4,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1457,
+          "y": 274,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1090,
+          "y": 307,
+          "channel": 2,
+          "step": 1
+        },
+        {
+          "x": 1146,
+          "y": 315,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 1588,
+          "y": 370,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-27-0",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-27-1",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-27-2",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-27-3",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-59-0",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-59-1",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-59-2",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-59-3",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-60-0",
+      "width": 1600,
+      "height": 900,
+      "changed": 4,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 841,
+          "y": 346,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 15,
+          "y": 347,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1145,
+          "y": 360,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 1452,
+          "y": 367,
+          "channel": 0,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-60-1",
+      "width": 1600,
+      "height": 900,
+      "changed": 20,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 2,
+          "y": 297,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 983,
+          "y": 335,
+          "channel": 2,
+          "step": 1
+        },
+        {
+          "x": 984,
+          "y": 335,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 984,
+          "y": 335,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-60-2",
+      "width": 1600,
+      "height": 900,
+      "changed": 8,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 984,
+          "y": 336,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 848,
+          "y": 337,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 842,
+          "y": 339,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 959,
+          "y": 343,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-60-3",
+      "width": 1600,
+      "height": 900,
+      "changed": 2,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 842,
+          "y": 339,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 982,
+          "y": 353,
+          "channel": 2,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "key": "light-61-0",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-61-1",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-61-2",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "key": "light-61-3",
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    }
+  ],
+  "gpu": "ANGLE (Intel, Intel(R) HD Graphics 4600 (0x00000416) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "exact": 24,
+  "maxChanges": 20,
+  "maxStep": 1
+}
