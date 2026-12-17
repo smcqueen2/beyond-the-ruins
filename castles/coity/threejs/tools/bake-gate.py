@@ -57,10 +57,69 @@ def pack(surfaces, density, width, pad):
         x += w + 2 * pad
         row = max(row, h + 2 * pad)
     height = math.ceil((y + row) / 8) * 8
-    for info in mappings.values():
-        info["charts"] = [[start, [round(coord, 7) for u, v in uv for coord in (u / width, v / height)]]
-                          for start, uv in sorted(info["charts"])]
     return height, receivers, mappings
+
+
+DIRECTIONS = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1)]
+
+
+def add_site_regions(data, gate_height, atlas_width):
+    field = data["field"]
+    x0, x1, y0, y1 = field["bounds"]
+    width, height = math.ceil((x1 - x0) * 3.3), math.ceil((y1 - y0) * 3.3)
+    left, bottom = 5.5, gate_height + 5.5
+    region = (left, bottom, width, height)
+    terrain = []
+    for albedo, points in field["triangles"]:
+        uv = [(left + (x - x0) / (x1 - x0) * width, bottom + (y - y0) / (y1 - y0) * height) for x, y, _ in points]
+        terrain.append((albedo, points, uv))
+
+    grid = data["probes"]
+    columns, rows = grid["columns"], grid["rows"]
+    pts = grid["points"]
+    valid = [[i for i in range(j * rows * columns, (j + 1) * rows * columns) if pts[i] is not None]
+             for j in range(len(grid["heights"]))]
+    left = math.ceil(region[0] + width) + 8
+    pitch = 7
+    room = (atlas_width - left - 4) // pitch
+    cards, centres = [], {}
+    for i, center in enumerate(pts):
+        if center is None:
+            continue
+        for direction, vector in enumerate(DIRECTIONS):
+            slot = len(centres)
+            x, y = left + (slot % room) * pitch + 3, gate_height + (slot // room) * pitch + 3
+            centres[(i, direction)] = (x, y)
+            normal = Vector(vector)
+            u = normal.orthogonal().normalized()
+            v = normal.cross(u)
+            p = Vector(center)
+            square = [tuple(p + .07 * (u * a + v * b)) for a, b in [(-1, -1), (1, -1), (1, 1), (-1, 1)]]
+            uv = [(x + a, y + b) for a, b in [(-1.4, -1.4), (1.4, -1.4), (1.4, 1.4), (-1.4, 1.4)]]
+            cards.extend([(0, [square[j] for j in tri], [uv[j] for j in tri]) for tri in [(0, 1, 2), (0, 2, 3)]])
+
+    lookup_y = math.ceil(max(gate_height + math.ceil(len(centres) / room) * pitch, region[1] + height) + 8)
+    sample_rows = rows * len(DIRECTIONS) * len(grid["heights"])
+    lookup = []
+    for i, center in enumerate(pts):
+        level, cell = divmod(i, columns * rows)
+        col, row = cell % columns, cell // columns
+        if center is None:
+            def delta(c):
+                other = c % (columns * rows)
+                return (other % columns - col) ** 2 + (other // columns - row) ** 2
+            sample = min(valid[level], key=delta)
+        else:
+            sample = i
+        for j in range(len(DIRECTIONS)):
+            lookup.append(((col, lookup_y + row + rows * (j + level * len(DIRECTIONS))), centres[(sample, j)]))
+    total_height = math.ceil((lookup_y + sample_rows + 1) / 8) * 8
+    site = {
+        "field": {"bounds": field["bounds"], "rect": region},
+        "probes": {k: v for k, v in grid.items() if k != "points"},
+    }
+    site["probes"].update({"originPixels": [.5, lookup_y + .5], "sampled": len(centres)})
+    return total_height, terrain, cards, lookup, site
 
 
 def mesh(name, polygons, scene, materials, size=None):
@@ -100,6 +159,12 @@ def bake(source, output, density, samples, bounces):
     margin = 3
     padding = 4
     height, receivers, mappings = pack(data["surfaces"], density, width, padding)
+    terrain, cards, lookup, site = [], [], [], None
+    if data.get("field"):
+        height, terrain, cards, lookup, site = add_site_regions(data, height, width)
+    for info in mappings.values():
+        info["charts"] = [[start, [round(coord, 7) for u, v in uv for coord in (u / width, v / height)]]
+                          for start, uv in sorted(info["charts"])]
     if height > 4096:
         raise ValueError("Bake atlas exceeds the pilot texture size")
     print(f"Atlas {width} × {height}; {len(receivers)} receiving triangles; {len(data['context'])} occluders", flush=True)
@@ -136,6 +201,11 @@ def bake(source, output, density, samples, bounces):
 
     mesh("Terrain, curtain, structure and bridge context", data["context"], scene, materials)
     target = mesh("Gate receivers", receivers, scene, materials, (width, height))
+    if terrain:
+        mesh("Continuous ward and ditch receiver", terrain, scene, materials, (width, height))
+        cards_obj = mesh("Exterior architecture probes", cards, scene, materials, (width, height))
+        cards_obj.visible_shadow = False
+        cards_obj.visible_diffuse = False
     bpy.context.view_layer.objects.active = target
     world = scene.world = bpy.data.worlds.new("Daylight sky")
     world.use_nodes = True
@@ -173,6 +243,8 @@ def bake(source, output, density, samples, bounces):
     reflected = trace({"INDIRECT"}, "sunBounce")
 
     energy = (skylight + reflected) * math.pi
+    for (x, y), (probe_x, probe_y) in lookup:
+        energy[y, x] = energy[probe_y, probe_x]
     limit = 3.0
     quantized = np.rint(np.sqrt(np.clip(energy / limit, 0, 1)) * 255).astype("uint8")
     png = encode_png(quantized)
@@ -193,6 +265,7 @@ def bake(source, output, density, samples, bounces):
         "skyStrength": .58, "skyPeak": round(float(skylight.max()), 4),
         "bouncePeak": round(float(reflected.max()), 4), "atlasBytes": len(png),
         "mappings": mappings,
+        "site": site, "groundReceiverTriangles": len(terrain),
     }
     (output / "daylight.json").write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
     print(f"Cycles bake complete: {manifest['atlasBytes']} bytes, {manifest['seconds']} s", flush=True)

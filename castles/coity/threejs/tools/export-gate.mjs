@@ -11,7 +11,7 @@ export async function exportGateScene() {
   stdin: { resolveDir: coity, contents: `
     import * as THREE from "three";
     import { castle } from "./src/architecture.js";
-    import { landscape } from "./src/ground.js";
+    import { insideFabric, landscape, surfaceHeight } from "./src/ground.js";
     import daylight from "./src/daylight.json";
 
     const colours = [];
@@ -38,7 +38,18 @@ export async function exportGateScene() {
       },
     };
 
-    const bounds = [37, 85, -21, 25];
+    const bounds = [-72, 87, -51, 40];
+    const field = { bounds: [-63.5, 76.5, -42.5, 34.5], triangles: [] };
+    const probes = { start: [-56, -34], step: [9, 9], columns: 15, rows: 9, heights: [1.55, 6.0], points: [] };
+    for (const height of probes.heights) {
+      for (let j = 0; j < probes.rows; j++) {
+        for (let i = 0; i < probes.columns; i++) {
+          const x = probes.start[0] + i * probes.step[0], n = probes.start[1] + j * probes.step[1];
+          const blocked = insideFabric(x, n, .25);
+          probes.points.push(blocked ? null : [x, n, surfaceHeight(x, n) + height]);
+        }
+      }
+    }
     const context = [];
     const surfaces = new Map();
     const a = new THREE.Vector3();
@@ -99,6 +110,11 @@ export async function exportGateScene() {
         const north = triangle.map(p => p[1]);
         if (Math.max(...east) < bounds[0] || Math.min(...east) > bounds[1] ||
             Math.max(...north) < bounds[2] || Math.min(...north) > bounds[3]) continue;
+        if (!group && triangle.every(([e,n]) =>
+          e >= field.bounds[0] && e <= field.bounds[1] && n >= field.bounds[2] && n <= field.bounds[3])) {
+          field.triangles.push([albedo, triangle]);
+          continue;
+        }
         context.push([albedo, triangle]);
       }
     }
@@ -106,7 +122,7 @@ export async function exportGateScene() {
     const ground = landscape(null);
     ground.material.userData.albedo = terrain.userData.albedo;
     collect(null, ground, ground.geometry);
-    module.exports = { daylight, colours, context, surfaces: Object.fromEntries(surfaces), bounds };
+    module.exports = { daylight, colours, context, surfaces: Object.fromEntries(surfaces), bounds, field, probes };
   ` },
   nodePaths: [resolve(coity, "node_modules")],
   bundle: true,

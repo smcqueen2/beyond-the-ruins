@@ -1,6 +1,6 @@
 # Coity Castle · modelling brief
 
-[Open the third reconstruction pass](threejs/Coity.html) · [Viewer controls and build](threejs/README.md)
+[Open the photorealism viewer](threejs/Coity.html) · [Comparison gallery](threejs/Review.html#release-review) · [Viewer controls and build](threejs/README.md)
 
 Castell Coety occupies slightly raised ground in Coity Higher, Bridgend. Cadw's scheduled record GM004 gives British National Grid **E 292323, N 181500**. Use that point to find the site and terrain tile. [Cadw scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2853&lang=en)
 
@@ -11,6 +11,8 @@ Use **around 1500** as an editorial target for the late medieval castle after th
 The **2026-12-17** second pass refines the keep, its vaults, the four gatehouses and the south range using published Royal Commission plans and sections. **Play west approach** now follows the passage north of the middle gate guardroom. **Highlight inferred details** shows the roof, masonry and bridge completions in ochre. The terrace and approach levels follow modern LiDAR. [Measurements and modelling decisions](evidence/README.md#second-3d-pass--2026-12-17)
 
 The third pass details the sandstone façades, gate fittings, vault ribs and slate roofs. Compare the north-east gate in **Raking sun** and **Diffuse light** to inspect the stone relief. Timber fittings and roof finishes remain interpretive. [Third-pass evidence](evidence/README.md#third-3d-pass--2026-12-17)
+
+Passes 8–10 finish the landscape, daylight and interactive release. Modern LiDAR supplies the ditch and banks. Paving extent, paths, planting and optional supplies are illustrative. [Landscape and lighting evidence](evidence/pass-8-10-landscape-and-light.md)
 
 | File | Use |
 | --- | --- |

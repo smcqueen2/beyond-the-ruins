@@ -4,6 +4,10 @@ Desk study and architectural reconstruction updated **2026-12-17**. The pack cov
 
 AI assistance was used to find and summarise sources, cross-check measurements and draft the original schematics. The records linked below are the evidence for the claims. No site survey or new field measurements were made for this pack.
 
+## Passes 8–10 landscape and lighting · 2026-12-17
+
+The final visual passes retain the surveyed modern terrain and add illustrative tracks, paving and vegetation. Cycles daylight now reaches the ground and exposed architecture across both wards. The north-east gate retains its finer daylight charts and the keep vaults use representative aperture lights. [Landscape decisions and unresolved levels](pass-8-10-landscape-and-light.md) · [Matched views](../threejs/Review.html#release-review)
+
 ## Pass 7 architecture · 2026-12-17
 
 The west approach joins the outer gate, outer ward, middle gate and keep in one detailed view. The south hall openings use the shared curtain wall, the garderobe receives curved and battered courses, and both vaults retain their recorded rib profiles. The evidence overlay marks the completed upper walls, crowns, floors and roofs. [Architectural decisions and evidence](pass-7-architecture.md) · [Matched views](../threejs/Review.html#architecture-study)

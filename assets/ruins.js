@@ -127,10 +127,10 @@ const catalogue = {
           sources: [coitySurvey, coityListing],
         },
         {
-          feature: "Approach surfaces and trees",
+          feature: "Approach surfaces, planting and barn supplies",
           level: "speculative",
-          basis: "Modern LiDAR supplies the ground levels and surviving ditch. The worn paths, crossing profiles and positions of trees illustrate one possible setting around 1500.",
-          sources: [],
+          basis: "Modern LiDAR supplies the ground levels and surviving ditch. Cadw records stone paving in the inner ward. The paving layout, worn tracks, planting and optional barn supplies illustrate one possible setting around 1500.",
+          sources: [coityListing],
         },
       ],
     },

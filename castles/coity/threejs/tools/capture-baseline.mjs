@@ -12,13 +12,16 @@ const repo = fileURLToPath(new URL("../../../../", import.meta.url));
 const coity = "castles/coity/threejs";
 const dependencies = createRequire(new URL("../../../ogmore/threejs/package.json", import.meta.url));
 const { chromium } = dependencies("playwright-core");
-const revision = "170fd6984a8fedacdca43ea3d0e87c8eeab2fb05";
+const final = process.argv.includes("--final");
+const revision = final ? "46e893cd24c59063cc7694b102eec126b4d4e6ba" : "170fd6984a8fedacdca43ea3d0e87c8eeab2fb05";
 const architecture = process.argv.includes("--architecture");
-const candidate = architecture || process.argv.includes("--candidate");
+const candidate = final || architecture || process.argv.includes("--candidate");
 const destination = process.argv.slice(2).find(value => !value.startsWith("--"));
-const folder = architecture ? "_build/coity-pass7/capture" : candidate ? "_build/coity-pass5" : "_build/coity-pass4";
+const folder = final ? "_build/coity-final/capture" : architecture ? "_build/coity-pass7/capture" :
+  candidate ? "_build/coity-pass5" : "_build/coity-pass4";
 const output = resolve(destination ?? join(repo, folder));
-const archivedViewer = architecture ? "Coity-architecture.html" : candidate ? "Coity-gate-study.html" : "Coity-third-pass.html";
+const archivedViewer = final ? "Coity-release.html" : architecture ? "Coity-architecture.html" :
+  candidate ? "Coity-gate-study.html" : "Coity-third-pass.html";
 const media = join(output, "media");
 const ffmpeg = process.env.FFMPEG || "ffmpeg";
 const desktop = { viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 };
@@ -35,7 +38,14 @@ const architectureViews = [
   ["chapel-earlier", "chapel", { gable: "earlier" }], ["barn"], ["vault"], ["upper-vault"], ["overview"],
   ["inner-evidence", "inner", { inferred: true }], ["upper-vault-inspection", "upper-vault", { inspection: true }],
 ];
-const capture = architecture ? architectureViews :
+const finalViews = [
+  ...["west", "inner", "overview", "bank", "portal", "gate-passage", "south", "upper-vault"].map(name => [name, name, { baked: true }]),
+  ["portal-live", "portal", { baked: false }], ["gate-passage-live", "gate-passage", { baked: false }],
+  ["inner-live", "inner", { baked: false }], ["portal-diffuse", "portal", { lighting: "diffuse", baked: true }],
+  ["portal-raking", "portal", { lighting: "raking", baked: true }],
+  ["barn", "barn", { baked: false }], ["barn-supplies", "barn", { supplies: true, baked: false }],
+];
+const capture = final ? finalViews : architecture ? architectureViews :
   candidate ? [...gates, ["gate-passage"], ["portal-geometry", "portal", { lighting: "raking", geometry: true }]] : [
   ...gates,
   ["west"], ["middle"], ["keep"], ["vault"], ["upper-vault"], ["inner"], ["south"], ["chapel"],
@@ -45,7 +55,8 @@ const sourceInputs = [
   coity, "castles/newcastle/threejs/src/facing.js",
   ...["old_stone_wall-Diffuse.jpg", "old_stone_wall-nor_gl.jpg", "white_plaster_rough_01-Diffuse.jpg",
     "roof_slates_03-Diffuse.jpg", "medieval_wood-Diffuse.jpg", "leafy_grass-Diffuse.jpg",
-    "kloppenheim_03_puresky-tonemapped.jpg"].map(name => "castles/ogmore/threejs/assets/" + name),
+    "kloppenheim_03_puresky-tonemapped.jpg", ...(final ? ["stony_dirt_path-Diffuse.jpg"] : [])]
+    .map(name => "castles/ogmore/threejs/assets/" + name),
 ];
 const sha256 = data => createHash("sha256").update(data).digest("hex");
 const encoderVersion = execFileSync(ffmpeg, ["-version"], { encoding: "utf8" }).split("\n")[0];
@@ -65,6 +76,10 @@ async function instrumentedViewer() {
     await copyFile(join(repo, coity, "build.mjs"), join(work, "build.mjs"));
     await mkdir(join(work, "tools"), { recursive: true });
     await copyFile(new URL("gate-bake-key.mjs", import.meta.url), join(work, "tools/gate-bake-key.mjs"));
+    if (final) {
+      await cp(join(repo, coity, "bake"), join(work, "bake"), { recursive: true });
+      await copyFile(new URL("export-gate.mjs", import.meta.url), join(work, "tools/export-gate.mjs"));
+    }
   }
   await symlink(join(repo, coity, "node_modules"), join(work, "node_modules"), "dir");
   await copyFile(new URL("review-controls.js", import.meta.url), join(work, "src/review-controls.js"));
@@ -81,6 +96,7 @@ async function instrumentedViewer() {
     .replace("  resize();\n  updateLighting();", `  reviewControls({
     camera, controls, renderer, scene, seekApproach, select, render, groundHeight, plan,
     roof: roofs, chapel: chapelRoof, highlight, light: illumination, updateEvidence, updateLighting,
+    ${final ? "breeze: detail.breeze," : ""}
   });
   resize();
   updateLighting();`);
@@ -94,6 +110,7 @@ async function startPage(profile, url) {
   const page = await browser.newPage(profile);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   await page.route(/^https?:/, route => {
     errors.push("Unexpected network request for " + route.request().url());
     return route.abort();
@@ -227,7 +244,8 @@ try {
   const comparison = await pixelDifference(originalStill, reviewStill);
   assert.ok(comparison.meanAbsolute8Bit < .15, JSON.stringify(comparison));
   const profiles = {};
-  for (const route of ["portal-traverse", "west-approach"]) {
+  const routes = ["portal-traverse", "west-approach"];
+  for (const route of routes) {
     profiles[route] = [];
     for (let i = 0; i < 2; i++) {
       const result = timing(await page.evaluate(name => coityReview.measure(name), route));
@@ -235,12 +253,24 @@ try {
       console.log(route, i + 1, result.medianIntervalMs, result.p95IntervalMs, result.medianDrawCalls);
     }
   }
+  const simulatedTouchProfiles = {};
+  if (final) {
+    const touch = await startPage(phone, review + "#portal");
+    for (const route of routes) {
+      const result = timing(await touch.page.evaluate(name => coityReview.measure(name), route));
+      simulatedTouchProfiles[route] = result;
+      console.log("Touch viewport", route, result.medianIntervalMs, result.p95IntervalMs, result.medianDrawCalls);
+    }
+    assert.deepEqual(touch.errors, []);
+    await touch.page.close();
+  }
   const report = {
     ...(candidate ? { baselineRevision: revision } : { revision }),
     viewerBytes: original.length, viewerSha256: sha256(original),
     browser: "Chrome " + browser.version(), hardware: arch() + " Darwin " + release(), encoderVersion,
     desktop, firstDrawTrials: cold, mobileViewportOnly: { ...phone, ...mobileEvidence },
-    originalToReviewPortal: comparison, profiles, captures: {}, motions: {},
+    originalToReviewPortal: comparison, profiles, ...(final ? { simulatedTouchProfiles } : {}),
+    captures: {}, motions: {},
   };
   await writeFile(join(output, "baseline.json"), JSON.stringify(report, null, 2) + "\n");
   for (const [name, view = name, setting] of capture) {
@@ -248,7 +278,22 @@ try {
     const image = await page.locator("canvas").screenshot();
     await sharp(image).webp({ quality: 86 }).toFile(join(media, name + ".webp"));
   }
-  const motions = architecture ? [["west-approach", "daylight"]] : [["portal-traverse", "raking"],
+  if (final) {
+    const baseline = git("show", revision + ":" + coity + "/Coity.html");
+    const baselineFile = join(output, "Coity-pass7.html");
+    const referenceUrl = pathToFileURL(baselineFile).href;
+    await writeFile(baselineFile, baseline);
+    report.baselineViewerSha256 = sha256(baseline);
+    for (const name of ["west", "inner", "overview", "portal", "south", "upper-vault"]) {
+      const reference = await startPage(desktop, referenceUrl + "#" + name);
+      await sharp(await reference.page.locator("canvas").screenshot()).webp({ quality: 86 })
+        .toFile(join(media, "pass-7-" + name + ".webp"));
+      assert.deepEqual(reference.errors, []);
+      await reference.page.close();
+    }
+  }
+  const motions = final ? [["west-approach", "daylight"], ["wind-locked", "daylight"], ["wind-traverse", "daylight"],
+    ["portal-traverse", "daylight"]] : architecture ? [["west-approach", "daylight"]] : [["portal-traverse", "raking"],
     candidate ? ["portal-walk", "daylight"] : ["west-approach", "daylight"]];
   for (const [id, light] of motions) {
     report.motions[id] = await recordMotion(page, id, light);

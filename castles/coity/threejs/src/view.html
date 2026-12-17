@@ -63,7 +63,7 @@
         <a class="back" href="../../../ruin.html?castle=coity">← Beyond the Ruins</a>
         <h1>Coity Castle</h1>
       </div>
-      <p class="period">Around 1500 · Architecture pass</p>
+      <p class="period">Around 1500 · Photorealism release</p>
     </header>
     <section class="viewer" aria-label="Interactive castle reconstruction">
       <div class="stage">
@@ -85,6 +85,7 @@
             <option value="hall-south">Hall and garderobe</option>
             <option value="barn">Outer-ward barn</option>
             <option value="northeast">North-east gate</option>
+            <option value="bank">North-east ditch</option>
             <option value="portal">North-east gate close-up</option>
             <option value="gate-passage">North-east gate passage</option>
             <option value="gate-reverse">North-east gate from the ward</option>
@@ -108,8 +109,10 @@
           </select>
         </label>
         <label class="roofs"><input id="highlight" type="checkbox">Highlight inferred details</label>
-        <label class="roofs"><input id="gate-bounce" type="checkbox" disabled>Trial gate bounce</label>
+        <label class="roofs"><input id="gate-bounce" type="checkbox" checked disabled>Baked daylight</label>
         <label class="roofs"><input id="vault-inspection" type="checkbox" disabled>Vault inspection light</label>
+        <label class="roofs"><input id="wind" type="checkbox">Breeze</label>
+        <label class="roofs"><input id="site-activity" type="checkbox">Barn supplies</label>
         <p class="controls-hint">Drag to orbit · Scroll or pinch to zoom</p>
       </fieldset>
     </section>
@@ -118,8 +121,9 @@
       <p id="gate-light-state" aria-live="polite" hidden></p>
       <details>
         <summary>What the model shows</summary>
-        <p>Published Royal Commission drawings guide the keep, gatehouses and chapel. The colour and laying of individual stones are representative. Lost upper masonry, vault completions, gate fittings, roofs and crossings are interpretations. The terrain uses modern Welsh Government LiDAR.</p>
-        <p><a href="../../../ruin.html?castle=coity#historical-confidence">Read the historical confidence notes</a></p>
+        <p>Published Royal Commission drawings guide the keep, gatehouses and chapel. Stonework, roof covering, lost upper fabric and gate fittings are interpreted. Welsh Government LiDAR supplies the modern landform. The approach surfaces, extent of paving, ditch vegetation, timber crossings and optional barn supplies are illustrative.</p>
+        <p><a href="../../../ruin.html?castle=coity#historical-confidence">Historical confidence notes</a> ·
+          <a href="Review.html#release-review">Photorealism review</a></p>
       </details>
       <p id="confidence-key" hidden><span class="swatch" aria-hidden="true"></span>Ochre marks inferred details in the refined buildings. Other parts of the scene also contain working interpretations.</p>
     </div>

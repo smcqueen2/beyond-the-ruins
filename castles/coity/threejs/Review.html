@@ -54,9 +54,10 @@ figcaption { padding: 9px 12px; }
 <body>
 <header>
   <h1>Coity Castle · Photorealism review</h1>
-  <p>The architecture, north-east gate and lighting studies, with the published third-pass baseline for comparison.</p>
+  <p>Compare the released landscape and lighting with the published architecture pass, or browse the earlier studies.</p>
   <nav aria-label="Coity references">
-    <a href="Coity.html#portal">Explore in 3D</a>
+    <a href="Coity.html">Explore in 3D</a>
+    <a href="#release-review">Compare the release</a>
     <a href="#architecture-study">Review the architecture</a>
     <a href="#lighting-study">Compare gate lighting</a>
     <a href="review/pass-5/README.md">Gate study and timings</a>
@@ -66,6 +67,81 @@ figcaption { padding: 9px 12px; }
   </nav>
 </header>
 <main>
+  <section aria-labelledby="release-review" class="compare">
+    <h2 id="release-review">Passes 8–10 · Landscape and daylight</h2>
+    <div class="compare-controls">
+      <label>View
+        <select id="release-view">
+          <option value="west">West gate</option>
+          <option value="inner">Inner ward</option>
+          <option value="overview">Both wards</option>
+          <option value="portal">North-east gate</option>
+          <option value="south">South gate</option>
+          <option value="upper-vault">Upper keep vault</option>
+        </select>
+      </label>
+      <label for="release-split">Share of Pass 7 visible</label>
+      <input id="release-split" type="range" min="0" max="100" value="50">
+    </div>
+    <div class="compare-labels"><span>Published Pass 7</span><span>Photorealism release</span></div>
+    <div class="compare-view" id="release-comparison">
+      <img id="release-before" width="1390" height="635" src="review/release/pass-7-west.webp"
+           alt="The selected view in the published Pass 7 viewer.">
+      <img id="release-after" width="1390" height="635" src="review/release/west.webp"
+           alt="The same view in the released viewer.">
+    </div>
+    <p><a href="review/release/README.md">Capture settings, performance and build</a> ·
+      <a href="../evidence/pass-8-10-landscape-and-light.md">Landscape and lighting evidence</a></p>
+  </section>
+  <section aria-labelledby="release-light" class="compare">
+    <h2 id="release-light">Live and baked daylight</h2>
+    <div class="compare-controls">
+      <label>View
+        <select id="release-light-view">
+          <option value="gate-passage">Inside the passage</option>
+          <option value="portal">Church-facing portal</option>
+          <option value="inner">Inner ward</option>
+        </select>
+      </label>
+      <label for="release-light-split">Share of live daylight visible</label>
+      <input id="release-light-split" type="range" min="0" max="100" value="50">
+    </div>
+    <div class="compare-labels"><span>Live daylight</span><span>Daylight with Cycles bounce</span></div>
+    <div class="compare-view" id="release-light-comparison">
+      <img id="release-light-before" loading="lazy" width="1390" height="635" src="review/release/gate-passage-live.webp"
+           alt="The selected view under live daylight.">
+      <img id="release-light-after" loading="lazy" width="1390" height="635" src="review/release/gate-passage.webp"
+           alt="The same view with baked sky and reflected sunlight.">
+    </div>
+    <p>Also see the north-east gate in <a href="review/release/portal-diffuse.webp">diffuse light</a> and
+      <a href="review/release/portal-raking.webp">raking sun</a>, and the barn with
+      <a href="review/release/barn.webp">the yard clear</a> or with <a href="review/release/barn-supplies.webp">inferred supplies</a>.</p>
+  </section>
+  <section aria-labelledby="release-motion">
+    <h2 id="release-motion">The approach and ditch in motion</h2>
+    <div class="grid motion">
+      <figure>
+        <video aria-label="Full west approach in Daylight" controls playsinline preload="none"
+               poster="review/release/west.webp" src="review/release/west-approach.mp4"></video>
+        <figcaption>West gate to the inner ward · 22 seconds</figcaption>
+      </figure>
+      <figure>
+        <video aria-label="Sideways move at the north-east portal" controls playsinline preload="none"
+               poster="review/release/portal.webp" src="review/release/portal-traverse.mp4"></video>
+        <figcaption>North-east portal · 3 seconds</figcaption>
+      </figure>
+      <figure>
+        <video aria-label="Ditch vegetation with a fixed camera and light breeze" controls playsinline preload="none"
+               poster="review/release/bank.webp" src="review/release/wind-locked.mp4"></video>
+        <figcaption>Light breeze · fixed camera</figcaption>
+      </figure>
+      <figure>
+        <video aria-label="Moving view of the ditch vegetation with light breeze" controls playsinline preload="none"
+               poster="review/release/bank.webp" src="review/release/wind-traverse.mp4"></video>
+        <figcaption>Light breeze · moving camera</figcaption>
+      </figure>
+    </div>
+  </section>
   <section aria-labelledby="architecture-study" class="compare">
     <h2 id="architecture-study">Pass 7 · The west approach and both wards</h2>
     <div class="compare-controls">
@@ -350,6 +426,19 @@ function bindSplit(inputId, comparisonId) {
 bindSplit("comparison-split", "comparison-view");
 bindSplit("gate-light-split", "gate-light-comparison");
 bindSplit("architecture-split", "architecture-comparison");
+bindSplit("release-split", "release-comparison");
+bindSplit("release-light-split", "release-light-comparison");
+document.querySelector("#release-view").addEventListener("change", event => {
+  const root = "review/release/";
+  const image = event.target.value + ".webp";
+  document.querySelector("#release-before").src = root + "pass-7-" + image;
+  document.querySelector("#release-after").src = root + image;
+});
+document.querySelector("#release-light-view").addEventListener("change", event => {
+  const root = "review/release/" + event.target.value;
+  document.querySelector("#release-light-before").src = root + "-live.webp";
+  document.querySelector("#release-light-after").src = root + ".webp";
+});
 document.querySelector("#architecture-view").addEventListener("change", event => {
   const root = "review/pass-7/";
   const image = event.target.value + ".webp";

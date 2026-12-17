@@ -31,7 +31,7 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 
 | Ruin | Modelling brief and evidence | Schematics |
 | --- | --- | --- |
-| Coity Castle | [Pass 7 architecture viewer](castles/coity/threejs/Coity.html) · [Comparison gallery](castles/coity/threejs/Review.html) · [Modelling brief](castles/coity/README.md) · [Evidence and sources](castles/coity/evidence/README.md) | [Site relationships](castles/coity/evidence/site-relationships.svg) · [Keep volume](castles/coity/evidence/keep-volume.svg) |
+| Coity Castle | [Photorealism viewer](castles/coity/threejs/Coity.html) · [Comparison gallery](castles/coity/threejs/Review.html#release-review) · [Modelling brief](castles/coity/README.md) · [Evidence and sources](castles/coity/evidence/README.md) | [Site relationships](castles/coity/evidence/site-relationships.svg) · [Keep volume](castles/coity/evidence/keep-volume.svg) |
 | Newcastle Castle | [North curtain](castles/newcastle/threejs/Newcastle.html#north) · [Courtyard foundations](castles/newcastle/threejs/Newcastle.html#foundations) · [Modelling notes](castles/newcastle/README.md) · [Evidence and sources](castles/newcastle/evidence/README.md) | [Ward plan](castles/newcastle/evidence/ward-plan.svg) · [South gateway](castles/newcastle/evidence/south-gateway.svg) |
 
 ## Publishing the site

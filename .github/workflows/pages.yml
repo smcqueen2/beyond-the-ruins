@@ -24,12 +24,17 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _build/pages/castles/ogmore/threejs
-          mkdir -p _build/pages/castles/coity/threejs
+          mkdir -p _build/pages/castles/coity/threejs/{bake,tools}
           mkdir -p _build/pages/castles/newcastle/threejs
           cp index.html ruin.html _build/pages/
           cp -R assets _build/pages/
           cp castles/ogmore/threejs/{Ogmore.html,THREE-LICENSE.txt} _build/pages/castles/ogmore/threejs/
-          cp castles/coity/threejs/{Coity.html,THREE-LICENSE.txt} _build/pages/castles/coity/threejs/
+          cp castles/coity/README.md _build/pages/castles/coity/
+          cp -R castles/coity/evidence _build/pages/castles/coity/
+          cp castles/coity/threejs/{Coity.html,Review.html,README.md,Photorealism-plan.md,THREE-LICENSE.txt} _build/pages/castles/coity/threejs/
+          cp -R castles/coity/threejs/{review,src} _build/pages/castles/coity/threejs/
+          cp castles/coity/threejs/bake/daylight.json _build/pages/castles/coity/threejs/bake/
+          cp castles/coity/threejs/tools/capture-baseline.mjs _build/pages/castles/coity/threejs/tools/
           cp castles/newcastle/threejs/{Newcastle.html,THREE-LICENSE.txt} _build/pages/castles/newcastle/threejs/
       - uses: actions/upload-pages-artifact@v4
         with:

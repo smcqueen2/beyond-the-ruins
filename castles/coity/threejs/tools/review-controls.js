@@ -3,7 +3,7 @@ import * as THREE from "three";
 
 export function reviewControls({
   camera, controls, renderer, scene, seekApproach, select, render, groundHeight, plan,
-  roof, chapel, highlight, light, updateEvidence, updateLighting,
+  roof, chapel, highlight, light, updateEvidence, updateLighting, breeze,
 }) {
   const viewState = () => ({
     eye: camera.position.toArray(),
@@ -17,6 +17,8 @@ export function reviewControls({
     showRoofs: roof.checked,
     chapelGable: chapel.value,
     highlightInferred: highlight.checked,
+    bakedDaylight: document.querySelector("#gate-bounce")?.checked ?? false,
+    barnSupplies: document.querySelector("#site-activity")?.checked ?? false,
   });
 
   const clay = new THREE.MeshStandardMaterial({ color: 0xc6c3bd, roughness: .86 });
@@ -33,7 +35,9 @@ export function reviewControls({
     render();
   }
 
-  function apply(view, { lighting = "daylight", gable = "later", inferred = false, geometry = false, inspection = false } = {}) {
+  function apply(view, {
+    lighting = "daylight", gable = "later", inferred = false, geometry = false, inspection = false, baked, supplies = false,
+  } = {}) {
     plainGeometry(false);
     select(view === "gate-reverse" ? "portal" : view, false);
     if (view === "gate-reverse") {
@@ -49,6 +53,11 @@ export function reviewControls({
     roof.checked = true;
     chapel.value = gable;
     highlight.checked = inferred;
+    const atlas = document.querySelector("#gate-bounce");
+    if (atlas && baked !== undefined) atlas.checked = baked;
+    const barnSupplies = document.querySelector("#site-activity");
+    if (barnSupplies) barnSupplies.checked = supplies;
+    if (breeze) breeze.value = 0;
     const vaultInspection = document.querySelector("#vault-inspection");
     if (vaultInspection) {
       vaultInspection.checked = inspection;
@@ -61,6 +70,21 @@ export function reviewControls({
   }
 
   function motion(id) {
+    if (id === "wind-locked" || id === "wind-traverse") {
+      const eye = camera.position.clone();
+      const target = controls.target.clone();
+      const right = new THREE.Vector3().crossVectors(target.clone().sub(eye), camera.up).normalize();
+      return {
+        durationMs: 4000,
+        seek(progress) {
+          breeze.value = progress * 4;
+          if (id === "wind-locked") return;
+          const shift = (progress - .5) * 1.7;
+          camera.position.copy(eye).addScaledVector(right, shift);
+          camera.lookAt(target.clone().addScaledVector(right, shift));
+        },
+      };
+    }
     if (id === "west-approach") {
       return {
         durationMs: 22000,
@@ -108,7 +132,8 @@ export function reviewControls({
   globalThis.coityReview = {
     apply,
     prepare(id, lighting = "daylight") {
-      apply(id === "west-approach" ? "west" : "portal", { lighting });
+      const view = id.startsWith("wind-") ? "bank" : id === "west-approach" ? "west" : "portal";
+      apply(view, { lighting, baked: breeze ? true : undefined });
       selectedMotion = motion(id);
       return { ...viewState(), durationMs: selectedMotion.durationMs };
     },

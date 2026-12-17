@@ -3,12 +3,15 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import plan from "./Layout.json";
 import daylight from "./daylight.json";
 import { castle } from "./architecture.js";
-import { groundHeight, landscape } from "./ground.js";
+import { groundHeight, surfaceHeight, landscape } from "./ground.js";
+import { landscapeDetail, workingMaterials } from "./landscape-detail.js";
+import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
-import { bakedGateMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
+import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
 const views = {
   overview: { eye: [-46, -68, 53], target: [10, -5, 4], note: "The broad outer ward leads to the smaller, raised inner ward." },
+  bank: { eye: [75.0, 13.8, 3.7], target: [57.0, 3.0, 5.8], note: "The ditch follows the modern surveyed landform. The timber crossing, worn ground and bank vegetation show one possible appearance." },
   west: { eye: [-54, 6.4, 3.5], target: [-31, 6.2, 4.7], ground: true, note: "The late medieval west gate opens into the outer ward." },
   middle: { eye: [1.9, 1.2, 4.6], target: [24.4, 2.0, 7.85], ground: true, note: "The measured passage runs north of the guardroom and meets the keep at an angle. The upper gatehouse is inferred." },
   keep: { eye: [4.9, 21.0, 13.1], target: [29.5, 6.3, 8.0], note: "The measured keep has thick battered walls and a projecting annexe. Its lost pre-Tudor skyline remains an interpretation." },
@@ -35,6 +38,8 @@ const illumination = document.querySelector("#light");
 const gateBounce = document.querySelector("#gate-bounce");
 const gateLightState = document.querySelector("#gate-light-state");
 const inspection = document.querySelector("#vault-inspection");
+const wind = document.querySelector("#wind");
+const activity = document.querySelector("#site-activity");
 const confidenceKey = document.querySelector("#confidence-key");
 const tour = document.querySelector("#tour");
 const note = document.querySelector("#view-note");
@@ -45,7 +50,8 @@ function vector([e,n,h]) {
 
 async function start() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+  const stillRatio = Math.min(devicePixelRatio, 1.65);
+  renderer.setPixelRatio(stillRatio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.26;
   renderer.shadowMap.enabled = true;
@@ -67,12 +73,10 @@ async function start() {
   maps.stoneNormal.repeat.copy(maps.stone.repeat);
   maps.slate.repeat.set(.48, .49);
   maps.wood.repeat.set(.53, .53);
-  maps.sky.mapping = THREE.EquirectangularReflectionMapping;
 
   const scene = new THREE.Scene();
-  scene.background = maps.sky;
-  scene.backgroundRotation.y = 1.4;
-  scene.backgroundIntensity = .84;
+  const skyDome = coitySky(maps.sky);
+  scene.add(skyDome.dome);
   scene.fog = new THREE.FogExp2(0xaab6ad, .00245);
   const skyLight = new THREE.HemisphereLight(daylight.hemisphereSky, daylight.hemisphereGround, 1.82);
   scene.add(skyLight);
@@ -94,7 +98,7 @@ async function start() {
   const vault = gateFinish(0x8a8071, .19, { side: THREE.DoubleSide, roughness: .96, bumpScale: .007 });
   const gateBake = await gateLightRequest;
   const gateCoordinates = gateLightCoordinates(gateBake);
-  const layers = castle({
+  const palette = {
     stone,
     facing,
     vault,
@@ -119,9 +123,18 @@ async function start() {
         material(colour, { map: maps.wood, bumpMap: maps.wood, bumpScale: .007, roughness: .88 })),
       iron: material(0x524d46, { metalness: .48, roughness: .69 }),
     },
-  }, gateCoordinates.attach);
-  const mappedGateMaterials = gateCoordinates.ready() ? bakedGateMaterials(layers, gateBake) : new Map();
-  scene.add(landscape(maps.grass), ...layers.values());
+  };
+  const layers = castle(palette, gateCoordinates.attach);
+  const store = new THREE.Group();
+  store.name = "C12 · Interpreted supplies beside the barn";
+  store.userData = { inferred: true, activity: true };
+  store.visible = false;
+  workingMaterials(store, palette);
+  layers.set("C12", store);
+  const ground = landscape(maps);
+  const mappedDaylight = gateCoordinates.ready() ? bakedSiteMaterials(layers, ground, gateBake) : new Map();
+  const detail = landscapeDetail(maps);
+  scene.add(ground, detail.group, ...layers.values());
   const [keepE, keepN] = plan.buildings.keep.center;
   const keepFloor = groundHeight(keepE, keepN) - .28;
   const inspectionLight = new THREE.PointLight(0xffecd6, 9.0, 6.8);
@@ -148,7 +161,6 @@ async function start() {
     inspectionLight.position.copy(vector([keepE + 1.8, keepN - 2, keepFloor + floor + 1.88]));
   }
   updateVaultLighting();
-  frameTrees(scene);
 
   const camera = new THREE.PerspectiveCamera(45, 1, .12, 1200);
   const controls = new OrbitControls(camera, canvas);
@@ -157,6 +169,7 @@ async function start() {
   controls.maxPolarAngle = Math.PI * .49;
 
   function render() {
+    skyDome.dome.position.copy(camera.position);
     renderer.render(scene, camera);
   }
 
@@ -170,10 +183,46 @@ async function start() {
 
   let playback = 0;
   let running = false;
+  let travelRatio = stillRatio;
+  let frameAt = 0;
+  let frames = 0;
+  let slowFrames = 0;
+  const touchLayout = matchMedia("(max-width: 700px)");
+  function scaleTravel(now) {
+    const target = touchLayout.matches ? 45 : 29;
+    if (frameAt && now - frameAt > target) slowFrames++;
+    frameAt = now;
+    if (++frames < 30) return;
+    const floor = Math.min(stillRatio, .88);
+    if (slowFrames > 12 && travelRatio > floor) {
+      travelRatio = Math.max(floor, travelRatio * .84);
+      renderer.setPixelRatio(travelRatio);
+    }
+    slowFrames = 0;
+    frames = 0;
+  }
+  let breezeFrame = 0;
+  let breezeStart;
+  function moveFoliage(now) {
+    breezeStart ??= now;
+    detail.breeze.value = (now - breezeStart) / 1000;
+    if (!running) render();
+    breezeFrame = requestAnimationFrame(moveFoliage);
+  }
+  wind.addEventListener("change", () => {
+    cancelAnimationFrame(breezeFrame);
+    breezeStart = undefined;
+    detail.breeze.value = 0;
+    if (wind.checked) breezeFrame = requestAnimationFrame(moveFoliage);
+    render();
+  });
   function stopTour() {
     if (!running) return;
     running = false;
     cancelAnimationFrame(playback);
+    if (travelRatio !== stillRatio) renderer.setPixelRatio(stillRatio);
+    travelRatio = stillRatio;
+    frames = slowFrames = frameAt = 0;
     // Sync orbit with the view reached during playback.
     controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 6);
     tour.textContent = "Play west approach";
@@ -240,10 +289,11 @@ async function start() {
       const [x,n] = routePoint(distance);
       const [aheadX,aheadN] = routePoint(distance + 5.2);
       const rise = 4.8 * THREE.MathUtils.smoothstep(distance / routeLength, .87, 1);
-      const h = Math.max(groundHeight(x,n), groundHeight(x+.35,n)) + 1.65 + rise;
+      const h = Math.max(surfaceHeight(x,n), surfaceHeight(x+.35,n)) + 1.65 + rise;
       camera.position.set(x, h, -n);
       camera.lookAt(aheadX + (progress > .94 ? (progress-.94)*40 : 0), h + .26, -aheadN - .1);
       render();
+      scaleTravel(now);
       if (progress < 1) playback = requestAnimationFrame(step);
       else {
         stopTour();
@@ -279,26 +329,28 @@ async function start() {
       }
     }
   }
-  const gateLightAvailable = mappedGateMaterials.size > 0;
+  const gateLightAvailable = mappedDaylight.size > 0;
   gateBounce.disabled = !gateLightAvailable;
-  gateBounce.title = gateLightAvailable ? "Compare Cycles daylight bounce on the gate passage and crossing" :
+  gateBounce.title = gateLightAvailable ? "Use the compatible Cycles daylight bake" :
     "Live lighting is available in this copy of the viewer.";
+  gateBounce.checked &&= gateLightAvailable;
   function updateGateLighting() {
     const active = gateLightAvailable && gateBounce.checked && illumination.value === daylightPreset &&
-      roofs.checked && chapelRoof.value === "later" && !highlight.checked;
-    for (const [mesh, baked] of mappedGateMaterials) {
-      const base = originalMaterials.get(mesh);
-      mesh.material = active ? baked : highlight.checked ? highlightedMaterials.get(base) : base;
+      roofs.checked && chapelRoof.value === "later" && !highlight.checked && !activity.checked;
+    for (const [mesh, { original, baked }] of mappedDaylight) {
+      mesh.material = active ? baked : highlight.checked && originalMaterials.has(mesh)
+        ? highlightedMaterials.get(original) : original;
     }
     gateLightState.hidden = !gateBounce.checked;
-    gateLightState.textContent = active ? "Cycles gate bounce active." :
-      "Live lighting active. The gate bake uses Daylight with the default evidence and roofs.";
+    gateLightState.textContent = active ? "Baked daylight active." :
+      "Live lighting active. The bake uses Daylight with the standard scene and roofs.";
     gateLightState.dataset.mode = active ? "baked" : "live";
   }
   function updateEvidence() {
     for (const layer of layers.values()) {
-      const { roof, variant } = layer.userData;
+      const { roof, variant, activity: supplies } = layer.userData;
       if (roof) layer.visible = roofs.checked && (!variant || variant === chapelRoof.value);
+      if (supplies) layer.visible = activity.checked;
     }
     for (const [mesh, original] of originalMaterials) {
       mesh.material = highlight.checked ? highlightedMaterials.get(original) : original;
@@ -322,12 +374,16 @@ async function start() {
     sun.color.setHex(colour);
     sun.castShadow = illumination.value !== "diffuse";
     skyLight.intensity = ambient;
-    scene.backgroundIntensity = sky;
+    skyDome.uniforms.sunDirection.value.copy(sun.position).sub(sun.target.position).normalize();
+    skyDome.uniforms.overcast.value = illumination.value === "diffuse" ? 1 : 0;
+    skyDome.uniforms.brightness.value = sky;
+    scene.fog.color.setHex(illumination.value === "diffuse" ? 0xb4bfbe : 0xaebbb8);
+    scene.fog.density = illumination.value === "diffuse" ? .0041 : .0032;
     updateGateLighting();
     renderer.shadowMap.needsUpdate = true;
     render();
   }
-  for (const control of [roofs, chapelRoof, highlight]) control.addEventListener("change", updateEvidence);
+  for (const control of [roofs, chapelRoof, highlight, activity]) control.addEventListener("change", updateEvidence);
   illumination.addEventListener("change", updateLighting);
   gateBounce.addEventListener("change", () => {
     updateGateLighting();
@@ -348,43 +404,6 @@ async function start() {
   select(viewFromHash(), false);
   document.querySelector("fieldset").disabled = false;
   status.hidden = true;
-}
-
-// Loose tree belts frame the measured ground away from the castle precinct.
-function frameTrees(scene) {
-  const locations = [
-    [-78, 26, 1.1], [-89, 30, 1.4], [-95, 21, 1], [-105, 27, .9], [-82, -24, .95],
-    [-94, -36, 1.35], [-104, -41, .9], [-117, -37, 1.3], [-107, -57, 1.2],
-    [-58, 59, 1.2], [-48, 64, .94], [-30, 68, 1.1], [-21, 57, 1.1], [-7, 65, .83], [5, 65, 1.3],
-    [59, 57, .9], [67, 53, 1.1], [78, 46, 1.3], [89, 39, .86], [95, 36, .78], [103, 43, 1.3],
-    [114, 9, 1.1], [123, -5, .9], [116, -15, 1.1], [127, -26, 1.25], [126, -40, .95],
-    [95, -79, 1.1], [81, -79, .8], [96, -91, 1.1], [72, -94, 1.2], [74, -110, .9],
-  ];
-  const canopy = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2),
-    new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), locations.length * 4);
-  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.20, .43, 1, 7),
-    new THREE.MeshStandardMaterial({ color: 0x4a3824, roughness: 1 }), locations.length);
-  const tree = new THREE.Object3D();
-  const colours = [0x536145, 0x4b603d, 0x68764b, 0x5d714b];
-  locations.forEach(([x,n,s], i) => {
-    const base = groundHeight(x,n);
-    tree.position.set(x, base + 2.15*s, -n);
-    tree.scale.set(s, 4.3*s, s);
-    tree.updateMatrix();
-    trunk.setMatrixAt(i, tree.matrix);
-    for (let j = 0; j < 4; j++) {
-      const angle = i*2.2 + j*Math.PI/2;
-      tree.position.set(x + Math.sin(angle) * s*1.77, base + (4.55 + j*.46)*s, -n + Math.cos(angle)*s*1.48);
-      tree.scale.set((2.00 + .45 * Math.abs(Math.sin(angle))) * s, (1.52 + j*.14)*s, 2.20*s);
-      tree.updateMatrix();
-      canopy.setMatrixAt(i*4+j, tree.matrix);
-      canopy.setColorAt(i*4+j, new THREE.Color(colours[(i+j)%colours.length]));
-    }
-  });
-  canopy.receiveShadow = true;
-  canopy.castShadow = true;
-  trunk.castShadow = true;
-  scene.add(trunk, canopy);
 }
 
 start().catch(error => {

@@ -14,14 +14,16 @@ const textures = {
   slate: ["roof_slates_03-Diffuse.jpg", 768],
   wood: ["medieval_wood-Diffuse.jpg", 512],
   grass: ["leafy_grass-Diffuse.jpg", 768],
+  dirt: ["stony_dirt_path-Diffuse.jpg", 768],
   sky: ["kloppenheim_03_puresky-tonemapped.jpg", 2048],
 };
 
 const maps = Object.fromEntries(await Promise.all(Object.entries(textures).map(async ([id, [file, width]]) => {
   const image = sharp(await readFile(ogmore(file))).resize({ width, withoutEnlargement: true });
   if (id === "grain") image.greyscale().linear(.35, 158);
-  const resized = await image.jpeg({ quality: 83 }).toBuffer();
-  return [id, "data:image/jpeg;base64," + resized.toString("base64")];
+  const normal = id === "stoneNormal";
+  const resized = await image.webp({ quality: normal ? 92 : 84 }).toBuffer();
+  return [id, "data:image/webp;base64," + resized.toString("base64")];
 })));
 const land = (await readFile(here("assets/ground.bin"))).toString("base64");
 async function pilotBake() {
