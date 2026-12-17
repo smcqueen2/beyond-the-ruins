@@ -142,7 +142,7 @@ await launch(async({page:p,open,take,get})=>{
  report.motionPreferences=true
  await p.emulateMedia({reducedMotion:'reduce'})
  await p.setViewportSize({width:1440,height:900})
- await p.goto(pathToFileURL('Review.html').href)
+ await p.goto(pathToFileURL('Review.html').href+'#riverfront')
  const decode=()=>p.evaluate(()=>Promise.all([...document.images].filter(e=>!e.hidden).map(e=>e.decode())))
 
  const views=JSON.parse(await fs.readFile('reports/new.json','utf8'))

@@ -82,7 +82,9 @@ export function courses(stone,R){
   panel('keep',g,l-.58,17.807,22.76,(i%2?[-3.5,0,3.5]:bays).map(x=>[x,.306,19.19,1.17]))
  }
  for(const [g,l] of sides(f.sub(2.65,3.72),1.35,.99))panel('chimney',g,l,23.6,26.21,[],.83)
- for(const {name,g,l,base,top,cuts,scale:k,layer,limit} of runs){
+ // Keep the approved masonry sequence when adding the optional south range.
+ const south=r=>Number(r.name.startsWith('Offices'))
+ for(const {name,g,l,base,top,cuts,scale:k,layer,limit} of runs.sort((a,b)=>south(a)-south(b))){
   option(layer)
   const info=census[name]??={panels:0,blocks:0}
   info.panels++

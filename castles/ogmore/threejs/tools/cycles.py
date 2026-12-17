@@ -35,6 +35,7 @@ for id,zone,m,vertices,tone in data['polygons']:
  if zone=='hall':size=.59 if c.y<26 else .34
  if zone in ('lodging','kitchen'):size=.38
  if zone=='yard':size=.72
+ if zone=='offices':size=.84
  if zone=='outer':size=.26
  if not size or (zone!='facing' and max(q.z for q in pts)<7.5) or id in ids:
   context.append(f);continue
@@ -52,6 +53,20 @@ for id,zone,m,vertices,tone in data['polygons']:
  bounds=[max(4,2*math.ceil(k*density*size/2)) for k in dims]
  uv=[[(q[j]-lo[j])/dims[j] for j in [0,1]] for q in xy]
  target.append((bounds,id,vertices,m,uv,zone))
+# For the local pass retain every occluder and re-trace the new work and
+# nearby curtain surfaces. The full atlas can also be rebuilt from scratch.
+if name=='south':
+ prior=json.loads(Path('../Ogmore-Three-Phase5C-PlusPlus/bake/charts.json').read_bytes())['coords']
+ retained=[]
+ for entry in target:
+  bounds,key,verts,mat,uv,zone=entry
+  center=sum(map(Vector,verts),Vector())/len(verts)
+  u=.895414*(center.x-13.7991)+.445234*(center.y+8.0662)
+  v=-.445234*(center.x-13.7991)+.895414*(center.y+8.0662)
+  if zone=='offices' or key not in prior or (-9.45<u<8.6 and -6.25<v<4.55):
+   retained.append(entry)
+  else:context.append((verts,mat))
+ target=retained
 # A small, separately traced probe strip. Directions are world axes.
 a=math.radians(37);D=Vector((math.cos(a),math.sin(a),0))
 origin=Vector((-2.7,-6.95,10.68))
@@ -142,7 +157,7 @@ for i,(_,direction,rgb,power,*_) in enumerate(rig['lights'][:3]):
  light.energy=power
  bake('INDIRECT','sun'+str(i),width//2,height//2)
 meta=dict(positions=[list(q) for q in positions],bands=bands,width=width,height=height,rects=rects,charts=charts,sky=sky,sun=rig['lights'][0],lights=rig['lights'],colors=colors,
- density=density,samples=samples,bounces=bounces,seconds=round(time.perf_counter()-started,2),device='CPU, three threads',version=b.app.version_string,
+ density=density,samples=samples,bounces=bounces,seconds=round(time.perf_counter()-started,2),device='CPU, five threads',version=b.app.version_string,
  scene=digest('work/scene.json'),script=digest(__file__))
 (path/'meta.json').write_text(json.dumps(meta))
 print('DONE',name,meta['seconds'],flush=True)

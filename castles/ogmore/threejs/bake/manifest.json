@@ -237,18 +237,11 @@
     ]
   ],
   "bands": {
-    "bridge": 0,
-    "curtain": 226,
-    "facing": 732,
-    "gate": 3182,
-    "hall": 4100,
-    "keep": 4572,
-    "kitchen": 5486,
-    "lodging": 5670,
-    "outer": 5874,
-    "probe": 6038,
-    "wings": 6066,
-    "yard": 6144
+    "curtain": 0,
+    "facing": 154,
+    "offices": 418,
+    "probe": 962,
+    "wings": 990
   },
   "sky": [
     0.36,
@@ -440,77 +433,87 @@
     ]
   ],
   "density": 16,
-  "samples": 28,
+  "samples": 48,
   "bounces": 4,
-  "seconds": 1018.01,
-  "device": "CPU, three threads",
+  "seconds": 247.8,
+  "device": "CPU, five threads",
   "version": "5.3.1",
-  "scene": "3514d52deb18c2a0590aff825b111728a6d0c9cd8e880e786bb2dde7c9116204",
-  "script": "17bd83ba73ecca3e704abf0cb4077ae2746ecdc6305a19e522e453261cb3deb7",
-  "name": "stone",
+  "scene": "a431abff2c1bc21b99141e9748fa287511f1270e36c59f0136acb36a77ed6f17",
+  "script": "b2d00013536f8c98c218aa4f5f04d2fa836ff3a4aee5b63c5619317d164f9b3f",
+  "extension": {
+    "base": "3514d52deb18c2a0590aff825b111728a6d0c9cd8e880e786bb2dde7c9116204",
+    "baseHeight": 6272,
+    "baseSamples": 28,
+    "baseBounces": 4,
+    "newCharts": 7200,
+    "retraced": 3999
+  },
+  "name": "south",
   "w": 3072,
-  "h": 6272,
+  "h": 7328,
   "zones": {
-    "bridge": 2034,
     "curtain": 6484,
-    "facing": 46815,
+    "facing": 48972,
+    "offices": 5043,
+    "probe": 282,
+    "wings": 468,
+    "bridge": 2034,
     "gate": 10612,
     "hall": 5933,
     "keep": 10158,
     "kitchen": 2564,
     "lodging": 2168,
     "outer": 2579,
-    "probe": 282,
-    "wings": 468,
     "yard": 1003
   },
   "maps": [
     {
       "file": "energy",
       "width": 3072,
-      "height": 6272,
-      "hash": "ea97a2abefb64b314d1663680921da53cfcbf3a08c87d744b44735d7e1469c14",
-      "bytes": 5151205
+      "height": 7328,
+      "hash": "cfd2b10aae5495e06a6ac609a20e3d0cead745165f3cb20bb699b684e47cda1a",
+      "bytes": 5826384
     },
     {
       "file": "sun0",
       "width": 1536,
-      "height": 3136,
-      "hash": "ac2d4131b9addaf4baa371807f75551d82e31dbd50ccdfba0d61a734baa5b494",
-      "bytes": 1198167
+      "height": 3664,
+      "hash": "6a2b2e355a8958957601080e9f5eeadcc06c81f813d9c038715f81f3586565ce",
+      "bytes": 1344706
     },
     {
       "file": "sun1",
       "width": 1536,
-      "height": 3136,
-      "hash": "4bacc49f0a075d289f56baf1a8ec860f5384b8d68a713af5672a2592b0da3a72",
-      "bytes": 1181611
+      "height": 3664,
+      "hash": "8e8cf61ec94532d9cd9375945329b88b72e08453e619f43775d3ea59bbc2db28",
+      "bytes": 1334669
     },
     {
       "file": "sun2",
       "width": 1536,
-      "height": 3136,
-      "hash": "131c485ff7ed8a88e464945eada554ede66705005067b9c1f0d1d82464d10ced",
-      "bytes": 1248365
+      "height": 3664,
+      "hash": "b4ce5e28e24353a0ce30379c67c1a1557a23fcc38f7993dec68ef4a769dc6c7b",
+      "bytes": 1420507
     }
   ],
   "sources": {
-    "src/architecture.js": "48848a88ac9e5e6ee09e354aa478948c7c190458764e1c29f12586e3140b724e",
+    "src/architecture.js": "1b86cae5c6e71dc678a499cdae35982340699dbc0fd735db3401bba8829323ce",
+    "src/offices.js": "e4b8286782b9321dc2175acb8de67a933dd3ad610161629978ea08acb1a7ebd8",
     "src/study.js": "51ec9ad7c196d4c07e541198b05fa0ec4a8cd1b728c52305c0ad5a964584c6f2",
-    "src/courses.js": "3ed323df77786538edde9f3510c206a52389eb674417677d0c177a6f84eb6a30",
+    "src/courses.js": "cc6ef36262eebc60ebb1b8804d29f24f554f04fe1ac15a050fe259662bcdc90e",
     "src/masonry.js": "0a0563ebcb8cf94b6d209c1be98720384d8f02f82668a38a08202080a8bf2566",
     "src/model.js": "c247c6444d043cf726ae9f98fc12bb3c1a22e878e82ec021d4052f480efaa666",
     "src/rig.json": "cd24cf5761d092b7a6dc5a2179460a9d7a0d049c495a8d5951e5232a9cf4d9ec",
     "src/Layout.json": "fe33d1af16324733f5ef9e3fcfa51db9cc434520efd518910372e94b47b3c8ec",
     "src/land.js": "02522311199449c6f6cee914d281f34b45bf2134703d953a1f7a06151268c270",
-    "src/castle.js": "49dae6723183a0c10cb0629f2434e3a25fcdb890689bb696d44fc5f8b265a8c1",
+    "src/castle.js": "cee5048076b4b294abf0b359cfd6a751be69b0ee017e9bca98accc6f1cd35e0f",
     "assets/land.bin": "0557b82a47758846fc098f5315f3c0b82dac5836efe3c11db62bc72cf8716975",
     "src/axis.json": "6857f4fdd190cfa4779f3bf1e92e14d958186fa9405cb546a6e273b2aa9e368c",
-    "tools/cycles.py": "17bd83ba73ecca3e704abf0cb4077ae2746ecdc6305a19e522e453261cb3deb7",
+    "tools/cycles.py": "b2d00013536f8c98c218aa4f5f04d2fa836ff3a4aee5b63c5619317d164f9b3f",
     "tools/export.mjs": "fcf0e547eca86f06d64007d42c05264cbc05967b2a2773cf11ab7030a70adb68",
-    "tools/pack.mjs": "b2fe0a431b260d01a0aa83ffcc9e528b8c84ced8071d4f4781a9e5872c2e804f"
+    "tools/pack.mjs": "f52d7a5835da33ad8809120b73841da130279e48de4f031172010ee355082537"
   },
-  "image": "ea97a2abefb64b314d1663680921da53cfcbf3a08c87d744b44735d7e1469c14",
-  "chartIndex": "472daddd66498dbd4d368c250dcb16d01981e6eeb235e040791863938d3b53f8",
-  "imageBytes": 5151205
+  "image": "cfd2b10aae5495e06a6ac609a20e3d0cead745165f3cb20bb699b684e47cda1a",
+  "chartIndex": "adb63fca5418ac0fcdf1e42824f5cb8650091afe23c7ebe8c8c83fd70b96ffa3",
+  "imageBytes": 5826384
 }

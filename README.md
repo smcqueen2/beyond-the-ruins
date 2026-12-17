@@ -51,13 +51,15 @@ Maintainers run **Deploy Beyond the Ruins** from `main` in [GitHub Actions](http
 
 To use the timeline controls and inspect individual frames, clone or download the repository, then open [Review.html](castles/ogmore/review/Review.html) locally. The film is silent. The reconstruction is interpretive and shows the exterior and courtyard.
 
-## Ogmore in Three.js · Phase 5C++
+## Ogmore in Three.js · The south range
 
 ![Ogmore Castle seen across the stepping stones on the Ewenny](castles/ogmore/threejs/review/breeze-new.webp)
 
-The [40-second Three.js film](castles/ogmore/threejs/review/into-the-ward-threejs.mp4) uses the camera keyframes from the Blender original. The homepage plays a 13-second excerpt of the rising shot over the keep and bridge.
+The [south range study](castles/ogmore/threejs/South-range.md) adds the three-room building inside the south curtain. Its date is uncertain, so the viewer lets you compare two interpretations of the castle around 1280. Open the [north-up plan](castles/ogmore/threejs/Review.html#castle-plan-base) or press **R** in 3D to cycle between the complete building, the rooms with the roof removed, the foundations and the empty site.
 
-Clone or extract the repository and open [Review.html](castles/ogmore/threejs/Review.html) locally. Compare the west wall study and the expanded castle from 18 viewpoints, or switch between four daylight conditions at six locations. Choose **Explore in 3D** to orbit the castle or **Fly from here** to move freely from the selected view. [Ogmore.html](castles/ogmore/threejs/Ogmore.html) also works as a single offline file in a WebGL 2 browser.
+The earlier [40-second Three.js film](castles/ogmore/threejs/review/into-the-ward-threejs.mp4) uses the camera keyframes from the Blender original. The homepage plays a 13-second excerpt of the rising shot over the keep and bridge.
+
+Clone or extract the repository and open [Review.html](castles/ogmore/threejs/Review.html) locally. Choose **Castle and river** to compare the west wall study and the expanded castle from 18 viewpoints, or switch between four daylight conditions at six locations. Choose **Explore in 3D** to orbit the castle or **Fly from here** to move freely from the selected view. [Ogmore.html](castles/ogmore/threejs/Ogmore.html) also works as a single offline file in a WebGL 2 browser.
 
 Phase 5C++ skips hidden river reflections during flight and adjusts reflection detail as you move. Under **Details**, toggle **Temporal AA in travel** to compare fine edges. Press **P** to check the frame rate, resolution and active graphics adapter. On Windows, [Launch-Ogmore.cmd](castles/ogmore/threejs/Launch-Ogmore.cmd) requests the faster GPU in a dedicated Edge profile. See the [performance results](castles/ogmore/threejs/Performance.md), [production notes](castles/ogmore/threejs/Rollout.md), [controls and credits](castles/ogmore/threejs/README.md) and [earlier Phase 5 film](https://github.com/smcqueen2/beyond-the-ruins/blob/6849a996029e7f29ada52930c219706e69a27144/castles/ogmore/threejs/review/breeze.mp4).
 

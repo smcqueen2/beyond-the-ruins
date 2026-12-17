@@ -1,5 +1,5 @@
 import {temporalResolve} from './temporal.js'
-import {pass} from './hybrid.js'
+import {pass,indoor} from './hybrid.js'
 import * as T from 'three'
 // Depth-based obscurance. Use the nearer slope to avoid outlining the silhouette.
 // Everything is lit in linear space. Apply the camera response only at the end.
@@ -105,6 +105,11 @@ export function finish(renderer,scene,camera,sun){
  const gate=new T.Vector3(-2.7,10.73,6.95)
  const draw=(live,fast=false,{moving=false,aa=false,resetHistory=false}={})=>{
   const target=fast?light:rt
+  const {x,y,z}=camera.position,dx=x-13.7991,dz=z-8.0662
+  const u=Math.abs(dx*.895414-dz*.445234),v=Math.abs(dx*.445234+dz*.895414)
+  const inset=Math.min(7.08-u,2.88-v,y-9.25,15.14-.74*v-y)
+  indoor.value=pass.value===1||pass.value===3?T.MathUtils.smoothstep(inset,0,.84):0
+  const exposure=renderer.toneMappingExposure
   renderer.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
   if(aa)temporal.start(size.x,size.y,resetHistory)
@@ -121,8 +126,9 @@ export function finish(renderer,scene,camera,sun){
    reduced.uniforms.source.value=target.texture
    quad.material=moving&&(cheap||aa)?reduced:m
    renderer.setRenderTarget(null)
+   renderer.toneMappingExposure=exposure*(1+1.85*indoor.value)
    renderer.render(post,ortho)
-  }finally{if(aa)temporal.restore()}
+  }finally{renderer.toneMappingExposure=exposure;if(aa)temporal.restore()}
  }
  return Object.assign(draw,{grade,mist,status:temporal.status})
 }

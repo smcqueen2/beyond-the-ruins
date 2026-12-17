@@ -8,5 +8,5 @@ if not exist "%EDGE%" (
   exit /b
 )
 set "SITE=%~dp0"
-start "" "%EDGE%" "--user-data-dir=%LOCALAPPDATA%\CastlesInTheirPrime\OgmoreEdge" --no-first-run --no-default-browser-check --enable-gpu --use-angle=d3d11 --force_high_performance_gpu --new-window "file:///%SITE:\=/%Ogmore.html?stats=1#breeze"
+start "" "%EDGE%" "--user-data-dir=%LOCALAPPDATA%\CastlesInTheirPrime\OgmoreEdge" --no-first-run --no-default-browser-check --enable-gpu --use-angle=d3d11 --force_high_performance_gpu --new-window "file:///%SITE:\=/%Ogmore.html?stats=1#offices"
 endlocal

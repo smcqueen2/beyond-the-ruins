@@ -1,7 +1,25 @@
 import {fitGate} from './gate-clearance.js'
 import * as T from 'three'
 import {collect,V} from './model.js'
-export const pass={value:0}
+export const pass={value:0},indoor={value:0}
+// The lightmaps share a daylight exposure. When the eye is inside the
+// offices, lift the deep shadows with a soft approximation of window light.
+// Suppress bright reverse faces on the single-sided slates and iron straps.
+const roomLight=`
+  if(insideRange>0.){
+    vec2 d=yardPoint.xz-vec2(13.7991,8.0662);
+    vec3 p=vec3(dot(d,vec2(.895414,-.445234)),dot(d,vec2(-.445234,-.895414)),yardPoint.y);
+    float mask=1.-smoothstep(.0,.24,max(max(abs(p.x)-6.71,abs(p.y)-2.4),abs(p.z-12.4)-3.));
+    float win=min(abs(p.x+.14),min(abs(p.x+3.15),abs(p.x+5.39)));
+    vec3 delta=vec3(win,2.67-p.y,11.13-p.z);
+    vec3 end=vec3(6.87-abs(p.x),.35-p.y,11.13-p.z);
+    float spill=1./(1.+dot(delta,delta))+1./(1.+dot(end,end));
+    float bounce=.029+.158*spill+.008*normalWorld.y;
+    vec3 local=vec3(.96,.98,1.0)*bounce*(1.+tilt*.55);
+    local+=min(energy*1.8,vec3(.049))*skyResponse;
+    irradiance=mix(irradiance,PI*local,insideRange*mask);
+  }
+`
 let atlas=null,settings=null,problem='',chosen=1,lighting=0
 const bounced={value:null},skyGain={value:1},sunGain={value:1}
 const suns=[]
@@ -61,6 +79,7 @@ function decorate(material,probe=null){
  material.onBeforeCompile=(s,r)=>{
   prior.call(material,s,r)
   s.uniforms.technique=pass
+  s.uniforms.insideRange=indoor
   if(!probe){
    s.uniforms.energyMap={value:atlas}
    Object.assign(s.uniforms,{bounced,skyGain,sunGain})
@@ -81,8 +100,8 @@ function decorate(material,probe=null){
   `
   // DIFFUSE without COLOR returns irradiance divided by pi for a white Lambertian.
   // Replace the hemisphere term before Three.js evaluates its diffuse BRDF.
-  s.fragmentShader='uniform int technique; '+head+'\n'+s.fragmentShader
-   .replace('#include <lights_fragment_end>',value+'\nif(mapped){\n  float level=dot(energy,vec3(.2126,.7152,.0722));\n  float fill=1.+(technique==3?1.68:1.01)*(1.-smoothstep(.025,.27,level));\n  vec3 yardPoint=cameraPosition-vViewPosition*mat3(viewMatrix);\n  float linen=(1.-smoothstep(.42,1.,length((yardPoint-vec3(-.64,9.22,-19.24))/vec3(4.83,2.52,3.72))));\n  vec3 normalWorld=normal*mat3(viewMatrix);\n  vec3 flatWorld=nonPerturbedNormal*mat3(viewMatrix);\n  float tilt=clamp(normalWorld.y-flatWorld.y,-.65,.65);\n  float skyResponse=1.+tilt*.59;\n  irradiance=PI*(energy*fill*skyResponse+vec3(.29,.208,.126)*linen*(1.-smoothstep(.18,.43,level)));\n}\n#include <lights_fragment_end>')
+  s.fragmentShader='uniform int technique; uniform float insideRange; '+head+'\n'+s.fragmentShader
+   .replace('#include <lights_fragment_end>',value+'\nif(mapped){\n  float level=dot(energy,vec3(.2126,.7152,.0722));\n  float fill=1.+(technique==3?1.68:1.01)*(1.-smoothstep(.025,.27,level));\n  vec3 yardPoint=cameraPosition-vViewPosition*mat3(viewMatrix);\n  float linen=(1.-smoothstep(.42,1.,length((yardPoint-vec3(-.64,9.22,-19.24))/vec3(4.83,2.52,3.72))));\n  vec3 normalWorld=normal*mat3(viewMatrix);\n  vec3 flatWorld=nonPerturbedNormal*mat3(viewMatrix);\n  float tilt=clamp(normalWorld.y-flatWorld.y,-.65,.65);\n  float skyResponse=1.+tilt*.59;\n  irradiance=PI*(energy*fill*skyResponse+vec3(.29,.208,.126)*linen*(1.-smoothstep(.18,.43,level)));'+roomLight+'\n}\n#include <lights_fragment_end>')
    .replace('#include <dithering_fragment>',`#include <dithering_fragment>
     if(mapped){
       if(technique==2)gl_FragColor.rgb=energy;

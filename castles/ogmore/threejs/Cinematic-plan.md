@@ -2,6 +2,8 @@
 
 ## Three.js production plan · 17 December 2026
 
+**South range study.** The optional [inner-ward offices](South-range.md) extend 5C++ with seven viewpoints, a north-up plan and four building states. The historical setting remains around 1280. The later date remains possible. Film production is still deferred.
+
 **Agreed direction.** Calculate indirect light offline with a path tracer. Save the results with the scene and let Three.js draw the direct sunlight, shadows, reflections and movement in real time. The primary deliverable is a photorealistic interactive scene with a gallery of starting positions. Keep the option of producing a film from that scene.
 
 Phase 5C+ is published at [8977bf2](https://github.com/smcqueen2/beyond-the-ruins/commit/8977bf232971bf5b94183df0a16406e2dc13ab05). The local 5C west wall and riverbank study is approved. [Compare the expanded scene with that study](Review.html) or [fly from the river front](Ogmore.html?fly=1#riverfront). [Production notes](Rollout.md) describe coverage, testing and limitations. [5C++ performance results](Performance.md) cover two Windows graphics adapters. Mac testing, walking and film remain outstanding.

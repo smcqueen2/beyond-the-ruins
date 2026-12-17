@@ -2,7 +2,7 @@
 
 These notes describe the model and light bake inherited by 5C++. For the interactive viewer, see [performance results](Performance.md).
 
-[Compare all 18 views](Review.html) or [fly from the river front](Ogmore.html?fly=1#riverfront).
+[South range update and current build instructions](South-range.md) · [Compare all 18 views](Review.html#riverfront) or [fly from the river front](Ogmore.html?fly=1#riverfront).
 
 The comparison preserves the approved west wall study on the left. The expanded scene is on the right. The two sides use the same camera, field of view, daylight and image size. The offline bake is new, so the lighting can change slightly even on areas that already had detailed stonework.
 

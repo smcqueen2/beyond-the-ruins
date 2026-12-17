@@ -1,110 +1,110 @@
 [
   {
     "key": "riverfront",
-    "draws": 277,
-    "triangles": 7419571,
-    "allocatedTextures": 27
+    "draws": 355,
+    "triangles": 7609063,
+    "allocatedTextures": 28
   },
   {
     "key": "turret",
-    "draws": 146,
-    "triangles": 5273208,
-    "allocatedTextures": 27
+    "draws": 198,
+    "triangles": 5399536,
+    "allocatedTextures": 28
   },
   {
     "key": "stair",
-    "draws": 141,
-    "triangles": 5209276,
-    "allocatedTextures": 27
+    "draws": 145,
+    "triangles": 5263132,
+    "allocatedTextures": 28
   },
   {
     "key": "door",
     "draws": 119,
     "triangles": 4595206,
-    "allocatedTextures": 27
+    "allocatedTextures": 28
   },
   {
     "key": "hall",
     "draws": 83,
     "triangles": 4399032,
-    "allocatedTextures": 27
+    "allocatedTextures": 28
   },
   {
     "key": "lodging",
     "draws": 88,
     "triangles": 4199986,
-    "allocatedTextures": 27
+    "allocatedTextures": 28
   },
   {
     "key": "outbuilding",
     "draws": 69,
     "triangles": 3715236,
-    "allocatedTextures": 27
+    "allocatedTextures": 28
   },
   {
     "key": "kitchen",
     "draws": 91,
     "triangles": 4644244,
-    "allocatedTextures": 27
+    "allocatedTextures": 28
   },
   {
     "key": "defences",
-    "draws": 143,
-    "triangles": 5463596,
-    "allocatedTextures": 27
+    "draws": 174,
+    "triangles": 5558920,
+    "allocatedTextures": 28
   },
   {
     "key": "curtain",
-    "draws": 64,
-    "triangles": 4007920,
-    "allocatedTextures": 27
+    "draws": 88,
+    "triangles": 4069390,
+    "allocatedTextures": 28
   },
   {
     "key": "breeze",
-    "draws": 214,
-    "triangles": 5911568,
-    "allocatedTextures": 27
+    "draws": 266,
+    "triangles": 6037896,
+    "allocatedTextures": 28
   },
   {
     "key": "shallows",
     "draws": 32,
     "triangles": 3526090,
-    "allocatedTextures": 27
+    "allocatedTextures": 28
   },
   {
     "key": "bendbank",
     "draws": 121,
     "triangles": 4512742,
-    "allocatedTextures": 27
+    "allocatedTextures": 28
   },
   {
     "key": "north",
-    "draws": 155,
-    "triangles": 5394944,
-    "allocatedTextures": 27
+    "draws": 207,
+    "triangles": 5521272,
+    "allocatedTextures": 28
   },
   {
     "key": "gate-return",
-    "draws": 154,
-    "triangles": 5413702,
-    "allocatedTextures": 27
+    "draws": 167,
+    "triangles": 5452928,
+    "allocatedTextures": 28
   },
   {
     "key": "entrance",
-    "draws": 171,
-    "triangles": 5620354,
-    "allocatedTextures": 27
+    "draws": 219,
+    "triangles": 5740686,
+    "allocatedTextures": 28
   },
   {
     "key": "aerial",
-    "draws": 218,
-    "triangles": 5912038,
-    "allocatedTextures": 27
+    "draws": 270,
+    "triangles": 6038366,
+    "allocatedTextures": 28
   },
   {
     "key": "stronghold",
-    "draws": 203,
-    "triangles": 5899552,
-    "allocatedTextures": 27
+    "draws": 255,
+    "triangles": 6025880,
+    "allocatedTextures": 28
   }
 ]

@@ -1,7 +1,7 @@
 import {panel,slit,slotted} from './courses.js'
 import {facing} from './study.js'
 import {option} from './model.js'
-import {tower,dwelling as house,crown as battlements,roof,start,curtainDetails,stockade} from './architecture.js'
+import {southRange,tower,dwelling as house,crown as battlements,roof,start,curtainDetails,stockade} from './architecture.js'
 import {prepare,entrance,bridgeDeck,curtainStrip} from './masonry.js'
 import * as T from 'three'
 import {cloth,zone,scene,Frame,axis,sides,span,pi,plan,rand,surface} from './model.js'
@@ -226,7 +226,7 @@ function bailey(){
  stall.box(oak,0,-.99,8.31,3.78,.77,.93)
  provisions(stall)
 }
-export function castle(){palette();zone('keep');tower(banner,pennant);zone('curtain');curtain();zone('gate');gate();zone('hall');bailey();yard();option();facing();zone('')}
+export function castle(){palette();zone('keep');tower(banner,pennant);zone('curtain');curtain();zone('gate');gate();zone('hall');bailey();yard();option();southRange();facing();zone('')}
 
 function yard(){
  const f=new Frame(4.48,13.52,.3)

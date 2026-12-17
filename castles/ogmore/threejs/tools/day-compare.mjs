@@ -14,7 +14,7 @@ await launch(async({page,take,get})=>{
   assert.equal(a.title,title)
   const pixels=await get()
   if(!old&&key==='turret'){
-   assert.equal(a.masonry.stones,46815)
+   assert.equal(a.masonry.stones,JSON.parse(await fs.readFile('bake/manifest.json')).zones.facing)
    assert.ok(a.shore.protected>0&&a.shore.tufts>1000&&a.shore.roots>100)
    await fs.writeFile(preview?'work/visible.json':'reports/visible.json',JSON.stringify({masonry:a.masonry,shore:a.shore},null,2))
   }

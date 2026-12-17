@@ -1,0 +1,74 @@
+{
+  "shots": [
+    {
+      "name": "offices",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "offices-plan",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "offices-plan-open",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "offices-plan-base",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "offices-plan-none",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "offices-gate",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "offices-doors",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "south-aerial",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "castle-plan",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "castle-plan-open",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "castle-plan-base",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "castle-plan-none",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "name": "offices-inside",
+      "width": 1600,
+      "height": 900
+    }
+  ],
+  "restore": true,
+  "fly": true,
+  "baked": true,
+  "fixedCameras": 7,
+  "planLink": true
+}

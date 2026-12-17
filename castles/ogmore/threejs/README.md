@@ -1,18 +1,24 @@
-# Ogmore Castle in its prime | Phase 5C++ interactive
+# Ogmore Castle in its prime | The south range
 
-On Windows with two graphics cards, double-click **Launch-Ogmore.cmd**. This opens the crossing with the performance readout in a separate Edge profile and requests the faster graphics card. Check the GPU name displayed below the frame rate. On a Mac open **Ogmore.html** and press **P**. Select **Motion** if the river is paused. Read the [performance results and quality settings](Performance.md).
+[Review the new range](Review.html) · [Explore the offices](Ogmore.html#offices) · [Find the foundations](Review.html#castle-plan-base) · [Read the evidence](South-range.md)
 
-The 5C trial and expanded stills remain the two sides of the gallery. Both 3D buttons use 5C++. **Adaptive motion** is enabled by default. **Temporal AA in travel** blends recent frames to smooth fine edges. It starts on for the older Intel single-sample path and off for hardware using four-sample anti-aliasing. Toggle it under **Details** to compare. The **TAA** indicator appears in the performance panel when it is active. Pause and stop moving to inspect the full scene.
+The offices inside the south curtain are included as a possible feature around 1280. Their date and function remain uncertain. Press **R** in 3D or use **Details → South range** to cycle through the complete building, roof off, foundations and absence. Alternative states temporarily use live lighting. Select **Castle and river** in the gallery for the wider study.
 
-[Open the comparison gallery](Review.html) / [Explore in 3D](Ogmore.html#riverfront) / [Fly over the river](Ogmore.html?fly=1#riverfront)
+This version builds on 5C++. Its earlier hardware timings are retained as background.
+
+On Windows with two graphics cards, double-click **Launch-Ogmore.cmd**. This opens the south range with the performance readout in a separate Edge profile and requests the faster graphics card. Check the GPU name displayed below the frame rate. On a Mac open **Ogmore.html** and press **P**. Select **Motion** if the river is paused. Read the [performance results and quality settings](Performance.md).
+
+The comparison gallery pairs the 5C trial with new stills from the south range edition. Both 3D buttons use the new model. **Adaptive motion** is enabled by default. **Temporal AA in travel** blends recent frames to smooth fine edges. It starts on for the older Intel single-sample path and off for hardware using four-sample anti-aliasing. Toggle it under **Details** to compare. The **TAA** indicator appears in the performance panel when it is active. Pause and stop moving to inspect the full scene.
+
+[Open the comparison gallery](Review.html#riverfront) / [Explore in 3D](Ogmore.html#riverfront) / [Fly over the river](Ogmore.html?fly=1#riverfront)
 
 Extract the ZIP first and keep the `review` directory alongside `Review.html`. The 3D viewer also works on its own. Open `Ogmore.html` in a WebGL 2 browser. Both pages run offline.
 
 ## Castle and river
 
-Start at [The river front](Review.html#riverfront) and choose **Compare**. The approved 5C trial is on the left and the expanded scene is on the right. Use the arrows or a thumbnail to move between 18 views. Inspect the curve of the [stair turret](Review.html#stair), the [gate junction](Review.html#gate-return), the [hall](Review.html#hall) and the turf above the water at the [far reed bed](Review.html#shallows).
+Start at [The river front](Review.html#riverfront) and choose **Compare**. The approved 5C trial is on the left and the current scene is on the right. Use the arrows or a thumbnail to move between 18 views. Inspect the curve of the [stair turret](Review.html#stair), the [gate junction](Review.html#gate-return), the [hall](Review.html#hall) and the turf above the water at the [far reed bed](Review.html#shallows).
 
-**Daylight** gives four conditions at six positions. Try the [south curtain in morning light](Review.html#daylight-59-1) and the [hall shutters in overcast light](Review.html#daylight-27-3). **Explore in 3D** and **Fly from here** open the expanded scene at the selected viewpoint and light. Use the browser back button to return.
+**Daylight** gives four conditions at six positions. Try the [south curtain in morning light](Review.html#daylight-59-1) and the [hall shutters in overcast light](Review.html#daylight-27-3). **Explore in 3D** and **Fly from here** open the current scene at the selected viewpoint and light. Use the browser back button to return.
 
 ## Explore the castle
 
@@ -28,7 +34,7 @@ Start at [The river front](Review.html#riverfront) and choose **Compare**. The a
 
 The free camera stays above the ground and can pass through walls and furniture. It is intended for inspecting the model from any angle. The river opens in motion unless reduced motion is requested.
 
-Use **Afternoon** to cycle the time and weather. **B · Baked** uses the shared skylight and directional bounce maps. **A · Original** uses the earlier live lighting and **C · Lifted** brightens shade. Hiding the yard furnishings, upper lodging or outer building switches to live lighting to clear their shadows. **Restore all** returns the complete scene.
+Use the lighting button (**High sun** on entry to the south range) to cycle the time and weather. **B · Baked** uses the shared skylight and directional bounce maps. **A · Original** uses the earlier live lighting and **C · Lifted** brightens shade. Hiding the yard furnishings, upper lodging or outer building switches to live lighting to clear their shadows. **Restore all** returns the complete scene.
 
 [River current](Ogmore.html#flow) · [Inside the palisade](Ogmore.html#inside) · [Chaworth banner](Ogmore.html#flags) · [Keep pass](Ogmore.html#glide) · [Gate walk](Ogmore.html#walk)
 
@@ -36,7 +42,7 @@ Use **Afternoon** to cycle the time and weather. **B · Baked** uses the shared 
 
 Run `node tools/check-snapshot.mjs` here before editing or rebuilding. The [checksums](SHA256SUMS) describe the supplied files. Rebuilding can change them.
 
-[Production notes and rebuild steps](Rollout.md) · [Project plan](Cinematic-plan.md) · [Three.js licence](THREE-LICENSE.txt)
+[South range build](South-range.md) · [Previous production notes](Rollout.md) · [Project plan](Cinematic-plan.md) · [Three.js licence](THREE-LICENSE.txt)
 
 ## What carries over
 

@@ -1,29 +1,29 @@
 {
-  "newStones": 44829,
+  "newStones": 46986,
   "westStudy": 1986,
-  "total": 46815,
+  "total": 48972,
   "openings": 50,
   "views": [
     {
       "key": "riverfront",
-      "changed": 0.1878,
+      "changed": 0.1877,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 3741516
+      "extraTriangles": 3931008
     },
     {
       "key": "turret",
       "changed": 0.256,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 2207848
+      "extraTriangles": 2334176
     },
     {
       "key": "stair",
       "changed": 0.4468,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 2153156
+      "extraTriangles": 2207012
     },
     {
       "key": "door",
@@ -41,7 +41,7 @@
     },
     {
       "key": "lodging",
-      "changed": 0.2456,
+      "changed": 0.2574,
       "nearBlack": 0,
       "nearWhite": 0,
       "extraTriangles": 1322450
@@ -55,31 +55,31 @@
     },
     {
       "key": "kitchen",
-      "changed": 0.0854,
+      "changed": 0.0853,
       "nearBlack": 0,
       "nearWhite": 0,
       "extraTriangles": 1655142
     },
     {
       "key": "defences",
-      "changed": 0.4627,
+      "changed": 0.4625,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 2388996
+      "extraTriangles": 2484320
     },
     {
       "key": "curtain",
-      "changed": 0.2799,
+      "changed": 0.4733,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 1145224
+      "extraTriangles": 1206694
     },
     {
       "key": "breeze",
       "changed": 0.1176,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 2748212
+      "extraTriangles": 2874540
     },
     {
       "key": "shallows",
@@ -90,45 +90,45 @@
     },
     {
       "key": "bendbank",
-      "changed": 0.1864,
+      "changed": 0.1865,
       "nearBlack": 0,
       "nearWhite": 0,
       "extraTriangles": 1579410
     },
     {
       "key": "north",
-      "changed": 0.1935,
+      "changed": 0.1934,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 2263068
+      "extraTriangles": 2389396
     },
     {
       "key": "gate-return",
-      "changed": 0.3753,
+      "changed": 0.3773,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 2331378
+      "extraTriangles": 2370604
     },
     {
       "key": "entrance",
-      "changed": 0.1311,
+      "changed": 0.1312,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 2553292
+      "extraTriangles": 2673624
     },
     {
       "key": "aerial",
-      "changed": 0.0236,
+      "changed": 0.0332,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 2748586
+      "extraTriangles": 2874914
     },
     {
       "key": "stronghold",
       "changed": 0.0976,
       "nearBlack": 0,
       "nearWhite": 0,
-      "extraTriangles": 2743548
+      "extraTriangles": 2869876
     }
   ]
 }

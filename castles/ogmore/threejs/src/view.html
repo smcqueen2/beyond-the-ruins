@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ogmore Castle · Phase 5C++ · Castle and river · Glamorgan, c. 1280</title>
+<title>Ogmore Castle · South range · Glamorgan, c. 1280</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#1d2423;color:#fffbf2;font:14px 'Segoe UI',sans-serif;overflow:hidden}canvas{display:block;touch-action:none}header,footer{position:fixed;left:0;right:0;display:flex;pointer-events:none;justify-content:space-between;padding:30px 3.2vw;transition:opacity .24s}
 header{top:0;background:linear-gradient(#08141989,transparent);padding-bottom:80px;align-items:start}h1{font:normal clamp(30px,3.3vw,55px)/1 Georgia,serif;letter-spacing:-.04em;margin:0 0 11px;text-shadow:0 1px 10px #16282e54}small,#count{font-size:10px;letter-spacing:.23em;font-weight:600;text-transform:uppercase}small{display:block;padding-left:3px}
@@ -48,6 +48,7 @@ nav{display:flex;justify-content:center}nav button{width:27px;height:30px}nav bu
 #layers>div{position:absolute;z-index:2;right:0;top:calc(100% + 16px);background:#101c1bf7;width:234px;padding:16px;border:1px solid #ffffff38;box-shadow:0 10px 30px #0004;border-radius:16px;max-height:64vh;overflow:auto}
 #layers strong{color:#edd09c;font:20px Georgia;display:block;margin-bottom:10px}
 #layers label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:6px 0}
+#range{min-width:0;flex:1;border:1px solid #eec7926b;padding:4px;background:#192c29;color:#f9dfb9;border-radius:5px;font-size:13px}
 #layers input{accent-color:#e7c38a}
 #layers p{font-size:12px;color:#cdd7d0;line-height:1.5}
 #layers #restore{width:auto;height:29px;color:#f1d7ab}
@@ -86,6 +87,8 @@ body.flying canvas:active{cursor:grabbing}
 <header><div><h1>Ogmore Castle</h1><small>Glamorgan &nbsp; · &nbsp; c. 1280</small></div><div class="tools">
 <select aria-label="Scene lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><details id="layers"><summary>Details</summary><div>
 <strong>Reconstruction</strong>
+<label>South range<select id="range"><option value="built">Rebuilt</option><option value="open">Roof off</option><option value="base">Foundations</option><option value="none">Absent</option></select></label>
+<p>R cycles the offices. Their date is uncertain. The roof and elevation are conjectural.</p>
 <label><input type="checkbox" checked data-part="lodging"> Timber upper floor</label>
 <label><input type="checkbox" checked data-part="house"> Outer house</label>
 <label><input type="checkbox" checked data-part="flags"> Chaworth banner</label>
@@ -105,7 +108,7 @@ body.flying canvas:active{cursor:grabbing}
 <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
 <button id="hide" aria-label="Hide or show controls" title="Hide controls (H)"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
 <footer><div><div class="switch"><button id="prev" title="Previous view" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="reset" title="Reset viewpoint"><span id="count"></span><span id="name"></span></button><button id="next" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><select id="viewpoint" aria-label="Viewpoints"></select></div>
-<aside>Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; F to fly &nbsp; · &nbsp; H to hide controls</aside></footer>
+<aside>Drag to orbit &nbsp; · &nbsp; Zoom with scroll &nbsp; · &nbsp; R for offices &nbsp; · &nbsp; F to fly &nbsp; · &nbsp; H to hide controls</aside></footer>
 <div id="pad" aria-label="Flight controls"><button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button><button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button></div>
 <section id="capture"><button id="back">Orbit</button><select id="shot" aria-label="Fixed camera"></select><select id="illum" aria-label="Lighting"></select><select aria-label="Capture lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><label><input id="raw" type="checkbox"> Ungraded</label><label><input id="clay" type="checkbox"> Grey</label><label><input id="probe" type="checkbox"> Probe</label><input id="position" aria-label="Probe path from bridge to hall" hidden value=".130435" type="range" min="0" max="1" step=".01"><input type="range" id="time" min="0" step="1" aria-label="Camera frame"><button hidden id="play">▶ Play</button><span id="tc"></span><button id="still">Save PNG</button></section>
 <div id="stats" hidden><strong></strong><div></div><small></small></div>

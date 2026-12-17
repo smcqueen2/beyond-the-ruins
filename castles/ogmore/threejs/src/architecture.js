@@ -1,3 +1,4 @@
+import {offices} from './offices.js'
 import {panel,slit,slotted,turret} from './courses.js'
 import {pi,axis,plan,sides,zone,option} from './model.js'
 import {block,rectangle,relief,ring,grain,dress,grey,rock,bed,wood,endgrain,strap,stud,damp} from './masonry.js'
@@ -11,7 +12,7 @@ export function start(palette){
 }
 // Split the wall into solid piers, lintels and curved spandrels. Recesses
 // are open from the outside to a short return inside each building.
-function opening(g,r,sill,spring,material,depth,door,shutters,scale){
+function opening(g,r,sill,spring,material,depth,door,shutters,scale,through){
  const trim=door?.235:.163
  const count=door?13:9
  const h=spring-sill
@@ -26,13 +27,18 @@ function opening(g,r,sill,spring,material,depth,door,shutters,scale){
  const back=door?.275:depth+.92
  // Dark floorboards, lime reveals, back wall and joists visible through the throat.
  if(!door){
-  g.box(endgrain,0,depth+.47,sill-.083,r*3.6,1.1,.17,.48)
-  g.box(shadow,0,back,rise-.5*(rise-sill),r*3.7,.09,rise-sill+.16)
-  g.box(dark,0,depth+.47,rise+.04,r*3.6,1.04,.11,.44)
-  g.box(endgrain,0,depth+.55,spring-.14,r*3.2,.17,.143,.56)
+  if(through){
+   // Walkable room behind the embrasure. Carry the sill through to the inside.
+   g.box(grey,0,depth-.102,sill-.065,r*2+.154,.398,.129,.81)
+  }else{
+   g.box(endgrain,0,depth+.47,sill-.083,r*3.6,1.1,.17,.48)
+   g.box(shadow,0,back,rise-.5*(rise-sill),r*3.7,.09,rise-sill+.16)
+   g.box(dark,0,depth+.47,rise+.04,r*3.6,1.04,.11,.44)
+   g.box(endgrain,0,depth+.55,spring-.14,r*3.2,.17,.143,.56)
+  }
   g.box(wood,0,.28,spring-.08,2*r,.098,.076,.82)
   for(let s of [-1,1]){
-   g.box(bed,s*(r+.42),depth+.475,(sill+rise)/2,.11,1.04,rise-sill,.38)
+   if(!through)g.box(bed,s*(r+.42),depth+.475,(sill+rise)/2,.11,1.04,rise-sill,.38)
    g.box(strap,s*r*.45,.245,sill+(h+r*.85)/2,.033,.053,h+r*.85)
   }
   if(r>.37)g.box(wood,0,.26,(sill+rise)/2,.067,.128,rise-sill,.82)
@@ -73,7 +79,7 @@ function hinge(g,x,y,z,length){
  g.box(strap,x,y,z,.046,.062,.155)
  for(let u of [.18,.76,.94])g.box(stud,x+u*length,y-.021,z,.028,.015,.026)
 }
-function wall(g,l,base,top,mat,depth,bays){
+function wall(g,l,base,top,mat,depth,bays,through=false){
  const fill=(a,b,z,h)=>{
   if(b-a>.0001&&h-z>.0001)g.box(mat,(a+b)/2,depth/2,(z+h)/2,b-a,depth,h-z)
  }
@@ -87,7 +93,7 @@ function wall(g,l,base,top,mat,depth,bays){
    left=x+r;continue
   }
   fill(x-r,x+r,z+h+r+.027,top)
-  opening(g.sub(x,0),r,z,z+h,mat,depth,kind==='door',kind==='shutters',scale)
+  opening(g.sub(x,0),r,z,z+h,mat,depth,kind==='door',kind==='shutters',scale,through)
   left=x+r
  }
  fill(left,l/2,base,top)
@@ -225,6 +231,8 @@ export function tower(banner,pennant){
  c.box(grey,0,0,24.49,.193,.19,.192)
  for(const s of [-1,1])c.face(tile,[[s*1.78,0,22.91],[0,0,24.46],[0,-1.46,24.46],[s*1.78,-1.46,22.91]])
 }
+export function southRange(){offices({stone,oak,dark,wall,quoins,course,roof})}
+
 export function dwelling(f,w,d,base,z,rise,timber=false,buildingLayer=''){
  if(!timber)f.box(stone,0,0,(base+4)/2,w,d,base-4)
  for(const [i,[g,l]] of sides(f,w,d).entries()){

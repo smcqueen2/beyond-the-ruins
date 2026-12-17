@@ -64,7 +64,8 @@ async function start(){
  const render=()=>{live.reset();renderer.info.reset();pass()}
  let movingView=false
  const pose=weather(scene,renderer,water)
- const initial=Number(new URLSearchParams(location.search).get('light'))
+ const southView=!location.hash||studies.slice(13).some(v=>'#'+v[4]===location.hash)
+ const initial=Number(new URLSearchParams(location.search).get('light')??(southView?2:0))
  lightAt([0,1,2,3].includes(initial)?initial:0);pose(0)
  const style=()=>{
   live.invalidate()
@@ -146,7 +147,7 @@ async function start(){
   document.body.dataset.view=current
  }
  const viewpoint=$('#viewpoint')
- for(let [name,start,end] of [['River and banks',23,34],['Masonry and riverbanks',42,views.length],['Life at Ogmore',36,42],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
+ for(let [name,start,end] of [['River and banks',23,34],['South range',55,views.length],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
   const group=document.createElement('optgroup')
   group.label=name
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
@@ -173,6 +174,7 @@ async function start(){
    return
   }
   if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.key.toLowerCase()==='r'&&!e.repeat){range.selectedIndex=(range.selectedIndex+1)%range.length;updateLayers()}
   if(e.key=='ArrowRight')select(current+1)
   if(e.key=='ArrowLeft')select(current-1)
   if(e.key=='h'||e.key=='H')$('#hide').click()
@@ -187,7 +189,7 @@ async function start(){
  waters.slice(0,-1).forEach((v,i)=>preview['#'+v[4]]=23+i)
  days.forEach((v,i)=>preview['#'+v[4]]=36+i)
  studies.forEach((v,i)=>preview['#'+v[4]]=42+i)
- select(preview[location.hash]??36)
+ select(preview[location.hash]??preview["#offices"])
  const readyAt=performance.now()
  draw()
  session=window.phase1=studio({renderer,camera,control,lightAt,render,water,scene,readyAt,pose,close:()=>{pose(elapsed);lightAt(0);select(current);resume()}})
@@ -212,15 +214,18 @@ async function start(){
  }
  $('#clay').onchange=e=>clay(e.target.checked)
  $('#back').addEventListener('click',()=>{if($('#clay').checked)clay(false)})
- const menu=$('#layers'),hint=$('#layerHint'),initialHint=hint.textContent
+ const range=$('#range'),menu=$('#layers'),hint=$('#layerHint'),initialHint=hint.textContent
  const items=[...menu.querySelectorAll('[data-part]')]
  const updateLayers=()=>{
   if(!session.active)resize()
   const hidden=new Set(items.filter(input=>!input.checked).map(input=>input.dataset.part))
+  if(range.value!=='built')hidden.add('rangeRoof')
+  if(['base','none'].includes(range.value))hidden.add('rangeWalls')
+  if(range.value==='none')hidden.add('rangeBase')
   for(const o of scene.children)if(o.userData.option)o.visible=!hidden.has(o.userData.option)
   style()
   washStrength.value=$('#wash').checked?1:0
-  const variant=hidden.has('lodging')||hidden.has('house')||hidden.has('yard')
+  const variant=hidden.has('rangeRoof')||hidden.has('lodging')||hidden.has('house')||hidden.has('yard')
   setVariant(variant)
   hint.textContent=variant?'Using live lighting to clear shadows from hidden structures. Restore all to use the baked light.':initialHint
   renderer.shadowMap.needsUpdate=true
@@ -229,7 +234,9 @@ async function start(){
   refresh()
  }
  menu.onchange=updateLayers
- $('#restore').onclick=()=>{for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
+ const state=new URLSearchParams(location.search).get('range')
+ if(['open','base','none'].includes(state)){range.value=state;updateLayers()}
+ $('#restore').onclick=()=>{range.value='built';for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
  window.lab={choose,ball,clay,current:giMode,fallback}
@@ -243,7 +250,7 @@ async function start(){
  days.forEach((v,i)=>detail['#fixed-'+v[4]]=47+i)
  studies.forEach((v,i)=>detail['#fixed-'+v[4]]=53+i)
  if(detail[location.hash])session.take(detail[location.hash])
- if(['','#breeze','#edge','#waterline','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+ if(['','#offices','#offices-gate','#offices-doors','#south-aerial','#breeze','#edge','#waterline','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
  if(location.hash==='#gate')session.take()
  if(location.hash==='#threshold')session.take(7)
  if(!session.active&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()

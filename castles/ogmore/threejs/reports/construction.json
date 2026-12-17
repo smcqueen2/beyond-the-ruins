@@ -95,6 +95,18 @@
     "chimney": {
       "panels": 4,
       "blocks": 299
+    },
+    "Offices footing": {
+      "panels": 4,
+      "blocks": 401
+    },
+    "Offices walls": {
+      "panels": 4,
+      "blocks": 1701
+    },
+    "Offices return": {
+      "panels": 2,
+      "blocks": 55
     }
   },
   "apertures": [
