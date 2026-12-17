@@ -6,12 +6,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
-import { bannerFrames, bannerStart, cut, dissolve, filmCamera, filmFrames, fps } from './film-camera.mjs';
+import { cut, filmCamera, filmFrames, fps } from './film-camera.mjs';
+import { bannerCamera, bannerFrames, dissolve, flyoverEnd, walkEnd } from './banner-camera.mjs';
 
 const viewer = fileURLToPath(new URL('../', import.meta.url));
 const output = fileURLToPath(new URL('../../../../_build/ogmore-hero/', import.meta.url));
 const ffmpeg = process.env.FFMPEG || 'ffmpeg';
 const preview = process.argv.includes('--preview');
+const bannerOnly = process.argv.includes('--banner');
 const size = preview ? [960, 480] : [1920, 960];
 const daylight = [0, 1, 2];
 const filmLight = 0; // Afternoon
@@ -48,7 +50,7 @@ ${anchor}`);
 
 const frameFile = frame => `${String(frame).padStart(4, '0')}.png`;
 
-async function renderFrames(url, directory, frames, light) {
+async function renderFrames(url, directory, frames, light, cameraAt) {
   await mkdir(directory, { recursive: true });
   const args = ['--enable-gpu'];
   if (process.platform === 'darwin') args.push('--use-angle=metal');
@@ -70,11 +72,11 @@ async function renderFrames(url, directory, frames, light) {
     assert.ok(!setup.fallback && setup.light === 1, 'Baked lighting was unavailable');
     console.log(`Capturing light ${light} on ${setup.gpu}`);
     let minimum = { clearance: Infinity, frame: -1 };
-    for (const frame of frames) {
-      const [png, clearance] = await page.evaluate(([pose, seconds]) => window.filmFrame(pose, seconds), [filmCamera(frame), frame / fps]);
+    for (const [index, frame] of frames.entries()) {
+      const [png, clearance] = await page.evaluate(([pose, seconds]) => window.filmFrame(pose, seconds), cameraAt(frame));
       await writeFile(join(directory, frameFile(frame)), Buffer.from(png, 'base64'));
       if (clearance < minimum.clearance) minimum = { clearance, frame };
-      if (!preview && frame % (4 * fps) === 0) console.log(`Captured ${frame + 1}/${filmFrames}`);
+      if (!preview && index % (4 * fps) === 0) console.log(`Captured ${index + 1}/${frames.length}`);
     }
     assert.deepEqual(errors, []);
     assert.ok(minimum.clearance > 0.15, `Camera too close to the ground: ${JSON.stringify(minimum)}`);
@@ -88,20 +90,32 @@ const encode = args => execFileSync(ffmpeg, ['-v', 'error', '-xerror', '-nostdin
 const frameInput = (directory, start = 0) => ['-framerate', String(fps), '-start_number', String(start), '-i', join(directory, '%04d.png')];
 const webColor = 'format=yuv420p,setparams=color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709';
 const h264 = ['-c:v', 'libx264', '-preset', 'slow', '-movflags', '+faststart'];
+const sequence = count => Array.from({ length: count }, (_, frame) => frame);
+const originalCamera = frame => [filmCamera(frame), frame / fps];
 
 if (!preview) execFileSync(ffmpeg, ['-version'], { stdio: 'ignore' });
 await mkdir(output, { recursive: true });
 const url = await captureViewer();
 if (preview) {
-  const frames = [0, 72, 120, bannerStart, 276, 348, 420, 492, cut, 624, 660, 684, 756, 840, 959];
-  for (const light of daylight) await renderFrames(url, join(output, `preview-${light}`), frames, light);
+  if (bannerOnly) {
+    const frames = [0, flyoverEnd - 1, ...[0, 48, 108, 168, 204, 228, 264, 287].map(frame => frame + flyoverEnd),
+      ...[0, 60, 120, 180, 191].map(frame => frame + walkEnd)];
+    await renderFrames(url, join(output, 'banner-preview'), frames, filmLight, bannerCamera);
+  } else {
+    const frames = [0, 72, 120, 204, 276, 348, 420, 492, cut, 624, 660, 684, 756, 840, 959];
+    for (const light of daylight) await renderFrames(url, join(output, `preview-${light}`), frames, light, originalCamera);
+  }
 } else {
-  const frames = join(output, 'frames');
-  await renderFrames(url, frames, Array.from({ length: filmFrames }, (_, frame) => frame), filmLight);
-  encode([...frameInput(frames), '-frames:v', String(filmFrames),
-    '-vf', `scale=out_color_matrix=bt709:flags=lanczos,${webColor}`,
-    ...h264, '-crf', '21', '-maxrate', '7M', '-bufsize', '10M', join(output, 'into-the-ward-threejs.mp4')]);
+  if (!bannerOnly) {
+    const frames = join(output, 'frames');
+    await renderFrames(url, frames, sequence(filmFrames), filmLight, originalCamera);
+    encode([...frameInput(frames), '-frames:v', String(filmFrames),
+      '-vf', `scale=out_color_matrix=bt709:flags=lanczos,${webColor}`,
+      ...h264, '-crf', '21', '-maxrate', '7M', '-bufsize', '10M', join(output, 'into-the-ward-threejs.mp4')]);
+  }
 
+  const frames = join(output, 'banner-frames');
+  await renderFrames(url, frames, sequence(bannerFrames + dissolve), filmLight, bannerCamera);
   // Fade into the second before the opening frame. Include both endpoints,
   // so the final frame is entirely from the lead-in to the next iteration.
   const transitionStart = (bannerFrames - dissolve) / fps;
@@ -109,8 +123,8 @@ if (preview) {
   const filter = `[0:v]format=gbrp[shot];[1:v]format=gbrp[lead];` +
     `[shot][lead]xfade=transition=fade:duration=${transitionDuration}:offset=${transitionStart},` +
     `scale=1280:640:out_color_matrix=bt709:flags=lanczos,${webColor}`;
-  encode([...frameInput(frames, bannerStart), ...frameInput(frames, bannerStart - dissolve),
+  encode([...frameInput(frames), ...frameInput(frames, bannerFrames),
     '-filter_complex_threads', '2', '-filter_complex', filter, '-frames:v', String(bannerFrames),
-    ...h264, '-crf', '20', '-maxrate', '1900k', '-bufsize', '2500k', join(output, 'ogmore-hero-three.mp4')]);
-  await sharp(join(frames, frameFile(bannerStart))).resize(1280, 640).webp({ quality: 85 }).toFile(join(output, 'ogmore-poster-three.webp'));
+    ...h264, '-crf', '20', '-maxrate', '1550k', '-bufsize', '2500k', join(output, 'ogmore-hero-tour.mp4')]);
+  await sharp(join(frames, frameFile(0))).resize(1280, 640).webp({ quality: 85 }).toFile(join(output, 'ogmore-poster-tour.webp'));
 }

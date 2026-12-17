@@ -3,9 +3,6 @@ import { readFile } from 'node:fs/promises';
 export const fps = 24;
 export const cut = 22 * fps;
 export const filmFrames = 40 * fps;
-export const bannerStart = 204;
-export const bannerFrames = 13 * fps;
-export const dissolve = fps;
 
 async function readRoute(file, initialSpeed) {
   const source = await readFile(new URL(`../../source/${file}`, import.meta.url), 'utf8');
@@ -17,7 +14,7 @@ async function readRoute(file, initialSpeed) {
 
 // Reproduce the clamped cubic that Blender's free Bezier handles describe.
 // Solve for the first derivative at each keyframe in each camera channel.
-function spline(rows, initialSpeed) {
+export function spline(rows, initialSpeed, finalSpeed = 0.2) {
   const times = rows.map(([time]) => time);
   const values = rows.map(([, ...channels]) => channels);
   const intervals = times.slice(1).map((time, i) => time - times[i]);
@@ -32,7 +29,7 @@ function spline(rows, initialSpeed) {
       upper[i] = previous / pivot;
       rhs[i] = (3 * (next * slopes[i - 1] + previous * slopes[i]) - next * rhs[i - 1]) / pivot;
     }
-    rhs[last] = slopes[last - 1] * 0.2;
+    rhs[last] = slopes[last - 1] * finalSpeed;
     for (let i = last - 1; i >= 0; i--) rhs[i] -= upper[i] * rhs[i + 1];
     return rhs;
   });
