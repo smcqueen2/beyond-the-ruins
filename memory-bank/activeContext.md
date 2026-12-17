@@ -2,7 +2,7 @@
 
 ## Coity Castle · 2026-12-17
 
-The c.1500 second pass is in `castles/coity/threejs/Coity.html`. It uses reproduced RCAHMW survey drawings and photographs of surviving fabric to refine the keep and vaults, the four gatehouses and the chapel. The viewer can highlight inferred geometry and compare the chapel roofs. Original survey controls, medieval threshold levels and phasing of lost upper fabric remain open. See `castles/coity/evidence/README.md`.
+The local c.1500 third pass is in `castles/coity/threejs/Coity.html`. It adds facing courses, slate laps, plain and chamfered vault ribs, and inferred timber fittings to the measured second-pass envelopes. The viewer can compare lighting, highlight inferred geometry and switch chapel roofs. The live site was verified at the second pass after GitHub Pages run 50102057677 on 2026-12-17. Original survey controls, medieval threshold levels and phasing of lost upper fabric remain open. See `castles/coity/evidence/README.md`.
 
 ## Newcastle Castle · 2026-12-17
 

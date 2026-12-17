@@ -9,9 +9,11 @@ const views = {
   west: { eye: [-54, 6.4, 3.5], target: [-31, 6.2, 4.7], ground: true, note: "The late medieval west gate opens into the outer ward." },
   middle: { eye: [1.9, 1.2, 4.6], target: [24.4, 2.0, 7.85], ground: true, note: "The measured passage runs north of the guardroom and meets the keep at an angle. The upper gatehouse is inferred." },
   keep: { eye: [4.9, 21.0, 13.1], target: [29.5, 6.3, 8.0], note: "The measured keep has thick battered walls and a projecting annexe. Its lost pre-Tudor skyline remains an interpretation." },
-  vault: { eye: [26.87, 2.63, 1.60], target: [27.32, 7.16, 1.22], vault: true, note: "Two octagonal piers and surviving rib springers constrain the stacked vaults. The completed ribs and infill are inferred." },
+  vault: { eye: [26.77, 2.27, 1.70], target: [27.22, 7.16, 1.30], vault: 0, note: "Surviving piers and springers guide the vault. Individual rib stones give the undercroft its heavy, plain section." },
+  "upper-vault": { eye: [26.77, 2.27, 1.76], target: [27.22, 7.16, 1.43], vault: 1, note: "The vault above the undercroft has narrower ribs with chamfered edges. The complete rib layout is inferred from the survey and springers." },
   inner: { eye: [36.4, 1.1, 19.3], target: [42, -25, 6.2], note: "The hall, kitchen, chapel and garderobe occupy the south side of the inner ward." },
   northeast: { eye: [80, 15.5, 9.8], target: [61, 1.8, 8.0], note: "The two-centred arch, square recess, paired lights and corbels follow the surviving north-east gate. The crown and crossing are inferred." },
+  portal: { eye: [70.8, 9.8, 5.1], target: [63.7, 4.0, 4.95], note: "Grey and reddish sandstone courses frame the north-east gate. The raised portcullis illustrates the fittings indicated in the measured passage." },
   south: { eye: [12.5, -42.2, 10.6], target: [6.5, -15.8, 6.6], note: "The south gate passage is off centre in the former tower. The illustrated upper chamber and roof follow a published reconstruction." },
   chapel: { eye: [73.0, -31.0, 14.3], target: [56.1, -20.9, 8.30], note: "Two gable lines survive at the chapel’s east end. Compare the earlier and later lines with the chapel roof selector." },
 };
@@ -22,6 +24,7 @@ const picker = document.querySelector("#view");
 const roofs = document.querySelector("#roofs");
 const highlight = document.querySelector("#highlight");
 const chapelRoof = document.querySelector("#chapel-roof");
+const illumination = document.querySelector("#light");
 const confidenceKey = document.querySelector("#confidence-key");
 const tour = document.querySelector("#tour");
 const note = document.querySelector("#view-note");
@@ -60,9 +63,9 @@ async function start() {
   scene.backgroundRotation.y = 1.4;
   scene.backgroundIntensity = .84;
   scene.fog = new THREE.FogExp2(0xaab6ad, .00245);
-  scene.add(new THREE.HemisphereLight(0xe3eefa, 0xc9c3aa, 1.82));
-  const sun = new THREE.DirectionalLight(0xffedcf, 2.36);
-  sun.position.set(-60, 76, 45);
+  const skyLight = new THREE.HemisphereLight(0xe3eefa, 0xc9c3aa, 1.82);
+  scene.add(skyLight);
+  const sun = new THREE.DirectionalLight();
   sun.target.position.set(15, 0, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -73,16 +76,22 @@ async function start() {
 
   const material = (colour, extra = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: .90, ...extra });
   const stone = material(0xd2ccbf, { map: maps.stone, normalMap: maps.stoneNormal, normalScale: new THREE.Vector2(.65,.65) });
+  const facing = material(0xb0a28e, { map: maps.grain, bumpMap: maps.grain, bumpScale: .030, vertexColors: true });
   const vault = stone.clone();
   vault.setValues({ side: THREE.DoubleSide, color: 0xbdb29e });
   const layers = castle({
     stone,
+    facing,
     vault,
     dressed: material(0x8c8474, { normalMap: maps.stoneNormal, normalScale: new THREE.Vector2(.22,.22) }),
+    ribs: [0x9d917f, 0xa59885, 0x948a7a, 0x9c9384].map(colour =>
+      material(colour, { map: maps.grain, bumpMap: maps.grain, bumpScale: .027 })),
     trim: material(0xd2c3aa, { map: maps.stone }),
     slate: material(0x929590, { map: maps.slate }),
-    ridge: material(0x746758),
+    slateFace: material(0xe5e5dd, { map: maps.grain, bumpMap: maps.grain, bumpScale: .019, vertexColors: true }),
+    ridge: material(0x77746a, { map: maps.grain }),
     wood: material(0x9e7c55, { map: maps.wood }),
+    iron: material(0x443c33, { metalness: .43, roughness: .64 }),
     recess: material(0x211d18),
   });
   scene.add(landscape(maps.grass), ...layers.values());
@@ -130,13 +139,15 @@ async function start() {
     const view = views[id];
     picker.value = id;
     note.textContent = view.note;
-    vaultLight.visible = Boolean(view.vault);
+    const vaultLevel = plan.buildings.keep.vaults[view.vault]?.[0];
+    vaultLight.visible = vaultLevel !== undefined;
     camera.position.copy(vector(view.eye));
     if (view.ground) camera.position.y += groundHeight(view.eye[0], view.eye[1]);
     controls.target.copy(vector(view.target));
-    if (view.vault) {
-      camera.position.y += keepFloor;
-      controls.target.y += keepFloor;
+    if (vaultLight.visible) {
+      camera.position.y += keepFloor + vaultLevel;
+      controls.target.y += keepFloor + vaultLevel;
+      vaultLight.position.y = keepFloor + vaultLevel + 1.88;
     }
     // Back the overview away a little so the whole enclosure fits on a narrow screen.
     if (id === "overview" && camera.aspect < 1.58) {
@@ -233,13 +244,31 @@ async function start() {
     renderer.shadowMap.needsUpdate = true;
     render();
   }
+  const lightPresets = {
+    daylight: { position: [-60,76,45], sun: 2.20, ambient: 1.88, colour: 0xffefda, sky: .87 },
+    raking: { position: [-20,34,-118], sun: 2.58, ambient: 1.58, colour: 0xffe3bf, sky: .82 },
+    diffuse: { position: [-60,76,45], sun: .28, ambient: 2.67, colour: 0xebf0ff, sky: .82 },
+  };
+  function updateLighting() {
+    const { position, sun: direct, ambient, colour, sky } = lightPresets[illumination.value];
+    sun.position.set(...position);
+    sun.intensity = direct;
+    sun.color.setHex(colour);
+    sun.castShadow = illumination.value !== "diffuse";
+    skyLight.intensity = ambient;
+    scene.backgroundIntensity = sky;
+    renderer.shadowMap.needsUpdate = true;
+    render();
+  }
   for (const control of [roofs, chapelRoof, highlight]) control.addEventListener("change", updateEvidence);
+  illumination.addEventListener("change", updateLighting);
   tour.addEventListener("click", playTour);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && running) playTour();
   });
 
   resize();
+  updateLighting();
   updateEvidence();
   select(viewFromHash(), false);
   document.querySelector("fieldset").disabled = false;

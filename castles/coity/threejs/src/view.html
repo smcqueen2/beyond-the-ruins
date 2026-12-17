@@ -63,7 +63,7 @@
         <a class="back" href="../../../ruin.html?castle=coity">← Beyond the Ruins</a>
         <h1>Coity Castle</h1>
       </div>
-      <p class="period">Around 1500 · Second reconstruction pass</p>
+      <p class="period">Around 1500 · Third reconstruction pass</p>
     </header>
     <section class="viewer" aria-label="Interactive castle reconstruction">
       <div class="stage">
@@ -80,13 +80,22 @@
             <option value="middle">Middle gate and keep</option>
             <option value="keep">Keep and annexe</option>
             <option value="vault">Keep undercroft</option>
+            <option value="upper-vault">Upper keep vault</option>
             <option value="inner">Inner ward</option>
             <option value="northeast">North-east gate</option>
+            <option value="portal">North-east gate close-up</option>
             <option value="south">South gate</option>
             <option value="chapel">Chapel gable</option>
           </select>
         </label>
         <button id="tour" type="button">Play west approach</button>
+        <label class="label">Light
+          <select id="light">
+            <option value="daylight">Daylight</option>
+            <option value="raking">Raking sun</option>
+            <option value="diffuse">Diffuse light</option>
+          </select>
+        </label>
         <label class="roofs"><input id="roofs" type="checkbox" checked>Show inferred roofs</label>
         <label class="label">Chapel roof
           <select id="chapel-roof">
@@ -102,7 +111,7 @@
       <p id="view-note" aria-live="polite"></p>
       <details>
         <summary>What the model shows</summary>
-        <p>Published Royal Commission plans and sections guide the keep, gatehouses and chapel. Surviving openings and masonry constrain parts of the model. Lost upper masonry, vault completions, roofs and crossings are interpretations. The terrain uses modern Welsh Government LiDAR.</p>
+        <p>Published Royal Commission drawings guide the keep, gatehouses and chapel. The colour and laying of individual stones are representative. Lost upper masonry, vault completions, gate fittings, roofs and crossings are interpretations. The terrain uses modern Welsh Government LiDAR.</p>
         <p><a href="../../../ruin.html?castle=coity#historical-confidence">Read the historical confidence notes</a></p>
       </details>
       <p id="confidence-key" hidden><span class="swatch" aria-hidden="true"></span>Ochre marks inferred details in the refined buildings. Other parts of the scene also contain working interpretations.</p>

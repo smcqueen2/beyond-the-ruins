@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { slateCover } from "./slate.js";
 
 const point = (x, y) => new THREE.Vector2(x, y);
 
@@ -33,6 +34,7 @@ export function section(group, material, outline, depth, x = 0, y = 0, z = 0, ya
   mesh.position.set(x, y, z);
   mesh.rotation.y = yaw;
   group.add(mesh);
+  return mesh;
 }
 
 export function drum(group, material, r, height, x, y, z, scale = 1, sides = 24) {
@@ -80,17 +82,25 @@ export function archRing(group, m, width, spring, rise, face, pointed) {
 
 export function roof(frame, m, w, d, level, rise, gable = true) {
   const eaves = .24;
-  const slope = Math.hypot(d / 2 + eaves, rise);
-  const pitch = Math.atan2(rise, d / 2 + eaves);
+  const run = d / 2 + eaves;
+  const slope = Math.hypot(run, rise);
+  const pitch = Math.atan2(rise, run);
   for (const side of [-1, 1]) {
-    const geometry = new THREE.BoxGeometry(w + eaves * 2, .15, slope);
-    metreUV(geometry, [[slope,.15],[slope,.15],[w,slope],[w,slope],[w,.15],[w,.15]]);
+    const geometry = new THREE.BoxGeometry(w + eaves * 2, .085, slope);
+    metreUV(geometry, [[slope,.085],[slope,.085],[w,slope],[w,slope],[w,.085],[w,.085]]);
     const mesh = new THREE.Mesh(geometry, m.slate);
     mesh.rotation.x = side * pitch;
-    mesh.position.set(0, level + rise/2, side * (d/2 + eaves)/2);
+    mesh.position.set(0, level + rise / 2 - .04, side * run / 2);
     frame.add(mesh);
     if (gable) section(frame, m.stone, [[-d/2,0],[d/2,0],[0,rise-.04]], .24,
       side * w/2 - .12, level, 0, Math.PI / 2);
   }
-  block(frame, m.ridge, w + eaves * 2, .15, .19, 0, level + rise, 0);
+  const span = w + eaves * 2;
+  slateCover(frame, m.slateFace, span, run, level, rise);
+  const caps = Math.ceil(span / .46);
+  const length = span / caps;
+  const profile = [[-.20,-.049],[-.13,.048],[0,.104],[.13,.048],[.20,-.049],[0,.006]];
+  for (let i = 0; i < caps; i++) {
+    section(frame, m.ridge, profile, length - .014, i * length - span / 2 + .007, level + rise + .065, 0, Math.PI / 2);
+  }
 }

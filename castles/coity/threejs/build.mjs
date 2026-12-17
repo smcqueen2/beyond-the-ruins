@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import sharp from "sharp";
 
@@ -7,6 +8,7 @@ const ogmore = file => here("../../ogmore/threejs/assets/" + file);
 const textures = {
   stone: ["old_stone_wall-Diffuse.jpg", 1024],
   stoneNormal: ["old_stone_wall-nor_gl.jpg", 1024],
+  grain: ["white_plaster_rough_01-Diffuse.jpg", 512],
   slate: ["roof_slates_03-Diffuse.jpg", 768],
   wood: ["medieval_wood-Diffuse.jpg", 512],
   grass: ["leafy_grass-Diffuse.jpg", 768],
@@ -14,13 +16,15 @@ const textures = {
 };
 
 const maps = Object.fromEntries(await Promise.all(Object.entries(textures).map(async ([id, [file, width]]) => {
-  const resized = await sharp(await readFile(ogmore(file))).resize({ width, withoutEnlargement: true })
-    .jpeg({ quality: 83 }).toBuffer();
+  const image = sharp(await readFile(ogmore(file))).resize({ width, withoutEnlargement: true });
+  if (id === "grain") image.greyscale().linear(.35, 158);
+  const resized = await image.jpeg({ quality: 83 }).toBuffer();
   return [id, "data:image/jpeg;base64," + resized.toString("base64")];
 })));
 const land = (await readFile(here("assets/ground.bin"))).toString("base64");
 const result = await build({
   entryPoints: [here("src/app.js").pathname],
+  nodePaths: [fileURLToPath(here("node_modules/"))],
   bundle: true,
   minify: true,
   write: false,

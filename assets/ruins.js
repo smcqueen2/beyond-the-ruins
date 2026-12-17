@@ -103,6 +103,12 @@ const catalogue = {
           sources: [coitySurvey, coityListing],
         },
         {
+          feature: "Sandstone facing and gate fittings",
+          level: "inferred",
+          basis: "The rubble sandstone and cut dressings are recorded in surviving fabric. Individual courses and colours are representative. The measured passages guide the placement of reconstructed timber grilles and doors, with their form and ironwork highlighted as inferred.",
+          sources: [coitySurvey, coityListing],
+        },
+        {
           feature: "Lost vaults, upper walls, roofs and crossings around 1500",
           level: "inferred",
           basis: "The model completes the keep vaults and estimates the lost storey heights, roof pitches, parapets and bridge fittings. The later chapel gable is the default. The viewer can highlight inferred details, hide the roofs or compare the earlier chapel roof profile.",

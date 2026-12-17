@@ -142,7 +142,9 @@ function batch(group) {
   const byMaterial = new Map();
   group.traverse(object => {
     if (!object.isMesh) return;
-    const geometry = object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone();
+    // Facing and slate courses share an indexed layout within each of their materials.
+    const indexed = object.material.vertexColors;
+    const geometry = !indexed && object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone();
     geometry.applyMatrix4(object.matrixWorld);
     if (!byMaterial.has(object.material)) byMaterial.set(object.material, []);
     byMaterial.get(object.material).push(geometry);
@@ -181,10 +183,11 @@ export function castle(m) {
 
   gateMasonry(feature("C04", "Middle gate and guardroom"),
     feature("C04-rebuilt", "Middle gate lost upper fabric and vault", inferred),
-    feature("C04-roof", "Middle gate roof", roofLayer), m, "middle");
+    feature("C04-roof", "Middle gate roof", roofLayer), m, "middle",
+    feature("C04-fittings", "Interpreted middle gate timber and ironwork", inferred));
   const northFloor = gateMasonry(feature("C05", "North-east gate masonry and entrance"),
     feature("C05-rebuilt", "North-east gate parapet and completed dressings", inferred),
-    null, m, "northeast");
+    null, m, "northeast", feature("C05-fittings", "Interpreted north-east portcullis", inferred));
   bridge(feature("C05-crossing", "Interpreted north-east timber crossing", inferred), m, "northeast", northFloor, 7.65, true);
 
   const range = feature("C06", "Hall, services, chapel and garderobe");

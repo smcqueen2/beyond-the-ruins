@@ -1,8 +1,21 @@
 # Coity Castle · evidence and modelling constraints
 
-Desk study and second reconstruction pass completed **2026-12-17**. The pack covers the late medieval exterior, wards, ground relationships and keep vaults. The [site relationships schematic](site-relationships.svg) and [keep volume schematic](keep-volume.svg) show the starting assumptions for the first pass.
+Desk study and third reconstruction pass completed **2026-12-17**. The pack covers the late medieval exterior, wards, ground relationships and keep vaults. The [site relationships schematic](site-relationships.svg) and [keep volume schematic](keep-volume.svg) show the starting assumptions for the first pass.
 
 AI assistance was used to find and summarise sources, cross-check measurements and draft the original schematics. The records linked below are the evidence for the claims. No site survey or new field measurements were made for this pack.
+
+## Third 3D pass · 2026-12-17
+
+The [viewer](../threejs/Coity.html) adds close-range detail to the measured envelopes from the second pass. The finishes use original procedural geometry and the existing CC0 material maps. AI assistance was used to compare the photographs, write the mesh code and review the rendered result.
+
+| Feature | Evidence and depiction |
+| --- | --- |
+| **C02, C04–C06, C08 · Masonry finishes** | Cadw identifies rubble sandstone and ashlar dressings. Photographs of the church-facing gate show finer reddish courses among grey and brown rubble, with cut stone at the jambs and corners. Individual faces and joints now have relief on the key façades. The exact courses, stone colours and mortar are representative finish choices. [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254) · [Church-facing gate photograph](https://medievalheritage.eu/wp-content/uploads/2018/04/Coity-41.jpg) |
+| **C02 · Stacked keep vaults** | Cadw distinguishes plain, heavy undercroft ribs from chamfered ribs on the floor above. The model builds both profiles out of individual arch stones. The completed rib runs, their individual joints and the infill remain inferred around the surviving piers and springers. [Keep sections](https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-plan-06.jpg) · [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254) |
+| **C04–C05 · Gate fittings** | The measured passages and their published interpretation inform the positions of the portcullises. The model shows raised timber grilles and a pair of open plank leaves in the middle gate. Their assembly, ironwork and open position are conjectural and appear in ochre under **Highlight inferred details**. [Middle gate plan](https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-plan-04.jpg) · [North-east gate sections](https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-plan-22.jpg) · [Architectural account](https://medievalheritage.eu/en/main-page/heritage/wales/coity-castle/) |
+| **C03, C07, C08 · Roofing** | Overlapping slate courses and separate ridge caps refine the existing pitched profiles, including both chapel options. The chapel gable lines constrain the comparison. Slate dimensions, laying pattern, exact roof material and ridge treatment are representative throughout. Roofs remain both switchable and marked as inferred. [Cadw listing and gable evidence](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254) |
+
+Use **North-east gate close-up** and **Raking sun** to inspect the stone relief and opening. **Diffuse light** makes the differences in the material easier to inspect without strong cast shadows.
 
 ## Second 3D pass · 2026-12-17
 
