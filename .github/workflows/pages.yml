@@ -34,5 +34,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _build/pages
+      # A completed upload can take time to appear in the deploy action's artifact listing.
+      # https://github.com/actions/deploy-pages/issues/451
+      - name: Allow Pages artifact registration
+        run: sleep 60
       - uses: actions/deploy-pages@v4
         id: deployment
