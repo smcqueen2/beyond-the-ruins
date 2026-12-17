@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700" role="img" aria-labelledby="title description">
+  <title id="title">Newcastle Castle, Bridgend — south gateway features</title>
+  <desc id="description">An unmeasured diagram looking north from the south approach. The outer semicircular arch frames the tympanum and recessed segmental doorway. Labels identify the attached shafts, carved capitals and decorative panels and pellets. The west side of the gateway adjoins the south tower.</desc>
+  <defs>
+    <style>
+      text { fill: #20352e; font-family: system-ui, sans-serif; }
+      .title { font-family: Georgia, serif; font-size: 36px; }
+      .heading { font-size: 18px; font-weight: 650; }
+      .item { font-size: 16px; font-weight: 650; }
+      .note { fill: #465850; font-size: 14px; }
+      .meta { fill: #465850; font-size: 15px; }
+      .fabric { stroke: #316348; stroke-width: 3; fill: none; }
+      .carving { stroke: #6a5435; stroke-width: 1.4; fill: #e8d9bd; }
+      .leader { stroke: #465850; stroke-width: 1.5; fill: none; }
+      .number { fill: #fdfbf4; stroke: #20352e; stroke-width: 1.5; }
+      .num-text { font-size: 13px; font-weight: 750; text-anchor: middle; dominant-baseline: central; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="700" fill="#f8f5ed"/>
+  <text x="30" y="46" class="title">Newcastle Castle, Bridgend</text>
+  <text x="31" y="76" class="meta">South gateway · exterior elevation viewed from the south, facing north</text>
+  <text x="1090" y="74" class="item" text-anchor="end">SCHEMATIC · NOT TO SCALE</text>
+  <rect x="26" y="100" width="650" height="546" rx="12" fill="#fdfbf4" stroke="#cbd5ca"/>
+  <rect x="694" y="100" width="400" height="546" rx="12" fill="#fdfbf4" stroke="#cbd5ca"/>
+
+  <text x="48" y="133" class="note">W · South tower side</text>
+  <text x="654" y="133" class="note" text-anchor="end">E · Curtain side</text>
+  <path d="M115 548 H587" stroke="#465850" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="350" y="578" class="note" text-anchor="middle">Threshold datum to be surveyed</text>
+
+  <!-- Profiles are feature symbols. No masonry or carving dimensions are implied. -->
+  <path d="M216 544 V340 A134 134 0 0 1 484 340 V544 Z" fill="#f0e5ca" stroke="#316348" stroke-width="3"/>
+  <path class="fabric" d="M226 343 A124 124 0 0 1 474 343"/>
+  <path d="M273 545 V374 A116 116 0 0 1 427 374 V545 Z" fill="#3a4a43" stroke="#6a5435" stroke-width="2"/>
+  <path class="fabric" d="M260 545 V370 A130 130 0 0 1 440 370 V545"/>
+  <path d="M216 544 V352 H226 V544 Z M474 544 V352 H484 V544 Z" fill="#d6c19a" stroke="#6a5435" stroke-width="1.5"/>
+  <path d="M210 340 H233 L229 353 H214 Z M467 340 H490 L486 353 H471 Z" fill="#d6c19a" stroke="#6a5435" stroke-width="1.5"/>
+  <path class="carving" d="M260 390 H273 V408 H260 Z M260 433 H273 V451 H260 Z M260 476 H273 V494 H260 Z"/>
+  <path class="carving" d="M427 390 H440 V408 H427 Z M427 433 H440 V451 H427 Z M427 476 H440 V494 H427 Z"/>
+  <g fill="#6a5435">
+    <circle cx="266.5" cy="419" r="2.4"/><circle cx="266.5" cy="425" r="2.4"/>
+    <circle cx="266.5" cy="462" r="2.4"/><circle cx="266.5" cy="468" r="2.4"/>
+    <circle cx="433.5" cy="419" r="2.4"/><circle cx="433.5" cy="425" r="2.4"/>
+    <circle cx="433.5" cy="462" r="2.4"/><circle cx="433.5" cy="468" r="2.4"/>
+  </g>
+  <path class="leader" d="M350 169 V203 M528 299 L425 320 L402 349 M126 383 L209 349 M542 451 L449 451 M160 248 L334 273"/>
+  <g><circle class="number" cx="350" cy="159" r="13"/><text class="num-text" x="350" y="159">1</text></g>
+  <g><circle class="number" cx="541" cy="294" r="13"/><text class="num-text" x="541" y="294">2</text></g>
+  <g><circle class="number" cx="114" cy="387" r="13"/><text class="num-text" x="114" y="387">3</text></g>
+  <g><circle class="number" cx="555" cy="451" r="13"/><text class="num-text" x="555" y="451">4</text></g>
+  <g><circle class="number" cx="147" cy="246" r="13"/><text class="num-text" x="147" y="246">5</text></g>
+
+  <text x="722" y="137" class="heading">Features to locate in the survey</text>
+  <text x="722" y="175" class="item">1  Outer semicircular arch</text>
+  <text x="722" y="198" class="note">Capture roll moulding and the springing points.</text>
+  <text x="722" y="237" class="item">2  Recessed segmental head</text>
+  <text x="722" y="260" class="note">Measure rise, clear span and depth into passage.</text>
+  <text x="722" y="299" class="item">3  Capitals and attached shafts</text>
+  <text x="722" y="322" class="note">Capture shaft profile and surviving capital carving.</text>
+  <text x="722" y="361" class="item">4  Panels and pellet ornament</text>
+  <text x="722" y="384" class="note">Symbols illustrate treatment. Survey the actual</text>
+  <text x="722" y="405" class="note">pattern, count and spacing around jambs and head.</text>
+  <text x="722" y="444" class="item">5  Blind tympanum</text>
+  <text x="722" y="467" class="note">Record its junction with both arch profiles.</text>
+  <path d="M722 493 H1062" stroke="#cbd5ca" stroke-width="1"/>
+  <text x="722" y="526" class="item">Present-day comparison</text>
+  <text x="722" y="551" class="note">The visitor steps and replacement oak door</text>
+  <text x="722" y="573" class="note">belong in a separate modern layer.</text>
+  <text x="722" y="607" class="note">Record the adjoining tower batter and thresholds.</text>
+
+  <text x="30" y="675" class="note">Sources: Cadw GM063 and 11313 · RCAHMW NPRN 93036 · Cadw Annual Report 2020–21, p. 12.</text>
+</svg>

@@ -11,18 +11,29 @@ Check the [live catalogue](https://smcqueen2.github.io/beyond-the-ruins/#explore
 1. Fork the repository and create a branch from `main`. A focused pull request for one ruin is easiest to review.
 2. Add an object to `catalogue.ruins` in [assets/ruins.js](assets/ruins.js). Give it a unique, stable `id` using lower-case letters, numbers and hyphens. Match an existing `area` label exactly if the ruin belongs to that collection. The site builds the area selector when the catalogue has more than one distinct area.
 3. Write a short, sourced `summary` about the surviving ruin. You can also set `visit` to an official visitor or heritage-record URL. Until there is a working viewer, use `ruin.html?castle=<id>` as the destination so the shared detail page opens for that ruin.
+4. Add at least one feature-level note to `confidence` using the requirements below. This applies at every catalogue stage, including `planned`.
 
-This example uses the labelled photo placeholder.
+This abbreviated Coity entry shows the required confidence record and uses the photo placeholder for illustration.
 
 ```js
 {
-  id: "example-castle",
-  name: "Example Castle",
+  id: "coity",
+  name: "Coity Castle",
   area: "Bridgend area, South Wales",
   image: null,
-  status: "planned",
-  destination: "ruin.html?castle=example-castle",
-  summary: "Replace this with a short, sourced description of the surviving ruin.",
+  status: "in-progress",
+  destination: "ruin.html?castle=coity",
+  summary: "The ruined keep and curtain walls at Coity record centuries of rebuilding.",
+  confidence: [
+    {
+      feature: "Later rebuilding",
+      level: "documented",
+      basis: "Cadw records major rebuilding in the 14th and 15th centuries.",
+      sources: [
+        { label: "Cadw · Castell Coety", url: "https://cadw.gov.wales/visit/places-to-visit/castell-coety" },
+      ],
+    },
+  ],
 },
 ```
 
@@ -31,13 +42,27 @@ This example uses the labelled photo placeholder.
 | `planned` | The ruin is listed for future research or reconstruction. | View ruin |
 | `researching` | Evidence is being gathered or assessed. | View ruin |
 | `in-progress` | Reconstruction work is under way. | View progress |
-| `ready` | A tested viewer is included in the same release and opens directly from the catalogue. | Fly through in 3D |
+| `ready` | A tested viewer opens from the catalogue and the evidence record covers the major features shown. | Fly through in 3D |
+
+## Historical confidence
+
+Every entry needs at least one note describing what is known about the ruin. A note’s `feature` identifies the particular claim, its `level` classifies it, and its `basis` explains the evidence or interpretive decision in plain language. Its `sources` list contains titled links that visitors can follow.
+
+| `level` | When to use it |
+| --- | --- |
+| `documented` | A surviving feature, archaeological survey or historical record directly supports the claim. Cite that source. |
+| `inferred` | Partial evidence or a comparable building supports an interpretation. Cite the evidence or comparison and explain the reasoning. |
+| `speculative` | Evidence for the depicted feature is insufficient and the reconstruction makes an artistic choice. Explain the gap and cite relevant context or project notes where available. Use `sources: []` when there is no relevant reference. |
+
+Classify individual claims. For example, record a surviving keep footprint as documented and its reconstructed roof as a separate inferred or speculative feature. Before moving a reconstruction to `ready`, cover the major visible features and material assumptions in the viewer, film or render. Record which decisions used AI assistance in the accompanying evidence notes. [London Charter · Documentation](https://www.london-charter.org/documentation.html)
+
+Run `node scripts/check-catalogue.mjs` from the checkout. Pull request and Pages deployment checks reject missing or malformed records, including documented or inferred claims without a source link. Reviewers check whether the cited material supports the claim and whether the record covers the main features shown.
 
 ## Photos, evidence and rights
 
 - Use a real photograph of the surviving ruin. Put an optimised landscape image in [assets/photos/](assets/photos/) and check how it crops on the card. In the `image` object, supply `path`, descriptive `alt` text, `title`, `author`, `source` and `license: { label, url }`. Use a stable link for the original photograph in `source`. Follow the Coity entry for a complete example. [Catalogue data](assets/ruins.js)
 - Use material you have permission to share publicly. Record the creator, original source, licence and changes such as cropping or colour edits. The site credits already identify resizing and display cropping. Note other edits in the asset’s evidence notes or pull request. For your own photograph, name yourself as the creator and state its reuse terms. Use `image: null` if you still need a photograph with suitable terms.
-- Link sources for dates, surviving features and other historical claims in the pull request. For substantial research or a reconstruction, put the sources and interpretation notes in `castles/<id>/evidence/README.md`. Say what the surviving evidence supports, what you inferred, and where AI-assisted work informed the scene. [Ogmore evidence notes](castles/ogmore/evidence/README.md)
+- For substantial research or a reconstruction, keep the fuller source record, method and interpretation notes in `castles/<id>/evidence/README.md`. Link it from relevant confidence notes using its public GitHub URL. [Ogmore evidence notes](castles/ogmore/evidence/README.md)
 
 The repository currently has no project-wide licence. Existing assets and third-party components retain their own terms. [GitHub’s guide to repository licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
 
@@ -49,7 +74,7 @@ When the viewer is ready, point the catalogue entry to its HTML page and set the
 
 ## Preview and open a pull request
 
-Run `python3 -m http.server 8000 --bind 127.0.0.1` from the checkout and visit [the local homepage](http://127.0.0.1:8000/). For a catalogue change, check that the card and its destination work at desktop and phone widths and that you can reach and activate the card with Tab and Enter. If you added an area, try selecting it and switching back to **All areas**. Check that the photo and credit appear, or that the labelled placeholder appears.
+Run `python3 -m http.server 8000 --bind 127.0.0.1` from the checkout and visit [the local homepage](http://127.0.0.1:8000/). For a catalogue change, check that the card and its destination work at desktop and phone widths and that you can reach and activate the card with Tab and Enter. Open the ruin’s **Historical confidence** notes and check the explanations and source links. If you added an area, try selecting it and switching back to **All areas**. Check that the photo and credit appear, or that the labelled placeholder appears.
 
 For a viewer contribution, run the copy commands from **Prepare static site** in Bash from the checkout. Then run `python3 -m http.server 8001 --bind 127.0.0.1 --directory _build` and open [the staged site](http://127.0.0.1:8001/pages/) in a WebGL 2 browser. This checks both the packaged files and a project subpath. Follow the catalogue link and try the flight controls. [Pages workflow](.github/workflows/pages.yml)
 

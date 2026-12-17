@@ -1,5 +1,39 @@
 const ccBySa20 = { label: "CC BY-SA 2.0", url: "https://creativecommons.org/licenses/by-sa/2.0/" };
 
+const confidenceLevels = {
+  documented: {
+    label: "Documented",
+    description: "Directly supported by surviving fabric, surveys or historical records.",
+  },
+  inferred: {
+    label: "Inferred",
+    description: "Interpreted from partial evidence or comparable buildings.",
+  },
+  speculative: {
+    label: "Speculative",
+    description: "An artistic choice where evidence for that detail is insufficient.",
+  },
+};
+
+const coityCadw = { label: "Cadw · Castell Coety", url: "https://cadw.gov.wales/visit/places-to-visit/castell-coety" };
+const newcastleCadw = { label: "Cadw · Newcastle Castle", url: "https://cadw.gov.wales/visit/places-to-visit/newcastle-castle" };
+const ogmoreCastleRecord = {
+  label: "Cadw · Ogmore Castle scheduled monument record (GM037)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en",
+};
+const ogmoreCrossingRecord = {
+  label: "Cadw · Ogmore stepping stones scheduled monument record (GM184)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2875&lang=en",
+};
+const ogmoreEvidenceNotes = {
+  label: "Ogmore · Evidence and interpretation",
+  url: "https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/evidence/README.md",
+};
+const ogmoreViewerNotes = {
+  label: "Ogmore viewer · Reconstruction notes",
+  url: "https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/threejs/README.md#what-carries-over",
+};
+
 const catalogue = {
   ruins: [
     {
@@ -17,7 +51,21 @@ const catalogue = {
       status: "in-progress",
       destination: "ruin.html?castle=coity",
       summary: "The ruined keep and curtain walls stand beside the village of Coity. The surviving stonework records centuries of rebuilding, including changes in the 14th and 15th centuries.",
-      visit: "https://cadw.gov.wales/visit/places-to-visit/castell-coety",
+      visit: coityCadw.url,
+      confidence: [
+        {
+          feature: "Stone keep and main curtain wall",
+          level: "documented",
+          basis: "The surviving ruins include the stone keep and main curtain wall. Cadw describes both as additions from the late 12th century.",
+          sources: [coityCadw],
+        },
+        {
+          feature: "Later rebuilding",
+          level: "documented",
+          basis: "Cadw records major rebuilding in the 14th century and again in the 15th century, after Owain Glyndŵr’s siege. This supports the rebuilding dates in the ruin description.",
+          sources: [coityCadw],
+        },
+      ],
     },
     {
       id: "newcastle",
@@ -34,7 +82,15 @@ const catalogue = {
       status: "researching",
       destination: "ruin.html?castle=newcastle",
       summary: "Newcastle stands on a hill above Bridgend. Its carved Norman doorway is part of the surviving stonework from a late 12th-century rebuilding.",
-      visit: "https://cadw.gov.wales/visit/places-to-visit/newcastle-castle",
+      visit: newcastleCadw.url,
+      confidence: [
+        {
+          feature: "Norman doorway and surviving masonry",
+          level: "documented",
+          basis: "The Norman doorway survives in the entrance wall. Cadw dates the standing remains to a rebuilding phase in the 1180s.",
+          sources: [newcastleCadw],
+        },
+      ],
     },
     {
       id: "ogmore",
@@ -52,6 +108,56 @@ const catalogue = {
       destination: "castles/ogmore/threejs/Ogmore.html?fly=1#entrance",
       summary: "Ogmore Castle looks out over the stepping stones across the River Ewenny. The interactive reconstruction explores how the castle and its courtyard might have looked around 1280.",
       visit: "https://cadw.gov.wales/visit/places-to-visit/ogmore-castle",
+      confidence: [
+        {
+          feature: "Keep footprint and curtain wall",
+          level: "documented",
+          basis: "The surviving keep and curtain wall inform the plan used to place them in the model.",
+          sources: [ogmoreCastleRecord, ogmoreEvidenceNotes],
+        },
+        {
+          feature: "Location of the stepping-stone crossing",
+          level: "documented",
+          basis: "Cadw records the surviving stepping stones across the Ewenny. The model uses this crossing as its reference, with illustrative water height and individual stone positions.",
+          sources: [ogmoreCrossingRecord, ogmoreViewerNotes],
+        },
+        {
+          feature: "Keep upper levels, roof and battlements",
+          level: "inferred",
+          basis: "The surviving masonry fixes the location of the keep. The upper levels, roofline and battlements complete the lost parts of the building using the working plan and architectural interpretation.",
+          sources: [ogmoreCastleRecord, ogmoreEvidenceNotes],
+        },
+        {
+          feature: "Timber lodging over the eastern undercroft",
+          level: "inferred",
+          basis: "The recorded undercroft locates the eastern range. The timber lodging above it is one interpretation of the lost upper structure.",
+          sources: [ogmoreCastleRecord, ogmoreViewerNotes],
+        },
+        {
+          feature: "Gatehouse bridge and fittings",
+          level: "inferred",
+          basis: "The recorded gatehouse and approach guide the route into the castle. The model interprets the lowered bridge, its supports and rails, and the open doors.",
+          sources: [ogmoreCastleRecord, ogmoreEvidenceNotes],
+        },
+        {
+          feature: "Outer palisade and courtyard furnishings",
+          level: "speculative",
+          basis: "The palisade, barrels, benches and other yard objects illustrate a possible working courtyard. Their particular form and placement are artistic choices.",
+          sources: [ogmoreEvidenceNotes, ogmoreViewerNotes],
+        },
+        {
+          feature: "Chaworth banner on the keep",
+          level: "speculative",
+          basis: "The design draws on Patrick de Chaworth’s arms. Flying it from this part of Ogmore Castle at the date shown is conjectural.",
+          sources: [ogmoreViewerNotes],
+        },
+        {
+          feature: "River height and atmosphere",
+          level: "speculative",
+          basis: "The water level and the light, smoke and wind in the scene are artistic settings selected to evoke a moment around 1280.",
+          sources: [ogmoreEvidenceNotes, ogmoreViewerNotes],
+        },
+      ],
     },
   ],
 };

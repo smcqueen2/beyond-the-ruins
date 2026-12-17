@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ruin details | Beyond the Ruins</title>
   <link rel="icon" href="assets/gate.png" type="image/png">
+  <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/ruins.js" defer></script>
   <script src="assets/site.js" defer></script>
@@ -12,14 +13,18 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="wrap header-inner">
+    <div class="header-inner">
       <a class="brand" href="./">
-        <img src="assets/gate.png" alt="" width="37" height="37">
-        <span>Beyond the Ruins</span>
+        <span>Beyond</span>
+        <span class="brand-kicker">the Ruins</span>
       </a>
       <nav aria-label="Main navigation">
         <a href="./#explore">Explore ruins</a>
         <a href="./#about">About</a>
+        <button class="theme-toggle" type="button" hidden>
+          <span class="theme-toggle-icon" aria-hidden="true"></span>
+          <span class="theme-toggle-label">Dark</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -32,18 +37,42 @@
         <h1 id="ruin-name"></h1>
         <p class="status" id="ruin-status"></p>
         <p id="ruin-summary"></p>
-        <a id="ruin-visit">Visitor information from Cadw <span aria-hidden="true">↗</span></a>
+        <div class="detail-links">
+          <a class="button" id="ruin-viewer" hidden>Fly through in 3D <span aria-hidden="true">→</span></a>
+          <a id="ruin-visit" hidden>Visitor information from Cadw <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
       <figure>
         <div class="ruin-media" id="ruin-photo"></div>
         <figcaption id="ruin-credit" hidden></figcaption>
       </figure>
     </article>
+    <section class="confidence" id="historical-confidence" aria-labelledby="confidence-title" tabindex="-1" hidden>
+      <h2 id="confidence-title">Historical confidence</h2>
+      <p>Open a feature to see the evidence behind it and the choices we made where details are uncertain.</p>
+      <dl class="confidence-legend" id="confidence-legend"></dl>
+      <ul class="confidence-notes" id="confidence-notes" role="list"></ul>
+    </section>
     <section id="missing-ruin" hidden>
       <h1>Ruin not found</h1>
       <p>Choose a castle from the <a href="./#explore">ruin catalogue</a>.</p>
     </section>
     <noscript><p>Enable JavaScript to view this ruin.</p></noscript>
   </main>
+
+  <template id="confidence-note">
+    <li>
+      <details class="confidence-note">
+        <summary>
+          <span class="confidence-feature"></span>
+          <span class="confidence-level"></span>
+        </summary>
+        <div class="confidence-basis">
+          <p></p>
+          <ul class="confidence-sources"></ul>
+        </div>
+      </details>
+    </li>
+  </template>
 </body>
 </html>

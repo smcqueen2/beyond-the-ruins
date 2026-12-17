@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="690" viewBox="0 0 1100 690" role="img" aria-labelledby="title description">
+  <title id="title">Coity Castle keep footprint and vertical evidence</title>
+  <desc id="description">An unscaled section and a dimension-led footprint sketch. Clark records a main keep rectangle of about 12.2 by 11.3 metres and a clear basement chamber about 8.5 by 6.7 metres. Cadw records two octagonal piers stacked above one another and ribs springing from them. Heights and lost roof geometry are unresolved.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #233b33; }
+    .heading { font-family: Georgia, serif; font-size: 36px; }
+    .panel-title { font-size: 19px; font-weight: 650; }
+    .label { font-size: 15px; fill: #2f4c41; }
+    .small { font-size: 14px; fill: #51665f; }
+    .caption { font-size: 14px; fill: #865822; }
+    .measurement { stroke: #3d5a4e; stroke-width: 1.4; fill: none; }
+    .fabric { stroke: #3d6655; stroke-width: 3; fill: #e1e9df; stroke-linejoin: round; }
+    .diagram { stroke: #3d6655; stroke-width: 3; fill: none; stroke-linecap: round; }
+    .unknown { stroke: #a07335; stroke-width: 2; stroke-dasharray: 7 6; fill: none; }
+  </style>
+  <rect width="1100" height="690" fill="#f6f3e9"/>
+  <text class="heading" x="40" y="58">Coity Castle keep</text>
+  <text class="small" x="42" y="84">Footprint controls and vertical evidence · independent schematic views</text>
+
+  <rect x="32" y="110" width="508" height="498" rx="12" fill="#fffdf6" stroke="#d2dbce"/>
+  <rect x="560" y="110" width="508" height="498" rx="12" fill="#fffdf6" stroke="#d2dbce"/>
+  <text class="panel-title" x="55" y="149">01 · Recorded footprint</text>
+  <text class="small" x="55" y="173">Clark's published observations, 1884</text>
+  <text class="panel-title" x="582" y="149">02 · Vertical evidence</text>
+  <text class="small" x="582" y="173">Level relationships only; heights and curvature are unscaled</text>
+
+  <g aria-label="Main keep and clear basement plan">
+    <rect class="fabric" x="148" y="239" width="250" height="231" rx="2"/>
+    <rect x="185" y="286" width="175" height="137" fill="#fffdf6" stroke="#3d6655" stroke-width="2"/>
+    <path d="M150 217 V233 M148 223 H398 M394 217 V233 M148 219 L152 227 M394 219 L398 227" class="measurement"/>
+    <text class="label" x="273" y="211" text-anchor="middle">40 ft · about 12.2 m</text>
+    <path d="M128 239 H142 M133 239 V470 M128 470 H142 M129 239 L137 243 M129 466 L137 470" class="measurement"/>
+    <text class="label" x="112" y="355" transform="rotate(-90 112 355)" text-anchor="middle">37 ft · about 11.3 m</text>
+    <path d="M268 343 H278 L284 349 V359 L278 365 H268 L262 359 V349 Z" fill="#3d6655"/>
+    <text class="label" x="272" y="316" text-anchor="middle">Clear basement</text>
+    <text class="label" x="272" y="396" text-anchor="middle">28 × 22 ft</text>
+    <text class="small" x="272" y="414" text-anchor="middle">about 8.5 × 6.7 m</text>
+  </g>
+  <text class="small" x="55" y="500">Annexe excluded. Chamber centred for the sketch.</text>
+  <text class="small" x="55" y="523">Modern secondary account: 12.2 × 10.2 m above batter.</text>
+  <text class="caption" x="55" y="554">The measurement bases differ. Resolve the short side,</text>
+  <text class="caption" x="55" y="575">bearing and wall faces against a registered survey.</text>
+
+  <g aria-label="Schematic vertical diagram with stacked central piers">
+    <path class="unknown" d="M605 321 V208 H817 V321 M605 261 H817"/>
+    <text class="caption" x="710" y="230" text-anchor="middle">Lost roof and upper fabric</text>
+    <text class="caption" x="711" y="282" text-anchor="middle">Exact level and date to verify</text>
+    <path class="diagram" d="M605 325 V477 H817 V325 M605 403 H817"/>
+    <path class="diagram" d="M605 391 Q657 351 704 390 M718 390 Q771 351 817 391 M605 466 Q657 426 704 465 M718 465 Q771 426 817 466"/>
+    <path d="M706 389 H716 L719 395 L719 405 H703 V395 Z M706 464 H716 L719 470 V478 H703 V470 Z" fill="#3d6655"/>
+    <path class="measurement" d="M724 393 H833 M724 468 H833"/>
+    <text class="label" x="842" y="383">Lower storey</text>
+    <text class="small" x="842" y="404">Pier and rib springers</text>
+    <text class="label" x="842" y="458">Undercroft</text>
+    <text class="small" x="842" y="479">Pier and rib springers</text>
+  </g>
+  <text class="small" x="582" y="516">Solid lines illustrate Cadw's recorded stacked features.</text>
+  <text class="small" x="582" y="538">Confirm floor levels, ribs and wall heights against measured sections.</text>
+  <text class="caption" x="582" y="563">Draw the lost profile as a separate reconstruction layer.</text>
+
+  <a href="https://www.gutenberg.org/files/64187/64187-h/64187-h.htm#COYTY"><text class="small" x="41" y="642" text-decoration="underline">G. T. Clark, Coyty Castle, 1884</text></a>
+  <a href="https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254"><text class="small" x="266" y="642" text-decoration="underline">Cadw listing 11254</text></a>
+  <a href="https://medievalheritage.eu/en/main-page/heritage/wales/coity-castle/"><text class="small" x="418" y="642" text-decoration="underline">Medieval Heritage architectural account</text></a>
+</svg>

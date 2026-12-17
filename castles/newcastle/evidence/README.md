@@ -1,0 +1,81 @@
+# Newcastle Castle · evidence and interpretation
+
+Newcastle Castle (Y Castell Newydd) occupies a bluff on the west side of the Ogmore valley, above Bridgend and immediately north of St Illtyd’s Church. This pack covers the scheduled castle on Newcastle Hill, Bridgend, identified by Cadw as **GM063**, by the listed-building record as **11313** and by the National Monuments Record as **93036**. [Cadw schedule][gm063] · [Cadw listing][listing] · [RCAHMW site record][rcahmw] · [DataMapWales scheduled monuments][cadw-map]
+
+[Ward schematic](ward-plan.svg) · [South gateway schematic](south-gateway.svg)
+
+## Reconstruction date and phases
+
+Use **c. 1190** as an illustrative date for the established late 12th-century masonry ward. Cadw and the Royal Commission place most of the surviving stonework in the late 12th century, with Cadw favouring the 1180s for the rebuilding. The listed description offers c. 1175–80 for the portal on architectural grounds. These dates support the same broad scene phase. They leave the exact building sequence, patron and completion date open. [Cadw schedule][gm063] · [Cadw listing][listing] · [RCAHMW site record][rcahmw]
+
+| Phase | Evidence and use in the scene |
+| --- | --- |
+| By 1106 | The castle appears in the documentary record by 1106. An earlier earth-and-timber ringwork is possible, and its location and plan are unresolved. Keep it out of the c. 1190 blockout. [Cadw schedule][gm063] |
+| Late 12th century | The irregular stone ward, south gateway and projecting square south and west towers provide the main layout. The south gateway and standing masonry are the priority for comparison with the ruins. [Cadw schedule][gm063] · [RCAHMW site record][rcahmw] |
+| Early 13th century and after | Cadw tentatively dates the smaller, more northerly building against the east curtain to the early 13th century. Record its surviving footprint in the present-day layer and reserve its reconstructed form for a later phase. The castle passed to the Turbervilles in 1217. [Cadw schedule][gm063] |
+| Late 16th century | Domestic changes introduced Tudor windows and fireplaces in the south tower. The Royal Commission places the likely end of occupation in this period. Record the altered fabric in a separate phase. [Cadw schedule][gm063] · [RCAHMW site record][rcahmw] |
+| Present-day ruin and conservation | The entry steps are modern. Cadw’s 2020–21 report describes replacing the existing oak door and reusing refurbished ironwork. Use the current steps and door for comparisons to the site today. [Cadw schedule][gm063] · [Cadw annual report, p. 12][door] |
+
+## Historical confidence
+
+Confidence applies to individual claims. In the blockout, keep the surviving fabric separate from the c. 1190 completion and tie each reconstruction decision to its feature record.
+
+| Feature | Level | Evidence and modelling decision |
+| --- | --- | --- |
+| Ward plan and east bluff | **Documented** | The ward is an irregular polygon formed from straight curtain sections. The natural slope falls away on its east side. Use the approximate overall span below to check a surveyed plan. [Cadw schedule][gm063] · [RCAHMW site record][rcahmw] |
+| South and west tower positions | **Documented** | Square towers project on the south and west curtain. Parts of the south tower stand to three storeys in their surviving state and the west tower survives at ground-floor level. The surviving state includes later changes. Record tower footprints and wall junctions separately. [Cadw schedule][gm063] · [Cadw listing][listing] |
+| Portal and exterior finish | **Documented** | The south opening sits east of the south tower. Its outer semicircular arch with roll moulding and attached shafts frames a recessed segmental head with panels and pellet ornament. Cadw records Sutton stone for the fine portal, quoins and dressings, and a battered base on the outside of the curtain. Record the plain inner face separately. [Cadw schedule][gm063] · [Cadw listing][listing] · [South exterior photo][south-photo] |
+| Curtain above lost fabric | **Inferred** | The standing west curtain and visible batter provide same-site controls for missing stretches. Infer missing wall mass from wall junctions and surviving profiles. Record any extrapolation along the east side separately, including ground levels and the extent of facing. [Cadw schedule][gm063] · [RCAHMW site record][rcahmw] |
+| Tower tops, roof forms and wall-walk detail | **Speculative** | The records support tower positions and some standing levels. The precise c. 1190 roof profiles, wall tops and access arrangements need feature-level evidence. If a closed mass is essential for a test render, use a simple detachable envelope with its height and form recorded as modelling choices. [Cadw schedule][gm063] · [Cadw listing][listing] |
+| South-east foundations and keep interpretations | **Documented** foundations, **Speculative** named keep geometry | The scheduled description identifies a round-cornered south-east building and raises the possibility that it was an earlier keep. The listed description refers to keep remains to the west. The records do not establish the relationship between those accounts. Survey the surviving south-east foundation and keep any reconstructed keep out of the first scene. [Cadw schedule][gm063] · [Cadw listing][listing] |
+| East buildings and detached north foundations | **Documented** traces, **Inferred** phases | Cadw identifies two groups of eastern foundations and scant traces of a detached northern building. Cadw’s early 13th-century date for the smaller, northerly east building is tentative. Record what survives as comparison geometry and leave the northern building’s date and standing form open. [Cadw schedule][gm063] |
+| Historical ditch and entry surface | **Inferred** | The Royal Commission interprets a ditch around the enclosure except beside the east slope. Its exact profile, survival and relationship to the south approach need survey. Keep the ditch optional and use a simple approach grade derived from the measured threshold and existing terrain for early camera tests. [RCAHMW site record][rcahmw] · [Cadw schedule][gm063] |
+| Period door and its fittings | **Speculative** | The present oak door is a documented conservation replacement. Its construction records are useful for understanding the modern state. Keep the medieval door opening clear in the baseline and review evidence for leaf arrangement, hinge positions and closing hardware before adding period details. [Cadw annual report, p. 12][door] · [Cadw schedule][gm063] |
+
+## Geometry and coordinate controls
+
+| Control | Source and use |
+| --- | --- |
+| Ward extent about **42.5 m north–south × 38 m across** | Approximate dimensions of the stone enclosure in the Royal Commission’s site record. Use them as an overall plan check. The summary does not specify offsets for individual wall faces or projection dimensions for each tower. [RCAHMW site record][rcahmw] |
+| Working origin **E 290224, N 180078**, British National Grid (**EPSG:27700**) | Cadw listing and RCAHMW grid reference **SS9022480078** agree on this reference position. Use `X = E − 290224` and `Y = N − 180078` in metre-based source data and keep the elevation datum separate. The designation record for GM063 uses E 290239, N 180078. Treat both positions as catalogue references. Register the model against surveyed control points. [Cadw listing][listing] · [RCAHMW site record][rcahmw] · [Cadw schedule][gm063] |
+| Modern terrain tile **SS9080**, capture **2022-01-13**, **1 m** | DataMapWales identifies this exact catalogue tile at the working origin. Use the DTM for the modern bluff and ward levels, and the DSM as a separate surface reference when assessing possible trees and masonry. For a wider crop across N 180000 obtain the adjacent southern tile. Keep modern terrain distinct from any medieval grading. [Tile catalogue and terms][lidar-meta] · [Tile record][tile-query] · [DTM GeoTIFF][dtm] · [DSM GeoTIFF][dsm] |
+| Unmeasured in the present pack | Opening width and height, arch rise and springing, tower sizes, curtain thickness and height, plinth offsets, floor heights, door fittings, ditch section and period approach levels. Acquire the measured survey and verify against surviving physical controls before setting these values. [RCAHMW archive entries][archives] |
+
+The ward diagram has north at the top. The gateway elevation looks north from the south approach, with west on the viewer’s left. The diagrams depict relationships in the records and neither their drawn line lengths nor their curves give surveyed dimensions. Use them to plan the model hierarchy and the evidence capture. [Cadw schedule][gm063] · [RCAHMW site record][rcahmw]
+
+## First 3D pass
+
+1. Register a local terrain crop to the British National Grid. Preserve the east bluff, check for present-day paths, vegetation and wall artefacts, and record any earthwork edits as separate scene objects. Use measured vertical control for the gate threshold and ward levels. [DataMapWales terrain guidance][lidar] · [Cadw schedule][gm063]
+2. Make the gate and south tower junction the first measured asset. Capture the south face, inside face, jamb and passage depth, the plinth profile and the joint with the adjacent wall. Use the portal thresholds, springings and shaft centres as registration controls. Check the stone finish against conservation photography. [Gateway schematic](south-gateway.svg) · [Cadw listing][listing] · [RCAHMW gateway photograph record][gateway-photo]
+3. Block the curtain and two towers against the verified site survey. Retain separate meshes for surviving masonry, the inferred curtain and tower volume, and any optional speculative tops. Hold the south-east building, detached north building and a possible keep as identified footprints or investigation areas until their dating and form are supported. [Ward schematic](ward-plan.svg) · [Cadw schedule][gm063] · [RCAHMW survey reference][inventory]
+4. Test an exterior view from the south, a pass through the gateway and a courtyard view back to the portal. Match a present-day exterior photograph on the standing-fabric view before assessing the reconstructed phase. Capture each significant modelling assumption in the project’s [historical confidence record](../../../CONTRIBUTING.md#historical-confidence). [South exterior photo][south-photo] · [Cadw schedule][gm063]
+
+## Survey and sources
+
+- **Primary survey to consult.** Royal Commission on the Ancient and Historical Monuments of Wales, *An Inventory of the Ancient Monuments in Glamorgan*, Volume III, Part 1a, *The Early Castles from the Norman Conquest to 1217* (1991), pp. 326–336. The site record cites these pages. Ask the archive for the measured plan, cross-sections and exterior elevations and check their scale and figure references before tracing them into model geometry. Dylan J. Roberts’s October 1984 photograph record covers the springing of the segmental and round arches. [Inventory catalogue][inventory] · [Newcastle’s Coflein archive entries][archives] · [Gateway archive record][gateway-photo] · [RCAHMW enquiry service][enquiry]
+- **Fabric descriptions and phase controls.** Cadw’s scheduled and listed records control site identity, building phases and architectural features. The Cadw conservation case study controls the modern timber door. The 2001 Cadw guide by John R. Kenyon and C. J. Spurgeon is an additional reference listed by the Royal Commission. [Cadw schedule][gm063] · [Cadw listing][listing] · [Door conservation case study][door] · [RCAHMW site record][rcahmw]
+- **Research leads.** The Heneb Historic Environment Record entry indexes the Royal Commission survey and associated records. Its access notice specifies that publication of material derived from the Heneb record requires prior written permission. The original drawings here use Cadw and Royal Commission published facts and descriptions. [Heneb HER GGAT00376m][heneb] · [RCAHMW Coflein terms][coflein-terms]
+- **Reuse.** The repository diagrams are original and contain no pasted or traced plans or photographs. The linked south exterior photograph by Mark R Nash is marked public domain by its author on Commons. Check the individual reuse terms of any archive or reference image before incorporating it into project files. For production reuse of the terrain, attribute Welsh Government and Natural Resources Wales through DataMapWales under OGL v3.0 and record the tile, capture date and modifications. [Photograph and rights statement][south-photo] · [LiDAR terms][lidar-meta] · [Open Government Licence v3.0][ogl]
+
+AI assistance was used to find sources and prepare these notes and schematics. The geometry in the diagrams is interpretive and carries no survey coordinates. Record any future AI-generated geometry, textures or placements alongside their source checks and assigned confidence level. [Contribution guide](../../../CONTRIBUTING.md#historical-confidence)
+
+Site information derived from information compiled by RCAHMW and/or Crown copyright. [Coflein terms][coflein-terms]
+
+[gm063]: https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354
+[listing]: https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11313
+[rcahmw]: https://coflein.gov.uk/en/sites/93036
+[inventory]: https://books.google.com/books?id=LOHH20BzfmsC
+[archives]: https://coflein.gov.uk/en/sites/93036/archives
+[gateway-photo]: https://coflein.gov.uk/en/archives/6253044
+[enquiry]: https://rcahmw.gov.uk/services/enquiry-services/
+[heneb]: https://archwilio.org.uk/her/chi3/report/page.php?watprn=GGAT00376m
+[coflein-terms]: https://coflein.gov.uk/en/legals
+[door]: https://cadw.gov.wales/sites/default/files/2022-02/Cadw%20Annual%20Report%20-%20April-2020-March-2021.pdf#page=12
+[south-photo]: https://commons.wikimedia.org/wiki/File:Newcastle_Castle_Bridgend.jpg
+[cadw-map]: https://datamap.gov.wales/layers/inspire-wg:Cadw_SAM/metadata_detail
+[lidar]: https://datamap.gov.wales/maps/lidar-data-download/
+[lidar-meta]: https://datamap.gov.wales/layers/geonode:welsh_government_lidar_tile_catalogue_2020_2023/metadata_detail
+[tile-query]: https://datamap.gov.wales/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=geonode%3Awelsh_government_lidar_tile_catalogue_2020_2023&outputFormat=application%2Fjson&srsName=EPSG%3A27700&count=5&BBOX=290220%2C180074%2C290228%2C180082%2CEPSG%3A27700
+[dtm]: https://dmwproductionblob.blob.core.windows.net/lidar-zips/2020-22/dtm/wg_del_21_290180_20220113dtm.tif
+[dsm]: https://dmwproductionblob.blob.core.windows.net/lidar-zips/2020-22/dsm/wg_del_21_290180_20220113dsm.tif
+[ogl]: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/

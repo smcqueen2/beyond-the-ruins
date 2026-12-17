@@ -103,9 +103,15 @@ function showCatalogue(grid) {
 
   const cards = ruins.map(ruin => {
     const card = template.content.firstElementChild.cloneNode(true);
-    card.querySelector("a").href = ruin.destination;
+    card.querySelector(".ruin-card").href = ruin.destination;
     card.querySelector("h3").textContent = ruin.name;
     card.querySelector(".card-action span").textContent = stages[ruin.status].action;
+    if (ruin.status === "ready") {
+      const evidence = card.querySelector(".ruin-evidence");
+      evidence.href = `ruin.html?castle=${encodeURIComponent(ruin.id)}#historical-confidence`;
+      evidence.querySelector(".visually-hidden").textContent = ` for ${ruin.name}`;
+      evidence.hidden = false;
+    }
     if (areas.length > 1) {
       const cardArea = card.querySelector(".card-area");
       cardArea.textContent = ruin.area;
@@ -142,6 +148,44 @@ function showCatalogue(grid) {
   }
 }
 
+function showConfidence(ruin) {
+  const legend = document.querySelector("#confidence-legend");
+  for (const [level, { label, description }] of Object.entries(confidenceLevels)) {
+    const entry = document.createElement("div");
+    const term = document.createElement("dt");
+    term.className = "confidence-level";
+    term.dataset.level = level;
+    term.textContent = label;
+    const definition = document.createElement("dd");
+    definition.textContent = description;
+    entry.append(term, definition);
+    legend.append(entry);
+  }
+
+  const notes = document.querySelector("#confidence-notes");
+  const template = document.querySelector("#confidence-note");
+  for (const { feature, level, basis, sources } of ruin.confidence) {
+    const note = template.content.firstElementChild.cloneNode(true);
+    note.querySelector(".confidence-feature").textContent = feature;
+    const badge = note.querySelector(".confidence-level");
+    badge.dataset.level = level;
+    badge.textContent = confidenceLevels[level].label;
+    note.querySelector(".confidence-basis p").textContent = basis;
+    const sourceList = note.querySelector(".confidence-sources");
+    sourceList.hidden = sources.length === 0;
+    for (const source of sources) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = source.url;
+      link.textContent = source.label;
+      item.append(link);
+      sourceList.append(item);
+    }
+    notes.append(note);
+  }
+  document.querySelector("#historical-confidence").hidden = false;
+}
+
 function showDetail(detail) {
   const id = new URLSearchParams(window.location.search).get("castle");
   const ruin = catalogue.ruins.find(entry => entry.id === id);
@@ -158,6 +202,11 @@ function showDetail(detail) {
   const visit = document.querySelector("#ruin-visit");
   visit.hidden = !ruin.visit;
   if (ruin.visit) visit.href = ruin.visit;
+  if (ruin.status === "ready") {
+    const viewer = document.querySelector("#ruin-viewer");
+    viewer.href = ruin.destination;
+    viewer.hidden = false;
+  }
 
   showStatus(document.querySelector("#ruin-status"), ruin.status);
   showPhoto(document.querySelector("#ruin-photo"), ruin);
@@ -167,6 +216,7 @@ function showDetail(detail) {
     credit.hidden = false;
   }
   detail.hidden = false;
+  showConfidence(ruin);
 }
 
 const heroVideo = document.querySelector("#hero-video");

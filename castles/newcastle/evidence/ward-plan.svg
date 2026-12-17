@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="730" viewBox="0 0 1120 730" role="img" aria-labelledby="title description">
+  <title id="title">Newcastle Castle, Bridgend — ward relationships</title>
+  <desc id="description">A north-up analytical schematic of an irregular stone enclosure with west and south towers, a gate to the east of the south tower, two east foundations, a detached north foundation and an eastern bluff. An indicative ditch is shown separately. The diagram has no survey scale.</desc>
+  <defs>
+    <pattern id="bluff" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <path d="M0 0 V14" stroke="#72857c" stroke-width="2" opacity=".42"/>
+    </pattern>
+    <style>
+      text { fill: #20352e; font-family: system-ui, sans-serif; }
+      .title { font-family: Georgia, serif; font-size: 36px; }
+      .heading { font-size: 18px; font-weight: 650; }
+      .item { font-size: 16px; font-weight: 650; }
+      .note { fill: #465850; font-size: 14px; }
+      .meta { fill: #465850; font-size: 15px; }
+      .wall { fill: none; stroke: #316348; stroke-width: 10; stroke-linejoin: round; }
+      .tower { fill: #dce9de; stroke: #316348; stroke-width: 4; }
+      .footing { fill: #eee5d2; stroke: #7f552b; stroke-width: 2; stroke-dasharray: 4 3; }
+      .number { fill: #fdfbf4; stroke: #20352e; stroke-width: 1.5; }
+      .num-text { font-size: 13px; font-weight: 750; text-anchor: middle; dominant-baseline: central; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="730" fill="#f8f5ed"/>
+  <text x="30" y="46" class="title">Newcastle Castle, Bridgend</text>
+  <text x="31" y="76" class="meta">Ward relationships · late 12th-century masonry with recorded foundation overlays</text>
+  <text x="1090" y="74" class="item" text-anchor="end">SCHEMATIC · NOT TO SCALE</text>
+
+  <rect x="26" y="100" width="660" height="574" rx="12" fill="#fdfbf4" stroke="#cbd5ca"/>
+  <rect x="704" y="100" width="390" height="574" rx="12" fill="#fdfbf4" stroke="#cbd5ca"/>
+
+  <!-- The shapes show where the features sit relative to each other. -->
+  <path d="M515 175 L562 182 L576 256 L555 346 L552 462 L524 528 L484 566 L463 525 L493 456 L492 371 L501 269 Z" fill="url(#bluff)"/>
+  <path d="M470 180 Q348 100 221 159 Q142 197 120 292 Q96 412 164 498 Q242 589 364 597 Q428 601 488 567" fill="none" stroke="#89551f" stroke-width="2.5" stroke-dasharray="9 7"/>
+  <path d="M433 527 L482 511 L503 446 L500 363 L505 270 L488 197 L407 164 L326 157 L240 192 L187 249 L166 327 L166 405 L196 476 L254 514 L322 535 L403 535 Z" fill="#edf2e8"/>
+  <path class="wall" d="M433 527 L482 511 L503 446 L500 363 L505 270 L488 197 L407 164 L326 157 L240 192 L187 249 L166 327 L166 405 L196 476 L254 514 L322 535 L403 535"/>
+  <path class="tower" d="M128 306 L197 305 L198 363 L128 365 Z"/>
+  <path class="tower" d="M315 493 L374 498 L372 563 L311 559 Z"/>
+  <path class="footing" d="M303 228 L378 214 L384 247 L308 261 Z"/>
+  <path class="footing" d="M441 359 L488 364 L489 410 L439 411 Z"/>
+  <path class="footing" d="M426 434 Q426 424 435 424 L490 424 L485 488 L443 489 Q426 488 426 472 Z"/>
+  <path d="M408 542 L430 538" fill="none" stroke="#316348" stroke-width="2" stroke-dasharray="3 3"/>
+  <path d="M420 588 L419 549 M414 557 L419 548 L425 555" fill="none" stroke="#20352e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="316" y="344" class="heading" text-anchor="middle">Courtyard</text>
+  <text x="316" y="369" class="note" text-anchor="middle">Keep form and position unresolved</text>
+  <text x="518" y="311" class="item">East bluff</text>
+  <text x="518" y="333" class="note">Falls towards the Ogmore</text>
+  <text x="421" y="614" class="note" text-anchor="middle">South approach</text>
+  <text x="421" y="641" class="note" text-anchor="middle">St Illtyd’s Church is farther south</text>
+
+  <path d="M71 186 V136 M64 146 L71 135 L78 146" fill="none" stroke="#20352e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="71" y="126" class="item" text-anchor="middle">N</text>
+  <g><circle class="number" cx="262" cy="182" r="12"/><text class="num-text" x="262" y="182">1</text></g>
+  <g><circle class="number" cx="161" cy="334" r="12"/><text class="num-text" x="161" y="334">2</text></g>
+  <g><circle class="number" cx="343" cy="525" r="12"/><text class="num-text" x="343" y="525">3</text></g>
+  <g><circle class="number" cx="418" cy="525" r="12"/><text class="num-text" x="418" y="525">4</text></g>
+  <g><circle class="number" cx="458" cy="458" r="12"/><text class="num-text" x="458" y="458">5</text></g>
+  <g><circle class="number" cx="467" cy="386" r="12"/><text class="num-text" x="467" y="386">6</text></g>
+  <g><circle class="number" cx="345" cy="239" r="12"/><text class="num-text" x="345" y="239">7</text></g>
+  <g><circle class="number" cx="117" cy="427" r="12"/><text class="num-text" x="117" y="427">8</text></g>
+
+  <text x="730" y="135" class="heading">Evidence for the blockout</text>
+  <text x="730" y="167" class="item">1  Irregular stone ward</text>
+  <text x="730" y="190" class="note">Approx. 42.5 m north–south × 38 m across.</text>
+  <text x="730" y="227" class="item">2  West tower</text>
+  <text x="730" y="250" class="note">Ground-floor remains and wall junction.</text>
+  <text x="730" y="287" class="item">3  South tower</text>
+  <text x="730" y="310" class="note">Standing fabric includes Tudor changes.</text>
+  <text x="730" y="347" class="item">4  Romanesque gateway</text>
+  <text x="730" y="370" class="note">South curtain, east of the south tower.</text>
+  <text x="730" y="407" class="item">5  Round-cornered south-east foundations</text>
+  <text x="730" y="430" class="note">Function and early date are uncertain.</text>
+  <text x="730" y="467" class="item">6  Smaller east foundations</text>
+  <text x="730" y="490" class="note">Possibly early 13th century.</text>
+  <text x="730" y="527" class="item">7  Detached north foundations</text>
+  <text x="730" y="550" class="note">Fragmentary, with an unresolved date.</text>
+  <text x="730" y="587" class="item">8  Historical ditch</text>
+  <text x="730" y="610" class="note">Indicative on the sides away from the bluff.</text>
+  <text x="730" y="633" class="note">Alignment and section require survey.</text>
+
+  <text x="30" y="702" class="note">Sources: Cadw GM063 and 11313 · RCAHMW NPRN 93036. Shapes indicate relative positions and have no survey coordinates.</text>
+</svg>

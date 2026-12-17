@@ -2,11 +2,13 @@
 
 A field guide to Britain’s ruined castles and how they might have looked in use. The first collection covers Coity, Newcastle and Ogmore in the Bridgend area of South Wales. The project combines present-day photographs, historical evidence and AI-assisted 3D reconstruction.
 
+Each ruin page has **Historical confidence** notes that explain which features are documented, which are inferred and which are speculative.
+
 [Explore the live site](https://smcqueen2.github.io/beyond-the-ruins/) · [Fly through Ogmore Castle](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?fly=1#entrance)
 
 ## Contribute a ruin
 
-You can contribute a site suggestion, a photograph with reuse permission, historical research or a 3D reconstruction. A catalogue entry and a sourced description are a complete first contribution.
+You can contribute a site suggestion, a photograph with reuse permission, historical research or a 3D reconstruction. A catalogue entry with a sourced description and historical confidence notes is a complete first contribution.
 
 - [Propose a ruin](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=propose-a-ruin.md) with its location, sources and any material you can share.
 - [Read the contributing guide](CONTRIBUTING.md) for the catalogue format, photo credits, reconstruction stages and pull request checks.
@@ -24,6 +26,13 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 | [assets/video/](assets/video/) | Ogmore banner loop and matching still from [Into the Ward](castles/ogmore/review/Into-the-Ward.mp4) |
 | [castles/](castles/) | Per-castle evidence, reconstruction sources and viewers |
 | [Pages workflow](.github/workflows/pages.yml) | The files published to GitHub Pages |
+
+## Reconstruction research packs
+
+| Ruin | Modelling brief and evidence | Schematics |
+| --- | --- | --- |
+| Coity Castle | [Modelling brief](castles/coity/README.md) · [Evidence and sources](castles/coity/evidence/README.md) | [Site relationships](castles/coity/evidence/site-relationships.svg) · [Keep volume](castles/coity/evidence/keep-volume.svg) |
+| Newcastle Castle | [Modelling brief](castles/newcastle/README.md) · [Evidence and sources](castles/newcastle/evidence/README.md) | [Ward plan](castles/newcastle/evidence/ward-plan.svg) · [South gateway](castles/newcastle/evidence/south-gateway.svg) |
 
 ## Publishing the site
 

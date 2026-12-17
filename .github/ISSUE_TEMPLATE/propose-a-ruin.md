@@ -10,7 +10,7 @@ title: "Ruin proposal for "
 
 ## Evidence and photographs
 
-<!-- Link any heritage records, historical sources or current photographs. For photos or other assets offered for use, include the creator, original source and reuse terms. -->
+<!-- Link any heritage records, historical sources or current photographs. Identify which features the sources support and which details are uncertain. New catalogue entries need at least one historical confidence note. For photos or other assets offered for use, include the creator, original source and reuse terms. -->
 
 ## How you’d like to help
 

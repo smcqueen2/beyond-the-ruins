@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="690" viewBox="0 0 1100 690" role="img" aria-labelledby="title description">
+  <title id="title">Coity Castle site relationships around 1500</title>
+  <desc id="description">A north-up, unscaled schematic. The outer ward lies west of the inner ward, with a middle gate beside the keep. The north-east inner gate faces the church, and the domestic range is at the south of the inner ward. The ditch is shown schematically, and no wall dimensions can be taken from this view.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #233b33; }
+    .heading { font-family: Georgia, serif; font-size: 36px; }
+    .small { font-size: 14px; fill: #51665f; }
+    .note { font-size: 14px; }
+    .label { font-size: 16px; font-weight: 600; }
+    .area { font-family: Georgia, serif; font-size: 23px; text-anchor: middle; fill: #26473b; }
+    .marker circle { fill: #254438; stroke: #fffdf6; stroke-width: 2; }
+    .marker text { fill: #fffdf6; font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .feature { fill: #537365; stroke: #244739; stroke-width: 1.5; }
+    .wall { fill: #e5ebe1; stroke: #537365; stroke-width: 3; stroke-linejoin: round; }
+    .terrain { fill: none; stroke: #a07335; stroke-width: 2.5; stroke-dasharray: 7 6; }
+    .route { fill: none; stroke: #465a56; stroke-width: 1.8; stroke-dasharray: 4 5; marker-end: url(#arrow); }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#465a56"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="690" fill="#f6f3e9"/>
+  <text class="heading" x="40" y="58">Coity Castle</text>
+  <text class="small" x="42" y="84">Site relationships · late medieval scene around 1500 · schematic, not to scale</text>
+
+  <rect x="32" y="111" width="727" height="478" rx="12" fill="#fffdf6" stroke="#d2dbce"/>
+  <rect x="778" y="111" width="290" height="478" rx="12" fill="#fffdf6" stroke="#d2dbce"/>
+
+  <g aria-label="North arrow">
+    <text class="label" x="69" y="147">N</text>
+    <path d="M75 184 V155 M69 163 L75 155 L81 163" fill="none" stroke="#233b33" stroke-width="1.8"/>
+  </g>
+
+  <path class="terrain" d="M377 202 Q452 143 522 138 M593 137 Q636 139 672 158 M712 184 Q756 228 740 340 Q727 411 699 456 Q634 523 561 526 Q475 522 424 482 M123 225 Q217 190 365 196"/>
+
+  <path class="wall" d="M118 317 L144 245 L240 218 L363 223 L429 265 L423 374 L386 450 L146 442 Z"/>
+  <path class="wall" d="M419 262 L456 206 L525 176 L606 177 L657 199 L705 247 L715 310 L702 369 L664 431 L594 470 L518 468 L452 432 L419 381 L405 315 Z"/>
+
+  <g aria-label="Building locations">
+    <rect class="feature" x="107" y="306" width="29" height="27" rx="3"/>
+    <path class="feature" d="M207 403 H324 V432 H207 Z M254 392 H277 V403 H254 Z"/>
+    <rect class="feature" x="272" y="429" width="29" height="24" rx="3"/>
+    <path d="M301 442 L397 436 L452 432" fill="none" stroke="#537365" stroke-width="5"/>
+    <path class="feature" d="M404 267 L449 271 L447 297 L402 294 Z"/>
+    <rect class="feature" x="426" y="212" width="59" height="52" rx="3"/>
+    <rect class="feature" x="464" y="194" width="29" height="27" rx="3"/>
+    <path class="feature" d="M635 197 L651 173 L680 191 L664 215 Z"/>
+    <path class="feature" d="M458 411 L490 419 L543 424 L586 420 L638 400 L653 419 L610 445 L562 455 L515 452 L477 437 Z"/>
+    <path class="feature" d="M638 400 L664 369 L685 387 L654 422 Z"/>
+    <path class="feature" d="M610 445 Q643 450 630 469 Q618 479 601 458 Z"/>
+  </g>
+
+  <text class="area" x="271" y="274">Outer ward</text>
+  <text class="area" x="567" y="309">Inner ward</text>
+  <path class="route" d="M64 319 H106"/>
+  <text class="small" x="48" y="351">West approach</text>
+  <path class="route" d="M714 150 L677 185"/>
+  <text class="small" x="587" y="137">St Mary's church setting</text>
+
+  <g class="marker" aria-label="Key to the site plan">
+    <g transform="translate(122 319)"><circle r="10"/><text y="0.5">A</text></g>
+    <g transform="translate(265 417)"><circle r="10"/><text y="0.5">B</text></g>
+    <g transform="translate(286 445)"><circle r="10"/><text y="0.5">C</text></g>
+    <g transform="translate(423 282)"><circle r="10"/><text y="0.5">D</text></g>
+    <g transform="translate(455 238)"><circle r="10"/><text y="0.5">E</text></g>
+    <g transform="translate(656 194)"><circle r="10"/><text y="0.5">F</text></g>
+    <g transform="translate(584 437)"><circle r="10"/><text y="0.5">G</text></g>
+    <g transform="translate(694 470)"><circle r="10"/><text y="0.5">H</text></g>
+  </g>
+
+  <text class="small" x="52" y="549">Solid outlines mark documented relationships, with simplified geometry.</text>
+  <text class="small" x="52" y="572">Dashed brown lines mark the approximate position of documented ditch reaches.</text>
+
+  <text class="label" x="802" y="148">Modelling anchors</text>
+  <g class="note">
+    <text x="802" y="183"><tspan font-weight="700">A</tspan><tspan dx="10">West outer gate</tspan></text>
+    <text x="826" y="202" class="small">Later fabric, modern approach</text>
+    <text x="802" y="229"><tspan font-weight="700">B</tspan><tspan dx="10">Barn against the south curtain</tspan></text>
+    <text x="826" y="248" class="small">Footings and buttress evidence</text>
+    <text x="802" y="275"><tspan font-weight="700">C</tspan><tspan dx="10">South outer gate and link wall</tspan></text>
+    <text x="826" y="294" class="small">Earlier tower adapted as a gate</text>
+    <text x="802" y="321"><tspan font-weight="700">D</tspan><tspan dx="10">Middle gate at the ward junction</tspan></text>
+    <text x="826" y="340" class="small">Adjoins the keep obliquely</text>
+    <text x="802" y="367"><tspan font-weight="700">E</tspan><tspan dx="10">Keep and northern annexe</tspan></text>
+    <text x="826" y="386" class="small">High west wall and pier evidence</text>
+    <text x="802" y="413"><tspan font-weight="700">F</tspan><tspan dx="10">North-east inner gate</tspan></text>
+    <text x="826" y="432" class="small">Faces St Mary's church</text>
+    <text x="802" y="459"><tspan font-weight="700">G</tspan><tspan dx="10">South domestic range</tspan></text>
+    <text x="826" y="478" class="small">Service rooms, hall and chapel;</text>
+    <text x="826" y="497" class="small">garderobe projects over the ditch</text>
+    <text x="802" y="524"><tspan font-weight="700">H</tspan><tspan dx="10">Inner ward ditch</tspan></text>
+    <text x="826" y="543" class="small">North, east and south reaches;</text>
+    <text x="826" y="562" class="small">former ward division filled</text>
+  </g>
+  <text class="small" x="41" y="627">Verify widths, angles, levels and precise positions against a registered plan before tracing geometry.</text>
+  <a href="https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254"><text class="small" x="41" y="652" text-decoration="underline">Cadw listing 11254</text></a>
+  <a href="https://coflein.gov.uk/en/sites/94504"><text class="small" x="192" y="652" text-decoration="underline">Coflein 94504</text></a>
+  <a href="https://archwilio.org.uk/her/chi3/report/page.php?watprn=GGAT00370m"><text class="small" x="319" y="652" text-decoration="underline">Heneb GGAT00370m</text></a>
+</svg>

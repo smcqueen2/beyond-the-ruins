@@ -6,6 +6,7 @@
   <meta name="description" content="A field guide to Britain’s ruined castles and their 3D reconstructions, starting around Bridgend in South Wales.">
   <title>Beyond the Ruins</title>
   <link rel="icon" href="assets/gate.png" type="image/png">
+  <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/ruins.js" defer></script>
   <script src="assets/site.js" defer></script>
@@ -13,32 +14,40 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="wrap header-inner">
+    <div class="header-inner">
       <a class="brand" href="./">
-        <img src="assets/gate.png" alt="" width="37" height="37">
-        <span>Beyond the Ruins</span>
+        <span>Beyond</span>
+        <span class="brand-kicker">the Ruins</span>
       </a>
       <nav aria-label="Main navigation">
         <a href="#explore">Explore ruins</a>
         <a href="#about">About</a>
+        <button class="theme-toggle" type="button" hidden>
+          <span class="theme-toggle-icon" aria-hidden="true"></span>
+          <span class="theme-toggle-label">Dark</span>
+        </button>
       </nav>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="site-title">
-      <img class="hero-backdrop" src="assets/video/ogmore-poster.webp" width="768" height="384"
-        alt="" fetchpriority="high">
-      <video class="hero-backdrop" id="hero-video" data-src="assets/video/ogmore-hero.mp4"
-        poster="assets/video/ogmore-poster.webp" loop muted playsinline preload="none" aria-hidden="true"></video>
-      <div class="wrap hero-inner">
-        <h1 id="site-title">Beyond<br>the Ruins</h1>
-        <p id="hero-intro">Follow the 3D reconstruction of Britain’s ruined castles.</p>
-        <a class="button" href="#explore">Explore the ruins <span aria-hidden="true">→</span></a>
+      <div class="hero-scene">
+        <img class="hero-backdrop" src="assets/video/ogmore-poster.webp" width="768" height="384"
+          alt="" fetchpriority="high">
+        <video class="hero-backdrop" id="hero-video" data-src="assets/video/ogmore-hero.mp4"
+          poster="assets/video/ogmore-poster.webp" loop muted playsinline preload="none" aria-hidden="true"></video>
       </div>
-      <div class="wrap hero-media-info">
-        <span>Ogmore Castle, c. 1280 · 3D reconstruction</span>
-        <button class="hero-video-control" type="button" aria-controls="hero-video" hidden>Play video</button>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 id="site-title">Beyond <span>the Ruins</span></h1>
+          <p id="hero-intro">Follow the 3D reconstruction of Britain’s ruined castles.</p>
+          <a class="button" href="#explore">Explore the ruins <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-media-info">
+          <a href="ruin.html?castle=ogmore#historical-confidence">Ogmore Castle, c. 1280 · reconstruction evidence</a>
+          <button class="hero-video-control" type="button" aria-controls="hero-video" hidden>Play video</button>
+        </div>
       </div>
     </section>
 
@@ -88,6 +97,7 @@
           <p class="card-action"><span></span><span aria-hidden="true">→</span></p>
         </div>
       </a>
+      <a class="ruin-evidence" hidden>Historical confidence<span class="visually-hidden"></span></a>
     </li>
   </template>
 </body>
