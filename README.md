@@ -23,7 +23,7 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 | [index.html](index.html) and [ruin.html](ruin.html) | Homepage and shared ruin detail page |
 | [assets/ruins.js](assets/ruins.js) | Catalogue entries, areas, statuses and destinations |
 | [assets/photos/](assets/photos/) | Photographs used on the site |
-| [assets/video/](assets/video/) | Ogmore banner loop and matching still from [Into the Ward](castles/ogmore/review/Into-the-Ward.mp4) |
+| [assets/video/](assets/video/) | Ogmore banner loop and matching still from the [Three.js remake of Into the Ward](castles/ogmore/threejs/review/into-the-ward-threejs.mp4) |
 | [castles/](castles/) | Per-castle evidence, reconstruction sources and viewers |
 | [Pages workflow](.github/workflows/pages.yml) | The files published to GitHub Pages |
 
@@ -55,8 +55,12 @@ To use the timeline controls and inspect individual frames, clone or download th
 
 ![Ogmore Castle seen across the stepping stones on the Ewenny](castles/ogmore/threejs/review/breeze-new.webp)
 
+The [40-second Three.js film](castles/ogmore/threejs/review/into-the-ward-threejs.mp4) uses the camera keyframes from the Blender original. The homepage plays a 13-second excerpt of the rising shot over the keep and bridge.
+
 Clone or extract the repository and open [Review.html](castles/ogmore/threejs/Review.html) locally. Compare the west wall study and the expanded castle from 18 viewpoints, or switch between four daylight conditions at six locations. Choose **Explore in 3D** to orbit the castle or **Fly from here** to move freely from the selected view. [Ogmore.html](castles/ogmore/threejs/Ogmore.html) also works as a single offline file in a WebGL 2 browser.
 
 Phase 5C++ skips hidden river reflections during flight and adjusts reflection detail as you move. Under **Details**, toggle **Temporal AA in travel** to compare fine edges. Press **P** to check the frame rate, resolution and active graphics adapter. On Windows, [Launch-Ogmore.cmd](castles/ogmore/threejs/Launch-Ogmore.cmd) requests the faster GPU in a dedicated Edge profile. See the [performance results](castles/ogmore/threejs/Performance.md), [production notes](castles/ogmore/threejs/Rollout.md), [controls and credits](castles/ogmore/threejs/README.md) and [earlier Phase 5 film](https://github.com/smcqueen2/beyond-the-ruins/blob/6849a996029e7f29ada52930c219706e69a27144/castles/ogmore/threejs/review/breeze.mp4).
+
+To render the film and web assets again, install the dependencies in `castles/ogmore/threejs` with `npm ci`. Run `node castles/ogmore/threejs/tools/capture-film.mjs` from the repository root with Chrome, WebGL 2 and FFmpeg with `libx264` available. The files are written to `_build/ogmore-hero/` for review. Set `FFMPEG` to use a specific FFmpeg executable or add `--preview` to capture sample frames in three daylight presets.
 
 See the [contribution guide](CONTRIBUTING.md) for asset credits and [handover notes](docs/handover.md) for ownership and release history.
