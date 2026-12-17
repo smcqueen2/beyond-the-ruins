@@ -1,0 +1,21 @@
+{
+  "gpu": "ANGLE (Intel, Intel(R) HD Graphics 4600 (0x00000416) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "size": [
+    769,
+    433
+  ],
+  "crop": {
+    "left": 209,
+    "top": 82,
+    "width": 86,
+    "height": 113
+  },
+  "normal": {
+    "rmse": 10.09097330953826,
+    "history": 0
+  },
+  "temporal": {
+    "rmse": 9.42570592698465,
+    "history": 15
+  }
+}

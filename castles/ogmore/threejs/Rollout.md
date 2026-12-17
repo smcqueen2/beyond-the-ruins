@@ -1,6 +1,6 @@
 # Ogmore Castle | Phase 5C expanded
 
-These notes describe the model and light bake inherited by 5C+. For the interactive viewer, see [performance results](Performance.md).
+These notes describe the model and light bake inherited by 5C++. For the interactive viewer, see [performance results](Performance.md).
 
 [Compare all 18 views](Review.html) or [fly from the river front](Ogmore.html?fly=1#riverfront).
 

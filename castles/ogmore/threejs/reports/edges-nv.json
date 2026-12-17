@@ -1,0 +1,21 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 970M (0x000013D8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "size": [
+    1100,
+    618
+  ],
+  "crop": {
+    "left": 299,
+    "top": 117,
+    "width": 123,
+    "height": 161
+  },
+  "normal": {
+    "rmse": 4.2679272584836605,
+    "history": 0
+  },
+  "temporal": {
+    "rmse": 5.267584424877735,
+    "history": 106
+  }
+}

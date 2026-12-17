@@ -1,0 +1,73 @@
+{
+  "adapter": "ANGLE (NVIDIA, NVIDIA GeForce GTX 970M (0x000013D8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "rows": [
+    {
+      "label": "ward",
+      "test": "default",
+      "aa": false,
+      "width": 1100,
+      "height": 618,
+      "draws": 462,
+      "mode": "Travel",
+      "frames": 242,
+      "fps": 54.79,
+      "p95": 32,
+      "triangles": 3493428,
+      "mirrorWidth": 1280,
+      "mirrors": 242,
+      "queries": null,
+      "visible": null
+    },
+    {
+      "label": "ward",
+      "test": "repeat",
+      "aa": false,
+      "width": 1100,
+      "height": 618,
+      "draws": 464,
+      "mode": "Travel",
+      "frames": 257,
+      "fps": 58.57,
+      "p95": 26,
+      "triangles": 3493998,
+      "mirrorWidth": 1280,
+      "mirrors": 257,
+      "queries": null,
+      "visible": null
+    },
+    {
+      "label": "river",
+      "test": "default",
+      "aa": false,
+      "width": 1100,
+      "height": 618,
+      "draws": 354,
+      "mode": "Travel",
+      "frames": 261,
+      "fps": 59.24,
+      "p95": 25,
+      "triangles": 3509913,
+      "mirrorWidth": 1280,
+      "mirrors": 261,
+      "queries": null,
+      "visible": null
+    },
+    {
+      "label": "river",
+      "test": "repeat",
+      "aa": false,
+      "width": 1100,
+      "height": 618,
+      "draws": 356,
+      "mode": "Travel",
+      "frames": 260,
+      "fps": 59.02,
+      "p95": 26,
+      "triangles": 3513939,
+      "mirrorWidth": 1280,
+      "mirrors": 260,
+      "queries": null,
+      "visible": null
+    }
+  ]
+}

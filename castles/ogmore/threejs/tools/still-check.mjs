@@ -3,7 +3,7 @@ import fs from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
-const base=process.argv[2]||'../Ogmore-Three-Phase5C-Complete'
+const base=process.argv[2]||'../Ogmore-Three-Phase5C-Plus'
 const files=(await fs.readdir('review')).filter(f=>/^light-.*\.webp$|-new\.webp$/.test(f)).sort()
 assert.equal(files.length,42)
 const hash=b=>createHash('sha256').update(b).digest('hex')

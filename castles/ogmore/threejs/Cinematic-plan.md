@@ -4,7 +4,7 @@
 
 **Agreed direction.** Calculate indirect light offline with a path tracer. Save the results with the scene and let Three.js draw the direct sunlight, shadows, reflections and movement in real time. The primary deliverable is a photorealistic interactive scene with a gallery of starting positions. Keep the option of producing a film from that scene.
 
-Phase 5B is the last private checkpoint at commit 625e37b. The local 5C west wall and riverbank study is approved. [Compare the expanded scene with that study](Review.html) or [fly from the river front](Ogmore.html?fly=1#riverfront). [Production notes](Rollout.md) describe coverage, testing and limitations. [5C+ performance results](Performance.md) cover two Windows graphics adapters. Mac testing, walking and film remain outstanding.
+Phase 5C+ is published at [8977bf2](https://github.com/smcqueen2/beyond-the-ruins/commit/8977bf232971bf5b94183df0a16406e2dc13ab05). The local 5C west wall and riverbank study is approved. [Compare the expanded scene with that study](Review.html) or [fly from the river front](Ogmore.html?fly=1#riverfront). [Production notes](Rollout.md) describe coverage, testing and limitations. [5C++ performance results](Performance.md) cover two Windows graphics adapters. Mac testing, walking and film remain outstanding.
 
 **Aim.** Make a viewer feel the distance across the Ewenny, the weight of the gatehouse and the change from the open valley to the enclosed ward. Keep Ogmore in its prime around 1280, with the researched layout, independent art direction and offline viewer. Use [Afterlight](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) as the benchmark for browser realism. Use the Blender film for matched camera comparisons. Afterlight's assets, abandoned setting and camera style stay out of this reconstruction.
 
@@ -107,9 +107,13 @@ Build a sample wall, cut through the lower arrow slits and model one stretch of 
 
 Adapt the courses to straight and curved walls, the two faces of the defences, housings, battlements, wing walls and bridge supports. Replace the remaining flat slits. Trace turf, soil, roots and fine grass along the waterline. Preserve the original trial and compare at 18 positions, including new close and aerial views.
 
-### 5C+ · Interactive performance · ready for review
+### 5C+ · Interactive performance · published
 
 Keep the 5C expanded model, light bake and reference images. Remove the animation interval, measure the active graphics adapter and reduce work in motion. Cache stationary scenery with depth, reuse fixed shadows and reduce distant geometry. Check the crossing, ward and free flight on both adapters, then repeat on the MacBook Pro. Preserve full-quality pause, PNG and capture paths.
+
+### 5C++ · Reflections and motion quality · ready for review
+
+Retain WebGL 2 compatibility. Reuse valid river visibility checks while travelling. Scale the mirror and simplify its reflected geometry and reduce shadow cost on older Intel hardware. Compare temporal anti-aliasing during travel. Test higher sample counts on a representative light bake before considering a full rebake. Keep all fixed views and the gallery at 5C+ quality.
 
 ### Further interactive work · proposed
 

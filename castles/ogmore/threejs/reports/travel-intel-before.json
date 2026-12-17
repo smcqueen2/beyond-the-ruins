@@ -1,0 +1,73 @@
+{
+  "adapter": "ANGLE (Intel, Intel(R) HD Graphics 4600 (0x00000416) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "rows": [
+    {
+      "label": "ward",
+      "test": "default",
+      "aa": false,
+      "width": 769,
+      "height": 433,
+      "draws": 464,
+      "mode": "Travel",
+      "frames": 45,
+      "fps": 10.01,
+      "p95": 127,
+      "triangles": 2958827,
+      "mirrorWidth": 640,
+      "mirrors": 45,
+      "queries": null,
+      "visible": null
+    },
+    {
+      "label": "ward",
+      "test": "repeat",
+      "aa": false,
+      "width": 769,
+      "height": 433,
+      "draws": 463,
+      "mode": "Travel",
+      "frames": 46,
+      "fps": 10.26,
+      "p95": 135,
+      "triangles": 2905799,
+      "mirrorWidth": 640,
+      "mirrors": 46,
+      "queries": null,
+      "visible": null
+    },
+    {
+      "label": "river",
+      "test": "default",
+      "aa": false,
+      "width": 769,
+      "height": 433,
+      "draws": 347,
+      "mode": "Travel",
+      "frames": 43,
+      "fps": 9.79,
+      "p95": 156,
+      "triangles": 2920569,
+      "mirrorWidth": 640,
+      "mirrors": 43,
+      "queries": null,
+      "visible": null
+    },
+    {
+      "label": "river",
+      "test": "repeat",
+      "aa": false,
+      "width": 769,
+      "height": 433,
+      "draws": 344,
+      "mode": "Travel",
+      "frames": 45,
+      "fps": 10.11,
+      "p95": 155,
+      "triangles": 2913121,
+      "mirrorWidth": 640,
+      "mirrors": 45,
+      "queries": null,
+      "visible": null
+    }
+  ]
+}

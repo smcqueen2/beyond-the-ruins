@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
 const [label,device='default']=process.argv.slice(2)
-const before=label==='before',file=before?'../Ogmore-Three-Phase5C-Complete/Ogmore.html':'Ogmore.html'
+const before=label==='before',file=before?'../Ogmore-Three-Phase5C-Plus/Ogmore.html':'Ogmore.html'
 const browser=await chromium.launch({channel:'msedge',args:['--enable-gpu','--use-angle=d3d11',...(device==='fast'?['--force_high_performance_gpu']:[])]})
 const errors=[]
 try{

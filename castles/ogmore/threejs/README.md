@@ -1,8 +1,8 @@
-# Ogmore Castle in its prime | Phase 5C+ interactive
+# Ogmore Castle in its prime | Phase 5C++ interactive
 
 On Windows with two graphics cards, double-click **Launch-Ogmore.cmd**. This opens the crossing with the performance readout in a separate Edge profile and requests the faster graphics card. Check the GPU name displayed below the frame rate. On a Mac open **Ogmore.html** and press **P**. Select **Motion** if the river is paused. Read the [performance results and quality settings](Performance.md).
 
-The 5C trial and expanded stills remain the two sides of the gallery. Both 3D buttons use 5C+. **Adaptive motion** is enabled by default. Pause and stop moving to inspect the full scene.
+The 5C trial and expanded stills remain the two sides of the gallery. Both 3D buttons use 5C++. **Adaptive motion** is enabled by default. **Temporal AA in travel** blends recent frames to smooth fine edges. It starts on for the older Intel single-sample path and off for hardware using four-sample anti-aliasing. Toggle it under **Details** to compare. The **TAA** indicator appears in the performance panel when it is active. Pause and stop moving to inspect the full scene.
 
 [Open the comparison gallery](Review.html) / [Explore in 3D](Ogmore.html#riverfront) / [Fly over the river](Ogmore.html?fly=1#riverfront)
 

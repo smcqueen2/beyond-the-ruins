@@ -3,13 +3,15 @@ import * as T from 'three'
 // Three r180 uses a nearest-filtered RGBA packed depth texture with a
 // depth attachment for PCF. Reuse the architecture and seed the moving
 // casters with both attachments, preserving depth ordering at the join.
-export function liveShadows(renderer,sun,scene){
+export function liveShadows(renderer,sun,scene,compact){
  const map=renderer.shadowMap,shadow=sun.shadow,gl=renderer.getContext()
  const render=map.render.bind(map)
  const casters=scene.children.filter(o=>o.castShadow&&o.isMesh)
  const moving=o=>o.geometry.userData.panels||o.geometry.hasAttribute('leverage')
  const fixed=casters.filter(o=>!moving(o)),flex=casters.filter(moving)
- const size=shadow.mapSize.x
+ const fullSize=shadow.mapSize.x,size=compact?fullSize/2:fullSize
+ const reduced=compact?new T.WebGLRenderTarget(size,size,{minFilter:T.NearestFilter,magFilter:T.NearestFilter}):null
+ let full,radius
  let active=false,rebuild=true,source=null,visible,updates=0,ready=false
  map.render=function(lights,world,eye){
   if(!active)return render(lights,world,eye)
@@ -53,12 +55,24 @@ export function liveShadows(renderer,sun,scene){
  return {
   begin(set,invalidate,now){
    active=true;visible=set
+   if(compact){
+    full=shadow.map;radius=shadow.radius
+    shadow.map=reduced;shadow.mapSize.setScalar(size)
+    shadow.radius=radius*.6
+   }
    if(invalidate)rebuild=true
    map.needsUpdate=!ready||rebuild||now-last>84
    if(map.needsUpdate)last=now
   },
   remember(){layer.clear();for(const o of casters)if(o.visible)layer.add(o)},
-  end(){active=false},
+  end(){
+   if(compact){
+    shadow.map=full;shadow.mapSize.setScalar(fullSize)
+    shadow.radius=radius
+   }
+   active=false
+  },
+  size,
   invalidate(){ready=false;rebuild=true;map.needsUpdate=true},
   get updates(){return updates}
  }

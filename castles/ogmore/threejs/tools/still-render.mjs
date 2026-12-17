@@ -2,7 +2,7 @@ import {launch} from './browser.mjs'
 import {comparePixels} from './compare-pixels.mjs'
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const base=process.argv[2]||'../Ogmore-Three-Phase5C-Complete'
+const base=process.argv[2]||'../Ogmore-Three-Phase5C-Plus'
 const views=JSON.parse(await fs.readFile('tools/views.json')).map(([index,key])=>[index,0,key])
 for(const index of [47,25,27,59,60,61])for(let light=0;light<4;light++)views.push([index,light,'light-'+index+'-'+light])
 const report={frames:[]}

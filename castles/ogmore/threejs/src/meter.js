@@ -14,7 +14,7 @@ export function meter(renderer,live){
   output.hidden=!check.checked
   const s=window.performanceStats()
   title.textContent=(s.fps?s.fps.toFixed(1)+' FPS':performance.now()-last>=1350?'Still':'Measuring')+'  /  '+(s.mode||'Full')
-  line.textContent=s.width+' × '+s.height+'  ·  '+(s.triangles/1e6).toFixed(2)+'M triangles  ·  '+s.draws+' draws'
+  line.textContent=s.width+' × '+s.height+'  ·  '+(s.triangles/1e6).toFixed(2)+'M triangles  ·  '+s.draws+' draws'+(s.temporal?'  ·  TAA':'')
  }
  function toggle(){check.checked=!check.checked;update()}
  check.checked=new URLSearchParams(location.search).get('stats')==='1'

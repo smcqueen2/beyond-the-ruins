@@ -62,7 +62,7 @@ export function distanceMeshes(scene){
   }
  }
  const vector=new T.Vector3()
- return (enabled,camera,height)=>{
+ function update(enabled,camera,height){
   const pixels=height/(2*Math.tan(camera.fov*Math.PI/360))
   for(const {obj,box,full,low,range} of plants){
    const d=enabled?box.distanceToPoint(camera.position):Infinity
@@ -81,4 +81,8 @@ export function distanceMeshes(scene){
    o.geometry=levels[cell.level]
   }
  }
+ update.reflection=enabled=>{
+  for(const {o,levels,level} of stones)o.geometry=levels[enabled?Math.min(2,level+1):level]
+ }
+ return update
 }

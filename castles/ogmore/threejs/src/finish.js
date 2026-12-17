@@ -1,3 +1,4 @@
+import {temporalResolve} from './temporal.js'
 import {pass} from './hybrid.js'
 import * as T from 'three'
 // Depth-based obscurance. Use the nearer slope to avoid outlining the silhouette.
@@ -6,13 +7,14 @@ export function finish(renderer,scene,camera,sun){
  const grade={value:1},mist={value:1},shadow={value:null},beam={value:1}
  const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
  const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),size=new T.Vector2()
- const m=new T.ShaderMaterial({
+ const cheap=new URLSearchParams(location.search).get('lighting')!=='full'
+ const material=(travel=false,lower=travel&&cheap)=>new T.ShaderMaterial({
   uniforms:{grade,mist,shadow,beam,fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 v;
   uniform int technique;
-  uniform sampler2D image,depth;
+  uniform sampler2D image,depth${travel?',source':''};
   uniform vec2 res;
   uniform mat4 projectionInv,fromView,toSun;
   uniform float grade,mist,beam;
@@ -26,15 +28,15 @@ export function finish(renderer,scene,camera,sun){
    float lo=max(t-5.,0.),hi=min(t+5.,length(p));
    if(hi<=lo||distance(eye+ray*t,gate)>5.||distance(eye,gate)>39.)return 0.;
    float sum=0.;
-   for(int j=0;j<14;j++){
-    vec3 q=eye+ray*mix(lo,hi,(float(j)+.5)/14.);
+   for(int j=0;j<${lower?8:14};j++){
+    vec3 q=eye+ray*mix(lo,hi,(float(j)+.5)/${lower?8:14}.);
     vec3 d=q-gate;
     float r=length(vec3(dot(d.xz,vec2(.602,.799))*.82,d.y*.51,dot(d.xz,vec2(.799,-.602))*.24));
     vec3 uv=(toSun*vec4(q,1.)).xyz;
     float z=unpackRGBAToDepth(texture2D(shadow,uv.xy));
     sum+=smoothstep(-.0002,.0002,z-uv.z)*(1.-smoothstep(.46,1.51,r));
    }
-   return sum*(hi-lo)*.00109*(1.-smoothstep(22.,39.,distance(eye,gate)));
+   return sum*(hi-lo)*${lower?".0019075":".00109"}*(1.-smoothstep(22.,39.,distance(eye,gate)));
   }
   vec3 pointAt(vec2 q){
     vec4 a=projectionInv*vec4(q*2.-1.,texture2D(depth,q).x*2.-1.,1.);
@@ -49,20 +51,20 @@ export function finish(renderer,scene,camera,sun){
    float sum=0., angle=seed*6.283;
    vec2 dir=vec2(cos(angle),sin(angle));
    float radius=min(.14*res.y, .92*res.y/(-p.z*projectionInv[1][1]));
-   for(int i=0;i<22;i++){
-     float u=(float(i)+seed)/22.;
+   for(int i=0;i<${lower?10:22};i++){
+     float u=(float(i)+seed)/${lower?10:22}.;
      dir=mat2(-.737,.676,-.676,-.737)*dir;
      vec3 diff=pointAt(v+dir*(1.6+radius*u*u)*t)-p;
      float r=length(diff);
      sum+=max(0.,dot(n,diff)/max(.0001,r)-.075)*(1.-smoothstep(.04,2.6,r));
    }
-   return max(.22,1.-sum*.099);
+   return max(.22,1.-sum*${lower?".2178":".099"});
   }
   void main(){
    vec3 p=pointAt(v);
    float seed=rand(gl_FragCoord.xy);
    vec3 rgb=texture2D(image,v).rgb;
-   float coverage=clamp((1.-texture2D(image,v).a)*2.,0.,1.);
+   float coverage=clamp((1.-texture2D(${travel?'source':'image'},v).a)*2.,0.,1.);
    if(technique==2){
     gl_FragColor=vec4(mix(vec3(.009,.012,.014),rgb,coverage),1.);
     #include <colorspace_fragment>
@@ -91,20 +93,36 @@ export function finish(renderer,scene,camera,sun){
    gl_FragColor.rgb+=(seed-.5)*.013;
   }`
  })
- post.add(new T.Mesh(new T.PlaneGeometry(2,2),m))
+ const m=material()
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2),m)
+ post.add(quad)
+ const temporal=temporalResolve(renderer,camera)
  const light=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
- const draw=(live,fast=false)=>{
+ // Keep the original shader intact for the gallery, PNGs and full-quality views.
+ // Fewer taps during travel, with the same integration range and total weight.
+ const reduced=material(true)
+ reduced.uniforms={...m.uniforms,source:{value:null}}
+ const gate=new T.Vector3(-2.7,10.73,6.95)
+ const draw=(live,fast=false,{moving=false,aa=false,resetHistory=false}={})=>{
   const target=fast?light:rt
   renderer.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
-  m.uniforms.image.value=target.texture
-  m.uniforms.depth.value=target.depthTexture
-  renderer.setRenderTarget(target)
-  if(live)live(target)
-  else renderer.render(scene,camera)
-  shadow.value=sun.shadow.map?.texture||null;beam.value=sun.intensity/4.14
-  renderer.setRenderTarget(null)
-  renderer.render(post,ortho)
+  if(aa)temporal.start(size.x,size.y,resetHistory)
+  else temporal.reset()
+  try{
+   m.uniforms.image.value=target.texture
+   m.uniforms.depth.value=target.depthTexture
+   renderer.setRenderTarget(target)
+   if(live)live(target)
+   else renderer.render(scene,camera)
+   shadow.value=sun.shadow.map?.texture||null
+   beam.value=live&&camera.position.distanceToSquared(gate)>39*39?0:sun.intensity/4.14
+   if(aa)m.uniforms.image.value=temporal.resolve(target)
+   reduced.uniforms.source.value=target.texture
+   quad.material=moving&&(cheap||aa)?reduced:m
+   renderer.setRenderTarget(null)
+   renderer.render(post,ortho)
+  }finally{if(aa)temporal.restore()}
  }
- return Object.assign(draw,{grade,mist})
+ return Object.assign(draw,{grade,mist,status:temporal.status})
 }
