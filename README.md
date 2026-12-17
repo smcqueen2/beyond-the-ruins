@@ -1,6 +1,12 @@
-# Castles in Their Prime
+# Beyond the Ruins
 
 A collection of 3D reconstructions exploring how ruined castles might have looked in use. Each castle has its own source files, visual record and notes on what survives and what has been inferred.
+
+## Website
+
+Run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository and open [the local homepage](http://127.0.0.1:8000/). The catalogue lives in [assets/ruins.js](assets/ruins.js). Set a ruin’s `image` to `null` for a labelled placeholder. Use `ruin.html?castle=<id>` for a detail view, or set the destination to a working viewer when marking a ruin `ready`. The area selector appears once the catalogue contains more than one distinct area. Coity and Newcastle use the brief’s sample stages.
+
+To publish on GitHub Pages when ready, select **GitHub Actions** as the Pages source and run **Deploy Beyond the Ruins** from the default branch. The workflow packages the homepage, detail view, site assets and the self-contained Ogmore viewer with its licence. Confirm the account supports Pages from a private repository and that the selected media is approved for public release before enabling publication. See [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
 ![Ogmore Castle seen from the Ewenny, with the keep, gate and bridge](castles/ogmore/review/Ogmore.jpg)
 
@@ -27,4 +33,4 @@ Phase 5B refines the stonework, timber, slate, vegetation and riverbank while pr
 
 Keep each site under its own directory in [castles](castles/). Put large, versioned Blender scenes and finished masters in releases. Keep source scripts, references, manageable previews and checksums in Git. See the [handover notes](docs/handover.md) for future ownership and naming.
 
-No public site or deployment is configured here. Third-party material retains its own terms. See the credits for attribution.
+Third-party material retains its own terms. See the homepage and reconstruction credits for attribution.

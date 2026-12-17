@@ -1,0 +1,29 @@
+name: Deploy Beyond the Ruins
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Prepare static site
+        run: |
+          mkdir -p _build/pages/castles/ogmore/threejs
+          cp index.html ruin.html _build/pages/
+          cp -R assets _build/pages/
+          cp castles/ogmore/threejs/{Ogmore.html,THREE-LICENSE.txt} _build/pages/castles/ogmore/threejs/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _build/pages
+      - uses: actions/deploy-pages@v4
+        id: deployment

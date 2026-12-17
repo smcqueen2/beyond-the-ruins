@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruin details | Beyond the Ruins</title>
+  <link rel="icon" href="assets/gate.png" type="image/png">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/ruins.js" defer></script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./">
+        <img src="assets/gate.png" alt="" width="37" height="37">
+        <span>Beyond the Ruins</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="./#explore">Explore ruins</a>
+        <a href="./#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap detail" id="main" tabindex="-1">
+    <a class="back-link" href="./#explore"><span aria-hidden="true">←</span> All ruins</a>
+    <article id="ruin-detail" hidden>
+      <div class="detail-copy">
+        <p class="area-label" id="ruin-area"></p>
+        <h1 id="ruin-name"></h1>
+        <p class="status" id="ruin-status"></p>
+        <p id="ruin-summary"></p>
+        <a id="ruin-visit">Visitor information from Cadw <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure>
+        <div class="ruin-media" id="ruin-photo"></div>
+        <figcaption id="ruin-credit" hidden></figcaption>
+      </figure>
+    </article>
+    <section id="missing-ruin" hidden>
+      <h1>Ruin not found</h1>
+      <p>Choose a castle from the <a href="./#explore">ruin catalogue</a>.</p>
+    </section>
+    <noscript><p>Enable JavaScript to view this ruin.</p></noscript>
+  </main>
+</body>
+</html>

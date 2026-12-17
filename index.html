@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A field guide to Britain’s ruined castles and their 3D reconstructions, starting around Bridgend in South Wales.">
+  <title>Beyond the Ruins</title>
+  <link rel="icon" href="assets/gate.png" type="image/png">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/ruins.js" defer></script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./">
+        <img src="assets/gate.png" alt="" width="37" height="37">
+        <span>Beyond the Ruins</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#explore">Explore ruins</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="site-title">
+      <img class="hero-photo" src="assets/photos/coity-hero.webp"
+        srcset="assets/photos/coity-hero-small.webp 900w, assets/photos/coity-hero.webp 1920w"
+        sizes="(max-width: 44rem) 100vw, 80vw" width="1920" height="1285"
+        alt="The ruined keep of Coity Castle under a cloudy sky" fetchpriority="high">
+      <div class="wrap hero-inner">
+        <h1 id="site-title">Beyond<br>the Ruins</h1>
+        <p id="hero-intro">Follow the 3D reconstruction of Britain’s ruined castles.</p>
+        <a class="button" href="#explore">Explore the ruins <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="wrap catalogue" aria-labelledby="explore">
+      <div class="catalogue-heading">
+        <div>
+          <p class="area-label" id="collection-area" hidden></p>
+          <h2 id="explore" tabindex="-1">Explore the ruins</h2>
+        </div>
+        <div class="area-filter" id="area-filter" hidden>
+          <label for="area">Area</label>
+          <select id="area" aria-controls="ruin-grid">
+            <option value="">All areas</option>
+          </select>
+        </div>
+      </div>
+      <p class="visually-hidden" id="filter-result" role="status"></p>
+      <ul class="ruin-grid" id="ruin-grid" role="list"></ul>
+      <noscript><p>Enable JavaScript to browse the ruin catalogue.</p></noscript>
+    </section>
+
+    <section class="about" aria-labelledby="about">
+      <div class="wrap about-inner">
+        <div>
+          <h2 id="about" tabindex="-1">About Beyond the Ruins</h2>
+          <p>Beyond the Ruins is a field guide to Britain’s ruined castles. We start with what survives today and use historical evidence and AI-assisted 3D modelling to explore how each castle might have looked in its prime.</p>
+          <p>The reconstructions are interpretations. At Ogmore Castle, for example, the surviving layout helps place the buildings, while details such as rooflines and timberwork are inferred.</p>
+        </div>
+        <div class="credits">
+          <h3>Photo and reconstruction credits</h3>
+          <ul id="photo-credits"></ul>
+          <p>The Ogmore scene uses Welsh Government and Natural Resources Wales terrain data and Cadw monument data under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>, <a href="https://polyhaven.com/license">Poly Haven materials (CC0)</a> and <a href="castles/ogmore/threejs/THREE-LICENSE.txt">Three.js (MIT)</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="ruin-card">
+    <li class="ruin">
+      <a class="ruin-card">
+        <div class="ruin-media"></div>
+        <div class="ruin-body">
+          <p class="card-area" hidden></p>
+          <h3></h3>
+          <p class="status"></p>
+          <p class="card-action"><span></span><span aria-hidden="true">→</span></p>
+        </div>
+      </a>
+    </li>
+  </template>
+</body>
+</html>

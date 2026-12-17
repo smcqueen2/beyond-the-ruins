@@ -1,0 +1,148 @@
+const stages = {
+  "in-progress": { label: "Reconstruction in progress", action: "View progress" },
+  researching: { label: "Researching", action: "View ruin" },
+  planned: { label: "Planned", action: "View ruin" },
+  ready: { label: "Ready to explore", action: "Fly through in 3D" },
+};
+
+function showStatus(container, stage) {
+  container.textContent = stages[stage].label;
+  container.dataset.stage = stage;
+  if (stage === "in-progress") {
+    const hammer = new Image(17, 17);
+    hammer.src = "assets/hammer.png";
+    hammer.alt = "";
+    container.prepend(hammer);
+  }
+}
+
+function showPhoto(container, ruin) {
+  const showPlaceholder = () => {
+    const placeholder = document.createElement("p");
+    placeholder.className = "photo-placeholder";
+    placeholder.textContent = `Photo unavailable for ${ruin.name}`;
+    container.replaceChildren(placeholder);
+  };
+
+  if (!ruin.image) {
+    showPlaceholder();
+    return;
+  }
+
+  const photo = new Image();
+  photo.alt = ruin.image.alt;
+  photo.decoding = "async";
+  photo.addEventListener("error", showPlaceholder, { once: true });
+  photo.src = ruin.image.path;
+  container.replaceChildren(photo);
+}
+
+function photoCredit(photo) {
+  const source = document.createElement("a");
+  source.href = photo.source;
+  source.textContent = photo.title;
+  const license = document.createElement("a");
+  license.href = photo.license.url;
+  license.textContent = photo.license.label;
+  const credit = document.createDocumentFragment();
+  credit.append(source, ` · ${photo.author} · `, license, " (resized and displayed cropped)");
+  return credit;
+}
+
+function showCatalogue(grid) {
+  const { ruins, heroCredit } = catalogue;
+  const areas = [...new Set(ruins.map(ruin => ruin.area))].sort((a, b) => a.localeCompare(b));
+  const areaLabel = document.querySelector("#collection-area");
+  const filter = document.querySelector("#area");
+  const result = document.querySelector("#filter-result");
+  const template = document.querySelector("#ruin-card");
+
+  if (ruins.some(ruin => ruin.status === "ready")) {
+    document.querySelector("#hero-intro").textContent = "Fly through 3D reconstructions of Britain’s ruined castles.";
+  }
+
+  if (areas.length === 1) {
+    areaLabel.textContent = areas[0];
+    areaLabel.hidden = false;
+  }
+
+  if (areas.length > 1) {
+    for (const area of areas) {
+      filter.add(new Option(area, area));
+    }
+    document.querySelector("#area-filter").hidden = false;
+  }
+
+  const cards = ruins.map(ruin => {
+    const card = template.content.firstElementChild.cloneNode(true);
+    card.querySelector("a").href = ruin.destination;
+    card.querySelector("h3").textContent = ruin.name;
+    card.querySelector(".card-action span").textContent = stages[ruin.status].action;
+    if (areas.length > 1) {
+      const cardArea = card.querySelector(".card-area");
+      cardArea.textContent = ruin.area;
+      cardArea.hidden = false;
+    }
+
+    showPhoto(card.querySelector(".ruin-media"), ruin);
+    showStatus(card.querySelector(".status"), ruin.status);
+    return card;
+  });
+  grid.replaceChildren(...cards);
+
+  const applyArea = () => {
+    let count = 0;
+    cards.forEach((card, index) => {
+      card.hidden = filter.value !== "" && ruins[index].area !== filter.value;
+      count += Number(!card.hidden);
+    });
+    return count;
+  };
+
+  applyArea();
+  filter.addEventListener("change", () => {
+    const count = applyArea();
+    result.textContent = `${count} ${count === 1 ? "ruin" : "ruins"} shown`;
+  });
+  window.addEventListener("pageshow", applyArea);
+
+  const credits = document.querySelector("#photo-credits");
+  for (const photo of [heroCredit, ...ruins.map(ruin => ruin.image)].filter(Boolean)) {
+    const item = document.createElement("li");
+    item.append(photoCredit(photo));
+    credits.append(item);
+  }
+}
+
+function showDetail(detail) {
+  const id = new URLSearchParams(window.location.search).get("castle");
+  const ruin = catalogue.ruins.find(entry => entry.id === id);
+
+  if (!ruin) {
+    document.querySelector("#missing-ruin").hidden = false;
+    return;
+  }
+
+  document.title = `${ruin.name} | Beyond the Ruins`;
+  document.querySelector("#ruin-name").textContent = ruin.name;
+  document.querySelector("#ruin-area").textContent = ruin.area;
+  document.querySelector("#ruin-summary").textContent = ruin.summary;
+  const visit = document.querySelector("#ruin-visit");
+  visit.hidden = !ruin.visit;
+  if (ruin.visit) visit.href = ruin.visit;
+
+  showStatus(document.querySelector("#ruin-status"), ruin.status);
+  showPhoto(document.querySelector("#ruin-photo"), ruin);
+  if (ruin.image) {
+    const credit = document.querySelector("#ruin-credit");
+    credit.append(photoCredit(ruin.image));
+    credit.hidden = false;
+  }
+  detail.hidden = false;
+}
+
+const grid = document.querySelector("#ruin-grid");
+if (grid) showCatalogue(grid);
+
+const detail = document.querySelector("#ruin-detail");
+if (detail) showDetail(detail);
