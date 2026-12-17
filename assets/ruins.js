@@ -45,6 +45,14 @@ const newcastleWestPhoto = {
   label: "UK Southwest · surviving west tower",
   url: "https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-west-tower.html",
 };
+const newcastleEastPhoto = {
+  label: "UK Southwest · east curtain on the bluff",
+  url: "https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-east-wall.html",
+};
+const newcastleFoundations = {
+  label: "UK Southwest · surviving south-east foundations",
+  url: "https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-southeast-foundations.html",
+};
 const ogmoreCastleRecord = {
   label: "Cadw · Ogmore Castle scheduled monument record (GM037)",
   url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en",
@@ -161,6 +169,18 @@ const catalogue = {
           level: "documented",
           basis: "The surveyed plan shows a square chamber and a slit that widens into the chamber. The surviving walls guide the tower base and its joins with the curtain. The viewer estimates the slit’s height and completes the ward entrance above the surviving wall.",
           sources: [newcastleTowerSurvey, newcastleWestPhoto, newcastleSchedule],
+        },
+        {
+          feature: "North and east curtain profiles",
+          level: "inferred",
+          basis: "The surviving north curtain rises above the low eastern stretches. The east wall’s battered base extends down the bluff. The model uses the standing masonry and modern LiDAR to estimate the surviving crest and the base on the slope.",
+          sources: [newcastleSchedule, newcastleEastPhoto],
+        },
+        {
+          feature: "Courtyard foundation traces",
+          level: "documented",
+          basis: "A fragmentary detached building survives in the north, with two foundation groups beside the east curtain. The viewer shows their low remains across several periods. The smaller eastern building may be an early 13th-century hall, and the purpose of the rounded south-east building remains open.",
+          sources: [newcastlePlan, newcastleSchedule, newcastleFoundations],
         },
         {
           feature: "Completed curtain and approach",

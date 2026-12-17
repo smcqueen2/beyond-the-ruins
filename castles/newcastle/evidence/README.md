@@ -4,6 +4,8 @@ Newcastle Castle (Y Castell Newydd) occupies a bluff on the west side of the Ogm
 
 [Ward schematic](ward-plan.svg) · [South gateway schematic](south-gateway.svg)
 
+[South gateway reference sheet](south-gateway-reference.md) rechecks the survey scale and lists the exterior, ward and tower references for the photorealism sample.
+
 ## Reconstruction date and phases
 
 Use **c. 1190** as an illustrative date for the established late 12th-century masonry ward. Cadw and the Royal Commission place most of the surviving stonework in the late 12th century, with Cadw favouring the 1180s for the rebuilding. The listed description offers c. 1175–80 for the portal on architectural grounds. These dates support the same broad scene phase. They leave the exact building sequence, patron and completion date open. [Cadw schedule][gm063] · [Cadw listing][listing] · [RCAHMW site record][rcahmw]
@@ -95,6 +97,34 @@ The surviving tower has low ward-side masonry and taller side returns. The selec
 
 The slit’s splay and the ward doorway follow the survey and descriptions. The slit sill and head, the complete doorway arch, the chamber floor and the tower’s upper masonry are modelled choices. AI-assisted modelling used individual bevelled stones, dressed quoins and the same **Raking sun** and **Overcast** presets as the south front. The **Reconstructed masonry** control removes the restored upper volume so the lower walls and joins can be inspected. [Newcastle west tower](../threejs/Newcastle.html#west) · [Ward view](../threejs/Newcastle.html#west-ward) · [Viewer dimensions](../threejs/src/Layout.json)
 
+## Fourth-pass north and east curtains and courtyard foundations
+
+The long east curtain follows the first pass’s approximately 35.4 m registered centre line. Its lower profile steps down from the south-east junction and remains low on the ward side towards the north-east corner. Clear 2022 surface-model samples follow the masonry from about 51–52 m near the south end to about 48.6–49.1 m farther north. Across the north-east return, the crest rises to about 53.7 m approaching the taller northern stretch. The model uses these as local controls. The terrain beside the east toe falls to about 42–45 m, several metres below the ward. The revised battered plinth follows that slope instead of using a single base level. [1949 plan][ministry-plan] · [East wall photograph][east-curtain-photo] · [Aerial photograph and descriptions][south-survey] · [DTM GeoTIFF][dtm] · [DSM GeoTIFF][dsm]
+
+The east curtain retains a nominal 1.96 m wall thickness and uses a working exterior batter projection of up to about 1.47 m. The upper eastern courses and dressed exterior facing are interpretive. Cadw records the loss of the east wall’s facing. Turning off **Reconstructed masonry** shows the lower profile and an irregular rubble core. The north and east use the same bevelled stone courses and daylight presets as the south and west. [Cadw schedule][gm063] · [East curtain study](../threejs/Newcastle.html#bluff) · [Viewer dimensions](../threejs/src/Layout.json)
+
+| Recorded traces | Modelled from the plan and surviving fabric |
+| --- | --- |
+| Detached north building | Fragmentary hooked run with an incomplete return. Its date and purpose are unresolved. |
+| North-east building | Rectangular north and west runs with the recorded break in the west side, consistent with an entrance. Cadw tentatively places this building in the early 13th century. |
+| Rounded south-east building | Curved corner, outer line and interrupted low partitions. Cadw considers a possible early keep in this area. The building’s identity and exact phasing remain uncertain. |
+
+The foundation comparison uses the scaled 1949 plan and visible remains in ground and aerial photographs. Wall widths, broken crowns and individual stones are approximate. The gravel illustrates the visible modern treatment around the eastern remains. The optional comparison layer depicts the buildings as low foundation traces within the c. 1190 scene. AI assistance was used to digitise the traces and compare the meshes with the photographs. [1949 plan][ministry-plan] · [Cadw schedule][gm063] · [Foundation photograph][east-foundations-photo] · [Courtyard comparison](../threejs/Newcastle.html#foundations)
+
+## Sixth-pass south gateway masonry sample
+
+The local sample retains the working 2.36 m clear width, 0.22 m segmental rise and 3.13 m central clear height. The surviving portal guides the rounded outer order, its shafts and capitals, the recessed tympanum and the band of shallow panels and pellet ribs. The plain ward head and the appearance of the adjoining return follow the reverse photograph. Fitted blocks run through the depth of the opening so the reveals read consistently during the walk. Their exact stone boundaries, carving profiles and wear are modelled choices. [Gateway reference sheet](south-gateway-reference.md) · [Close portal photograph][portal-close] · [Ward-side photograph][interior-photo] · [Cadw schedule][gm063]
+
+Colour, grain and relief use CC0 surfaces from the Ogmore viewer. The sample distinguishes comparatively pale Sutton stone, variable rubble and recessed mortar. Weathering is concentrated near the modelled grade. The fitted threshold stones and local grade describe one possible medieval approach. The modern steps and door remain reference evidence. AI assistance was used to create the mesh and materials and to compare the sample against the baseline. [Asset credits](../../ogmore/threejs/assets/credits.json) · [Model review](../threejs/review/pass6/README.md)
+
+## Eighth-pass ward masonry
+
+The south gateway’s stone and mortar treatment now extends across the ward. Alternating dressed blocks bond the tower corners. The west slit has a lined splay, and the ward doorway has dressed jambs and a lined arch in the reconstructed layer. When upper masonry is hidden, the low ward face and the exposed chamber returns show fitted rubble and cut cores. The third-pass aperture dimensions, chamber span and adjoining curtain positions still control the geometry. [West tower working dimensions](#third-pass-west-tower-and-curtain) · [West tower photograph][west-tower-photo] · [Royal Commission survey reproduction][south-survey]
+
+The north and east wall finishes follow the registered crest and terrain-facing batter. **Reconstructed masonry** shows larger dressed courses on the long east run. The surviving-masonry view shows a smaller, more uneven rubble core and broken crowns. The reconstructed wall-walk flags, coping stones and crenellations are working choices for the c. 1190 silhouette. The height of lost fabric and the original facing remain interpretive. [Fourth-pass profile controls](#fourth-pass-north-and-east-curtains-and-courtyard-foundations) · [East wall photograph][east-curtain-photo] · [Cadw schedule][gm063]
+
+All three recorded courtyard groups retain their plan lines and breaks. Broken, low stones now cover the width of each surviving trace and texture its exposed ends. The dressed or repaired masonry, exact stone shapes and crown heights in the captures are modelling choices based on the visible fabric. The optional remains layer continues to show traces from several periods. AI assistance was used to model and compare the masonry with photographs. [1949 plan][ministry-plan] · [South-east foundations photograph][east-foundations-photo] · [Pass 8 comparison](../threejs/review/pass8/README.md)
+
 ## Survey and sources
 
 - **Primary survey to consult.** Royal Commission on the Ancient and Historical Monuments of Wales, *An Inventory of the Ancient Monuments in Glamorgan*, Volume III, Part 1a, *The Early Castles from the Norman Conquest to 1217* (1991), pp. 326–336. The site record cites these pages. Ask the archive for the measured plan, cross-sections and exterior elevations and check their scale and figure references before tracing them into model geometry. Dylan J. Roberts’s October 1984 photograph record covers the springing of the segmental and round arches. [Inventory catalogue][inventory] · [Newcastle’s Coflein archive entries][archives] · [Gateway archive record][gateway-photo] · [RCAHMW enquiry service][enquiry]
@@ -123,6 +153,8 @@ Site information derived from information compiled by RCAHMW and/or Crown copyri
 [interior-photo]: https://commons.wikimedia.org/wiki/File:Newcastle_Castle,_Bridgend,_Interior_of_south_wall,_Portal_with_mural_towers,_St_Illtyd_Church_behind.JPG
 [west-tower-photo]: https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-west-tower.html
 [west-curtain-photo]: https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-west-wall.html
+[east-curtain-photo]: https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-east-wall.html
+[east-foundations-photo]: https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-southeast-foundations.html
 [cadw-map]: https://datamap.gov.wales/layers/inspire-wg:Cadw_SAM/metadata_detail
 [lidar]: https://datamap.gov.wales/maps/lidar-data-download/
 [lidar-meta]: https://datamap.gov.wales/layers/geonode:welsh_government_lidar_tile_catalogue_2020_2023/metadata_detail

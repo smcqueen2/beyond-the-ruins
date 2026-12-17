@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { architecture } from './architecture.js';
+import daylight from './daylight.json';
+import { installGateLight, readGateLight } from './gate-light.js';
 import layout from './Layout.json';
 import { gate, gatePoint, height, landscape, towerPoint } from './site.js';
 
@@ -12,7 +14,10 @@ const caption = document.querySelector('#view-name');
 const walk = document.querySelector('#walk');
 const completion = document.querySelector('#completion');
 const footings = document.querySelector('#footings');
+const footingNote = document.querySelector('#footing-note');
 const light = document.querySelector('#daylight');
+const reflectedLight = document.querySelector('#reflected-light');
+const lightNote = document.querySelector('#gateway-light-note');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function eye(x, z, overGround = 1.62) {
@@ -29,16 +34,12 @@ const views = {
   west: [towerPoint(west, -22.25, 8.8, 9.4), towerPoint(west, 0.65, 5.47, 0.10)],
   'west-ward': [towerPoint(west, 18.9, 4.1, 2.0), towerPoint(west, 1.25, 5.1, -0.55)],
   ward: [eye(-3.3, -15), gatePoint(-2.5, 2.6, -0.5)],
-  bluff: [[68, 20, 0], [14, 0, 0]],
+  north: [[8, 12.5, -49], [0.5, 2.2, -18.8]],
+  bluff: [[61, 14, -15.5], [17, 0.1, -4.0]],
+  foundations: [[-10, 30, 11], [11.5, -0.6, -1.1]],
 };
-const wideViews = new Map([['overview', 1.35], ['bluff', 1.35], ['south', 0.74], ['west', 1.0], ['west-ward', 0.72]]);
-
-const daylight = {
-  sun: { position: [64, 32, 32], sky: '#e2edf9', ground: '#a29982', fill: 1.95,
-    key: '#fff0db', intensity: 2.20, exposure: 1.12, cloud: 0 },
-  overcast: { position: [22, 72, 26], sky: '#edf2ff', ground: '#a9a398', fill: 2.68,
-    key: '#e6ecf4', intensity: 0.43, exposure: 1.08, cloud: 1 },
-};
+const wideViews = new Map([['overview', 1.35], ['bluff', 1.35], ['south', 0.74], ['west', 1.0],
+  ['west-ward', 0.72], ['north', 1.03], ['foundations', 0.79]]);
 
 function addSky(scene, map) {
   const material = new T.ShaderMaterial({
@@ -90,7 +91,7 @@ async function mapsFor(renderer) {
       texture.wrapS = texture.wrapT = T.RepeatWrapping;
       texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     }
-    if (name !== 'rubbleNormal') texture.colorSpace = T.SRGBColorSpace;
+    if (!name.endsWith('Normal')) texture.colorSpace = T.SRGBColorSpace;
     return [name, texture];
   })));
 }
@@ -104,7 +105,7 @@ async function start() {
   renderer.toneMapping = T.ACESFilmicToneMapping;
 
   const scene = new T.Scene();
-  const maps = await mapsFor(renderer);
+  const [maps, bake] = await Promise.all([mapsFor(renderer), readGateLight(GATE_BAKE)]);
   scene.fog = new T.FogExp2('#c1cec8', 0.0057);
   const sky = addSky(scene, maps.sky);
   const fill = new T.HemisphereLight();
@@ -119,8 +120,17 @@ async function start() {
   sun.shadow.radius = 2.3;
   scene.add(sun);
 
-  landscape(scene, maps);
+  const updateComparisonGround = landscape(scene, maps);
   const layers = architecture(scene, maps);
+  const gateLight = installGateLight(scene.getObjectByName('Romanesque south gateway'), bake);
+  stage.dataset.gatewayTriangles = String(gateLight.triangles);
+  if (CLAY_REVIEW) {
+    const clay = new T.MeshStandardMaterial({ color: '#b7afa0', roughness: 0.93 });
+    scene.traverse(object => {
+      if (object.isMesh && object !== sky) object.material = clay;
+    });
+    reflectedLight.closest('.gateway-light').hidden = true;
+  }
 
   const camera = new T.PerspectiveCamera(47, 1, 0.08, 720);
   const controls = new OrbitControls(camera, canvas);
@@ -152,12 +162,31 @@ async function start() {
 
   function updateLayers() {
     layers.completion.visible = completion.checked;
+    layers.strippedEast.visible = !completion.checked;
+    layers.exposedWest.visible = !completion.checked;
     layers.footings.visible = footings.checked;
+    footingNote.hidden = !footings.checked;
+    updateComparisonGround(footings.checked);
+    updateGateLight();
     renderer.shadowMap.needsUpdate = true;
     requestRender();
   }
   completion.addEventListener('change', updateLayers);
   footings.addEventListener('change', updateLayers);
+
+  function updateGateLight() {
+    const available = gateLight.triangles > 0;
+    const compatible = light.value === 'sun' && completion.checked && !footings.checked;
+    const active = available && compatible && reflectedLight.checked;
+    reflectedLight.disabled = !available;
+    gateLight.enable(active);
+    stage.dataset.gatewayLight = active ? 'baked' : 'live';
+    lightNote.hidden = CLAY_REVIEW || (available && (compatible || !reflectedLight.checked));
+    lightNote.textContent = lightNote.hidden ? '' :
+      available ? 'Live light · preset or layers' : 'Live light · bake unavailable';
+    requestRender();
+  }
+  reflectedLight.addEventListener('change', updateGateLight);
 
   function updateDaylight() {
     const preset = daylight[light.value];
@@ -169,6 +198,7 @@ async function start() {
     sun.intensity = preset.intensity;
     sky.material.uniforms.cloud.value = preset.cloud;
     renderer.toneMappingExposure = preset.exposure;
+    updateGateLight();
     renderer.shadowMap.needsUpdate = true;
     requestRender();
   }
@@ -204,6 +234,19 @@ async function start() {
     controls.update();
     if (recordHash) history.replaceState(null, '', '#' + view);
     requestRender();
+  }
+
+  function chooseView(view, recordHash = true) {
+    if (view === 'foundations' && !footings.checked) {
+      footings.checked = true;
+      updateLayers();
+    }
+    setView(view, recordHash);
+  }
+
+  function openHashView() {
+    const view = location.hash.slice(1);
+    chooseView(Object.hasOwn(views, view) ? view : 'overview', false);
   }
 
   function startWalk() {
@@ -247,10 +290,11 @@ async function start() {
 
   for (const button of buttons) {
     button.disabled = false;
-    button.addEventListener('click', () => setView(button.dataset.view));
+    button.addEventListener('click', () => chooseView(button.dataset.view));
   }
   walk.disabled = completion.disabled = footings.disabled = light.disabled = false;
   walk.addEventListener('click', startWalk);
+  window.addEventListener('hashchange', openHashView);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && animation) setView('gateway');
   });
@@ -259,11 +303,10 @@ async function start() {
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(stage);
 
-  const initial = location.hash.slice(1);
   resize();
-  setView(Object.hasOwn(views, initial) ? initial : 'overview', false);
-  updateDaylight();
   updateLayers();
+  openHashView();
+  updateDaylight();
   render();
   loading.hidden = true;
   document.body.dataset.ready = 'true';

@@ -1,0 +1,69 @@
+{
+  "preset": "sun",
+  "sourceKey": "5a52aca717dd65fb2400de1526c48df7e520fe7b6c3457545a2c28be0c8c50da",
+  "exportSha256": "8e23a8e5a4ff16753623e874fabcb27321f74fd6b24152892cf967b03ae334a5",
+  "pngSha256": "25ea1c49d598e31a3d46c8522036829c14482b939d58f4575c6bb9cc7597e0f4",
+  "width": 512,
+  "height": 192,
+  "range": 3.5,
+  "density": 56,
+  "padding": 6,
+  "dilation": 4,
+  "samples": 192,
+  "bounces": 4,
+  "cyclesVersion": "4.5.0",
+  "seed": 129,
+  "device": "CPU, 8 threads",
+  "contextTriangles": 376966,
+  "atlasBytes": 101065,
+  "skyStrength": 0.63,
+  "passSeconds": {
+    "sky": 1.5,
+    "bounce": 1.89
+  },
+  "seconds": 4.15,
+  "charts": {
+    "gate-east-reveal": [
+      6,
+      6,
+      96,
+      165
+    ],
+    "gate-west-reveal": [
+      114,
+      6,
+      96,
+      165
+    ],
+    "gate-threshold": [
+      222,
+      6,
+      134,
+      121
+    ],
+    "gate-soffit": [
+      368,
+      6,
+      134,
+      96
+    ]
+  },
+  "chartMeanSkyAndBounce": {
+    "gate-east-reveal": [
+      0.3445,
+      0.096
+    ],
+    "gate-west-reveal": [
+      0.4962,
+      0.0456
+    ],
+    "gate-threshold": [
+      0.7765,
+      0.0508
+    ],
+    "gate-soffit": [
+      0.1653,
+      0.0959
+    ]
+  }
+}

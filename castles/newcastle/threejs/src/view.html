@@ -28,24 +28,28 @@
     .caption, .instructions { position: absolute; left: 16px; z-index: 1; color: #fff8eb; background: #23342de8; padding: 9px 13px; pointer-events: none; }
     .caption { top: 16px; font: 1.03rem Georgia, serif; }
     .instructions { bottom: 16px; font-size: .71rem; }
+    .footing-note { display: block; margin-top: 4px; font: .71rem/1.3 system-ui, sans-serif; }
     .notice { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 20px; color: white; text-align: center; background: #26382d; }
-    aside { padding: 22px 16px 18px; background: #26382d; color: #fbf4e5; display: flex; flex-direction: column; gap: 18px; }
+    aside { padding: 22px 16px 18px; background: #26382d; color: #fbf4e5; display: flex; flex-direction: column; gap: 12px; }
     .aside-heading { margin: 0 0 9px; color: #ded8c7; }
-    .view-list { display: grid; gap: 4px; }
+    .view-list { display: grid; gap: 3px; }
     button { color: inherit; font: inherit; background: transparent; border: 1px solid transparent; text-align: left; cursor: pointer; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #b67830; outline-offset: 3px; }
     button:disabled { cursor: wait; opacity: .55; }
-    .view-list button, .walk { padding: 9px 10px; min-height: 41px; width: 100%; border-radius: 2px; font-size: .84rem; }
+    .view-list button, .walk { padding: 5px 10px; min-height: 32px; width: 100%; border-radius: 2px; font-size: .84rem; }
     .view-list button:hover, .walk:hover { background: #405347; }
     .view-list button[aria-pressed="true"] { background: #dbe0ca; color: #203328; font-weight: 650; }
     .walk { border-color: #939d87; margin-top: 9px; }
     .choices { margin: 0; border: 0; border-top: 1px solid #637567; padding: 13px 0 0; }
-    .choice { display: flex; align-items: center; gap: 8px; font-size: .81rem; min-height: 35px; cursor: pointer; }
+    .choice { display: flex; align-items: center; gap: 8px; font-size: .81rem; min-height: 33px; cursor: pointer; }
     .choice input { accent-color: #dbe0ca; width: 16px; height: 16px; flex: 0 0 auto; }
     select { width: 100%; background: #354a3c; color: #fbf4e5; border: 1px solid #939d87; border-radius: 2px; min-height: 37px; padding: 6px; font: inherit; font-size: .83rem; }
     select:focus-visible { outline: 2px solid #e2ba79; outline-offset: 3px; }
-    .daylight { margin-top: 18px; }
+    .daylight { margin-top: 12px; }
     .daylight label { display: block; }
+    .gateway-light { margin-top: .5rem; }
+    #gateway-light-note { display: block; min-height: 1.5em; }
+    #gateway-light-note[hidden] { visibility: hidden; }
     .explanation { margin: auto 0 0; color: #e4e1d4; font-size: .78rem; line-height: 1.5; }
     footer { display: flex; justify-content: space-between; gap: 6px 22px; flex-wrap: wrap; padding: 13px 0 18px; font-size: .71rem; color: #465649; }
     @media (max-width: 755px) {
@@ -72,12 +76,12 @@
         <p class="place">Bridgend, South Wales</p>
         <h1>Newcastle Castle</h1>
       </div>
-      <p class="period">c. 1190 <small>West tower and curtain study</small></p>
+      <p class="period">c. 1190 <small>Ward masonry study</small></p>
     </header>
     <div class="viewer">
       <div class="stage">
         <canvas id="scene" tabindex="0" aria-label="Interactive 3D model of Newcastle Castle" aria-describedby="instructions"></canvas>
-        <div class="caption" id="view-name">Castle overview</div>
+        <div class="caption"><span id="view-name">Castle overview</span><span id="footing-note" class="footing-note" hidden>Recorded remains from several phases</span></div>
         <div class="instructions" id="instructions">Drag to orbit · Scroll or pinch to zoom · Arrow keys to pan</div>
         <p class="notice" id="loading" role="status">Loading Newcastle Castle…</p>
         <noscript><p class="notice">Enable JavaScript to explore this 3D model.</p></noscript>
@@ -91,8 +95,10 @@
             <button type="button" data-view="gateway" aria-pressed="false" disabled>South gateway</button>
             <button type="button" data-view="west" aria-pressed="false" disabled>West tower</button>
             <button type="button" data-view="west-ward" aria-pressed="false" disabled>West curtain from the ward</button>
-            <button type="button" data-view="ward" aria-pressed="false" disabled>Inside the ward</button>
+            <button type="button" data-view="north" aria-pressed="false" disabled>North curtain</button>
             <button type="button" data-view="bluff" aria-pressed="false" disabled>East bluff</button>
+            <button type="button" data-view="foundations" aria-pressed="false" disabled>Courtyard foundations</button>
+            <button type="button" data-view="ward" aria-pressed="false" disabled>Inside the ward</button>
           </div>
           <button class="walk" type="button" id="walk" aria-pressed="false" disabled>Walk through the gate →</button>
         </div>
@@ -109,8 +115,12 @@
               <option value="overcast">Overcast</option>
             </select>
           </div>
+          <div class="gateway-light">
+            <label class="choice"><input type="checkbox" id="reflected-light" disabled aria-describedby="gateway-light-note"> Baked gateway light</label>
+            <p id="gateway-light-note" class="explanation" role="status" hidden></p>
+          </div>
         </div>
-        <p class="explanation">The gateway, tower bases and curtain use the surviving fabric and published survey. The tower tops and parapets are interpretive.</p>
+        <p class="explanation">Turn off reconstructed masonry to see the lower curtain profile and exposed east wall core. The foundations show remains recorded across different periods.</p>
       </aside>
     </div>
   </main>

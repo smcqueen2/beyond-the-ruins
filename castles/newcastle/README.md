@@ -1,18 +1,26 @@
 # Newcastle Castle, Bridgend · c. 1190
 
-[Inspect the west tower](threejs/Newcastle.html#west) · [View the west curtain from the ward](threejs/Newcastle.html#west-ward) · [Explore the south front](threejs/Newcastle.html#south)
+[Inspect the north curtain](threejs/Newcastle.html#north) · [See the east bluff](threejs/Newcastle.html#bluff) · [Review the courtyard foundations](threejs/Newcastle.html#foundations)
 
 The scene shows the late 12th-century stone ward on Newcastle Hill. Around 1190 is an illustrative date for that phase. The exact date of completion and the patron for each part remain uncertain. [Cadw scheduled monument GM063](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354) · [RCAHMW site record](https://coflein.gov.uk/en/sites/93036)
 
-## Explore the third pass
+## Explore the eighth pass
 
 Open `threejs/Newcastle.html` in a WebGL 2 browser. The viewer works offline. Drag to orbit, and scroll or pinch to zoom. Select a fixed view or choose **Walk through the gate** to move from the south approach into the ward. The walk jumps to the ward when reduced motion is enabled.
 
-Choose **West tower** for the projecting base and western slit. Use **West curtain from the ward** to see the doorway, the courtyard batter and both wall junctions. Switch between **Raking sun** and **Overcast** to compare the stonework from the same view. **South front** and **South gateway** still show the work from the second pass.
+Choose **South gateway** to inspect the Sutton stone dressings, shaped voussoirs, carved panels and plain ward-side arch. The sample also refines the passage lining, fitted threshold stones and the masonry where the gate meets the adjoining tower and curtain. Compare the geometry and textured finish under both daylight presets. [Pass 6 review](threejs/review/pass6/README.md)
 
-Turn off **Reconstructed masonry** to inspect the lower masonry envelope and gateway. Turn on **Recorded foundations** to see the north and east traces from the plan. The lower envelope generalises surviving fabric and the foundation overlay compares recorded positions across periods.
+With **Raking sun** and the standard masonry layers, switch on **Baked gateway light** to compare Cycles skylight and reflected sunlight with the live fill. The viewer uses live light for Overcast, the surviving-masonry view and the recorded foundations. [Pass 7 comparison](threejs/review/pass7/README.md)
 
-The third pass checks the west tower’s footprint, chamber and curtain thickness against the scaled Royal Commission plan and uses photographs and LiDAR to judge the height of the surviving masonry. The west frontage uses the same bevelled masonry courses, dressed stone and daylight presets as the south front. The upper tower, parapets and exact heights of the openings remain provisional. [West tower survey and proportions](evidence/README.md#third-pass-west-tower-and-curtain) · [South front survey and proportions](evidence/README.md#second-pass-south-gateway-and-tower)
+The eighth pass carries the stone finish around the ward. The **West tower** and **West curtain from the ward** views show the dressed slit and doorway. **North curtain** and **East bluff** show the battered plinths and the difference between the reconstructed facing and exposed rubble. **Courtyard foundations** shows the low broken crowns and recorded gaps. [Pass 8 ward masonry review](threejs/review/pass8/README.md)
+
+Choose **North curtain** to see the higher northern stretches and **East bluff** to see how the long east wall is founded on the slope. Turn off **Reconstructed masonry** to see the lower curtain profile and the exposed east wall core. Switch between **Raking sun** and **Overcast** to compare the stonework from the same view.
+
+**Courtyard foundations** opens the recorded-remains layer. It shows the fragmentary north building, the open entrance in the north-east foundation group and the rounded south-east foundations with their partial partitions. The comparison includes surviving traces from different periods and the gravel visible around the east foundations today.
+
+The fourth pass fits the north and east crest profiles to the surviving wall and uses the existing stonework and lighting. The upper curtain, parapets and the original east facing are interpretive. The west tower and south gateway studies remain accessible from the viewpoint list. [North and east evidence](evidence/README.md#fourth-pass-north-and-east-curtains-and-courtyard-foundations) · [West tower evidence](evidence/README.md#third-pass-west-tower-and-curtain) · [South front evidence](evidence/README.md#second-pass-south-gateway-and-tower)
+
+The next iterations start with a matched comparison and a south-gateway sample, then extend the materials, lighting and terrain treatment across the castle. [Photorealism plan for passes 5–11](threejs/Photorealism-plan.md) · [Pass 5 comparison baseline](threejs/review/pass5/README.md)
 
 ## Rebuild
 

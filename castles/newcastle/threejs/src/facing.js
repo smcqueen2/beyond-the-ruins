@@ -4,6 +4,20 @@ const styles = {
   rubble: { height: [0.117, 0.25], width: [0.16, 0.63], gap: 0.013, relief: [0.015, 0.055], bevel: 0.017 },
   ashlar: { height: [0.21, 0.27], width: [0.27, 0.58], gap: 0.007, relief: [0.012, 0.032], bevel: 0.010 },
   plinth: { height: [0.20, 0.28], width: [0.31, 0.72], gap: 0.010, relief: [0.014, 0.045], bevel: 0.014 },
+  gateRubble: { height: [0.096, 0.237], width: [0.15, 0.61], gap: 0.011,
+    relief: [0.007, 0.027], bevel: 0.013, finish: true, irregular: true },
+  gateAshlar: { height: [0.152, 0.264], width: [0.24, 0.64], gap: 0.008,
+    relief: [0.004, 0.012], bevel: 0.008, finish: true },
+  gatePlinth: { height: [0.145, 0.281], width: [0.27, 0.67], gap: 0.009,
+    relief: [0.007, 0.021], bevel: 0.011, finish: true, irregular: true },
+  exposedCore: { height: [0.08, 0.176], width: [0.12, 0.39], gap: 0.012,
+    relief: [0.009, 0.032], bevel: 0.013, finish: true, irregular: true },
+  rubbleCrown: { height: [0.13, 0.27], width: [0.13, 0.42], gap: 0.010,
+    relief: [0.009, 0.039], bevel: 0.013, finish: true, irregular: true },
+  coping: { height: [0.61, 0.67], width: [0.46, 1.08], gap: 0.008,
+    relief: [0.006, 0.016], bevel: 0.008, finish: true },
+  paving: { height: [0.30, 0.57], width: [0.34, 0.83], gap: 0.009,
+    relief: [0.005, 0.017], bevel: 0.007, finish: true },
 };
 
 function stream(seed) {
@@ -31,6 +45,7 @@ function clip(points, signedDistance) {
 // underlying wall core and the bevels resolve in both sun and diffuse light.
 export function courses(parent, material, {
   left, right, bottom, top, surface, runs = () => [[left, right]], kind = 'rubble', seed, breaks = [],
+  ground = () => 0,
 }) {
   const style = styles[kind];
   const random = stream(seed);
@@ -54,11 +69,13 @@ export function courses(parent, material, {
     const cy = outline.reduce((sum, [, y]) => sum + y, 0) / outline.length;
     const extension = range(style.relief);
     const lowerWeather = kind === 'plinth' ? 0.19 : 0.055;
-    const age = (0.31 + random() * 0.69) * lowerWeather;
+    const damp = style.finish ? (1 - T.MathUtils.smoothstep(cy - ground(cx), 0.035, 1.04)) : 0;
+    const age = (0.31 + random() * 0.69) * (style.finish ? damp * 0.22 : lowerWeather);
     const hue = random() < 0.29 ? 0.55 : 0.08 + random() * 0.13;
     stone.setHSL(hue, 0.031 + random() * 0.079, 0.62 + random() * 0.245).lerp(moss, age);
+    if (style.finish) stone.multiplyScalar(1.08 - damp * 0.18);
     const offsetU = random(), offsetV = random();
-    const root = outline.map(([x, y]) => [x, y, surface(x, y) - 0.010]);
+    const root = outline.map(([x, y]) => [x, y, surface(x, y) - (style.finish ? 0.005 : 0.010)]);
     const front = outline.map(([x, y]) => {
       const inset = Math.min(0.16, style.bevel / (Math.hypot(x - cx, y - cy) || 1));
       const u = T.MathUtils.lerp(x, cx, inset), v = T.MathUtils.lerp(y, cy, inset);
@@ -67,7 +84,8 @@ export function courses(parent, material, {
     face(front, 1, offsetU, offsetV);
     for (let i = 0; i < root.length; i++) {
       const j = (i + 1) % root.length;
-      face([root[i], root[j], front[j], front[i]], 0.68 + random() * 0.22, offsetU, offsetV);
+      face([root[i], root[j], front[j], front[i]],
+        style.finish ? 0.82 + random() * 0.18 : 0.68 + random() * 0.22, offsetU, offsetV);
     }
     count++;
   }
@@ -82,9 +100,11 @@ export function courses(parent, material, {
       const end = Math.min(right, start + range(style.width));
       const x0 = start + style.gap / 2, x1 = end - style.gap / 2;
       if (x1 - x0 > 0.035) {
-        const cut = () => (x1 - x0) * range(kind === 'rubble' ? [0.025, 0.26] : [0.02, 0.095]);
-        const lip = () => (y1 - y0) * range(kind === 'rubble' ? [0.08, 0.43] : [0.08, 0.19]);
-        const slip = kind === 'rubble' ? Math.min(0.021, (y1 - y0) * 0.17) : 0.002;
+        const irregular = kind === 'rubble' || style.irregular;
+        const cut = () => (x1 - x0) * range(irregular ? [0.025, 0.26] : [0.02, 0.095]);
+        const lip = () => (y1 - y0) * range(irregular ? [0.08, 0.43] : [0.08, 0.19]);
+        const slip = irregular ?
+          Math.min(style.finish ? 0.036 : 0.021, (y1 - y0) * (style.finish ? 0.21 : 0.17)) : 0.002;
         const blank = [[x0 + cut(), y0 + random() * slip], [x1 - cut(), y0 + random() * slip],
           [x1, y0 + lip()], [x1 - random() * slip * 0.66, y1 - lip()],
           [x1 - cut(), y1 - random() * slip], [x0 + cut(), y1 - random() * slip],

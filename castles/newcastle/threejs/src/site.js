@@ -68,13 +68,42 @@ export function height(x, z) {
   // A short, provisional earth grade replaces the modern steps at the threshold.
   const feather = (1 - smooth(Math.abs(across), 1.3, 4.35)) *
     (1 - smooth(along, 1, 8.7)) * smooth(along, -4.2, -1.1);
-  const slope = gate.threshold - 0.045 - Math.max(0, along - 1.05) * 0.28;
+  const contact = (1 - smooth(Math.abs(across), 0.95, 1.35)) *
+    (1 - smooth(Math.abs(along), 1.07, 2.65));
+  const slope = gate.threshold - 0.045 - Math.max(0, along - 1.05) * 0.28 + 0.031 * contact;
   return T.MathUtils.lerp(ground, slope, feather);
 }
 
-function groundMesh(maps) {
+function comparisonGround() {
+  const zones = plan.footings.filter(building => building.floor).map(({ floor }) => {
+    const points = floor.map(point);
+    return {
+      points,
+      left: Math.min(...points.map(p => p[0])), right: Math.max(...points.map(p => p[0])),
+      north: Math.min(...points.map(p => p[1])), south: Math.max(...points.map(p => p[1])),
+    };
+  });
+  return (x, z) => {
+    for (const { points, left, right, north, south } of zones) {
+      if (x < left || x > right || z < north || z > south) continue;
+      let inside = false, nearest = 1.0;
+      for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+        const [ax, az] = points[j], [bx, bz] = points[i];
+        const dx = bx - ax, dz = bz - az;
+        if ((az > z) !== (bz > z) && x < ax + dx * (z - az) / dz) inside = !inside;
+        const t = T.MathUtils.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+        nearest = Math.min(nearest, Math.hypot(x - ax - dx * t, z - az - dz * t));
+      }
+      if (inside) return smooth(nearest, 0.03, 0.57);
+    }
+    return 0;
+  };
+}
+
+function groundMesh(maps, showComparison) {
   const geometry = new T.BufferGeometry();
-  const positions = [], uvs = [], colours = [], track = [], indices = [];
+  const positions = [], uvs = [], colours = [], track = [], courts = [], threshold = [], indices = [];
+  const court = comparisonGround();
   // Refine around the south gate. Blend the edge of the crop into the distant view.
   const axis = (min, max, fineMin, fineMax) => {
     const values = [min - 380, min - 120, min];
@@ -96,6 +125,8 @@ function groundMesh(maps) {
       rgb.copy(muted).lerp(sunlit, pattern);
       colours.push(rgb.r, rgb.g, rgb.b);
       track.push(wear * smooth(along, -12, -5) * (1 - smooth(along, 16, 23)));
+      threshold.push((1 - smooth(Math.abs(along), 1.05, 4.1)) * (1 - smooth(Math.abs(across), 1.05, 1.8)));
+      courts.push(court(x, z));
     }
   }
   for (let row = 0; row < zs.length - 1; row++) {
@@ -109,20 +140,29 @@ function groundMesh(maps) {
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute('color', new T.Float32BufferAttribute(colours, 3));
   geometry.setAttribute('track', new T.Float32BufferAttribute(track, 1));
+  geometry.setAttribute('court', new T.Float32BufferAttribute(courts, 1));
+  geometry.setAttribute('threshold', new T.Float32BufferAttribute(threshold, 1));
   geometry.computeVertexNormals();
 
   const material = new T.MeshStandardMaterial({ map: maps.grass, vertexColors: true, roughness: 1 });
   material.onBeforeCompile = shader => {
     shader.uniforms.pathMap = { value: maps.path };
-    shader.vertexShader = 'attribute float track; varying float vTrack;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTrack = track;');
-    shader.fragmentShader = 'uniform sampler2D pathMap; varying float vTrack;\n' +
+    shader.uniforms.showComparison = showComparison;
+    shader.vertexShader = 'attribute float track, court, threshold; varying float vTrack, vCourt, vThreshold;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvTrack = track;\nvCourt = court;\nvThreshold = threshold;');
+    shader.fragmentShader = 'uniform sampler2D pathMap; uniform float showComparison; varying float vTrack, vCourt, vThreshold;\n' +
       shader.fragmentShader.replace('#include <color_fragment>', `
         #include <color_fragment>
         vec3 grit = texture2D(pathMap, vMapUv * 1.7).rgb;
         float wear = smoothstep(.17, .86, vTrack + grit.r * .42);
         vec3 earth = mix(vec3(.18, .135, .088), grit * .58, .53);
         diffuseColor.rgb = mix(diffuseColor.rgb * 1.65, earth, wear);
+        float wornGrit = texture2D(pathMap, vMapUv * 4.3 + .31).r;
+        vec3 landing = mix(vec3(.19, .157, .113), vec3(.37, .31, .22), smoothstep(.10, .57, wornGrit));
+        diffuseColor.rgb = mix(diffuseColor.rgb, landing, vThreshold * wear * .68);
+        vec3 gravel = mix(vec3(.31, .275, .224), grit * .88, .42);
+        diffuseColor.rgb = mix(diffuseColor.rgb, gravel, vCourt * showComparison);
       `);
   };
   const mesh = new T.Mesh(geometry, material);
@@ -202,5 +242,7 @@ function vegetation() {
 }
 
 export function landscape(scene, maps) {
-  scene.add(groundMesh(maps), vegetation());
+  const showComparison = { value: 0 };
+  scene.add(groundMesh(maps, showComparison), vegetation());
+  return visible => { showComparison.value = visible ? 1 : 0; };
 }

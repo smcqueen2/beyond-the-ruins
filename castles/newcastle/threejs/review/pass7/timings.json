@@ -1,0 +1,152 @@
+{
+  "live": {
+    "viewer": {
+      "bytes": 4109232,
+      "sha256": "4417fa7857c566ac7c78b5c3e168a132b63c5cc2ebf9f46035ade4d791ff1111"
+    },
+    "browser": "Chrome 159.0.8154.59",
+    "profiles": {
+      "desktop": {
+        "viewport": {
+          "width": 1600,
+          "height": 1000
+        },
+        "deviceScaleFactor": 1,
+        "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "canvas": [
+          1257,
+          780
+        ],
+        "scrollWidth": 1600,
+        "gatewayLighting": "live",
+        "gatewayTriangles": 2889,
+        "firstReadyFrameMs": 673.1,
+        "routes": {
+          "gateWalk": [
+            {
+              "frames": 373,
+              "medianMs": 16.7,
+              "p95Ms": 16.8,
+              "drawCalls": {
+                "median": 639,
+                "min": 62,
+                "max": 977
+              },
+              "triangles": {
+                "median": 799092,
+                "min": 573975,
+                "max": 1229825
+              }
+            },
+            {
+              "frames": 373,
+              "medianMs": 16.7,
+              "p95Ms": 16.8,
+              "drawCalls": {
+                "median": 639,
+                "min": 62,
+                "max": 977
+              },
+              "triangles": {
+                "median": 799092,
+                "min": 573975,
+                "max": 1229825
+              }
+            },
+            {
+              "frames": 373,
+              "medianMs": 16.7,
+              "p95Ms": 16.8,
+              "drawCalls": {
+                "median": 639,
+                "min": 62,
+                "max": 977
+              },
+              "triangles": {
+                "median": 799092,
+                "min": 573975,
+                "max": 1229825
+              }
+            }
+          ]
+        }
+      }
+    },
+    "captures": []
+  },
+  "baked": {
+    "viewer": {
+      "bytes": 4109232,
+      "sha256": "4417fa7857c566ac7c78b5c3e168a132b63c5cc2ebf9f46035ade4d791ff1111"
+    },
+    "browser": "Chrome 159.0.8154.59",
+    "profiles": {
+      "desktop": {
+        "viewport": {
+          "width": 1600,
+          "height": 1000
+        },
+        "deviceScaleFactor": 1,
+        "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+        "canvas": [
+          1257,
+          780
+        ],
+        "scrollWidth": 1600,
+        "gatewayLighting": "baked",
+        "gatewayTriangles": 2889,
+        "firstReadyFrameMs": 668.1,
+        "routes": {
+          "gateWalk": [
+            {
+              "frames": 373,
+              "medianMs": 16.7,
+              "p95Ms": 16.8,
+              "drawCalls": {
+                "median": 639,
+                "min": 62,
+                "max": 977
+              },
+              "triangles": {
+                "median": 799092,
+                "min": 573975,
+                "max": 1229825
+              }
+            },
+            {
+              "frames": 373,
+              "medianMs": 16.7,
+              "p95Ms": 16.8,
+              "drawCalls": {
+                "median": 639,
+                "min": 62,
+                "max": 977
+              },
+              "triangles": {
+                "median": 799092,
+                "min": 573975,
+                "max": 1229825
+              }
+            },
+            {
+              "frames": 373,
+              "medianMs": 16.7,
+              "p95Ms": 16.7,
+              "drawCalls": {
+                "median": 639,
+                "min": 62,
+                "max": 977
+              },
+              "triangles": {
+                "median": 799092,
+                "min": 573975,
+                "max": 1229825
+              }
+            }
+          ]
+        }
+      }
+    },
+    "captures": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "sun": {
+    "position": [64, 32, 32], "sky": "#e2edf9", "ground": "#a29982", "fill": 1.95,
+    "key": "#fff0db", "intensity": 2.20, "exposure": 1.12, "cloud": 0
+  },
+  "overcast": {
+    "position": [22, 72, 26], "sky": "#edf2ff", "ground": "#a9a398", "fill": 2.68,
+    "key": "#e6ecf4", "intensity": 0.43, "exposure": 1.08, "cloud": 1
+  }
+}
