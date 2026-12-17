@@ -1,18 +1,18 @@
 # Newcastle Castle, Bridgend · c. 1190
 
-[Explore the south front](threejs/Newcastle.html#south) · [Inspect the south gateway](threejs/Newcastle.html#gateway) · [Orbit the castle](threejs/Newcastle.html)
+[Inspect the west tower](threejs/Newcastle.html#west) · [View the west curtain from the ward](threejs/Newcastle.html#west-ward) · [Explore the south front](threejs/Newcastle.html#south)
 
 The scene shows the late 12th-century stone ward on Newcastle Hill. Around 1190 is an illustrative date for that phase. The exact date of completion and the patron for each part remain uncertain. [Cadw scheduled monument GM063](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354) · [RCAHMW site record](https://coflein.gov.uk/en/sites/93036)
 
-## Explore the second pass
+## Explore the third pass
 
 Open `threejs/Newcastle.html` in a WebGL 2 browser. The viewer works offline. Drag to orbit, and scroll or pinch to zoom. Select a fixed view or choose **Walk through the gate** to move from the south approach into the ward. The walk jumps to the ward when reduced motion is enabled.
 
-Choose **South front** to see the tower base and adjoining gateway together. Use **South gateway** to inspect the recessed arches and carved jambs. Switch between **Raking sun** and **Overcast** to compare the stonework from the same view.
+Choose **West tower** for the projecting base and western slit. Use **West curtain from the ward** to see the doorway, the courtyard batter and both wall junctions. Switch between **Raking sun** and **Overcast** to compare the stonework from the same view. **South front** and **South gateway** still show the work from the second pass.
 
 Turn off **Reconstructed masonry** to inspect the lower masonry envelope and gateway. Turn on **Recorded foundations** to see the north and east traces from the plan. The lower envelope generalises surviving fabric and the foundation overlay compares recorded positions across periods.
 
-The second pass checks the south front against the scaled Royal Commission section and surviving fabric. It narrows the portal, revises the arch profiles and strengthens the tower’s battered plinth. The south front uses individual bevelled masonry courses and Ogmore’s stone maps. The tower top, parapets and earth approach remain provisional. [South front survey and proportions](evidence/README.md#second-pass-south-gateway-and-tower) · [Historical confidence](evidence/README.md#historical-confidence)
+The third pass checks the west tower’s footprint, chamber and curtain thickness against the scaled Royal Commission plan and uses photographs and LiDAR to judge the height of the surviving masonry. The west frontage uses the same bevelled masonry courses, dressed stone and daylight presets as the south front. The upper tower, parapets and exact heights of the openings remain provisional. [West tower survey and proportions](evidence/README.md#third-pass-west-tower-and-curtain) · [South front survey and proportions](evidence/README.md#second-pass-south-gateway-and-tower)
 
 ## Rebuild
 

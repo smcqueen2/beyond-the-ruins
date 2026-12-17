@@ -6,4 +6,4 @@ The local c.1500 third pass is in `castles/coity/threejs/Coity.html`. It adds fa
 
 ## Newcastle Castle · 2026-12-17
 
-The c. 1190 model is in `castles/newcastle/threejs/Newcastle.html` and linked from Newcastle’s ruin page. The 2026-12-17 second pass checks the south gateway and tower against a scaled Royal Commission drawing reproduction and surviving-fabric photos. Use `#south` for the junction or `#gateway` for the portal. The wider footprint still uses the 1949 plan registered to modern LiDAR. Exact historic thresholds, upper elevations and the extent of the enclosure remain open. See `castles/newcastle/evidence/README.md`.
+The c. 1190 model is in `castles/newcastle/threejs/Newcastle.html` and linked from Newcastle’s ruin page. The 2026-12-17 third pass checks the west tower and adjoining curtain against the reproduced Royal Commission plan, west tower photographs and modern LiDAR. Use `#west` and `#west-ward` to compare the exterior and chamber approach. The earlier south gateway study remains at `#south` and `#gateway`. Exact historic thresholds, upper elevations and the extent of the enclosure remain open. See `castles/newcastle/evidence/README.md`.

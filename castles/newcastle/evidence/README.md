@@ -78,6 +78,23 @@ The semicircular order springs at about 2.9 m above the threshold. The exterior 
 
 The south frontage uses a mortar core with bevelled, varied courses, dressed quoins and a subdued base colour derived from Ogmore’s stone maps. The two daylight presets keep the camera fixed while changing direct sun, diffuse fill and shadow strength. The source photographs guide the proportions and material appearance. The viewer uses its own stone textures and a reconstructed c. 1190 elevation. [Ogmore facing notes](../../ogmore/threejs/Rollout.md#construction) · [Newcastle south front](../threejs/Newcastle.html#south)
 
+## Third-pass west tower and curtain
+
+The west tower uses ground-floor plan **g** of the Royal Commission survey reproduced by Medieval Heritage. At about 26 pixels per metre in that image, the reconstructed outline measures roughly **8.7 m square** above the plinth, and the inner chamber roughly **5 m square**. The 1949 plan and LiDAR still set the building’s position and orientation. The tower projects well beyond the curtain. The north curtain now extends into the tower’s side wall where the plan shows the junction. [Published survey reproduction][south-survey] · [1949 site plan][ministry-plan] · [West tower photograph][west-tower-photo]
+
+| Feature | Initial model | Third pass |
+| --- | --- | --- |
+| Tower above the battered base | 8.35 m square | 8.66 × 8.69 m |
+| Ground-floor wall thickness | 1.36 m | About 1.8 m by face |
+| Clear chamber | About 5.6 m square | About 5.0 m square |
+| Western ground-floor opening | Solid exterior face | Single slit, approximately 0.24 m at the face and 1.23 m at its inner reveal |
+| Battered base | Outward batter | Outward batter and a smaller ward-side return beside the entrance |
+| Adjoining curtain | Uniform heights for individual lower wall sections | Roughly 1.96 m thick, with a higher surviving envelope north of the tower and a lower south-west turn |
+
+The surviving tower has low ward-side masonry and taller side returns. The selected 2022 LiDAR samples north of the tower show crest elevations around 54 m, roughly 4.5–5.5 m above nearby ward ground. Along the south-west turn, the sampled masonry is roughly 2 m above the ward. Modern roofs and vegetation affect readings immediately south and west of the tower. Those peaks were excluded when setting the working envelope. The scale and these local samples guide the comparison. They leave the medieval crest heights and exact batter profiles open. [West tower photograph][west-tower-photo] · [West curtain photograph][west-curtain-photo] · [DTM GeoTIFF][dtm] · [DSM GeoTIFF][dsm] · [Cadw schedule][gm063]
+
+The slit’s splay and the ward doorway follow the survey and descriptions. The slit sill and head, the complete doorway arch, the chamber floor and the tower’s upper masonry are modelled choices. AI-assisted modelling used individual bevelled stones, dressed quoins and the same **Raking sun** and **Overcast** presets as the south front. The **Reconstructed masonry** control removes the restored upper volume so the lower walls and joins can be inspected. [Newcastle west tower](../threejs/Newcastle.html#west) · [Ward view](../threejs/Newcastle.html#west-ward) · [Viewer dimensions](../threejs/src/Layout.json)
+
 ## Survey and sources
 
 - **Primary survey to consult.** Royal Commission on the Ancient and Historical Monuments of Wales, *An Inventory of the Ancient Monuments in Glamorgan*, Volume III, Part 1a, *The Early Castles from the Norman Conquest to 1217* (1991), pp. 326–336. The site record cites these pages. Ask the archive for the measured plan, cross-sections and exterior elevations and check their scale and figure references before tracing them into model geometry. Dylan J. Roberts’s October 1984 photograph record covers the springing of the segmental and round arches. [Inventory catalogue][inventory] · [Newcastle’s Coflein archive entries][archives] · [Gateway archive record][gateway-photo] · [RCAHMW enquiry service][enquiry]
@@ -104,6 +121,8 @@ Site information derived from information compiled by RCAHMW and/or Crown copyri
 [south-survey]: https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/
 [portal-close]: https://commons.wikimedia.org/wiki/File:Romanesque_gateway_to_Bridgend_Castle_-_geograph.org.uk_-_7823273.jpg
 [interior-photo]: https://commons.wikimedia.org/wiki/File:Newcastle_Castle,_Bridgend,_Interior_of_south_wall,_Portal_with_mural_towers,_St_Illtyd_Church_behind.JPG
+[west-tower-photo]: https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-west-tower.html
+[west-curtain-photo]: https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-west-wall.html
 [cadw-map]: https://datamap.gov.wales/layers/inspire-wg:Cadw_SAM/metadata_detail
 [lidar]: https://datamap.gov.wales/maps/lidar-data-download/
 [lidar-meta]: https://datamap.gov.wales/layers/geonode:welsh_government_lidar_tile_catalogue_2020_2023/metadata_detail

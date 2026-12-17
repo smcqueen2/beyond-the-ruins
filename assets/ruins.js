@@ -37,9 +37,13 @@ const newcastlePlan = {
   label: "Ministry of Works · 1949 Newcastle Castle plan",
   url: "https://commons.wikimedia.org/wiki/File:Newcastle_Bridgend_Plan.jpg",
 };
-const newcastleSouthSurvey = {
-  label: "Royal Commission survey of the south tower and gateway · reproduced by Medieval Heritage",
+const newcastleTowerSurvey = {
+  label: "Royal Commission tower plans and sections · reproduced by Medieval Heritage",
   url: "https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/",
+};
+const newcastleWestPhoto = {
+  label: "UK Southwest · surviving west tower",
+  url: "https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-west-tower.html",
 };
 const ogmoreCastleRecord = {
   label: "Cadw · Ogmore Castle scheduled monument record (GM037)",
@@ -144,13 +148,19 @@ const catalogue = {
           feature: "Norman doorway and surviving masonry",
           level: "documented",
           basis: "The Norman doorway survives in the entrance wall. A semicircular arch frames the recessed segmental opening. The model checks its span, rise and springing against the published survey and uses photographs to interpret the details.",
-          sources: [newcastleSchedule, newcastleSouthSurvey],
+          sources: [newcastleSchedule, newcastleTowerSurvey],
         },
         {
           feature: "Ward, towers and eastern bluff",
           level: "documented",
           basis: "The south and west towers project from the straight curtain sections. The model uses the 1949 plan to place them and modern LiDAR for the hill. The survey of the south tower guides its footprint, thick walls and sloped base.",
-          sources: [newcastleSchedule, newcastlePlan, newcastleSouthSurvey],
+          sources: [newcastleSchedule, newcastlePlan, newcastleTowerSurvey],
+        },
+        {
+          feature: "West tower chamber and adjoining curtain",
+          level: "documented",
+          basis: "The surveyed plan shows a square chamber and a slit that widens into the chamber. The surviving walls guide the tower base and its joins with the curtain. The viewer estimates the slit’s height and completes the ward entrance above the surviving wall.",
+          sources: [newcastleTowerSurvey, newcastleWestPhoto, newcastleSchedule],
         },
         {
           feature: "Completed curtain and approach",

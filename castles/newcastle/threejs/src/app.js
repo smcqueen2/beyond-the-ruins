@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { architecture } from './architecture.js';
-import { gate, gatePoint, height, landscape } from './site.js';
+import layout from './Layout.json';
+import { gate, gatePoint, height, landscape, towerPoint } from './site.js';
 
 const canvas = document.querySelector('#scene');
 const loading = document.querySelector('#loading');
@@ -20,13 +21,17 @@ function eye(x, z, overGround = 1.62) {
   return position;
 }
 
+const west = layout.plan.towers[1];
 const views = {
   overview: [[41, 30, 52], [3, 2.1, 0]],
   south: [eye(-4.9, 24.8, 2.35), gatePoint(-3.68, 4.30, 1.6)],
   gateway: [eye(0.2, 10.1, 1.77), gatePoint(0, 2.55, 0.6)],
+  west: [towerPoint(west, -22.25, 8.8, 9.4), towerPoint(west, 0.65, 5.47, 0.10)],
+  'west-ward': [towerPoint(west, 18.9, 4.1, 2.0), towerPoint(west, 1.25, 5.1, -0.55)],
   ward: [eye(-3.3, -15), gatePoint(-2.5, 2.6, -0.5)],
   bluff: [[68, 20, 0], [14, 0, 0]],
 };
+const wideViews = new Map([['overview', 1.35], ['bluff', 1.35], ['south', 0.74], ['west', 1.0], ['west-ward', 0.72]]);
 
 const daylight = {
   sun: { position: [64, 32, 32], sky: '#e2edf9', ground: '#a29982', fill: 1.95,
@@ -56,7 +61,12 @@ function addSky(scene, map) {
         vec3 direction = normalize(vDirection);
         vec2 uv = vec2(atan(direction.z, direction.x) / 6.283185 + .18,
                        asin(direction.y) / 3.141593 + .5);
-        vec3 clouds = texture2D(sky, uv).rgb;
+        vec2 dx = dFdx(uv);
+        vec2 dy = dFdy(uv);
+        // The azimuth wraps at the panorama seam. Use the short UV step for its mip level.
+        dx.x -= round(dx.x);
+        dy.x -= round(dy.x);
+        vec3 clouds = textureGrad(sky, uv, dx, dy).rgb;
         vec3 daylight = mix(vec3(.30, .45, .60), clouds * 1.23, .64);
         daylight = mix(daylight, mix(vec3(.58, .63, .66), vec3(dot(clouds, vec3(.25, .56, .19))), .32), cloud);
         gl_FragColor = vec4(mix(horizon, daylight, smoothstep(.015, .44, direction.y)), 1.);
@@ -136,7 +146,7 @@ async function start() {
     camera.fov = camera.aspect < 1 ? 58 : 47;
     camera.updateProjectionMatrix();
     renderer.setSize(width, stageHeight, false);
-    if (active === 'overview' || active === 'bluff' || active === 'south') setView(active, false);
+    if (wideViews.has(active)) setView(active, false);
     requestRender();
   }
 
@@ -187,8 +197,8 @@ async function start() {
     const [position, target] = views[view];
     camera.position.set(...position);
     controls.target.set(...target);
-    if (camera.aspect < 1 && (view === 'overview' || view === 'bluff' || view === 'south')) {
-      const fit = 1 + Math.max(0, 1 - camera.aspect) * (view === 'south' ? 0.74 : 1.35);
+    if (camera.aspect < 1 && wideViews.has(view)) {
+      const fit = 1 + (1 - camera.aspect) * wideViews.get(view);
       camera.position.sub(controls.target).multiplyScalar(fit).add(controls.target);
     }
     controls.update();

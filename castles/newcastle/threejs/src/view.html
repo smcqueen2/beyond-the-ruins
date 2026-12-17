@@ -21,15 +21,15 @@
     .period { font: normal clamp(1.3rem, 2.2vw, 2rem)/1 Georgia, serif; margin: 0 0 4px; }
     .period small { display: block; font: 600 .74rem/1.4 system-ui, sans-serif; margin-top: 6px; color: #526155; }
     .viewer { display: grid; grid-template-columns: minmax(0, 1fr) 245px; border: 1px solid #26382d; }
-    .stage { position: relative; min-width: 0; height: clamp(450px, calc(100svh - 220px), 1000px); background: #9aab9d; }
-    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .stage { position: relative; min-width: 0; min-height: clamp(450px, calc(100svh - 220px), 1000px); background: #9aab9d; }
+    canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
     canvas:active { cursor: grabbing; }
     canvas:focus-visible { outline: 3px solid #ffdc97; outline-offset: -5px; }
     .caption, .instructions { position: absolute; left: 16px; z-index: 1; color: #fff8eb; background: #23342de8; padding: 9px 13px; pointer-events: none; }
     .caption { top: 16px; font: 1.03rem Georgia, serif; }
     .instructions { bottom: 16px; font-size: .71rem; }
     .notice { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 20px; color: white; text-align: center; background: #26382d; }
-    aside { padding: 22px 16px 18px; background: #26382d; color: #fbf4e5; display: flex; flex-direction: column; gap: 23px; }
+    aside { padding: 22px 16px 18px; background: #26382d; color: #fbf4e5; display: flex; flex-direction: column; gap: 18px; }
     .aside-heading { margin: 0 0 9px; color: #ded8c7; }
     .view-list { display: grid; gap: 4px; }
     button { color: inherit; font: inherit; background: transparent; border: 1px solid transparent; text-align: left; cursor: pointer; }
@@ -50,7 +50,7 @@
     footer { display: flex; justify-content: space-between; gap: 6px 22px; flex-wrap: wrap; padding: 13px 0 18px; font-size: .71rem; color: #465649; }
     @media (max-width: 755px) {
       .viewer { grid-template-columns: minmax(0, 1fr); }
-      .stage { height: clamp(370px, 65svh, 640px); }
+      .stage { min-height: 0; height: clamp(370px, 65svh, 640px); }
       aside { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; }
       .explanation { grid-column: 1 / -1; }
       .choices { border: 0; padding-top: 0; }
@@ -72,7 +72,7 @@
         <p class="place">Bridgend, South Wales</p>
         <h1>Newcastle Castle</h1>
       </div>
-      <p class="period">c. 1190 <small>South gateway and tower study</small></p>
+      <p class="period">c. 1190 <small>West tower and curtain study</small></p>
     </header>
     <div class="viewer">
       <div class="stage">
@@ -89,6 +89,8 @@
             <button type="button" data-view="overview" aria-pressed="true" disabled>Castle overview</button>
             <button type="button" data-view="south" aria-pressed="false" disabled>South front</button>
             <button type="button" data-view="gateway" aria-pressed="false" disabled>South gateway</button>
+            <button type="button" data-view="west" aria-pressed="false" disabled>West tower</button>
+            <button type="button" data-view="west-ward" aria-pressed="false" disabled>West curtain from the ward</button>
             <button type="button" data-view="ward" aria-pressed="false" disabled>Inside the ward</button>
             <button type="button" data-view="bluff" aria-pressed="false" disabled>East bluff</button>
           </div>
@@ -108,13 +110,13 @@
             </select>
           </div>
         </div>
-        <p class="explanation">The gateway and tower base follow the ruins and published survey. The wall tops, upper tower profile and approach are interpretive.</p>
+        <p class="explanation">The gateway, tower bases and curtain use the surviving fabric and published survey. The tower tops and parapets are interpretive.</p>
       </aside>
     </div>
   </main>
   <footer>
     <span>Terrain · Welsh Government and Natural Resources Wales via DataMapWales, OGL v3.0</span>
-    <span><a href="https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/">Gateway and tower survey</a> · <a href="THREE-LICENSE.txt">Three.js licence</a></span>
+    <span><a href="https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/">Castle survey drawings</a> · <a href="THREE-LICENSE.txt">Three.js licence</a></span>
   </footer>
   <script>/*BUNDLE*/</script>
 </body>

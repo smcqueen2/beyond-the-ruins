@@ -1,11 +1,10 @@
 import * as T from 'three';
 import layout from './Layout.json';
-import { gate, height, point } from './site.js';
+import { gate, height, point, towerAngle } from './site.js';
 import { courses } from './facing.js';
 
 const { plan } = layout;
 const palette = {};
-const radians = T.MathUtils.degToRad;
 
 function material(colour, maps = {}) {
   return new T.MeshStandardMaterial({ color: colour, roughness: 0.92, ...maps });
@@ -58,9 +57,13 @@ function roundBand(parent, surface, centreY, centreZ, r, thickness, start = 0, s
   mesh.rotation.z = start;
 }
 
-function archWall(parent, surface, width, bottom, top, halfOpening, spring, rise, depth, z, offset = 0) {
+function archProfile(halfOpening, spring, rise) {
   const radius = (halfOpening ** 2 + rise ** 2) / (2 * rise);
-  const centreY = spring + rise - radius;
+  return [radius, spring + rise - radius];
+}
+
+function archWall(parent, surface, width, bottom, top, halfOpening, spring, rise, depth, z, offset = 0) {
+  const [radius, centreY] = archProfile(halfOpening, spring, rise);
   const outline = [[-width / 2, bottom], [offset - halfOpening, bottom]];
   for (let i = 0; i <= 24; i++) {
     const x = halfOpening * (2 * i / 24 - 1);
@@ -263,6 +266,45 @@ function batteredFace(parent, length, bottom, rise, depth, projection, surface) 
   add(parent, geometry, surface);
 }
 
+function westCurtain(wall, upper, { joint, depth, low, batterTop, crest, deck, seed }) {
+  const left = -joint / 2, right = joint / 2;
+  const [a, b] = crest;
+  const projection = 0.94;
+  batteredFace(wall, joint + 0.16, low, batterTop - low, depth, projection, palette.mortar);
+  extruded(wall, [[left, batterTop], [right, batterTop], [right, b], [left, a]],
+    depth, -depth / 2, palette.mortar);
+  extruded(upper, [[left, a], [right, b], [right, deck], [left, deck]],
+    depth, -depth / 2, palette.mortar);
+  box(upper, palette.cap, 0, deck + 0.01, 0, joint, 0.085, depth + 0.09);
+  parapet(upper, joint, deck, depth / 2 - 0.19, true);
+
+  courses(wall, palette.batter, {
+    left, right, bottom: low, top: batterTop, kind: 'plinth', seed,
+    surface: (_, y) => depth / 2 + projection * (batterTop - y) / (batterTop - low),
+  });
+  const at = y => {
+    if (a === b) return y < a ? right : left;
+    return T.MathUtils.lerp(left, right, T.MathUtils.clamp((y - a) / (b - a), 0, 1));
+  };
+  const lower = y => a < b ? [at(y), right] : [left, at(y)];
+  const higher = y => a < b ? [left, at(y)] : [at(y), right];
+  for (const [parent, bottom, top, range, offset] of [
+    [wall, batterTop, Math.max(a, b), lower, 1], [upper, Math.min(a, b), deck, higher, 3],
+  ]) {
+    courses(parent, palette.coursed, {
+      left, right, bottom, top, seed: seed + offset, surface: () => depth / 2, runs: y => [range(y)],
+    });
+    const ward = frame(parent, 'West curtain ward facing', [0, -depth / 2], Math.PI);
+    courses(ward, palette.coursed, {
+      left, right, bottom: offset === 1 ? low : bottom, top, seed: seed + offset + 1, surface: () => 0,
+      runs: y => {
+        const [lo, hi] = range(y);
+        return [[-hi, -lo]];
+      },
+    });
+  }
+}
+
 function curtain(base, completion) {
   const depth = gate.depth;
   const deck = 7.05;
@@ -272,7 +314,7 @@ function curtain(base, completion) {
       const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
       const tangent = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
       const startLap = chainIndex === 0 && i === 0 ? 0 : 0.275;
-      const endLap = chainIndex === 2 ? 0 : 0.275;
+      const endLap = chainIndex === 2 ? 0 : chainIndex === 0 && i === chain.length - 2 ? 1.02 : 0.275;
       const shift = (endLap - startLap) / 2;
       const position = [(a[0] + b[0]) / 2 + tangent[0] * shift, (a[1] + b[1]) / 2 + tangent[1] * shift];
       const yaw = Math.atan2(-tangent[1], tangent[0]);
@@ -281,6 +323,13 @@ function curtain(base, completion) {
       const wall = frame(base, key, position, yaw);
       const extension = frame(completion, key + ' upper courses and parapet', position, yaw);
       const low = Math.min(height(...a), height(...position), height(...b)) - 1.62;
+      const onWest = (chainIndex === 0 && i >= 3) || (chainIndex === 1 && i <= 1);
+      if (onWest) {
+        const crest = [chain[i][2], chain[i + 1][2]];
+        const batterTop = Math.min(height(...position) + 1.12, Math.min(...crest) - 0.18);
+        westCurtain(wall, extension, { joint, depth, low, batterTop, crest, deck, seed: 5809 + chainIndex * 17 + i * 4 });
+        continue;
+      }
       const batterTop = Math.min(height(...position) + 1.35, chain[i][2] - 0.25);
       const split = chain[i][2];
       const nearGate = (chainIndex === 0 && i === 0) || chainIndex === 2;
@@ -319,60 +368,135 @@ function curtain(base, completion) {
   }
 }
 
-function slitFace(parent, width, bottom, top, depth, slitBottom, slitTop) {
-  const sill = (slitBottom + bottom) / 2;
-  const head = (slitTop + top) / 2;
-  const clear = 0.22;
-  box(parent, palette.stone, 0, sill, 0, width, slitBottom - bottom, depth);
-  box(parent, palette.stone, 0, head, 0, width, top - slitTop, depth);
+function westSlit(face, run, low, top, depth, slit) {
+  const { clear, reveal, sill, head } = slit;
+  const half = clear / 2, inside = reveal / 2;
+  const band = head - sill;
+  box(face, palette.mortar, 0, (low + sill) / 2, -depth / 2, run, sill - low, depth);
+  box(face, palette.mortar, 0, (head + top) / 2, -depth / 2, run, top - head, depth);
   for (const side of [-1, 1]) {
-    box(parent, palette.stone, side * (width + clear) / 4, (slitBottom + slitTop) / 2, 0,
-      (width - clear) / 2, slitTop - slitBottom, depth);
-    box(parent, palette.dressings[0], side * (clear / 2 + 0.07), (slitBottom + slitTop) / 2,
-      depth / 2 + 0.014, 0.14, slitTop - slitBottom, 0.09);
+    const profile = [[side * half, 0], [side * run / 2, 0],
+      [side * run / 2, -depth], [side * inside, -depth]];
+    const revealBlock = extruded(face, profile, band, 0, palette.mortar);
+    revealBlock.rotation.x = Math.PI / 2;
+    revealBlock.position.y = head;
+    for (let i = 0; i < 4; i++) {
+      const h = band / 4;
+      box(face, palette.dressings[i % 3], side * (half + 0.105), sill + (i + 0.5) * h,
+        0.032, 0.205, h - 0.006, 0.079);
+    }
   }
+  for (const y of [sill - 0.05, head + 0.05]) {
+    box(face, palette.quoins[1], 0, y, 0.043, clear + 0.48, 0.10, 0.10);
+  }
+}
+
+function westWardDoor(face, upper, run, low, top, deck, depth, door, batter) {
+  const half = door.clear / 2;
+  for (const sign of [-1, 1]) {
+    box(face, palette.mortar, sign * (run + door.clear) / 4, (top + low) / 2, -depth / 2,
+      (run - door.clear) / 2, top - low, depth);
+  }
+  towerPlinth(face, run, low, batter.head, batter.foot, batter.projection,
+    [0, 0], 8449, { opening: half, finishReturns: true });
+  const [centre, radius, from] = archWall(upper, [palette.mortar, palette.passage],
+    run, top, deck, half, door.spring, door.rise, depth, -depth);
+  const archBand = 0.22;
+  ringStones(upper, { centre, radius, from, to: Math.PI - from, width: archBand,
+    z: -0.04, depth: 0.098, count: 11, stones: palette.dressings });
+  const cut = y => {
+    const reach = y < door.spring ? half + archBand :
+      Math.sqrt(Math.max(0, (radius + archBand) ** 2 - (y - centre) ** 2));
+    return [-reach, reach];
+  };
+  towerCourseBands(face, run, batter.head, top, 6457, cut);
+  towerCourseBands(upper, run, top, deck, 11370, cut);
+  // Keep the entrance open even in the surviving-envelope view.
+  const jambHeight = door.spring - door.threshold;
+  const h = jambHeight / 7;
+  for (const sign of [-1, 1]) {
+    for (let i = 0; i < 7; i++) {
+      const y = door.threshold + (i + 0.5) * h;
+      const lap = i % 2 ? 0.20 : 0.24;
+      box(y + h / 2 <= top ? face : upper, palette.dressings[i % 3],
+        sign * (half + lap / 2), y, 0.042, lap, h - 0.007, 0.10);
+    }
+  }
+  box(face, palette.quoins[1], 0, door.threshold - 0.057, -depth / 2, door.clear, 0.114, depth + 0.52);
+}
+
+function westChamber(wall, extension, side, run, split, tower) {
+  const { wallDepths, top, slit, wardDoor } = tower;
+  const left = wallDepths[(side + 3) % 4], right = wallDepths[(side + 1) % 4];
+  const span = run - left - right;
+  const centre = (left - right) / 2;
+  const geometry = [centre, -wallDepths[side]];
+  const lower = frame(wall, 'West tower chamber wall', geometry, Math.PI);
+  const upper = frame(extension, 'West tower chamber wall above the surviving fabric', geometry, Math.PI);
+  let opening, breaks;
+  if (side === 1) {
+    const [radius, cy] = archProfile(wardDoor.clear / 2, wardDoor.spring, wardDoor.rise);
+    opening = y => {
+      const r = y < wardDoor.spring ? wardDoor.clear / 2 :
+        Math.sqrt(Math.max(0, radius ** 2 - (y - cy) ** 2));
+      return [centre - r, centre + r];
+    };
+  } else if (side === 3) {
+    opening = y => y >= slit.sill && y <= slit.head ?
+      [centre - slit.reveal / 2, centre + slit.reveal / 2] : [centre, centre];
+    breaks = [slit.sill, slit.head];
+  }
+  towerCourseBands(lower, span, wardDoor.threshold - 0.20, split, 3860 + side, opening, breaks);
+  towerCourseBands(upper, span, split, top, 1093 + side, opening);
 }
 
 function westTower(base, completion, tower) {
   const position = point(tower.centre);
-  const yaw = gate.angle - radians(tower.angle);
-  const name = tower.name;
-  const shell = frame(base, name + ' lower masonry', position, yaw);
-  const upper = frame(completion, name + ' upper volume', position, yaw);
-  const depth = 1.36;
-  const width = tower.side;
-  const plinthTop = 2.88;
-  const ground = Math.min(-1, height(...position) - 2);
-  const faces = [[0, width / 2 - depth / 2], [width / 2 - depth / 2, 0],
-    [0, -(width / 2 - depth / 2)], [-(width / 2 - depth / 2), 0]];
-  const faceWidth = width - 0.02;
-  for (const [side, [x, z]] of faces.entries()) {
+  const yaw = towerAngle(tower);
+  const shell = frame(base, 'West tower survey envelope', position, yaw);
+  const upper = frame(completion, 'West tower reconstructed upper masonry', position, yaw);
+  const { width, length, wallDepths, batter, wardBatter, lowerTops, top, slit, wardDoor } = tower;
+  const low = batter.foot - 1.34;
+  const faces = [[0, length / 2, width], [width / 2, 0, length],
+    [0, -length / 2, width], [-width / 2, 0, length]];
+  const laps = [[1, 0], [0, 0], [0, 1], [1, 1]];
+  for (const [side, [x, z, run]] of faces.entries()) {
     const angle = side * Math.PI / 2;
-    const lowerFace = frame(shell, name + ' face', [x, z], angle);
-    const upperFace = frame(upper, name + ' upper face', [x, z], angle);
-    const towardWard = side === 1;
-    if (towardWard) {
-      const floor = Math.max(0.20, height(...position) + 0.23);
-      archWall(lowerFace, palette.stone, faceWidth, ground, tower.base,
-        0.64, floor + 1.52, 0.33, depth, -depth / 2);
+    const depth = wallDepths[side];
+    const split = lowerTops[side];
+    const wall = frame(shell, 'West tower lower face ' + (side + 1), [x, z], angle);
+    const extension = frame(upper, 'West tower upper face ' + (side + 1), [x, z], angle);
+    if (side === 1) {
+      westWardDoor(wall, extension, run, low, split, top, depth, wardDoor, wardBatter);
     } else {
-      batteredFace(lowerFace, width + 0.24, ground, plinthTop - ground, depth, 0.95, palette.stone);
-      box(lowerFace, palette.stone, 0, (plinthTop + tower.base) / 2, 0, width,
-        tower.base - plinthTop, depth);
+      towerPlinth(wall, run, low, batter.head, batter.foot, batter.projection,
+        laps[side], 8417 + side, { finishReturns: true });
+      if (side === 3) {
+        westSlit(wall, run, low, split, depth, slit);
+        const cut = y => y >= slit.sill && y <= slit.head ? [-slit.clear / 2 - 0.18, slit.clear / 2 + 0.18] : [0, 0];
+        towerCourseBands(wall, run, batter.head, split, 6481, cut, [slit.sill, slit.head]);
+      } else {
+        box(wall, palette.mortar, 0, (low + split) / 2, -depth / 2, run, split - low, depth);
+        towerCourseBands(wall, run, batter.head, split, 6481 + side);
+      }
+      box(extension, palette.mortar, 0, (split + top) / 2, -depth / 2, run, top - split, depth);
+      towerCourseBands(extension, run, split, top, 3100 + side);
     }
-    slitFace(upperFace, width, tower.base, tower.top, depth, tower.top - 2.95, tower.top - 1.62);
-    parapet(upperFace, width, tower.top, depth / 2 - 0.23);
+    westChamber(wall, extension, side, run, split, tower);
+    parapet(extension, run, top, -0.35, true);
   }
-  // Small dressed quoins frame the two towers without implying a measured coursing pattern.
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    for (let y = plinthTop + 0.16, row = 0; y < tower.top - 0.6; y += 0.34, row++) {
-      if (Math.abs(y - tower.base) < 0.16) continue;
-      box(y < tower.base ? shell : upper, palette.quoins[row % 3],
-        sx * (width / 2 - 0.14), y, sz * (width / 2 - 0.14),
-        row % 2 ? 0.43 : 0.34, 0.324, row % 2 ? 0.34 : 0.43);
-    }
+  cornerQuoins(shell, upper, width, length, batter.head, top,
+    (x, z) => Math.min(lowerTops[x > 0 ? 1 : 3], lowerTops[z > 0 ? 0 : 2]));
+  const [south, east, north, west] = wallDepths;
+  const cuts = frame(shell, 'Wall cores exposed by the lost ward face', [width / 2, 0], Math.PI / 2);
+  for (const [offset, depth, brokenTop] of [[-length / 2, south, lowerTops[0]], [length / 2 - north, north, lowerTops[2]]]) {
+    const cutHeight = brokenTop - lowerTops[1];
+    box(cuts, palette.cutCore, offset + depth / 2, lowerTops[1] + cutHeight / 2,
+      0.002, depth, cutHeight, 0.002);
   }
-  box(upper, palette.deck, 0, tower.top - 0.27, 0, width - 0.75, 0.2, width - 0.75);
+  box(upper, palette.floor, (west - east) / 2, wardDoor.threshold + 0.039, (north - south) / 2,
+    width - east - west + 0.04, 0.075, length - north - south + 0.04);
+  box(upper, palette.deck, 0, top - 0.27, 0, width - 0.66, 0.20, length - 0.66);
 }
 
 function towerCourseBands(face, width, bottom, top, seed, cut, breaks) {
@@ -385,23 +509,40 @@ function towerCourseBands(face, width, bottom, top, seed, cut, breaks) {
   });
 }
 
-function towerPlinth(face, length, low, head, foot, gain, lap, seed) {
+function towerPlinth(face, length, low, head, foot, gain, lap, seed, { opening = 0, finishReturns = false } = {}) {
   const slope = y => gain * (1 - T.MathUtils.clamp((y - foot) / (head - foot), 0, 1));
   const half = length / 2;
-  const edges = y => [-half - slope(y) * lap[0], half + slope(y) * lap[1]];
-  const nodes = [];
-  for (const y of [low, foot, head]) {
-    const [left, right] = edges(y);
-    nodes.push(left, y, slope(y), right, y, slope(y));
+  const runs = y => {
+    const left = -half - slope(y) * lap[0], right = half + slope(y) * lap[1];
+    return opening ? [[left, -opening], [opening, right]] : [[left, right]];
+  };
+  const nodes = [], indices = [];
+  const baseIndices = [0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4];
+  for (let panel = 0; panel < runs(low).length; panel++) {
+    const offset = nodes.length / 3;
+    for (const y of [low, foot, head]) {
+      const [left, right] = runs(y)[panel];
+      nodes.push(left, y, slope(y), right, y, slope(y));
+    }
+    indices.push(...baseIndices.map(i => i + offset));
   }
-  const indices = [0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4];
-  for (const [end, lapAmount] of lap.entries()) {
-    if (lapAmount !== 0) continue;
-    const x = end === 0 ? -half : half;
+  const caps = [];
+  if (!lap[0]) caps.push([-half, false]);
+  if (!lap[1]) caps.push([half, true]);
+  if (opening) caps.push([-opening, true], [opening, false]);
+  for (const [x, right] of caps) {
     const offset = nodes.length / 3;
     nodes.push(x, low, 0, x, head, 0, x, foot, gain, x, low, gain);
-    const winding = end === 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
+    const winding = right ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
     indices.push(...winding.map(i => i + offset));
+    if (finishReturns) {
+      const returned = frame(face, 'Battered plinth masonry return', [x, 0], right ? Math.PI / 2 : -Math.PI / 2);
+      courses(returned, palette.batter, {
+        left: right ? -gain : 0, right: right ? 0 : gain, bottom: low, top: head,
+        kind: 'plinth', seed: seed + (right ? 11 : 19), surface: () => 0,
+        runs: y => [right ? [-slope(y), 0] : [0, slope(y)]],
+      });
+    }
   }
   const mesh = new T.BufferGeometry();
   mesh.setIndex(indices);
@@ -411,7 +552,7 @@ function towerPlinth(face, length, low, head, foot, gain, lap, seed) {
 
   courses(face, palette.batter, {
     left: -half - gain, right: half + gain, bottom: low, top: head,
-    seed, kind: 'plinth', runs: y => [edges(y)], surface: (_, y) => slope(y),
+    seed, kind: 'plinth', runs, surface: (_, y) => slope(y),
   });
 }
 
@@ -441,9 +582,23 @@ function towerOpening(face, width, bottom, top, depth, clear) {
   return { cut, breaks: [sill, lintel] };
 }
 
+function cornerQuoins(shell, upper, width, length, head, top, lowerTop) {
+  // Larger dressed blocks bind the corners. The courses alternate long and short returns.
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    for (let y = head + 0.115, row = 0; y < top - 0.11; y += 0.231, row++) {
+      const long = 0.48 + 0.023 * Math.sin(row * 3.4);
+      const short = 0.30 + 0.032 * Math.cos(row * 2.7);
+      const [w, d] = row % 2 === 0 ? [long, short] : [short, long];
+      box(y < lowerTop(sx, sz) ? shell : upper, palette.quoins[row % 3],
+        sx * (width / 2 - w / 2 + 0.045), y, sz * (length / 2 - d / 2 + 0.045),
+        w, 0.22, d);
+    }
+  }
+}
+
 function southTower(base, completion, tower) {
   const position = point(tower.centre);
-  const yaw = gate.angle - radians(tower.angle);
+  const yaw = towerAngle(tower);
   const shell = frame(base, 'South tower survey envelope', position, yaw);
   const upper = frame(completion, 'South tower upper storey and parapet', position, yaw);
   const { width, length, wallDepths, batterHead, batterFoot, batterProjection, wardDoorOffset } = tower;
@@ -493,17 +648,7 @@ function southTower(base, completion, tower) {
     parapet(extension, run, tower.top, -0.35, true);
   }
 
-  // Larger dressed blocks bind the corners. The courses alternate long and short returns.
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    for (let y = batterHead + 0.115, row = 0; y < tower.top - 0.11; y += 0.231, row++) {
-      const long = 0.48 + 0.023 * Math.sin(row * 3.4);
-      const short = 0.30 + 0.032 * Math.cos(row * 2.7);
-      const [w, d] = row % 2 === 0 ? [long, short] : [short, long];
-      box(y < tower.base ? shell : upper, palette.quoins[row % 3],
-        sx * (width / 2 - w / 2 + 0.045), y, sz * (length / 2 - d / 2 + 0.045),
-        w, 0.22, d);
-    }
-  }
+  cornerQuoins(shell, upper, width, length, batterHead, tower.top, () => tower.base);
   box(upper, palette.deck, 0, tower.top - 0.27, 0, width - 0.66, 0.20, length - 0.66);
 }
 
@@ -531,8 +676,10 @@ export function architecture(scene, maps) {
   palette.stone = material('#a9a79e', masonry);
   palette.cap = material('#a49f91');
   palette.deck = material('#675647');
+  palette.floor = material('#928577', { map: maps.path });
   palette.footing = material('#9e794e', masonry);
   palette.mortar = material('#77746b');
+  palette.cutCore = material('#928e84', masonry);
   palette.passage = material('#9b9589', masonry);
   const rock = { map: maps.rock, bumpMap: maps.rock, bumpScale: 0.023 };
   const facing = { ...rock, vertexColors: true };

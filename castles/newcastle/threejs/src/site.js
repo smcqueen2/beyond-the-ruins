@@ -26,6 +26,17 @@ export function gatePoint(x, y, z) {
     gate.position[1] - x * sin + z * cos);
 }
 
+export function towerAngle(tower) {
+  return gate.angle - T.MathUtils.degToRad(tower.angle);
+}
+
+export function towerPoint(tower, x, y, z) {
+  const [east, south] = point(tower.centre);
+  const angle = towerAngle(tower);
+  const sin = Math.sin(angle), cos = Math.cos(angle);
+  return new T.Vector3(east + x * cos + z * sin, y, south - x * sin + z * cos);
+}
+
 const pixels = new DataView(terrainBytes.buffer, terrainBytes.byteOffset, terrainBytes.byteLength);
 function sample(col, row) {
   return pixels.getInt16(2 * (row * terrain.columns + col), true) * 0.01;
