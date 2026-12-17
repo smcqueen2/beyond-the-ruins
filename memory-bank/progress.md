@@ -1,3 +1,4 @@
 # Progress
 
+- 2026-12-17 · Added the offline Coity first-pass viewer, LiDAR ground, metric layout, architectural meshes, five viewpoints and guided west approach. Added an in-progress preview link and packaged the viewer for the existing Pages workflow.
 - 2026-12-17 · Added the offline Newcastle first-pass viewer with the south portal, two mural towers, switchable upper masonry and recorded foundations. Verified the staged catalogue route, four views, walk, layers, mobile layout and offline loading in Chrome.

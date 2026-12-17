@@ -16,6 +16,14 @@ const confidenceLevels = {
 };
 
 const coityCadw = { label: "Cadw · Castell Coety", url: "https://cadw.gov.wales/visit/places-to-visit/castell-coety" };
+const coityListing = {
+  label: "Cadw · Coity Castle listed building record (11254)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254",
+};
+const coityPlan = {
+  label: "Cadw · Coity Castle ground plan at People’s Collection Wales",
+  url: "https://www.peoplescollection.wales/items/575074",
+};
 const newcastleCadw = { label: "Cadw · Newcastle Castle", url: "https://cadw.gov.wales/visit/places-to-visit/newcastle-castle" };
 const newcastleSchedule = {
   label: "Cadw · Newcastle Castle scheduled monument record (GM063)",
@@ -58,6 +66,7 @@ const catalogue = {
       },
       status: "in-progress",
       destination: "ruin.html?castle=coity",
+      preview: "castles/coity/threejs/Coity.html",
       summary: "The ruined keep and curtain walls stand beside the village of Coity. The surviving stonework records centuries of rebuilding, including changes in the 14th and 15th centuries.",
       visit: coityCadw.url,
       confidence: [
@@ -72,6 +81,24 @@ const catalogue = {
           level: "documented",
           basis: "Cadw records major rebuilding in the 14th century and again in the 15th century, after Owain Glyndŵr’s siege. This supports the rebuilding dates in the ruin description.",
           sources: [coityCadw],
+        },
+        {
+          feature: "Two wards, gates and domestic range",
+          level: "documented",
+          basis: "Cadw’s plan and description locate the west entrance, middle gate beside the keep, north-east gate facing the church, and the buildings along the south curtain. The viewer uses a provisional alignment to the surviving ruins.",
+          sources: [coityPlan, coityListing],
+        },
+        {
+          feature: "Upper walls, roofs and crossings around 1500",
+          level: "inferred",
+          basis: "Surviving masonry and gable scars guide the volumes. The model estimates the lost storey heights, roof pitches, parapets and bridge fittings. The viewer can hide the inferred roofs.",
+          sources: [coityListing],
+        },
+        {
+          feature: "Approach surfaces and trees",
+          level: "speculative",
+          basis: "Modern LiDAR supplies the ground levels and surviving ditch. The worn paths, crossing profiles and positions of trees illustrate one possible setting around 1500.",
+          sources: [],
         },
       ],
     },
