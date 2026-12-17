@@ -1,0 +1,168 @@
+{
+  "tag": "steady",
+  "rows": [
+    {
+      "label": "offices",
+      "width": 1440,
+      "height": 810,
+      "sizes": [
+        "1440x810"
+      ],
+      "temporal": false,
+      "mode": "Travel",
+      "frames": 271,
+      "fps": 60.07,
+      "p95": 22,
+      "triangles": 644114,
+      "draws": 122,
+      "visible": false,
+      "culling": {
+        "outside": 570,
+        "near": 18,
+        "medium": 28,
+        "far": 0
+      }
+    },
+    {
+      "label": "ward",
+      "width": 1440,
+      "height": 810,
+      "sizes": [
+        "1440x810"
+      ],
+      "temporal": false,
+      "mode": "Travel",
+      "frames": 271,
+      "fps": 59.93,
+      "p95": 23,
+      "triangles": 1474344,
+      "draws": 377,
+      "visible": false,
+      "culling": {
+        "outside": 327,
+        "near": 2,
+        "medium": 39,
+        "far": 45
+      }
+    },
+    {
+      "label": "river",
+      "width": 1440,
+      "height": 810,
+      "sizes": [
+        "1440x810"
+      ],
+      "temporal": false,
+      "mode": "Travel",
+      "frames": 249,
+      "fps": 55.32,
+      "p95": 31,
+      "triangles": 2253372,
+      "draws": 710,
+      "visible": true,
+      "culling": {
+        "outside": 361,
+        "near": 0,
+        "medium": 0,
+        "far": 165
+      }
+    }
+  ],
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 970M (0x000013D8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "rest": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 970M (0x000013D8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mode": "Motion",
+    "width": 1440,
+    "height": 810,
+    "triangles": 128676,
+    "draws": 19,
+    "temporal": false,
+    "historyFrames": 0,
+    "culling": {
+      "outside": 9777,
+      "near": 22,
+      "medium": 26,
+      "far": 0
+    },
+    "shadowSize": 3072,
+    "skipped": 92,
+    "queryCount": 90,
+    "seenCount": 0,
+    "mirrorWidth": 1280,
+    "mirrorUpdates": 1,
+    "shadowUpdates": 18,
+    "cached": true,
+    "waterVisible": false,
+    "live": true,
+    "fps": 59.42555298758985
+  },
+  "held": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 970M (0x000013D8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mode": "Travel",
+    "width": 1440,
+    "height": 810,
+    "triangles": 644285,
+    "draws": 131,
+    "temporal": false,
+    "historyFrames": 0,
+    "culling": {
+      "outside": 562,
+      "near": 22,
+      "medium": 26,
+      "far": 0
+    },
+    "shadowSize": 3072,
+    "skipped": 291,
+    "queryCount": 286,
+    "seenCount": 0,
+    "mirrorWidth": 928,
+    "mirrorUpdates": 11,
+    "shadowUpdates": 54,
+    "cached": false,
+    "waterVisible": false,
+    "live": true,
+    "fps": 60.129004045335954
+  },
+  "drift": [
+    0.053,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceError": [
+    0.895,
+    0.895,
+    0.895,
+    0.895,
+    0.895,
+    0.895
+  ],
+  "settled": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 970M (0x000013D8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mode": "Motion",
+    "width": 1440,
+    "height": 810,
+    "triangles": 488436,
+    "draws": 60,
+    "temporal": false,
+    "historyFrames": 0,
+    "culling": {
+      "outside": 3154,
+      "near": 0,
+      "medium": 0,
+      "far": 165
+    },
+    "shadowSize": 3072,
+    "skipped": 1234,
+    "queryCount": 1735,
+    "seenCount": 525,
+    "mirrorWidth": 1280,
+    "mirrorUpdates": 562,
+    "shadowUpdates": 333,
+    "cached": true,
+    "waterVisible": true,
+    "live": true,
+    "fps": 0
+  }
+}

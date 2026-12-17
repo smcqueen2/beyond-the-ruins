@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ogmore Castle · South range · Glamorgan, c. 1280</title>
+<title>Ogmore Castle · South range · Steady motion · Glamorgan, c. 1280</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#1d2423;color:#fffbf2;font:14px 'Segoe UI',sans-serif;overflow:hidden}canvas{display:block;touch-action:none}header,footer{position:fixed;left:0;right:0;display:flex;pointer-events:none;justify-content:space-between;padding:30px 3.2vw;transition:opacity .24s}
 header{top:0;background:linear-gradient(#08141989,transparent);padding-bottom:80px;align-items:start}h1{font:normal clamp(30px,3.3vw,55px)/1 Georgia,serif;letter-spacing:-.04em;margin:0 0 11px;text-shadow:0 1px 10px #16282e54}small,#count{font-size:10px;letter-spacing:.23em;font-weight:600;text-transform:uppercase}small{display:block;padding-left:3px}
@@ -48,7 +48,7 @@ nav{display:flex;justify-content:center}nav button{width:27px;height:30px}nav bu
 #layers>div{position:absolute;z-index:2;right:0;top:calc(100% + 16px);background:#101c1bf7;width:234px;padding:16px;border:1px solid #ffffff38;box-shadow:0 10px 30px #0004;border-radius:16px;max-height:64vh;overflow:auto}
 #layers strong{color:#edd09c;font:20px Georgia;display:block;margin-bottom:10px}
 #layers label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:6px 0}
-#range{min-width:0;flex:1;border:1px solid #eec7926b;padding:4px;background:#192c29;color:#f9dfb9;border-radius:5px;font-size:13px}
+#range,#motionSize{min-width:0;flex:1;border:1px solid #eec7926b;padding:4px;background:#192c29;color:#f9dfb9;border-radius:5px;font-size:13px}
 #layers input{accent-color:#e7c38a}
 #layers p{font-size:12px;color:#cdd7d0;line-height:1.5}
 #layers #restore{width:auto;height:29px;color:#f1d7ab}
@@ -98,8 +98,10 @@ body.flying canvas:active{cursor:grabbing}
 <label><input type="checkbox" checked id="soft"> Softer shadows</label>
 <label><input type="checkbox" checked id="mist"> Light in the passage</label>
 <label><input type="checkbox" checked id="grade"> Film colour</label>
-<label><input type="checkbox" id="auto" checked> Adaptive motion</label>
-<label><input type="checkbox" id="temporal" checked> Temporal AA in travel</label>
+<label><input type="checkbox" id="auto" checked> Optimised motion</label>
+<label>Motion size<select id="motionSize" title="Maximum resolution during animation and navigation">
+<option value="0">Auto</option><option value="896">Faster · 896</option><option value="1024">1024 px</option><option value="1280">1280 px</option><option value="1600">1600 px</option><option value="1920">1920 px</option></select></label>
+<label><input type="checkbox" id="temporal"> Blend frames in travel</label>
 <label><input type="checkbox" id="meter"> Performance (P)</label>
 <label><input type="checkbox" id="native"> High detail in motion</label>
 <p id="layerHint">The banner interprets Patrick de Chaworth’s arms around 1280. Its use here is conjectural.</p>

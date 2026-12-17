@@ -1,13 +1,13 @@
 import * as T from 'three'
 import {datum} from './river.js'
 
-// Travel only. Keep a linear HDR colour and linear camera depth in each history pixel.
-// A camera cut starts a fresh sequence. The fixed-view cache never contains jitter.
+// Optional travel history stores linear colour and depth. Only real camera
+// movement drives reprojection. The projection matrix is always read-only.
 export function temporalResolve(renderer,camera){
  const buffers=[0,1].map(()=>new T.WebGLRenderTarget(1,1,{depthBuffer:false,type:T.HalfFloatType}))
- const samples=[[.5,1/3],[.25,2/3],[.75,1/9],[.125,4/9],[.625,7/9],[.375,2/9],[.875,5/9],[.0625,8/9]]
+ // No projection jitter. Reproject real camera movement only.
  const screen=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)
- const saved=new T.Matrix4(),vp=new T.Matrix4()
+ const vp=new T.Matrix4()
  const u={
   current:{value:null},zMap:{value:null},past:{value:null},valid:{value:false},river:{value:datum},
   toWorld:{value:new T.Matrix4()},previous:{value:new T.Matrix4()},
@@ -60,11 +60,6 @@ export function temporalResolve(renderer,camera){
   if(cut||t-last>350||buffers[0].width!==w||buffers[0].height!==h)reset()
   last=t
   for(const rt of buffers)rt.setSize(w,h)
-  saved.copy(camera.projectionMatrix)
-  const [x,y]=samples[sequence%8]
-  camera.projectionMatrix.elements[8]+=(x-.4453125)*2/w
-  camera.projectionMatrix.elements[9]+=(y-.5)*2/h
-  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
   u.toWorld.value.copy(vp).invert()
   u.texel.value.set(1/w,1/h)
@@ -81,9 +76,5 @@ export function temporalResolve(renderer,camera){
   sequence++
   return dest.texture
  }
- function restore(){
-  camera.projectionMatrix.copy(saved)
-  camera.projectionMatrixInverse.copy(saved).invert()
- }
- return {start,restore,resolve,reset,status:()=>({temporal:sequence>0,historyFrames:sequence})}
+ return {start,resolve,reset,status:()=>({temporal:sequence>0,historyFrames:sequence})}
 }

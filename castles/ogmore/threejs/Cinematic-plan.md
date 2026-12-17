@@ -2,6 +2,8 @@
 
 ## Three.js production plan · 17 December 2026
 
+**Steady motion.** The interactive viewer now holds its animated resolution while turning, keeps the lens centred and culls smaller terrain and masonry groups outside the field of view. See the [motion review](Motion.html) for the measured trade-off at the river and the [hardware results](Performance.md) for details.
+
 **South range study.** The optional [inner-ward offices](South-range.md) extend 5C++ with seven viewpoints, a north-up plan and four building states. The historical setting remains around 1280. The later date remains possible. Film production is still deferred.
 
 **Agreed direction.** Calculate indirect light offline with a path tracer. Save the results with the scene and let Three.js draw the direct sunlight, shadows, reflections and movement in real time. The primary deliverable is a photorealistic interactive scene with a gallery of starting positions. Keep the option of producing a film from that scene.

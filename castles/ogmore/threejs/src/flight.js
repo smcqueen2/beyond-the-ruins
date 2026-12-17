@@ -10,7 +10,7 @@ export function flight({camera,control,canvas,height,resize,request,busy}){
  function stop(){
   pressed.clear();pad.clear();drag=null
   cancelAnimationFrame(frame);frame=0
-  clearTimeout(settle)
+  clearTimeout(settle);settle=0
   if(active&&!busy())resize()
  }
  function toggle(on){
@@ -39,7 +39,7 @@ export function flight({camera,control,canvas,height,resize,request,busy}){
   control.target.copy(p).addScaledVector(camera.getWorldDirection(forward),distance)
   resize(true)
   clearTimeout(settle)
-  settle=setTimeout(()=>{if(!busy())resize()},210)
+  settle=setTimeout(()=>{settle=0;if(active&&!busy())resize()},300)
   request()
  }
  function travel(x,y,z){
@@ -57,7 +57,8 @@ export function flight({camera,control,canvas,height,resize,request,busy}){
   const key=k=>Number(all.has(k))
   const x=key('d')-key('a'),y=key('e')-key('q'),z=key('w')-key('s')
   if(!(x||y||z))return
-  const step=Math.max(.012,Math.min(.19,(now-start)*.001))*(key('shift')?11:3.6)/Math.hypot(x,y,z)
+  const step=Math.max(0,Math.min(.105,(now-start)*.001))*(key('shift')?11:3.6)/Math.hypot(x,y,z)
+  if(!step){frame=requestAnimationFrame(advance);return}
   start=now
   travel(x*step,y*step,z*step)
   frame=requestAnimationFrame(advance)

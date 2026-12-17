@@ -9,7 +9,7 @@ export function finish(renderer,scene,camera,sun){
  const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),size=new T.Vector2()
  const cheap=new URLSearchParams(location.search).get('lighting')!=='full'
  const material=(travel=false,lower=travel&&cheap)=>new T.ShaderMaterial({
-  uniforms:{grade,mist,shadow,beam,fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
+  uniforms:{grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 v;
@@ -17,7 +17,7 @@ export function finish(renderer,scene,camera,sun){
   uniform sampler2D image,depth${travel?',source':''};
   uniform vec2 res;
   uniform mat4 projectionInv,fromView,toSun;
-  uniform float grade,mist,beam;
+  uniform float grade,mist,beam,edgeFilter;
   uniform sampler2D shadow;
   #include <packing>
   float passage(vec3 p){
@@ -70,6 +70,16 @@ export function finish(renderer,scene,camera,sun){
     #include <colorspace_fragment>
     return;
    }
+   // A centred spatial filter for the single-sample GPU path. Only smooth
+   // contrasting edges, with limited influence from bright neighbours.
+   ${travel?`if(edgeFilter>.5){
+    vec2 px=1./res;
+    vec3 lr=texture2D(image,v-vec2(px.x,0.)).rgb+texture2D(image,v+vec2(px.x,0.)).rgb;
+    vec3 tb=texture2D(image,v-vec2(0.,px.y)).rgb+texture2D(image,v+vec2(0.,px.y)).rgb;
+    vec3 avg=(lr+tb)*.25;
+    float edge=abs(dot(avg-rgb,vec3(.25,.6,.15)))/(.04+dot(avg+rgb,vec3(.25,.6,.15)));
+    rgb=mix(rgb,min(avg,2.*rgb+.095),.43*smoothstep(.045,.29,edge));
+   }`:''}
    if(p.z > -140.){
     // Small contact shadows anchor props and joints below the lightmap resolution.
     float influence=(technique==0||coverage<.5)?1.:.32*(1.-smoothstep(12.,44.,-p.z));
@@ -124,11 +134,12 @@ export function finish(renderer,scene,camera,sun){
    beam.value=live&&camera.position.distanceToSquared(gate)>39*39?0:sun.intensity/4.14
    if(aa)m.uniforms.image.value=temporal.resolve(target)
    reduced.uniforms.source.value=target.texture
+   reduced.uniforms.edgeFilter.value=fast?1:0
    quad.material=moving&&(cheap||aa)?reduced:m
    renderer.setRenderTarget(null)
    renderer.toneMappingExposure=exposure*(1+1.85*indoor.value)
    renderer.render(post,ortho)
-  }finally{renderer.toneMappingExposure=exposure;if(aa)temporal.restore()}
+  }finally{renderer.toneMappingExposure=exposure}
  }
  return Object.assign(draw,{grade,mist,status:temporal.status})
 }

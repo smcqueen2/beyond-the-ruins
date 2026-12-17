@@ -1,4 +1,54 @@
-# Ogmore Castle · Phase 5C++ performance
+# Ogmore Castle · Steady motion
+
+[Compare the live images](Motion.html) · [Open the 3D test view](Ogmore.html?stats=1#offices)
+
+## What changed
+
+The earlier Intel path displaced the lens by a different fraction of a pixel each frame. Because the viewer displayed that frame directly, even a stationary stone edge could move. Travel also used a lower resolution ceiling and a separate feedback loop. A wheel event could switch between two resolutions in one turn of the event loop.
+
+- The projection is now fixed. Single-sample travel uses a centred edge filter. Optional frame blending uses measured camera motion only and starts off on both GPUs.
+- Animated viewing and navigation share one drawing-buffer size. The automatic width limit is 1,024 pixels on older Intel HD graphics and 1,600 elsewhere. **Details → Motion size** sets a different ceiling. Height and device pixel ratio also constrain the result. **High detail in motion** overrides the budget and is expensive.
+- The viewer groups terrain triangles into tiles and breaks large stone groups into smaller cells. It tests their bounds against the camera frustum, the volume visible through the lens. The shadow and reflection passes retain access to offscreen objects. The renderer keeps every vertex of each terrain tile and reduces bevels according to their projected size. Separate thresholds in each direction reduce switching near a boundary. The same technique controls distant vegetation.
+- Wheel events share one settling interval. A long stall can move the flight camera by at most 105 ms of travel in one update. Animation and camera callbacks avoid duplicate draws at the same refresh timestamp.
+- A paused still regains full detail. On high DPI screens a difference between a paused still and travel can remain. Reflections and fine edges also use cheaper rendering during motion.
+
+## Matched orbit tests
+
+Windows Edge in headless hardware WebGL 2 at 1440 × 810. The same horizontal drag pattern runs for 4.5 seconds after a warmup. Frame intervals measure browser drawing submissions and include secondary passes. These short samples do not predict on-screen frame pacing or Mac performance.
+
+| GPU and view | Prior FPS | New FPS | Prior p95 ms | New p95 ms | Median triangle reduction |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GTX 970M · offices | 58.29 | 60.07 | 23 | 22 | 46% |
+| GTX 970M · ward | 59.98 | 59.93 | 22 | 23 | 26% |
+| GTX 970M · river | 58.01 | 55.32 | 26 | 31 | 22% |
+| Intel HD 4600 · offices | 14.75 | 14.58 | 91 | 87 | 66% |
+| Intel HD 4600 · ward | 12.28 | 14.43 | 148 | 101 | 47% |
+| Intel HD 4600 · river | 14.35 | 12.16 | 110 | 121 | 23% |
+
+The GTX drew 1440 × 810 during rotation, previously 1100 × 618. Intel drew 1024 × 576, previously 769 × 433 after adaptation. The Intel path still has visible frame steps. Both river runs lost throughput at the higher resolution. Use the Windows launcher to request NVIDIA, or try a smaller motion size if frame rate matters more.
+
+Six separate captures with the mouse held still measured changes between consecutive frames of the same static 910 × 305 masonry crop. Intel's mean RGB difference fell from about 7.2 to 0 levels out of 255. The crop comparison measures shimmer and cannot measure motion smoothness. The [seven paused views](reports/steady-check.json) matched the previous release to within one channel level. Fourteen wheel events triggered zero canvas size changes with animation on.
+
+[Prior Intel](reports/prior-intel.json) · [Current Intel](reports/steady-intel.json) · [Prior NVIDIA](reports/prior-nv.json) · [Current NVIDIA](reports/steady-nv.json)
+
+## Repeat the checks
+
+Use the build instructions in [South-range.md](South-range.md). The lighting inputs are unchanged. With the previous release in a sibling directory, run these commands separately on Windows. Confirm the adapter string in the output, since a browser can ignore the GPU request.
+
+```sh
+node tools/steady-test.mjs prior intel ../Ogmore-Three-SouthRange/Ogmore.html
+node tools/steady-test.mjs steady intel
+node tools/steady-test.mjs prior nv ../Ogmore-Three-SouthRange/Ogmore.html
+node tools/steady-test.mjs steady nv
+node tools/steady-check.mjs
+node tools/motion-review.mjs
+```
+
+---
+
+# Archive · Phase 5C++ performance
+
+The settings, controls and results below describe the earlier release. The current viewer uses the defaults above.
 
 ## Try it
 

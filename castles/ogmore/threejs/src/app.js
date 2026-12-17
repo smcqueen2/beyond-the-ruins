@@ -76,7 +76,7 @@ async function start(){
   pass.mist.value=$('#mist').checked?1:0
  }
  style()
- let playing=false,elapsed=0,lastTime=null,job=0
+ let playing=false,elapsed=0,lastTime=null,job=0,drawnAt=-1
  function tick(now){
   job=0
   if(!playing||session?.active||document.hidden)return
@@ -84,7 +84,7 @@ async function start(){
    elapsed+=Math.min(.75,(now-lastTime)*.001)
    lastTime=now
    pose(elapsed)
-   if(!dirty)draw()
+   if(!dirty&&now!==drawnAt)draw(now)
   }
   if(lastTime===null)lastTime=now
   job=requestAnimationFrame(tick)
@@ -102,16 +102,19 @@ async function start(){
  }
  $('#motion').onclick=toggle
  document.addEventListener('visibilitychange',resume)
+ const motionSize=$('#motionSize')
+ motionSize.options[0].textContent='Auto · '+(live.modest?1024:1600)
  let current=0,dirty=true
  const draw=(stamp,force=false)=>{
   if(session?.active){dirty=false;return}
+  if(!force)drawnAt=stamp
   const p=camera.position
   p.y=Math.max(p.y,height(p.x,-p.z)+.75,4.8)
   camera.lookAt(control.target)
   const optimise=!force&&!$('#native').checked&&$('#auto').checked&&(playing||movingView)
   if(optimise){renderer.info.reset();live.draw(movingView)}
   else render()
-  if(!force&&status.frame(movingView,optimise))queueMicrotask(()=>resize(movingView))
+  if(!force)status.frame(movingView,optimise)
   dirty=false
  }
  const request=()=>{if(!dirty){dirty=true;requestAnimationFrame(t=>{if(dirty)draw(t)})}}
@@ -119,10 +122,13 @@ async function start(){
   if(session?.active)return
   movingView=moving===true
   const native=document.querySelector('#native').checked
-  const adaptive=$('#auto').checked?status.scale(movingView):1
+  // A turn, drag or wheel gesture never renegotiates an animated canvas.
+  // A paused still and an exported PNG retain their original limits.
+  const budget=+motionSize.value||(live.modest?1024:1600)
+  motionSize.disabled=native||!$('#auto').checked
   const ratio=native?Math.min(Math.max(devicePixelRatio,1.2),2,2560/innerWidth,1700/innerHeight)
-   :moving===true?Math.min(1,1100/innerWidth,840/innerHeight)*adaptive
-   :playing?Math.min(devicePixelRatio,1440/innerWidth,970/innerHeight)*adaptive:Math.min(devicePixelRatio,1.75,2300/innerWidth,1850/innerHeight)
+   :$('#auto').checked&&(playing||movingView)?Math.min(devicePixelRatio,budget/innerWidth,Math.max(810,budget*.8)/innerHeight)
+   :Math.min(devicePixelRatio,1.75,2300/innerWidth,1850/innerHeight)
   if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
   const canvas=renderer.domElement
   if(canvas.width!==Math.floor(innerWidth*ratio)||canvas.height!==Math.floor(innerHeight*ratio)||canvas.style.width!==innerWidth+'px')renderer.setSize(innerWidth,innerHeight)
@@ -130,7 +136,7 @@ async function start(){
   camera.fov=Math.min(86,views[current][3]*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
   camera.updateProjectionMatrix();request()
  }
- const leaveFlight=flight({camera,control,canvas:renderer.domElement,height,resize,request,busy:()=>!!session?.active})
+ const leaveFlight=flight({camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
  $('#studio').addEventListener('click',leaveFlight)
@@ -155,8 +161,14 @@ async function start(){
  }
  viewpoint.onchange=()=>{select(+viewpoint.value);viewpoint.blur()}
  control.addEventListener('change',request)
- control.addEventListener('start',()=>resize(true))
- control.addEventListener('end',resize)
+ // OrbitControls sends a complete start/end pair for every wheel event.
+ // Settle once at the end of the gesture, including trackpad momentum.
+ let settling
+ control.addEventListener('start',()=>{clearTimeout(settling);if(!movingView)resize(true)})
+ control.addEventListener('end',()=>{
+  clearTimeout(settling)
+  settling=setTimeout(()=>{if(control.enabled&&movingView)resize()},280)
+ })
  $('#prev').onclick=()=>select(current-1)
  $('#next').onclick=()=>select(current+1)
  $('#reset').onclick=()=>select(current)
@@ -236,7 +248,7 @@ async function start(){
  menu.onchange=updateLayers
  const state=new URLSearchParams(location.search).get('range')
  if(['open','base','none'].includes(state)){range.value=state;updateLayers()}
- $('#restore').onclick=()=>{range.value='built';for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
+ $('#restore').onclick=()=>{range.value='built';motionSize.value='0';for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
  window.lab={choose,ball,clay,current:giMode,fallback}

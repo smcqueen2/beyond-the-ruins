@@ -28,7 +28,13 @@ jobs:
           mkdir -p _build/pages/castles/newcastle/threejs
           cp index.html ruin.html _build/pages/
           cp -R assets _build/pages/
-          cp castles/ogmore/threejs/{Ogmore.html,THREE-LICENSE.txt} _build/pages/castles/ogmore/threejs/
+          ogmore=castles/ogmore/threejs
+          out="_build/pages/$ogmore"
+          mkdir -p "$out/review"
+          cp "$ogmore"/{Ogmore.html,Review.html,Motion.html,THREE-LICENSE.txt,Performance.md,South-range.md,Rollout.md} "$out/"
+          cp "$ogmore"/review/*.webp "$out/review/"
+          cp -R "$ogmore"/review/{motion,south,finish} "$out/review/"
+          cp -R "$ogmore"/reports "$out/"
           cp castles/coity/README.md _build/pages/castles/coity/
           cp -R castles/coity/evidence _build/pages/castles/coity/
           cp castles/coity/threejs/{Coity.html,Review.html,README.md,Photorealism-plan.md,THREE-LICENSE.txt} _build/pages/castles/coity/threejs/

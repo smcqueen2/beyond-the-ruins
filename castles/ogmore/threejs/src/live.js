@@ -11,9 +11,8 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
  const options=new URLSearchParams(location.search)
  const shadows=liveShadows(renderer,sun,scene,modest&&options.get('shadow')!=='full')
  const temporal=document.querySelector('#temporal')
- // On the single-sample travel path, accumulation improves masonry edges.
- // Keep the native four-sample path crisp on faster hardware.
- temporal.defaultChecked=temporal.checked=modest
+ // History is optional. Both paths keep the projection centred.
+ temporal.defaultChecked=temporal.checked=false
  const cache=new T.WebGLRenderTarget(1,1,{samples:4,type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
  const copyScene=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)
  copyScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -49,7 +48,7 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
  function track(rt){
   const next=[rt.width,rt.height,camera.fov,camera.aspect].join('/')
   const cut=invalid||lens!==next||wasMoving!==moving||
-    !within(prev,turn,1.1,.095)||(!moving&&matrix()!==lastCamera)
+    !within(prev,turn,5.5,.31)||(!moving&&matrix()!==lastCamera)
   if(cut){
    wet=true;misses=0;lastMirror=-Infinity
    if(query){gl.deleteQuery(query.id);query=null}
@@ -65,20 +64,20 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
    const seen=!!gl.getQueryParameter(query.id,gl.QUERY_RESULT)
    queryCount++;if(seen)seenCount++
    if(seen){misses=0;wet=true}
-   else if(!moving||within(query.p,query.q,2.3,.115)){
+   else if(!moving||within(query.p,query.q,5,.25)){
     misses++
     wet=moving&&misses<2
    }else{wet=true;misses=0}
    gl.deleteQuery(query.id);query=null
   }
   // Bound the age and distance of even a hidden mirror while turning a corner.
-  const guard=moving&&(!within(mirrorAt,mirrorTurn,2.6,.14)||now-lastMirror>850)
+  const guard=moving&&(!within(mirrorAt,mirrorTurn,4.6,.22)||now-lastMirror>850)
   if(!wet&&!guard)skipped++
   if(guard||wet&&(moving||now-lastMirror>420)){
    const hidden=meshes.filter(o=>!o.visible&&visible.has(o))
    for(const o of hidden)o.visible=true
    const lite=moving&&options.get('mirror')!=='full'
-   const scale=modest ? .60 : .72
+   const scale=modest ? .45 : .65
    const pixels=renderer.domElement.width*renderer.domElement.height
    const w=lite?T.MathUtils.clamp(Math.round(Math.sqrt(pixels*16/9)*scale/32)*32,320,960):width
    target.setSize(w,lite?w*9/16:height)
@@ -116,6 +115,7 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
     cache.setSize(rt.width,rt.height)
     renderer.setRenderTarget(cache)
     for(const o of dynamic)o.visible=false
+    distance.view(camera)
     shadows.remember()
     renderer.render(scene,camera)
     renderer.setRenderTarget(rt)
@@ -127,6 +127,9 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
    renderer.render(copyScene,ortho)
    renderer.autoClear=false
   }
+  // Cull only the main eye. The shadow and reflection passes need objects
+  // behind this camera, so they restore their own visibility above.
+  distance.view(camera,!moving)
   shadows.remember()
   renderer.render(scene,camera)
  }
@@ -157,5 +160,5 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
   invalid=true
  }
  return {draw,reset,modest,gpu,invalidate:()=>{invalid=true},
-  status:()=>({...pass.status(),shadowSize:shadows.size,skipped,queryCount,seenCount,mirrorWidth:target.width,mirrorUpdates:count,shadowUpdates:shadows.updates,cached:wasLive&&reused,waterVisible:wet,live:wasLive})}
+  status:()=>({...pass.status(),culling:distance.stats,shadowSize:shadows.size,skipped,queryCount,seenCount,mirrorWidth:target.width,mirrorUpdates:count,shadowUpdates:shadows.updates,cached:wasLive&&reused,waterVisible:wet,live:wasLive})}
 }

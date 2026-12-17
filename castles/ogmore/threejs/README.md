@@ -1,4 +1,8 @@
-# Ogmore Castle in its prime | The south range
+# Ogmore Castle in its prime | Steady camera motion
+
+[Open the motion comparison](Motion.html) · [Orbit with the performance panel](Ogmore.html?stats=1#offices) · [Fly over the river](Ogmore.html?stats=1&fly=1#breeze)
+
+The viewer keeps a fixed resolution during animation and travel. By default it caps the internal width at 1,024 pixels for older Intel HD graphics and 1,600 pixels on faster hardware. The actual size depends on screen dimensions and device pixel ratio. Pausing and releasing the camera still restores the full still render.
 
 [Review the new range](Review.html) · [Explore the offices](Ogmore.html#offices) · [Find the foundations](Review.html#castle-plan-base) · [Read the evidence](South-range.md)
 
@@ -8,7 +12,7 @@ This version builds on 5C++. Its earlier hardware timings are retained as backgr
 
 On Windows with two graphics cards, double-click **Launch-Ogmore.cmd**. This opens the south range with the performance readout in a separate Edge profile and requests the faster graphics card. Check the GPU name displayed below the frame rate. On a Mac open **Ogmore.html** and press **P**. Select **Motion** if the river is paused. Read the [performance results and quality settings](Performance.md).
 
-The comparison gallery pairs the 5C trial with new stills from the south range edition. Both 3D buttons use the new model. **Adaptive motion** is enabled by default. **Temporal AA in travel** blends recent frames to smooth fine edges. It starts on for the older Intel single-sample path and off for hardware using four-sample anti-aliasing. Toggle it under **Details** to compare. The **TAA** indicator appears in the performance panel when it is active. Pause and stop moving to inspect the full scene.
+The comparison gallery keeps the 5C trial and the south range stills. Both 3D buttons open the new viewer. Under **Details**, keep **Optimised motion** checked for the view-dependent renderer. Set **Motion size** to select a fixed ceiling for this session. Try **896** for more speed or **1920** for finer detail. **Blend frames in travel** optionally reuses the previous frame without shifting the lens. It defaults off. **High detail in motion** overrides these options and uses the full rendering path. **Restore all** returns to automatic sizing.
 
 [Open the comparison gallery](Review.html#riverfront) / [Explore in 3D](Ogmore.html#riverfront) / [Fly over the river](Ogmore.html?fly=1#riverfront)
 

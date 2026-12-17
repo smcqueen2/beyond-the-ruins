@@ -1,0 +1,168 @@
+{
+  "tag": "steady",
+  "rows": [
+    {
+      "label": "offices",
+      "width": 1024,
+      "height": 576,
+      "sizes": [
+        "1024x576"
+      ],
+      "temporal": false,
+      "mode": "Travel",
+      "frames": 66,
+      "fps": 14.58,
+      "p95": 87,
+      "triangles": 647472,
+      "draws": 122,
+      "visible": false,
+      "culling": {
+        "outside": 557,
+        "near": 4,
+        "medium": 42,
+        "far": 0
+      }
+    },
+    {
+      "label": "ward",
+      "width": 1024,
+      "height": 576,
+      "sizes": [
+        "1024x576"
+      ],
+      "temporal": false,
+      "mode": "Travel",
+      "frames": 66,
+      "fps": 14.43,
+      "p95": 101,
+      "triangles": 1565134,
+      "draws": 653,
+      "visible": true,
+      "culling": {
+        "outside": 329,
+        "near": 2,
+        "medium": 14,
+        "far": 70
+      }
+    },
+    {
+      "label": "river",
+      "width": 1024,
+      "height": 576,
+      "sizes": [
+        "1024x576"
+      ],
+      "temporal": false,
+      "mode": "Travel",
+      "frames": 55,
+      "fps": 12.16,
+      "p95": 121,
+      "triangles": 2257517,
+      "draws": 736,
+      "visible": true,
+      "culling": {
+        "outside": 356,
+        "near": 0,
+        "medium": 0,
+        "far": 165
+      }
+    }
+  ],
+  "gpu": "ANGLE (Intel, Intel(R) HD Graphics 4600 (0x00000416) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "rest": {
+    "gpu": "ANGLE (Intel, Intel(R) HD Graphics 4600 (0x00000416) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mode": "Motion",
+    "width": 1024,
+    "height": 576,
+    "triangles": 262113,
+    "draws": 46,
+    "temporal": false,
+    "historyFrames": 0,
+    "culling": {
+      "outside": 4203,
+      "near": 6,
+      "medium": 38,
+      "far": 4
+    },
+    "shadowSize": 1536,
+    "skipped": 39,
+    "queryCount": 10,
+    "seenCount": 0,
+    "mirrorWidth": 1280,
+    "mirrorUpdates": 1,
+    "shadowUpdates": 17,
+    "cached": true,
+    "waterVisible": false,
+    "live": true,
+    "fps": 27.244986922362035
+  },
+  "held": {
+    "gpu": "ANGLE (Intel, Intel(R) HD Graphics 4600 (0x00000416) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mode": "Travel",
+    "width": 1024,
+    "height": 576,
+    "triangles": 745178,
+    "draws": 158,
+    "temporal": false,
+    "historyFrames": 0,
+    "culling": {
+      "outside": 548,
+      "near": 6,
+      "medium": 38,
+      "far": 4
+    },
+    "shadowSize": 1536,
+    "skipped": 85,
+    "queryCount": 23,
+    "seenCount": 0,
+    "mirrorWidth": 448,
+    "mirrorUpdates": 9,
+    "shadowUpdates": 44,
+    "cached": false,
+    "waterVisible": false,
+    "live": true,
+    "fps": 14.821088291316869
+  },
+  "drift": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceError": [
+    12.409,
+    12.409,
+    12.409,
+    12.409,
+    12.409,
+    12.409
+  ],
+  "settled": {
+    "gpu": "ANGLE (Intel, Intel(R) HD Graphics 4600 (0x00000416) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mode": "Motion",
+    "width": 1024,
+    "height": 576,
+    "triangles": 469205,
+    "draws": 58,
+    "temporal": false,
+    "historyFrames": 0,
+    "culling": {
+      "outside": 885,
+      "near": 0,
+      "medium": 0,
+      "far": 165
+    },
+    "shadowSize": 1536,
+    "skipped": 285,
+    "queryCount": 120,
+    "seenCount": 31,
+    "mirrorWidth": 1280,
+    "mirrorUpdates": 182,
+    "shadowUpdates": 258,
+    "cached": true,
+    "waterVisible": true,
+    "live": true,
+    "fps": 0
+  }
+}

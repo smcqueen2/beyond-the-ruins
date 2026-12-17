@@ -1,0 +1,121 @@
+{
+  "comparison": [
+    {
+      "i": 3,
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "i": 36,
+      "width": 1600,
+      "height": 900,
+      "changed": 2,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 1138,
+          "y": 360,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1203,
+          "y": 419,
+          "channel": 0,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "i": 55,
+      "width": 1600,
+      "height": 900,
+      "changed": 3,
+      "peak": 1,
+      "examples": [
+        {
+          "x": 762,
+          "y": 145,
+          "channel": 1,
+          "step": 1
+        },
+        {
+          "x": 425,
+          "y": 175,
+          "channel": 0,
+          "step": 1
+        },
+        {
+          "x": 1030,
+          "y": 187,
+          "channel": 1,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "i": 56,
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "i": 58,
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "i": 60,
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    },
+    {
+      "i": 61,
+      "width": 1600,
+      "height": 900,
+      "changed": 0,
+      "peak": 0,
+      "examples": []
+    }
+  ],
+  "wheelResizes": 0,
+  "flight": {
+    "gpu": "ANGLE (Intel, Intel(R) HD Graphics 4600 (0x00000416) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mode": "Travel",
+    "width": 1280,
+    "height": 720,
+    "triangles": 1239860,
+    "draws": 244,
+    "temporal": false,
+    "historyFrames": 0,
+    "culling": {
+      "outside": 560,
+      "near": 7,
+      "medium": 35,
+      "far": 4
+    },
+    "shadowSize": 1536,
+    "skipped": 12,
+    "queryCount": 6,
+    "seenCount": 0,
+    "mirrorWidth": 576,
+    "mirrorUpdates": 16,
+    "shadowUpdates": 23,
+    "cached": false,
+    "waterVisible": true,
+    "live": true,
+    "fps": 0
+  },
+  "restored": true
+}
