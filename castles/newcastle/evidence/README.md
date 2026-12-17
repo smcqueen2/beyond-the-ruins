@@ -125,6 +125,14 @@ The north and east wall finishes follow the registered crest and terrain-facing 
 
 All three recorded courtyard groups retain their plan lines and breaks. Broken, low stones now cover the width of each surviving trace and texture its exposed ends. The dressed or repaired masonry, exact stone shapes and crown heights in the captures are modelling choices based on the visible fabric. The optional remains layer continues to show traces from several periods. AI assistance was used to model and compare the masonry with photographs. [1949 plan][ministry-plan] · [South-east foundations photograph][east-foundations-photo] · [Pass 8 comparison](../threejs/review/pass8/README.md)
 
+## Ninth-pass Newcastle Hill
+
+The LiDAR height crop and registered castle layout still set the hill and wall toes. The model retains the short illustrative earth grade where today's steps reach the threshold. The worn route curves into the ward, and turf thins around the wall toes and steeper parts of the bluff. The path alignment, surface finishes, vegetation and medieval threshold grade are interpretations. Modern gravel is visible when **Recorded foundations** is on. [South gateway reference](south-gateway-reference.md) · [Landscape comparison](../threejs/review/completion/README.md#pass-9--newcastle-hill)
+
+## Tenth-pass daylight
+
+The two daylight comparisons use Cycles irradiance on the gate passage, selected tower reveals, north and east ward faces and the ground around the gate and ward. Three.js supplies direct sunlight and shadows in both modes. The bake uses the completed masonry enclosure and sampled ground with approximate surface colours. Vegetation casts direct shadows in the viewer. The surviving-masonry and recorded-foundation comparisons use live lighting when either layer changes the enclosure. [Light comparison and build notes](../threejs/review/completion/README.md#pass-10--daylight)
+
 ## Survey and sources
 
 - **Primary survey to consult.** Royal Commission on the Ancient and Historical Monuments of Wales, *An Inventory of the Ancient Monuments in Glamorgan*, Volume III, Part 1a, *The Early Castles from the Norman Conquest to 1217* (1991), pp. 326–336. The site record cites these pages. Ask the archive for the measured plan, cross-sections and exterior elevations and check their scale and figure references before tracing them into model geometry. Dylan J. Roberts’s October 1984 photograph record covers the springing of the segmental and round arches. [Inventory catalogue][inventory] · [Newcastle’s Coflein archive entries][archives] · [Gateway archive record][gateway-photo] · [RCAHMW enquiry service][enquiry]

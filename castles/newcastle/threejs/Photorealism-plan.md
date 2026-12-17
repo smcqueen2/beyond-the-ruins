@@ -63,6 +63,8 @@ For each Newcastle view, record the camera position, target, field of view, outp
 
 **Review** — the threshold, wall toes and footing crowns meet the ground convincingly at eye level. The aerial shows a continuous hill and distinct ward and approach surfaces. Inspect the orbit for tiling, hard transitions and grass or foliage shimmer.
 
+**2026-12-17** · The LiDAR ground now has worn paths, slope-sensitive soils, turf, roots and woodland. The approach remains an interpretation and modern gravel follows the foundation comparison. [Pass 9 landscape review](review/completion/README.md#pass-9--newcastle-hill)
+
 ### Pass 10 · Unify daylight and bake the finished architecture
 
 - Extend the validated bake to the gate, shadowed tower reveals, ward walls and ground where there is a visible benefit. Bake after the walls, grade and major shadow casters settle. Match sky, sun direction, colour and exposure across the scene. Use the same fixed cameras in **Raking sun** and **Overcast** and compare per-preset baked or live lighting at those views.
@@ -70,12 +72,16 @@ For each Newcastle view, record the camera position, target, field of view, outp
 
 **Review** — the gate’s transition from sun to shade holds up throughout the walk, and the exposed east curtain and courtyard traces remain readable in both presets. Check for seams, highlight clipping, shadow leaks and persistent shade after switching layers.
 
+**2026-12-17** · Separate Raking sun and Overcast atlases cover the gate, west and south tower reveals, north and east ward faces and the ground. Both comparisons use live direct light and fall back to live fill when layers change the occlusion. [Pass 10 daylight review](review/completion/README.md#pass-10--daylight)
+
 ### Pass 11 · Tune interactive quality and package the viewer
 
 - Profile the gate walk and a silhouette-heavy bluff orbit on the baseline devices. Start with provisional 95th-percentile frame time targets of **33 ms on the desktop** and **50 ms on the phone** during default travel. Set the cold-start and download budgets after the baseline and pilot measurements. Apply spatial batching, frustum culling, distance-based detail, texture compression or adaptive travel resolution where the measurements justify them. Preserve full detail on pause. Check any change to anti-aliasing in motion for shimmer and trails. [Ogmore performance method](../../ogmore/threejs/Performance.md)
 - Package the offline viewer, before-and-after gallery, editable sources, asset credits and evidence notes. Verify the catalogue route from a Pages-style subpath and the standalone file offline, plus fixed views, shared view links, both daylight settings, both comparison controls, keyboard, touch and reduced motion. Record the measured results and check the live link if published. [Repository contribution checks](../../../CONTRIBUTING.md#preview-and-open-a-pull-request)
 
 **Release review** — compare the south portal and passage, full gate walk, west slit, east bluff, courtyard and aerial against the Pass 5 baseline and the analogous Ogmore views. Sign off on credible materials at close range, reflected light in shade, continuous ground contact, and stable detail in motion. Record any differences that remain visible at the agreed quality setting and keep the phase evidence available from the released viewer.
+
+**2026-12-17** · Packaged the standalone viewer, editable model inputs, and matched stills and clips. Recorded the desktop and emulated mobile results, staged Pages route and offline acceptance. The physical handset benchmark remains open. [Pass 11 results](review/completion/README.md#pass-11--performance-and-acceptance)
 
 ## First review package
 

@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { architecture } from '../src/architecture.js';
-import { gatePoint, height } from '../src/site.js';
+import { gatePoint, groundCover, height } from '../src/site.js';
 import { gateLightSurfaces } from '../src/gate-light-surfaces.js';
+import { wardGround, wardLightSurfaces } from '../src/ward-light-surfaces.js';
 import daylight from '../src/daylight.json';
 
 const scene = new T.Scene();
@@ -17,7 +18,7 @@ const nearPortal = new T.Box3(new T.Vector3(-9, -5, -8), new T.Vector3(9, 9, 9))
 
 const context = [];
 const point = new T.Vector3();
-const terrain = { vertices: [], faces: [], ground: true };
+const terrain = { vertices: [], faces: [], ground: [] };
 // Sample the same grade function as the viewer, including the threshold treatment.
 const columns = 129, rows = 149;
 for (let row = 0; row < rows; row++) {
@@ -25,6 +26,7 @@ for (let row = 0; row < rows; row++) {
     const x = -32 + col * 0.5, z = -48 + row * 0.5;
     const world = gatePoint(x, 0, z);
     terrain.vertices.push(x, height(world.x, world.z) - portal.position.y, z);
+    terrain.ground.push(Math.round(groundCover(world.x, world.z)[0] * 255));
     const a = row * columns + col;
     if (col < columns - 1 && row < rows - 1) terrain.faces.push(a, a + columns, a + 1,
       a + 1, a + columns, a + columns + 1);
@@ -56,21 +58,21 @@ scene.traverseVisible(mesh => {
   context.push({ vertices, faces, albedo });
 });
 
-const sun = new T.Vector3(...daylight.sun.position).transformDirection(toGate);
 export const sceneData = {
   context, bounds: [bounds.min.toArray(), bounds.max.toArray()],
-  surfaces: gateLightSurfaces.map(surface => {
-    const { id, extent, columns, normal, receiver } = surface;
+  surfaces: [...gateLightSurfaces, ...wardLightSurfaces, wardGround].map(surface => {
+    const { id, extent, columns, normal, receiver, rows = 1, density = 1 } = surface;
     const [[u0, u1], [v0, v1]] = extent;
-    const strips = [];
+    const grid = [];
     for (let i = 0; i <= columns; i++) {
       const u = T.MathUtils.lerp(u0, u1, i / columns);
-      strips.push([receiver(u, v0), receiver(u, v1)]);
+      grid.push(Array.from({ length: rows + 1 }, (_, j) => receiver(u, T.MathUtils.lerp(v0, v1, j / rows))));
     }
-    return { id, extent, normal, strips };
+    return { id, extent, normal, grid, density };
   }),
-  daylight: {
-    sky: new T.Color(daylight.sun.sky).toArray(), sun: new T.Color(daylight.sun.key).toArray(),
-    sunDirection: sun.toArray(), sunPower: daylight.sun.intensity, fill: daylight.sun.fill,
-  },
+  daylight: Object.fromEntries(Object.entries(daylight).map(([preset, rig]) => [preset, {
+    sky: new T.Color(rig.sky).toArray(), sun: new T.Color(rig.key).toArray(),
+    sunDirection: new T.Vector3(...rig.position).transformDirection(toGate).toArray(),
+    sunPower: rig.intensity, fill: rig.fill,
+  }])),
 };

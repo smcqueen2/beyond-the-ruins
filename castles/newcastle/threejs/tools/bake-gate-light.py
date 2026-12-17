@@ -1,4 +1,4 @@
-"""Bake four gateway receiver charts with Cycles. Based on Ogmore's split light passes."""
+"""Bake Newcastle's receiver charts with Cycles. Based on Ogmore's split light passes."""
 
 import hashlib
 import json
@@ -38,7 +38,7 @@ def png(pixels):
 def pack(surfaces, density, width, pad):
     wanted = []
     for surface in surfaces:
-        w, h = [max(12, math.ceil((hi - lo) * density) + 1) for lo, hi in surface["extent"]]
+        w, h = [max(12, math.ceil((hi - lo) * density * surface["density"]) + 1) for lo, hi in surface["extent"]]
         wanted.append((h, w, surface))
     x = y = row_height = 0
     charts = {}
@@ -69,11 +69,11 @@ def make_mesh(scene, name, positions, polygons, materials, assignments=None, uvs
     return obj
 
 
-def bake(source, output, density, samples, bounces):
+def bake(source, output, density, samples, bounces, preset):
     started = time.monotonic()
     exported = source.read_bytes()
     data = json.loads(exported)
-    width, pad, dilation = 512, 6, 4
+    width, pad, dilation = 1024, 6, 4
     charts, height = pack(data["surfaces"], density, width, pad)
     print(f"Gate light atlas: {width} × {height}, {len(charts)} padded charts", flush=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -119,9 +119,10 @@ def bake(source, output, density, samples, bounces):
         points = [world(p) for p in zip(*[iter(mesh["vertices"])] * 3)]
         positions.extend(points)
         diffuse = material(mesh["albedo"]) if "albedo" in mesh else grass
+        ground = mesh.get("ground")
         for face in zip(*[iter(mesh["faces"])] * 3):
             polygons.append(tuple(offset + vertex for vertex in face))
-            stepped = mesh.get("ground") and abs(sum(points[v][0] for v in face) / 3) < 1.35
+            stepped = ground and sum(ground[v] for v in face) > 395
             colours.append(path if stepped else diffuse)
     make_mesh(scene, "Newcastle walls and local ground", positions, polygons, materials, colours)
     print(f"Context: {len(polygons)} triangles", flush=True)
@@ -129,37 +130,39 @@ def bake(source, output, density, samples, bounces):
     positions, polygons, uvs = [], [], []
     for surface in data["surfaces"]:
         x, y, w, h = charts[surface["id"]]
-        strips = surface["strips"]
+        grid = surface["grid"]
+        nx, ny = len(grid) - 1, len(grid[0]) - 1
         normal = Vector(world(surface["normal"]))
-        for i in range(len(strips) - 1):
-            points = list(map(world, [strips[i][0], strips[i + 1][0], strips[i + 1][1], strips[i][1]]))
-            u0, u1 = [((x + 0.5) + column * (w - 1) / (len(strips) - 1)) / width for column in (i, i + 1)]
-            v0, v1 = (y + 0.5) / height, (y + h - 0.5) / height
-            uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
-            a, b, c = map(Vector, points[:3])
-            if (b - a).cross(c - a).dot(normal) < 0:
-                points.reverse()
-                uv.reverse()
-            polygons.append(tuple(range(len(positions), len(positions) + 4)))
-            positions.extend(points)
-            uvs.extend(uv)
+        for i in range(nx):
+            for j in range(ny):
+                corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                points = [world(grid[col][row]) for col, row in corners]
+                uv = [((x + 0.5 + col * (w - 1) / nx) / width,
+                       (y + 0.5 + row * (h - 1) / ny) / height) for col, row in corners]
+                a, b, c = map(Vector, points[:3])
+                if (b - a).cross(c - a).dot(normal) < 0:
+                    points.reverse()
+                    uv.reverse()
+                polygons.append(tuple(range(len(positions), len(positions) + 4)))
+                positions.extend(points)
+                uvs.extend(uv)
     target = make_mesh(scene, "South gateway receivers", positions, polygons, [materials[grass]], uvs=uvs)
     # The sampling surfaces must not cast a second set of shadows into the real passage.
     target.visible_diffuse = target.visible_shadow = False
     bpy.context.view_layer.objects.active = target
     target.select_set(True)
 
-    rig = data["daylight"]
-    sky = scene.world = bpy.data.worlds.new("Raking sun skylight")
+    rig = data["daylight"][preset]
+    sky = scene.world = bpy.data.worlds.new("Newcastle skylight")
     sky.use_nodes = True
     background = sky.node_tree.nodes.get("Background")
     background.inputs[0].default_value = (*rig["sky"], 1)
-    sky_strength = 0.63
+    sky_strength = 0.63 if preset == "sun" else 0.85
     background.inputs[1].default_value = sky_strength
-    solar = bpy.data.lights.new("Raking sun", "SUN")
-    light = bpy.data.objects.new("Raking sun", solar)
+    solar = bpy.data.lights.new("Newcastle sun", "SUN")
+    light = bpy.data.objects.new("Newcastle sun", solar)
     scene.collection.objects.link(light)
-    solar.angle = 0.009
+    solar.angle = 0.009 if preset == "sun" else 0.25
     solar.energy = 0
 
     seconds = {}
@@ -189,13 +192,14 @@ def bake(source, output, density, samples, bounces):
     energy = (skylight + bounce) * math.pi
     atlas = png(np.rint(np.sqrt(np.clip(energy / range_max, 0, 1)) * 255).astype("uint8"))
     output.mkdir(parents=True, exist_ok=True)
-    (output / "raking-sun.png").write_bytes(atlas)
+    name = "raking-sun" if preset == "sun" else "overcast"
+    (output / (name + ".png")).write_bytes(atlas)
     means = {}
-    for name, (x, y, w, h) in charts.items():
+    for chart_name, (x, y, w, h) in charts.items():
         area = np.s_[y:y+h, x:x+w]
-        means[name] = [round(float(lightpass[area].mean() * math.pi), 4) for lightpass in (skylight, bounce)]
+        means[chart_name] = [round(float(lightpass[area].mean() * math.pi), 4) for lightpass in (skylight, bounce)]
     manifest = {
-        "preset": "sun", "sourceKey": data["sourceKey"], "exportSha256": sha(exported),
+        "preset": preset, "sourceKey": data["sourceKey"], "exportSha256": sha(exported),
         "pngSha256": sha(atlas), "width": width, "height": height, "range": range_max,
         "density": density, "padding": pad, "dilation": dilation, "samples": samples, "bounces": bounces,
         "cyclesVersion": bpy.app.version_string, "seed": 129, "device": "CPU, 8 threads",
@@ -203,10 +207,12 @@ def bake(source, output, density, samples, bounces):
         "passSeconds": seconds, "seconds": round(time.monotonic() - started, 2),
         "charts": charts, "chartMeanSkyAndBounce": means,
     }
-    (output / "raking-sun.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (output / (name + ".json")).write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Finished in {manifest['seconds']} s. Atlas {len(atlas)} bytes. Mean light: {means}", flush=True)
 
 
 if __name__ == "__main__":
     source_file, directory, *settings = sys.argv[sys.argv.index("--") + 1:]
-    bake(Path(source_file), Path(directory), *(map(int, settings) if settings else (56, 64, 4)))
+    density, samples, bounces = map(int, settings[:3]) if settings else (56, 64, 4)
+    preset = settings[3] if len(settings) > 3 else "sun"
+    bake(Path(source_file), Path(directory), density, samples, bounces, preset)

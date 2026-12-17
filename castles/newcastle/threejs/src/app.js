@@ -122,7 +122,7 @@ async function start() {
 
   const updateComparisonGround = landscape(scene, maps);
   const layers = architecture(scene, maps);
-  const gateLight = installGateLight(scene.getObjectByName('Romanesque south gateway'), bake);
+  const gateLight = installGateLight(scene, bake);
   stage.dataset.gatewayTriangles = String(gateLight.triangles);
   if (CLAY_REVIEW) {
     const clay = new T.MeshStandardMaterial({ color: '#b7afa0', roughness: 0.93 });
@@ -176,14 +176,14 @@ async function start() {
 
   function updateGateLight() {
     const available = gateLight.triangles > 0;
-    const compatible = light.value === 'sun' && completion.checked && !footings.checked;
+    const compatible = gateLight.available(light.value) && completion.checked && !footings.checked;
     const active = available && compatible && reflectedLight.checked;
     reflectedLight.disabled = !available;
-    gateLight.enable(active);
+    gateLight.enable(active ? light.value : '');
     stage.dataset.gatewayLight = active ? 'baked' : 'live';
     lightNote.hidden = CLAY_REVIEW || (available && (compatible || !reflectedLight.checked));
     lightNote.textContent = lightNote.hidden ? '' :
-      available ? 'Live light · preset or layers' : 'Live light · bake unavailable';
+      available ? 'Live light · active layers or preset' : 'Live light · bake unavailable';
     requestRender();
   }
   reflectedLight.addEventListener('change', updateGateLight);

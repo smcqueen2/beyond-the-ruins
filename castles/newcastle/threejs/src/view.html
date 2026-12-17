@@ -51,6 +51,9 @@
     #gateway-light-note { display: block; min-height: 1.5em; }
     #gateway-light-note[hidden] { visibility: hidden; }
     .explanation { margin: auto 0 0; color: #e4e1d4; font-size: .78rem; line-height: 1.5; }
+    .evidence { margin-top: 14px; font-size: .82rem; line-height: 1.5; max-width: 76ch; }
+    .evidence summary { cursor: pointer; font-weight: 600; }
+    .evidence p { margin: 7px 0 0; }
     footer { display: flex; justify-content: space-between; gap: 6px 22px; flex-wrap: wrap; padding: 13px 0 18px; font-size: .71rem; color: #465649; }
     @media (max-width: 755px) {
       .viewer { grid-template-columns: minmax(0, 1fr); }
@@ -76,7 +79,7 @@
         <p class="place">Bridgend, South Wales</p>
         <h1>Newcastle Castle</h1>
       </div>
-      <p class="period">c. 1190 <small>Ward masonry study</small></p>
+      <p class="period">c. 1190 <small>Castle and hill reconstruction</small></p>
     </header>
     <div class="viewer">
       <div class="stage">
@@ -116,13 +119,18 @@
             </select>
           </div>
           <div class="gateway-light">
-            <label class="choice"><input type="checkbox" id="reflected-light" disabled aria-describedby="gateway-light-note"> Baked gateway light</label>
+            <label class="choice"><input type="checkbox" id="reflected-light" disabled aria-describedby="gateway-light-note"> Baked daylight</label>
             <p id="gateway-light-note" class="explanation" role="status" hidden></p>
           </div>
         </div>
         <p class="explanation">Turn off reconstructed masonry to see the lower curtain profile and exposed east wall core. The foundations show remains recorded across different periods.</p>
       </aside>
     </div>
+    <details class="evidence">
+      <summary>Reconstruction evidence</summary>
+      <p>The castle footprint uses the 1949 Ministry of Works plan. The south gateway and west tower also use Royal Commission survey drawings. The raised wall tops, east facing and the medieval threshold grade are interpretations.</p>
+      <p>The hill uses Welsh Government LiDAR. The worn approach, hill vegetation and ward surface are modelled interpretations. Modern gravel appears with the recorded foundations, which include remains from several periods.</p>
+    </details>
   </main>
   <footer>
     <span>Terrain · Welsh Government and Natural Resources Wales via DataMapWales, OGL v3.0</span>

@@ -12,14 +12,19 @@ const sharp = require('sharp');
 const mode = process.argv[2];
 const reviewOutput = ['--clay', '--live'].includes(mode) ? process.argv[3] : undefined;
 if (mode && !reviewOutput) throw new Error('Usage: node build.mjs [--clay|--live output.html]');
-const gateBake = mode ? null : await readGateBake();
+const bakeFiles = await Promise.all(['sun', 'overcast'].map(async preset =>
+  [preset, mode ? null : await readGateBake(undefined, preset)]));
+const gateBake = Object.fromEntries(bakeFiles.filter(([, bake]) => bake));
 
 // Use the same licensed surface maps and toolchain as the Ogmore viewer.
 const imageFiles = {
   gateStone: ['rock_pitted_mossy-Diffuse.jpg', 1024],
   pores: ['white_plaster_rough_01-Diffuse.jpg', 512],
   grass: ['leafy_grass-Diffuse.jpg', 768],
+  grassNormal: ['leafy_grass-nor_gl.jpg', 640],
   path: ['stony_dirt_path-Diffuse.jpg', 768],
+  pathNormal: ['stony_dirt_path-nor_gl.jpg', 640],
+  bark: ['medieval_wood-Diffuse.jpg', 512],
   sky: ['kloppenheim_03_puresky-tonemapped.jpg', 2048],
 };
 const images = Object.fromEntries(await Promise.all(
@@ -68,4 +73,5 @@ const output = bundle.outputFiles[0].text.replace(/[ \t]+$/gm, '').replaceAll('<
 await writeFile(reviewOutput ? resolve(reviewOutput) : new URL('Newcastle.html', root),
   template.replace('/*BUNDLE*/', () => output));
 if (!reviewOutput) await writeFile(new URL('THREE-LICENSE.txt', root), await readFile(new URL('THREE-LICENSE.txt', ogmore)));
-console.log('Built ' + (reviewOutput || 'Newcastle.html') + (gateBake ? ' with gateway light' : ' with live light'));
+console.log('Built ' + (reviewOutput || 'Newcastle.html') +
+  (Object.keys(gateBake).length ? ' with baked daylight' : ' with live light'));

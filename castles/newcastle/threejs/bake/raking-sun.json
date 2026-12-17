@@ -1,10 +1,10 @@
 {
   "preset": "sun",
-  "sourceKey": "5a52aca717dd65fb2400de1526c48df7e520fe7b6c3457545a2c28be0c8c50da",
-  "exportSha256": "8e23a8e5a4ff16753623e874fabcb27321f74fd6b24152892cf967b03ae334a5",
-  "pngSha256": "25ea1c49d598e31a3d46c8522036829c14482b939d58f4575c6bb9cc7597e0f4",
-  "width": 512,
-  "height": 192,
+  "sourceKey": "83f9bbaf4ca25c41fce9c2557229726e9dbc5687a3d079672ecb4f8e6ee06e22",
+  "exportSha256": "0f1c12d4ba0f0ee2c859fe1f43a6e36b84d2456aa28a4ca0ac8fe4e96d2d6081",
+  "pngSha256": "70db847ed03b467ec10cb031c9053ec0fa8d013f56d6cc85a10384f473c219e8",
+  "width": 1024,
+  "height": 672,
   "range": 3.5,
   "density": 56,
   "padding": 6,
@@ -15,55 +15,155 @@
   "seed": 129,
   "device": "CPU, 8 threads",
   "contextTriangles": 376966,
-  "atlasBytes": 101065,
+  "atlasBytes": 430053,
   "skyStrength": 0.63,
   "passSeconds": {
-    "sky": 1.5,
-    "bounce": 1.89
+    "sky": 6.49,
+    "bounce": 8.0
   },
-  "seconds": 4.15,
+  "seconds": 15.38,
   "charts": {
-    "gate-east-reveal": [
+    "ward-and-approach": [
       6,
+      6,
+      351,
+      453
+    ],
+    "gate-east-reveal": [
+      369,
       6,
       96,
       165
     ],
     "gate-west-reveal": [
-      114,
+      477,
       6,
       96,
       165
     ],
     "gate-threshold": [
-      222,
+      585,
       6,
       134,
       121
     ],
-    "gate-soffit": [
-      368,
+    "east-curtain-ward-face": [
       6,
+      471,
+      461,
+      108
+    ],
+    "north-curtain-ward-face": [
+      479,
+      471,
+      164,
+      108
+    ],
+    "gate-soffit": [
+      655,
+      471,
       134,
       96
+    ],
+    "west-door-soffit": [
+      801,
+      471,
+      49,
+      69
+    ],
+    "south-tower-jamb-left": [
+      862,
+      471,
+      64,
+      68
+    ],
+    "south-tower-jamb-right": [
+      938,
+      471,
+      64,
+      68
+    ],
+    "west-ward-jamb-left": [
+      6,
+      591,
+      68,
+      67
+    ],
+    "west-ward-jamb-right": [
+      86,
+      591,
+      68,
+      67
+    ],
+    "west-slit-reveal-left": [
+      166,
+      591,
+      73,
+      43
+    ],
+    "west-slit-reveal-right": [
+      251,
+      591,
+      73,
+      43
     ]
   },
   "chartMeanSkyAndBounce": {
+    "ward-and-approach": [
+      1.1544,
+      0.0159
+    ],
     "gate-east-reveal": [
-      0.3445,
-      0.096
+      0.3447,
+      0.0961
     ],
     "gate-west-reveal": [
-      0.4962,
+      0.4961,
       0.0456
     ],
     "gate-threshold": [
       0.7765,
-      0.0508
+      0.0507
+    ],
+    "east-curtain-ward-face": [
+      0.6816,
+      0.0227
+    ],
+    "north-curtain-ward-face": [
+      0.7558,
+      0.0495
     ],
     "gate-soffit": [
-      0.1653,
+      0.1654,
       0.0959
+    ],
+    "west-door-soffit": [
+      0.0543,
+      0.0594
+    ],
+    "south-tower-jamb-left": [
+      0.139,
+      0.0071
+    ],
+    "south-tower-jamb-right": [
+      0.1345,
+      0.0013
+    ],
+    "west-ward-jamb-left": [
+      0.1593,
+      0.0596
+    ],
+    "west-ward-jamb-right": [
+      0.1436,
+      0.0443
+    ],
+    "west-slit-reveal-left": [
+      0.0401,
+      0.0006
+    ],
+    "west-slit-reveal-right": [
+      0.0354,
+      0.0009
     ]
   }
 }

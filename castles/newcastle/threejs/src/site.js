@@ -1,6 +1,7 @@
 import * as T from 'three';
 import layout from './Layout.json';
 import terrainBytes from './land.bin';
+import { hillsidePlants, turfClumps } from './habitat.js';
 
 const { plan, terrain } = layout;
 const [east, north] = plan.eastNorthPerPixel;
@@ -56,7 +57,7 @@ function rawHeight(x, z) {
 const smooth = T.MathUtils.smoothstep;
 const sin = Math.sin(gate.angle);
 const cos = Math.cos(gate.angle);
-function gateOffset(x, z) {
+export function gateOffset(x, z) {
   const dx = x - gate.position[0];
   const dz = z - gate.position[1];
   return [dx * cos - dz * sin, dx * sin + dz * cos];
@@ -94,39 +95,74 @@ function comparisonGround() {
         const t = T.MathUtils.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
         nearest = Math.min(nearest, Math.hypot(x - ax - dx * t, z - az - dz * t));
       }
-      if (inside) return smooth(nearest, 0.03, 0.57);
+      if (inside) return smooth(nearest, 0.02, 0.39);
     }
     return 0;
   };
 }
 
-function groundMesh(maps, showComparison) {
+function separation(x, z, [ax, az], [bx, bz]) {
+  const dx = bx - ax, dz = bz - az;
+  const t = T.MathUtils.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+  return Math.hypot(x - ax - t * dx, z - az - t * dz);
+}
+
+function segments(axis) {
+  const vertices = axis.map(point);
+  return vertices.slice(1).map((b, i) => [vertices[i], b]);
+}
+
+const curtains = plan.curtain.flatMap(segments);
+const courtyardWalls = plan.footings.flatMap(building => building.runs.flatMap(({ axis }) => segments(axis)));
+const towers = plan.towers.map(tower => point(tower.centre));
+const approach = [[1.7, 35], [0.5, 22], [0, 6], [0, -3], [-2.9, -10], [-5.8, -16], [-12.8, -21]];
+
+export function groundCover(x, z) {
+  const [across, along] = gateOffset(x, z);
+  const opening = (1 - smooth(Math.abs(across), 1.0, 1.58)) * (1 - smooth(Math.abs(along), 1.1, 3.45));
+  let distance = Infinity;
+  for (let i = 1; i < approach.length; i++) {
+    distance = Math.min(distance, separation(across, along, approach[i - 1], approach[i]));
+  }
+  const worn = (1 - smooth(distance, 0.82, 2.46)) * smooth(along, -25, -19) * (1 - smooth(along, 28, 37));
+  let wallDistance = Infinity;
+  for (const [a, b] of curtains) wallDistance = Math.min(wallDistance, separation(x, z, a, b));
+  for (const [a, b] of towers) wallDistance = Math.min(wallDistance, Math.hypot(a - x, b - z) - 3.35);
+  return [Math.max(opening, worn), 1 - smooth(wallDistance, 1.03, 3.45)];
+}
+
+function groundMesh(maps, showComparison, roots, court) {
   const geometry = new T.BufferGeometry();
-  const positions = [], uvs = [], colours = [], track = [], courts = [], threshold = [], indices = [];
-  const court = comparisonGround();
-  // Refine around the south gate. Blend the edge of the crop into the distant view.
+  const positions = [], uvs = [], colours = [], cover = [], indices = [];
+  // Retain the close samples and step down gradually toward the edge of the LiDAR crop.
   const axis = (min, max, fineMin, fineMax) => {
     const values = [min - 380, min - 120, min];
-    for (let p = min + 1; p < max; p += p >= fineMin && p < fineMax ? 0.5 : 1) values.push(p);
+    for (let p = min; p < max;) {
+      const d = Math.max(fineMin - p, p - fineMax, 0);
+      p += d === 0 ? 0.5 : d < 36 ? 1 : d < 82 ? 2 : 4;
+      if (p < max) values.push(p);
+    }
     return [...values, max, max + 120, max + 380];
   };
-  const xs = axis(terrain.west, terrain.west + terrain.columns - 1, -30, 38);
-  const zs = axis(-terrain.north, -terrain.north + terrain.rows - 1, -28, 33);
-  const sunlit = new T.Color('#769055'), muted = new T.Color('#536c42');
+  const xs = axis(terrain.west, terrain.west + terrain.columns - 1, -30, 41);
+  const zs = axis(-terrain.north, -terrain.north + terrain.rows - 1, -28, 38);
+  const sunlit = new T.Color('#899562'), muted = new T.Color('#5e7445');
   const rgb = new T.Color();
   for (const z of zs) {
     for (const x of xs) {
-      const y = height(x, z);
-      const [across, along] = gateOffset(x, z);
-      const wear = 1 - smooth(Math.abs(across + Math.sin(along * 0.47) * 0.19), 0.78, 1.85);
-      const pattern = 0.5 + 0.23 * Math.sin(x * 0.39 + z * 0.24) + 0.2 * Math.cos(z * 0.83 - x * 0.52);
-      positions.push(x, y, z);
-      uvs.push(x / 3.0, -z / 3.0);
+      const [wear, shelter] = groundCover(x, z);
+      let rooted = 0;
+      for (const root of roots) {
+        if (Math.abs(root.x - x) > 4 || Math.abs(root.z - z) > 4) continue;
+        rooted = Math.max(rooted, 1 - smooth(Math.hypot(root.x - x, root.z - z), 0.09, root.size * 0.25 + 0.20));
+      }
+      const slope = Math.hypot(height(x + 0.35, z) - height(x - 0.35, z), height(x, z + 0.35) - height(x, z - 0.35));
+      const pattern = 0.5 + 0.22 * Math.sin(x * 0.08 + z * 0.15) + 0.19 * Math.cos(x * 0.31 - z * 0.24);
+      positions.push(x, height(x, z), z);
+      uvs.push(x / 2.5, -z / 2.5);
       rgb.copy(muted).lerp(sunlit, pattern);
       colours.push(rgb.r, rgb.g, rgb.b);
-      track.push(wear * smooth(along, -12, -5) * (1 - smooth(along, 16, 23)));
-      threshold.push((1 - smooth(Math.abs(along), 1.05, 4.1)) * (1 - smooth(Math.abs(across), 1.05, 1.8)));
-      courts.push(court(x, z));
+      cover.push(wear, Math.max(shelter * 0.32, rooted), smooth(slope, 0.31, 0.67), court(x, z));
     }
   }
   for (let row = 0; row < zs.length - 1; row++) {
@@ -139,31 +175,37 @@ function groundMesh(maps, showComparison) {
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute('color', new T.Float32BufferAttribute(colours, 3));
-  geometry.setAttribute('track', new T.Float32BufferAttribute(track, 1));
-  geometry.setAttribute('court', new T.Float32BufferAttribute(courts, 1));
-  geometry.setAttribute('threshold', new T.Float32BufferAttribute(threshold, 1));
+  geometry.setAttribute('cover', new T.Float32BufferAttribute(cover, 4));
   geometry.computeVertexNormals();
 
-  const material = new T.MeshStandardMaterial({ map: maps.grass, vertexColors: true, roughness: 1 });
+  const material = new T.MeshStandardMaterial({ map: maps.grass, normalMap: maps.grassNormal,
+    normalScale: new T.Vector2(0.66, 0.66), vertexColors: true, roughness: 0.95 });
   material.onBeforeCompile = shader => {
     shader.uniforms.pathMap = { value: maps.path };
+    shader.uniforms.pathNormal = { value: maps.pathNormal };
     shader.uniforms.showComparison = showComparison;
-    shader.vertexShader = 'attribute float track, court, threshold; varying float vTrack, vCourt, vThreshold;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\nvTrack = track;\nvCourt = court;\nvThreshold = threshold;');
-    shader.fragmentShader = 'uniform sampler2D pathMap; uniform float showComparison; varying float vTrack, vCourt, vThreshold;\n' +
-      shader.fragmentShader.replace('#include <color_fragment>', `
+    shader.vertexShader = 'attribute vec4 cover; varying vec4 vCover;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCover = cover;');
+    shader.fragmentShader = 'uniform sampler2D pathMap, pathNormal; uniform float showComparison; varying vec4 vCover;\n' +
+      shader.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', `
         #include <color_fragment>
-        vec3 grit = texture2D(pathMap, vMapUv * 1.7).rgb;
-        float wear = smoothstep(.17, .86, vTrack + grit.r * .42);
-        vec3 earth = mix(vec3(.18, .135, .088), grit * .58, .53);
-        diffuseColor.rgb = mix(diffuseColor.rgb * 1.65, earth, wear);
-        float wornGrit = texture2D(pathMap, vMapUv * 4.3 + .31).r;
-        vec3 landing = mix(vec3(.19, .157, .113), vec3(.37, .31, .22), smoothstep(.10, .57, wornGrit));
-        diffuseColor.rgb = mix(diffuseColor.rgb, landing, vThreshold * wear * .68);
-        vec3 gravel = mix(vec3(.31, .275, .224), grit * .88, .42);
-        diffuseColor.rgb = mix(diffuseColor.rgb, gravel, vCourt * showComparison);
-      `);
+        vec2 grainUv = mat2(.81, -.58, .58, .81) * vMapUv;
+        vec3 turf = mix(texture2D(map, vMapUv).rgb, texture2D(map, grainUv * .64 + .41).rgb, .42);
+        vec3 gravel = texture2D(pathMap, grainUv * 1.66).rgb;
+        vec3 grit = texture2D(pathMap, vMapUv * 4.4 + .31).rgb;
+        float clods = texture2D(pathMap, grainUv * .19).r;
+        float wear = smoothstep(.16, .95, vCover.x + (gravel.r - .23) * .66);
+        float scree = vCover.z * smoothstep(.16, .51, clods) * .66;
+        float aggregate = max(wear, max(scree, vCover.w * showComparison));
+        vec3 earth = mix(vec3(.116, .079, .046), (gravel * .62 + grit * .38) * vec3(.99,.83,.67), .72);
+        vec3 modernGravel = mix(vec3(.39,.30,.20), grit * vec3(1.02,.86,.71), .68);
+        vec3 grassColour = turf * (1.23 + .82 * clods);
+        diffuseColor.rgb = mix(grassColour * diffuseColor.rgb, earth, max(wear, scree));
+        diffuseColor.rgb = mix(diffuseColor.rgb, modernGravel, vCover.w * showComparison);
+        diffuseColor.rgb *= mix(1., .6, vCover.y);
+      `).replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replace(
+        'texture2D( normalMap, vNormalMapUv )',
+        'mix(texture2D(normalMap, vNormalMapUv), texture2D(pathNormal, grainUv * 1.66), aggregate)'));
   };
   const mesh = new T.Mesh(geometry, material);
   mesh.receiveShadow = true;
@@ -171,78 +213,15 @@ function groundMesh(maps, showComparison) {
   return mesh;
 }
 
-function randomStream(seed) {
-  return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-}
-
-function vegetation() {
-  const random = randomStream(79063);
-  const group = new T.Group();
-  group.name = 'Illustrative hillside vegetation';
-  const leaf = new T.IcosahedronGeometry(1, 2);
-  const vertices = leaf.attributes.position;
-  for (let i = 0; i < vertices.count; i++) {
-    const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
-    const variation = 1 + 0.11 * Math.sin(x * 21 + y * 24) * Math.cos(z * 18);
-    vertices.setXYZ(i, x * variation, y * variation, z * variation);
-  }
-  leaf.computeVertexNormals();
-  const crowns = new T.InstancedMesh(leaf, new T.MeshStandardMaterial({ roughness: 1 }), 260);
-  const trunks = new T.InstancedMesh(new T.CylinderGeometry(0.10, 0.20, 1, 7),
-    new T.MeshStandardMaterial({ color: '#514a34', roughness: 1 }), 56);
-  const colours = ['#4c633c', '#596c40', '#66784a', '#6c7c50', '#3e573b'].map(value => new T.Color(value));
-  const form = new T.Object3D();
-  const groves = [
-    [49, -10, 21, 46, 24], [64, -49, 43, 28, 11], [-58, -39, 27, 24, 12], [-53, 33, 17, 20, 9],
-  ];
-  let crown = 0, trunk = 0;
-  for (const [x, z, spreadX, spreadZ, count] of groves) {
-    for (let i = 0; i < count; i++) {
-      const px = x + (random() - 0.5) * spreadX;
-      const pz = z + (random() - 0.5) * spreadZ;
-      const y = height(px, pz);
-      const size = 0.68 + random() * 0.85;
-      form.position.set(px, y + 1.65 * size, pz);
-      form.rotation.set(0.05, 0, -0.03);
-      form.scale.set(size, 3.4 * size, size);
-      form.updateMatrix();
-      trunks.setMatrixAt(trunk++, form.matrix);
-      for (let j = 0; j < 4; j++) {
-        const off = j === 0 ? 0 : 1.15;
-        form.position.set(px + off * Math.cos(j * 2.09) * size,
-          y + (j === 0 ? 4.7 : 3.3) * size, pz + off * Math.sin(j * 2.09) * size);
-        form.rotation.set(random() * 0.5, random() * 6.28, random() * 0.5);
-        form.scale.set(size * (1.35 + random() * 0.6), size * 1.55, size * 1.5);
-        form.updateMatrix();
-        crowns.setMatrixAt(crown, form.matrix);
-        crowns.setColorAt(crown++, colours[Math.floor(random() * colours.length)]);
-      }
-    }
-  }
-  for (let i = 0; i < 36; i++) {
-    const x = 30 + 24 * random(), z = -31 + 53 * random();
-    const size = 0.23 + random() * 0.62;
-    form.position.set(x, height(x, z) + size * 0.52, z);
-    form.rotation.set(0, random() * 6.28, 0);
-    form.scale.set(size * 1.35, size, size);
-    form.updateMatrix();
-    crowns.setMatrixAt(crown, form.matrix);
-    crowns.setColorAt(crown++, colours[i % colours.length]);
-  }
-  crowns.count = crown;
-  trunks.count = trunk;
-  crowns.castShadow = true;
-  crowns.receiveShadow = true;
-  trunks.castShadow = true;
-  group.add(trunks, crowns);
-  return group;
-}
-
 export function landscape(scene, maps) {
   const showComparison = { value: 0 };
-  scene.add(groundMesh(maps, showComparison), vegetation());
+  const court = comparisonGround();
+  const clear = (x, z, radius) =>
+    towers.every(([a, b]) => Math.hypot(x - a, z - b) > 5.15 + radius) &&
+    curtains.every(([a, b]) => separation(x, z, a, b) > 1.31 + radius);
+  const plants = hillsidePlants(height, maps, clear, (x, z) => groundCover(x, z)[0]);
+  const allowTurf = (x, z) => clear(x, z, 0.16) && court(x, z) < 0.08 &&
+    courtyardWalls.every(([a, b]) => separation(x, z, a, b) > 0.61);
+  scene.add(groundMesh(maps, showComparison, plants.roots, court), plants.group, turfClumps(height, allowTurf, groundCover));
   return visible => { showComparison.value = visible ? 1 : 0; };
 }

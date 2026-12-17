@@ -10,14 +10,15 @@ const { chromium } = require('playwright-core');
 const sharp = require('sharp');
 const [viewer = 'castles/newcastle/threejs/Newcastle.html', output = '_build/newcastle/review'] = process.argv.slice(2);
 const options = new Set(process.argv.slice(4));
-assert.ok([...options].every(option => ['--clips-only', '--gate-stills', '--gate-timing', '--ward-stills', '--with-bake'].includes(option)));
+assert.ok([...options].every(option => ['--clips-only', '--gate-stills', '--gate-timing', '--ward-stills', '--daylight-stills', '--with-bake'].includes(option)));
 const clipsOnly = options.has('--clips-only');
 const gateStills = options.has('--gate-stills');
 const gateTiming = options.has('--gate-timing');
 const wardStills = options.has('--ward-stills');
+const daylightStills = options.has('--daylight-stills');
 const withBake = options.has('--with-bake');
-assert.ok([clipsOnly, gateStills, gateTiming, wardStills].filter(Boolean).length <= 1,
-  'Choose --clips-only, --gate-stills, --gate-timing or --ward-stills');
+assert.ok([clipsOnly, gateStills, gateTiming, wardStills, daylightStills].filter(Boolean).length <= 1,
+  'Choose --clips-only, --gate-stills, --gate-timing, --ward-stills or --daylight-stills');
 const url = pathToFileURL(resolve(viewer)).href;
 const source = await readFile(viewer);
 await mkdir(output, { recursive: true });
@@ -219,7 +220,15 @@ async function captureStills(page, captures, gateOnly) {
     ['east-batter-close', 'bluff', 'sun', false, false, -820],
     ['footing-crowns', 'foundations', 'overcast', false, false, -910],
   ];
-  const shots = gateOnly ? gates : wardStills ? wardDetail : [...gateway, ...ward];
+  const daylightStudy = [...gateway, ...['sun', 'overcast'].flatMap(preset => [
+    ['west-entry-' + preset, 'west-ward', preset, true, false, -975],
+    ['west-slit-' + preset, 'west', preset, true, false, -1050],
+    ['ward-' + preset, 'ward', preset, true],
+    ['east-built-' + preset, 'bluff', preset, true],
+    ['east-surviving-' + preset, 'bluff', preset, false],
+    ['foundations-' + preset, 'foundations', preset, false],
+  ])];
+  const shots = gateOnly ? gates : wardStills ? wardDetail : daylightStills ? daylightStudy : [...gateway, ...ward];
   for (const [name, view, daylight, built, reverse = false, zoom = 0, orbit = 0] of shots) {
     await preset(page, view);
     await page.locator('#daylight').selectOption(daylight);
@@ -258,7 +267,7 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'
 try {
   const report = { viewer: { bytes: source.length, sha256: createHash('sha256').update(source).digest('hex') },
     browser: `Chrome ${browser.version()}`, profiles: {}, captures: [] };
-  const measured = (clipsOnly || gateStills || wardStills) ? [] :
+  const measured = (clipsOnly || gateStills || wardStills || daylightStills) ? [] :
     gateTiming ? [['desktop', profiles.desktop]] : Object.entries(profiles);
   for (const [name, profile] of measured) {
     const context = await browser.newContext({ ...profile, reducedMotion: 'no-preference' });

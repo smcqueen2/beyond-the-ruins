@@ -6,8 +6,8 @@ Passes 8–10 finish the c.1500 viewer’s landscape, weather, Cycles daylight a
 
 ## Newcastle Castle · 2026-12-17
 
-The local c. 1190 viewer is `castles/newcastle/threejs/Newcastle.html`. Pass 8 extends the south gateway’s masonry finish to both towers, the curtain and all three foundation groups. Use `#west`, `#west-ward`, `#north`, `#bluff` and `#foundations` to inspect the lined openings, battered plinths, coping and broken crowns. Matched views to Pass 7 are in `castles/newcastle/threejs/review/pass8/README.md`. Exact historic thresholds, lost wall heights and the eastern buildings’ phasing remain open. See `castles/newcastle/evidence/README.md`.
+The local c. 1190 viewer is `castles/newcastle/threejs/Newcastle.html`. Passes 9–11 add LiDAR-following ground finishes, a worn approach and ward path, trees and turf, and optional **Baked daylight** for both presets. The 14-chart Cycles bake covers the passage, selected tower reveals, two ward walls and nearby ground. Surviving-masonry and recorded-foundation states use live light. The local review and measurements are in `castles/newcastle/threejs/review/completion/README.md`. The standalone viewer is 4.43 MB. The desktop and emulated mobile gate walk and bluff orbit stayed at 16.7–16.8 ms p95 on the Mac.
 
-The gateway-only Cycles atlas was refreshed against the updated ward. Use **Baked gateway light** with **Raking sun** and standard masonry layers. Other states use live light. Pass 9 in the photorealism plan focuses on Newcastle Hill, the approach and the ward surfaces and vegetation.
+Use `#west`, `#west-ward`, `#north`, `#bluff` and `#foundations` for the lined openings, wall contact and broken crowns. Exact historic thresholds, lost wall heights and the eastern buildings’ phasing remain open. See `castles/newcastle/evidence/README.md`.
 
 Pass 5 recorded 14 fixed views, three motion references and desktop and mobile-viewport timings. The report is `castles/newcastle/threejs/review/pass5/README.md`, with the frozen viewer archive in `_build/newcastle/pass5/`. A physical phone run remains open. The measured gateway controls are in `castles/newcastle/evidence/south-gateway-reference.md`.
