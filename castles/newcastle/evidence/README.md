@@ -56,9 +56,27 @@ The first-pass viewer uses coordinates digitised at 250 px per 15 m from a 1156 
 
 The 1 m terrain crop uses SS9080 sample centres. Heights are stored as signed little-endian centimetres relative to 48 m. The viewer grades the entry locally, adds an illustrative path and vegetation, and extends the terrain edges into haze beyond the crop. The DSM guided registration. The DTM provides the displayed terrain. [Tile record and reuse terms][lidar-meta]
 
-The plan sets the tower footprints, wall runs and gateway location. The portal is a procedural interpretation of the profiles and decoration visible in the surviving work. Its working clear span is 2.54 m, with a 1.96 m curtain depth and a threshold set 0.14 m above the scene datum. The lower envelope and the 7.05 m scene-relative curtain deck are working heights. Reconstructed upper masonry includes illustrative parapets and tower roofs behind them, shown as level decks. The comparison overlay marks partial foundation runs only, with the possible keep and the later buildings left as open questions for the scene. Exact opening measurements, elevations, masonry junctions and the historical approach need survey confirmation. [Cadw schedule][gm063] · [South exterior photo][south-photo] · [First-pass layout](../threejs/src/Layout.json)
+The plan set the tower footprints, wall runs and gateway location. The first-pass portal used a 2.54 m clear span, a 1.96 m curtain depth and a threshold 0.14 m above the scene datum. The 7.05 m curtain deck is a working height. Reconstructed upper masonry includes illustrative parapets and level tower decks. The comparison overlay marks partial foundation runs, including the trace of the possible keep and the later buildings. [Cadw schedule][gm063] · [South exterior photo][south-photo]
 
 AI assistance was used to digitise working plan points and build and review the model. The masonry, ashlar, earth grade and tree placements are interpretive. [Newcastle viewer and rebuild notes](../README.md)
+
+## Second-pass south gateway and tower
+
+The model reads the gateway elevation in section **a** and the tower footprint in plan **f** of the Royal Commission drawing reproduced by Medieval Heritage. The 10 m scale bar spans about 261 pixels in that image. The values below are working measurements read from the reproduction. The 1949 plan and LiDAR still supply the position and orientation of the south frontage. Exterior and ward-side photographs check the relationship of the arches, dressings, tower return and plinth. [Published survey reproduction][south-survey] · [Close gateway photograph][portal-close] · [Ward-side photograph][interior-photo] · [1949 plan][ministry-plan]
+
+| Feature | First pass | Second pass |
+| --- | ---: | ---: |
+| Clear gateway span | 2.54 m | 2.36 m |
+| Segmental opening rise, springing to crown | 0.37 m | 0.22 m |
+| Clear height at centre above the threshold | 3.28 m | 3.13 m |
+| Inner radius of the outer semicircular order | 1.84 m | 1.50 m |
+| South tower wall footprint above its batter | 7.55 × 7.55 m | 7.80 × 7.90 m |
+| South tower wall thickness | 1.36 m | About 1.55–2.05 m by face |
+| South tower batter at the toe | 0.95 m | About 1.24 m |
+
+The semicircular order springs at about 2.9 m above the threshold. The exterior has an ashlar face, a recessed blind tympanum, attached shafts and carved panels with pellet ribs. The ward side has a plain segmental arch. The south tower retains the battered exterior and the ground-floor doorway offset towards the main gate. Cadw dates the conspicuous domestic windows to the Tudor alterations. The study uses a single conjectural slit in the reconstructed upper storey. The exact carving, threshold height, parapet and historic approach remain interpretive. [Cadw schedule][gm063] · [Cadw listing][listing] · [Published survey reproduction][south-survey] · [Viewer dimensions](../threejs/src/Layout.json)
+
+The south frontage uses a mortar core with bevelled, varied courses, dressed quoins and a subdued base colour derived from Ogmore’s stone maps. The two daylight presets keep the camera fixed while changing direct sun, diffuse fill and shadow strength. The source photographs guide the proportions and material appearance. The viewer uses its own stone textures and a reconstructed c. 1190 elevation. [Ogmore facing notes](../../ogmore/threejs/Rollout.md#construction) · [Newcastle south front](../threejs/Newcastle.html#south)
 
 ## Survey and sources
 
@@ -83,6 +101,9 @@ Site information derived from information compiled by RCAHMW and/or Crown copyri
 [coflein-terms]: https://coflein.gov.uk/en/legals
 [door]: https://cadw.gov.wales/sites/default/files/2022-02/Cadw%20Annual%20Report%20-%20April-2020-March-2021.pdf#page=12
 [south-photo]: https://commons.wikimedia.org/wiki/File:Newcastle_Castle_Bridgend.jpg
+[south-survey]: https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/
+[portal-close]: https://commons.wikimedia.org/wiki/File:Romanesque_gateway_to_Bridgend_Castle_-_geograph.org.uk_-_7823273.jpg
+[interior-photo]: https://commons.wikimedia.org/wiki/File:Newcastle_Castle,_Bridgend,_Interior_of_south_wall,_Portal_with_mural_towers,_St_Illtyd_Church_behind.JPG
 [cadw-map]: https://datamap.gov.wales/layers/inspire-wg:Cadw_SAM/metadata_detail
 [lidar]: https://datamap.gov.wales/maps/lidar-data-download/
 [lidar-meta]: https://datamap.gov.wales/layers/geonode:welsh_government_lidar_tile_catalogue_2020_2023/metadata_detail

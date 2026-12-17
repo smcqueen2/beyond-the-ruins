@@ -1,0 +1,119 @@
+import * as T from 'three';
+
+const styles = {
+  rubble: { height: [0.117, 0.25], width: [0.16, 0.63], gap: 0.013, relief: [0.015, 0.055], bevel: 0.017 },
+  ashlar: { height: [0.21, 0.27], width: [0.27, 0.58], gap: 0.007, relief: [0.012, 0.032], bevel: 0.010 },
+  plinth: { height: [0.20, 0.28], width: [0.31, 0.72], gap: 0.010, relief: [0.014, 0.045], bevel: 0.014 },
+};
+
+function stream(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+function clip(points, signedDistance) {
+  const result = [];
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i], b = points[(i + 1) % points.length];
+    const u = signedDistance(...a), v = signedDistance(...b);
+    if (u >= 0) result.push(a);
+    if ((u < 0) !== (v < 0)) {
+      const t = u / (u - v);
+      result.push([T.MathUtils.lerp(a[0], b[0], t), T.MathUtils.lerp(a[1], b[1], t)]);
+    }
+  }
+  return result;
+}
+
+// Draw each wall panel as a single buffer. The joint colour comes from the
+// underlying wall core and the bevels resolve in both sun and diffuse light.
+export function courses(parent, material, {
+  left, right, bottom, top, surface, runs = () => [[left, right]], kind = 'rubble', seed, breaks = [],
+}) {
+  const style = styles[kind];
+  const random = stream(seed);
+  const range = ([a, b]) => T.MathUtils.lerp(a, b, random());
+  const positions = [], uvs = [], colours = [], indices = [];
+  const stone = new T.Color(), moss = new T.Color('#839075');
+  let count = 0;
+
+  function face(vertices, tone, offsetU, offsetV) {
+    const vertex = positions.length / 3;
+    for (const [x, y, z] of vertices) {
+      positions.push(x, y, z);
+      uvs.push(x * 0.69 + offsetU + z * 0.23, y * 0.69 + offsetV);
+      colours.push(stone.r * tone, stone.g * tone, stone.b * tone);
+    }
+    for (let i = 1; i < vertices.length - 1; i++) indices.push(vertex, vertex + i, vertex + i + 1);
+  }
+
+  function block(outline) {
+    const cx = outline.reduce((sum, [x]) => sum + x, 0) / outline.length;
+    const cy = outline.reduce((sum, [, y]) => sum + y, 0) / outline.length;
+    const extension = range(style.relief);
+    const lowerWeather = kind === 'plinth' ? 0.19 : 0.055;
+    const age = (0.31 + random() * 0.69) * lowerWeather;
+    const hue = random() < 0.29 ? 0.55 : 0.08 + random() * 0.13;
+    stone.setHSL(hue, 0.031 + random() * 0.079, 0.62 + random() * 0.245).lerp(moss, age);
+    const offsetU = random(), offsetV = random();
+    const root = outline.map(([x, y]) => [x, y, surface(x, y) - 0.010]);
+    const front = outline.map(([x, y]) => {
+      const inset = Math.min(0.16, style.bevel / (Math.hypot(x - cx, y - cy) || 1));
+      const u = T.MathUtils.lerp(x, cx, inset), v = T.MathUtils.lerp(y, cy, inset);
+      return [u, v, surface(u, v) + extension * (0.74 + random() * 0.38)];
+    });
+    face(front, 1, offsetU, offsetV);
+    for (let i = 0; i < root.length; i++) {
+      const j = (i + 1) % root.length;
+      face([root[i], root[j], front[j], front[i]], 0.68 + random() * 0.22, offsetU, offsetV);
+    }
+    count++;
+  }
+
+  for (let low = bottom; low < top - 0.002;) {
+    const targetHeight = range(style.height);
+    const stop = breaks.find(y => y > low + 0.001) ?? top;
+    const high = stop - low < targetHeight + 0.068 ? stop : low + targetHeight;
+    const y0 = low + style.gap / 2, y1 = high - style.gap / 2;
+    const lower = runs(y0), upper = runs(y1);
+    for (let start = left - random() * 0.42; start < right;) {
+      const end = Math.min(right, start + range(style.width));
+      const x0 = start + style.gap / 2, x1 = end - style.gap / 2;
+      if (x1 - x0 > 0.035) {
+        const cut = () => (x1 - x0) * range(kind === 'rubble' ? [0.025, 0.26] : [0.02, 0.095]);
+        const lip = () => (y1 - y0) * range(kind === 'rubble' ? [0.08, 0.43] : [0.08, 0.19]);
+        const slip = kind === 'rubble' ? Math.min(0.021, (y1 - y0) * 0.17) : 0.002;
+        const blank = [[x0 + cut(), y0 + random() * slip], [x1 - cut(), y0 + random() * slip],
+          [x1, y0 + lip()], [x1 - random() * slip * 0.66, y1 - lip()],
+          [x1 - cut(), y1 - random() * slip], [x0 + cut(), y1 - random() * slip],
+          [x0 + random() * slip * 0.81, y1 - lip()], [x0, y0 + lip()]];
+        for (let i = 0; i < lower.length; i++) {
+          const [a, b] = lower[i], [c, d] = upper[i];
+          const at = (s, t, y) => T.MathUtils.lerp(s, t, (y - y0) / (y1 - y0));
+          let shape = clip(blank, (x, y) => x - at(a, c, y));
+          shape = clip(shape, (x, y) => at(b, d, y) - x);
+          if (shape.length > 2 && Math.max(...shape.map(([x]) => x)) - Math.min(...shape.map(([x]) => x)) > 0.035) {
+            block(shape);
+          }
+        }
+      }
+      start = end;
+    }
+    low = high;
+  }
+
+  if (!count) return;
+  const geometry = new T.BufferGeometry();
+  geometry.setIndex(indices);
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
+  geometry.setAttribute('color', new T.Float32BufferAttribute(colours, 3));
+  geometry.computeVertexNormals();
+  const mesh = new T.Mesh(geometry, material);
+  mesh.name = kind + ' facing (' + count + ' stones)';
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+}

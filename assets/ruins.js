@@ -37,6 +37,10 @@ const newcastlePlan = {
   label: "Ministry of Works · 1949 Newcastle Castle plan",
   url: "https://commons.wikimedia.org/wiki/File:Newcastle_Bridgend_Plan.jpg",
 };
+const newcastleSouthSurvey = {
+  label: "Royal Commission survey of the south tower and gateway · reproduced by Medieval Heritage",
+  url: "https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/",
+};
 const ogmoreCastleRecord = {
   label: "Cadw · Ogmore Castle scheduled monument record (GM037)",
   url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en",
@@ -133,14 +137,14 @@ const catalogue = {
         {
           feature: "Norman doorway and surviving masonry",
           level: "documented",
-          basis: "The Norman doorway survives in the entrance wall. Its semicircular outer arch frames a recessed segmental doorway. The preview interprets the carving and arch dimensions from the surviving fabric.",
-          sources: [newcastleCadw, newcastleSchedule],
+          basis: "The Norman doorway survives in the entrance wall. A semicircular arch frames the recessed segmental opening. The model checks its span, rise and springing against the published survey and uses photographs to interpret the details.",
+          sources: [newcastleSchedule, newcastleSouthSurvey],
         },
         {
           feature: "Ward, towers and eastern bluff",
           level: "documented",
-          basis: "The square south and west towers project from the straight sections of the curtain wall. The preview uses the 1949 plan for their positions and modern LiDAR for the hill.",
-          sources: [newcastleSchedule, newcastlePlan],
+          basis: "The south and west towers project from the straight curtain sections. The model uses the 1949 plan to place them and modern LiDAR for the hill. The survey of the south tower guides its footprint, thick walls and sloped base.",
+          sources: [newcastleSchedule, newcastlePlan, newcastleSouthSurvey],
         },
         {
           feature: "Completed curtain and approach",
@@ -151,7 +155,7 @@ const catalogue = {
         {
           feature: "Wall tops and upper tower profiles",
           level: "speculative",
-          basis: "The parapets, upper storeys and tower decks are provisional. Use the viewer’s reconstructed masonry checkbox to inspect the lower massing and portal.",
+          basis: "The parapets, upper storeys, south tower slit and tower decks are provisional. Use the viewer’s reconstructed masonry checkbox to inspect the lower massing and portal.",
           sources: [newcastleSchedule],
         },
       ],

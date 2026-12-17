@@ -9,9 +9,18 @@
       [[241, 591, 5.95], [199, 757, 5.7], [250, 900, 5.15], [373, 1007, 3.95], [466, 1040, 4.75]],
       [[588, 1046, 5.7], [604.5, 1046, 5.7]]
     ],
-    "gateway": { "centre": [647, 1046], "span": 5.1, "depth": 1.96, "threshold": 0.14 },
+    "gateway": {
+      "centre": [647, 1046], "span": 5.1, "depth": 1.96, "threshold": 0.14,
+      "clearWidth": 2.36, "spring": 2.91, "rise": 0.22, "outerRadius": 1.50,
+      "outerRing": 0.42, "recess": 0.36, "ashlarEdges": [-3.72, 3.28]
+    },
     "towers": [
-      { "name": "South tower", "centre": [525, 1041], "angle": 14, "side": 7.55, "base": 6.3, "top": 10.8 },
+      {
+        "name": "South tower", "centre": [525, 1041], "angle": 14,
+        "width": 7.8, "length": 7.9, "wallDepths": [1.95, 2.05, 1.65, 1.55],
+        "batterHead": 1.96, "batterFoot": -1.94, "batterProjection": 1.24,
+        "base": 8.25, "top": 10.8, "wardDoorOffset": -1.22
+      },
       { "name": "West tower", "centre": [258, 531], "angle": 33, "side": 8.35, "base": 3.65, "top": 9.15 }
     ],
     "footings": [

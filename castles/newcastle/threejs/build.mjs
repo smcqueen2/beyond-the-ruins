@@ -12,6 +12,7 @@ const sharp = require('sharp');
 const imageFiles = {
   rubble: ['old_stone_wall-Diffuse.jpg', 1536],
   rubbleNormal: ['old_stone_wall-nor_gl.jpg', 1024],
+  rock: ['rock_pitted_mossy-Diffuse.jpg', 768],
   grass: ['leafy_grass-Diffuse.jpg', 768],
   path: ['stony_dirt_path-Diffuse.jpg', 768],
   sky: ['kloppenheim_03_puresky-tonemapped.jpg', 2048],
@@ -19,8 +20,10 @@ const imageFiles = {
 const images = Object.fromEntries(await Promise.all(
   Object.entries(imageFiles).map(async ([name, [file, width]]) => {
     const asset = fileURLToPath(new URL('assets/' + file, ogmore));
-    const bytes = await sharp(asset).resize({ width, withoutEnlargement: true })
-      .jpeg({ quality: 82 }).toBuffer();
+    const image = sharp(asset).resize({ width, withoutEnlargement: true });
+    if (name === 'rock') image.greyscale().linear(0.39, 147);
+    if (name === 'rubble') image.greyscale();
+    const bytes = await image.jpeg({ quality: 82 }).toBuffer();
     return [name, 'data:image/jpeg;base64,' + bytes.toString('base64')];
   })
 ));

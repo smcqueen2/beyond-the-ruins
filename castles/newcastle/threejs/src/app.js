@@ -11,6 +11,7 @@ const caption = document.querySelector('#view-name');
 const walk = document.querySelector('#walk');
 const completion = document.querySelector('#completion');
 const footings = document.querySelector('#footings');
+const light = document.querySelector('#daylight');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function eye(x, z, overGround = 1.62) {
@@ -21,16 +22,24 @@ function eye(x, z, overGround = 1.62) {
 
 const views = {
   overview: [[41, 30, 52], [3, 2.1, 0]],
-  gateway: [eye(-1.85, 10.8, 1.88), gatePoint(0, 2.75, 0.6)],
+  south: [eye(-4.9, 24.8, 2.35), gatePoint(-3.68, 4.30, 1.6)],
+  gateway: [eye(0.2, 10.1, 1.77), gatePoint(0, 2.55, 0.6)],
   ward: [eye(-3.3, -15), gatePoint(-2.5, 2.6, -0.5)],
   bluff: [[68, 20, 0], [14, 0, 0]],
+};
+
+const daylight = {
+  sun: { position: [64, 32, 32], sky: '#e2edf9', ground: '#a29982', fill: 1.95,
+    key: '#fff0db', intensity: 2.20, exposure: 1.12, cloud: 0 },
+  overcast: { position: [22, 72, 26], sky: '#edf2ff', ground: '#a9a398', fill: 2.68,
+    key: '#e6ecf4', intensity: 0.43, exposure: 1.08, cloud: 1 },
 };
 
 function addSky(scene, map) {
   const material = new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
-    uniforms: { sky: { value: map }, horizon: { value: scene.fog.color } },
+    uniforms: { sky: { value: map }, horizon: { value: scene.fog.color }, cloud: { value: 0 } },
     vertexShader: `
       varying vec3 vDirection;
       void main() {
@@ -41,6 +50,7 @@ function addSky(scene, map) {
     fragmentShader: `
       uniform sampler2D sky;
       uniform vec3 horizon;
+      uniform float cloud;
       varying vec3 vDirection;
       void main() {
         vec3 direction = normalize(vDirection);
@@ -48,6 +58,7 @@ function addSky(scene, map) {
                        asin(direction.y) / 3.141593 + .5);
         vec3 clouds = texture2D(sky, uv).rgb;
         vec3 daylight = mix(vec3(.30, .45, .60), clouds * 1.23, .64);
+        daylight = mix(daylight, mix(vec3(.58, .63, .66), vec3(dot(clouds, vec3(.25, .56, .19))), .32), cloud);
         gl_FragColor = vec4(mix(horizon, daylight, smoothstep(.015, .44, direction.y)), 1.);
         #include <colorspace_fragment>
       }
@@ -81,21 +92,21 @@ async function start() {
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
 
   const scene = new T.Scene();
   const maps = await mapsFor(renderer);
   scene.fog = new T.FogExp2('#c1cec8', 0.0057);
   const sky = addSky(scene, maps.sky);
-  scene.add(new T.HemisphereLight('#eaf3ff', '#82796b', 2.2));
-  const sun = new T.DirectionalLight('#fff0d5', 2.1);
-  sun.position.set(9, 34, 47);
+  const fill = new T.HemisphereLight();
+  scene.add(fill);
+  const sun = new T.DirectionalLight();
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -37, right: 37, top: 35, bottom: -35, near: 0.4, far: 126 });
-  sun.shadow.normalBias = 0.048;
-  sun.shadow.bias = -0.00022;
-  sun.shadow.radius = 2.2;
+  const shadowSize = stage.clientWidth >= 760 ? 3072 : 2048;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
+  Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 0.4, far: 139 });
+  sun.shadow.normalBias = 0.017;
+  sun.shadow.bias = -0.00015;
+  sun.shadow.radius = 2.3;
   scene.add(sun);
 
   landscape(scene, maps);
@@ -125,7 +136,7 @@ async function start() {
     camera.fov = camera.aspect < 1 ? 58 : 47;
     camera.updateProjectionMatrix();
     renderer.setSize(width, stageHeight, false);
-    if (active === 'overview' || active === 'bluff') setView(active, false);
+    if (active === 'overview' || active === 'bluff' || active === 'south') setView(active, false);
     requestRender();
   }
 
@@ -137,6 +148,21 @@ async function start() {
   }
   completion.addEventListener('change', updateLayers);
   footings.addEventListener('change', updateLayers);
+
+  function updateDaylight() {
+    const preset = daylight[light.value];
+    fill.color.set(preset.sky);
+    fill.groundColor.set(preset.ground);
+    fill.intensity = preset.fill;
+    sun.position.set(...preset.position);
+    sun.color.set(preset.key);
+    sun.intensity = preset.intensity;
+    sky.material.uniforms.cloud.value = preset.cloud;
+    renderer.toneMappingExposure = preset.exposure;
+    renderer.shadowMap.needsUpdate = true;
+    requestRender();
+  }
+  light.addEventListener('change', updateDaylight);
 
   function select(view) {
     active = view;
@@ -161,8 +187,8 @@ async function start() {
     const [position, target] = views[view];
     camera.position.set(...position);
     controls.target.set(...target);
-    if (camera.aspect < 1 && (view === 'overview' || view === 'bluff')) {
-      const fit = 1 + Math.max(0, 1 - camera.aspect) * 1.35;
+    if (camera.aspect < 1 && (view === 'overview' || view === 'bluff' || view === 'south')) {
+      const fit = 1 + Math.max(0, 1 - camera.aspect) * (view === 'south' ? 0.74 : 1.35);
       camera.position.sub(controls.target).multiplyScalar(fit).add(controls.target);
     }
     controls.update();
@@ -213,7 +239,7 @@ async function start() {
     button.disabled = false;
     button.addEventListener('click', () => setView(button.dataset.view));
   }
-  walk.disabled = completion.disabled = footings.disabled = false;
+  walk.disabled = completion.disabled = footings.disabled = light.disabled = false;
   walk.addEventListener('click', startWalk);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && animation) setView('gateway');
@@ -226,6 +252,7 @@ async function start() {
   const initial = location.hash.slice(1);
   resize();
   setView(Object.hasOwn(views, initial) ? initial : 'overview', false);
+  updateDaylight();
   updateLayers();
   render();
   loading.hidden = true;
