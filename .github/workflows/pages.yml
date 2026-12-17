@@ -24,9 +24,11 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _build/pages/castles/ogmore/threejs
+          mkdir -p _build/pages/castles/newcastle/threejs
           cp index.html ruin.html _build/pages/
           cp -R assets _build/pages/
           cp castles/ogmore/threejs/{Ogmore.html,THREE-LICENSE.txt} _build/pages/castles/ogmore/threejs/
+          cp castles/newcastle/threejs/{Newcastle.html,THREE-LICENSE.txt} _build/pages/castles/newcastle/threejs/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _build/pages

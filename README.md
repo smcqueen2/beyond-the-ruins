@@ -32,7 +32,7 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 | Ruin | Modelling brief and evidence | Schematics |
 | --- | --- | --- |
 | Coity Castle | [Modelling brief](castles/coity/README.md) · [Evidence and sources](castles/coity/evidence/README.md) | [Site relationships](castles/coity/evidence/site-relationships.svg) · [Keep volume](castles/coity/evidence/keep-volume.svg) |
-| Newcastle Castle | [Modelling brief](castles/newcastle/README.md) · [Evidence and sources](castles/newcastle/evidence/README.md) | [Ward plan](castles/newcastle/evidence/ward-plan.svg) · [South gateway](castles/newcastle/evidence/south-gateway.svg) |
+| Newcastle Castle | [First 3D pass](castles/newcastle/threejs/Newcastle.html) · [Modelling brief](castles/newcastle/README.md) · [Evidence and sources](castles/newcastle/evidence/README.md) | [Ward plan](castles/newcastle/evidence/ward-plan.svg) · [South gateway](castles/newcastle/evidence/south-gateway.svg) |
 
 ## Publishing the site
 

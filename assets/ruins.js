@@ -17,6 +17,14 @@ const confidenceLevels = {
 
 const coityCadw = { label: "Cadw · Castell Coety", url: "https://cadw.gov.wales/visit/places-to-visit/castell-coety" };
 const newcastleCadw = { label: "Cadw · Newcastle Castle", url: "https://cadw.gov.wales/visit/places-to-visit/newcastle-castle" };
+const newcastleSchedule = {
+  label: "Cadw · Newcastle Castle scheduled monument record (GM063)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354",
+};
+const newcastlePlan = {
+  label: "Ministry of Works · 1949 Newcastle Castle plan",
+  url: "https://commons.wikimedia.org/wiki/File:Newcastle_Bridgend_Plan.jpg",
+};
 const ogmoreCastleRecord = {
   label: "Cadw · Ogmore Castle scheduled monument record (GM037)",
   url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en",
@@ -79,16 +87,35 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Bridgend_,_Newcastle_Castle_-_geograph.org.uk_-_4153593.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=newcastle",
+      preview: "castles/newcastle/threejs/Newcastle.html",
       summary: "Newcastle stands on a hill above Bridgend. Its carved Norman doorway is part of the surviving stonework from a late 12th-century rebuilding.",
       visit: newcastleCadw.url,
       confidence: [
         {
           feature: "Norman doorway and surviving masonry",
           level: "documented",
-          basis: "The Norman doorway survives in the entrance wall. Cadw dates the standing remains to a rebuilding phase in the 1180s.",
-          sources: [newcastleCadw],
+          basis: "The Norman doorway survives in the entrance wall. Its semicircular outer arch frames a recessed segmental doorway. The preview interprets the carving and arch dimensions from the surviving fabric.",
+          sources: [newcastleCadw, newcastleSchedule],
+        },
+        {
+          feature: "Ward, towers and eastern bluff",
+          level: "documented",
+          basis: "The square south and west towers project from the straight sections of the curtain wall. The preview uses the 1949 plan for their positions and modern LiDAR for the hill.",
+          sources: [newcastleSchedule, newcastlePlan],
+        },
+        {
+          feature: "Completed curtain and approach",
+          level: "inferred",
+          basis: "Surviving wall and batter sections guide the massing. The entry uses an illustrative earth grade. The steps at the ruins today are modern.",
+          sources: [newcastleSchedule, newcastlePlan],
+        },
+        {
+          feature: "Wall tops and upper tower profiles",
+          level: "speculative",
+          basis: "The parapets, upper storeys and tower decks are provisional. Use the viewer’s reconstructed masonry checkbox to inspect the lower massing and portal.",
+          sources: [newcastleSchedule],
         },
       ],
     },

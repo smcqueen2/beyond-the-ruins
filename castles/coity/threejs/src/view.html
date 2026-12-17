@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coity Castle around 1500 | Beyond the Ruins</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #15211c;
+      --panel: #202f27;
+      --edge: #415146;
+      --text: #f5efe1;
+      --muted: #c8ccbd;
+      --accent: #ead4a4;
+      font-family: system-ui, sans-serif;
+      background: var(--page);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 3rem, 87rem); margin-inline: auto; padding-block: 1.5rem 2rem; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    header { display: flex; align-items: end; justify-content: space-between; gap: .65rem 2rem; flex-wrap: wrap; padding-block: 0 1.2rem; }
+    h1 { font: normal clamp(2.25rem, 5.6vw, 4.55rem)/.97 Georgia, serif; margin: .38rem 0 0; }
+    .back { font-size: .82rem; }
+    .period { color: var(--muted); margin: 0; font-size: .95rem; }
+    .viewer { border: 1px solid var(--edge); border-radius: .8rem; overflow: hidden; background: var(--panel); }
+    .stage { position: relative; }
+    canvas { display: block; width: 100%; height: clamp(26rem, 66vh, 61rem); background: #85998e; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .status { position: absolute; inset: 50% auto auto 50%; width: max-content; max-width: 90%; transform: translate(-50%,-50%); margin: 0; padding: .7rem 1rem; border-radius: .42rem; color: var(--text); background: var(--page); }
+    fieldset { display: flex; margin: 0; border: 0; border-top: 1px solid var(--edge); min-width: 0; padding: .75rem .95rem; align-items: center; gap: .55rem 1.1rem; flex-wrap: wrap; }
+    fieldset label { display: flex; align-items: center; gap: .5rem; }
+    .label, .roofs, select, button { font-size: .85rem; }
+    select, button { min-height: 2.5rem; font-family: inherit; padding: .32rem .65rem; border: 1px solid #69766a; border-radius: .42rem; background: var(--page); color: var(--text); }
+    button { background: var(--accent); color: #25271a; border-color: transparent; font-weight: 650; cursor: pointer; }
+    button:hover { background: #f2deaf; }
+    fieldset:disabled button { cursor: default; opacity: .65; }
+    input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent); }
+    .controls-hint { font-size: .79rem; color: var(--muted); margin: 0 0 0 auto; }
+    .support { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.5rem; padding: 1rem .08rem 0; }
+    #view-note, summary, .support p { font-size: .9rem; margin: 0; }
+    #view-note, .support details p { color: var(--muted); }
+    summary { cursor: pointer; color: var(--accent); }
+    details { max-width: 33rem; }
+    details[open] { flex-basis: 100%; }
+    .support details p { margin-block: .5rem; line-height: 1.5; }
+    @media (max-width: 700px) {
+      main { width: calc(100% - 1.15rem); padding-top: .9rem; }
+      canvas { height: clamp(20rem, 57vh, 36rem); }
+      .controls-hint { flex-basis: 100%; margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <a class="back" href="../../../ruin.html?castle=coity">← Beyond the Ruins</a>
+        <h1>Coity Castle</h1>
+      </div>
+      <p class="period">Around 1500 · First reconstruction pass</p>
+    </header>
+    <section class="viewer" aria-label="Interactive castle reconstruction">
+      <div class="stage">
+        <canvas aria-label="Coity Castle exterior in 3D">Coity Castle exterior reconstruction.</canvas>
+        <p class="status" id="status" role="status">Loading the reconstruction…</p>
+        <noscript><p>Enable JavaScript to open the 3D view.</p></noscript>
+      </div>
+      <fieldset aria-label="Scene controls" disabled>
+        <label><span class="label">Viewpoint</span>
+          <select id="view">
+            <option value="" disabled hidden>West approach</option>
+            <option value="overview">Both wards</option>
+            <option value="west">West gate</option>
+            <option value="middle">Middle gate and keep</option>
+            <option value="inner">Inner ward</option>
+            <option value="northeast">North-east gate</option>
+          </select>
+        </label>
+        <button id="tour" type="button">Play west approach</button>
+        <label class="roofs"><input id="roofs" type="checkbox" checked>Show inferred roofs</label>
+        <p class="controls-hint">Drag to orbit · Scroll or pinch to zoom</p>
+      </fieldset>
+    </section>
+    <div class="support">
+      <p id="view-note" aria-live="polite"></p>
+      <details>
+        <summary>What the model shows</summary>
+        <p>Cadw’s ground plan and the surviving earthworks guide the footprints. The upper walls, parapets, roofs and bridge fittings are working interpretations. The terrain uses modern Welsh Government LiDAR, including the surviving ditch.</p>
+        <p><a href="../../../ruin.html?castle=coity#historical-confidence">Read the historical confidence notes</a></p>
+      </details>
+    </div>
+  </main>
+  <!-- THREE-LICENSE -->
+  <script>/* BUNDLE */</script>
+</body>
+</html>

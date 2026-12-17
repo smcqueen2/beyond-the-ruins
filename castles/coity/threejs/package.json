@@ -1,0 +1,13 @@
+{
+  "name": "coity-three",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "sharp": "0.35.6",
+    "three": "0.180.0"
+  }
+}

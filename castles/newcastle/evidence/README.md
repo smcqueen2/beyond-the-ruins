@@ -50,6 +50,16 @@ The ward diagram has north at the top. The gateway elevation looks north from th
 3. Block the curtain and two towers against the verified site survey. Retain separate meshes for surviving masonry, the inferred curtain and tower volume, and any optional speculative tops. Hold the south-east building, detached north building and a possible keep as identified footprints or investigation areas until their dating and form are supported. [Ward schematic](ward-plan.svg) · [Cadw schedule][gm063] · [RCAHMW survey reference][inventory]
 4. Test an exterior view from the south, a pass through the gateway and a courtyard view back to the portal. Match a present-day exterior photograph on the standing-fabric view before assessing the reconstructed phase. Capture each significant modelling assumption in the project’s [historical confidence record](../../../CONTRIBUTING.md#historical-confidence). [South exterior photo][south-photo] · [Cadw schedule][gm063]
 
+## First-pass model decisions
+
+The first-pass viewer uses coordinates digitised at 250 px per 15 m from a 1156 × 1500 working copy of the 1949 Ministry of Works plan. The plan was rotated 27° to grid north from its north arrow and translated 1 m north from the catalogue-origin alignment. Alignment was checked against the 2022 DSM minus DTM for the southern curtain, south tower and west curtain. The digitised curtain centre line spans about 46 m north–south and 48 m east–west. Reconciling those spans with the RCAHMW summary’s 42.5 × 38 m enclosure requires the underlying survey. The model retains the plan scale and provisional LiDAR fit. [1949 plan][ministry-plan] · [RCAHMW site record][rcahmw] · [DTM GeoTIFF][dtm] · [DSM GeoTIFF][dsm]
+
+The 1 m terrain crop uses SS9080 sample centres. Heights are stored as signed little-endian centimetres relative to 48 m. The viewer grades the entry locally, adds an illustrative path and vegetation, and extends the terrain edges into haze beyond the crop. The DSM guided registration. The DTM provides the displayed terrain. [Tile record and reuse terms][lidar-meta]
+
+The plan sets the tower footprints, wall runs and gateway location. The portal is a procedural interpretation of the profiles and decoration visible in the surviving work. Its working clear span is 2.54 m, with a 1.96 m curtain depth and a threshold set 0.14 m above the scene datum. The lower envelope and the 7.05 m scene-relative curtain deck are working heights. Reconstructed upper masonry includes illustrative parapets and tower roofs behind them, shown as level decks. The comparison overlay marks partial foundation runs only, with the possible keep and the later buildings left as open questions for the scene. Exact opening measurements, elevations, masonry junctions and the historical approach need survey confirmation. [Cadw schedule][gm063] · [South exterior photo][south-photo] · [First-pass layout](../threejs/src/Layout.json)
+
+AI assistance was used to digitise working plan points and build and review the model. The masonry, ashlar, earth grade and tree placements are interpretive. [Newcastle viewer and rebuild notes](../README.md)
+
 ## Survey and sources
 
 - **Primary survey to consult.** Royal Commission on the Ancient and Historical Monuments of Wales, *An Inventory of the Ancient Monuments in Glamorgan*, Volume III, Part 1a, *The Early Castles from the Norman Conquest to 1217* (1991), pp. 326–336. The site record cites these pages. Ask the archive for the measured plan, cross-sections and exterior elevations and check their scale and figure references before tracing them into model geometry. Dylan J. Roberts’s October 1984 photograph record covers the springing of the segmental and round arches. [Inventory catalogue][inventory] · [Newcastle’s Coflein archive entries][archives] · [Gateway archive record][gateway-photo] · [RCAHMW enquiry service][enquiry]
@@ -64,6 +74,7 @@ Site information derived from information compiled by RCAHMW and/or Crown copyri
 [gm063]: https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354
 [listing]: https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11313
 [rcahmw]: https://coflein.gov.uk/en/sites/93036
+[ministry-plan]: https://commons.wikimedia.org/wiki/File:Newcastle_Bridgend_Plan.jpg
 [inventory]: https://books.google.com/books?id=LOHH20BzfmsC
 [archives]: https://coflein.gov.uk/en/sites/93036/archives
 [gateway-photo]: https://coflein.gov.uk/en/archives/6253044

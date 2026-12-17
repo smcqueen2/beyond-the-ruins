@@ -207,6 +207,11 @@ function showDetail(detail) {
     viewer.href = ruin.destination;
     viewer.hidden = false;
   }
+  if (ruin.preview) {
+    const preview = document.querySelector("#ruin-preview");
+    preview.href = ruin.preview;
+    preview.hidden = false;
+  }
 
   showStatus(document.querySelector("#ruin-status"), ruin.status);
   showPhoto(document.querySelector("#ruin-photo"), ruin);

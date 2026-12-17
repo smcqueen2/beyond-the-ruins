@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#26382d">
+  <title>Newcastle Castle c. 1190 | Beyond the Ruins</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #22352c; background: #f4f0e7; }
+    * { box-sizing: border-box; }
+    body { max-width: 1800px; margin: auto; padding: 0 clamp(14px, 3vw, 50px); }
+    a { color: inherit; text-underline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .masthead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; padding: 18px 0 13px; border-bottom: 1px solid #ccc6b7; }
+    .brand { font-family: Georgia, serif; font-size: 1.13rem; text-decoration: none; }
+    .back { font-size: .82rem; }
+    .heading { display: flex; justify-content: space-between; gap: 12px 30px; align-items: end; flex-wrap: wrap; padding: clamp(16px, 3vh, 33px) 0 18px; }
+    h1 { font: normal clamp(2.55rem, 5.1vw, 5rem)/.98 Georgia, serif; letter-spacing: -.055em; margin: 0; }
+    .place, .aside-heading { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .place { margin: 0 0 9px; color: #526155; }
+    .period { font: normal clamp(1.3rem, 2.2vw, 2rem)/1 Georgia, serif; margin: 0 0 4px; }
+    .period small { display: block; font: 600 .74rem/1.4 system-ui, sans-serif; margin-top: 6px; color: #526155; }
+    .viewer { display: grid; grid-template-columns: minmax(0, 1fr) 245px; border: 1px solid #26382d; }
+    .stage { position: relative; min-width: 0; height: clamp(450px, calc(100svh - 220px), 1000px); background: #9aab9d; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    canvas:focus-visible { outline: 3px solid #ffdc97; outline-offset: -5px; }
+    .caption, .instructions { position: absolute; left: 16px; z-index: 1; color: #fff8eb; background: #23342de8; padding: 9px 13px; pointer-events: none; }
+    .caption { top: 16px; font: 1.03rem Georgia, serif; }
+    .instructions { bottom: 16px; font-size: .71rem; }
+    .notice { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 20px; color: white; text-align: center; background: #26382d; }
+    aside { padding: 22px 16px 18px; background: #26382d; color: #fbf4e5; display: flex; flex-direction: column; gap: 23px; }
+    .aside-heading { margin: 0 0 9px; color: #ded8c7; }
+    .view-list { display: grid; gap: 4px; }
+    button { color: inherit; font: inherit; background: transparent; border: 1px solid transparent; text-align: left; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #b67830; outline-offset: 3px; }
+    button:disabled { cursor: wait; opacity: .55; }
+    .view-list button, .walk { padding: 9px 10px; min-height: 41px; width: 100%; border-radius: 2px; font-size: .84rem; }
+    .view-list button:hover, .walk:hover { background: #405347; }
+    .view-list button[aria-pressed="true"] { background: #dbe0ca; color: #203328; font-weight: 650; }
+    .walk { border-color: #939d87; margin-top: 9px; }
+    .choices { margin: 0; border: 0; border-top: 1px solid #637567; padding: 13px 0 0; }
+    .choice { display: flex; align-items: center; gap: 8px; font-size: .81rem; min-height: 35px; cursor: pointer; }
+    .choice input { accent-color: #dbe0ca; width: 16px; height: 16px; flex: 0 0 auto; }
+    .explanation { margin: auto 0 0; color: #e4e1d4; font-size: .78rem; line-height: 1.5; }
+    footer { display: flex; justify-content: space-between; gap: 6px 22px; flex-wrap: wrap; padding: 13px 0 18px; font-size: .71rem; color: #465649; }
+    @media (max-width: 755px) {
+      .viewer { grid-template-columns: minmax(0, 1fr); }
+      .stage { height: clamp(370px, 65svh, 640px); }
+      aside { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; }
+      .explanation { grid-column: 1 / -1; }
+      .choices { border: 0; padding-top: 0; }
+    }
+    @media (max-width: 380px) {
+      .heading { gap: 8px; }
+      .period small { display: inline; margin-left: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="../../../index.html">Beyond the Ruins</a>
+    <a class="back" href="../../../ruin.html?castle=newcastle">← Newcastle Castle evidence</a>
+  </header>
+  <main>
+    <header class="heading">
+      <div>
+        <p class="place">Bridgend, South Wales</p>
+        <h1>Newcastle Castle</h1>
+      </div>
+      <p class="period">c. 1190 <small>First-pass reconstruction</small></p>
+    </header>
+    <div class="viewer">
+      <div class="stage">
+        <canvas id="scene" tabindex="0" aria-label="Interactive 3D model of Newcastle Castle" aria-describedby="instructions"></canvas>
+        <div class="caption" id="view-name">Castle overview</div>
+        <div class="instructions" id="instructions">Drag to orbit · Scroll or pinch to zoom · Arrow keys to pan</div>
+        <p class="notice" id="loading" role="status">Loading Newcastle Castle…</p>
+        <noscript><p class="notice">Enable JavaScript to explore this 3D model.</p></noscript>
+      </div>
+      <aside aria-label="Reconstruction controls">
+        <div>
+          <h2 class="aside-heading">Viewpoints</h2>
+          <div class="view-list" id="viewpoints">
+            <button type="button" data-view="overview" aria-pressed="true" disabled>Castle overview</button>
+            <button type="button" data-view="gateway" aria-pressed="false" disabled>South gateway</button>
+            <button type="button" data-view="ward" aria-pressed="false" disabled>Inside the ward</button>
+            <button type="button" data-view="bluff" aria-pressed="false" disabled>East bluff</button>
+          </div>
+          <button class="walk" type="button" id="walk" aria-pressed="false" disabled>Walk through the gate →</button>
+        </div>
+        <div>
+          <h2 class="aside-heading" id="layer-title">Layers</h2>
+          <fieldset class="choices" aria-labelledby="layer-title">
+            <label class="choice"><input type="checkbox" id="completion" checked disabled> Reconstructed masonry</label>
+            <label class="choice"><input type="checkbox" id="footings" disabled> Recorded foundations</label>
+          </fieldset>
+        </div>
+        <p class="explanation">The ward plan and portal guide the model. Wall tops, upper tower profiles and the approach grade are provisional.</p>
+      </aside>
+    </div>
+  </main>
+  <footer>
+    <span>Terrain · Welsh Government and Natural Resources Wales via DataMapWales, OGL v3.0</span>
+    <span><a href="https://commons.wikimedia.org/wiki/File:Newcastle_Bridgend_Plan.jpg">1949 site plan</a> · <a href="THREE-LICENSE.txt">Three.js licence</a></span>
+  </footer>
+  <script>/*BUNDLE*/</script>
+</body>
+</html>

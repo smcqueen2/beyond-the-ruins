@@ -4,6 +4,14 @@ Desk study completed **2026-12-17**. The pack covers the late medieval exterior,
 
 AI assistance was used to find and summarise sources, cross-check measurements and draft the original schematics. The records linked below are the evidence for the claims. No site survey or new field measurements were made for this pack.
 
+## First 3D pass · 2026-12-17
+
+The [viewer](../threejs/Coity.html) uses the [metric working layout](../threejs/src/Layout.json). AI assistance was used to interpret the visual references, align the plan, write the mesh and camera source, and review the resulting views.
+
+- **Footprints.** Approximate wall centrelines and building envelopes use Cadw’s published ground plan. A manual similarity fit used the plan’s 20 m scale and four approximate controls in the modern LiDAR surface model. The controls were the outer north-west turn, the outer south-west junction, the northern outer tower and the north-east inner gate. The individual matches differ by roughly one to one and a half metres. The outline of the inner south curtain was also compared visually against the LiDAR. The resulting layout remains provisional pending measured ground-floor plans and independent survey controls. [Cadw ground plan](https://www.peoplescollection.wales/items/575074) · [Welsh Government DSM tile](https://dmwproductionblob.blob.core.windows.net/lidar-zips/2020-22/dsm/wg_del_21_292181_20220113dsm.tif)
+- **Heights and finishes.** The keep is the dominant three-storey volume and the north-east gate has three levels in Cadw’s description. This pass gives the keep walls a working height of 14.2 m and the north-east gate 10.4 m above local ground. Wall heights, simplified openings and battlements are provisional throughout. The viewer can hide the pitched roofs, upper gables and roof-mounted chimneys so the envelopes are easier to assess. Roof pitch and slate are representative choices. The keep’s stacked vaults and the later inserted domestic floor and window alterations are deferred. [Cadw listing 11254](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254)
+- **Ground and crossings.** The sampled modern terrain supplies the surviving ditch and the grade between wards. The paths, timber crossing at the north-east gate, south bridge envelope and tree belts are illustrative. The northern building uses low footing outlines in the evidence layer because its date and use are unresolved. [Cadw GM004](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2853&lang=en) · [Cadw listing 11254](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254)
+
 ## Phases and scene date
 
 | Phase | Evidence and implication |

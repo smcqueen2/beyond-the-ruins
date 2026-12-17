@@ -1,0 +1,240 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import plan from "./Layout.json";
+import { castle } from "./architecture.js";
+import { groundHeight, landscape } from "./ground.js";
+
+const views = {
+  overview: { eye: [-46, -68, 53], target: [10, -5, 4], note: "The broad outer ward leads to the smaller, raised inner ward." },
+  west: { eye: [-54, 6.4, 3.5], target: [-31, 6.2, 4.7], ground: true, note: "The late medieval west gate opens into the outer ward." },
+  middle: { eye: [1.3, -3.7, 5.0], target: [25.8, -.9, 8.1], ground: true, note: "The middle gate meets the keep at an angle and links the two wards." },
+  inner: { eye: [36.4, 1.1, 19.3], target: [42, -25, 6.2], note: "The hall, kitchen, chapel and garderobe occupy the south side of the inner ward." },
+  northeast: { eye: [82, 17, 15.6], target: [57, -2.5, 6.3], note: "The north-east gate faces St Mary’s Church. The viewer shows an interpreted timber crossing." },
+};
+
+const canvas = document.querySelector("canvas");
+const status = document.querySelector("#status");
+const picker = document.querySelector("#view");
+const roofs = document.querySelector("#roofs");
+const tour = document.querySelector("#tour");
+const note = document.querySelector("#view-note");
+
+function vector([e,n,h]) {
+  return new THREE.Vector3(e, h, -n);
+}
+
+async function start() {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.26;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+
+  const loader = new THREE.TextureLoader();
+  const maps = Object.fromEntries(await Promise.all(Object.entries(TEXTURES).map(async ([id, source]) => {
+    const texture = await loader.loadAsync(source);
+    if (id !== "stoneNormal") texture.colorSpace = THREE.SRGBColorSpace;
+    if (id !== "sky") {
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    }
+    return [id, texture];
+  })));
+  maps.stone.repeat.setScalar(1 / 3.2);
+  maps.stoneNormal.repeat.copy(maps.stone.repeat);
+  maps.slate.repeat.set(.48, .49);
+  maps.wood.repeat.set(.53, .53);
+  maps.sky.mapping = THREE.EquirectangularReflectionMapping;
+
+  const scene = new THREE.Scene();
+  scene.background = maps.sky;
+  scene.backgroundRotation.y = 1.4;
+  scene.backgroundIntensity = .84;
+  scene.fog = new THREE.FogExp2(0xaab6ad, .00245);
+  scene.add(new THREE.HemisphereLight(0xe3eefa, 0xc9c3aa, 1.82));
+  const sun = new THREE.DirectionalLight(0xffedcf, 2.36);
+  sun.position.set(-60, 76, 45);
+  sun.target.position.set(15, 0, 6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -74, right: 74, top: 64, bottom: -64, near: 1, far: 190 });
+  sun.shadow.normalBias = .055;
+  sun.shadow.bias = -.00017;
+  scene.add(sun, sun.target);
+
+  const material = (colour, extra = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: .90, ...extra });
+  const layers = castle({
+    stone: material(0xd2ccbf, { map: maps.stone, normalMap: maps.stoneNormal, normalScale: new THREE.Vector2(.65,.65) }),
+    trim: material(0xd2c3aa, { map: maps.stone }),
+    slate: material(0x929590, { map: maps.slate }),
+    ridge: material(0x746758),
+    wood: material(0x9e7c55, { map: maps.wood }),
+    recess: material(0x211d18),
+  });
+  scene.add(landscape(maps.grass), ...layers.values());
+  frameTrees(scene);
+
+  const camera = new THREE.PerspectiveCamera(45, 1, .12, 1200);
+  const controls = new OrbitControls(camera, canvas);
+  controls.minDistance = .7;
+  controls.maxDistance = 190;
+  controls.maxPolarAngle = Math.PI * .49;
+
+  function render() {
+    renderer.render(scene, camera);
+  }
+
+  function resize() {
+    const { clientWidth, clientHeight } = canvas;
+    renderer.setSize(clientWidth, clientHeight, false);
+    camera.aspect = clientWidth / clientHeight;
+    camera.updateProjectionMatrix();
+    render();
+  }
+
+  let playback = 0;
+  let running = false;
+  function stopTour() {
+    if (!running) return;
+    running = false;
+    cancelAnimationFrame(playback);
+    // Sync orbit with the view reached during playback.
+    controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 6);
+    tour.textContent = "Play west approach";
+    controls.enabled = true;
+    controls.update();
+  }
+
+  function select(id, updateHash = true) {
+    stopTour();
+    const view = views[id];
+    picker.value = id;
+    note.textContent = view.note;
+    camera.position.copy(vector(view.eye));
+    if (view.ground) camera.position.y += groundHeight(view.eye[0], view.eye[1]);
+    controls.target.copy(vector(view.target));
+    // Back the overview away a little so the whole enclosure fits on a narrow screen.
+    if (id === "overview" && camera.aspect < 1.58) {
+      camera.position.sub(controls.target).multiplyScalar(1.58 / camera.aspect).add(controls.target);
+    }
+    controls.update();
+    render();
+    if (updateHash) history.replaceState(null, "", "#" + id);
+  }
+
+  const legLengths = [0];
+  for (let i = 1; i < plan.approach.length; i++) {
+    const a = plan.approach[i - 1];
+    const b = plan.approach[i];
+    legLengths.push(legLengths.at(-1) + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const routeLength = legLengths.at(-1);
+
+  function routePoint(distance) {
+    const next = legLengths.findIndex((length, i) => i > 0 && length >= distance);
+    const i = next < 0 ? legLengths.length - 1 : next;
+    const part = THREE.MathUtils.clamp((distance - legLengths[i - 1]) / (legLengths[i] - legLengths[i - 1]), 0, 1);
+    return plan.approach[i - 1].map((x, axis) => THREE.MathUtils.lerp(x, plan.approach[i][axis], part));
+  }
+
+  function playTour() {
+    if (running) {
+      stopTour();
+      note.textContent = "The west approach is paused. Choose a viewpoint or drag to inspect the model.";
+      return;
+    }
+    running = true;
+    controls.enabled = false;
+    picker.value = "";
+    tour.textContent = "Stop west approach";
+    note.textContent = "Enter from the west, cross the outer ward and pass through the middle gate.";
+    const started = performance.now();
+    function step(now) {
+      const progress = THREE.MathUtils.clamp((now - started) / 22000, 0, 1);
+      const distance = routeLength * progress;
+      const [x,n] = routePoint(distance);
+      const [aheadX,aheadN] = routePoint(distance + 5.2);
+      const rise = 4.8 * THREE.MathUtils.smoothstep(distance / routeLength, .87, 1);
+      const h = Math.max(groundHeight(x,n), groundHeight(x+.35,n)) + 1.65 + rise;
+      camera.position.set(x, h, -n);
+      camera.lookAt(aheadX + (progress > .94 ? (progress-.94)*40 : 0), h + .26, -aheadN - .1);
+      render();
+      if (progress < 1) playback = requestAnimationFrame(step);
+      else {
+        stopTour();
+        note.textContent = "Inside the inner ward. Drag to look around or choose another viewpoint.";
+      }
+    }
+    playback = requestAnimationFrame(step);
+  }
+
+  function viewFromHash() {
+    const id = location.hash.slice(1);
+    return Object.hasOwn(views, id) ? id : "overview";
+  }
+
+  controls.addEventListener("change", render);
+  picker.addEventListener("change", () => select(picker.value));
+  window.addEventListener("hashchange", () => select(viewFromHash(), false));
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  roofs.addEventListener("change", () => {
+    for (const id of ["C03", "C07", "C08-roof"]) layers.get(id).visible = roofs.checked;
+    renderer.shadowMap.needsUpdate = true;
+    render();
+  });
+  tour.addEventListener("click", playTour);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && running) playTour();
+  });
+
+  resize();
+  renderer.shadowMap.needsUpdate = true;
+  select(viewFromHash(), false);
+  document.querySelector("fieldset").disabled = false;
+  status.hidden = true;
+}
+
+// Loose tree belts frame the measured ground away from the castle precinct.
+function frameTrees(scene) {
+  const locations = [
+    [-78, 26, 1.1], [-89, 30, 1.4], [-95, 21, 1], [-105, 27, .9], [-82, -24, .95],
+    [-94, -36, 1.35], [-104, -41, .9], [-117, -37, 1.3], [-107, -57, 1.2],
+    [-58, 59, 1.2], [-48, 64, .94], [-30, 68, 1.1], [-21, 57, 1.1], [-7, 65, .83], [5, 65, 1.3],
+    [59, 57, .9], [67, 53, 1.1], [78, 46, 1.3], [89, 39, .86], [95, 36, .78], [103, 43, 1.3],
+    [114, 9, 1.1], [123, -5, .9], [116, -15, 1.1], [127, -26, 1.25], [126, -40, .95],
+    [95, -79, 1.1], [81, -79, .8], [96, -91, 1.1], [72, -94, 1.2], [74, -110, .9],
+  ];
+  const canopy = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2),
+    new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), locations.length * 4);
+  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.20, .43, 1, 7),
+    new THREE.MeshStandardMaterial({ color: 0x4a3824, roughness: 1 }), locations.length);
+  const tree = new THREE.Object3D();
+  const colours = [0x536145, 0x4b603d, 0x68764b, 0x5d714b];
+  locations.forEach(([x,n,s], i) => {
+    const base = groundHeight(x,n);
+    tree.position.set(x, base + 2.15*s, -n);
+    tree.scale.set(s, 4.3*s, s);
+    tree.updateMatrix();
+    trunk.setMatrixAt(i, tree.matrix);
+    for (let j = 0; j < 4; j++) {
+      const angle = i*2.2 + j*Math.PI/2;
+      tree.position.set(x + Math.sin(angle) * s*1.77, base + (4.55 + j*.46)*s, -n + Math.cos(angle)*s*1.48);
+      tree.scale.set((2.00 + .45 * Math.abs(Math.sin(angle))) * s, (1.52 + j*.14)*s, 2.20*s);
+      tree.updateMatrix();
+      canopy.setMatrixAt(i*4+j, tree.matrix);
+      canopy.setColorAt(i*4+j, new THREE.Color(colours[(i+j)%colours.length]));
+    }
+  });
+  canopy.receiveShadow = true;
+  canopy.castShadow = true;
+  trunk.castShadow = true;
+  scene.add(trunk, canopy);
+}
+
+start().catch(error => {
+  console.error(error);
+  status.textContent = "The 3D view could not start. Open this page in a browser with WebGL 2.";
+});
