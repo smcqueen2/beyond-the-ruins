@@ -5,6 +5,34 @@ const stages = {
   ready: { label: "Ready to explore", action: "Fly through in 3D" },
 };
 
+function setUpHeroVideo(video, button) {
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const updateButton = () => {
+    button.textContent = video.paused ? "Play video" : "Pause video";
+  };
+  const playVideo = () => {
+    if (!video.hasAttribute("src")) video.src = video.dataset.src;
+    video.play().catch(updateButton);
+  };
+
+  video.addEventListener("play", updateButton);
+  video.addEventListener("pause", updateButton);
+  video.addEventListener("error", () => {
+    video.hidden = true;
+    button.hidden = true;
+  });
+  button.addEventListener("click", () => {
+    if (video.paused) playVideo();
+    else video.pause();
+  });
+  motionPreference.addEventListener("change", event => {
+    if (event.matches) video.pause();
+  });
+
+  button.hidden = false;
+  if (!motionPreference.matches) playVideo();
+}
+
 function showStatus(container, stage) {
   container.textContent = stages[stage].label;
   container.dataset.stage = stage;
@@ -50,7 +78,7 @@ function photoCredit(photo) {
 }
 
 function showCatalogue(grid) {
-  const { ruins, heroCredit } = catalogue;
+  const { ruins } = catalogue;
   const areas = [...new Set(ruins.map(ruin => ruin.area))].sort((a, b) => a.localeCompare(b));
   const areaLabel = document.querySelector("#collection-area");
   const filter = document.querySelector("#area");
@@ -107,7 +135,7 @@ function showCatalogue(grid) {
   window.addEventListener("pageshow", applyArea);
 
   const credits = document.querySelector("#photo-credits");
-  for (const photo of [heroCredit, ...ruins.map(ruin => ruin.image)].filter(Boolean)) {
+  for (const photo of ruins.map(ruin => ruin.image).filter(Boolean)) {
     const item = document.createElement("li");
     item.append(photoCredit(photo));
     credits.append(item);
@@ -140,6 +168,9 @@ function showDetail(detail) {
   }
   detail.hidden = false;
 }
+
+const heroVideo = document.querySelector("#hero-video");
+if (heroVideo) setUpHeroVideo(heroVideo, document.querySelector(".hero-video-control"));
 
 const grid = document.querySelector("#ruin-grid");
 if (grid) showCatalogue(grid);

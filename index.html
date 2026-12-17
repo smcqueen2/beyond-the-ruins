@@ -27,14 +27,18 @@
 
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="site-title">
-      <img class="hero-photo" src="assets/photos/coity-hero.webp"
-        srcset="assets/photos/coity-hero-small.webp 900w, assets/photos/coity-hero.webp 1920w"
-        sizes="(max-width: 44rem) 100vw, 80vw" width="1920" height="1285"
-        alt="The ruined keep of Coity Castle under a cloudy sky" fetchpriority="high">
+      <img class="hero-backdrop" src="assets/video/ogmore-poster.webp" width="768" height="384"
+        alt="" fetchpriority="high">
+      <video class="hero-backdrop" id="hero-video" data-src="assets/video/ogmore-hero.mp4"
+        poster="assets/video/ogmore-poster.webp" loop muted playsinline preload="none" aria-hidden="true"></video>
       <div class="wrap hero-inner">
         <h1 id="site-title">Beyond<br>the Ruins</h1>
         <p id="hero-intro">Follow the 3D reconstruction of Britain’s ruined castles.</p>
         <a class="button" href="#explore">Explore the ruins <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="wrap hero-media-info">
+        <span>Ogmore Castle, c. 1280 · 3D reconstruction</span>
+        <button class="hero-video-control" type="button" aria-controls="hero-video" hidden>Play video</button>
       </div>
     </section>
 
@@ -66,6 +70,7 @@
         <div class="credits">
           <h3>Photo and reconstruction credits</h3>
           <ul id="photo-credits"></ul>
+          <p>The banner is an excerpt from the Ogmore reconstruction film <a href="https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/review/Into-the-Ward.mp4">Into the Ward</a>.</p>
           <p>The Ogmore scene uses Welsh Government and Natural Resources Wales terrain data and Cadw monument data under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>, <a href="https://polyhaven.com/license">Poly Haven materials (CC0)</a> and <a href="castles/ogmore/threejs/THREE-LICENSE.txt">Three.js (MIT)</a>.</p>
         </div>
       </div>

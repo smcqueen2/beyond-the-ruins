@@ -21,6 +21,7 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 | [index.html](index.html) and [ruin.html](ruin.html) | Homepage and shared ruin detail page |
 | [assets/ruins.js](assets/ruins.js) | Catalogue entries, areas, statuses and destinations |
 | [assets/photos/](assets/photos/) | Photographs used on the site |
+| [assets/video/](assets/video/) | Ogmore banner loop and matching still from [Into the Ward](castles/ogmore/review/Into-the-Ward.mp4) |
 | [castles/](castles/) | Per-castle evidence, reconstruction sources and viewers |
 | [Pages workflow](.github/workflows/pages.yml) | The files published to GitHub Pages |
 

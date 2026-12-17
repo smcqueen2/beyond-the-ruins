@@ -1,12 +1,6 @@
 const ccBySa20 = { label: "CC BY-SA 2.0", url: "https://creativecommons.org/licenses/by-sa/2.0/" };
 
 const catalogue = {
-  heroCredit: {
-    title: "Coity Castle keep",
-    author: "Martyn Winters",
-    source: "https://commons.wikimedia.org/wiki/File:Coity_Castle_keep.JPG",
-    license: { label: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
-  },
   ruins: [
     {
       id: "coity",
