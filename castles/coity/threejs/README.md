@@ -1,10 +1,13 @@
-# Coity Castle around 1500 · first reconstruction pass
+# Coity Castle around 1500 · second reconstruction pass
 
-[Open the viewer](Coity.html) · [Modelling brief](../README.md) · [Historical evidence and decisions](../evidence/README.md#first-3d-pass--2026-12-17)
+[Open the viewer](Coity.html) · [Modelling brief](../README.md) · [Measurements and modelling decisions](../evidence/README.md#second-3d-pass--2026-12-17)
 
-![The western outer ward and the raised eastern enclosure in the first reconstruction](review/Coity.webp)
+![The western outer ward and the raised eastern enclosure in the second reconstruction](review/Coity.webp)
 
-Open `Coity.html` directly from a local copy of the repository in a WebGL 2 browser. The model, terrain and materials are embedded. Drag to orbit and scroll or pinch to zoom. Pick one of five viewpoints to jump to a building or see both wards. **Play west approach** gives a 22-second view from outside the west gate to inside the inner ward. Press Escape or **Stop west approach** to inspect the current view. Clear **Show inferred roofs** to inspect the underlying massing.
+Open `Coity.html` directly from a local copy of the repository in a WebGL 2 browser. Drag to orbit and scroll or pinch to zoom. Choose **Keep undercroft** to inspect the reconstructed vault. **Play west approach** gives a 22-second view from outside the west gate to inside the inner ward. Press Escape or **Stop west approach** to inspect the current view.
+
+- **Highlight inferred details** marks the selected masonry, vault completions, roofs and crossings in ochre.
+- **Chapel roof** compares the earlier lower gable and the default later gable on the same c.1500 walls. **Show inferred roofs** toggles both profiles and the other roofs.
 
 ## What carries over from Ogmore
 
@@ -13,11 +16,12 @@ The scene follows Ogmore’s metric local grid, sampled LiDAR terrain, procedura
 | Source | What to edit |
 | --- | --- |
 | [Layout.json](src/Layout.json) | Curtain centrelines, footprints, working wall heights and approach |
-| [architecture.js](src/architecture.js) | Gate passages, feature groups identified by the evidence IDs, masonry and inferred roofs |
+| [architecture.js](src/architecture.js) | Ward walls and evidence-group assembly |
+| [surveyed-buildings.js](src/surveyed-buildings.js) | Keep and vaults, gate façades and passages, chapel east end |
 | [ground.js](src/ground.js) | Terrain interpolation and path colours |
 | [app.js](src/app.js) | Views, route playback, lighting and tree belts |
 
-The site stays **in progress**. The late medieval arrangement is the editorial target. A measured survey is still needed to refine the model’s registration, missing heights, roofs and threshold levels. Exterior envelopes are the focus of this pass.
+The site stays **in progress**. The second pass uses reproduced Royal Commission measured drawings and surviving fabric photographs. The lost upper fabric, roof profiles and medieval threshold levels remain provisional.
 
 ## Rebuild
 

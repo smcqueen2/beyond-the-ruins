@@ -6,22 +6,23 @@
     {"ward":"outer","line":[[-37.1,4.5],[-37.8,-9.2],[-2.2,-14.5],[-0.7,-16.6]],"height":4.2,"thickness":1.35},
     {"ward":"outer","line":[[5.1,-16.5],[20.5,-16.9],[22,-21.4]],"height":5.1,"thickness":1.3},
     {"ward":"inner","line":[[25.5,12.3],[35.2,7.1],[38.4,10.9],[54.2,5.8],[58.9,4.4]],"height":6.8,"thickness":1.65},
-    {"ward":"inner","line":[[62.9,0.0],[63.1,-6.3],[63.8,-12],[62.5,-16.7],[59.1,-22.4],[56.1,-26],[51.1,-30.1],[46.8,-32.2],[39.7,-32.3],[34.1,-31],[28.5,-28.2],[22.4,-22.8],[19.9,-16.9],[19.2,-8.4]],"height":7.0,"thickness":1.7},
-    {"ward":"inner","line":[[21.3,-2.9],[22.6,0.6]],"height":6.8,"thickness":1.65}
+    {"ward":"inner","line":[[62.9,0.0],[63.1,-6.3],[63.8,-12],[62.5,-16.7],[61.3,-19.5]],"height":7.0,"thickness":1.7},
+    {"ward":"inner","line":[[61.3,-19.5],[59.1,-22.4],[56.8,-25.2]],"height":2.2,"thickness":1.7,"battlements":false},
+    {"ward":"inner","line":[[56.8,-25.2],[56.1,-26],[51.1,-30.1],[46.8,-32.2],[39.7,-32.3],[34.1,-31],[28.5,-28.2],[22.4,-22.8],[19.9,-16.9],[19.2,-8.4]],"height":7.0,"thickness":1.7}
   ],
   "gates": {
-    "west": {"center":[-37.0,7.4],"outward":[-1,0.05],"width":6.1,"depth":4.0,"height":6.0,"opening":2.65,"spring":2.2,"rise":1.05},
-    "middle": {"center":[20.3,-5.6],"outward":[-0.94,0.35],"width":6.55,"depth":7.4,"height":8.4,"opening":2.65,"spring":2.25,"rise":1.35},
-    "northeast": {"center":[60.9,2.0],"outward":[0.83,0.55],"width":6.05,"depth":7.2,"height":10.4,"opening":1.82,"spring":2.1,"rise":0.72},
-    "south": {"center":[2.4,-16.3],"outward":[-0.06,-1],"width":6.0,"depth":7.0,"height":6.8,"opening":2.2,"spring":2.0,"rise":1.0}
+    "west": {"center":[-37.0,7.4],"outward":[-1,0.05],"flanks":[-3.65,3.75],"depth":5.3,"height":6.45,"opening":3.25,"spring":3.05,"rise":0.95,"roof":1.9},
+    "middle": {"center":[21.4,-0.7],"outward":[-0.92,0.39],"flanks":[-1.92,7.35],"depth":9.7,"height":5.85,"opening":2.8,"spring":2.35,"rise":0.88,"roof":2.25},
+    "northeast": {"center":[60.9,2.0],"outward":[0.83,0.55],"flanks":[-3.03,3.12],"depth":7.15,"height":10.4,"opening":1.82,"spring":2.38,"rise":0.76},
+    "south": {"center":[2.4,-16.3],"outward":[-0.06,-1],"flanks":[-3.62,5.93],"depth":6.9,"height":7.55,"opening":1.62,"spring":2.18,"rise":0.79,"roof":2.1}
   },
   "buildings": {
-    "keep": {"center":[26.7,5.6],"size":[11.8,12.2],"angle":-39,"height":14.2,"roof":3.15},
-    "annexe": {"center":[33.7,11.55],"size":[7.4,6.05],"angle":-39,"height":11.45,"roof":2.7},
-    "hall": {"center":[41.3,-28.2],"size":[10.0,8.9],"angle":-3,"height":8.4,"roof":3.5},
-    "kitchen": {"center":[31.3,-25.0],"size":[9.8,7.7],"angle":-7,"height":7.7,"roof":3.2},
-    "chapel": {"center":[53.4,-18.2],"size":[10.4,7.3],"angle":-36,"height":8.0,"roof":3.15},
-    "passage": {"center":[42.4,-22.2],"size":[14.2,3.5],"angle":6,"height":4.0,"roof":1.0},
+    "keep": {"center":[26.7,5.6],"size":[12.35,10.5],"angle":51,"height":11.65,"roof":3.55,"wall":1.94,"chamber":[8.45,6.85],"vaults":[[0.02,3.12],[3.35,6.97]]},
+    "annexe": {"center":[33.4,11.2],"size":[5.2,7.45],"angle":51,"height":10.0,"roof":2.85,"wall":1.25},
+    "hall": {"center":[41.8,-27.9],"size":[10.7,8.4],"angle":-5,"height":8.4,"roof":3.55},
+    "kitchen": {"center":[31.3,-25.0],"size":[9.8,7.7],"angle":-7,"height":7.7,"roof":2.65},
+    "chapel": {"center":[54.6,-18.6],"size":[11.65,7.2],"angle":-39,"height":8.0,"roof":3.55,"earlyRoof":2.45},
+    "passage": {"center":[42.4,-22.2],"size":[14.2,3.5],"angle":6,"height":4.0,"roof":0.92},
     "barn": {"center":[-17.7,-8.3],"size":[31.5,10.7],"angle":-7,"height":4.4,"roof":4.2},
     "porch": {"center":[-16.9,-1.7],"size":[5.6,5.2],"angle":83,"height":3.9,"roof":2.7},
     "northTower": {"center":[12.1,24.6],"size":[5.3,4.7],"angle":-9,"height":6.6},
@@ -30,6 +31,6 @@
   },
   "garderobe": {"center":[48.0,-34.4],"radius":[2.7,3.4],"height":10.7,"angle":27},
   "well":[28.3,-10.9],
-  "approach":[[-61,10.4],[-45,7.8],[-37,7.4],[-29,7.0],[-20,4.6],[3,0.2],[15.6,-3.85],[20.3,-5.6],[24.9,-7.3],[35.1,-12.1],[38.0,-15.5]],
+  "approach":[[-61,10.4],[-45,7.8],[-37,7.4],[-29,7.0],[-20,4.6],[3,3.2],[15.8,1.67],[21.4,-0.7],[27.0,-3.07],[35.1,-9.6],[38.0,-14.5]],
   "paths":[[[3,0.2],[3.0,-8.2],[2.4,-16.3],[1.9,-25.2]],[[35.1,-12.1],[44.4,-11.3],[52.6,-3.5],[60.9,2],[69.8,7.8]]]
 }

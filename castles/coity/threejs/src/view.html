@@ -47,6 +47,8 @@
     details { max-width: 33rem; }
     details[open] { flex-basis: 100%; }
     .support details p { margin-block: .5rem; line-height: 1.5; }
+    #confidence-key { flex-basis: 100%; color: var(--muted); }
+    .swatch { display: inline-block; width: .8em; height: .8em; margin-right: .33em; border-radius: .15em; background: #d39050; }
     @media (max-width: 700px) {
       main { width: calc(100% - 1.15rem); padding-top: .9rem; }
       canvas { height: clamp(20rem, 57vh, 36rem); }
@@ -61,7 +63,7 @@
         <a class="back" href="../../../ruin.html?castle=coity">← Beyond the Ruins</a>
         <h1>Coity Castle</h1>
       </div>
-      <p class="period">Around 1500 · First reconstruction pass</p>
+      <p class="period">Around 1500 · Second reconstruction pass</p>
     </header>
     <section class="viewer" aria-label="Interactive castle reconstruction">
       <div class="stage">
@@ -76,12 +78,23 @@
             <option value="overview">Both wards</option>
             <option value="west">West gate</option>
             <option value="middle">Middle gate and keep</option>
+            <option value="keep">Keep and annexe</option>
+            <option value="vault">Keep undercroft</option>
             <option value="inner">Inner ward</option>
             <option value="northeast">North-east gate</option>
+            <option value="south">South gate</option>
+            <option value="chapel">Chapel gable</option>
           </select>
         </label>
         <button id="tour" type="button">Play west approach</button>
         <label class="roofs"><input id="roofs" type="checkbox" checked>Show inferred roofs</label>
+        <label class="label">Chapel roof
+          <select id="chapel-roof">
+            <option value="later">Later gable</option>
+            <option value="earlier">Earlier gable</option>
+          </select>
+        </label>
+        <label class="roofs"><input id="highlight" type="checkbox">Highlight inferred details</label>
         <p class="controls-hint">Drag to orbit · Scroll or pinch to zoom</p>
       </fieldset>
     </section>
@@ -89,9 +102,10 @@
       <p id="view-note" aria-live="polite"></p>
       <details>
         <summary>What the model shows</summary>
-        <p>Cadw’s ground plan and the surviving earthworks guide the footprints. The upper walls, parapets, roofs and bridge fittings are working interpretations. The terrain uses modern Welsh Government LiDAR, including the surviving ditch.</p>
+        <p>Published Royal Commission plans and sections guide the keep, gatehouses and chapel. Surviving openings and masonry constrain parts of the model. Lost upper masonry, vault completions, roofs and crossings are interpretations. The terrain uses modern Welsh Government LiDAR.</p>
         <p><a href="../../../ruin.html?castle=coity#historical-confidence">Read the historical confidence notes</a></p>
       </details>
+      <p id="confidence-key" hidden><span class="swatch" aria-hidden="true"></span>Ochre marks inferred details in the refined buildings. Other parts of the scene also contain working interpretations.</p>
     </div>
   </main>
   <!-- THREE-LICENSE -->

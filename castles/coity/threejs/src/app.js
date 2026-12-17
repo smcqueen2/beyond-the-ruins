@@ -7,15 +7,22 @@ import { groundHeight, landscape } from "./ground.js";
 const views = {
   overview: { eye: [-46, -68, 53], target: [10, -5, 4], note: "The broad outer ward leads to the smaller, raised inner ward." },
   west: { eye: [-54, 6.4, 3.5], target: [-31, 6.2, 4.7], ground: true, note: "The late medieval west gate opens into the outer ward." },
-  middle: { eye: [1.3, -3.7, 5.0], target: [25.8, -.9, 8.1], ground: true, note: "The middle gate meets the keep at an angle and links the two wards." },
+  middle: { eye: [1.9, 1.2, 4.6], target: [24.4, 2.0, 7.85], ground: true, note: "The measured passage runs north of the guardroom and meets the keep at an angle. The upper gatehouse is inferred." },
+  keep: { eye: [4.9, 21.0, 13.1], target: [29.5, 6.3, 8.0], note: "The measured keep has thick battered walls and a projecting annexe. Its lost pre-Tudor skyline remains an interpretation." },
+  vault: { eye: [26.87, 2.63, 1.60], target: [27.32, 7.16, 1.22], vault: true, note: "Two octagonal piers and surviving rib springers constrain the stacked vaults. The completed ribs and infill are inferred." },
   inner: { eye: [36.4, 1.1, 19.3], target: [42, -25, 6.2], note: "The hall, kitchen, chapel and garderobe occupy the south side of the inner ward." },
-  northeast: { eye: [82, 17, 15.6], target: [57, -2.5, 6.3], note: "The north-east gate faces St Mary’s Church. The viewer shows an interpreted timber crossing." },
+  northeast: { eye: [80, 15.5, 9.8], target: [61, 1.8, 8.0], note: "The two-centred arch, square recess, paired lights and corbels follow the surviving north-east gate. The crown and crossing are inferred." },
+  south: { eye: [12.5, -42.2, 10.6], target: [6.5, -15.8, 6.6], note: "The south gate passage is off centre in the former tower. The illustrated upper chamber and roof follow a published reconstruction." },
+  chapel: { eye: [73.0, -31.0, 14.3], target: [56.1, -20.9, 8.30], note: "Two gable lines survive at the chapel’s east end. Compare the earlier and later lines with the chapel roof selector." },
 };
 
 const canvas = document.querySelector("canvas");
 const status = document.querySelector("#status");
 const picker = document.querySelector("#view");
 const roofs = document.querySelector("#roofs");
+const highlight = document.querySelector("#highlight");
+const chapelRoof = document.querySelector("#chapel-roof");
+const confidenceKey = document.querySelector("#confidence-key");
 const tour = document.querySelector("#tour");
 const note = document.querySelector("#view-note");
 
@@ -65,8 +72,13 @@ async function start() {
   scene.add(sun, sun.target);
 
   const material = (colour, extra = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: .90, ...extra });
+  const stone = material(0xd2ccbf, { map: maps.stone, normalMap: maps.stoneNormal, normalScale: new THREE.Vector2(.65,.65) });
+  const vault = stone.clone();
+  vault.setValues({ side: THREE.DoubleSide, color: 0xbdb29e });
   const layers = castle({
-    stone: material(0xd2ccbf, { map: maps.stone, normalMap: maps.stoneNormal, normalScale: new THREE.Vector2(.65,.65) }),
+    stone,
+    vault,
+    dressed: material(0x8c8474, { normalMap: maps.stoneNormal, normalScale: new THREE.Vector2(.22,.22) }),
     trim: material(0xd2c3aa, { map: maps.stone }),
     slate: material(0x929590, { map: maps.slate }),
     ridge: material(0x746758),
@@ -74,6 +86,12 @@ async function start() {
     recess: material(0x211d18),
   });
   scene.add(landscape(maps.grass), ...layers.values());
+  const [keepE, keepN] = plan.buildings.keep.center;
+  const keepFloor = groundHeight(keepE, keepN) - .28;
+  const vaultLight = new THREE.PointLight(0xffecd6, 13, 7.8);
+  vaultLight.position.copy(vector([keepE + 1.8, keepN - 2, keepFloor + 1.88]));
+  vaultLight.visible = false;
+  scene.add(vaultLight);
   frameTrees(scene);
 
   const camera = new THREE.PerspectiveCamera(45, 1, .12, 1200);
@@ -112,9 +130,14 @@ async function start() {
     const view = views[id];
     picker.value = id;
     note.textContent = view.note;
+    vaultLight.visible = Boolean(view.vault);
     camera.position.copy(vector(view.eye));
     if (view.ground) camera.position.y += groundHeight(view.eye[0], view.eye[1]);
     controls.target.copy(vector(view.target));
+    if (view.vault) {
+      camera.position.y += keepFloor;
+      controls.target.y += keepFloor;
+    }
     // Back the overview away a little so the whole enclosure fits on a narrow screen.
     if (id === "overview" && camera.aspect < 1.58) {
       camera.position.sub(controls.target).multiplyScalar(1.58 / camera.aspect).add(controls.target);
@@ -147,6 +170,7 @@ async function start() {
     }
     running = true;
     controls.enabled = false;
+    vaultLight.visible = false;
     picker.value = "";
     tour.textContent = "Stop west approach";
     note.textContent = "Enter from the west, cross the outer ward and pass through the middle gate.";
@@ -180,18 +204,43 @@ async function start() {
   window.addEventListener("hashchange", () => select(viewFromHash(), false));
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  roofs.addEventListener("change", () => {
-    for (const id of ["C03", "C07", "C08-roof"]) layers.get(id).visible = roofs.checked;
+  const originalMaterials = new Map();
+  const highlightedMaterials = new Map();
+  for (const layer of layers.values()) {
+    if (!layer.userData.inferred) continue;
+    for (const mesh of layer.children) {
+      const original = mesh.material;
+      originalMaterials.set(mesh, original);
+      if (!highlightedMaterials.has(original)) {
+        const marked = original.clone();
+        marked.color.set(0xd39050);
+        marked.emissive.set(0x562704);
+        marked.emissiveIntensity = .35;
+        highlightedMaterials.set(original, marked);
+      }
+    }
+  }
+  function updateEvidence() {
+    for (const layer of layers.values()) {
+      const { roof, variant } = layer.userData;
+      if (roof) layer.visible = roofs.checked && (!variant || variant === chapelRoof.value);
+    }
+    for (const [mesh, original] of originalMaterials) {
+      mesh.material = highlight.checked ? highlightedMaterials.get(original) : original;
+    }
+    chapelRoof.disabled = !roofs.checked;
+    confidenceKey.hidden = !highlight.checked;
     renderer.shadowMap.needsUpdate = true;
     render();
-  });
+  }
+  for (const control of [roofs, chapelRoof, highlight]) control.addEventListener("change", updateEvidence);
   tour.addEventListener("click", playTour);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && running) playTour();
   });
 
   resize();
-  renderer.shadowMap.needsUpdate = true;
+  updateEvidence();
   select(viewFromHash(), false);
   document.querySelector("fieldset").disabled = false;
   status.hidden = true;

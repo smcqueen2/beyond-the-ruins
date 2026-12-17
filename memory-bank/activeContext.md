@@ -2,7 +2,7 @@
 
 ## Coity Castle · 2026-12-17
 
-The c.1500 exterior first pass is in `castles/coity/threejs/Coity.html` and linked as a preview from Coity’s ruin page. The working plan uses Cadw’s published ground plan and visually checked LiDAR wall traces. The major unresolved inputs are the registered RCAHMW measured plans, elevations, threshold levels and phasing of the later domestic alterations. See `castles/coity/evidence/README.md`.
+The c.1500 second pass is in `castles/coity/threejs/Coity.html`. It uses reproduced RCAHMW survey drawings and photographs of surviving fabric to refine the keep and vaults, the four gatehouses and the chapel. The viewer can highlight inferred geometry and compare the chapel roofs. Original survey controls, medieval threshold levels and phasing of lost upper fabric remain open. See `castles/coity/evidence/README.md`.
 
 ## Newcastle Castle · 2026-12-17
 

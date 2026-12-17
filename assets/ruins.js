@@ -24,6 +24,10 @@ const coityPlan = {
   label: "Cadw · Coity Castle ground plan at People’s Collection Wales",
   url: "https://www.peoplescollection.wales/items/575074",
 };
+const coitySurvey = {
+  label: "Royal Commission · Coity plans and sections reproduced by Medieval Heritage",
+  url: "https://medievalheritage.eu/en/main-page/heritage/wales/coity-castle/",
+};
 const newcastleCadw = { label: "Cadw · Newcastle Castle", url: "https://cadw.gov.wales/visit/places-to-visit/newcastle-castle" };
 const newcastleSchedule = {
   label: "Cadw · Newcastle Castle scheduled monument record (GM063)",
@@ -89,10 +93,16 @@ const catalogue = {
           sources: [coityPlan, coityListing],
         },
         {
-          feature: "Upper walls, roofs and crossings around 1500",
+          feature: "Keep vault supports and gatehouse openings",
+          level: "documented",
+          basis: "The measured drawings record two stacked octagonal piers and surviving vault springing in the keep. They locate the middle gate passage beside its guardroom and record the surviving north-east gate openings, dressings and corbels.",
+          sources: [coitySurvey, coityListing],
+        },
+        {
+          feature: "Lost vaults, upper walls, roofs and crossings around 1500",
           level: "inferred",
-          basis: "Surviving masonry and gable scars guide the volumes. The model estimates the lost storey heights, roof pitches, parapets and bridge fittings. The viewer can hide the inferred roofs.",
-          sources: [coityListing],
+          basis: "The model completes the keep vaults and estimates the lost storey heights, roof pitches, parapets and bridge fittings. The later chapel gable is the default. The viewer can highlight inferred details, hide the roofs or compare the earlier chapel roof profile.",
+          sources: [coitySurvey, coityListing],
         },
         {
           feature: "Approach surfaces and trees",

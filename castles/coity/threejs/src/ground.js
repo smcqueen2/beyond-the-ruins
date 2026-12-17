@@ -56,11 +56,21 @@ export function landscape(map) {
   const verge = new THREE.Color(0x82956e);
   const track = new THREE.Color(0xcdb998);
   const shade = new THREE.Color();
+  const { center: [keepE, keepN], size: [keepWidth, keepDepth], angle } = plan.buildings.keep;
+  const turn = THREE.MathUtils.degToRad(angle);
+  const eastAxis = Math.cos(turn);
+  const northAxis = Math.sin(turn);
+  const undercroftGround = groundHeight(keepE, keepN) - .66;
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < columns; i++) {
       const x = east[i];
       const y = north[j];
-      positions.push(x, sample(i, j), -y);
+      const u = (x - keepE) * eastAxis + (y - keepN) * northAxis;
+      const v = (x - keepE) * northAxis - (y - keepN) * eastAxis;
+      // Keep the modern surface below the stone floor inside the modelled undercroft.
+      const interior = Math.abs(u) < keepWidth / 2 - .38 && Math.abs(v) < keepDepth / 2 - .38;
+      const height = sample(i, j);
+      positions.push(x, interior ? Math.min(height, undercroftGround) : height, -y);
       uv.push(x / 5, y / 5);
       const change = .50 + .18 * Math.sin(.19 * x - .08 * y) + .24 * Math.sin(.04 * x + .086 * y);
       shade.copy(pasture).lerp(verge, change);

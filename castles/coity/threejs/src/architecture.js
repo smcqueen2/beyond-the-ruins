@@ -2,62 +2,12 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import plan from "./Layout.json";
 import { groundHeight } from "./ground.js";
+import { archProfile, archRing, block, crenellate, drum, groupAt, roof, section } from "./masonry.js";
+import { chapelMasonry, keepMasonry, gateMasonry } from "./surveyed-buildings.js";
 
 const radians = THREE.MathUtils.degToRad;
-const point = (x, y) => new THREE.Vector2(x, y);
 
-function groupAt([e, n], height, yaw = 0) {
-  const group = new THREE.Group();
-  group.position.set(e, height, -n);
-  group.rotation.y = yaw;
-  return group;
-}
-
-function metreUV(geometry, dimensions) {
-  const uv = geometry.attributes.uv;
-  dimensions.forEach(([u, v], face) => {
-    for (let i = face * 4; i < face * 4 + 4; i++) uv.setXY(i, uv.getX(i) * u, uv.getY(i) * v);
-  });
-}
-
-function block(group, material, w, h, d, x, y, z, yaw = 0) {
-  const geometry = new THREE.BoxGeometry(w, h, d);
-  metreUV(geometry, [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]]);
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x, y, z);
-  mesh.rotation.y = yaw;
-  group.add(mesh);
-}
-
-function section(group, material, outline, depth, x = 0, y = 0, z = 0, yaw = 0) {
-  const shape = new THREE.Shape(outline.map(([u, v]) => point(u, v)));
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x, y, z);
-  mesh.rotation.y = yaw;
-  group.add(mesh);
-}
-
-function drum(group, material, r, height, x, y, z, scale = 1, sides = 24) {
-  const geometry = new THREE.CylinderGeometry(r, r, height, sides, 1);
-  const uv = geometry.attributes.uv;
-  const sideVertices = (sides + 1) * 2;
-  for (let i = 0; i < sideVertices; i++) uv.setXY(i, uv.getX(i) * r * Math.PI * 2, uv.getY(i) * height);
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x, y, z);
-  mesh.scale.z = scale;
-  group.add(mesh);
-}
-
-function crenellate(group, material, start, end, height, z, depth) {
-  const count = Math.max(1, Math.round((end - start) / 1.45));
-  const spacing = (end - start) / count;
-  for (let i = 0; i < count; i++) {
-    block(group, material, spacing * .64, .63, depth, start + (i + .5) * spacing, height + .31, z);
-  }
-}
-
-function curtain(group, line, height, thickness, m) {
+function curtain(group, { line, height, thickness, battlements = true }, m) {
   for (let i = 1; i < line.length; i++) {
     const [a, b] = line[i - 1];
     const [c, d] = line[i];
@@ -79,36 +29,12 @@ function curtain(group, line, height, thickness, m) {
       const top1 = ground(t1) + height;
       section(frame, m.stone, [[from-.09, base], [to+.09, base], [to+.09, top1], [from-.09, top0]],
         thickness, 0, 0, -thickness / 2);
-      const merlons = Math.max(1, Math.round((to - from) / 1.45));
+      const merlons = battlements ? Math.max(1, Math.round((to - from) / 1.45)) : 0;
       for (let k = 0; k < merlons; k++) {
         const t = (k + .5) / merlons;
         const top = THREE.MathUtils.lerp(top0, top1, t);
         block(frame, m.trim, (to - from) / merlons * .64, .72, thickness * .64, from + (to-from)*t, top + .31, 0);
       }
-    }
-  }
-}
-
-function archProfile(width, spring, rise, pointed) {
-  return Array.from({ length: 13 }, (_, i) => {
-    const x = i / 6 - 1;
-    const curvature = pointed ? 1 - Math.abs(x) : 1 - x * x;
-    return [x * width / 2, spring + rise * Math.sqrt(curvature)];
-  });
-}
-
-function archRing(group, m, width, spring, rise, face, pointed) {
-  const inside = archProfile(width, spring, rise, pointed);
-  const outside = archProfile(width + .52, spring, rise + .26, pointed);
-  for (let i = 1; i < inside.length; i++) {
-    section(group, i % 3 === 0 ? m.stone : m.trim, [inside[i - 1], inside[i], outside[i], outside[i - 1]],
-      .14, 0, 0, face - .07);
-  }
-  for (const sign of [-1, 1]) {
-    const count = Math.max(1, Math.ceil(spring / .47));
-    for (let i = 0; i < count; i++) {
-      block(group, i % 3 === 1 ? m.stone : m.trim, .27, spring / count - .025, .15,
-        sign * (width / 2 + .135), spring / count * (i + .5), face);
     }
   }
 }
@@ -134,55 +60,6 @@ function windowOn(group, m, x, y, face, width, height, options = {}) {
   }
   block(frame, m.trim, width + .33, .20, .24, 0, -.07, .085);
   if (mullion) block(frame, m.trim, .12, spring, .16, 0, spring / 2, .07);
-}
-
-function gate(gate, group, m, key) {
-  const { center, outward: [e, n], width, depth, height, opening, spring, rise } = gate;
-  const floor = groundHeight(...center) - .12;
-  const frame = groupAt(center, floor, Math.atan2(e, -n));
-  const pointed = key === "middle";
-  group.add(frame);
-  const notch = archProfile(opening, spring, rise, pointed).reverse();
-  section(frame, m.stone, [
-    [-width/2,-1.15], [-width/2,height], [width/2,height], [width/2,-1.15],
-    [opening/2,-1.15], ...notch, [-opening/2,-1.15],
-  ], depth, 0, 0, -depth / 2);
-  for (const side of [-1,1]) {
-    const face = side * depth / 2;
-    archRing(frame, m, opening, spring, rise, face, pointed);
-    const front = new THREE.Group();
-    front.rotation.y = side === 1 ? 0 : Math.PI;
-    frame.add(front);
-    windowOn(front, m, 0, spring + rise + .85, depth / 2, key === "northeast" ? 1.06 : .45, 1.18,
-      { pointed: key !== "northeast", mullion: key === "northeast" });
-    if (height > 8) windowOn(front, m, 0, height - 2.9, depth / 2, 1.2, 1.45, { mullion: true });
-    block(frame, m.trim, width + .18, .25, .35, 0, height - .35, face);
-    crenellate(frame, m.stone, -width/2, width/2, height, face - side*.18, .65);
-  }
-  for (const side of [-1, 1]) {
-    for (let i = -1; i <= 1; i++) {
-      block(frame, m.stone, .65, .63, .76, side * (width/2-.25), height + .30, i * depth / 3);
-    }
-    block(frame, m.trim, .38, .22, depth + .10, side * width/2, height - .35, 0);
-  }
-  return floor;
-}
-
-function roof(frame, m, w, d, level, rise, gable = true) {
-  const eaves = .24;
-  const slope = Math.hypot(d / 2 + eaves, rise);
-  const pitch = Math.atan2(rise, d / 2 + eaves);
-  for (const side of [-1, 1]) {
-    const geometry = new THREE.BoxGeometry(w + eaves * 2, .15, slope);
-    metreUV(geometry, [[slope,.15],[slope,.15],[w,slope],[w,slope],[w,.15],[w,.15]]);
-    const mesh = new THREE.Mesh(geometry, m.slate);
-    mesh.rotation.x = side * pitch;
-    mesh.position.set(0, level + rise/2, side * (d/2 + eaves)/2);
-    frame.add(mesh);
-    if (gable) section(frame, m.stone, [[-d/2,0],[d/2,0],[0,rise-.04]], .24,
-      side * w/2 - .12, level, 0, Math.PI / 2);
-  }
-  block(frame, m.ridge, w + eaves * 2, .15, .19, 0, level + rise, 0);
 }
 
 function building(group, roofs, m, name, options = {}) {
@@ -219,8 +96,11 @@ function building(group, roofs, m, name, options = {}) {
     const inset = parapet ? 1.35 : 0;
     roof(roofFrame, m, w - inset, d - inset, height - (parapet ? .62 : 0), rise);
     if (stack) {
-      block(roofFrame, m.stone, 1.30, rise + 1.25, 1.1, w * .39, height + (rise+1.25)/2, .45);
-      block(roofFrame, m.trim, 1.54, .28, 1.28, w * .39, height + rise + 1.25, .45);
+      const chimneyTop = height + rise + .66;
+      const chimneyBase = height - .10;
+      block(roofFrame, m.stone, 1.24, chimneyTop - chimneyBase, 1.05,
+        w * .47, (chimneyTop + chimneyBase) / 2, .58);
+      block(roofFrame, m.trim, 1.43, .25, 1.24, w * .47, chimneyTop, .58);
     }
   }
   return frame;
@@ -270,6 +150,7 @@ function batch(group) {
   });
   const result = new THREE.Group();
   result.name = group.name;
+  result.userData = group.userData;
   for (const [material, geometries] of byMaterial) {
     const mesh = new THREE.Mesh(mergeGeometries(geometries), material);
     mesh.castShadow = true;
@@ -282,34 +163,32 @@ function batch(group) {
 
 export function castle(m) {
   const layers = new Map();
-  const feature = (id, name) => {
+  const feature = (id, name, display = {}) => {
     const group = new THREE.Group();
     group.name = id + " · " + name;
+    group.userData = display;
     layers.set(id, group);
     return group;
   };
 
   const walls = feature("C01", "Inner and outer curtains");
-  for (const { line, height, thickness } of plan.curtains) curtain(walls, line, height, thickness, m);
-  const keep = feature("C02", "Keep and annexe");
-  const keepRoofs = feature("C03", "Keep and annexe roofs");
-  building(keep, keepRoofs, m, "keep", {
-    parapet: true, windows: [
-      [-2, 7.7, 1, .58, 1.18], [1.85, 7.7, 1, .65, 1.18], [0, 10.9, 1, 1.12, 1.52, { mullion: true }],
-      [-1.9, 10.75, -1, .70, 1.52], [1.9, 10.75, -1, .7, 1.52], [.7, 5.1, 1, .42, .90, { side: 3 }],
-    ],
-  });
-  building(keep, keepRoofs, m, "annexe", {
-    windows: [[-1.75, 6.5, 1, .56, 1.4], [1.75, 6.5, 1, .56, 1.4], [0, 8.9, 1, .86, 1.40, { side: 1 }]],
-  });
+  for (const curtainSegment of plan.curtains) curtain(walls, curtainSegment, m);
+  const inferred = { inferred: true };
+  const roofLayer = { inferred: true, roof: true };
+  keepMasonry(feature("C02", "Keep plan, openings and vault supports"),
+    feature("C02-rebuilt", "Reconstructed keep and annexe masonry", inferred),
+    feature("C03", "Keep and annexe roofs", roofLayer), m);
 
-  gate(plan.gates.middle, feature("C04", "Middle gate"), m, "middle");
-  const northeast = feature("C05", "North-east gate and crossing");
-  const northFloor = gate(plan.gates.northeast, northeast, m, "northeast");
-  bridge(northeast, m, "northeast", northFloor, 7.6, true);
+  gateMasonry(feature("C04", "Middle gate and guardroom"),
+    feature("C04-rebuilt", "Middle gate lost upper fabric and vault", inferred),
+    feature("C04-roof", "Middle gate roof", roofLayer), m, "middle");
+  const northFloor = gateMasonry(feature("C05", "North-east gate masonry and entrance"),
+    feature("C05-rebuilt", "North-east gate parapet and completed dressings", inferred),
+    null, m, "northeast");
+  bridge(feature("C05-crossing", "Interpreted north-east timber crossing", inferred), m, "northeast", northFloor, 7.65, true);
 
   const range = feature("C06", "Hall, services, chapel and garderobe");
-  const rangeRoofs = feature("C07", "Hall, service and chapel rooflines");
+  const rangeRoofs = feature("C07", "Hall and service rooflines", roofLayer);
   building(range, rangeRoofs, m, "hall", { stack: true, windows: [
     [-2.65, 4.8, 1, .74, 1.82], [0, 4.8, 1, .98, 1.82, { mullion: true }], [2.65, 4.8, 1, .74, 1.82],
     [-2.55, 4.85, -1, .85, 1.85], [0, 4.85, -1, 1.1, 1.85, { mullion: true }],
@@ -318,9 +197,14 @@ export function castle(m) {
     [-2.6, 4.65, -1, .72, 1.22, { pointed: false }], [0, 4.65, -1, .72, 1.22],
   ] });
   building(range, rangeRoofs, m, "passage");
-  building(range, rangeRoofs, m, "chapel", { windows: [
-    [0, 4.1, 1, 1.26, 2.7, { side: 1, mullion: true }], [-2.2, 4.45, 1, .72, 1.9], [2.2, 4.45, 1, .72, 1.9],
-  ] });
+  chapelMasonry(range, feature("C06-chapel-dressing", "Completion of the chapel east window", inferred), m);
+  const chapel = plan.buildings.chapel;
+  const [chapelW, chapelD] = chapel.size;
+  for (const [variant, rise] of [["later", chapel.roof], ["earlier", chapel.earlyRoof]]) {
+    const frame = groupAt(chapel.center, groundHeight(...chapel.center) - .10, radians(chapel.angle));
+    feature("C07-chapel-" + variant, "Chapel roof after the " + variant + " gable", { ...roofLayer, variant }).add(frame);
+    roof(frame, m, chapelW, chapelD, chapel.height, rise);
+  }
 
   const { center, radius: [r, oval], height, angle } = plan.garderobe;
   const tower = groupAt(center, groundHeight(...center) - .3, radians(angle));
@@ -333,11 +217,16 @@ export function castle(m) {
   }
   windowOn(tower, m, 0, height-3, oval, .42, .93);
 
-  const outer = feature("C08", "Outer gates, towers and barn");
-  const barnRoof = feature("C08-roof", "Barn and porch roofs");
-  gate(plan.gates.west, outer, m, "west");
-  const southFloor = gate(plan.gates.south, outer, m, "south");
-  bridge(outer, m, "south", southFloor, 12.3, false);
+  const outer = feature("C08", "Outer towers and barn");
+  const barnRoof = feature("C08-roof", "Barn and porch roofs", roofLayer);
+  const west = feature("C08-west", "West gate arch and foundations");
+  const south = feature("C08-south", "South gate foundations");
+  gateMasonry(west, feature("C08-west-rebuilt", "West gate upper chamber and exterior arch", inferred),
+    feature("C08-west-roof", "West gate roof", roofLayer), m, "west");
+  const southFloor = gateMasonry(south, feature("C08-south-rebuilt", "South gate reconstructed upper chamber", inferred),
+    feature("C08-south-roof", "South gate roof", roofLayer), m, "south");
+  bridge(feature("C08-south-crossing", "Interpretation of the south bridge profile", inferred),
+    m, "south", southFloor, 12.3, false);
   building(outer, barnRoof, m, "northTower", { parapet: true });
   building(outer, barnRoof, m, "postern", { parapet: true });
   const barn = building(outer, barnRoof, m, "barn");
