@@ -32,6 +32,17 @@ const bridgeView=views.length
 views.push(['Drawbridge',[-5.27,-22.55,11.92],[-7.95,-11.4,10.18],49])
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
+// The checked offline model keeps its original data-URL loader. Online,
+// hand out the texture objects immediately and wait for pixels before drawing.
+function loadMaterials(loaded){
+ const loader=new T.TextureLoader()
+ const images=Object.entries(ASSETS).filter(([key])=>key!=='land')
+ return Promise.all(images.map(([key,url])=>new Promise((resolve,reject)=>{
+  const t=tex[key]=loader.load(url,texture=>{loaded(texture);resolve()},undefined,reject)
+  if(!key.endsWith('nor_gl'))t.colorSpace=T.SRGBColorSpace
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4
+ })))
+}
 async function start(){
  let renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true})
  document.body.prepend(renderer.domElement)
@@ -41,7 +52,21 @@ async function start(){
  let camera=new T.PerspectiveCamera(40,1,...rig.clips)
  let control=new OrbitControls(camera,renderer.domElement)
  control.minDistance=2;control.maxDistance=152;control.maxPolarAngle=pi*.584;control.zoomSpeed=.8
- await Promise.all([load(),loadBake()])
+ const online=!ASSETS.banks.startsWith('data:')
+ const progress=$('#loading progress')
+ function loaded(texture){
+  if(!online)return
+  renderer.initTexture(texture)
+  if(progress.hasAttribute('value'))progress.value++
+ }
+ const bake=await loadBake(loaded)
+ if(online){
+  progress.max=Object.keys(ASSETS).length-1+(bake?(bake.extra?2:4):0)
+  progress.value=0
+ }
+ const materials=online?loadMaterials(loaded).catch(error=>({error})):await load()
+ performance.mark('ogmore-layout')
+
  $('#phase').textContent='Building the walls, courtyard and riverbanks'
  const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  await paint()
@@ -54,10 +79,18 @@ async function start(){
  Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-53,top:53,near:10,far:186})
  sun.shadow.radius=1.65;sun.shadow.mapSize.set(rig.shadowSize,rig.shadowSize);sun.shadow.bias=-.00014;sun.shadow.normalBias=.041
  scene.add(light,sun)
- castle({turning:true,entry:lodging});let water=landscape(dir);flush()
+ castle({turning:true,entry:lodging})
+ performance.mark('ogmore-landscape')
+ await paint()
+ let water=landscape(dir);flush()
  lodging.levelEntrance(scene)
  const turnBridge=drawbridge(scene)
- finishes(scene,sky);surfaces(scene,tex);clusterFacing(scene);install(scene)
+ performance.mark('ogmore-finishes')
+ $('#phase').textContent='Adding stonework and preparing the light maps'
+ await paint()
+ finishes(scene,sky);surfaces(scene,tex);clusterFacing(scene)
+ performance.mark('ogmore-geometry-ready')
+ install(scene)
  const moveProbe=probeBall(scene)
  let mode=0,session
  function lightAt(next){
@@ -86,6 +119,32 @@ async function start(){
   renderer.shadowMap.needsUpdate=true
   request()
  })
+ // Compile against the same linear render target used by the scene pass.
+ // This queues the shaders together while images are still arriving.
+ const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType})
+ renderer.setRenderTarget(target)
+ const compiled=renderer.compileAsync(scene,camera)
+ renderer.setRenderTarget(null)
+ target.dispose()
+ performance.mark('ogmore-shaders-queued')
+ const [result]=await Promise.all([materials,bake?.ready,compiled])
+ if(result?.error)throw Error('A material could not be downloaded')
+ progress.removeAttribute('value')
+ performance.mark('ogmore-textures-ready')
+ if(bake?.extra&&!fallback()){
+  const advanced=$('.advanced')
+  const more=async()=>{
+   if(!advanced.open)return
+   advanced.removeEventListener('toggle',more)
+   const label=$('#light span'),before=label.textContent
+   $('#light').disabled=$('#studio').disabled=true
+   label.textContent='Loading lighting…'
+   try{await bake.extra();label.textContent=before}
+   catch{label.textContent='Extra lighting unavailable';return}
+   $('#light').disabled=$('#studio').disabled=false
+  }
+  advanced.addEventListener('toggle',more)
+ }
  const southView=studies.slice(13).some(v=>'#'+v[4]===location.hash)
  const initial=Number(new URLSearchParams(location.search).get('light')??(southView?2:0))
  lightAt([0,1,2,3].includes(initial)?initial:0);pose(0)
@@ -273,6 +332,7 @@ async function start(){
  if(location.hash==='#ruins')era.show()
  $('#phase').textContent='Lighting the castle and preparing your first view'
  await paint()
+ performance.mark('ogmore-first-draw')
  const readyAt=performance.now()
  draw()
  session=window.phase1=studio({renderer,camera,control,lightAt,render,water,scene,readyAt,pose,close:()=>{pose(elapsed);lightAt(0);select(current);resume()}})
@@ -339,6 +399,7 @@ async function start(){
  if(location.hash==='#gate')session.take()
  if(location.hash==='#threshold')session.take(7)
  if(!session.active&&!location.hash.startsWith('#tour-')&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()
+ performance.mark('ogmore-ready')
  document.body.dataset.ready='yes';$('#loading').remove()
 }
 start().catch(e=>{console.error(e);$('#loading').innerHTML='Could not load the scene. Check WebGL 2 support. <a class="home" href="../../../index.html#explore">← All ruins</a>'})

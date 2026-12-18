@@ -172,6 +172,27 @@ function showConfidence(ruin) {
   document.querySelector("#historical-confidence").hidden = false;
 }
 
+// Give the visitor feedback during the gap before the new page can paint.
+// Leave modified clicks, keyboard shortcuts and the browser's Back cache alone.
+function indicateDeparture(link) {
+  const label = link.querySelector("span");
+  const original = label.textContent;
+  let timer;
+  function reset() {
+    clearTimeout(timer);
+    label.textContent = original;
+    link.removeAttribute("aria-busy");
+  }
+  link.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    label.textContent = "Opening 3D view…";
+    link.setAttribute("aria-busy", "true");
+    clearTimeout(timer);
+    timer = setTimeout(reset, 15000);
+  });
+  window.addEventListener("pageshow", reset);
+}
+
 function showDetail(detail) {
   const id = new URLSearchParams(window.location.search).get("castle");
   const ruin = catalogue.ruins.find(entry => entry.id === id);
@@ -186,6 +207,7 @@ function showDetail(detail) {
   document.querySelector("#ruin-area").textContent = ruin.area;
   document.querySelector("#ruin-summary").textContent = ruin.summary;
   document.querySelector("#crossing").hidden = id !== "ogmore";
+  if (id === "ogmore") indicateDeparture(document.querySelector("#crossing a"));
   const visit = document.querySelector("#ruin-visit");
   visit.hidden = !ruin.visit;
   if (ruin.visit) visit.href = ruin.visit;
@@ -194,11 +216,13 @@ function showDetail(detail) {
     viewer.href = ruin.destination;
     viewer.querySelector(".viewer-label").textContent = ruin.viewerAction || stages[ruin.status].action;
     viewer.hidden = false;
+    indicateDeparture(viewer);
   }
   if (ruin.preview) {
     const preview = document.querySelector("#ruin-preview");
     preview.href = ruin.preview;
     preview.hidden = false;
+    indicateDeparture(preview);
   }
 
   showStatus(document.querySelector("#ruin-status"), ruin.status);

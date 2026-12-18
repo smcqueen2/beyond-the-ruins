@@ -38,7 +38,9 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 
 ## Publishing the site
 
-Maintainers run **Deploy Beyond the Ruins** from `main` in [GitHub Actions](https://github.com/smcqueen2/beyond-the-ruins/actions/workflows/pages.yml) when site changes are ready to publish. The workflow packages the homepage, About page, detail page, site assets and the explicitly listed viewer files.
+Maintainers run **Deploy Beyond the Ruins** from `main` in [GitHub Actions](https://github.com/smcqueen2/beyond-the-ruins/actions/workflows/pages.yml) when site changes are ready to publish. The workflow packages the homepage, About page, detail page, site assets and the explicitly listed viewer files. [Viewer staging](scripts/stage-viewers.mjs) creates a small loading page and cacheable resources for each model under the existing URLs. The tracked viewer HTML files remain self-contained for offline use.
+
+To measure a cold visit in Edge, run `node tools/profile-start.mjs https://smcqueen2.github.io/beyond-the-ruins/ 10 ogmore` from `castles/ogmore/threejs`. Use 0 for unthrottled network or a download speed in Mbps. The script opens a fresh browser, clicks the detail page link and records milliseconds from the click to navigation, first content, loading stages and two animation frames after readiness. Compare the same device and network settings. The frame measurement is a proxy for the first usable view.
 
 ![Ogmore Castle seen from the Ewenny, with the keep, gate and bridge](castles/ogmore/review/Ogmore.jpg)
 

@@ -1,0 +1,54 @@
+// Publish a small HTML document at each existing viewer URL. Extract only
+// the verified offline bundle, so Pages needs neither esbuild nor a rebake.
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+
+const root=fileURLToPath(new URL('../', import.meta.url))
+const output=resolve(root,'_build/pages')
+for(const name of ['Ogmore','Coity','Newcastle']){
+  const dir='castles/'+name.toLowerCase()+'/threejs'
+  const html=await readFile(join(root,dir,name+'.html'),'utf8')
+  const out=join(output,dir)
+  await mkdir(join(out,'scene'),{recursive:true})
+  const save=async (key,ext,data)=>{
+    assert.match(key,/^[a-z0-9_-]+$/i)
+    const hash=createHash('sha256').update(data).digest('hex').slice(0,16)
+    const file='scene/'+key+'-'+hash+'.'+ext
+    await writeFile(join(out,file),data)
+    return file
+  }
+  const start=html.indexOf('<script>'),end=html.lastIndexOf('</script>')
+  assert.ok(start>0 && end>start && html.indexOf('<script>',start+1)===-1, name+' bundle boundary')
+  let bundle=html.slice(start+8,end)
+  const hints=[]
+  if(name==='Ogmore'){
+    const prefix='window.GATE_LIGHT=', separator=';const ASSETS='
+    const split=bundle.indexOf(separator),body=bundle.indexOf(';\n',split)
+    assert.ok(bundle.startsWith(prefix)&&split>0&&body>split,'Unexpected Ogmore asset layout')
+    const bake=JSON.parse(bundle.slice(prefix.length,split))
+    const assets=JSON.parse(bundle.slice(split+separator.length,body))
+    assert.ok(bake?.coords && bake.solar?.length===3 && assets.land,'Missing production lighting or terrain')
+    const picture=async (key,uri)=>{
+      const [,type,data]=/^data:image\/(jpeg|png);base64,(.+)$/.exec(uri)
+      return save(key,type==='jpeg'?'jpg':'png',Buffer.from(data,'base64'))
+    }
+    bake.coords=await save('charts','json',JSON.stringify(bake.coords))
+    hints.push('<link rel="preload" as="fetch" crossorigin href="'+bake.coords+'">')
+    bake.image=await picture('energy',bake.image)
+    bake.solar=await Promise.all(bake.solar.map((uri,i)=>picture('sun'+i,uri)))
+    for(const [key,value] of Object.entries(assets)){
+      if(key!=='land')assets[key]=await picture(key,value)
+    }
+    bundle=prefix+JSON.stringify(bake)+separator+JSON.stringify(assets)+bundle.slice(body)
+  }
+  const src=await save('viewer','js',bundle)
+  const status=name==='Coity'?'status':'loading'
+  const loader='<script defer src="'+src+'" onerror="document.addEventListener(\'DOMContentLoaded\',()=>document.getElementById(\''+status+'\').textContent=\'Could not download the viewer. Reload to retry.\')"></script>'
+  const shell=html.slice(0,start).replace('</head>',hints.join('')+loader+'</head>')+html.slice(end+9)
+  assert.ok(Buffer.byteLength(shell)<50000)
+  await writeFile(join(out,name+'.html'),shell)
+  console.log(name,Buffer.byteLength(shell),'HTML bytes',src)
+}

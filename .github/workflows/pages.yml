@@ -31,17 +31,18 @@ jobs:
           ogmore=castles/ogmore/threejs
           out="_build/pages/$ogmore"
           mkdir -p "$out/review"
-          cp "$ogmore"/{Ogmore.html,Review.html,Motion.html,THREE-LICENSE.txt,Performance.md,South-range.md,Rollout.md} "$out/"
+          cp "$ogmore"/{Review.html,Motion.html,THREE-LICENSE.txt,Performance.md,South-range.md,Rollout.md} "$out/"
           cp "$ogmore"/review/*.webp "$out/review/"
           cp -R "$ogmore"/review/{motion,south,finish} "$out/review/"
           cp -R "$ogmore"/reports "$out/"
           cp castles/coity/README.md _build/pages/castles/coity/
           cp -R castles/coity/evidence _build/pages/castles/coity/
-          cp castles/coity/threejs/{Coity.html,Review.html,README.md,Photorealism-plan.md,THREE-LICENSE.txt} _build/pages/castles/coity/threejs/
+          cp castles/coity/threejs/{Review.html,README.md,Photorealism-plan.md,THREE-LICENSE.txt} _build/pages/castles/coity/threejs/
           cp -R castles/coity/threejs/{review,src} _build/pages/castles/coity/threejs/
           cp castles/coity/threejs/bake/daylight.json _build/pages/castles/coity/threejs/bake/
           cp castles/coity/threejs/tools/capture-baseline.mjs _build/pages/castles/coity/threejs/tools/
-          cp castles/newcastle/threejs/{Newcastle.html,THREE-LICENSE.txt} _build/pages/castles/newcastle/threejs/
+          cp castles/newcastle/threejs/THREE-LICENSE.txt _build/pages/castles/newcastle/threejs/
+          node scripts/stage-viewers.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _build/pages
