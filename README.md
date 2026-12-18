@@ -11,6 +11,7 @@ Each ruin page has **Historical confidence** notes that explain which features a
 You can contribute a site suggestion, a photograph with reuse permission, historical research or a 3D reconstruction. A catalogue entry with a sourced description and historical confidence notes is a complete first contribution.
 
 - [Propose a ruin](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=propose-a-ruin.md) with its location, sources and any material you can share.
+- [Review the visitor feedback release](docs/visitor-feedback.md) for the tour, restoration, controls and verification notes.
 - [Read the contributing guide](CONTRIBUTING.md) for the catalogue format, photo credits, reconstruction stages and pull request checks.
 - [Build a 3D reconstruction](docs/realism/README.md) with the Ogmore workflow, comparison images and a task template for human and AI contributors.
 - [Browse open issues](https://github.com/smcqueen2/beyond-the-ruins/issues) to find work already under discussion.
@@ -21,7 +22,7 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 
 | Path | Contents |
 | --- | --- |
-| [index.html](index.html) and [ruin.html](ruin.html) | Homepage and shared ruin detail page |
+| [index.html](index.html), [ruin.html](ruin.html) and [about.html](about.html) | Homepage, castle details and project story |
 | [assets/ruins.js](assets/ruins.js) | Catalogue entries, areas, statuses and destinations |
 | [assets/photos/](assets/photos/) | Photographs used on the site |
 | [assets/video/](assets/video/) | Ogmore’s three-shot homepage loop and matching still |
@@ -37,7 +38,7 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 
 ## Publishing the site
 
-Maintainers run **Deploy Beyond the Ruins** from `main` in [GitHub Actions](https://github.com/smcqueen2/beyond-the-ruins/actions/workflows/pages.yml) when site changes are ready to publish. The workflow packages the homepage, detail page, site assets and the explicitly listed viewer files.
+Maintainers run **Deploy Beyond the Ruins** from `main` in [GitHub Actions](https://github.com/smcqueen2/beyond-the-ruins/actions/workflows/pages.yml) when site changes are ready to publish. The workflow packages the homepage, About page, detail page, site assets and the explicitly listed viewer files.
 
 ![Ogmore Castle seen from the Ewenny, with the keep, gate and bridge](castles/ogmore/review/Ogmore.jpg)
 

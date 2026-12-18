@@ -37,12 +37,7 @@ This abbreviated Coity entry shows the required confidence record and uses the p
 },
 ```
 
-| `status` | When to use it | Card action |
-| --- | --- | --- |
-| `planned` | The ruin is listed for future research or reconstruction. | View ruin |
-| `researching` | Evidence is being gathered or assessed. | View ruin |
-| `in-progress` | Reconstruction work is under way. | View progress |
-| `ready` | A tested viewer opens from the catalogue and the evidence record covers the major features shown. | Fly through in 3D |
+Every card leads to the castle’s detail page. Use **planned** before research begins, **researching** while gathering evidence, and **in-progress** while modelling. Set **preview** for a working draft. Use **ready** and a viewer **destination** when the main features have evidence notes and the visitor journey has been tested. Check each viewer’s materials and data credits on its detail page.
 
 ## Historical confidence
 
@@ -73,6 +68,14 @@ Start with the [Ogmore reconstruction guide](docs/realism/README.md). It covers 
 Use `castles/<id>/` for the reconstruction and a short README covering the period shown, evidence, credits, how to open the scene and any rebuild steps. Follow Ogmore’s layout and put the browser viewer under `castles/<id>/threejs/`. Keep large Blender archives and finished masters for versioned releases. Source scripts, evidence notes, manageable previews and checksums belong with the reconstruction. [Ogmore source and rebuild notes](castles/ogmore/README.md)
 
 When the viewer is ready, point the catalogue entry to its HTML page and set the status to `ready`. Use paths relative to the site or viewer so the files work under the `/beyond-the-ruins/` GitHub Pages path. Keep Three.js on the viewer page. Update the **Prepare static site** step to include the viewer, its runtime assets and licence notices at their intended relative paths. [Pages workflow](.github/workflows/pages.yml)
+
+## Guided experiences
+
+Welcome visitors to a specific place and time. Introduce the occupants and distinguish ownership from who might actually have been present. Start with a detail visitors can spot and give them something to try. At each stop, explain one feature and link its evidence. Finish with a reflection, replay, free exploration, sources and a way back to all ruins.
+
+The [Ogmore tour](castles/ogmore/threejs/src/tour.js) holds the spoken text, sources, camera and plan position. [Scene markers and narration](castles/ogmore/threejs/src/guide.js) use local east, north and height in metres. Give every marker a keyboard-accessible name and test its alignment in portrait and landscape. Keep a text equivalent for everything spoken. To add a human recording set the stop’s **audio** property to a relative URL, credit the speaker with permission and package the audio file in Pages and offline releases. Without a recording, Listen uses the visitor’s device voice.
+
+Keep animation optional, respect reduced motion, and test both baked and fallback lighting. Run `node tools/visitor-test.mjs` and `node tools/tour-test.mjs` from the built Ogmore viewer directory with Edge installed. Include your browser, viewport sizes and any unverified hardware in the pull request.
 
 ## Preview and open a pull request
 
