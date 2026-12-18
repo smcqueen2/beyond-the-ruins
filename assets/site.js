@@ -44,7 +44,7 @@ function showStatus(container, stage) {
   }
 }
 
-function showPhoto(container, ruin) {
+function showPhoto(container, ruin, loading = "eager") {
   const showPlaceholder = () => {
     const placeholder = document.createElement("p");
     placeholder.className = "photo-placeholder";
@@ -60,6 +60,7 @@ function showPhoto(container, ruin) {
   const photo = new Image();
   photo.alt = ruin.image.alt;
   photo.decoding = "async";
+  photo.loading = loading;
   photo.addEventListener("error", showPlaceholder, { once: true });
   photo.src = ruin.image.path;
   container.replaceChildren(photo);
@@ -118,7 +119,7 @@ function showCatalogue(grid) {
       cardArea.hidden = false;
     }
 
-    showPhoto(card.querySelector(".ruin-media"), ruin);
+    showPhoto(card.querySelector(".ruin-media"), ruin, "lazy");
     showStatus(card.querySelector(".status"), ruin.status);
     return card;
   });

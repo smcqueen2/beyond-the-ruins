@@ -69,6 +69,54 @@ const ogmoreViewerNotes = {
   label: "Ogmore viewer · Reconstruction notes",
   url: "https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/threejs/README.md#what-carries-over",
 };
+const kenfigSchedule = {
+  label: "Cadw · Kenfig Castle and Medieval Town scheduled monument record (GM042)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2235",
+};
+const kenfigWalk = {
+  label: "Wales Coast Path · Kenfig National Nature Reserve",
+  url: "https://www.walescoastpath.gov.uk/plan-your-visit/itineraries/circular-walks/bridgend/kenfig-national-nature-reserve/?lang=en",
+};
+const llanblethianCadw = {
+  label: "Cadw · Llanblethian Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/llanblethian-castle",
+};
+const pennardListing = {
+  label: "Cadw · Pennard Castle listed building record (11539)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11539",
+};
+const swanseaSchedule = {
+  label: "Cadw · Swansea Castle scheduled monument record (GM012)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3759&lang=en",
+};
+const carregCennenCadw = {
+  label: "Cadw · Castell Carreg Cennen",
+  url: "https://cadw.gov.wales/visit/places-to-visit/castell-carreg-cennen",
+};
+const carregCennenHistory = {
+  label: "Cadw · More about Carreg Cennen",
+  url: "https://cadw.gov.wales/more-about-carreg-cennen",
+};
+const dinefwrCadw = {
+  label: "Cadw · Castell Dinefwr",
+  url: "https://cadw.gov.wales/visit/places-to-visit/castell-dinefwr",
+};
+const dinefwrSchedule = {
+  label: "Cadw · Dinefwr Castle scheduled monument record (CM029)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=678&lang=en",
+};
+const kidwellyCadw = {
+  label: "Cadw · Kidwelly Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/kidwelly-castle",
+};
+const chepstowCadw = {
+  label: "Cadw · Chepstow Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/chepstow-castle",
+};
+const whiteCastleCadw = {
+  label: "Cadw · White Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/white-castle",
+};
 
 const catalogue = {
   ruins: [
@@ -265,6 +313,285 @@ const catalogue = {
           level: "speculative",
           basis: "The water level and the light, smoke and wind in the scene are artistic settings selected to evoke a moment around 1280.",
           sources: [ogmoreEvidenceNotes, ogmoreViewerNotes],
+        },
+      ],
+    },
+    {
+      id: "kenfig",
+      name: "Kenfig Castle",
+      area: "Bridgend area, South Wales",
+      image: {
+        path: "assets/photos/kenfig.webp",
+        alt: "A low stone wall of Kenfig Castle’s keep among brambles and dune scrub",
+        title: "Kenfig Castle",
+        author: "Alan Hughes",
+        source: "https://commons.wikimedia.org/wiki/File:Kenfig_Castle_-_geograph.org.uk_-_5211087.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=kenfig",
+      summary: "Fragments of a rectangular keep rise among the dunes at Kenfig. The castle stood beside a fortified medieval town, much of which now lies under sand.",
+      visit: kenfigWalk.url,
+      confidence: [
+        {
+          feature: "Keep and town defences",
+          level: "documented",
+          basis: "The scheduled monument record gives the keep a footprint of roughly 14 by 15 metres. It traces the town’s bank and ditch to where the earthworks disappear beneath the dunes.",
+          sources: [kenfigSchedule],
+        },
+        {
+          feature: "Buried medieval settlement",
+          level: "documented",
+          basis: "The old settlement was overwhelmed by drifting sand in the 15th century. The Wales Coast Path guide shows the route to the castle ruins from the modern village.",
+          sources: [kenfigSchedule, kenfigWalk],
+        },
+      ],
+    },
+    {
+      id: "llanblethian",
+      name: "Llanblethian Castle",
+      area: "Vale of Glamorgan",
+      image: {
+        path: "assets/photos/llanblethian.webp",
+        alt: "The ruined stone gatehouse of Llanblethian Castle above a grassy bank",
+        title: "St Quentin’s Castle, Llanblethian",
+        author: "Chris Andrews",
+        source: "https://commons.wikimedia.org/wiki/File:St_Quentin%27s_Castle,_Llanblethian_-_geograph.org.uk_-_4980724.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=llanblethian",
+      summary: "Also called St Quintin’s Castle, this ruin near Cowbridge retains a twin-towered gatehouse and part of its northern curtain wall.",
+      visit: llanblethianCadw.url,
+      confidence: [
+        {
+          feature: "Gatehouse and northern wall",
+          level: "documented",
+          basis: "Cadw identifies both as prominent standing remains of the castle, which it dates to the early 14th century and tentatively attributes to Gilbert de Clare.",
+          sources: [llanblethianCadw],
+        },
+        {
+          feature: "Possible earlier keep",
+          level: "inferred",
+          basis: "Remains of a thick-walled building survive on a mound inside the enclosure. Cadw suggests they may belong to an earlier keep.",
+          sources: [llanblethianCadw],
+        },
+      ],
+    },
+    {
+      id: "pennard",
+      name: "Pennard Castle",
+      area: "Swansea and Gower",
+      image: {
+        path: "assets/photos/pennard.webp",
+        alt: "A sandy path beside Pennard Castle’s ruined gatehouse above Three Cliffs Bay",
+        title: "Pennard Castle above Three Cliffs Bay",
+        author: "Alan Hughes",
+        source: "https://commons.wikimedia.org/wiki/File:Pennard_Castle_above_Three_Cliffs_Bay_-_geograph.org.uk_-_7750856.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=pennard",
+      summary: "Pennard’s ruined gatehouse and curtain wall stand above Three Cliffs Bay on the Gower Peninsula. The stone defences replaced an earlier earthwork enclosure.",
+      visit: "https://www.swansearamblers.org.uk/Self_Guided_Walks_Pages/SGW_U/2010_12_23-Pennard-Castle-SGW_U_Main_Page.php",
+      confidence: [
+        {
+          feature: "Gatehouse and curtain wall",
+          level: "documented",
+          basis: "The listed building record dates the stone gatehouse and curtain wall to the late 13th or early 14th century. It records the half-round gate towers and later repairs to the south tower.",
+          sources: [pennardListing],
+        },
+        {
+          feature: "Earlier ringwork and hall",
+          level: "documented",
+          basis: "Cadw records a 12th-century ringwork, an enclosure defended by an earth bank and ditch. Excavations revealed a detached stone hall built inside it in the 13th century.",
+          sources: [pennardListing],
+        },
+      ],
+    },
+    {
+      id: "swansea",
+      name: "Swansea Castle",
+      area: "Swansea and Gower",
+      image: {
+        path: "assets/photos/swansea.webp",
+        alt: "Swansea Castle’s arcaded stone parapet and tower beside a modern high-rise",
+        title: "Swansea Castle",
+        author: "Kevin Waterhouse",
+        source: "https://commons.wikimedia.org/wiki/File:Swansea_Castle_-_geograph.org.uk_-_7157662.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=swansea",
+      summary: "The ruins beside Castle Square are part of Swansea’s medieval New Castle. A row of arches crowns the surviving residential block.",
+      visit: "https://www.visitswanseabay.com/inspirations/swansea-bay-trails/castle-square-trail/",
+      confidence: [
+        {
+          feature: "Residential blocks and arcaded parapet",
+          level: "documented",
+          basis: "Cadw dates the New Castle to the late 13th or early 14th century. Two blocks survive, linked by a short stretch of wall. The south block retains its arcaded parapet and the windows of its first-floor hall.",
+          sources: [swanseaSchedule],
+        },
+        {
+          feature: "Earlier castle and River Tawe crossing",
+          level: "documented",
+          basis: "The castle overlooked the original course of the Tawe and its lowest crossing. Excavations north of the standing ruins have found part of the ditch of the earlier motte-and-bailey castle.",
+          sources: [swanseaSchedule],
+        },
+      ],
+    },
+    {
+      id: "carreg-cennen",
+      name: "Carreg Cennen Castle",
+      area: "Carmarthenshire",
+      image: {
+        path: "assets/photos/carreg-cennen.webp",
+        alt: "Carreg Cennen Castle on a limestone crag above wooded slopes, seen from the south-east",
+        title: "Carreg Cennen seen from the southeast",
+        author: "Nigel Davies",
+        source: "https://commons.wikimedia.org/wiki/File:Carreg_Cennen_seen_from_the_southeast_-_geograph.org.uk_-_211604.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=carreg-cennen",
+      summary: "Carreg Cennen crowns a limestone crag above the River Cennen. Its ruins include a twin-towered gatehouse and a vaulted passage leading to a natural cave.",
+      visit: carregCennenCadw.url,
+      confidence: [
+        {
+          feature: "Gatehouse and cave passage",
+          level: "documented",
+          basis: "Cadw identifies the fortified approach, twin towers and vaulted passage leading into the rock. The standing castle probably dates from John Giffard’s rebuilding in the late 13th century.",
+          sources: [carregCennenCadw, carregCennenHistory],
+        },
+        {
+          feature: "Dismantling in 1462",
+          level: "documented",
+          basis: "Cadw records that Sir Roger Vaughan captured the castle in 1462 during the Wars of the Roses. A large workforce then spent four months dismantling its defences.",
+          sources: [carregCennenHistory],
+        },
+      ],
+    },
+    {
+      id: "dinefwr",
+      name: "Dinefwr Castle",
+      area: "Carmarthenshire",
+      image: {
+        path: "assets/photos/dinefwr.webp",
+        alt: "Dinefwr Castle’s stone curtain wall and round keep on a wooded hilltop",
+        title: "Dinefwr Castle",
+        author: "Alan Hughes",
+        source: "https://commons.wikimedia.org/wiki/File:Dinefwr_Castle_-_geograph.org.uk_-_6046385.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=dinefwr",
+      summary: "Dinefwr was a seat of the Welsh rulers of Deheubarth. Its round keep and curtain walls stand above the Tywi Valley near Llandeilo.",
+      visit: dinefwrCadw.url,
+      confidence: [
+        {
+          feature: "Round keep and inner ward",
+          level: "documented",
+          basis: "Cadw dates most of the standing remains to the 13th century. The high curtain wall encloses the inner ward, where the round keep stands above the foundations of the gatehouse.",
+          sources: [dinefwrSchedule],
+        },
+        {
+          feature: "Later summerhouse on the keep",
+          level: "documented",
+          basis: "The keep’s upper part was remodelled as a summerhouse with large windows. The earlier height of the medieval tower remains uncertain.",
+          sources: [dinefwrSchedule],
+        },
+      ],
+    },
+    {
+      id: "kidwelly",
+      name: "Kidwelly Castle",
+      area: "Carmarthenshire",
+      image: {
+        path: "assets/photos/kidwelly.webp",
+        alt: "The walls and towers of Kidwelly Castle with fields stretching behind them",
+        title: "Kidwelly Castle, South Wales",
+        author: "Kevin Powell",
+        source: "https://commons.wikimedia.org/wiki/File:Kidwelly_Castle,_South_Wales_-_geograph.org.uk_-_3608728.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=kidwelly",
+      summary: "Kidwelly’s stone walls overlook the River Gwendraeth. A four-towered inner ward stands inside a second line of defences.",
+      visit: kidwellyCadw.url,
+      confidence: [
+        {
+          feature: "Ringwork and stone wards",
+          level: "documented",
+          basis: "Cadw traces Kidwelly from an early 12th-century timber fortification with a bank and ditch to the stone fortress developed by the Chaworth brothers by the 1280s.",
+          sources: [kidwellyCadw],
+        },
+        {
+          feature: "Outer gatehouse",
+          level: "documented",
+          basis: "Cadw attributes the later gatehouse to the Duchy of Lancaster. Its entrance was protected by a drawbridge and portcullis.",
+          sources: [kidwellyCadw],
+        },
+      ],
+    },
+    {
+      id: "chepstow",
+      name: "Chepstow Castle",
+      area: "Monmouthshire",
+      image: {
+        path: "assets/photos/chepstow.webp",
+        alt: "Chepstow Castle extending along a rocky cliff above the River Wye",
+        title: "Chepstow Castle early morning",
+        author: "Brassknocker",
+        source: "https://commons.wikimedia.org/wiki/File:Chepstow_Castle_early_morning.jpg",
+        license: { label: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+      },
+      status: "researching",
+      destination: "ruin.html?castle=chepstow",
+      summary: "Chepstow Castle stretches along a limestone cliff over the Wye. Work began in 1067, and later owners extended its defences and domestic buildings.",
+      visit: chepstowCadw.url,
+      confidence: [
+        {
+          feature: "Early Norman castle",
+          level: "documented",
+          basis: "Cadw records that William fitz Osbern began building Chepstow in 1067. The cliff-top layout preserves additions made by successive medieval and Tudor owners.",
+          sources: [chepstowCadw],
+        },
+        {
+          feature: "Medieval gatehouse doors",
+          level: "documented",
+          basis: "Tree-ring dating puts the original wooden doors no later than the 1190s. They are displayed inside the castle, and replicas hang in the gatehouse.",
+          sources: [{ label: "Cadw · More about Chepstow Castle", url: "https://cadw.gov.wales/more-about-chepstow-castle" }],
+        },
+      ],
+    },
+    {
+      id: "white-castle",
+      name: "White Castle",
+      area: "Monmouthshire",
+      image: {
+        path: "assets/photos/white-castle.webp",
+        alt: "The rounded stone gate towers of White Castle seen across the grassy outer ward",
+        title: "White Castle, Monmouthshire",
+        author: "Colin Park",
+        source: "https://commons.wikimedia.org/wiki/File:White_Castle,_Monmouthshire_-_geograph.org.uk_-_6006146.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=white-castle",
+      summary: "A water-filled moat surrounds White Castle’s inner ward. The fortress is one of Monmouthshire’s Three Castles, along with Grosmont and Skenfrith.",
+      visit: whiteCastleCadw.url,
+      confidence: [
+        {
+          feature: "Two wards and inner moat",
+          level: "documented",
+          basis: "Cadw describes a larger outer ward separated from the inner stronghold by a water-filled moat. A second, dry moat protects the approach to the outer ward.",
+          sources: [whiteCastleCadw],
+        },
+        {
+          feature: "Origin of the name",
+          level: "inferred",
+          basis: "Cadw suggests that the name White Castle may come from pale render once applied to the stonework.",
+          sources: [whiteCastleCadw],
         },
       ],
     },
