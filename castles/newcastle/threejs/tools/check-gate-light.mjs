@@ -56,6 +56,7 @@ try {
   const open = async filename => {
     await page.goto(pathToFileURL(resolve(filename)).href + '#gateway');
     await page.waitForSelector('body[data-ready="true"]');
+    await page.locator('aside summary').click();
   };
   const still = async state => {
     assert.equal(await stage.getAttribute('data-gateway-light'), state);
@@ -67,6 +68,8 @@ try {
   const receiverTriangles = +(await stage.getAttribute('data-gateway-triangles'));
   assert.ok(receiverTriangles > 2889, 'The ward adds mapped stone triangles beyond the four-chart pilot');
   const daylight = page.locator('#daylight');
+  assert.equal(await stage.getAttribute('data-gateway-light'), 'baked');
+  await check.uncheck();
   const without = await still('live');
   await check.check();
   const withBake = await still('baked');

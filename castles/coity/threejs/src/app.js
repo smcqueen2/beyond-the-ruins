@@ -403,6 +403,10 @@ async function start() {
   updateEvidence();
   select(viewFromHash(), false);
   document.querySelector("fieldset").disabled = false;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    wind.checked = true;
+    wind.dispatchEvent(new Event("change"));
+  }
   status.hidden = true;
 }
 

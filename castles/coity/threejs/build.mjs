@@ -55,7 +55,7 @@ async function pilotBake() {
 }
 const bake = await pilotBake();
 const result = await build({
-  entryPoints: [here("src/app.js").pathname],
+  entryPoints: [fileURLToPath(here("src/app.js"))],
   nodePaths: [fileURLToPath(here("node_modules/"))],
   bundle: true,
   minify: true,

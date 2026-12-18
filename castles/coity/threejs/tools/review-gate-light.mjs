@@ -49,6 +49,7 @@ async function launch(url, profile = desktop) {
   });
   await page.goto(url);
   await page.waitForFunction(() => !document.querySelector("fieldset").disabled && Number.isFinite(globalThis.gateFirstDraw));
+  await page.locator("fieldset summary").click();
   const info = await page.evaluate(() => {
     const canvas = document.querySelector("canvas");
     const gl = canvas.getContext("webgl2");

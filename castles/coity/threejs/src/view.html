@@ -44,7 +44,8 @@
     #view-note, summary, .support p { font-size: .9rem; margin: 0; }
     #view-note, .support details p { color: var(--muted); }
     summary { cursor: pointer; color: var(--accent); }
-    details { max-width: 33rem; }
+    .options { display:flex;flex-wrap:wrap;gap:1rem;padding:1rem 0; }
+    .support details { max-width: 33rem; }
     details[open] { flex-basis: 100%; }
     .support details p { margin-block: .5rem; line-height: 1.5; }
     #confidence-key { flex-basis: 100%; color: var(--muted); }
@@ -54,21 +55,24 @@
       canvas { height: clamp(20rem, 57vh, 36rem); }
       .controls-hint { flex-basis: 100%; margin-left: 0; }
     }
-  </style>
+      .building {display:inline-block;vertical-align:middle;width:1em;height:1em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn 1s linear infinite;margin-right:.6em}
+    @keyframes turn{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.building{animation:none}}
+</style>
 </head>
 <body>
   <main>
     <header>
       <div>
-        <a class="back" href="../../../ruin.html?castle=coity">← Beyond the Ruins</a>
+        <a class="back" href="../../../index.html#explore">← All ruins</a> · <a class="back" href="../../../ruin.html?castle=coity">Coity Castle history</a>
         <h1>Coity Castle</h1>
       </div>
-      <p class="period">Around 1500 · Photorealism release</p>
+      <p class="period">Around 1500</p>
     </header>
     <section class="viewer" aria-label="Interactive castle reconstruction">
       <div class="stage">
         <canvas aria-label="Coity Castle exterior in 3D">Coity Castle exterior reconstruction.</canvas>
-        <p class="status" id="status" role="status">Loading the reconstruction…</p>
+        <p class="status" id="status" role="status"><span class="building" aria-hidden="true"></span>Loading the reconstruction…</p>
         <noscript><p>Enable JavaScript to open the 3D view.</p></noscript>
       </div>
       <fieldset aria-label="Scene controls" disabled>
@@ -94,6 +98,8 @@
           </select>
         </label>
         <button id="tour" type="button">Play west approach</button>
+        <label class="roofs"><input id="wind" type="checkbox">Breeze</label>
+        <details><summary>Advanced settings</summary><div class="options">
         <label class="label">Light
           <select id="light">
             <option value="daylight">Daylight</option>
@@ -111,8 +117,8 @@
         <label class="roofs"><input id="highlight" type="checkbox">Highlight inferred details</label>
         <label class="roofs"><input id="gate-bounce" type="checkbox" checked disabled>Baked daylight</label>
         <label class="roofs"><input id="vault-inspection" type="checkbox" disabled>Vault inspection light</label>
-        <label class="roofs"><input id="wind" type="checkbox">Breeze</label>
         <label class="roofs"><input id="site-activity" type="checkbox">Barn supplies</label>
+        </div></details>
         <p class="controls-hint">Drag to orbit · Scroll or pinch to zoom</p>
       </fieldset>
     </section>

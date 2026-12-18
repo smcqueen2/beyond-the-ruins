@@ -88,8 +88,10 @@ async function open(context, camera = false) {
   await page.addInitScript(probe, { camera });
   await page.goto(url + '#overview');
   await page.waitForFunction(() => window.newcastleReview.firstReadyFrameMs !== null);
+  await page.locator('aside summary').click();
+  const reflected = page.locator('#reflected-light');
+  if (await reflected.isEnabled()) await reflected.setChecked(withBake);
   if (withBake) {
-    await page.locator('#reflected-light').check();
     assert.equal(await page.locator('.stage').getAttribute('data-gateway-light'), 'baked');
   }
   return { page, errors };
