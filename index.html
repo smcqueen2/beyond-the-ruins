@@ -33,7 +33,7 @@
       </a>
       <nav aria-label="Main navigation">
         <a href="#explore">Explore ruins</a>
-        <a href="#about">About</a>
+        <a href="about.html">About</a>
         <button class="theme-toggle" type="button" hidden>
           <span class="theme-toggle-icon" aria-hidden="true"></span>
           <span class="theme-toggle-label">Dark</span>
@@ -53,11 +53,11 @@
       <div class="hero-inner">
         <div class="hero-copy">
           <h1 id="site-title">Beyond <span>the Ruins</span></h1>
-          <p id="hero-intro">Follow the 3D reconstruction of Britain’s ruined castles.</p>
+          <p id="hero-intro">What stood here before the walls fell? Cross the drawbridge and explore a Welsh castle in its prime.</p>
           <a class="button" href="#explore">Explore the ruins <span aria-hidden="true">→</span></a>
         </div>
         <div class="hero-media-info">
-          <a href="ruin.html?castle=ogmore#historical-confidence">Ogmore Castle, c. 1280 · reconstruction evidence</a>
+          <a href="ruin.html?castle=ogmore#credits">Ogmore Castle, c. 1280 · credits</a>
           <button class="hero-video-control" type="button" aria-controls="hero-video" hidden>Play video</button>
         </div>
       </div>
@@ -81,21 +81,6 @@
       <noscript><p>Enable JavaScript to browse the ruin catalogue.</p></noscript>
     </section>
 
-    <section class="about" aria-labelledby="about">
-      <div class="wrap about-inner">
-        <div>
-          <h2 id="about" tabindex="-1">About Beyond the Ruins</h2>
-          <p>Beyond the Ruins is a field guide to Britain’s ruined castles. We start with what survives today and use historical evidence and AI-assisted 3D modelling to explore how each castle might have looked in its prime.</p>
-          <p>The reconstructions are interpretations. At Ogmore Castle, for example, the surviving layout helps place the buildings, while details such as rooflines and timberwork are inferred.</p>
-        </div>
-        <div class="credits">
-          <h3>Photo and reconstruction credits</h3>
-          <ul id="photo-credits"></ul>
-          <p>The banner opens with the flyover from <em>Into the Ward</em>, then crosses the bridge and climbs above the south range. The footage comes from the <a href="castles/ogmore/threejs/Ogmore.html#riverfront">Ogmore Castle scene in Three.js</a>.</p>
-          <p>The Ogmore scene uses Welsh Government and Natural Resources Wales terrain data and Cadw monument data under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>, <a href="https://polyhaven.com/license">Poly Haven materials (CC0)</a> and <a href="castles/ogmore/threejs/THREE-LICENSE.txt">Three.js (MIT)</a>.</p>
-        </div>
-      </div>
-    </section>
   </main>
 
   <template id="ruin-card">
@@ -109,7 +94,6 @@
           <p class="card-action"><span></span><span aria-hidden="true">→</span></p>
         </div>
       </a>
-      <a class="ruin-evidence" hidden>Historical confidence<span class="visually-hidden"></span></a>
     </li>
   </template>
 </body>

@@ -20,7 +20,7 @@
       </a>
       <nav aria-label="Main navigation">
         <a href="./#explore">Explore ruins</a>
-        <a href="./#about">About</a>
+        <a href="about.html">About</a>
         <button class="theme-toggle" type="button" hidden>
           <span class="theme-toggle-icon" aria-hidden="true"></span>
           <span class="theme-toggle-label">Dark</span>
@@ -42,6 +42,7 @@
           <a class="button" id="ruin-preview" hidden>Preview the 3D reconstruction <span aria-hidden="true">→</span></a>
           <a id="ruin-visit" hidden>Visitor information <span aria-hidden="true">↗</span></a>
         </div>
+        <p id="crossing" hidden>Visiting today? <a href="https://ogmore-stepping-stones.github.io/">Check conditions at Ogmore Stepping Stones ↗</a></p>
       </div>
       <figure>
         <div class="ruin-media" id="ruin-photo"></div>
@@ -53,6 +54,11 @@
       <p>Open a feature to see what the evidence tells us and where details are uncertain.</p>
       <dl class="confidence-legend" id="confidence-legend"></dl>
       <ul class="confidence-notes" id="confidence-notes" role="list"></ul>
+    </section>
+    <section class="credits" id="credits" hidden>
+      <h2>Reconstruction credits</h2>
+      <p id="film" hidden>The homepage film follows the camera across Ogmore’s bridge and above the south range. The model uses Cadw monument data.</p>
+      <p>Contains public sector information from the Welsh Government and Natural Resources Wales licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Materials and sky by <a href="https://polyhaven.com/license">Poly Haven (CC0)</a>. Viewer built with <a id="three-license">Three.js (MIT)</a>.</p>
     </section>
     <section id="missing-ruin" hidden>
       <h1>Ruin not found</h1>

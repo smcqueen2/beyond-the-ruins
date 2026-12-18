@@ -1,7 +1,7 @@
 const stages = {
-  "in-progress": { label: "Reconstruction in progress", action: "View progress" },
-  researching: { label: "Researching", action: "View ruin" },
-  planned: { label: "Planned", action: "View ruin" },
+  "in-progress": { label: "Reconstruction in progress" },
+  researching: { label: "Researching" },
+  planned: { label: "Planned" },
   ready: { label: "Ready to explore", action: "Fly through in 3D" },
 };
 
@@ -86,9 +86,6 @@ function showCatalogue(grid) {
   const result = document.querySelector("#filter-result");
   const template = document.querySelector("#ruin-card");
 
-  if (ruins.some(ruin => ruin.status === "ready")) {
-    document.querySelector("#hero-intro").textContent = "Fly through 3D reconstructions of Britain’s ruined castles.";
-  }
 
   if (areas.length === 1) {
     areaLabel.textContent = areas[0];
@@ -104,15 +101,9 @@ function showCatalogue(grid) {
 
   const cards = ruins.map(ruin => {
     const card = template.content.firstElementChild.cloneNode(true);
-    card.querySelector(".ruin-card").href = ruin.destination;
+    card.querySelector(".ruin-card").href = `ruin.html?castle=${encodeURIComponent(ruin.id)}`;
     card.querySelector("h3").textContent = ruin.name;
-    card.querySelector(".card-action span").textContent = ruin.viewerAction || stages[ruin.status].action;
-    if (ruin.status === "ready") {
-      const evidence = card.querySelector(".ruin-evidence");
-      evidence.href = `ruin.html?castle=${encodeURIComponent(ruin.id)}#historical-confidence`;
-      evidence.querySelector(".visually-hidden").textContent = ` for ${ruin.name}`;
-      evidence.hidden = false;
-    }
+    card.querySelector(".card-action span").textContent = "Discover the castle";
     if (areas.length > 1) {
       const cardArea = card.querySelector(".card-area");
       cardArea.textContent = ruin.area;
@@ -141,12 +132,6 @@ function showCatalogue(grid) {
   });
   window.addEventListener("pageshow", applyArea);
 
-  const credits = document.querySelector("#photo-credits");
-  for (const photo of ruins.map(ruin => ruin.image).filter(Boolean)) {
-    const item = document.createElement("li");
-    item.append(photoCredit(photo));
-    credits.append(item);
-  }
 }
 
 function showConfidence(ruin) {
@@ -200,6 +185,7 @@ function showDetail(detail) {
   document.querySelector("#ruin-name").textContent = ruin.name;
   document.querySelector("#ruin-area").textContent = ruin.area;
   document.querySelector("#ruin-summary").textContent = ruin.summary;
+  document.querySelector("#crossing").hidden = id !== "ogmore";
   const visit = document.querySelector("#ruin-visit");
   visit.hidden = !ruin.visit;
   if (ruin.visit) visit.href = ruin.visit;
@@ -222,8 +208,14 @@ function showDetail(detail) {
     credit.append(photoCredit(ruin.image));
     credit.hidden = false;
   }
+  if (ruin.status === "ready" || ruin.preview) {
+    document.querySelector("#credits").hidden = false;
+    document.querySelector("#three-license").href = new URL("THREE-LICENSE.txt", document.querySelector(ruin.preview ? "#ruin-preview" : "#ruin-viewer").href);
+    document.querySelector("#film").hidden = id !== "ogmore";
+  }
   detail.hidden = false;
   showConfidence(ruin);
+  if (["#historical-confidence", "#credits"].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
 }
 
 const heroVideo = document.querySelector("#hero-video");

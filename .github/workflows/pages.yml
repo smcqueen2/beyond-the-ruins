@@ -26,7 +26,7 @@ jobs:
           mkdir -p _build/pages/castles/ogmore/threejs
           mkdir -p _build/pages/castles/coity/threejs/{bake,tools}
           mkdir -p _build/pages/castles/newcastle/threejs
-          cp index.html ruin.html _build/pages/
+          cp index.html ruin.html about.html _build/pages/
           cp -R assets _build/pages/
           ogmore=castles/ogmore/threejs
           out="_build/pages/$ogmore"
