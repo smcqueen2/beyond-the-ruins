@@ -1,0 +1,64 @@
+{
+  "stops": [
+    {
+      "title": "The main gate",
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793"
+    },
+    {
+      "title": "Inside the ward",
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793"
+    },
+    {
+      "title": "The great hall",
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793"
+    },
+    {
+      "title": "Above the cellar",
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en"
+    },
+    {
+      "title": "The south range",
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en"
+    },
+    {
+      "title": "The curtain wall",
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en"
+    },
+    {
+      "title": "The stair turret",
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793"
+    },
+    {
+      "title": "The stepping stones",
+      "source": "https://cadw.gov.wales/visit/places-to-visit/ogmore-castle"
+    }
+  ],
+  "layouts": [
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      667,
+      375
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      820,
+      768
+    ],
+    [
+      1366,
+      768
+    ]
+  ],
+  "flightReturn": true,
+  "animatedEntrance": true
+}

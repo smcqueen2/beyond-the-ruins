@@ -1,3 +1,4 @@
+import {pickView} from './browser.mjs'
 import fs from 'node:fs/promises'
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
@@ -13,7 +14,7 @@ await launch(async({page:p,get,take})=>{
  assert.equal(await p.inputValue('#viewpoint'),'55')
  if(!draft)assert.equal(await p.evaluate(()=>lab.current()),1)
  for(const [i,[title,,,,key]] of cameras.entries()){
-  await p.selectOption('#viewpoint',String(55+i))
+  await pickView(p,String(55+i))
   assert.equal(await p.textContent('#name'),title)
   for(const mode of (i===1||i===5)?['built','open','base','none']:['built']){
    if(mode!=='built')await p.keyboard.press('r')
@@ -46,5 +47,5 @@ await launch(async({page:p,get,take})=>{
   await p.keyboard.press('r');await p.keyboard.press('r');await settle()
   assert.equal(await p.evaluate(()=>lab.current()),1)
  }
-},{initial:file})
+},{initial:file,initialHash:"#offices"})
 if(!draft)await fs.writeFile('reports/south.json',JSON.stringify({shots,restore:true,fly:true,baked:true,fixedCameras:cameras.length,planLink:true},null,2))

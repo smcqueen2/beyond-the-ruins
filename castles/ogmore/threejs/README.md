@@ -1,4 +1,14 @@
-# Ogmore Castle in its prime | Steady camera motion
+# Ogmore Castle in its prime | Guided tour and free flight
+
+[Start at the main gate](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance) · [See all comparison images](Review.html)
+
+The guided tour starts on the bridge and ends at the Ewenny crossing. Use **Next stop** and the back arrow, or the left and right keys. **All stops** opens a numbered list and, on larger screens, a clickable site plan. **More history** opens a local article at each stop. Only the external source links require internet access.
+
+Switch to **Free flight** at any point. **Resume tour** returns you to the camera for the stop you left. Selecting **Guided tour** while already on the tour resets that camera. The address changes with the stop, so you can bookmark a favourite.
+
+Historical notes draw on [Cadw’s scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en), its [architectural listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793) and [visitor guide](https://cadw.gov.wales/visit/places-to-visit/ogmore-castle). The [castle plan](https://www.peoplescollection.wales/items/575065) helps identify the south range. The tour describes the date of that building and the timber rooms over the cellar as open questions.
+
+## Rendering and reconstruction
 
 [Open the motion comparison](Motion.html) · [Orbit with the performance panel](Ogmore.html?stats=1#offices) · [Fly over the river](Ogmore.html?stats=1&fly=1#breeze)
 
@@ -6,13 +16,13 @@ The viewer keeps a fixed resolution during animation and travel. By default it c
 
 [Review the new range](Review.html) · [Explore the offices](Ogmore.html#offices) · [Find the foundations](Review.html#castle-plan-base) · [Read the evidence](South-range.md)
 
-The offices inside the south curtain are included as a possible feature around 1280. Their date and function remain uncertain. Press **R** in 3D or use **Details → South range** to cycle through the complete building, roof off, foundations and absence. Alternative states temporarily use live lighting. Select **Castle and river** in the gallery for the wider study.
+The offices inside the south curtain are included as a possible feature around 1280. Their date and function remain uncertain. Press **R** in 3D or use **Settings → South range** to cycle through the complete building, roof off, foundations and absence. Alternative states temporarily use live lighting. Select **Castle and river** in the gallery for the wider study.
 
 This version builds on 5C++. Its earlier hardware timings are retained as background.
 
-On Windows with two graphics cards, double-click **Launch-Ogmore.cmd**. This opens the south range with the performance readout in a separate Edge profile and requests the faster graphics card. Check the GPU name displayed below the frame rate. On a Mac open **Ogmore.html** and press **P**. Select **Motion** if the river is paused. Read the [performance results and quality settings](Performance.md).
+On Windows with two graphics cards, double-click **Launch-Ogmore.cmd**. This opens the tour in a separate Edge profile and requests the faster graphics card. Press **P** to see the frame rate and graphics card. On a Mac open **Ogmore.html** and press **P**. Select the play icon if the river is paused. Read the [performance results and quality settings](Performance.md).
 
-The comparison gallery keeps the 5C trial and the south range stills. Both 3D buttons open the new viewer. Under **Details**, keep **Optimised motion** checked for the view-dependent renderer. Set **Motion size** to select a fixed ceiling for this session. Try **896** for more speed or **1920** for finer detail. **Blend frames in travel** optionally reuses the previous frame without shifting the lens. It defaults off. **High detail in motion** overrides these options and uses the full rendering path. **Restore all** returns to automatic sizing.
+The comparison gallery keeps the 5C trial and the south range stills. Both 3D buttons open the new viewer. Under **Settings**, keep **Optimised motion** checked for the view-dependent renderer. Set **Motion size** to select a fixed ceiling for this session. Try **896** for more speed or **1920** for finer detail. **Blend frames in travel** optionally reuses the previous frame without shifting the lens. It defaults off. **High detail in motion** overrides these options and uses the full rendering path. **Restore all** returns to automatic sizing.
 
 [Open the comparison gallery](Review.html#riverfront) / [Explore in 3D](Ogmore.html#riverfront) / [Fly over the river](Ogmore.html?fly=1#riverfront)
 
@@ -29,12 +39,12 @@ Start at [The river front](Review.html#riverfront) and choose **Compare**. The a
 | Action | Control |
 | --- | --- |
 | Orbit a subject | Drag and scroll to zoom. |
-| Fly from the current eye position | Choose **Fly** or press F. Drag to turn. Scroll to travel along the sightline. |
+| Fly from the current eye position | Choose **Free flight** or press F. Drag to turn. Scroll to travel along the sightline. |
 | Move in flight | W and S move forward and back. A and D move sideways. Q lowers and E raises the camera. Hold Shift to speed up. On a touch screen use the arrows and − / +. |
-| Return to orbit | Press Escape or F or choose **Orbit**. The camera stays where you left it. |
-| Start again | Click the current view name to reset. Pick a new view from the menu or use the left and right keys. |
-| Review details | **Pause** restores still quality. **Details → High detail in motion** keeps more pixels while navigating at a higher graphics cost. H hides the controls. The camera icon saves a larger PNG. |
-| Check a fixed frame | **Capture** opens the fixed cameras, playback and lighting tools. Escape returns to the selected viewpoint. |
+| Leave flight | Press Escape or F to return to your current stop. If you started from a comparison view, these keys return to orbit at the current position. |
+| Start again | Pick a camera from **Settings → Viewpoints**. Click its name to reset or use the arrow keys to browse the 62 views. |
+| Review details | **Pause** restores still quality. **Settings → High detail in motion** keeps more pixels while navigating at a higher graphics cost. H hides the controls. The camera icon saves a larger PNG. |
+| Check a fixed frame | **Settings → Capture** opens the fixed cameras, playback and lighting tools. Escape returns to the selected viewpoint. |
 
 The free camera stays above the ground and can pass through walls and furniture. It is intended for inspecting the model from any angle. The river opens in motion unless reduced motion is requested.
 

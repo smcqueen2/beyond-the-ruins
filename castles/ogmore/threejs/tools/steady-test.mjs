@@ -1,3 +1,4 @@
+import {pickView} from './browser.mjs'
 // Standalone A/B. Use the same light, camera, canvas and pointer path.
 // Read pixels only in the separate stillness check, never in the timing loop.
 import {chromium} from 'playwright-core'
@@ -52,7 +53,7 @@ try{
  console.log('held',report.held.width,report.held.height,report.drift,report.referenceError)
  await page.mouse.up()
  for(const [i,label] of [[55,'offices'],[3,'ward'],[36,'river']]){
-  await page.selectOption('#viewpoint',String(i))
+  await pickView(page,String(i))
   await page.waitForTimeout(900)
   await page.mouse.move(700,405);await page.mouse.down()
   const data=await page.evaluate(async()=>{

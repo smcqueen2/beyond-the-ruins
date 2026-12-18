@@ -1,0 +1,114 @@
+import {comparePixels,checkKeepReplay} from './compare-pixels.mjs'
+import {launch} from './browser.mjs'
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import {pathToFileURL} from 'node:url'
+
+await fs.mkdir('work',{recursive:true})
+const report={stops:[],layouts:[]}
+await launch(async({page:p,get})=>{
+ p.setDefaultTimeout(15000)
+ const $=s=>p.locator(s),click=id=>$('#'+id).click(),key=k=>p.keyboard.press(k)
+ const mode=async name=>assert.equal(await $('body').getAttribute('data-mode'),name)
+ const current=async i=>{
+  await mode('tour')
+  assert.equal(await $('body').getAttribute('data-view'),String([2,3,4,19,55,48,16,36][i]))
+  assert.equal(await $('#bars [aria-current]').getAttribute('data-stop'),String(i))
+ }
+ const shot=name=>p.screenshot({path:'work/'+name+'.jpg',quality:88})
+ await current(0)
+ assert.equal(await $('#motion').getAttribute('aria-pressed'),'false')
+ assert.equal(await $('#viewpoint option').count(),62)
+ await shot('tour')
+ await click('earlier')
+ await current(7)
+ await shot('stones')
+ await click('later')
+ await current(0)
+ for(let i=0;i<8;i++){
+  await current(i)
+  const title=await $('#title').innerText()
+  await click('read')
+  assert.equal(await $('#heading').innerText(),title)
+  assert.ok((await $('#story').innerText()).length>120)
+  assert.ok((await $('#evidence').innerText()).length>55)
+  const source=await $('#source').getAttribute('href')
+  assert.ok(/^https:\/\/cadw/.test(source))
+  assert.equal(await $('#sourcePlan').isVisible(),i===4)
+  report.stops.push({title,source})
+  if(i===0){
+   await key('ArrowRight');await key('f');await current(i)
+   await key('Escape');assert.ok(await $('#explore').isHidden())
+   await key('ArrowRight')
+  }else if(i%2)await click('readNext')
+  else{await click('close');await click('later')}
+ }
+ await current(0)
+ console.log('History, navigation, looping and keyboard passed')
+ await click('all');await shot('tour-plan')
+ await $('#markers button').nth(4).click()
+ await current(4)
+ await key('ArrowLeft');await current(3)
+ await click('all');await $('#stops button').nth(1).click();await current(1)
+ await $('#bars button').nth(2).click();await current(2)
+ await p.waitForTimeout(450)
+ const hall=await get()
+ await click('read');await click('depart');await mode('flight')
+ await p.keyboard.down('w');await p.waitForTimeout(360);await p.keyboard.up('w');await p.waitForTimeout(520)
+ assert.ok(!hall.equals(await get()))
+ await click('resume');await current(2);await p.waitForTimeout(450)
+ const reset=await get()
+ if(/Intel.*HD Graphics 4600/i.test(await p.evaluate(()=>phase1.startup.gpu)))checkKeepReplay(await comparePixels(hall,reset))
+ else assert.ok(hall.equals(reset))
+ await key('f');await mode('flight')
+ await key('Escape');await current(2)
+ await click('fly');await click('guide');await current(2)
+ await click('hide');await click('reveal')
+ await click('motion');await p.waitForTimeout(440);await click('motion')
+ report.flightReturn=true
+ console.log('Stop selection and flight return passed')
+ await $('#bars button').first().click()
+ for(const [width,height] of [[390,844],[320,568],[667,375],[844,390],[820,768],[1366,768]]){
+  await p.setViewportSize({width,height})
+  await p.waitForTimeout(330)
+  const problems=await p.evaluate(()=>{
+   const boxes=[...document.querySelectorAll('nav,.tools,.brand,.navigation,.narrative')].filter(el=>el.offsetWidth)
+   const errors=[]
+   for(const [i,el] of boxes.entries()){
+    const r=el.getBoundingClientRect()
+    if(r.left<0||r.right>innerWidth+.5||r.bottom>innerHeight+.5||el.scrollWidth>el.clientWidth+1)errors.push(el.className||el.tagName)
+    for(const other of boxes.slice(i+1)){
+     const s=other.getBoundingClientRect()
+     if(!(s.left>=r.right||s.right<=r.left||s.top>=r.bottom||s.bottom<=r.top))errors.push(el.className+' / '+other.className)
+    }
+   }
+   return errors
+  })
+  await shot('tour-'+width)
+  console.log(width,problems)
+  assert.deepEqual(problems,[])
+  report.layouts.push([width,height])
+  if(width===390){
+   await click('all');await $('#stops button').last().click();await current(7)
+   await click('read');await click('depart')
+   assert.ok(await $('#pad').isVisible())
+   await $('[data-fly="e"]').click()
+   await click('guide');await current(7)
+   await click('later')
+  }
+ }
+ await $('summary').click();await $('#viewpoint').selectOption('55');await mode('view')
+ await click('next');await click('prev');await click('guide');await current(0)
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ // A fragment-only navigation would reuse the paused document.
+ await p.goto('about:blank')
+ await p.goto(pathToFileURL('Ogmore.html').href+'#entrance')
+ await p.waitForSelector('body[data-ready]',{timeout:150000})
+ await current(0)
+ assert.equal(await $('#motion').getAttribute('aria-pressed'),'true')
+ await click('later');await current(1)
+ assert.ok(p.url().endsWith('#tour-ward'))
+ report.animatedEntrance=true
+ console.log('Catalogue entrance and classic viewpoints passed')
+})
+await fs.writeFile('reports/tour.json',JSON.stringify(report,null,2)+'\n')

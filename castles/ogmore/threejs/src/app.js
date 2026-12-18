@@ -1,6 +1,7 @@
 import {liveRenderer} from './live.js'
 import {meter} from './meter.js'
 import {clusterFacing} from './facing.js'
+import {createTour} from './tour.js'
 import {flight} from './flight.js'
 import studies from './study-views.json'
 import days from './day-views.json'
@@ -64,7 +65,7 @@ async function start(){
  const render=()=>{live.reset();renderer.info.reset();pass()}
  let movingView=false
  const pose=weather(scene,renderer,water)
- const southView=!location.hash||studies.slice(13).some(v=>'#'+v[4]===location.hash)
+ const southView=studies.slice(13).some(v=>'#'+v[4]===location.hash)
  const initial=Number(new URLSearchParams(location.search).get('light')??(southView?2:0))
  lightAt([0,1,2,3].includes(initial)?initial:0);pose(0)
  const style=()=>{
@@ -96,8 +97,8 @@ async function start(){
  function toggle(){
   playing=!playing
   $('#motion').setAttribute('aria-pressed',String(playing))
-  $('#motion').textContent=playing?'Ⅱ Pause':'▶ Motion'
   $('#motion').title=playing?'Pause the wind and current':'Play the wind and current'
+  $('#motion').setAttribute('aria-label',$('#motion').title)
   resize();resume()
  }
  $('#motion').onclick=toggle
@@ -133,19 +134,22 @@ async function start(){
   const canvas=renderer.domElement
   if(canvas.width!==Math.floor(innerWidth*ratio)||canvas.height!==Math.floor(innerHeight*ratio)||canvas.style.width!==innerWidth+'px')renderer.setSize(innerWidth,innerHeight)
   camera.aspect=innerWidth/innerHeight
-  camera.fov=Math.min(86,views[current][3]*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
+  const lens=tour.framing?.fov??views[current][3]
+  camera.fov=Math.min(86,lens*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
   camera.updateProjectionMatrix();request()
  }
- const leaveFlight=flight({camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active})
+ const tour=createTour(select)
+ const leaveFlight=flight({mode:tour.mode,resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
- $('#studio').addEventListener('click',leaveFlight)
+ $('#studio').addEventListener('click',()=>{leaveFlight();$('#layers').open=false})
  function select(i){
   leaveFlight()
   live.invalidate()
   current=(i+views.length)%views.length
   const [title,p,t]=views[current]
   camera.position.copy(V(...p));control.target.copy(V(...t))
+  control.target.y+=tour.framing?.aim??0
   control.update();resize()
   $('#name').textContent=title
   $('#count').textContent=String(current+1).padStart(2,'0')+' / '+views.length
@@ -159,7 +163,7 @@ async function start(){
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
   viewpoint.append(group)
  }
- viewpoint.onchange=()=>{select(+viewpoint.value);viewpoint.blur()}
+ viewpoint.onchange=()=>{tour.custom(+viewpoint.value);viewpoint.blur()}
  control.addEventListener('change',request)
  // OrbitControls sends a complete start/end pair for every wheel event.
  // Settle once at the end of the gesture, including trackpad momentum.
@@ -179,19 +183,21 @@ async function start(){
   renderer.setPixelRatio(ratio);request()
  }
  $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
- $('#hide').onclick=()=>document.body.classList.toggle('clean')
+ $('#reveal').onclick=$('#hide').onclick=()=>document.body.classList.toggle('clean')
  window.addEventListener('keydown',e=>{
+  if($('#explore').open||e.defaultPrevented)return
   if(session?.active){
    if(e.key==='Escape')$('#back').click()
    return
   }
   if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return
   if(e.key.toLowerCase()==='r'&&!e.repeat){range.selectedIndex=(range.selectedIndex+1)%range.length;updateLayers()}
-  if(e.key=='ArrowRight')select(current+1)
-  if(e.key=='ArrowLeft')select(current-1)
   if(e.key=='h'||e.key=='H')$('#hide').click()
   if(e.key=='Escape')document.body.classList.remove('clean')
-  if(/^[1-9]$/.test(e.key))select(+e.key-1)
+  if(document.body.classList.contains('flying'))return
+  if(e.key==='ArrowRight')tour.step(1,current)
+  if(e.key==='ArrowLeft')tour.step(-1,current)
+  if(/^[1-9]$/.test(e.key))tour.custom(+e.key-1)
  })
  window.addEventListener('resize',resize)
  const preview={'#river':8,'#flags':7,'#approach':6,'#banners':7}
@@ -201,7 +207,7 @@ async function start(){
  waters.slice(0,-1).forEach((v,i)=>preview['#'+v[4]]=23+i)
  days.forEach((v,i)=>preview['#'+v[4]]=36+i)
  studies.forEach((v,i)=>preview['#'+v[4]]=42+i)
- select(preview[location.hash]??preview["#offices"])
+ tour.start(preview[location.hash])
  const readyAt=performance.now()
  draw()
  session=window.phase1=studio({renderer,camera,control,lightAt,render,water,scene,readyAt,pose,close:()=>{pose(elapsed);lightAt(0);select(current);resume()}})
@@ -245,7 +251,8 @@ async function start(){
   if(variant){probe.checked=false;position.hidden=true;moveProbe(null)}
   refresh()
  }
- menu.onchange=updateLayers
+ menu.onchange=e=>{if(!e.target.matches('#viewpoint,.gi'))updateLayers()}
+ $('#save').addEventListener('click',()=>{menu.open=false})
  const state=new URLSearchParams(location.search).get('range')
  if(['open','base','none'].includes(state)){range.value=state;updateLayers()}
  $('#restore').onclick=()=>{range.value='built';motionSize.value='0';for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
@@ -262,10 +269,10 @@ async function start(){
  days.forEach((v,i)=>detail['#fixed-'+v[4]]=47+i)
  studies.forEach((v,i)=>detail['#fixed-'+v[4]]=53+i)
  if(detail[location.hash])session.take(detail[location.hash])
- if(['','#offices','#offices-gate','#offices-doors','#south-aerial','#breeze','#edge','#waterline','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+ if((tour.active||['','#offices','#offices-gate','#offices-doors','#south-aerial','#breeze','#edge','#waterline','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
  if(location.hash==='#gate')session.take()
  if(location.hash==='#threshold')session.take(7)
- if(!session.active&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()
+ if(!session.active&&!location.hash.startsWith('#tour-')&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()
  document.body.dataset.ready='yes';$('#loading').remove()
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='Could not load the scene. Check WebGL 2 support. '+e.message})

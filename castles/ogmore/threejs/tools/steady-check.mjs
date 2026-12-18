@@ -1,3 +1,4 @@
+import {pickView} from './browser.mjs'
 import {launch} from './browser.mjs'
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -7,9 +8,9 @@ const shots=[3,36,55,56,58,60,61],refs=[],result={comparison:[]}
 await launch(async({page:p,open,get,take})=>{
  const frames=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
  const stats=()=>p.evaluate(()=>performanceStats())
- const pick=i=>p.selectOption('#viewpoint',String(i))
+ const pick=i=>pickView(p,String(i))
  for(const phase of ['reference','current']){
-  if(phase==='current')await open()
+  if(phase==='current')await open('Ogmore.html','#offices')
   for(const i of shots){
    await pick(i);await frames()
    const bytes=await get()
@@ -80,5 +81,5 @@ await launch(async({page:p,open,get,take})=>{
  assert.equal((await stats()).live,false)
  result.restored=true
  console.log('Orbit, wheel, flight, history, range states and pause passed')
-},{initial:paths})
+},{initial:paths,initialHash:"#offices"})
 await fs.writeFile('reports/steady-check.json',JSON.stringify(result,null,2))

@@ -1,3 +1,4 @@
+import {pickView} from './browser.mjs'
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
@@ -55,7 +56,7 @@ try{
  assert.equal(report.settled.mirrorWidth,1280)
  assert.equal(report.settled.cached,true)
  for(const [index,name] of [[3,'ward'],[16,'turret'],[45,'bank'],[2,'bridge']]){
-  await $('#viewpoint').selectOption(String(index))
+  await pickView(page,index)
   await page.waitForTimeout(1700)
   await grab(name)
   if(name==='ward'){
@@ -64,10 +65,10 @@ try{
    assert.equal(await page.evaluate(()=>performanceStats().mirrorUpdates),report.ward.mirrorUpdates)
   }
  }
+ await $('#layers summary').click()
  await $('#light').click()
  await page.waitForTimeout(900)
  await grab('morning')
- await $('#layers summary').click()
  await $('#auto').uncheck()
  await page.waitForTimeout(800)
  await grab('original')

@@ -1,3 +1,4 @@
+import {pickView} from './browser.mjs'
 // Compare the travel renderer on a held orbit at the same lens and pose.
 // Isolate stone geometry above the river so wind and reflections don't dominate.
 import {chromium} from 'playwright-core'
@@ -42,9 +43,9 @@ try{
  await p.mouse.up()
  await p.waitForFunction(()=>performanceStats().mode==='Motion')
  assert.equal(await p.evaluate(()=>performanceStats().historyFrames),0)
- await p.selectOption('#viewpoint','3')
+ await pickView(p,'3')
  await p.waitForFunction(()=>performanceStats().waterVisible===false)
- await p.selectOption('#viewpoint','36')
+ await pickView(p,'36')
  await p.waitForFunction(()=>performanceStats().waterVisible===true&&performanceStats().cached)
  assert.deepEqual(errors,[])
  console.log(results)

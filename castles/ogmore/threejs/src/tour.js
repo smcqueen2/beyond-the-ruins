@@ -1,0 +1,150 @@
+import plan from './Layout.json'
+
+const listing='https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793'
+const monument='https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en'
+const stops=[
+ {key:'entrance',view:2,fov:66,title:'The main gate',point:[-5,-9],
+  intro:'Follow the bridge to the arch beside the keep. From a narrow slit in the tower, a defender could watch every visitor approach.',
+  story:'William de Londres probably founded Ogmore before 1107. The first defences were earth and timber. By the early 1200s a new stone gateway had taken shape in the shadow of the keep. Anyone crossing the ditch had to pass close beneath its walls.',
+  evidence:'The stone supports of the drawbridge survive. They give us the line of the crossing, but the timber deck and rails you see here are a reconstruction.',
+  source:listing},
+ {key:'ward',view:3,fov:73,title:'Inside the ward',point:[-5,5],
+  intro:'Look up from the courtyard. The great stone tower began with just two storeys. By the time of this visit, it had grown a third.',
+  story:'The keep was already standing here in the early 1100s, before the stone wall enclosed this yard. It was a home as well as a stronghold. On the first floor, carved columns framed a fireplace beneath a curved hood.',
+  evidence:'A band of stone on the outer face marks the change in height. Patches of plaster still cling to the inside of the wall. The rooms and furnishings are much harder to recover.',
+  source:listing},
+ {key:'hall',view:4,title:'The great hall',point:[3,28],
+  intro:'Imagine a table laid for the household. This long room backed straight onto the castle wall, with a doorway through to the river side.',
+  story:'At about 21 metres long and only 7 metres wide, the hall stretched along the northern edge of the ward. Near one end, two doors faced one another. Someone coming in from the yard could walk across the hall and straight out through the castle defences.',
+  evidence:'The low walls preserve the footprint and the doorways. The roof pitch, windows and bustle of a household gathering are our interpretation.',
+  source:listing},
+ {key:'cellar',view:19,fov:55,title:'Above the cellar',point:[18,10],
+  intro:'The stone cellar is older than the wall behind it. What stood upstairs is a puzzle. Was this a lodging, or a place to keep accounts?',
+  story:'A flight of steps leads down under a stone vault. The passage narrows as it reaches the cellar. This substantial building stood inside the earlier earthwork by the late 1100s. Archaeologists have suggested both domestic rooms and an exchequer, where estate finances could be managed.',
+  evidence:'The cellar survives. The timber upper floor is one possibility. In Settings, switch off “Timber upper floor” to compare it with the masonry below.',
+  source:monument},
+ {key:'south',view:55,title:'The south range',point:[14,-10],
+  intro:'Two rooms once stood just inside this wall. Their foundations are clear, but did this building already stand here in 1280?',
+  story:'Plans often call this range the offices. In a medieval household that could mean rooms for service or supplies. A partition separated a small room at one end, and a short stretch of masonry connected the building to the curtain wall.',
+  evidence:'The date is disputed. Cadw’s monument record allows for a later building. We have included it here as a possibility. Try “Foundations” or “Absent” under South range in Settings to see the alternatives.',
+  source:monument,plan:'https://www.peoplescollection.wales/items/575065'},
+ {key:'defences',view:48,title:'The curtain wall',point:[19,-21],
+  intro:'The ditch supplied more than a defence. As workers cut down into bedrock, they quarried the stone for the wall rising above them.',
+  story:'In the early 1200s the builders levelled the bank of the old ringwork and deepened its ditch. Water from the river could now enter it. The new stone curtain followed the curve of the earlier enclosure in a series of short, straight lengths.',
+  evidence:'Much of the wall stands lower today, with the greatest height surviving on the east. The walk along the top and the spacing of the battlements are inferred.',
+  source:monument},
+ {key:'turret',view:16,title:'The stair turret',point:[-16,1],
+  intro:'Find the rounded tower on the side of the keep. Its staircase let the household reach the upper rooms without stepping outside.',
+  story:'An earlier stair climbed the outside of the keep on the opposite face. When the tower grew taller, a new turret brought the stairs inside. It also housed a garderobe, a medieval latrine with an outlet into the ditch.',
+  evidence:'A low arch at the foot of the turret marks the outlet. The doorway into the turret survives at the corner of the first-floor room. The upper stonework is reconstructed.',
+  source:listing},
+ {key:'stones',view:36,fov:49,aim:-3.1,title:'The stepping stones',point:[-42,26],
+  intro:'Look back across the Ewenny. From here you can see why the castle stands on this bank, watching over a ford just upstream from the Ogmore.',
+  story:'The river was both a defence and a route through the landscape. The crossing lies roughly half a kilometre above the meeting of the two rivers. With the castles at Coity and Newcastle, Ogmore helped guard the approaches to Glamorgan from the west.',
+  evidence:'The stones still mark the crossing. Their exact positions and the water level on any particular medieval day are uncertain. From here you can fly along the river or return to the bridge.',
+  source:'https://cadw.gov.wales/visit/places-to-visit/ogmore-castle'}
+]
+
+const $=id=>document.getElementById(id)
+const number=i=>String(i+1).padStart(2,'0')
+function drawPlan(){
+ const points=arr=>arr.map(([x,y])=>[x,-y].join(',')).join(' ')
+ const polygon=name=>'<polygon class="'+name+'" points="'+points(plan[name])+'"/>'
+ $('plan').innerHTML='<path class="river" d="M-61 1 Q-32 -40 39 -46"/>'+
+   ['outer','ward','bridge','gate','keep','cellar','hall'].map(polygon).join('')+
+   '<path d="M7 11L20 5L23 11L10 17Z"/><polyline class="stones" points="'+points(plan.stones)+'"/>'
+}
+
+export function createTour(select){
+ const dialog=$('explore'),body=document.body
+ let index=0,guided=true
+ const initial=stops.findIndex(s=>location.hash==='#tour-'+s.key)
+ const resume=()=>go(index)
+ function go(i,link=true){
+  if(dialog.open)dialog.close()
+  $('layers').open=false
+  index=(i+stops.length)%stops.length
+  guided=true
+  const stop=stops[index]
+  if(link)history.replaceState(null,'','#tour-'+stop.key)
+  $('stop').textContent='Stop '+number(index)+' / '+stops.length.toString().padStart(2,'0')
+  $('title').textContent=stop.title
+  $('intro').textContent=stop.intro
+  for(const el of document.querySelectorAll('[data-stop]')){
+   if(+el.dataset.stop===index)el.setAttribute('aria-current','step')
+   else el.removeAttribute('aria-current')
+  }
+  $('advance').textContent=$('readNext').textContent=index===stops.length-1?'Restart tour':'Next stop'
+  $('resume').textContent='Resume tour'
+  body.dataset.stop=stop.key
+  select(stop.view)
+  mode(false)
+ }
+ function custom(view){
+  guided=false
+  delete body.dataset.stop
+  $('resume').textContent='Guided tour'
+  select(view)
+  mode(false)
+ }
+ function mode(flying){
+  $('fly').title=flying?(guided?'Return to the tour (F)':'Return to orbit (F)'):'Fly from here (F)'
+  body.dataset.mode=flying?'flight':guided?'tour':'view'
+  $('guide').setAttribute('aria-pressed',String(guided&&!flying))
+  $('guide').title=guided&&!flying?'Reset this stop':'Return to '+stops[index].title
+  $('layers').open=false
+ }
+ function show(all){
+  const s=stops[index]
+  $('list').hidden=!all
+  $('history').hidden=all
+  $('heading').textContent=all?'Tour stops':s.title
+  $('kicker').textContent=all?'Ogmore Castle':$('stop').textContent
+  $('story').textContent=s.story
+  $('evidence').textContent=s.evidence
+  $('source').href=s.source
+  $('source').textContent=s.source===listing?'Cadw architectural listing ↗':s.source===monument?'Cadw monument record ↗':'Visit Ogmore with Cadw ↗'
+  $('sourcePlan').hidden=!s.plan
+  if(s.plan)$('sourcePlan').href=s.plan
+  dialog.showModal()
+  dialog.scrollTop=0
+ }
+ drawPlan()
+ for(const [i,s] of stops.entries()){
+  for(const id of ['bars','stops','markers']){
+   const b=document.createElement('button')
+   b.dataset.stop=i
+   b.setAttribute('aria-label',number(i)+' '+s.title)
+   b.title=s.title
+   b.onclick=()=>go(i)
+   if(id==='stops'){
+    const n=document.createElement('span')
+    n.textContent=number(i)
+    b.append(n,s.title)
+   }else if(id==='markers'){
+    b.style.left=(s.point[0]+57)+'%'
+    b.style.top=(52-s.point[1])+'%'
+    b.textContent=i+1
+    b.tabIndex=-1
+   }
+   $(id).append(b)
+  }
+ }
+ $('all').onclick=()=>show(true)
+ $('read').onclick=()=>show(false)
+ $('guide').onclick=$('resume').onclick=resume
+ $('close').onclick=()=>dialog.close()
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+ $('later').onclick=$('readNext').onclick=()=>go(index+1)
+ $('earlier').onclick=()=>go(index-1)
+ $('depart').onclick=()=>{dialog.close();$('fly').click()}
+
+ return {
+  start(view){if(initial>=0||view==null||view===2)go(Math.max(0,initial),false);else custom(view)},
+  get active(){return guided},
+  step(delta,current){if(guided)go(index+delta);else custom(current+delta)},
+  // These lens adjustments belong only to the tour, including flight from a stop.
+  get framing(){return guided?stops[index]:null},
+  custom,mode,resume(){if(guided)resume()}
+ }
+}

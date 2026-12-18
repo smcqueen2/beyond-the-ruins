@@ -1,3 +1,4 @@
+import {pickView} from './browser.mjs'
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import fs from 'node:fs'
@@ -30,7 +31,7 @@ try{
  console.log(adapter)
  assert.ok(!/SwiftShader|Basic Render|llvmpipe/.test(adapter))
  for(const [index,label] of [[3,'ward'],[36,'river']]){
-  await p.selectOption('#viewpoint',String(index))
+  await pickView(p,String(index))
   await p.waitForTimeout(1600)
   await p.click('#fly')
   const result=await p.evaluate(async ({label,before,variant})=>{

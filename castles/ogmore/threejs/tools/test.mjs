@@ -55,6 +55,7 @@ await launch(async({page:p,open,take,get})=>{
  await $('#probe').uncheck()
  await p.keyboard.press('Escape')
  for(const [part,index] of [['house',9],['flags',7],['smoke',37],['lodging',19],['yard',4],['wash',15]]){
+  await $('#layers summary').click()
   await $('#viewpoint').selectOption(String(index))
   await p.waitForTimeout(340)
   await $('#layers summary').click()
@@ -198,7 +199,6 @@ await launch(async({page:p,open,take,get})=>{
  await $('#layers summary').click()
  await $('#wash').uncheck()
  await $('#restore').click()
- await $('#layers summary').click()
  await $('#studio').click()
  const shots=JSON.parse(await fs.readFile('tools/views.json'))
  for(let i=0;i<shots.length;i++){

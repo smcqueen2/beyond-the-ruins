@@ -2,9 +2,9 @@ import {Euler,Vector3} from 'three'
 
 // Fly from the current eye, including a user-adjusted orbit. The previous
 // orbit distance is restored along the new heading, without jumping back.
-export function flight({camera,control,canvas,height,resize,request,busy}){
- const button=document.querySelector('#fly'),tip=document.querySelector('aside')
- const orbitTip=tip.textContent,pressed=new Set(),pad=new Map()
+export function flight({camera,control,canvas,height,resize,request,busy,mode,resume}){
+ const button=document.querySelector('#fly')
+ const pressed=new Set(),pad=new Map()
  const angles=new Euler(0,0,0,'YXZ'),forward=new Vector3(),right=new Vector3(),motion=new Vector3()
  let active=false,distance=8,drag=null,frame=0,start=0,settle=0
  function stop(){
@@ -13,7 +13,7 @@ export function flight({camera,control,canvas,height,resize,request,busy}){
   clearTimeout(settle);settle=0
   if(active&&!busy())resize()
  }
- function toggle(on){
+ function toggle(on,restore=false){
   if(active===on)return
   stop()
   control.enabled=!on
@@ -25,10 +25,9 @@ export function flight({camera,control,canvas,height,resize,request,busy}){
    angles.z=0
   }
   button.setAttribute('aria-pressed',String(on))
-  button.textContent=on?'Orbit':'Fly'
-  button.title=on?'Return to orbit (F)':'Fly from this view (F)'
   document.body.classList.toggle('flying',on)
-  tip.textContent=on?'Drag to look · WASD to fly · Q / E down / up · Shift for speed · Esc to orbit':orbitTip
+  mode(on)
+  if(!on&&restore)resume()
  }
  function update(){
   const p=camera.position
@@ -66,14 +65,14 @@ export function flight({camera,control,canvas,height,resize,request,busy}){
  function run(){
   if(!frame){start=performance.now()-18;advance(start+18)}
  }
- button.onclick=()=>{toggle(!active);button.blur()}
+ button.onclick=()=>{toggle(!active,true);button.blur()}
  const blocked=e=>busy()||e.target.matches('input,select,textarea,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey
  window.addEventListener('keydown',e=>{
   if(blocked(e))return
   const k=e.key.toLowerCase()
-  if(k==='f'&&!e.repeat)toggle(!active)
+  if(k==='f'&&!e.repeat)toggle(!active,true)
   if(!active)return
-  if(k==='escape')toggle(false)
+  if(k==='escape')toggle(false,true)
   if(['a','d','w','s','q','e','shift'].includes(k)){
    e.preventDefault()
    if(!pressed.has(k)){pressed.add(k);run()}

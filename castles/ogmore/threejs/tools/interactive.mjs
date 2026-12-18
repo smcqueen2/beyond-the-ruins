@@ -1,3 +1,4 @@
+import {pickView} from './browser.mjs'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -51,7 +52,7 @@ try{
  await p.keyboard.down('d')
  await measure('Flight right')
  await p.keyboard.up('d')
- await p.selectOption('#viewpoint','3')
+ await pickView(p,'3')
  await measure('Inner ward')
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

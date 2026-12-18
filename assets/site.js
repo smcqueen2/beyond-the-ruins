@@ -105,7 +105,7 @@ function showCatalogue(grid) {
     const card = template.content.firstElementChild.cloneNode(true);
     card.querySelector(".ruin-card").href = ruin.destination;
     card.querySelector("h3").textContent = ruin.name;
-    card.querySelector(".card-action span").textContent = stages[ruin.status].action;
+    card.querySelector(".card-action span").textContent = ruin.viewerAction || stages[ruin.status].action;
     if (ruin.status === "ready") {
       const evidence = card.querySelector(".ruin-evidence");
       evidence.href = `ruin.html?castle=${encodeURIComponent(ruin.id)}#historical-confidence`;
@@ -205,6 +205,7 @@ function showDetail(detail) {
   if (ruin.status === "ready") {
     const viewer = document.querySelector("#ruin-viewer");
     viewer.href = ruin.destination;
+    viewer.querySelector(".viewer-label").textContent = ruin.viewerAction || stages[ruin.status].action;
     viewer.hidden = false;
   }
   if (ruin.preview) {

@@ -57,6 +57,7 @@ await launch(async({page:p,get})=>{
  console.log('Fly from daylight, move, turn, rise and reset passed')
  await p.keyboard.press('f')
  assert.ok(await flying())
+ await $('#layers summary').click()
  await $('#studio').click()
  assert.ok(!await flying())
  await p.keyboard.press('Escape')
@@ -66,7 +67,6 @@ await launch(async({page:p,get})=>{
  await settle()
  assert.ok(await $('canvas').evaluate(e=>e.width>innerWidth))
  await $('#restore').click()
- await $('#layers summary').click()
  assert.ok(!await $('#native').isChecked())
  report.highDetail=true
  const [download]=await Promise.all([p.waitForEvent('download'),$('#save').click()])
@@ -83,6 +83,7 @@ await launch(async({page:p,get})=>{
  await p.waitForTimeout(380)
  assert.notEqual(await snap(),base)
  await p.screenshot({path:'work/phone-flight.jpg',quality:90})
+ await p.keyboard.press('Escape')
  await $('#next').click()
  assert.ok(!await flying())
  assert.ok(await $('#pad').isHidden())

@@ -209,7 +209,8 @@ const catalogue = {
         license: ccBySa20,
       },
       status: "ready",
-      destination: "castles/ogmore/threejs/Ogmore.html?fly=1#entrance",
+      destination: "castles/ogmore/threejs/Ogmore.html#entrance",
+      viewerAction: "Take the 3D tour",
       summary: "Ogmore Castle looks out over the stepping stones across the River Ewenny. The interactive reconstruction explores how the castle and its courtyard might have looked around 1280.",
       visit: "https://cadw.gov.wales/visit/places-to-visit/ogmore-castle",
       confidence: [
