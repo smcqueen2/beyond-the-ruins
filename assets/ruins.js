@@ -239,10 +239,14 @@ const catalogue = {
           sources: [ogmoreCastleRecord, ogmoreViewerNotes],
         },
         {
-          feature: "Gatehouse bridge and fittings",
+          feature: "Drawbridge mechanism",
           level: "inferred",
-          basis: "The recorded gatehouse and approach guide the route into the castle. The model interprets the lowered bridge, its supports and rails, and the open doors.",
-          sources: [ogmoreCastleRecord, ogmoreEvidenceNotes],
+          basis: "Cadw identifies drawbridge supports and a guide describes a probable pit on the castle side. The pivot, weighted timber frame, chains and fixed approach are a possible reconstruction.",
+          sources: [
+            { label: "Cadw · Ogmore Castle listed building record", url: "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793" },
+            { label: "Department of the Environment · Ogmore Castle, 1974, p. 4", url: "https://www.peoplescollection.wales/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page=4" },
+            ogmoreEvidenceNotes,
+          ],
         },
         {
           feature: "Outer palisade and courtyard furnishings",

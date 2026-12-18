@@ -1,6 +1,8 @@
 import {liveRenderer} from './live.js'
 import {meter} from './meter.js'
 import {clusterFacing} from './facing.js'
+import * as lodging from './lodging.js'
+import {drawbridge} from './drawbridge.js'
 import {createTour} from './tour.js'
 import {flight} from './flight.js'
 import studies from './study-views.json'
@@ -23,6 +25,8 @@ import {castle} from './castle.js'
 import {landscape,height} from './land.js'
 const $=q=>document.querySelector(q)
 const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1),days,studies)
+const bridgeView=views.length
+views.push(['Drawbridge',[-5.27,-22.55,11.92],[-7.95,-11.4,10.18],49])
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
 async function start(){
@@ -44,7 +48,10 @@ async function start(){
  Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-53,top:53,near:10,far:186})
  sun.shadow.radius=1.65;sun.shadow.mapSize.set(rig.shadowSize,rig.shadowSize);sun.shadow.bias=-.00014;sun.shadow.normalBias=.041
  scene.add(light,sun)
- castle();let water=landscape(dir);flush();finishes(scene,sky);surfaces(scene,tex);clusterFacing(scene);install(scene)
+ castle({turning:true,entry:lodging});let water=landscape(dir);flush()
+ lodging.levelEntrance(scene)
+ const turnBridge=drawbridge(scene)
+ finishes(scene,sky);surfaces(scene,tex);clusterFacing(scene);install(scene)
  const moveProbe=probeBall(scene)
  let mode=0,session
  function lightAt(next){
@@ -138,11 +145,38 @@ async function start(){
   camera.fov=Math.min(86,lens*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
   camera.updateProjectionMatrix();request()
  }
+ // The bridge moves on demand, independently of wind and water playback.
+ // Rebuild the cached architecture and sun shadows only as the angle changes.
+ const bridgeActions=document.querySelectorAll('button[data-bridge]')
+ let raised=false,positionOnArc=0,bridgeFrame=0
+ function setBridge(up,animate=true){
+  cancelAnimationFrame(bridgeFrame)
+  raised=up
+  document.body.dataset.bridge=up?'raised':'lowered'
+  for(const button of bridgeActions){
+   button.querySelector('span').textContent=up?'Lower bridge':'Raise bridge'
+   button.title=(up?'Lower':'Raise')+' the drawbridge (B)'
+  }
+  const from=positionOnArc,to=+up,start=performance.now()
+  const duration=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?3700*Math.abs(to-from):0
+  function move(now){
+   const t=duration?Math.max(0,Math.min(1,(now-start)/duration)):1
+   positionOnArc=from+(to-from)*t*t*(3-2*t)
+   turnBridge(positionOnArc)
+   document.body.dataset.bridgeAngle=(84*positionOnArc).toFixed(2)
+   live.invalidate()
+   renderer.shadowMap.needsUpdate=true
+   request()
+   bridgeFrame=t===1?0:requestAnimationFrame(move)
+  }
+  move(start)
+ }
+ for(const b of bridgeActions)b.onclick=()=>{setBridge(!raised);$('#layers').open=false}
  const tour=createTour(select)
  const leaveFlight=flight({mode:tour.mode,resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
- $('#studio').addEventListener('click',()=>{leaveFlight();$('#layers').open=false})
+ $('#studio').addEventListener('click',()=>{if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
  function select(i){
   leaveFlight()
   live.invalidate()
@@ -155,9 +189,10 @@ async function start(){
   $('#count').textContent=String(current+1).padStart(2,'0')+' / '+views.length
   $('#viewpoint').value=current
   document.body.dataset.view=current
+  $('#sideBridge').hidden=current!==bridgeView
  }
  const viewpoint=$('#viewpoint')
- for(let [name,start,end] of [['River and banks',23,34],['South range',55,views.length],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
+ for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
   const group=document.createElement('optgroup')
   group.label=name
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
@@ -191,6 +226,7 @@ async function start(){
    return
   }
   if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.key.toLowerCase()==='b'&&!e.repeat)setBridge(!raised)
   if(e.key.toLowerCase()==='r'&&!e.repeat){range.selectedIndex=(range.selectedIndex+1)%range.length;updateLayers()}
   if(e.key=='h'||e.key=='H')$('#hide').click()
   if(e.key=='Escape')document.body.classList.remove('clean')
@@ -207,6 +243,9 @@ async function start(){
  waters.slice(0,-1).forEach((v,i)=>preview['#'+v[4]]=23+i)
  days.forEach((v,i)=>preview['#'+v[4]]=36+i)
  studies.forEach((v,i)=>preview['#'+v[4]]=42+i)
+ preview['#drawbridge']=bridgeView
+ const initialBridge=new URLSearchParams(location.search).get('bridge')
+ setBridge(initialBridge?initialBridge==='raised':location.hash==='#drawbridge',false)
  tour.start(preview[location.hash])
  const readyAt=performance.now()
  draw()
@@ -255,7 +294,7 @@ async function start(){
  $('#save').addEventListener('click',()=>{menu.open=false})
  const state=new URLSearchParams(location.search).get('range')
  if(['open','base','none'].includes(state)){range.value=state;updateLayers()}
- $('#restore').onclick=()=>{range.value='built';motionSize.value='0';for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
+ $('#restore').onclick=()=>{setBridge(false,false);range.value='built';motionSize.value='0';for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
  window.lab={choose,ball,clay,current:giMode,fallback}

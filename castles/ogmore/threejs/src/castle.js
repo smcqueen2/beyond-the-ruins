@@ -1,4 +1,4 @@
-import {panel,slit,slotted} from './courses.js'
+import {panel,slit,slotted,refitCellar} from './courses.js'
 import {facing} from './study.js'
 import {option} from './model.js'
 import {southRange,tower,dwelling as house,crown as battlements,roof,start,curtainDetails,stockade} from './architecture.js'
@@ -121,11 +121,11 @@ function curtain(){
   }
  }
 }
-function gate(){
+function gate(turning){
  const [a,d,w]=axis(plan.gate),g=a.sub(0,0,-pi/2)
  entrance(g,w,d,stone,battlements,banner,rand)
  zone('bridge')
- bridgeDeck(...axis(plan.bridge),stone,oak,dark,rand)
+ bridgeDeck(...axis(plan.bridge),stone,oak,dark,rand,turning)
 }
 // Cross-walls at the tidal ditch, on the two lines shown in Salter's plan.
 // The level of the coping, stonework and the clear span are reconstructions.
@@ -163,7 +163,7 @@ function wingWalls(){
   f.box(stone,0,0,crest+.145,1.26,1.49,.29,1.17)
  }
 }
-function bailey(){
+function bailey(entry){
  let [h,w,d]=axis(plan.hall)
  h=h.sub(-.28,-1.04)
  house(h,w-.65,d-.51,7.97,12.38,3.16)
@@ -178,7 +178,12 @@ function bailey(){
  house(e,ed,ew,11.55,14.83,2.65,true)
  option()
  let face=e.sub(0,ew/2,pi)
- arch(face,0,8.86,.75,1.66,true)
+ arch(face,0,entry?.sill??8.86,.75,1.66,true)
+ if(entry){
+  refitCellar(entry.sill)
+  // A low stone sill beds into the levelled earth and supports both jambs.
+  face.box(trim,0,-.165,entry.sill-.085,1.96,.43,.17,.81)
+ }
 
  zone('outer');option('house')
  house(...axis(plan.precursor),7.59,10.89,2.25,false,'house')
@@ -204,7 +209,9 @@ function bailey(){
  // Yard furniture, market awning and coopered barrels
  for(let j=0;j<18;j++){
   const x=R(-2,2),y=R(-1,1)
-  let t=(j<8?h.sub(5,-5.65):e.sub(1,5.65)).sub(x,y,R(0,6)),z=height(t.x,t.y)
+  const angle=R(0,6)
+  let t=(j<8?h.sub(5,-5.65):e.sub(1,5.65)).sub(x,y,angle),z=height(t.x,t.y)
+  if(entry&&j>=8)[t,z]=entry.supply(j-8,angle)
   if(j%3===0)t.box(oak,0,0,z+.356,.87,.67,.74)
   else for(let i=0;i<12;i++){
    let a=t.sub(0,0,i*pi/6)
@@ -226,7 +233,7 @@ function bailey(){
  stall.box(oak,0,-.99,8.31,3.78,.77,.93)
  provisions(stall)
 }
-export function castle(){palette();zone('keep');tower(banner,pennant);zone('curtain');curtain();zone('gate');gate();zone('hall');bailey();yard();option();southRange();facing();zone('')}
+export function castle({turning=false,entry}={}){palette();zone('keep');tower(banner,pennant);zone('curtain');curtain();zone('gate');gate(turning);zone('hall');bailey(entry);yard();option();southRange();facing();zone('')}
 
 function yard(){
  const f=new Frame(4.48,13.52,.3)

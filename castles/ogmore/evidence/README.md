@@ -18,11 +18,19 @@ The [castle record GM037](https://cadwpublic-api.azurewebsites.net/reports/sam/F
 | --- | --- |
 | 06, 07 | A kiln around 1300 predates the later courthouse. The courthouse outline stays hidden. The earlier 8 × 5 m masonry house is conjectural and can be hidden independently. |
 | 10, 11 | The 9.6 × 14.3 m keep, projecting turret and curtain wall follow the working plan. Upper levels, windows, roof, battlements and timber walk involve inference. |
-| 12 | The 3.5 × 5.1 m gate has a clear vaulted passage. The lowered bridge, supports, rails and open leaves are interpreted. |
+| 12 | The 3.5 × 5.1 m gate has a clear vaulted passage. The recorded drawbridge is shown with a lifting deck and a counterweighted tail. Its mechanism and the open doors are interpreted. |
 | 13, 14 | The single-storey north hall has an inferred roof louvre. The kitchen, shutters and timber lodging over the eastern undercroft show plausible choices. |
 | 15, 34 | The outer palisade, projected doorway surround, extra steps, handcart, barrels, benches, firewood, tree screen and fill light are removable additions. |
 
 The building shells are intended for exterior and courtyard views. The low light, smoke, cloth, cloud colour and wind are art direction. The sky suggests first light without reproducing a particular historical date or solar bearing.
+
+## The bridge into the inner ward
+
+[Cadw’s Grade I listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793) assigns the bridge and gate to the early 13th century and identifies stone supports for a drawbridge beneath the present timber crossing. This supports a working drawbridge for the model’s date around 1280. It does not establish the form of the first crossing at the earlier earthwork castle.
+
+The [Department of the Environment guide, page 4](https://www.peoplescollection.wales/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page=4) distinguishes the two banks. It records a sloping base and steps into a hollow on the eastern side, interpreted as a likely drawbridge pit. The western support may be comparatively modern. The existing timber crossing gives us no reliable pattern for the medieval rails or lifting equipment.
+
+The model shows a timber approach resting on trestles and a turning section close to the gate. Its outer end rises as the weighted inner end descends into the hollow. A comparable arrangement is discussed in the [excavation report for Pontefract Castle](https://www.intarch.ac.uk/journal/issue61/4/full-text.html). This comparison illustrates how a pit could work. Ogmore’s exact deck length, lifting angle, axle, weights, chains, pulleys, mountings and operating speed remain conjectural.
 
 ## Data and asset credits
 

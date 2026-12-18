@@ -10,6 +10,15 @@ export const census={},apertures=[]
 export function panel(name,g,l,base,top,cuts=[],scale=1,layer='',limit=null){
  runs.push({name,g,l,base,top,cuts,scale,layer,limit})
 }
+// Recut just this facade after the seeded wall runs. Consume the original
+// layout without emitting it, so changing the arch cannot move unrelated
+// stones or invalidate their baked coordinates.
+export function refitCellar(sill){
+ const front=runs.find(r=>r.name==='undercroft'&&r.cuts.some(c=>c[4]==='door'))
+ const cuts=front.cuts.map(c=>c[4]==='door'?[c[0],c[1],sill,c[3],c[4]]:c)
+ runs.push({...front,cuts,refit:true})
+ front.g={pt:front.g.pt.bind(front.g),face(){}}
+}
 export const slit=(x,z)=>[x,.205,z-.51,1.02,'slot']
 export function slotted(g,l,d,lo,hi,xs,z,stone,name){
  let left=-l/2
@@ -83,8 +92,8 @@ export function courses(stone,R){
  }
  for(const [g,l] of sides(f.sub(2.65,3.72),1.35,.99))panel('chimney',g,l,23.6,26.21,[],.83)
  // Keep the approved masonry sequence when adding the optional south range.
- const south=r=>Number(r.name.startsWith('Offices'))
- for(const {name,g,l,base,top,cuts,scale:k,layer,limit} of runs.sort((a,b)=>south(a)-south(b))){
+ const order=r=>r.refit?2:Number(r.name.startsWith('Offices'))
+ for(const {name,g,l,base,top,cuts,scale:k,layer,limit} of runs.sort((a,b)=>order(a)-order(b))){
   option(layer)
   const info=census[name]??={panels:0,blocks:0}
   info.panels++

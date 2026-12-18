@@ -52,6 +52,15 @@ h2{font-size:clamp(36px,3.5vw,60px);margin-top:6px}
 #intro{font-size:clamp(16px,1.2vw,19px);margin:12px 0 10px;line-height:1.55;text-wrap:pretty}
 #read,#all,#depart{padding:0 9px;margin-left:-9px}
 #read{color:var(--gold);font-size:15px}
+button[data-bridge]{color:var(--gold);padding:0 10px}
+#gateBridge{display:none;margin-left:12px}
+#bridgeSetting{width:100%;border:1px solid var(--rule);margin:4px 0 8px}
+[data-stop=entrance] #gateBridge{display:inline-flex}
+[data-mode=view] #sideBridge:not([hidden]){display:flex!important;background:var(--pane);border:1px solid var(--rule);padding:0 16px}
+@media(max-width:780px){#sideBridge{align-self:center}}
+@media(max-width:380px),(max-height:570px){#gateBridge{font-size:13px;margin-left:0;padding:0 4px;gap:4px;min-height:32px}}
+@media(max-width:660px) and (max-height:510px){[data-mode=view] footer{flex-wrap:wrap;gap:3px}#gateBridge{font-size:12px;margin:0}#gateBridge svg{display:none}}
+@media(max-width:360px){#gateBridge svg{display:none}}
 .navigation{gap:12px;padding-bottom:6px}
 #all{margin-right:10px;font-size:15px}
 .circle,.primary,.switch button{height:48px}
@@ -186,6 +195,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
    <label>Lighting <select aria-label="Scene lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select></label>
    <div class="actions"><button id="light" title="Change lighting" aria-label="Change lighting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Afternoon</span></button><button id="save" aria-label="Save image" title="Save view as PNG"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="studio" title="Open fixed cameras and frame controls">Capture</button></div>
    <strong>Reconstruction</strong>
+<button id="bridgeSetting" data-bridge><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M4 19v-5h4v5M19 19V5h-3v3h-3V5h-3v4m8 6L7 11m1 0 9-4"/></svg><span>Raise bridge</span></button>
 <label>South range<select id="range"><option value="built">Rebuilt</option><option value="open">Roof off</option><option value="base">Foundations</option><option value="none">Absent</option></select></label>
 <p>R cycles the offices. Their date is uncertain. The roof and elevation are conjectural.</p>
 <label><input type="checkbox" checked data-part="lodging"> Timber upper floor</label>
@@ -214,6 +224,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
   <div class="progress"><span id="stop"></span><div id="bars" role="group" aria-label="Jump to a stop"></div></div>
   <div aria-live="polite" aria-atomic="true"><h2 id="title"></h2><p id="intro"></p></div>
   <button id="read" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>More history</button>
+  <button id="gateBridge" data-bridge><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M4 19v-5h4v5M19 19V5h-3v3h-3V5h-3v4m8 6L7 11m1 0 9-4"/></svg><span>Raise bridge</span></button>
  </section>
  <div class="navigation">
   <button id="all" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h.5M4 12h.5M4 18h.5M9 6h12M9 12h12M9 18h12"/></svg>All stops</button>
@@ -222,6 +233,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
  </div>
  <div class="switch"><button id="prev" title="Previous view" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="reset" title="Reset viewpoint"><span id="count"></span><span id="name"></span></button><button id="next" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
  <aside><span><kbd>W A S D</kbd> Move</span><span><kbd>Q E</kbd> Down / up</span><span><kbd>Shift</kbd> Faster</span>Drag to look</aside>
+ <button id="sideBridge" hidden data-bridge><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M4 19v-5h4v5M19 19V5h-3v3h-3V5h-3v4m8 6L7 11m1 0 9-4"/></svg><span>Raise bridge</span></button>
  <button class="primary" id="resume"></button>
 </footer>
 <dialog id="explore" aria-labelledby="heading">
@@ -235,6 +247,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
   <div id="history">
    <p id="story"></p><h3>Reading the ruins</h3><p id="evidence"></p>
    <a id="source" target="_blank" rel="noopener noreferrer"></a>
+   <a id="guideSource" target="_blank" rel="noopener noreferrer">1974 guide, p. 4 ↗</a>
    <a id="sourcePlan" target="_blank" rel="noopener noreferrer">Castle plan ↗</a>
   </div>
   <div class="end"><button id="depart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3L3 10l8 3 3 8zM11 13 21 3"/></svg>Free flight</button><button id="readNext" class="primary"></button></div>

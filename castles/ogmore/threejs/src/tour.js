@@ -4,10 +4,10 @@ const listing='https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/F
 const monument='https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en'
 const stops=[
  {key:'entrance',view:2,fov:66,title:'The main gate',point:[-5,-9],
-  intro:'Follow the bridge to the arch beside the keep. From a narrow slit in the tower, a defender could watch every visitor approach.',
-  story:'William de Londres probably founded Ogmore before 1107. The first defences were earth and timber. By the early 1200s a new stone gateway had taken shape in the shadow of the keep. Anyone crossing the ditch had to pass close beneath its walls.',
-  evidence:'The stone supports of the drawbridge survive. They give us the line of the crossing, but the timber deck and rails you see here are a reconstruction.',
-  source:listing},
+  intro:'Follow the bridge to the arch beside the keep. Try raising the drawbridge to see how the defenders could cut off the crossing.',
+  story:'By the early 1200s, a stone gateway stood beside the keep. An arrow slit in the tower overlooked the approach. A guard could watch a visitor cross the timber span, or deny entry by raising the last section. Watch the gate end of the deck as the outer end swings up.',
+  evidence:'Cadw records surviving drawbridge supports. The 1974 guide describes steps into a hollow on the castle side, probably a pit for the inner end of the bridge. The opposite support may be much newer. The pivot, chains and weighted timber frame show one way the bridge could have worked.',
+  source:listing,guide:'https://www.peoplescollection.wales/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page=4'},
  {key:'ward',view:3,fov:73,title:'Inside the ward',point:[-5,5],
   intro:'Look up from the courtyard. The great stone tower began with just two storeys. By the time of this visit, it had grown a third.',
   story:'The keep was already standing here in the early 1100s, before the stone wall enclosed this yard. It was a home as well as a stronghold. On the first floor, carved columns framed a fireplace beneath a curved hood.',
@@ -18,7 +18,7 @@ const stops=[
   story:'At about 21 metres long and only 7 metres wide, the hall stretched along the northern edge of the ward. Near one end, two doors faced one another. Someone coming in from the yard could walk across the hall and straight out through the castle defences.',
   evidence:'The low walls preserve the footprint and the doorways. The roof pitch, windows and bustle of a household gathering are our interpretation.',
   source:listing},
- {key:'cellar',view:19,fov:55,title:'Above the cellar',point:[18,10],
+ {key:'cellar',view:19,fov:65,aim:-.62,title:'Above the cellar',point:[18,10],
   intro:'The stone cellar is older than the wall behind it. What stood upstairs is a puzzle. Was this a lodging, or a place to keep accounts?',
   story:'A flight of steps leads down under a stone vault. The passage narrows as it reaches the cellar. This substantial building stood inside the earlier earthwork by the late 1100s. Archaeologists have suggested both domestic rooms and an exchequer, where estate finances could be managed.',
   evidence:'The cellar survives. The timber upper floor is one possibility. In Settings, switch off “Timber upper floor” to compare it with the masonry below.',
@@ -104,6 +104,8 @@ export function createTour(select){
   $('evidence').textContent=s.evidence
   $('source').href=s.source
   $('source').textContent=s.source===listing?'Cadw architectural listing ↗':s.source===monument?'Cadw monument record ↗':'Visit Ogmore with Cadw ↗'
+  $('guideSource').hidden=!s.guide
+  if(s.guide)$('guideSource').href=s.guide
   $('sourcePlan').hidden=!s.plan
   if(s.plan)$('sourcePlan').href=s.plan
   dialog.showModal()

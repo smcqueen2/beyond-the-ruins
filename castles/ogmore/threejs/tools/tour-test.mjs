@@ -18,7 +18,7 @@ await launch(async({page:p,get})=>{
  const shot=name=>p.screenshot({path:'work/'+name+'.jpg',quality:88})
  await current(0)
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'false')
- assert.equal(await $('#viewpoint option').count(),62)
+ assert.equal(await $('#viewpoint option').count(),63)
  await shot('tour')
  await click('earlier')
  await current(7)
@@ -102,7 +102,7 @@ await launch(async({page:p,get})=>{
  await p.emulateMedia({reducedMotion:'no-preference'})
  // A fragment-only navigation would reuse the paused document.
  await p.goto('about:blank')
- await p.goto(pathToFileURL('Ogmore.html').href+'#entrance')
+ await p.goto(pathToFileURL('Ogmore.html').href+'#entrance',{timeout:150000})
  await p.waitForSelector('body[data-ready]',{timeout:150000})
  await current(0)
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'true')

@@ -8,6 +8,20 @@ Switch to **Free flight** at any point. **Resume tour** returns you to the camer
 
 Historical notes draw on [Cadw’s scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en), its [architectural listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793) and [visitor guide](https://cadw.gov.wales/visit/places-to-visit/ogmore-castle). The [castle plan](https://www.peoplescollection.wales/items/575065) helps identify the south range. The tour describes the date of that building and the timber rooms over the cellar as open questions.
 
+## Lodging entrance
+
+[Look across the ward at the lodging](Ogmore.html#tour-cellar). The stone sill stands 4 cm above a locally levelled patch of earth. The two groups of supplies sit clear of the approach. The threshold level is a modelling choice. The model keeps the original building and terrain as indirect-light proxies, with the refitted masonry and courtyard used for direct lighting and shadows.
+
+Run `node tools/lodging-clearance.mjs` to check contact with the terrain triangles. Run `node tools/lodging-test.mjs` after building to check the tour, phone view, free flight and reconstruction controls.
+
+## The drawbridge
+
+[Watch from the ditch](Ogmore.html#drawbridge) or [approach the gate](Ogmore.html#entrance). Choose **Raise bridge** or **Lower bridge**. Press **B** from any interactive camera, including free flight. The same control is in Settings. The bridge stays in the chosen position until operated again. Reduced motion changes it instantly. The tour begins with a level crossing.
+
+The [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793) records drawbridge supports. The [1974 site guide on page 4](https://www.peoplescollection.wales/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page=4) identifies a probable pit on the castle side. The working mechanism is a hypothesis. The weighted end drops into a lined pit while the outer end lifts clear of a fixed approach. The historic comparison images and films predate this change.
+
+The original lowered bridge geometry remains the proxy for indirect light. The viewer substitutes a rotating deck, chains and pit before rendering. Direct shadows respond to the angle. To verify the unchanged bake export, run `node tools/export.mjs` and `node tools/verify.mjs`. After building, run `node tools/drawbridge-test.mjs` for the interactive checks.
+
 ## Rendering and reconstruction
 
 [Open the motion comparison](Motion.html) · [Orbit with the performance panel](Ogmore.html?stats=1#offices) · [Fly over the river](Ogmore.html?stats=1&fly=1#breeze)
@@ -42,7 +56,7 @@ Start at [The river front](Review.html#riverfront) and choose **Compare**. The a
 | Fly from the current eye position | Choose **Free flight** or press F. Drag to turn. Scroll to travel along the sightline. |
 | Move in flight | W and S move forward and back. A and D move sideways. Q lowers and E raises the camera. Hold Shift to speed up. On a touch screen use the arrows and − / +. |
 | Leave flight | Press Escape or F to return to your current stop. If you started from a comparison view, these keys return to orbit at the current position. |
-| Start again | Pick a camera from **Settings → Viewpoints**. Click its name to reset or use the arrow keys to browse the 62 views. |
+| Start again | Pick a camera from **Settings → Viewpoints**. Click its name to reset or use the arrow keys to browse the 63 views. |
 | Review details | **Pause** restores still quality. **Settings → High detail in motion** keeps more pixels while navigating at a higher graphics cost. H hides the controls. The camera icon saves a larger PNG. |
 | Check a fixed frame | **Settings → Capture** opens the fixed cameras, playback and lighting tools. Escape returns to the selected viewpoint. |
 

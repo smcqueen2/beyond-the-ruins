@@ -1,6 +1,6 @@
 import {panel,slit,slotted} from './courses.js'
 import * as T from 'three'
-import {axis,face,plan,pi,surface,tex,zone,sides,span} from './model.js'
+import {option,axis,face,plan,pi,surface,tex,zone,sides,span} from './model.js'
 
 // All dimensions are metres. Detail uses an independent stream, so changing a
 // stone cannot change the vegetation, banners or contents of the courtyard.
@@ -260,10 +260,14 @@ export function curtainStrip(f,l,w){
  ashlar(side,-l/2,l/2,8.39,13.41,19,0,.515)
  for(let j=0;j<4;j++)block(side,grey,(j-1.5)*l/4,-.123,13.493,l/4-.011,.184,.184,.82)
 }
-export function bridgeDeck(br,l,width,stone,oak,dark,rand){
+// Keep the lowered span as the diffuse bounce proxy for the offline export.
+// Isolate its boards at runtime so all subsequent seeded stonework stays aligned.
+export function bridgeDeck(br,l,width,stone,oak,dark,rand,turning=false){
  const deck=x=>9.245+Math.min(0,x+3)*.113
  // The span and both landing coordinates stay fixed.
  for(let j=0;j<77;j++){
+  if(turning&&j===31)option('bridgeProxy')
+  if(turning&&j===65)option()
   const x=-l/2+(j+.5)*l/77,t=rand(.7,1.08)
   if(j<51){
    br.box(oak,x,0,deck(x)-.083,l/77-.007,width,.162,t)
@@ -280,16 +284,20 @@ export function bridgeDeck(br,l,width,stone,oak,dark,rand){
  }
  for(const s of [-1,1]){
   const y=s*1.31
-  for(let i=0;i<=7;i++){
+  const last=turning?4:7
+  for(let i=0;i<=last;i++){
    const x=(i/10-.5)*l
    br.box(dark,x,y,deck(x)+.36,.165,.17,1.55)
    const f=br.sub(x,y-s*.085,s===1?0:pi)
    for(const z of [.5,1]){
     peg(f,0,-.009,deck(x)+z,.027)
-    if(i===7||i===0)f.box(strap,0,0,deck(x)+z,.155,.014,.123)
+    if(i===last||i===0)f.box(strap,0,0,deck(x)+z,.155,.014,.123)
    }
    br.box(endgrain,x,y,deck(x)+1.135,.182,.184,.042)
-   if(i===7)continue
+   if(i===last){
+    if(turning)br.box(dark,x,y,(deck(x)+4)/2,.29,.27,deck(x)-4)
+    continue
+   }
    for(const z of [-.24,.5,1]){
     const A=br.pt(x,y,deck(x)+z),B=br.pt(x+l/10,y,deck(x+l/10)+z)
     const across=delta(A,br.pt(x,y+.07,deck(x)+z)),up=delta(A,B).normalize().cross(across).multiplyScalar(1.057)
@@ -313,6 +321,24 @@ export function bridgeDeck(br,l,width,stone,oak,dark,rand){
    relief(br,j%3?grey:lime,[[x,y-.33,z],[X,y-.33,z],[X,y+.33,z],[x,y+.33,z]],.129,.015,rnd(.79,1.08))
   }
  }
- br.box(stone,5.52,0,6.54,4.81,3,5.04)
- for(const [side,len] of sides(br.sub(5.52,0),4.81,3))panel('abutment',side,len,4.1,9.05,[],1.23)
+ if(!turning)br.box(stone,5.52,0,6.54,4.81,3,5.04)
+ else{
+  // Hollow masonry under the heel. The ramplike toe faces the ditch.
+  br.box(stone,6.67,0,6.54,2.51,3,5.04)
+  br.prism(stone,[[1.42,4.1],[2.66,4.1],[2.66,8.47],[2.21,8.47]],-1.49,1.49)
+  br.box(stone,4,0,5.56,3.04,3,.45)
+  for(const s of [-1,1])br.box(stone,2.58,s*1.69,6.45,.78,.56,4.04)
+ }
+ for(const [i,[side,len]] of sides(br.sub(5.52,0),4.81,3).entries()){
+  if(turning&&i===3){
+   // Project the existing coursing onto the splay after the stones have
+   // been laid out. This preserves the random stream for the entire ward.
+   const emit=side.face.bind(side)
+   side.face=(m,points,...args)=>emit(m,points.map(([x,y,z])=>{
+    const h=4.1+(z-4.1)*4.37/4.95
+    return [x,y-.905-(8.47-h)*.79/4.37,h]
+   }),...args)
+  }
+  panel('abutment',side,len,4.1,9.05,[],1.23)
+ }
 }
