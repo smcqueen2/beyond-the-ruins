@@ -1,5 +1,7 @@
 # Coity Castle around 1500 · photorealism release
 
+[Visual assessment and next six passes](Visual-plan.md) · Coity and Ogmore comparisons, gate study and review criteria.
+
 [Open the viewer](Coity.html) · [Compare with Pass 7](Review.html#release-review) · [Build and performance](review/release/README.md) · [Modelling brief](../README.md) · [Evidence and modelling decisions](../evidence/README.md) · [Photorealism plan](Photorealism-plan.md)
 
 ![Coity’s wards, ditch and west approach](review/release/overview.webp)

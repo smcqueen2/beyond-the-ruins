@@ -1,5 +1,7 @@
 # Coity Castle photorealism plan
 
+**18 December 2026** · Passes 4–10 are archived below. Continue with the [current visual assessment and plan for Passes 11–16](Visual-plan.md), starting with both sides of the north-east gate.
+
 Proposed **2026-12-17**
 
 Aim for the still and interactive image quality of Ogmore Phase 5C++ while depicting Coity as a maintained castle around **1500**. Coity’s ditch, two wards, gate approaches and domestic range give the reconstruction its own setting. The primary deliverable is the existing standalone Three.js viewer, with a small gallery of fixed comparison views.
