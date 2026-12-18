@@ -2,7 +2,9 @@
 
 [Start at the main gate](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance) · [See all comparison images](Review.html)
 
-The guided tour starts on the bridge and ends at the Ewenny crossing. Use **Next stop** and the back arrow, or the left and right keys. **All stops** opens a numbered list and, on larger screens, a clickable site plan. **More history** opens a local article at each stop. Only the external source links require internet access.
+The guided tour starts on the bridge and ends at the Ewenny crossing. Use **Next stop** and the back arrow, or the left and right keys. **All stops** opens a numbered list and, on larger screens, a clickable site plan. **More history** opens a local article at each stop. Use **Listen** for optional device narration. Voice availability and offline support depend on the browser. Select a + marker for a detail, then **Finish tour** at the river for further reading and replay.
+
+At the gate, **Ruins today** shows a simplified interpretation of the surviving walls. **Rebuild castle** restores the scene. **High tide** raises the river over the moat and shows the approach from above. The tide, residents, animals and broken wall profiles are illustrative. Pause motion to stop the household, wind and current. With reduced motion, the bridge, tide and restoration switch instantly.
 
 Switch to **Free flight** at any point. **Resume tour** returns you to the camera for the stop you left. Selecting **Guided tour** while already on the tour resets that camera. The address changes with the stop, so you can bookmark a favourite.
 
@@ -54,11 +56,11 @@ Start at [The river front](Review.html#riverfront) and choose **Compare**. The a
 | --- | --- |
 | Orbit a subject | Drag and scroll to zoom. |
 | Fly from the current eye position | Choose **Free flight** or press F. Drag to turn. Scroll to travel along the sightline. |
-| Move in flight | W and S move forward and back. A and D move sideways. Q lowers and E raises the camera. Hold Shift to speed up. On a touch screen use the arrows and − / +. |
+| Move in flight | W and S move forward and back. A and D move sideways. Use ↑ and ↓ for height, or Space and Shift + Space. E and Q still work. Hold Shift to speed up. On a touch screen use the arrows and − / +. |
 | Leave flight | Press Escape or F to return to your current stop. If you started from a comparison view, these keys return to orbit at the current position. |
 | Start again | Pick a camera from **Settings → Viewpoints**. Click its name to reset or use the arrow keys to browse the 63 views. |
-| Review details | **Pause** restores still quality. **Settings → High detail in motion** keeps more pixels while navigating at a higher graphics cost. H hides the controls. The camera icon saves a larger PNG. |
-| Check a fixed frame | **Settings → Capture** opens the fixed cameras, playback and lighting tools. Escape returns to the selected viewpoint. |
+| Review details | **Pause** restores still quality. **Settings → Advanced settings → High detail in motion** keeps more pixels while navigating at a higher graphics cost. H hides the controls. The camera icon saves a larger PNG. |
+| Check a fixed frame | **Settings → Advanced settings → Capture** opens the fixed cameras, playback and lighting tools. Escape returns to the selected viewpoint. |
 
 The free camera stays above the ground and can pass through walls and furniture. It is intended for inspecting the model from any angle. The river opens in motion unless reduced motion is requested.
 

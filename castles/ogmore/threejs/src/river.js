@@ -104,7 +104,8 @@ export function river(sun){
  vec2 uv=(p+vec2(116.,68.))/192.;
  vec4 field=texture2D(hydro,clamp(uv,.001,.999));
  float coverage=1.-smoothstep(.44,.5,max(abs(uv.x-.5),abs(uv.y-.5)));
- float depth=mix(.74,field.g*1.28,coverage);
+ float tidalRise=max(0.,worldPosition.y-4.39);
+ float depth=mix(.74,field.g*1.28,coverage)+tidalRise;
  float energy=smoothstep(.015,.38,depth);
  vec2 axis=normalize(blocks[40].xy-blocks[0].xy);
  // Easting, northing. Travel from the back of the keep to the confluence.
@@ -127,7 +128,7 @@ export function river(sun){
  vec2 channel=p-blocks[0].xy;
  float station=dot(channel,axis)/.875;
  float span=dot(channel,vec2(-axis.y,axis.x));
- if(abs(span)<5.5 && station> -3. && station<43.){
+ if(tidalRise<.35 && abs(span)<5.5 && station> -3. && station<43.){
   int idx=int(floor(station+.5));
   for(int j=-2;j<=2;j++){
    int k=idx+j;

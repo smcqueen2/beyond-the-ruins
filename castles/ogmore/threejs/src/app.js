@@ -4,6 +4,9 @@ import {clusterFacing} from './facing.js'
 import * as lodging from './lodging.js'
 import {drawbridge} from './drawbridge.js'
 import {createTour} from './tour.js'
+import {restoration} from './restoration.js'
+import {household} from './household.js'
+import {tide} from './tide.js'
 import {flight} from './flight.js'
 import studies from './study-views.json'
 import days from './day-views.json'
@@ -39,6 +42,9 @@ async function start(){
  let control=new OrbitControls(camera,renderer.domElement)
  control.minDistance=2;control.maxDistance=152;control.maxPolarAngle=pi*.584;control.zoomSpeed=.8
  await Promise.all([load(),loadBake()])
+ $('#phase').textContent='Building the walls, courtyard and riverbanks'
+ const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ await paint()
  tex.banks.flipY=false;tex.banks.wrapS=tex.banks.wrapT=T.ClampToEdgeWrapping;tex.banks.needsUpdate=true
  const sky=tex['kloppenheim_03_puresky-tonemapped']
  const alignSky=daylight(scene,sky)
@@ -67,11 +73,19 @@ async function start(){
  }
  $('#light').onclick=()=>{lightAt((mode+1)%modes.length);pose(elapsed);request()}
  const pass=finish(renderer,scene,camera,sun)
+ const activity=household(scene)
+ activity(0)
  const live=liveRenderer(renderer,scene,camera,sun,water,pass)
  const status=meter(renderer,live)
  const render=()=>{live.reset();renderer.info.reset();pass()}
  let movingView=false
- const pose=weather(scene,renderer,water)
+ const air=weather(scene,renderer,water)
+ const pose=t=>{air(t);activity(t)}
+ const era=restoration(scene,()=>{
+  live.invalidate()
+  renderer.shadowMap.needsUpdate=true
+  request()
+ })
  const southView=studies.slice(13).some(v=>'#'+v[4]===location.hash)
  const initial=Number(new URLSearchParams(location.search).get('light')??(southView?2:0))
  lightAt([0,1,2,3].includes(initial)?initial:0);pose(0)
@@ -104,7 +118,7 @@ async function start(){
  function toggle(){
   playing=!playing
   $('#motion').setAttribute('aria-pressed',String(playing))
-  $('#motion').title=playing?'Pause the wind and current':'Play the wind and current'
+  $('#motion').title=playing?'Pause scene motion':'Play scene motion'
   $('#motion').setAttribute('aria-label',$('#motion').title)
   resize();resume()
  }
@@ -117,8 +131,9 @@ async function start(){
   if(session?.active){dirty=false;return}
   if(!force)drawnAt=stamp
   const p=camera.position
-  p.y=Math.max(p.y,height(p.x,-p.z)+.75,4.8)
+  p.y=Math.max(p.y,height(p.x,-p.z)+.75,water.position.y+.41)
   camera.lookAt(control.target)
+  if(dirty){camera.updateMatrixWorld();tour.project(camera)}
   const optimise=!force&&!$('#native').checked&&$('#auto').checked&&(playing||movingView)
   if(optimise){renderer.info.reset();live.draw(movingView)}
   else render()
@@ -172,13 +187,21 @@ async function start(){
   move(start)
  }
  for(const b of bridgeActions)b.onclick=()=>{setBridge(!raised);$('#layers').open=false}
+ const resetTide=tide(water,request,high=>{
+  if(document.body.dataset.mode!=='tour'||!['entrance','defences'].includes(document.body.dataset.stop))return
+  if(!high){select(current);return}
+  camera.position.copy(V(-38,-45,32))
+  control.target.copy(V(0,-3,8))
+  control.update();resize()
+ })
  const tour=createTour(select)
- const leaveFlight=flight({mode:tour.mode,resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
+ const leaveFlight=flight({mode:flying=>{if(flying)era.reset();tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
- $('#studio').addEventListener('click',()=>{if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
+ $('#studio').addEventListener('click',()=>{era.reset();resetTide();if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
  function select(i){
   leaveFlight()
+  era.reset()
   live.invalidate()
   current=(i+views.length)%views.length
   const [title,p,t]=views[current]
@@ -226,7 +249,7 @@ async function start(){
    return
   }
   if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return
-  if(e.key.toLowerCase()==='b'&&!e.repeat)setBridge(!raised)
+  if(e.key.toLowerCase()==='b'&&!e.repeat){era.reset();setBridge(!raised)}
   if(e.key.toLowerCase()==='r'&&!e.repeat){range.selectedIndex=(range.selectedIndex+1)%range.length;updateLayers()}
   if(e.key=='h'||e.key=='H')$('#hide').click()
   if(e.key=='Escape')document.body.classList.remove('clean')
@@ -247,6 +270,9 @@ async function start(){
  const initialBridge=new URLSearchParams(location.search).get('bridge')
  setBridge(initialBridge?initialBridge==='raised':location.hash==='#drawbridge',false)
  tour.start(preview[location.hash])
+ if(location.hash==='#ruins')era.show()
+ $('#phase').textContent='Lighting the castle and preparing your first view'
+ await paint()
  const readyAt=performance.now()
  draw()
  session=window.phase1=studio({renderer,camera,control,lightAt,render,water,scene,readyAt,pose,close:()=>{pose(elapsed);lightAt(0);select(current);resume()}})
@@ -274,6 +300,7 @@ async function start(){
  const range=$('#range'),menu=$('#layers'),hint=$('#layerHint'),initialHint=hint.textContent
  const items=[...menu.querySelectorAll('[data-part]')]
  const updateLayers=()=>{
+  era.reset()
   if(!session.active)resize()
   const hidden=new Set(items.filter(input=>!input.checked).map(input=>input.dataset.part))
   if(range.value!=='built')hidden.add('rangeRoof')
@@ -294,7 +321,7 @@ async function start(){
  $('#save').addEventListener('click',()=>{menu.open=false})
  const state=new URLSearchParams(location.search).get('range')
  if(['open','base','none'].includes(state)){range.value=state;updateLayers()}
- $('#restore').onclick=()=>{setBridge(false,false);range.value='built';motionSize.value='0';for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
+ $('#restore').onclick=()=>{resetTide();setBridge(false,false);range.value='built';motionSize.value='0';for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
  window.lab={choose,ball,clay,current:giMode,fallback}
@@ -314,4 +341,4 @@ async function start(){
  if(!session.active&&!location.hash.startsWith('#tour-')&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()
  document.body.dataset.ready='yes';$('#loading').remove()
 }
-start().catch(e=>{console.error(e);$('#loading').textContent='Could not load the scene. Check WebGL 2 support. '+e.message})
+start().catch(e=>{console.error(e);$('#loading').innerHTML='Could not load the scene. Check WebGL 2 support. <a class="home" href="../../../index.html#explore">← All ruins</a>'})

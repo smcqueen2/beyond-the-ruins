@@ -1,11 +1,12 @@
+import {annotations,narrator} from './guide.js'
 import plan from './Layout.json'
 
 const listing='https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793'
 const monument='https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en'
 const stops=[
- {key:'entrance',view:2,fov:66,title:'The main gate',point:[-5,-9],
-  intro:'Follow the bridge to the arch beside the keep. Try raising the drawbridge to see how the defenders could cut off the crossing.',
-  story:'By the early 1200s, a stone gateway stood beside the keep. An arrow slit in the tower overlooked the approach. A guard could watch a visitor cross the timber span, or deny entry by raising the last section. Watch the gate end of the deck as the outer end swings up.',
+ {key:'entrance',view:2,fov:66,title:'Welcome to Ogmore',point:[-5,-9],
+  intro:'It’s about 1280. You’re at the gate of the Chaworth family’s castle. Join the household as we cross the bridge, visit the hall and follow the river home.',
+  story:'Picture a guard on the wall, servants carrying supplies and a cart waiting in the yard. We can place the family here in this period, though we don’t know who was at home on a particular day. By the early 1200s, a stone gateway stood beside the keep. An arrow slit in the tower overlooked the approach. A guard could watch a visitor cross the timber span, or deny entry by raising the last section. Watch the gate end of the deck as the outer end swings up.',
   evidence:'Cadw records surviving drawbridge supports. The 1974 guide describes steps into a hollow on the castle side, probably a pit for the inner end of the bridge. The opposite support may be much newer. The pivot, chains and weighted timber frame show one way the bridge could have worked.',
   source:listing,guide:'https://www.peoplescollection.wales/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page=4'},
  {key:'ward',view:3,fov:73,title:'Inside the ward',point:[-5,5],
@@ -21,12 +22,12 @@ const stops=[
  {key:'cellar',view:19,fov:65,aim:-.62,title:'Above the cellar',point:[18,10],
   intro:'The stone cellar is older than the wall behind it. What stood upstairs is a puzzle. Was this a lodging, or a place to keep accounts?',
   story:'A flight of steps leads down under a stone vault. The passage narrows as it reaches the cellar. This substantial building stood inside the earlier earthwork by the late 1100s. Archaeologists have suggested both domestic rooms and an exchequer, where estate finances could be managed.',
-  evidence:'The cellar survives. The timber upper floor is one possibility. In Settings, switch off “Timber upper floor” to compare it with the masonry below.',
+  evidence:'The cellar survives. The timber upper floor is one possibility. In Advanced settings, switch off “Timber upper floor” to compare it with the masonry below.',
   source:monument},
  {key:'south',view:55,title:'The south range',point:[14,-10],
   intro:'Two rooms once stood just inside this wall. Their foundations are clear, but did this building already stand here in 1280?',
   story:'Plans often call this range the offices. In a medieval household that could mean rooms for service or supplies. A partition separated a small room at one end, and a short stretch of masonry connected the building to the curtain wall.',
-  evidence:'The date is disputed. Cadw’s monument record allows for a later building. We have included it here as a possibility. Try “Foundations” or “Absent” under South range in Settings to see the alternatives.',
+  evidence:'The date is disputed. Cadw’s monument record allows for a later building. We have included it here as a possibility. Try “Foundations” or “Absent” under South range in Advanced settings to see the alternatives.',
   source:monument,plan:'https://www.peoplescollection.wales/items/575065'},
  {key:'defences',view:48,title:'The curtain wall',point:[19,-21],
   intro:'The ditch supplied more than a defence. As workers cut down into bedrock, they quarried the stone for the wall rising above them.',
@@ -57,6 +58,8 @@ function drawPlan(){
 
 export function createTour(select){
  const dialog=$('explore'),body=document.body
+ const voice=narrator($('listen'))
+ const mark=annotations((title,text)=>show(false,{title,text}))
  let index=0,guided=true
  const initial=stops.findIndex(s=>location.hash==='#tour-'+s.key)
  const resume=()=>go(index)
@@ -66,7 +69,8 @@ export function createTour(select){
   index=(i+stops.length)%stops.length
   guided=true
   const stop=stops[index]
-  if(link)history.replaceState(null,'','#tour-'+stop.key)
+  voice.visit(stop)
+  if (link)history.replaceState(null,'','#tour-'+stop.key)
   $('stop').textContent='Stop '+number(index)+' / '+stops.length.toString().padStart(2,'0')
   $('title').textContent=stop.title
   $('intro').textContent=stop.intro
@@ -74,7 +78,7 @@ export function createTour(select){
    if(+el.dataset.stop===index)el.setAttribute('aria-current','step')
    else el.removeAttribute('aria-current')
   }
-  $('advance').textContent=$('readNext').textContent=index===stops.length-1?'Restart tour':'Next stop'
+  $('advance').textContent=$('readNext').textContent=index===stops.length-1?'Finish tour':'Next stop'
   $('resume').textContent='Resume tour'
   body.dataset.stop=stop.key
   select(stop.view)
@@ -89,18 +93,22 @@ export function createTour(select){
  }
  function mode(flying){
   $('fly').title=flying?(guided?'Return to the tour (F)':'Return to orbit (F)'):'Fly from here (F)'
+  if(flying||!guided)voice.stop()
   body.dataset.mode=flying?'flight':guided?'tour':'view'
   $('guide').setAttribute('aria-pressed',String(guided&&!flying))
   $('guide').title=guided&&!flying?'Reset this stop':'Return to '+stops[index].title
   $('layers').open=false
  }
- function show(all){
+ function show(all,point=null,finish=false){
+  $('endTour').hidden=!finish
+  $('history').hidden=all||finish
+  $('readNext').textContent=finish?'Tour again':index===stops.length-1?'Finish tour':'Next stop'
+  if(finish)voice.stop()
   const s=stops[index]
   $('list').hidden=!all
-  $('history').hidden=all
-  $('heading').textContent=all?'Tour stops':s.title
-  $('kicker').textContent=all?'Ogmore Castle':$('stop').textContent
-  $('story').textContent=s.story
+  $('heading').textContent=all?'Tour stops':finish?'Back at the river':point?.title||s.title
+  $('kicker').textContent=finish?'End of the tour':all?'Ogmore Castle':$('stop').textContent
+  $('story').textContent=point?.text||s.story
   $('evidence').textContent=s.evidence
   $('source').href=s.source
   $('source').textContent=s.source===listing?'Cadw architectural listing ↗':s.source===monument?'Cadw monument record ↗':'Visit Ogmore with Cadw ↗'
@@ -108,7 +116,7 @@ export function createTour(select){
   if(s.guide)$('guideSource').href=s.guide
   $('sourcePlan').hidden=!s.plan
   if(s.plan)$('sourcePlan').href=s.plan
-  dialog.showModal()
+  if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
  }
  drawPlan()
@@ -137,14 +145,17 @@ export function createTour(select){
  $('guide').onclick=$('resume').onclick=resume
  $('close').onclick=()=>dialog.close()
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
- $('later').onclick=$('readNext').onclick=()=>go(index+1)
+ const next=()=>index===stops.length-1?show(false,null,true):go(index+1)
+ $('later').onclick=next
+ $('readNext').onclick=()=>$('endTour').hidden?next():go(0)
  $('earlier').onclick=()=>go(index-1)
  $('depart').onclick=()=>{dialog.close();$('fly').click()}
 
  return {
   start(view){if(initial>=0||view==null||view===2)go(Math.max(0,initial),false);else custom(view)},
   get active(){return guided},
-  step(delta,current){if(guided)go(index+delta);else custom(current+delta)},
+  step(delta,current){if(guided)delta>0?next():go(index+delta);else custom(current+delta)},
+  project(camera){mark(body.dataset.mode==='tour'?stops[index].key:'',camera)},
   // These lens adjustments belong only to the tour, including flight from a stop.
   get framing(){return guided?stops[index]:null},
   custom,mode,resume(){if(guided)resume()}

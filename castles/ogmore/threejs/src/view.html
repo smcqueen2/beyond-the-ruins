@@ -159,7 +159,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
  #read{min-height:32px}.navigation button{height:38px;min-height:38px}
 }
 @media(max-width:480px) and (min-height:511px) and (max-height:640px){
- header{padding-top:9px}nav{top:58px;padding:3px}nav button{min-height:32px;font-size:13px}
+ header{padding-top:9px}nav{top:66px;padding:3px}nav button{min-height:32px;font-size:13px}
  .progress{gap:10px}#bars button{min-height:21px}#intro{font-size:13px;line-height:1.33}
  .navigation{padding-bottom:0}footer{padding-top:48px}#read,#all{font-size:13px}
 }
@@ -177,11 +177,50 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 .clean #stats,.studio #stats{display:none}
 @media(max-width:760px){#stats{top:98px;max-width:48vw;padding:8px;font-size:10px}#stats strong{font-size:17px}#stats small{font-size:9px}}
 @media(max-height:540px){#stats{top:58px}#stats small{display:none}}
+    .building {display:inline-block;vertical-align:middle;width:1em;height:1em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn 1s linear infinite;margin-right:.6em}
+    @keyframes turn{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.building{animation:none}}
+.home{pointer-events:auto;display:inline-block;color:var(--gold);font:600 14px/2 system-ui;text-decoration:none}
+.home:hover{text-decoration:underline}
+.brand{background:#0a1d1bc9;border-radius:16px;padding:6px 14px}
+#layers .advanced summary{width:100%;color:var(--gold);margin-block:8px;background:#ffffff15}
+.advanced summary:after{content:"+"}.advanced[open] summary:after{content:"−"}
+#loading div{max-width:90vw;text-align:center}
+#loading p{font:15px/1.5 system-ui;color:white}
+#loading progress{display:block;margin:22px auto;width:min(80vw,320px);height:5px;accent-color:var(--gold)}
+@media(max-width:960px){.brand{padding:4px 9px}.brand svg{display:none}.home{font-size:12px}}
+@media(max-height:510px) and (max-width:660px){.brand{display:block}.brand h1{display:none}}
+@media(max-width:360px){.brand h1{font-size:17px}header{gap:3px}}
+#points{position:fixed;inset:0;pointer-events:none}
+#points button{position:absolute;top:0;left:0;width:40px;pointer-events:auto}
+#points button:before{content:"+";display:grid;place-items:center;background:#11221feb;border:2px solid #ffe1ad;border-radius:50%;box-shadow:0 2px 9px #0009;color:#ffe1ad;width:22px;height:22px;font:20px/1 system-ui}
+#points button:hover:before,#points button:focus-visible:before{color:#12261e;background:#ffe1ad}
+.clean #points,.studio #points,body:not([data-mode=tour]) #points{display:none}
+#listen,[data-tide]{color:var(--gold);padding:0 8px}
+#listen[aria-pressed=true]{background:#ffffff20}
+#endTour a{color:var(--gold)}
+@media(max-width:460px),(max-height:510px){#read,#listen,#gateBridge,[data-tide]{font-size:12px;margin:0;padding:0 4px;min-height:34px;gap:3px}#read svg,#gateBridge svg{display:none}}
+#tourTide{display:none}
+:is([data-stop=entrance],[data-stop=defences],[data-stop=stones],[data-tide=high]) #tourTide{display:inline-flex}
+@media(max-width:420px),(max-height:510px){#listen,#read,#gateBridge,#tourTide{padding:0 3px;letter-spacing:-.02em;font-size:12px}}
+#timeline{position:fixed;right:var(--edge);top:calc(clamp(20px,3.8vh,55px) + 75px);display:flex;align-items:center;background:var(--pane);border-radius:25px;border:1px solid var(--rule);font-size:13px}
+#timeline span{padding-left:12px;color:white}
+#era{padding:0 15px;color:var(--gold)}
+[data-era=ruin] #era,[data-era=building] #era{background:#f7dcad;color:var(--ink)}
+body:not([data-era=ruin]) #timeline span,.studio #timeline,.clean #timeline,body:not([data-mode=tour]) #timeline,body:not([data-stop=entrance]) #timeline,body:has(#layers[open]) #timeline{display:none}
+:is([data-era=ruin],[data-era=building]) :is(#gateBridge,#points,#tourTide){display:none}
+@media(max-width:780px) and (min-height:511px){#timeline{top:138px;right:50%;transform:translateX(50%);white-space:nowrap}}
+@media(max-height:510px){#timeline{top:60px}#era{font-size:12px;min-height:31px}}
+#timeline{z-index:1}
+@media(max-width:780px) and (min-height:511px) and (max-height:710px){#timeline{top:112px}#era{min-height:33px}}
+@media(max-width:780px) and (min-height:711px){#timeline{top:137px}}
+@media(max-width:660px) and (max-height:510px){.tools #full,.tools #hide{display:none}}
+@media(max-width:530px) and (max-height:510px){nav button{padding:0 6px;font-size:12px}.tools>button,summary{width:29px}.brand{padding:1px 4px}header{gap:4px}}
 </style></head><body>
 <header>
  <div class="brand">
   <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 15V2c5-3 7 4 14 1l-3 4 3 3c-7 3-10-4-14-1M13 27V15h5v4h8v-4h5v12M4 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M31 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M14 30h16M8.5 35v4M35.5 35v4M22 23v3M1 46h42M18 46v-7q4-8 8 0v7M7 50h30"/></svg>
-  <div><h1>Ogmore Castle</h1><small>Glamorgan &nbsp;·&nbsp; c. 1280</small></div>
+  <div><h1>Ogmore Castle</h1><a class="home" href="../../../index.html#explore">← All ruins</a></div>
  </div>
  <nav aria-label="Explore the castle">
   <button id="guide" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15M16 6v15"/></svg>Guided tour</button>
@@ -192,6 +231,9 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
   <details id="layers"><summary aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg></summary><div>
    <strong>Scene settings</strong>
    <label>Viewpoints <select id="viewpoint" aria-label="Viewpoints"></select></label>
+   <p>In free flight, drag to look and use WASD to move. Rise and descend with ↑ and ↓, or Space and Shift + Space.</p>
+   <button data-tide></button>
+   <details class="advanced"><summary>Advanced settings</summary>
    <label>Lighting <select aria-label="Scene lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select></label>
    <div class="actions"><button id="light" title="Change lighting" aria-label="Change lighting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Afternoon</span></button><button id="save" aria-label="Save image" title="Save view as PNG"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="studio" title="Open fixed cameras and frame controls">Capture</button></div>
    <strong>Reconstruction</strong>
@@ -201,6 +243,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 <label><input type="checkbox" checked data-part="lodging"> Timber upper floor</label>
 <label><input type="checkbox" checked data-part="house"> Outer house</label>
 <label><input type="checkbox" checked data-part="flags"> Chaworth banner</label>
+<label><input type="checkbox" checked data-part="household"> People and sheep</label>
 <label><input type="checkbox" checked data-part="yard"> Yard furnishings</label>
 <label><input type="checkbox" checked id="wash"> Partial limewash</label>
 <label><input type="checkbox" checked data-part="smoke"> Hearth smoke</label>
@@ -214,16 +257,21 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 <label><input type="checkbox" id="meter"> Performance (P)</label>
 <label><input type="checkbox" id="native"> High detail in motion</label>
 <p id="layerHint">The banner interprets Patrick de Chaworth’s arms around 1280. Its use here is conjectural.</p>
-<button id="restore">Restore all</button></div></details>
+</details><button id="restore">Restore all</button></div></details>
   <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button><button id="hide" aria-label="Hide or show controls" title="Hide controls (H)"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
  </div>
 </header>
 <button id="reveal" title="Show controls (H)" aria-label="Show controls"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button>
+<div id="timeline"><span>Approximate remains</span><button id="era" aria-describedby="eraNote">Ruins today</button></div>
+<p id="eraNote" hidden>Compare a simplified interpretation of the surviving walls with the castle around 1280.</p>
+<div id="points" role="group" aria-label="Points of interest"></div>
 <footer>
  <section class="narrative">
   <div class="progress"><span id="stop"></span><div id="bars" role="group" aria-label="Jump to a stop"></div></div>
   <div aria-live="polite" aria-atomic="true"><h2 id="title"></h2><p id="intro"></p></div>
   <button id="read" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>More history</button>
+  <button id="listen" aria-pressed="false" title="Read the tour aloud with your device voice">Listen</button>
+  <button id="tourTide" data-tide></button>
   <button id="gateBridge" data-bridge><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M4 19v-5h4v5M19 19V5h-3v3h-3V5h-3v4m8 6L7 11m1 0 9-4"/></svg><span>Raise bridge</span></button>
  </section>
  <div class="navigation">
@@ -232,7 +280,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
   <button id="later" class="primary" title="Next stop (→)"><span id="advance"></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M13 5l7 7-7 7"/></svg></button>
  </div>
  <div class="switch"><button id="prev" title="Previous view" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="reset" title="Reset viewpoint"><span id="count"></span><span id="name"></span></button><button id="next" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
- <aside><span><kbd>W A S D</kbd> Move</span><span><kbd>Q E</kbd> Down / up</span><span><kbd>Shift</kbd> Faster</span>Drag to look</aside>
+ <aside><span><kbd>W A S D</kbd> Move</span><span><kbd>↑ ↓</kbd> Up / down</span><span><kbd>Shift</kbd> Faster</span>Drag to look</aside>
  <button id="sideBridge" hidden data-bridge><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M4 19v-5h4v5M19 19V5h-3v3h-3V5h-3v4m8 6L7 11m1 0 9-4"/></svg><span>Raise bridge</span></button>
  <button class="primary" id="resume"></button>
 </footer>
@@ -243,6 +291,11 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
   <div id="list">
    <div id="map" aria-hidden="true"><svg id="plan" viewBox="-57 -52 100 100"></svg><div id="markers"></div></div>
    <div id="stops"></div>
+  </div>
+  <div id="endTour" hidden>
+   <p>We began at a gate built to keep people out. From this bank you can see what drew people here in the first place — a way across the river. Next time you visit, look for the bridge supports and trace the hall in the grass.</p>
+   <p>Thank you for walking with me. Fly back over the walls, take the tour again or follow the evidence further.</p>
+   <a href="../../../ruin.html?castle=ogmore#historical-confidence">Explore the sources</a> · <a href="https://cadw.gov.wales/visit/places-to-visit/ogmore-castle">Cadw visitor guide ↗</a> · <a href="../../../index.html#explore">All ruins</a>
   </div>
   <div id="history">
    <p id="story"></p><h3>Reading the ruins</h3><p id="evidence"></p>
@@ -256,5 +309,8 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 <div id="pad" aria-label="Flight controls"><button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button><button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button></div>
 <section id="capture"><button id="back">Back</button><select id="shot" aria-label="Fixed camera"></select><select id="illum" aria-label="Lighting"></select><select aria-label="Capture lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><label><input id="raw" type="checkbox"> Ungraded</label><label><input id="clay" type="checkbox"> Grey</label><label><input id="probe" type="checkbox"> Probe</label><input id="position" aria-label="Probe path from bridge to hall" hidden value=".130435" type="range" min="0" max="1" step=".01"><input type="range" id="time" min="0" step="1" aria-label="Camera frame"><button hidden id="play">▶ Play</button><span id="tc"></span><button id="still">Save PNG</button></section>
 <div id="stats" hidden><strong></strong><div></div><small></small></div>
-<div id="loading">Building Ogmore Castle…</div>
+<div id="loading" role="status"><div><span class="building" aria-hidden="true"></span>Building Ogmore Castle…
+<progress aria-label="Preparing the 3D scene"></progress>
+<p id="phase">Loading the landscape, stonework and light maps</p>
+<a class="home" href="../../../index.html#explore">← All ruins</a></div></div>
 <script>/*BUNDLE*/</script></body></html>

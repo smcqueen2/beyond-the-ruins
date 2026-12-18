@@ -1,0 +1,47 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+
+const base=new URL(process.argv[2]||'../../../../index.html',import.meta.url)
+const browser=await chromium.launch({channel:'msedge'})
+try{
+ const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,150))})
+ const open=async href=>{
+  await p.goto(new URL(href,base).href,{timeout:120000})
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),href)
+ }
+ await open(base)
+ const links=await p.locator('.ruin-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
+ assert.equal(links.length,12)
+ assert.equal(new Set(links).size,12)
+ for(const href of links){
+  assert.match(href,/^ruin\.html\?castle=[a-z-]+$/)
+  await open(href)
+  assert.ok(await p.locator('#historical-confidence').isVisible())
+  assert.ok(await p.locator('#ruin-credit').isVisible())
+  assert.equal(await p.locator('#credits').isVisible(),/=(ogmore|coity|newcastle)$/.test(href))
+  if(href.endsWith('=ogmore')){
+   assert.equal(await p.locator('#crossing a').last().getAttribute('href'),'https://ogmore-stepping-stones.github.io/')
+   await p.screenshot({path:'work/history.jpg'})
+  }
+ }
+ await open('about.html')
+ await p.locator('.theme-toggle').click()
+ await p.screenshot({path:'work/about.jpg'})
+ for(const name of ['Coity','Newcastle']){
+  await open('castles/'+name.toLowerCase()+'/threejs/'+name+'.html')
+  const coity=name==='Coity'
+  await p.waitForSelector(coity?'#status':'#loading',{state:'hidden',timeout:60000})
+  assert.ok(await p.locator(coity?'#gate-bounce':'#reflected-light').isChecked(),name+' bake')
+  if(!coity)assert.equal(await p.locator('.stage').getAttribute('data-gateway-light'),'baked')
+  assert.ok(!await p.locator(coity?'#light':'#daylight').isVisible())
+  await p.getByText('Advanced settings').click()
+  assert.ok(await p.locator(coity?'#light':'#daylight').isVisible())
+  assert.ok(await p.getByText('← All ruins').isVisible())
+  await p.screenshot({path:'work/'+name+'.jpg'})
+ }
+ assert.deepEqual(errors,[])
+ console.log('All castle details, About, reciprocal link and preview viewers passed')
+}finally{await browser.close()}

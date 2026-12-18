@@ -55,10 +55,11 @@ await launch(async({page:p,open,take,get})=>{
  await $('#probe').uncheck()
  await p.keyboard.press('Escape')
  for(const [part,index] of [['house',9],['flags',7],['smoke',37],['lodging',19],['yard',4],['wash',15]]){
-  await $('#layers summary').click()
+  await $('#layers>summary').click()
   await $('#viewpoint').selectOption(String(index))
   await p.waitForTimeout(340)
-  await $('#layers summary').click()
+  await $('#layers>summary').click()
+  if(!await p.isVisible('#light'))await p.click('.advanced summary')
   const box=$(part==='wash'?'#wash':'[data-part="'+part+'"]')
   const before=digest(await get())
   await box.uncheck()
@@ -69,7 +70,7 @@ await launch(async({page:p,open,take,get})=>{
   await p.waitForTimeout(380)
   assert.equal(await p.evaluate(()=>lab.current()),1)
   assert.equal(digest(await get()),before,part)
-  await $('#layers summary').click()
+  await $('#layers>summary').click()
  }
  report.detailToggles=6
  await take(47,0,0)
@@ -196,9 +197,11 @@ await launch(async({page:p,open,take,get})=>{
  assert.equal(await $('#name').innerText(),'Hearth')
  await $('#prev').click()
  await p.screenshot({path:'work/phone-3d.jpg',quality:90})
- await $('#layers summary').click()
+ await $('#layers>summary').click()
+ if(!await p.isVisible('#light'))await p.click('.advanced summary')
  await $('#wash').uncheck()
  await $('#restore').click()
+ if(!await p.isVisible('#light'))await p.click('.advanced summary')
  await $('#studio').click()
  const shots=JSON.parse(await fs.readFile('tools/views.json'))
  for(let i=0;i<shots.length;i++){

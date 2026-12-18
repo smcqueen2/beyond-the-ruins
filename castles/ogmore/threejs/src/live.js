@@ -25,7 +25,7 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
       gl_FragDepth=texelFetch(depthMap,p,0).x;
     }`
  })))
- const animated=o=>o===water||o.name==='Hearth smoke'||o.geometry.userData.panels||o.geometry.hasAttribute('leverage')
+ const animated=o=>o===water||o.name==='Hearth smoke'||o.name==='Household'||o.geometry.userData.panels||o.geometry.hasAttribute('leverage')
  const meshes=scene.children.filter(o=>o.isMesh)
  const dynamic=new Set(meshes.filter(animated)),visible=new Set()
  const mirror=water.onBeforeRender,after=water.onAfterRender

@@ -30,7 +30,8 @@ await launch(async({page:p,get,take})=>{
   }
   if(i===1||i===5){await p.keyboard.press('r');assert.equal(await p.inputValue('#range'),'built')}
  }
- await p.click('#layers summary')
+ await p.click('#layers>summary')
+ if(!await p.isVisible('#light'))await p.click('.advanced summary')
  await p.selectOption('#range','base')
  await p.click('#restore')
  assert.equal(await p.inputValue('#range'),'built')

@@ -275,6 +275,24 @@ const catalogue = {
           sources: [ogmoreCrossingRecord, ogmoreViewerNotes],
         },
         {
+          feature: "The moat at high tide",
+          level: "inferred",
+          basis: "The river could fill the ditch at high tide. The demonstration raises the water over the model terrain. Its depth and timing are illustrative and give no indication of today’s crossing conditions.",
+          sources: [{label: "Heneb · Ogmore Castle", url: "https://archwilio.org.uk/her/chi3/report/page.php?watprn=GGAT00234m"}],
+        },
+        {
+          feature: "The surviving walls in 3D",
+          level: "inferred",
+          basis: "The taller south-west face of the keep and eastern curtain, the gate and the low hall walls follow Cadw’s description. The viewer cuts back the reconstructed stonework to suggest the ruin. Its broken edges, surroundings and restoration sequence are approximate.",
+          sources: [{label: "Cadw · Architectural listing", url: "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793&lang=en"}],
+        },
+        {
+          feature: "People, sheep and the handcart",
+          level: "speculative",
+          basis: "The household, belted tunics, hoods, animals and delivery of firewood suggest a working castle. The individuals, clothing colours and routes are imagined.",
+          sources: [],
+        },
+        {
           feature: "Keep upper levels, roof and battlements",
           level: "inferred",
           basis: "The surviving masonry fixes the location of the keep. The upper levels, roofline and battlements complete the lost parts of the building using the working plan and architectural interpretation.",

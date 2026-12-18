@@ -1,7 +1,7 @@
 {
   "stops": [
     {
-      "title": "The main gate",
+      "title": "Welcome to Ogmore",
       "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793"
     },
     {
@@ -59,6 +59,13 @@
       768
     ]
   ],
+  "hallReplay": {
+    "width": 1600,
+    "height": 900,
+    "changed": 0,
+    "peak": 0,
+    "examples": []
+  },
   "flightReturn": true,
   "animatedEntrance": true
 }

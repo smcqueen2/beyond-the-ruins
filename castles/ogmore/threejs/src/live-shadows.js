@@ -7,7 +7,7 @@ export function liveShadows(renderer,sun,scene,compact){
  const map=renderer.shadowMap,shadow=sun.shadow,gl=renderer.getContext()
  const render=map.render.bind(map)
  const casters=scene.children.filter(o=>o.castShadow&&o.isMesh)
- const moving=o=>o.geometry.userData.panels||o.geometry.hasAttribute('leverage')
+ const moving=o=>o.name==='Household'||o.geometry.userData.panels||o.geometry.hasAttribute('leverage')
  const fixed=casters.filter(o=>!moving(o)),flex=casters.filter(moving)
  const fullSize=shadow.mapSize.x,size=compact?fullSize/2:fullSize
  const reduced=compact?new T.WebGLRenderTarget(size,size,{minFilter:T.NearestFilter,magFilter:T.NearestFilter}):null

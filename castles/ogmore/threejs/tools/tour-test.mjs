@@ -24,6 +24,8 @@ await launch(async({page:p,get})=>{
  await current(7)
  await shot('stones')
  await click('later')
+ assert.ok(await $('#endTour').isVisible())
+ await click('readNext')
  await current(0)
  for(let i=0;i<8;i++){
   await current(i)
@@ -43,6 +45,7 @@ await launch(async({page:p,get})=>{
   }else if(i%2)await click('readNext')
   else{await click('close');await click('later')}
  }
+ await click('readNext')
  await current(0)
  console.log('History, navigation, looping and keyboard passed')
  await click('all');await shot('tour-plan')
@@ -58,7 +61,10 @@ await launch(async({page:p,get})=>{
  assert.ok(!hall.equals(await get()))
  await click('resume');await current(2);await p.waitForTimeout(450)
  const reset=await get()
- if(/Intel.*HD Graphics 4600/i.test(await p.evaluate(()=>phase1.startup.gpu)))checkKeepReplay(await comparePixels(hall,reset))
+ if(/Intel.*HD Graphics 4600/i.test(await p.evaluate(()=>phase1.startup.gpu))){
+  report.hallReplay=await comparePixels(hall,reset)
+  checkKeepReplay(report.hallReplay)
+ }
  else assert.ok(hall.equals(reset))
  await key('f');await mode('flight')
  await key('Escape');await current(2)
@@ -94,10 +100,10 @@ await launch(async({page:p,get})=>{
    assert.ok(await $('#pad').isVisible())
    await $('[data-fly="e"]').click()
    await click('guide');await current(7)
-   await click('later')
+   await click('later');await click('readNext')
   }
  }
- await $('summary').click();await $('#viewpoint').selectOption('55');await mode('view')
+ await $('#layers>summary').click();await $('#viewpoint').selectOption('55');await mode('view')
  await click('next');await click('prev');await click('guide');await current(0)
  await p.emulateMedia({reducedMotion:'no-preference'})
  // A fragment-only navigation would reuse the paused document.

@@ -54,9 +54,11 @@ export function flight({camera,control,canvas,height,resize,request,busy,mode,re
   if(!active||busy()){stop();return}
   const all=new Set([...pressed,...pad.values()])
   const key=k=>Number(all.has(k))
-  const x=key('d')-key('a'),y=key('e')-key('q'),z=key('w')-key('s')
+  const up=all.has('e')||all.has('arrowup')||(all.has(' ')&&!all.has('shift'))
+  const down=all.has('q')||all.has('arrowdown')||(all.has(' ')&&all.has('shift'))
+  const x=key('d')-key('a'),y=Number(up)-Number(down),z=key('w')-key('s')
   if(!(x||y||z))return
-  const step=Math.max(0,Math.min(.105,(now-start)*.001))*(key('shift')?11:3.6)/Math.hypot(x,y,z)
+  const step=Math.max(0,Math.min(.105,(now-start)*.001))*(key('shift')&&!key(' ')?11:3.6)/Math.hypot(x,y,z)
   if(!step){frame=requestAnimationFrame(advance);return}
   start=now
   travel(x*step,y*step,z*step)
@@ -73,7 +75,8 @@ export function flight({camera,control,canvas,height,resize,request,busy,mode,re
   if(k==='f'&&!e.repeat)toggle(!active,true)
   if(!active)return
   if(k==='escape')toggle(false,true)
-  if(['a','d','w','s','q','e','shift'].includes(k)){
+  if(k===' '&&e.target.closest('button,a,summary'))return
+  if(['a','d','w','s','q','e','shift','arrowup','arrowdown',' '].includes(k)){
    e.preventDefault()
    if(!pressed.has(k)){pressed.add(k);run()}
   }
