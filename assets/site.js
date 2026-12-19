@@ -198,6 +198,8 @@ function showCatalogue(grid) {
       status.dataset.stage = "ready";
     } else if (ruin.preview) {
       status.textContent = "3D preview available";
+    } else if (ruin.status === "researching") {
+      showStatus(status, ruin.status);
     } else {
       status.textContent = hasPhoto(ruin.image) ? "History and photograph" : "History";
     }
