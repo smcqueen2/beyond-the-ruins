@@ -15,6 +15,18 @@ const confidenceLevels = {
   },
 };
 
+/**
+ * Link a confidence note to the research maintained alongside the castle.
+ * @param {string} id Stable catalogue ID and castle directory name.
+ * @returns {{ label: string, url: string }} Source for the detail page.
+ */
+function castleEvidence(id) {
+  return {
+    label: "Beyond the Ruins · Evidence and interpretation",
+    url: `https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/${id}/evidence/README.md`,
+  };
+}
+
 const coityCadw = { label: "Cadw · Castell Coety", url: "https://cadw.gov.wales/visit/places-to-visit/castell-coety" };
 const coityListing = {
   label: "Cadw · Coity Castle listed building record (11254)",
@@ -61,10 +73,7 @@ const ogmoreCrossingRecord = {
   label: "Cadw · Ogmore stepping stones scheduled monument record (GM184)",
   url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2875&lang=en",
 };
-const ogmoreEvidenceNotes = {
-  label: "Ogmore · Evidence and interpretation",
-  url: "https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/evidence/README.md",
-};
+const ogmoreEvidenceNotes = castleEvidence("ogmore");
 const ogmoreViewerNotes = {
   label: "Ogmore viewer · Reconstruction notes",
   url: "https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/threejs/README.md#what-carries-over",
@@ -142,7 +151,7 @@ const catalogue = {
           feature: "Stone keep and main curtain wall",
           level: "documented",
           basis: "The surviving ruins include the stone keep and main curtain wall. Cadw describes both as additions from the late 12th century.",
-          sources: [coityCadw],
+          sources: [coityCadw, castleEvidence("coity")],
         },
         {
           feature: "Later rebuilding",
@@ -204,7 +213,7 @@ const catalogue = {
           feature: "Norman doorway and surviving masonry",
           level: "documented",
           basis: "The Norman doorway survives in the entrance wall. A semicircular arch frames the recessed segmental opening. The model checks its span, rise and springing against the published survey and uses photographs to interpret the details.",
-          sources: [newcastleSchedule, newcastleTowerSurvey],
+          sources: [newcastleSchedule, newcastleTowerSurvey, castleEvidence("newcastle")],
         },
         {
           feature: "Ward, towers and eastern bluff",
@@ -364,7 +373,7 @@ const catalogue = {
           feature: "Keep and town defences",
           level: "documented",
           basis: "The scheduled monument record gives the keep a footprint of roughly 14 by 15 metres. It traces the town’s bank and ditch to where the earthworks disappear beneath the dunes.",
-          sources: [kenfigSchedule],
+          sources: [kenfigSchedule, castleEvidence("kenfig")],
         },
         {
           feature: "Buried medieval settlement",
@@ -395,7 +404,7 @@ const catalogue = {
           feature: "Gatehouse and northern wall",
           level: "documented",
           basis: "Cadw identifies both as prominent standing remains of the castle, which it dates to the early 14th century and tentatively attributes to Gilbert de Clare.",
-          sources: [llanblethianCadw],
+          sources: [llanblethianCadw, castleEvidence("llanblethian")],
         },
         {
           feature: "Possible earlier keep",
@@ -426,7 +435,7 @@ const catalogue = {
           feature: "Gatehouse and curtain wall",
           level: "documented",
           basis: "The listed building record dates the stone gatehouse and curtain wall to the late 13th or early 14th century. It records the half-round gate towers and later repairs to the south tower.",
-          sources: [pennardListing],
+          sources: [pennardListing, castleEvidence("pennard")],
         },
         {
           feature: "Earlier ringwork and hall",
@@ -457,7 +466,7 @@ const catalogue = {
           feature: "Residential blocks and arcaded parapet",
           level: "documented",
           basis: "Cadw dates the New Castle to the late 13th or early 14th century. Two blocks survive, linked by a short stretch of wall. The south block retains its arcaded parapet and the windows of its first-floor hall.",
-          sources: [swanseaSchedule],
+          sources: [swanseaSchedule, castleEvidence("swansea")],
         },
         {
           feature: "Earlier castle and River Tawe crossing",
@@ -488,7 +497,7 @@ const catalogue = {
           feature: "Gatehouse and cave passage",
           level: "documented",
           basis: "Cadw identifies the fortified approach, twin towers and vaulted passage leading into the rock. The standing castle probably dates from John Giffard’s rebuilding in the late 13th century.",
-          sources: [carregCennenCadw, carregCennenHistory],
+          sources: [carregCennenCadw, carregCennenHistory, castleEvidence("carreg-cennen")],
         },
         {
           feature: "Dismantling in 1462",
@@ -519,7 +528,7 @@ const catalogue = {
           feature: "Round keep and inner ward",
           level: "documented",
           basis: "Cadw dates most of the standing remains to the 13th century. The high curtain wall encloses the inner ward, where the round keep stands above the foundations of the gatehouse.",
-          sources: [dinefwrSchedule],
+          sources: [dinefwrSchedule, castleEvidence("dinefwr")],
         },
         {
           feature: "Later summerhouse on the keep",
@@ -550,7 +559,7 @@ const catalogue = {
           feature: "Ringwork and stone wards",
           level: "documented",
           basis: "Cadw traces Kidwelly from an early 12th-century timber fortification with a bank and ditch to the stone fortress developed by the Chaworth brothers by the 1280s.",
-          sources: [kidwellyCadw],
+          sources: [kidwellyCadw, castleEvidence("kidwelly")],
         },
         {
           feature: "Outer gatehouse",
@@ -581,7 +590,7 @@ const catalogue = {
           feature: "Early Norman castle",
           level: "documented",
           basis: "Cadw records that William fitz Osbern began building Chepstow in 1067. The cliff-top layout preserves additions made by successive medieval and Tudor owners.",
-          sources: [chepstowCadw],
+          sources: [chepstowCadw, castleEvidence("chepstow")],
         },
         {
           feature: "Medieval gatehouse doors",
@@ -612,7 +621,7 @@ const catalogue = {
           feature: "Two wards and inner moat",
           level: "documented",
           basis: "Cadw describes a larger outer ward separated from the inner stronghold by a water-filled moat. A second, dry moat protects the approach to the outer ward.",
-          sources: [whiteCastleCadw],
+          sources: [whiteCastleCadw, castleEvidence("white-castle")],
         },
         {
           feature: "Origin of the name",

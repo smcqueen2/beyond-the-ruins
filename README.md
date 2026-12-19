@@ -31,10 +31,29 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 
 ## Reconstruction research packs
 
+### Castles with a viewer
+
 | Ruin | Modelling brief and evidence | Schematics |
 | --- | --- | --- |
 | Coity Castle | [Photorealism viewer](castles/coity/threejs/Coity.html) · [Comparison gallery](castles/coity/threejs/Review.html#release-review) · [Modelling brief](castles/coity/README.md) · [Evidence and sources](castles/coity/evidence/README.md) | [Site relationships](castles/coity/evidence/site-relationships.svg) · [Keep volume](castles/coity/evidence/keep-volume.svg) |
 | Newcastle Castle | [North curtain](castles/newcastle/threejs/Newcastle.html#north) · [Courtyard foundations](castles/newcastle/threejs/Newcastle.html#foundations) · [Modelling notes](castles/newcastle/README.md) · [Evidence and sources](castles/newcastle/evidence/README.md) | [Ward plan](castles/newcastle/evidence/ward-plan.svg) · [South gateway](castles/newcastle/evidence/south-gateway.svg) |
+| Ogmore Castle | [Viewer](castles/ogmore/threejs/Ogmore.html#entrance) · [Rebuild guide](castles/ogmore/README.md) · [Evidence and interpretation](castles/ogmore/evidence/README.md) | [Plan comparison](castles/ogmore/evidence/Review.png) · [Ward study](castles/ogmore/evidence/Ward.png) |
+
+### Castles under research
+
+Choose a castle for its modelling brief or follow the study topic to the evidence. Each proposed period is a starting point for a reconstruction. The records distinguish surviving fabric, interpretation and gaps in the evidence.
+
+| Castle | Proposed period | Evidence and sources |
+| --- | --- | --- |
+| [Kenfig Castle](castles/kenfig/README.md) | Late 13th century | [How did the town meet the keep?](castles/kenfig/evidence/README.md) |
+| [Llanblethian Castle](castles/llanblethian/README.md) | Early 14th century | [Two faces of the gatehouse](castles/llanblethian/evidence/README.md) |
+| [Pennard Castle](castles/pennard/README.md) | Early 14th century | [Reading the gate from the courtyard](castles/pennard/evidence/README.md) |
+| [Swansea Castle](castles/swansea/README.md) | Mid-14th century | [Finding the river beneath the city](castles/swansea/evidence/README.md) |
+| [Carreg Cennen Castle](castles/carreg-cennen/README.md) | Early 14th century | [From the stepped approach to the cave](castles/carreg-cennen/evidence/README.md) |
+| [Dinefwr Castle](castles/dinefwr/README.md) | Around 1300 | [Where was the entrance to the keep?](castles/dinefwr/evidence/README.md) |
+| [Kidwelly Castle](castles/kidwelly/README.md) | Around 1430 | [Two lines of defence above the river](castles/kidwelly/evidence/README.md) |
+| [Chepstow Castle](castles/chepstow/README.md) | Around 1300 | [Climbing the ridge from the Wye](castles/chepstow/evidence/README.md) |
+| [White Castle](castles/white-castle/README.md) | Late 13th century | [The castle that changed its entrance](castles/white-castle/evidence/README.md) |
 
 ## Publishing the site
 
