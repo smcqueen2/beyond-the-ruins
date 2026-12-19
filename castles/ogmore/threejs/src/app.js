@@ -208,13 +208,16 @@ async function start(){
   // A paused still and an exported PNG retain their original limits.
   const budget=+motionSize.value||(live.modest?1024:1600)
   motionSize.disabled=native||!$('#auto').checked
-  const ratio=native?Math.min(Math.max(devicePixelRatio,1.2),2,2560/innerWidth,1700/innerHeight)
-   :$('#auto').checked&&(playing||movingView)?Math.min(devicePixelRatio,budget/innerWidth,Math.max(810,budget*.8)/innerHeight)
-   :Math.min(devicePixelRatio,1.75,2300/innerWidth,1850/innerHeight)
-  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+  // CSS follows phone rotation. Only resize the drawing buffer here.
   const canvas=renderer.domElement
-  if(canvas.width!==Math.floor(innerWidth*ratio)||canvas.height!==Math.floor(innerHeight*ratio)||canvas.style.width!==innerWidth+'px')renderer.setSize(innerWidth,innerHeight)
-  camera.aspect=innerWidth/innerHeight
+  const {clientWidth:width,clientHeight:height}=canvas
+  if(!width||!height)return
+  const ratio=native?Math.min(Math.max(devicePixelRatio,1.2),2,2560/width,1700/height)
+   :$('#auto').checked&&(playing||movingView)?Math.min(devicePixelRatio,budget/width,Math.max(810,budget*.8)/height)
+   :Math.min(devicePixelRatio,1.75,2300/width,1850/height)
+  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+  if(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio))renderer.setSize(width,height,false)
+  camera.aspect=width/height
   const lens=tour.framing?.fov??views[current][3]
   camera.fov=Math.min(86,lens*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
   camera.updateProjectionMatrix();request()

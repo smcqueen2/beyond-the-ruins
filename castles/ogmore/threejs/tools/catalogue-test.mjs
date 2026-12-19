@@ -12,8 +12,21 @@ try{
   await p.goto(new URL(href,base).href,{timeout:120000})
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),href)
  }
+ const films=[]
+ p.on('request',request=>{if(request.url().endsWith('.mp4'))films.push(request.url())})
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ await open('#explore')
+ await p.waitForTimeout(600)
+ assert.deepEqual(films,[],'Opening the catalogue should not download a movie')
+ await p.evaluate(()=>window.scrollTo(0,0))
+ await p.waitForSelector('#hero-video[src$="mobile.mp4"]',{state:'attached'})
+ await p.emulateMedia({reducedMotion:'reduce'})
  await open(base)
+ assert.equal(await p.locator('.hero-actions .button').getAttribute('href'),'ruin.html?castle=ogmore')
+ assert.deepEqual(await p.locator('.ruin-card .status').evaluateAll(els=>els.slice(0,3).map(el=>el.textContent)),
+  ['Guided 3D tour','3D preview available','3D preview available'])
  const links=await p.locator('.ruin-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
+ assert.equal(links[0],'ruin.html?castle=ogmore')
  assert.equal(links.length,12)
  assert.equal(new Set(links).size,12)
  for(const href of links){
