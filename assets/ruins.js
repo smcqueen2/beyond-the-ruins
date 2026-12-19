@@ -151,6 +151,14 @@ const cilgerranCadw = {
   label: "Cadw · Castell Cilgerran",
   url: "https://cadw.gov.wales/visit/places-to-visit/castell-cilgerran",
 };
+const tenbySchedule = {
+  label: "Cadw · Tenby Castle scheduled monument record (PE163)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2037&lang=en",
+};
+const tenbyListing = {
+  label: "Cadw · Tenby Castle remains listed building record (6111)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6111&lang=en",
+};
 const dolforwynCadw = {
   label: "Cadw · Castell Dolforwyn",
   url: "https://cadw.gov.wales/visit/places-to-visit/castell-dolforwyn",
@@ -874,6 +882,37 @@ const catalogue = {
           level: "inferred",
           basis: "Cadw suggests Gerald of Windsor may have built a ringwork here in 1108. This type of fort enclosed an area with a bank and ditch. Its precise layout at Cilgerran remains uncertain.",
           sources: [cilgerranCadw],
+        },
+      ],
+    },
+    {
+      id: "tenby",
+      name: "Tenby Castle",
+      area: "Pembrokeshire",
+      image: {
+        path: "assets/photos/tenby.webp",
+        alt: "A path climbs through the stone arch of Tenby Castle’s ruined gateway",
+        title: "Part of Tenby Castle",
+        author: "Robert Edwards",
+        source: "https://commons.wikimedia.org/wiki/File:Part_of_Tenby_Castle_-_geograph.org.uk_-_893440.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=tenby",
+      summary: "The path up Castle Hill from Tenby harbour passes through the old castle gateway. Welsh forces captured a Norman fort here in 1153. The stone ruins on the headland date from the 13th century.",
+      visit: "https://www.visitpembrokeshire.com/attraction-listing/tenby-castle",
+      confidence: [
+        {
+          feature: "From the gate to the watchtower",
+          level: "documented",
+          basis: "A D-shaped outer defence called a barbican protected the gate at the south-west entrance. At the top of the hill, a square stair turret adjoins the round watchtower.",
+          sources: [tenbySchedule, tenbyListing],
+        },
+        {
+          feature: "Was the castle hall here?",
+          level: "inferred",
+          basis: "Tenby Museum occupies a former school built into a medieval domestic building. Early pictures show its roofless gable ends. Cadw suggests this building may have been the castle hall, but its original use is uncertain.",
+          sources: [tenbyListing],
         },
       ],
     },
