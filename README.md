@@ -1,6 +1,6 @@
 # Beyond the Ruins
 
-A field guide to Britain’s ruined castles and how they might have looked in use. The South Wales catalogue spans the Bridgend area, Vale of Glamorgan, Swansea and Gower, Carmarthenshire, and Monmouthshire. The project combines present-day photographs, historical evidence and AI-assisted 3D reconstruction.
+A field guide to Britain’s ruined castles and how they might have looked in use. The catalogue spans Wales, from the dunes at Candleston to the Dee estuary at Flint. The project combines present-day photographs, historical evidence and AI-assisted 3D reconstruction.
 
 Each ruin page has **Historical confidence** notes that explain which features are documented, which are inferred and which are speculative.
 

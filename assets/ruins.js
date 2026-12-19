@@ -127,6 +127,67 @@ const whiteCastleCadw = {
   url: "https://cadw.gov.wales/visit/places-to-visit/white-castle",
 };
 
+const candlestonCadw = {
+  label: "Cadw · Candleston Castle scheduled monument record (GM095)",
+  url: "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2243&lang=en",
+};
+const laugharneCadw = {
+  label: "Cadw · Laugharne Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/laugharne-castle",
+};
+const grosmontCadw = {
+  label: "Cadw · Grosmont Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/grosmont-castle",
+};
+const skenfrithCadw = {
+  label: "Cadw · Skenfrith Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/skenfrith-castle",
+};
+const raglanCadw = {
+  label: "Cadw · Raglan Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/raglan-castle",
+};
+const cilgerranCadw = {
+  label: "Cadw · Castell Cilgerran",
+  url: "https://cadw.gov.wales/visit/places-to-visit/castell-cilgerran",
+};
+const dolforwynCadw = {
+  label: "Cadw · Castell Dolforwyn",
+  url: "https://cadw.gov.wales/visit/places-to-visit/castell-dolforwyn",
+};
+const montgomeryCadw = {
+  label: "Cadw · Montgomery Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/montgomery-castle",
+};
+const bereCadw = {
+  label: "Cadw · Castell y Bere",
+  url: "https://cadw.gov.wales/visit/places-to-visit/castell-y-bere",
+};
+const cricciethCadw = {
+  label: "Cadw · Castell Cricieth",
+  url: "https://cadw.gov.wales/visit/places-to-visit/castell-cricieth",
+};
+const harlechCadw = {
+  label: "Cadw · Castell Harlech",
+  url: "https://cadw.gov.wales/visit/places-to-visit/castell-harlech",
+};
+const dolwyddelanCadw = {
+  label: "Cadw · Castell Dolwyddelan",
+  url: "https://cadw.gov.wales/visit/places-to-visit/castell-dolwyddelan",
+};
+const denbighCadw = {
+  label: "Cadw · Denbigh Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/denbigh-castle",
+};
+const rhuddlanCadw = {
+  label: "Cadw · Castell Rhuddlan",
+  url: "https://cadw.gov.wales/visit/places-to-visit/castell-rhuddlan",
+};
+const flintCadw = {
+  label: "Cadw · Flint Castle",
+  url: "https://cadw.gov.wales/visit/places-to-visit/flint-castle",
+};
+
 const catalogue = {
   ruins: [
     {
@@ -384,6 +445,36 @@ const catalogue = {
       ],
     },
     {
+      id: "candleston",
+      name: "Candleston Castle",
+      area: "Bridgend area, South Wales",
+      image: {
+        path: "assets/photos/candleston.webp",
+        alt: "The square stone tower of Candleston Castle among bare trees, with a doorway in the adjoining wall",
+        title: "Candelston Castle 2009",
+        author: "Thruxton",
+        source: "https://commons.wikimedia.org/wiki/File:Candelston_Castle_2009.JPG",
+        license: { label: "CC BY 3.0", url: "https://creativecommons.org/licenses/by/3.0/" },
+      },
+      status: "researching",
+      destination: "ruin.html?castle=candleston",
+      summary: "On the edge of the Merthyr Mawr dunes, a curved wall encloses the remains of a medieval manor. Look for the square tower at one end of the house.",
+      confidence: [
+        {
+          feature: "A first-floor hall",
+          level: "documented",
+          basis: "Cadw dates the tower house to the 14th century. The Royal Commission identifies a hall on the upper floor beside a tower containing private rooms.",
+          sources: [candlestonCadw, { label: "Royal Commission · Candleston Castle (93050)", url: "https://coflein.gov.uk/en/sites/93050" }],
+        },
+        {
+          feature: "Five surviving battlements",
+          level: "documented",
+          basis: "Follow the courtyard wall round to its northern end. Cadw records five battlements still standing here along the curve.",
+          sources: [candlestonCadw],
+        },
+      ],
+    },
+    {
       id: "llanblethian",
       name: "Llanblethian Castle",
       area: "Vale of Glamorgan",
@@ -570,6 +661,37 @@ const catalogue = {
       ],
     },
     {
+      id: "laugharne",
+      name: "Laugharne Castle",
+      area: "Carmarthenshire",
+      image: {
+        path: "assets/photos/laugharne.webp",
+        alt: "Laugharne Castle’s stone towers and large windows overlooking the estuary and lawns",
+        title: "Laugharne Castle",
+        author: "Lynn Matthews",
+        source: "https://commons.wikimedia.org/wiki/File:Laugharne_Castle_-_geograph.org.uk_-_3274241.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=laugharne",
+      summary: "Two medieval towers rise above the Taf estuary. Between the castle walls, the broad windows of a Tudor hall tell a different story about life at Laugharne.",
+      visit: laugharneCadw.url,
+      confidence: [
+        {
+          feature: "A hall facing the water",
+          level: "documented",
+          basis: "Sir John Perrot turned the 13th-century castle into a home in Elizabeth I’s reign. The large openings overlooking the estuary belonged to his new hall.",
+          sources: [laugharneCadw],
+        },
+        {
+          feature: "Gardens and a writer’s retreat",
+          level: "documented",
+          basis: "The ornamental gardens date from the 19th century. Later, Dylan Thomas wrote Portrait of the Artist as a Young Dog in the castle summerhouse.",
+          sources: [laugharneCadw],
+        },
+      ],
+    },
+    {
       id: "chepstow",
       name: "Chepstow Castle",
       area: "Monmouthshire",
@@ -628,6 +750,409 @@ const catalogue = {
           level: "inferred",
           basis: "Cadw suggests that the name White Castle may come from pale render once applied to the stonework.",
           sources: [whiteCastleCadw],
+        },
+      ],
+    },
+    {
+      id: "grosmont",
+      name: "Grosmont Castle",
+      area: "Monmouthshire",
+      image: {
+        path: "assets/photos/grosmont.webp",
+        alt: "The roofless walls and arched windows of Grosmont Castle above a grassy slope",
+        title: "Grosmont Castle from the east, 2011",
+        author: "Robert Cutts",
+        source: "https://commons.wikimedia.org/wiki/File:Grosmont_Castle_from_the_east%2C_2011.jpg",
+        license: { label: "CC BY 2.0", url: "https://creativecommons.org/licenses/by/2.0/" },
+      },
+      status: "researching",
+      destination: "ruin.html?castle=grosmont",
+      summary: "Grosmont was one of the Three Castles of Gwent with Skenfrith and White Castle. Inside the defences, generations of builders made room for a noble household.",
+      visit: grosmontCadw.url,
+      confidence: [
+        {
+          feature: "A hilltop stronghold",
+          level: "documented",
+          basis: "The first builders used earth and timber on the hill. The stone gatehouse and round towers belong to a 13th-century rebuilding programme.",
+          sources: [grosmontCadw],
+        },
+        {
+          feature: "Living quarters",
+          level: "documented",
+          basis: "In the 14th century builders remodelled Grosmont to provide apartments for a noble household. A century later the castle faced a siege during Owain Glyndŵr’s revolt.",
+          sources: [grosmontCadw],
+        },
+      ],
+    },
+    {
+      id: "skenfrith",
+      name: "Skenfrith Castle",
+      area: "Monmouthshire",
+      image: {
+        path: "assets/photos/skenfrith.webp",
+        alt: "A breach in Skenfrith’s round keep above a grassy mound inside the castle walls",
+        title: "SKENFRITH CASTLE",
+        author: "Davidmholmes51",
+        source: "https://commons.wikimedia.org/wiki/File:SKENFRITH_CASTLE.jpg",
+        license: { label: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+      },
+      status: "researching",
+      destination: "ruin.html?castle=skenfrith",
+      summary: "Beside the River Monnow, Skenfrith guarded a route between Wales and England. Its outer walls still surround a squat round tower on a mound.",
+      visit: skenfrithCadw.url,
+      confidence: [
+        {
+          feature: "The keep inside the walls",
+          level: "documented",
+          basis: "The ground rises beneath the round keep. Its position inside the enclosing walls gave defenders somewhere to retreat if attackers broke through.",
+          sources: [skenfrithCadw],
+        },
+        {
+          feature: "The Three Castles of Gwent",
+          level: "documented",
+          basis: "Hubert de Burgh built the fortress visible today in the 13th century. Skenfrith, Grosmont and White Castle together guarded the borderlands between the Wye and the Black Mountains.",
+          sources: [skenfrithCadw],
+        },
+      ],
+    },
+    {
+      id: "raglan",
+      name: "Raglan Castle",
+      area: "Monmouthshire",
+      image: {
+        path: "assets/photos/raglan.webp",
+        alt: "A path leads to Raglan Castle’s entrance between two tall towers with projecting parapets",
+        title: "Raglan Castle's main entrance",
+        author: "Bob McCaffrey",
+        source: "https://commons.wikimedia.org/wiki/File:Raglan_Castle%27s_main_entrance.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=raglan",
+      summary: "At Raglan, a father and son left their mark in stone. Sir William ap Thomas built the Great Tower, and his son William Herbert gave the castle its imposing entrance.",
+      visit: raglanCadw.url,
+      confidence: [
+        {
+          feature: "The Great Tower",
+          level: "documented",
+          basis: "A moat surrounds the Great Tower. Cadw dates Sir William ap Thomas’s tower to 1435, well before the later country house took shape.",
+          sources: [raglanCadw],
+        },
+        {
+          feature: "Openings above the gate",
+          level: "documented",
+          basis: "Look up at the projecting stonework on Herbert’s gatehouse. Openings called machicolations let defenders drop objects on anyone attacking the entrance.",
+          sources: [raglanCadw],
+        },
+      ],
+    },
+    {
+      id: "cilgerran",
+      name: "Cilgerran Castle",
+      area: "Pembrokeshire",
+      image: {
+        path: "assets/photos/cilgerran.webp",
+        alt: "Two round towers joined by a stone wall at Cilgerran Castle",
+        title: "01 Cilgerran Castle",
+        author: "Waterborough",
+        source: "https://commons.wikimedia.org/wiki/File:01_Cilgerran_Castle.jpg",
+        license: { label: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
+      },
+      status: "researching",
+      destination: "ruin.html?castle=cilgerran",
+      summary: "Two round towers stand above the Teifi gorge and the Plysog stream. A walkway along the wall leads from the eastern tower.",
+      visit: cilgerranCadw.url,
+      confidence: [
+        {
+          feature: "Stone castle of 1223",
+          level: "documented",
+          basis: "William Marshal, Earl of Pembroke, built a stone castle here in 1223. The steep sides of the gorge helped protect the position.",
+          sources: [cilgerranCadw],
+        },
+        {
+          feature: "An earlier earthwork",
+          level: "inferred",
+          basis: "Cadw suggests Gerald of Windsor may have built a ringwork here in 1108. This type of fort enclosed an area with a bank and ditch. Its precise layout at Cilgerran remains uncertain.",
+          sources: [cilgerranCadw],
+        },
+      ],
+    },
+    {
+      id: "dolforwyn",
+      name: "Dolforwyn Castle",
+      area: "Powys",
+      image: {
+        path: "assets/photos/dolforwyn.webp",
+        alt: "Low walls and a grassy enclosure at Dolforwyn Castle on a misty hillside",
+        title: "Dolforwyn Castle, Powys",
+        author: "Mr M Evison",
+        source: "https://commons.wikimedia.org/wiki/File:Dolforwyn_Castle%2C_Powys_-_geograph.org.uk_-_404113.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=dolforwyn",
+      summary: "Llywelyn ap Gruffudd began building above the Severn valley in 1273. When Edward I ordered him to stop, the prince replied that he could build on his own land.",
+      visit: dolforwynCadw.url,
+      confidence: [
+        {
+          feature: "The hilltop fortress",
+          level: "documented",
+          basis: "Llywelyn chose high ground overlooking the Severn valley. Roger Mortimer took the castle after a two-week siege in 1277, only four years after construction began.",
+          sources: [dolforwynCadw],
+        },
+        {
+          feature: "Excavated walls",
+          level: "documented",
+          basis: "The castle fell out of use in the 14th century. Archaeological excavation brought the remains of its buildings back into view.",
+          sources: [dolforwynCadw],
+        },
+      ],
+    },
+    {
+      id: "montgomery",
+      name: "Montgomery Castle",
+      area: "Powys",
+      image: {
+        path: "assets/photos/montgomery.webp",
+        alt: "A path along the ridge approaches the broken stone towers of Montgomery Castle",
+        title: "Castle and Path",
+        author: "Stoker243",
+        source: "https://commons.wikimedia.org/wiki/File:Castle_and_Path.JPG",
+        license: { label: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
+      },
+      status: "researching",
+      destination: "ruin.html?castle=montgomery",
+      summary: "Low walls line the ridge above Montgomery. Deep ditches once broke up the approach, forcing visitors to cross a series of drawbridges.",
+      visit: montgomeryCadw.url,
+      confidence: [
+        {
+          feature: "A new site for a royal castle",
+          level: "documented",
+          basis: "Around 1223 Henry III ordered a stone castle here. It replaced the timber fort at nearby Hen Domen. The new castle included a walled inner enclosure and a well.",
+          sources: [montgomeryCadw],
+        },
+        {
+          feature: "Demolition in 1649",
+          level: "documented",
+          basis: "The fortress survived attacks in 1228, 1231 and 1245. Centuries later, Parliament’s forces took the castle during the Civil War. Demolition in 1649 left the low walls and broken towers visible today.",
+          sources: [montgomeryCadw],
+        },
+      ],
+    },
+    {
+      id: "castell-y-bere",
+      name: "Castell y Bere",
+      area: "Gwynedd",
+      image: {
+        path: "assets/photos/castell-y-bere.webp",
+        alt: "Grass and exposed rock between the low walls of Castell y Bere in the Dysynni valley",
+        title: "Castel y Bere site",
+        author: "Gareth James",
+        source: "https://commons.wikimedia.org/wiki/File:Castel_y_Bere_site.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=castell-y-bere",
+      summary: "The walls of Castell y Bere follow a rocky ridge in the Dysynni valley. Llywelyn ap Iorwerth began building here in 1221 to guard the southern frontier of Gwynedd.",
+      visit: bereCadw.url,
+      confidence: [
+        {
+          feature: "Two successive gateways",
+          level: "documented",
+          basis: "The entrance had two gatehouses with drawbridges. The castle remained in use until 1294.",
+          sources: [bereCadw],
+        },
+        {
+          feature: "Did the gates have portcullises?",
+          level: "inferred",
+          basis: "Cadw suggests that sliding grilles called portcullises may have strengthened the gateways. The description leaves their presence uncertain.",
+          sources: [bereCadw],
+        },
+      ],
+    },
+    {
+      id: "criccieth",
+      name: "Criccieth Castle",
+      area: "Gwynedd",
+      image: {
+        path: "assets/photos/criccieth.webp",
+        alt: "Two flags above the ruined stone entrance to Criccieth Castle",
+        title: "Criccieth Castle IMGP2939",
+        author: "Matt Buck",
+        source: "https://commons.wikimedia.org/wiki/File:Criccieth_Castle_IMGP2939.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=criccieth",
+      summary: "A grandfather and grandson shaped Criccieth Castle on its headland above Cardigan Bay. One built the imposing entrance and the other extended the defences.",
+      visit: cricciethCadw.url,
+      confidence: [
+        {
+          feature: "The gatehouse towers",
+          level: "documented",
+          basis: "Llywelyn ap Iorwerth built the gatehouse. In plan, each tower beside the entrance has a curved front and a flat back, forming a D.",
+          sources: [cricciethCadw],
+        },
+        {
+          feature: "An outer enclosure",
+          level: "documented",
+          basis: "His grandson Llywelyn ap Gruffudd added an outer enclosure, defensive walls and two towers. After the English conquest, Edward I installed a stone-throwing engine in the north tower.",
+          sources: [cricciethCadw],
+        },
+      ],
+    },
+    {
+      id: "harlech",
+      name: "Harlech Castle",
+      area: "Gwynedd",
+      image: {
+        path: "assets/photos/harlech.webp",
+        alt: "Harlech Castle’s towers and outer wall on a rocky rise above the trees",
+        title: "Harlech Castle (geograph 4561829) (cropped)",
+        author: "Jeff Buck",
+        source: "https://commons.wikimedia.org/wiki/File:Harlech_Castle_%28geograph_4561829%29_%28cropped%29.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=harlech",
+      summary: "The sea looks distant from Harlech today. During a medieval siege, ships could bring supplies to the foot of the rock, leaving a steep climb to the castle.",
+      visit: harlechCadw.url,
+      confidence: [
+        {
+          feature: "The Way from the Sea",
+          level: "documented",
+          basis: "A flight of 108 steps linked the castle to its landing place. Supplies carried up this route sustained the garrison during Madog ap Llywelyn’s rebellion.",
+          sources: [harlechCadw],
+        },
+        {
+          feature: "Two lines of defence",
+          level: "documented",
+          basis: "Master James of St George oversaw seven years of construction for Edward I. The inner walls sit inside a second defensive circuit on the crag.",
+          sources: [harlechCadw],
+        },
+      ],
+    },
+    {
+      id: "dolwyddelan",
+      name: "Dolwyddelan Castle",
+      area: "Conwy",
+      image: {
+        path: "assets/photos/dolwyddelan.webp",
+        alt: "Dolwyddelan’s square keep with battlements beside a broken wall on a rocky hillside",
+        title: "Dolwyddelan Castle, Conwy, Wales (cropped)",
+        author: "Jeff Buck",
+        source: "https://commons.wikimedia.org/wiki/File:Dolwyddelan_Castle%2C_Conwy%2C_Wales_%28cropped%29.jpg",
+        license: ccBySa20,
+      },
+      status: "researching",
+      destination: "ruin.html?castle=dolwyddelan",
+      summary: "Dolwyddelan guarded the mountain passes of Eryri. The outline of its keep has changed more than once, most recently when a later owner added medieval-style battlements.",
+      visit: dolwyddelanCadw.url,
+      confidence: [
+        {
+          feature: "A taller keep",
+          level: "documented",
+          basis: "After capturing the castle in 1283, Edward I raised the keep and added another tower. His garrison also received white tunics for camouflage in the mountains.",
+          sources: [dolwyddelanCadw],
+        },
+        {
+          feature: "A later skyline",
+          level: "documented",
+          basis: "By the early 19th century artists were painting the ruined castle. Lord Willoughby de Eresby later added the battlements, so the present skyline is an unreliable guide to the medieval roofline.",
+          sources: [dolwyddelanCadw],
+        },
+      ],
+    },
+    {
+      id: "denbigh",
+      name: "Denbigh Castle",
+      area: "Denbighshire",
+      image: {
+        path: "assets/photos/denbigh.webp",
+        alt: "The high arch and upper window of Denbigh Castle’s ruined gatehouse",
+        title: "Denbigh gatehouse",
+        author: "Errol Edwards",
+        source: "https://commons.wikimedia.org/wiki/File:Denbigh_gatehouse.jpg",
+        license: { label: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
+      },
+      status: "researching",
+      destination: "ruin.html?castle=denbigh",
+      summary: "Denbigh’s builders changed their plans during construction. An attack on the unfinished castle prompted higher walls, a new gatehouse and a discreet way out.",
+      visit: denbighCadw.url,
+      confidence: [
+        {
+          feature: "A castle above the town",
+          level: "documented",
+          basis: "Henry de Lacy took control in 1282 and began a stone castle on the site of Dafydd ap Gruffudd’s residence. The project also enclosed the town with walls.",
+          sources: [denbighCadw],
+        },
+        {
+          feature: "The sally port",
+          level: "documented",
+          basis: "After Welsh forces captured the unfinished stronghold and the English regained it, builders added a small defended doorway. This sally port allowed the garrison to slip outside.",
+          sources: [denbighCadw],
+        },
+      ],
+    },
+    {
+      id: "rhuddlan",
+      name: "Rhuddlan Castle",
+      area: "Denbighshire",
+      image: {
+        path: "assets/photos/rhuddlan.webp",
+        alt: "Round towers flank the entrance to Rhuddlan Castle across the River Clwyd",
+        title: "Rhuddlan Castle, May 2012",
+        author: "Julie Anne Workman",
+        source: "https://commons.wikimedia.org/wiki/File:Rhuddlan_Castle%2C_May_2012.jpg",
+        license: { label: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
+      },
+      status: "researching",
+      destination: "ruin.html?castle=rhuddlan",
+      summary: "Rhuddlan stands several miles inland. To bring supplies to the castle by water, Edward I ordered a change to the course of the River Clwyd.",
+      visit: rhuddlanCadw.url,
+      confidence: [
+        {
+          feature: "Diverting the Clwyd",
+          level: "documented",
+          basis: "Edward I compelled hundreds of workers to divert and deepen the river. Ships could then deliver supplies even if fighting cut off access overland.",
+          sources: [rhuddlanCadw],
+        },
+        {
+          feature: "A diamond inside a ring of walls",
+          level: "documented",
+          basis: "Work began in 1277. Pairs of towers guarded the gates of the diamond-shaped inner enclosure. A lower wall and a deep dry moat protected it from outside.",
+          sources: [rhuddlanCadw],
+        },
+      ],
+    },
+    {
+      id: "flint",
+      name: "Flint Castle",
+      area: "Flintshire",
+      image: {
+        path: "assets/photos/flint.webp",
+        alt: "An aerial view of Flint Castle’s round towers and stone walls beside the Dee estuary",
+        title: "Flint - Flint Castle - 20220322133345",
+        author: "Gary Bealr",
+        source: "https://commons.wikimedia.org/wiki/File:Flint_-_Flint_Castle_-_20220322133345.jpg",
+        license: { label: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+      },
+      status: "researching",
+      destination: "ruin.html?castle=flint",
+      summary: "One corner of Flint Castle stands apart. A moat separated the great tower from the rest of the fortress, and a drawbridge controlled the crossing.",
+      visit: flintCadw.url,
+      confidence: [
+        {
+          feature: "The south-east tower",
+          level: "documented",
+          basis: "Work began in 1277 and most of the castle was complete by 1284. The great tower had unusually thick walls and its own defences.",
+          sources: [flintCadw],
+        },
+        {
+          feature: "A last refuge?",
+          level: "inferred",
+          basis: "The separate moat, drawbridge and provisions for a siege suggest the garrison could have held out here after losing the main enclosure. Cadw presents this as a likely purpose.",
+          sources: [flintCadw],
         },
       ],
     },
