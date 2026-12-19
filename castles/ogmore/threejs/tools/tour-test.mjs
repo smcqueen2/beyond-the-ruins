@@ -27,12 +27,29 @@ await launch(async({page:p,get})=>{
  assert.ok(await $('#endTour').isVisible())
  await click('readNext')
  await current(0)
+ // Exercise the real speech sequence without relying on an installed voice.
+ await p.evaluate(()=>{
+  window.spoken=[]
+  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+   speak(line){spoken.push(line.text);line.onend()},
+   cancel(){}
+  }})
+ })
  for(let i=0;i<8;i++){
   await current(i)
   const title=await $('#title').innerText()
   await click('read')
   assert.equal(await $('#heading').innerText(),title)
-  assert.ok((await $('#story').innerText()).length>120)
+  const paragraphs=await $('#story p').allTextContents()
+  assert.equal(paragraphs[0],await $('#intro').textContent())
+  assert.ok(paragraphs.length>=2)
+  const citations=await $('#story a').evaluateAll(links=>links.map(link=>link.href))
+  assert.ok(citations.length>0&&citations.every(url=>url.startsWith('https://')))
+  await click('readListen')
+  assert.equal(await $('#listen').getAttribute('aria-pressed'),'true')
+  assert.equal(await p.evaluate(()=>spoken.splice(0).join(' ')),title+'. '+paragraphs.join(' '))
+  await click('readListen')
+  assert.equal(await $('#listen').getAttribute('aria-pressed'),'false')
   assert.ok((await $('#evidence').innerText()).length>55)
   const source=await $('#source').getAttribute('href')
   assert.ok(/^https:\/\/cadw/.test(source))
@@ -113,7 +130,8 @@ await launch(async({page:p,get})=>{
  // A fragment-only navigation would reuse the paused document.
  await p.goto('about:blank')
  await p.goto(pathToFileURL('Ogmore.html').href+'#entrance',{timeout:150000})
- await p.waitForSelector('body[data-ready]',{timeout:150000})
+ await p.waitForSelector('body[data-ready]',{state:'attached',timeout:150000})
+ await $('#intro').waitFor({state:'visible'})
  await current(0)
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'true')
  await click('later');await current(1)

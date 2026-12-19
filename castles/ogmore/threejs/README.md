@@ -2,13 +2,19 @@
 
 [Start at the main gate](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance) · [See all comparison images](Review.html)
 
-The guided tour starts on the bridge and ends at the Ewenny crossing. Use **Next stop** and the back arrow, or the left and right keys. **All stops** opens a numbered list and, on larger screens, a clickable site plan. **More history** opens a local article at each stop. Use **Listen** for optional device narration. Voice availability and offline support depend on the browser. Select a + marker for a detail, then **Finish tour** at the river for further reading and replay.
+The guided tour starts on the bridge and ends at the Ewenny crossing. Use **Next stop** and the back arrow, or the left and right keys. **All stops** opens a numbered list and, on larger screens, a clickable site plan. The eight stops contain about 1,050 spoken words, roughly eight minutes at a relaxed pace. Choose **Listen** in the scene or in **More history**. Move on at your own pace. Narration stays on between stops until you mute it, enter free flight or finish the tour. Voice availability and offline support depend on the browser.
+
+**More history** includes the full transcript with linked historical sources, followed by separate notes on the evidence. The text works offline in a rebuilt viewer. Following the references needs a connection. Select a + marker for a detail, then **Finish tour** at the river for further reading and replay.
 
 At the gate, **Ruins today** shows a simplified interpretation of the surviving walls. **Rebuild castle** restores the scene. **High tide** raises the river over the moat and shows the approach from above. The tide, residents, animals and broken wall profiles are illustrative. Pause motion to stop the household, wind and current. With reduced motion, the bridge, tide and restoration switch instantly.
 
 Switch to **Free flight** at any point. **Resume tour** returns you to the camera for the stop you left. Selecting **Guided tour** while already on the tour resets that camera. The address changes with the stop, so you can bookmark a favourite.
 
 Historical notes draw on [Cadw’s scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en), its [architectural listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793) and [visitor guide](https://cadw.gov.wales/visit/places-to-visit/ogmore-castle). The [castle plan](https://www.peoplescollection.wales/items/575065) helps identify the south range. The tour describes the date of that building and the timber rooms over the cellar as open questions.
+
+The [1974 guide](https://www.peoplescollection.wales/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page=2) traces the owners and suggests a possible upper hall. [Museum Wales](https://museum.wales/collections/online/object/4b776955-da00-35ad-a04c-9173c47a54e1/ECM-Ogmore-slab-cross-shaft/) identifies the inscribed cross found in the later kiln. [Heneb](https://heneb.org.uk/hcla/merthyr-mawr-kenfig-and-margam-burrows/ogmore/) describes the village, [Coflein](https://coflein.gov.uk/en/sites/93019) records the courthouse’s continued use, and [Cadw’s separate crossing record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2875&lang=en) explains the siting of the stones.
+
+To edit a stop in [tour.js](src/tour.js), keep the opening line short enough for the scene. Each row in `story` is a paragraph. Mix plain strings with `cite('linked words', url)` to keep the transcript and narration in sync. After [rebuilding the viewer](../../../README.md#publishing-the-site), run `node tools/tour-test.mjs` and `node tools/visitor-test.mjs` in this directory with Edge installed.
 
 ## Lodging entrance
 
