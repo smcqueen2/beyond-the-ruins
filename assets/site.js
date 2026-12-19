@@ -160,7 +160,8 @@ function showCatalogue(grid) {
     return ruin.preview ? 1 : 2;
   };
   const ruins = [...catalogue.ruins].sort((a, b) => priority(a) - priority(b));
-  const areas = [...new Set(ruins.map(ruin => ruin.area))].sort((a, b) => a.localeCompare(b));
+  const areas = [...new Set(ruins.map(ruin => ruin.area))]
+    .sort((a, b) => a.localeCompare(b, "en-GB"));
   const areaLabel = document.querySelector("#collection-area");
   const filter = document.querySelector("#area");
   const result = document.querySelector("#filter-result");
