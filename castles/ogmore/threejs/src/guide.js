@@ -62,37 +62,53 @@ export function annotations(open){
 }
 
 // Narration is opt-in. A stop can supply a recording URL instead of speech.
-export function narrator(button){
+export function narrator(...buttons){
  let enabled=false,current,clip,utterance
  function cancel(){
   clip?.pause()
   clip=null
   if(utterance){utterance=null;window.speechSynthesis.cancel()}
  }
+ function updateButtons(label){
+  for(const button of buttons){
+   button.setAttribute('aria-pressed',String(enabled))
+   button.textContent=label
+  }
+ }
+ // Short utterances let device voices pause naturally and avoid long passages
+ // being cut off. Ignore late events from a previous stop or a muted guide.
+ function speak(sentences,index=0){
+  const line=new SpeechSynthesisUtterance(sentences[index])
+  utterance=line
+  line.lang='en-GB'
+  line.rate=.94
+  line.onend=()=>{
+   if(utterance!==line)return
+   utterance=null
+   if(index+1<sentences.length)speak(sentences,index+1)
+  }
+  line.onerror=()=>{if(utterance===line)failed()}
+  window.speechSynthesis.speak(line)
+ }
  function say(){
   cancel()
-  button.setAttribute('aria-pressed',String(enabled))
-  button.textContent=enabled?'Mute guide':'Listen'
+  updateButtons(enabled?'Mute guide':'Listen')
   if(!enabled)return
   if(current.audio){
    clip=new Audio(current.audio)
    const playing=clip
    clip.play().catch(()=>{if(playing===clip)failed()})
-  }else if('speechSynthesis' in window){
-   utterance=new SpeechSynthesisUtterance([current.title,current.intro,current.story].join('. ').replaceAll('..','.'))
-   utterance.lang='en-GB'
-   utterance.rate=.94
-   utterance.onerror=e=>{if(e.target===utterance)failed()}
-   window.speechSynthesis.speak(utterance)
+  }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+   const text=current.title+'. '+current.intro+' '+current.story
+   speak(text.split(/(?<=[.!?])\s+/))
   }else failed()
  }
  function failed(){
   enabled=false
   cancel()
-  button.setAttribute('aria-pressed','false')
-  button.textContent='Audio unavailable'
+  updateButtons('Audio unavailable')
  }
- button.onclick=()=>{enabled=!enabled;say()}
+ for(const button of buttons)button.onclick=()=>{enabled=!enabled;say()}
  window.addEventListener('pagehide',cancel)
  return {stop:()=>{enabled=false;say()},visit:s=>{current=s;say()}}
 }

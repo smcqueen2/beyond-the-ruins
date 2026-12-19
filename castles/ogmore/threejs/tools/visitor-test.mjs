@@ -12,13 +12,16 @@ await launch(async({page:p,get})=>{
  await p.evaluate(()=>{
   window.spoken=[]
   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
-   speak:utterance=>spoken.push(utterance.text),
+   speak(utterance){window.lastLine=utterance;spoken.push(utterance.text)},
    cancel:()=>spoken.push('cancel')
   }})
  })
  await click('#listen')
+ await p.evaluate(()=>{window.previousLine=lastLine})
  await click('#later')
+ await p.evaluate(()=>previousLine.onend())
  await click('#listen')
+ await p.evaluate(()=>lastLine.onend())
  assert.deepEqual(await p.evaluate(()=>spoken.map(text=>text.split('.')[0])),['Welcome to Ogmore','cancel','Inside the ward','cancel'])
  await click('#earlier')
  await shot('entry')

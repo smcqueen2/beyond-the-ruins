@@ -1,52 +1,121 @@
 import {annotations,narrator} from './guide.js'
 import plan from './Layout.json'
 
-const listing='https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793'
+const listing='https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793&lang=en'
 const monument='https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en'
+const crossing='https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2875&lang=en'
+const visit='https://cadw.gov.wales/visit/places-to-visit/ogmore-castle'
+const coflein='https://coflein.gov.uk/en/sites/93019'
+const landscape='https://heneb.org.uk/hcla/merthyr-mawr-kenfig-and-margam-burrows/ogmore/'
+const guidePage=page=>'https://www.peoplescollection.wales/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page='+page
+
+/** Keep each reference with the words the visitor will hear. */
+const cite=(text,href)=>({text,href})
 const stops=[
  {key:'entrance',view:2,fov:66,title:'Welcome to Ogmore',point:[-5,-9],
-  intro:'It’s about 1280. You’re at the gate of the Chaworth family’s castle. Join the household as we cross the bridge, visit the hall and follow the river home.',
-  story:'Picture a guard on the wall, servants carrying supplies and a cart waiting in the yard. We can place the family here in this period, though we don’t know who was at home on a particular day. By the early 1200s, a stone gateway stood beside the keep. An arrow slit in the tower overlooked the approach. A guard could watch a visitor cross the timber span, or deny entry by raising the last section. Watch the gate end of the deck as the outer end swings up.',
-  evidence:'Cadw records surviving drawbridge supports. The 1974 guide describes steps into a hollow on the castle side, probably a pit for the inner end of the bridge. The opposite support may be much newer. The pivot, chains and weighted timber frame show one way the bridge could have worked.',
-  source:listing,guide:'https://www.peoplescollection.wales/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page=4'},
+  intro:'You’re on the bridge at Ogmore Castle in South Wales. Imagine it’s the year 1280. Who decides whether you get through that gate?',
+  story:[
+   ['Look up at the tower beside the gate. A narrow ',cite('arrow slit overlooks the bridge',listing),'. Anyone watching from there could see you coming. Try raising the bridge. Only the last stretch of timber lifts, but that’s enough to leave you stranded.'],
+   ['When the Norman lord ',cite('William de Londres',landscape),' founded Ogmore around 1100, the defences were earth and timber. The stone gateway came more than a century later.'],
+   ['By the time of our visit, ',cite('Patrick de Chaworth',guidePage(2)),' held Ogmore. We know who owned the castle. Who was here to let you in is another matter. The people you’ll meet on this walk are imagined.']
+  ],
+  evidence:'The stone supports survive. Steps lead down into a hollow beside the gate. It may have been a pit for the inner end of the drawbridge. The chains and pivot show one way it could have worked.',
+  source:listing,guide:guidePage(4)},
  {key:'ward',view:3,fov:73,title:'Inside the ward',point:[-5,5],
-  intro:'Look up from the courtyard. The great stone tower began with just two storeys. By the time of this visit, it had grown a third.',
-  story:'The keep was already standing here in the early 1100s, before the stone wall enclosed this yard. It was a home as well as a stronghold. On the first floor, carved columns framed a fireplace beneath a curved hood.',
-  evidence:'A band of stone on the outer face marks the change in height. Patches of plaster still cling to the inside of the wall. The rooms and furnishings are much harder to recover.',
-  source:listing},
+  intro:'We’re in the inner ward, the courtyard behind the gate. Turn back towards the keep, the great stone tower. Can you spot a line across the wall?',
+  story:[
+   ['That band of stone marks the top of the original two-storey building. Imagine taking away everything above it. You’re left with ',cite('one of the earliest stone keeps in Wales',coflein),'. Maurice, the son of William de Londres, may have built it early in the 1100s.'],
+   ['We can be more certain about another building nearby. In 1141 Maurice founded ',cite('Ewenni Priory','https://cadw.gov.wales/visit/places-to-visit/ewenni-priory'),', a home for Benedictine monks.'],
+   ['Here at Ogmore, the builders added a third storey in the early 1200s. The new room had its own fireplace, directly above the one below. Both fires shared ',cite('a single chimney',guidePage(5)),'.']
+  ],
+  evidence:'The west wall still stands about twelve and a half metres high. On its inner face, patches of plaster and the carved columns of the lower fireplace survive. The other walls are much lower today.',
+  source:monument},
  {key:'hall',view:4,title:'The great hall',point:[3,28],
-  intro:'Imagine a table laid for the household. This long room backed straight onto the castle wall, with a doorway through to the river side.',
-  story:'At about 21 metres long and only 7 metres wide, the hall stretched along the northern edge of the ward. Near one end, two doors faced one another. Someone coming in from the yard could walk across the hall and straight out through the castle defences.',
-  evidence:'The low walls preserve the footprint and the doorways. The roof pitch, windows and bustle of a household gathering are our interpretation.',
+  intro:'Follow the long roof along the river side of the courtyard. This is the hall. Imagine carrying a dish of hot food from one end to the other.',
+  story:[
+   ['It’s ',cite('about 21 metres long',monument),', three times as long as it is wide. Would you have had to climb a flight of stairs with that dish?'],
+   ['We’ve put the hall at ground level. The authors of ',cite('an earlier castle guide',guidePage(7)),' noticed how small the surviving windows were. They wondered if these walls belonged to cellars, with the hall upstairs.'],
+   ['The hall dates from the early 1200s. Later that century, ',cite('Hawise de Londres',guidePage(2)),', who inherited Ogmore, married Patrick de Chaworth. Their son, also called Patrick, is the lord of our castle in 1280.']
+  ],
+  evidence:'Two doorways face each other near one end of the building. The low walls show how much space the hall occupied. Its height, roof and the household meal are our interpretation.',
   source:listing},
  {key:'cellar',view:19,fov:65,aim:-.62,title:'Above the cellar',point:[18,10],
-  intro:'The stone cellar is older than the wall behind it. What stood upstairs is a puzzle. Was this a lodging, or a place to keep accounts?',
-  story:'A flight of steps leads down under a stone vault. The passage narrows as it reaches the cellar. This substantial building stood inside the earlier earthwork by the late 1100s. Archaeologists have suggested both domestic rooms and an exchequer, where estate finances could be managed.',
-  evidence:'The cellar survives. The timber upper floor is one possibility. In Advanced settings, switch off “Timber upper floor” to compare it with the masonry below.',
+  intro:'Across the yard, the steps down to the cellar tell us something surprising. The ground beneath our feet used to be lower.',
+  story:[
+   ['The cellar dates from the late 1100s. When builders raised the courtyard, they had to ',cite('add more steps',listing),' to reach the same door. The rooms above may have been living quarters, or a place to keep the estate accounts.'],
+   ['Centuries later, someone built a kiln here to burn limestone. In 1929, workers clearing the kiln found ',cite('part of a sandstone cross','https://museum.wales/collections/online/object/4b776955-da00-35ad-a04c-9173c47a54e1/ECM-Ogmore-slab-cross-shaft/'),' built into its base.'],
+   ['The ',cite('words carved into the stone',guidePage(8)),' tell us that a man named Arthmail gave a field to the church. The carving dates from around 1000 to 1050, well before the Normans built this castle.']
+  ],
+  evidence:'The reused stone cannot tell us where the cross first stood. The stone cellar survives. To compare the stonework with our guess at the rooms above, switch off “Timber upper floor” in Advanced settings.',
   source:monument},
  {key:'south',view:55,title:'The south range',point:[14,-10],
-  intro:'Look just inside the wall. We’ve shown three rooms here, but was this building already standing in 1280?',
-  story:'Plans often call this range the offices. In a medieval household that could mean rooms for service or supplies. A partition separated a small room at one end, and a short stretch of masonry connected the building to the curtain wall.',
-  evidence:'The dashed line on the plan marks the less certain western partition. Similar stonework suggests an early date, but the plan also suggests the range may be later than 1280. Try “Foundations” or “Absent” under South range in Advanced settings to see the alternatives.',
+  intro:'Just inside the wall is a building with three rooms. If you’d stood here in 1280, you might have been looking at an empty patch of ground.',
+  story:[
+   ['Why put it here at all? One clue is the ',cite('shape of a doorway',guidePage(7)),'. Its rounded edge resembles one in the hall. The builders also used a similar hard white mortar. Perhaps they built both around the same time.'],
+   ['But ',cite('Cadw’s monument record',monument),' places this building much later. If that date is right, the people we’ve just imagined eating in the hall would never have seen it.'],
+   ['You can try both versions. In Advanced settings, find South range. Choose Foundations to see the outline, then Absent to clear the ground.']
+  ],
+  evidence:'The plan calls these rooms “Offices”. Their precise use is unknown. The dashed line marks the less certain western partition. The Foundations view is a slice through our model, so it includes that wall too.',
   source:monument,plan:'https://www.peoplescollection.wales/items/575065'},
  {key:'defences',view:48,title:'The curtain wall',point:[19,-21],
-  intro:'The ditch supplied more than a defence. As workers cut down into bedrock, they quarried the stone for the wall rising above them.',
-  story:'In the early 1200s the builders levelled the bank of the old ringwork and deepened its ditch. Water from the river could now enter it. The new stone curtain followed the curve of the earlier enclosure in a series of short, straight lengths.',
-  evidence:'Much of the wall stands lower today, with the greatest height surviving on the east. The walk along the top and the spacing of the battlements are inferred.',
+  intro:'Trace the wall around the courtyard. It bends in short, straight sections. Now follow the ditch below it. Where did all that rock go?',
+  story:[
+   ['You’re looking at it. In the early 1200s, builders cut deeper into the rock and used the stone to build the ',cite('curtain wall',monument),', the wall that enclosed the courtyard. Much of it follows the old earth bank.'],
+   ['The deeper ditch let the tide in. Try High tide and watch water from the Ewenny fill the moat. On the river side there was ',cite('no need for a ditch',listing),'.'],
+   ['Ogmore was one of ',cite('three castles guarding routes into Glamorgan',visit),' from Welsh-held lands to the west. Coity and Newcastle guarded approaches further inland. Here, the Normans could watch the lower river crossings.']
+  ],
+  evidence:'The original banks and ditches are still visible. Openings in walls across the ditch let water pass through. The model illustrates the tide. Its speed, depth and the spacing of the battlements are estimates.',
   source:monument},
  {key:'turret',view:16,title:'The stair turret',point:[-16,1],
-  intro:'Find the rounded tower on the side of the keep. Its staircase let the household reach the upper rooms without stepping outside.',
-  story:'An earlier stair climbed the outside of the keep on the opposite face. When the tower grew taller, a new turret brought the stairs inside. It also housed a garderobe, a medieval latrine with an outlet into the ditch.',
-  evidence:'A low arch at the foot of the turret marks the outlet. The doorway into the turret survives at the corner of the first-floor room. The upper stonework is reconstructed.',
+  intro:'That rounded projection on the keep hides a spiral stair. Before it was built, you had to climb an outdoor stair on the other side.',
+  story:[
+   ['The new stair brought a small comfort. Partway up, you could turn off into a ',cite('garderobe',guidePage(5)),', a medieval toilet. A low arch down by the ditch marks the outlet.'],
+   ['Now think back to the bridge. Across it lay a second yard, the outer bailey. Long after the castle fell into ruin, people still came to that yard to settle disputes.'],
+   ['When Patrick de Chaworth died in the 1280s, his ',cite('infant daughter Maud',guidePage(2)),' inherited Ogmore. Through her marriage to Henry of Lancaster, the castle passed to the Lancaster family. It came to the Crown in 1399.'],
+   ['Beyond the bridge, a ',cite('courthouse',coflein),' eventually stood over part of a lime kiln. Both came after 1280, so we’ve left them out of this view.']
+  ],
+  evidence:'The 1974 guide calls Maud by another form of her name, Matilda. It dates her marriage to 1297, while Cadw gives 1298. Cadw dates the outer yard kiln to around 1300. It was separate from the much later one in the cellar.',
   source:listing},
  {key:'stones',view:36,fov:49,aim:-3.1,title:'The stepping stones',point:[-42,26],
-  intro:'Look back across the Ewenny. From here you can see why the castle stands on this bank, watching over a ford just upstream from the Ogmore.',
-  story:'The river was both a defence and a route through the landscape. The crossing lies roughly half a kilometre above the meeting of the two rivers. With the castles at Coity and Newcastle, Ogmore helped guard the approaches to Glamorgan from the west.',
-  evidence:'The stones still mark the crossing. Their exact positions and the water level on any particular medieval day are uncertain. From here you can fly along the river or return to the bridge.',
-  source:'https://cadw.gov.wales/visit/places-to-visit/ogmore-castle'}
+  intro:'Look back across the River Ewenny. Why choose a wide stretch of water for a crossing? Here the river spreads out, slows down and runs shallow.',
+  story:[
+   ['The ',cite('41 stepping stones',crossing),' stretch about 35 metres across the river. The line probably dates back to the Middle Ages, though people have altered it since.'],
+   ['Beyond the walls was a village. Before Owain Glyndŵr’s uprising began in 1400, ',cite('records of the settlement',landscape),' tell us of 22 tenants and 27 cottages. Afterwards, only six tenants remained.'],
+   ['The ',cite('castle was still in use in the 1530s',listing),', but by 1631 it had long been falling into ruin. People still came here for the ',cite('local court until 1803',coflein),'. In 1928 the ruins passed into ',cite('state care',guidePage(2)),'.'],
+   ['We started on a bridge that could stop people in their tracks. We finish beside a line of stones laid to help them on their way. Both tell us why this place mattered.']
+  ],
+  evidence:'The stones mark a ford, a shallow crossing about half a kilometre from where the Ewenny meets the Ogmore. The model cannot show the exact position of each stone in 1280. Cadw advises visitors against crossing on the stones today.',
+  source:visit}
 ]
 
 const $=id=>document.getElementById(id)
+/** Render linked words as ordinary text for device narration. */
+function transcript(story){
+ return story.map(parts=>parts.map(part=>part.text??part).join('')).join(' ')
+}
+
+/** Build the reading view without inserting HTML from the tour copy. */
+function showStory(stop,point){
+ const paragraphs=point?[[point.text]]:[[stop.intro],...stop.story]
+ $('story').replaceChildren(...paragraphs.map(parts=>{
+  const paragraph=document.createElement('p')
+  for(const part of parts){
+   if(typeof part==='string'){
+    paragraph.append(part)
+   }else{
+    const link=document.createElement('a')
+    link.href=part.href
+    link.textContent=part.text
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    paragraph.append(link)
+   }
+  }
+  return paragraph
+ }))
+ $('readListen').hidden=Boolean(point)
+}
+
 const number=i=>String(i+1).padStart(2,'0')
 function drawPlan(){
  const points=arr=>arr.map(([x,y])=>[x,-y].join(',')).join(' ')
@@ -58,7 +127,7 @@ function drawPlan(){
 
 export function createTour(select){
  const dialog=$('explore'),body=document.body
- const voice=narrator($('listen'))
+ const voice=narrator($('listen'),$('readListen'))
  const mark=annotations(point=>show(false,point))
  let index=0,guided=true
  const initial=stops.findIndex(s=>location.hash==='#tour-'+s.key)
@@ -69,7 +138,7 @@ export function createTour(select){
   index=(i+stops.length)%stops.length
   guided=true
   const stop=stops[index]
-  voice.visit(stop)
+  voice.visit({...stop,story:transcript(stop.story)})
   if (link)history.replaceState(null,'','#tour-'+stop.key)
   $('stop').textContent='Stop '+number(index)+' / '+stops.length.toString().padStart(2,'0')
   $('title').textContent=stop.title
@@ -108,7 +177,7 @@ export function createTour(select){
   $('list').hidden=!all
   $('heading').textContent=all?'Tour stops':finish?'Back at the river':point?.title||s.title
   $('kicker').textContent=finish?'End of the tour':all?'Ogmore Castle':$('stop').textContent
-  $('story').textContent=point?.text||s.story
+  if(!all&&!finish)showStory(s,point)
   // A feature can have different evidence and links from the surrounding stop.
   const {evidence,source=listing,label,guide,plan:planUrl}=point?.reference??s
   $('evidence').textContent=evidence

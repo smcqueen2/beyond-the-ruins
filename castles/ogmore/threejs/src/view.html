@@ -199,8 +199,11 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 #points button:before{content:"+";display:grid;place-items:center;background:#11221feb;border:2px solid #ffe1ad;border-radius:50%;box-shadow:0 2px 9px #0009;color:#ffe1ad;width:22px;height:22px;font:20px/1 system-ui}
 #points button:hover:before,#points button:focus-visible:before{color:#12261e;background:#ffe1ad}
 .clean #points,.studio #points,body:not([data-mode=tour]) #points{display:none}
+#story a{font:inherit;display:inline;margin:0}
+#history>a{line-height:2;max-width:100%}
+#readListen{margin-bottom:15px;border:1px solid var(--rule);padding:0 16px;color:var(--gold)}
 #listen,[data-tide]{color:var(--gold);padding:0 8px}
-#listen[aria-pressed=true]{background:#ffffff20}
+#readListen[aria-pressed=true],#listen[aria-pressed=true]{background:#ffffff20}
 #endTour a{color:var(--gold)}
 @media(max-width:460px),(max-height:510px){#read,#listen,#gateBridge,[data-tide]{font-size:12px;margin:0;padding:0 4px;min-height:34px;gap:3px}#read svg,#gateBridge svg{display:none}}
 #tourTide{display:none}
@@ -296,12 +299,13 @@ body:not([data-era=ruin]) #timeline span,.studio #timeline,.clean #timeline,body
    <div id="stops"></div>
   </div>
   <div id="endTour" hidden>
-   <p>We began at a gate built to keep people out. From this bank you can see what drew people here in the first place — a way across the river. Next time you visit, look for the bridge supports and trace the hall in the grass.</p>
+   <p>If you visit Ogmore, try finding three clues on the castle side of the river. Look for the stone ends of the bridge, the line where the keep grew taller and the low walls of the hall.</p>
    <p>Thank you for walking with me. Fly back over the walls, take the tour again or follow the evidence further.</p>
    <a href="../../../ruin.html?castle=ogmore#historical-confidence">Explore the sources</a> · <a href="https://cadw.gov.wales/visit/places-to-visit/ogmore-castle">Cadw visitor guide ↗</a> · <a href="../../../index.html#explore">All ruins</a>
   </div>
   <div id="history">
-   <p id="story"></p><h3>Reading the ruins</h3><p id="evidence"></p>
+   <button id="readListen" aria-pressed="false">Listen</button>
+   <div id="story"></div><h3>Reading the ruins</h3><p id="evidence"></p>
    <a id="source" target="_blank" rel="noopener noreferrer"></a>
    <a id="guideSource" target="_blank" rel="noopener noreferrer">1974 guide, p. 4 ↗</a>
    <a id="sourcePlan" target="_blank" rel="noopener noreferrer">Castle plan ↗</a>
