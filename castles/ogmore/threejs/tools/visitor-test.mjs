@@ -71,7 +71,7 @@ await launch(async({page:p,get})=>{
  await click('#era')
  await p.waitForTimeout(1800)
  await shot('returning')
- await p.waitForSelector('body[data-era="castle"]')
+ await p.waitForSelector('body[data-era="castle"]',{state:'attached'})
  await click('#tourTide')
  await p.waitForTimeout(500)
  await click('#tourTide')

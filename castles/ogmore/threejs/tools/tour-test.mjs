@@ -130,7 +130,8 @@ await launch(async({page:p,get})=>{
  // A fragment-only navigation would reuse the paused document.
  await p.goto('about:blank')
  await p.goto(pathToFileURL('Ogmore.html').href+'#entrance',{timeout:150000})
- await p.waitForSelector('body[data-ready]',{timeout:150000})
+ await p.waitForSelector('body[data-ready]',{state:'attached',timeout:150000})
+ await $('#intro').waitFor({state:'visible'})
  await current(0)
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'true')
  await click('later');await current(1)
