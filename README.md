@@ -41,18 +41,34 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 
 ### Castles under research
 
-Choose a castle for its modelling brief or follow the study topic to the evidence. Each proposed period is a starting point for a reconstruction. The records distinguish surviving fabric, interpretation and gaps in the evidence.
+Choose a castle for its modelling brief or follow the study topic to the evidence. Each brief links to its reference photograph. Where available, use the linked ground plan to compare the surviving layout with the proposed scene. Each proposed period is a starting point for a reconstruction. The records distinguish surviving fabric, interpretation and gaps in the evidence.
 
 | Castle | Proposed period | Evidence and sources |
 | --- | --- | --- |
-| [Kenfig Castle](castles/kenfig/README.md) | Late 13th century | [How did the town meet the keep?](castles/kenfig/evidence/README.md) |
-| [Llanblethian Castle](castles/llanblethian/README.md) | Early 14th century | [Two faces of the gatehouse](castles/llanblethian/evidence/README.md) |
-| [Pennard Castle](castles/pennard/README.md) | Early 14th century | [Reading the gate from the courtyard](castles/pennard/evidence/README.md) |
-| [Swansea Castle](castles/swansea/README.md) | Mid-14th century | [Finding the river beneath the city](castles/swansea/evidence/README.md) |
+| [Candleston Castle](castles/candleston/README.md) | Around 1510 | [How did the hall connect to the tower?](castles/candleston/evidence/README.md) |
 | [Carreg Cennen Castle](castles/carreg-cennen/README.md) | Early 14th century | [From the stepped approach to the cave](castles/carreg-cennen/evidence/README.md) |
-| [Dinefwr Castle](castles/dinefwr/README.md) | Around 1300 | [Where was the entrance to the keep?](castles/dinefwr/evidence/README.md) |
-| [Kidwelly Castle](castles/kidwelly/README.md) | Around 1430 | [Two lines of defence above the river](castles/kidwelly/evidence/README.md) |
+| [Castell y Bere](castles/castell-y-bere/README.md) | Around 1280 | [Where did the first enclosure end?](castles/castell-y-bere/evidence/README.md) |
 | [Chepstow Castle](castles/chepstow/README.md) | Around 1300 | [Climbing the ridge from the Wye](castles/chepstow/evidence/README.md) |
+| [Cilgerran Castle](castles/cilgerran/README.md) | Late 13th century | [Two towers with different ways in](castles/cilgerran/evidence/README.md) |
+| [Criccieth Castle](castles/criccieth/README.md) | Around 1275 | [A gatehouse before its upper floors changed](castles/criccieth/evidence/README.md) |
+| [Denbigh Castle](castles/denbigh/README.md) | Around 1315 | [Why does the gate passage turn?](castles/denbigh/evidence/README.md) |
+| [Dinefwr Castle](castles/dinefwr/README.md) | Around 1300 | [Where was the entrance to the keep?](castles/dinefwr/evidence/README.md) |
+| [Dolforwyn Castle](castles/dolforwyn/README.md) | Around 1276 | [Crossing the ditch inside the castle](castles/dolforwyn/evidence/README.md) |
+| [Dolwyddelan Castle](castles/dolwyddelan/README.md) | Around 1290 | [Which parts of the keep belong on the skyline?](castles/dolwyddelan/evidence/README.md) |
+| [Flint Castle](castles/flint/README.md) | Around 1300 | [Why did the largest tower need its own bridge?](castles/flint/evidence/README.md) |
+| [Grosmont Castle](castles/grosmont/README.md) | Around 1350 | [What changed when the castle became a residence?](castles/grosmont/evidence/README.md) |
+| [Harlech Castle](castles/harlech/README.md) | Around 1330 | [From the sea gate to the gatehouse apartments](castles/harlech/evidence/README.md) |
+| [Kenfig Castle](castles/kenfig/README.md) | Late 13th century | [How did the town meet the keep?](castles/kenfig/evidence/README.md) |
+| [Kidwelly Castle](castles/kidwelly/README.md) | Around 1430 | [Two lines of defence above the river](castles/kidwelly/evidence/README.md) |
+| [Laugharne Castle](castles/laugharne/README.md) | Around 1592 | [From the gatehouse basement to Perrot’s courtyard](castles/laugharne/evidence/README.md) |
+| [Llanblethian Castle](castles/llanblethian/README.md) | Early 14th century | [Two faces of the gatehouse](castles/llanblethian/evidence/README.md) |
+| [Montgomery Castle](castles/montgomery/README.md) | Around 1290 | [Two cuts across a ridge](castles/montgomery/evidence/README.md) |
+| [Pennard Castle](castles/pennard/README.md) | Early 14th century | [Reading the gate from the courtyard](castles/pennard/evidence/README.md) |
+| [Raglan Castle](castles/raglan/README.md) | Around 1469 | [Which entrance did a visitor use?](castles/raglan/evidence/README.md) |
+| [Rhuddlan Castle](castles/rhuddlan/README.md) | Around 1290 | [Where did the river meet the dry moat?](castles/rhuddlan/evidence/README.md) |
+| [Skenfrith Castle](castles/skenfrith/README.md) | Around 1250 | [How did supplies reach the keep from the Monnow?](castles/skenfrith/evidence/README.md) |
+| [Swansea Castle](castles/swansea/README.md) | Mid-14th century | [Finding the river beneath the city](castles/swansea/evidence/README.md) |
+| [Tenby Castle](castles/tenby/README.md) | Around 1300 | [What stood between the harbour and the summit?](castles/tenby/evidence/README.md) |
 | [White Castle](castles/white-castle/README.md) | Late 13th century | [The castle that changed its entrance](castles/white-castle/evidence/README.md) |
 
 ## Publishing the site

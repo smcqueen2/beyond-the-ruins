@@ -472,7 +472,7 @@ const catalogue = {
           feature: "A first-floor hall",
           level: "documented",
           basis: "Cadw dates the tower house to the 14th century. The Royal Commission identifies a hall on the upper floor beside a tower containing private rooms.",
-          sources: [candlestonCadw, { label: "Royal Commission · Candleston Castle (93050)", url: "https://coflein.gov.uk/en/sites/93050" }],
+          sources: [candlestonCadw, { label: "Royal Commission · Candleston Castle (93050)", url: "https://coflein.gov.uk/en/sites/93050" }, castleEvidence("candleston")],
         },
         {
           feature: "Five surviving battlements",
@@ -689,7 +689,7 @@ const catalogue = {
           feature: "A hall facing the water",
           level: "documented",
           basis: "Sir John Perrot turned the 13th-century castle into a home in Elizabeth I’s reign. The large openings overlooking the estuary belonged to his new hall.",
-          sources: [laugharneCadw],
+          sources: [laugharneCadw, castleEvidence("laugharne")],
         },
         {
           feature: "Gardens and a writer’s retreat",
@@ -782,7 +782,7 @@ const catalogue = {
           feature: "A hilltop stronghold",
           level: "documented",
           basis: "The first builders used earth and timber on the hill. The stone gatehouse and round towers belong to a 13th-century rebuilding programme.",
-          sources: [grosmontCadw],
+          sources: [grosmontCadw, castleEvidence("grosmont")],
         },
         {
           feature: "Living quarters",
@@ -813,7 +813,7 @@ const catalogue = {
           feature: "The keep inside the walls",
           level: "documented",
           basis: "The ground rises beneath the round keep. Its position inside the enclosing walls gave defenders somewhere to retreat if attackers broke through.",
-          sources: [skenfrithCadw],
+          sources: [skenfrithCadw, castleEvidence("skenfrith")],
         },
         {
           feature: "The Three Castles of Gwent",
@@ -844,7 +844,7 @@ const catalogue = {
           feature: "The Great Tower",
           level: "documented",
           basis: "A moat surrounds the Great Tower. Cadw dates Sir William ap Thomas’s tower to 1435, well before the later country house took shape.",
-          sources: [raglanCadw],
+          sources: [raglanCadw, castleEvidence("raglan")],
         },
         {
           feature: "Openings above the gate",
@@ -875,7 +875,7 @@ const catalogue = {
           feature: "Stone castle of 1223",
           level: "documented",
           basis: "William Marshal, Earl of Pembroke, built a stone castle here in 1223. The steep sides of the gorge helped protect the position.",
-          sources: [cilgerranCadw],
+          sources: [cilgerranCadw, castleEvidence("cilgerran")],
         },
         {
           feature: "An earlier earthwork",
@@ -899,14 +899,14 @@ const catalogue = {
       },
       status: "researching",
       destination: "ruin.html?castle=tenby",
-      summary: "The path up Castle Hill from Tenby harbour passes through the old castle gateway. Welsh forces captured a Norman fort here in 1153. The stone ruins on the headland date from the 13th century.",
+      summary: "The path up Castle Hill from Tenby harbour passes through the old castle gateway. Welsh forces captured a Norman fort here in 1153. The surviving stonework probably dates from the 13th century.",
       visit: "https://www.visitpembrokeshire.com/attraction-listing/tenby-castle",
       confidence: [
         {
           feature: "From the gate to the watchtower",
           level: "documented",
           basis: "A D-shaped outer defence called a barbican protected the gate at the south-west entrance. At the top of the hill, a square stair turret adjoins the round watchtower.",
-          sources: [tenbySchedule, tenbyListing],
+          sources: [tenbySchedule, tenbyListing, castleEvidence("tenby")],
         },
         {
           feature: "Was the castle hall here?",
@@ -937,7 +937,7 @@ const catalogue = {
           feature: "The hilltop fortress",
           level: "documented",
           basis: "Llywelyn chose high ground overlooking the Severn valley. Roger Mortimer took the castle after a two-week siege in 1277, only four years after construction began.",
-          sources: [dolforwynCadw],
+          sources: [dolforwynCadw, castleEvidence("dolforwyn")],
         },
         {
           feature: "Excavated walls",
@@ -968,7 +968,7 @@ const catalogue = {
           feature: "A new site for a royal castle",
           level: "documented",
           basis: "Around 1223 Henry III ordered a stone castle here. It replaced the timber fort at nearby Hen Domen. The new castle included a walled inner enclosure and a well.",
-          sources: [montgomeryCadw],
+          sources: [montgomeryCadw, castleEvidence("montgomery")],
         },
         {
           feature: "Demolition in 1649",
@@ -999,7 +999,7 @@ const catalogue = {
           feature: "Two successive gateways",
           level: "documented",
           basis: "The entrance had two gatehouses with drawbridges. The castle remained in use until 1294.",
-          sources: [bereCadw],
+          sources: [bereCadw, castleEvidence("castell-y-bere")],
         },
         {
           feature: "Did the gates have portcullises?",
@@ -1030,7 +1030,7 @@ const catalogue = {
           feature: "The gatehouse towers",
           level: "documented",
           basis: "Llywelyn ap Iorwerth built the gatehouse. In plan, each tower beside the entrance has a curved front and a flat back, forming a D.",
-          sources: [cricciethCadw],
+          sources: [cricciethCadw, castleEvidence("criccieth")],
         },
         {
           feature: "An outer enclosure",
@@ -1061,7 +1061,7 @@ const catalogue = {
           feature: "The Way from the Sea",
           level: "documented",
           basis: "A flight of 108 steps linked the castle to its landing place. Supplies carried up this route sustained the garrison during Madog ap Llywelyn’s rebellion.",
-          sources: [harlechCadw],
+          sources: [harlechCadw, castleEvidence("harlech")],
         },
         {
           feature: "Two lines of defence",
@@ -1092,7 +1092,7 @@ const catalogue = {
           feature: "A taller keep",
           level: "documented",
           basis: "After capturing the castle in 1283, Edward I raised the keep and added another tower. His garrison also received white tunics for camouflage in the mountains.",
-          sources: [dolwyddelanCadw],
+          sources: [dolwyddelanCadw, castleEvidence("dolwyddelan")],
         },
         {
           feature: "A later skyline",
@@ -1123,7 +1123,7 @@ const catalogue = {
           feature: "A castle above the town",
           level: "documented",
           basis: "Henry de Lacy took control in 1282 and began a stone castle on the site of Dafydd ap Gruffudd’s residence. The project also enclosed the town with walls.",
-          sources: [denbighCadw],
+          sources: [denbighCadw, castleEvidence("denbigh")],
         },
         {
           feature: "The sally port",
@@ -1154,7 +1154,7 @@ const catalogue = {
           feature: "Diverting the Clwyd",
           level: "documented",
           basis: "Edward I compelled hundreds of workers to divert and deepen the river. Ships could then deliver supplies even if fighting cut off access overland.",
-          sources: [rhuddlanCadw],
+          sources: [rhuddlanCadw, castleEvidence("rhuddlan")],
         },
         {
           feature: "A diamond inside a ring of walls",
@@ -1185,7 +1185,7 @@ const catalogue = {
           feature: "The south-east tower",
           level: "documented",
           basis: "Work began in 1277 and most of the castle was complete by 1284. The great tower had unusually thick walls and its own defences.",
-          sources: [flintCadw],
+          sources: [flintCadw, castleEvidence("flint")],
         },
         {
           feature: "A last refuge?",
