@@ -25,9 +25,9 @@ const stops=[
   evidence:'The cellar survives. The timber upper floor is one possibility. In Advanced settings, switch off “Timber upper floor” to compare it with the masonry below.',
   source:monument},
  {key:'south',view:55,title:'The south range',point:[14,-10],
-  intro:'Two rooms once stood just inside this wall. Their foundations are clear, but did this building already stand here in 1280?',
+  intro:'Look just inside the wall. We’ve shown three rooms here, but was this building already standing in 1280?',
   story:'Plans often call this range the offices. In a medieval household that could mean rooms for service or supplies. A partition separated a small room at one end, and a short stretch of masonry connected the building to the curtain wall.',
-  evidence:'The date is disputed. Cadw’s monument record allows for a later building. We have included it here as a possibility. Try “Foundations” or “Absent” under South range in Advanced settings to see the alternatives.',
+  evidence:'The dashed line on the plan marks the less certain western partition. Similar stonework suggests an early date, but the plan also suggests the range may be later than 1280. Try “Foundations” or “Absent” under South range in Advanced settings to see the alternatives.',
   source:monument,plan:'https://www.peoplescollection.wales/items/575065'},
  {key:'defences',view:48,title:'The curtain wall',point:[19,-21],
   intro:'The ditch supplied more than a defence. As workers cut down into bedrock, they quarried the stone for the wall rising above them.',
@@ -59,7 +59,7 @@ function drawPlan(){
 export function createTour(select){
  const dialog=$('explore'),body=document.body
  const voice=narrator($('listen'))
- const mark=annotations((title,text)=>show(false,{title,text}))
+ const mark=annotations(point=>show(false,point))
  let index=0,guided=true
  const initial=stops.findIndex(s=>location.hash==='#tour-'+s.key)
  const resume=()=>go(index)
@@ -109,13 +109,15 @@ export function createTour(select){
   $('heading').textContent=all?'Tour stops':finish?'Back at the river':point?.title||s.title
   $('kicker').textContent=finish?'End of the tour':all?'Ogmore Castle':$('stop').textContent
   $('story').textContent=point?.text||s.story
-  $('evidence').textContent=s.evidence
-  $('source').href=s.source
-  $('source').textContent=s.source===listing?'Cadw architectural listing ↗':s.source===monument?'Cadw monument record ↗':'Visit Ogmore with Cadw ↗'
-  $('guideSource').hidden=!s.guide
-  if(s.guide)$('guideSource').href=s.guide
-  $('sourcePlan').hidden=!s.plan
-  if(s.plan)$('sourcePlan').href=s.plan
+  // A feature can have different evidence and links from the surrounding stop.
+  const {evidence,source=listing,label,guide,plan:planUrl}=point?.reference??s
+  $('evidence').textContent=evidence
+  $('source').href=source
+  $('source').textContent=label||(source===listing?'Cadw architectural listing ↗':source===monument?'Cadw monument record ↗':'Visit Ogmore with Cadw ↗')
+  $('guideSource').hidden=!guide
+  if(guide)$('guideSource').href=guide
+  $('sourcePlan').hidden=!planUrl
+  if(planUrl)$('sourcePlan').href=planUrl
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
  }

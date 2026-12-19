@@ -5,14 +5,21 @@ import {Vector3} from 'three'
 const features={
  entrance:[
   [-5.7,-9.2,10.4,'The lifting span','Watch the last section of the crossing when you raise the bridge. The stone supports survive, but the chains and pivot are a possible solution.'],
-  [-8.7,-.6,15,'The keep windows','Deep recesses let light into the thick-walled tower. Imagine sitting in the window seat, looking out over the approach.'],
-  [4,-12.8,13.8,'The parapet','The gaps let defenders look out while sheltering behind the stone. The spacing and height here are reconstructed.'],
-  [-5.6,-3.4,28.5,'The banner','The stripes and small birds represent the arms of Patrick de Chaworth. We cannot tell whether a banner actually flew here.']
+  [-8.7,-.6,15,'The keep windows','Deep recesses let light into the thick-walled tower. Imagine sitting in the window seat, looking out over the approach.',{
+   evidence:'The surviving keep helps us place the windows. The view from a furnished seat is imagined.'
+  }],
+  [4,-12.8,13.8,'The parapet','The gaps let defenders look out while sheltering behind the stone. The spacing and height here are reconstructed.',{
+   evidence:'Parts of the curtain wall survive, especially on the east. The wall walk and the pattern of the battlements are inferred.'
+  }],
+  [-5.6,-3.4,28.5,'The banner','The stripes and small birds represent the arms of Patrick de Chaworth. We cannot tell whether a banner actually flew here.',{
+   evidence:'The heraldry informed the design. The position of the flag and its presence here around 1280 are artistic choices.',
+   source:'../../../ruin.html?castle=ogmore#historical-confidence',label:'Ogmore reconstruction notes'
+  }]
  ],
  ward:[[-2,5,19.7,'A taller tower','Look for the horizontal band below the top windows. The extra floor changed the silhouette of the whole castle.']],
  hall:[[3,24,12,'The hall roof','The low walls give us the width of the room. The angle and covering of the roof are an interpretation.']],
  cellar:[[15,9,12,'Timber above stone','The vaulted cellar is real. Try hiding the timber upper floor in Advanced settings to see what the masonry alone tells us.']],
- south:[[14,-9,11,'Two rooms','A division in the surviving foundations gives us the two rooms. It is less certain when they were built.']],
+ south:[[14,-9,11,'Three rooms?','We show three rooms. Look for the smaller room at the north-east end. The position of the western partition is less certain.']],
  defences:[[16,-13,13.5,'The curtain','The change of direction follows the earlier earth bank. Below the wall, the quarried ditch could admit river water.']],
  turret:[[-13,6,18,'The stair','The projecting turret enclosed a stair. It also provided a place for a latrine over the ditch.']],
  stones:[[-43,19,4.7,'The crossing','Look along the line of stones. They trace a way across the river today, though their positions in 1280 are uncertain.']]
@@ -25,12 +32,12 @@ export function annotations(open){
   if(key!==last){
    last=key
    initial=camera.getWorldDirection(new Vector3())
-   layer.replaceChildren(...(features[key]||[]).map(([x,y,z,title,detail])=>{
+   layer.replaceChildren(...(features[key]||[]).map(([x,y,z,title,detail,reference])=>{
     const b=document.createElement('button')
     b.title=title
     b.setAttribute('aria-label',title)
     b.setAttribute('aria-haspopup','dialog')
-    b.onclick=()=>open(title,detail)
+    b.onclick=()=>open({title,text:detail,reference})
     b.place=()=>point.set(x,z,-y).project(camera)
     return b
    }))

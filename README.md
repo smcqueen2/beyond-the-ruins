@@ -38,7 +38,16 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 
 ## Publishing the site
 
-Maintainers run **Deploy Beyond the Ruins** from `main` in [GitHub Actions](https://github.com/smcqueen2/beyond-the-ruins/actions/workflows/pages.yml) when site changes are ready to publish. The workflow packages the homepage, About page, detail page, site assets and the explicitly listed viewer files. [Viewer staging](scripts/stage-viewers.mjs) creates a small loading page and cacheable resources for each model under the existing URLs. The tracked viewer HTML files remain self-contained for offline use.
+Maintainers run **Deploy Beyond the Ruins** from `main` in [GitHub Actions](https://github.com/smcqueen2/beyond-the-ruins/actions/workflows/pages.yml) when site changes are ready to publish. The workflow packages the homepage, About page, detail page, site assets and the explicitly listed viewer files. [Viewer staging](scripts/stage-viewers.mjs) creates a small loading page and cacheable resources for each model under the existing URLs. The workflow builds Ogmore from source before staging so changes to the tour reach Pages without committing a new 42 MB file for every edit.
+
+The tracked viewer HTML files are self-contained offline snapshots. For the latest Ogmore tour, run the following commands from the repository root with Node.js 24. This refreshes the local `Ogmore.html` snapshot using the existing lighting data.
+
+```sh
+cd castles/ogmore/threejs
+npm ci --ignore-scripts --no-audit --no-fund
+node -e "require('node:fs').mkdirSync('work', { recursive: true })"
+npm run build
+```
 
 To measure a cold visit in Edge, run `node tools/profile-start.mjs https://smcqueen2.github.io/beyond-the-ruins/ 10 ogmore` from `castles/ogmore/threejs`. Use 0 for unthrottled network or a download speed in Mbps. The script opens a fresh browser, clicks the detail page link and records milliseconds from the click to navigation, first content, loading stages and two animation frames after readiness. Compare the same device and network settings. The frame measurement is a proxy for the first usable view.
 
@@ -68,5 +77,11 @@ Clone or extract the repository and open [Review.html](castles/ogmore/threejs/Re
 The [motion comparison](castles/ogmore/threejs/Motion.html) shows how the viewer keeps the camera projection centred and the animated resolution steady during travel. Use **Details → Motion size** to set the resolution limit. Press **P** to check the frame rate, resolution and active graphics adapter. On Windows, [Launch-Ogmore.cmd](castles/ogmore/threejs/Launch-Ogmore.cmd) requests the faster GPU in a dedicated Edge profile. See the [performance results](castles/ogmore/threejs/Performance.md), [production notes](castles/ogmore/threejs/Rollout.md), [controls and credits](castles/ogmore/threejs/README.md) and [earlier Phase 5 film](https://github.com/smcqueen2/beyond-the-ruins/blob/6849a996029e7f29ada52930c219706e69a27144/castles/ogmore/threejs/review/breeze.mp4).
 
 To render the homepage loop and poster again, install the dependencies in `castles/ogmore/threejs` with `npm ci`. Run `node castles/ogmore/threejs/tools/capture-film.mjs --banner` from the repository root with Chrome, WebGL 2 and FFmpeg with `libx264` available. The files are written to `_build/ogmore-hero/` for review. Set `FFMPEG` to use a specific FFmpeg executable and add `--preview` to sample the three homepage shots. Omit `--banner` to render the full film as well.
+
+After replacing the homepage loop, regenerate the smaller copy for screens up to 44rem wide. The page chooses a single file when playback starts. The poster remains available if playback fails.
+
+```sh
+ffmpeg -i assets/video/ogmore-hero-tour.mp4 -an -vf scale=768:384:flags=lanczos -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart assets/video/ogmore-hero-mobile.mp4
+```
 
 See the [contribution guide](CONTRIBUTING.md) for asset credits and [handover notes](docs/handover.md) for ownership and release history.

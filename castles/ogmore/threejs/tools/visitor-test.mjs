@@ -23,9 +23,15 @@ await launch(async({page:p,get})=>{
  await click('#earlier')
  await shot('entry')
  assert.equal(await $('#points button:visible').count(),4)
- await click('#points button:first-child')
- assert.equal(await $('#heading').innerText(),'The lifting span')
- await click('#close')
+ for(const title of ['The lifting span','The keep windows','The parapet','The banner']){
+  await click(`#points button[title="${title}"]`)
+  assert.equal(await $('#heading').innerText(),title)
+  const bridge=title==='The lifting span'
+  assert.equal((await $('#evidence').innerText()).includes('drawbridge'),bridge)
+  assert.equal(await $('#guideSource').isVisible(),bridge)
+  if(title==='The banner')assert.match(await $('#source').getAttribute('href'),/#historical-confidence$/)
+  await click('#close')
+ }
  await click('#era')
  assert.equal(await $('body').getAttribute('data-era'),'ruin')
  await shot('ruin')

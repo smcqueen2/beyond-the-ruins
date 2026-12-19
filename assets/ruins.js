@@ -305,6 +305,15 @@ const catalogue = {
           sources: [ogmoreCastleRecord, ogmoreViewerNotes],
         },
         {
+          feature: "Three rooms in the south range",
+          level: "inferred",
+          basis: "The model divides the range into three rooms. The western partition is less certain and appears as a dashed line on the plan. The range may have been built after 1280.",
+          sources: [
+            { label: "Cadw · Ogmore Castle ground plan", url: "https://www.peoplescollection.wales/items/575065" },
+            { label: "Ogmore viewer · South range evidence", url: "https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/threejs/South-range.md" },
+          ],
+        },
+        {
           feature: "Drawbridge mechanism",
           level: "inferred",
           basis: "Cadw identifies drawbridge supports and a guide describes a probable pit on the castle side. The pivot, weighted timber frame, chains and fixed approach are a possible reconstruction.",

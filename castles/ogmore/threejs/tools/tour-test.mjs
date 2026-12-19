@@ -37,6 +37,10 @@ await launch(async({page:p,get})=>{
   const source=await $('#source').getAttribute('href')
   assert.ok(/^https:\/\/cadw/.test(source))
   assert.equal(await $('#sourcePlan').isVisible(),i===4)
+  if(i===4){
+   assert.match(await $('#intro').textContent(),/three rooms/i)
+   assert.match(await $('#evidence').textContent(),/western partition/i)
+  }
   report.stops.push({title,source})
   if(i===0){
    await key('ArrowRight');await key('f');await current(i)

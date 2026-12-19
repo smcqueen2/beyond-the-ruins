@@ -20,6 +20,12 @@ jobs:
           node-version: '24'
       - name: Validate historical confidence
         run: node scripts/check-catalogue.mjs
+      - name: Build Ogmore from the current tour source
+        working-directory: castles/ogmore/threejs
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p work
+          npm run build
       - uses: actions/configure-pages@v5
       - name: Prepare static site
         run: |

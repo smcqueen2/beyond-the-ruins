@@ -1,5 +1,5 @@
 // Publish a small HTML document at each existing viewer URL. Extract only
-// the verified offline bundle, so Pages needs neither esbuild nor a rebake.
+// the prepared offline bundles. Build Ogmore before staging changes to its source.
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
@@ -45,8 +45,18 @@ for(const name of ['Ogmore','Coity','Newcastle']){
     bundle=prefix+JSON.stringify(bake)+separator+JSON.stringify(assets)+bundle.slice(body)
   }
   const src=await save('viewer','js',bundle)
-  const status=name==='Coity'?'status':'loading'
-  const loader='<script defer src="'+src+'" onerror="document.addEventListener(\'DOMContentLoaded\',()=>document.getElementById(\''+status+'\').textContent=\'Could not download the viewer. Reload to retry.\')"></script>'
+  // Preserve the link out of the full-screen loading panel on download errors.
+  const status=name==='Coity'?'status':name==='Ogmore'?'phase':'loading'
+  const loader=`<script defer src="${src}" onerror="document.addEventListener('DOMContentLoaded', () => {
+    const message = document.getElementById('${status}')
+    const home = document.querySelector('#loading .home')
+    if (home) message.parentElement.replaceChildren(message, home)
+    const retry = document.createElement('button')
+    retry.type = 'button'
+    retry.textContent = 'Retry'
+    retry.onclick = () => location.reload()
+    message.replaceChildren('Could not download the viewer. ', retry)
+  })"></script>`
   const shell=html.slice(0,start).replace('</head>',hints.join('')+loader+'</head>')+html.slice(end+9)
   assert.ok(Buffer.byteLength(shell)<50000)
   await writeFile(join(out,name+'.html'),shell)

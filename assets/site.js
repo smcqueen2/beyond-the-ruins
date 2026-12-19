@@ -5,32 +5,101 @@ const stages = {
   ready: { label: "Ready to explore", action: "Fly through in 3D" },
 };
 
+/**
+ * Load the decorative film only when visible, respecting explicit playback choices.
+ * @param {HTMLVideoElement} video Muted, inline video with data-src and a poster.
+ * @param {HTMLButtonElement} button Existing play/pause control.
+ */
 function setUpHeroVideo(video, button) {
-  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let wantsPlayback = !motion.matches && !navigator.connection?.saveData;
+  let visible = false;
+  let timer;
+
   const updateButton = () => {
     button.textContent = video.paused ? "Play video" : "Pause video";
   };
-  const playVideo = () => {
-    if (!video.hasAttribute("src")) video.src = video.dataset.src;
+
+  const play = () => {
+    if (!visible || document.hidden || !wantsPlayback || video.hidden) return;
+    if (!video.hasAttribute("src")) {
+      const mobile = window.matchMedia("(max-width: 44rem)").matches;
+      video.src = mobile ? video.dataset.mobileSrc : video.dataset.src;
+    }
     video.play().catch(updateButton);
+  };
+
+  const stop = () => {
+    window.clearTimeout(timer);
+    video.pause();
+    // Pausing alone can leave the browser filling its buffer off screen.
+    // Retain a completed loop, but release an incomplete one.
+    const { buffered, duration } = video;
+    const complete = buffered.length === 1 && buffered.start(0) < 0.1
+      && buffered.end(0) >= duration - 0.1;
+    if (!complete && video.hasAttribute("src")) {
+      video.removeAttribute("src");
+      video.load();
+    }
+    updateButton();
+  };
+
+  const sync = () => {
+    window.clearTimeout(timer);
+    if (!visible || document.hidden || !wantsPlayback) {
+      stop();
+    } else if (video.paused) {
+      // Avoid starting a download during a quick scroll past the hero.
+      timer = window.setTimeout(play, 300);
+    }
   };
 
   video.addEventListener("play", updateButton);
   video.addEventListener("pause", updateButton);
   video.addEventListener("error", () => {
+    if (!video.hasAttribute("src")) return;
     video.hidden = true;
     button.hidden = true;
   });
+
   button.addEventListener("click", () => {
-    if (video.paused) playVideo();
-    else video.pause();
-  });
-  motionPreference.addEventListener("change", event => {
-    if (event.matches) video.pause();
+    wantsPlayback = video.paused;
+    if (!wantsPlayback) {
+      video.pause();
+      return;
+    }
+    if (!visible) video.scrollIntoView({ block: "center", behavior: "instant" });
+    const bounds = video.getBoundingClientRect();
+    visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+    play();
   });
 
+  motion.addEventListener("change", () => {
+    if (motion.matches) {
+      wantsPlayback = false;
+      stop();
+    }
+  });
+  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("pagehide", stop);
   button.hidden = false;
-  if (!motionPreference.matches) playVideo();
+
+  // Browsers without the observer retain the manual play button.
+  if (!("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    const latest = entries[entries.length - 1];
+    visible = latest.isIntersecting && latest.intersectionRatio >= 0.25;
+    sync();
+  }, { threshold: 0.25 });
+
+  // Wait for the browser to position deep links and restore history scroll.
+  const observe = () => {
+    visible = false;
+    observer.disconnect();
+    observer.observe(video);
+  };
+  window.addEventListener("pageshow", observe);
+  if (document.readyState === "complete") observe();
 }
 
 function showStatus(container, stage) {
@@ -44,6 +113,12 @@ function showStatus(container, stage) {
   }
 }
 
+/** Only display photographs that can be credited on the detail page. */
+function hasPhoto(image) {
+  return Boolean(image?.path && image.alt && image.title && image.author
+    && image.source && image.license?.url && image.license.label);
+}
+
 function showPhoto(container, ruin, loading = "eager") {
   const showPlaceholder = () => {
     const placeholder = document.createElement("p");
@@ -52,7 +127,7 @@ function showPhoto(container, ruin, loading = "eager") {
     container.replaceChildren(placeholder);
   };
 
-  if (!ruin.image) {
+  if (!hasPhoto(ruin.image)) {
     showPlaceholder();
     return;
   }
@@ -79,7 +154,12 @@ function photoCredit(photo) {
 }
 
 function showCatalogue(grid) {
-  const { ruins } = catalogue;
+  // Keep the editorial order within each group, including when filtering by area.
+  const priority = ruin => {
+    if (ruin.status === "ready") return 0;
+    return ruin.preview ? 1 : 2;
+  };
+  const ruins = [...catalogue.ruins].sort((a, b) => priority(a) - priority(b));
   const areas = [...new Set(ruins.map(ruin => ruin.area))].sort((a, b) => a.localeCompare(b));
   const areaLabel = document.querySelector("#collection-area");
   const filter = document.querySelector("#area");
@@ -111,7 +191,15 @@ function showCatalogue(grid) {
     }
 
     showPhoto(card.querySelector(".ruin-media"), ruin, "lazy");
-    showStatus(card.querySelector(".status"), ruin.status);
+    const status = card.querySelector(".status");
+    if (ruin.status === "ready") {
+      status.textContent = "Guided 3D tour";
+      status.dataset.stage = "ready";
+    } else if (ruin.preview) {
+      status.textContent = "3D preview available";
+    } else {
+      status.textContent = hasPhoto(ruin.image) ? "History and photograph" : "History";
+    }
     return card;
   });
   grid.replaceChildren(...cards);
@@ -227,7 +315,7 @@ function showDetail(detail) {
 
   showStatus(document.querySelector("#ruin-status"), ruin.status);
   showPhoto(document.querySelector("#ruin-photo"), ruin);
-  if (ruin.image) {
+  if (hasPhoto(ruin.image)) {
     const credit = document.querySelector("#ruin-credit");
     credit.append(photoCredit(ruin.image));
     credit.hidden = false;

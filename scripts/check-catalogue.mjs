@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const data = readFileSync(new URL("../assets/ruins.js", import.meta.url), "utf8");
@@ -18,12 +18,33 @@ function hasText(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-function isSource(source) {
-  if (!hasText(source?.label) || !hasText(source?.url) || !/^https?:\/\//i.test(source.url)) return false;
+/** Validate external links without relying on network access in CI. */
+function isHttpUrl(value) {
+  if (!hasText(value) || !/^https?:\/\//i.test(value)) return false;
   try {
-    return Boolean(new URL(source.url).hostname);
+    return Boolean(new URL(value).hostname);
   } catch {
     return false;
+  }
+}
+
+function isSource(source) {
+  return hasText(source?.label) && isHttpUrl(source.url);
+}
+
+/** Check the local file and every field used in the public photo credit. */
+function checkPhoto(name, image) {
+  if (image === null) return;
+  const path = image?.path;
+  if (!hasText(path) || !/^assets\/photos\/[\w.-]+$/i.test(path)
+    || !statSync(new URL(`../${path}`, import.meta.url), { throwIfNoEntry: false })?.isFile()) {
+    errors.push(`${name} needs a photo in assets/photos or image set to null.`);
+  }
+  if (![image?.alt, image?.title, image?.author].every(hasText)) {
+    errors.push(`${name} needs photo alt text, a title and an author.`);
+  }
+  if (!isHttpUrl(image?.source) || !isSource(image?.license)) {
+    errors.push(`${name} needs a photo source URL and a licence with a label and URL.`);
   }
 }
 
@@ -33,6 +54,11 @@ for (const [index, ruin] of ruins.entries()) {
     errors.push(name + " needs a unique lowercase castle id.");
   }
   ids.add(ruin?.id);
+  if (!hasText(ruin?.area)) errors.push(`${name} needs an area.`);
+  if (ruin?.visit !== undefined && !isHttpUrl(ruin.visit)) {
+    errors.push(`${name} needs an HTTP(S) visitor URL or no visit field.`);
+  }
+  checkPhoto(name, ruin?.image);
   if (!hasText(ruin?.name) || !hasText(ruin?.summary)) errors.push(name + " needs a name and introduction.");
   if (!["ready", "in-progress", "researching", "planned"].includes(ruin?.status)) errors.push(name + " has an invalid stage.");
   const viewer = ruin?.status === "ready" ? ruin.destination : ruin?.preview;

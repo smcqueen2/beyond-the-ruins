@@ -146,6 +146,7 @@ export function studio({renderer,camera,control,lightAt,render,water,scene,close
  }
  function exit(){
   stop()
+  canvas.style.removeProperty('width');canvas.style.removeProperty('height')
   document.body.classList.remove('studio','clean')
   state=null;control.enabled=true;close()
  }

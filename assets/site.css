@@ -220,6 +220,14 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   font-size: 0.8125rem;
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
 .hero-video-control { flex: none; }
 
 .hero-copy h1 {
