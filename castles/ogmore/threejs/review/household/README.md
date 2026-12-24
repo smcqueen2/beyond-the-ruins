@@ -2,6 +2,22 @@
 
 [Compare 35 pairs](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/review/household/) · [Camera record](cameras.json) · [Evidence and photographic limits](../../../evidence/README.md) · [Asset notices](../../WATCHMAN-LICENSE.txt)
 
+## Three more residents · local review
+
+The 35 pairs and performance table below describe the original watchman release at 20dfa27. For the new household use the **Household** camera group, or open Ogmore.html with `?residents=full#walker`, `?residents=full#carrier` or `?residents=full#shepherd`. Choose `?residents=lite` to compare the same routes with simple figures. Full enables close-up models even offline. Distance still controls each swap. File visits without an override start light. The older guard override remains supported.
+
+Each person uses a distinct Microsoft Rocketbox face fitted to a custom hood, as in the watchman. The new clothes have a small original 17-joint skeleton. The existing scene clock drives the stride, turn, bend and basket grip. The hems follow the leading knee. No source avatar clothing or external clips ship. Ward patrol, clothing, appearance and tasks are illustrative. The three sheep and the watchman model are unchanged.
+
+| Character | Rocketbox input | Inclusive ZIP byte range | Model bytes |
+| --- | --- | --- | ---: |
+| Ward walker | Male_Adult_02 | 51690115–52573942 | 339,684 |
+| Basket carrier | Female_Adult_03 | 20335914–21418733 | 335,968 |
+| Shepherd | Male_Adult_04 | 53810103–54902647 | 350,596 |
+
+Use the same v0.2.1 mid archive and ZIP procedure as the guard below. Save each inflated input in work under the input name with extension .glb, e.g. work/Male_Adult_02.glb. Run `node tools/prepare-guard.mjs --residents` to check the published hashes and extract the bind poses, then `blender -b --factory-startup --python-exit-code 1 -P tools/residents.py`. Run `npm run build` for the offline viewer. The checked-in GLBs are sufficient for normal builds. Pages extracts four hashed assets. The three additions total 1,026,248 bytes if all are requested. A failed download leaves that resident in the small batch and the other actors remain independent.
+
+Run `node tools/household-test.mjs` for per-slot transforms, colours and contact. Run `node tools/resident-review.mjs full`, repeat with `lite`, then `node tools/resident-gallery.mjs` for ten matched shots and a linked viewer in work. Keep Residents.html and Ogmore-residents.html together. The same fixed light, camera, time and 1280 × 720 drawing buffer are used across detail levels. Run `node tools/resident-test.mjs` and `node tools/actor-test.mjs` against the staged site on port 8188. Check the intermittent request case by delaying the walker, dropping the carrier and then moving to the flock. Touch checks use emulation.
+
 ## What to look for
 
 - **Today.** At 4abd1dd4 the introduction, clock and eight-stop tour already worked. The visitor crossing was missing and the high wall read as a continuous band. Compare the rails against the arch, then look back and from above. The second cut follows the two upper windows. An earlier trial left part of a slit on a broken edge. The modern and medieval bridges follow the same restoration progress as the walls, including depth and reflection passes. [Midpoint](midpoint.webp) is a live sample.
