@@ -4,6 +4,7 @@ import {clusterFacing} from './facing.js'
 import * as lodging from './lodging.js'
 import {drawbridge} from './drawbridge.js'
 import {createTour} from './tour.js'
+import {dressYard} from './yard.js'
 import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
 import {watchman} from './watchman.js'
@@ -41,7 +42,7 @@ function loadMaterials(loaded){
  const images=Object.entries(ASSETS).filter(([key])=>key!=='land')
  return Promise.all(images.map(([key,url])=>new Promise((resolve,reject)=>{
   const t=tex[key]=loader.load(url,texture=>{loaded(texture);resolve()},undefined,reject)
-  if(!key.endsWith('nor_gl'))t.colorSpace=T.SRGBColorSpace
+  if(key!=='banks'&&!key.endsWith('nor_gl'))t.colorSpace=T.SRGBColorSpace
   t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4
  })))
 }
@@ -72,7 +73,7 @@ async function start(){
  $('#phase').textContent='Building the walls, courtyard and riverbanks'
  const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  await paint()
- tex.banks.flipY=false;tex.banks.wrapS=tex.banks.wrapT=T.ClampToEdgeWrapping;tex.banks.needsUpdate=true
+ tex.banks.colorSpace=T.NoColorSpace;tex.banks.flipY=false;tex.banks.wrapS=tex.banks.wrapT=T.ClampToEdgeWrapping;tex.banks.needsUpdate=true
  const sky=tex['kloppenheim_03_puresky-tonemapped']
  const alignSky=daylight(scene,sky)
  const light=new T.HemisphereLight(rig.skyColor,rig.groundColor,modes[0][4])
@@ -86,6 +87,7 @@ async function start(){
  await paint()
  let water=landscape(dir);flush()
  lodging.levelEntrance(scene)
+ dressYard(scene)
  const turnBridge=drawbridge(scene)
  performance.mark('ogmore-finishes')
  $('#phase').textContent='Adding stonework and preparing the light maps'
