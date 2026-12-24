@@ -19,12 +19,22 @@ export function household(scene){
  const round=batch(new T.SphereGeometry(.5,8,6))
  const cloth=batch(new T.CylinderGeometry(.37,.5,1,9))
  const local=new T.Object3D(),root=new T.Object3D(),matrix=new T.Matrix4(),tint=new T.Color()
+ // A detailed actor removes a variable number of instances. Recolour only
+ // reassigned slots so the common basket, spear and sheep keep their dyes.
+ const dyes=new Map([round,cloth].map(m=>[m,new Uint32Array(m.instanceMatrix.count)]))
+ function colour(mesh,value){
+  const slots=dyes.get(mesh)
+  if(slots[mesh.count]===value)return
+  slots[mesh.count]=value
+  mesh.setColorAt(mesh.count,tint.setHex(value))
+  mesh.instanceColor.needsUpdate=true
+ }
  function part(mesh,color,x,y,z,w,h,d,pitch=0,roll=0){
   local.position.set(x,y,z)
   local.scale.set(w,h,d)
   local.rotation.set(pitch,0,roll)
   local.updateMatrix()
-  if(!mesh.instanceColor||mesh.instanceColor.version===0)mesh.setColorAt(mesh.count,tint.setHex(color))
+  colour(mesh,color)
   mesh.setMatrixAt(mesh.count++,matrix.multiplyMatrices(root.matrix,local.matrix))
  }
  function place(x,n,heading,scale,bob=0){
@@ -41,7 +51,7 @@ export function household(scene){
   local.scale.set(r,vector.length()+.035,r)
   local.quaternion.setFromUnitVectors(unit,vector.normalize())
   local.updateMatrix()
-  if(!round.instanceColor||!round.instanceColor.version)round.setColorAt(round.count,tint.setHex(color))
+  colour(round,color)
   round.setMatrixAt(round.count++,matrix.multiplyMatrices(root.matrix,local.matrix))
  }
  const v=(...args)=>new T.Vector3(...args)
@@ -80,16 +90,19 @@ export function household(scene){
  }
  // Walk a measured number of half-metre steps, then pause and turn in place.
  // During stance the foot moves backwards in local space at walking speed.
- function trip(t,x,n,dx,dn,seconds,rest,coat,hood,scale){
+ function trip(resident,id,t,x,n,dx,dn,seconds,rest,coat,hood,scale){
   const length=Math.hypot(dx,dn),leg=seconds+rest
   const u=t%(2*leg),back=u>=leg,phase=u%leg
   const f=smooth(phase/seconds),travel=length*f
   const yaw=Math.atan2(dx,-dn)+Math.PI*(+back+smooth((phase-seconds-.24)/(.75*rest)))
   const ratio=back?1-f:f
   place(x+dx*ratio,n+dn*ratio,yaw,scale)
+  const rig=resident?.(id,root)
   const steps=Math.round(length/(scale*1.04)),cycle=travel/length*steps
   const size=length/steps/scale,weight=smooth(Math.min(travel,length-travel)/.24)
   const lift=.019*weight*Math.sin(2*Math.PI*cycle)**2
+  const turn=.23*Math.sin(.61*t)
+  if(rig)rig.body(lift,.035,turn)
   for(const s of [-1,1]){
    const p=(cycle+(s>0?.5:0))%1
    const step=size*weight*(p<.5?.25-p:smooth(2*p-1)*.5-.25)
@@ -97,30 +110,47 @@ export function household(scene){
    const point=v(s*.097,0,step).applyMatrix4(root.matrix)
    const ground=(surfaceHeight(point.x,-point.z)-root.position.y)/scale
    const ankle=v(s*.097,.083+swing+ground,step)
+   if(rig){
+    const hip=v(s*.097,.84+lift,0)
+    const knee=v(s*.098,(hip.y+ankle.y)*.5,step*.51+.035+swing*1.35)
+    const shoulder=v(s*.192,1.39+lift,.013)
+    const elbow=v(s*.242,1.091+lift,-step*.45-.06)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,v(s*.244,.816+lift,-step*.82))
+    continue
+   }
    limb(0x675444,v(s*.097,.813+lift,0),ankle,.153)
    part(round,leather,s*.097,ankle.y-.021,step+.04,.15,.124,.271)
    limb(coat,v(s*.192,1.39+lift,0),v(s*.244,.85+lift,-step*.82),.15)
    part(round,skin,s*.244,.816+lift,-step*.82,.106,.151,.11)
   }
-  figure(coat,hood,lift,.035,.23*Math.sin(.61*t))
+  if(!rig)figure(coat,hood,lift,.035,turn)
  }
- function provision(t){
+ function provision(resident,t){
   place(3.62,17.14,2.93,.97)
+  const rig=resident?.('carrier',root)
   const phase=t%14,dip=smooth((phase-2)/2.3)-smooth((phase-8)/2.1)
   const floor=v(0,0,.457).applyMatrix4(root.matrix)
   const base=T.MathUtils.lerp(.579,(surfaceHeight(floor.x,-floor.z)-root.position.y)/.97,dip)
   const lean=.074+.73*dip,lift=-.34*dip
+  const turn=.19*Math.sin(.73*t)
+  if(rig)rig.body(lift,lean,turn,dip)
   for(const s of [-1,1]){
-   const knee=v(s*.147,.451-.12*dip,.06+.28*dip)
+   const knee=v(s*.147,.451-.12*dip,.06+.086*dip)
+   const elbow=v(s*.272,1.086+lift,.242+.14*dip)
+   const shoulder=v(s*.18,1.015+lift+.35*Math.cos(lean),.35*Math.sin(lean))
+   const hand=v(s*.208,base+.32,.457)
+   if(rig){
+    rig.side(s,v(s*.097,.84+lift,0),knee,v(s*.123,.08,0),shoulder,elbow,hand)
+    continue
+   }
    limb(0x554434,knee,v(s*.123,.08,0),.152)
    limb(0x554434,knee,v(s*.097,.84+lift,0),.189)
    part(round,leather,s*.123,.064,.04,.146,.128,.282)
-   const elbow=v(s*.272,1.086+lift,.242+.14*dip)
-   limb(0x596454,v(s*.18,1.015+lift+.35*Math.cos(lean),.35*Math.sin(lean)),elbow,.17)
-   limb(0x596454,elbow,v(s*.208,base+.32,.457),.13)
+   limb(0x596454,shoulder,elbow,.17)
+   limb(0x596454,elbow,hand,.13)
    part(round,skin,s*.208,base+.321,.457,.107,.133,.104)
   }
-  figure(0x596454,0xb5a182,lift,lean,.19*Math.sin(.73*t))
+  if(!rig)figure(0x596454,0xb5a182,lift,lean,turn)
   part(cloth,0x8f5e35,0,base+.155,.457,.45,.31,.405,Math.PI)
   for(let i=0;i<6;i++)part(cloth,i%2?0xb7874d:0x976233,0,base+.042+i*.053,.457,.37+i*.024,.037,.348+i*.022,Math.PI)
   part(round,0x503420,0,base+.31,.457,.387,.033,.355)
@@ -140,18 +170,17 @@ export function household(scene){
   part(round,dark,0,.62-.47*dip,.59,.225,.265,.38,.4+dip*.45)
   part(round,fleece,0,.51,-.49,.13,.28,.13,-.3)
  }
- function update(t,angle=0,detail=false){
+ function update(t,angle=0,detail=false,resident){
   round.count=cloth.count=0
-  trip(t,3.8,2.2,.68,7.61,9.8,2.9,0x854534,0x5a3327,1)
-  provision(t)
-  trip(t+5,-21.4,-22.7,-2.85,4.64,8.7,3.8,0x906a3b,0x4e4a3c,1.02)
+  trip(resident,'walker',t,3.8,2.2,.68,7.61,9.8,2.9,0x854534,0x5a3327,1)
+  provision(resident,t)
+  trip(resident,'shepherd',t+5,-21.4,-22.7,-2.85,4.64,8.7,3.8,0x906a3b,0x4e4a3c,1.02)
   sheep(-25,-17,.6,t,1)
   sheep(-27,-18,1.9,t+2,.91)
   sheep(-26,-15,-.8,t+5,.87)
   watch(t,angle,detail)
   for(const m of [round,cloth]){
    m.instanceMatrix.needsUpdate=true
-   if(m.instanceColor.version===0)m.instanceColor.needsUpdate=true
   }
  }
  update.layer=round

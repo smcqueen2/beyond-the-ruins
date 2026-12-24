@@ -57,3 +57,59 @@ for(let i=0;i<=140;i++){
  }
 }
 console.log({counts,margin,poses:141,contact:'boots, shaft, grip, basket',stableColours:true})
+
+// Swapping a resident in the middle of a batch must not move or recolour a
+// later person, the shared props or the flock. Compare all eight combinations.
+const ids=['walker','carrier','shepherd']
+const batchParts=[
+ [14,18,4,14,18,17],
+ [4,4,7,4,12,5]
+]
+const owners=[1,2,0,4,0,0]
+function slots(mesh){
+ return Array.from({length:mesh.count},(_,i)=>[
+  ...mesh.instanceMatrix.array.slice(16*i,16*i+16),
+  ...mesh.instanceColor.array.slice(3*i,3*i+3)
+ ])
+}
+for(const t of [0,2,3,5,9,11,13,18,23]){
+ pose(t)
+ const base=[slots(round),slots(cloth)]
+ for(let mask=1;mask<8;mask++){
+  const seen=new Set()
+  pose(t,0,false,(id,root)=>{
+   const bit=1<<ids.indexOf(id)
+   assert.ok(bit>0)
+   if(!(mask&bit))return
+   const origin=root.matrix.clone()
+   assert.ok(origin.elements.every(Number.isFinite))
+   return {
+    body(...args){assert.ok(args.every(Number.isFinite))},
+    side(sign,hip,knee,ankle,shoulder,elbow,hand){
+     seen.add(id+sign)
+     for(const p of [hip,knee,ankle,shoulder,elbow,hand])assert.ok(p.toArray().every(Number.isFinite))
+     const point=ankle.clone().applyMatrix4(origin)
+     assert.ok(point.y>=surfaceHeight(point.x,-point.z)+.075)
+     if(id==='carrier'){
+      const rim=new T.Vector3(...base[1][8].slice(12,15))
+      const grip=hand.clone().applyMatrix4(origin)
+      assert.ok(Math.abs(grip.y-rim.y-.165*.97)<.001)
+      assert.ok(Math.abs(Math.hypot(grip.x-rim.x,grip.z-rim.z)-.208*.97)<.001)
+     }
+    }
+   }
+  })
+  for(const [j,mesh] of [round,cloth].entries()){
+   let first=0
+   const expected=[]
+   for(const [index,count] of batchParts[j].entries()){
+    if(!(mask&owners[index]))expected.push(...base[j].slice(first,first+count))
+    first+=count
+   }
+   assert.equal(first,base[j].length)
+   assert.deepEqual(slots(mesh),expected)
+  }
+  assert.equal(seen.size,ids.filter((id,i)=>mask&(1<<i)).length*2)
+ }
+}
+console.log('Resident swaps, hand targets, ground clearance, props and sheep passed')

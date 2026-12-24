@@ -43,13 +43,20 @@ for(const name of ['Ogmore','Coity','Newcastle']){
       if(key!=='land')assets[key]=await picture(key,value)
     }
     const code=bundle.slice(body)
-    const actor=/^;\nwindow\.WATCHMAN="data:model\/gltf-binary;base64,([A-Za-z0-9+/=]+)";/.exec(code)
-    assert.ok(actor,'Missing watchman payload')
-    const glb=Buffer.from(actor[1],'base64')
-    assert.equal(glb.toString('ascii',0,4),'glTF')
-    const url=await save('watchman','glb',glb)
+    const manifest=/^;\nwindow\.RESIDENTS=(\{[^\n]+\});/.exec(code)
+    assert.ok(manifest,'Missing household payload')
+    const models=JSON.parse(manifest[1])
+    assert.deepEqual(Object.keys(models).sort(),['carrier','shepherd','walker','watchman'])
+    for(const [id,uri] of Object.entries(models)){
+      const match=/^data:model\/gltf-binary;base64,([A-Za-z0-9+/=]+)$/.exec(uri)
+      assert.ok(match,'Missing model '+id)
+      const glb=Buffer.from(match[1],'base64')
+      assert.equal(glb.toString('ascii',0,4),'glTF')
+      assert.equal(glb.readUInt32LE(8),glb.length)
+      models[id]=await save(id,'glb',glb)
+    }
     await writeFile(join(out,'WATCHMAN-LICENSE.txt'),await readFile(join(root,dir,'WATCHMAN-LICENSE.txt')))
-    bundle=prefix+JSON.stringify(bake)+separator+JSON.stringify(assets)+';\nwindow.WATCHMAN="'+url+'";'+code.slice(actor[0].length)
+    bundle=prefix+JSON.stringify(bake)+separator+JSON.stringify(assets)+';\nwindow.RESIDENTS='+JSON.stringify(models)+';'+code.slice(manifest[0].length)
   }
   const src=await save('viewer','js',bundle)
   // Preserve the link out of the full-screen loading panel on download errors.

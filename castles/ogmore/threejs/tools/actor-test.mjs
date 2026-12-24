@@ -1,4 +1,4 @@
-// Serve _build from the repository root. Deliberately delay only the GLB.
+// Serve _build from the repository root. Deliberately delay only the bridge guard.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const root=process.argv[2]||'http://127.0.0.1:8188/pages/'
@@ -13,8 +13,8 @@ try{
   page.on('console',msg=>{if(msg.text().includes('Shader Error'))problems.push(msg.text())})
   let count=0,release
   const delayed=new Promise(resolve=>{release=resolve})
-  await page.route('**/*.glb',async route=>{
-   count++
+  page.on('request',request=>{if(/\/watchman-[a-f0-9]+\.glb$/.test(request.url()))count++})
+  await page.route('**/watchman-*.glb',async route=>{
    assert.match(route.request().url(),/scene\/watchman-[a-f0-9]{16}\.glb$/)
    if(failure)return route.abort()
    await delayed
@@ -40,7 +40,7 @@ try{
    await wait('era','ruin')
    assert.equal(count,0)
    const today=await snapshot()
-   const pending=page.waitForRequest('**/*.glb')
+   const pending=page.waitForRequest('**/watchman-*.glb')
    await click('later')
    await wait('stop','entrance')
    await pending

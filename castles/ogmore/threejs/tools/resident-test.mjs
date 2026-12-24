@@ -1,0 +1,77 @@
+// Staged, independently streamed models. Hold the first, fail the second and
+// let the third load. Verify a swap while paused does not advance the clock.
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+
+const root=process.argv[2]||'http://127.0.0.1:8188/pages/'
+const browser=await chromium.launch({channel:'msedge',args:['--enable-gpu','--use-angle=d3d11']})
+try{
+ const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:'reduce'})
+ page.setDefaultTimeout(60000)
+ const requests=[],problems=[]
+ page.on('pageerror',error=>problems.push(error.message))
+ page.on('console',m=>{if(m.text().includes('Shader Error'))problems.push(m.text())})
+ let release
+ const delay=new Promise(resolve=>{release=resolve})
+ await page.route('**/*.glb',async route=>{
+  const match=/scene\/(watchman|walker|carrier|shepherd)-[a-f0-9]{16}\.glb$/.exec(route.request().url())
+  if(!match){problems.push('Unexpected URL');return route.abort()}
+  requests.push(match[1])
+  if(match[1]==='walker')await delay
+  if(match[1]==='carrier')return route.abort()
+  await route.continue()
+ })
+ const wait=(id,value)=>page.waitForFunction(([key,v])=>document.body.dataset[key]===v,[id,value])
+ await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=full')
+ await wait('ready','yes')
+ await wait('era','ruin')
+ assert.deepEqual(requests,[])
+ await page.click('#later')
+ await wait('guard','full')
+ assert.ok(requests.includes('watchman')&&requests.every(id=>['watchman','shepherd'].includes(id)))
+ const cameras={
+  walker:[[4.57,4.51,9.99],[3.8,2.2,9.63]],
+  carrier:[[4.45,19.39,9.43],[3.62,17.14,9.15]],
+  shepherd:[[-23.64,-17.25,9.34],[-23.15,-19.8,9.03]]
+ }
+ const take=id=>page.evaluate(([name,c])=>{
+  phase1.rig.cameras[2]=[name,...c,48]
+  phase1.take(2,0,0,[1280,720])
+ },[id,cameras[id]])
+ const pending=page.waitForRequest('**/walker-*.glb')
+ await take('walker')
+ await pending
+ await take('carrier')
+ await wait('carrier','failed')
+ await take('shepherd')
+ await wait('shepherd','full')
+ release()
+ await page.waitForTimeout(800)
+ await wait('walker','lite')
+ await take('walker')
+ await wait('walker','full')
+ const snap=()=>page.evaluate(()=>document.querySelector('canvas').toDataURL('image/webp'))
+ const first=await snap()
+ await page.waitForTimeout(300)
+ assert.ok(first===await snap(),'Paused resident moved')
+ await take('carrier')
+ await wait('carrier','failed')
+ await take('walker')
+ await wait('walker','full')
+ await page.evaluate(()=>phase1.exit())
+ await page.click('#earlier')
+ await wait('era','ruin')
+ for(const id of ['walker','shepherd','guard'])await wait(id,'lite')
+ assert.deepEqual(requests.sort(),['carrier','shepherd','walker','watchman'])
+ assert.deepEqual(problems,[])
+ await page.unroute('**/*.glb')
+ for(const [i,id] of ['walker','carrier','shepherd'].entries()){
+  await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=full&shot='+i+'#'+id)
+  await wait('ready','yes')
+  await wait('view',String(63+i))
+  await wait(id,'full')
+  await page.screenshot({path:'work/people-'+id+'.jpg'})
+ }
+ assert.deepEqual(problems,[])
+ console.log('All four independent models, delayed and failed requests, distance, pause and replay passed')
+}finally{await browser.close()}
