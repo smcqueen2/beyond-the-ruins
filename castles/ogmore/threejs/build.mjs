@@ -31,7 +31,14 @@ for (let file of await fs.readdir('assets')) {
  data[file.slice(0,-4)]='data:image/jpeg;base64,'+bytes.toString('base64')
 }
 data.land=(await fs.readFile('assets/land.bin')).toString('base64')
+// Keep binary delivery distinct from the texture dictionary. The offline
+// bundle needs no requests, and Pages extracts this one optional payload.
+const actor=await fs.readFile('assets/watchman.glb')
+const notice=await fs.readFile('WATCHMAN-LICENSE.txt','utf8')
+const guard='window.WATCHMAN="data:model/gltf-binary;base64,'+actor.toString('base64')+'";\n'
 let bundle=await build({entryPoints:['src/app.js'],bundle:true,minify:true,write:false,legalComments:'inline'})
-const template=await fs.readFile('src/view.html','utf8')
-await fs.writeFile(process.argv.includes('--no-bake')?'work/missing.html':'Ogmore.html',template.replace('/*BUNDLE*/',()=> extra+'const ASSETS='+JSON.stringify(data)+';\n'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script')))
+let template=await fs.readFile('src/view.html','utf8')
+// The fallback test document lives one directory below the offline viewer.
+if(process.argv.includes('--no-bake'))template=template.replaceAll('href="../../../','href="../../../../')
+await fs.writeFile(process.argv.includes('--no-bake')?'work/missing.html':'Ogmore.html',template.replace('/*BUNDLE*/',()=> extra+'const ASSETS='+JSON.stringify(data)+';\n'+guard+'/*! '+notice+' */\n'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script')))
 console.log('Built Ogmore.html')

@@ -42,7 +42,14 @@ for(const name of ['Ogmore','Coity','Newcastle']){
     for(const [key,value] of Object.entries(assets)){
       if(key!=='land')assets[key]=await picture(key,value)
     }
-    bundle=prefix+JSON.stringify(bake)+separator+JSON.stringify(assets)+bundle.slice(body)
+    const code=bundle.slice(body)
+    const actor=/^;\nwindow\.WATCHMAN="data:model\/gltf-binary;base64,([A-Za-z0-9+/=]+)";/.exec(code)
+    assert.ok(actor,'Missing watchman payload')
+    const glb=Buffer.from(actor[1],'base64')
+    assert.equal(glb.toString('ascii',0,4),'glTF')
+    const url=await save('watchman','glb',glb)
+    await writeFile(join(out,'WATCHMAN-LICENSE.txt'),await readFile(join(root,dir,'WATCHMAN-LICENSE.txt')))
+    bundle=prefix+JSON.stringify(bake)+separator+JSON.stringify(assets)+';\nwindow.WATCHMAN="'+url+'";'+code.slice(actor[0].length)
   }
   const src=await save('viewer','js',bundle)
   // Preserve the link out of the full-screen loading panel on download errors.

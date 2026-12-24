@@ -1,11 +1,10 @@
 import * as T from 'three'
-import {axis,plan} from './model.js'
+import {station,heading,butt,breath,glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 
 // Each shape uses a single instanced draw for the entire household. The
 // figures share the scene's sun, shadows, water reflections and pause clock.
 export function household(scene){
- const [bridge]=axis(plan.bridge)
  const wool=new T.MeshStandardMaterial({roughness:1,flatShading:true})
  function batch(geometry){
   const mesh=new T.InstancedMesh(geometry,wool,96)
@@ -34,35 +33,100 @@ export function household(scene){
   root.scale.setScalar(scale)
   root.updateMatrix()
  }
- function walker(t,x,n,a,b,coat,hood,scale,guard=false){
-  // An oval gives a continuous change of bearing at the ends of the path.
-  const phase=t*.33,dx=a*Math.cos(phase),dz=b*Math.sin(phase)
-  const stride=Math.sin(t*5.28)*Math.min(1,Math.hypot(dx,dz)*.32)
-  if(guard){
-   // Stay on the fixed planks outside the sweep of the lifting span.
-   root.position.copy(bridge.pt(-4.4,-.81,9.245-1.4*.113))
-   root.rotation.y=bridge.a-.9+.17*Math.sin(t*.83)
-   root.scale.setScalar(scale)
-   root.updateMatrix()
-   part(cloth,0x674326,.26,1.04,0,.047,2.08,.047)
-   part(round,0x585b58,.26,2.16,0,.08,.23,.08)
-  }else place(x+a*Math.sin(phase),n+b*Math.cos(phase),Math.atan2(dx,dz),scale,.022*stride*stride)
-  const leather=0x51362b,skin=0xb77f60
-  for(const s of [-1,1]){
-   const step=s*.28*stride
-   part(round,0x675444,s*.1,.42,step/2,.145,.82,.15,-step*1.2)
-   part(round,leather,s*.1,.06,step+.046,.15,.13,.28)
-   part(round,coat,s*.23,1.12,-step*.48,.16,.6,.16,step*.96,s*.1)
-   part(round,skin,s*.25,.83,-step,.108,.16,.11)
-  }
-  part(cloth,coat,0,.79,0,.57,.51,.44)
-  part(cloth,coat,0,1.18,0,.49,.51,.36)
-  part(cloth,leather,0,1,0,.5,.064,.4)
-  part(round,hood,0,1.38,-.02,.59,.23,.46)
-  part(round,hood,0,1.575,-.027,.34,.41,.36)
-  part(round,skin,0,1.55,.097,.23,.28,.19)
-  part(round,hood,0,1.673,.04,.32,.18,.32)
+ const leather=0x51362b,skin=0xb77f60
+ const vector=new T.Vector3(),unit=new T.Vector3(0,1,0)
+ function limb(color,a,b,r){
+  vector.subVectors(b,a)
+  local.position.lerpVectors(a,b,.5)
+  local.scale.set(r,vector.length()+.035,r)
+  local.quaternion.setFromUnitVectors(unit,vector.normalize())
+  local.updateMatrix()
+  if(!round.instanceColor||!round.instanceColor.version)round.setColorAt(round.count,tint.setHex(color))
+  round.setMatrixAt(round.count++,matrix.multiplyMatrices(root.matrix,local.matrix))
  }
+ const v=(...args)=>new T.Vector3(...args)
+ const smooth=x=>T.MathUtils.smoothstep(x,0,1)
+ function figure(coat,hood,lift,lean,turn){
+  part(cloth,coat,0,.785+lift,0,.54,.49,.412,lean*.34)
+  part(cloth,coat,0,1.17+lift,.18*Math.sin(lean),.493,.49,.368,lean)
+  part(cloth,leather,0,1+lift,0,.489,.056,.395)
+  const neck=1.02+lift+.41*Math.cos(lean),z=.41*Math.sin(lean)
+  part(cloth,hood,0,neck-.047,z,.59,.186,.436,lean)
+  part(round,hood,0,neck+.14,z-.027,.318,.39,.35)
+  const x=.108*Math.sin(turn),front=z+.108*Math.cos(turn)
+  part(round,skin,x,neck+.139,front,.218,.269,.173)
+  part(round,skin,x*1.84,neck+.129,z+1.84*(front-z),.046,.061,.061)
+  for(const s of [-1,1])part(round,leather,x*1.65+s*.044,neck+.162,z+1.65*(front-z)-s*.044*Math.sin(turn),.024,.014,.014)
+  part(round,hood,x*.55,neck+.266,z+.035,.298,.134,.297)
+ }
+ function watch(t,angle,detail){
+  root.position.copy(station)
+  root.rotation.y=heading
+  root.scale.setScalar(1)
+  root.updateMatrix()
+  // Shared by both levels, with no shift in the other instance colour slots.
+  part(cloth,0x694222,.319,1.06+butt,.313,.041,2.12,.041)
+  part(round,0x7b807d,.319,2.201+butt,.313,.075,.236,.054)
+  if(detail)return
+  for(const s of [-1,1]){
+   part(round,0x594638,s*.13,.436,s*.05,.144,.825,.145)
+   part(round,leather,s*.13,.065,.06+s*.05,.144,.13,.29)
+   const elbow=v(s*.25,1.10,.018),hand=s>0?v(.319,1.218,.313):v(-.23,.803,.128)
+   limb(0x85442b,v(s*.178,1.40,0),elbow,.17)
+   limb(0x85442b,elbow,hand,.129)
+   part(round,skin,...hand.toArray(),.118,.14,.114)
+  }
+  figure(0x85442b,0x535542,breath(t),0,glance(t,angle))
+ }
+ // Walk a measured number of half-metre steps, then pause and turn in place.
+ // During stance the foot moves backwards in local space at walking speed.
+ function trip(t,x,n,dx,dn,seconds,rest,coat,hood,scale){
+  const length=Math.hypot(dx,dn),leg=seconds+rest
+  const u=t%(2*leg),back=u>=leg,phase=u%leg
+  const f=smooth(phase/seconds),travel=length*f
+  const yaw=Math.atan2(dx,-dn)+Math.PI*(+back+smooth((phase-seconds-.24)/(.75*rest)))
+  const ratio=back?1-f:f
+  place(x+dx*ratio,n+dn*ratio,yaw,scale)
+  const steps=Math.round(length/(scale*1.04)),cycle=travel/length*steps
+  const size=length/steps/scale,weight=smooth(Math.min(travel,length-travel)/.24)
+  const lift=.019*weight*Math.sin(2*Math.PI*cycle)**2
+  for(const s of [-1,1]){
+   const p=(cycle+(s>0?.5:0))%1
+   const step=size*weight*(p<.5?.25-p:smooth(2*p-1)*.5-.25)
+   const swing=p>.5?.09*weight*Math.sin(Math.PI*(2*p-1)):0
+   const point=v(s*.097,0,step).applyMatrix4(root.matrix)
+   const ground=(surfaceHeight(point.x,-point.z)-root.position.y)/scale
+   const ankle=v(s*.097,.083+swing+ground,step)
+   limb(0x675444,v(s*.097,.813+lift,0),ankle,.153)
+   part(round,leather,s*.097,ankle.y-.021,step+.04,.15,.124,.271)
+   limb(coat,v(s*.192,1.39+lift,0),v(s*.244,.85+lift,-step*.82),.15)
+   part(round,skin,s*.244,.816+lift,-step*.82,.106,.151,.11)
+  }
+  figure(coat,hood,lift,.035,.23*Math.sin(.61*t))
+ }
+ function provision(t){
+  place(3.62,17.14,2.93,.97)
+  const phase=t%14,dip=smooth((phase-2)/2.3)-smooth((phase-8)/2.1)
+  const floor=v(0,0,.457).applyMatrix4(root.matrix)
+  const base=T.MathUtils.lerp(.579,(surfaceHeight(floor.x,-floor.z)-root.position.y)/.97,dip)
+  const lean=.074+.73*dip,lift=-.34*dip
+  for(const s of [-1,1]){
+   const knee=v(s*.147,.451-.12*dip,.06+.28*dip)
+   limb(0x554434,knee,v(s*.123,.08,0),.152)
+   limb(0x554434,knee,v(s*.097,.84+lift,0),.189)
+   part(round,leather,s*.123,.064,.04,.146,.128,.282)
+   const elbow=v(s*.272,1.086+lift,.242+.14*dip)
+   limb(0x596454,v(s*.18,1.015+lift+.35*Math.cos(lean),.35*Math.sin(lean)),elbow,.17)
+   limb(0x596454,elbow,v(s*.208,base+.32,.457),.13)
+   part(round,skin,s*.208,base+.321,.457,.107,.133,.104)
+  }
+  figure(0x596454,0xb5a182,lift,lean,.19*Math.sin(.73*t))
+  part(cloth,0x8f5e35,0,base+.155,.457,.45,.31,.405,Math.PI)
+  for(let i=0;i<6;i++)part(cloth,i%2?0xb7874d:0x976233,0,base+.042+i*.053,.457,.37+i*.024,.037,.348+i*.022,Math.PI)
+  part(round,0x503420,0,base+.31,.457,.387,.033,.355)
+  for(let i=0;i<3;i++)part(round,0xc58341,(i-1)*.095,base+.328,.446+.038*Math.cos(i*3),.103,.095,.114)
+ }
+
  function sheep(x,n,angle,t,scale){
   place(x,n,angle,scale)
   const fleece=0xbeb492,dark=0x514134
@@ -76,18 +140,20 @@ export function household(scene){
   part(round,dark,0,.62-.47*dip,.59,.225,.265,.38,.4+dip*.45)
   part(round,fleece,0,.51,-.49,.13,.28,.13,-.3)
  }
- return t=>{
+ function update(t,angle=0,detail=false){
   round.count=cloth.count=0
-  walker(t,0,0,0,0,0x87553b,0x6b6651,1,true)
-  walker(t,3.8,6,1.24,4.15,0x854534,0x5a3327,1)
-  walker(t+7,4.1,18.2,1.8,.82,0x596454,0xc0ac89,.95)
-  walker(t+11,-18.5,-21.8,2.3,1.3,0x906a3b,0x4e4a3c,1.02)
+  trip(t,3.8,2.2,.68,7.61,9.8,2.9,0x854534,0x5a3327,1)
+  provision(t)
+  trip(t+5,-21.4,-22.7,-2.85,4.64,8.7,3.8,0x906a3b,0x4e4a3c,1.02)
   sheep(-25,-17,.6,t,1)
   sheep(-27,-18,1.9,t+2,.91)
   sheep(-26,-15,-.8,t+5,.87)
+  watch(t,angle,detail)
   for(const m of [round,cloth]){
    m.instanceMatrix.needsUpdate=true
    if(m.instanceColor.version===0)m.instanceColor.needsUpdate=true
   }
  }
+ update.layer=round
+ return update
 }

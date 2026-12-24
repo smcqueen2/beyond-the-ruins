@@ -6,6 +6,7 @@ import {drawbridge} from './drawbridge.js'
 import {createTour} from './tour.js'
 import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
+import {watchman} from './watchman.js'
 import {household} from './household.js'
 import {tide} from './tide.js'
 import {flight} from './flight.js'
@@ -112,10 +113,16 @@ async function start(){
  const modern=footbridge(scene)
  const live=liveRenderer(renderer,scene,camera,sun,water,pass)
  const status=meter(renderer,live)
- const render=()=>{live.reset();renderer.info.reset();pass()}
+ const guard=watchman(scene,live,activity.layer,()=>{renderer.shadowMap.needsUpdate=true;request()})
+ let sceneTime=0
+ function actors(){
+  const detailed=guard(camera,renderer.domElement.height,sceneTime,positionOnArc)
+  if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed)
+ }
+ const render=()=>{actors();live.reset();renderer.info.reset();pass()}
  let movingView=false
  const air=weather(scene,renderer,water)
- const pose=t=>{air(t);activity(t)}
+ const pose=t=>{air(t);sceneTime=t}
  const era=restoration(scene,modern,()=>{
   live.invalidate()
   renderer.shadowMap.needsUpdate=true
@@ -184,7 +191,7 @@ async function start(){
   resize();resume()
  }
  $('#motion').onclick=toggle
- document.addEventListener('visibilitychange',resume)
+ document.addEventListener('visibilitychange',()=>{resume();if(!document.hidden)request()})
  const motionSize=$('#motionSize')
  motionSize.options[0].textContent='Auto · '+(live.modest?1024:1600)
  let current=0,dirty=true
@@ -196,7 +203,7 @@ async function start(){
   camera.lookAt(control.target)
   if(dirty){camera.updateMatrixWorld();tour.project(camera)}
   const optimise=!force&&!$('#native').checked&&$('#auto').checked&&(playing||movingView)
-  if(optimise){renderer.info.reset();live.draw(movingView)}
+  if(optimise){actors();renderer.info.reset();live.draw(movingView)}
   else render()
   if(!force)status.frame(movingView,optimise)
   dirty=false
