@@ -13,7 +13,7 @@ Work in order. Apply shared changes to all three published viewers. Use Ogmore f
 
 ## Review route
 
-Start at [Ogmore Castle](https://smcqueen2.github.io/beyond-the-ruins/ruin.html?castle=ogmore). Choose the ruins link and press **Rebuild castle**. Try the four entrance markers, **Listen**, **High tide** and **Raise bridge**. Jump to the stepping stones with **All stops** and choose **Finish tour**. In free flight, use ↑ and ↓ or Space and Shift + Space.
+Start at [Ogmore Castle](https://smcqueen2.github.io/beyond-the-ruins/ruin.html?castle=ogmore). Choose **Take the 3D tour**. Check that the clock reads **Present day**, then choose **Step beyond the ruins**. Watch the walls rise and the year rewind to **c. 1280**. Try the four entrance markers, **Listen**, **High tide** and **Raise bridge**. Jump to the stepping stones with **All stops** and choose **Finish tour**. In free flight, use ↑ and ↓ or Space and Shift + Space.
 
 ## Release checks and limits
 

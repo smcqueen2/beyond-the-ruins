@@ -16,16 +16,35 @@ await launch(async({page:p,get})=>{
   assert.equal(await $('#bars [aria-current]').getAttribute('data-stop'),String(i))
  }
  const shot=name=>p.screenshot({path:'work/'+name+'.jpg',quality:88})
- await current(0)
+ const opening=async()=>{
+  await mode('tour')
+  assert.equal(await $('body').getAttribute('data-view'),'2')
+  assert.equal(await $('body').getAttribute('data-stop'),'ruins')
+  assert.equal(await $('body').getAttribute('data-era'),'ruin')
+  assert.equal(await $('#year').textContent(),'Present day')
+  assert.equal(await $('#advance').textContent(),'Step beyond the ruins')
+  assert.ok(await $('#earlier').isHidden())
+  assert.ok(await $('#gateBridge').isHidden())
+  assert.equal(await $('#era').count(),0)
+ }
+ await opening()
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'false')
  assert.equal(await $('#viewpoint option').count(),63)
  await shot('tour')
+ await key('ArrowRight')
+ await current(0)
+ assert.equal(await $('#year').textContent(),'c. 1280')
  await click('earlier')
+ await opening()
+ await click('all')
+ await $('#stops button').last().click()
  await current(7)
  await shot('stones')
  await click('later')
  assert.ok(await $('#endTour').isVisible())
  await click('readNext')
+ await opening()
+ await click('later')
  await current(0)
  // Exercise the real speech sequence without relying on an installed voice.
  await p.evaluate(()=>{
@@ -67,13 +86,15 @@ await launch(async({page:p,get})=>{
   else{await click('close');await click('later')}
  }
  await click('readNext')
+ await opening()
+ await click('later')
  await current(0)
  console.log('History, navigation, looping and keyboard passed')
  await click('all');await shot('tour-plan')
  await $('#markers button').nth(4).click()
  await current(4)
  await key('ArrowLeft');await current(3)
- await click('all');await $('#stops button').nth(1).click();await current(1)
+ await click('all');await $('#stops [data-stop="1"]').click();await current(1)
  await $('#bars button').nth(2).click();await current(2)
  await p.waitForTimeout(450)
  const hall=await get()
@@ -94,12 +115,12 @@ await launch(async({page:p,get})=>{
  await click('motion');await p.waitForTimeout(440);await click('motion')
  report.flightReturn=true
  console.log('Stop selection and flight return passed')
- await $('#bars button').first().click()
+ await click('all');await $('#stops button').first().click();await opening()
  for(const [width,height] of [[390,844],[320,568],[667,375],[844,390],[820,768],[1366,768]]){
   await p.setViewportSize({width,height})
   await p.waitForTimeout(330)
   const problems=await p.evaluate(()=>{
-   const boxes=[...document.querySelectorAll('nav,.tools,.brand,.navigation,.narrative')].filter(el=>el.offsetWidth)
+   const boxes=[...document.querySelectorAll('nav,.tools,.brand,.navigation,.narrative,#timeline')].filter(el=>el.offsetWidth)
    const errors=[]
    for(const [i,el] of boxes.entries()){
     const r=el.getBoundingClientRect()
@@ -125,15 +146,19 @@ await launch(async({page:p,get})=>{
   }
  }
  await $('#layers>summary').click();await $('#viewpoint').selectOption('55');await mode('view')
- await click('next');await click('prev');await click('guide');await current(0)
+ await click('next');await click('prev');await click('guide');await opening()
  await p.emulateMedia({reducedMotion:'no-preference'})
  // A fragment-only navigation would reuse the paused document.
  await p.goto('about:blank')
  await p.goto(pathToFileURL('Ogmore.html').href+'#entrance',{timeout:150000})
  await p.waitForSelector('body[data-ready]',{state:'attached',timeout:150000})
  await $('#intro').waitFor({state:'visible'})
- await current(0)
+ await opening()
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'true')
+ await click('later')
+ await p.waitForSelector('body[data-era="building"]',{state:'attached'})
+ await p.waitForSelector('body[data-era="castle"]',{state:'attached'})
+ await current(0)
  await click('later');await current(1)
  assert.ok(p.url().endsWith('#tour-ward'))
  report.animatedEntrance=true

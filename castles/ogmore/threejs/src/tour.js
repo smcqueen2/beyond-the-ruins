@@ -88,6 +88,15 @@ const stops=[
   source:visit}
 ]
 
+// The introduction shares the gate camera without renumbering the historic stops.
+const opening={
+ key:'ruins',view:stops[0].view,fov:stops[0].fov,title:'Ogmore Castle today',
+ intro:'Look beside the gateway. One wall of the keep still towers over the ditch. Inside the castle, low stone walls trace the outline of the great hall, long since open to the sky.',
+ story:[['The timber drawbridge has gone, but its ',cite('stone supports',listing),' survive. Keep your eye on the gap as we travel back to around 1280.']],
+ evidence:'This model suggests the shape of the surviving walls. Their broken edges are approximate, and the landscape is the one used for the medieval reconstruction.',
+ source:listing
+}
+
 const $=id=>document.getElementById(id)
 /** Render linked words as ordinary text for device narration. */
 function transcript(story){
@@ -125,29 +134,33 @@ function drawPlan(){
    '<path d="M7 11L20 5L23 11L10 17Z"/><polyline class="stones" points="'+points(plan.stones)+'"/>'
 }
 
-export function createTour(select){
+export function createTour(select,era){
  const dialog=$('explore'),body=document.body
  const voice=narrator($('listen'),$('readListen'))
  const mark=annotations(point=>show(false,point))
- let index=0,guided=true
+ let index=-1,guided=true
+ const currentStop=()=>stops[index]??opening
+ const nextLabel=()=>index===-1?'Step beyond the ruins':index===stops.length-1?'Finish tour':'Next stop'
  const initial=stops.findIndex(s=>location.hash==='#tour-'+s.key)
  const resume=()=>go(index)
  function go(i,link=true){
   if(dialog.open)dialog.close()
   $('layers').open=false
-  index=(i+stops.length)%stops.length
+  index=i
   guided=true
-  const stop=stops[index]
+  const stop=currentStop()
   voice.visit({...stop,story:transcript(stop.story)})
   if (link)history.replaceState(null,'','#tour-'+stop.key)
-  $('stop').textContent='Stop '+number(index)+' / '+stops.length.toString().padStart(2,'0')
+  $('stop').textContent=index===-1?'Introduction':'Stop '+number(index)+' / '+stops.length.toString().padStart(2,'0')
   $('title').textContent=stop.title
   $('intro').textContent=stop.intro
-  for(const el of document.querySelectorAll('[data-stop]')){
+  for(const el of document.querySelectorAll('button[data-stop]')){
    if(+el.dataset.stop===index)el.setAttribute('aria-current','step')
    else el.removeAttribute('aria-current')
   }
-  $('advance').textContent=$('readNext').textContent=index===stops.length-1?'Finish tour':'Next stop'
+  $('earlier').hidden=index===-1
+  $('advance').textContent=nextLabel()
+  $('later').title=nextLabel()+' (→)'
   $('resume').textContent='Resume tour'
   body.dataset.stop=stop.key
   select(stop.view)
@@ -165,15 +178,15 @@ export function createTour(select){
   if(flying||!guided)voice.stop()
   body.dataset.mode=flying?'flight':guided?'tour':'view'
   $('guide').setAttribute('aria-pressed',String(guided&&!flying))
-  $('guide').title=guided&&!flying?'Reset this stop':'Return to '+stops[index].title
+  $('guide').title=guided&&!flying?'Reset this stop':'Return to '+currentStop().title
   $('layers').open=false
  }
  function show(all,point=null,finish=false){
   $('endTour').hidden=!finish
   $('history').hidden=all||finish
-  $('readNext').textContent=finish?'Tour again':index===stops.length-1?'Finish tour':'Next stop'
+  $('readNext').textContent=finish?'Tour again':nextLabel()
   if(finish)voice.stop()
-  const s=stops[index]
+  const s=currentStop()
   $('list').hidden=!all
   $('heading').textContent=all?'Tour stops':finish?'Back at the river':point?.title||s.title
   $('kicker').textContent=finish?'End of the tour':all?'Ogmore Castle':$('stop').textContent
@@ -191,6 +204,11 @@ export function createTour(select){
   dialog.scrollTop=0
  }
  drawPlan()
+ const introButton=document.createElement('button')
+ introButton.dataset.stop=-1
+ introButton.textContent=opening.title
+ introButton.onclick=()=>go(-1)
+ $('stops').append(introButton)
  for(const [i,s] of stops.entries()){
   for(const id of ['bars','stops','markers']){
    const b=document.createElement('button')
@@ -216,19 +234,33 @@ export function createTour(select){
  $('guide').onclick=$('resume').onclick=resume
  $('close').onclick=()=>dialog.close()
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
- const next=()=>index===stops.length-1?show(false,null,true):go(index+1)
+ function next(){
+  if(index===stops.length-1){show(false,null,true);return}
+  if(index!==-1){go(index+1);return}
+  dialog.close()
+  $('layers').open=false
+  voice.pause()
+  era.rebuild(()=>go(0))
+ }
+ const previous=()=>{if(index>=0)go(index-1)}
  $('later').onclick=next
- $('readNext').onclick=()=>$('endTour').hidden?next():go(0)
- $('earlier').onclick=()=>go(index-1)
+ $('readNext').onclick=()=>$('endTour').hidden?next():go(-1)
+ $('earlier').onclick=previous
  $('depart').onclick=()=>{dialog.close();$('fly').click()}
 
  return {
-  start(view){if(initial>=0||view==null||view===2)go(Math.max(0,initial),false);else custom(view)},
+  start(view){
+   if(initial>=0)go(initial,false)
+   else if(view==null||view===opening.view){
+    const intro=['','#entrance','#ruins','#tour-ruins'].includes(location.hash)
+    go(intro&&new URLSearchParams(location.search).get('fly')!=='1'?-1:0,false)
+   }else custom(view)
+  },
   get active(){return guided},
-  step(delta,current){if(guided)delta>0?next():go(index+delta);else custom(current+delta)},
-  project(camera){mark(body.dataset.mode==='tour'?stops[index].key:'',camera)},
+  step(delta,current){if(guided)delta>0?next():previous();else custom(current+delta)},
+  project(camera){mark(body.dataset.mode==='tour'?currentStop().key:'',camera)},
   // These lens adjustments belong only to the tour, including flight from a stop.
-  get framing(){return guided?stops[index]:null},
+  get framing(){return guided?currentStop():null},
   custom,mode,resume(){if(guided)resume()}
  }
 }

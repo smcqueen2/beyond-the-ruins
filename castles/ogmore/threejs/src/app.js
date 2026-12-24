@@ -256,14 +256,15 @@ async function start(){
   control.target.copy(V(0,-3,8))
   control.update();resize()
  })
- const tour=createTour(select)
+ const tour=createTour(select,era)
  const leaveFlight=flight({mode:flying=>{if(flying)era.reset();tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
  $('#studio').addEventListener('click',()=>{era.reset();resetTide();if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
  function select(i){
   leaveFlight()
-  era.reset()
+  if(tour.framing?.key==='ruins')era.show()
+  else era.reset()
   live.invalidate()
   current=(i+views.length)%views.length
   const [title,p,t]=views[current]
@@ -311,7 +312,7 @@ async function start(){
    return
   }
   if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return
-  if(e.key.toLowerCase()==='b'&&!e.repeat){era.reset();setBridge(!raised)}
+  if(e.key.toLowerCase()==='b'&&!e.repeat&&document.body.dataset.era==='castle')setBridge(!raised)
   if(e.key.toLowerCase()==='r'&&!e.repeat){range.selectedIndex=(range.selectedIndex+1)%range.length;updateLayers()}
   if(e.key=='h'||e.key=='H')$('#hide').click()
   if(e.key=='Escape')document.body.classList.remove('clean')
@@ -332,7 +333,6 @@ async function start(){
  const initialBridge=new URLSearchParams(location.search).get('bridge')
  setBridge(initialBridge?initialBridge==='raised':location.hash==='#drawbridge',false)
  tour.start(preview[location.hash])
- if(location.hash==='#ruins')era.show()
  $('#phase').textContent='Lighting the castle and preparing your first view'
  await paint()
  performance.mark('ogmore-first-draw')
@@ -363,6 +363,7 @@ async function start(){
  const range=$('#range'),menu=$('#layers'),hint=$('#layerHint'),initialHint=hint.textContent
  const items=[...menu.querySelectorAll('[data-part]')]
  const updateLayers=()=>{
+  const inRuins=document.body.dataset.era!=='castle'
   era.reset()
   if(!session.active)resize()
   const hidden=new Set(items.filter(input=>!input.checked).map(input=>input.dataset.part))
@@ -370,6 +371,7 @@ async function start(){
   if(['base','none'].includes(range.value))hidden.add('rangeWalls')
   if(range.value==='none')hidden.add('rangeBase')
   for(const o of scene.children)if(o.userData.option)o.visible=!hidden.has(o.userData.option)
+  if(inRuins)era.show()
   style()
   washStrength.value=$('#wash').checked?1:0
   const variant=hidden.has('rangeRoof')||hidden.has('lodging')||hidden.has('house')||hidden.has('yard')

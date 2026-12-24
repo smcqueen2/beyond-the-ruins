@@ -296,7 +296,6 @@ function showDetail(detail) {
   document.querySelector("#ruin-area").textContent = ruin.area;
   document.querySelector("#ruin-summary").textContent = ruin.summary;
   document.querySelector("#crossing").hidden = id !== "ogmore";
-  if (id === "ogmore") indicateDeparture(document.querySelector("#crossing a"));
   const visit = document.querySelector("#ruin-visit");
   visit.hidden = !ruin.visit;
   if (ruin.visit) visit.href = ruin.visit;

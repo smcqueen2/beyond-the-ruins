@@ -55,27 +55,56 @@ export function restoration(scene,refresh){
   if(!materials.has(m)){clip(m,stone,phase);materials.add(m)}
   o.customDepthMaterial=depth[+stone]
  }
- const button=document.getElementById('era')
- let job=0,ruin=false,stored=null
- function set(show,animate){
+ const timeline=document.getElementById('timeline'),year=document.getElementById('year')
+ const present=new Date().getFullYear(),target=1280
+ let job=0,stored=null
+
+ /** Drive the masonry, clock and year from the same eased progress. */
+ function paint(value,era){
+  phase.value=value
+  document.body.dataset.era=era
+  timeline.style.setProperty('--turn',(-value*4)+'turn')
+  year.textContent=era==='ruin'?'Present day':era==='castle'?'c. '+target:
+   String(Math.round(present+(target-present)*value))
+  refresh()
+ }
+ function show(){
   cancelAnimationFrame(job)
-  ruin=show
-  const from=phase.value,to=show?0:1,start=performance.now()
-  const duration=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?Math.abs(to-from)*4200:0
-  if(show&&!stored)stored=temporary.map(o=>o.visible)
-  button.textContent=show?'Rebuild castle':'Ruins today'
-  document.body.dataset.era=show?'ruin':'building'
+  job=0
+  if(!stored)stored=temporary.map(o=>o.visible)
+  for(const o of temporary)o.visible=false
+  paint(0,'ruin')
+ }
+ function reset(){
+  if(!stored)return
+  cancelAnimationFrame(job)
+  job=0
+  temporary.forEach((o,i)=>{o.visible=stored[i]})
+  stored=null
+  paint(1,'castle')
+ }
+ /** The medieval guide starts only once the last frame is ready. */
+ function rebuild(done){
+  if(job)return
+  if(!stored||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   reset()
+   done()
+   return
+  }
+  const start=performance.now()
   function move(now){
-   const u=duration?Math.max(0,Math.min(1,(now-start)/duration)):1
-   phase.value=from+(to-from)*u*u*(3-2*u)
-   if(stored)temporary.forEach((o,i)=>{o.visible=stored[i]&&phase.value>=.99})
-   if(u===1&&!show){stored=null;document.body.dataset.era='castle'}
-   refresh()
-   job=u<1?requestAnimationFrame(move):0
+   const t=Math.max(0,(now-start)/4200)
+   if(t>=1){
+    reset()
+    done()
+    return
+   }
+   paint(t*t*(3-2*t),'building')
+   job=requestAnimationFrame(move)
   }
   move(start)
  }
- button.onclick=() => set(!ruin,!ruin)
  document.body.dataset.era='castle'
- return {reset(){if(ruin||job)set(false,false)},show(){set(true,false)}}
+ year.textContent='c. '+target
+ return {show,reset,rebuild}
 }

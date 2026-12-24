@@ -72,5 +72,5 @@ await launch(async({page:p,get})=>{
  await p.click('#sideBridge')
  await state('lowered')
  report.sideView=true
-},{initial:'Ogmore.html'})
+},{initialHash:'#tour-entrance'})
 await fs.writeFile('reports/drawbridge.json',JSON.stringify(report,null,2)+'\n')

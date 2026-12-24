@@ -110,5 +110,5 @@ export function narrator(...buttons){
  }
  for(const button of buttons)button.onclick=()=>{enabled=!enabled;say()}
  window.addEventListener('pagehide',cancel)
- return {stop:()=>{enabled=false;say()},visit:s=>{current=s;say()}}
+ return {pause:cancel,stop:()=>{enabled=false;say()},visit:s=>{current=s;say()}}
 }
