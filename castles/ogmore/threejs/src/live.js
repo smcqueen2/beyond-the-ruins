@@ -159,6 +159,27 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
   if(wasLive){shadows.invalidate();target.setSize(width,height);wasLive=false}
   invalid=true
  }
- return {draw,reset,modest,gpu,invalidate:()=>{invalid=true},
+ /** Include descendants in live, reflected and cached shadow passes without reparenting. */
+ function register(root){
+  const cleanup=[]
+  root.traverse(mesh=>{
+   if(!mesh.isMesh)return
+   meshes.push(mesh)
+   dynamic.add(mesh)
+   if(mesh.castShadow)cleanup.push(shadows.register(mesh))
+   cleanup.push(()=>{
+    meshes.splice(meshes.indexOf(mesh),1)
+    dynamic.delete(mesh)
+    visible.delete(mesh)
+   })
+  })
+  invalid=true
+  return ()=>{
+   for(const remove of cleanup.splice(0))remove()
+   invalid=true
+   shadows.invalidate()
+  }
+ }
+ return {draw,reset,register,modest,gpu,invalidate:()=>{invalid=true},
   status:()=>({...pass.status(),culling:distance.stats,shadowSize:shadows.size,skipped,queryCount,seenCount,mirrorWidth:target.width,mirrorUpdates:count,shadowUpdates:shadows.updates,cached:wasLive&&reused,waterVisible:wet,live:wasLive})}
 }

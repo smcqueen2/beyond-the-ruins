@@ -256,6 +256,16 @@ function grass(h,track,stats){
   if(h(x,y)>8.85||h(x,y)<4.61||x> -10&&y> -13)continue
   for(let k=0;k<8;k++)fill(x+R(-.72,.72),y+R(-.62,.62))
  }
+ // Broken patches just outside the tread and the two ends of the bridge.
+ // Draw last so the existing pasture and river seeds are unchanged.
+ for(const s of [-1,1])for(let i=0;i<21;i++){
+  const run=R(-5.3,.4),across=s*R(2.03,3.46)
+  for(let j=0;j<9;j++){
+   const u=run+R(-.33,.33),v=across+R(-.29,.29)
+   const x=-15.46+.755*u-.656*v,y=-17.78+.656*u+.755*v
+   if(h(x,y)>5.24)fill(x,y)
+  }
+ }
  for(const [batch,name] of [[blades,'Meadow and rushes'],[seeds,'Grass seed heads']]){
   const m=lambert({})
   m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`

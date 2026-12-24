@@ -53,6 +53,15 @@ export function liveShadows(renderer,sun,scene,compact){
  const layer=new Set()
  let last=-Infinity
  return {
+  register(mesh){
+   casters.push(mesh)
+   flex.push(mesh)
+   return ()=>{
+    casters.splice(casters.indexOf(mesh),1)
+    flex.splice(flex.indexOf(mesh),1)
+    layer.delete(mesh)
+   }
+  },
   begin(set,invalidate,now){
    active=true;visible=set
    if(compact){

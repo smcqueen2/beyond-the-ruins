@@ -93,7 +93,7 @@ const opening={
  key:'ruins',view:stops[0].view,fov:stops[0].fov,title:'Ogmore Castle today',
  intro:'Look beside the gateway. One wall of the keep still towers over the ditch. Inside the castle, low stone walls trace the outline of the great hall, long since open to the sky.',
  story:[['The timber drawbridge has gone, but its ',cite('stone supports',listing),' survive. Keep your eye on the gap as we travel back to around 1280.']],
- evidence:'This model suggests the shape of the surviving walls. Their broken edges are approximate, and the landscape is the one used for the medieval reconstruction.',
+ evidence:'The timber footbridge is modern. This interpretation approximates the broken walls and repairs, using the same ground levels as the medieval scene.',
  source:listing
 }
 

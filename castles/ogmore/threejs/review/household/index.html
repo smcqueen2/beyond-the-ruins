@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ogmore and the gateways · Beyond the Ruins</title>
+<style>
+*{box-sizing:border-box}
+body{background:#14221f;color:#f5efde;margin:0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:clamp(14px,3vw,32px)}
+header,.controls,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+h1{font:normal clamp(29px,5vw,52px)/1.12 Georgia,serif;margin:.35em 0}
+header small{letter-spacing:.13em;text-transform:uppercase;color:#edca87}
+a{color:#f5d393;text-underline-offset:.23em}
+.controls{justify-content:flex-start;margin:0 0 14px}
+select,button{border:1px solid #7e917e;background:#21332e;color:inherit;padding:10px 12px;border-radius:5px;font:inherit;min-height:44px}
+select{flex:1;min-width:130px;width:100%}
+button{cursor:pointer}
+button:hover{background:#30483f}
+figure{margin:0;position:relative;background:#0f1917}
+img{display:block;width:100%;height:auto}
+#after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split))}
+figure span{position:absolute;top:12px;padding:.3em .7em;background:#14221fe6;font-size:14px;border-radius:3px;pointer-events:none}
+#left{left:12px}#right{right:12px}
+figure:after{position:absolute;content:'';left:var(--split);inset-block:0;border-left:2px solid #ffe9b2;pointer-events:none}
+input{display:block;accent-color:#f4cf85;width:100%;margin:0;height:44px;cursor:ew-resize}
+p{margin:.2em 0 1.2em;color:#d3dfd5}
+footer{padding-top:14px;border-top:1px solid #485c51;font-size:14px}
+</style>
+<main>
+<header><small>Beyond the Ruins · Field notes</small><a href="../../Ogmore.html?guard=full#tour-entrance">Visit the bridge guard →</a></header>
+<h1>Ogmore and the gateways</h1>
+<div class="controls">
+<button id="prev" aria-label="Previous comparison">←</button>
+<select id="view" aria-label="Comparison"></select>
+<button id="next" aria-label="Next comparison">→</button>
+</div>
+<figure id="pair" style="--split:50%">
+<img id="before" alt="">
+<img id="after" alt="">
+<span id="left">Before</span><span id="right">After</span>
+</figure>
+<input type="range" id="slider" aria-label="Before and after divider" min="0" max="100" value="50">
+<p id="caption" aria-live="polite"></p>
+<footer><a href="../../Ogmore.html">Start in the present day</a>
+<a href="midpoint.webp">Halfway through restoration</a>
+<a href="basket5.webp">Basket at ground level</a>
+<a href="https://github.com/smcqueen2/beyond-the-ruins/tree/main/castles/ogmore/threejs/review/household">Evidence and test record</a></footer>
+</main>
+<script>
+const sets=[
+ ['Ogmore today','Compare the line of the wall above the two openings, the surviving arch and the modern timber crossing. The broken edges are approximate.',{
+  today0:'Entrance · afternoon',today3:'Entrance · overcast',todayside0:'Sideways view',todayreturn0:'Looking back out',todayair0:'From above'}],
+ ['Bridge guard','The same fixed planks carry both versions of the guard. The clothing and the watch are conjectural. These close views show the optional detailed model.',{
+  entrance0:'First stop',guard0:'Guard · afternoon',guard3:'Guard · overcast',back0:'Behind the guard',left0:'Left end of traverse',right0:'Right end of traverse'}],
+ ['Hall and ward','Look for the loaded basket, the sag of the awning and the cut ends of the stacked firewood. The arrangement illustrates one possible household.',{
+  hall0:'Great hall',worker0:'Delivery · afternoon',worker3:'Delivery · overcast',stall0:'From the stall',ward0:'Inner ward',air0:'Aerial context'}],
+ ['Approach and river','Follow the tread to the first plank. The vegetation follows the existing ground surface.',{
+  bank0:'Bridge bank · afternoon',bank3:'Bridge bank · overcast',river0:'Water level',steps0:'Timber deck'}],
+ ['Ogmore gate','Use the clay and lighting studies to separate shape from light on mapped stonework. The production exposure and indirect lighting bake are unchanged.',{
+  in0:'Entering',out0:'Leaving',neutral:'Neutral clay',direct:'Direct light on mapped stone',indirect:'Indirect energy',finished:'Finished view'}],
+ ['Coity · around 1500','Compare the shaded courses to the left of the opening. The diffuse preset uses live lighting and serves as a control.',{
+  'gate-passage-daylight0':'North-east passage','gate-passage-daylight1':'Sideways view','gate-reverse-daylight0':'Ward side','gate-passage-diffuse0':'Diffuse light'}],
+ ['Newcastle · around 1190','Look just inside the gateway. The change is confined to the shaded lining and is subtle from outside.',{
+  'gateway-sun0':'South gateway','gateway-sun1':'Sideways view','ward-sun0':'Ward side','gateway-overcast0':'Overcast'}]
+]
+const $=id=>document.getElementById(id)
+const picker=$('view')
+for(const [label,caption,views] of sets){
+ const group=document.createElement('optgroup')
+ group.label=label
+ for(const [key,title] of Object.entries(views)){
+  const option=new Option(label+' · '+title,key)
+  option.dataset.caption=caption
+  group.append(option)
+ }
+ picker.append(group)
+}
+function split(){
+ const x=+$('slider').value
+ $('pair').style.setProperty('--split',x+'%')
+ $('left').hidden=x<18
+ $('right').hidden=x>82
+}
+function show(){
+ const option=picker.selectedOptions[0]
+ for(const id of ['before','after']){
+  $(id).src=option.value+'-'+id+'.webp'
+  $(id).alt=option.text+' '+id
+ }
+ $('caption').textContent=option.dataset.caption
+ history.replaceState(null,'','#'+option.value)
+}
+if([...picker.options].some(o=>o.value===location.hash.slice(1)))picker.value=location.hash.slice(1)
+picker.onchange=show
+for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{
+ picker.selectedIndex=(picker.selectedIndex+step+picker.length)%picker.length
+ show()
+}
+$('slider').oninput=split
+show()
+</script>
+</html>

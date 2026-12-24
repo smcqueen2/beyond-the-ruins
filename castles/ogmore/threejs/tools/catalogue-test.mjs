@@ -22,13 +22,15 @@ try{
  await p.waitForSelector('#hero-video[src$="mobile.mp4"]',{state:'attached'})
  await p.emulateMedia({reducedMotion:'reduce'})
  await open(base)
- assert.equal(await p.locator('.hero-actions .button').getAttribute('href'),'ruin.html?castle=ogmore')
+ assert.equal(await p.locator('.hero-actions .button').getAttribute('href'),'#explore')
+ assert.ok(await p.locator('#explore').isVisible())
  assert.deepEqual(await p.locator('.ruin-card .status').evaluateAll(els=>els.slice(0,3).map(el=>el.textContent)),
   ['Guided 3D tour','3D preview available','3D preview available'])
  const links=await p.locator('.ruin-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
  assert.equal(links[0],'ruin.html?castle=ogmore')
- assert.equal(links.length,12)
- assert.equal(new Set(links).size,12)
+ assert.equal(links.length,28)
+ assert.equal(new Set(links).size,links.length)
+ assert.equal(await p.locator('.ruin-card .status').nth(3).textContent(),'Researching')
  for(const href of links){
   assert.match(href,/^ruin\.html\?castle=[a-z-]+$/)
   await open(href)

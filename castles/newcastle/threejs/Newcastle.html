@@ -4035,7 +4035,12 @@ uniform float gateEnergyRange, useGateBake;
           float edge = 1. - smoothstep(.005, .035, max(overflow.x, overflow.y));
           vec2 side = smoothstep(vec2(0.), vec2(.12), vGateEnergy.xy) *
             (1. - smoothstep(vec2(.88), vec2(1.), vGateEnergy.xy));
-          float zone = vGateEnergy.w < 1.5 ? .74 * mouth * edge :
+          // Retain a little more sky response on the recessed soffit and
+          // inner reveals. Leave the floor, ward and outer voussoirs alone.
+          float lining = 1. - smoothstep(.35, .8, abs((normal * mat3(viewMatrix)).y));
+          float shadow = 1. - smoothstep(.09, .52, dot(reflected, vec3(.213,.715,.072)));
+          float weight = .74 - .14 * shadow * (gl_FrontFacing ? lining : 1.);
+          float zone = vGateEnergy.w < 1.5 ? weight * mouth * edge :
             (vGateEnergy.w < 2.5 ? .64 : .49) * side.x * side.y;
           irradiance = mix(irradiance, reflected, zone);
         }

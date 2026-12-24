@@ -248,6 +248,19 @@ function groundDetail(scene,images){
    soil*=.82+.42*smoothstep(.11,.37,localCover+.37*broken);
    grass*=mix(vec3(.68,.74,.82),vec3(1.17,1.08,.86),smoothstep(.06,.39,localCover+.22*tuft));
    blend=max(blend,scuff*smoothstep(.15,.54,.69*broken+localCover+.12*tuft)*.86);
+   // Salt spray and bare soil collect in pockets below the turf. The
+   // bank channels are numeric data. Keep the actual wet line unchanged.
+   float shelter=1.-relief;
+   float patchiness=smoothstep(.16,.45,localCover+.31*broken+.23*shelter);
+   grass*=mix(vec3(.87,.92,.91),vec3(1.12,1.045,.86),patchiness);
+   float worn=closeUp*patchiness*smoothstep(.09,.37,slope+.13*shelter);
+   vec2 landing=p-vec2(-15.46,-17.78);
+   float alongBridge=dot(landing,vec2(.755,.656));
+   float side=abs(dot(landing,vec2(-.656,.755)));
+   float toe=smoothstep(-3.9,-1.1,alongBridge)*(1.-smoothstep(.04,.65,alongBridge));
+   float path=1.-smoothstep(.86,1.43+.38*broken,side);
+   blend=max(blend,max(.66*worn,toe*path));
+   soil*=1.-.18*toe*path*(.52+localCover)-.09*(1.-damp);
    vec3 earth=mix(grass,soil,blend)`)
  }
 }

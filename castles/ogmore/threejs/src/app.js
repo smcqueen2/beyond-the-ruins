@@ -4,7 +4,10 @@ import {clusterFacing} from './facing.js'
 import * as lodging from './lodging.js'
 import {drawbridge} from './drawbridge.js'
 import {createTour} from './tour.js'
+import {dressYard} from './yard.js'
+import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
+import {watchman} from './watchman.js'
 import {household} from './household.js'
 import {tide} from './tide.js'
 import {flight} from './flight.js'
@@ -39,7 +42,7 @@ function loadMaterials(loaded){
  const images=Object.entries(ASSETS).filter(([key])=>key!=='land')
  return Promise.all(images.map(([key,url])=>new Promise((resolve,reject)=>{
   const t=tex[key]=loader.load(url,texture=>{loaded(texture);resolve()},undefined,reject)
-  if(!key.endsWith('nor_gl'))t.colorSpace=T.SRGBColorSpace
+  if(key!=='banks'&&!key.endsWith('nor_gl'))t.colorSpace=T.SRGBColorSpace
   t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4
  })))
 }
@@ -70,7 +73,7 @@ async function start(){
  $('#phase').textContent='Building the walls, courtyard and riverbanks'
  const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  await paint()
- tex.banks.flipY=false;tex.banks.wrapS=tex.banks.wrapT=T.ClampToEdgeWrapping;tex.banks.needsUpdate=true
+ tex.banks.colorSpace=T.NoColorSpace;tex.banks.flipY=false;tex.banks.wrapS=tex.banks.wrapT=T.ClampToEdgeWrapping;tex.banks.needsUpdate=true
  const sky=tex['kloppenheim_03_puresky-tonemapped']
  const alignSky=daylight(scene,sky)
  const light=new T.HemisphereLight(rig.skyColor,rig.groundColor,modes[0][4])
@@ -84,6 +87,7 @@ async function start(){
  await paint()
  let water=landscape(dir);flush()
  lodging.levelEntrance(scene)
+ dressYard(scene)
  const turnBridge=drawbridge(scene)
  performance.mark('ogmore-finishes')
  $('#phase').textContent='Adding stonework and preparing the light maps'
@@ -108,13 +112,20 @@ async function start(){
  const pass=finish(renderer,scene,camera,sun)
  const activity=household(scene)
  activity(0)
+ const modern=footbridge(scene)
  const live=liveRenderer(renderer,scene,camera,sun,water,pass)
  const status=meter(renderer,live)
- const render=()=>{live.reset();renderer.info.reset();pass()}
+ const guard=watchman(scene,live,activity.layer,()=>{renderer.shadowMap.needsUpdate=true;request()})
+ let sceneTime=0
+ function actors(){
+  const detailed=guard(camera,renderer.domElement.height,sceneTime,positionOnArc)
+  if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed)
+ }
+ const render=()=>{actors();live.reset();renderer.info.reset();pass()}
  let movingView=false
  const air=weather(scene,renderer,water)
- const pose=t=>{air(t);activity(t)}
- const era=restoration(scene,()=>{
+ const pose=t=>{air(t);sceneTime=t}
+ const era=restoration(scene,modern,()=>{
   live.invalidate()
   renderer.shadowMap.needsUpdate=true
   request()
@@ -182,7 +193,7 @@ async function start(){
   resize();resume()
  }
  $('#motion').onclick=toggle
- document.addEventListener('visibilitychange',resume)
+ document.addEventListener('visibilitychange',()=>{resume();if(!document.hidden)request()})
  const motionSize=$('#motionSize')
  motionSize.options[0].textContent='Auto · '+(live.modest?1024:1600)
  let current=0,dirty=true
@@ -194,7 +205,7 @@ async function start(){
   camera.lookAt(control.target)
   if(dirty){camera.updateMatrixWorld();tour.project(camera)}
   const optimise=!force&&!$('#native').checked&&$('#auto').checked&&(playing||movingView)
-  if(optimise){renderer.info.reset();live.draw(movingView)}
+  if(optimise){actors();renderer.info.reset();live.draw(movingView)}
   else render()
   if(!force)status.frame(movingView,optimise)
   dirty=false

@@ -8,12 +8,14 @@ const hash=b=>createHash('sha256').update(b).digest('hex')
 await fs.mkdir('work',{recursive:true})
 const dir=await fs.mkdtemp('work/check-')
 try{
- for(const item of ['src','assets','bake','tools','build.mjs'])await fs.cp(item,dir+'/'+item,{recursive:true})
+ for(const item of ['src','assets','bake','tools','build.mjs','WATCHMAN-LICENSE.txt'])await fs.cp(item,dir+'/'+item,{recursive:true})
  await fs.appendFile(dir+'/src/rig.json','\n')
  execFileSync(process.execPath,['build.mjs'],{cwd:dir})
  const fallback=await read(dir+'/Ogmore.html')
  assert.ok(fallback.includes('window.GATE_LIGHT=null;'))
- assert.equal(hash(fallback),hash(await read('work/missing.html')))
+ // Only the document depth differs for the explicit no-bake build.
+ const nested=fallback.toString().replaceAll('href="../../../','href="../../../../')
+ assert.equal(hash(nested),hash(await read('work/missing.html')))
  const src=await read('Ogmore.html')
  assert.ok(src.includes('window.GATE_LIGHT={"w":3072'))
  const report={staleSourceFallback:true,viewer:hash(src),bytes:src.length,withoutBake:fallback.length}

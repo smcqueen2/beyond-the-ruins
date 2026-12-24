@@ -4096,7 +4096,12 @@ void main() {
             float along = dot(sitePosition.xz-gateLightOrigin,gateLightAxis);
             float ward = smoothstep(-gateHalfDepth+.06,-gateHalfDepth+.92,along);
             float deck = 1.-smoothstep(gateHalfDepth+1.7,gateHalfDepth+3.1,along);
-            irradiance = mix(irradiance,indirect,.53*ward*deck);
+            // Adapt within the north-east vault. Preserve the chart at the
+            // lips and keep the sunlit ward at the original exposure.
+            float inside = 1.-smoothstep(.36,.98,abs(along)/gateHalfDepth);
+            float shade = 1.-smoothstep(.12,.68,dot(indirect,vec3(.213,.715,.072)));
+            float weight = .53 - .25*inside*shade;
+            irradiance = mix(irradiance,indirect,weight*ward*deck);
           } else
         `:""}
         {
