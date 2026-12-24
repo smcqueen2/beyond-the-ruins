@@ -66,7 +66,7 @@ await launch(async({page:p,get})=>{
  await p.goto('about:blank')
  await p.emulateMedia({reducedMotion:'reduce'})
  await p.goto(new URL('../Ogmore.html#drawbridge',import.meta.url).href,{timeout:150000})
- await p.waitForSelector('body[data-ready]',{timeout:150000})
+ await p.waitForSelector('body[data-ready]',{state:'attached',timeout:150000})
  await state('raised')
  assert.equal(await p.inputValue('#viewpoint'),'62')
  await p.click('#sideBridge')

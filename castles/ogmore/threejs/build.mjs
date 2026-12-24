@@ -37,8 +37,10 @@ const actor=await fs.readFile('assets/watchman.glb')
 const notice=await fs.readFile('WATCHMAN-LICENSE.txt','utf8')
 const guard='window.WATCHMAN="data:model/gltf-binary;base64,'+actor.toString('base64')+'";\n'
 let bundle=await build({entryPoints:['src/app.js'],bundle:true,minify:true,write:false,legalComments:'inline'})
-let template=await fs.readFile('src/view.html','utf8')
-// The fallback test document lives one directory below the offline viewer.
-if(process.argv.includes('--no-bake'))template=template.replaceAll('href="../../../','href="../../../../')
-await fs.writeFile(process.argv.includes('--no-bake')?'work/missing.html':'Ogmore.html',template.replace('/*BUNDLE*/',()=> extra+'const ASSETS='+JSON.stringify(data)+';\n'+guard+'/*! '+notice+' */\n'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script')))
+const template=await fs.readFile('src/view.html','utf8')
+const html=template.replace('/*BUNDLE*/',()=> extra+'const ASSETS='+JSON.stringify(data)+';\n'+guard+'/*! '+notice+' */\n'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script'))
+// The no-bake document lives one folder deeper, including its error links.
+if(process.argv.includes('--no-bake')){
+ await fs.writeFile('work/missing.html',html.replaceAll('href="../../../','href="../../../../'))
+}else await fs.writeFile('Ogmore.html',html)
 console.log('Built Ogmore.html')
