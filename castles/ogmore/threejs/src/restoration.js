@@ -14,7 +14,12 @@ const profile=`
  if(abs(tower.x)<5.6 && abs(tower.y)<7.8){
    // Two surviving lights on the high wall. Lose the regular merlons and
    // let the broken returns fall away towards the ward.
-   float crest=19.35-.35*abs(tower.y+1.)+.44*sin(tower.y*1.34);
+   // Two breaches divide three surviving stumps in Geograph 104114.
+   // Follow their order only. The photograph does not fix their heights.
+   float crest=20.32-.16*tower.y+.29*sin(1.7*tower.y);
+   crest-=3.09*(1.-smoothstep(.52,.98,abs(tower.y+3.5)));
+   crest-=1.98*(1.-smoothstep(.47,.95,abs(tower.y)));
+   crest-=3.04*smoothstep(4.83,6.25,abs(tower.y));
    rim=mix(10.75,crest,1.-smoothstep(-3.,1.1,tower.x));
  }
  if(distance(site,vec2(-14.25,5.))<2.05)rim=14.25;
