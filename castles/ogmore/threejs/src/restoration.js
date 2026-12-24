@@ -8,16 +8,27 @@ const profile=`
  vec2 site=vec2(rebuildPoint.x,-rebuildPoint.z);
  vec2 delta=site-vec2(-6.2,4.);
  vec2 tower=vec2(dot(delta,vec2(.799,.602)),dot(delta,vec2(-.602,.799)));
- vec2 course=floor(site*2.7);
+ vec2 course=floor(site*1.8);
  float chip=fract(sin(dot(mod(course,91.),vec2(31.4,17.7)))*131.2);
  float rim=10.2+1.9*smoothstep(9.,25.,site.x)-1.8*smoothstep(16.,24.,site.y);
  if(abs(tower.x)<5.6 && abs(tower.y)<7.8){
-   rim=11.8+8.8*(1.-smoothstep(-4.,-.5,tower.x))-.025*tower.y*tower.y;
+   // Two surviving lights on the high wall. Lose the regular merlons and
+   // let the broken returns fall away towards the ward.
+   float crest=19.35-.35*abs(tower.y+1.)+.44*sin(tower.y*1.34);
+   rim=mix(10.75,crest,1.-smoothstep(-3.,1.1,tower.x));
  }
- if(distance(site,vec2(-14.25,5.))<2.05)rim=17.45;
- if(distance(site,vec2(-2.6,-7.))<3.25)rim=13.;
+ if(distance(site,vec2(-14.25,5.))<2.05)rim=14.25;
+ vec2 gate=site-vec2(-2.7,-6.95);
+ float along=dot(gate,vec2(.799,.602));
+ float across=dot(gate,vec2(-.602,.799));
+ // Keep the full soffit through the depth of the arch.
+ if(across< -3. && across> -12. && abs(along)<2.)
+   rim=max(rim,12.6-.36*abs(across+8.));
  if(distance(site,vec2(17.,10.))<6.)rim=9.35;
- rim+=floor((chip-.5)*4.)*.19+.21*sin(site.x*3.+site.y);
+ rim+=floor((chip-.5)*4.)*.115+.105*sin(site.x*3.+site.y);
+ // Keep the cut below the isolated upper dressings at 13.65 m.
+ if(abs(along)<2.18 && abs(across)<2.81)
+   rim=13.54-.09*floor(abs(across)*1.46)+.045*sin(3.*across);
 `
 function clip(material,stone,phase){
  const before=material.onBeforeCompile,key=material.customProgramCacheKey()
@@ -26,18 +37,30 @@ function clip(material,stone,phase){
   before.call(this,shader,renderer)
   shader.uniforms.rebuilding=phase
   shader.vertexShader='varying vec3 rebuildPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',
-    '#include <project_vertex>\nrebuildPoint=(modelMatrix*vec4(transformed,1.)).xyz;')
+    `#include <project_vertex>
+     vec4 point=vec4(transformed,1.);
+     #ifdef USE_INSTANCING
+      point=instanceMatrix*point;
+     #endif
+     rebuildPoint=(modelMatrix*point).xyz;`)
   shader.fragmentShader='uniform float rebuilding; varying vec3 rebuildPoint;\n'+shader.fragmentShader.replace('void main() {',`void main() {
    if(rebuilding<1.){
-    ${stone?profile:'float rim=3.;'}
+    ${stone===true?profile:'float rim=3.;'}
     float limit=mix(rim,32.,rebuilding);
-    if(rebuildPoint.y>limit)discard;
+    // Exchange the decks from the gate outwards, including the depth pass.
+    vec2 deck=vec2(rebuildPoint.x+9.50,-rebuildPoint.z+12.60);
+    float run=dot(deck,vec2(.7547,.6561));
+    bool crossing=abs(dot(deck,vec2(-.6561,.7547)))<1.55 && run> -8.1 && run<6.;
+    bool replaced=run>8.-45.*rebuilding;
+    ${stone==='modern'?'if(replaced)discard;':stone===false?
+      'if(crossing && rebuildPoint.y<10.55){if(!replaced)discard;}else if(rebuildPoint.y>limit)discard;':
+      'if(rebuildPoint.y>limit)discard;'}
    }`)
  }
 }
-export function restoration(scene,refresh){
+export function restoration(scene,modern,refresh){
  const phase={value:1},materials=new Set(),temporary=[]
- const depth=[false,true].map(stone=>{
+ const depth=[false,true,'modern'].map(stone=>{
   const m=new MeshDepthMaterial({depthPacking:RGBADepthPacking})
   clip(m,stone,phase)
   return m
@@ -45,12 +68,13 @@ export function restoration(scene,refresh){
  for(const o of scene.children){
   if(!o.isMesh)continue
   const m=o.material,id=m.surfaceId
+  if(o===modern){clip(m,'modern',phase);o.customDepthMaterial=depth[2];continue}
   if(o.name==='Drawbridge supports stone')continue
-  if(['flags','smoke','household','yard'].includes(o.userData.option)||o.name.startsWith('Drawbridge')){
+  if(['flags','smoke','household','yard'].includes(o.userData.option)){
    temporary.push(o)
    continue
   }
-  if(!(id<=22||m.name==='Ogmore trial facing'))continue
+  if(!(id<=22||m.name==='Ogmore trial facing'||o.name.startsWith('Drawbridge')))continue
   const stone=[0,1,11,12,13,14,19,20,22].includes(id)||m.name==='Ogmore trial facing'
   if(!materials.has(m)){clip(m,stone,phase);materials.add(m)}
   o.customDepthMaterial=depth[+stone]
@@ -62,6 +86,7 @@ export function restoration(scene,refresh){
  /** Drive the masonry, clock and year from the same eased progress. */
  function paint(value,era){
   phase.value=value
+  modern.visible=value<.37
   document.body.dataset.era=era
   timeline.style.setProperty('--turn',(-value*4)+'turn')
   year.textContent=era==='ruin'?'Present day':era==='castle'?'c. '+target:

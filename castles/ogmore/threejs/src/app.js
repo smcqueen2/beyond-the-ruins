@@ -4,6 +4,7 @@ import {clusterFacing} from './facing.js'
 import * as lodging from './lodging.js'
 import {drawbridge} from './drawbridge.js'
 import {createTour} from './tour.js'
+import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
 import {household} from './household.js'
 import {tide} from './tide.js'
@@ -108,13 +109,14 @@ async function start(){
  const pass=finish(renderer,scene,camera,sun)
  const activity=household(scene)
  activity(0)
+ const modern=footbridge(scene)
  const live=liveRenderer(renderer,scene,camera,sun,water,pass)
  const status=meter(renderer,live)
  const render=()=>{live.reset();renderer.info.reset();pass()}
  let movingView=false
  const air=weather(scene,renderer,water)
  const pose=t=>{air(t);activity(t)}
- const era=restoration(scene,()=>{
+ const era=restoration(scene,modern,()=>{
   live.invalidate()
   renderer.shadowMap.needsUpdate=true
   request()
