@@ -1,0 +1,60 @@
+import * as T from 'three'
+
+const sides=['L','R']
+const bind=(x,y)=>new T.Vector3(-x,-y,0)
+const down=new T.Vector3(0,-1,0)
+const up=new T.Vector3(0,1,0)
+
+/** Pose the fitted wool, hood and Rocketbox head from the lightweight actor's targets. */
+export function fitResident(group){
+ const face=group.getObjectByName('Face'),body=group.getObjectByName('Garment')
+ const skeleton=body?.skeleton
+ const joint=name=>{
+  const bone=skeleton?.getBoneByName(name)
+  if(!bone)throw Error('Missing joint '+name)
+  return bone
+ }
+ if(!face?.isMesh)throw Error('Missing resident face')
+ // The actor moves inside the original bind sphere when kneeling.
+ body.boundingSphere=new T.Sphere(new T.Vector3(0,.94,0),1.23)
+ const head=joint('Head'),torso=joint('Torso'),belt=joint('Belt'),skirt=joint('Skirt'),hem=joint('Hem')
+ const leg=sides.map(s=>['Thigh','Calf','Boot','Upper','Lower','Hand'].map(k=>joint(k+s)))
+ const delta=new T.Vector3(),offset=new T.Vector3(),wrist=new T.Vector3()
+ const neck=bind(0,1.51),waist=bind(0,1.015)
+ function segment(bone,x,y,length,a,b){
+  delta.subVectors(b,a)
+  bone.scale.y=delta.length()/length
+  bone.quaternion.setFromUnitVectors(down,delta.normalize())
+  bone.position.set(-x,-y*bone.scale.y,0).applyQuaternion(bone.quaternion).add(a)
+ }
+ return {
+  body(lift,lean,turn,dip=0){
+   belt.position.y=lift
+   // Gather the hem over the knees while bending to put the basket down.
+   skirt.position.y=lift
+   hem.position.set(0,lift+.145*dip,.018*dip)
+   hem.scale.set(1+.21*dip,1,1+.066*dip)
+   torso.rotation.x=lean
+   torso.position.copy(waist).applyQuaternion(torso.quaternion)
+   torso.position.y+=1.015+lift
+   face.position.copy(neck).negate().applyQuaternion(torso.quaternion).add(torso.position)
+   face.rotation.set(lean*.56,turn,0)
+   head.quaternion.copy(face.quaternion)
+   head.position.copy(neck).applyQuaternion(head.quaternion).add(face.position)
+  },
+  side(sign,hip,knee,ankle,shoulder,elbow,hand){
+   const [thigh,calf,boot,upper,lower,palm]=leg[sign>0?1:0]
+   const x=sign*.108,a=sign*.207
+   // Open the hem on the leading knee without moving the waistband.
+   hem.scale.z=Math.max(hem.scale.z,Math.min(1.44,.84+2.9*knee.z))
+   segment(thigh,x,.84,.41,hip,knee)
+   segment(calf,x,.43,.35,knee,ankle)
+   boot.position.copy(ankle).sub(offset.set(x,.08,0))
+   wrist.subVectors(elbow,hand).setLength(.058).add(hand)
+   segment(upper,a,1.39,.3,shoulder,elbow)
+   segment(lower,a,1.09,.28,elbow,wrist)
+   palm.quaternion.setFromUnitVectors(up,delta.negate())
+   palm.position.set(-a,-.813,0).applyQuaternion(palm.quaternion).add(wrist)
+  }
+ }
+}

@@ -31,11 +31,14 @@ for (let file of await fs.readdir('assets')) {
  data[file.slice(0,-4)]='data:image/jpeg;base64,'+bytes.toString('base64')
 }
 data.land=(await fs.readFile('assets/land.bin')).toString('base64')
-// Keep binary delivery distinct from the texture dictionary. The offline
-// bundle needs no requests, and Pages extracts this one optional payload.
-const actor=await fs.readFile('assets/watchman.glb')
+// Offline embeds the four models. Pages splits them into independent, lazy requests.
+const models={}
+for(const id of ['watchman','walker','carrier','shepherd']){
+ const bytes=await fs.readFile('assets/'+id+'.glb')
+ models[id]='data:model/gltf-binary;base64,'+bytes.toString('base64')
+}
 const notice=await fs.readFile('WATCHMAN-LICENSE.txt','utf8')
-const guard='window.WATCHMAN="data:model/gltf-binary;base64,'+actor.toString('base64')+'";\n'
+const guard='window.RESIDENTS='+JSON.stringify(models)+';\n'
 let bundle=await build({entryPoints:['src/app.js'],bundle:true,minify:true,write:false,legalComments:'inline'})
 const template=await fs.readFile('src/view.html','utf8')
 const html=template.replace('/*BUNDLE*/',()=> extra+'const ASSETS='+JSON.stringify(data)+';\n'+guard+'/*! '+notice+' */\n'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script'))

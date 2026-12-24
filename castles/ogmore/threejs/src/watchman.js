@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {fitResident} from './residents.js'
 import {axis,plan} from './model.js'
 
 // The boot centres share plank 17. The shaft is on plank 16.
@@ -26,79 +27,123 @@ function dispose(group){
  for(const resource of resources)resource.dispose()
 }
 
-/** A single optional actor. The instance batches own the spear at both levels. */
-export function watchman(scene,live,layer,refresh){
- const policy=new URLSearchParams(location.search).get('guard')
+function fitGuard(root){
+ const [face,cowl,mantle]=['Face','Cowl','Mantle'].map(name=>root.getObjectByName(name))
+ if(!face||!cowl||!mantle||!root.getObjectByName('Watchman'))throw Error('Incomplete guard')
+ root.position.copy(station)
+ root.rotation.y=heading
+ return (t,angle)=>{
+  face.rotation.y=cowl.rotation.y=glance(t,angle)
+  mantle.scale.y=1+breath(t)*2
+  face.position.y=cowl.position.y=1.51+breath(t)
+ }
+}
+
+/** Load only nearby medieval actors. One request and one failure boundary per person. */
+export function detailedHousehold(scene,live,layer,refresh){
+ const options=new URLSearchParams(location.search)
+ const policy=options.get('residents')||options.get('guard')
  const allowed=policy==='full'||(policy!=='lite'&&location.protocol!=='file:')
- // Let the existing meter qualify a smaller GPU once. Never oscillate on
- // individual slow frames or start a timer while the visitor is paused.
- let capable=policy==='full'||!live.modest
- const state=document.body.dataset
- let group,unregister,loading=false,closed=false,shown=false,near=false
- let face,cowl,mantle
- state.guard='lite'
- function release(){
-  if(!group)return
-  unregister()
-  scene.remove(group)
-  dispose(group)
-  group=face=cowl=mantle=null
- }
- async function load(){
-  loading=true
-  try{
-   const {scene:root}=await new GLTFLoader().loadAsync(window.WATCHMAN)
-   if(closed){dispose(root);return}
-   group=root
-   ;[face,cowl,mantle]=['Face','Cowl','Mantle'].map(name=>root.getObjectByName(name))
-   if(!face||!cowl||!mantle||!root.getObjectByName('Watchman')){
-    dispose(root);group=null
-    throw Error('Incomplete guard')
+ const state=document.body.dataset,loader=new GLTFLoader()
+ const frustum=new T.Frustum(),clip=new T.Matrix4(),bounds=new T.Sphere()
+ let capable=policy==='full'||!live.modest,closed=false
+ let eye,ratio,enabled
+ function actor(id,url,fit){
+  state[id]='lite'
+  let group,rig,unregister,requested=false,near=false
+  async function load(){
+   requested=true
+   let root
+   try{
+    root=(await loader.loadAsync(url)).scene
+    if(closed){dispose(root);return}
+    rig=fit(root)
+    root.visible=false
+    root.traverse(o=>{
+     if(!o.isMesh)return
+     o.castShadow=o.receiveShadow=true
+     if(o.name!=='Face'){
+      o.material.side=T.DoubleSide
+      o.material.roughness=.97
+      o.material.metalness=0
+     }
+    })
+    unregister=live.register(root)
+    group=root
+    scene.add(group)
+   }catch(error){
+    if(root)dispose(root)
+    state[id]='failed'
+    console.warn('Using lightweight '+id,error)
+    return
    }
-   root.position.copy(station)
-   root.rotation.y=heading
-   root.visible=false
-   root.traverse(o=>{
-    if(!o.isMesh)return
-    o.castShadow=o.receiveShadow=true
-    if(o!==face){o.material.side=T.DoubleSide;o.material.roughness=.97;o.material.metalness=0}
-   })
-   scene.add(root)
-   unregister=live.register(root)
-   if(!document.hidden)refresh()
-  }catch(error){
-   state.guard='failed'
-   console.warn('Using the lightweight guard',error)
+   if(!document.hidden)refresh(true)
   }
- }
- window.addEventListener('pagehide',e=>{
-  if(e.persisted)return
-  closed=true
-  release()
- })
- /** Evaluate visibility at draw time, including a paused camera or late arrival. */
- return (camera,height,t,angle)=>{
-  if(!allowed||closed)return false
-  const distance=station.distanceTo(camera.position)
-  const pixels=1.84*height/(2*Math.max(.1,distance)*Math.tan(camera.fov*Math.PI/360))
-  near=pixels>(near?46:64)
-  const wanted=layer.visible&&state.era==='castle'&&near
-  if(wanted&&!loading&&!document.hidden){
-   if(!capable)capable=window.performanceStats().fps>=40
-   if(capable)load()
-  }
-  const visible=!!group&&wanted
-  if(visible!==shown){
-   shown=group.visible=visible
-   state.guard=visible?'full':'lite'
+  function show(value){
+   if(!group||group.visible===value)return
+   group.visible=value
+   state[id]=value?'full':'lite'
    live.invalidate()
    refresh()
   }
-  if(visible){
-   face.rotation.y=cowl.rotation.y=glance(t,angle)
-   mantle.scale.y=1+breath(t)*2
-   face.position.y=cowl.position.y=1.51+breath(t)
+  function update(position,scale){
+   const pixels=ratio*scale/Math.max(.1,position.distanceTo(eye))
+   near=pixels>(near?46:64)
+   bounds.center.copy(position)
+   bounds.center.y+=.93*scale
+   bounds.radius=1.16*scale
+   // Keep the guard's existing policy. Avoid fetching people behind the visitor.
+   const wanted=enabled&&near&&(id==='guard'||frustum.intersectsSphere(bounds))
+   if(wanted&&!requested&&!document.hidden){
+    if(!capable)capable=window.performanceStats().fps>=40
+    if(capable)load()
+   }
+   show(wanted)
+   return wanted&&group?rig:null
   }
-  return visible
+  return {
+   show,update,
+   place(root){
+    const pose=update(root.position,root.scale.x)
+    if(pose){
+     group.position.copy(root.position)
+     group.quaternion.copy(root.quaternion)
+     group.scale.copy(root.scale)
+    }
+    return pose
+   },
+   release(){
+    if(!group)return
+    unregister()
+    scene.remove(group)
+    dispose(group)
+    group=rig=null
+   }
+  }
+ }
+ const guard=actor('guard',window.RESIDENTS.watchman,fitGuard)
+ const others=Object.fromEntries(['walker','carrier','shepherd'].map(id=>[id,actor(id,window.RESIDENTS[id],fitResident)]))
+ const all=[guard,...Object.values(others)]
+ window.addEventListener('pagehide',e=>{
+  if(e.persisted)return
+  closed=true
+  for(const item of all)item.release()
+ })
+ return {
+  begin(camera,height,t,angle){
+   enabled=allowed&&!closed&&layer.visible&&state.era==='castle'
+   if(!enabled){
+    for(const item of all)item.show(false)
+    return false
+   }
+   camera.updateMatrixWorld()
+   frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+   eye=camera.position
+   ratio=1.84*height/(2*Math.tan(camera.fov*Math.PI/360))
+   const pose=guard.update(station,1)
+   if(pose)pose(t,angle)
+   return !!pose
+  },
+  resident:(id,root)=>enabled?others[id].place(root):null
  }
 }

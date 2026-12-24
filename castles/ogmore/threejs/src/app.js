@@ -7,7 +7,7 @@ import {createTour} from './tour.js'
 import {dressYard} from './yard.js'
 import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
-import {watchman} from './watchman.js'
+import {detailedHousehold} from './watchman.js'
 import {household} from './household.js'
 import {tide} from './tide.js'
 import {flight} from './flight.js'
@@ -33,6 +33,13 @@ const $=q=>document.querySelector(q)
 const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1),days,studies)
 const bridgeView=views.length
 views.push(['Drawbridge',[-5.27,-22.55,11.92],[-7.95,-11.4,10.18],49])
+// Append these viewpoints to keep the tour and existing deep links stable.
+const firstResident=views.length
+views.push(
+ ['Ward walker',[8.36,5.68,10.28],[4.12,5.94,9.58],61,'walker'],
+ ['Basket delivery',[4.72,19.96,9.54],[3.62,17.14,9.09],47,'carrier'],
+ ['Shepherd and flock',[-26.4,-22.54,9.64],[-22.84,-20.38,9.02],58,'shepherd']
+)
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
 // The checked offline model keeps its original data-URL loader. Online,
@@ -115,11 +122,15 @@ async function start(){
  const modern=footbridge(scene)
  const live=liveRenderer(renderer,scene,camera,sun,water,pass)
  const status=meter(renderer,live)
- const guard=watchman(scene,live,activity.layer,()=>{renderer.shadowMap.needsUpdate=true;request()})
+ const people=detailedHousehold(scene,live,activity.layer,loaded=>{
+  renderer.shadowMap.needsUpdate=true
+  if(loaded&&session?.active)render()
+  else request()
+ })
  let sceneTime=0
  function actors(){
-  const detailed=guard(camera,renderer.domElement.height,sceneTime,positionOnArc)
-  if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed)
+  const detailed=people.begin(camera,renderer.domElement.height,sceneTime,positionOnArc)
+  if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident)
  }
  const render=()=>{actors();live.reset();renderer.info.reset();pass()}
  let movingView=false
@@ -289,7 +300,7 @@ async function start(){
   $('#sideBridge').hidden=current!==bridgeView
  }
  const viewpoint=$('#viewpoint')
- for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
+ for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Household',firstResident,views.length],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
   const group=document.createElement('optgroup')
   group.label=name
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
@@ -341,6 +352,7 @@ async function start(){
  days.forEach((v,i)=>preview['#'+v[4]]=36+i)
  studies.forEach((v,i)=>preview['#'+v[4]]=42+i)
  preview['#drawbridge']=bridgeView
+ for(let i=firstResident;i<views.length;i++)preview['#'+views[i][4]]=i
  const initialBridge=new URLSearchParams(location.search).get('bridge')
  setBridge(initialBridge?initialBridge==='raised':location.hash==='#drawbridge',false)
  tour.start(preview[location.hash])
