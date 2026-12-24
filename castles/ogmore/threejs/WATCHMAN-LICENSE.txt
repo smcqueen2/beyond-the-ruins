@@ -1,4 +1,4 @@
-Watchman face adapted from Microsoft Rocketbox Male_Adult_01 via ch-bas/rocketbox-threejs. Original meshes and poses for the clothing and body. No third-party motion clips included.
+Faces adapted from Microsoft Rocketbox Male_Adult_01 (watchman), Male_Adult_02 (ward walker), Female_Adult_03 (basket carrier) and Male_Adult_04 (shepherd) via ch-bas/rocketbox-threejs. Original meshes and poses for the clothing and body. No third-party motion clips included.
 https://github.com/microsoft/Microsoft-Rocketbox
 https://github.com/ch-bas/rocketbox-threejs
 MIT License
