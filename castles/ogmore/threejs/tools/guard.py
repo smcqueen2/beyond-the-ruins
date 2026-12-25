@@ -60,8 +60,8 @@ for sign in [-1, 1]:
     rings([(1.033,.029,.041,sign*.248,.025),(1.093,.075,.077,sign*.248,.025),
            (1.132,.065,.074,sign*.244,.018)],mail,.004,20)
     limb(shoulder,elbow,.092,.071,mail,24)
+    mark('Arm'+side)
     if sign<0:
-        mark('ArmL')
         # A rounded elbow overlaps both sleeves through flexion.
         rings([(1.04,.025,.031,-.248,.025),(1.062,.054,.056,-.248,.025),
                (1.10,.071,.073,-.248,.025),(1.137,.051,.054,-.248,.025),
@@ -86,7 +86,7 @@ for sign in [-1, 1]:
                    (.793,.011,.012,u,.122),(.801,.01,.011,u,.12)],skin,0,10)
     limb((.30,1.242,.278),(.35,1.26,.298),.021,.014,skin) if sign==1 else limb(
         (-.201,.822,.115),(-.196,.78,.173),.019,.013,skin)
-    mark('ForearmL' if sign<0 else 'ArmR')
+    mark('Forearm'+side)
 
 rings([(.491,.26,.209,0,0),(.54,.262,.208,0,0),(.589,.246,.19,0,0)],mail,.01,48)
 # Split both skirts over the underlying mail. Roll the facing into the
@@ -136,6 +136,17 @@ for side,key in [(-1,'LeftStep'),(1,'RightStep')]:
         shape.data[i].co.x+=side*fall*(.033*front+.009*sin(a))
         shape.data[i].co.y-=fall*.056*front
         shape.data[i].co.z+=fall*(.065*front+.009*sin(4*a))
+# Signed travelling folds with a pinned waistband.
+for side,key in [(-1,'LeftFold'),(1,'RightFold')]:
+    shape=body.shape_key_add(name=key,from_mix=False)
+    for i,s,t,a in panels:
+        if s!=side:
+            continue
+        ripple=sin(5*a+4*t)+.38*cos(9*a-3*t)
+        f=(1-t)**1.7
+        shape.data[i].co.x+=side*f*.019*ripple*sin(a)
+        shape.data[i].co.y-=f*(.016*ripple*cos(a)+.022*sin(a))
+        shape.data[i].co.z+=f*.018*sin(4*a+3*t)
 arm=bpy.data.armatures.new('Guard pose')
 rig=bpy.data.objects.new('Rig',arm)
 bpy.context.scene.collection.objects.link(rig)

@@ -5,6 +5,7 @@ import {expression} from './expression.mjs'
 import {spearhead,bow,arrows,sidearm} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
+import {drape} from './drape.mjs'
 import {flock} from './flock.js'
 
 // Check the approach, hold, then look back across the bridge.
@@ -76,7 +77,7 @@ function fitGuard(root,route){
  if(!face||!cowl||!mantle||!body?.skeleton)throw Error('Incomplete guard')
  const joint=name=>body.skeleton.getBoneByName(name)
  const belt=joint('Belt'),hem=joint('Hem')
- const sleeve=joint('ForearmL')
+ const sleeve=joint('ForearmL'),grip=joint('ForearmR')
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
  const point=route.bow?bow():spearhead()
  const quiver=route.bow?arrows():null
@@ -112,14 +113,19 @@ function fitGuard(root,route){
   bone.quaternion.setFromUnitVectors(down,d.subVectors(b,a).normalize())
   bone.position.set(-x,-h,0).applyQuaternion(bone.quaternion).add(a)
  }
+ let cloth={left:0,right:0,drag:0,hang:0}
  return {
+  drape(t,path){cloth=drape(t,path,route===sentry?.54:1)},
   body(lift,lean,turn,dip,seat,t,twist,nod,carry,sway,tilt,raise,roll=0,bank=0,yawHip=0){
+   const keys=body.morphTargetDictionary
+   body.morphTargetInfluences[keys.LeftFold]=cloth.left
+   body.morphTargetInfluences[keys.RightFold]=cloth.right
    animate(t,0,turn,raise)
    belt.position.y=hem.position.y=lift
    belt.rotation.set(0,yawHip*.6,bank*.56)
    belt.position.set(.99*Math.sin(bank*.56)+sway,lift,0)
-   hem.position.x=sway*.5
-   hem.rotation.y=-.5*twist
+   hem.position.x=sway*.5+cloth.drag
+   hem.rotation.y=-.5*twist+.44*cloth.hang
    hem.scale.z=1
    mantle.position.y=1.04+lift
    mantle.position.x=sway
@@ -137,14 +143,14 @@ function fitGuard(root,route){
    point.position.set(.319,1.218+carry+reach*Math.cos(tilt),.313+reach*Math.sin(tilt))
    if(sword){
     sword.position.set(-.231+sway,.941+lift,-.129)
-    sword.rotation.set(.49-.42*twist,.14,-.19)
+    sword.rotation.set(.49-.42*twist+cloth.hang,.14,-.19)
    }
    if(quiver){
     quiver.position.x=sway
     quiver.position.y=lift
-    quiver.rotation.y=-.28*twist
+    quiver.rotation.y=-.28*twist+.37*cloth.hang
    }
-   legs[1][3].position.y=carry
+   grip.position.y=legs[1][3].position.y=carry
   },
   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,waving){
    const [thigh,calf,boot,arm]=legs[s>0?1:0],x=.108*s

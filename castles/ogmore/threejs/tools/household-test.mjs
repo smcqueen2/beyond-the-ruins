@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict'
+import {drape} from '../src/drape.mjs'
+const brake=t=>drape(t,d=>({angle:0,spin:d>t?1:0,stride:0}),0)
+assert.ok(brake(.1).hang>.02)
+assert.equal(brake(.7).hang,0)
+assert.deepEqual(brake(.1),brake(.1))
 import motion from '../src/household-motion.json' with {type:'json'}
 for(const [name,curve] of Object.entries(motion.gait)){
  assert.equal(curve[0],curve.at(-1),name+' seam')

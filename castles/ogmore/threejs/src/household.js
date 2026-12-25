@@ -196,6 +196,20 @@ export function household(scene,posts=ramparts){
     if(!rig)part(round,0x7b807d,.319,height(.983),depth(.983),.075,.236,.054,tilt)
    }
   }
+  // Reconstruct each excitation from the actual past path, including the
+  // turn and stop. No wind or pivot lag depends on the last frame drawn.
+  rig?.drape?.(clock,delay=>{
+   const u=(t+2*leg-delay)%(2*leg),returning=u>=leg,p=u%leg
+   const wave=id==='guard'&&!returning
+   const duration=wave?2.32:.75*rest
+   const q=T.MathUtils.clamp((p-seconds-(wave?1.75:.24))/duration,0,1)
+   const dir=route?.outward?route.outward*(returning?-1:1):1
+   const angle=Math.atan2(dx,-dn)+Math.PI*(+returning+dir*smooth(q))
+   const f=distanceFraction(p,seconds),cycle=f*steps
+   const beat=cycle<.25?4*cycle:cycle>steps-.25?2*steps+1-4*(steps-cycle):2*cycle+.5
+   const stride=smooth(length*Math.min(f,1-f)/.29)*Math.sin(Math.PI*beat)
+   return {angle,spin:dir*6*Math.PI*q*(1-q)/duration,stride}
+  })
   const lean=.025+.039*weight+gait('lean')
   nod+=.61*gait('neck')
   if(rig)rig.body(lift,lean,turn,0,0,t,twist,nod,carry,sway,tilt,raise,roll,bank,yawHip)
@@ -248,6 +262,7 @@ export function household(scene,posts=ramparts){
   // The recorded trunk leads the hips, reduced to clear the wider basket.
   const lean=.17+.94*T.MathUtils.lerp(dip,incline,.36),lift=-.444*dip,seat=-.11*dip
   const turn=.14*Math.sin(Math.PI*t/7)*(1-dip)
+  rig?.drape?.(t,()=>({angle:delivery.a,spin:0,stride:0}))
   if(rig)rig.body(lift,lean,turn,dip,seat,t,0,.07+.19*dip)
   for(const s of [-1,1]){
    const hip=v(s*.097,.84+lift,seat),ankle=v(s*.123,.08,0)

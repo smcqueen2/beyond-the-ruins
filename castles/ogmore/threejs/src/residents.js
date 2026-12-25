@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {drape} from './drape.mjs'
 import {expression} from './expression.mjs'
 import {provisions} from './equipment.js'
 
@@ -32,7 +33,9 @@ export function fitResident(group,id){
   bone.quaternion.setFromUnitVectors(down,delta.normalize())
   bone.position.set(-x,-y*bone.scale.y,0).applyQuaternion(bone.quaternion).add(a)
  }
+ let cloth={left:0,right:0,drag:0,hang:0}
  return {
+  drape(t,path){cloth=drape(t,path,basket?.3:1)},
   basket,
   body(lift,lean,turn,dip=0,seat=0,t=0,twist=0,nod=0,carry=0,sway=0,tilt=0,raise=0,roll=0,bank=0,yawHip=0){
    animate(t,dip,turn)
@@ -47,9 +50,9 @@ export function fitResident(group,id){
    belt.position.set(sway+Math.sin(bank*.54),lift,seat)
    // Gather the hem over the knees while bending to put the basket down.
    skirt.position.set(sway,lift,seat)
-   hem.position.set(.55*sway,lift+.42*dip,.15*dip)
+   hem.position.set(.55*sway+cloth.drag,lift+.42*dip,.15*dip+.013*(cloth.left+cloth.right))
    hem.scale.set(1+.36*dip,1-.39*dip,1+.21*dip)
-   hem.rotation.y=-.46*twist
+   hem.rotation.y=-.46*twist+.63*cloth.hang
    torso.rotation.set(lean,twist,roll+.49*sway)
    torso.position.copy(waist).applyQuaternion(torso.quaternion)
    torso.position.x+=sway
