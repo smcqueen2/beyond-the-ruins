@@ -53,6 +53,22 @@ def apron():
         if col and row:
             n = start+i
             F.append([n-w-1,n-1,n,n-w])
+    return range(start,len(V))
+
+
+def fold_apron(body,panel):
+    """Two corrective shapes for compression and release. Pin the upper seam."""
+    body.shape_key_add(name='Basis')
+    gather=body.shape_key_add(name='Gather',from_mix=False)
+    settle=body.shape_key_add(name='Settle',from_mix=False)
+    for i in panel:
+        x,y,z=body.data.vertices[i].co
+        t=max(0,min(1,(.965-z)/.59))
+        ridge=sin(t*19+4*x+1.2*cos(18*x))
+        gather.data[i].co.y-=t*(.011+.013*ridge)
+        gather.data[i].co.z+=t*t*(.061+.019*sin(21*x)+.009*ridge)
+        settle.data[i].co.y-=t*t*(.013+.009*cos(24*x))
+        settle.data[i].co.x+=t*t*.013*sin(7*t+12*x)
 
 
 def kerchief():
@@ -104,7 +120,7 @@ def gown(coat,trim):
            (.53,.282,.233,0,0),(.665,.268,.211,0,0),(.77,.235,.183,0,0),
            (.885,.197,.151,0,0),(.972,.168,.126,0,0,.38),
            (1.018,.168,.126,0,0,.26)],coat,.02,52)
-    apron()
+    return apron()
 
 
 def grip(x, sign, skin):

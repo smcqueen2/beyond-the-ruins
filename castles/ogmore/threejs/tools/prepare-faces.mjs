@@ -8,7 +8,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:512,height:512,close(){}})
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-const roster={head:'male',walker:'Male_Adult_02',carrier:'Female_Adult_03',shepherd:'Male_Adult_04'}
+const roster={head:'male',walker:'Male_Adult_02',carrier:'Female_Adult_03',shepherd:'Male_Adult_05'}
 const expressions={
  Blink:['EyeBlinkLeft','EyeBlinkRight'],
  Down:['EyeLookDownLeft','EyeLookDownRight'],

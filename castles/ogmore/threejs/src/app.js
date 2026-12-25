@@ -37,7 +37,7 @@ views.push(['Drawbridge',[-5.27,-22.55,11.92],[-7.95,-11.4,10.18],49])
 const firstResident=views.length
 views.push(
  ['Ward walker',[8.36,5.68,10.28],[4.12,5.94,9.58],61,'walker'],
- ['Basket delivery',[4.72,19.96,9.54],[3.62,17.14,9.09],47,'carrier'],
+ ['Basket delivery',[-.18,14.87,9.48],[-1.24,17.76,8.95],47,'carrier'],
  ['Shepherd and flock',[-26.4,-22.54,9.64],[-22.84,-20.38,9.02],58,'shepherd'],
  ['Bridge watchman',[-14.62,-17.98,10.49],[-11.94,-15.51,10.30],48,'watchman']
 )

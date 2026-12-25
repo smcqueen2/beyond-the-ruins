@@ -4,7 +4,7 @@ import sys
 import bpy
 
 sys.path.insert(0, os.path.dirname(__file__))
-from drapery import sleeve, kerchief, gown, grip, hood as cowl, cape
+from drapery import sleeve, kerchief, gown, grip, hood as cowl, cape, fold_apron
 from tailoring import V, rings, limb, obj, head
 from finery import shade_layers, fastener, girdle, pipe
 
@@ -54,7 +54,7 @@ def resident(name, coat, hood, trim, skin, dy, dz):
 
     # More ease at the hem than the waist. The apron follows the knees on descent.
     if carrier:
-        gown(coat,trim)
+        panel=gown(coat,trim)
     else:
         y = .55 if name == 'walker' else .51
         rings([(y,.292,.261,0,0),(y+.028,.289,.254,0,0)],trim,.018,48)
@@ -106,6 +106,8 @@ def resident(name, coat, hood, trim, skin, dy, dz):
         cowl(hood,name)
     bind('Head')
     body = obj('Garment')
+    if carrier:
+        fold_apron(body,panel)
     # Independent bones in actor space. Each is driven by the same world-space
     # targets as the small figure, including terrain contact and the basket.
     arm = bpy.data.armatures.new('Pose')
@@ -147,4 +149,4 @@ def resident(name, coat, hood, trim, skin, dy, dz):
 
 resident('walker','884633','435563','c59762','b7805e',0,0)
 resident('carrier','405f55','c9bc9c','a07643','bf8662',.079,.081)
-resident('shepherd','916c3f','484c40','b49762','a87151',-.033,0)
+resident('shepherd','916c3f','484c40','b49762','bf8662',.002,.008)

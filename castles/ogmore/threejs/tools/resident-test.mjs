@@ -31,7 +31,7 @@ try{
  assert.ok(requests.includes('watchman')&&requests.every(id=>['watchman','shepherd'].includes(id)))
  const cameras={
   walker:[[4.57,4.51,9.99],[3.8,2.2,9.63]],
-  carrier:[[4.45,19.39,9.43],[3.62,17.14,9.15]],
+  carrier:[[-.18,14.87,9.48],[-1.24,17.76,8.95]],
   shepherd:[[-23.64,-17.25,9.34],[-23.15,-19.8,9.03]]
  }
  const take=id=>page.evaluate(([name,c])=>{

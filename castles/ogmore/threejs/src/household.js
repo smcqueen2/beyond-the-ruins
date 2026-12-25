@@ -2,6 +2,10 @@ import * as T from 'three'
 import {station,heading,butt,breath,glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
+import {axis,plan} from './model.js'
+
+// Beside the market pottery, on the open side of the counter.
+export const delivery=axis(plan.hall)[0].sub(-6.7,-8.75,.51)
 
 // Sample the compact CMU curves by scene time or travelled distance. No
 // independent animation clock, including while a model download is pending.
@@ -177,7 +181,7 @@ export function household(scene){
   if(!rig)figure(coat,hood,lift,.035,turn)
  }
  function provision(resident,t){
-  place(3.62,17.14,2.93,.97)
+  place(delivery.x,delivery.y,delivery.a,.97)
   const rig=resident?.('carrier',root)
   const phase=t%14,stroke=phase<8?motion.down:motion.up
   const progress=phase<8?(phase-2)/2.3:1-(phase-8)/2.1
@@ -191,6 +195,8 @@ export function household(scene){
   if(rig)rig.body(lift,lean,turn,dip,seat,t,0,.07+.19*dip)
   for(const s of [-1,1]){
    const hip=v(s*.097,.84+lift,seat),ankle=v(s*.123,.08,0)
+   const contact=ankle.clone().applyMatrix4(root.matrix)
+   ankle.y+=(surfaceHeight(contact.x,-contact.z)-root.position.y)/.97
    const knee=hinge(hip,ankle,.40,.368,v(s*.24,0,1))
    const shoulder=v(s*.184,1.015+lift+.35*Math.cos(lean),seat+.35*Math.sin(lean))
    const hand=v(s*.208,base+.32,reach)
@@ -202,7 +208,7 @@ export function household(scene){
    }
    limb(0x554434,knee,ankle,.152)
    limb(0x554434,knee,hip,.189)
-   part(round,leather,s*.123,.064,.04,.146,.128,.282)
+   part(round,leather,s*.123,ankle.y-.016,.04,.146,.128,.282)
    limb(0x596454,shoulder,elbow,.17)
    limb(0x596454,elbow,hand,.13)
    part(round,skin,s*.208,base+.321,reach,.107,.133,.104)

@@ -36,6 +36,13 @@ export function fitResident(group,id){
   basket,
   body(lift,lean,turn,dip=0,seat=0,t=0,twist=0,nod=0){
    animate(t,dip,turn)
+   if(basket&&body.morphTargetDictionary?.Gather!==undefined){
+    const keys=body.morphTargetDictionary
+    body.morphTargetInfluences[keys.Gather]=dip
+    const phase=t%14
+    body.morphTargetInfluences[keys.Settle]=Math.sin(Math.PI*dip)**2*.6+
+     .36*Math.exp(-(((phase-10.2)/.46)**2))
+   }
    belt.position.set(0,lift,seat)
    // Gather the hem over the knees while bending to put the basket down.
    skirt.position.set(0,lift,seat)

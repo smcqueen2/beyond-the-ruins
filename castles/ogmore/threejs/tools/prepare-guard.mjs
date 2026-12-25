@@ -8,7 +8,7 @@ import fs from 'node:fs'
 const roster=[
  ['walker','Male_Adult_02','1bca345fc1197b2a1447ef8f277acf7eab015e8454605d7e1cf591e429227112'],
  ['carrier','Female_Adult_03','e62431df8ac7112819cbc21a47e1b2bfc550b779adae26715ac35ee5f7ff2034'],
- ['shepherd','Male_Adult_04','c72120a146114550aa5fe6fe601465c94e1da01cb23eb2c212ffedd46f59773f']
+ ['shepherd','Male_Adult_05','eff0654ea5cd7bdc45eb3fa0ebbae12c15b55660e6e4d6c66bd71b826505ea22']
 ]
 const guard=['head','male','3573078d5b3dbb76eb9f3ea17f702324b0df018bacf182680bde04884ea1c183']
 const residents=process.argv.includes('--residents')
