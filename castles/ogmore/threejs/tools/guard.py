@@ -6,6 +6,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(__file__))
 from drapery import hood as cowl, cape
+from finery import mail, girdle, helm, shade_layers
 from tailoring import V, F, vertex, rings, limb, obj, head
 from math import cos, sin, pi
 
@@ -44,14 +45,15 @@ for sign in [-1, 1]:
     shoulder = (sign*.177,1.397,0)
     elbow = (sign*.248,1.102,.025)
     wrist = (.308,1.20,.258) if sign==1 else (-.232,.869,.10)
-    rings([(1.32,.086,.085,sign*.191,0),(1.398,.093,.094,sign*.184,0),
-           (1.453,.04,.06,sign*.172,0)],russet,.006,20)
+    rings([(1.32,.08,.081,sign*.191,0),(1.381,.084,.088,sign*.182,0),
+           (1.421,.05,.06,sign*.173,0)],mail,.004,20)
     rings([(1.033,.029,.041,sign*.248,.025),(1.093,.075,.077,sign*.248,.025),
-           (1.132,.065,.074,sign*.244,.018)],russet,.004,20)
-    limb(shoulder,elbow,.092,.071,russet)
-    limb(elbow,wrist,.074,.049,russet)
+           (1.132,.065,.074,sign*.244,.018)],mail,.004,20)
+    limb(shoulder,elbow,.092,.071,mail,24)
+    limb(elbow,wrist,.074,.049,mail,24)
     tip = Vector(wrist)+(Vector(wrist)-Vector(elbow)).normalized()*.085
-    limb(Vector(wrist).lerp(Vector(elbow),.14),wrist,.055,.054,hem)
+    limb(Vector(wrist).lerp(Vector(elbow),.18),wrist,.056,.049,boot)
+    limb(Vector(wrist).lerp(Vector(elbow),.165),Vector(wrist).lerp(Vector(elbow),.14),.057,.056,hem)
     if sign==1:
         limb(wrist,(.288,1.222,.304),.037,.026,skin)
     else:
@@ -66,11 +68,13 @@ for sign in [-1, 1]:
     limb((.30,1.242,.278),(.35,1.26,.298),.021,.014,skin) if sign==1 else limb(
         (-.201,.822,.115),(-.196,.78,.173),.019,.013,skin)
 
-rings([(.538,.268,.208,0,0),(.571,.264,.205,0,0)],hem,.019,48)
+rings([(.491,.26,.209,0,0),(.54,.262,.208,0,0),(.589,.246,.19,0,0)],mail,.01,48)
+rings([(.538,.276,.217,0,0),(.571,.27,.209,0,0)],hem,.019,48)
 rings([(.562,.267,.21,0,0),(.66,.25,.192,0,0),(.82,.214,.168,0,0),
        (.931,.198,.149,0,0),(.995,.17,.129,0,0,.35),(1.04,.173,.124,0,0,.3),
        (1.074,.198,.151,0,0),(1.12,.19,.145,0,0)],russet,.019,48)
 rings([(.98,.185,.141,0,0),(1.031,.181,.14,0,0)],belt,.002)
+girdle(.184,.142,1.005)
 for y in (.988,1.022):
     limb((-.033,y,.146),(.033,y,.146),.006,.006,brass)
 for x in (-.031,.031):
@@ -79,16 +83,20 @@ limb((-.064,.993,.143),(-.107,.736,.176),.018,.016,boot)
 rings([(.807,.056,.035,-.17,.13),(.869,.084,.055,-.17,.13),
        (.936,.072,.04,-.17,.13),(.995,.039,.019,-.15,.112)],boot,.008)
 obj('Watchman')
-rings([(1.04,.169,.126,0,0),(1.084,.2,.152,0,0),(1.18,.195,.146,0,0),
-       (1.32,.225,.147,0,0),(1.39,.244,.132,0,0),(1.451,.153,.119,0,0)],russet,.009,48)
-cape(hood,'guard')
+rings([(1.015,.169,.126,0,0),(1.054,.19,.148,0,0),(1.074,.204,.156,0,0),
+       (1.091,.193,.147,0,0),(1.12,.2,.15,0,0),(1.18,.195,.146,0,0),
+       (1.32,.225,.147,0,0,.64),(1.39,.244,.132,0,0,.49),
+       (1.451,.153,.119,0,0)],russet,.018,48)
+cape(mail,'guard')
 obj('Mantle',1.04)
-cowl(hood,'guard')
+cowl(mail,'guard')
+helm()
 obj('Cowl',1.51)
 
 # Only the face and neck from the bound Microsoft head. Omit the modern
 # body, hair cards, animations and concealed back of the scalp.
 head('head')
+shade_layers()
 bpy.ops.export_scene.gltf(filepath=os.path.abspath('assets/watchman.glb'),export_format='GLB',export_attributes=True,
                           export_morph_normal=False,export_try_sparse_sk=True,
                           export_vertex_color='ACTIVE',export_all_vertex_colors=True,

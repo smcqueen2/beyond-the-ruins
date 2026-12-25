@@ -51,12 +51,35 @@ function dress(mesh){
  m.roughness=.94
  m.metalness=0
  if(!mesh.geometry.hasAttribute('_surface'))return
- m.customProgramCacheKey=()=>'household-cloth-1'
+ m.customProgramCacheKey=()=>'household-cloth-2'
  m.onBeforeCompile=shader=>{
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
    .replace('#include <begin_vertex>',`#include <begin_vertex>
     tailoring=vec4(position,_surface);`)
-  shader.fragmentShader='varying vec4 tailoring;\n'+shader.fragmentShader
+  shader.fragmentShader=`
+   varying vec4 tailoring;
+   float fleck(vec2 p){
+    vec3 h=fract(p.xyx*vec3(.1031,.1073,.1099));
+    h+=dot(h,h.yzx+33.33);
+    return fract((h.x+h.y)*h.z);
+   }
+   float fibre(vec2 st){
+    vec2 p=floor(st),u=fract(st);
+    u=u*u*(3.-2.*u);
+    return mix(mix(fleck(p),fleck(p+vec2(1,0)),u.x),
+               mix(fleck(p+vec2(0,1)),fleck(p+1.),u.x),u.y)-.5;
+   }
+   // Overlapping rows of alternating tilted links. Fade to average steel
+   // as the rings shrink rather than letting subpixel highlights sparkle.
+   float links(vec2 st,float row,float aa){
+    vec2 q=vec2(fract(st.x+row*.5)-.5,st.y-row);
+    float tilt=mod(row,2.)-.5;
+    q.x+=q.y*tilt*.27;
+    float d=length(q*vec2(1.,.61));
+    float ring=1.-smoothstep(.045,.07+aa,abs(d-.37));
+    return ring*(.76+.47*q.y+.58*q.x*(2.*tilt));
+   }
+   `+shader.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     float kind=tailoring.w;
     float weaveRate=kind<0.5?158.0:235.0;
@@ -64,13 +87,36 @@ function dress(mesh){
     vec2 fade=1.0-smoothstep(vec2(.14),vec2(.52),fwidth(thread));
     vec2 grain=sin(6.2831853*thread)*fade;
     float yarn=dot(grain,vec2(.048,.061));
-    float variation=sin(77.*tailoring.y+4.*sin(23.*tailoring.x+19.*tailoring.z));
-    if(kind<1.5) diffuseColor.rgb*=1.+yarn+.033*variation;
-    if(kind>1.5 && kind<2.5) diffuseColor.rgb*=1.+.055*variation;`)
+    vec2 uvCloth=thread/weaveRate;
+    vec2 frequency=fwidth(uvCloth);
+    float grainFade=1.-smoothstep(.002,.008,max(frequency.x,frequency.y));
+    float dye=fibre(uvCloth*21.)+.52*fibre(uvCloth*57.);
+    float fuzz=fibre(uvCloth*332.)*grainFade;
+    float glint=0.;
+    if(kind<1.5){
+     diffuseColor.rgb*=1.+yarn+.23*dye+.32*fuzz;
+    }else if(kind<2.5){
+     diffuseColor.rgb*=1.+.31*dye+.21*fuzz;
+    }else if(kind>4.5 && kind<5.5){
+     vec2 st=uvCloth*vec2(97.,163.);
+     st.y+=.32*sin(30.*uvCloth.x+2.*sin(18.*uvCloth.y))+.14*dye;
+     float row=floor(st.y);
+     float aa=max(frequency.x*97.,frequency.y*163.);
+     float weight=1.-smoothstep(.28,.84,aa);
+     glint=(max(links(st,row,aa*.16),links(st,row+1.,aa*.16))-.43)*weight;
+     diffuseColor.rgb*=max(.23,.93+glint*1.34+.26*dye);
+    }else if(kind>5.5){
+     diffuseColor.rgb*=1.+.34*dye+.18*fuzz;
+    }`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=kind<.5?.94:kind<1.5?.82:kind<2.5?.57:kind<3.5?.32:.76;`)
+    roughnessFactor=kind<.5?.88:kind<1.5?.76:kind<2.5?.54:kind<3.5?.33:kind<4.5?.76:kind<5.5?.51-.3*glint:.36;
+    roughnessFactor=clamp(roughnessFactor+.12*dye,.23,1.);`)
    .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-    metalnessFactor=kind>2.5 && kind<3.5?.78:0.;`)
+    metalnessFactor=kind>4.5?.58:kind>2.5 && kind<3.5?.78:0.;`)
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    if(kind>4.5){
+     normal=normalize(normal+vec3(.15*glint+.045*dye,.26*glint+.05*fuzz,0.));
+    }`)
  }
 }
 

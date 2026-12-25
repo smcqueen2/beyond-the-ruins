@@ -11,7 +11,8 @@ surface = []
 material_id = {key:kind for kind,keys in enumerate([
     (), ('dfcfb2','e6d8bc','d9caad','dcc7a1','ae885b'),
     ('412c22','654637','39261c','533526'), ('b99058','ad854f'),
-    ('b7805e','bf8662','a87151','b37b58')
+    ('b7805e','bf8662','a87151','b37b58'),
+    ('646667',), ('83898b','b6b6a9','484b4c')
 ]) for key in keys}
 
 
@@ -28,10 +29,13 @@ def rings(rows, color, pleat=0, count=32, gap=0):
         start = len(V)
         for k in range(count):
             a = pi/2+gap+(2*pi-2*gap)*k/(count-1 if gap else count)
-            fold = .55*sin(9*a+y)+.22*sin(16*a-y*2)+.23*sin(5*a+y)
+            # Offset the gathering from one seam to the next. Crease
+            # valleys are narrower than the exposed ridges.
+            phase=9*a+1.2*y+.53*sin(3*a+4*y)+.25*sin(5*a-6*y)
+            fold=.56*sin(phase)+.2*cos(2*phase)+.28*sin(5*a+y)+.17*sin(15*a-4*y)
             r = pleat*(strength or [1])[0]
             vertex((x+(w+r*fold)*cos(a), y+r*.28*sin(6*a), z+(d+r*fold)*sin(a)),
-                   color, .92+r*5*fold+.046*sin(7*a+3*j))
+                   color, .93+r*9*fold+.048*sin(7*a+3*j))
             if j and (k<count-1 or not gap):
                 u, v = start+k, start+(k+1) % count
                 F.append([u-count, u, v, v-count])

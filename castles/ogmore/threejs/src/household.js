@@ -101,11 +101,11 @@ export function household(scene){
    part(round,0x594638,s*.13,.436,s*.05,.144,.825,.145)
    part(round,leather,s*.13,.065,.06+s*.05,.144,.13,.29)
    const elbow=v(s*.25,1.10,.018),hand=s>0?v(.319,1.218,.313):v(-.23,.803,.128)
-   limb(0x85442b,v(s*.178,1.40,0),elbow,.17)
-   limb(0x85442b,elbow,hand,.129)
+   limb(0x616362,v(s*.178,1.40,0),elbow,.17)
+   limb(0x616362,elbow,hand,.129)
    part(round,skin,...hand.toArray(),.118,.14,.114)
   }
-  figure(0x85442b,0x535542,breath(t),0,glance(t,angle))
+  figure(0x85442b,0x676965,breath(t),0,glance(t,angle))
  }
  // Walk a measured number of half-metre steps, then pause and turn in place.
  // During stance the foot moves backwards in local space at walking speed.
@@ -203,7 +203,7 @@ export function household(scene){
  }
  function update(t,angle=0,detail=false,resident){
   round.count=cloth.count=0
-  trip(resident,'walker',t,3.8,2.2,.68,7.61,9.8,2.9,0x854534,0x5a3327,1)
+  trip(resident,'walker',t,3.8,2.2,.68,7.61,9.8,2.9,0x854534,0x435563,1)
   provision(resident,t)
   trip(resident,'shepherd',t+5,-21.4,-22.7,-2.85,4.64,8.7,3.8,0x906a3b,0x4e4a3c,1.02)
   sheep(-25,-17,.6,t,1)

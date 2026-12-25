@@ -40,14 +40,15 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
   assert.equal(surface.count,position.count)
   for(let i=0;i<position.count;i++){
    const kind=surface.getX(i)
-   assert.ok(Number.isInteger(kind)&&kind>=0&&kind<=4)
+   assert.ok(Number.isInteger(kind)&&kind>=0&&kind<=6)
    kinds.add(kind)
    if(skinWeight?.getY(i)>.001)blends++
   }
  })
  assert.equal(garments,actor==='watchman'?3:1)
  for(const kind of [0,2,3,4])assert.ok(kinds.has(kind))
- assert.equal(kinds.has(1),actor==='carrier')
+ assert.equal(kinds.has(1),actor==='carrier'||actor==='walker')
+ assert.equal(kinds.has(5)&&kinds.has(6),actor==='watchman')
  if(actor!=='watchman')assert.ok(blends>100)
  console.log(actor,bytes.length,'bytes',garments,'garment draws',blends,'blended vertices')
 }

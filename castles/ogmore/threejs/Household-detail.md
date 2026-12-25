@@ -52,3 +52,20 @@ The browser receives no full avatar rig. Rebuild with Node 24 and run
 All four people and their actions are illustrative. The authoring tools,
 costume choices and animation were developed with AI assistance. No code
 or models from SkillBay are included.
+
+## Clothing and equipment
+
+The watchman wears a mail coif and sleeves, an open iron hat and a belted
+russet outer garment. These are speculative choices for a guard on duty.
+The [Met essay on European armour to 1300](https://www.metmuseum.org/essays/fashion-in-european-armor-1000-1300)
+and [Jean d'Alluye's effigy](https://resources.metmuseum.org/resources/metpublications/pdf/A_Crusaders_Sword_The_Metropolitan_Museum_Journal_v_26_1991.pdf)
+provide comparative evidence for the period. Neither records the Ogmore garrison.
+The quiet household figures keep their civilian dress. The walker has a
+turned wool cap and linen lining, the shepherd a heavier hood and uneven
+mantle, and the carrier a gathered neck cloth over a laced gown.
+
+The authoring script in tools/finery.py casts 22 short rays per garment
+vertex and darkens occluded layers in the dye channel. This is a static
+approximation in the bind pose. Moving figures also receive scene shadows.
+The mail pattern is filtered in the shader and transitions to steel at
+distance. The brim, band, fasteners, cords and belt fittings are geometry.

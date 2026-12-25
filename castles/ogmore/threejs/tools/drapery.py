@@ -75,7 +75,7 @@ def kerchief():
             gathered = (.003+.018*fall)*ripple
             x = (rx+gathered)*sin(a)+.012*fall*sin(2*a+.9)
             z = (rz+gathered)*cos(a)+.012-.024*fall
-            height = y+fall**2*(.062*cos(a)+.015*sin(3*a)+.018*sin(a))
+            height = y+fall**2*(.027*cos(a)+.015*sin(3*a)+.032*sin(a))
             if j>=8:
                 z += (y-1.76)*.41
             if j<8 and k in (1,width-2):
@@ -124,6 +124,14 @@ def hood(dye, role):
     # Tailor the opening below the chin, in front of the ears and over the
     # brow. Sweep the crown back into a short trailing point.
     extra = .018 if role=='shepherd' else 0
+    if role=='walker':
+        # A close linen lining under a turned-back wool cap.
+        dye='dcc7a1'
+        rings([(1.724,.116,.16,0,0),(1.766,.122,.158,0,0),
+               (1.823,.109,.142,-.003,-.014),(1.854,.076,.099,-.019,-.046),
+               (1.87,.021,.044,-.037,-.092)],'683721',.006,40)
+        rings([(1.719,.116,.159,0,0),(1.728,.126,.165,0,0),
+               (1.761,.131,.168,0,0),(1.772,.121,.161,0,0)],'885233',.004,40)
     length = {'guard':.064,'shepherd':.115,'walker':.088}[role]
     w = 41
     rows = [(1.477,.136,.151,0),(1.521,.135,.158,.14),
@@ -132,6 +140,13 @@ def hood(dye, role):
             (1.751,.111,.16,.56),(1.773,.105,.154,.22),
             (1.779,.105,.153,0),(1.81,.087,.117,0),
             (1.838,.061,.082,0),(1.848,.032,.055,0),(1.84,.006,.015,0)]
+    if role=='walker':
+        rows = [(1.5,.098,.095,.82),(1.546,.092,.112,.76),
+                (1.57,.09,.13,.7),(1.61,.095,.136,.78),
+                (1.665,.108,.135,.86),(1.706,.106,.137,.79),
+                (1.747,.108,.138,.68),(1.76,.108,.14,.62)]
+    if role=='guard':
+        rows=rows[:8]
     for j,(y,rx,rz,gap) in enumerate(rows):
         for k in range(w):
             t = k/(w-1)
@@ -142,6 +157,9 @@ def hood(dye, role):
             x = (rx+extra*(1-trail)+r)*sin(a)
             z = (rz+r)*cos(a)-length*trail**2
             v = y+.004*wrinkle-.025*trail**2
+            if role=='walker':
+                v+=.042*max(0,cos(a))*(1-j/7)**2
+                z-=.018*(1-j/7)
             if j<8 and k in [1,w-2]:
                 z += .007
             vertex((x,v,z),dye,(1.14 if j<8 and k in [0,w-1] else .92)+.13*wrinkle)
@@ -160,9 +178,13 @@ def cape(dye,role):
             fold = (.024-.017*t)*f
             shoulder = (1-t**2)
             x = (.129+.169*shoulder+fold)*sin(a)
+            if role=='guard':
+                x+=.015*shoulder*sin(a)
             z = (.133+.056*shoulder+fold)*cos(a)
-            y = 1.51-(1-t)*(.142+drop*abs(cos(a))**2.4)+.009*f
-            vertex((x,y,z),dye,(1.14 if j==1 else .91)+.16*f)
+            bias=.054*sin(a+.32) if role=='shepherd' else .012*sin(2*a)
+            y = 1.51-(1-t)*(.142+drop*abs(cos(a))**2.4+bias)+.009*f
+            border='aa8856' if j==0 and role!='guard' else dye
+            vertex((x,y,z),border,(1.14 if j==1 else .91)+.21*f)
             n = len(V)-1
             if j:
                 m = n+1 if k<count-1 else n+1-count
