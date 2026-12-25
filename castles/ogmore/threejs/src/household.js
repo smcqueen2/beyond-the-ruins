@@ -285,6 +285,11 @@ export function household(scene,posts=ramparts){
    limb(0x646667,elbow,hand,.13)
    part(round,skin,hand.x,hand.y,hand.z,.11,.129,.11)
    if(tip)limb(0xb8b8ae,hand,tip,.057)
+   else{
+    const {boss,normal}=side
+    part(round,0x485863,boss.x,boss.y,boss.z,.368,.368,.112,
+     -Math.atan2(normal.y,normal.z),0,Math.asin(normal.x))
+   }
   }
  }
  function provision(resident,t){

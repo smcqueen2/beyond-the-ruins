@@ -70,3 +70,41 @@ The first visit within 13 metres builds the geometry locally. The flock
 returns to the small household batches beyond 17 metres or outside the
 camera frustum. No additional download is required. The animals graze
 in place. Their motion is illustrative, without a roaming simulation.
+
+## Sword practice and the garrison
+
+Open `?residents=full#drill` and select **Play scene motion**. The initial
+guard, extended cuts, low recovery around 5.4 seconds and return step are
+part of one 8.5-second cycle. The ward is a practice setting. No battle
+or specific event at Ogmore is implied. The fittings and the gold design
+on blue wool are original interpretations.
+
+The seven releases can be reviewed independently from the main branch.
+
+1. The walker, shepherd and patrols use nine more channels from CMU 02_01.
+   Stride distance determines the motion phase. The planted shoe still
+   anchors the leg while the hips, shoulders and neck counter-rotate.
+2. Damped springs sample the preceding two thirds of a second of the path.
+   The surcoat panels, hems, scabbard and quiver respond to wind and turns.
+   These are limited deformations, without fabric collision simulation.
+3. Close actors receive eye reflections and a soft occlusion patch under
+   each boot and the basket. Terrain and deck heights control the patches.
+4. A sixth soldier uses the same streamed file. The extra movement tracks
+   come from [CMU 02_09](https://github.com/una-dinosauria/cmu-mocap/blob/master/data/002/02_09.bvh).
+   Put that file in `work` and run `node tools/prepare-drill.mjs` to rebuild
+   the compact keys. The importer checks the input hash and fixes foot
+   anchors. The wrist angle, blade direction and final return are authored.
+5. The great helm, knee guards and blade are built locally when this soldier
+   loads. The eye slits open through the helmet to the face behind it.
+6. The new wrist and elbow also keep the spear and bow attached through
+   shoulder roll. Re-export `tools/guard.py` for changes to mail or cuffs.
+7. The buckler follows a guided version of the captured free hand. An arm
+   solve maintains both segment lengths and leaves clearance for the blade.
+
+Run `node tools/household-test.mjs` and `node tools/outfit-test.mjs` before
+building. The drill checks include 511 samples at 60 Hz, with speed bounds,
+blade length, shield clearance, stance, terrain and the return pose.
+Check `#watchman`, `#archer` and `#carrier` for grip, cloth and contact
+changes. The lightweight mode retains the movement with simplified kit.
+The drill is solo choreography. Paired blade contact and an opponent
+reacting to a hit remain outside this sequence.

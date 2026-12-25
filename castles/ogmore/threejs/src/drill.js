@@ -66,5 +66,24 @@ export function exercise(time,root,hinge){
   side.hand=V(.011,.018,.055).applyQuaternion(side.rotation).add(side.wrist)
   side.tip=side.hand.clone().addScaledVector(blade,.855)
  }
+ // The take has no buckler. Guide the recorded off-hand higher and
+ // outward to accommodate one, then solve the arm at its bind lengths.
+ const [off,weapon]=sides
+ const guard=V(-.34,1.408+lift,.431+lean*.35)
+ off.hand.lerp(guard,.72)
+ const blade=new T.Line3(weapon.hand,weapon.tip)
+ const nearest=V(),delta=V()
+ for(let i=0;i<4;i++){
+  blade.closestPointToPoint(off.hand,true,nearest)
+  delta.subVectors(off.hand,nearest)
+  if(delta.length()<.278)off.hand.copy(nearest).add(delta.setLength(.278))
+  delta.subVectors(off.hand,off.shoulder).clampLength(.21,.616)
+  off.hand.copy(off.shoulder).add(delta)
+ }
+ off.elbow=hinge(off.shoulder,off.hand,Math.hypot(.071,.295,.025),Math.hypot(.018,.316,.098),V(-.42,-1,-.18))
+ off.upper.subVectors(off.elbow,off.shoulder).normalize()
+ off.forearm.subVectors(off.hand,off.elbow).normalize()
+ off.normal=V(-.55,.13,1).lerp(off.forearm,.41).normalize()
+ off.boss=off.hand.clone().addScaledVector(off.normal,.082)
  return {lift,lean,turn,twist,roll,sides}
 }

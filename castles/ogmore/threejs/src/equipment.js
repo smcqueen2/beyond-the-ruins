@@ -1,5 +1,36 @@
 import * as T from 'three'
 
+// Centre grip, rolled iron rim and a fluted boss on a painted buckler.
+// The handle is at the origin, along the local Y axis.
+export function buckler(){
+ const {strip,mesh}=builder()
+ const ring=(rows,colour,kind,segments=48)=>strip(segments,rows.length-1,colour,kind,(a,v,i,j)=>{
+  const [r,z]=rows[j]
+  return [r*sin(a),r*cos(a),z,.93+.06*cos(9*a)]
+ })
+ ring([[.063,.047],[.18,.04],[.18,.055],[.064,.062],[.063,.047]],0x324e61,2)
+ ring([[.171,.04],[.182,.039],[.185,.046],[.182,.058],[.171,.057]],0x7d7a70,6)
+ ring([[.148,.058],[.154,.058]],0xc59943,3)
+ ring([[.074,.062],[.081,.064],[.084,.06]],0xbc9452,3)
+ strip(48,10,0x959792,6,(a,v)=>{
+  const r=(.073+.003*cos(8*a))*Math.cos(Math.PI*v*.5)
+  return [r*sin(a),r*cos(a),.06+.073*Math.sin(Math.PI*v*.5)]
+ })
+ for(let i=0;i<12;i++){
+  const b=i*tau/12
+  strip(8,4,0xc1a471,3,(a,v)=>{
+   const r=.0055*sin(v*Math.PI)
+   return [.162*sin(b)+r*sin(a),.162*cos(b)+r*cos(a),.056+.005*cos(v*Math.PI)]
+  })
+  strip(6,2,0xb69554,3,(a,v)=>{
+   const r=.085+v*.056
+   return [r*sin(b)+.006*sin(a),r*cos(b)+.006*cos(a),.061-.003*v]
+  })
+ }
+ strip(12,10,0x412c22,2,(a,v)=>[.015*sin(a),.19*v-.095,.015*cos(a)+.048*(2*v-1)**4])
+ return mesh('Buckler')
+}
+
 const tau=2*Math.PI
 const {sin,cos}=Math
 // Build only when the associated close model loads. Index all parts of a

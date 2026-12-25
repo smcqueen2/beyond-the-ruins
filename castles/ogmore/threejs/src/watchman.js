@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
 import {practice} from './drill.js'
-import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop} from './equipment.js'
+import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,buckler} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
 import {drape} from './drape.mjs'
@@ -117,12 +117,14 @@ function fitGuard(root,route){
  const sleeve=joint('ForearmL'),grip=joint('ForearmR')
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
  const fist=joint('HandR'),training=route===practice
+ const shield=training?buckler():null
+ const faceOut=new T.Vector3(0,0,1)
  const armour=training?[kneeCop(),kneeCop()]:null
  if(training){
   const helm=greatHelm()
   cowl.geometry=helm.geometry
   cowl.material=helm.material
-  root.add(...armour)
+  root.add(...armour,shield)
  }
  const point=training?trainingSword():route.bow?bow():spearhead()
  const quiver=route.bow?arrows():null
@@ -213,6 +215,10 @@ function fitGuard(root,route){
    const panel=body.morphTargetDictionary[s<0?'LeftStep':'RightStep']
    body.morphTargetInfluences[panel]=T.MathUtils.smoothstep(knee.z,.115,.315)
    if(training){
+    if(s<0){
+     shield.position.copy(hand)
+     shield.quaternion.setFromUnitVectors(faceOut,waving.normal)
+    }
     const plate=armour[s>0?1:0]
     plate.position.copy(knee)
     plate.quaternion.copy(calf.quaternion)

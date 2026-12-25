@@ -22,7 +22,7 @@ const source=buildSync({stdin:{contents:`
  export {signal,armPose} from './src/gestures.js'
  export {flock} from './src/flock.js'
  export {sentry,ramparts} from './src/patrols.js'
- export {provisions,spearhead,greatHelm,trainingSword,kneeCop} from './src/equipment.js'
+ export {provisions,spearhead,greatHelm,trainingSword,kneeCop,buckler} from './src/equipment.js'
  export {axis,plan} from './src/model.js'
  export {surfaceHeight} from './src/land.js'
 `,resolveDir:process.cwd()},platform:'node',bundle:true,packages:'external',write:false})
@@ -289,11 +289,12 @@ for(let i=0;i<2100;i++){
 guardPose(0)
 assert.equal(distances.size,4)
 assert.ok([...distances.values()].every(d=>d>2))
-assert.deepEqual(watchScene.children.map(o=>o.count),[202,58])
+assert.deepEqual(watchScene.children.map(o=>o.count),[203,58])
 console.log('Wall patrols and partial swaps passed',Object.fromEntries(distances))
 
 // Include the authored recovery between the last and first captured keys.
 const drillStance=new Map()
+let shieldCentre,prevShield,minGap=Infinity,shieldSpeed=0
 let firstTip,prevTip,peakSpeed=0,lowest=Infinity,reach=0
 for(let i=0;i<=510;i++){
  guardPose(i/60,0,(id,root)=>id!=='drill'?null:{
@@ -310,8 +311,17 @@ for(let i=0;i<=510;i++){
    }else drillStance.delete(s)
    for(const [a,b,d] of [[hip,knee,.4],[ankle,knee,.375],[shoulder,elbow,Math.hypot(.071,.295,.025)]])
     assert.ok(Math.abs(a.distanceTo(b)-d)<1e-6)
-   if(s<0)return
+   if(s<0){
+    assert.ok(Math.abs(elbow.distanceTo(hand)-Math.hypot(.018,.316,.098))<1e-6)
+    shieldCentre=world(action.boss)
+    if(prevShield)shieldSpeed=Math.max(shieldSpeed,shieldCentre.distanceTo(prevShield)*60)
+    prevShield=shieldCentre
+    return
+   }
    const tip=world(action.tip)
+   const edge=new T.Line3(world(hand),tip)
+   const closest=edge.closestPointToPoint(shieldCentre,true,new T.Vector3())
+   minGap=Math.min(minGap,shieldCentre.distanceTo(closest))
    assert.ok(Math.abs(tip.distanceTo(world(hand))-.855)<1e-6)
    firstTip??=tip
    if(prevTip)peakSpeed=Math.max(peakSpeed,prevTip.distanceTo(tip)*60)
@@ -320,12 +330,13 @@ for(let i=0;i<=510;i++){
   }
  })
 }
-for(const make of [mod.exports.greatHelm,mod.exports.trainingSword,mod.exports.kneeCop]){
+for(const make of [mod.exports.greatHelm,mod.exports.trainingSword,mod.exports.kneeCop,mod.exports.buckler]){
  const g=make().geometry
  for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite))
  assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
 }
-console.log({peakSpeed,lowest,reach})
+console.log({peakSpeed,lowest,reach,minGap,shieldSpeed})
+assert.ok(minGap>.222&&shieldSpeed<6)
 assert.ok(prevTip.distanceTo(firstTip)<1e-5&&lowest<-.16&&reach>1&&peakSpeed<16)
 
 const {signal,armPose}=mod.exports
