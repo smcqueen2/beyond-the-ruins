@@ -2,6 +2,16 @@ import * as T from 'three'
 import {station,heading,butt,breath,glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 
+// Intersect the two spheres of possible joint positions. Project the bend
+// direction onto that circle to keep the elbow or knee on the intended side.
+function hinge(start,end,a,b,pole){
+ const axis=end.clone().sub(start),d=axis.length()
+ axis.divideScalar(d)
+ const along=(d*d+a*a-b*b)/(2*d)
+ pole.addScaledVector(axis,-pole.dot(axis)).setLength(Math.sqrt(Math.max(0,a*a-along*along)))
+ return pole.addScaledVector(axis,along).add(start)
+}
+
 // Each shape uses a single instanced draw for the entire household. The
 // figures share the scene's sun, shadows, water reflections and pause clock.
 export function household(scene){
@@ -129,32 +139,35 @@ export function household(scene){
   place(3.62,17.14,2.93,.97)
   const rig=resident?.('carrier',root)
   const phase=t%14,dip=smooth((phase-2)/2.3)-smooth((phase-8)/2.1)
-  const floor=v(0,0,.457).applyMatrix4(root.matrix)
-  const base=T.MathUtils.lerp(.579,(surfaceHeight(floor.x,-floor.z)-root.position.y)/.97,dip)
-  const lean=.074+.73*dip,lift=-.34*dip
-  const turn=.19*Math.sin(.73*t)
-  if(rig)rig.body(lift,lean,turn,dip)
+  const reach=.393+.139*dip
+  const floor=v(0,0,reach).applyMatrix4(root.matrix)
+  const base=T.MathUtils.lerp(.63,(surfaceHeight(floor.x,-floor.z)-root.position.y)/.97,dip)
+  const lean=.17+.94*dip,lift=-.444*dip,seat=-.11*dip
+  const turn=.14*Math.sin(Math.PI*t/7)*(1-dip)
+  if(rig)rig.body(lift,lean,turn,dip,seat)
   for(const s of [-1,1]){
-   const knee=v(s*.147,.451-.12*dip,.06+.086*dip)
-   const elbow=v(s*.272,1.086+lift,.242+.14*dip)
-   const shoulder=v(s*.18,1.015+lift+.35*Math.cos(lean),.35*Math.sin(lean))
-   const hand=v(s*.208,base+.32,.457)
+   const hip=v(s*.097,.84+lift,seat),ankle=v(s*.123,.08,0)
+   const knee=hinge(hip,ankle,.40,.368,v(s*.24,0,1))
+   const shoulder=v(s*.184,1.015+lift+.35*Math.cos(lean),seat+.35*Math.sin(lean))
+   const hand=v(s*.208,base+.32,reach)
+   // Measured Female_Adult_03 segments plus 58 mm from wrist to rim.
+   const elbow=hinge(shoulder,hand,.252676,.240157+.058,v(s*.64,-.45,-1))
    if(rig){
-    rig.side(s,v(s*.097,.84+lift,0),knee,v(s*.123,.08,0),shoulder,elbow,hand)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand)
     continue
    }
-   limb(0x554434,knee,v(s*.123,.08,0),.152)
-   limb(0x554434,knee,v(s*.097,.84+lift,0),.189)
+   limb(0x554434,knee,ankle,.152)
+   limb(0x554434,knee,hip,.189)
    part(round,leather,s*.123,.064,.04,.146,.128,.282)
    limb(0x596454,shoulder,elbow,.17)
    limb(0x596454,elbow,hand,.13)
-   part(round,skin,s*.208,base+.321,.457,.107,.133,.104)
+   part(round,skin,s*.208,base+.321,reach,.107,.133,.104)
   }
   if(!rig)figure(0x596454,0xb5a182,lift,lean,turn)
-  part(cloth,0x8f5e35,0,base+.155,.457,.45,.31,.405,Math.PI)
-  for(let i=0;i<6;i++)part(cloth,i%2?0xb7874d:0x976233,0,base+.042+i*.053,.457,.37+i*.024,.037,.348+i*.022,Math.PI)
-  part(round,0x503420,0,base+.31,.457,.387,.033,.355)
-  for(let i=0;i<3;i++)part(round,0xc58341,(i-1)*.095,base+.328,.446+.038*Math.cos(i*3),.103,.095,.114)
+  part(cloth,0x8f5e35,0,base+.155,reach,.45,.31,.405,Math.PI)
+  for(let i=0;i<6;i++)part(cloth,i%2?0xb7874d:0x976233,0,base+.042+i*.053,reach,.37+i*.024,.037,.348+i*.022,Math.PI)
+  part(round,0x503420,0,base+.31,reach,.387,.033,.355)
+  for(let i=0;i<3;i++)part(round,0xc58341,(i-1)*.095,base+.328,reach-.011+.038*Math.cos(i*3),.103,.095,.114)
  }
 
  function sheep(x,n,angle,t,scale){

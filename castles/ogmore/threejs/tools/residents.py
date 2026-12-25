@@ -112,7 +112,7 @@ def resident(name, coat, hood, trim, skin, dy, dz):
         group = body.vertex_groups.new(name=key)
         group.add(ids,1.0,'REPLACE')
     for i in joints['Skirt']:
-        depth = min(1, max(0, (.925-body.data.vertices[i].co.z)/.345))
+        depth = min(1, max(0, (.925-body.data.vertices[i].co.z)/(.21 if carrier else .345)))
         body.vertex_groups['Hem'].add([i],depth,'REPLACE')
         body.vertex_groups['Skirt'].add([i],1-depth,'REPLACE')
     body.parent = rig

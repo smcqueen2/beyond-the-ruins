@@ -113,3 +113,25 @@ for(const t of [0,2,3,5,9,11,13,18,23]){
  }
 }
 console.log('Resident swaps, hand targets, ground clearance, props and sheep passed')
+
+for(let i=0;i<840;i++){
+ const t=i/60
+ pose(t)
+ const basket=centre(cloth,8)
+ let checks=0
+ pose(t,0,false,(id,root)=>id!=='carrier'?null:{
+  body(){},
+  side(s,hip,knee,ankle,shoulder,elbow,hand){
+   for(const [a,b,length] of [[shoulder,elbow,.252676],[elbow,hand,.298157],
+      [hip,knee,.40],[knee,ankle,.368]]){
+    assert.ok(Math.abs(a.distanceTo(b)-length)<1e-6,'Unreachable joint at '+t)
+   }
+   const grip=hand.clone().applyMatrix4(root.matrix)
+   assert.ok(Math.abs(grip.y-basket.y-.165*.97)<.001)
+   assert.ok(Math.abs(Math.hypot(grip.x-basket.x,grip.z-basket.z)-.208*.97)<.001)
+   checks++
+  }
+ })
+ assert.equal(checks,2)
+}
+console.log('840 carrier poses, both grips and all limb lengths passed')

@@ -28,15 +28,16 @@ export function fitResident(group){
   bone.position.set(-x,-y*bone.scale.y,0).applyQuaternion(bone.quaternion).add(a)
  }
  return {
-  body(lift,lean,turn,dip=0){
-   belt.position.y=lift
+  body(lift,lean,turn,dip=0,seat=0){
+   belt.position.set(0,lift,seat)
    // Gather the hem over the knees while bending to put the basket down.
-   skirt.position.y=lift
-   hem.position.set(0,lift+.145*dip,.018*dip)
-   hem.scale.set(1+.21*dip,1,1+.066*dip)
+   skirt.position.set(0,lift,seat)
+   hem.position.set(0,lift+.185*dip,.15*dip)
+   hem.scale.set(1+.39*dip,1,1+.24*dip)
    torso.rotation.x=lean
    torso.position.copy(waist).applyQuaternion(torso.quaternion)
    torso.position.y+=1.015+lift
+   torso.position.z+=seat
    face.position.copy(neck).negate().applyQuaternion(torso.quaternion).add(torso.position)
    face.rotation.set(lean*.56,turn,0)
    head.quaternion.copy(face.quaternion)

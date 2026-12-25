@@ -1,0 +1,30 @@
+# Ogmore household · phased release
+
+The working date is c. 1280. Individuals, colours, gestures and tasks are illustrative.
+The comparison with [working figures in the Morgan Picture Bible](https://www.themorgan.org/collection/crusader-bible/34)
+informs the silhouettes. This Paris manuscript is not evidence for a particular resident of Ogmore.
+The [SkillBay production notes](https://skillbay.dev/skills/medieval-knight-pov-battle)
+suggest offline draping, solved contacts and distance-dependent detail. All implementation
+here is independent, with AI assistance for geometry, motion, shading and tests.
+The original face credits remain in WATCHMAN-LICENSE.txt.
+
+## Release sequence
+
+1. **Basket reach.** Give the carrier a repeatable squat with planted feet, a basket
+   that comes closer to the waist, fixed arm lengths and elbows solved from the two grips.
+   Check all 840 samples of the 14-second cycle, including ground contact and both levels of detail.
+2. **Carrier clothing.** Shape soft linen around the face, gather a longer wool gown
+   and apron, and blend the sleeve across the elbow. Simulate folds during authoring.
+   Inspect the carry, bend, ground and lift poses from several angles.
+3. **Household tailoring and materials.** Extend cloth construction to the walker,
+   shepherd and guard. Distinguish woven surfaces, hide and fittings in the light.
+   Retain existing model loading, shared shadows and lightweight fallback.
+4. **Movement and checks.** Fit reusable movement to the household, including the
+   walking figures and handling of props. Assess capture sources for licensing and fit.
+   Test the actual viewer for pause, model failures, tour transitions and timing.
+
+Publish each tested change separately on main via the manual Pages workflow.
+Verify the production bundle and models against the staged files. Inspect the live
+viewer at `?residents=full#carrier`, `#walker`, `#shepherd` and `#tour-entrance`.
+For a regression revert the affected change and its dependent changes in reverse order,
+then deploy main again. Preserve the resident assets together with their matching runtime.
