@@ -87,8 +87,9 @@ cowl(hood,'guard')
 obj('Cowl',1.51)
 
 # Only the face and neck from the bound Microsoft head. Omit the modern
-# body, hair cards, morph streams, animations and concealed back of the scalp.
+# body, hair cards, animations and concealed back of the scalp.
 head('head')
 bpy.ops.export_scene.gltf(filepath=os.path.abspath('assets/watchman.glb'),export_format='GLB',export_attributes=True,
+                          export_morph_normal=False,export_try_sparse_sk=True,
                           export_vertex_color='ACTIVE',export_all_vertex_colors=True,
                           export_active_vertex_color_when_no_material=True,export_animations=False)

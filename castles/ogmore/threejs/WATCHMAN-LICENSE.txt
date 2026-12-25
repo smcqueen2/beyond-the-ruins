@@ -4,7 +4,7 @@ Carnegie Mellon University Graphics Lab Motion Capture Database, recordings 115_
 BVH conversion by Bruce Hahne, via https://github.com/una-dinosauria/cmu-mocap
 Selected movements were reduced to timing, arm swing and foot clearance curves and fitted to the Ogmore characters.
 
-Faces adapted from Microsoft Rocketbox Male_Adult_01 (watchman), Male_Adult_02 (ward walker), Female_Adult_03 (basket carrier) and Male_Adult_04 (shepherd) via ch-bas/rocketbox-threejs. Original meshes for the clothing and body.
+Faces, selected facial movements, colour, normal and roughness maps adapted from Microsoft Rocketbox Male_Adult_01 (watchman), Male_Adult_02 (ward walker), Female_Adult_03 (basket carrier) and Male_Adult_04 (shepherd) via ch-bas/rocketbox-threejs. Original meshes for the clothing and body.
 https://github.com/microsoft/Microsoft-Rocketbox
 https://github.com/ch-bas/rocketbox-threejs
 MIT License

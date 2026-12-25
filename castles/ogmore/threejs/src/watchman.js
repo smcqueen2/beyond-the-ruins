@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
+import {expression} from './expression.mjs'
 import {axis,plan} from './model.js'
 
 // The boot centres share plank 17. The shaft is on plank 16.
@@ -32,8 +33,10 @@ function fitGuard(root){
  if(!face||!cowl||!mantle||!root.getObjectByName('Watchman'))throw Error('Incomplete guard')
  root.position.copy(station)
  root.rotation.y=heading
+ const animate=expression(face,'guard')
  return (t,angle)=>{
   face.rotation.y=cowl.rotation.y=glance(t,angle)
+  animate(t,0,face.rotation.y)
   mantle.scale.y=1+breath(t)*2
   face.position.y=cowl.position.y=1.51+breath(t)
  }
@@ -89,7 +92,7 @@ export function detailedHousehold(scene,live,layer,refresh){
    try{
     root=(await loader.loadAsync(url)).scene
     if(closed){dispose(root);return}
-    rig=fit(root)
+    rig=fit(root,id)
     root.visible=false
     root.traverse(o=>{
      if(!o.isMesh)return

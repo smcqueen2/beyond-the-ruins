@@ -95,6 +95,12 @@ def head(name, dy=0, dz=0):
                 V.append((x,-z-dz,y+dy))
         F.append([mapping[k] for k in tri])
     face=obj('Face',1.51)
+    face.shape_key_add(name='Basis')
+    for label, changes in json.load(open('work/'+name+'-motion.json')).items():
+        key = face.shape_key_add(name=label,from_mix=False)
+        for i,(x,y,z) in changes.items():
+            if int(i) in mapping:
+                key.data[mapping[int(i)]].co += Vector((x,-z,y))
     uv=face.data.uv_layers.new()
     keys=list(mapping)
     for loop in face.data.loops:
@@ -108,4 +114,16 @@ def head(name, dy=0, dz=0):
     shader=tree.nodes.get('Principled BSDF')
     shader.inputs['Roughness'].default_value=.84
     tree.links.new(image.outputs[0],shader.inputs['Base Color'])
+    def detail(suffix):
+        tex = tree.nodes.new('ShaderNodeTexImage')
+        tex.image=bpy.data.images.load(os.path.abspath('work/'+name+'-'+suffix+'.jpg'))
+        tex.image.colorspace_settings.name='Non-Color'
+        return tex.outputs[0]
+    normal = tree.nodes.new('ShaderNodeNormalMap')
+    normal.inputs['Strength'].default_value=.78
+    tree.links.new(detail('normal'),normal.inputs['Color'])
+    tree.links.new(normal.outputs['Normal'],shader.inputs['Normal'])
+    channels = tree.nodes.new('ShaderNodeSeparateColor')
+    tree.links.new(detail('rough'),channels.inputs[0])
+    tree.links.new(channels.outputs[1],shader.inputs['Roughness'])
     face.data.materials.append(material)

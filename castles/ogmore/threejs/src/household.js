@@ -132,7 +132,7 @@ export function household(scene){
    lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-step**2)-.84)
    return {s,ankle,arc:.195*weight*sample(motion.swing,p)}
   })
-  if(rig)rig.body(lift,.035,turn)
+  if(rig)rig.body(lift,.035,turn,0,0,t)
   for(const {s,ankle,arc} of feet){
    const hand=v(s*.239,.796+lift+arc*arc*.86,.045+arc)
    const shoulder=v(s*.192,1.39+lift,.013)
@@ -162,7 +162,7 @@ export function household(scene){
   // The recorded trunk leads the hips, reduced to clear the wider basket.
   const lean=.17+.94*T.MathUtils.lerp(dip,incline,.36),lift=-.444*dip,seat=-.11*dip
   const turn=.14*Math.sin(Math.PI*t/7)*(1-dip)
-  if(rig)rig.body(lift,lean,turn,dip,seat)
+  if(rig)rig.body(lift,lean,turn,dip,seat,t)
   for(const s of [-1,1]){
    const hip=v(s*.097,.84+lift,seat),ankle=v(s*.123,.08,0)
    const knee=hinge(hip,ankle,.40,.368,v(s*.24,0,1))

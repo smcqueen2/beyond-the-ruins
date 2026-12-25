@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {expression} from '../src/expression.mjs'
 
 // Inspect the geometry via the same attribute mapping used in the viewer.
 // Substitute a texture stub in Node where no image decoder is available.
@@ -11,7 +12,27 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  const kinds=new Set()
  let garments=0,blends=0
- assert.ok(scene.getObjectByName('Face').isMesh)
+ const face=scene.getObjectByName('Face')
+ assert.ok(face.isMesh&&face.material.roughnessMap&&face.material.normalMap)
+ const animate=expression(face,actor==='watchman'?'guard':actor)
+ const get=()=>face.morphTargetInfluences.slice()
+ animate(0)
+ const before=get(),peaks=before.slice()
+ assert.equal(before.length,8)
+ for(let i=0;i<840;i++){
+  animate(i/60)
+  get().forEach((x,k)=>{
+   assert.ok(Number.isFinite(x)&&x>=0&&x<=1)
+   peaks[k]=Math.max(peaks[k],x)
+  })
+ }
+ for(const key of ['Blink','Left','Right','Focus','Smile']){
+  const i=face.morphTargetDictionary[key]
+  assert.ok(peaks[i]>(key==='Blink'?.98:.03))
+  assert.ok(face.geometry.morphAttributes.position[i].array.some(v=>Math.abs(v)>.0001))
+ }
+ animate(0)
+ assert.deepEqual(get(),before)
  scene.traverse(o=>{
   if(!o.isMesh||o.name==='Face')return
   garments++

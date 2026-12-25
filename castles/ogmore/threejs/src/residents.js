@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {expression} from './expression.mjs'
 
 const sides=['L','R']
 const bind=(x,y)=>new T.Vector3(-x,-y,0)
@@ -6,7 +7,7 @@ const down=new T.Vector3(0,-1,0)
 const up=new T.Vector3(0,1,0)
 
 /** Pose the fitted wool, hood and Rocketbox head from the lightweight actor's targets. */
-export function fitResident(group){
+export function fitResident(group,id){
  const face=group.getObjectByName('Face'),body=group.getObjectByName('Garment')
  const skeleton=body?.skeleton
  const joint=name=>{
@@ -15,6 +16,7 @@ export function fitResident(group){
   return bone
  }
  if(!face?.isMesh)throw Error('Missing resident face')
+ const animate=expression(face,id)
  // The actor moves inside the original bind sphere when kneeling.
  body.boundingSphere=new T.Sphere(new T.Vector3(0,.94,0),1.23)
  const head=joint('Head'),torso=joint('Torso'),belt=joint('Belt'),skirt=joint('Skirt'),hem=joint('Hem')
@@ -28,7 +30,8 @@ export function fitResident(group){
   bone.position.set(-x,-y*bone.scale.y,0).applyQuaternion(bone.quaternion).add(a)
  }
  return {
-  body(lift,lean,turn,dip=0,seat=0){
+  body(lift,lean,turn,dip=0,seat=0,t=0){
+   animate(t,dip,turn)
    belt.position.set(0,lift,seat)
    // Gather the hem over the knees while bending to put the basket down.
    skirt.position.set(0,lift,seat)
