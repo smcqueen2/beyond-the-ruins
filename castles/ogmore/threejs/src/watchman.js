@@ -39,6 +39,38 @@ function fitGuard(root){
  }
 }
 
+// Keep one draw per garment. The exporter tags the panels before dye shading.
+// Use rest coordinates so the weave moves with the sleeves and loses contrast
+// below pixel size. No UV unwrap, maps or new requests are needed.
+function dress(mesh){
+ const m=mesh.material
+ m.side=T.DoubleSide
+ m.roughness=.94
+ m.metalness=0
+ if(!mesh.geometry.hasAttribute('_surface'))return
+ m.customProgramCacheKey=()=>'household-cloth-1'
+ m.onBeforeCompile=shader=>{
+  shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
+   .replace('#include <begin_vertex>',`#include <begin_vertex>
+    tailoring=vec4(position,_surface);`)
+  shader.fragmentShader='varying vec4 tailoring;\n'+shader.fragmentShader
+   .replace('#include <color_fragment>',`#include <color_fragment>
+    float kind=tailoring.w;
+    float weaveRate=kind<0.5?158.0:235.0;
+    vec2 thread=vec2(tailoring.x+.74*tailoring.z,tailoring.y)*weaveRate;
+    vec2 fade=1.0-smoothstep(vec2(.14),vec2(.52),fwidth(thread));
+    vec2 grain=sin(6.2831853*thread)*fade;
+    float yarn=dot(grain,vec2(.048,.061));
+    float variation=sin(77.*tailoring.y+4.*sin(23.*tailoring.x+19.*tailoring.z));
+    if(kind<1.5) diffuseColor.rgb*=1.+yarn+.033*variation;
+    if(kind>1.5 && kind<2.5) diffuseColor.rgb*=1.+.055*variation;`)
+   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    roughnessFactor=kind<.5?.94:kind<1.5?.82:kind<2.5?.57:kind<3.5?.32:.76;`)
+   .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+    metalnessFactor=kind>2.5 && kind<3.5?.78:0.;`)
+ }
+}
+
 /** Load only nearby medieval actors. One request and one failure boundary per person. */
 export function detailedHousehold(scene,live,layer,refresh){
  const options=new URLSearchParams(location.search)
@@ -62,11 +94,7 @@ export function detailedHousehold(scene,live,layer,refresh){
     root.traverse(o=>{
      if(!o.isMesh)return
      o.castShadow=o.receiveShadow=true
-     if(o.name!=='Face'){
-      o.material.side=T.DoubleSide
-      o.material.roughness=.97
-      o.material.metalness=0
-     }
+     if(o.name!=='Face')dress(o)
     })
     unregister=live.register(root)
     group=root

@@ -39,3 +39,11 @@ collar and sleeves are shaped directly. The skirt weights gather the panel
 during the bend. No per-frame cloth simulation or texture download is needed.
 Use `node tools/household-test.mjs`, `npm run build` and `node ../../../scripts/stage-viewers.mjs`.
 The Pages workflow builds the viewer from source and the checked-in GLBs.
+
+Rebuild the guard with the same Blender options and `tools/guard.py`.
+Each garment exports a per-vertex surface class (wool, linen, hide, brass or
+skin). The material uses rest coordinates for filtered weave and varies
+roughness and metalness without splitting a garment into additional draws.
+Run `node tools/outfit-test.mjs` to check Three.js attribute loading, face
+separation, draw counts and the presence of blended weights. The texture
+stub in that test only applies to Node. Verify real decoding in the browser.

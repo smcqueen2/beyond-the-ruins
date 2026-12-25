@@ -5,6 +5,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(__file__))
+from drapery import hood as cowl, cape
 from tailoring import rings, limb, obj, head
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -56,20 +57,14 @@ rings([(.807,.056,.035,-.17,.13),(.869,.084,.055,-.17,.13),
 obj('Watchman')
 rings([(1.04,.169,.126,0,0),(1.084,.2,.152,0,0),(1.18,.195,.146,0,0),
        (1.32,.225,.147,0,0),(1.39,.244,.132,0,0),(1.451,.153,.119,0,0)],russet,.009,48)
-rings([(1.293,.273,.184,0,-.015),(1.31,.273,.185,0,-.015),
-       (1.397,.254,.169,0,0),(1.455,.19,.153,0,0),(1.52,.136,.132,0,0)],hood,.014,48)
-rings([(1.414,.174,.142,0,0),(1.45,.184,.164,0,0),
-       (1.489,.142,.15,0,0),(1.51,.153,.15,0,0),(1.535,.132,.124,0,0)],hood,.011)
+cape(hood,'guard')
 obj('Mantle',1.04)
-rings([(1.463,.151,.162,0,-.02),(1.54,.135,.17,0,-.017),(1.64,.127,.18,0,0),
-       (1.735,.13,.176,0,.005),(1.803,.108,.14,0,.009)],hood,.008,40,.70)
-rings([(1.766,.134,.162,0,.01),(1.816,.112,.142,0,0),
-       (1.854,.063,.101,0,-.03),(1.864,.013,.055,0,-.062)],hood,.007)
+cowl(hood,'guard')
 obj('Cowl',1.51)
 
 # Only the face and neck from the bound Microsoft head. Omit the modern
 # body, hair cards, morph streams, animations and concealed back of the scalp.
 head('head')
-bpy.ops.export_scene.gltf(filepath=os.path.abspath('assets/watchman.glb'),export_format='GLB',
+bpy.ops.export_scene.gltf(filepath=os.path.abspath('assets/watchman.glb'),export_format='GLB',export_attributes=True,
                           export_vertex_color='ACTIVE',export_all_vertex_colors=True,
                           export_active_vertex_color_when_no_material=True,export_animations=False)

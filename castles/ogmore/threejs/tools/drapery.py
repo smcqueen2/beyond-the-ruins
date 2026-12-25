@@ -118,3 +118,55 @@ def grip(x, sign, skin):
         limb((x+sign*.014,.773,z),(tip,.746,z),.012,.011,skin,9)
         limb((tip,.75,z),(tip-sign*.007,.71+.007*abs(i-1.5),z),.011,.009,skin,9)
     limb((x-sign*.022,.788,.017),(x-sign*.057,.749,.024),.017,.012,skin,10)
+
+
+def hood(dye, role):
+    # Tailor the opening below the chin, in front of the ears and over the
+    # brow. Sweep the crown back into a short trailing point.
+    extra = .018 if role=='shepherd' else 0
+    length = {'guard':.064,'shepherd':.115,'walker':.088}[role]
+    w = 41
+    rows = [(1.477,.136,.151,0),(1.521,.135,.158,.14),
+            (1.558,.119,.156,.48),(1.598,.109,.159,.69),
+            (1.665,.113,.162,.74),(1.711,.111,.161,.68),
+            (1.751,.111,.16,.56),(1.773,.105,.154,.22),
+            (1.779,.105,.153,0),(1.81,.087,.117,0),
+            (1.838,.061,.082,0),(1.848,.032,.055,0),(1.84,.006,.015,0)]
+    for j,(y,rx,rz,gap) in enumerate(rows):
+        for k in range(w):
+            t = k/(w-1)
+            a = gap+(2*pi-2*gap)*t
+            trail = max(0,(j-9)/3)
+            wrinkle = sin(8*a+2*j)*.36+sin(5*a-.36*j)*.64
+            r = (.01 if j<4 else .004)*wrinkle
+            x = (rx+extra*(1-trail)+r)*sin(a)
+            z = (rz+r)*cos(a)-length*trail**2
+            v = y+.004*wrinkle-.025*trail**2
+            if j<8 and k in [1,w-2]:
+                z += .007
+            vertex((x,v,z),dye,(1.14 if j<8 and k in [0,w-1] else .92)+.13*wrinkle)
+            n = len(V)-1
+            if j and k:
+                F.append([n-w-1,n-w,n,n-1])
+
+
+def cape(dye,role):
+    drop = {'guard':.115,'walker':.15,'shepherd':.245}[role]
+    count = 52
+    for j,t in enumerate((0,.045,.13,.38,.65,.83,1)):
+        for k in range(count):
+            a = k*2*pi/count
+            f = sin(10*a+.8*t)*.48+sin(6*a-.52)*.32+sin(17*a)*.20
+            fold = (.024-.017*t)*f
+            shoulder = (1-t**2)
+            x = (.129+.169*shoulder+fold)*sin(a)
+            z = (.133+.056*shoulder+fold)*cos(a)
+            y = 1.51-(1-t)*(.142+drop*abs(cos(a))**2.4)+.009*f
+            vertex((x,y,z),dye,(1.14 if j==1 else .91)+.16*f)
+            n = len(V)-1
+            if j:
+                m = n+1 if k<count-1 else n+1-count
+                F.append([n-count,m-count,m,n])
+    rings([(1.447,.161,.15,0,0),(1.478,.177,.168,0,0),
+           (1.496,.165,.149,0,0),(1.518,.154,.16,0,0),
+           (1.535,.134,.141,0,0)],dye,.01,36)

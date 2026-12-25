@@ -6,10 +6,18 @@ from math import pi, sin, cos
 from mathutils import Vector
 
 V, F, C = [], [], []
+surface = []
+# This channel is independent of the baked dye and its fold shadows.
+material_id = {key:kind for kind,keys in enumerate([
+    (), ('dfcfb2','e6d8bc','d9caad','dcc7a1','ae885b'),
+    ('412c22','654637','39261c','533526'), ('b99058','ad854f'),
+    ('b7805e','bf8662','a87151','b37b58')
+]) for key in keys}
 
 
 def vertex(p, color, tone=1):
     x, y, z = p
+    surface.append(material_id.get(color,0))
     V.append((x, -z, y))
     C.append([tone*(int(color[i:i+2], 16)/255)**2.2 for i in (0, 2, 4)]+[1])
 
@@ -58,6 +66,10 @@ def obj(name, pivot=0):
     bpy.context.scene.collection.objects.link(part)
     part.location.z = pivot
     if C:
+        channel = mesh.attributes.new(name='_surface',type='FLOAT',domain='POINT')
+        for a,kind in zip(channel.data,surface):
+            a.value=kind
+        surface.clear()
         col = mesh.color_attributes.new(name='Dye', type='FLOAT_COLOR', domain='POINT')
         for c, rgb in zip(col.data, C):
             c.color=rgb
