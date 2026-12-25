@@ -26,16 +26,17 @@ export function armPose(){
  const upper=new T.Quaternion(),lower=new T.Quaternion()
  const elbow=new T.Vector3(),hand=new T.Vector3(),base=new T.Vector3()
  const armShift=new T.Vector3(),sleeveShift=new T.Vector3(),bend=new T.Quaternion()
- function solve(arc,lift,sway,raise,clock){
+ function solve(arc,lift,sway,raise,clock,curl=0,twist=0){
   // Rotate the upper arm at the shoulder and then the forearm at the
   // moving elbow. The fingers inherit both transforms.
-  const flex=.105+.075*Math.cos(clock*2.35)
+  const flex=curl+.105+.075*Math.cos(clock*2.35)
   const wave=raise*Math.sin(clock*6.1)
   upper.setFromEuler(rotation.set(-arc*1.47+.055-1.22*raise,0,-.39*raise,'ZXY'))
   lower.copy(upper).multiply(bend.setFromAxisAngle(axis,-flex-1.29*raise+.092*wave))
   base.copy(shoulder)
   base.x+=sway
   base.y+=lift
+  base.z+=.177*Math.sin(twist)
   armShift.copy(shoulder).applyQuaternion(upper).negate().add(base)
   elbow.copy(joint).applyQuaternion(upper).add(armShift)
   sleeveShift.copy(joint).applyQuaternion(lower).negate().add(elbow)

@@ -34,7 +34,7 @@ export function fitResident(group,id){
  }
  return {
   basket,
-  body(lift,lean,turn,dip=0,seat=0,t=0,twist=0,nod=0,carry=0,sway=0){
+  body(lift,lean,turn,dip=0,seat=0,t=0,twist=0,nod=0,carry=0,sway=0,tilt=0,raise=0,roll=0,bank=0,yawHip=0){
    animate(t,dip,turn)
    if(basket&&body.morphTargetDictionary?.Gather!==undefined){
     const keys=body.morphTargetDictionary
@@ -43,19 +43,20 @@ export function fitResident(group,id){
     body.morphTargetInfluences[keys.Settle]=Math.sin(Math.PI*dip)**2*.6+
      .36*Math.exp(-(((phase-10.2)/.46)**2))
    }
-   belt.position.set(sway,lift,seat)
+   belt.rotation.set(0,yawHip*.58,bank*.54)
+   belt.position.set(sway+Math.sin(bank*.54),lift,seat)
    // Gather the hem over the knees while bending to put the basket down.
    skirt.position.set(sway,lift,seat)
    hem.position.set(.55*sway,lift+.42*dip,.15*dip)
    hem.scale.set(1+.36*dip,1-.39*dip,1+.21*dip)
    hem.rotation.y=-.46*twist
-   torso.rotation.set(lean,twist,.49*sway)
+   torso.rotation.set(lean,twist,roll+.49*sway)
    torso.position.copy(waist).applyQuaternion(torso.quaternion)
    torso.position.x+=sway
    torso.position.y+=1.015+lift
    torso.position.z+=seat
    face.position.copy(neck).negate().applyQuaternion(torso.quaternion).add(torso.position)
-   face.rotation.set(lean*.56+nod,turn,0)
+   face.rotation.set(lean*.56+nod,turn,roll*.36)
    head.quaternion.copy(face.quaternion)
    head.position.copy(neck).applyQuaternion(head.quaternion).add(face.position)
   },

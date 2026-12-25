@@ -16,7 +16,13 @@ function take(name,expected){
   player.setTime(frame/120)
   const forward=diff('LeftUpLeg','RightUpLeg').cross(new T.Vector3(0,1,0)).normalize()
   const spine=diff('Neck','Hips')
-  return {height:pelvis.position.y,lean:Math.atan2(spine.dot(forward),spine.y),
+  const shoulders=diff('LeftArm','RightArm'),hips=diff('LeftUpLeg','RightUpLeg')
+  const neck=diff('Head','Neck')
+  const bend=diff('LeftHand','LeftForeArm').angleTo(diff('LeftForeArm','LeftArm'))
+  return {roll:Math.atan2(shoulders.y,shoulders.x),yaw:Math.atan2(shoulders.z,shoulders.x),
+   bank:Math.atan2(hips.y,hips.x),strideYaw:Math.atan2(hips.z,hips.x),
+   neck:Math.atan2(neck.z,neck.y),bend,
+   shift:pelvis.position.x,height:pelvis.position.y,lean:Math.atan2(spine.dot(forward),spine.y),
    swing:diff('LeftHand','RightHand').dot(forward),clearance:diff('LeftFoot','RightFoot').y}
  }
 }
@@ -40,5 +46,15 @@ const swing=stride.map(p=>quantize(p.swing/7))
 const clearance=stride.map(p=>quantize(Math.max(0,p.clearance/2.8)))
 swing[32]=swing[0]
 clearance[32]=clearance[0]
-const data={down,up,swing,clearance}
+// Remove drift between successive heel strikes (especially the root's
+// travel through the capture volume). Leave both halves asymmetric.
+function periodic(key){
+ const drift=stride[32][key]-stride[0][key]
+ const values=stride.map((p,i)=>p[key]-drift*i/32)
+ const mean=values.slice(0,32).reduce((a,b)=>a+b)/32
+ return values.map(x=>quantize(x-mean))
+}
+const gait=Object.fromEntries(['roll','yaw','bank','strideYaw','lean','height','neck','bend','shift']
+ .map(key=>[key,periodic(key)]))
+const data={down,up,swing,clearance,gait}
 writeFileSync('src/household-motion.json',JSON.stringify(data)+'\n')

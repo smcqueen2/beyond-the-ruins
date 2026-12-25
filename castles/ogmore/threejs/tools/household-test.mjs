@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict'
+import motion from '../src/household-motion.json' with {type:'json'}
+for(const [name,curve] of Object.entries(motion.gait)){
+ assert.equal(curve[0],curve.at(-1),name+' seam')
+ assert.ok(Math.max(...curve)>0&&Math.min(...curve)<0,name+' centred')
+}
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {buildSync} from 'esbuild'

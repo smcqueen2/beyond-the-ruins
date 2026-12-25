@@ -113,23 +113,24 @@ function fitGuard(root,route){
   bone.position.set(-x,-h,0).applyQuaternion(bone.quaternion).add(a)
  }
  return {
-  body(lift,lean,turn,dip,seat,t,twist,nod,carry,sway,tilt,raise){
+  body(lift,lean,turn,dip,seat,t,twist,nod,carry,sway,tilt,raise,roll=0,bank=0,yawHip=0){
    animate(t,0,turn,raise)
    belt.position.y=hem.position.y=lift
-   belt.position.x=sway
+   belt.rotation.set(0,yawHip*.6,bank*.56)
+   belt.position.set(.99*Math.sin(bank*.56)+sway,lift,0)
    hem.position.x=sway*.5
    hem.rotation.y=-.5*twist
    hem.scale.z=1
    mantle.position.y=1.04+lift
    mantle.position.x=sway
-   mantle.rotation.z=sway*.5
+   mantle.rotation.z=roll+sway*.5
    mantle.rotation.x=lean-.025
-   mantle.rotation.y=twist*.55
+   mantle.rotation.y=twist
    mantle.scale.y=1+breath(t)*2
-   face.rotation.set(nod,turn,0)
+   face.rotation.set(nod,turn,roll*.36)
    cowl.quaternion.copy(face.quaternion)
    face.position.y=cowl.position.y=1.51+lift+breath(t)
-   face.position.x=cowl.position.x=sway*.76
+   face.position.x=cowl.position.x=sway*.76-.44*roll
    face.position.z=cowl.position.z=(lean-.025)*.47
    const reach=route.bow?0:.902
    point.rotation.x=tilt

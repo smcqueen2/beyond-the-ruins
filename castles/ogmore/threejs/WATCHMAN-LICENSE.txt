@@ -2,7 +2,7 @@ Household motion
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 Carnegie Mellon University Graphics Lab Motion Capture Database, recordings 115_06 and 02_01.
 BVH conversion by Bruce Hahne, via https://github.com/una-dinosauria/cmu-mocap
-Selected movements were reduced to timing, arm swing and foot clearance curves and fitted to the Ogmore characters.
+Selected movements were reduced to timing, root, spine, head, arm and foot clearance curves and fitted to the Ogmore characters.
 
 Faces, selected facial movements, colour, normal and roughness maps adapted from Microsoft Rocketbox Male_Adult_01 (watchman), Male_Adult_02 (ward walker), Female_Adult_03 (basket carrier) and Male_Adult_05 (shepherd) via ch-bas/rocketbox-threejs. Original meshes for the clothing and body.
 https://github.com/microsoft/Microsoft-Rocketbox

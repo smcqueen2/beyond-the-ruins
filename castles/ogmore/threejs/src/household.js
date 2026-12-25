@@ -123,10 +123,16 @@ export function household(scene,posts=ramparts){
   // Half-length first and last steps start and end with the feet together.
   const beat=cycle<.25?4*cycle:cycle>steps-.25?2*steps+1-4*(steps-cycle):2*cycle+.5
   const rhythm=Math.PI*beat
-  let lift=.014*weight*Math.sin(rhythm)**2
+  const gait=key=>weight*sample(motion.gait[key],beat/2%1)
+  // Reflect the capture's left (+X) onto the garment's left (-X).
+  // Hip width is fixed, and the arms and legs solve from the rotated sockets.
+  const bank=-gait('bank'),yawHip=gait('strideYaw')
+  const roll=-gait('roll')
+  const hipAxis=v(.097,0,0).applyEuler(new T.Euler(0,yawHip,bank,'YZX'))
+  let lift=.008*weight+.049*gait('height')
   const lead=Math.sin(Math.PI*pivotTime)
-  const sway=-.032*weight*Math.sin(rhythm)+.014*lead*direction*Math.sin(7*Math.PI*pivotTime)
-  const twist=.114*weight*Math.cos(rhythm-.19)+direction*.135*lead
+  const sway=-.026*weight*Math.sin(rhythm)-.048*gait('shift')+.014*lead*direction*Math.sin(7*Math.PI*pivotTime)
+  const twist=1.45*gait('yaw')-.49*yawHip+direction*.135*lead
   let turn=.15*Math.sin(.61*t)+.46*lead,nod=0
   if(id==='shepherd'&&!back){
    const focus=smooth((f-.31)/.48)*(1-smooth(pivotTime*3))
@@ -164,8 +170,9 @@ export function household(scene,posts=ramparts){
    const ground=armed?0:(surfaceHeight(point.x,-point.z)-root.position.y)/scale
    ankle.y=.083+swing+ground
    // Lower the pelvis on uneven ground before solving either leg.
-   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-ankle.z**2-(ankle.x-s*.097-sway)**2)-.84)
-   return {s,ankle,pivot,pitch,arc:.195*weight*sample(motion.swing,p)}
+   const hip=hipAxis.clone().multiplyScalar(s).add(v(sway,.84,0))
+   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-(ankle.z-hip.z)**2-(ankle.x-hip.x)**2)-hip.y)
+   return {s,hip,ankle,pivot,pitch,arc:.195*weight*sample(motion.swing,p)}
   })
   const carry=Math.max(0,lift+.065*weight+.035*lead)
   const clock=t-(route?.offset||0)
@@ -189,16 +196,20 @@ export function household(scene,posts=ramparts){
     if(!rig)part(round,0x7b807d,.319,height(.983),depth(.983),.075,.236,.054,tilt)
    }
   }
-  if(rig)rig.body(lift,.025+.039*weight,turn,0,0,t,twist,nod,carry,sway,tilt,raise)
-  for(const {s,ankle,pivot,pitch,arc} of feet){
+  const lean=.025+.039*weight+gait('lean')
+  nod+=.61*gait('neck')
+  if(rig)rig.body(lift,lean,turn,0,0,t,twist,nod,carry,sway,tilt,raise,roll,bank,yawHip)
+  for(const {s,hip,ankle,pivot,pitch,arc} of feet){
    const hand=v(s*.239+sway,.796+lift+arc*arc*.86,.045+arc)
    const shoulder=v(s*.192,1.39+lift,.013).applyAxisAngle(unit,twist)
    shoulder.x+=sway
-   const hip=v(s*.097+sway,.84+lift,0)
+   shoulder.y+=s*.192*roll
+   hip.y+=lift
+   hand.y+=s*.192*roll+.033*weight*sample(motion.gait.bend,(beat/2+(s>0?.5:0))%1)
    const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
    if(armed&&s>0)hand.set(.319,1.218+carry,.313)
    if(armed&&s<0){
-    waving.solve(arc,lift,sway,raise,clock)
+    waving.solve(arc,lift-.177*roll,sway,raise,clock,weight*.18+.45*gait('bend'),twist)
     shoulder.copy(waving.base)
     hand.copy(waving.hand)
    }
@@ -223,7 +234,7 @@ export function household(scene,posts=ramparts){
    }else limb(coat,shoulder,hand,.15)
    part(round,skin,hand.x,hand.y,hand.z,.106,.151,.11)
   }
-  if(!rig)figure(coat,hood,lift,.035,turn)
+  if(!rig)figure(coat,hood,lift,lean,turn)
  }
  function provision(resident,t){
   place(delivery.x,delivery.y,delivery.a,.97)
