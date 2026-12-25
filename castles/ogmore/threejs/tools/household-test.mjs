@@ -6,15 +6,14 @@ import * as T from 'three'
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
- export {household} from './src/household.js'
+ export {household,sentry} from './src/household.js'
  export {provisions,spearhead} from './src/equipment.js'
  export {axis,plan} from './src/model.js'
- export {station,heading} from './src/watchman.js'
  export {surfaceHeight} from './src/land.js'
 `,resolveDir:process.cwd()},platform:'node',bundle:true,packages:'external',write:false})
 const mod={}
 new Function('module','require',source.outputFiles[0].text)(mod,createRequire(import.meta.url))
-const {household,station,heading,axis,plan,surfaceHeight}=mod.exports
+const {household,sentry,axis,plan,surfaceHeight}=mod.exports
 const scene=new T.Scene(),pose=household(scene)
 const [bridge,length]=axis(plan.bridge)
 const [round,cloth]=scene.children
@@ -24,29 +23,41 @@ function centre(batch,i){
  return new T.Vector3().setFromMatrixPosition(matrix)
 }
 function along(p){return (p.x-bridge.x)*bridge.c-(p.z+bridge.y)*bridge.s}
-function deck(p){
- const i=Math.round(along(p)*77/length)
- return 9.243+Math.min(0,i*length/77+3)*.113
-}
-const minLeaf=JSON.parse(readFileSync('reports/drawbridge-clearance.json')).minX
-const margin=minLeaf-(along(station)+.53)
-assert.ok(margin>2,'Guard envelope overlaps the lifting deck')
+const maxLeaf=JSON.parse(readFileSync('reports/drawbridge-clearance.json')).maxX
+const gate=axis(plan.gate)[0].sub(0,0,-Math.PI/2)
 pose(0)
 const colors=scene.children.map(m=>m.instanceColor.array.slice())
 const counts=scene.children.map(m=>m.count)
-const shaft=centre(cloth,cloth.count-5)
-assert.ok(Math.abs(shaft.y-1.06-deck(shaft))<.001)
-for(const side of [-1,1]){
- const boot=new T.Vector3(.13*side,0,.05*side).applyAxisAngle(new T.Vector3(0,1,0),heading).add(station)
- assert.ok(Math.abs(boot.y-deck(boot))<.001)
-}
-for(let i=0;i<=140;i++){
- const t=i/10,angle=Math.sin(t)**2
+let margin=Infinity
+const ends=[]
+for(let i=0;i<=972;i++){
+ const t=i/60,angle=Math.sin(t)**2
  pose(t,angle)
+ const shaft=centre(cloth,cloth.count-5)
  const grip=centre(round,round.count-7)
  assert.ok(Math.hypot(grip.x-shaft.x,grip.z-shaft.z)<.002)
+ assert.ok(Math.abs(grip.y-shaft.y-.158)<.001)
+ assert.ok(shaft.y>=sentry.floor+1.059)
  const matrices=scene.children.map(m=>m.instanceMatrix.array.slice())
- pose(t,angle,true)
+ pose(t,angle,(_,root)=>{
+  const p=root.position
+  const across=(p.x-gate.x)*gate.c-(p.z+gate.y)*gate.s
+  const station=-(p.x-gate.x)*gate.s-(p.z+gate.y)*gate.c
+  assert.ok(Math.abs(across)+.55<1.175&&Math.abs(station)+.55<1.75)
+  ends.push(station)
+  margin=Math.min(margin,along(p)-maxLeaf-.55)
+  const base=root.matrix.clone()
+  return {
+   body(lift,lean,turn,dip,seat,time,twist,nod,carry){
+    const tip=new T.Vector3(.319,1.06+carry,.313).applyMatrix4(base)
+    assert.ok(tip.distanceTo(shaft)<.001)
+   },
+   side(s,hip,knee,ankle){
+    assert.ok(ankle.y>=.083&&Math.abs(hip.distanceTo(knee)-.4)<1e-6)
+    assert.ok(Math.abs(ankle.distanceTo(knee)-.375)<1e-6)
+   }
+  }
+ })
  for(const [j,m] of scene.children.entries()){
   assert.ok(m.count<counts[j]&&counts[j]<=m.instanceMatrix.count)
   assert.deepEqual(m.instanceColor.array,colors[j])
@@ -57,13 +68,14 @@ for(let i=0;i<=140;i++){
   assert.ok(Math.abs(basket.y-.155*.97-surfaceHeight(basket.x,-basket.z))<.001)
  }
 }
-console.log({counts,margin,poses:141,contact:'boots, shaft, grip, basket',stableColours:true})
+assert.ok(margin>1&&Math.max(...ends)-Math.min(...ends)>2)
+console.log({counts,margin,poses:973,contact:'paving, shaft, grip, basket',stableColours:true})
 
 // Swapping a resident in the middle of a batch must not move or recolour a
 // later person, the shared props or the flock. Compare all eight combinations.
 const ids=['walker','carrier','shepherd']
 const batchParts=[
- [14,18,4,14,18,17],
+ [14,18,4,14,18,19],
  [4,4,7,4,12,5]
 ]
 const owners=[1,2,0,4,0,0]

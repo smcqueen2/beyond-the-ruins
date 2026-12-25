@@ -1,9 +1,12 @@
 import * as T from 'three'
-import {station,heading,butt,breath,glance} from './watchman.js'
+import {glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
 import {axis,plan} from './model.js'
 
+const gate=axis(plan.gate)[0].sub(0,0,-Math.PI/2)
+export const sentry={frame:gate.sub(.45,1.08),end:gate.sub(.45,-1.08),floor:9.239,
+ id:'guard',seconds:3.6,rest:4.5,offset:3.35,coat:0x85442b,scale:1}
 // Beside the market pottery, on the open side of the counter.
 export const delivery=axis(plan.hall)[0].sub(-6.7,-8.75,.51)
 
@@ -92,28 +95,13 @@ export function household(scene){
   for(const s of [-1,1])part(round,leather,x*1.65+s*.044,neck+.162,z+1.65*(front-z)-s*.044*Math.sin(turn),.024,.014,.014)
   part(round,hood,x*.55,neck+.266,z+.035,.298,.134,.297)
  }
- function watch(t,angle,detail){
-  root.position.copy(station)
-  root.rotation.y=heading
-  root.scale.setScalar(1)
-  root.updateMatrix()
-  // Shared by both levels, with no shift in the other instance colour slots.
-  part(cloth,0x694222,.319,1.06+butt,.313,.041,2.12,.041)
-  if(detail)return
-  part(round,0x7b807d,.319,2.201+butt,.313,.075,.236,.054)
-  for(const s of [-1,1]){
-   part(round,0x594638,s*.13,.436,s*.05,.144,.825,.145)
-   part(round,leather,s*.13,.065,.06+s*.05,.144,.13,.29)
-   const elbow=v(s*.25,1.10,.018),hand=s>0?v(.319,1.218,.313):v(-.23,.803,.128)
-   limb(0x616362,v(s*.178,1.40,0),elbow,.17)
-   limb(0x616362,elbow,hand,.129)
-   part(round,skin,...hand.toArray(),.118,.14,.114)
-  }
-  figure(0x85442b,0x676965,breath(t),0,glance(t,angle))
+ function patrol(route,t,angle,detail){
+  const {id,frame:a,end:b,floor,scale,coat,seconds,rest,offset}=route
+  trip(detail||null,id,t+offset,a.x,a.y,b.x-a.x,b.y-a.y,seconds,rest,coat,0x646667,scale,floor,angle)
  }
  // Walk a measured number of half-metre steps, then pause and turn in place.
  // During stance the foot moves backwards in local space at walking speed.
- function trip(resident,id,t,x,n,dx,dn,seconds,rest,coat,hood,scale){
+ function trip(resident,id,t,x,n,dx,dn,seconds,rest,coat,hood,scale,floor,angle){
   const length=Math.hypot(dx,dn),leg=seconds+rest
   const u=t%(2*leg),back=u>=leg,phase=u%leg
   const f=smooth(phase/seconds),travel=length*f
@@ -122,6 +110,11 @@ export function household(scene){
   const yaw=Math.atan2(dx,-dn)+Math.PI*(+back)+rotation
   const ratio=back?1-f:f
   place(x+dx*ratio,n+dn*ratio,yaw,scale)
+  const armed=floor!==undefined
+  if(armed){
+   root.position.y=floor
+   root.updateMatrix()
+  }
   const rig=resident?.(id,root)
   const steps=Math.round(length/(scale*1.04)),cycle=travel/length*steps
   const size=length/steps/scale,weight=smooth(Math.min(travel,length-travel)/.24)
@@ -156,26 +149,41 @@ export function household(scene){
    const swing=.092*weight*sample(motion.clearance,p)+rise
    const ankle=v(s*.097,0,step).applyAxisAngle(unit,pivot)
    const point=ankle.clone().applyMatrix4(root.matrix)
-   const ground=(surfaceHeight(point.x,-point.z)-root.position.y)/scale
+   const ground=armed?0:(surfaceHeight(point.x,-point.z)-root.position.y)/scale
    ankle.y=.083+swing+ground
    // Lower the pelvis on uneven ground before solving either leg.
    lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-ankle.z**2-(ankle.x-s*.097)**2)-.84)
    return {s,ankle,pivot,arc:.195*weight*sample(motion.swing,p)}
   })
-  if(rig)rig.body(lift,.035,turn,0,0,t,twist,nod)
+  const carry=lift+.051*weight+.028*lead
+  if(armed){
+   turn=glance(t,angle)+.43*lead
+   nod=.045*Math.sin(t*1.34)-.08*angle
+   part(cloth,0x694222,.319,1.06+carry,.313,.041,2.12,.041)
+   if(!rig)part(round,0x7b807d,.319,2.201+carry,.313,.075,.236,.054)
+  }
+  if(rig)rig.body(lift,.035,turn,0,0,t,twist,nod,carry)
   for(const {s,ankle,pivot,arc} of feet){
    const hand=v(s*.239,.796+lift+arc*arc*.86,.045+arc)
    const shoulder=v(s*.192,1.39+lift,.013).applyAxisAngle(unit,twist)
+   const hip=v(s*.097,.84+lift,0)
+   const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
+   if(armed&&s>0)hand.set(.319,1.218+carry,.313)
    if(rig){
-    const hip=v(s*.097,.84+lift,0)
-    const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
     const elbow=hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift)
     continue
    }
-   limb(0x675444,v(s*.097,.813+lift,0),ankle,.153)
+   if(armed){
+    limb(0x594638,hip,knee,.158)
+    limb(0x594638,knee,ankle,.128)
+   }else limb(0x675444,v(s*.097,.813+lift,0),ankle,.153)
    part(round,leather,ankle.x+.04*Math.sin(pivot),ankle.y-.021,ankle.z+.04*Math.cos(pivot),.15,.124,.271,0,0,pivot)
-   limb(coat,shoulder,hand,.15)
+   if(armed){
+    const elbow=s>0?v(.248,1.102+carry,.025):shoulder.clone().lerp(hand,.5)
+    limb(hood,shoulder,elbow,.171)
+    limb(hood,elbow,hand,.13)
+   }else limb(coat,shoulder,hand,.15)
    part(round,skin,hand.x,hand.y,hand.z,.106,.151,.11)
   }
   if(!rig)figure(coat,hood,lift,.035,turn)
@@ -245,7 +253,7 @@ export function household(scene){
   sheep(-25,-17,.6,t,1)
   sheep(-27,-18,1.9,t+2,.91)
   sheep(-26,-15,-.8,t+5,.87)
-  watch(t,angle,detail)
+  patrol(sentry,t,angle,detail)
   for(const m of [round,cloth]){
    m.instanceMatrix.needsUpdate=true
   }

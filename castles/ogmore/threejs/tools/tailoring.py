@@ -83,9 +83,11 @@ def obj(name, pivot=0):
     return part
 
 
-def head(name, dy=0, dz=0):
+def head(name, dy=0, dz=0, fit=None):
     """Fit a bound Rocketbox face inside a hood, retaining its original UVs."""
     source=json.load(open('work/'+name+'.json'))
+    if fit:
+        source['pos']=json.load(open(fit))
     indices=source['idx']
     mapping={}
     for i in range(0,len(indices),3):

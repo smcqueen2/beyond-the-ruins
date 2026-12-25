@@ -39,7 +39,7 @@ views.push(
  ['Ward walker',[8.36,5.68,10.28],[4.12,5.94,9.58],61,'walker'],
  ['Basket delivery',[-.18,14.87,9.48],[-1.24,17.76,8.95],47,'carrier'],
  ['Shepherd and flock',[-26.4,-22.54,9.64],[-22.84,-20.38,9.02],58,'shepherd'],
- ['Bridge watchman',[-14.62,-17.98,10.49],[-11.94,-15.51,10.30],48,'watchman']
+ ['Gate watchman',[-6.19,-9.71,10.54],[-3.19,-7.93,10.32],48,'watchman']
 )
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]

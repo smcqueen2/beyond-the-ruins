@@ -49,6 +49,11 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
  for(const kind of [0,2,3,4])assert.ok(kinds.has(kind))
  assert.equal(kinds.has(1),actor==='carrier'||actor==='walker')
  assert.equal(kinds.has(5)&&kinds.has(6),actor==='watchman')
- if(actor!=='watchman')assert.ok(blends>100)
+ assert.ok(blends>100)
+ if(actor==='watchman')assert.ok(scene.getObjectByName('Watchman').skeleton.getBoneByName('ArmR'))
+ if(actor==='carrier'){
+  const panel=scene.getObjectByName('Garment')
+  assert.deepEqual(Object.keys(panel.morphTargetDictionary),['Gather','Settle'])
+ }
  console.log(actor,bytes.length,'bytes',garments,'garment draws',blends,'blended vertices')
 }

@@ -34,14 +34,24 @@ russet, hem, hood, hose = '85442b', 'a86540', '535542', '57463a'
 belt, boot, brass, skin = '39261c', '533526', 'ad854f', 'b37b58'
 
 
+parts={}
+def mark(name):
+    start=sum(len(ids) for ids in parts.values())
+    parts[name]=range(start,len(V))
+
 for sign in [-1, 1]:
-    x, z = sign*.13, sign*.05
+    side='L' if sign<0 else 'R'
+    x, z = sign*.108, 0
     rings([(.09,.055,.054,x,z),(.21,.058,.056,x,z),(.34,.073,.074,x,z),
-           (.48,.065,.065,x,z),(.79,.102,.095,x*.73,0)],hose,.003)
+           (.41,.069,.071,x,z),(.445,.072,.074,x,z),
+           (.48,.065,.065,x,z),(.79,.102,.095,x*.86,0)],hose,.003)
+    mark('Thigh'+side)
+    mark('Calf'+side)
     rings([(0,.066,.143,x,z+.06),(.018,.069,.145,x,z+.06),(.027,.068,.14,x,z+.06)],belt)
     rings([(.02,.067,.143,x,z+.06),(.062,.068,.14,x,z+.06),(.094,.062,.098,x,z+.026),
            (.136,.061,.065,x,z),(.177,.067,.068,x,z),(.2,.063,.059,x,z)],boot,.004)
     rings([(.185,.067,.068,x,z),(.201,.069,.071,x,z)],belt)
+    mark('Boot'+side)
     shoulder = (sign*.177,1.397,0)
     elbow = (sign*.248,1.102,.025)
     wrist = (.308,1.20,.258) if sign==1 else (-.232,.869,.10)
@@ -70,6 +80,7 @@ for sign in [-1, 1]:
                    (.793,.011,.012,u,.122),(.801,.01,.011,u,.12)],skin,0,10)
     limb((.30,1.242,.278),(.35,1.26,.298),.021,.014,skin) if sign==1 else limb(
         (-.201,.822,.115),(-.196,.78,.173),.019,.013,skin)
+    mark('Arm'+side)
 
 rings([(.491,.26,.209,0,0),(.54,.262,.208,0,0),(.589,.246,.19,0,0)],mail,.01,48)
 rings([(.538,.276,.217,0,0),(.571,.27,.209,0,0)],hem,.019,48)
@@ -85,7 +96,37 @@ for x in (-.031,.031):
 limb((-.064,.993,.143),(-.107,.736,.176),.018,.016,boot)
 rings([(.807,.056,.035,-.17,.13),(.869,.084,.055,-.17,.13),
        (.936,.072,.04,-.17,.13),(.995,.039,.019,-.15,.112)],boot,.008)
-obj('Watchman')
+mark('Belt')
+mark('Hem')
+body=obj('Watchman')
+arm=bpy.data.armatures.new('Guard pose')
+rig=bpy.data.objects.new('Rig',arm)
+bpy.context.scene.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+bpy.ops.object.mode_set(mode='EDIT')
+for name in parts:
+    bone=arm.edit_bones.new(name)
+    bone.head=(0,0,0)
+    bone.tail=(0,0,.1)
+bpy.ops.object.mode_set(mode='OBJECT')
+groups={name:body.vertex_groups.new(name=name) for name in parts}
+for name,ids in parts.items():
+    for i in ids:
+        y=body.data.vertices[i].co.z
+        other,weight=None,0
+        if name.startswith('Thigh'):
+            other,weight='Calf'+name[-1],(.49-y)/.115
+        if name.startswith('Boot'):
+            other,weight='Calf'+name[-1],(y-.105)/.105
+        if name=='Belt':
+            other,weight='Hem',(.89-y)/.36
+        weight=max(0,min(1,weight))
+        if weight<1:
+            groups[name].add([i],1-weight,'REPLACE')
+        if weight:
+            groups[other].add([i],weight,'REPLACE')
+body.parent=rig
+body.modifiers.new('Pose','ARMATURE').object=rig
 rings([(1.015,.169,.126,0,0),(1.054,.19,.148,0,0),(1.074,.204,.156,0,0),
        (1.091,.193,.147,0,0),(1.12,.2,.15,0,0),(1.18,.195,.146,0,0),
        (1.32,.225,.147,0,0,.64),(1.39,.244,.132,0,0,.49),
@@ -98,7 +139,7 @@ obj('Cowl',1.51)
 
 # Only the face and neck from the bound Microsoft head. Omit the modern
 # body, hair cards, animations and concealed back of the scalp.
-head('head')
+head('head',fit='work/head-fit.json')
 shade_layers()
 bpy.ops.export_scene.gltf(filepath=os.path.abspath('assets/watchman.glb'),export_format='GLB',export_attributes=True,
                           export_morph_normal=False,export_try_sparse_sk=True,

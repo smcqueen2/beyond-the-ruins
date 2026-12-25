@@ -3,19 +3,10 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
 import {spearhead} from './equipment.js'
-import {axis,plan} from './model.js'
-
-// The boot centres share plank 17. The shaft is on plank 16.
-// Rotate about the neck, never about either planted foot.
-const [bridge,length]=axis(plan.bridge)
-const board=j=>9.243+Math.min(0,(j-38)*length/77+3)*.113
-export const station=bridge.pt(-21*length/77,-.68,board(17))
-export const heading=bridge.a-Math.atan2(.13,.05)
-export const butt=board(16)-board(17)
 // Check the approach, hold, then look back across the bridge.
 export function glance(t,angle){
  const p=t%13,at=a=>T.MathUtils.smoothstep(p,a,a+1.05)
- return .31*(at(1.6)-at(4.2))-.23*(at(7)-at(10.2))+.85*angle+.026*Math.sin(.91*t)
+ return .31*(at(1.6)-at(4.2))-.23*(at(7)-at(10.2))+.28*angle+.026*Math.sin(.91*t)
 }
 export const breath=t=>.007*Math.sin(t*1.77)
 
@@ -34,20 +25,48 @@ function dispose(group){
 }
 
 function fitGuard(root){
- const [face,cowl,mantle]=['Face','Cowl','Mantle'].map(name=>root.getObjectByName(name))
- if(!face||!cowl||!mantle||!root.getObjectByName('Watchman'))throw Error('Incomplete guard')
- root.position.copy(station)
- root.rotation.y=heading
+ const [face,cowl,mantle,body]=['Face','Cowl','Mantle','Watchman'].map(name=>root.getObjectByName(name))
+ if(!face||!cowl||!mantle||!body?.skeleton)throw Error('Incomplete guard')
+ const joint=name=>body.skeleton.getBoneByName(name)
+ const belt=joint('Belt'),hem=joint('Hem')
+ const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
  const point=spearhead()
- point.position.set(.319,2.12+butt,.313)
  point.rotation.y=.3
  root.add(point)
  const animate=expression(face,'guard')
- return (t,angle)=>{
-  face.rotation.y=cowl.rotation.y=glance(t,angle)
-  animate(t,0,face.rotation.y)
-  mantle.scale.y=1+breath(t)*2
-  face.position.y=cowl.position.y=1.51+breath(t)
+ const down=new T.Vector3(0,-1,0),d=new T.Vector3()
+ function segment(bone,x,h,a,b){
+  bone.quaternion.setFromUnitVectors(down,d.subVectors(b,a).normalize())
+  bone.position.set(-x,-h,0).applyQuaternion(bone.quaternion).add(a)
+ }
+ return {
+  body(lift,lean,turn,dip,seat,t,twist,nod,carry){
+   animate(t,0,turn)
+   belt.position.y=hem.position.y=lift
+   hem.rotation.y=-.5*twist
+   hem.scale.z=1
+   mantle.position.y=1.04+lift
+   mantle.rotation.y=twist*.55
+   mantle.scale.y=1+breath(t)*2
+   face.rotation.set(nod,turn,0)
+   cowl.quaternion.copy(face.quaternion)
+   face.position.y=cowl.position.y=1.51+lift+breath(t)
+   point.position.set(.319,2.12+carry,.313)
+   legs[1][3].position.y=carry
+  },
+  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift){
+   const [thigh,calf,boot,arm]=legs[s>0?1:0],x=.108*s
+   segment(thigh,x,.84,hip,knee)
+   segment(calf,x,.44,knee,ankle)
+   boot.rotation.y=pivot
+   boot.position.set(-x,-.083,0).applyQuaternion(boot.quaternion).add(ankle)
+   hem.scale.z=Math.max(hem.scale.z,1+Math.max(0,knee.z-.08)*1.65)
+   if(s<0){
+    arm.rotation.x=-arc*1.47
+    arm.position.set(0,-1.397,0).applyQuaternion(arm.quaternion)
+    arm.position.y+=1.397+lift
+   }
+  }
  }
 }
 
@@ -176,12 +195,12 @@ export function detailedHousehold(scene,live,layer,refresh){
   }
   function update(position,scale){
    const pixels=ratio*scale/Math.max(.1,position.distanceTo(eye))
-   near=pixels>(near?46:64)
+   // The tour starts across the ditch, about 25 m from the gate.
+   near=pixels>(id==='guard'?(near?21:30):(near?46:64))
    bounds.center.copy(position)
    bounds.center.y+=.93*scale
    bounds.radius=1.16*scale
-   // Keep the guard's existing policy. Avoid fetching people behind the visitor.
-   const wanted=enabled&&near&&(id==='guard'||frustum.intersectsSphere(bounds))
+   const wanted=enabled&&near&&frustum.intersectsSphere(bounds)
    if(wanted&&!requested&&!document.hidden){
     if(!capable)capable=window.performanceStats().fps>=40
     if(capable)load()
@@ -228,9 +247,7 @@ export function detailedHousehold(scene,live,layer,refresh){
    frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    eye=camera.position
    ratio=1.84*height/(2*Math.tan(camera.fov*Math.PI/360))
-   const pose=guard.update(station,1)
-   if(pose)pose(t,angle)
-   return !!pose
+   return (id,root)=>guard.place(root)
   },
   resident:(id,root)=>enabled?others[id].place(root):null
  }
