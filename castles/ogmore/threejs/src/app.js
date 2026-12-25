@@ -8,6 +8,7 @@ import {dressYard} from './yard.js'
 import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
 import {detailedHousehold} from './watchman.js'
+import {contacts} from './contact.js'
 import {household} from './household.js'
 import {ramparts,progress as patrolProgress} from './patrols.js'
 import {tide} from './tide.js'
@@ -134,10 +135,14 @@ async function start(){
   if(loaded&&session?.active)render()
   else request()
  })
+ const shade=contacts(scene,live)
+ window.addEventListener('pagehide',e=>{if(!e.persisted)shade.dispose()})
  let sceneTime=0
  function actors(){
   const detailed=people.begin(camera,renderer.domElement.height)
-  if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze)
+  shade.start()
+  if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze,shade.stamp)
+  shade.finish()
  }
  const render=()=>{actors();live.reset();renderer.info.reset();pass()}
  let movingView=false

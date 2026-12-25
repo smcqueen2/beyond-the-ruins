@@ -31,6 +31,7 @@ function hinge(start,end,a,b,pole){
 // figures share the scene's sun, shadows, water reflections and pause clock.
 export function household(scene,posts=ramparts){
  const waving=armPose()
+ let stamp
  const wool=new T.MeshStandardMaterial({roughness:1,flatShading:true})
  function batch(geometry){
   const mesh=new T.InstancedMesh(geometry,wool,geometry.type==='SphereGeometry'?196:64)
@@ -232,6 +233,7 @@ export function household(scene,posts=ramparts){
     hand.lerp(v(.38,1.15+lift,.492),reach)
    }
    if(rig){
+    stamp?.(root,ankle,pivot,floor)
     const elbow=armed&&s<0?waving.elbow:hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
     rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,waving)
     continue
@@ -274,6 +276,7 @@ export function household(scene,posts=ramparts){
    // Measured Female_Adult_03 segments plus 58 mm from wrist to rim.
    const elbow=hinge(shoulder,hand,.252676,.240157+.058,v(s*.64,-.45,-1))
    if(rig){
+    stamp?.(root,ankle,0)
     rig.side(s,hip,knee,ankle,shoulder,elbow,hand)
     continue
    }
@@ -287,6 +290,7 @@ export function household(scene,posts=ramparts){
   if(!rig)figure(0x596454,0xb5a182,lift,lean,turn)
   if(rig?.basket){
    rig.basket.position.set(0,base,reach)
+   stamp?.(root,rig.basket.position,0,undefined,true)
    return
   }
   part(cloth,0x8f5e35,0,base+.155,reach,.45,.31,.405,Math.PI)
@@ -310,7 +314,8 @@ export function household(scene,posts=ramparts){
   part(round,dark,.28*side,.62-.47*dip+.066*attention,.31+.28*front,.225,.265,.38,.4+dip*.45-.31*attention,0,look)
   part(round,fleece,0,.51,-.49,.13,.28,.13,-.3)
  }
- function update(t,angle=0,detail=false,resident,graze){
+ function update(t,angle=0,detail=false,resident,graze,contact){
+  stamp=contact
   round.count=cloth.count=0
   trip(resident,'walker',t,3.8,2.2,.68,7.61,9.8,2.9,0x854534,0x435563,1)
   provision(resident,t)

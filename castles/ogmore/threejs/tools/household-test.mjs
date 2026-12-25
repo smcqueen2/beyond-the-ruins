@@ -16,6 +16,7 @@ import * as T from 'three'
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
+ export {contacts} from './src/contact.js'
  export {household} from './src/household.js'
  export {signal,armPose} from './src/gestures.js'
  export {flock} from './src/flock.js'
@@ -28,6 +29,25 @@ const mod={}
 new Function('module','require',source.outputFiles[0].text)(mod,createRequire(import.meta.url))
 const {household,sentry,axis,plan,surfaceHeight}=mod.exports
 const scene=new T.Scene(),pose=household(scene,[])
+const floorScene=new T.Scene()
+const contact=mod.exports.contacts(floorScene,{register:()=>()=>{}})
+const patch=floorScene.children[0]
+const actor=new T.Object3D()
+actor.position.set(3.8,surfaceHeight(3.8,2.2),-2.2)
+actor.updateMatrix()
+for(const rise of [0,.04,.18]){
+ contact.start()
+ contact.stamp(actor,new T.Vector3(0,.083+rise,0),.45)
+ contact.finish()
+ assert.equal(patch.visible,rise<.13)
+ if(!patch.visible)continue
+ const {position,contact:mask}=patch.geometry.attributes
+ assert.equal(patch.geometry.drawRange.count,96)
+ assert.equal(mask.getZ(0)===1,rise===0)
+ for(let i=0;i<25;i++)assert.ok(Math.abs(position.getY(i)-surfaceHeight(position.getX(i),-position.getZ(i))-.007)<.0001)
+}
+contact.dispose()
+assert.equal(floorScene.children.length,0)
 const [bridge,length]=axis(plan.bridge)
 const [round,cloth]=scene.children
 const matrix=new T.Matrix4()

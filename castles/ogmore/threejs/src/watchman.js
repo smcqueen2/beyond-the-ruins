@@ -29,6 +29,42 @@ function dispose(group){
  for(const resource of resources)resource.dispose()
 }
 
+// The gaze key moves only the eyeballs. Derive the mask once from its
+// displacement so the wet highlight follows the eyes beneath the eyelids.
+function skin(face,helmet){
+ const geometry=face.geometry
+ if(!geometry.hasAttribute('cornea')){
+  const gaze=geometry.morphAttributes.position[face.morphTargetDictionary.Left]
+  const eye=new T.BufferAttribute(new Float32Array(gaze.count),1)
+  for(let i=0;i<gaze.count;i++)
+   eye.setX(i,Math.hypot(gaze.getX(i),gaze.getY(i),gaze.getZ(i))>.00004?1:0)
+  geometry.setAttribute('cornea',eye)
+ }
+ const m=face.material,prepare=m.onBeforeCompile,key=m.customProgramCacheKey()
+ m.customProgramCacheKey=()=>key+'-skin'
+ m.onBeforeCompile=(shader,renderer)=>{
+  prepare.call(m,shader,renderer)
+  shader.uniforms.brim={value:helmet?1:0}
+  shader.vertexShader='attribute float cornea; varying vec2 complexion;\n'+shader.vertexShader
+   .replace('#include <begin_vertex>','#include <begin_vertex>\ncomplexion=vec2(cornea,position.y);')
+  shader.fragmentShader='uniform float brim; varying vec2 complexion;\n'+shader.fragmentShader
+   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    float eye=smoothstep(.35,.85,complexion.x);
+    roughnessFactor=mix(max(.43,roughnessFactor),.18,eye);
+    float shade=brim*smoothstep(.157,.238,complexion.y);
+    diffuseColor.rgb*=mix(vec3(1.045,1.,.983),vec3(.66,.68,.74),shade);
+   `)
+   .replace('#include <opaque_fragment>',`
+    vec3 view=normalize(vViewPosition);
+    float rim=pow(1.-clamp(dot(normal,view),0.,1.),3.);
+    vec3 halfSky=normalize(view+normalize(vec3(-.46,.68,.65)));
+    float sky=pow(max(dot(normal,halfSky),0.),155.);
+    outgoingLight+=eye*(.83*sky+.064*rim)*vec3(.91,.96,1.);
+    outgoingLight+=(1.-eye)*diffuseColor.rgb*(.065+rim*.18)*vec3(1.,.55,.38);
+    #include <opaque_fragment>`)
+ }
+}
+
 function portrait(face,id){
  const options={
   guard:[.88,.15,0x482f24],lookout:[.93,.62,0x7b6957],
@@ -305,7 +341,8 @@ export function detailedHousehold(scene,live,layer,refresh){
     root.traverse(o=>{
      if(!o.isMesh)return
      o.castShadow=o.receiveShadow=true
-     if(o.name!=='Face')dress(o)
+     if(o.name==='Face')skin(o,!!route)
+     else dress(o)
     })
     unregister=live.register(root)
     group=root
