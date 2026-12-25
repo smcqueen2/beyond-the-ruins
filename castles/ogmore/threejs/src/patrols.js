@@ -1,11 +1,19 @@
 import {axis,span,plan} from './model.js'
-import {MathUtils} from 'three'
+
+// A short acceleration, level travelling speed and a matching brake.
+export function distanceFraction(phase,seconds){
+ const ramp=Math.min(.84,seconds*.23)
+ const near=Math.min(phase,seconds-phase)
+ const d=Math.max(0,near)
+ const f=(d<ramp?d*d/(2*ramp):d-ramp/2)/(seconds-ramp)
+ return phase<seconds/2?f:1-f
+}
 
 // The two longer wall views pan from a fixed position until the visitor
 // takes control. Sample the same ease and rest interval as the walk.
 export function progress(time,seconds,rest){
  const leg=seconds+rest,u=time%(2*leg)
- const f=MathUtils.smoothstep(u%leg,0,seconds)
+ const f=distanceFraction(u%leg,seconds)
  return u<leg?f:1-f
 }
 

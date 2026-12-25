@@ -3,7 +3,7 @@ import {glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
 import {axis,plan} from './model.js'
-import {sentry,ramparts,progress} from './patrols.js'
+import {sentry,ramparts,distanceFraction} from './patrols.js'
 
 // Beside the market pottery, on the open side of the counter.
 export const delivery=axis(plan.hall)[0].sub(-6.7,-8.75,.51)
@@ -102,12 +102,12 @@ export function household(scene,posts=ramparts){
  function trip(resident,id,t,x,n,dx,dn,seconds,rest,coat,hood,scale,floor,angle,route){
   const length=Math.hypot(dx,dn),leg=seconds+rest
   const u=t%(2*leg),back=u>=leg,phase=u%leg
-  const f=smooth(phase/seconds),travel=length*f
+  const f=distanceFraction(phase,seconds),travel=length*f
   const pivotTime=T.MathUtils.clamp((phase-seconds-.24)/(.75*rest),0,1)
   const direction=route?.outward?route.outward*(back?-1:1):1
   const rotation=direction*Math.PI*smooth(pivotTime)
   const yaw=Math.atan2(dx,-dn)+Math.PI*(+back)+rotation
-  const ratio=progress(t,seconds,rest)
+  const ratio=back?1-f:f
   place(x+dx*ratio,n+dn*ratio,yaw,scale)
   const armed=floor!==undefined
   if(armed){
@@ -115,11 +115,15 @@ export function household(scene,posts=ramparts){
    root.updateMatrix()
   }
   const rig=resident?.(id,root)
-  const steps=Math.round(length/(scale*1.04)),cycle=travel/length*steps
-  const size=length/steps/scale,weight=smooth(Math.min(travel,length-travel)/.24)
-  let lift=.019*weight*Math.sin(2*Math.PI*cycle)**2
+  const steps=Math.round(length/(scale*1.04)),cycle=f*steps
+  const size=length/steps/scale,weight=smooth(Math.min(travel,length-travel)/.29)
+  // Half-length first and last steps start and end with the feet together.
+  const beat=cycle<.25?4*cycle:cycle>steps-.25?2*steps+1-4*(steps-cycle):2*cycle+.5
+  const rhythm=Math.PI*beat
+  let lift=.014*weight*Math.sin(rhythm)**2
   const lead=Math.sin(Math.PI*pivotTime)
-  const twist=.089*weight*Math.cos(2*Math.PI*cycle)+.13*lead
+  const sway=-.032*weight*Math.sin(rhythm)+.014*lead*direction*Math.sin(7*Math.PI*pivotTime)
+  const twist=.114*weight*Math.cos(rhythm-.19)+direction*.135*lead
   let turn=.15*Math.sin(.61*t)+.46*lead,nod=0
   if(id==='shepherd'&&!back){
    const focus=smooth((f-.31)/.48)*(1-smooth(pivotTime*3))
@@ -129,8 +133,11 @@ export function household(scene,posts=ramparts){
    nod=.31*focus
   }
   const feet=[-1,1].map(s=>{
-   const p=(cycle+(s>0?.5:0))%1
-   const step=size*weight*(p<.5?.25-p:smooth(2*p-1)*.5-.25)
+   // Interpolate only the swinging foot. A stance anchor is a fixed
+   // distance down the path, even during acceleration or deceleration.
+   const shift=s>0?.5:0,k=Math.floor(beat/2+shift),p=beat/2+shift-k
+   const target=T.MathUtils.lerp(T.MathUtils.clamp(k-shift,0,steps),Math.min(steps,k+1-shift),smooth(2*p-1))
+   const step=(target-cycle)*size
    // Stagger the half-turn. A grounded shoe holds its world angle and
    // position while the hips rotate over it and the other foot steps.
    let pivot=0,rise=0
@@ -145,16 +152,19 @@ export function household(scene,posts=ramparts){
     }
     pivot=direction*planted-rotation
    }
-   const swing=.092*weight*sample(motion.clearance,p)+rise
+   const stride=(s>0&&(k===0||k===steps))?.72:1
+   const air=p>.5?Math.sin((2*p-1)*Math.PI):0
+   const swing=stride*(.068*sample(motion.clearance,p)+.027*air)*(p>.5?smooth((p-.5)*30):0)+rise
+   const pitch=stride*.29*air*Math.sin((2*p-1)*Math.PI*2)
    const ankle=v(s*.097,0,step).applyAxisAngle(unit,pivot)
    const point=ankle.clone().applyMatrix4(root.matrix)
    const ground=armed?0:(surfaceHeight(point.x,-point.z)-root.position.y)/scale
    ankle.y=.083+swing+ground
    // Lower the pelvis on uneven ground before solving either leg.
-   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-ankle.z**2-(ankle.x-s*.097)**2)-.84)
-   return {s,ankle,pivot,arc:.195*weight*sample(motion.swing,p)}
+   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-ankle.z**2-(ankle.x-s*.097-sway)**2)-.84)
+   return {s,ankle,pivot,pitch,arc:.195*weight*sample(motion.swing,p)}
   })
-  const carry=lift+.051*weight+.028*lead
+  const carry=Math.max(0,lift+.065*weight+.035*lead)
   if(armed){
    turn=glance(t,angle)+direction*.43*lead
    nod=.045*Math.sin(t*1.34)-.08*angle
@@ -171,23 +181,24 @@ export function household(scene,posts=ramparts){
     if(!rig)part(round,0x7b807d,.319,2.201+carry,.313,.075,.236,.054)
    }
   }
-  if(rig)rig.body(lift,.035,turn,0,0,t,twist,nod,carry)
-  for(const {s,ankle,pivot,arc} of feet){
-   const hand=v(s*.239,.796+lift+arc*arc*.86,.045+arc)
+  if(rig)rig.body(lift,.025+.039*weight,turn,0,0,t,twist,nod,carry,sway)
+  for(const {s,ankle,pivot,pitch,arc} of feet){
+   const hand=v(s*.239+sway,.796+lift+arc*arc*.86,.045+arc)
    const shoulder=v(s*.192,1.39+lift,.013).applyAxisAngle(unit,twist)
-   const hip=v(s*.097,.84+lift,0)
+   shoulder.x+=sway
+   const hip=v(s*.097+sway,.84+lift,0)
    const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
    if(armed&&s>0)hand.set(.319,1.218+carry,.313)
    if(rig){
     const elbow=hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch)
     continue
    }
    if(armed){
     limb(0x594638,hip,knee,.158)
     limb(0x594638,knee,ankle,.128)
    }else limb(0x675444,v(s*.097,.813+lift,0),ankle,.153)
-   part(round,leather,ankle.x+.04*Math.sin(pivot),ankle.y-.021,ankle.z+.04*Math.cos(pivot),.15,.124,.271,0,0,pivot)
+   part(round,leather,ankle.x+.04*Math.sin(pivot),ankle.y-.021,ankle.z+.04*Math.cos(pivot),.15,.124,.271,pitch,0,pivot)
    if(armed){
     const elbow=s>0?v(.248,1.102+carry,.025):shoulder.clone().lerp(hand,.5)
     limb(hood,shoulder,elbow,.171)

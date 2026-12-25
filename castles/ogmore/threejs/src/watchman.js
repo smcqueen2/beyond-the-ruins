@@ -67,35 +67,44 @@ function fitGuard(root,route){
   bone.position.set(-x,-h,0).applyQuaternion(bone.quaternion).add(a)
  }
  return {
-  body(lift,lean,turn,dip,seat,t,twist,nod,carry){
+  body(lift,lean,turn,dip,seat,t,twist,nod,carry,sway){
    animate(t,0,turn)
    belt.position.y=hem.position.y=lift
+   belt.position.x=sway
+   hem.position.x=sway*.5
    hem.rotation.y=-.5*twist
    hem.scale.z=1
    mantle.position.y=1.04+lift
+   mantle.position.x=sway
+   mantle.rotation.z=sway*.5
+   mantle.rotation.x=lean-.025
    mantle.rotation.y=twist*.55
    mantle.scale.y=1+breath(t)*2
    face.rotation.set(nod,turn,0)
    cowl.quaternion.copy(face.quaternion)
    face.position.y=cowl.position.y=1.51+lift+breath(t)
+   face.position.x=cowl.position.x=sway*.76
+   face.position.z=cowl.position.z=(lean-.025)*.47
    point.position.set(.319,(route.bow?1.218:2.12)+carry,.313)
    if(quiver){
+    quiver.position.x=sway
     quiver.position.y=lift
     quiver.rotation.y=-.28*twist
    }
    legs[1][3].position.y=carry
   },
-  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift){
+  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch){
    const [thigh,calf,boot,arm]=legs[s>0?1:0],x=.108*s
    segment(thigh,x,.84,hip,knee)
    segment(calf,x,.44,knee,ankle)
-   boot.rotation.y=pivot
+   boot.rotation.set(pitch,pivot,0,'YXZ')
    boot.position.set(-x,-.083,0).applyQuaternion(boot.quaternion).add(ankle)
    hem.scale.z=Math.max(hem.scale.z,1+Math.max(0,knee.z-.08)*1.65)
    if(s<0){
     arm.rotation.x=-arc*1.47
     arm.position.set(0,-1.397,0).applyQuaternion(arm.quaternion)
     arm.position.y+=1.397+lift
+    arm.position.x=hip.x+.097
    }
   }
  }

@@ -168,11 +168,13 @@ console.log('840 carrier poses, both grips and all limb lengths passed')
 let legs=0
 const planted=new Map()
 let holds=0
+let contacts=0,roll=0,shift=0
+const standing=new Map()
 for(let i=0;i<1524;i++){
  const t=i/60
  pose(t,0,false,(id,root)=>id==='carrier'?null:{
   body(){},
-  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot){
+  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch){
    for(const [a,b,length] of [[shoulder,elbow,.3],[elbow,hand,.338],
       [hip,knee,.40],[knee,ankle,.375]]){
     assert.ok(Math.abs(a.distanceTo(b)-length)<1e-6,id+' unreachable at '+t)
@@ -180,6 +182,18 @@ for(let i=0;i<1524;i++){
    const foot=ankle.clone().applyMatrix4(root.matrix)
    assert.ok(foot.y-surfaceHeight(foot.x,-foot.z)>=.08*root.scale.y)
    const key=id+s,prev=planted.get(key)
+   // Consecutive grounded frames must retain the same world position
+   // during the start, cruise and braking portions of the walk.
+   const fixed=standing.get(key)
+   if(Math.abs(foot.y-surfaceHeight(foot.x,-foot.z)-.083*root.scale.y)<1e-7){
+    if(fixed){
+     assert.ok(fixed.distanceTo(foot)<.0001,'Stance drift at '+id+' '+t)
+     contacts++
+    }
+    standing.set(key,foot)
+   }else standing.delete(key)
+   roll=Math.max(roll,Math.abs(pitch))
+   shift=Math.max(shift,Math.abs(hip.x-.097*s))
    if(Math.abs(pivot)>1e-6&&Math.abs(foot.y-surfaceHeight(foot.x,-foot.z)-.083*root.scale.y)<1e-7){
     if(prev){
      assert.ok(prev.distanceTo(foot)<1e-6,'Sliding foot during turn')
@@ -193,6 +207,8 @@ for(let i=0;i<1524;i++){
 }
 assert.equal(legs,1524*4)
 assert.ok(holds>250)
+assert.ok(contacts>2500&&roll>.18&&shift>.025)
+console.log({contacts,roll,shift})
 console.log('Both walking routes, terrain and arm and leg lengths passed')
 
 const watchScene=new T.Scene(),guardPose=household(watchScene)

@@ -34,7 +34,7 @@ export function fitResident(group,id){
  }
  return {
   basket,
-  body(lift,lean,turn,dip=0,seat=0,t=0,twist=0,nod=0){
+  body(lift,lean,turn,dip=0,seat=0,t=0,twist=0,nod=0,carry=0,sway=0){
    animate(t,dip,turn)
    if(basket&&body.morphTargetDictionary?.Gather!==undefined){
     const keys=body.morphTargetDictionary
@@ -43,14 +43,15 @@ export function fitResident(group,id){
     body.morphTargetInfluences[keys.Settle]=Math.sin(Math.PI*dip)**2*.6+
      .36*Math.exp(-(((phase-10.2)/.46)**2))
    }
-   belt.position.set(0,lift,seat)
+   belt.position.set(sway,lift,seat)
    // Gather the hem over the knees while bending to put the basket down.
-   skirt.position.set(0,lift,seat)
-   hem.position.set(0,lift+.42*dip,.15*dip)
+   skirt.position.set(sway,lift,seat)
+   hem.position.set(.55*sway,lift+.42*dip,.15*dip)
    hem.scale.set(1+.36*dip,1-.39*dip,1+.21*dip)
    hem.rotation.y=-.46*twist
-   torso.rotation.set(lean,twist,0)
+   torso.rotation.set(lean,twist,.49*sway)
    torso.position.copy(waist).applyQuaternion(torso.quaternion)
+   torso.position.x+=sway
    torso.position.y+=1.015+lift
    torso.position.z+=seat
    face.position.copy(neck).negate().applyQuaternion(torso.quaternion).add(torso.position)
@@ -58,14 +59,14 @@ export function fitResident(group,id){
    head.quaternion.copy(face.quaternion)
    head.position.copy(neck).applyQuaternion(head.quaternion).add(face.position)
   },
-  side(sign,hip,knee,ankle,shoulder,elbow,hand,pivot=0){
+  side(sign,hip,knee,ankle,shoulder,elbow,hand,pivot=0,arc=0,lift=0,pitch=0){
    const [thigh,calf,boot,upper,lower,palm]=leg[sign>0?1:0]
    const x=sign*.108,a=sign*.207
    // Open the hem on the leading knee without moving the waistband.
    hem.scale.z=Math.max(hem.scale.z,Math.min(1.44,.84+2.9*knee.z))
    segment(thigh,x,.84,.41,hip,knee)
    segment(calf,x,.43,.35,knee,ankle)
-   boot.rotation.y=pivot
+   boot.rotation.set(pitch,pivot,0,'YXZ')
    boot.position.copy(ankle).sub(offset.set(x,.08,0).applyQuaternion(boot.quaternion))
    wrist.subVectors(elbow,hand).setLength(.058).add(hand)
    segment(upper,a,1.39,.3,shoulder,elbow)
