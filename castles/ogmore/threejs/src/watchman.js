@@ -372,7 +372,7 @@ export function detailedHousehold(scene,live,layer,refresh){
  const state=document.body.dataset,loader=new GLTFLoader()
  const frustum=new T.Frustum(),clip=new T.Matrix4(),bounds=new T.Sphere()
  let capable=policy==='full'||!live.modest,closed=false
- let eye,ratio,enabled
+ let eye,ratio,enabled,subject
  let guards
  let pasture,removePasture
  state.flock='lite'
@@ -438,7 +438,9 @@ export function detailedHousehold(scene,live,layer,refresh){
    const wanted=enabled&&near&&frustum.intersectsSphere(bounds)
    if(wanted&&!requested&&!document.hidden){
     if(!capable)capable=window.performanceStats().fps>=40
-    if(capable)load()
+    // A paused close-up has no frame rate yet. Prioritise only the
+    // selected subject and keep the tour's capability gate for others.
+    if(capable||subject===id)load()
    }
    show(wanted)
    return wanted&&group?rig:null
@@ -481,7 +483,8 @@ export function detailedHousehold(scene,live,layer,refresh){
  })
  return {
   get graze(){return pasture?.group.visible?pasture.pose:null},
-  begin(camera,height){
+  begin(camera,height,featured){
+   subject=featured==='watchman'?'guard':featured==='flock'?'shepherd':featured
    enabled=allowed&&!closed&&layer.visible&&state.era==='castle'
    if(!enabled){
     for(const item of all)item.show(false)
@@ -495,7 +498,7 @@ export function detailedHousehold(scene,live,layer,refresh){
    bounds.center.set(-26,8.65,16.5)
    bounds.radius=2.9
    const range=pasture?.group.visible?17:13
-   showPasture(capable&&eye.distanceTo(bounds.center)<range&&frustum.intersectsSphere(bounds))
+   showPasture((capable||featured==='flock')&&eye.distanceTo(bounds.center)<range&&frustum.intersectsSphere(bounds))
    return soldier
   },
   resident:(id,root)=>enabled?others[id].place(root):null

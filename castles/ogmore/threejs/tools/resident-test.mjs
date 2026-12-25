@@ -71,13 +71,14 @@ try{
  for(const [i,id] of ['walker','carrier','shepherd','guard','lookout','archer','bowman','sentry','flock','drill'].entries()){
   const hash=id==='guard'?'watchman':id
   soldierFiles=0
-  await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=full&shot='+i+'#'+hash)
+  // Default policy should resolve the selected actor on a paused modest GPU.
+  await page.goto(root+'castles/ogmore/threejs/Ogmore.html?shot='+i+'#'+hash)
   await wait('ready','yes')
   await wait('view',String(63+i))
   await wait(id,'full')
   await page.screenshot({path:'work/people-'+id+'.jpg'})
  }
- // Visit each patrol in a single session. All five share the first request.
+ // Visit each patrol in a single session. All six share the first request.
  for(const id of household){
   const camera={guard:66,lookout:67,archer:68,bowman:69,sentry:70}[id]
   await page.locator('#viewpoint').evaluate((el,i)=>{
@@ -88,7 +89,12 @@ try{
   await wait(id,'full')
  }
  assert.equal(soldierFiles,1)
- assert.deepEqual(problems,[])
  await wait('flock','lite')
+ soldierFiles=0
+ await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=lite#drill')
+ await wait('ready','yes')
+ await wait('drill','lite')
+ assert.equal(soldierFiles,0)
+ assert.deepEqual(problems,[])
  console.log('Ten viewpoints, shared garrison, flock, delayed and failed requests, distance, pause and replay passed')
 }finally{await browser.close()}

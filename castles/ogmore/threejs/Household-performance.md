@@ -79,7 +79,7 @@ part of one 8.5-second cycle. The ward is a practice setting. No battle
 or specific event at Ogmore is implied. The fittings and the gold design
 on blue wool are original interpretations.
 
-The seven releases can be reviewed independently from the main branch.
+The eight releases can be reviewed independently from the main branch.
 
 1. The walker, shepherd and patrols use nine more channels from CMU 02_01.
    Stride distance determines the motion phase. The planted shoe still
@@ -100,6 +100,9 @@ The seven releases can be reviewed independently from the main branch.
    shoulder roll. Re-export `tools/guard.py` for changes to mail or cuffs.
 7. The buckler follows a guided version of the captured free hand. An arm
    solve maintains both segment lengths and leaves clearance for the blade.
+8. A chosen Household viewpoint loads its subject even on an older GPU
+   before there is a moving frame rate. The usual download limits remain
+   in force on the tour. Use `?residents=lite#drill` to force the fallback.
 
 Run `node tools/household-test.mjs` and `node tools/outfit-test.mjs` before
 building. The drill checks include 511 samples at 60 Hz, with speed bounds,

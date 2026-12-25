@@ -138,9 +138,9 @@ async function start(){
  })
  const shade=contacts(scene,live)
  window.addEventListener('pagehide',e=>{if(!e.persisted)shade.dispose()})
- let sceneTime=0
+ let sceneTime=0,featured
  function actors(){
-  const detailed=people.begin(camera,renderer.domElement.height)
+  const detailed=people.begin(camera,renderer.domElement.height,featured)
   shade.start()
   if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze,shade.stamp)
   shade.finish()
@@ -310,6 +310,7 @@ async function start(){
   else era.reset()
   live.invalidate()
   current=(i+views.length)%views.length
+  featured=current>=firstResident?views[current][4]:undefined
   const [title,p,t]=views[current]
   tracking=ramparts.find(route=>route.bow&&route.id===views[current][4])
   camera.position.copy(V(...p));control.target.copy(V(...t))
