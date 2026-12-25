@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
 import {practice} from './drill.js'
-import {spearhead,bow,arrows,sidearm,trainingSword} from './equipment.js'
+import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
 import {drape} from './drape.mjs'
@@ -117,6 +117,13 @@ function fitGuard(root,route){
  const sleeve=joint('ForearmL'),grip=joint('ForearmR')
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
  const fist=joint('HandR'),training=route===practice
+ const armour=training?[kneeCop(),kneeCop()]:null
+ if(training){
+  const helm=greatHelm()
+  cowl.geometry=helm.geometry
+  cowl.material=helm.material
+  root.add(...armour)
+ }
  const point=training?trainingSword():route.bow?bow():spearhead()
  const quiver=route.bow?arrows():null
  const sword=route.bow||training?null:sidearm()
@@ -143,6 +150,7 @@ function fitGuard(root,route){
   for(const piece of [body,mantle]){
    piece.material=piece.material.clone()
    piece.userData.dye=ratio
+   piece.userData.arms=training
   }
  }
  const animate=expression(face,'guard')
@@ -206,6 +214,9 @@ function fitGuard(root,route){
    const panel=body.morphTargetDictionary[s<0?'LeftStep':'RightStep']
    body.morphTargetInfluences[panel]=T.MathUtils.smoothstep(knee.z,.115,.315)
    if(training){
+    const plate=armour[s>0?1:0]
+    plate.position.copy(knee)
+    plate.quaternion.copy(calf.quaternion)
     function rotate(bone,offset,direction,origin,position){
      bone.quaternion.setFromUnitVectors(offset.normalize(),direction)
      bone.position.copy(origin).negate().applyQuaternion(bone.quaternion).add(position)
@@ -239,14 +250,16 @@ function dress(mesh){
  m.roughness=.94
  m.metalness=0
  if(!mesh.geometry.hasAttribute('_surface'))return
- m.customProgramCacheKey=()=>'household-cloth-4'
+ m.customProgramCacheKey=()=>'household-cloth-5'
  m.onBeforeCompile=shader=>{
+  shader.uniforms.insignia={value:mesh.userData.arms?1:0}
   shader.uniforms.woolDye={value:mesh.userData.dye||new T.Vector3(1,1,1)}
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
    .replace('#include <begin_vertex>',`#include <begin_vertex>
     tailoring=vec4(position,_surface);`)
   shader.fragmentShader=`
    uniform vec3 woolDye;
+   uniform float insignia;
    varying vec4 tailoring;
    float fleck(vec2 p){
     vec3 h=fract(p.xyx*vec3(.1031,.1073,.1099));
@@ -273,6 +286,18 @@ function dress(mesh){
    .replace('#include <color_fragment>',`#include <color_fragment>
     float kind=tailoring.w;
     if(kind<.5 && vColor.r>vColor.g*2.)diffuseColor.rgb*=woolDye;
+    if(insignia>.5 && kind<.5 && vColor.r>vColor.g*2.){
+     // Double bend with a small pierced gold lozenge. Work in the
+     // cloth's rest space so the stitching stays on the folds.
+     vec2 p=tailoring.xy;
+     float diagonal=p.y-.167-.62*p.x;
+     float thread=abs(abs(diagonal)-.039)-.017;
+     float badge=abs(abs(p.x+.103)+abs(p.y-.216)-.036)-.012;
+     float edge=min(thread,badge);
+     float blur=max(.001,fwidth(edge));
+     float trim=1.-smoothstep(-blur,blur,edge);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.46,.147)*(.76+vColor.r),trim);
+    }
     float weaveRate=kind<0.5?158.0:235.0;
     vec2 thread=vec2(tailoring.x+.74*tailoring.z,tailoring.y)*weaveRate;
     vec2 fade=1.0-smoothstep(vec2(.14),vec2(.52),fwidth(thread));
@@ -314,6 +339,15 @@ function dress(mesh){
     roughnessFactor=clamp(roughnessFactor+.12*dye,.23,1.);`)
    .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
     metalnessFactor=kind>4.5 && kind<6.5?.58:kind>2.5 && kind<3.5?.78:0.;`)
+   .replace('#include <opaque_fragment>',`
+    if(kind>5.5 && kind<6.5){
+     vec3 skyRay=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+     float horizon=smoothstep(-.18,.21,skyRay.y);
+     float grazing=1.-max(dot(normal,normalize(vViewPosition)),0.);
+     vec3 reflection=mix(vec3(.094,.058,.032),vec3(.38,.45,.55),horizon);
+     outgoingLight+=reflection*(.22+.48*grazing+.12*dye);
+    }
+    #include <opaque_fragment>`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     if(kind>4.5 && kind<6.5){
      normal=normalize(normal+vec3(.15*glint+.045*dye,.26*glint+.05*fuzz,0.));

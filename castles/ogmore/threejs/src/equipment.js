@@ -6,7 +6,7 @@ const {sin,cos}=Math
 // prop together so woven rows, fruit and wood share the existing dress shader.
 function builder(){
  const xyz=[],rgb=[],surface=[],index=[],colour=new T.Color()
- function strip(edges,rows,shade,kind,point){
+ function strip(edges,rows,shade,kind,point,omit){
   colour.setHex(shade)
   for(let j=0;j<=rows;j++){
    for(let i=0;i<edges;i++){
@@ -15,7 +15,7 @@ function builder(){
     xyz.push(x,y,z)
     rgb.push(colour.r*tone,colour.g*tone,colour.b*tone)
     surface.push(kind)
-    if(j)index.push(n-edges,m-edges,m,n-edges,m,n)
+    if(j&&!omit?.(i,j))index.push(n-edges,m-edges,m,n-edges,m,n)
    }
   }
  }
@@ -32,6 +32,65 @@ function builder(){
   return result
  }
  return {strip,mesh}
+}
+
+// Ward practice armour. The sights are open to the face beneath.
+// Build in head-local space so every rivet follows the same pivot.
+export function greatHelm(){
+ const {strip,mesh}=builder()
+ const steel=0xa5a6a0,edge=0x777973,bronze=0xbc8d45
+ function band(rows,tint,kind,skip){
+  strip(64,rows.length-1,tint,kind,(a,v,i,j)=>{
+   const [y,x,z]=rows[j]
+   const ridge=.011*Math.max(0,1-Math.abs(sin(a))*3.9)*Math.max(0,cos(a))
+   return [x*sin(a),y,z*cos(a)+ridge,.93+.04*cos(a*9)+.025*cos(a*31)]
+  },skip)
+ }
+ band([[-.061,.141,.161],[0,.131,.14],[.072,.122,.143]],0x535451,5)
+ band([[.029,.128,.155],[.037,.131,.16],[.105,.139,.17],[.164,.14,.175],
+  [.188,.14,.175],[.221,.14,.173],[.246,.139,.171],[.338,.123,.148],
+  [.349,.12,.145],[.352,.118,.14],[.359,.001,.001]],steel,6,
+  (i,j)=>j===4&&(i<7||i>=57))
+ for(const [y,x,z] of [[.029,.13,.157],[.213,.143,.177],[.337,.126,.151]])
+  band([[y,x,z],[y+.004,x+.002,z+.002],[y+.012,x+.002,z+.002],[y+.014,x,z]],edge,6)
+ // Deep rolled edges on the lower face plate and brow.
+ for(const y of [.159,.188]){
+  band([[y,.141,.176],[y+.005,.141,.176]],edge,6)
+ }
+ strip(12,16,bronze,3,(a,v)=>{
+  const w=.012+.019*Math.exp(-(((v-.54)*16)**2))+.005*Math.cos(v*tau)
+  const z=.173+Math.min(1,v*2)*.015-.013*Math.max(0,(v-.74)*4)
+  return [w*sin(a),.034+.239*v,z+.004*cos(a)]
+ })
+ function stud(a,y,r,x,z,tint,kind){
+  strip(9,4,tint,kind,(b,v)=>{
+   const radius=r*sin(v*Math.PI),depth=r*cos(v*Math.PI)*.43
+   return [x*sin(a)+radius*sin(b)*cos(a)+depth*sin(a),y+radius*cos(b),
+    z*cos(a)-radius*sin(b)*sin(a)+depth*cos(a)+.011*Math.max(0,1-Math.abs(sin(a))*3.9)*Math.max(0,cos(a))]
+  })
+ }
+ for(let i=0;i<20;i++){
+  const a=tau*(i+.5)/20
+  stud(a,.219,.0048,.146,.18,bronze,3)
+  stud(a,.343,.0036,.129,.154,edge,6)
+ }
+ for(const sign of [-1,1])for(let j=0;j<4;j++)for(let k=0;k<5-j%2;k++){
+  const a=sign*(.235+.156*k+.078*(j%2)),y=.067+.023*j
+  stud(a,y,.006,.137+.002*j,.168+.0027*j,0x171818,2)
+ }
+ return mesh('GreatHelm')
+}
+
+export function kneeCop(){
+ const {strip,mesh}=builder()
+ for(const y of [-.042,.034])strip(24,1,0x472d1c,2,(a,v)=>[
+  .078*sin(a),y+.016*v,.081*cos(a)])
+ strip(24,9,0x949893,6,(a,v)=>{
+  const f=Math.PI*.5*v
+  return [.086*cos(f)*sin(a),.094*cos(f)*cos(a),.029+.078*sin(f)]
+ })
+ strip(24,3,0xb88a4e,3,(a,v)=>[.088*sin(a),.095*cos(a),.028+.008*v])
+ return mesh('KneeCop')
 }
 
 export function trainingSword(){
