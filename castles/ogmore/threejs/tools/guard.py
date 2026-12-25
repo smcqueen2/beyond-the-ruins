@@ -6,7 +6,27 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(__file__))
 from drapery import hood as cowl, cape
-from tailoring import rings, limb, obj, head
+from tailoring import V, F, vertex, rings, limb, obj, head
+from math import cos, sin, pi
+
+
+def curled_finger(i):
+    # A continuous curved mesh avoids visible end caps between knuckles.
+    y = 1.191 + i*.020
+    for j in range(14):
+        t = j/13
+        angle = -1.92 + (3.48-.09*abs(2-i))*t
+        r = (.0108-.0016*t+.001*sin(4*pi*t))*(.32 if j==13 else .77 if j==12 else 1)
+        for k in range(10):
+            a = k*2*pi/10
+            radius = .031+.003*cos(3*angle)+r*cos(a)
+            vertex((.319+radius*sin(angle),y+r*sin(a)-.005*t+.002*sin(3*angle+i),
+                    .313+radius*cos(angle)),skin,.92+.07*cos(a))
+            if j:
+                n = len(V)-1
+                m = n+1 if k<9 else n-9
+                F.append([n-10,m-10,m,n])
+    F.append(list(range(len(V)-10,len(V))))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 russet, hem, hood, hose = '85442b', 'a86540', '535542', '57463a'
@@ -32,14 +52,18 @@ for sign in [-1, 1]:
     limb(elbow,wrist,.074,.049,russet)
     tip = Vector(wrist)+(Vector(wrist)-Vector(elbow)).normalized()*.085
     limb(Vector(wrist).lerp(Vector(elbow),.14),wrist,.055,.054,hem)
-    limb(wrist,tip,.042,.045,skin)
+    if sign==1:
+        limb(wrist,(.288,1.222,.304),.037,.026,skin)
+    else:
+        limb(wrist,tip,.042,.045,skin)
     for i in range(4):
-        u = .319+(i-1.5)*.019
         if sign==1:
-            limb((.286,1.19+i*.021,.322),(.352,1.19+i*.021,.326),.013,.012,skin,9)
+            curled_finger(i)
         else:
-            limb((-.254+i*.017,.8,.124),(-.246+i*.017,.738,.16),.013,.01,skin,9)
-    limb((.30,1.242,.283),(.35,1.26,.31),.021,.014,skin) if sign==1 else limb(
+            u = -.254+i*.017
+            limb((u,.8,.124),(u,.75,.136),.012,.01,skin,9)
+            limb((u,.755,.136),(u+.017,.733,.148),.01,.008,skin,9)
+    limb((.30,1.242,.278),(.35,1.26,.298),.021,.014,skin) if sign==1 else limb(
         (-.201,.822,.115),(-.196,.78,.173),.019,.013,skin)
 
 rings([(.538,.268,.208,0,0),(.571,.264,.205,0,0)],hem,.019,48)

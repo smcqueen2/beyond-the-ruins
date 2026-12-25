@@ -4,6 +4,10 @@
 
 ## Three more residents · local review
 
+The measurements and images below describe the first household release.
+See [Household rollout](https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/threejs/Household-rollout.md) for the current clothing,
+motion sources, contact tests and rebuild steps.
+
 The 35 pairs and performance table below describe the original watchman release at 20dfa27. For the new household use the **Household** camera group, or open Ogmore.html with `?residents=full#walker`, `?residents=full#carrier` or `?residents=full#shepherd`. Choose `?residents=lite` to compare the same routes with simple figures. Full enables close-up models even offline. Distance still controls each swap. File visits without an override start light. The older guard override remains supported.
 
 Each person uses a distinct Microsoft Rocketbox face fitted to a custom hood, as in the watchman. The new clothes have a small original 17-joint skeleton. The existing scene clock drives the stride, turn, bend and basket grip. The hems follow the leading knee. No source avatar clothing or external clips ship. Ward patrol, clothing, appearance and tasks are illustrative. The three sheep and the watchman model are unchanged.

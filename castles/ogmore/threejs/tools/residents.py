@@ -113,6 +113,11 @@ def resident(name, coat, hood, trim, skin, dy, dz):
         group = body.vertex_groups.new(name=key)
         group.add(ids,1.0,'REPLACE')
     for side in ['L','R']:
+        # Keep the sole planted while the boot opening follows the shin.
+        for i in joints['Boot'+side]:
+            blend = min(1,max(0,(body.data.vertices[i].co.z-.08)/.082))
+            body.vertex_groups['Boot'+side].add([i],1-blend,'REPLACE')
+            body.vertex_groups['Calf'+side].add([i],blend,'REPLACE')
         for i in joints['Upper'+side]:
             blend = min(1,max(0,(1.15-body.data.vertices[i].co.z)/.12))
             body.vertex_groups['Upper'+side].add([i],1-blend,'REPLACE')

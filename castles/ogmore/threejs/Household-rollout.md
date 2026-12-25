@@ -47,3 +47,26 @@ roughness and metalness without splitting a garment into additional draws.
 Run `node tools/outfit-test.mjs` to check Three.js attribute loading, face
 separation, draw counts and the presence of blended weights. The texture
 stub in that test only applies to Node. Verify real decoding in the browser.
+
+## Motion capture and contact
+
+The authoring inputs are [CMU 115_06](https://github.com/una-dinosauria/cmu-mocap/blob/master/data/115/115_06.bvh)
+and [CMU 02_01](https://github.com/una-dinosauria/cmu-mocap/blob/master/data/002/02_01.bvh)
+from the [Bruce Hahne BVH conversion](https://github.com/una-dinosauria/cmu-mocap/blob/master/READMEFIRST.txt).
+Place both BVHs in work and run `node tools/prepare-motion.mjs` to verify the
+source digests and regenerate src/household-motion.json. Normal builds need
+only the checked-in curves. WATCHMAN-LICENSE.txt credits both sources.
+
+The lift uses separate timing for descent and return from a box pickup.
+Body inclination is blended with hip height to suit the basket. The two
+walking residents take foot clearance and opposite arm swing from a single
+stride. Their routes and planted feet remain in castle coordinates. Both
+walking figures solve bent limbs from their end points, with blended boot
+openings. The watchman's fingers are fitted directly around the shaft.
+This is a partial retarget. The raw skeleton, capture files and unmodified
+animation clips are not distributed.
+
+The household test samples the carrier for 14 seconds and the walking
+residents for 25.4 seconds at 60 Hz. It checks joint distances and target
+positions. Check garment intersections visually as well. The tests do
+not certify every possible angle or a physical handset's performance.

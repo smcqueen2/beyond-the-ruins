@@ -1,6 +1,15 @@
 import * as T from 'three'
 import {station,heading,butt,breath,glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
+import motion from './household-motion.json'
+
+// Sample the compact CMU curves by scene time or travelled distance. No
+// independent animation clock, including while a model download is pending.
+function sample(track,u){
+ const index=T.MathUtils.clamp(u,0,1)*(track.length-1)
+ const i=Math.min(Math.floor(index),track.length-2)
+ return T.MathUtils.lerp(track[i],track[i+1],index-i)*.001
+}
 
 // Intersect the two spheres of possible joint positions. Project the bend
 // direction onto that circle to keep the elbow or knee on the intended side.
@@ -110,39 +119,48 @@ export function household(scene){
   const rig=resident?.(id,root)
   const steps=Math.round(length/(scale*1.04)),cycle=travel/length*steps
   const size=length/steps/scale,weight=smooth(Math.min(travel,length-travel)/.24)
-  const lift=.019*weight*Math.sin(2*Math.PI*cycle)**2
+  let lift=.019*weight*Math.sin(2*Math.PI*cycle)**2
   const turn=.23*Math.sin(.61*t)
-  if(rig)rig.body(lift,.035,turn)
-  for(const s of [-1,1]){
+  const feet=[-1,1].map(s=>{
    const p=(cycle+(s>0?.5:0))%1
    const step=size*weight*(p<.5?.25-p:smooth(2*p-1)*.5-.25)
-   const swing=p>.5?.09*weight*Math.sin(Math.PI*(2*p-1)):0
+   const swing=.092*weight*sample(motion.clearance,p)
    const point=v(s*.097,0,step).applyMatrix4(root.matrix)
    const ground=(surfaceHeight(point.x,-point.z)-root.position.y)/scale
    const ankle=v(s*.097,.083+swing+ground,step)
+   // Lower the pelvis on uneven ground before solving either leg.
+   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-step**2)-.84)
+   return {s,ankle,arc:.195*weight*sample(motion.swing,p)}
+  })
+  if(rig)rig.body(lift,.035,turn)
+  for(const {s,ankle,arc} of feet){
+   const hand=v(s*.239,.796+lift+arc*arc*.86,.045+arc)
+   const shoulder=v(s*.192,1.39+lift,.013)
    if(rig){
     const hip=v(s*.097,.84+lift,0)
-    const knee=v(s*.098,(hip.y+ankle.y)*.5,step*.51+.035+swing*1.35)
-    const shoulder=v(s*.192,1.39+lift,.013)
-    const elbow=v(s*.242,1.091+lift,-step*.45-.06)
-    rig.side(s,hip,knee,ankle,shoulder,elbow,v(s*.244,.816+lift,-step*.82))
+    const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
+    const elbow=hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand)
     continue
    }
    limb(0x675444,v(s*.097,.813+lift,0),ankle,.153)
-   part(round,leather,s*.097,ankle.y-.021,step+.04,.15,.124,.271)
-   limb(coat,v(s*.192,1.39+lift,0),v(s*.244,.85+lift,-step*.82),.15)
-   part(round,skin,s*.244,.816+lift,-step*.82,.106,.151,.11)
+   part(round,leather,s*.097,ankle.y-.021,ankle.z+.04,.15,.124,.271)
+   limb(coat,shoulder,hand,.15)
+   part(round,skin,hand.x,hand.y,hand.z,.106,.151,.11)
   }
   if(!rig)figure(coat,hood,lift,.035,turn)
  }
  function provision(resident,t){
   place(3.62,17.14,2.93,.97)
   const rig=resident?.('carrier',root)
-  const phase=t%14,dip=smooth((phase-2)/2.3)-smooth((phase-8)/2.1)
+  const phase=t%14,stroke=phase<8?motion.down:motion.up
+  const progress=phase<8?(phase-2)/2.3:1-(phase-8)/2.1
+  const dip=sample(stroke.hip,progress),incline=sample(stroke.torso,progress)
   const reach=.393+.139*dip
   const floor=v(0,0,reach).applyMatrix4(root.matrix)
   const base=T.MathUtils.lerp(.63,(surfaceHeight(floor.x,-floor.z)-root.position.y)/.97,dip)
-  const lean=.17+.94*dip,lift=-.444*dip,seat=-.11*dip
+  // The recorded trunk leads the hips, reduced to clear the wider basket.
+  const lean=.17+.94*T.MathUtils.lerp(dip,incline,.36),lift=-.444*dip,seat=-.11*dip
   const turn=.14*Math.sin(Math.PI*t/7)*(1-dip)
   if(rig)rig.body(lift,lean,turn,dip,seat)
   for(const s of [-1,1]){

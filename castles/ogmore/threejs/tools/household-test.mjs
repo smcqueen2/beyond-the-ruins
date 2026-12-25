@@ -135,3 +135,23 @@ for(let i=0;i<840;i++){
  assert.equal(checks,2)
 }
 console.log('840 carrier poses, both grips and all limb lengths passed')
+
+// The longer round trip lasts 25.4 seconds, including both turns.
+let legs=0
+for(let i=0;i<1524;i++){
+ const t=i/60
+ pose(t,0,false,(id,root)=>id==='carrier'?null:{
+  body(){},
+  side(s,hip,knee,ankle,shoulder,elbow,hand){
+   for(const [a,b,length] of [[shoulder,elbow,.3],[elbow,hand,.338],
+      [hip,knee,.40],[knee,ankle,.375]]){
+    assert.ok(Math.abs(a.distanceTo(b)-length)<1e-6,id+' unreachable at '+t)
+   }
+   const foot=ankle.clone().applyMatrix4(root.matrix)
+   assert.ok(foot.y-surfaceHeight(foot.x,-foot.z)>=.08*root.scale.y)
+   legs++
+  }
+ })
+}
+assert.equal(legs,1524*4)
+console.log('Both walking routes, terrain and arm and leg lengths passed')
