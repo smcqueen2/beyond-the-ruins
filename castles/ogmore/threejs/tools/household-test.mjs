@@ -282,8 +282,39 @@ for(let i=0;i<2100;i++){
 guardPose(0)
 assert.equal(distances.size,4)
 assert.ok([...distances.values()].every(d=>d>2))
-assert.deepEqual(watchScene.children.map(o=>o.count),[183,54])
+assert.deepEqual(watchScene.children.map(o=>o.count),[202,58])
 console.log('Wall patrols and partial swaps passed',Object.fromEntries(distances))
+
+// Include the authored recovery between the last and first captured keys.
+const drillStance=new Map()
+let firstTip,prevTip,peakSpeed=0,lowest=Infinity,reach=0
+for(let i=0;i<=510;i++){
+ guardPose(i/60,0,(id,root)=>id!=='drill'?null:{
+  drape(){},
+  body(lift){lowest=Math.min(lowest,lift)},
+  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,action){
+   const world=p=>p.clone().applyMatrix4(root.matrix)
+   const p=world(ankle)
+   const gap=p.y-surfaceHeight(p.x,-p.z)-.083
+   assert.ok(gap>=-.00001)
+   if(gap<.00001){
+    if(drillStance.has(s))assert.ok(p.distanceTo(drillStance.get(s))<.0001)
+    drillStance.set(s,p)
+   }else drillStance.delete(s)
+   for(const [a,b,d] of [[hip,knee,.4],[ankle,knee,.375],[shoulder,elbow,Math.hypot(.071,.295,.025)]])
+    assert.ok(Math.abs(a.distanceTo(b)-d)<1e-6)
+   if(s<0)return
+   const tip=world(action.tip)
+   assert.ok(Math.abs(tip.distanceTo(world(hand))-.855)<1e-6)
+   firstTip??=tip
+   if(prevTip)peakSpeed=Math.max(peakSpeed,prevTip.distanceTo(tip)*60)
+   reach=Math.max(reach,firstTip.distanceTo(tip))
+   prevTip=tip
+  }
+ })
+}
+console.log({peakSpeed,lowest,reach})
+assert.ok(prevTip.distanceTo(firstTip)<1e-5&&lowest<-.16&&reach>1&&peakSpeed<16)
 
 const {signal,armPose}=mod.exports
 for(const [id,start,peak,end] of [['guard',.08,.93,1.98],['lookout',1.12,2.2,3.26],

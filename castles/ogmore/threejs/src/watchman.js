@@ -2,7 +2,8 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
-import {spearhead,bow,arrows,sidearm} from './equipment.js'
+import {practice} from './drill.js'
+import {spearhead,bow,arrows,sidearm,trainingSword} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
 import {drape} from './drape.mjs'
@@ -115,11 +116,12 @@ function fitGuard(root,route){
  const belt=joint('Belt'),hem=joint('Hem')
  const sleeve=joint('ForearmL'),grip=joint('ForearmR')
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
- const point=route.bow?bow():spearhead()
+ const fist=joint('HandR'),training=route===practice
+ const point=training?trainingSword():route.bow?bow():spearhead()
  const quiver=route.bow?arrows():null
- const sword=route.bow?null:sidearm()
+ const sword=route.bow||training?null:sidearm()
  if(sword)root.add(sword)
- portrait(face,route.id)
+ portrait(face,training?'bowman':route.id)
  if(quiver){
   root.add(quiver)
   // Pull the iron brim in to form a close cap for the archers.
@@ -174,6 +176,12 @@ function fitGuard(root,route){
    face.position.y=cowl.position.y=1.51+lift+breath(t)
    face.position.x=cowl.position.x=sway*.76-.44*roll
    face.position.z=cowl.position.z=(lean-.025)*.47
+   if(training){
+    // Keep the coif centred on the collar through the deep recovery.
+    face.position.set(0,.47,0).applyQuaternion(mantle.quaternion).add(mantle.position)
+    face.position.y+=breath(t)
+    cowl.position.copy(face.position)
+   }
    const reach=route.bow?0:.902
    point.rotation.x=tilt
    point.position.set(.319,1.218+carry+reach*Math.cos(tilt),.313+reach*Math.sin(tilt))
@@ -186,7 +194,7 @@ function fitGuard(root,route){
     quiver.position.y=lift
     quiver.rotation.y=-.28*twist+.37*cloth.hang
    }
-   grip.position.y=legs[1][3].position.y=carry
+   fist.position.y=grip.position.y=legs[1][3].position.y=carry
   },
   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,waving){
    const [thigh,calf,boot,arm]=legs[s>0?1:0],x=.108*s
@@ -197,7 +205,22 @@ function fitGuard(root,route){
    hem.scale.z=Math.max(hem.scale.z,1+Math.max(0,knee.z-.08)*1.65)
    const panel=body.morphTargetDictionary[s<0?'LeftStep':'RightStep']
    body.morphTargetInfluences[panel]=T.MathUtils.smoothstep(knee.z,.115,.315)
-   if(s<0){
+   if(training){
+    function rotate(bone,offset,direction,origin,position){
+     bone.quaternion.setFromUnitVectors(offset.normalize(),direction)
+     bone.position.copy(origin).negate().applyQuaternion(bone.quaternion).add(position)
+    }
+    const v=(...p)=>new T.Vector3(...p)
+    rotate(arm,v(.071*s,-.295,.025),waving.upper,v(.177*s,1.397,0),shoulder)
+    rotate(s>0?grip:sleeve,s>0?v(.06,.098,.233):v(.018,-.316,.098),
+     waving.forearm,v(.248*s,1.102,.025),elbow)
+    if(s>0){
+     fist.quaternion.copy(waving.rotation)
+     fist.position.set(-.308,-1.20,-.258).applyQuaternion(fist.quaternion).add(waving.wrist)
+     point.quaternion.copy(fist.quaternion)
+     point.position.copy(hand)
+    }
+   }else if(s<0){
     arm.quaternion.copy(waving.upper)
     arm.position.copy(waving.armShift)
     sleeve.quaternion.copy(waving.lower)
@@ -298,7 +321,7 @@ function dress(mesh){
  }
 }
 
-/** Stream each resident independently. The five soldiers share a guard file. */
+/** Stream each resident independently. The soldiers share a guard file. */
 export function detailedHousehold(scene,live,layer,refresh){
  const options=new URLSearchParams(location.search)
  const policy=options.get('residents')||options.get('guard')
@@ -397,7 +420,7 @@ export function detailedHousehold(scene,live,layer,refresh){
    }
   }
  }
- const guardsById=Object.fromEntries([sentry,...ramparts].map(route=>
+ const guardsById=Object.fromEntries([sentry,...ramparts,practice].map(route=>
   [route.id,actor(route.id,window.RESIDENTS.watchman,fitGuard,route)]))
  const others=Object.fromEntries(['walker','carrier','shepherd'].map(id=>[id,actor(id,window.RESIDENTS[id],fitResident)]))
  const all=[...Object.values(guardsById),...Object.values(others)]

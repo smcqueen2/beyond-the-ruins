@@ -70,6 +70,7 @@ for sign in [-1, 1]:
     limb(Vector(wrist).lerp(Vector(elbow),.18),wrist,.056,.049,boot)
     limb(Vector(wrist).lerp(Vector(elbow),.165),Vector(wrist).lerp(Vector(elbow),.14),.057,.056,hem)
     if sign==1:
+        mark('ForearmR')
         limb(wrist,(.288,1.222,.304),.037,.026,skin)
     else:
         rings([(.785,.035,.019,-.23,.126),(.803,.042,.024,-.23,.12),
@@ -86,7 +87,7 @@ for sign in [-1, 1]:
                    (.793,.011,.012,u,.122),(.801,.01,.011,u,.12)],skin,0,10)
     limb((.30,1.242,.278),(.35,1.26,.298),.021,.014,skin) if sign==1 else limb(
         (-.201,.822,.115),(-.196,.78,.173),.019,.013,skin)
-    mark('Forearm'+side)
+    mark('ForearmL' if sign<0 else 'HandR')
 
 rings([(.491,.26,.209,0,0),(.54,.262,.208,0,0),(.589,.246,.19,0,0)],mail,.01,48)
 # Split both skirts over the underlying mail. Roll the facing into the

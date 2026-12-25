@@ -34,6 +34,20 @@ function builder(){
  return {strip,mesh}
 }
 
+export function trainingSword(){
+ const {strip,mesh}=builder()
+ // Blunted diamond section with a darker recessed fuller on both faces.
+ const profile=[[0,.003],[.31,.005],[1,.001],[1,-.001],[.31,-.005],[0,-.003],[-.31,-.005],[-1,-.001],[-1,.001],[-.31,.005]]
+ strip(10,18,0xbfc7c7,6,(a,v,i)=>{
+  const [x,z]=profile[i],w=(.032-.014*v)*(1-.9*Math.max(0,15*v-14))
+  return [x*w,.075+.78*v,z,x===0?.38:Math.abs(x)===1?1.4:1]
+ })
+ strip(10,18,0x483023,2,(a,v)=>[.02*sin(a),-.107+.183*v,.019*cos(a),.81+.14*cos(v*tau*9)])
+ strip(10,12,0xa68a51,3,(a,v)=>[(v-.5)*.216,.077+.013*cos(a)+.019*(2*v-1)**2,.013*sin(a)])
+ strip(18,9,0xb09054,3,(a,v)=>[.039*sin(a)*sin(v*Math.PI),-.129+.037*cos(v*Math.PI),.024*cos(a)*sin(v*Math.PI)])
+ return mesh('PracticeBlade')
+}
+
 export function provisions(){
  const {strip,mesh}=builder()
  const rods=28

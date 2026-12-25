@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {exercise,practice} from './drill.js'
 import {glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
@@ -34,7 +35,7 @@ export function household(scene,posts=ramparts){
  let stamp
  const wool=new T.MeshStandardMaterial({roughness:1,flatShading:true})
  function batch(geometry){
-  const mesh=new T.InstancedMesh(geometry,wool,geometry.type==='SphereGeometry'?196:64)
+  const mesh=new T.InstancedMesh(geometry,wool,geometry.type==='SphereGeometry'?220:64)
   mesh.name='Household'
   mesh.userData.option='household'
   mesh.castShadow=mesh.receiveShadow=true
@@ -252,6 +253,29 @@ export function household(scene,posts=ramparts){
   }
   if(!rig)figure(coat,hood,lift,lean,turn)
  }
+ function drill(detail,t){
+  const {lift,lean,turn,twist,roll,sides}=exercise(t,root,hinge)
+  const rig=detail&&detail('drill',root)
+  if(rig){
+   rig.drape(t,()=>({angle:root.rotation.y,spin:twist,stride:lean}))
+   rig.body(lift,lean,turn,0,0,t,twist,.04,0,0,0,0,roll)
+  }else figure(practice.coat,0x646667,lift,lean,turn)
+  for(const side of sides){
+   const {s,hip,knee,ankle,shoulder,elbow,hand,pivot,tip}=side
+   if(rig){
+    stamp?.(root,ankle,pivot)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,0,lift,0,side)
+    continue
+   }
+   limb(0x594638,hip,knee,.158)
+   limb(0x594638,knee,ankle,.128)
+   part(round,leather,ankle.x,ankle.y-.02,ankle.z,.15,.124,.27,0,0,pivot)
+   limb(0x646667,shoulder,elbow,.167)
+   limb(0x646667,elbow,hand,.13)
+   part(round,skin,hand.x,hand.y,hand.z,.11,.129,.11)
+   if(tip)limb(0xb8b8ae,hand,tip,.057)
+  }
+ }
  function provision(resident,t){
   place(delivery.x,delivery.y,delivery.a,.97)
   const rig=resident?.('carrier',root)
@@ -325,6 +349,7 @@ export function household(scene,posts=ramparts){
   sheep(graze,2,-26,-15,-.8,t+5,.87)
   patrol(sentry,t,angle,detail)
   for(const route of posts)patrol(route,t,0,detail)
+  if(posts.length)drill(detail,t)
   for(const m of [round,cloth]){
    m.instanceMatrix.needsUpdate=true
   }

@@ -58,7 +58,7 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
  assert.ok(blends>100)
  if(actor==='watchman'){
   const rig=scene.getObjectByName('Watchman')
-  for(const name of ['ArmR','ArmL','ForearmL','ForearmR'])assert.ok(rig.skeleton.getBoneByName(name))
+  for(const name of ['ArmR','ArmL','ForearmL','ForearmR','HandR'])assert.ok(rig.skeleton.getBoneByName(name))
   assert.deepEqual(Object.keys(rig.morphTargetDictionary),['LeftStep','RightStep','LeftFold','RightFold'])
  }
  if(actor==='carrier'){
