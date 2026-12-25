@@ -44,7 +44,8 @@ views.push(
  ['Gatehouse lookout',[-4.11,-9.86,19.95],[-2.33,-7.51,17.52],53,'lookout'],
  ['Wall archer',[5.19,-9.82,15.58],[5.79,-13.25,14.63],51,'archer'],
  ['South wall bowman',[16.35,-8.42,15.75],[17.81,-11.14,14.63],50,'bowman'],
- ['Curtain watch',[9.65,-11.12,15.72],[10.9,-14.57,14.75],51,'sentry']
+ ['Curtain watch',[9.65,-11.12,15.72],[10.9,-14.57,14.75],51,'sentry'],
+ ['At pasture',[-28.55,-19.67,9.82],[-24.48,-18.38,8.9],47,'flock']
 )
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
@@ -136,7 +137,7 @@ async function start(){
  let sceneTime=0
  function actors(){
   const detailed=people.begin(camera,renderer.domElement.height)
-  if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident)
+  if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze)
  }
  const render=()=>{actors();live.reset();renderer.info.reset();pass()}
  let movingView=false

@@ -269,11 +269,12 @@ export function household(scene,posts=ramparts){
   for(let i=0;i<3;i++)part(round,0xc58341,(i-1)*.095,base+.328,reach-.011+.038*Math.cos(i*3),.103,.095,.114)
  }
 
- function sheep(x,n,angle,t,scale,attention=0){
+ function sheep(graze,i,x,n,angle,t,scale,attention=0){
   place(x,n,angle,scale)
   const fleece=0xbeb492,dark=0x514134
   const dip=(.5+.5*Math.sin(t*.79+Math.sin(t*.47)))*(1-attention)
-  const look=-.45*attention,front=Math.cos(look),side=Math.sin(look)
+  if(graze)return graze(i,root,t,dip,attention)
+  const look=.23*Math.sin(t*.88)*(1-attention),front=Math.cos(look),side=Math.sin(look)
   for(const s of [-1,1]){
    for(const k of [-1,1])part(cloth,dark,.14*s,.22,.28*k,.082,.46,.09)
    part(round,dark,s*.15*front+.23*side,.70-.47*dip,.31+.23*front-s*.15*side,.19,.08,.085,0,s*.3+.17*attention,look)
@@ -283,14 +284,14 @@ export function household(scene,posts=ramparts){
   part(round,dark,.28*side,.62-.47*dip+.066*attention,.31+.28*front,.225,.265,.38,.4+dip*.45-.31*attention,0,look)
   part(round,fleece,0,.51,-.49,.13,.28,.13,-.3)
  }
- function update(t,angle=0,detail=false,resident){
+ function update(t,angle=0,detail=false,resident,graze){
   round.count=cloth.count=0
   trip(resident,'walker',t,3.8,2.2,.68,7.61,9.8,2.9,0x854534,0x435563,1)
   provision(resident,t)
   trip(resident,'shepherd',t+5,-21.4,-22.7,-2.85,4.64,8.7,3.8,0x906a3b,0x4e4a3c,1.02)
-  sheep(-25,-17,.6,t,1,cue(t%25,3.28,3.86,5.11,6.36))
-  sheep(-27,-18,1.9,t+2,.91)
-  sheep(-26,-15,-.8,t+5,.87)
+  sheep(graze,0,-25,-17,.6,t,1,cue(t%25,3.28,3.86,5.11,6.36))
+  sheep(graze,1,-27,-18,1.9,t+2,.91)
+  sheep(graze,2,-26,-15,-.8,t+5,.87)
   patrol(sentry,t,angle,detail)
   for(const route of posts)patrol(route,t,0,detail)
   for(const m of [round,cloth]){

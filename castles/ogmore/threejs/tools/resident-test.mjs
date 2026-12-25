@@ -68,7 +68,7 @@ try{
  await page.unroute('**/*.glb')
  let soldierFiles=0
  page.on('request',request=>{if(/\/watchman-[a-f0-9]+\.glb$/.test(request.url()))soldierFiles++})
- for(const [i,id] of ['walker','carrier','shepherd','guard','lookout','archer','bowman','sentry'].entries()){
+ for(const [i,id] of ['walker','carrier','shepherd','guard','lookout','archer','bowman','sentry','flock'].entries()){
   const hash=id==='guard'?'watchman':id
   soldierFiles=0
   await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=full&shot='+i+'#'+hash)
@@ -89,5 +89,6 @@ try{
  }
  assert.equal(soldierFiles,1)
  assert.deepEqual(problems,[])
- console.log('Eight viewpoints, shared garrison, delayed and failed requests, distance, pause and replay passed')
+ await wait('flock','lite')
+ console.log('Nine viewpoints, shared garrison, flock, delayed and failed requests, distance, pause and replay passed')
 }finally{await browser.close()}

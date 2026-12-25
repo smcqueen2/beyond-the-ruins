@@ -5,6 +5,7 @@ import {expression} from './expression.mjs'
 import {spearhead,bow,arrows,sidearm} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
+import {flock} from './flock.js'
 
 // Check the approach, hold, then look back across the bridge.
 export function glance(t,angle){
@@ -264,6 +265,20 @@ export function detailedHousehold(scene,live,layer,refresh){
  let capable=policy==='full'||!live.modest,closed=false
  let eye,ratio,enabled
  let guards
+ let pasture,removePasture
+ state.flock='lite'
+ function showPasture(show){
+  if(show&&!pasture){
+   pasture=flock()
+   pasture.group.visible=false
+   scene.add(pasture.group)
+   removePasture=live.register(pasture.group)
+  }
+  if(!pasture||pasture.group.visible===show)return
+  pasture.group.visible=show
+  state.flock=show?'full':'lite'
+  live.invalidate()
+ }
  function actor(id,url,fit,route){
   state[id]='lite'
   let group,rig,unregister,requested=false,near=false
@@ -347,18 +362,30 @@ export function detailedHousehold(scene,live,layer,refresh){
   if(e.persisted)return
   closed=true
   for(const item of all)item.release()
+  if(pasture){
+   removePasture()
+   scene.remove(pasture.group)
+   for(const mesh of pasture.group.children)mesh.dispose()
+   dispose(pasture.group)
+  }
  })
  return {
+  get graze(){return pasture?.group.visible?pasture.pose:null},
   begin(camera,height){
    enabled=allowed&&!closed&&layer.visible&&state.era==='castle'
    if(!enabled){
     for(const item of all)item.show(false)
+    showPasture(false)
     return false
    }
    camera.updateMatrixWorld()
    frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    eye=camera.position
    ratio=1.84*height/(2*Math.tan(camera.fov*Math.PI/360))
+   bounds.center.set(-26,8.65,16.5)
+   bounds.radius=2.9
+   const range=pasture?.group.visible?17:13
+   showPasture(capable&&eye.distanceTo(bounds.center)<range&&frustum.intersectsSphere(bounds))
    return soldier
   },
   resident:(id,root)=>enabled?others[id].place(root):null

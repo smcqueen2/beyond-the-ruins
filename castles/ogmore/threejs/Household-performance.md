@@ -14,6 +14,8 @@ and costumes are illustrative. No SkillBay assets or code are included.
    views in the passage and on the walls, including the shadowed side.
 3. Coordinate gestures, attention and equipment with the patrols. Check
    deterministic replay, distance swaps, phone controls and loading.
+4. Bring the flock up to close-view detail and frame the interaction with
+   the shepherd. Check foot placement and the distant fallback.
 
 ## Walking
 
@@ -57,3 +59,14 @@ The free forearm articulates about the moving elbow. Both levels use the
 same shoulder and hand transform. The shaft tilts about the closed grip.
 The tests sample elbow and shoulder lengths, the contact of spearhead,
 hand and shaft, plus the speed and repeatability of the signals.
+
+## At pasture
+
+Open `?residents=full#flock` and play from the start. The shepherd
+approaches the nearest sheep and extends his hand. Four instanced meshes
+serve all three sheep at close range. The body and neck include fleece
+relief, the neck follows the head and each leg is fitted to the ground.
+The first visit within 13 metres builds the geometry locally. The flock
+returns to the small household batches beyond 17 metres or outside the
+camera frustum. No additional download is required. The animals graze
+in place. Their motion is illustrative, without a roaming simulation.

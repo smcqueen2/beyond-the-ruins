@@ -8,6 +8,7 @@ globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
  export {household} from './src/household.js'
  export {signal,armPose} from './src/gestures.js'
+ export {flock} from './src/flock.js'
  export {sentry,ramparts} from './src/patrols.js'
  export {provisions,spearhead} from './src/equipment.js'
  export {axis,plan} from './src/model.js'
@@ -273,3 +274,30 @@ for(const [id,start,peak,end] of [['guard',.08,.93,1.98],['lookout',1.12,2.2,3.2
  }
 }
 console.log('Signal timing, reach, continuity and replay passed')
+
+const sheep=mod.exports.flock(),feet=sheep.group.getObjectByName('Hooves')
+const heads=sheep.group.getObjectByName('Muzzles')
+assert.equal(feet.count,12)
+assert.equal(heads.count,3)
+function flockFrame(t){
+ pose(t,0,false,null,sheep.pose)
+ const positions=[]
+ for(const mesh of sheep.group.children){
+  assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
+  positions.push(...mesh.instanceMatrix.array)
+ }
+ return positions
+}
+const startFrame=flockFrame(0)
+let height=0
+for(let i=0;i<1500;i++){
+ flockFrame(i/60)
+ for(let j=0;j<12;j++){
+  const p=centre(feet,j)
+  assert.ok(Math.abs(surfaceHeight(p.x,-p.z)-p.y)<.0001)
+ }
+ if(i===110)height=centre(heads,0).y
+ if(i===235)assert.ok(centre(heads,0).y>height+.32)
+}
+assert.deepEqual(flockFrame(0),startFrame)
+console.log('All twelve hoof contacts, response and replay passed')
