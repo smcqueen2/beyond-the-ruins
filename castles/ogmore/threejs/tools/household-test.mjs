@@ -6,7 +6,8 @@ import * as T from 'three'
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
- export {household,sentry} from './src/household.js'
+ export {household} from './src/household.js'
+ export {sentry,ramparts} from './src/patrols.js'
  export {provisions,spearhead} from './src/equipment.js'
  export {axis,plan} from './src/model.js'
  export {surfaceHeight} from './src/land.js'
@@ -14,7 +15,7 @@ const source=buildSync({stdin:{contents:`
 const mod={}
 new Function('module','require',source.outputFiles[0].text)(mod,createRequire(import.meta.url))
 const {household,sentry,axis,plan,surfaceHeight}=mod.exports
-const scene=new T.Scene(),pose=household(scene)
+const scene=new T.Scene(),pose=household(scene,[])
 const [bridge,length]=axis(plan.bridge)
 const [round,cloth]=scene.children
 const matrix=new T.Matrix4()
@@ -193,3 +194,37 @@ for(let i=0;i<1524;i++){
 assert.equal(legs,1524*4)
 assert.ok(holds>250)
 console.log('Both walking routes, terrain and arm and leg lengths passed')
+
+const watchScene=new T.Scene(),guardPose=household(watchScene)
+const tracks=new Map(mod.exports.ramparts.map(route=>[route.id,route]))
+const distances=new Map()
+for(let i=0;i<2100;i++){
+ const time=i/60
+ guardPose(time,0,(id,root)=>{
+  const route=tracks.get(id)
+  if(!route)return
+  const {frame:a,end:b,floor,scale}=route
+  const p=root.position
+  const along=(p.x-a.x)*a.c-(p.z+a.y)*a.s
+  const across=-(p.x-a.x)*a.s-(p.z+a.y)*a.c
+  assert.ok(Math.abs(across)<.00001&&along>=-.00001&&along<=Math.hypot(a.x-b.x,a.y-b.y)+.00001)
+  assert.equal(p.y,floor)
+  distances.set(id,Math.max(distances.get(id)||0,along))
+  if((i+id.length)%3===0)return
+  return {
+   body(...values){assert.ok(values.every(Number.isFinite))},
+   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot){
+    const boot=ankle.clone().applyMatrix4(root.matrix)
+    assert.ok(boot.y>=floor+.082*scale)
+    assert.ok(Math.abs(-(boot.x-a.x)*a.s-(boot.z+a.y)*a.c)<.17)
+    if(s>0)assert.ok(hand.x===.319&&hand.z===.313)
+   }
+  }
+ })
+ for(const mesh of watchScene.children)assert.ok(mesh.count<=mesh.instanceMatrix.count)
+}
+guardPose(0)
+assert.equal(distances.size,4)
+assert.ok([...distances.values()].every(d=>d>2))
+assert.deepEqual(watchScene.children.map(o=>o.count),[183,54])
+console.log('Wall patrols and partial swaps passed',Object.fromEntries(distances))

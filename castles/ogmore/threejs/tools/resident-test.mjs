@@ -28,6 +28,7 @@ try{
  assert.deepEqual(requests,[])
  await page.click('#later')
  await wait('guard','full')
+ const household=['guard','archer','sentry','bowman','lookout']
  assert.ok(requests.includes('watchman')&&requests.every(id=>['watchman','shepherd'].includes(id)))
  const cameras={
   walker:[[4.57,4.51,9.99],[3.8,2.2,9.63]],
@@ -61,18 +62,32 @@ try{
  await page.evaluate(()=>phase1.exit())
  await page.click('#earlier')
  await wait('era','ruin')
- for(const id of ['walker','shepherd','guard'])await wait(id,'lite')
+ for(const id of ['walker','shepherd',...household])await wait(id,'lite')
  assert.deepEqual(requests.sort(),['carrier','shepherd','walker','watchman'])
  assert.deepEqual(problems,[])
  await page.unroute('**/*.glb')
- for(const [i,id] of ['walker','carrier','shepherd','guard'].entries()){
+ let soldierFiles=0
+ page.on('request',request=>{if(/\/watchman-[a-f0-9]+\.glb$/.test(request.url()))soldierFiles++})
+ for(const [i,id] of ['walker','carrier','shepherd','guard','lookout','archer','bowman','sentry'].entries()){
   const hash=id==='guard'?'watchman':id
+  soldierFiles=0
   await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=full&shot='+i+'#'+hash)
   await wait('ready','yes')
   await wait('view',String(63+i))
   await wait(id,'full')
   await page.screenshot({path:'work/people-'+id+'.jpg'})
  }
+ // Visit each patrol in a single session. All five share the first request.
+ for(const id of household){
+  const camera={guard:66,lookout:67,archer:68,bowman:69,sentry:70}[id]
+  await page.locator('#viewpoint').evaluate((el,i)=>{
+   el.value=String(i)
+   el.dispatchEvent(new Event('change',{bubbles:true}))
+  },camera)
+  await wait('view',String(camera))
+  await wait(id,'full')
+ }
+ assert.equal(soldierFiles,1)
  assert.deepEqual(problems,[])
- console.log('All four independent models, delayed and failed requests, distance, pause and replay passed')
+ console.log('Eight viewpoints, shared garrison, delayed and failed requests, distance, pause and replay passed')
 }finally{await browser.close()}

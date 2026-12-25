@@ -9,6 +9,7 @@ import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
 import {detailedHousehold} from './watchman.js'
 import {household} from './household.js'
+import {ramparts,progress as patrolProgress} from './patrols.js'
 import {tide} from './tide.js'
 import {flight} from './flight.js'
 import studies from './study-views.json'
@@ -39,7 +40,11 @@ views.push(
  ['Ward walker',[8.36,5.68,10.28],[4.12,5.94,9.58],61,'walker'],
  ['Basket delivery',[-.18,14.87,9.48],[-1.24,17.76,8.95],47,'carrier'],
  ['Shepherd and flock',[-26.4,-22.54,9.64],[-22.84,-20.38,9.02],58,'shepherd'],
- ['Gate watchman',[-6.19,-9.71,10.54],[-3.19,-7.93,10.32],48,'watchman']
+ ['Gate watchman',[-6.19,-9.71,10.54],[-3.19,-7.93,10.32],48,'watchman'],
+ ['Gatehouse lookout',[-4.11,-9.86,19.95],[-2.33,-7.51,17.52],53,'lookout'],
+ ['Wall archer',[5.19,-9.82,15.58],[5.79,-13.25,14.63],51,'archer'],
+ ['South wall bowman',[16.35,-8.42,15.75],[17.81,-11.14,14.63],50,'bowman'],
+ ['Curtain watch',[9.65,-11.12,15.72],[10.9,-14.57,14.75],51,'sentry']
 )
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
@@ -130,7 +135,7 @@ async function start(){
  })
  let sceneTime=0
  function actors(){
-  const detailed=people.begin(camera,renderer.domElement.height,sceneTime,positionOnArc)
+  const detailed=people.begin(camera,renderer.domElement.height)
   if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident)
  }
  const render=()=>{actors();live.reset();renderer.info.reset();pass()}
@@ -208,16 +213,24 @@ async function start(){
  document.addEventListener('visibilitychange',()=>{resume();if(!document.hidden)request()})
  const motionSize=$('#motionSize')
  motionSize.options[0].textContent='Auto · '+(live.modest?1024:1600)
- let current=0,dirty=true
+ let current=0,dirty=true,tracking
  const draw=(stamp,force=false)=>{
   if(session?.active){dirty=false;return}
   if(!force)drawnAt=stamp
   const p=camera.position
+  let panning=false
+  if(tracking){
+   const {frame:a,end:b,seconds,rest,offset}=tracking
+   const q=patrolProgress(sceneTime+offset,seconds,rest)
+   panning=control.target.x!==a.x+q*(b.x-a.x)
+   control.target.x=a.x+q*(b.x-a.x)
+   control.target.z=-a.y-q*(b.y-a.y)
+  }
   p.y=Math.max(p.y,height(p.x,-p.z)+.75,water.position.y+.41)
   camera.lookAt(control.target)
   if(dirty){camera.updateMatrixWorld();tour.project(camera)}
   const optimise=!force&&!$('#native').checked&&$('#auto').checked&&(playing||movingView)
-  if(optimise){actors();renderer.info.reset();live.draw(movingView)}
+  if(optimise){actors();renderer.info.reset();live.draw(movingView||panning)}
   else render()
   if(!force)status.frame(movingView,optimise)
   dirty=false
@@ -280,7 +293,7 @@ async function start(){
   control.update();resize()
  })
  const tour=createTour(select,era)
- const leaveFlight=flight({mode:flying=>{if(flying)era.reset();tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
+ const leaveFlight=flight({mode:flying=>{if(flying){tracking=null;era.reset()}tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
  $('#studio').addEventListener('click',()=>{era.reset();resetTide();if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
@@ -291,6 +304,7 @@ async function start(){
   live.invalidate()
   current=(i+views.length)%views.length
   const [title,p,t]=views[current]
+  tracking=ramparts.find(route=>route.bow&&route.id===views[current][4])
   camera.position.copy(V(...p));control.target.copy(V(...t))
   control.target.y+=tour.framing?.aim??0
   control.update();resize()
@@ -312,7 +326,7 @@ async function start(){
  // OrbitControls sends a complete start/end pair for every wheel event.
  // Settle once at the end of the gesture, including trackpad momentum.
  let settling
- control.addEventListener('start',()=>{clearTimeout(settling);if(!movingView)resize(true)})
+ control.addEventListener('start',()=>{tracking=null;clearTimeout(settling);if(!movingView)resize(true)})
  control.addEventListener('end',()=>{
   clearTimeout(settling)
   settling=setTimeout(()=>{if(control.enabled&&movingView)resize()},280)

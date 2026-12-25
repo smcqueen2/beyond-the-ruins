@@ -103,3 +103,42 @@ export function spearhead(){
  })
  return mesh('Spearhead')
 }
+
+// The grip sits at the watchman's finger centre. Cant the stave so the
+// string clears the forearm. The two horn nocks share its end points.
+export function bow(){
+ const {strip,mesh}=builder()
+ strip(12,42,0xa76c37,2,(a,v)=>{
+  const t=2*v-1,r=.019-.012*Math.abs(t)**1.45
+  return [.11*t*t+r*sin(a),.84*t,-.144*t*t+r*cos(a),.91+.26*cos(a+.6)]
+ })
+ strip(6,1,0xe2d3ad,1,(a,v)=>[.11+.0016*sin(a),1.68*v-.84,-.144+.0016*cos(a)])
+ for(const s of [-1,1]){
+  strip(9,4,0x493524,2,(a,v)=>[.11+.009*sin(a)+.004*v,s*(.826+.025*v),-.144+.009*cos(a)])
+  strip(10,2,0xcfb279,1,(a,v)=>[.1+.011*sin(a),s*(.794+.014*v),-.131+.011*cos(a)])
+ }
+ strip(12,15,0x49311d,2,(a,v,i,j)=>{
+  const r=j%2?.022:.020
+  return [r*sin(a),.18*v-.09,r*cos(a)]
+ })
+ return mesh('Bow')
+}
+
+export function arrows(){
+ const {strip,mesh}=builder()
+ const axis=(a,y,r)=>[.224+.022*y+r*sin(a),.61+y,-.188-.18*y+r*cos(a)]
+ strip(18,6,0x603820,2,(a,v)=>axis(a,v*.47,.052+.028*v))
+ for(const y of [.03,.368,.448])strip(18,2,0x362117,2,(a,v)=>axis(a,y+.021*v,.058+.059*y))
+ strip(18,1,0x29150a,2,(a,v)=>axis(a,.469,.08*v))
+ for(let i=0;i<9;i++){
+  const theta=i*2.4,r=.017*Math.sqrt(i),h=.716+.042*sin(i*3.9)
+  function shaft(a,y,w){
+   const [x,b,z]=axis(theta,y,r*(1+y*.36))
+   return [x+w*sin(a),b,z+w*cos(a)]
+  }
+  strip(6,1,0xb99350,2,(a,v)=>shaft(a,.45+(h-.45)*v,.004))
+  strip(6,4,i%3?0xd6cbb9:0x82432a,1,(a,v,k)=>
+   shaft(a+theta,h-.145+.12*v,k%2?.004:.005+.018*sin(v*2.8)))
+ }
+ return mesh('Arrows')
+}

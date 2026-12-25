@@ -3,10 +3,8 @@ import {glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
 import {axis,plan} from './model.js'
+import {sentry,ramparts,progress} from './patrols.js'
 
-const gate=axis(plan.gate)[0].sub(0,0,-Math.PI/2)
-export const sentry={frame:gate.sub(.45,1.08),end:gate.sub(.45,-1.08),floor:9.239,
- id:'guard',seconds:3.6,rest:4.5,offset:3.35,coat:0x85442b,scale:1}
 // Beside the market pottery, on the open side of the counter.
 export const delivery=axis(plan.hall)[0].sub(-6.7,-8.75,.51)
 
@@ -30,10 +28,10 @@ function hinge(start,end,a,b,pole){
 
 // Each shape uses a single instanced draw for the entire household. The
 // figures share the scene's sun, shadows, water reflections and pause clock.
-export function household(scene){
+export function household(scene,posts=ramparts){
  const wool=new T.MeshStandardMaterial({roughness:1,flatShading:true})
  function batch(geometry){
-  const mesh=new T.InstancedMesh(geometry,wool,96)
+  const mesh=new T.InstancedMesh(geometry,wool,geometry.type==='SphereGeometry'?196:64)
   mesh.name='Household'
   mesh.userData.option='household'
   mesh.castShadow=mesh.receiveShadow=true
@@ -97,18 +95,19 @@ export function household(scene){
  }
  function patrol(route,t,angle,detail){
   const {id,frame:a,end:b,floor,scale,coat,seconds,rest,offset}=route
-  trip(detail||null,id,t+offset,a.x,a.y,b.x-a.x,b.y-a.y,seconds,rest,coat,0x646667,scale,floor,angle)
+  trip(detail||null,id,t+offset,a.x,a.y,b.x-a.x,b.y-a.y,seconds,rest,coat,0x646667,scale,floor,angle,route)
  }
  // Walk a measured number of half-metre steps, then pause and turn in place.
  // During stance the foot moves backwards in local space at walking speed.
- function trip(resident,id,t,x,n,dx,dn,seconds,rest,coat,hood,scale,floor,angle){
+ function trip(resident,id,t,x,n,dx,dn,seconds,rest,coat,hood,scale,floor,angle,route){
   const length=Math.hypot(dx,dn),leg=seconds+rest
   const u=t%(2*leg),back=u>=leg,phase=u%leg
   const f=smooth(phase/seconds),travel=length*f
   const pivotTime=T.MathUtils.clamp((phase-seconds-.24)/(.75*rest),0,1)
-  const rotation=Math.PI*smooth(pivotTime)
+  const direction=route?.outward?route.outward*(back?-1:1):1
+  const rotation=direction*Math.PI*smooth(pivotTime)
   const yaw=Math.atan2(dx,-dn)+Math.PI*(+back)+rotation
-  const ratio=back?1-f:f
+  const ratio=progress(t,seconds,rest)
   place(x+dx*ratio,n+dn*ratio,yaw,scale)
   const armed=floor!==undefined
   if(armed){
@@ -138,13 +137,13 @@ export function household(scene){
    if(pivotTime>0&&pivotTime<1){
     const beat=pivotTime*7
     let planted=0
-    for(let j=s>0?0:1;j<7;j+=2){
+    for(let j=s*direction>0?0:1;j<7;j+=2){
      const q=T.MathUtils.clamp(beat-j,0,1)
      const next=j>=5?Math.PI:Math.PI*smooth((j+1.5)/7)
      planted=T.MathUtils.lerp(planted,next,smooth(q))
      if(q>0&&q<1)rise=.055*Math.sin(q*Math.PI)**2
     }
-    pivot=planted-rotation
+    pivot=direction*planted-rotation
    }
    const swing=.092*weight*sample(motion.clearance,p)+rise
    const ankle=v(s*.097,0,step).applyAxisAngle(unit,pivot)
@@ -157,10 +156,20 @@ export function household(scene){
   })
   const carry=lift+.051*weight+.028*lead
   if(armed){
-   turn=glance(t,angle)+.43*lead
+   turn=glance(t,angle)+direction*.43*lead
    nod=.045*Math.sin(t*1.34)-.08*angle
-   part(cloth,0x694222,.319,1.06+carry,.313,.041,2.12,.041)
-   if(!rig)part(round,0x7b807d,.319,2.201+carry,.313,.075,.236,.054)
+   if(route.bow){
+    if(!rig){
+     const tip=h=>v(.319+.11*h*h,1.218+carry+.84*h,.313-.144*h*h)
+     for(let i=-4;i<4;i++)limb(0x945c2e,tip(i/4),tip((i+1)/4),.038)
+     limb(0xdbc99d,tip(-1),tip(1),.009)
+     limb(leather,v(.223,.61+lift,-.19),v(.234,1.08+lift,-.27),.145)
+     limb(0xa3834b,v(.234,1.07+lift,-.27),v(.239,1.37+lift,-.32),.065)
+    }
+   }else{
+    part(cloth,0x694222,.319,1.06+carry,.313,.041,2.12,.041)
+    if(!rig)part(round,0x7b807d,.319,2.201+carry,.313,.075,.236,.054)
+   }
   }
   if(rig)rig.body(lift,.035,turn,0,0,t,twist,nod,carry)
   for(const {s,ankle,pivot,arc} of feet){
@@ -254,6 +263,7 @@ export function household(scene){
   sheep(-27,-18,1.9,t+2,.91)
   sheep(-26,-15,-.8,t+5,.87)
   patrol(sentry,t,angle,detail)
+  for(const route of posts)patrol(route,t,0,detail)
   for(const m of [round,cloth]){
    m.instanceMatrix.needsUpdate=true
   }

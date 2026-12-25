@@ -2,7 +2,10 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
-import {spearhead} from './equipment.js'
+import {spearhead,bow,arrows} from './equipment.js'
+import {clone} from 'three/addons/utils/SkeletonUtils.js'
+import {sentry,ramparts} from './patrols.js'
+
 // Check the approach, hold, then look back across the bridge.
 export function glance(t,angle){
  const p=t%13,at=a=>T.MathUtils.smoothstep(p,a,a+1.05)
@@ -24,15 +27,39 @@ function dispose(group){
  for(const resource of resources)resource.dispose()
 }
 
-function fitGuard(root){
+function fitGuard(root,route){
  const [face,cowl,mantle,body]=['Face','Cowl','Mantle','Watchman'].map(name=>root.getObjectByName(name))
  if(!face||!cowl||!mantle||!body?.skeleton)throw Error('Incomplete guard')
  const joint=name=>body.skeleton.getBoneByName(name)
  const belt=joint('Belt'),hem=joint('Hem')
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
- const point=spearhead()
- point.rotation.y=.3
+ const point=route.bow?bow():spearhead()
+ const quiver=route.bow?arrows():null
+ if(quiver){
+  root.add(quiver)
+  // Pull the iron brim in to form a close cap for the archers.
+  cowl.geometry=cowl.geometry.clone()
+  const {position:p,_surface:surface}=cowl.geometry.attributes
+  for(let i=0;i<p.count;i++){
+   if(surface.getX(i)!==6)continue
+   const k=T.MathUtils.smoothstep(.27-p.getY(i),0,.05)
+   p.setX(i,p.getX(i)*(1-.34*k))
+   p.setZ(i,p.getZ(i)*(1-.24*k))
+  }
+  cowl.geometry.computeVertexNormals()
+ }else point.rotation.y=.3
  root.add(point)
+ if(route!==sentry){
+  const dye=new T.Color(route.coat)
+  const base=new T.Color(0x85442b)
+  const ratio=new T.Vector3(dye.r/base.r,dye.g/base.g,dye.b/base.b)
+  for(const piece of [body,mantle]){
+   piece.material=piece.material.clone()
+   piece.userData.dye=ratio
+  }
+  face.scale.x=route.bow?.96:1.045
+  face.scale.y=route.scale>1?1.018:.978
+ }
  const animate=expression(face,'guard')
  const down=new T.Vector3(0,-1,0),d=new T.Vector3()
  function segment(bone,x,h,a,b){
@@ -51,7 +78,11 @@ function fitGuard(root){
    face.rotation.set(nod,turn,0)
    cowl.quaternion.copy(face.quaternion)
    face.position.y=cowl.position.y=1.51+lift+breath(t)
-   point.position.set(.319,2.12+carry,.313)
+   point.position.set(.319,(route.bow?1.218:2.12)+carry,.313)
+   if(quiver){
+    quiver.position.y=lift
+    quiver.rotation.y=-.28*twist
+   }
    legs[1][3].position.y=carry
   },
   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift){
@@ -81,10 +112,12 @@ function dress(mesh){
  if(!mesh.geometry.hasAttribute('_surface'))return
  m.customProgramCacheKey=()=>'household-cloth-3'
  m.onBeforeCompile=shader=>{
+  shader.uniforms.woolDye={value:mesh.userData.dye||new T.Vector3(1,1,1)}
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
    .replace('#include <begin_vertex>',`#include <begin_vertex>
     tailoring=vec4(position,_surface);`)
   shader.fragmentShader=`
+   uniform vec3 woolDye;
    varying vec4 tailoring;
    float fleck(vec2 p){
     vec3 h=fract(p.xyx*vec3(.1031,.1073,.1099));
@@ -110,6 +143,7 @@ function dress(mesh){
    `+shader.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     float kind=tailoring.w;
+    if(kind<.5 && vColor.r>vColor.g*2.)diffuseColor.rgb*=woolDye;
     float weaveRate=kind<0.5?158.0:235.0;
     vec2 thread=vec2(tailoring.x+.74*tailoring.z,tailoring.y)*weaveRate;
     vec2 fade=1.0-smoothstep(vec2(.14),vec2(.52),fwidth(thread));
@@ -150,7 +184,7 @@ function dress(mesh){
  }
 }
 
-/** Load only nearby medieval actors. One request and one failure boundary per person. */
+/** Stream each resident independently. The five soldiers share a guard file. */
 export function detailedHousehold(scene,live,layer,refresh){
  const options=new URLSearchParams(location.search)
  const policy=options.get('residents')||options.get('guard')
@@ -159,16 +193,22 @@ export function detailedHousehold(scene,live,layer,refresh){
  const frustum=new T.Frustum(),clip=new T.Matrix4(),bounds=new T.Sphere()
  let capable=policy==='full'||!live.modest,closed=false
  let eye,ratio,enabled
- function actor(id,url,fit){
+ let guards
+ function actor(id,url,fit,route){
   state[id]='lite'
   let group,rig,unregister,requested=false,near=false
   async function load(){
    requested=true
    let root
    try{
-    root=(await loader.loadAsync(url)).scene
+    if(route){
+     // One request and one set of source textures for the garrison.
+     // Each clip drives its own skeleton, face weights and equipment.
+     guards??=loader.loadAsync(url)
+     root=clone((await guards).scene)
+    }else root=(await loader.loadAsync(url)).scene
     if(closed){dispose(root);return}
-    rig=fit(root,id)
+    rig=fit(root,route||id)
     root.visible=false
     root.traverse(o=>{
      if(!o.isMesh)return
@@ -228,16 +268,18 @@ export function detailedHousehold(scene,live,layer,refresh){
    }
   }
  }
- const guard=actor('guard',window.RESIDENTS.watchman,fitGuard)
+ const guardsById=Object.fromEntries([sentry,...ramparts].map(route=>
+  [route.id,actor(route.id,window.RESIDENTS.watchman,fitGuard,route)]))
  const others=Object.fromEntries(['walker','carrier','shepherd'].map(id=>[id,actor(id,window.RESIDENTS[id],fitResident)]))
- const all=[guard,...Object.values(others)]
+ const all=[...Object.values(guardsById),...Object.values(others)]
+ const soldier=(id,root)=>guardsById[id].place(root)
  window.addEventListener('pagehide',e=>{
   if(e.persisted)return
   closed=true
   for(const item of all)item.release()
  })
  return {
-  begin(camera,height,t,angle){
+  begin(camera,height){
    enabled=allowed&&!closed&&layer.visible&&state.era==='castle'
    if(!enabled){
     for(const item of all)item.show(false)
@@ -247,7 +289,7 @@ export function detailedHousehold(scene,live,layer,refresh){
    frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    eye=camera.position
    ratio=1.84*height/(2*Math.tan(camera.fov*Math.PI/360))
-   return (id,root)=>guard.place(root)
+   return soldier
   },
   resident:(id,root)=>enabled?others[id].place(root):null
  }
