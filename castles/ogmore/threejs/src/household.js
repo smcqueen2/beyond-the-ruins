@@ -4,6 +4,7 @@ import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
 import {axis,plan} from './model.js'
 import {sentry,ramparts,distanceFraction} from './patrols.js'
+import {armPose,cue,signal} from './gestures.js'
 
 // Beside the market pottery, on the open side of the counter.
 export const delivery=axis(plan.hall)[0].sub(-6.7,-8.75,.51)
@@ -29,6 +30,7 @@ function hinge(start,end,a,b,pole){
 // Each shape uses a single instanced draw for the entire household. The
 // figures share the scene's sun, shadows, water reflections and pause clock.
 export function household(scene,posts=ramparts){
+ const waving=armPose()
  const wool=new T.MeshStandardMaterial({roughness:1,flatShading:true})
  function batch(geometry){
   const mesh=new T.InstancedMesh(geometry,wool,geometry.type==='SphereGeometry'?196:64)
@@ -103,7 +105,8 @@ export function household(scene,posts=ramparts){
   const length=Math.hypot(dx,dn),leg=seconds+rest
   const u=t%(2*leg),back=u>=leg,phase=u%leg
   const f=distanceFraction(phase,seconds),travel=length*f
-  const pivotTime=T.MathUtils.clamp((phase-seconds-.24)/(.75*rest),0,1)
+  const greeting=id==='guard'&&!back
+  const pivotTime=T.MathUtils.clamp((phase-seconds-(greeting?1.75:.24))/(greeting?2.32:.75*rest),0,1)
   const direction=route?.outward?route.outward*(back?-1:1):1
   const rotation=direction*Math.PI*smooth(pivotTime)
   const yaw=Math.atan2(dx,-dn)+Math.PI*(+back)+rotation
@@ -165,23 +168,28 @@ export function household(scene,posts=ramparts){
    return {s,ankle,pivot,pitch,arc:.195*weight*sample(motion.swing,p)}
   })
   const carry=Math.max(0,lift+.065*weight+.035*lead)
+  const clock=t-(route?.offset||0)
+  const raise=armed?signal(id,clock):0
+  const tilt=armed?weight*(.111+.046*Math.sin(rhythm+.7))+.055*lead+.067*raise:0
   if(armed){
-   turn=glance(t,angle)+direction*.43*lead
-   nod=.045*Math.sin(t*1.34)-.08*angle
+   turn=glance(t,angle)*(1-raise)+direction*.43*lead-.22*raise
+   nod=.045*Math.sin(t*1.34)-.08*angle+.09*raise*Math.sin(clock*5)
+   const height=d=>1.218+carry+d*Math.cos(tilt)
+   const depth=d=>.313+d*Math.sin(tilt)
    if(route.bow){
     if(!rig){
-     const tip=h=>v(.319+.11*h*h,1.218+carry+.84*h,.313-.144*h*h)
+     const tip=h=>v(.319+.11*h*h,height(.84*h)+.144*h*h*Math.sin(tilt),depth(.84*h)-.144*h*h*Math.cos(tilt))
      for(let i=-4;i<4;i++)limb(0x945c2e,tip(i/4),tip((i+1)/4),.038)
      limb(0xdbc99d,tip(-1),tip(1),.009)
      limb(leather,v(.223,.61+lift,-.19),v(.234,1.08+lift,-.27),.145)
      limb(0xa3834b,v(.234,1.07+lift,-.27),v(.239,1.37+lift,-.32),.065)
     }
    }else{
-    part(cloth,0x694222,.319,1.06+carry,.313,.041,2.12,.041)
-    if(!rig)part(round,0x7b807d,.319,2.201+carry,.313,.075,.236,.054)
+    part(cloth,0x694222,.319,height(-.158),depth(-.158),.041,2.12,.041,tilt)
+    if(!rig)part(round,0x7b807d,.319,height(.983),depth(.983),.075,.236,.054,tilt)
    }
   }
-  if(rig)rig.body(lift,.025+.039*weight,turn,0,0,t,twist,nod,carry,sway)
+  if(rig)rig.body(lift,.025+.039*weight,turn,0,0,t,twist,nod,carry,sway,tilt,raise)
   for(const {s,ankle,pivot,pitch,arc} of feet){
    const hand=v(s*.239+sway,.796+lift+arc*arc*.86,.045+arc)
    const shoulder=v(s*.192,1.39+lift,.013).applyAxisAngle(unit,twist)
@@ -189,9 +197,18 @@ export function household(scene,posts=ramparts){
    const hip=v(s*.097+sway,.84+lift,0)
    const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
    if(armed&&s>0)hand.set(.319,1.218+carry,.313)
+   if(armed&&s<0){
+    waving.solve(arc,lift,sway,raise,clock)
+    shoulder.copy(waving.base)
+    hand.copy(waving.hand)
+   }
+   if(id==='shepherd'&&s>0){
+    const reach=cue(t%25,7.55,8.65,9.16,9.81)
+    hand.lerp(v(.38,1.15+lift,.492),reach)
+   }
    if(rig){
-    const elbow=hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch)
+    const elbow=armed&&s<0?waving.elbow:hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,waving)
     continue
    }
    if(armed){
@@ -200,7 +217,7 @@ export function household(scene,posts=ramparts){
    }else limb(0x675444,v(s*.097,.813+lift,0),ankle,.153)
    part(round,leather,ankle.x+.04*Math.sin(pivot),ankle.y-.021,ankle.z+.04*Math.cos(pivot),.15,.124,.271,pitch,0,pivot)
    if(armed){
-    const elbow=s>0?v(.248,1.102+carry,.025):shoulder.clone().lerp(hand,.5)
+    const elbow=s>0?v(.248,1.102+carry,.025):waving.elbow
     limb(hood,shoulder,elbow,.171)
     limb(hood,elbow,hand,.13)
    }else limb(coat,shoulder,hand,.15)
@@ -252,17 +269,18 @@ export function household(scene,posts=ramparts){
   for(let i=0;i<3;i++)part(round,0xc58341,(i-1)*.095,base+.328,reach-.011+.038*Math.cos(i*3),.103,.095,.114)
  }
 
- function sheep(x,n,angle,t,scale){
+ function sheep(x,n,angle,t,scale,attention=0){
   place(x,n,angle,scale)
   const fleece=0xbeb492,dark=0x514134
-  const dip=.5+.5*Math.sin(t*.79+Math.sin(t*.47))
+  const dip=(.5+.5*Math.sin(t*.79+Math.sin(t*.47)))*(1-attention)
+  const look=-.45*attention,front=Math.cos(look),side=Math.sin(look)
   for(const s of [-1,1]){
    for(const k of [-1,1])part(cloth,dark,.14*s,.22,.28*k,.082,.46,.09)
-   part(round,dark,s*.15,.70-.47*dip,.54,.19,.08,.085,0,s*.3)
+   part(round,dark,s*.15*front+.23*side,.70-.47*dip,.31+.23*front-s*.15*side,.19,.08,.085,0,s*.3+.17*attention,look)
   }
   part(round,fleece,0,.54,0,.58,.56,1.09)
   part(round,fleece,0,.61-.19*dip,.41,.42,.37,.54,.4+dip)
-  part(round,dark,0,.62-.47*dip,.59,.225,.265,.38,.4+dip*.45)
+  part(round,dark,.28*side,.62-.47*dip+.066*attention,.31+.28*front,.225,.265,.38,.4+dip*.45-.31*attention,0,look)
   part(round,fleece,0,.51,-.49,.13,.28,.13,-.3)
  }
  function update(t,angle=0,detail=false,resident){
@@ -270,7 +288,7 @@ export function household(scene,posts=ramparts){
   trip(resident,'walker',t,3.8,2.2,.68,7.61,9.8,2.9,0x854534,0x435563,1)
   provision(resident,t)
   trip(resident,'shepherd',t+5,-21.4,-22.7,-2.85,4.64,8.7,3.8,0x906a3b,0x4e4a3c,1.02)
-  sheep(-25,-17,.6,t,1)
+  sheep(-25,-17,.6,t,1,cue(t%25,3.28,3.86,5.11,6.36))
   sheep(-27,-18,1.9,t+2,.91)
   sheep(-26,-15,-.8,t+5,.87)
   patrol(sentry,t,angle,detail)

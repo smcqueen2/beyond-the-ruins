@@ -43,3 +43,17 @@ independent gathers for each leading knee. The trim is decorative and
 does not assert a specific coat of arms. Spearmen have sheathed sidearms.
 The hangers, scabbard and hilt form one mesh. These close details are
 omitted from the lightweight figures.
+
+## Patrol signals
+
+Select Play scene motion. From a fresh start the watchman signals during
+the first two seconds and the lookout answers just after him. The wall
+archer signals at about 16 seconds and the nearby sentry replies at 18.
+The shepherd extends a hand about four seconds in and the nearest sheep
+looks up. These are invented interactions on the scene clock. They do
+not reconstruct a documented signalling system.
+
+The free forearm articulates about the moving elbow. Both levels use the
+same shoulder and hand transform. The shaft tilts about the closed grip.
+The tests sample elbow and shoulder lengths, the contact of spearhead,
+hand and shaft, plus the speed and repeatability of the signals.

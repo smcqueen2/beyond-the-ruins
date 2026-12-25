@@ -7,6 +7,7 @@ import * as T from 'three'
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
  export {household} from './src/household.js'
+ export {signal,armPose} from './src/gestures.js'
  export {sentry,ramparts} from './src/patrols.js'
  export {provisions,spearhead} from './src/equipment.js'
  export {axis,plan} from './src/model.js'
@@ -35,9 +36,11 @@ for(let i=0;i<=972;i++){
  const t=i/60,angle=Math.sin(t)**2
  pose(t,angle)
  const shaft=centre(cloth,cloth.count-5)
+ const shaftMatrix=matrix.clone()
  const grip=centre(round,round.count-7)
- assert.ok(Math.hypot(grip.x-shaft.x,grip.z-shaft.z)<.002)
- assert.ok(Math.abs(grip.y-shaft.y-.158)<.001)
+ const onShaft=new T.Vector3(0,.158/2.12,0).applyMatrix4(shaftMatrix)
+ assert.ok(grip.distanceTo(onShaft)<.00001)
+ assert.ok(new T.Vector3(0,-.5,0).applyMatrix4(shaftMatrix).y>=sentry.floor-.001)
  assert.ok(shaft.y>=sentry.floor+1.059)
  const matrices=scene.children.map(m=>m.instanceMatrix.array.slice())
  pose(t,angle,(_,root)=>{
@@ -49,11 +52,17 @@ for(let i=0;i<=972;i++){
   margin=Math.min(margin,along(p)-maxLeaf-.55)
   const base=root.matrix.clone()
   return {
-   body(lift,lean,turn,dip,seat,time,twist,nod,carry){
-    const tip=new T.Vector3(.319,1.06+carry,.313).applyMatrix4(base)
+   body(lift,lean,turn,dip,seat,time,twist,nod,carry,sway,tilt){
+    const tip=new T.Vector3(.319,1.218+carry-.158*Math.cos(tilt),.313-.158*Math.sin(tilt)).applyMatrix4(base)
     assert.ok(tip.distanceTo(shaft)<.001)
+    const socket=new T.Vector3(.319,1.218+carry+.902*Math.cos(tilt),.313+.902*Math.sin(tilt)).applyMatrix4(base)
+    assert.ok(socket.distanceTo(new T.Vector3(0,.5,0).applyMatrix4(shaftMatrix))<.00001)
    },
-   side(s,hip,knee,ankle){
+   side(s,hip,knee,ankle,shoulder,elbow,hand){
+    if(s<0){
+     assert.ok(Math.abs(shoulder.distanceTo(elbow)-Math.hypot(.071,.295,.025))<1e-6)
+     assert.ok(Math.abs(hand.distanceTo(elbow)-Math.hypot(.018,.316,.098))<1e-6)
+    }
     assert.ok(ankle.y>=.083&&Math.abs(hip.distanceTo(knee)-.4)<1e-6)
     assert.ok(Math.abs(ankle.distanceTo(knee)-.375)<1e-6)
    }
@@ -244,3 +253,23 @@ assert.equal(distances.size,4)
 assert.ok([...distances.values()].every(d=>d>2))
 assert.deepEqual(watchScene.children.map(o=>o.count),[183,54])
 console.log('Wall patrols and partial swaps passed',Object.fromEntries(distances))
+
+const {signal,armPose}=mod.exports
+for(const [id,start,peak,end] of [['guard',.08,.93,1.98],['lookout',1.12,2.2,3.26],
+ ['archer',15.76,16.72,17.76],['sentry',17.08,18,19.23]]){
+ const arm=armPose()
+ const handAt=t=>{
+  arm.solve(0,0,0,signal(id,t),t)
+  return arm.hand.clone()
+ }
+ const high=handAt(peak)
+ assert.ok(high.y>1.5&&handAt(start).y<.87&&handAt(end).y<.87)
+ assert.deepEqual(handAt(peak),high)
+ let prev=handAt(start)
+ for(let t=start;t<end;t+=1/60){
+  const p=handAt(t)
+  assert.ok(p.distanceTo(prev)<.059,'Hand discontinuity '+id)
+  prev=p
+ }
+}
+console.log('Signal timing, reach, continuity and replay passed')

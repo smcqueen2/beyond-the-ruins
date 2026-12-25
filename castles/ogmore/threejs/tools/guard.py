@@ -60,6 +60,12 @@ for sign in [-1, 1]:
     rings([(1.033,.029,.041,sign*.248,.025),(1.093,.075,.077,sign*.248,.025),
            (1.132,.065,.074,sign*.244,.018)],mail,.004,20)
     limb(shoulder,elbow,.092,.071,mail,24)
+    if sign<0:
+        mark('ArmL')
+        # A rounded elbow overlaps both sleeves through flexion.
+        rings([(1.04,.025,.031,-.248,.025),(1.062,.054,.056,-.248,.025),
+               (1.10,.071,.073,-.248,.025),(1.137,.051,.054,-.248,.025),
+               (1.161,.029,.033,-.248,.025)],mail,.002,18)
     limb(elbow,wrist,.074,.049,mail,24)
     limb(Vector(wrist).lerp(Vector(elbow),.18),wrist,.056,.049,boot)
     limb(Vector(wrist).lerp(Vector(elbow),.165),Vector(wrist).lerp(Vector(elbow),.14),.057,.056,hem)
@@ -80,7 +86,7 @@ for sign in [-1, 1]:
                    (.793,.011,.012,u,.122),(.801,.01,.011,u,.12)],skin,0,10)
     limb((.30,1.242,.278),(.35,1.26,.298),.021,.014,skin) if sign==1 else limb(
         (-.201,.822,.115),(-.196,.78,.173),.019,.013,skin)
-    mark('Arm'+side)
+    mark('ForearmL' if sign<0 else 'ArmR')
 
 rings([(.491,.26,.209,0,0),(.54,.262,.208,0,0),(.589,.246,.19,0,0)],mail,.01,48)
 # Split both skirts over the underlying mail. Roll the facing into the

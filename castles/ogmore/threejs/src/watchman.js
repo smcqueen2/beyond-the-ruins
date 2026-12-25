@@ -75,6 +75,7 @@ function fitGuard(root,route){
  if(!face||!cowl||!mantle||!body?.skeleton)throw Error('Incomplete guard')
  const joint=name=>body.skeleton.getBoneByName(name)
  const belt=joint('Belt'),hem=joint('Hem')
+ const sleeve=joint('ForearmL')
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
  const point=route.bow?bow():spearhead()
  const quiver=route.bow?arrows():null
@@ -111,8 +112,8 @@ function fitGuard(root,route){
   bone.position.set(-x,-h,0).applyQuaternion(bone.quaternion).add(a)
  }
  return {
-  body(lift,lean,turn,dip,seat,t,twist,nod,carry,sway){
-   animate(t,0,turn)
+  body(lift,lean,turn,dip,seat,t,twist,nod,carry,sway,tilt,raise){
+   animate(t,0,turn,raise)
    belt.position.y=hem.position.y=lift
    belt.position.x=sway
    hem.position.x=sway*.5
@@ -129,7 +130,9 @@ function fitGuard(root,route){
    face.position.y=cowl.position.y=1.51+lift+breath(t)
    face.position.x=cowl.position.x=sway*.76
    face.position.z=cowl.position.z=(lean-.025)*.47
-   point.position.set(.319,(route.bow?1.218:2.12)+carry,.313)
+   const reach=route.bow?0:.902
+   point.rotation.x=tilt
+   point.position.set(.319,1.218+carry+reach*Math.cos(tilt),.313+reach*Math.sin(tilt))
    if(sword){
     sword.position.set(-.231+sway,.941+lift,-.129)
     sword.rotation.set(.49-.42*twist,.14,-.19)
@@ -141,7 +144,7 @@ function fitGuard(root,route){
    }
    legs[1][3].position.y=carry
   },
-  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch){
+  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,waving){
    const [thigh,calf,boot,arm]=legs[s>0?1:0],x=.108*s
    segment(thigh,x,.84,hip,knee)
    segment(calf,x,.44,knee,ankle)
@@ -151,10 +154,10 @@ function fitGuard(root,route){
    const panel=body.morphTargetDictionary[s<0?'LeftStep':'RightStep']
    body.morphTargetInfluences[panel]=T.MathUtils.smoothstep(knee.z,.115,.315)
    if(s<0){
-    arm.rotation.x=-arc*1.47
-    arm.position.set(0,-1.397,0).applyQuaternion(arm.quaternion)
-    arm.position.y+=1.397+lift
-    arm.position.x=hip.x+.097
+    arm.quaternion.copy(waving.upper)
+    arm.position.copy(waving.armShift)
+    sleeve.quaternion.copy(waving.lower)
+    sleeve.position.copy(waving.sleeveShift)
    }
   }
  }
