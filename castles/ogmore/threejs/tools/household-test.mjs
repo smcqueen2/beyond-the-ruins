@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict'
 import {drape} from '../src/drape.mjs'
-const brake=t=>drape(t,d=>({angle:0,spin:d>t?1:0,stride:0}),0)
-assert.ok(brake(.1).hang>.02)
-assert.equal(brake(.7).hang,0)
-assert.deepEqual(brake(.1),brake(.1))
 import motion from '../src/household-motion.json' with {type:'json'}
-for(const [name,curve] of Object.entries(motion.gait)){
- assert.equal(curve[0],curve.at(-1),name+' seam')
- assert.ok(Math.max(...curve)>0&&Math.min(...curve)<0,name+' centred')
-}
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {buildSync} from 'esbuild'
 import * as T from 'three'
+
+const brake=t=>drape(t,d=>({angle:0,spin:d>t?1:0,stride:0}),0)
+assert.ok(brake(.1).hang>.02)
+assert.equal(brake(.7).hang,0)
+assert.deepEqual(brake(.1),brake(.1))
+for(const [name,curve] of Object.entries(motion.gait)){
+ assert.equal(curve[0],curve.at(-1),name+' seam')
+ assert.ok(Math.max(...curve)>0&&Math.min(...curve)<0,name+' centred')
+}
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
@@ -269,11 +270,17 @@ for(let i=0;i<2100;i++){
   if((i+id.length)%3===0)return
   return {
    body(...values){assert.ok(values.every(Number.isFinite))},
-   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot){
+   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,action){
     const boot=ankle.clone().applyMatrix4(root.matrix)
     assert.ok(boot.y>=floor+.082*scale)
     assert.ok(Math.abs(-(boot.x-a.x)*a.s-(boot.z+a.y)*a.c)<.17)
-    if(s>0)assert.ok(hand.x===.319&&hand.z===.313)
+    if(s>0){
+     assert.ok(hand.x===.319&&hand.z===.313)
+     assert.ok(Math.abs(elbow.distanceTo(shoulder)-Math.hypot(.071,.295,.025))<1e-6)
+     assert.ok(Math.abs(elbow.distanceTo(action.wrist)-Math.hypot(.06,.098,.233))<1e-6)
+     const grip=new T.Vector3(.011,.018,.055).applyQuaternion(action.rotation).add(action.wrist)
+     assert.ok(grip.distanceTo(hand)<1e-6)
+    }
    }
   }
  })

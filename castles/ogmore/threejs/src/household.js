@@ -223,7 +223,18 @@ export function household(scene,posts=ramparts){
    hip.y+=lift
    hand.y+=s*.192*roll+.033*weight*sample(motion.gait.bend,(beat/2+(s>0?.5:0))%1)
    const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
-   if(armed&&s>0)hand.set(.319,1.218+carry,.313)
+   let weapon
+   if(armed&&s>0){
+    // Lock the curled hand to the tilted grip. Solve backwards from
+    // the wrist so shoulder roll never pulls the elbow off the sleeve.
+    hand.set(.319,1.218+carry,.313)
+    const rotation=new T.Quaternion().setFromAxisAngle(v(1,0,0),tilt)
+    const wrist=v(-.011,-.018,-.055).applyQuaternion(rotation).add(hand)
+    const elbow=hinge(shoulder,wrist,Math.hypot(.071,.295,.025),
+     Math.hypot(.06,.098,.233),v(.24,-1,-.49))
+    weapon={rotation,wrist,elbow,upper:elbow.clone().sub(shoulder).normalize(),
+     forearm:wrist.clone().sub(elbow).normalize()}
+   }
    if(armed&&s<0){
     waving.solve(arc,lift-.177*roll,sway,raise,clock,weight*.18+.45*gait('bend'),twist)
     shoulder.copy(waving.base)
@@ -235,8 +246,8 @@ export function household(scene,posts=ramparts){
    }
    if(rig){
     stamp?.(root,ankle,pivot,floor)
-    const elbow=armed&&s<0?waving.elbow:hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,waving)
+    const elbow=armed?(weapon||waving).elbow:hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,weapon||waving)
     continue
    }
    if(armed){
@@ -245,7 +256,7 @@ export function household(scene,posts=ramparts){
    }else limb(0x675444,v(s*.097,.813+lift,0),ankle,.153)
    part(round,leather,ankle.x+.04*Math.sin(pivot),ankle.y-.021,ankle.z+.04*Math.cos(pivot),.15,.124,.271,pitch,0,pivot)
    if(armed){
-    const elbow=s>0?v(.248,1.102+carry,.025):waving.elbow
+    const elbow=(weapon||waving).elbow
     limb(hood,shoulder,elbow,.171)
     limb(hood,elbow,hand,.13)
    }else limb(coat,shoulder,hand,.15)

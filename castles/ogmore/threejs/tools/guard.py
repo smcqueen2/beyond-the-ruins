@@ -60,6 +60,10 @@ for sign in [-1, 1]:
     rings([(1.033,.029,.041,sign*.248,.025),(1.093,.075,.077,sign*.248,.025),
            (1.132,.065,.074,sign*.244,.018)],mail,.004,20)
     limb(shoulder,elbow,.092,.071,mail,24)
+    # A leather tie gathers the sleeve below the shoulder.
+    a,b=Vector(shoulder),Vector(elbow)
+    limb(a.lerp(b,.37),a.lerp(b,.45),.089,.087,belt,24)
+    limb(a.lerp(b,.38),a.lerp(b,.395),.09,.09,brass,24)
     mark('Arm'+side)
     if sign<0:
         # A rounded elbow overlaps both sleeves through flexion.
@@ -67,8 +71,22 @@ for sign in [-1, 1]:
                (1.10,.071,.073,-.248,.025),(1.137,.051,.054,-.248,.025),
                (1.161,.029,.033,-.248,.025)],mail,.002,18)
     limb(elbow,wrist,.074,.049,mail,24)
-    limb(Vector(wrist).lerp(Vector(elbow),.18),wrist,.056,.049,boot)
-    limb(Vector(wrist).lerp(Vector(elbow),.165),Vector(wrist).lerp(Vector(elbow),.14),.057,.056,hem)
+    # Leather over the mail follows the changing radius of each forearm.
+    start=Vector(wrist)
+    axis=Vector(elbow)-start
+    def cuff(a,b,extra,dye):
+        limb(start+a*axis,start+b*axis,.052+.026*a+extra,.052+.026*b+extra,dye,20)
+    cuff(.025,.718,.001,boot)
+    for t in (.086,.592):
+        cuff(t-.042,t+.042,.004,belt)
+        cuff(t+.036,t+.052,.005,brass)
+        u=axis.cross(Vector((0,1,0))).normalized()
+        v=axis.normalized().cross(u)
+        for i in range(7):
+            a=2*pi*i/7
+            out=cos(a)*u+sin(a)*v
+            p=start+axis*t+(.056+.026*t)*out
+            limb(p-.001*out,p+.003*out,.0039,.003,brass,6)
     if sign==1:
         mark('ForearmR')
         limb(wrist,(.288,1.222,.304),.037,.026,skin)

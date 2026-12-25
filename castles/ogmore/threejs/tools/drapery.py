@@ -199,7 +199,14 @@ def cape(dye,role):
             z = (.133+.056*shoulder+fold)*cos(a)
             bias=.054*sin(a+.32) if role=='shepherd' else .012*sin(2*a)
             y = 1.51-(1-t)*(.142+drop*abs(cos(a))**2.4+bias)+.009*f
-            if role!='guard':
+            if role=='guard':
+                # The mail follows the shoulders and lies close to the
+                # breast. Let it fall into a short scalloped front point.
+                y+=.037*(1-t)*abs(cos(a))**2+.008*sin(12*a)*(1-t)**4
+                x*=.946+.054*t
+                z*=.936+.064*t
+                z+=.006*sin(6*a)*cos(a)*(1-t)
+            else:
                 # Ease over the sleeve cap even when the arm swings forward.
                 # Keep most of the asymmetry at the loose bottom edge.
                 ease=sin(a)**2*shoulder

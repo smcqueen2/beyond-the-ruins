@@ -202,7 +202,6 @@ function fitGuard(root,route){
     quiver.position.y=lift
     quiver.rotation.y=-.28*twist+.37*cloth.hang
    }
-   fist.position.y=grip.position.y=legs[1][3].position.y=carry
   },
   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,waving){
    const [thigh,calf,boot,arm]=legs[s>0?1:0],x=.108*s
@@ -217,6 +216,8 @@ function fitGuard(root,route){
     const plate=armour[s>0?1:0]
     plate.position.copy(knee)
     plate.quaternion.copy(calf.quaternion)
+   }
+   if(training||s>0){
     function rotate(bone,offset,direction,origin,position){
      bone.quaternion.setFromUnitVectors(offset.normalize(),direction)
      bone.position.copy(origin).negate().applyQuaternion(bone.quaternion).add(position)
@@ -228,10 +229,12 @@ function fitGuard(root,route){
     if(s>0){
      fist.quaternion.copy(waving.rotation)
      fist.position.set(-.308,-1.20,-.258).applyQuaternion(fist.quaternion).add(waving.wrist)
-     point.quaternion.copy(fist.quaternion)
-     point.position.copy(hand)
+     if(training){
+      point.quaternion.copy(fist.quaternion)
+      point.position.copy(hand)
+     }
     }
-   }else if(s<0){
+   }else{
     arm.quaternion.copy(waving.upper)
     arm.position.copy(waving.armShift)
     sleeve.quaternion.copy(waving.lower)
