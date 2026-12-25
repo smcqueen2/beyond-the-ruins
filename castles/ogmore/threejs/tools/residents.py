@@ -4,6 +4,7 @@ import sys
 import bpy
 
 sys.path.insert(0, os.path.dirname(__file__))
+from drapery import sleeve, kerchief, gown, grip
 from tailoring import V, rings, limb, obj, head
 
 
@@ -34,14 +35,22 @@ def resident(name, coat, hood, trim, skin, dy, dz):
         bind('Thigh'+side)
 
         x = sign*.207
-        rings([(1.035,.055,.054,x,0),(1.09,.073,.077,x,0),
-               (1.23,.078,.083,x,0),(1.35,.083,.084,x,0),
-               (1.406,.045,.052,x,0)],coat,.008,20)
-        bind('Upper'+side)
-        rings([(.813,.048,.047,x,0),(.92,.057,.063,x,0),
-               (1.065,.071,.072,x,0),(1.13,.055,.061,x,0)],coat,.006,16)
-        rings([(.803,.05,.049,x,0),(.846,.055,.052,x,0)],trim,.003,16)
+        if carrier:
+            sleeve(x,coat,trim)
+            bind('Upper'+side)
+        else:
+            rings([(1.035,.055,.054,x,0),(1.09,.073,.077,x,0),
+                   (1.23,.078,.083,x,0),(1.35,.083,.084,x,0),
+                   (1.406,.045,.052,x,0)],coat,.008,20)
+            bind('Upper'+side)
+            rings([(.813,.048,.047,x,0),(.92,.057,.063,x,0),
+                   (1.065,.071,.072,x,0),(1.13,.055,.061,x,0)],coat,.006,16)
+            rings([(.803,.05,.049,x,0),(.846,.055,.052,x,0)],trim,.003,16)
         bind('Lower'+side)
+        if carrier:
+            grip(x,sign,skin)
+            bind('Hand'+side)
+            continue
         rings([(.724,.038,.028,x,.017),(.76,.044,.034,x,.009),
                (.817,.033,.031,x,0),(.844,.032,.031,x,0)],skin,0,12)
         for i in range(4):
@@ -51,18 +60,13 @@ def resident(name, coat, hood, trim, skin, dy, dz):
         bind('Hand'+side)
 
     # More ease at the hem than the waist. The apron follows the knees on descent.
-    y = .42 if carrier else (.55 if name == 'walker' else .51)
-    rings([(y,.285,.252,0,0),(y+.028,.281,.248,0,0)],trim,.012,36)
-    rings([(y+.021,.284,.25,0,0),(.68,.257,.207,0,0),(.83,.213,.166,0,0),
-           (.976,.176,.132,0,0),(1.045,.177,.134,0,0)],coat,.015,36)
     if carrier:
-        # The gap is towards the back of the apron.
-        before = len(V)
-        rings([(y+.02,.299,.28,0,0),(.68,.274,.242,0,0),(.85,.236,.198,0,0),
-               (.984,.184,.154,0,0)],'c9af87',.006,24,2.04)
-        for i in range(before,len(V)):
-            a,b,c = V[i]
-            V[i] = (-a,-b,c)
+        gown(coat,trim)
+    else:
+        y = .55 if name == 'walker' else .51
+        rings([(y,.285,.252,0,0),(y+.028,.281,.248,0,0)],trim,.012,36)
+        rings([(y+.021,.284,.25,0,0),(.68,.257,.207,0,0),(.83,.213,.166,0,0),
+               (.976,.176,.132,0,0),(1.045,.177,.134,0,0)],coat,.015,36)
     bind('Skirt')
     joints['Hem'] = []
     rings([(.959,.199,.16,0,0),(1.033,.201,.163,0,0)],belt,.002,24)
@@ -79,21 +83,35 @@ def resident(name, coat, hood, trim, skin, dy, dz):
     rings([(.971,.145,.095,0,0),(1.024,.171,.124,0,0),
            (1.082,.202,.153,0,0),(1.19,.192,.144,0,0),(1.342,.228,.146,0,0),
            (1.397,.236,.124,0,0),(1.457,.147,.105,0,0)],coat,.009,32)
-    edge = 1.335 if carrier else (1.235 if name == 'shepherd' else 1.291)
-    rings([(edge,.316,.19,0,-.012),(edge+.022,.317,.195,0,-.011),
-           (1.414,.282,.181,0,0),(1.48,.163,.153,0,0),
-           (1.524,.129,.126,0,0)],hood,.012,32)
-    rings([(1.447,.167,.16,0,0),(1.471,.181,.156,0,0),
-           (1.499,.143,.138,0,0),(1.533,.139,.131,0,0)],hood,.009,32)
+    if carrier:
+        rings([(1.413,.145,.109,0,0),(1.45,.125,.102,0,0),
+               (1.484,.109,.101,0,0),(1.504,.108,.1,0,0)],coat,.004,32)
+        rings([(1.475,.114,.106,0,0),(1.492,.113,.105,0,0)],trim,.003,32)
+    else:
+        edge = 1.235 if name == 'shepherd' else 1.291
+        rings([(edge,.316,.19,0,-.012),(edge+.022,.317,.195,0,-.011),
+               (1.414,.282,.181,0,0),(1.48,.163,.153,0,0),
+               (1.524,.129,.126,0,0)],hood,.012,32)
+        rings([(1.447,.167,.16,0,0),(1.471,.181,.156,0,0),
+               (1.499,.143,.138,0,0),(1.533,.139,.131,0,0)],hood,.009,32)
     bind('Torso')
 
-    rings([(1.463,.152,.159,0,-.017),(1.53,.143,.17,0,-.02),
-           (1.633,.134,.179,0,-.006),(1.751,.133,.179,0,0),
-           (1.805,.114,.142,0,0)],hood,.007,32,.69)
-    rings([(1.767,.131,.16,0,.004),(1.812,.114,.138,0,0),
-           (1.849,.069,.102,0,-.027),(1.861,.019,.05,0,-.058)],hood,.006,28)
-    if name == 'shepherd':
-        rings([(1.747,.14,.169,0,0),(1.795,.136,.162,0,0)],trim,.004,28)
+    if carrier:
+        # The folded linen at the neck turns with the head. Its flared
+        # lower edge overlaps the neckline even with the torso inclined.
+        rings([(1.418,.16,.141,0,0),(1.437,.158,.14,0,0),
+               (1.477,.133,.132,0,0),(1.506,.123,.123,0,0),
+               (1.521,.129,.12,0,0),(1.542,.115,.101,0,0),
+               (1.559,.091,.09,0,0)],'dfcfb2',.009,36)
+        kerchief()
+    else:
+        rings([(1.463,.152,.159,0,-.017),(1.53,.143,.17,0,-.02),
+               (1.633,.134,.179,0,-.006),(1.751,.133,.179,0,0),
+               (1.805,.114,.142,0,0)],hood,.007,32,.69)
+        rings([(1.767,.131,.16,0,.004),(1.812,.114,.138,0,0),
+               (1.849,.069,.102,0,-.027),(1.861,.019,.05,0,-.058)],hood,.006,28)
+        if name == 'shepherd':
+            rings([(1.747,.14,.169,0,0),(1.795,.136,.162,0,0)],trim,.004,28)
     bind('Head')
     body = obj('Garment')
     # Independent bones in actor space. Each is driven by the same world-space
@@ -111,6 +129,12 @@ def resident(name, coat, hood, trim, skin, dy, dz):
     for key, ids in joints.items():
         group = body.vertex_groups.new(name=key)
         group.add(ids,1.0,'REPLACE')
+    if carrier:
+        for side in ['L','R']:
+            for i in joints['Upper'+side]:
+                blend = min(1,max(0,(1.15-body.data.vertices[i].co.z)/.12))
+                body.vertex_groups['Upper'+side].add([i],1-blend,'REPLACE')
+                body.vertex_groups['Lower'+side].add([i],blend,'REPLACE')
     for i in joints['Skirt']:
         depth = min(1, max(0, (.925-body.data.vertices[i].co.z)/(.21 if carrier else .345)))
         body.vertex_groups['Hem'].add([i],depth,'REPLACE')
@@ -124,5 +148,5 @@ def resident(name, coat, hood, trim, skin, dy, dz):
 
 
 resident('walker','874633','5a3327','ba8456','b7805e',0,0)
-resident('carrier','566555','c9bc9c','988052','bf8662',.079,.081)
+resident('carrier','405f55','c9bc9c','a07643','bf8662',.079,.081)
 resident('shepherd','916c3f','484c40','b49762','a87151',-.033,0)

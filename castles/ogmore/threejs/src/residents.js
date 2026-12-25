@@ -32,8 +32,8 @@ export function fitResident(group){
    belt.position.set(0,lift,seat)
    // Gather the hem over the knees while bending to put the basket down.
    skirt.position.set(0,lift,seat)
-   hem.position.set(0,lift+.185*dip,.15*dip)
-   hem.scale.set(1+.39*dip,1,1+.24*dip)
+   hem.position.set(0,lift+.42*dip,.15*dip)
+   hem.scale.set(1+.36*dip,1-.39*dip,1+.21*dip)
    torso.rotation.x=lean
    torso.position.copy(waist).applyQuaternion(torso.quaternion)
    torso.position.y+=1.015+lift

@@ -28,3 +28,14 @@ Verify the production bundle and models against the staged files. Inspect the li
 viewer at `?residents=full#carrier`, `#walker`, `#shepherd` and `#tour-entrance`.
 For a regression revert the affected change and its dependent changes in reverse order,
 then deploy main again. Preserve the resident assets together with their matching runtime.
+
+## Rebuilding the clothing
+
+Prepare the same private bind inputs described in review/household/README.md.
+Run `blender -b --factory-startup --python-exit-code 1 -P tools/residents.py`
+from this folder. The apron is a position-based cloth simulation with a pinned
+waist and an elliptical gown collider, baked once during export. The kerchief,
+collar and sleeves are shaped directly. The skirt weights gather the panel
+during the bend. No per-frame cloth simulation or texture download is needed.
+Use `node tools/household-test.mjs`, `npm run build` and `node ../../../scripts/stage-viewers.mjs`.
+The Pages workflow builds the viewer from source and the checked-in GLBs.
