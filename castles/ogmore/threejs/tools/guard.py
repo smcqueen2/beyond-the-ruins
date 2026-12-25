@@ -83,10 +83,30 @@ for sign in [-1, 1]:
     mark('Arm'+side)
 
 rings([(.491,.26,.209,0,0),(.54,.262,.208,0,0),(.589,.246,.19,0,0)],mail,.01,48)
-rings([(.538,.276,.217,0,0),(.571,.27,.209,0,0)],hem,.019,48)
-rings([(.562,.267,.21,0,0),(.66,.25,.192,0,0),(.82,.214,.168,0,0),
-       (.931,.198,.149,0,0),(.995,.17,.129,0,0,.35),(1.04,.173,.124,0,0,.3),
-       (1.074,.198,.151,0,0),(1.12,.19,.145,0,0)],russet,.019,48)
+# Split both skirts over the underlying mail. Roll the facing into the
+# openings and pin the folds into the waist. The lower edge is not level.
+panels=[]
+for side in (-1,1):
+    start=len(V)
+    for j,t in enumerate([0,.012,.038,.049,.075,.102,.17,.26,.39,.51,.61,.72,.84,.94,1]):
+        for k in range(49):
+            a=k*pi/48
+            split=.18*max(0,1-t/.59)**1.65
+            theta=a+split*cos(a)
+            pleat=sin(13*a+1.3*t)+.46*sin(7*a-2*t)+.25*cos(23*a+.3)
+            r=(.016*(1-t)+.004)*pleat
+            x=side*(.181+.107*(1-t)**1.6+r)*sin(theta)
+            z=(.135+.103*(1-t)**1.45+r)*cos(theta)
+            y=.54+.474*t+(.012*sin(5*a+side)+.008*pleat)*(1-t)
+            if k in (0,48):
+                z*=1.016
+            dye='d7ac66' if j in (1,3) or (k in (0,48) and t<.59) else russet
+            vertex((x,y,z),dye,.87+.128*pleat+.05*sin(4*a)+.07*side*cos(5*a))
+            n=len(V)-1
+            panels.append((n,side,t,a))
+            if j and k:
+                face=[n-50,n-49,n,n-1]
+                F.append(face if side==1 else face[::-1])
 rings([(.98,.185,.141,0,0),(1.031,.181,.14,0,0)],belt,.002)
 girdle(.184,.142,1.005)
 for y in (.988,1.022):
@@ -99,6 +119,17 @@ rings([(.807,.056,.035,-.17,.13),(.869,.084,.055,-.17,.13),
 mark('Belt')
 mark('Hem')
 body=obj('Watchman')
+body.shape_key_add(name='Basis')
+for side,key in [(-1,'LeftStep'),(1,'RightStep')]:
+    shape=body.shape_key_add(name=key,from_mix=False)
+    for i,s,t,a in panels:
+        if s!=side:
+            continue
+        fall=(1-t)**2
+        front=max(0,cos(a))**2
+        shape.data[i].co.x+=side*fall*(.033*front+.009*sin(a))
+        shape.data[i].co.y-=fall*.056*front
+        shape.data[i].co.z+=fall*(.065*front+.009*sin(4*a))
 arm=bpy.data.armatures.new('Guard pose')
 rig=bpy.data.objects.new('Rig',arm)
 bpy.context.scene.collection.objects.link(rig)
@@ -127,10 +158,22 @@ for name,ids in parts.items():
             groups[other].add([i],weight,'REPLACE')
 body.parent=rig
 body.modifiers.new('Pose','ARMATURE').object=rig
-rings([(1.015,.169,.126,0,0),(1.054,.19,.148,0,0),(1.074,.204,.156,0,0),
-       (1.091,.193,.147,0,0),(1.12,.2,.15,0,0),(1.18,.195,.146,0,0),
-       (1.32,.225,.147,0,0,.64),(1.39,.244,.132,0,0,.49),
-       (1.451,.153,.119,0,0)],russet,.018,48)
+# Draped upper tabard. Shallow diagonal gathers become denser near the belt.
+for j in range(24):
+    u=j/23
+    for k in range(64):
+        a=2*pi*k/64
+        t=1.014+.437*u
+        tuck=sin(67*u+2.8*sin(3*a)+sin(7*a))*.011*(1-u)**4
+        fold=.007*sin(12*a+1.4*sin(5*u))+.004*sin(23*a-4*u)
+        w=.172+.065*u+.017*sin(pi*u)-.08*max(0,(u-.83)/.17)
+        d=.126+.031*sin(pi*u)+.009*sin(pi*min(1,u*6))
+        r=fold+tuck
+        vertex(((w+r)*sin(a),t+.005*sin(4*a+5*u),(d+r)*cos(a)),russet,.93+7*r)
+        n=len(V)-1
+        if j:
+            m=n+1 if k<63 else n-63
+            F.append([n-64,m-64,m,n])
 cape(mail,'guard')
 obj('Mantle',1.04)
 cowl(mail,'guard')

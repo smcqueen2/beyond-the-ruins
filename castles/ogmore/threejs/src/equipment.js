@@ -142,3 +142,34 @@ export function arrows(){
  }
  return mesh('Arrows')
 }
+
+// A short sheathed sidearm hangs just behind the free arm. Position the
+// cross and grip above the mouth of a leather-covered wooden scabbard.
+export function sidearm(){
+ const {strip,mesh}=builder()
+ const section=(bottom,top,w,d,tint,kind,scale=1)=>{
+  strip(12,2,tint,kind,(a,v)=>{
+   const k=scale+(1-scale)*v
+   return [w*k*sin(a),bottom+v*(top-bottom),d*k*cos(a)]
+  })
+ }
+ section(-.666,0,.018,.036,0x4b291e,2,.32)
+ section(-.685,-.622,.008,.016,0xa38754,3,.18)
+ section(-.03,.009,.021,.038,0xa98953,3)
+ for(const h of [-.106,-.067])section(h,h+.019,.022,.038,0x301b11,2)
+ // Two short leather suspension straps run inboard to the belt.
+ for(const s of [-1,1]){
+  strip(8,4,0x51311b,2,(a,v)=>{
+   const t=.066*v
+   return [.011*sin(a)+.089*v,-.068+.155*v,.026*s+.032*v+t*s+.006*cos(a)]
+  })
+ }
+ section(.006,.029,.016,.103,0x9c9a90,6)
+ section(.024,.167,.016,.018,0x4c2d20,2)
+ for(let j=0;j<9;j++)section(.031+.014*j,.035+.014*j,.017,.019,0x825137,2)
+ strip(16,10,0xb9a270,3,(a,v)=>{
+  const r=.035*sin(v*Math.PI)
+  return [.61*r*sin(a),.181-.035*cos(v*Math.PI),r*cos(a)]
+ })
+ return mesh('Sidearm')
+}

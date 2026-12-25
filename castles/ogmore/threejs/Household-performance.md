@@ -28,3 +28,18 @@ Run node tools/household-test.mjs to check the movement at 60 samples per
 second, including consecutive stationary contacts to a tolerance of 0.1 mm
 on the two civilian walks. This measures ankle anchors, not every point of
 the sole on rough ground. Also run node tools/outfit-test.mjs before building.
+
+## Garrison
+
+The five heads use different samples of the Google GNM identity basis.
+Regenerate with tools/fit-gnm.py before running the guard exporter, as
+described in Household-patrol.md. The gate guard is the base. Four sparse
+shape keys alter the other profiles without another texture download.
+Each retains independent expression weights. The underlying face texture
+is shared, with variations in facial hair applied in the shader.
+
+The surcoat is open at front and back over the mail. The lower panels have
+independent gathers for each leading knee. The trim is decorative and
+does not assert a specific coat of arms. Spearmen have sheathed sidearms.
+The hangers, scabbard and hilt form one mesh. These close details are
+omitted from the lightweight figures.

@@ -18,7 +18,13 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
  const get=()=>face.morphTargetInfluences.slice()
  animate(0)
  const before=get(),peaks=before.slice()
- assert.equal(before.length,8)
+ assert.equal(before.length,actor==='watchman'?12:8)
+ if(actor==='watchman'){
+  for(const name of ['lookout','archer','bowman','sentry']){
+   const pos=face.geometry.morphAttributes.position[face.morphTargetDictionary[name]]
+   assert.ok(pos.array.some(x=>Math.abs(x)>.002))
+  }
+ }
  for(let i=0;i<840;i++){
   animate(i/60)
   get().forEach((x,k)=>{

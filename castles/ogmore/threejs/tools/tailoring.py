@@ -102,7 +102,10 @@ def head(name, dy=0, dz=0, fit=None):
         F.append([mapping[k] for k in tri])
     face=obj('Face',1.51)
     face.shape_key_add(name='Basis')
-    for label, changes in json.load(open('work/'+name+'-motion.json')).items():
+    controls=json.load(open('work/'+name+'-motion.json'))
+    if fit:
+        controls.update(json.load(open('work/head-profiles.json')))
+    for label, changes in controls.items():
         key = face.shape_key_add(name=label,from_mix=False)
         for i,(x,y,z) in changes.items():
             if int(i) in mapping:

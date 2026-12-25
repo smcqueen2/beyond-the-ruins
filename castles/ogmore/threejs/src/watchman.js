@@ -2,7 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
-import {spearhead,bow,arrows} from './equipment.js'
+import {spearhead,bow,arrows,sidearm} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
 
@@ -27,6 +27,49 @@ function dispose(group){
  for(const resource of resources)resource.dispose()
 }
 
+function portrait(face,id){
+ const options={
+  guard:[.88,.15,0x482f24],lookout:[.93,.62,0x7b6957],
+  archer:[.20,0,0x735138],bowman:[.68,.08,0x783f25],sentry:[.95,.8,0x423025]
+ }
+ const [density,grey,hair]=options[id]
+ if(id!=='guard')face.morphTargetInfluences[face.morphTargetDictionary[id]]=1
+ const m=face.material=face.material.clone()
+ m.customProgramCacheKey=()=>'garrison-portrait'
+ m.onBeforeCompile=shader=>{
+  shader.uniforms.hairTint={value:new T.Color(hair)}
+  shader.uniforms.beard={value:new T.Vector2(density,grey)}
+  shader.vertexShader='varying vec3 restFace;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nrestFace=position;')
+  shader.fragmentShader=`
+   varying vec3 restFace;
+   uniform vec3 hairTint;
+   uniform vec2 beard;
+   float whisker(vec2 uv){
+    vec3 p=fract(uv.xyx*vec3(.1031,.103,.0973));
+    p+=dot(p,p.yzx+33.33);
+    return fract((p.x+p.y)*p.z);
+   }
+  `+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec3 q=restFace*1000.;
+   float x=abs(q.x),y=q.y;
+   float line=83.+.92*x+4.*sin(x*.08);
+   float chin=1.-smoothstep(line-6.,line+4.,y);
+   float mouth=smoothstep(21.,31.,length(vec2(x,(y-102.)*2.3)));
+   float lip=1.-smoothstep(3.,7.,abs(y-115.+.39*x));
+   lip*=smoothstep(0.,5.,x)*(1.-smoothstep(22.,31.,x));
+   float mask=max(chin*mouth,lip)*smoothstep(41.,87.,q.z);
+   vec2 uv=vec2(x+.25*y+.8*sin(y*.4),y*.27)*1.75;
+   float strand=whisker(floor(uv));
+   float coverage=1.-smoothstep(.8,3.,length(fwidth(uv)));
+   strand=mix(.5,strand,coverage);
+   vec3 tint=mix(hairTint,vec3(.41,.34,.29),beard.y*strand*strand);
+   diffuseColor.rgb=mix(diffuseColor.rgb,tint*(.55+.78*strand),
+    mask*beard.x*(.52+.46*strand));
+  `)
+ }
+}
+
 function fitGuard(root,route){
  const [face,cowl,mantle,body]=['Face','Cowl','Mantle','Watchman'].map(name=>root.getObjectByName(name))
  if(!face||!cowl||!mantle||!body?.skeleton)throw Error('Incomplete guard')
@@ -35,6 +78,9 @@ function fitGuard(root,route){
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
  const point=route.bow?bow():spearhead()
  const quiver=route.bow?arrows():null
+ const sword=route.bow?null:sidearm()
+ if(sword)root.add(sword)
+ portrait(face,route.id)
  if(quiver){
   root.add(quiver)
   // Pull the iron brim in to form a close cap for the archers.
@@ -57,8 +103,6 @@ function fitGuard(root,route){
    piece.material=piece.material.clone()
    piece.userData.dye=ratio
   }
-  face.scale.x=route.bow?.96:1.045
-  face.scale.y=route.scale>1?1.018:.978
  }
  const animate=expression(face,'guard')
  const down=new T.Vector3(0,-1,0),d=new T.Vector3()
@@ -86,6 +130,10 @@ function fitGuard(root,route){
    face.position.x=cowl.position.x=sway*.76
    face.position.z=cowl.position.z=(lean-.025)*.47
    point.position.set(.319,(route.bow?1.218:2.12)+carry,.313)
+   if(sword){
+    sword.position.set(-.231+sway,.941+lift,-.129)
+    sword.rotation.set(.49-.42*twist,.14,-.19)
+   }
    if(quiver){
     quiver.position.x=sway
     quiver.position.y=lift
@@ -100,6 +148,8 @@ function fitGuard(root,route){
    boot.rotation.set(pitch,pivot,0,'YXZ')
    boot.position.set(-x,-.083,0).applyQuaternion(boot.quaternion).add(ankle)
    hem.scale.z=Math.max(hem.scale.z,1+Math.max(0,knee.z-.08)*1.65)
+   const panel=body.morphTargetDictionary[s<0?'LeftStep':'RightStep']
+   body.morphTargetInfluences[panel]=T.MathUtils.smoothstep(knee.z,.115,.315)
    if(s<0){
     arm.rotation.x=-arc*1.47
     arm.position.set(0,-1.397,0).applyQuaternion(arm.quaternion)
@@ -119,7 +169,7 @@ function dress(mesh){
  m.roughness=.94
  m.metalness=0
  if(!mesh.geometry.hasAttribute('_surface'))return
- m.customProgramCacheKey=()=>'household-cloth-3'
+ m.customProgramCacheKey=()=>'household-cloth-4'
  m.onBeforeCompile=shader=>{
   shader.uniforms.woolDye={value:mesh.userData.dye||new T.Vector3(1,1,1)}
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
@@ -166,6 +216,14 @@ function dress(mesh){
     float glint=0.;
     if(kind<1.5){
      diffuseColor.rgb*=1.+yarn+.23*dye+.32*fuzz;
+     // Woven lozenges on the lower facing. Suppress details below a pixel.
+     if(kind<.5 && vColor.r>vColor.g*2. && tailoring.y>.56 && tailoring.y<.597){
+      float u=atan(tailoring.x,tailoring.z)*9.55;
+      float band=abs(fract(u)-.5)+abs(tailoring.y-.578)*26.;
+      float aa=clamp(fwidth(band),.06,.32);
+      float thread=1.-smoothstep(.052,.052+aa,abs(band-.36));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.35,.11),thread*.75);
+     }
     }else if(kind<2.5){
      diffuseColor.rgb*=1.+.31*dye+.21*fuzz;
     }else if(kind>4.5 && kind<5.5){
