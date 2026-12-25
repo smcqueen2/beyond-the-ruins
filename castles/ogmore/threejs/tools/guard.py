@@ -51,20 +51,23 @@ for sign in [-1, 1]:
            (1.132,.065,.074,sign*.244,.018)],mail,.004,20)
     limb(shoulder,elbow,.092,.071,mail,24)
     limb(elbow,wrist,.074,.049,mail,24)
-    tip = Vector(wrist)+(Vector(wrist)-Vector(elbow)).normalized()*.085
     limb(Vector(wrist).lerp(Vector(elbow),.18),wrist,.056,.049,boot)
     limb(Vector(wrist).lerp(Vector(elbow),.165),Vector(wrist).lerp(Vector(elbow),.14),.057,.056,hem)
     if sign==1:
         limb(wrist,(.288,1.222,.304),.037,.026,skin)
     else:
-        limb(wrist,tip,.042,.045,skin)
+        rings([(.785,.035,.019,-.23,.126),(.803,.042,.024,-.23,.12),
+               (.824,.04,.027,-.231,.114),(.86,.033,.031,-.232,.104),
+               (.887,.032,.03,-.233,.099)],skin,0,16)
     for i in range(4):
         if sign==1:
             curled_finger(i)
         else:
-            u = -.254+i*.017
-            limb((u,.8,.124),(u,.75,.136),.012,.01,skin,9)
-            limb((u,.755,.136),(u+.017,.733,.148),.01,.008,skin,9)
+            u = -.258+i*.018
+            end = [.744,.726,.721,.729][i]
+            rings([(end,.004,.004,u+.011,.148),(end+.005,.008,.008,u+.01,.146),
+                   (end+.022,.009,.009,u+.003,.137),(.775,.009,.01,u,.129),
+                   (.793,.011,.012,u,.122),(.801,.01,.011,u,.12)],skin,0,10)
     limb((.30,1.242,.278),(.35,1.26,.298),.021,.014,skin) if sign==1 else limb(
         (-.201,.822,.115),(-.196,.78,.173),.019,.013,skin)
 

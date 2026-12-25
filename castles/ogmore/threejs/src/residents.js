@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {expression} from './expression.mjs'
+import {provisions} from './equipment.js'
 
 const sides=['L','R']
 const bind=(x,y)=>new T.Vector3(-x,-y,0)
@@ -17,6 +18,8 @@ export function fitResident(group,id){
  }
  if(!face?.isMesh)throw Error('Missing resident face')
  const animate=expression(face,id)
+ const basket=id==='carrier'?provisions():null
+ if(basket)group.add(basket)
  // The actor moves inside the original bind sphere when kneeling.
  body.boundingSphere=new T.Sphere(new T.Vector3(0,.94,0),1.23)
  const head=joint('Head'),torso=joint('Torso'),belt=joint('Belt'),skirt=joint('Skirt'),hem=joint('Hem')
@@ -30,30 +33,33 @@ export function fitResident(group,id){
   bone.position.set(-x,-y*bone.scale.y,0).applyQuaternion(bone.quaternion).add(a)
  }
  return {
-  body(lift,lean,turn,dip=0,seat=0,t=0){
+  basket,
+  body(lift,lean,turn,dip=0,seat=0,t=0,twist=0,nod=0){
    animate(t,dip,turn)
    belt.position.set(0,lift,seat)
    // Gather the hem over the knees while bending to put the basket down.
    skirt.position.set(0,lift,seat)
    hem.position.set(0,lift+.42*dip,.15*dip)
    hem.scale.set(1+.36*dip,1-.39*dip,1+.21*dip)
-   torso.rotation.x=lean
+   hem.rotation.y=-.46*twist
+   torso.rotation.set(lean,twist,0)
    torso.position.copy(waist).applyQuaternion(torso.quaternion)
    torso.position.y+=1.015+lift
    torso.position.z+=seat
    face.position.copy(neck).negate().applyQuaternion(torso.quaternion).add(torso.position)
-   face.rotation.set(lean*.56,turn,0)
+   face.rotation.set(lean*.56+nod,turn,0)
    head.quaternion.copy(face.quaternion)
    head.position.copy(neck).applyQuaternion(head.quaternion).add(face.position)
   },
-  side(sign,hip,knee,ankle,shoulder,elbow,hand){
+  side(sign,hip,knee,ankle,shoulder,elbow,hand,pivot=0){
    const [thigh,calf,boot,upper,lower,palm]=leg[sign>0?1:0]
    const x=sign*.108,a=sign*.207
    // Open the hem on the leading knee without moving the waistband.
    hem.scale.z=Math.max(hem.scale.z,Math.min(1.44,.84+2.9*knee.z))
    segment(thigh,x,.84,.41,hip,knee)
    segment(calf,x,.43,.35,knee,ankle)
-   boot.position.copy(ankle).sub(offset.set(x,.08,0))
+   boot.rotation.y=pivot
+   boot.position.copy(ankle).sub(offset.set(x,.08,0).applyQuaternion(boot.quaternion))
    wrist.subVectors(elbow,hand).setLength(.058).add(hand)
    segment(upper,a,1.39,.3,shoulder,elbow)
    segment(lower,a,1.09,.28,elbow,wrist)

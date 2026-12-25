@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
+import {spearhead} from './equipment.js'
 import {axis,plan} from './model.js'
 
 // The boot centres share plank 17. The shaft is on plank 16.
@@ -11,7 +12,11 @@ const board=j=>9.243+Math.min(0,(j-38)*length/77+3)*.113
 export const station=bridge.pt(-21*length/77,-.68,board(17))
 export const heading=bridge.a-Math.atan2(.13,.05)
 export const butt=board(16)-board(17)
-export const glance=(t,angle)=>.15*Math.sin(.54*t)+.85*angle
+// Check the approach, hold, then look back across the bridge.
+export function glance(t,angle){
+ const p=t%13,at=a=>T.MathUtils.smoothstep(p,a,a+1.05)
+ return .31*(at(1.6)-at(4.2))-.23*(at(7)-at(10.2))+.85*angle+.026*Math.sin(.91*t)
+}
 export const breath=t=>.007*Math.sin(t*1.77)
 
 function dispose(group){
@@ -33,6 +38,10 @@ function fitGuard(root){
  if(!face||!cowl||!mantle||!root.getObjectByName('Watchman'))throw Error('Incomplete guard')
  root.position.copy(station)
  root.rotation.y=heading
+ const point=spearhead()
+ point.position.set(.319,2.12+butt,.313)
+ point.rotation.y=.3
+ root.add(point)
  const animate=expression(face,'guard')
  return (t,angle)=>{
   face.rotation.y=cowl.rotation.y=glance(t,angle)
@@ -51,7 +60,7 @@ function dress(mesh){
  m.roughness=.94
  m.metalness=0
  if(!mesh.geometry.hasAttribute('_surface'))return
- m.customProgramCacheKey=()=>'household-cloth-2'
+ m.customProgramCacheKey=()=>'household-cloth-3'
  m.onBeforeCompile=shader=>{
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
    .replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -105,16 +114,18 @@ function dress(mesh){
      float weight=1.-smoothstep(.28,.84,aa);
      glint=(max(links(st,row,aa*.16),links(st,row+1.,aa*.16))-.43)*weight;
      diffuseColor.rgb*=max(.23,.93+glint*1.34+.26*dye);
+    }else if(kind>6.5){
+     diffuseColor.rgb*=1.+.18*dye+.26*fuzz;
     }else if(kind>5.5){
      diffuseColor.rgb*=1.+.34*dye+.18*fuzz;
     }`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=kind<.5?.88:kind<1.5?.76:kind<2.5?.54:kind<3.5?.33:kind<4.5?.76:kind<5.5?.51-.3*glint:.36;
+    roughnessFactor=kind<.5?.88:kind<1.5?.76:kind<2.5?.54:kind<3.5?.33:kind<4.5?.76:kind<5.5?.51-.3*glint:kind<6.5?.36:.78;
     roughnessFactor=clamp(roughnessFactor+.12*dye,.23,1.);`)
    .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-    metalnessFactor=kind>4.5?.58:kind>2.5 && kind<3.5?.78:0.;`)
+    metalnessFactor=kind>4.5 && kind<6.5?.58:kind>2.5 && kind<3.5?.78:0.;`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    if(kind>4.5){
+    if(kind>4.5 && kind<6.5){
      normal=normalize(normal+vec3(.15*glint+.045*dye,.26*glint+.05*fuzz,0.));
     }`)
  }

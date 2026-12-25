@@ -183,6 +183,13 @@ def cape(dye,role):
             z = (.133+.056*shoulder+fold)*cos(a)
             bias=.054*sin(a+.32) if role=='shepherd' else .012*sin(2*a)
             y = 1.51-(1-t)*(.142+drop*abs(cos(a))**2.4+bias)+.009*f
+            if role!='guard':
+                # Ease over the sleeve cap even when the arm swings forward.
+                # Keep most of the asymmetry at the loose bottom edge.
+                ease=sin(a)**2*shoulder
+                x+=.034*ease*sin(a)
+                z+=.038*ease*cos(a)
+                y+=ease*(.058+bias)*min(1,t*4)
             border='aa8856' if j==0 and role!='guard' else dye
             vertex((x,y,z),border,(1.14 if j==1 else .91)+.21*f)
             n = len(V)-1

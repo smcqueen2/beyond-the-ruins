@@ -7,6 +7,7 @@ import * as T from 'three'
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
  export {household} from './src/household.js'
+ export {provisions,spearhead} from './src/equipment.js'
  export {axis,plan} from './src/model.js'
  export {station,heading} from './src/watchman.js'
  export {surfaceHeight} from './src/land.js'
@@ -114,13 +115,26 @@ for(const t of [0,2,3,5,9,11,13,18,23]){
 }
 console.log('Resident swaps, hand targets, ground clearance, props and sheep passed')
 
+const load=mod.exports.provisions(),tip=mod.exports.spearhead()
+for(const {geometry:g} of [load,tip]){
+ for(const a of Object.values(g.attributes)){
+  assert.equal(a.count,g.attributes.position.count)
+  assert.ok(a.array.every(Number.isFinite))
+ }
+ assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
+ g.computeBoundingBox()
+}
+assert.equal(load.geometry.boundingBox.min.y,0)
+assert.ok(Math.abs(tip.geometry.boundingBox.max.y-.222)<1e-6)
+const frame=new T.Matrix4()
 for(let i=0;i<840;i++){
  const t=i/60
  pose(t)
  const basket=centre(cloth,8)
  let checks=0
  pose(t,0,false,(id,root)=>id!=='carrier'?null:{
-  body(){},
+  basket:load,
+  body(){frame.copy(root.matrix)},
   side(s,hip,knee,ankle,shoulder,elbow,hand){
    for(const [a,b,length] of [[shoulder,elbow,.252676],[elbow,hand,.298157],
       [hip,knee,.40],[knee,ankle,.368]]){
@@ -133,25 +147,37 @@ for(let i=0;i<840;i++){
   }
  })
  assert.equal(checks,2)
+ assert.ok(load.position.clone().applyMatrix4(frame).distanceTo(basket.setY(basket.y-.155*.97))<.001)
 }
 console.log('840 carrier poses, both grips and all limb lengths passed')
 
 // The longer round trip lasts 25.4 seconds, including both turns.
 let legs=0
+const planted=new Map()
+let holds=0
 for(let i=0;i<1524;i++){
  const t=i/60
  pose(t,0,false,(id,root)=>id==='carrier'?null:{
   body(){},
-  side(s,hip,knee,ankle,shoulder,elbow,hand){
+  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot){
    for(const [a,b,length] of [[shoulder,elbow,.3],[elbow,hand,.338],
       [hip,knee,.40],[knee,ankle,.375]]){
     assert.ok(Math.abs(a.distanceTo(b)-length)<1e-6,id+' unreachable at '+t)
    }
    const foot=ankle.clone().applyMatrix4(root.matrix)
    assert.ok(foot.y-surfaceHeight(foot.x,-foot.z)>=.08*root.scale.y)
+   const key=id+s,prev=planted.get(key)
+   if(Math.abs(pivot)>1e-6&&Math.abs(foot.y-surfaceHeight(foot.x,-foot.z)-.083*root.scale.y)<1e-7){
+    if(prev){
+     assert.ok(prev.distanceTo(foot)<1e-6,'Sliding foot during turn')
+     holds++
+    }
+    planted.set(key,foot)
+   }else planted.delete(key)
    legs++
   }
  })
 }
 assert.equal(legs,1524*4)
+assert.ok(holds>250)
 console.log('Both walking routes, terrain and arm and leg lengths passed')

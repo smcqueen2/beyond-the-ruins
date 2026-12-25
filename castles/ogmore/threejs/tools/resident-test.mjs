@@ -65,8 +65,9 @@ try{
  assert.deepEqual(requests.sort(),['carrier','shepherd','walker','watchman'])
  assert.deepEqual(problems,[])
  await page.unroute('**/*.glb')
- for(const [i,id] of ['walker','carrier','shepherd'].entries()){
-  await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=full&shot='+i+'#'+id)
+ for(const [i,id] of ['walker','carrier','shepherd','guard'].entries()){
+  const hash=id==='guard'?'watchman':id
+  await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=full&shot='+i+'#'+hash)
   await wait('ready','yes')
   await wait('view',String(63+i))
   await wait(id,'full')

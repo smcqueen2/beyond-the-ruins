@@ -48,10 +48,10 @@ export function household(scene){
   mesh.setColorAt(mesh.count,tint.setHex(value))
   mesh.instanceColor.needsUpdate=true
  }
- function part(mesh,color,x,y,z,w,h,d,pitch=0,roll=0){
+ function part(mesh,color,x,y,z,w,h,d,pitch=0,roll=0,yaw=0){
   local.position.set(x,y,z)
   local.scale.set(w,h,d)
-  local.rotation.set(pitch,0,roll)
+  local.rotation.set(pitch,yaw,roll)
   local.updateMatrix()
   colour(mesh,color)
   mesh.setMatrixAt(mesh.count++,matrix.multiplyMatrices(root.matrix,local.matrix))
@@ -95,8 +95,8 @@ export function household(scene){
   root.updateMatrix()
   // Shared by both levels, with no shift in the other instance colour slots.
   part(cloth,0x694222,.319,1.06+butt,.313,.041,2.12,.041)
-  part(round,0x7b807d,.319,2.201+butt,.313,.075,.236,.054)
   if(detail)return
+  part(round,0x7b807d,.319,2.201+butt,.313,.075,.236,.054)
   for(const s of [-1,1]){
    part(round,0x594638,s*.13,.436,s*.05,.144,.825,.145)
    part(round,leather,s*.13,.065,.06+s*.05,.144,.13,.29)
@@ -113,38 +113,64 @@ export function household(scene){
   const length=Math.hypot(dx,dn),leg=seconds+rest
   const u=t%(2*leg),back=u>=leg,phase=u%leg
   const f=smooth(phase/seconds),travel=length*f
-  const yaw=Math.atan2(dx,-dn)+Math.PI*(+back+smooth((phase-seconds-.24)/(.75*rest)))
+  const pivotTime=T.MathUtils.clamp((phase-seconds-.24)/(.75*rest),0,1)
+  const rotation=Math.PI*smooth(pivotTime)
+  const yaw=Math.atan2(dx,-dn)+Math.PI*(+back)+rotation
   const ratio=back?1-f:f
   place(x+dx*ratio,n+dn*ratio,yaw,scale)
   const rig=resident?.(id,root)
   const steps=Math.round(length/(scale*1.04)),cycle=travel/length*steps
   const size=length/steps/scale,weight=smooth(Math.min(travel,length-travel)/.24)
   let lift=.019*weight*Math.sin(2*Math.PI*cycle)**2
-  const turn=.23*Math.sin(.61*t)
+  const lead=Math.sin(Math.PI*pivotTime)
+  const twist=.089*weight*Math.cos(2*Math.PI*cycle)+.13*lead
+  let turn=.15*Math.sin(.61*t)+.46*lead,nod=0
+  if(id==='shepherd'&&!back){
+   const focus=smooth((f-.31)/.48)*(1-smooth(pivotTime*3))
+   const bearing=Math.atan2(-25-root.position.x,17-root.position.z)-yaw
+   const look=Math.atan2(Math.sin(bearing),Math.cos(bearing))
+   turn=T.MathUtils.lerp(turn,T.MathUtils.clamp(look,-.65,.65),focus)
+   nod=.31*focus
+  }
   const feet=[-1,1].map(s=>{
    const p=(cycle+(s>0?.5:0))%1
    const step=size*weight*(p<.5?.25-p:smooth(2*p-1)*.5-.25)
-   const swing=.092*weight*sample(motion.clearance,p)
-   const point=v(s*.097,0,step).applyMatrix4(root.matrix)
+   // Stagger the half-turn. A grounded shoe holds its world angle and
+   // position while the hips rotate over it and the other foot steps.
+   let pivot=0,rise=0
+   if(pivotTime>0&&pivotTime<1){
+    const beat=pivotTime*7
+    let planted=0
+    for(let j=s>0?0:1;j<7;j+=2){
+     const q=T.MathUtils.clamp(beat-j,0,1)
+     const next=j>=5?Math.PI:Math.PI*smooth((j+1.5)/7)
+     planted=T.MathUtils.lerp(planted,next,smooth(q))
+     if(q>0&&q<1)rise=.055*Math.sin(q*Math.PI)**2
+    }
+    pivot=planted-rotation
+   }
+   const swing=.092*weight*sample(motion.clearance,p)+rise
+   const ankle=v(s*.097,0,step).applyAxisAngle(unit,pivot)
+   const point=ankle.clone().applyMatrix4(root.matrix)
    const ground=(surfaceHeight(point.x,-point.z)-root.position.y)/scale
-   const ankle=v(s*.097,.083+swing+ground,step)
+   ankle.y=.083+swing+ground
    // Lower the pelvis on uneven ground before solving either leg.
-   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-step**2)-.84)
-   return {s,ankle,arc:.195*weight*sample(motion.swing,p)}
+   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-ankle.z**2-(ankle.x-s*.097)**2)-.84)
+   return {s,ankle,pivot,arc:.195*weight*sample(motion.swing,p)}
   })
-  if(rig)rig.body(lift,.035,turn,0,0,t)
-  for(const {s,ankle,arc} of feet){
+  if(rig)rig.body(lift,.035,turn,0,0,t,twist,nod)
+  for(const {s,ankle,pivot,arc} of feet){
    const hand=v(s*.239,.796+lift+arc*arc*.86,.045+arc)
-   const shoulder=v(s*.192,1.39+lift,.013)
+   const shoulder=v(s*.192,1.39+lift,.013).applyAxisAngle(unit,twist)
    if(rig){
     const hip=v(s*.097,.84+lift,0)
     const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
     const elbow=hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot)
     continue
    }
    limb(0x675444,v(s*.097,.813+lift,0),ankle,.153)
-   part(round,leather,s*.097,ankle.y-.021,ankle.z+.04,.15,.124,.271)
+   part(round,leather,ankle.x+.04*Math.sin(pivot),ankle.y-.021,ankle.z+.04*Math.cos(pivot),.15,.124,.271,0,0,pivot)
    limb(coat,shoulder,hand,.15)
    part(round,skin,hand.x,hand.y,hand.z,.106,.151,.11)
   }
@@ -162,7 +188,7 @@ export function household(scene){
   // The recorded trunk leads the hips, reduced to clear the wider basket.
   const lean=.17+.94*T.MathUtils.lerp(dip,incline,.36),lift=-.444*dip,seat=-.11*dip
   const turn=.14*Math.sin(Math.PI*t/7)*(1-dip)
-  if(rig)rig.body(lift,lean,turn,dip,seat,t)
+  if(rig)rig.body(lift,lean,turn,dip,seat,t,0,.07+.19*dip)
   for(const s of [-1,1]){
    const hip=v(s*.097,.84+lift,seat),ankle=v(s*.123,.08,0)
    const knee=hinge(hip,ankle,.40,.368,v(s*.24,0,1))
@@ -182,6 +208,10 @@ export function household(scene){
    part(round,skin,s*.208,base+.321,reach,.107,.133,.104)
   }
   if(!rig)figure(0x596454,0xb5a182,lift,lean,turn)
+  if(rig?.basket){
+   rig.basket.position.set(0,base,reach)
+   return
+  }
   part(cloth,0x8f5e35,0,base+.155,reach,.45,.31,.405,Math.PI)
   for(let i=0;i<6;i++)part(cloth,i%2?0xb7874d:0x976233,0,base+.042+i*.053,reach,.37+i*.024,.037,.348+i*.022,Math.PI)
   part(round,0x503420,0,base+.31,reach,.387,.033,.355)
