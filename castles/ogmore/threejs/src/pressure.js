@@ -1,6 +1,5 @@
 import * as T from 'three'
 import {surfaceHeight} from './land.js'
-import {cue} from './gestures.js'
 
 export const pressureHits=[{t:1.74,kind:'buckler'},{t:3.3,kind:'bind'},{t:5.24,kind:'heater'}]
 const V=(...v)=>new T.Vector3(...v)
@@ -8,23 +7,41 @@ const up=V(0,1,0)
 const {sin,cos,PI,hypot}=Math
 const {smoothstep,lerp}=T.MathUtils
 
-// Monotone cubic tangents keep the weight flowing through poses without
-// overshoot. Use absolute time for scrubbing and frame-rate independence.
+// Fit a cubic spline through the marks with continuous acceleration.
+// In particular a change of direction in one component should not
+// stop every joint on that frame. Both guard endpoints have zero speed.
 function track(keys){
- const slopes=keys.map((row,i)=>row.map((x,j)=>{
-  if(!i||i===keys.length-1)return 0
-  const a=keys[i-1],b=keys[i+1]
-  const l=(x-a[j])/(row[0]-a[0]),r=(b[j]-x)/(b[0]-row[0])
-  return l*r>0?2*l*r/(l+r):0
- }))
+ const last=keys.length-1
+ const slopes=keys.map(row=>row.map(()=>0))
+ const ratio=[0]
+ for(let i=1;i<last;i++){
+  const a=keys[i-1],b=keys[i],c=keys[i+1]
+  const l=b[0]-a[0],r=c[0]-b[0],pivot=2*(l+r)-r*ratio[i-1]
+  ratio[i]=l/pivot
+  for(let j=1;j<b.length;j++)
+   slopes[i][j]=(3*(r*(b[j]-a[j])/l+l*(c[j]-b[j])/r)-r*slopes[i-1][j])/pivot
+ }
+ for(let i=last-1;i>0;i--)
+  for(let j=1;j<slopes[i].length;j++)slopes[i][j]-=ratio[i]*slopes[i+1][j]
  return t=>{
   let i=0
-  while(i+2<keys.length&&keys[i+1][0]<t)i++
+  while(i+1<last&&keys[i+1][0]<t)i++
   const a=keys[i],b=keys[i+1],dt=b[0]-a[0]
   const f=T.MathUtils.clamp((t-a[0])/dt,0,1),g=1-f
   return a.map((v,j)=>lerp(v,b[j],f*f*(3-2*f))+f*g*dt*(g*slopes[i][j]-f*slopes[i+1][j]))
  }
 }
+
+// Round a reach limit from below, before the leg locks. The knee
+// stays flexed and the pelvis keeps travelling through the step.
+function below(x,limit,width){
+ if(!width)return Math.min(x,limit)
+ const d=Math.max(0,1-Math.abs(x-limit)/width)
+ return Math.min(x,limit)-width*d*d*d*(4-d)/16
+}
+const ease=u=>u*u*u*(10+u*(6*u-15))
+const slide=(t,a,b)=>ease(T.MathUtils.clamp((t-a)/(b-a),0,1))
+const carry=(t,a,b,c,d)=>slide(t,a,b)*(1-slide(t,c,d))
 
 // Ward east, north, body heading, hip lift, lean, twist, roll, gaze and
 // nod. The instructor passes forward, the pupil retreats and counters.
@@ -96,7 +113,7 @@ function stride(t,root,base,side,steps){
  let x=first.x,n=-first.z,pivot=angle,air=0,pitch=0
  for(const [a,b,east=first.x,north=-first.z,yaw] of steps){
   if(t<a)break
-  const f=smoothstep(t,a,b)
+  const f=slide(t,a,b)
   const along=(east-x)*sin(pivot)-(north-n)*cos(pivot)
   const length=hypot(east-x,north-n)
   // Roll the toe off the gravel before each swing, then present the
@@ -114,57 +131,86 @@ function stride(t,root,base,side,steps){
 
 // Hand marks relative to the waist, in lane axes. Wrist angles travel
 // over the head for the opening cut and below the waist for the riposte.
-const overhead=track([
- [0,.37,.986,.253,.309,.807],
- [.66,.388,1.312,.359,.175,1.25],
- [1.19,.336,1.653,.135,-.177,2.381],
- [1.42,.276,1.724,.254,-.137,1.602],
- [1.74,.249,1.525,.417,-.084,-.063],
- [1.91,.316,1.431,.417,.072,.069],
- [2.35,.454,1.215,.321,.585,.659],
- [2.84,.354,1.425,.253,.647,1.396],
- [3.3,.166,1.291,.31,.056,.651],
- [3.84,.263,1.214,.375,.057,.382],
- [4.28,.444,1.126,.341,.745,.108],
- [4.99,.382,1.321,.198,.247,1.619],
- [5.38,.423,1.408,.156,.458,1.268],
- [6.08,.355,1.094,.428,.243,.354],
- [6.94,.325,1.19,.345,-.093,.846],
- [8,.37,.986,.253,.309,.807]
-])
-const riposte=track([
- [0,.286,1.01,.236,-.404,.429],
- [.78,.345,1.267,.384,.124,1.182],
- [1.48,.423,1.091,.315,.404,.637],
- [1.91,.409,1.033,.188,.632,.178],
- [2.57,.343,1.255,.346,.454,.788],
- [3.03,.218,1.473,.282,.179,1.68],
- [3.35,.226,1.182,.289,.102,.659],
- [3.81,.194,1.315,.278,.052,.831],
- [4.31,.337,1.582,.185,.504,1.726],
- [4.74,.506,1.101,.173,1.136,.486],
- [5.24,.264,.952,.492,-.065,-.052],
- [5.59,.368,.999,.399,.247,-.342],
- [6.16,.439,1.178,.282,.534,.961],
- [6.87,.309,1.119,.352,.282,1.11],
- [7.75,.16,1.025,.266,-.611,.552]
-])
+// Fit the grip through the contact itself. A moving shield supplies
+// the normal constraint on approach and release, but it never drags
+// the wrist across the face of the board. Build after terrain setup.
+function mark(sign,az,el){
+ const t=pressureHits[sign<0?0:2].t
+ const [,x,n,heading]=(sign>0?student:teacher)(t)
+ const [,u,v]=(sign>0?teacher:student)(t)
+ const {hand,normal}=shield(t,-sign,p=>p)
+ hand.addScaledVector(normal,sign<0?.135:.085).applyAxisAngle(up,PI)
+ hand.add(V(sign*(u-x),surfaceHeight(u,v)-surfaceHeight(x,n),sign*(n-v)))
+ const blade=V(sin(az)*cos(el),sin(el),cos(az)*cos(el))
+ const q=new T.Quaternion().setFromUnitVectors(up,blade.clone().applyAxisAngle(up,-heading))
+ const offset=V(.011,.018,.055).applyQuaternion(q).applyAxisAngle(up,heading)
+ return [t,...hand.addScaledVector(blade,-.855).sub(offset).toArray(),az,el]
+}
+let overhead,riposte
+function highCut(){
+ return overhead??=track([
+  [0,.37,.986,.253,.309,.807],
+  [.66,.388,1.312,.359,.175,1.25],
+  [1.19,.336,1.653,.135,-.177,2.381],
+  [1.415,.267,1.722,.279,-.159,1.913],
+  mark(-1,-.084,-.063),
+  [1.98,.345,1.39,.349,.151,.144],
+  [2.35,.454,1.215,.321,.585,.659],
+  [2.84,.354,1.425,.253,.647,1.396],
+  [3.3,.082,1.366,.343,.026,.626],
+  [3.84,.128,1.296,.39,.057,.432],
+  [4.28,.444,1.126,.341,.745,.108],
+  [4.99,.382,1.321,.198,.247,1.619],
+  [5.38,.423,1.408,.156,.458,1.268],
+  [6.08,.355,1.094,.428,.243,.354],
+  [6.94,.325,1.19,.345,-.093,.846],
+  [8,.37,.986,.253,.309,.807]
+ ])
+}
+function lowCut(){
+ return riposte??=track([
+  [0,.286,1.01,.236,-.404,.429],
+  [.78,.345,1.267,.384,.124,1.182],
+  [1.48,.423,1.091,.315,.404,.637],
+  [1.91,.409,1.033,.188,.632,.178],
+  [2.57,.343,1.255,.346,.454,.788],
+  [3.03,.218,1.473,.282,.179,1.68],
+  [3.35,.034,1.304,.349,.106,.638],
+  [3.81,.023,1.342,.377,.052,.577],
+  [4.31,.337,1.582,.185,.504,1.726],
+  [4.736,.498,1.152,.147,1.214,.551],
+  [4.893,.466,1.082,.206,1.061,.278],
+  mark(1,-.065,-.052),
+  [5.571,.345,1.062,.309,.138,-.31],
+  [6.16,.439,1.178,.282,.534,.961],
+  [6.87,.309,1.119,.352,.282,1.11],
+  [7.75,.16,1.025,.266,-.611,.552]
+ ])
+}
 
-function shield(t,sign,local){
- const high=cue(t,1.09,1.57,1.93,2.46),low=cue(t,4.62,5.02,5.54,6.17)
- const open=cue(t,2.49,3.19,3.97,4.46)
+function shield(t,sign,local,stem){
+ const high=carry(t,1.09,1.57,1.93,2.46),low=carry(t,4.62,5.02,5.54,6.17)
+ const open=carry(t,2.49,3.19,3.97,4.46)
  const guard=sign>0?V(-.32-.111*open-.046*low,1.263+.163*open,.395-.102*open):
   V(-.28-.166*open-.045*high,1.233-.158*open-.126*high,.357-.085*open)
  const w=sign>0?high:low
- const recoil=sign>0?cue(t,1.74,1.855,1.91,2.196):cue(t,5.24,5.375,5.42,5.764)
+ const recoil=sign>0?carry(t,1.74,1.855,1.91,2.196):carry(t,5.24,5.375,5.42,5.764)
  const hand=local(guard.lerp(sign>0?V(-.302,1.497-.054*recoil,.354-.069*recoil):
   V(-.326,1.066-.032*recoil,.376-.064*recoil),w))
  const normal=local(V(-.252,.087,1).lerp(sign>0?V(-.071,.171+.074*recoil,1):V(.054,-.061,1),w)).normalize()
+ // On a free arm the board trails the turn of the shoulder. Set the
+ // guard against the oncoming blade before impact.
+ if(stem){
+  const {lift,bank,twist,lean}=stem
+  const free=1-w
+  hand.addScaledVector(V(.22*twist-.12*bank,.48*(lift+.08)-.14*bank,.21*lean-.15*twist),free)
+  normal.addScaledVector(V(.38*twist,-.47*lean+.36*bank,0),free).normalize()
+ }
  return {hand,normal}
 }
 
 function weapon(t,root,sign,local){
- const [,east,y,z,az,el]=(sign>0?riposte:overhead)(t)
+ const [,east,y,z,az,el]=(sign>0?lowCut():highCut())(t)
  const wrist=local(V(east,y,z))
  const blade=local(V(sin(az)*cos(el),sin(el),cos(az)*cos(el)))
  const rotation=new T.Quaternion().setFromUnitVectors(up,blade)
@@ -173,17 +219,19 @@ function weapon(t,root,sign,local){
  // Solve from the moving face of the opposing shield during the cut.
  // Stop clear of the domed buckler and the painted face of the heater.
  const strike=pressureHits[sign<0?0:2].t
- const age=t-strike,hit=cue(age,-.31,0,.083,.321)
+ const age=t-strike,hit=carry(age,-.139,-.013,.015,.18)
  if(hit){
   const [,x,n]=(sign<0?student:teacher)(t)
   const {hand,normal}=shield(t,-sign,v=>v)
-  const target=hand.addScaledVector(normal,(sign<0?.135:.085)+.124*smoothstep(Math.abs(age),0,.095))
+  const target=hand.addScaledVector(normal,(sign<0?.135:.085)+.077*age*age/(.007+age*age))
   target.applyAxisAngle(up,sign<0?0:PI).add(V(x,surfaceHeight(x,n),-n))
-  wrist.lerp(relative(target).addScaledVector(blade,-.855).sub(offset()),hit)
+  const correction=relative(target).addScaledVector(blade,-.855).sub(offset()).sub(wrist)
+  const axis=local(V(-normal.x,normal.y,-normal.z))
+  wrist.addScaledVector(axis,correction.dot(axis)*hit)
  }
  // Catch the two edges in the same vertical plane and run the contact
  // down both blades while the pair step across the yard.
- const bind=cue(t,2.91,3.3,3.84,4.157)
+ const bind=sign>0?carry(t,2.84,3.3,3.84,4.335):carry(t,2.77,3.3,3.84,4.277)
  if(bind){
   const f=smoothstep(t,3.3,3.84)
   const reach=.499-.052*f
@@ -196,8 +244,8 @@ function weapon(t,root,sign,local){
  }
  // Turn the knuckles over as the cut comes down and carry the opposite
  // edge into the bind. Preserve the hand and tip as the wrist turns.
- const turn=sign<0?1.96*cue(t,1.047,1.623,1.977,2.416):1.9*cue(t,4.867,5.213,5.49,5.89)
- const pronation=turn+PI*cue(t,2.556,3.3,3.84,4.59)
+ const turn=sign<0?1.96*carry(t,1.047,1.623,1.977,2.416):1.9*carry(t,4.867,5.213,5.49,5.89)
+ const pronation=turn+PI*(sign>0?carry(t,2.593,3.3,3.91,4.68):carry(t,2.441,3.27,3.84,4.51))
  wrist.add(offset())
  rotation.multiply(new T.Quaternion().setFromAxisAngle(up,-pronation))
  wrist.sub(offset())
@@ -206,9 +254,15 @@ function weapon(t,root,sign,local){
 
 export function pressure(t,root,sign,start){
  const {pose,base,hinge}=start
- const [,x,n,heading,rise,pitch,twist,roll,gaze,nod]=(sign>0?student:teacher)(t)
+ const path=sign>0?student:teacher
+ const [,x,n,heading,rise]=path(t)
+ // The hips start the turn. The chest follows the weight transfer
+ // while the head already looks towards the next line of attack.
+ const lag=carry(t,0,.26,7.67,8)
+ const [,,,,,pitch,twist,roll]=path(t-(sign>0?.044:.058)*lag)
+ const [,,,,,,,,gaze,nod]=path(t+(sign>0?.079:.057)*lag)
  const yaw=sign>0?0:PI
- const blend=cue(t,0,.635,7.126,8)
+ const blend=carry(t,0,.739,7.079,8)
  root.position.set(x,surfaceHeight(x,n),-n)
  root.rotation.y=heading+yaw
  root.scale.setScalar(1)
@@ -218,7 +272,7 @@ export function pressure(t,root,sign,start){
  const sides=pose.sides.map((side,i)=>stride(t,root,base,side,steps[i]))
  let lift=rise
  for(const {hip,ankle} of sides)
-  lift=Math.min(lift,ankle.y+Math.sqrt(.773**2-(hip.x-ankle.x)**2-ankle.z**2)-hip.y)
+  lift=below(lift,ankle.y+Math.sqrt((.773-.009*blend)**2-(hip.x-ankle.x)**2-ankle.z**2)-hip.y,.05*blend)
  const lean=lerp(pose.lean,pitch,blend),bank=lerp(pose.roll,roll,blend)
  const chest=new T.Euler(lean,twist,bank,sign>0?'ZXY':'XYZ')
  for(const side of sides){
@@ -228,12 +282,13 @@ export function pressure(t,root,sign,start){
   side.knee=hinge(hip,ankle,.4,.375,V((sign>0?.14:.29)*s,0,1))
   const shoulder=side.shoulder=V(s*.177,.357,0).applyEuler(chest)
   shoulder.y+=1.04+lift
-  const target=s<0?shield(t,sign,local):weapon(t,root,sign,local)
+  const target=s<0?shield(t,sign,local,{lift,bank,twist,lean}):weapon(t,root,sign,local)
   const wrist=side.wrist=ref.wrist.clone().lerp(s<0?target.hand:target.wrist,blend)
   const upper=hypot(.071,.295,.025),lower=s<0?hypot(.018,.316,.098):hypot(.06,.098,.233)
-  wrist.sub(shoulder).clampLength(.137,upper+lower-.003).add(shoulder)
+  wrist.sub(shoulder)
+  wrist.setLength(below(-below(-wrist.length(),-.137,.03),upper+lower-.003-.005*blend,.04*blend)).add(shoulder)
   const pole=ref.elbow.clone().sub(ref.shoulder).normalize().lerp(V(s*.72,-1,-.573),blend)
-  if(s>0)pole.addScaledVector(V(1,0,1),.94*cue(t,2.97,3.228,3.906,4.179))
+  if(s>0)pole.addScaledVector(V(1,0,1),.94*carry(t,2.97,3.228,3.906,4.179))
   const elbow=side.elbow=hinge(shoulder,wrist,upper,lower,pole)
   side.upper=elbow.clone().sub(shoulder).normalize()
   side.forearm=wrist.clone().sub(elbow).normalize()
