@@ -46,6 +46,7 @@ for(const {id,preview,destination} of ruins){
   // Probe a shoulder-width corridor rather than a centre-line alone.
   // Use the real triangles of the standing model and the full terrain.
   const route=passage({...site,id,entrance:e})
+  assert.ok(route.inside&&route.inside!==route.caption,id+' has a separate arrival description')
   assert.ok(route.caption&&route.distance>9&&Math.abs(route.pose(0).eye[2]-e.eye[2])<.001,id)
   const pieces=10,across=new Vector3(route.c,0,-route.s)
   for(const [u,h] of [[-.29,0],[.29,0],[0,.18],[0,-.95]]){

@@ -6,9 +6,13 @@ Each of the 25 site studies has a measured or estimated plan, individual cameras
 
 ## A visit starts at the entrance
 
-Open a viewer directly or choose **Guided 3D tour** to face the surviving entrance. Where a gateway is lost, the camera looks along its estimated approach. **Site photo** opens the credited reference and a link to the site record. **Step beyond the ruins** holds the view while the clock runs back and the walls rise over 4.2 seconds. Reduced motion switches directly to the same completed frame. **Next stop** starts the existing tour. **Back to today**, replay and **Return to the ruins** in Settings return to the opening. Named stops, **Explore freely** (`?explore=1`), section and flight links still go directly to the reconstruction.
+Open a viewer directly or choose **Guided 3D tour** to face the surviving entrance. Where a gateway is lost, the camera looks along its estimated approach. **Site photo** opens the credited reference and a link to the site record. **Step beyond the ruins** holds the view while the clock runs back and the walls rise over 4.2 seconds. Reduced motion switches directly to the same completed frame. **Walk in** goes from that same camera to the passage. Pause, adjust speed or skip to the end. Reduced motion jumps to the end. The arrival text then describes the view from inside. **Next stop** starts the guided stops directly. **Expand** opens the current reading, **Sources** gives its evidence and **All stops** opens the plan and transcript. **Back to today**, replay and **Return to the ruins** in Settings return to the opening. Named stops, **Explore freely** (`?explore=1`), section and flight links still go directly to the reconstruction.
 
 The two entrance data files supply a camera, short visitor text, a source and a broken skyline for each site. Areas override the general wall height in order. Their coordinates are in the scene's local metres. Year labels for broad periods are approximate. The viewer clips masonry and its shadows together, removes medieval fittings and people, and adds temporary details such as footbridges. It only applies the complete castle's lighting bake once the castle is whole. The skyline, crossing details, urban backdrop and ground are interpretations. The modern scene shares the reconstruction's underlying plan and much of its terrain. It cannot establish exact surviving heights or today's street layout.
+
+The walk uses a separate route for each entrance and a standing eye height of 1.61 m at the threshold. The test traces the route at head, shoulder and waist height against the reconstructed fabric and terrain. The routes are illustrative and provide no information about physical access to the monuments.
+
+Gate attendants and iron-bound timber leaves are interpretations. The doors fold back only where the depth behind the grille can accommodate them. The manor at Candleston uses its own opening. Working parts and people are rendered with live lighting. Fixed receivers retain the individual Cycles maps. The foreground uses the existing terrain triangles for foot and plant contact. Track marks follow the modelled roads.
 
 ## Loading and recovery
 
@@ -41,6 +45,8 @@ node scripts/wards/tower-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs
+node scripts/wards/review.mjs tenby dolforwyn denbigh --terrain --walk
+node scripts/wards/review.mjs chepstow --mobile --motion --walk --guided --sources --baked
 node scripts/wards/loading-test.mjs --all
 node scripts/wards/loading-test.mjs --loss coity newcastle swansea
 node scripts/wards/review.mjs swansea criccieth dolwyddelan --terrain --motion

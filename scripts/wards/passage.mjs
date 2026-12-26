@@ -27,6 +27,35 @@ const stops={
   tenby:'Why does the arch frame a blank wall? This was a side entrance, forcing visitors to turn before they reached the next gate.',
   'white-castle':'Follow the bridge to the gap between the round towers. Here a short section of deck lifts to cut the crossing over the moat.'
 }
+
+const inside={
+  candleston:'Find the doorway halfway along the house on your right. Imagine carrying a meal through it and up to the hall.',
+  'carreg-cennen':'See how the wall on your right cuts across the yard. It separates the way up to the inner castle from the northern court.',
+  'castell-y-bere':'Now the second arch comes into view above the steps. Notice how little of the courtyard you can see through it.',
+  chepstow:'Follow the doorways on the right towards the timbered gables. A passage connected the kitchen and hall on different levels.',
+  cilgerran:'Count the tall upper windows across the yard. Here four of them light the hall overlooking the river cliffs.',
+  criccieth:'Find the small arch just left of the low gabled building. It gave the inner court a second entrance from the south.',
+  denbigh:'Look for the sliver of an arch on the right. That is the way out of the eight-sided hall between the three towers.',
+  dinefwr:'Follow the pale stone band along the right wall. The entrance to the inner court stays hidden until the last turn.',
+  dolforwyn:'Follow the wooden stair up the face of the keep. A ladder might have been enough to reach the upper chamber.',
+  dolwyddelan:'Look at the pale blocks framing the doorway on the right. The west tower had imported sandstone here, right down at yard level.',
+  flint:'Find the little roof over the courtyard well. The Great Tower had its own water supply across a separate ditch.',
+  grosmont:'Look along the underside of the wooden stair on the right. A flight like this could take guests straight up to the hall.',
+  harlech:'Follow the arches into the distance until they frame two windows. Two suites of rooms lay above this long passage.',
+  kenfig:'See how far to the left the keep’s doorway sits. The depth of its shadow gives a sense of the thick walls.',
+  kidwelly:'The track curves left as it leaves the passage. The round tower on your right belongs to a second ring of defences.',
+  laugharne:'Follow the curve of the stone steps on the right. A stair here could have taken guests up to dinner in the hall.',
+  llanblethian:'The narrower inner arch frames a low shell of masonry. Those thick walls may belong to an earlier keep.',
+  montgomery:'Find the next pair of round towers across the yard. The passage between them ran beneath rooms for the royal household.',
+  pennard:'Can you trace the low walls across the end of the track? They mark the outline of a stone hall older than the gate.',
+  raglan:'Follow the two rows of windows along the right side of Pitched Stone Court. Can you spot the little roof over the well?',
+  rhuddlan:'The track runs straight to the twin towers of the east gate. Look for the well just to the right of the route.',
+  skenfrith:'See how the foot of the round keep flares out. The builders piled earth against the stonework to form the mound.',
+  swansea:'Can you see two flights of stone steps on the right? One leads to the hall and the other to a private chamber.',
+  tenby:'The next passage opens off to the left. Imagine turning a loaded cart between the two arches in this little yard.',
+  'white-castle':'Find the bright opening just right of centre in the far wall. The castle’s main entrance once stood at that end.'
+}
+
 export function passage(site){
   const {id,entrance}=site
   // At Harlech the barbican precedes the inner gatehouse. The manor has
@@ -39,6 +68,9 @@ export function passage(site){
   const [ex,ey,ez]=entrance.eye
   const reach=(ex-x)*s-(ey-y)*c,cross=(ex-x)*c+(ey-y)*s
   const front=-d/2
+  const turn=({tenby:-5.8,dolforwyn:-3.2,denbigh:1.17})[id]||0
+  const aim=entrance.look.map((coord,i)=>coord-entrance.eye[i])
+  const length=Math.hypot(...aim)
   const end=Math.min(d/2-.24,1.4)
   const distance=reach+end
   const smooth=t=>(t<0?0:t>1?1:t*t*(3-2*t))
@@ -49,8 +81,13 @@ export function passage(site){
     const k=smooth(fraction/.34)
     const u=cross*(1-k)
     const eye=at(u,v,(ez-z)*(1-k)+1.61*k)
-    const look=at(u*.36,v+7,1.63+1.65*(1-smooth(fraction/.82)))
+    // Begin at the exact entrance angle, then look into the turn, not
+    // straight at the enclosure wall. This never moves the tested eye.
+    const across=u*.36+turn*smooth((fraction-.78)/.22)
+    const look=at(across,v+7,1.63+1.65*(1-smooth(fraction/.82)))
+    const start=1-smooth(fraction/.22)
+    for(let i=0;i<3;i++)look[i]+=start*(eye[i]+7*aim[i]/length-look[i])
     return {eye,look}
   }
-  return {gate,width,d,h,z,c,s,at,pose,front,distance,caption:stops[id]}
+  return {gate,width,d,h,z,c,s,at,pose,front,distance,caption:stops[id],inside:inside[id]}
 }

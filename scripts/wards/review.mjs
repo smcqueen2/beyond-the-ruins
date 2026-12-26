@@ -79,6 +79,7 @@ try{
         await p.click('#expand')
         assert.equal(await p.getAttribute('#expand','aria-expanded'),'true')
         await p.click('#expand')
+        const exterior=await p.innerText('#arrival p')
         await p.click('#walk')
         if(motion){
           await p.click('#pause')
@@ -90,6 +91,7 @@ try{
         }
         await p.waitForFunction(()=>document.querySelector('#journey').hidden)
         assert.equal(await p.textContent('#walk'),'Walk again')
+        assert.notEqual(await p.innerText('#arrival p'),exterior)
         assert.equal(await p.getAttribute('body','data-gates'),'open')
         await p.screenshot({path:join(out,id+'-passage'+(mobile?'-mobile':'')+'.jpg')})
         await p.click('#step')

@@ -575,10 +575,27 @@ async function start() {
       String(Math.round(present+(target-present)*value));
     renderer.shadowMap.needsUpdate = true;
   }
+  // The compact path renders directly to the canvas. Let parallel-capable
+  // drivers prepare one daylight material per reveal frame so switching
+  // from the live ruin to the baked castle does not block on every shader
+  // at once. The temporary meshes reuse existing buffers and are never drawn.
+  let daylightQueued = false;
+  function daylightQueue() {
+    if (!compact || lite || daylightQueued || !gateLightAvailable || !gateBounce.checked ||
+        illumination.value !== daylightPreset || !renderer.extensions.has("KHR_parallel_shader_compile")) return [];
+    const unique = new Map();
+    for (const [mesh,{original,baked}] of mappedDaylight) {
+      const key = original.id + "|" + baked.customProgramCacheKey();
+      if (!unique.has(key)) unique.set(key, new THREE.Mesh(mesh.geometry, baked));
+    }
+    daylightQueued = true;
+    return Array.from(unique.values());
+  }
   function restore(ruin, done) {
     const animate = done && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (animate) {
       if (rebuilding) return;
+      const pending = daylightQueue();
       rebuild.start();
       controls.enabled = false;
       let start;
@@ -589,6 +606,7 @@ async function start() {
           done(); // The first stop restores the normal materials and lighting.
           return;
         }
+        if (pending.length) renderer.compile(pending.pop(),camera,scene);
         paint(t,"building");
         render();
         rebuilding = requestAnimationFrame(step);

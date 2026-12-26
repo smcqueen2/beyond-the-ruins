@@ -27,6 +27,12 @@ The touch and lighter profiles keep the same wall plan, individual stone outline
 | [6 · East bluff](../threejs/Newcastle.html#tour-bluff) | Compare both layers with the [east wall photograph][east-curtain-photo]. The [schedule][gm063] describes the lost facing. Its reconstructed courses are illustrative. |
 | [7 · Foundations](../threejs/Newcastle.html#tour-foundations) | Compare the [1949 plan][ministry-plan] with the two accounts. The [schedule][gm063] suggests a possible south-east keep. The [listing][listing] refers to remains to the west. Neither establishes the shape of a standing keep here around 1190. |
 
+### Interpreting the courtyard
+
+The [tower thresholds and yard](../threejs/src/courtyard.js) join the chamber floors to the sloping ground. The model fills the space under each sill in both views. The medieval view adds two treads at the south tower and five at the west. These flights are **speculative**. The heights follow the modelled thresholds and hill surface. Neither the positions of the steps nor their number is known. The eight modern steps at the south gate are separate.
+
+The gate attendant, walking resident, cart, casks and pots are also **speculative**. They illustrate scale and circulation. The comparison with recorded foundations removes them along with the tower steps. Both figures use an [adapted Rocketbox face](../threejs/WATCHMAN-LICENSE.txt). The worn routes, grass, shrubs and [sheltered groups of trees](../threejs/src/hillside.js) suggest one possible landscape. AI assistance was used to model these additions and check them in the viewer. They use live lighting alongside the existing masonry and terrain bake.
+
 ## Reconstruction date and phases
 
 Use **c. 1190** as an illustrative date for the established late 12th-century masonry ward. Cadw and the Royal Commission place most of the surviving stonework in the late 12th century, with Cadw favouring the 1180s for the rebuilding. The listed description offers c. 1175–80 for the portal on architectural grounds. These dates support the same broad scene phase. They leave the exact building sequence, patron and completion date open. [Cadw schedule][gm063] · [Cadw listing][listing] · [RCAHMW site record][rcahmw]

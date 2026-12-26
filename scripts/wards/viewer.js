@@ -157,6 +157,7 @@ async function main(){
   const {views}=site
   views.forEach(([key,label],i)=>select.add(new Option(String(i+1).padStart(2,'0')+'  ·  '+label,key)))
   rig.lights.forEach(([label],i)=>look.add(new Option(label,String(i))))
+  let haze=0
   function daylight(){
     const mode=+look.value
     const [,dir,col,power,skyPower]=rig.lights[mode]
@@ -165,7 +166,7 @@ async function main(){
     steelLight.value=mode
     alignSky(mode,sun.position.clone().normalize())
     // Broad sites such as Kenfig need a longer clear foreground.
-    scene.fog.density*=Math.min(1,95/Math.max(...site.radius))
+    haze=scene.fog.density*Math.min(1,95/Math.max(...site.radius))
     light.intensity=skyPower*1.13
     request()
   }
@@ -186,7 +187,8 @@ async function main(){
       const portrait=ratio<1
       const zoom=site.entrance.zoom??.84
       camera.zoom=portrait?Math.min(zoom,Math.max(.47,ratio*1.28)):zoom
-      const centre=walking?1-T.MathUtils.smoothstep(walkTime/walkSeconds,0,.26):1
+      const fraction=walking?walkTime/walkSeconds:0
+      const centre=walking?1-T.MathUtils.smoothstep(fraction,0,.26)+T.MathUtils.smoothstep(fraction,.85,1):1
       camera.setViewOffset(innerWidth,innerHeight,portrait?0:-innerWidth*(innerHeight<=540?.18:.105)*centre,
         innerHeight*(portrait?.134:.045)*centre,innerWidth,innerHeight)
       return
@@ -240,6 +242,9 @@ async function main(){
     }
     story.project(!entrance&&!fly&&(index===0||views[index][0]==='plan'))
     animate(camera,time,complete&&$('#people').checked,open)
+    // A distant overhead stop can sit several hundred metres from the
+    // plan. Cap optical depth there while retaining haze on distant hills.
+    scene.fog.density=fly?haze:Math.min(haze,.38/Math.max(1,camera.position.distanceTo(control.target)))
     // Match the exposure latitude used in Ogmore's enclosed rooms.
     renderer.toneMappingExposure=1+(complete?1.85*skyAccess.cover(camera.position):0)
     const fast=(walking&&!hold)||!paused||moving||open!==desired||document.body.dataset.era==='building'
@@ -383,9 +388,9 @@ async function main(){
     counter(+restored)
     $('#arrival h1').textContent=restored?(arrived?'Inside the entrance':'At the entrance'):site.name+' today'
     const intro=site.entrance.text,lead=document.createElement('strong')
-    lead.textContent=restored?route.caption:intro.split(' Step beyond the ruins ')[0]
+    lead.textContent=restored?(arrived?route.inside:route.caption):intro.split(' Step beyond the ruins ')[0]
     $('#arrival p').replaceChildren(lead,restored?'':intro.slice(lead.textContent.length))
-    $('#arrival .detail').textContent=restored?site.summary:''
+    $('#arrival .detail').textContent=restored&&!arrived?site.summary:''
     $('#walk').hidden=!restored
     $('#walk').textContent=arrived?'Walk again':'Walk in'
     $('#listen').hidden=!window.speechSynthesis
