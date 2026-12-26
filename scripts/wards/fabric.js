@@ -3,6 +3,7 @@ import {scene,tex,Frame,span,option,sides,surface,flush,rand as R,pi} from '@og/
 import {prepare,ring,block,dress,grey,strap,wood,rock} from '@og/masonry.js'
 import {start,wall,roof,quoins,course} from '@og/architecture.js'
 import {surfaces} from '@og/surfaces.js'
+import {towerFace,storeys,lightsFor,profile} from './tower.mjs'
 import {dressCourt} from './props.js'
 
 export const frame=(x,y,a=0)=>new Frame(x,y,a*pi/180)
@@ -55,8 +56,8 @@ export function construct(site){
       f.box(dress,x,0,z+1.65,b+.04,thick+.047,.076)
     }
   }
-  function slot(g,z,r=.1,h=1){
-    g.box(shadow,0,-.02,z,2*r,.053,h)
+  function slot(g,z,r=.1,h=1,through=false){
+    if(!through)g.box(shadow,0,-.02,z,2*r,.053,h)
     for(const s of [-1,1]){
       g.box(grey,s*(r+.074),-.031,z,.146,.116,h+.12)
       g.box(dress,0,-.051,z+s*(h/2+.055),r*2+.46,.16,.121)
@@ -83,28 +84,20 @@ export function construct(site){
     if(d>1.45)f.box(grey,0,d/2-.09,top+.095,l,.23,.21)
   }
   for(const [shape,x,y,w,d,h,a=0,z=0,cap='flat'] of site.towers){
-    const f=frame(x,y,a),top=z+h,base=Math.min(z-1,-3),r=w/2,b=d/2
-    let p=[]
-    const arc=(n,angle,delta,rx,ry,dy=0)=>{
-      for(let i=0;i<n;i++)p.push([rx*Math.cos(angle+delta*i/n),dy+ry*Math.sin(angle+delta*i/n)])
-    }
-    if(shape==='square')p=[[-r,-b],[r,-b],[r,b],[-r,b]]
-    else if(shape==='D'){
-      const m=Math.min(r,b)
-      arc(16,pi,pi,r,m,-b+m)
-      p.push([r,-b+m],[r,b],[-r,b])
-    }else if(shape==='apse'){
-      arc(14,pi,pi,r,b*.57,-b*.43)
-      p.push([r,-b*.43])
-      arc(14,0,pi,r,b*.57,b*.43)
-      p.push([-r,b*.43])
-    }else arc(shape==='polygon'?8:32,pi/8,2*pi,r,b)
+    const f=frame(x,y,a),top=z+h,base=Math.min(z-1,-3)
+    const p=profile(shape,w,d)
     const poly=(k=1)=>p.map(([u,v])=>point(f,[u*k,v*k]))
     const outline=poly(),plinth=1+Math.min(.18,.64/w)
-    solid(outline,base,top)
-    solid(poly(plinth),base,z+1.06)
-    solid(poly((1+plinth)/2),z+1.06,z+1.32)
-    for(const k of [top-.31,...h>9?[z+.48*h]:[]])solid(poly(1+.25/w),k,k+.156,'rock')
+    const {ratio,levels}=storeys(w,d,z,top),inside=poly(ratio)
+    const toe=Math.min(z+1.32,top-.33)
+    solid(poly(plinth),base,toe-.26)
+    solid(poly((1+plinth)/2),toe-.26,toe)
+    solid(poly(1+.25/w),top-.31,top-.154,'rock')
+    solid(outline,top-.154,top)
+    for(const level of levels){
+      const floor=level-1.61
+      if(floor>toe+.21)solid(inside,floor-.177,floor,'wood')
+    }
     let run=0
     for(let i=0;i<p.length;i++){
       const [g,l]=span(outline[i],outline[(i+1)%p.length])
@@ -119,17 +112,16 @@ export function construct(site){
         if(up)g.box(stone,0,.217,top+1.09,l*.94,.51,.93)
         g.box(dress,0,.217,top+(up?1.56:.63),l+.049,.596,.147,R(.78,1))
       }
-      if(l>1.82||i%Math.max(3,Math.round(3.8/l))===1){
-        const n=Math.max(1,Math.floor(l/3.4))
+      const next=(i+1)%p.length,lights=lightsFor(i,l,w,top,levels)
+      towerFace(outline[i],outline[next],inside[i],inside[next],toe,top-.31,
+        lights,(points,tone,uv)=>world.face(stone,points,tone,uv))
+      for(const {n,z:high,r:half,h:height,home} of lights){
         for(let j=0;j<n;j++){
           const loc=g.sub(l*((j+.5)/n-.5),0)
-          for(let high=top-2;high>z+2;high-=3.78){
-            const home=high===top-2&&l>.72&&w>5
-            slot(loc,high,home?.25:.08,home?1.21:.89)
-            if(home){
-              loc.box(wood,0,-.063,high,.042,.06,1.23)
-              loc.box(wood,0,-.063,high+.24,.52,.06,.064)
-            }
+          slot(loc,high,half,height,true)
+          if(home){
+            loc.box(wood,0,.104,high,.042,.06,1.23)
+            loc.box(wood,0,.104,high+.24,.52,.06,.064)
           }
         }
       }

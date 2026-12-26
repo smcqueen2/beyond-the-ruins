@@ -132,7 +132,8 @@ export function population(site,terrain,redraw){
       const along=w*.56*(progress(t+route.offset,route.seconds,route.rest)-.5)
       return V(ux*along,uy*along,0)
     })
-    add('watch','On watch',[x+uy*3.3,y-ux*3.3,h+z+3.42],[x,y,h+z+1.15],
+    const distance=d<3.5?.68:3.3,along=d<3.5?2.65:0
+    add('watch','On watch',[x+uy*distance+ux*along,y-ux*distance+uy*along,h+z+(d<3.5?3.18:3.42)],[x,y,h+z+1.15],
       'A sentry paces above the entrance. Look past the parapet to see how much of the approach the watch could command.')
   }
   return {tick:(...args)=>companies.forEach(tick=>tick(...args)),tracks}

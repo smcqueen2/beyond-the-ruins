@@ -1,6 +1,6 @@
-# Montgomery Castle · modelling brief
+# Montgomery Castle · around 1290
 
-Powys · **Researching** · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575035) · [All research packs](../../README.md#reconstruction-research-packs)
+Powys · [Scene definition](scene.mjs) · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575035) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![A path along the ridge approaches the broken stone towers of Montgomery Castle](../../assets/photos/montgomery.webp)
 
@@ -8,14 +8,16 @@ Powys · **Researching** · [Evidence and sources](evidence/README.md) · [Cadw 
 
 ## Two cuts across a ridge
 
-Approach from the outworks. The first great cut in the rock marks the entrance to the middle enclosure. From there a second crossing leads to the household apartments above the inner gate.
+Follow the palisades north to the first bridge. Look for the change in direction between the two gates. Beyond the second crossing the path runs under the royal chambers and emerges beneath a projecting chapel. From the court a timber stair climbs back towards the rooms above the entrance.
 
-**Proposed scene · Around 1290.** See the [feature register](evidence/README.md#feature-register) for the evidence and limits of this interpretation.
+The date includes the 1280s household works. It leaves out the fourteenth-century grain kiln, later lodgings and Herbert mansion. [Cadw’s listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=7947) records the local greenstone ridge, the building sequence and the later reconstruction of the well tower.
 
-## First modelling pass
+## How the scene was built
 
-1. Plot the outer mound, banked approach and projecting rock before cutting the first ditch.
-2. Lay out both crossings at the recorded widths. Check the height of each bridge deck against the corresponding gate thresholds.
-3. Section the inner gate and neighbouring well tower. From the passage, trace how a visitor might reach the apartments above.
+**Plan.** The [Butler, Knight and Cadw plan and phase diagrams reproduced by Medieval Heritage](https://medievalheritage.eu/en/main-page/heritage/wales/montgomery-castle/) show the splayed eastern side of the middle ward and the much narrower neck of the inner ward. The scene follows those outlines approximately, rotating the main plan’s diagonal north arrow to the top. It uses local metres with east and north positive, the origin in the middle ward and the two gate floors at zero. The middle ward is roughly 60 m long. No survey control was available.
 
-This folder holds research only. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+**Crossings.** [Cadw’s schedule](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1976&lang=en) gives 13.7 m for both cuts, with depths of 6.7 m and 6.1 m from south to north. Those are the terrain inputs. The [regional historic environment record](https://archwilio.org.uk/her/chi3/report/page.php?watprn=CPAT169) gives 18 m for the outer cut. The scene follows Cadw pending a measured section. The ground slopes at the edges, softening the rock faces. Both timber decks extend slightly onto their approaches. The trestles and masonry seats are illustrative. The model shows no lifting mechanism.
+
+**Household.** The inner drums have rectangular rooms behind them. Open doors mark two lines of defence along the passage. The two-post chapel and court stair follow the interpretation described by [Castles of Wales](https://www.castlewales.com/montgom.html). Their exact form in 1290 is uncertain. The western tower marks the position of the 64 m well. Upper rooms and the underground shaft are omitted from this exterior study.
+
+**Interpretation.** The timber hall follows one possible reading of two cross walls. The positions of the garrison buildings, the extent of the southern outworks, roof profiles, wall heights, timber platforms and loose equipment are conjectural. The scene compresses the outer approach and omits the town. AI assisted the plan reading, modelling and text. The source plans are linked only.

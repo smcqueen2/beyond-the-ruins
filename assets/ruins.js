@@ -912,8 +912,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Part_of_Tenby_Castle_-_geograph.org.uk_-_893440.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=tenby",
+      preview: "castles/tenby/threejs/Explore.html",
       summary: "The path up Castle Hill from Tenby harbour passes through the old castle gateway. Welsh forces captured a Norman fort here in 1153. The surviving stonework probably dates from the 13th century.",
       visit: "https://www.visitpembrokeshire.com/attraction-listing/tenby-castle",
       confidence: [
@@ -943,8 +944,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Dolforwyn_Castle%2C_Powys_-_geograph.org.uk_-_404113.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=dolforwyn",
+      preview: "castles/dolforwyn/threejs/Explore.html",
       summary: "Llywelyn ap Gruffudd began building above the Severn valley in 1273. When Edward I ordered him to stop, the prince replied that he could build on his own land.",
       visit: dolforwynCadw.url,
       confidence: [
@@ -974,8 +976,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Castle_and_Path.JPG",
         license: { label: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=montgomery",
+      preview: "castles/montgomery/threejs/Explore.html",
       summary: "Low walls line the ridge above Montgomery. Deep ditches once broke up the approach, forcing visitors to cross a series of drawbridges.",
       visit: montgomeryCadw.url,
       confidence: [
