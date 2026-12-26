@@ -180,3 +180,8 @@ twelve Household links, including delayed and failed model loads.
    and hem heights, each fitted to the leg at that height. A shear
    spring couples the rows, leaving the slits free and the belt fixed.
    The cached samples still support seeking, late loads and replay.
+
+5. Mail rows follow the coif and mantle in garment coordinates with
+   distance filtering. The practice swords have wire-bound grips and
+   worked guard ends. The heater has leather backing strips and nails.
+   These additions share the existing prop draws and textures.

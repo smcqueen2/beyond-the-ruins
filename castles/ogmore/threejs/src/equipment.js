@@ -138,6 +138,13 @@ export function heater(){
   strip(7,3,0x625c4a,6,(b,v)=>[x*.967+.006*sin(b)*sin(Math.PI*v),y*.967+.006*cos(b)*sin(Math.PI*v),.082+.002*cos(Math.PI*v)])
  }
  strip(14,12,0x422f24,2,(a,v)=>[.016*sin(a),.211*v-.105,.016*cos(a)+.048*(2*v-1)**4])
+ // Two leather reinforcements and clinched nails on the exposed back.
+ for(const sign of [-1,1]){
+  strip(10,8,0x462c1b,2,(a,v)=>[
+   sign*(.158+.019*sin(a)),.568*v-.241,.038+.006*cos(a)])
+  for(const h of [-.207,.031,.29])strip(10,4,0x71675d,6,(a,v)=>[
+   sign*.158+.009*cos(a)*sin(Math.PI*v),h+.009*sin(a)*sin(Math.PI*v),.032+.004*cos(Math.PI*v)])
+ }
  return mesh('Heater')
 }
 
@@ -164,6 +171,20 @@ export function trainingSword(){
  strip(10,18,0x483023,2,(a,v)=>[.02*sin(a),-.107+.183*v,.019*cos(a),.81+.14*cos(v*tau*9)])
  strip(10,12,0xa68a51,3,(a,v)=>[(v-.5)*.216,.077+.013*cos(a)+.019*(2*v-1)**2,.013*sin(a)])
  strip(18,9,0xb09054,3,(a,v)=>[.039*sin(a)*sin(v*Math.PI),-.129+.037*cos(v*Math.PI),.024*cos(a)*sin(v*Math.PI)])
+ // Rolled guard terminals, ferrules, and wire wound around the grip.
+ // Batch into the sword so the entire hilt follows the fist.
+ for(const sign of [-1,1]){
+  strip(12,5,0x926f39,3,(a,v)=>[
+   sign*(.087+.021*v),.09+(.014+.006*v)*cos(a)+.006*v,(.014+.006*v)*sin(a)])
+  strip(16,4,0xab8747,3,(a,v)=>[
+   .022*sin(a),sign*.077-.015+.011*v,.021*cos(a)])
+ }
+ strip(6,108,0xa8804c,3,(a,v)=>{
+  const turn=9*tau*v,r=.020+.0015*cos(a)
+  return [r*sin(turn),-.084+.14*v+.0015*sin(a),.96*r*cos(turn)]
+ })
+ for(const sign of [-1,1])strip(14,5,0x604628,3,(a,v)=>[
+  .018*cos(a)*v,-.129+.018*sin(a)*v,sign*(.026-.003*v)])
  return mesh('PracticeBlade')
 }
 

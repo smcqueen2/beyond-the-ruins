@@ -276,6 +276,7 @@ function dress(mesh){
  m.customProgramCacheKey=()=>dynamic?'practice-panels':'household-cloth-5'
  m.onBeforeCompile=shader=>{
   shader.uniforms.outfit={value:mesh.name==='Watchman'?1:mesh.name==='Garment'?2:0}
+  shader.uniforms.mailRows={value:mesh.name==='Mantle'?96:mesh.name==='Cowl'?66:0}
   shader.uniforms.insignia={value:mesh.userData.arms?1:0}
   shader.uniforms.woolDye={value:mesh.userData.dye||new T.Vector3(1,1,1)}
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
@@ -284,7 +285,7 @@ function dress(mesh){
   if(dynamic)shader.vertexShader='attribute vec3 cutPattern;\n'+shader.vertexShader
   shader.fragmentShader=`
    uniform vec3 woolDye;
-   uniform float insignia,outfit;
+   uniform float insignia,outfit,mailRows;
    varying vec4 tailoring;
    float fleck(vec2 p){
     vec3 h=fract(p.xyx*vec3(.1031,.1073,.1099));
@@ -304,8 +305,10 @@ function dress(mesh){
     float tilt=mod(row,2.)-.5;
     q.x+=q.y*tilt*.27;
     float d=length(q*vec2(1.,.61));
-    float ring=1.-smoothstep(.045,.07+aa,abs(d-.37));
-    return ring*(.76+.47*q.y+.58*q.x*(2.*tilt));
+    float bevel=d-.37;
+    float ring=1.-smoothstep(max(.003,.074-aa),.095+aa,abs(bevel));
+    float wire=1.-smoothstep(.0,.056+aa,abs(bevel+.028));
+    return ring*(.54+.36*wire+.53*q.y+.68*q.x*(2.*tilt));
    }
    `+shader.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
@@ -358,13 +361,26 @@ function dress(mesh){
     }else if(kind<2.5){
      diffuseColor.rgb*=1.+.31*dye+.21*fuzz;
     }else if(kind>4.5 && kind<5.5){
-     vec2 st=uvCloth*vec2(97.,163.);
+     // Wrap rows around the coif and shoulders in bind space. Use
+     // whole link counts and unwrap the derivative at the rear seam.
+     vec2 st=uvCloth*vec2(76.,123.);
+     if(mailRows>0.){
+      float bearing=atan(tailoring.x,tailoring.z);
+      st.x=bearing*mailRows/6.2831853;
+      st.y+=.28*sin(7.*bearing)+.11*cos(13.*bearing);
+     }
      st.y+=.32*sin(30.*uvCloth.x+2.*sin(18.*uvCloth.y))+.14*dye;
+     vec2 dx=dFdx(st),dy=dFdy(st);
+     if(mailRows>0.){
+      dx.x-=mailRows*round(dx.x/mailRows);
+      dy.x-=mailRows*round(dy.x/mailRows);
+     }
+     float span=max(length(dx),length(dy));
      float row=floor(st.y);
-     float aa=max(frequency.x*97.,frequency.y*163.);
-     float weight=1.-smoothstep(.28,.84,aa);
-     glint=(max(links(st,row,aa*.16),links(st,row+1.,aa*.16))-.43)*weight;
-     diffuseColor.rgb*=max(.23,.93+glint*1.34+.26*dye);
+     float aa=min(.18,.24*span);
+     float weight=1.-smoothstep(.31,.81,span);
+     glint=(max(links(st,row,aa),links(st,row+1.,aa))-.48)*weight;
+     diffuseColor.rgb*=max(.22,.99+glint*1.43+.26*dye);
     }else if(kind>6.5){
      diffuseColor.rgb*=1.+.18*dye+.26*fuzz;
     }else if(kind>5.5){
@@ -379,7 +395,7 @@ function dress(mesh){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.182,.098,.043)*(.86+dye),wear);
     }`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=kind<.5?.88:kind<1.5?.76:kind<2.5?.54:kind<3.5?.33:kind<4.5?.76:kind<5.5?.51-.3*glint:kind<6.5?.36:.78;
+    roughnessFactor=kind<.5?.88:kind<1.5?.76:kind<2.5?.54:kind<3.5?.33:kind<4.5?.76:kind<5.5?.49-.36*glint:kind<6.5?.36:.78;
     roughnessFactor=clamp(roughnessFactor+.12*dye+.16*wear,.23,1.);`)
    .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
     metalnessFactor=kind>4.5 && kind<6.5?.58:kind>2.5 && kind<3.5?.78:0.;`)
@@ -406,7 +422,7 @@ function dress(mesh){
     }
     #endif
     if(kind>4.5 && kind<5.5){
-     outgoingLight+=vec3(.034,.038,.043)*max(0.,glint)*(.8+.3*dye);
+     outgoingLight+=vec3(.081,.091,.102)*max(0.,glint)*(.8+.3*dye);
     }
     #include <opaque_fragment>`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
