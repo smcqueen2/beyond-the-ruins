@@ -22,6 +22,12 @@ The walk uses a separate route for each entrance and a standing eye height of 1.
 
 Gate attendants and iron-bound timber leaves are interpretations. The doors fold back only where the depth behind the grille can accommodate them. The manor at Candleston uses its own opening. Working parts and people are rendered with live lighting. Fixed receivers retain the individual Cycles maps. The foreground uses the existing terrain triangles for foot and plant contact. Track marks follow the modelled roads.
 
+## Water and reflections
+
+Nineteen sites have water. The viewer uses the existing surface outlines and levels, and estimates shallow water from the terrain mesh. Wind ripples move with the scene clock. The sky follows the lighting preset. On larger displays with floating-point rendering, a single 576 × 352 reflected view adds masonry, bridges and banks. It uses the live shadow map, updates at most ten times a second in motion and redraws on arrival. High aerial views, compact devices and lighter 3D use the sky alone for reflections. Neither the optical depth nor the wave pattern is a historical measurement.
+
+Compare White Castle at the moat, the approach to Raglan and the overhead view at Harlech in both eras. Check the bank contact, bridge reflection, free-flight camera, return from motion, and the view after changing the light. At Criccieth the pool and sea lie at different heights and must not share the same reflected castle.
+
 ## Loading and recovery
 
 The hosted pages share an inline loading screen with Coity and Newcastle. It appears while the viewer downloads, reports progress during construction and stays in place until the first frame. Phones request smaller surface maps. **Try lighter 3D** preserves the requested stop and reduces resolution further, omitting the shared viewer’s shadow map and finishing pass.

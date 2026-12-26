@@ -1,0 +1,197 @@
+import * as T from 'three'
+
+// Preserve the original water planes and their elevations. Sample the ground
+// under them, including the curved ditch banks. Use the actual mesh grid so
+// phone and desktop shallows stay registered with their respective banks.
+function bed(geometry){
+  const p=geometry.attributes.position,n=Math.sqrt(p.count),mid=(n-1)/2
+  const data=new Uint16Array(p.count)
+  for(let i=0;i<p.count;i++)data[i]=T.DataUtils.toHalfFloat(p.getY(i))
+  const map=new T.DataTexture(data,n,n,T.RedFormat,T.HalfFloatType)
+  map.magFilter=map.minFilter=T.LinearFilter
+  map.unpackAlignment=1
+  map.needsUpdate=true
+  // The edge spacing outside the regular grid grows quadratically.
+  const step=p.getX(mid+1),uniform=mid-40
+  return {bedHeight:{value:map},bedGrid:{value:new T.Vector3(uniform*step,uniform,n)}}
+}
+
+// Sum periodic wind waves of different wavelengths. Store horizontal slopes
+// and curvature, not a picture of water. Mips integrate the smallest ripples
+// before they can shimmer on long views.
+function ripples(){
+  const n=128,rgba=new Uint8Array(n*n*4)
+  const field=new Float32Array(n*n*3)
+  for(let i=0;i<21;i++){
+    const a=i*2.39996,k=3+((i*13)%31)
+    const u=Math.round(k*Math.cos(a)),v=Math.round(k*.57*Math.sin(a))
+    const rate=2*Math.PI/n,weight=.068/Math.hypot(u,v)
+    const row=Float32Array.from({length:n},(_,j)=>Math.sin(j*rate+2.31*i)*weight)
+    for(let y=0,m=0;y<n;y++)for(let x=0;x<n;x++,m+=3){
+      const index=(x*u+y*v)&127
+      field[m]+=u*row[index]
+      field[m+1]+=v*row[index]
+      field[m+2]+=k*row[(index+32)&127]*.53
+    }
+  }
+  for(let i=0;i<n*n;i++){
+    for(let j=0;j<3;j++)rgba[4*i+j]=Math.round(255*T.MathUtils.clamp(.5+field[3*i+j],0,1))
+    rgba[4*i+3]=255
+  }
+  const map=new T.DataTexture(rgba,n,n)
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.generateMipmaps=map.needsUpdate=true
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.magFilter=T.LinearFilter
+  return map
+}
+
+// One reflected view, shared by a connected river and moat. Reflect the
+// camera in the water and reverse its right vector to keep a right-handed
+// basis. The near plane clips the underside of the landscape. Include the
+// off-axis lens used to frame the stop alongside the reading panel.
+function mirror(level,planes,uniforms){
+  const target=new T.WebGLRenderTarget(576,352,{type:T.HalfFloatType})
+  const lens=new T.PerspectiveCamera(),clip=new T.Plane(),corner=new T.Vector4()
+  const flip=new T.Matrix4().makeScale(1,-1,1).setPosition(0,2*level,0)
+  const right=new T.Matrix4().makeScale(-1,1,1)
+  const projection=uniforms.lakeProjection.value
+  let updated=-Infinity
+  uniforms.lakeMirror.value=target.texture
+  return (renderer,scene,camera,moving)=>{
+    // Reproject the previous view between updates while moving. Always
+    // refresh immediately on arrival, including reduced-motion changes.
+    const now=performance.now()
+    if(moving&&now-updated<100)return
+    lens.matrixWorld.multiplyMatrices(flip,camera.matrixWorld).multiply(right)
+    lens.matrixWorld.decompose(lens.position,lens.quaternion,lens.scale)
+    lens.updateMatrixWorld()
+    lens.far=camera.far
+    const matrix=lens.projectionMatrix.copy(camera.projectionMatrix),p=matrix.elements
+    p[8]*=-1
+    // Leave a margin for displaced rays at the edges of the viewport.
+    for(const i of [0,5,8,9])p[i]*=.86
+    projection.multiplyMatrices(matrix,lens.matrixWorldInverse)
+    clip.setComponents(0,1,0,-level+.018).applyMatrix4(lens.matrixWorldInverse)
+    const normal=clip.normal
+    corner.set(Math.sign(normal.x),Math.sign(normal.y),1,1).applyMatrix4(lens.projectionMatrixInverse.copy(matrix).invert())
+    const divisor=normal.x*corner.x+normal.y*corner.y+normal.z*corner.z+clip.constant*corner.w
+    if(divisor<.001){updated=-Infinity;uniforms.lakeWeight.value=0;return}
+    const scale=2/divisor
+    p[2]=normal.x*scale;p[6]=normal.y*scale;p[10]=normal.z*scale+1;p[14]=clip.constant*scale
+    lens.projectionMatrixInverse.copy(matrix).invert()
+    const previous=renderer.getRenderTarget(),auto=renderer.shadowMap.autoUpdate
+    try{
+      for(const mesh of planes)mesh.visible=false
+      renderer.shadowMap.autoUpdate=false
+      renderer.setRenderTarget(target)
+      renderer.state.buffers.depth.setMask(true)
+      renderer.render(scene,lens)
+      updated=now
+    }finally{
+      renderer.setRenderTarget(previous)
+      renderer.shadowMap.autoUpdate=auto
+      for(const mesh of planes)mesh.visible=true
+    }
+  }
+}
+
+function surface(mesh,uniforms,openSea){
+  const m=mesh.material
+  m.metalness=0
+  m.roughness=.24
+  m.color.setHex(openSea?0x366572:0x405649)
+  m.customProgramCacheKey=()=> 'shore-'+openSea
+  m.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,uniforms)
+    s.vertexShader='varying vec3 lakePoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
+      #include <project_vertex>
+      lakePoint=(modelMatrix*vec4(transformed,1.)).xyz;
+    `)
+    s.fragmentShader=`
+      varying vec3 lakePoint;
+      uniform mat4 lakeProjection;
+      uniform sampler2D lakeMirror,waveField,bedHeight,shoreGrit,skyMap;
+      uniform vec3 bedGrid,skyKey,skyAir,skyTint;
+      uniform float lakeWeight,waterClock,skySoft,skyGain;
+    `+s.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec2 plan=vec2(lakePoint.x,-lakePoint.z);
+      vec2 dist=abs(plan);
+      vec2 ix=min(dist/bedGrid.x,1.)*bedGrid.y+sqrt(max(dist-bedGrid.x,0.)/.53);
+      vec2 uvBed=.5+sign(plan)*ix/bedGrid.z;
+      float depthM=max(.0,lakePoint.y-texture2D(bedHeight,uvBed).r);
+      depthM=mix(depthM,5.,smoothstep(.465,.5,max(abs(uvBed.x-.5),abs(uvBed.y-.5))));
+      float seconds=waterClock*${openSea?'.46':'.21'};
+      vec2 drift=vec2(.059,-.028)*seconds;
+      vec3 a=texture2D(waveField,plan*vec2(.063,.039)+drift).rgb-.5;
+      vec3 b=texture2D(waveField,mat2(.18,.09,-.09,.18)*plan-drift.yx).rgb-.5;
+      vec3 c=texture2D(waveField,mat2(.014,.008,-.009,.013)*plan-drift*.37).rgb-.5;
+      vec2 slope=(a.xy+vec2(b.x+b.y,b.y-b.x)*.39+.71*c.xy)*${openSea?'.29':'.153'};
+      float shallows=1.-smoothstep(.02,1.42,depthM+.18*a.z);
+      float fringe=1.-smoothstep(.01,.34,depthM+.16*b.z);
+      vec3 grit=texture2D(shoreGrit,plan*.39+.31*slope).rgb;
+      diffuseColor.rgb*=.74+.34*c.z+.16*a.z;
+      diffuseColor.rgb=mix(diffuseColor.rgb,grit*vec3(.84,.93,.68),shallows*.69);
+      diffuseColor.rgb*=1.-fringe*.45;
+    `).replace('#include <normal_fragment_maps>',`
+      vec3 waveNormal=normalize(vec3(slope.x,1.,slope.y));
+      normal=mat3(viewMatrix)*waveNormal;
+    `).replace('#include <opaque_fragment>',`
+      vec3 sight=normalize(cameraPosition-lakePoint);
+      vec3 ray=reflect(-sight,waveNormal);
+      float fresnel=pow(1.-clamp(dot(sight,waveNormal),0.,1.),4.);
+      float turn=atan(ray.z,ray.x)-atan(skyKey.z,skyKey.x);
+      float tilt=1.59*length(skyKey.xz)/max(.15,skyKey.y);
+      float height=atan(max(.001,ray.y)*tilt,length(ray.xz));
+      vec2 skyUV=vec2(.596+turn/6.2831853,.5+height/3.1415926);
+      // Keep the panorama's longitude seam out of the reflected sky.
+      vec3 sky=textureLod(skyMap,skyUV,3.5).rgb*skyGain*skyTint;
+      sky=mix(sky,skyAir,.52*skySoft);
+      vec3 reflected=mix(skyAir*.68,sky,smoothstep(.01,.24,ray.y));
+      vec4 pos=lakeProjection*vec4(lakePoint,1.);
+      if(lakeWeight>0.&&pos.w>.001){
+        vec2 uv=.5+.5*pos.xy/pos.w;
+        vec2 offset=slope*vec2(.19,.32)*smoothstep(.015,.81,depthM);
+        vec2 at=uv+offset;
+        float border=max(abs(at.x-.5),abs(at.y-.5));
+        reflected=mix(reflected,texture2D(lakeMirror,at).rgb,
+          lakeWeight*(1.-smoothstep(.454,.51,border)));
+      }
+      float amount=(.114+.71*fresnel)*(1.-.45*fringe);
+      outgoingLight=mix(totalDiffuse,reflected*vec3(.86,.93,.98),amount)+min(totalSpecular,vec3(3.));
+      ${openSea?`float breakWater=(1.-smoothstep(.04,.66,depthM))*smoothstep(.05,.5,.9*a.z+.75*b.z+.5*c.z);
+      outgoingLight=mix(outgoingLight,vec3(.49,.56,.58),breakWater*.78);`:''}
+      #include <opaque_fragment>
+    `)
+  }
+}
+
+export function water(site,scene,land,tex,modest,post){
+  if(!site.water&&!site.pool)return ()=>{}
+  const planes=scene.children.filter(o=>o.isMesh&&(o.material.userData.clock||
+    (site.pool&&o.geometry.type==='ShapeGeometry'&&o.position.y===site.pool[1])))
+  const sky=scene.getObjectByName('Sky').material.uniforms
+  const common={...bed(land.geometry),waveField:{value:ripples()},shoreGrit:{value:tex['stony_dirt_path-Diffuse']},
+    skyMap:sky.panorama,skyKey:sky.keyDir,skyAir:sky.air,skyTint:sky.tint,skySoft:sky.soft,skyGain:sky.gain,
+    waterClock:{value:0},lakeWeight:{value:0},lakeMirror:{value:null},lakeProjection:{value:new T.Matrix4()}}
+  const level=site.water?.[3]??site.pool[1]
+  const reflect=!modest&&post&&mirror(level,planes,common)
+  let rendered=false,travelling=false
+  for(const mesh of planes){
+    const linked=Math.abs(mesh.position.y-level)<.01
+    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked)
+    if(!reflect||!linked)continue
+    mesh.onBeforeRender=(renderer,scene,camera)=>{
+      if(rendered)return
+      rendered=true
+      const h=camera.position.y-level
+      common.lakeWeight.value=T.MathUtils.smoothstep(h,.08,.35)*(1-T.MathUtils.smoothstep(h,42,95))
+      if(common.lakeWeight.value)reflect(renderer,scene,camera,travelling)
+    }
+  }
+  return (time,moving)=>{
+    common.waterClock.value=time
+    rendered=false;travelling=moving
+  }
+}
