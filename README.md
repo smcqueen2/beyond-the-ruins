@@ -18,7 +18,7 @@ You can contribute a site suggestion, a photograph with reuse permission, histor
 
 ## Preview locally
 
-From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local homepage](http://127.0.0.1:8000/). Python serves the static files. The catalogue needs only a browser.
+From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local homepage](http://127.0.0.1:8000/). Python serves the static files. The catalogue needs only a browser. For the 25 shared 3D viewers, [build the local runtime or a standalone HTML copy](scripts/wards/README.md#reproduce-the-viewer) first.
 
 | Path | Contents |
 | --- | --- |
@@ -41,7 +41,7 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 
 ### Site studies and guided reconstructions
 
-Choose a castle for its modelling brief or follow the study topic to the evidence. Each brief links to its reference photograph. The catalogue links completed modelling passes as **3D previews**. These guided studies share Ogmore’s building and figure library. Their terrain, heights and reconstructed scenes remain interpretive. See [authoring a site](scripts/wards/README.md) for the coordinate system and tests. Where available, use the linked ground plan to compare the surviving layout with the proposed scene. Each proposed period is a starting point for a reconstruction. The records distinguish surviving fabric, interpretation and gaps in the evidence.
+Choose a castle for its modelling brief or follow the study topic to the evidence. Each brief links to its reference photograph. The catalogue links completed modelling passes as **3D previews**. These guided studies share Ogmore’s building and figure library. Modern LiDAR supplies the surrounding relief. Medieval ground levels, building heights and lost features remain interpretive. See [authoring a site](scripts/wards/README.md) for the coordinate system and tests. Where available, use the linked ground plan to compare the surviving layout with the proposed scene. Each proposed period is a starting point for a reconstruction. The records distinguish surviving fabric, interpretation and gaps in the evidence.
 
 | Castle | Proposed period | Evidence and sources |
 | --- | --- | --- |

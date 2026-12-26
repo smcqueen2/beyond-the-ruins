@@ -62,7 +62,7 @@ export function population(site,terrain,redraw){
     async function load(){
       for(const [id,role] of Object.entries(route)){
         const model=role?'watchman':id
-        if(!cache.has(model))cache.set(model,loader.loadAsync(WARD_MEDIA[model]))
+        if(!cache.has(model))cache.set(model,loader.loadAsync(window.WARD_ARCHIVE?.media[model]||WARD_MEDIA[model]))
         try{
           const mesh=clone((await cache.get(model)).scene)
           const pose=role?fitGuard(mesh,role):fitResident(mesh,id)

@@ -1,5 +1,52 @@
-# Authoring one castle
-Write castles/SLUG/scene.mjs exporting a plain default object. Use local metres [east,north,up], courtyard ground at 0, near origin. Angles degrees counterclockwise from east along WIDTH. Local front faces SOUTH at 0, east at 90. No external includes. See below. Arrays can be constructed in JS. Dimensions and coordinates are interpretations unless measured. Include short code comments. Use the research pack and check the primary sources or plan. Update the local README to describe the reconstruction, evidence limits and approximations with links. No edits to catalogue or other folders. No generated HTML. Required keys unless marked optional.
+# Building and reviewing the guided reconstructions
+
+Each of the 25 site studies has a measured or estimated plan, individual cameras, a dated interpretation and a terrain crop. The shared viewer uses Ogmore’s Three.js construction library, materials, figures, flight controls and finishing pass. Ogmore, Coity and Newcastle retain their separate builds. For a given castle, read its README together with its evidence register. A plausible view alone cannot establish a medieval feature.
+
+## Reproduce the viewer
+
+Use Node 24. From the checkout root, run the commands below. The Ogmore build regenerates its large standalone HTML file. Keep any unrelated edits to that file safe before rebuilding.
+
+```sh
+cd castles/ogmore/threejs
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+cd ../../..
+node scripts/check-catalogue.mjs
+node scripts/stage-viewers.mjs
+node scripts/wards/build.mjs
+node scripts/wards/build.mjs --local
+```
+
+Serve the root over HTTP as described in the [main guide](../../README.md). The local launcher expects the staged assets to remain under `_build/pages`. Pages uses hashed bundles and shares the same photos, maps and licensed models across sites. To produce a single file for offline use, run `node scripts/wards/build.mjs --offline=harlech`. Open `_build/offline/harlech.html` directly in a WebGL 2 browser. Use `--offline=all` for all 25 files, about 490 MB. The photo, confidence notes, credit files, models, elevation grid and textures travel with the file. External reference links and the catalogue require internet access. Narration depends on voices installed in the browser or operating system.
+
+## Repeatable checks
+
+```sh
+node scripts/wards/relief-test.mjs
+node scripts/wards/tower-test.mjs
+node scripts/wards/daylight-test.mjs
+node scripts/wards/review.mjs harlech dolwyddelan --all --guided
+node scripts/wards/review.mjs rhuddlan --mobile --guided
+node scripts/wards/review.mjs harlech --offline --guided
+```
+
+The review script uses Edge by default. Set `CHANNEL` to another installed Chromium channel or `SITE_URL` to a deployed site root ending in a slash. It serves the staged files on a loopback address, honours reduced motion and writes images to `_build/inspection`. Use `--terrain` to check the opening views across many sites. Desktop review uses 960 × 600. The phone simulation uses a 390 × 844 touch viewport. Test a physical handset separately for heat, memory and sustained animation.
+
+Each scene records the eye, target, title and caption for every historical view. The baseline lens is 48° vertical before portrait adjustments. Aerial pins follow the projected targets. The viewer adds household scenes only where there is room. Compare stills using the same stop, viewport, light and motion state. Inspect passages in both directions, contact with the land, room openings, sentries against parapets and moving spans in both positions. A non-blank image alone cannot demonstrate that the camera is clear.
+
+The tower test casts rays through the individual wall facets and checks masonry above, below and on both sides of every opening. It excludes independent custom solids, shutters and neighbouring structures. The light test checks open sky against enclosed space. Sunlight uses live shadow maps. Indirect lighting uses a three-dimensional sky visibility estimate from the static geometry, with screen-space shading where supported. Moving doors, bridges and residents are excluded from that field. It switches off for a section cut. This approach does not reproduce Ogmore’s separate offline light transport bake.
+
+## Terrain provenance and limits
+
+The [DataMapWales DTM mosaic](https://datamap.gov.wales/maps/lidar-data-download/) supplies modern ground elevations. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Welsh Government and Natural Resources Wales. Each `evidence/terrain/grid.json` records the source URL, British National Grid centre, working orientation, height datum, sample spacing, valid count and SHA-256 digest of `context.bin`. The grid stores signed little-endian decimetres with north first, resampled from the 1 m DTM to 4 m spacing across 2,048 m. Use Python with NumPy and Rasterio to regenerate an individual crop with `python scripts/wards/terrain.py harlech`. Normal builds use the checked-in crops.
+
+The scheduled monument reference is an approximate locator. Kenfig uses the study’s town origin. The bearing is an estimate where given and otherwise defaults to grid north. The datum is the median near the centre. The scene blends into modern relief outside the ward. It preserves interpreted approach levels, ditches, yards, river lines and medieval coastlines. Missing observations use illustrative ground or open water. The green cover, tracks and woods are illustrative. Elevation coverage does not establish the exact position of the medieval walls. A vertical section cuts the proposed model at a chosen height. It is not a measured present-day ruin.
+
+## Add a castle
+
+Create `castles/<id>/scene.mjs` with a plain default export. Record the evidence, period, orientation and uncertainties in the site README. Build the crop, then use `node scripts/wards/register.mjs <id>` to register the preview, shell and licence. The build checks the schema before publishing.
+
+Use metres in local [east, north, up] order, with the courtyard near the origin at zero. Angles run counterclockwise from east along the width of the feature. Its front faces south at zero and east at 90 degrees. Where the sheet uses a different north, document the difference in the plan view and the terrain metadata.
 
 - period: string, e.g. 'Around 1330'
 - stone: hex CSS '#xxxxxx' multiplier on grey limestone, close to white (e.g. '#e3e1da')
@@ -10,7 +57,7 @@ Write castles/SLUG/scene.mjs exporting a plain default object. Use local metres 
 - towers: array [shape,x,y,width,depth,height,angle=0,base=0,roof='flat']. shape one of 'round','square','D' (round front, square rear), 'polygon' (octagon), 'apse' (two rounded ends along depth). Roof 'flat' crenellated or 'cap' pitched. Tower windows and loops automatic.
 - halls: array [x,y,width,depth,eavesHeight,angle=0,base=0,kind='hall'] pitched ridgeline along width. kind 'hall','chapel','service','timber' or 'house'. Automatic south door, gable windows, chimneys etc.
 - gates: array [x,y,width,depth,height,angle=0,base=0,passageWidth=3]. Arched through passage along local front-back axis with moving grille. Width >= passageWidth + 1, height >= 5. Space flanking towers separately.
-- paths: array [x1,y1,x2,y2,width,z1=0,z2=0,kind='road'] can also use 'bridge' for timber with rails or 'steps' for masonry stairs, or 'wallwalk' for stone raised plain connection. Road is level/linear at given height. First path should be an accessible court area suitable for people, several metres clear of walls.
+- paths: array [x1,y1,x2,y2,width,z1=0,z2=0,kind='road'] can also use 'bridge' for timber with rails or 'steps' for masonry stairs, or 'wallwalk' for stone raised plain connection. A ninth value on a bridge sets the signed length of a lifting deck in metres. Positive puts the pivot at the start, negative at the end. Use it only where the record supports a movable crossing. Road is level/linear at given height. First path should be an accessible court area suitable for people, several metres clear of walls.
 - details: optional array [type,x,y,angle=0,base=0] where type 'well','cart','market','fire','barrels','flag' (neutral pennant, specify roof height if placed above a tower), 'tent','cross','boat'. Position within site, do not overlap routes.
 - views: array of at least 6 distinct site-specific views, each [slug,shortTitle,[cameraX,Y,Z],[lookX,Y,Z],caption]. First view is three-quarter high establishing view showing whole site (vertical FOV 48 deg desktop), also include gate approach, ground-level views, detail, top-down plan, principal features. Write concise visitor prose indicating uncertainty. Include distinctive local aspects from the research. Avoid occlusions and camera collisions.
 - optional fields for more varied construction: courts: array of [arrayOfXYpoints,topZ] creates a raised stone terrace with flat gravel top. ditches: array [x1,y1,x2,y2,width,depth] lowered terrain trench, no negative depth. keep all buildings outside ditches. Optional custom geometry solids: array [arrayOfXYpoints,baseZ,topZ,material='stone'] simple polygonal prisms ('stone','wood','tile','rock','lime'), for special shapes. Use non-self-intersecting polygons.

@@ -5,6 +5,7 @@ import {readFile,mkdir,writeFile,copyFile,readdir} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
+import {offline} from './offline.mjs'
 import {validate} from './validate.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const og=join(root,'castles/ogmore/threejs')
@@ -50,12 +51,20 @@ const code=bundle.outputFiles[0].contents
 const script='ward-'+createHash('sha256').update(code).digest('hex').slice(0,16)+'.js'
 await writeFile(join(runtime,script),code)
 for(const file of ['WATCHMAN-LICENSE.txt','assets/credits.json'])await copyFile(join(og,file),join(runtime,file.split('/').pop()))
-let count=0
+const pack=process.argv.find(arg=>arg.startsWith('--offline='))?.slice(10)
+let count=0,packed=0
 for(const {id,name,preview,summary,image,confidence} of ruins){
   const file=join(root,'castles',id,'scene.mjs')
   if(!preview?.endsWith('/Explore.html'))continue
   const site=(await import(pathToFileURL(file))).default
   validate(id,site)
+  const terrain=join(root,'castles',id,'evidence/terrain')
+  const grid=JSON.parse(await readFile(join(terrain,'grid.json'),'utf8'))
+  const heights=await readFile(join(terrain,'context.bin'))
+  assert.equal(grid.sha256,createHash('sha256').update(heights).digest('hex'),id+' terrain digest')
+  assert.equal(heights.length,grid.size*grid.size*2)
+  grid.url=id+'-'+grid.sha256.slice(0,16)+'.bin'
+  await writeFile(join(runtime,grid.url),heights)
   const dir=join(out,'castles',id,'threejs')
   await mkdir(dir,{recursive:true})
   const template=await readFile(join(root,'castles',id,'threejs','Explore.html'),'utf8')
@@ -63,8 +72,14 @@ for(const {id,name,preview,summary,image,confidence} of ruins){
     await copyFile(join(og,'THREE-LICENSE.txt'),join(dir,'THREE-LICENSE.txt'))
     await writeFile(join(dir,'Explore.html'),template.replace('ward-runtime/launch.js','ward-runtime/'+script))
   }
-  await writeFile(join(runtime,id+'.json'),JSON.stringify({id,name,summary,image,confidence,landmarks:site.views.length,...site}))
+  const record={id,name,summary,image,confidence,grid,landmarks:site.views.length,...site}
+  await writeFile(join(runtime,id+'.json'),JSON.stringify(record))
+  if(pack==='all'||pack===id){
+    await offline({root,pages,media,site:record,heights,template,code})
+    packed++
+  }
   count++
 }
+if(pack)assert.ok(packed,`Unknown site ${pack}`)
 if(local)await writeFile(join(runtime,'launch.js'),code)
 console.log('Built',count,'ward tours with',script)

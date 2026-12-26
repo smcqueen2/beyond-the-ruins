@@ -9,19 +9,33 @@ import {guide} from './guide.js'
 import {lightField} from './daylight.js'
 import {section} from './section.js'
 import {construct} from './fabric.js'
+import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
 import {population} from './life.js'
 import template from './view.html'
 
 const $=s=>document.querySelector(s),params=new URLSearchParams(location.search)
-const id=location.pathname.split('/').at(-3),base='../../../assets/ward-runtime/'
+const archive=window.WARD_ARCHIVE
+const id=archive?.site.id||location.pathname.split('/').at(-3),base='../../../assets/ward-runtime/'
 document.body.innerHTML=template
-for(const link of document.querySelectorAll('.back'))link.href='../../../ruin.html?castle='+id
+for(const link of document.querySelectorAll('.back'))link.href=(archive?.home||'../../../')+'ruin.html?castle='+id
+if(archive){
+  for(const link of document.querySelectorAll('a[href]')){
+    const name=link.getAttribute('href').split('/').pop()
+    if(!Object.hasOwn(archive.notices,name))continue
+    link.href=URL.createObjectURL(new Blob([archive.notices[name]],{type:'text/plain;charset=utf-8'}))
+    link.target='_blank'
+  }
+}
 $('.evidence').href='https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/'+id+'/evidence/README.md'
 async function main(){
-  const response=await fetch(base+id+'.json')
-  if(!response.ok)throw Error('Scene unavailable')
-  const site=await response.json()
+  const response=archive||await fetch(base+id+'.json')
+  if(!archive&&!response.ok)throw Error('Scene unavailable')
+  const site=archive?.site||await response.json()
+  const heights=site.grid&&fetch(archive?.terrain||base+site.grid.url).then(async r=>{
+    if(!r.ok)throw Error('Missing terrain')
+    return relief(site.grid,await r.arrayBuffer())
+  }).catch(error=>{console.warn(error);return null})
   const canvas=$('canvas'),modest=innerWidth<750||navigator.deviceMemory<=4||params.has('lite')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance'})
@@ -36,7 +50,7 @@ async function main(){
   const loader=new T.TextureLoader()
   $('#loading p').textContent='Building '+site.name+' · '+site.period
   await Promise.all(Object.entries(WARD_MEDIA).filter(([,uri])=>uri.endsWith('.jpg')).map(async ([key,url])=>{
-    const t=tex[key]=await loader.loadAsync(url)
+    const t=tex[key]=await loader.loadAsync(archive?.media[key]||url)
     if(!key.endsWith('nor_gl'))t.colorSpace=T.SRGBColorSpace
     t.wrapS=t.wrapT=T.RepeatWrapping
     t.anisotropy=modest?2:4
@@ -54,11 +68,14 @@ async function main(){
   sun.shadow.mapSize.setScalar(modest?1536:3072)
   sun.shadow.bias=-.00013;sun.shadow.normalBias=.035
   scene.add(sun,sun.target,light)
+  const sample=await heights
   const slider=construct(site)
   const build=section(scene,renderer,requestSection,reduced)
   function requestSection(){queueMicrotask(request)}
   const skyAccess=lightField(scene.children.filter(m=>m.isMesh&&!m.userData.option),modest)
-  const land=landscape(site,modest)
+  document.body.dataset.context=sample?'lidar':'fallback'
+  $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
+  const land=landscape(site,modest,sample)
   skyAccess.add(land.land)
   const post=renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
   if(post)post.mist.value=0

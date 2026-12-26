@@ -12,7 +12,7 @@ export function habitat(site,grade,modest){
   const wind=[],flex=[]
   const q=new T.Object3D(),shade=new T.Color()
   const logs=new T.InstancedMesh(new T.CylinderGeometry(.12,.36,4.36,7),
-    new T.MeshStandardMaterial({color:0x857356,map:tex['medieval_wood-Diffuse']}),360)
+    new T.MeshStandardMaterial({color:0x857356,map:tex['medieval_wood-Diffuse']}),720)
   let trees=0
   const leafColor=new T.Color()
   function spray(batch,p,a,r,tilt,colour,weight,weights){
@@ -28,7 +28,7 @@ export function habitat(site,grade,modest){
   }
   function tree(x,y,size,shrub){
     const [h,w,shore]=grade(x,y)
-    if(w>.02||shore<1.1||h<level-.1||trees>=360)return
+    if(w>.02||shore<1.1||h<level-.1||trees>=720)return
     if(!shrub){
       q.position.copy(V(x,y,h+1.54*size))
       q.scale.setScalar(size);q.rotation.set(0,R(0,pi),R(-.06,.06));q.updateMatrix()
@@ -69,6 +69,17 @@ export function habitat(site,grade,modest){
   for(let i=0;i<(modest?140:280);i++){
     const a=R(0,pi*2),r=R(1.08,1.72)
     tree(Math.cos(a)*rx*r,Math.sin(a)*ry*r,R(.28,1.37),true)
+  }
+  // Leave open areas between woods and follow the actual slope. Keep
+  // distant vegetation outside the view corridors around the curtain.
+  for(let i=0;i<(modest?19:35);i++){
+    const a=R(0,pi*2),r=R(Math.max(rx,ry)*2.3,Math.max(440,Math.max(rx,ry)*3))
+    const x=r*Math.cos(a),y=r*Math.sin(a)
+    for(let j=0;j<10;j++){
+      const u=x+R(-22,22),v=y+R(-15,15)
+      if(site.id==='tenby'&&grade(u,v)[0]<-14.6)continue
+      tree(u,v,R(.82,1.79)*(dunes?.55:1),false)
+    }
   }
   logs.count=trees;logs.castShadow=true;scene.add(logs)
   twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)

@@ -1,3 +1,4 @@
+import {groundAt} from './relief.mjs'
 import {habitat} from './habitat.js'
 import * as T from 'three'
 import {scene,V,tex,pi} from '@og/model.js'
@@ -7,7 +8,7 @@ function distance(x,y,[a,b,c,d,w]){
   const dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1)
   return [hypot(x-a-t*dx,y-b-t*dy)-w*.5,t]
 }
-export function landscape(site,modest){
+export function landscape(site,modest,survey){
   const [rx,ry]=site.radius
   const [u,v,degrees,level,width=9999]=site.water||[0,0,0,-120]
   const a=degrees*pi/180
@@ -44,12 +45,36 @@ export function landscape(site,modest){
     if(edge<0)h+=.018*noise(x,y,3.4)
     let shore=Infinity
     if(site.water){
-      const dist=(x-u)*sin(a)-(y-v)*cos(a)
+      const along=(x-u)*cos(a)+(y-v)*sin(a)
+      const bend=smoothstep(abs(along),max(rx,ry),245)*
+        (17*sin(along*.015)+9*sin(along*.022)+8*noise(along,0,63))
+      const dist=(x-u)*sin(a)-(y-v)*cos(a)-bend
       shore=max(-dist,dist-width)+(width>50?3.9:.26)*swell
       const bank=level+.43*shore+min(6,max(0,shore*.56))
       h=lerp(h,min(h,bank),1-smoothstep(shore,1,coast?22:12))
       if(shore<0)h=min(h,level+.36*shore-.14)
       if(shore>=0)h=max(h,min(-.065,level+min(4,.34*shore)+swell*.19))
+    }
+    // The scheduled monument coordinate is a locator. Do not treat it as
+    // a surveyed registration of the masonry or transfer modern roads
+    // and embankments into the reconstructed ward. Use the DTM beyond it.
+    if(survey&&edge>4){
+      const sample=survey(x,y)
+      const bay=site.id==='tenby'
+      let context=sample
+      if(sample===null&&bay)context=-21
+      if(context!==null){
+        const weight=smoothstep(edge,4,coast?39:61)
+        if(site.water){
+          const flat=level+min(2.1,.35*shore)
+          const natural=shore<0?min(context,flat):max(context,flat)
+          const band=smoothstep(abs(shore),2,12)
+          context=lerp(h,natural,band)
+        }
+        // Surviving tree and building returns in the DTM get softer
+        // silhouettes as the mesh spacing grows away from the castle.
+        h=lerp(h,context,weight)
+      }
     }
     for(const ditch of site.ditches||[]){
       const [d]=distance(x,y,ditch)
@@ -123,7 +148,7 @@ export function landscape(site,modest){
   scene.add(land)
   let sea
   if(site.water){
-    const depth=min(4000,width)+14
+    const depth=min(4000,width)+92
     const material=new T.MeshStandardMaterial({color:coast?0x54828a:0x647b72,roughness:.31,metalness:.14,
       normalMap:tex['stony_dirt_path-nor_gl'].clone()})
     material.normalMap.repeat.set(90,depth*.11)
@@ -148,7 +173,7 @@ export function landscape(site,modest){
     }
     sea=new T.Mesh(new T.PlaneGeometry(5200,depth),material)
     sea.rotation.order='YXZ';sea.rotation.x=-pi/2;sea.rotation.y=a
-    sea.position.copy(V(u+(depth*.5-7)*sin(a),v-(depth*.5-7)*cos(a),level))
+    sea.position.copy(V(u+(depth*.5-46)*sin(a),v-(depth*.5-46)*cos(a),level))
     sea.receiveShadow=true;scene.add(sea)
   }
   let pool
@@ -165,6 +190,7 @@ export function landscape(site,modest){
     pool.receiveShadow=true
     scene.add(pool)
   }
-  const breeze=habitat(site,grade,modest)
-  return {land,height:(x,y)=>grade(x,y)[0],tick:t=>{breeze(t);if(pool)pool.material.normalMap.offset.set(t*.02,0);if(sea){sea.material.normalMap.offset.set(.026*t,.013*t);sea.material.userData.clock.value=t}}}
+  const contact=groundAt(axis,g.attributes.position.array,g.attributes.wear.array,grade)
+  const breeze=habitat(site,contact,modest)
+  return {land,height:(x,y)=>contact(x,y)[0],tick:t=>{breeze(t);if(pool)pool.material.normalMap.offset.set(t*.02,0);if(sea){sea.material.normalMap.offset.set(.026*t,.013*t);sea.material.userData.clock.value=t}}}
 }

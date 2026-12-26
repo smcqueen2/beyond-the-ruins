@@ -19,7 +19,7 @@ export function guide(site,camera,go,start,stop){
     el.id='photo'
     el.innerHTML='<img><div><small>Present day</small><h2></h2><p></p><p class="attribution"><a></a> · <a></a></p><button></button> <button id="back">Close</button></div>'
     const image=el.querySelector('img')
-    image.alt=site.image.alt;image.src='../../../'+site.image.path
+    image.alt=site.image.alt;image.src=window.WARD_ARCHIVE?.photo||'../../../'+site.image.path
     const [source,license]=el.querySelectorAll('a')
     source.href=site.image.source;source.textContent=site.image.author
     license.href=site.image.license.url;license.textContent=site.image.license.label
@@ -55,6 +55,7 @@ export function guide(site,camera,go,start,stop){
     el.innerHTML='<div><small>End of the tour</small><h2></h2><p>Explore on your own, or check which features survive and where the reconstruction fills a gap.</p><button>Replay</button> <button>Free flight</button> <button>Close</button><p><a>Read the evidence</a> · <a href="../../../index.html#explore">All ruins</a></p></div>'
     el.querySelector('h2').textContent=site.name
     el.querySelector('a').href=history+'#historical-confidence'
+    if(window.WARD_ARCHIVE)el.querySelectorAll('a')[1].href=window.WARD_ARCHIVE.home+'#explore'
     const [again,fly,back]=el.querySelectorAll('button')
     again.onclick=()=>{el.close();picture(true)}
     fly.onclick=()=>{el.close();$('#fly').click()}

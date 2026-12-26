@@ -1,7 +1,7 @@
 import {createRequire} from 'node:module'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
-import {fileURLToPath} from 'node:url'
+import {fileURLToPath,pathToFileURL} from 'node:url'
 import {join,resolve,sep,extname} from 'node:path'
 import assert from 'node:assert/strict'
 const root=fileURLToPath(new URL('../../',import.meta.url))
@@ -26,18 +26,23 @@ const base=process.env.SITE_URL||'http://127.0.0.1:'+server.address().port+'/'
 const browser=await chromium.launch({channel:process.env.CHANNEL||'msedge',headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-timer-throttling']})
 const failures=[]
 try{
+  const terrain=process.argv.includes('--terrain')
   const mobile=process.argv.includes('--mobile'),full=process.argv.includes('--all')
   const viewport=mobile?{width:390,height:844}:{width:960,height:600}
   const p=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'})
+  const offline=process.argv.includes('--offline')
+  if(offline)await p.context().setOffline(true)
   p.on('pageerror',e=>{console.error(e);failures.push(e.message)})
   p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){console.error(m.text().slice(-1500));failures.push(m.text().slice(0,110))}})
   p.on('requestfailed',r=>console.warn('Request failed',r.url().slice(-65)))
   p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('gate.png'))failures.push([r.status(),r.url()])})
   for(const id of process.argv.slice(2).filter(s=>!s.startsWith('--'))){
     const guided=process.argv.includes('--guided')
-    await p.goto(base+'castles/'+id+'/threejs/Explore.html'+(guided?'?tour=1':''),{waitUntil:'domcontentloaded'})
+    const url=offline?pathToFileURL(join(root,'_build/offline',id+'.html')).href:base+'castles/'+id+'/threejs/Explore.html'
+    await p.goto(url+(guided?'?tour=1':''),{waitUntil:'domcontentloaded'})
     await p.waitForFunction(()=>document.body.dataset.ready||document.querySelector('#loading p')?.textContent.includes('could not'),null,{timeout:75000})
     assert.equal(await p.getAttribute('body','data-ready'),'yes',id)
+    assert.equal(await p.getAttribute('body','data-context'),'lidar',id)
     if(guided){
       await p.waitForSelector('#photo[open]')
       await p.waitForFunction(()=>document.querySelector('#photo img')?.naturalWidth>0)
@@ -56,6 +61,12 @@ try{
       }
     }
     const stops=await p.locator('#stops option').evaluateAll(items=>items.map(o=>o.value))
+    if(terrain){
+      await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true)))))
+      await p.screenshot({path:join(out,id+'-terrain.jpg'),quality:91,type:'jpeg'})
+      console.log(id,'terrain')
+      continue
+    }
     const shots=[]
     for(const [i,key] of stops.entries()){
       if(!full&&i>0&&!['practice-yard','provisions','watch'].includes(key))continue

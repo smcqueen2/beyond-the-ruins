@@ -1,0 +1,14 @@
+{
+  "source": "https://dmwproductionblob.blob.core.windows.net/cogs/lidar/wales_dtm_32bit_cog.tif",
+  "crs": "EPSG:27700",
+  "east": 341388,
+  "north": 208266,
+  "bearing": 0,
+  "datum": 59.22,
+  "step": 4,
+  "size": 513,
+  "noData": -32768,
+  "units": "decimetres",
+  "valid": 263169,
+  "sha256": "50dcfc784fc28aa6bc00a81c66fd4ebccab947dcb8060d1786f5138383c09e7c"
+}

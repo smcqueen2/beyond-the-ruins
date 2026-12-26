@@ -26,6 +26,11 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           mkdir -p work
           npm run build
+      - name: Check terrain, tower openings and sky visibility
+        run: |
+          node scripts/wards/relief-test.mjs
+          node scripts/wards/tower-test.mjs
+          node scripts/wards/daylight-test.mjs
       - uses: actions/configure-pages@v5
       - name: Prepare static site
         run: |
