@@ -13,7 +13,19 @@ export function expression(face,id){
  const [offset,period,width]=cues[id]
  const soldier=!['carrier','walker','shepherd'].includes(id)
  const set=(name,value)=>{if(name in channels)weights[channels[name]]=Math.min(1,Math.max(0,value))}
- return (t,dip=0,turn=0,alert=0)=>{
+ return (t,dip=0,turn=0,alert=0,watch)=>{
+  if(watch){
+   const {yaw,down,blink,focus,lift}=watch,open=1-blink
+   set('Blink',blink)
+   set('Left',yaw*open)
+   set('Right',-yaw*open)
+   set('Down',down*open)
+   set('Up',-down*open)
+   set('Focus',focus*open)
+   set('Lift',lift)
+   set('Smile',0)
+   return
+  }
   // Fixed scene time permits pausing, scrubbing and swapping a distant actor.
   const clock=t+offset
   const phase=clock%(period*2)

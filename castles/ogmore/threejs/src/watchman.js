@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
+import {attention} from './attention.js'
 import {mantleFit} from './mantle.js'
 import {panelMotion} from './panels.js'
 import {partner} from './partner.js'
@@ -197,12 +198,13 @@ export function fitGuard(root,route){
  let cloth={left:0,right:0,drag:0,hang:0}
  return {
   drape(t,path){cloth=drape(t,path,route===sentry?.54:1)},
+  watch(t,marks){animate(t,0,0,0,attention(face,route===partner,t,marks))},
   body(lift,lean,turn,dip,seat,t,twist,nod,carry,sway,tilt,raise,roll=0,bank=0,yawHip=0){
    clothTime=t
    const keys=body.morphTargetDictionary
    body.morphTargetInfluences[keys.LeftFold]=cloth.left
    body.morphTargetInfluences[keys.RightFold]=cloth.right
-   animate(t,0,turn,raise)
+   if(!training)animate(t,0,turn,raise)
    belt.position.y=hem.position.y=lift
    belt.rotation.set(0,yawHip*.6,bank*.56)
    belt.position.set(.99*Math.sin(bank*.56)+sway,lift,0)

@@ -3,13 +3,14 @@ import {exercise,practice,practicePath,practiceTime} from './drill.js'
 import {partner,receive} from './partner.js'
 import {hinge} from './joints.js'
 import {ewe,crown,nuzzle} from './flock.js'
-import {glance} from './watchman.js'
+import {glance,breath} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
 import {axis,plan} from './model.js'
 import {sentry,ramparts,distanceFraction,walkerPath} from './patrols.js'
 import {armPose,cue,signal} from './gestures.js'
 import {attend,turnToWatch} from './onlookers.js'
+import {landmarks} from './attention.js'
 
 // Beside the market pottery, on the open side of the counter.
 export const delivery=axis(plan.hall)[0].sub(-6.7,-8.75,.51)
@@ -419,8 +420,12 @@ export function household(scene,posts=ramparts){
   const pupil=exercise(t,root,hinge)
   const point=pupil.sides[1].tip.clone().applyMatrix4(root.matrix)
   const target=pupil.sides[0].boss.clone().applyMatrix4(root.matrix)
-  fencer(detail,t,practice,pupil)
-  fencer(detail,t,partner,receive(t,root,hinge,point,target))
+  const blue=fencer(detail,t,practice,pupil)
+  const marks=detail&&landmarks(root,pupil,breath(t))
+  const teacher=receive(t,root,hinge,point,target)
+  const red=fencer(detail,t,partner,teacher)
+  blue?.watch?.(t,landmarks(root,teacher,breath(t)))
+  red?.watch?.(t,marks)
  }
  function fencer(detail,t,role,{lift,lean,turn,twist,roll,sides,nod}){
   const rig=detail&&detail(role.id,root)
@@ -449,6 +454,7 @@ export function household(scene,posts=ramparts){
      -Math.atan2(normal.y,normal.z),0,Math.asin(normal.x))
    }
   }
+  return rig
  }
  function provision(resident,t){
   place(delivery.x,delivery.y,delivery.a,.97)
