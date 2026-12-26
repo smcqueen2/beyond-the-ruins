@@ -10,6 +10,8 @@ Start [the seven-stop guided tour](threejs/Newcastle.html#tour-overview) to ente
 
 Open [the ruins](threejs/Newcastle.html#ruins) or choose **See the ruins** to cut back the reconstructed masonry and display the recorded foundations. Choose **Rebuild castle** to compare the same view around 1190. The cutback omits later alterations and modern access features. The layers remain independently selectable under **Advanced settings**.
 
+[Meet the ward walker](threejs/Newcastle.html#walker) follows an imagined resident across the yard. Drag to release the camera, or pause to look at his clothing. **Inside the ward** also shows him from a fixed viewpoint. Reduced motion starts the figure paused. The figure is absent from the archaeological comparisons. [Visitor review and limitations](threejs/review/visitor/README.md)
+
 Open `threejs/Newcastle.html` in a WebGL 2 browser. The viewer works offline. Drag to orbit, and scroll or pinch to zoom. Select a fixed view or choose **Walk through the gate** to move from the south approach into the ward. The walk jumps to the ward when reduced motion is enabled.
 
 Choose **South gateway** to inspect the Sutton stone dressings, shaped voussoirs, carved panels and plain ward-side arch. The sample also refines the passage lining, fitted threshold stones and the masonry where the gate meets the adjoining tower and curtain. Compare the geometry and textured finish under both daylight presets. [Pass 6 review](threejs/review/pass6/README.md)
@@ -45,3 +47,4 @@ The build embeds the Three.js runtime, terrain and material maps in `Newcastle.h
 - The working footprint uses B. H. St. J. O’Neil and H. J. Randall’s public-domain Ministry of Works guidebook plan. [1949 plan and reuse terms](https://commons.wikimedia.org/wiki/File:Newcastle_Bridgend_Plan.jpg)
 - Terrain contains public sector information from Welsh Government and Natural Resources Wales through DataMapWales, licensed under OGL v3.0. [LiDAR tile catalogue](https://datamap.gov.wales/layers/geonode:welsh_government_lidar_tile_catalogue_2020_2023/metadata_detail) · [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)
 - The viewer reuses Ogmore’s CC0 stone, grass, path, bark and sky maps. The close stonework uses the **Rock Pitted Mossy** map with colour adjusted for Sutton stone. [Poly Haven asset credits](../ogmore/threejs/assets/credits.json) · [Three.js and OrbitControls MIT licence](threejs/THREE-LICENSE.txt)
+- [Ogmore household credits and licences](threejs/WATCHMAN-LICENSE.txt) cover the adapted Rocketbox head, fitted clothing and motion curves. Newcastle uses the walker only.

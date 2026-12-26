@@ -40,7 +40,7 @@ async function difference(a, b) {
   return x.reduce((sum, value, i) => sum + Math.abs(value - y[i]), 0) / x.length;
 }
 
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] });
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', args: ['--enable-gpu'] });
 try {
   const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
   const errors = [];

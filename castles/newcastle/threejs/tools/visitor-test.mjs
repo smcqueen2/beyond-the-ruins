@@ -34,6 +34,13 @@ try {
     for (const stop of ['overview', 'gateway', 'ward', 'west-ward', 'west', 'bluff', 'foundations']) {
       await page.waitForURL('**#tour-' + stop);
       assert.equal(await lighting(), stop === 'foundations' ? 'live' : 'baked');
+      if (stop === 'ward') {
+        await page.waitForSelector('#motion:visible');
+        assert.equal(await get('body').getAttribute('data-walker'), mobile ? 'paused' : 'moving');
+        if (!mobile) await get('#motion').click();
+        assert.equal(await get('body').getAttribute('data-walker'), 'paused');
+        await capture('ward');
+      }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (['gateway', 'west', 'foundations'].includes(stop)) await capture(stop);
       if (mobile) await get('#next').tap();
@@ -41,6 +48,16 @@ try {
     }
     assert.ok(await get('#tour').isHidden());
     assert.equal(await lighting(), 'baked');
+    await get('[data-view=walker]').click();
+    await get('#motion').waitFor({state:'visible'});
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await capture('walker');
+    await get('#motion').click();
+    assert.equal(await get('body').getAttribute('data-walker'), 'moving');
+    await get('#era').click();
+    assert.equal(await get('body').getAttribute('data-walker'), 'off');
+    await get('#era').click();
+    await get('[data-view=overview]').click();
     await get('#fly').click();
     assert.ok(await get('#pad').isVisible());
     if (mobile) await get('[data-fly=w]').tap();

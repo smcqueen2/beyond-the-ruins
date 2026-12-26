@@ -76,6 +76,7 @@
     #pad button { min-height: 43px; touch-action: none; font-size: 1.15rem; }
     .flying .instructions { max-width: calc(100% - 185px); }
     .instructions { max-width: calc(100% - 32px); }
+    #motion { position: absolute; right: 10px; top: 15px; color: #fff8eb; background: #23342de8; min-height: 38px; padding: 8px; border-radius: 3px; font-size: .8rem; }
     .view-list button:focus-visible, aside button:focus-visible { outline-color: #fff0cc; }
     footer { display: flex; justify-content: space-between; gap: 6px 22px; flex-wrap: wrap; padding: 13px 0 18px; font-size: .71rem; color: #465649; }
     @media (max-width: 755px) {
@@ -123,7 +124,8 @@
     <div class="viewer">
       <div class="stage">
         <canvas id="scene" tabindex="0" aria-label="Interactive 3D model of Newcastle Castle" aria-describedby="instructions"></canvas>
-        <div class="caption"><span id="view-name">Castle overview</span><span id="footing-note" class="footing-note" hidden>Recorded remains from several phases</span></div>
+        <div class="caption"><span id="view-name">Castle overview</span><span id="footing-note" class="footing-note" hidden>Recorded remains from several phases</span><span id="resident" class="footing-note" role="status" hidden></span></div>
+        <button id="motion" hidden>Pause motion</button>
         <div class="instructions" id="instructions">Drag to orbit · Scroll or pinch to zoom · Arrow keys to pan</div>
         <span id="marker" aria-hidden="true" hidden></span>
         <div id="pad" role="group" aria-label="Flight controls">
@@ -164,6 +166,7 @@
             <button type="button" data-view="bluff" aria-pressed="false" disabled>East bluff</button>
             <button type="button" data-view="foundations" aria-pressed="false" disabled>Courtyard foundations</button>
             <button type="button" data-view="ward" aria-pressed="false" disabled>Inside the ward</button>
+            <button type="button" data-view="walker" aria-pressed="false" disabled>Meet the ward walker</button>
           </div>
           <button class="walk" type="button" id="walk" aria-pressed="false" disabled>Walk through the gate →</button>
         </div>
@@ -192,6 +195,7 @@
       <summary>Reconstruction evidence</summary>
       <p>The castle footprint uses the 1949 Ministry of Works plan. The south gateway and west tower also use Royal Commission survey drawings. The raised wall tops, east facing and the medieval threshold grade are interpretations.</p>
       <p>The ruins view cuts back reconstructed stonework and shows recorded foundations. It omits later alterations and modern access details. Free flight passes through walls.</p>
+      <p>The ward walker gives a sense of scale. His clothes and movements are imagined. <a href="WATCHMAN-LICENSE.txt">Character and motion credits</a></p>
       <p>The hill uses Welsh Government LiDAR. The worn approach, hill vegetation and ward surface are modelled interpretations. Modern gravel appears with the recorded foundations, which include remains from several periods.</p>
     </details>
   </main>

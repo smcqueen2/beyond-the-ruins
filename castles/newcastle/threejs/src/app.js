@@ -7,6 +7,8 @@ import layout from './Layout.json';
 import { gate, gatePoint, height, landscape, towerPoint } from './site.js';
 import { flight } from './flight.js';
 import { guide } from './guide.js';
+import { finish, track } from './finish.js';
+import { walker } from './walker.js';
 
 const canvas = document.querySelector('#scene');
 const loading = document.querySelector('#loading');
@@ -37,6 +39,7 @@ const views = {
   west: [towerPoint(west, -22.25, 8.8, 9.4), towerPoint(west, 0.65, 5.47, 0.10)],
   'west-ward': [towerPoint(west, 18.9, 4.1, 2.0), towerPoint(west, 1.25, 5.1, -0.55)],
   ward: [eye(-3.3, -15), gatePoint(-2.5, 2.6, -0.5)],
+  walker: [eye(-3.15, -14.1, 1.4), eye(-3.58, -10.4, 1)],
   north: [[8, 12.5, -49], [0.5, 2.2, -18.8]],
   bluff: [[61, 14, -15.5], [17, 0.1, -4.0]],
   foundations: [[-10, 30, 11], [11.5, -0.6, -1.1]],
@@ -84,9 +87,35 @@ function addSky(scene, map) {
   return sky;
 }
 
+// Reuse the displayed stone image for the 512 px normal map. Wrapping
+// central differences avoids a seam and keeps the offline file compact.
+function relief(stone) {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext('2d');
+  context.drawImage(stone.image, 0, 0, size, size);
+  const pixels = context.getImageData(0, 0, size, size);
+  const gray = pixels.data.slice();
+  const sample = (x,y) => gray[4*((y & 511)*size+(x & 511))];
+  for (let y=0; y<size; y++) for (let x=0; x<size; x++) {
+    const dx = (sample(x-1,y)-sample(x+1,y))*.009;
+    const dy = (sample(x,y+1)-sample(x,y-1))*.009;
+    const s = 127.5/Math.sqrt(dx*dx+dy*dy+1), i = (y*size+x)*4;
+    pixels.data[i] = 127.5 + dx*s;
+    pixels.data[i+1] = 127.5 + dy*s;
+    pixels.data[i+2] = 127.5 + s;
+  }
+  context.putImageData(pixels,0,0);
+  const map = new T.CanvasTexture(canvas);
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.anisotropy = stone.anisotropy;
+  return map;
+}
+
 async function mapsFor(renderer) {
   const loader = new T.TextureLoader();
-  return Object.fromEntries(await Promise.all(Object.entries(ASSETS).map(async ([name, url]) => {
+  const maps = Object.fromEntries(await Promise.all(Object.entries(ASSETS).map(async ([name, url]) => {
     const texture = await loader.loadAsync(url);
     if (name === 'sky') {
       texture.wrapS = T.RepeatWrapping;
@@ -97,6 +126,8 @@ async function mapsFor(renderer) {
     if (!name.endsWith('Normal')) texture.colorSpace = T.SRGBColorSpace;
     return [name, texture];
   })));
+  maps.gateNormal = relief(maps.gateStone);
+  return maps;
 }
 
 async function start() {
@@ -125,7 +156,9 @@ async function start() {
 
   const updateComparisonGround = landscape(scene, maps);
   const layers = architecture(scene, maps);
+  if (!CLAY_REVIEW) finish(scene, maps);
   const gateLight = installGateLight(scene, bake);
+  const verge = track(scene);
   stage.dataset.gatewayTriangles = String(gateLight.triangles);
   if (CLAY_REVIEW) {
     const clay = new T.MeshStandardMaterial({ color: '#b7afa0', roughness: 0.93 });
@@ -164,16 +197,28 @@ async function start() {
     requestRender();
   }
 
+  const showWalker = walker(scene, requestRender, reducedMotion, position => {
+    if (active !== 'walker') return;
+    const offset = position.clone().sub(controls.target);
+    offset.y += 1;
+    controls.target.add(offset);
+    camera.position.add(offset);
+  });
+  function updateWalker() {
+    showWalker(!CLAY_REVIEW && completion.checked && !footings.checked && ['ward','walker'].includes(active));
+  }
   function updateLayers() {
     layers.completion.visible = completion.checked;
     layers.strippedEast.visible = !completion.checked;
     layers.exposedWest.visible = !completion.checked;
     layers.footings.visible = footings.checked;
+    verge.visible = completion.checked && !footings.checked;
     footingNote.hidden = !footings.checked;
     era.textContent = completion.checked && !footings.checked ? 'See the ruins' : 'Rebuild castle';
     document.body.dataset.era = completion.checked && !footings.checked ? 'castle' :
       !completion.checked && footings.checked ? 'ruins' : 'comparison';
     updateComparisonGround(footings.checked);
+    updateWalker();
     updateGateLight();
     renderer.shadowMap.needsUpdate = true;
     requestRender();
@@ -217,6 +262,7 @@ async function start() {
 
   function select(view) {
     active = view;
+    updateWalker();
     for (const button of buttons) {
       const selected = button.dataset.view === view;
       button.setAttribute('aria-pressed', String(selected));
@@ -235,7 +281,6 @@ async function start() {
   function setView(view, recordHash = true) {
     stopFlight();
     stopWalk();
-    select(view);
     const [position, target] = views[view];
     camera.position.set(...position);
     controls.target.set(...target);
@@ -244,12 +289,14 @@ async function start() {
       camera.position.sub(controls.target).multiplyScalar(fit).add(controls.target);
     }
     controls.update();
+    select(view);
     if (recordHash) history.replaceState(null, '', '#' + view);
     requestRender();
   }
 
   function chooseView(view, recordHash = true) {
     tour.close();
+    if (view === 'walker') showEra(true);
     if (view === 'foundations' && !footings.checked) {
       footings.checked = true;
       updateLayers();

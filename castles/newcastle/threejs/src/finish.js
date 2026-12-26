@@ -1,0 +1,134 @@
+import * as T from 'three';
+import { gatePoint, groundCover, height } from './site.js';
+
+// Sample the surveyed grade (including the illustrative gate ramp) at 0.5 m.
+// This is a surface finish only. The bake still sees the original stone proxy.
+function gradeTexture() {
+  const size = 161;
+  const data = new Uint8Array(size * size);
+  for (let z = 0; z < size; z++) for (let x = 0; x < size; x++) {
+    data[z * size + x] = T.MathUtils.clamp(Math.round((height(x / 2 - 40, z / 2 - 40) + 16) * 10), 0, 255);
+  }
+  const map = new T.DataTexture(data, size, size, T.RedFormat);
+  map.minFilter = map.magFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
+// Wrap the material callbacks before the light charts clone them. The two
+// world-space projections meet across separate lower and upper wall meshes.
+export function finish(scene, maps) {
+  const grade = gradeTexture();
+  const materials = new Map();
+  scene.traverse(mesh => {
+    if (!mesh.isMesh || mesh.material.map !== maps.gateStone || mesh.isInstancedMesh) return;
+    const rough = /^(gateRubble|gatePlinth|exposedCore|rubbleCrown)/.test(mesh.name);
+    const m = mesh.material;
+    materials.set(m, rough || materials.get(m) || false);
+  });
+  for (const [m, rough] of materials) {
+    const previous = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.customProgramCacheKey = () => key + '|limestone';
+    m.onBeforeCompile = (shader, renderer) => {
+      previous.call(m, shader, renderer);
+      shader.uniforms.hillGrade = { value: grade };
+      shader.uniforms.weathering = { value: rough ? 1 : .42 };
+      const coords = 'varying vec3 stonePosition;\n';
+      shader.vertexShader = coords + shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        stonePosition = (modelMatrix * vec4(position, 1.)).xyz;
+      `);
+      shader.fragmentShader = coords + 'uniform sampler2D hillGrade; uniform float weathering;\n' +
+        shader.fragmentShader.replace('#include <color_fragment>', `
+          #include <color_fragment>
+          vec3 p = stonePosition;
+          float grade = texture2D(hillGrade, (p.xz * 2. + 80.5) / 161.).r * 25.5 - 16.;
+          float seam = texture2D(map, vec2(.156*p.x + .091*p.z, .31*p.y - .085*p.z)).r;
+          float veil = texture2D(map, vec2(.61*p.z - .52*p.x, .092*p.y) + .41).r;
+          float strata = smoothstep(.165, .51, seam*.51 + veil*.31 + grain*.18);
+          float chalk = smoothstep(.22, .46, .47*veining + .29*grain + .24*pores);
+          float wet = 1. - smoothstep(.03, 1.25, p.y-grade + .93*(veil-.31) + .55*(grain-.31));
+          vec3 beds = mix(vec3(.78,.84,.91), vec3(1.21,1.12,.97), strata);
+          beds *= clamp(.92 + .85*(grain-.32) + .31*chalk, .65, 1.45);
+          diffuseColor.rgb *= mix(vec3(1.), beds, weathering);
+          diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.74,.71,.64), vec3(.51,.63,.39), strata), wet);
+        `).replace('#include <normal_fragment_begin>', `
+          roughnessFactor = clamp(roughnessFactor + .12*(.5-chalk)*weathering - .16*wet, .55, 1.);
+          #include <normal_fragment_begin>
+        `);
+    };
+  }
+  const turf = scene.getObjectByName('2022 LiDAR terrain with illustrative approach').material;
+  const original = turf.onBeforeCompile;
+  turf.onBeforeCompile = (shader, renderer) => {
+    original(shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      float fleck = texture2D(map, grainUv * .31 + .24).g;
+      float dry = smoothstep(.08,.38, .55*fleck + .37*clods + .18*vCover.z);
+      vec3 straw = mix(vec3(.9,1.08,1.17), vec3(1.54,1.17,.94), dry);
+      diffuseColor.rgb *= mix(straw, vec3(1.), aggregate);
+      diffuseColor.rgb *= 1. + .11 * (dry-.5);
+    `);
+  };
+}
+
+// Match the displayed terrain triangles near the gate, not just their DTM.
+export function surface(x, z) {
+  const u = Math.floor(x * 2) / 2, v = Math.floor(z * 2) / 2;
+  const a = (x - u) * 2, b = (z - v) * 2;
+  const l = height(u, v + .5), r = height(u + .5, v);
+  return a + b <= 1 ? (1 - a - b)*height(u, v) + a*r + b*l :
+    (a + b - 1)*height(u + .5, v + .5) + (1 - a)*l + (1 - b)*r;
+}
+
+export function track(scene) {
+  const positions = [], colours = [];
+  let seed = 1190;
+  const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
+  const dirt = new T.Color('#675342'), pale = new T.Color('#afa188');
+  const shadow = new T.Color('#4a5630'), straw = new T.Color('#afb16b');
+  const shade = new T.Color();
+  function vertex(x, y, z, gain) {
+    positions.push(x, y, z);
+    colours.push(shade.r*gain, shade.g*gain, shade.b*gain);
+  }
+  for (let i = 0; i < 5800; i++) {
+    const along = random() * 35 - 17;
+    if (Math.abs(along) < 1.26) continue;
+    const across = .05*Math.max(0, along-6) + .43*Math.min(0, along+3) + (random()-.5)*4.4;
+    const {x,z} = gatePoint(across, 0, along);
+    const [wear,shelter] = groundCover(x,z);
+    if (wear < .04 || shelter > .37 || wear > .92 && random() > .08) continue;
+    const angle = random() * Math.PI * 2;
+    const y = surface(x,z);
+    if (wear < .67 && random() > .33) {
+      shade.copy(shadow).lerp(straw, random());
+      for (let j = 0; j < 5; j++) {
+        const dx = Math.cos(angle+j*2.4), dz = Math.sin(angle+j*2.4);
+        const length = .035 + .09 * random() * (1-wear);
+        vertex(x-.009*dz, y-.018, z+.009*dx, .41);
+        vertex(x+.009*dz, y-.018, z-.009*dx, .43);
+        vertex(x+length*dx, y+length*.8, z+length*dz, 1.24);
+      }
+    } else {
+      const size = .012 + .043*random()**2;
+      shade.copy(dirt).lerp(pale, random());
+      for (let j=0; j<5; j++) {
+        vertex(x, y+size*.49, z, 1);
+        for (const a of [angle+j*Math.PI*.4,angle+(j+1)*Math.PI*.4]) {
+          vertex(x+size*Math.cos(a), y-.012, z+size*.76*Math.sin(a), .62);
+        }
+      }
+    }
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color', new T.Float32BufferAttribute(colours,3));
+  geometry.computeVertexNormals();
+  const mesh = new T.Mesh(geometry, new T.MeshLambertMaterial({vertexColors:true, side:T.DoubleSide}));
+  mesh.name = 'Grit and flattened grass beside the approach';
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
