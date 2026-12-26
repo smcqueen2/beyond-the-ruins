@@ -7,7 +7,7 @@ import {createTour} from './tour.js'
 import {dressYard} from './yard.js'
 import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
-import {detailedHousehold} from './watchman.js'
+import {detailedHousehold,steelLight} from './watchman.js'
 import {yardDust} from './footfalls.js'
 import {contacts} from './contact.js'
 import {household} from './household.js'
@@ -123,6 +123,7 @@ async function start(){
  function lightAt(next){
   live.invalidate()
   mode=next;switchPass(undefined,mode)
+  steelLight.value=mode
   const [label,direction,color,power,fill,yaw]=modes[mode]
   $('#light span').textContent=label
   sun.position.copy(direction).multiplyScalar(98);sun.color.setHex(color);sun.intensity=power

@@ -10,6 +10,9 @@ import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
 import {drape} from './drape.mjs'
 import {flock} from './flock.js'
+import {tex} from './model.js'
+
+export const steelLight={value:0}
 
 // Check the approach, hold, then look back across the bridge.
 export function glance(t,angle){
@@ -298,6 +301,8 @@ function dress(mesh){
  const dynamic=mesh.geometry.hasAttribute('cutPattern')
  m.customProgramCacheKey=()=>dynamic?'practice-panels':'household-cloth-5'
  m.onBeforeCompile=shader=>{
+  shader.uniforms.steelProbe={value:tex['ward-steel']}
+  shader.uniforms.steelLight=steelLight
   shader.uniforms.woodFace={value:mesh.name==='Heater'?1:0}
   shader.uniforms.outfit={value:mesh.name==='Watchman'?1:mesh.name==='Garment'?2:0}
   shader.uniforms.mailRows={value:mesh.name==='Mantle'?96:mesh.name==='Cowl'?66:0}
@@ -308,6 +313,8 @@ function dress(mesh){
     tailoring=vec4(${dynamic?'cutPattern':'position'},_surface);`)
   if(dynamic)shader.vertexShader='attribute vec3 cutPattern;\n'+shader.vertexShader
   shader.fragmentShader=`
+   uniform sampler2D steelProbe;
+   uniform float steelLight;
    uniform vec3 woolDye;
    uniform float insignia,outfit,mailRows,woodFace;
    varying vec4 tailoring;
@@ -381,6 +388,13 @@ function dress(mesh){
     float glint=0.;
     if(kind<1.5){
      diffuseColor.rgb*=1.+yarn+.23*dye+.32*fuzz;
+     // The belt compresses the wool. The drape opens out below it.
+     if(outfit==1. && kind<.5){
+      float bind=tailoring.y-.957;
+      float seam=abs(bind+.009*dye);
+      float tuck=sin(98.*tailoring.x+32.*abs(bind)+2.7*dye);
+      diffuseColor.rgb*=1.-.32*exp(-25.*seam)+.19*tuck*exp(-8.*seam);
+     }
      // Woven lozenges on the lower facing. Suppress details below a pixel.
      if(kind<.5 && vColor.r>vColor.g*2. && tailoring.y>.56 && tailoring.y<.597){
       float u=atan(tailoring.x,tailoring.z)*9.55;
@@ -419,7 +433,7 @@ function dress(mesh){
      vec2 cut=vec2(uvCloth.x+.17*uvCloth.y,uvCloth.y);
      float line=fibre(cut*vec2(17.,487.));
      float scrape=smoothstep(.245,.46,line)*grainFade;
-     diffuseColor.rgb*=1.+.34*dye+.18*fuzz+.37*scrape;
+     diffuseColor.rgb*=.78+.34*dye+.18*fuzz+.37*scrape;
      wear=.32*scrape;
     }
     if(woodFace>.5 && tailoring.z>.080 && kind<2.5){
@@ -447,14 +461,19 @@ function dress(mesh){
    .replace('#include <opaque_fragment>',`
     if(kind>5.5 && kind<6.5){
      vec3 skyRay=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-     float horizon=smoothstep(-.18,.21,skyRay.y);
+     // Two local panoramas per light, captured inside the ward and
+     // above the wall. Filter horizontally across the longitude seam
+     // but leave enough vertical margin to exclude the adjacent strip.
+     vec3 world=cameraPosition-mat3(transpose(viewMatrix))*vViewPosition;
+     float station=step(13.,world.y);
+     float longitude=atan(skyRay.z,skyRay.x)/6.2831853+.5;
+     float latitude=clamp(.5-asin(clamp(skyRay.y,-1.,1.))/3.1415926,.053,.947);
+     vec2 place=vec2(longitude,1.-(4.*station+steelLight+latitude)/8.);
+     float blur=clamp(roughnessFactor*7.-1.74,.1,2.2);
+     vec3 reflection=textureLod(steelProbe,place,blur).rgb*2.;
      float grazing=1.-max(dot(normal,normalize(vViewPosition)),0.);
-     vec3 reflection=mix(vec3(.094,.058,.032),vec3(.38,.45,.55),horizon);
-     // The broad sky reflection breaks at the horizon. Hammer marks
-     // break the specular band, with a softer falloff on mail below.
-     float band=exp(-23.*abs(skyRay.y-.16-.054*dye));
      float rim=pow(clamp(grazing,0.,1.),3.);
-     outgoingLight+=reflection*(.176+.54*rim+.12*dye)+vec3(.16,.148,.114)*band;
+     outgoingLight+=reflection*(.39+.48*rim+.082*dye)*vec3(.91,.955,1.);
     }
     #if NUM_DIR_LIGHTS > 0
     if(kind<1.5 || (kind>4.5 && kind<6.5)){
@@ -472,7 +491,9 @@ function dress(mesh){
     #include <opaque_fragment>`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     if(kind>4.5 && kind<6.5){
-     normal=normalize(normal+vec3(.15*glint+.045*dye,.26*glint+.05*fuzz,0.));
+     // Hammer marks and lines follow the steel as the wearer turns.
+     vec3 variation=vec3(.15*glint+.082*dye,.26*glint+.043*fuzz,.045*dye);
+     normal=normalize(normal+mat3(viewMatrix)*variation);
     }`)
  }
 }
