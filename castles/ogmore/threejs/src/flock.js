@@ -3,6 +3,23 @@ import {surfaceHeight} from './land.js'
 
 const {sin,cos,PI}=Math
 const tau=2*PI
+export const ewe={x:-25,n:-17,yaw:.6}
+const soft=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
+// One shared head transform. The approaching hand, the detailed animal
+// and the distant stand-in all follow the same nuzzle.
+export function nuzzle(t){
+ const u=t%25
+ return soft(u,3.95,4.37)*(1-soft(u,4.72,5.23))
+}
+export function crown(t){
+ const press=nuzzle(t)
+ const head=new T.Vector3(0,.818+.044*press,.58+.052*press)
+ const tilt=new T.Euler(-.095-.095*press,-.218*press,.045*sin(1.18*t),'YXZ')
+ const stroke=.048*cos((t%25-4)*5.74)
+ const point=new T.Vector3(stroke,.075+.104*Math.sqrt(1-(stroke/.142)**2)+.017,-.034)
+ point.applyEuler(tilt).add(head).applyAxisAngle(new T.Vector3(0,1,0),ewe.yaw)
+ return point.add(new T.Vector3(ewe.x,surfaceHeight(ewe.x,ewe.n),-ewe.n))
+}
 const wool=0xd2c7ae,warm=0xb6a388,sock=0x674e3c,dark=0x34251f
 // Fleece, fleece shadow and the face are vertex colours. Make one indexed
 // surface per articulated part and instance it across all three sheep.
@@ -104,9 +121,11 @@ export function flock(){
    local.scale.set(1,(y-base)/.54,1)
    put(legs,4*i+j,root)
   }
-  const yaw=(.23*sin(t*.88)+.065*cos(t*1.71))*(1-attention)
-  const pitch=.135+.666*dip-.23*attention+.036*sin(7*t)*dip
-  end.set(.34*sin(yaw),.742-.494*dip+.076*attention,.31+(.27+.081*dip)*cos(yaw))
+  const press=i===0?nuzzle(t):0
+  const swivel=(.23*sin(t*.88)+.065*cos(t*1.71))*(1-attention)
+  const yaw=swivel-.218*press
+  const pitch=-.095*press+.135+.666*dip-.23*attention+.036*sin(7*t)*dip
+  end.set(.34*sin(swivel),.742-.494*dip+.076*attention+.044*press,.31+(.27+.081*dip)*cos(swivel)+.052*press)
   point.copy(end).applyMatrix4(root.matrix)
   const ground=(surfaceHeight(point.x,-point.z)-root.position.y)/root.scale.y
   end.y+=ground*dip

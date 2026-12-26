@@ -544,4 +544,28 @@ for(let i=0;i<1500;i++){
  if(i===235)assert.ok(centre(heads,0).y>height+.32)
 }
 assert.deepEqual(flockFrame(0),startFrame)
+let strokes=0
+for(const lap of [0,25]){
+ let lastPalm
+ for(let frame=180;frame<=354;frame++){
+  const time=lap+frame/60
+  let palm
+  pose(time,0,false,(id,root)=>id==='shepherd'?{
+   body(){},side(s,hip,knee,ankle,shoulder,elbow,hand){
+    if(s>0)palm=hand.clone().applyMatrix4(root.matrix)
+   }
+  }:null,sheep.pose)
+  if(lastPalm)assert.ok(palm.distanceTo(lastPalm)<.06,'Hand jump by the sheep')
+  lastPalm=palm
+  if(frame<237||frame>306)continue
+  const skull=new T.Matrix4()
+  heads.getMatrixAt(0,skull)
+  const q=palm.clone().applyMatrix4(skull.invert())
+  const clearance=q.y-(.075+.104*Math.sqrt(1-(q.x/.142)**2))
+  assert.ok(Math.abs(q.z+.034)<.001&&Math.abs(clearance-.017)<.001)
+  strokes++
+ }
+}
+assert.equal(strokes,140)
+console.log('Shepherd hand follows the moving crown',strokes)
 console.log('All twelve hoof contacts, response and replay passed')

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {exercise,practice,practicePath,practiceTime} from './drill.js'
 import {partner,receive} from './partner.js'
 import {hinge} from './joints.js'
+import {ewe,crown,nuzzle} from './flock.js'
 import {glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
@@ -103,8 +104,9 @@ export function household(scene,posts=ramparts){
   const inspectTime=rest*.55
   function pivot(p,returning){
    const wave=id==='guard'&&!returning,check=route?.bow&&!returning
-   const duration=wave?2.32:check?rest*.42:.75*rest
-   const delay=wave?1.75:check?inspectTime:.24
+   const tend=id==='shepherd'&&!returning
+   const duration=tend?1.61:wave?2.32:check?rest*.42:.75*rest
+   const delay=tend?2.1:wave?1.75:check?inspectTime:.24
    return {duration,q:T.MathUtils.clamp((p-seconds-delay)/duration,0,1)}
   }
   const pivotTime=pivot(phase,back).q
@@ -230,7 +232,11 @@ export function household(scene,posts=ramparts){
    const stride=smooth(length*Math.min(f,1-f)/.29)*Math.sin(Math.PI*beat)
    return {angle,spin:dir*6*Math.PI*q*(1-q)/duration,stride}
   })
-  const lean=.025+.039*weight+gait('lean')
+  const tend=id==='shepherd'?cue(u,8.12,8.92,10.12,10.78):0
+  const lean=.025+.039*weight+gait('lean')+.821*tend
+  lift-=.181*tend
+  nod+=.132*tend
+  twist-=.058*tend
   nod+=.61*gait('neck')
   if(rig)rig.body(lift,lean,turn,0,0,t,twist,nod,carry,sway,tilt,raise,roll,bank,yawHip)
   for(const {s,hip,ankle,pivot,pitch,arc} of feet){
@@ -238,6 +244,10 @@ export function household(scene,posts=ramparts){
    const shoulder=v(s*.192,1.39+lift,.013).applyAxisAngle(unit,twist)
    shoulder.x+=sway
    shoulder.y+=s*.192*roll
+   if(tend){
+    shoulder.z+=.35*Math.sin(lean)*tend
+    shoulder.y-=.35*(1-Math.cos(lean))*tend
+   }
    hip.y+=lift
    hand.y+=s*.192*roll+.033*weight*sample(motion.gait.bend,(beat/2+(s>0?.5:0))%1)
    const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
@@ -271,9 +281,14 @@ export function household(scene,posts=ramparts){
     hand.x+=.093*Math.sin(touch*Math.PI)
     hand.z+=.287*Math.sin(touch*Math.PI)
    }
-   if(id==='shepherd'&&s>0){
-    const reach=cue(t%25,7.55,8.65,9.16,9.81)
-    hand.lerp(v(.38,1.15+lift,.492),reach)
+   if(tend){
+    if(s>0){
+     const touch=cue(u,8.19,8.94,10.11,10.71)
+     const target=crown(t-5).applyMatrix4(root.matrix.clone().invert())
+     hand.lerp(target,touch)
+     hand.y+=.138*Math.sin(touch*Math.PI)
+     hand.x+=.064*Math.sin(touch*Math.PI)
+    }else hand.lerp(v(-.31,.834,.19),tend)
    }
    if(rig){
     stamp?.(root,ankle,pivot,floor)
@@ -400,14 +415,14 @@ export function household(scene,posts=ramparts){
   const fleece=0xbeb492,dark=0x514134
   const dip=(.5+.5*Math.sin(t*.79+Math.sin(t*.47)))*(1-attention)
   if(graze)return graze(i,root,t,dip,attention)
-  const look=.23*Math.sin(t*.88)*(1-attention),front=Math.cos(look),side=Math.sin(look)
+  const press=i===0?nuzzle(t):0,look=.23*Math.sin(t*.88)*(1-attention)-.218*press,front=Math.cos(look),side=Math.sin(look)
   for(const s of [-1,1]){
    for(const k of [-1,1])part(cloth,dark,.14*s,.22,.28*k,.082,.46,.09)
-   part(round,dark,s*.15*front+.23*side,.70-.47*dip,.31+.23*front-s*.15*side,.19,.08,.085,0,s*.3+.17*attention,look)
+   part(round,dark,s*.15*front+.23*side,.70-.47*dip+.176*attention+.044*press,.31+.052*press+.23*front-s*.15*side,.19,.08,.085,0,s*.3+.17*attention,look)
   }
   part(round,fleece,0,.54,0,.58,.56,1.09)
   part(round,fleece,0,.61-.19*dip,.41,.42,.37,.54,.4+dip)
-  part(round,dark,.28*side,.62-.47*dip+.066*attention,.31+.28*front,.225,.265,.38,.4+dip*.45-.31*attention,0,look)
+  part(round,dark,.28*side,.62-.47*dip+.193*attention+.044*press,.31+.28*front+.052*press,.225,.265,.38,.4+dip*.45-.31*attention,0,look)
   part(round,fleece,0,.51,-.49,.13,.28,.13,-.3)
  }
  function update(t,angle=0,detail=false,resident,graze,contact){
@@ -417,7 +432,7 @@ export function household(scene,posts=ramparts){
   trip(resident,'walker',t,a.x,a.y,b.x-a.x,b.y-a.y,seconds,rest,0x854534,0x435563,1)
   provision(resident,t)
   trip(resident,'shepherd',t+5,-21.4,-22.7,-2.85,4.64,8.7,3.8,0x906a3b,0x4e4a3c,1.02)
-  sheep(graze,0,-25,-17,.6,t,1,cue(t%25,3.28,3.86,5.11,6.36))
+  sheep(graze,0,ewe.x,ewe.n,ewe.yaw,t,1,cue(t%25,3.19,3.82,5.27,6.36))
   sheep(graze,1,-27,-18,1.9,t+2,.91)
   sheep(graze,2,-26,-15,-.8,t+5,.87)
   patrol(sentry,t,angle,detail)

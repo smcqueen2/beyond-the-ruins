@@ -221,3 +221,8 @@ twelve Household links, including delayed and failed model loads.
    first and use its actual deformed edge to support the overlying wool.
    The patrols retain their stride and wind morphs, and can load without
    computing the practice scene. Run the skirt test across each route.
+
+5. On #flock watch the shepherd brace, bend and stroke the nearest
+   ewe around four seconds. She raises her head into his palm before
+   he turns. The hand follows the moving fleece on successive passes.
+   Both pasture links prioritise the detailed animal on modest hardware.

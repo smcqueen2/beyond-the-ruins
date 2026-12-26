@@ -573,7 +573,7 @@ export function detailedHousehold(scene,live,layer,refresh){
    bounds.center.set(-26,8.65,16.5)
    bounds.radius=2.9
    const range=pasture?.group.visible?17:13
-   showPasture((capable||featured==='flock')&&eye.distanceTo(bounds.center)<range&&frustum.intersectsSphere(bounds))
+   showPasture((capable||subject==='shepherd')&&eye.distanceTo(bounds.center)<range&&frustum.intersectsSphere(bounds))
    return soldier
   },
   resident:(id,root)=>enabled?others[id].place(root):null
