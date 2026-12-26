@@ -74,6 +74,19 @@ export function crossSwords(time,root,side,sign){
  side.tip.copy(side.hand).addScaledVector(blade.copy(up).applyQuaternion(side.rotation),.855)
 }
 
+// Shape-preserving tangents for the captured 20 Hz take. Stop exactly
+// on a hold (especially a planted foot) and meet the return at rest.
+const slopes=frames.map((row,i)=>row.map((x,k)=>{
+ if(!i||i===frames.length-1)return 0
+ const a=x-frames[i-1][k],b=frames[i+1][k]-x
+ return a*b>0?2*a*b/(a+b):0
+}))
+function take(i,f,k){
+ const u=1-f
+ return .001*(lerp(frames[i][k],frames[i+1][k],f*f*(3-2*f))+
+  u*f*(u*slopes[i][k]-f*slopes[i+1][k]))
+}
+
 // Reconstruct the waist trajectory independently of the render clock.
 // The finite difference spans two keys so the spring doesn't see a
 // velocity discontinuity at every sample, including the reset step.
@@ -82,9 +95,9 @@ function waist(time){
  if(extra>=0)return pressureWaist(extra)
  const p=(time%practiceDuration+practiceDuration)%practiceDuration%cycle
  const k=p*20,i=Math.min(frames.length-2,Math.floor(k))
- const a=p<duration?frames[i]:frames.at(-1),b=p<duration?frames[i+1]:frames[0]
- const u=p<duration?k-i:smoothstep(p,duration,recovery)
- return {yaw:.001*lerp(a[3],b[3],u),lift:.001*lerp(a[1],b[1],u)}
+ if(p<duration)return {yaw:take(i,k-i,3),lift:take(i,k-i,1)}
+ const u=smoothstep(p,duration,recovery)
+ return {yaw:.001*lerp(frames.at(-1)[3],frames[0][3],u),lift:.001*lerp(frames.at(-1)[1],frames[0][1],u)}
 }
 
 export function practicePath(t){
@@ -115,7 +128,7 @@ export function exercise(time,root,hinge){
  const salute=cue(t,8.97,9.92,10.36,11.43)
  const acknowledge=cue(t,9.84,10.17,10.24,10.68)
  const i=Math.min(frames.length-2,Math.floor(step))
- const key=k=>step<=frames.length-1?lerp(frames[i][k],frames[i+1][k],step-i)*.001:
+ const key=k=>step<=frames.length-1?take(i,step-i,k):
   lerp(frames.at(-1)[k],frames[0][k],smoothstep(t,duration,duration+1.2))*.001
  const yaw=key(3),twist=key(4)-yaw
  const local=v=>v.applyAxisAngle(up,-yaw)

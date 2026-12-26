@@ -155,6 +155,8 @@ async function start(){
   if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze,shade.stamp)
   shade.finish()
   dust.pose(sceneTime,document.body.dataset)
+  const pair=playing&&pass.focus.value&&pass.grade.value&&practiceViews.includes(featured)
+  pass.expose(sceneTime,pair&&document.body.dataset.partner==='full'&&document.body.dataset.drill==='full'?speed:0)
  }
  const render=()=>{actors();live.reset();renderer.info.reset();pass()}
  let movingView=false
@@ -261,7 +263,9 @@ async function start(){
   let panning=false,bank=0
   // An optional arc through the ward, returning to the same framing
   // every 17 seconds, so the same cut appears from different angles. Drag, zoom and flight all release the camera.
-  const room=1+.18*(1-T.MathUtils.smoothstep(camera.aspect,.4,.72))
+  // Leave the feet above the practice strip in landscape on a phone.
+  const safe=1+.14*(1-T.MathUtils.smoothstep(innerHeight,390,595))*T.MathUtils.smoothstep(camera.aspect,1.,1.55)
+  const room=safe+.18*(1-T.MathUtils.smoothstep(camera.aspect,.4,.72))
   if(tracking==='helm'){
    bank=helmView(sceneTime,p,control.target)
    panning=true

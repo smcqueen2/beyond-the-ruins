@@ -1,5 +1,6 @@
 import {temporalResolve} from './temporal.js'
 import {portraitLight,castShader} from './portrait-light.js'
+import {exposure,exposureShader} from './shutter.js'
 import {pass,indoor} from './hybrid.js'
 import * as T from 'three'
 // Depth-based obscurance. Use the nearer slope to avoid outlining the silhouette.
@@ -7,13 +8,14 @@ import * as T from 'three'
 export function finish(renderer,scene,camera,sun){
  const focus={value:0},helm={value:0},sunward={value:new T.Vector3()}
  const close=portraitLight(renderer,scene,sun)
+ const shutter=exposure(camera)
  window.addEventListener('pagehide',e=>{if(!e.persisted)close.dispose()})
  const grade={value:1},mist={value:1},shadow={value:null},beam={value:1}
  const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
  const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),size=new T.Vector2()
  const cheap=new URLSearchParams(location.search).get('lighting')!=='full'
  const material=(travel=false,lower=travel&&cheap)=>new T.ShaderMaterial({
-  uniforms:{...close.uniforms,focus,helm,sunward,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
+  uniforms:{...shutter.uniforms,...close.uniforms,focus,helm,sunward,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 v;
@@ -48,6 +50,7 @@ export function finish(renderer,scene,camera,sun){
     vec4 a=projectionInv*vec4(q*2.-1.,texture2D(depth,q).x*2.-1.,1.);
     return a.xyz/a.w;
   }
+  ${exposureShader}
   float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
   float occlusion(vec3 p,float seed){
    vec2 t=1./res;
@@ -120,6 +123,10 @@ export function finish(renderer,scene,camera,sun){
     rgb=mix(rgb,min(avg,2.*rgb+.095),.43*smoothstep(.045,.29,edge));
    }`:''}
    if(focus>0.&&grade>.5)rgb=portrait(rgb,p);
+   if(shutterOpen){
+    rgb=sweep(rgb,-p.z,blades[0],blades[1],blades[4],blades[5]);
+    rgb=sweep(rgb,-p.z,blades[2],blades[3],blades[6],blades[7]);
+   }
    if(castStrength>.0){
     vec3 face=mat3(fromView)*normalize(cross(dFdx(p),dFdy(p)));
     float lit=smoothstep(-.23,.54,dot(face,sunward));
@@ -204,5 +211,5 @@ export function finish(renderer,scene,camera,sun){
    renderer.render(post,ortho)
   }finally{renderer.toneMappingExposure=exposure}
  }
- return Object.assign(draw,{focus,helm,grade,mist,status:temporal.status})
+ return Object.assign(draw,{focus,helm,grade,mist,expose:shutter.update,status:temporal.status})
 }
