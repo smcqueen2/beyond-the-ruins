@@ -203,3 +203,8 @@ twelve Household links, including delayed and failed model loads.
    stance, shifts weight, brings the other foot across and steps back.
    The sole contacts trigger four additional dust events per pass. Both
    feet are tested in world coordinates across both rounds at 120 Hz.
+
+2. Around 21 seconds on #lesson both swords turn into a high bind,
+   slide along their tapered edges, and disengage. World-space grips
+   are solved from a shared point, accounting for the guard and wrist
+   offsets. The edge separation during the slide is 1.2 mm.

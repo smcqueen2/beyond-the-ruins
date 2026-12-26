@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {surfaceHeight} from './land.js'
-import {cycle,recovery} from './drill.js'
+import {cycle,recovery,bindWeight,crossSwords} from './drill.js'
 import {cue} from './gestures.js'
 
 export const partner={id:'partner',coat:0x88352a}
@@ -13,6 +13,7 @@ const {smoothstep}=T.MathUtils
 // wrist correction prevents the moving blunted tip entering the board.
 export function receive(time,root,hinge,point,target){
  const t=time%cycle
+ const bind=bindWeight(time)
  const salute=cue(t,8.52,9.23,9.78,10.75)
  const bow=cue(t,9.12,9.47,9.56,10.03)
  const high=cue(t,.54,1.44,1.97,2.68)
@@ -44,7 +45,7 @@ export function receive(time,root,hinge,point,target){
  root.position.set(x,floor,-n)
  root.rotation.y=Math.PI
  root.updateMatrix()
- const lean=.056+.113*brace-.166*settle+.172*counter+.087*bow+.078*feint
+ const lean=.056+.113*brace-.166*settle+.172*counter+.087*bow+.078*feint+.103*bind
  const twist=-.19-.146*cross+.089*weight+.16*brace+.12*recoil-.16*counter
  const roll=.087*weight-.072*high+.093*low+.046*recoil
  let lift=-.023-.044*Math.abs(weight)-.059*low-.04*settle-.063*advance
@@ -69,7 +70,7 @@ export function receive(time,root,hinge,point,target){
    const recover=cue(t,5.82,6.23,6.45,6.87)
    const depth=1.609-.21*advance-.135*brace+.044*low-.01*recover+.097*recoil
    const face=Math.max(depth-3.65,point.z+.002)
-   const hand=side.hand=V(-.193-.165*cross+.204*high+.243*middle+.226*low-.096*recover-.103*advance,
+   const hand=side.hand=V(-.193-.165*cross-.208*bind+.204*high+.243*middle+.226*low-.096*recover-.103*advance,
     1.17-.165*salute+.336*high+.284*middle-.116*low+.264*recover+.052*recoil, -n-face-.082)
    side.normal=V(0,0,1)
    side.boss=hand.clone().addScaledVector(side.normal,.082)
@@ -95,6 +96,7 @@ export function receive(time,root,hinge,point,target){
    side.wrist.lerp(contact,counter)
    side.hand=offset.add(side.wrist)
    side.tip=side.hand.clone().addScaledVector(blade,.855)
+   crossSwords(time,root,side,-1)
   }
   const elbow=side.elbow=hinge(shoulder,side.wrist,Math.hypot(.071,.295,.025),
    s<0?Math.hypot(.018,.316,.098):Math.hypot(.06,.098,.233),V(s*.59,-1,-.37))

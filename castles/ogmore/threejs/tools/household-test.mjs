@@ -392,7 +392,7 @@ let touching=false,strikes=0,worst=0,d=10,blade,old,velocity=0
 const salutes={}
 const plants=new Map(),travel=new Map()
 let boss,lastTip,closest=Infinity,responseSpeed=0,movingFeet=0
-let previousBoss
+let previousBoss,bindSamples=0
 let beat=0,feintGap=Infinity,extension=0,bucklerRise=0,bladeStart
 for(let i=0;i<=mod.exports.cycle*240;i++){
  const next=mod.exports.practiceTime(i/120)
@@ -441,6 +441,23 @@ for(let i=0;i<=mod.exports.cycle*240;i++){
    if(s>0){
     const p=world(action.tip)
     closest=Math.min(closest,p.distanceTo(boss))
+    if(beat>=mod.exports.cycle+9.73&&beat<=mod.exports.cycle+10.24){
+     // Intersect each edge with the same transverse plane. The diamond
+     // section narrows from 32 mm to 18 mm per side along the blade.
+     const u=T.MathUtils.smoothstep(beat-mod.exports.cycle,9.73,10.24)
+     const plane=-2.69+.036*u
+     function edge(start,end,sign){
+      const f=(plane-start.z)/(end.z-start.z)
+      const r=.855*f
+      assert.ok(r>.65&&r<.72)
+      const at=start.clone().lerp(end,f)
+      at.x-=sign*(.032-.014*(r-.075)/.78)
+      return at
+     }
+     const gap=edge(bladeStart,blade,1).distanceTo(edge(world(hand),p,-1))
+     assert.ok(gap>.001&&gap<.0014)
+     bindSamples++
+    }
     if(testing){
      extension=Math.max(extension,root.position.z-p.z)
      const edge=new T.Line3(bladeStart,blade)
@@ -473,6 +490,8 @@ for(const [lo,hi] of travel.values())assert.ok(Math.abs(hi-lo-.205)<1e-6)
 assert.ok(movingFeet>100&&responseSpeed<6)
 assert.ok(closest>=.051&&closest<.053)
 assert.equal(strikes,8)
+assert.ok(bindSamples>=50)
+console.log('Crossed sword samples',bindSamples)
 console.log({feintGap,extension,bucklerRise})
 assert.ok(feintGap>.045&&extension>1.21&&bucklerRise>1.43)
 console.log('Salutes',salutes)

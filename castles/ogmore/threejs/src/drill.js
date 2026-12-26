@@ -21,6 +21,32 @@ export function practiceTime(time){
  return time-.43*cue(p,.55,3.32,3.76,6.52)+.22*cue(p,6.52,8.21,8.43,11.39)
 }
 
+// On alternate passes finish the salute by crossing the two blunted
+// edges. Both weapons follow one moving contact in world space. Slide
+// along the taper before breaking away and returning to guard.
+export function bindWeight(time){
+ return time%(2*cycle)>=cycle?cue(time%cycle,8.92,9.73,10.24,11.09):0
+}
+export function crossSwords(time,root,side,sign){
+ const w=bindWeight(time)
+ if(!w)return
+ const push=smoothstep(time%cycle,9.73,10.24)
+ const reach=.658+.057*push
+ const bevel=.032-.014*(reach-.075)/.78
+ const angle=1.02-.136*push
+ const x=7.47+.037*push
+ const target=V(x+sign*(bevel+.0006),surfaceHeight(7.47,2.69)+1.666-.112*push,-2.69+.036*push)
+ const yaw=new T.Quaternion().setFromAxisAngle(up,(sign<0?Math.PI:0)-root.rotation.y)
+ const rotation=yaw.multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),angle))
+ const blade=up.clone().applyQuaternion(rotation)
+ const grip=target.sub(root.position).applyAxisAngle(up,-root.rotation.y).addScaledVector(blade,-reach)
+ const offset=V(.011,.018,.055)
+ side.wrist.lerp(grip.sub(offset.clone().applyQuaternion(rotation)),w)
+ side.rotation.slerp(rotation,w)
+ side.hand.copy(side.wrist).add(offset.applyQuaternion(side.rotation))
+ side.tip.copy(side.hand).addScaledVector(blade.copy(up).applyQuaternion(side.rotation),.855)
+}
+
 // Reconstruct the waist trajectory independently of the render clock.
 // The finite difference spans two keys so the spring doesn't see a
 // velocity discontinuity at every sample, including the reset step.
@@ -118,6 +144,13 @@ export function exercise(time,root,hinge){
   side.rotation=new T.Quaternion().setFromUnitVectors(up,blade)
   side.hand=V(.011,.018,.055).applyQuaternion(side.rotation).add(side.wrist)
   side.tip=side.hand.clone().addScaledVector(blade,.855)
+  if(bindWeight(time)){
+   crossSwords(time,root,side,1)
+   const pole=side.elbow.clone().sub(shoulder).lerp(V(.39,-.36,-.3),bindWeight(time))
+   side.elbow=hinge(shoulder,side.wrist,Math.hypot(.071,.295,.025),Math.hypot(.06,.098,.233),pole)
+   upper.subVectors(side.elbow,shoulder).normalize()
+   forearm.subVectors(side.wrist,side.elbow).normalize()
+  }
  }
  // The take has no buckler. Guide the recorded off-hand higher and
  // outward to accommodate one, then solve the arm at its bind lengths.
