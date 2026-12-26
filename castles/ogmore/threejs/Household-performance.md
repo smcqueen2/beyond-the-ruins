@@ -164,3 +164,9 @@ twelve Household links, including delayed and failed model loads.
 1. All seven garrison roles now blink on separate schedules. Look for the
    carrier's gaze rising to the apple at six seconds, the walker's smile
    as he raises his hand and the sentries focusing during signals.
+
+2. The 8.5 second exercise now leads into a three second exchange of
+   salutes. The instructor lifts his sword first, the pupil answers and
+   both nod. The camera still takes 17 seconds so successive exchanges
+   are seen from different angles. Sample the entire 11.5 seconds in
+   the cloth, landing and contact checks.

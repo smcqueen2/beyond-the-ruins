@@ -89,7 +89,7 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
    run(0)
    const initial=position.array.slice()
    let max=0
-   for(let j=1;j<510;j+=5){
+   for(let j=1;j<690;j+=5){
     run(j/60)
     for(let i=0;i<position.count;i++){
      const d=Math.hypot(position.getX(i)-cutPattern.getX(i),position.getY(i)-cutPattern.getY(i),position.getZ(i)-cutPattern.getZ(i))
@@ -98,7 +98,7 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
     }
     assert.ok(normal.array.every(Number.isFinite))
    }
-   run(8.5)
+   run(11.5)
    assert.deepEqual(position.array,initial)
    assert.ok(max>.02&&max<.108)
    console.log(name,'panel excursion in metres',max)

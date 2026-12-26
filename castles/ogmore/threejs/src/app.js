@@ -11,7 +11,7 @@ import {detailedHousehold} from './watchman.js'
 import {yardDust} from './footfalls.js'
 import {contacts} from './contact.js'
 import {household} from './household.js'
-import {cycle} from './drill.js'
+import {recovery} from './drill.js'
 import {ramparts,walkerPath,progress as patrolProgress} from './patrols.js'
 import {tide} from './tide.js'
 import {flight} from './flight.js'
@@ -233,10 +233,10 @@ async function start(){
   const p=camera.position
   let panning=false
   // An optional arc through the ward, returning to the same framing
-  // after two exchanges. Drag, zoom and flight all release the camera.
+  // every 17 seconds, so the same cut appears from different angles. Drag, zoom and flight all release the camera.
   const room=1+.18*(1-T.MathUtils.smoothstep(camera.aspect,.4,.72))
   if(tracking==='exchange'){
-   const phase=Math.PI*sceneTime/cycle
+   const phase=Math.PI*sceneTime/recovery
    const angle=.505*Math.cos(phase),radius=room*(3.45-.23*Math.sin(phase)**2)
    const x=7.49-radius*Math.cos(angle),z=-2.67-radius*Math.sin(angle)
    const y=9.82+.18*Math.cos(phase)+.087*Math.sin(phase*2)

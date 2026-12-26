@@ -8,7 +8,9 @@ const V=(...args)=>new T.Vector3(...args)
 const up=V(0,1,0)
 const {lerp,smoothstep}=T.MathUtils
 const duration=(frames.length-1)/20
-export const cycle=duration+1.2
+export const recovery=duration+1.2
+// Leave time for the instructor's salute and the pupil's answer.
+export const cycle=recovery+3
 
 // Reconstruct the waist trajectory independently of the render clock.
 // The finite difference spans two keys so the spring doesn't see a
@@ -17,7 +19,7 @@ function waist(time){
  const p=((time%cycle)+cycle)%cycle
  const k=p*20,i=Math.min(frames.length-2,Math.floor(k))
  const a=p<duration?frames[i]:frames.at(-1),b=p<duration?frames[i+1]:frames[0]
- const u=p<duration?k-i:smoothstep(p,duration,cycle)
+ const u=p<duration?k-i:smoothstep(p,duration,recovery)
  return {yaw:.001*lerp(a[3],b[3],u),lift:.001*lerp(a[1],b[1],u)}
 }
 
@@ -29,20 +31,22 @@ export function practicePath(t){
 // Play through the take, then step back to the start, one foot at a time.
 export function exercise(time,root,hinge){
  const t=time%cycle,step=t*20
+ const salute=cue(t,8.97,9.92,10.36,11.43)
+ const acknowledge=cue(t,9.84,10.17,10.24,10.68)
  const i=Math.min(frames.length-2,Math.floor(step))
  const key=k=>step<=frames.length-1?lerp(frames[i][k],frames[i+1][k],step-i)*.001:
   lerp(frames.at(-1)[k],frames[0][k],smoothstep(t,duration,duration+1.2))*.001
  const yaw=key(3),twist=key(4)-yaw
  const local=v=>v.applyAxisAngle(up,-yaw)
  const spine=local(V(-key(7),1,key(6)).normalize())
- const lean=Math.atan2(spine.z,spine.y)*.54
+ const lean=Math.atan2(spine.z,spine.y)*.54+.074*acknowledge
  const roll=-Math.asin(spine.x)*.49+key(5)*.37
  // Direct the sight slit towards the end of the cut. Limit neck rotation
  // relative to the moving chest and let the eyes lead the recovery.
  const defend=cue(t,6.65,7.29,7.78,8.44)
  const kick=cue(t,7.51,7.613,7.633,7.82)
  const turn=twist+T.MathUtils.clamp(-yaw-twist-.19+.18*defend,-1.13,1.13)
- const nod=.03+.23*smoothstep(t,4.43,5.27)*(1-smoothstep(t,5.42,5.9))-.1*smoothstep(t,1,1.5)*(1-smoothstep(t,1.94,2.42))
+ const nod=.03+.185*acknowledge+.23*smoothstep(t,4.43,5.27)*(1-smoothstep(t,5.42,5.9))-.1*smoothstep(t,1,1.5)*(1-smoothstep(t,1.94,2.42))
  const x=7.55+key(0),n=3.65-key(2)
  root.position.set(x,surfaceHeight(x,n),-n)
  root.rotation.y=yaw
@@ -90,6 +94,17 @@ export function exercise(time,root,hinge){
    blade.setLength(Math.sqrt(1-.46**2))
    blade.y=-.46
   }
+  if(salute){
+   // Lift the point outside the buckler and fold the elbow. The
+   // recorded pole eases into the new bend without changing bone length.
+   const goal=V(.208,1.345,.349)
+   const pole=side.elbow.clone().sub(shoulder).lerp(V(.32,-.46,-.24),salute)
+   side.wrist.lerp(goal,salute)
+   side.elbow=hinge(shoulder,side.wrist,Math.hypot(.071,.295,.025),Math.hypot(.06,.098,.233),pole)
+   upper.subVectors(side.elbow,shoulder).normalize()
+   forearm.subVectors(side.wrist,side.elbow).normalize()
+   blade.lerp(V(.056,.996,.078),salute).normalize()
+  }
   side.rotation=new T.Quaternion().setFromUnitVectors(up,blade)
   side.hand=V(.011,.018,.055).applyQuaternion(side.rotation).add(side.wrist)
   side.tip=side.hand.clone().addScaledVector(blade,.855)
@@ -98,7 +113,7 @@ export function exercise(time,root,hinge){
  // outward to accommodate one, then solve the arm at its bind lengths.
  const [off,weapon]=sides
  const guard=V(-.34,1.408+lift,.431+lean*.35)
- off.hand.lerp(guard,.72)
+ off.hand.lerp(guard,.72).lerp(V(-.374,1.116,.33),salute)
  // Present the centre of the boss to the returning sword. The wrist
  // gives on impact, then comes back to guard before the seam.
  const block=local(V(-.418-key(0),1.389+.032*kick,.23-key(2)-.072*kick))

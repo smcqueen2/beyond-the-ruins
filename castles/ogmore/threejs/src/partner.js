@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {surfaceHeight} from './land.js'
-import {cycle} from './drill.js'
+import {cycle,recovery} from './drill.js'
 import {cue} from './gestures.js'
 
 export const partner={id:'partner',coat:0x88352a}
@@ -13,6 +13,8 @@ const {smoothstep}=T.MathUtils
 // wrist correction prevents the moving blunted tip entering the board.
 export function receive(time,root,hinge,point,target){
  const t=time%cycle
+ const salute=cue(t,8.52,9.23,9.78,10.75)
+ const bow=cue(t,9.12,9.47,9.56,10.03)
  const high=cue(t,.54,1.44,1.97,2.68)
  const middle=cue(t,2.82,3.43,4.11,4.66)
  const low=cue(t,4.72,5.52,6.52,7.39)
@@ -29,13 +31,13 @@ export function receive(time,root,hinge,point,target){
  const advance=cue(t,6.692,7.44,7.64,8.448)
  const counter=cue(t,7,7.51,7.51,8.009)
  const recoilBlade=cue(t,7.51,7.604,7.63,7.931)
- const x=7.42+.028*Math.sin(t*4*Math.PI/cycle)-.047*middle-.067*advance
+ const x=7.42+.028*Math.sin(Math.min(t,recovery)*4*Math.PI/recovery)-.047*middle-.067*advance
  const n=1.64+.052*brace-.093*settle+.27*advance
  const floor=surfaceHeight(x,n)
  root.position.set(x,floor,-n)
  root.rotation.y=Math.PI
  root.updateMatrix()
- const lean=.056+.113*brace-.166*settle+.172*counter
+ const lean=.056+.113*brace-.166*settle+.172*counter+.087*bow
  const twist=-.19+.16*brace+.12*recoil-.16*counter
  const roll=-.072*high+.093*low+.046*recoil
  let lift=-.023-.059*low-.04*settle-.063*advance
@@ -60,7 +62,7 @@ export function receive(time,root,hinge,point,target){
    const depth=1.609-.21*advance-.135*brace+.044*low-.01*recover+.097*recoil
    const face=Math.max(depth-3.65,point.z+.002)
    const hand=side.hand=V(-.193+.204*high+.243*middle+.226*low-.096*recover-.103*advance,
-    1.17+.336*high+.284*middle-.116*low+.264*recover+.052*recoil, -n-face-.082)
+    1.17-.165*salute+.336*high+.284*middle-.116*low+.264*recover+.052*recoil, -n-face-.082)
    side.normal=V(0,0,1)
    side.boss=hand.clone().addScaledVector(side.normal,.082)
    side.wrist=hand
@@ -71,8 +73,10 @@ export function receive(time,root,hinge,point,target){
    // Angle slightly inwards. Resolve the wrist from the boss target
    // using the same grip-to-tip offset as the trainee's blade.
    blade.lerp(V(-.155,.058+.12*recoilBlade,1).normalize(),counter).normalize()
+   blade.lerp(V(.045,.996,.08),salute).normalize()
    side.rotation=new T.Quaternion().setFromUnitVectors(up,blade)
    side.wrist=V(.37+.084*brace,1.009+lift+.169*ready-.073*recoil,.253+.059*ready)
+   side.wrist.lerp(V(.15,1.337,.361),salute)
    const offset=V(.011,.018,.055).applyQuaternion(side.rotation)
    const contact=V(x-target.x,target.y-floor,-n-target.z-.052)
    contact.addScaledVector(blade,-.855-.09*recoilBlade).sub(offset)
@@ -85,5 +89,5 @@ export function receive(time,root,hinge,point,target){
   side.upper=elbow.clone().sub(shoulder).normalize()
   side.forearm=side.wrist.clone().sub(elbow).normalize()
  }
- return {sides,lift,lean,twist,roll,turn:-.065+.17*brace,nod:-.084*high+.185*low+.094*settle}
+ return {sides,lift,lean,twist,roll,turn:-.065+.17*brace,nod:.208*bow-.084*high+.185*low+.094*settle}
 }

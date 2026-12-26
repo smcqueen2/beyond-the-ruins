@@ -318,7 +318,7 @@ const drillStance=new Map()
 let shieldCentre,prevShield,minGap=Infinity,shieldSpeed=0
 let groundGap=Infinity,clothRange=0
 let firstTip,prevTip,peakSpeed=0,lowest=Infinity,reach=0
-for(let i=0;i<=510;i++){
+for(let i=0;i<=mod.exports.cycle*60;i++){
  guardPose(i/60,0,(id,root)=>id!=='drill'?null:{
   drape(){},
   body(lift){lowest=Math.min(lowest,lift)},
@@ -358,7 +358,7 @@ for(const make of [mod.exports.greatHelm,mod.exports.trainingSword,mod.exports.k
  for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite))
  assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
 }
-for(let i=0;i<510;i++){
+for(let i=0;i<mod.exports.cycle*60;i++){
  const {practicePath,cycle}=mod.exports
  const t=i/60
  const a=drape(t,d=>practicePath(t-d),0)
@@ -372,13 +372,18 @@ assert.ok(minGap>.222&&shieldSpeed<6)
 assert.ok(prevTip.distanceTo(firstTip)<1e-5&&lowest<-.16&&reach>1&&peakSpeed<16)
 
 let touching=false,strikes=0,worst=0,d=10,blade,old,velocity=0
+const salutes={}
 const plants=new Map()
 let boss,lastTip,closest=Infinity,responseSpeed=0,movingFeet=0
-for(let i=0;i<=1020;i++){
+for(let i=0;i<=mod.exports.cycle*120;i++){
  guardPose(i/120,0,(id,root)=>!['partner','drill'].includes(id)?null:{
   drape(){},body(){},
   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,action){
    const world=p=>p.clone().applyMatrix4(root.matrix)
+   if(s>0&&i>=1020){
+    assert.ok(Math.abs(elbow.distanceTo(action.wrist)-Math.hypot(.06,.098,.233))<1e-6)
+    if(action.tip.y-hand.y>.849&&hand.y>1.3)salutes[id]??=i/120
+   }
    if(id==='drill'){
     if(s>0)blade=world(action.tip)
     else boss=world(action.boss)
@@ -424,6 +429,8 @@ for(let i=0;i<=1020;i++){
 assert.ok(movingFeet>100&&responseSpeed<6)
 assert.ok(closest>=.051&&closest<.053)
 assert.equal(strikes,4)
+console.log('Salutes',salutes)
+assert.ok(salutes.drill>salutes.partner+.35)
 assert.ok(worst<1e-6&&d>=.00199&&velocity<2.5)
 console.log('Four shield contacts, planted stance and reach passed')
 
