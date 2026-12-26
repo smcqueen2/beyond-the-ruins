@@ -4,13 +4,13 @@ import * as T from 'three'
 // Depth-based obscurance. Use the nearer slope to avoid outlining the silhouette.
 // Everything is lit in linear space. Apply the camera response only at the end.
 export function finish(renderer,scene,camera,sun){
- const focus={value:0}
+ const focus={value:0},helm={value:0}
  const grade={value:1},mist={value:1},shadow={value:null},beam={value:1}
  const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
  const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),size=new T.Vector2()
  const cheap=new URLSearchParams(location.search).get('lighting')!=='full'
  const material=(travel=false,lower=travel&&cheap)=>new T.ShaderMaterial({
-  uniforms:{focus,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
+  uniforms:{focus,helm,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 v;
@@ -18,7 +18,7 @@ export function finish(renderer,scene,camera,sun){
   uniform sampler2D image,depth${travel?',source':''};
   uniform vec2 res;
   uniform mat4 projectionInv,fromView,toSun;
-  uniform float grade,mist,beam,edgeFilter,focus;
+  uniform float grade,mist,beam,edgeFilter,focus,helm;
   uniform sampler2D shadow;
   #include <packing>
   float passage(vec3 p){
@@ -121,6 +121,13 @@ export function finish(renderer,scene,camera,sun){
    col+=vec3(.002,.004,.007)*(1.-smoothstep(.0,.2,col.g));
    col*=1.+.47*(1.-smoothstep(.008,.136,y));
    }
+   // The out-of-focus brow, cheek edges and the inside of the lower rim.
+   if(helm>.5){
+    vec2 a=abs(xy)*2.;
+    float rim=max(a.y+.19*a.x*a.x,a.x*.87+.28*a.y*a.y);
+    float shade=smoothstep(.71,1.03,rim);
+    col=mix(col,vec3(.006,.005,.004),.91*shade);
+   }
    gl_FragColor.rgb=col;
    #include <colorspace_fragment>
    gl_FragColor.rgb+=(seed-.5)*.013;
@@ -164,5 +171,5 @@ export function finish(renderer,scene,camera,sun){
    renderer.render(post,ortho)
   }finally{renderer.toneMappingExposure=exposure}
  }
- return Object.assign(draw,{focus,grade,mist,status:temporal.status})
+ return Object.assign(draw,{focus,helm,grade,mist,status:temporal.status})
 }

@@ -240,7 +240,7 @@ export function trainingSword(){
  const delta=new T.BufferAttribute(new Float32Array(3*p.count),3)
  for(let i=0;i<p.count;i++){
   const u=T.MathUtils.clamp((p.getY(i)-.115)/.74,0,1)
-  delta.setZ(i,.031*sin(Math.PI*u)**2)
+  delta.setZ(i,.016*sin(Math.PI*u)**2)
  }
  g.morphTargetsRelative=true
  g.morphAttributes.position=[delta]

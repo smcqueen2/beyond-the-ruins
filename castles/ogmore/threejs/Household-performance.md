@@ -236,3 +236,5 @@ twelve Household links, including delayed and failed model loads.
 Immersion 1. The practice pair wear illustrative open shin and forearm defences with raised medial ridges, turned edges, pins and leather ties. The shin is batched into the knee mesh. Two additional arm draws per detailed fighter follow the original bind frames. No changes to distant patrols or model downloads.
 
 Immersion 2. The measured offset of each of four cuts drives the shield rotation and the instructor’s gaze. The wrist takes the initial load while the board stays square until the point clears. A blade morph vibrates on cuts and on the buckler reply. The 120 Hz pose test checks the actual tilted plane and entry beats through both rounds.
+
+Immersion 3. Through the helm (view 77, #helm) reconstructs the pupil’s eye from the same pose before model selection. A soft rim, restrained roll and an aim biased to the instructor keep the two rounds legible. It opens paused and releases on orbit, zoom or flight. Both actors retain the light fallback.

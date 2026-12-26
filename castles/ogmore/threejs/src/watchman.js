@@ -576,7 +576,7 @@ export function detailedHousehold(scene,live,layer,refresh){
  return {
   get graze(){return pasture?.group.visible?pasture.pose:null},
   begin(camera,height,featured){
-   subject=(featured==='exchange'||featured==='lesson')?'drill':featured==='watchman'?'guard':featured==='flock'?'shepherd':featured
+   subject=(featured==='helm'||featured==='exchange'||featured==='lesson')?'drill':featured==='watchman'?'guard':featured==='flock'?'shepherd':featured
    enabled=allowed&&!closed&&layer.visible&&state.era==='castle'
    if(!enabled){
     for(const item of all)item.show(false)

@@ -11,6 +11,7 @@ import {detailedHousehold} from './watchman.js'
 import {yardDust} from './footfalls.js'
 import {contacts} from './contact.js'
 import {household} from './household.js'
+import {helmView} from './helm.js'
 import {recovery} from './drill.js'
 import {ramparts,walkerPath,progress as patrolProgress} from './patrols.js'
 import {tide} from './tide.js'
@@ -52,7 +53,8 @@ views.push(
  ['Sword practice',[4.47,.98,9.82],[7.49,2.67,9.74],48,'drill'],
  ['Shield practice',[4.23,2.58,9.78],[7.52,2.62,9.72],48,'partner'],
  ['Follow the exchange',[4.47,4.29,10],[7.49,2.67,9.74],48,'exchange'],
- ['Sword lesson up close',[5.69,3.34,10.01],[7.49,2.84,10.16],46,'lesson']
+ ['Sword lesson up close',[5.69,3.34,10.01],[7.49,2.84,10.16],46,'lesson'],
+ ['Through the helm',[7.55,3.51,10.31],[7.42,1.68,9.84],68,'helm']
 )
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
@@ -145,6 +147,7 @@ async function start(){
  window.addEventListener('pagehide',e=>{if(!e.persisted){shade.dispose();dust.dispose()}})
  let sceneTime=0,featured,portrait=false
  function actors(){
+  pass.helm.value=tracking==='helm'&&!session?.active?1:0
   pass.focus.value=portrait&&!session?.active&&activity.layer.visible&&document.body.dataset.era==='castle'?camera.position.distanceTo(control.target):0
   const detailed=people.begin(camera,renderer.domElement.height,featured)
   shade.start()
@@ -232,11 +235,14 @@ async function start(){
   if(session?.active){dirty=false;return}
   if(!force)drawnAt=stamp
   const p=camera.position
-  let panning=false
+  let panning=false,bank=0
   // An optional arc through the ward, returning to the same framing
   // every 17 seconds, so the same cut appears from different angles. Drag, zoom and flight all release the camera.
   const room=1+.18*(1-T.MathUtils.smoothstep(camera.aspect,.4,.72))
-  if(tracking==='exchange'){
+  if(tracking==='helm'){
+   bank=helmView(sceneTime,p,control.target)
+   panning=true
+  }else if(tracking==='exchange'){
    const phase=Math.PI*sceneTime/recovery
    const angle=.505*Math.cos(phase),radius=room*(3.45-.23*Math.sin(phase)**2)
    const x=7.49-radius*Math.cos(angle),z=-2.67-radius*Math.sin(angle)
@@ -264,6 +270,7 @@ async function start(){
   }
   p.y=Math.max(p.y,height(p.x,-p.z)+.75,water.position.y+.41)
   camera.lookAt(control.target)
+  if(bank)camera.rotateZ(bank)
   if(dirty){camera.updateMatrixWorld();tour.project(camera)}
   const optimise=!force&&!$('#native').checked&&$('#auto').checked&&(playing||movingView)
   if(optimise){actors();renderer.info.reset();live.draw(movingView||panning)}
@@ -342,7 +349,7 @@ async function start(){
   featured=current>=firstResident?views[current][4]:undefined
   portrait=!!featured&&featured!=='shepherd'&&featured!=='flock'
   const [title,p,t]=views[current]
-  tracking=featured==='exchange'?'exchange':featured==='walker'?walkerPath:ramparts.find(route=>route.bow&&route.id===views[current][4])
+  tracking=featured==='helm'||featured==='exchange'?featured:featured==='walker'?walkerPath:ramparts.find(route=>route.bow&&route.id===views[current][4])
   camera.position.copy(V(...p));control.target.copy(V(...t))
   control.target.y+=tour.framing?.aim??0
   control.update();resize()
