@@ -6,7 +6,7 @@ import {hinge} from './joints.js'
 
 // The two performers follow a repeatable score. Solve it once when a
 // close model loads. Every camera, shadow and replay uses the same folds.
-const fps=60,frames=cycle*fps,columns=13,count=2*columns
+const fps=60,frames=cycle*fps,columns=13,row=2*columns,count=2*row
 const cache={}
 const {sin,cos,PI}=Math
 const V=(...p)=>new T.Vector3(...p)
@@ -28,10 +28,10 @@ function build(){
     raised.delete(leg)
    }
   }
-  const legs=sides.map(({hip,knee})=>{
-   const f=T.MathUtils.clamp((hip.y-lift-.55)/(hip.y-knee.y),0,1)
+  const legs=[.55,.765].flatMap(y=>sides.map(({hip,knee})=>{
+   const f=T.MathUtils.clamp((hip.y-lift-y)/(hip.y-knee.y),0,1)
    return hip.clone().lerp(knee,f)
-  })
+  }))
   paths[id].push({yaw:root.rotation.y,x:root.position.x,z:root.position.z,legs})
  }
  for(let i=0;i<frames;i++){
@@ -45,11 +45,12 @@ function build(){
 }
 
 function solve(path){
- // Two independent open chains. Each point has a tether to its rest
- // position and springs to its neighbours, never across a slit.
+ // Two rows per side. Connect the thigh to the free edge with shear
+ // springs. Neither the weft nor the warp can pull across the slits.
  const rest=Array.from({length:count},(_,i)=>{
   const a=.18+(PI-.36)*(i%columns)/(columns-1)
-  return V((i<columns?-1:1)*.29*sin(a),0,.24*cos(a))
+  const scale=i<row?1:.9
+  return V((i%row<columns?-1:1)*.29*scale*sin(a),0,.24*scale*cos(a))
  })
  const points=rest.map(v=>v.clone()),velocity=rest.map(()=>V())
  const pull=V(),next=V(),swing=V()
@@ -63,14 +64,17 @@ function solve(path){
   swing.clampLength(0,6).applyAxisAngle(up,-b.yaw)
   for(let j=0;j<count;j++){
    const p=points[j],v=velocity[j],k=j%columns
-   pull.subVectors(rest[j],p).multiplyScalar(108).addScaledVector(v,-9)
+   const thigh=j>=row,other=thigh?j-row:j+row
+   pull.subVectors(rest[j],p).multiplyScalar(thigh?188:102).addScaledVector(v,thigh?-13:-9)
+   next.subVectors(points[other],rest[other]).add(rest[j]).sub(p)
+   pull.addScaledVector(next,59)
    for(let h=-1;h<=1;h+=2){
     if(k+h<0||k+h>=columns)continue
     next.subVectors(points[j+h],p)
     const len=next.length()
     pull.addScaledVector(next,270*(len-rest[j].distanceTo(rest[j+h]))/Math.max(len,.001))
    }
-   const turn=T.MathUtils.clamp(-.52*accel-2.5*spin,-24,24)
+   const turn=T.MathUtils.clamp(-.52*accel-2.5*spin,-24,24)*(thigh?.56:1)
    pull.x+=p.z*turn+.74*swing.x+p.x*spin*spin
    pull.z+=-p.x*turn+.74*swing.z+p.z*spin*spin
    v.addScaledVector(pull,1/fps)
@@ -79,20 +83,25 @@ function solve(path){
    const p=points[j],v=velocity[j]
    p.addScaledVector(v,1/fps)
    // Keep the lower edge outside the thigh and the underlying mail.
-   const leg=b.legs[j<columns?0:1]
+   const leg=b.legs[Math.floor(j/columns)],thigh=j>=row
+   const left=j%row<columns
+   const radius=thigh?.139:.128
    next.set(p.x-leg.x,0,p.z-leg.z)
-   if(next.lengthSq()<.128**2){
-    next.setLength(.128)
+   if(next.lengthSq()<radius**2){
+    next.setLength(radius)
     p.x=leg.x+next.x
     p.z=leg.z+next.z
    }
-   const envelope=Math.hypot(p.x/.274,p.z/.224)
+   const envelope=Math.hypot(p.x/.274,p.z/.224)/(thigh?.89:1)
    if(envelope<1)p.divideScalar(envelope)
-   if(j<columns)p.x=Math.min(-.015,p.x)
+   if(left)p.x=Math.min(-.015,p.x)
    else p.x=Math.max(.015,p.x)
    if(frame>=0){
-    next.subVectors(p,rest[j]).clampLength(0,.104)
-    next.y=next.lengthSq()*1.7
+    next.subVectors(p,rest[j]).clampLength(0,thigh?.059:.104)
+    // A fold shortens the hanging length. Feed the upper row's
+    // compression through to the lower edge, leaving the belt fixed.
+    const slack=thigh?0:Math.min(.008,points[j+row].distanceToSquared(rest[j+row])*1.2)
+    next.y=next.lengthSq()*(thigh?2.2:1.42)+slack
     next.toArray(data,3*(frame*count+j))
    }
   }
@@ -117,8 +126,10 @@ export function panelMotion(mesh,id){
   const a=Math.atan2(Math.abs(x)/.29,z/.24)
   const u=T.MathUtils.clamp((a-.18)/(PI-.36),0,1)*(columns-1)
   const j=Math.min(columns-2,Math.floor(u))
-  const fall=T.MathUtils.clamp((1.01-position.getY(i))/.47,0,1)**1.65
-  map.push([3*i,3*(j+(x>0?columns:0)),u-j,fall])
+  const y=position.getY(i)
+  const lower=T.MathUtils.smoothstep(.765-y,0,.215)
+  const upper=(1-lower)*T.MathUtils.smoothstep(1.01-y,0,.245)
+  map.push([3*i,3*(j+(x>0?columns:0)),u-j,lower,upper])
  }
  if(!map.length)throw Error('Missing surcoat panels')
  position.setUsage(T.DynamicDrawUsage)
@@ -140,8 +151,11 @@ export function panelMotion(mesh,id){
   const frame=time%cycle*fps,i=Math.floor(frame)%frames,j=(i+1)%frames
   for(let k=0;k<offsets.length;k++)
    offsets[k]=mix(data[i*offsets.length+k],data[j*offsets.length+k],frame-Math.floor(frame))
-  for(const [n,a,w,f] of map)for(let k=0;k<3;k++)
-   position.array[n+k]=rest[n+k]+f*mix(offsets[a+k],offsets[a+3+k],w)
+  for(const [n,a,w,lower,upper] of map)for(let k=0;k<3;k++){
+   const lo=a+k,hi=lo+row*3
+   position.array[n+k]=rest[n+k]+lower*mix(offsets[lo],offsets[lo+3],w)
+    +upper*mix(offsets[hi],offsets[hi+3],w)
+  }
   for(const v of moving)normal.setXYZ(v,0,0,0)
   for(let n=0;n<triangles.length;n+=3){
    a.fromBufferAttribute(position,triangles[n])

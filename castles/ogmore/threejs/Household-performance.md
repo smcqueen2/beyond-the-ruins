@@ -175,3 +175,8 @@ twelve Household links, including delayed and failed model loads.
    eyes and runs his free hand along it during the first halt. The check
    is clearest at 2.4 seconds on #bowman and 5 seconds on #archer. Both
    levels of detail use the same bow orientation and hand targets.
+
+4. The two practice surcoats now have separate spring rows at thigh
+   and hem heights, each fitted to the leg at that height. A shear
+   spring couples the rows, leaving the slits free and the belt fixed.
+   The cached samples still support seeking, late loads and replay.
