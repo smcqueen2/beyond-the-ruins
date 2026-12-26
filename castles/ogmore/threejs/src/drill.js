@@ -179,13 +179,29 @@ export function exercise(time,root,hinge){
  const recorded=key(3),height=key(1)
  const second=time>=cycle
  const {set,reach,yaw,lift:rise,dx,dz,reply,dip,slip,drive}=stance(t,recorded,height,second)
+ // The rib cage turns through a strike before the wrist has finished
+ // travelling. Let the blade continue on its recorded line as the
+ // sword shoulder follows. On the counter, give behind the buckler.
+ let press=0,release=0,sideBend=0
+ for(const [mark,sweep,level] of cuts){
+  const age=t-mark
+  const impulse=cue(age,-.335,-.014,.052,.372)
+  press+=impulse
+  sideBend+=impulse*Math.sign(sweep)*(level<0?1:-1)
+  release+=cue(age,.04,.292,.338,.613)
+ }
+ const catchBlow=cue(t,7.002,7.447,7.511,7.761)
+ const yieldBack=cue(t,7.523,7.791,7.87,8.434)
  const wind=cue(t,.32,.911,1.224,1.497)+cue(t,2.143,2.86,3.262,3.538)+cue(t,4.222,4.898,5.397,5.725)
  const chest=key(4)-recorded,twist=chest-.31*reach-.21*reply-.13*dip+.14*slip+.17*drive
+  -.068*press+.083*release+.041*catchBlow-.14*yieldBack
  const local=v=>v.applyAxisAngle(up,-yaw)
  const spine=V(-key(7),1,key(6)).normalize().applyAxisAngle(up,-recorded)
  const pitchBody=Math.atan2(spine.z,spine.y)*.54+.074*acknowledge
  const lean=pitchBody+.151*reach+.063*reply+.093*dip-.052*drive+.12*slip
- const roll=-Math.asin(spine.x)*.49+key(5)*.37-.104*slip+.057*reply-.05*dip
+  +.132*press-.038*release+.065*catchBlow-.107*yieldBack
+ const bank=-Math.asin(spine.x)*.49+key(5)*.37-.104*slip+.057*reply-.05*dip
+ const roll=bank+.087*sideBend+.093*yieldBack
  // Direct the sight slit towards the end of the cut. Limit neck rotation
  // relative to the moving chest and let the eyes lead the recovery.
  const cover=time>=cycle?cue(t,2.29,2.68,2.86,3.32):0
@@ -272,7 +288,7 @@ export function exercise(time,root,hinge){
    // recovery bring it around the body and clear the bent lead knee.
    const sweep=recorded-yaw
    if(reach){
-    const target=V(.177,.357,0).applyEuler(new T.Euler(pitchBody,chest,roll,'ZXY'))
+    const target=V(.177,.357,0).applyEuler(new T.Euler(pitchBody,chest,bank,'ZXY'))
     target.y+=1.04+height
     target.addScaledVector(upper,Math.hypot(.071,.295,.025)).addScaledVector(forearm,Math.hypot(.06,.098,.233))
     target.applyAxisAngle(up,sweep).add(local(V(x0-x,surfaceHeight(x0,n0)-root.position.y,n-n0)))

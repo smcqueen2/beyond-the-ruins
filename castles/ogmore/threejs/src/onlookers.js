@@ -10,7 +10,7 @@ const leg=practiceDuration/2
 export const observers=[
  {id:'usher',portrait:'guard',frame:{x:3.42,y:-2.52},end:{x:9.83,y:-.72},
   seconds:7.24,rest:leg-7.24,offset:0,outward:1,scale:1.028,coat:0xac7836},
- {id:'yeoman',portrait:'archer',bow:true,frame:{x:12.04,y:6.17},end:{x:10.59,y:2.74},
+ {id:'yeoman',portrait:'archer',bow:true,frame:{x:12.04,y:6.17},end:{x:11.02,y:2.74},
   seconds:5.29,rest:leg-5.29,offset:practiceDuration-2.04,outward:-1,scale:.937,coat:0x386852}
 ]
 

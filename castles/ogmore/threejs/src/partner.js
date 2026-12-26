@@ -173,9 +173,14 @@ export function receive(time,root,hinge,point,target){
  root.position.set(x,floor,-n)
  root.rotation.y=Math.PI
  root.updateMatrix()
+ // Crouch behind the incoming line. The heater takes the force first,
+ // then the sword shoulder swings round and the head follows the board.
+ const load=cue(t,.874,1.371,1.52,1.892)+cue(t,3.031,3.5,3.574,3.89)
+  +cue(t,5.241,5.665,5.782,6.054)+cue(t,6.017,6.248,6.32,6.591)
  const lean=pitchBody+.073*feint+.062*bind-.054*hanging
- const twist=coil-.19*feint-.083*bind+.187*hanging
- const roll=bank-.063*feint-.112*hanging
+  +.096*load-.092*settle
+ const twist=coil-.19*feint-.083*bind+.187*hanging+.12*load+.132*settle
+ const roll=bank-.063*feint-.112*hanging-.069*load+.067*settle
  let lift=rise-.011*feint-.019*bind-.057*hanging
  const softness=.003+.037*cue(t,0,.36,11.117,cycle)
  const sides=[]
@@ -263,5 +268,5 @@ export function receive(time,root,hinge,point,target){
   side.upper=elbow.clone().sub(shoulder).normalize()
   side.forearm=side.wrist.clone().sub(elbow).normalize()
  }
- return {sides,lift,lean,twist,roll,turn:-.065+.176*brace+.34*kickX+.26*(twist+.19),nod:.27*kickY+.18*bow-.084*high+.185*low+.094*settle+.16*roll}
+ return {sides,lift,lean,twist,roll,turn:-.065+.176*brace+.34*kickX+.26*(twist+.19),nod:.27*kickY+.18*bow-.084*high+.185*low+.146*settle-.076*load+.16*roll}
 }

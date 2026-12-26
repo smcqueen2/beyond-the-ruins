@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
- export {exercise,practiceTime,practiceDuration,cycle} from './src/drill.js'
+ export {exercise,practiceTime,practiceDuration,cycle,cuts} from './src/drill.js'
  export {receive} from './src/partner.js'
  export {hinge} from './src/joints.js'
  export {surfaceHeight} from './src/land.js'
@@ -56,6 +56,13 @@ for(let i=0;i<=practiceDuration*240+2;i++){
  track('buckler',pupil,shield.boss)
  track('point',pupil,blade.tip)
  if(beat>=2*cycle)continue
+ // The instructor leans into each block before yielding at the waist.
+ // Check relative to the hit, so this holds through the tempo change.
+ for(const [hit] of mod.exports.cuts){
+  const age=t-hit
+  if(Math.abs(age)<.012)assert.ok(pose.lean>.24&&answer.lean>.21,'Missing brace')
+  if(Math.abs(age-.26)<.012)assert.ok(answer.lean<.073,'Missing recoil')
+ }
  // The pupil ducks the second feint with a change of line and a
  // higher guard. Merely playing the original stroke faster fails.
  if(Math.abs(t-2.92)<.015){
