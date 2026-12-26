@@ -267,7 +267,8 @@ for(let i=0;i<1524;i++){
    // Consecutive grounded frames must retain the same world position
    // during the start, cruise and braking portions of the walk.
    const fixed=standing.get(key)
-   if(Math.abs(foot.y-surfaceHeight(foot.x,-foot.z)-.083*root.scale.y)<1e-7){
+   const atRest=Math.abs(foot.y-surfaceHeight(foot.x,-foot.z)-(id==='walker'?.082:.083)*root.scale.y)<1e-7
+   if(atRest){
     if(fixed){
      assert.ok(fixed.distanceTo(foot)<.0001,'Stance drift at '+id+' '+t)
      contacts++
@@ -276,7 +277,7 @@ for(let i=0;i<1524;i++){
    }else standing.delete(key)
    roll=Math.max(roll,Math.abs(pitch))
    shift=Math.max(shift,Math.abs(hip.x-.097*s))
-   if(Math.abs(pivot)>1e-6&&Math.abs(foot.y-surfaceHeight(foot.x,-foot.z)-.083*root.scale.y)<1e-7){
+   if(Math.abs(pivot)>1e-6&&atRest){
     if(prev){
      assert.ok(prev.distanceTo(foot)<1e-6,'Sliding foot during turn')
      holds++

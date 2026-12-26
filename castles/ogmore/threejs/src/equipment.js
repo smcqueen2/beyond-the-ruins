@@ -352,6 +352,20 @@ export function kneeCop(){
  })
  strip(24,3,0xb88a4e,3,(a,v)=>[.088*sin(a),.095*cos(a),.028+.008*v])
  splint(strip,true)
+ // Leather turn-down and a criss-cross thong beneath the greave.
+ // Batched with the plate so the closure always follows the shin.
+ strip(28,5,0x65412c,2,(a,v)=>{
+  const r=.062+.0035*Math.sin(3*v*Math.PI)
+  return [r*sin(a),-.285+.083*v,(r+.001)*cos(a),.93+.08*sin(5*a)]
+ })
+ for(const sign of [-1,1]){
+  strip(32,2,0xa77c4d,2,(a,v)=>{
+   const r=.066+.001*sin(Math.PI*v)
+   return [r*sin(a),-.263+.008*v+.016*sign*sin(a),r*cos(a)]
+  })
+  strip(8,7,0x8d603b,2,(a,v)=>[
+   sign*(.022*v+.003*cos(a)),-.259-.036*v,.065+.004*sin(a)-.011*v*v])
+ }
  return mesh('KneeCop')
 }
 

@@ -33,6 +33,13 @@ for(const [id,seconds] of [['walker',25.4],['shepherd',25],['carrier',14]]){
   pose(t,0,false,(key,actor)=>{
    if(id!==key)return
    world.copy(actor.matrix)
+   // At 0.9 s the old path passed straight through the landscape
+   // camera. Protect the close and wider shots on both passes.
+   if(id==='walker'){
+    const {x,z}=actor.position
+    for(const [east,north] of [[4.23,2.58],[3.7694,2.5744],[3.6378,2.5728]])
+     assert.ok(Math.hypot(x-east,z+north)>.83,'Walker entered the practice camera')
+   }
    return proxy
   })
   scene.updateMatrixWorld(true)

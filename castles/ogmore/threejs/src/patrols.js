@@ -9,8 +9,9 @@ export function distanceFraction(phase,seconds){
  return phase<seconds/2?f:1-f
 }
 
-// Close cameras and feet must agree at both turns.
-export const walkerPath={frame:{x:3.8,y:2.2},end:{x:4.48,y:9.81},seconds:9.8,rest:2.9,offset:0}
+// Pass behind the lesson and the widest part of the moving shot.
+// Keep the length, heading and step times of the original walk.
+export const walkerPath={frame:{x:2.62,y:2.2},end:{x:3.30,y:9.81},seconds:9.8,rest:2.9,offset:0}
 export function progress(time,seconds,rest){
  const leg=seconds+rest,u=time%(2*leg)
  const f=distanceFraction(u%leg,seconds)

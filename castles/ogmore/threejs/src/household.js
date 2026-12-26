@@ -250,7 +250,9 @@ export function household(scene,posts=ramparts){
    }
    const point=ankle.clone().applyMatrix4(root.matrix)
    const ground=deck?0:(surfaceHeight(point.x,-point.z)-root.position.y)/scale
-   ankle.y=.083+swing+ground
+   // The walker's ankle sits 80 mm above the sole. Keep 2 mm of
+   // clearance for the change of grade beside the keep steps.
+   ankle.y=(id==='walker'?.082:.083)+swing+ground
    const slope=watching?seatBoot(ankle,pivot,pitch):null
    // Lower the pelvis on uneven ground before solving either leg.
    const hip=hipAxis.clone().multiplyScalar(s).add(v(sway,.84,0))
@@ -437,7 +439,7 @@ export function household(scene,posts=ramparts){
    const {s,hip,knee,ankle,shoulder,elbow,hand,pivot,tip,pitch=0}=side
    if(rig){
     stamp?.(root,ankle,pivot)
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,0,lift,pitch,side)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,0,lift,pitch,side,sole(ankle,pivot))
     continue
    }
    limb(0x594638,hip,knee,.158)
