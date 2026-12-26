@@ -170,3 +170,8 @@ twelve Household links, including delayed and failed model loads.
    both nod. The camera still takes 17 seconds so successive exchanges
    are seen from different angles. Sample the entire 11.5 seconds in
    the cloth, landing and contact checks.
+
+3. Each archer turns the bow in his grip, follows the string with his
+   eyes and runs his free hand along it during the first halt. The check
+   is clearest at 2.4 seconds on #bowman and 5 seconds on #archer. Both
+   levels of detail use the same bow orientation and hand targets.

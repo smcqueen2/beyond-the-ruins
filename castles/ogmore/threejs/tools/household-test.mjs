@@ -275,7 +275,8 @@ console.log('Both walking routes, terrain and arm and leg lengths passed')
 
 const watchScene=new T.Scene(),guardPose=household(watchScene)
 const tracks=new Map(mod.exports.ramparts.map(route=>[route.id,route]))
-const distances=new Map()
+const distances=new Map(),checks=new Set(),previousCheck={}
+let stringHand
 for(let i=0;i<2100;i++){
  const time=i/60
  guardPose(time,0,(id,root)=>{
@@ -295,8 +296,23 @@ for(let i=0;i<2100;i++){
     const boot=ankle.clone().applyMatrix4(root.matrix)
     assert.ok(boot.y>=floor+.082*scale)
     assert.ok(Math.abs(-(boot.x-a.x)*a.s-(boot.z+a.y)*a.c)<.17)
+    if(route.bow&&s<0){
+     stringHand=hand.clone()
+     assert.ok(Math.abs(elbow.distanceTo(shoulder)-Math.hypot(.071,.295,.025))<1e-6)
+     assert.ok(Math.abs(elbow.distanceTo(hand)-Math.hypot(.018,.316,.098))<1e-6)
+     if(previousCheck[id])assert.ok(previousCheck[id].distanceTo(elbow)<.105,'elbow jumped '+id+' '+time)
+     previousCheck[id]=elbow.clone()
+    }
     if(s>0){
-     assert.ok(hand.x===.319&&hand.z===.313)
+     if(!route.bow)assert.ok(hand.x===.319&&hand.z===.313)
+     else{
+      const age=(time+route.offset)%(2*(route.seconds+route.rest))-route.seconds
+      if(age>.97&&age<route.rest*.55-.92){
+       const p=stringHand.sub(hand).applyQuaternion(action.rotation.clone().invert())
+       assert.ok(Math.hypot(p.x-.11,p.z+.144)<1e-6&&p.y>.08&&p.y<.23)
+       checks.add(id)
+      }
+     }
      assert.ok(Math.abs(elbow.distanceTo(shoulder)-Math.hypot(.071,.295,.025))<1e-6)
      assert.ok(Math.abs(elbow.distanceTo(action.wrist)-Math.hypot(.06,.098,.233))<1e-6)
      const grip=new T.Vector3(.011,.018,.055).applyQuaternion(action.rotation).add(action.wrist)
@@ -308,6 +324,7 @@ for(let i=0;i<2100;i++){
  for(const mesh of watchScene.children)assert.ok(mesh.count<=mesh.instanceMatrix.count)
 }
 guardPose(0)
+assert.equal(checks.size,2)
 assert.equal(distances.size,4)
 assert.ok([...distances.values()].every(d=>d>2))
 assert.deepEqual(watchScene.children.map(o=>o.count),[223,62])

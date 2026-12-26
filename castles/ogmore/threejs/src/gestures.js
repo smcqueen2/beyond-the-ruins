@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {hinge} from './joints.js'
 
 const ease=T.MathUtils.smoothstep
 export const cue=(t,a,b,c,d)=>ease(t,a,b)*(1-ease(t,c,d))
@@ -42,5 +43,20 @@ export function armPose(){
   sleeveShift.copy(joint).applyQuaternion(lower).negate().add(elbow)
   hand.copy(fingers).applyQuaternion(lower).add(sleeveShift)
  }
- return {upper,lower,armShift,sleeveShift,elbow,hand,base,solve}
+ // Rotate the existing sleeve onto a two-link solution, preserving its
+ // twist as the hand leaves the walking arc to check the bowstring.
+ function touch(target,weight){
+  const goal=hand.clone().lerp(target,weight)
+  goal.z+=.17*Math.sin(weight*Math.PI)
+  const pole=elbow.clone().sub(base).lerp(new T.Vector3(-.51,-1,-.46),weight)
+  const jointAt=hinge(base,goal,shoulder.distanceTo(joint),joint.distanceTo(fingers),pole)
+  const align=(bone,from,to)=>bone.premultiply(bend.setFromUnitVectors(from.normalize(),to.normalize()))
+  align(upper,elbow.clone().sub(base),jointAt.clone().sub(base))
+  align(lower,hand.clone().sub(elbow),goal.clone().sub(jointAt))
+  armShift.copy(shoulder).applyQuaternion(upper).negate().add(base)
+  sleeveShift.copy(joint).applyQuaternion(lower).negate().add(jointAt)
+  elbow.copy(jointAt)
+  hand.copy(goal)
+ }
+ return {upper,lower,armShift,sleeveShift,elbow,hand,base,solve,touch}
 }

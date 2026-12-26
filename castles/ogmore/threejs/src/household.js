@@ -99,8 +99,15 @@ export function household(scene,posts=ramparts){
   const length=Math.hypot(dx,dn),leg=seconds+rest
   const u=t%(2*leg),back=u>=leg,phase=u%leg
   const f=distanceFraction(phase,seconds),travel=length*f
-  const greeting=id==='guard'&&!back
-  const pivotTime=T.MathUtils.clamp((phase-seconds-(greeting?1.75:.24))/(greeting?2.32:.75*rest),0,1)
+  // Finish the string check while still facing along the planks.
+  const inspectTime=rest*.55
+  function pivot(p,returning){
+   const wave=id==='guard'&&!returning,check=route?.bow&&!returning
+   const duration=wave?2.32:check?rest*.42:.75*rest
+   const delay=wave?1.75:check?inspectTime:.24
+   return {duration,q:T.MathUtils.clamp((p-seconds-delay)/duration,0,1)}
+  }
+  const pivotTime=pivot(phase,back).q
   const direction=route?.outward?route.outward*(back?-1:1):1
   const rotation=direction*Math.PI*smooth(pivotTime)
   const yaw=Math.atan2(dx,-dn)+Math.PI*(+back)+rotation
@@ -182,14 +189,25 @@ export function household(scene,posts=ramparts){
   const clock=t-(route?.offset||0)
   const raise=armed?signal(id,clock):0
   const tilt=armed?weight*(.111+.046*Math.sin(rhythm+.7))+.055*lead+.067*raise:0
+  // At the first rest on the wall, bring the stave across the chest
+  // and feel along the string. The return stop stays free for signals.
+  const stop=phase-seconds
+  const inspect=route?.bow&&!back?cue(stop,.04,.78,inspectTime-.72,inspectTime):0
+  const check=inspect?cue(stop,.24,.96,inspectTime-.91,inspectTime-.14):0
+  const bowGrip=route?.bow?v(.319-.212*inspect,1.218+carry-.038*inspect,.313+.119*inspect):null
+  const bowAngle=route?.bow?new T.Quaternion().setFromEuler(new T.Euler(tilt+.12*inspect,.81*inspect,.14*inspect,'YXZ')):null
   if(armed){
    turn=glance(t,angle)*(1-raise)+direction*.43*lead-.22*raise
    nod=.045*Math.sin(t*1.34)-.08*angle+.09*raise*Math.sin(clock*5)
+   if(inspect){
+    turn=T.MathUtils.lerp(turn,.04,inspect)
+    nod=T.MathUtils.lerp(nod,.46+.065*Math.sin(stop*3),inspect)
+   }
    const height=d=>1.218+carry+d*Math.cos(tilt)
    const depth=d=>.313+d*Math.sin(tilt)
    if(route.bow){
     if(!rig){
-     const tip=h=>v(.319+.11*h*h,height(.84*h)+.144*h*h*Math.sin(tilt),depth(.84*h)-.144*h*h*Math.cos(tilt))
+     const tip=h=>v(.11*h*h,.84*h,-.144*h*h).applyQuaternion(bowAngle).add(bowGrip)
      for(let i=-4;i<4;i++)limb(0x945c2e,tip(i/4),tip((i+1)/4),.038)
      limb(0xdbc99d,tip(-1),tip(1),.009)
      limb(leather,v(.223,.61+lift,-.19),v(.234,1.08+lift,-.27),.145)
@@ -204,9 +222,7 @@ export function household(scene,posts=ramparts){
   // turn and stop. No wind or pivot lag depends on the last frame drawn.
   rig?.drape?.(clock,delay=>{
    const u=(t+2*leg-delay)%(2*leg),returning=u>=leg,p=u%leg
-   const wave=id==='guard'&&!returning
-   const duration=wave?2.32:.75*rest
-   const q=T.MathUtils.clamp((p-seconds-(wave?1.75:.24))/duration,0,1)
+   const {duration,q}=pivot(p,returning)
    const dir=route?.outward?route.outward*(returning?-1:1):1
    const angle=Math.atan2(dx,-dn)+Math.PI*(+returning+dir*smooth(q))
    const f=distanceFraction(p,seconds),cycle=f*steps
@@ -230,7 +246,8 @@ export function household(scene,posts=ramparts){
     // Lock the curled hand to the tilted grip. Solve backwards from
     // the wrist so shoulder roll never pulls the elbow off the sleeve.
     hand.set(.319,1.218+carry,.313)
-    const rotation=new T.Quaternion().setFromAxisAngle(v(1,0,0),tilt)
+    if(bowGrip)hand.copy(bowGrip)
+    const rotation=bowAngle||new T.Quaternion().setFromAxisAngle(v(1,0,0),tilt)
     const wrist=v(-.011,-.018,-.055).applyQuaternion(rotation).add(hand)
     const elbow=hinge(shoulder,wrist,Math.hypot(.071,.295,.025),
      Math.hypot(.06,.098,.233),v(.24,-1,-.49))
@@ -239,6 +256,10 @@ export function household(scene,posts=ramparts){
    }
    if(armed&&s<0){
     waving.solve(arc,lift-.177*roll,sway,raise,clock,weight*.18+.45*gait('bend'),twist)
+    if(check){
+     const along=.16+.068*Math.cos(3*stop)
+     waving.touch(v(.11,along,-.144).applyQuaternion(bowAngle).add(bowGrip),check)
+    }
     shoulder.copy(waving.base)
     hand.copy(waving.hand)
    }
