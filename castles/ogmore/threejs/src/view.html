@@ -217,7 +217,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 #points button:hover:before,#points button:focus-visible:before{color:#12261e;background:#ffe1ad}
 .clean #points,.studio #points,body:not([data-mode=tour]) #points{display:none}
 #story a{font:inherit;display:inline;margin:0}
-#history>a{line-height:2;max-width:100%}
+#history>a,#extraSources a{line-height:2;max-width:100%}
 #readListen{margin-bottom:15px;border:1px solid var(--rule);padding:0 16px;color:var(--gold)}
 #listen,[data-tide]{color:var(--gold);padding:0 8px}
 #endTour a{color:var(--gold)}
@@ -320,6 +320,11 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
 #chapter.more{mask-image:linear-gradient(black calc(100% - 22px),transparent)}
 #chapter p{font:inherit;text-wrap:pretty;margin:0 0 .82em}
 #chapter #intro{font-weight:500;color:#fff2d8}
+/* Keep the full opening invitation above the fade in the compact reading pane. */
+[data-stop=ruins] .narrative:has(#expand[aria-expanded=false]) #chapter{max-height:max(clamp(110px,19dvh,220px),var(--invitation,0px))}
+@media(max-width:380px),(max-height:510px){
+ [data-stop=ruins] .narrative:has(#expand[aria-expanded=false]) #chapter{line-height:1.4}
+}
 #book{line-height:2.5}
 .narrative:has(#expand[aria-expanded=true]) #chapter{max-height:none;font-size:1.125rem;line-height:1.65}
 .extras{border-top:1px solid var(--rule);margin-top:6px;padding-top:4px;gap:4px 10px}
@@ -509,7 +514,7 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
    <h3>Reading the ruins</h3><p id="evidence"></p>
    <a id="source" target="_blank" rel="noopener noreferrer"></a>
    <a id="guideSource" target="_blank" rel="noopener noreferrer">1974 guide, p. 4 ↗</a>
-   <a id="extraSource" target="_blank" rel="noopener noreferrer"></a>
+   <span id="extraSources"></span>
    <a id="sourcePlan" target="_blank" rel="noopener noreferrer">Castle plan ↗</a>
    <h3 class="spokenTitle">Audio transcript</h3>
    <button id="readListen" aria-pressed="false"><span>Listen</span></button>

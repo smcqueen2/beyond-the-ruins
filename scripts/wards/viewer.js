@@ -42,7 +42,7 @@ async function main(){
   let site=archive?.site
   if(!site){
     try{
-      const response=await fetch(base+id+'.json?entrance=1')
+      const response=await fetch(base+id+'.json?entrance=2')
       if(!response.ok)throw Error('Scene unavailable ('+response.status+')')
       site=await response.json()
     }catch(error){return journey.fail(error,'assets')}

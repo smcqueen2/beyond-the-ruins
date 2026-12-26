@@ -48,6 +48,9 @@ export function createTour(select,era,walk){
  }
  chapter.addEventListener('scroll',updateFade,{passive:true})
  new ResizeObserver(updateFade).observe(chapter)
+ new ResizeObserver(([entry])=>{
+  chapter.style.setProperty('--invitation',Math.ceil(entry.contentRect.height)+22+'px')
+ }).observe($('intro'))
  function enlarge(on){
   expand.setAttribute('aria-expanded',String(on))
   expand.querySelector('span').textContent=on?'Show castle':'Expand'
@@ -126,11 +129,14 @@ export function createTour(select,era,walk){
    $('guideSource').href=guide
    $('guideSource').textContent='1974 guide, p. '+guide.split('#page=')[1]+' ↗'
   }
-  $('extraSource').hidden=!reading
-  if(reading){
-   $('extraSource').textContent=reading[0]+' ↗'
-   $('extraSource').href=reading[1]
-  }
+  $('extraSources').replaceChildren(...(reading??[]).map(([name,url])=>{
+   const a=document.createElement('a')
+   a.textContent=name+' ↗'
+   a.href=url
+   a.target='_blank'
+   a.rel='noopener noreferrer'
+   return a
+  }))
   voice.highlight()
   $('sourcePlan').hidden=!planUrl
   if(planUrl)$('sourcePlan').href=planUrl

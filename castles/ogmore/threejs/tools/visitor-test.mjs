@@ -31,7 +31,7 @@ await launch(async({page:p,get})=>{
  await p.evaluate(()=>previousLine.onend())
  await click('#listen')
  await p.evaluate(()=>lastLine.onend())
- assert.deepEqual(await p.evaluate(()=>spoken.map(text=>text.split('.')[0])),['Welcome to Ogmore','cancel','That gateway is only twelve feet deep','cancel','Look up at the keep','cancel'])
+ assert.deepEqual(await p.evaluate(()=>spoken.map(text=>text.split('.')[0])),['Welcome to Ogmore, once home to Norman lords','cancel','That gateway is only twelve feet deep','cancel','Look up at the keep','cancel'])
  await click('#earlier')
  await shot('entry')
  assert.equal(await $('#points button:visible').count(),4)

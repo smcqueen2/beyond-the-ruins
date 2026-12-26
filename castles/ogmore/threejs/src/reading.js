@@ -5,11 +5,12 @@ export const chapters={
   alt:'Across a dry ditch, a broken stone tower stands to the left of an open arch.',
   caption:'The approach today, with the surviving west wall of the keep on the left.',
   text:[
-   'Why build a castle down here when you could have had the hill behind you?',
-   'Look across the ditch. Even with its top broken away, the tall wall of the keep still stands about 12 metres high. Whoever stood watch up there had a particular stretch of ground in mind. We’ll see it from the riverbank at the end of our walk.',
+   'Here stands what remains of Ogmore Castle, once home to Norman lords. Step beyond the ruins and cross the drawbridge into 1280, over a century before rebellion swept through the village.',
+   'Look across the ditch. Even with its top broken away, the west wall of the keep still stands about 12 metres high. But why build a castle down here when you could have had the hill behind you?',
+   'We’ll find the answer on the riverbank. That’s also where we’ll discover what happened to the village during Owain Glyndŵr’s uprising.',
    'For now, find the arch beside the tower. The stone supports for a drawbridge survive on the approach. They give us a starting point for putting the missing timber back.',
    'In 2012, someone dug a hole near this very entrance for an audio guide post. Out came pieces of pottery and clay pipes. Even the work of telling Ogmore’s story can turn up something new.',
-   'Let’s cross the bridge as it might have looked around 1280. Over eight stops, we’ll see where the stones give us answers and where two people can look at the same doorway and disagree.'
+   'Over eight stops, we’ll see where the stones give us answers and where two people can look at the same doorway and disagree.'
   ]
  },
  entrance:{

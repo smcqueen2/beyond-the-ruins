@@ -10,7 +10,7 @@
 
 **`audio/ruins.mp3`** · 3 paragraphs
 
-Welcome to Ogmore. Look across the ditch at the tall, broken wall. Even now, it stands about twelve metres high. Imagine how far you could see from the top.
+Welcome to Ogmore, once home to Norman lords. Step beyond the ruins and cross the drawbridge into twelve eighty, over a century before rebellion swept through the village.
 
 There’s a puzzle here. If you wanted a good view, why build your castle down here, with a hill rising behind you? We’ll find the answer by the river crossing.
 

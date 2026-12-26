@@ -31,7 +31,7 @@ const sources=stop=>{
  for(const part of stop.story.flat())if(part.href)link(part.href,part.text[0].toUpperCase()+part.text.slice(1))
  link(stop.guide)
  link(stop.plan,'Plan of the castle')
- if(stop.reading)link(stop.reading[1],stop.reading[0])
+ for(const [label,url] of stop.reading??[])link(url,label)
  return [...references].map(([url,label])=>'<li><a href="'+escape(url)+'">'+escape(label)+'</a></li>').join('')
 }
 for(const {key} of sections)await access(new URL('guide/'+key+'.webp',root))

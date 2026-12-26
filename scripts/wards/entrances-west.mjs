@@ -6,7 +6,7 @@
 export default {
   candleston: {
     eye:[5.6,-30,2.05], look:[10.85,-10.85,3.85], year:1510,
-    text:'The square tower is the best-preserved part of this roofless manor house. A fireplace still marks the upper hall, and stretches of wall trace the curve of the courtyard. Beyond the trees lie the dunes of Merthyr Mawr Warren, whose shifting sands once buried farmland.',
+    text:'Candleston’s hall has lost its roof, yet you can still trace the leaves carved above its fireplace. Step beyond the ruins and join the guests climbing to supper in this fortified manor house around 1510.',
     source:'https://medievalheritage.eu/en/main-page/heritage/wales/candleston-castle/',
     rim:1.75,
     areas:[
@@ -18,7 +18,7 @@ export default {
   },
   'carreg-cennen': {
     eye:[50.2,10.4,2.15], look:[32,11,3.9], year:1320,
-    text:'Low walls mark the outer gateway at Carreg Cennen. Behind them the inner castle rises on a limestone crag some 90 metres above the River Cennen. A vaulted passage along the cliff leads to a natural cave beneath the ruins.',
+    text:'Low walls mark the outer gate at Carreg Cennen, high above the river. Even a welcome guest once had three bridges to cross from here. Step beyond the ruins and follow the twisting climb to the lord’s hall.',
     source:'https://cadw.gov.wales/visit/places-to-visit/castell-carreg-cennen',
     rim:1.1,
     areas:[
@@ -34,7 +34,7 @@ export default {
   },
   'castell-y-bere': {
     eye:[-22.55,-28.2,.34], look:[-15.9,-14.9,1.48], year:1290,
-    text:'Stone steps still climb between the remains of two gateways. Most walls stand only a few courses high, yet the curved ends of the towers are easy to pick out. The rocky ridge looks down the Dysynni Valley at the foot of Cadair Idris.',
+    text:'At Castell y Bere, stone steps climb between the remains of two gateways. Llywelyn the Great built his fortress here to guard the southern frontier of Gwynedd. Step beyond the ruins and see what a prince stood to lose in this valley.',
     source:'https://cadw.gov.wales/visit/places-to-visit/castell-y-bere',
     rim:1.15,
     areas:[
@@ -49,7 +49,7 @@ export default {
   },
   chepstow: {
     eye:[136.5,16.7,2.15], look:[111,18.7,5.55], year:1300,
-    text:'Chepstow’s gate towers still guard the lower end of a long limestone ridge above the River Wye. A series of open courtyards climbs towards the roofless Great Tower. The medieval wooden doors survive indoors, with replicas hanging in the gateway.',
+    text:'Chepstow’s gate towers still stand above the Wye. The doors between them are copies. The originals, once clad in iron, survive inside the castle. Step beyond the ruins and discover what the knight William Marshal built behind those doors.',
     source:'https://cadw.gov.wales/more-about-chepstow-castle',
     rim:6.35,
     areas:[
@@ -65,8 +65,8 @@ export default {
   cilgerran: {
     // The scene dates the cliff buildings to the late 13th century only.
     eye:[-28.2,-5.5,2.25], look:[-7.5,11.9,5.3], year:1290, zoom:.72,
-    text:'A bridge crosses the dry ditch to what survives of the gatehouse. The two round towers and the wall walk between them still stand high above the rest of the castle. Behind the ruins, the Plysog stream meets the River Teifi in a wooded gorge.',
-    source:'https://cadw.gov.wales/visit/places-to-visit/castell-cilgerran',
+    text:'Two round towers still rise above the Teifi gorge at Cilgerran. Welsh princes and Norman lords fought over this stronghold for generations. Step beyond the ruins and see what William Marshal the younger began here in 1223.',
+    source:'https://cadw.gov.wales/visit/places-to-visit/cilgerran-castle',
     rim:.52,
     areas:[
       [8,23,24,19,0,1.3],[21,33,10,4,-32,2.05],[-7,19,4.6,3.3,-45,3.75],
@@ -79,7 +79,7 @@ export default {
   },
   criccieth: {
     eye:[12.7,29.25,2.35], look:[8.9,12.35,5.85], year:1275, zoom:.64,
-    text:'The two D-shaped towers of the inner gatehouse still dominate Criccieth. Much of the outer castle survives only as foundations, and the old road to the sea gate has fallen away. The headland divides the town’s two beaches on Cardigan Bay.',
+    text:'Criccieth’s twin towers still dominate the headland. Little of the outer castle stands above ground. Step beyond the ruins and see how two Welsh princes, a grandfather and his grandson, fortified the rock between the beaches.',
     source:'https://medievalheritage.eu/en/main-page/heritage/wales/criccieth-castle/',
     rim:.65,
     areas:[
@@ -95,7 +95,7 @@ export default {
   },
   denbigh: {
     eye:[43.6,79.4,2.25], look:[26.1,49.8,8.55], year:1363, zoom:.78,
-    text:'The tall arch of Denbigh’s gatehouse still faces the town. Two towers flank the entrance and the remains of a third stand directly behind them, forcing the passage to turn. The town walls run downhill from the castle above the Vale of Clwyd.',
+    text:'Denbigh’s great arch still faces the town. After Welsh forces took the unfinished castle, the English builders changed their plans. Step beyond the ruins and discover the third tower hidden behind the two that flank the gate.',
     source:'https://cadw.gov.wales/visit/places-to-visit/denbigh-castle',
     rim:4.6,
     areas:[
@@ -112,7 +112,7 @@ export default {
   },
   dinefwr: {
     eye:[13.65,-15.45,2.14], look:[-7.4,-5.65,3.95], year:1300,
-    text:'A great round keep rises above the wooded hill overlooking the Tywi Valley. Little masonry survives in the outer enclosure. The path below the keep still turns sharply towards the inner courtyard, where later owners opened up the walls with large windows.',
+    text:'Dinefwr’s round keep still rises above the Tywi Valley. When the Lord Rhys died in 1197, his own family fought over who would rule. Step beyond the ruins and explore the stronghold his heirs left on this ridge.',
     source:'https://medievalheritage.eu/en/main-page/heritage/wales/dinefwr-castle/',
     rim:.13,
     areas:[
@@ -125,7 +125,7 @@ export default {
   },
   dolforwyn: {
     eye:[-34.35,-35.6,2.35], look:[-21.15,-25.95,2.95], year:1276,
-    text:'Excavations on this ridge above the Severn Valley uncovered a castle that had almost disappeared beneath the grass. Low walls now trace the entrance beside the rectangular keep. At the far end of the enclosure, the base of a round tower survives.',
+    text:'Low walls now trace the outline of Dolforwyn Castle. In 1273, Edward I ordered the Welsh prince Llywelyn ap Gruffudd to stop building here. Step beyond the ruins and see how Llywelyn answered the king.',
     source:'https://cadw.gov.wales/visit/places-to-visit/castell-dolforwyn',
     rim:.86,
     areas:[
@@ -138,7 +138,7 @@ export default {
   },
   dolwyddelan: {
     eye:[9.3,23.1,2.12], look:[.45,9.55,3.38], year:1290, zoom:.76,
-    text:'Dolwyddelan’s rectangular keep stands against the mountains of Eryri. Its battlements belong to a nineteenth-century restoration, and the join with the medieval masonry is still visible. Across the little courtyard a single wall survives from the western tower.',
+    text:'Only one wall of Dolwyddelan’s western tower stands beside the keep today. Once a home of Llywelyn ap Gruffudd, the castle fell to Edward I’s forces in 1283. Step beyond the ruins and see which mountain road they could now watch.',
     source:'https://cadw.gov.wales/visit/places-to-visit/castell-dolwyddelan',
     rim:.7,
     areas:[
@@ -152,7 +152,7 @@ export default {
   },
   flint: {
     eye:[9.85,-53.25,2.25], look:[13.7,-26,3.55], year:1300,
-    text:'The gatehouse at Flint is down to its lower walls, but the great round tower still stands apart from the castle in its own ditch. Beyond the broken curtain walls the land opens out into the salt marshes of the Dee estuary.',
+    text:'A ditch still cuts Flint’s great round tower off from the courtyard. Raising a single bridge could shut out even the castle’s own soldiers. Step beyond the ruins and look for the well that made such isolation possible.',
     source:'https://cadw.gov.wales/visit/places-to-visit/flint-castle',
     rim:.08,
     areas:[
@@ -168,7 +168,7 @@ export default {
   },
   grosmont: {
     eye:[29.5,-34.65,2.05], look:[12.5,-11.7,3.85], year:1350,
-    text:'A timber footbridge spans the deep ditch beside Grosmont village. The gatehouse has largely fallen, but the roofless hall and two western towers still enclose the courtyard. Look for the slender eight-sided chimney above the remains of the northern rooms.',
+    text:'A slender stone chimney still rises over Grosmont’s courtyard. The rooms it served have all but vanished. Step beyond the ruins for a glimpse of life in a border fortress, from the drawbridge to the delicate carving high above the hearth.',
     source:'https://cadw.gov.wales/visit/places-to-visit/grosmont-castle',
     rim:5.6,
     areas:[
@@ -184,7 +184,7 @@ export default {
   },
   harlech: {
     eye:[63.15,-.65,2.13], look:[24,0,7.95], year:1330,
-    text:'Harlech’s twin gate towers still rise high above the outer wall. A modern footbridge crosses the rock-cut ditch from the town. On the far side of the castle, dunes now separate the cliff from the sea that once brought supplies to its foot.',
+    text:'Dunes now stretch between Harlech Castle and the sea. During the Welsh uprising of 1294, ships brought supplies to the foot of the cliff. Step beyond the ruins and follow the garrison’s lifeline from the water’s edge.',
     source:'https://cadw.gov.wales/visit/places-to-visit/castell-harlech',
     rim:2.05,
     areas:[
@@ -200,7 +200,7 @@ export default {
   },
   kidwelly: {
     eye:[7.25,-76.2,2.2], look:[5.9,-47.2,7.2], year:1430, zoom:.8,
-    text:'Kidwelly’s great southern gatehouse still stands almost to its full height. Beyond it a second ring of stone walls links four round towers. The chapel projects from the east side of the castle above the River Gwendraeth.',
+    text:'Kidwelly’s great gatehouse still stands almost to its full height. Anyone who fought their way through faced four more towers. Step beyond the ruins and discover how the Chaworth brothers built a castle inside a castle.',
     source:'https://cadw.gov.wales/visit/places-to-visit/kidwelly-castle',
     rim:6.05,
     areas:[
@@ -216,7 +216,7 @@ export default {
   },
   laugharne: {
     eye:[-44.5,17.25,2.2], look:[-21.85,7.55,6.55], year:1592,
-    text:'Empty windows in the Tudor hall still frame views across the Taf estuary. Two medieval towers rise above the roofless mansion and its nineteenth-century gardens. Dylan Thomas wrote in the castle summerhouse overlooking the water.',
+    text:'At Laugharne, the empty windows of a Tudor hall frame the Taf estuary. Sir John Perrot turned a crumbling fortress into a grand home here. Step beyond the ruins and imagine arriving for dinner to the sound of a courtyard fountain.',
     source:'https://cadw.gov.wales/visit/places-to-visit/laugharne-castle',
     rim:2.15,
     areas:[

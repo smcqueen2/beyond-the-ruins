@@ -7,10 +7,10 @@ const survey = file => "https://medievalheritage.eu/wp-content/uploads/2022/02/C
 const stops = [
   {
     id:"entrance", view:"west", title:"At the west gate",
-    intro:"Here in Coity village, the castle stands beside the parish church. On your left, a fragment of the arch still clings to the west gatehouse. On the right, only the foundations remain. Across the grass, the keep’s west wall stands almost to its full height.",
+    intro:"Look to your left at Coity Castle’s west gate. Only a fragment of the arch survives. In 1405, even Henry IV failed to lift the siege here. Step beyond the ruins to see how the Gamage family rebuilt Coity after the fighting.",
     story:"You’re looking east along the way into Castell Coety. Look at the left half of the drawing. The broken line above the arch suggests how an upper room might once have spanned this gap. At the far end of the castle, a second entrance faces the churchyard.",
     evidence:"Cadw identifies the west gate as the main entrance. Its broken arch and the low footings opposite follow the survey drawing. The outlines of the broken walls are approximate. The ground follows modern laser measurements. The paths and trees are illustrative and the surrounding village is outside the model.",
-    source:westGates, label:"West and south gate drawings"
+    source:westGates, label:"West and south gate drawings", history:monument
   },
   {
     id:"west", title:"The west gate",

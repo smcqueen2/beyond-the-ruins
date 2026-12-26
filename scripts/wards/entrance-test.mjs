@@ -19,6 +19,7 @@ for(const {id,preview,destination} of ruins){
   const dir=new URL('castles/'+id+'/',root)
   const site=(await import(new URL('scene.mjs',dir))).default
   const e=entranceFor(id),eye=vector(e.eye),axis=vector(e.look).sub(eye)
+  assert.match(e.text,/^.+[.!?] Step beyond the ruins .+[.!?]$/u,id+' present-day story and invitation')
   assert.ok(!site.views.some(([key])=>['entrance','ruins','restored'].includes(key)),id+' reserved stop')
   const grid=JSON.parse(await readFile(new URL('evidence/terrain/grid.json',dir),'utf8'))
   const bytes=await readFile(new URL('evidence/terrain/context.bin',dir))

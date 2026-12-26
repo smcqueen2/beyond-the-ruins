@@ -11,13 +11,16 @@ export const paragraphs=stop=>[[stop.intro],...stop.story].map(parts=>parts.map(
 
 export const opening={
  key:'ruins',view:2,title:'Ogmore Castle today',
- intro:'Welcome to Ogmore. Look across the ditch at the tall, broken wall. Even now, it stands about twelve metres high. Imagine how far you could see from the top.',
+ intro:'Welcome to Ogmore, once home to Norman lords. Step beyond the ruins and cross the drawbridge into twelve eighty, over a century before rebellion swept through the village.',
  story:[
   ['There’s a puzzle here. If you wanted a good view, why build your castle down here, with a hill rising behind you? We’ll find the answer by the ',cite('river crossing',guidePage(1)),'.'],
   ['For now, keep your eye on the gap beside the tower. The ',cite('stone supports',listing),' of a drawbridge still survive. Let’s put back the missing timber, and take the castle back to the year twelve eighty.']
  ],
  evidence:'In 2012, workers digging a hole for an audio post near the entrance found fragments of clay pipes and pottery. Our modern footbridge and broken wall profiles are approximations. The west wall of the keep survives to about 12.5 metres. We use the same ground model for both periods.',
- source:monument,reading:['The 2012 excavation','https://coflein.gov.uk/media/47/101/awp_098_01.pdf#page=4']
+ source:monument,reading:[
+  ['Ogmore village and the rebellion',landscape],
+  ['The 2012 excavation','https://coflein.gov.uk/media/47/101/awp_098_01.pdf#page=4']
+ ]
 }
 
 export const stops=[
@@ -49,7 +52,7 @@ export const stops=[
    ['If he was right, the whole meal we’ve just imagined took place one floor higher.']
   ],
   evidence:'We show the hall at ground level. C. A. Ralegh Radford suggested an upper hall in his guide. We have no seating plan or menu for that supper. Four knights was the measure of the service owed. By 1280 a cash payment could stand in for sending the men. It tells us nothing about how many slept here.',
-  source:monument,reading:['Knight service and cash payments','https://eprints.soton.ac.uk/169897/1/AJChapman_ethesis.pdf#page=161']},
+  source:monument,reading:[['Knight service and cash payments','https://eprints.soton.ac.uk/169897/1/AJChapman_ethesis.pdf#page=161']]},
  {key:'cellar',view:19,title:'Above the cellar',point:[18,10],
   intro:'Beneath this building, three steps once led down to a cellar. Then the builders added five more. The cellar hadn’t moved. The courtyard had risen around it.',
   story:[

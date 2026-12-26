@@ -174,6 +174,11 @@ await launch(async({page:p,get})=>{
    }
    return errors
   })
+  const visible=await $('#intro').evaluate(lead=>{
+   const box=lead.getBoundingClientRect(),pane=lead.parentElement.getBoundingClientRect()
+   return box.top>=pane.top-1&&box.bottom<=pane.bottom-21
+  })
+  assert.ok(visible,'The opening invitation should fit above the fade at '+width)
   await shot('tour-'+width)
   console.log(width,problems)
   assert.deepEqual(problems,[])
