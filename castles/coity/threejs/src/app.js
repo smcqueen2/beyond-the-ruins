@@ -18,46 +18,8 @@ import { ward } from "./ward.js";
 import { attendant } from "../../../../scripts/wards/attendant.js";
 import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
-// Keep the features discussed in the guide clear of the caption on tall screens.
-// From the west, the long axis of both wards fits without retreating into fog.
-const narrowTour = {
-  overview: {eye:[-94, 17, 101], target:[-19, 2, 4], fov:80},
-  west: {eye:[-58, 7.8, 1.72], target:[-37, 7.4, 4.85], fov:64},
-  barn: {eye:[-2, 16, 10.5], target:[-17, -4, 4.3], fov:72},
-  middle: {eye:[-3, 6.7, 3.2], target:[20, -1.5, 4.54], fov:69},
-  keep: {eye:[8, 34, 17], target:[29.5, 7, 7], fov:68},
-  vault: {target:[26.7, 5.6, 1.34], fov:67},
-  "upper-vault": {target:[26.7, 5.6, 1.43], fov:67},
-  "gate-reverse": {eye:[53.75,-2.69,4.01],target:[61.73,2.55,3.17],fov:62},
-  portal: {eye:[72.22,10.65,5.32],target:[63.7,4.0,4.06],fov:60},
-  inner: {eye:[23, 8, 37], target:[40, -20, 4], fov:73}
-};
-const views = {
-  overview: { eye: [-46, -68, 53], target: [10, -5, 4], note: "The broad outer ward leads to the smaller, raised inner ward." },
-  bank: { eye: [75.0, 13.8, 3.7], target: [57.0, 3.0, 5.8], note: "The ditch follows the modern surveyed landform. The timber crossing, worn ground and bank vegetation show one possible appearance." },
-  west: { eye: [-54, 6.4, 3.5], target: [-31, 6.2, 4.7], ground: true, note: "The late medieval west gate opens into the outer ward." },
-  middle: { eye: [1.9, 1.2, 4.6], target: [24.4, 2.0, 7.85], ground: true, note: "The measured passage runs north of the guardroom and meets the keep at an angle. The upper gatehouse is inferred." },
-  keep: { eye: [4.9, 21.0, 13.1], target: [29.5, 6.3, 8.0], note: "The measured keep has thick battered walls and a projecting annexe. Its lost pre-Tudor skyline remains an interpretation." },
-  vault: { eye: [26.77, 2.27, 1.70], target: [27.22, 7.16, 1.30], vault: 0, note: "Surviving piers and springers guide the vault. Individual rib stones give the undercroft its heavy, plain section." },
-  "upper-vault": { eye: [26.77, 2.27, 1.76], target: [27.22, 7.16, 1.43], vault: 1, note: "The vault above the undercroft has narrower ribs with chamfered edges. The complete rib layout is inferred from the survey and springers." },
-  inner: { eye: [36.4, 1.1, 19.3], target: [42, -25, 6.2], note: "The hall, kitchen, chapel and garderobe occupy the south side of the inner ward." },
-  "hall-south": { eye: [52, -51.2, 12.7], target: [43.8, -29.6, 6.1], note: "The hall rises above the southern curtain beside the curved garderobe. The completed upper walls, roof and chimney are inferred." },
-  barn: { eye: [-25.2, 9.5, 6.1], target: [-16.7, -7.1, 4.6], note: "The barn follows the recorded outer-ward footprint, bay divisions and porch. Its upper walls and roof are inferred." },
-  carrier: { eye: [-21.32, 6.05, 1.57], ground:true, target: [-18.72, 2.16, .67], relative:true, note:"A delivery by the barn porch. The carrier, dress, basket and fruit are illustrative." },
-  walker: { eye: [3.28, 4.1, 1.59], ground:true, target:[10,2.7,1.17], relative:true, note:"A figure crosses the outer ward. The route and clothing are illustrative." },
-  northeast: { eye: [80, 15.5, 9.8], target: [61, 1.8, 8.0], note: "The two-centred arch, square recess, paired lights and corbels follow the surviving north-east gate. The crown and crossing are inferred." },
-  portal: { eye: [70.8, 9.8, 5.1], target: [63.7, 4.0, 4.95], note: "A square recess frames the pointed outer arch. The dressed stones turn into the reveal, and the deck meets the working sill. The sill level and timberwork are inferred." },
-  "gate-passage": { eye: [61.86, 2.56, 3.92], target: [57.60, -.14, 4.10], note: "The passage widens behind the outer arch and narrows again towards the inner ward. The raised portcullis and completed floor are inferred." },
-  "gate-reverse": { eye: [54.565, -2.198, 4.637], target: [61.73, 2.55, 3.92], note: "The simpler ward-side arch looks back through the gate towards the churchyard. The complete vault and threshold remain working interpretations." },
-  south: { eye: [12.5, -42.2, 10.6], target: [6.5, -15.8, 6.6], note: "The south gate passage is off centre in the former tower. The illustrated upper chamber and roof follow a published reconstruction." },
-  chapel: { eye: [73.0, -31.0, 14.3], target: [56.1, -20.9, 8.30], note: "Two gable lines survive at the chapel’s east end. Compare the earlier and later lines with the chapel roof selector." },
-};
-// Share one eye and lens across the two eras. Keep the review camera intact.
-const westEntrance = {eye:[-54,7.75,1.72], target:[-37,7.4,5.75], fov:55, ground:true};
-const tourAngles = {
-  west: westEntrance,
-  barn: {eye:[-8.6,11.2,7.15],target:[-18,-6,4.65]},
-};
+import { views, viewpoint, vector, maxPolarAngle } from "./views.js";
+import { passages } from "./passage.js";
 
 const viewer = document.querySelector("#coity");
 const canvas = viewer.querySelector("canvas");
@@ -76,9 +38,6 @@ const confidenceKey = document.querySelector("#confidence-key");
 const tour = document.querySelector("#tour");
 const note = document.querySelector("#view-note");
 
-function vector([e,n,h]) {
-  return new THREE.Vector3(e, h, -n);
-}
 
 let stage = "Starting Coity";
 function startupError(message,reason) {
@@ -297,7 +256,7 @@ async function start() {
   const controls = new OrbitControls(camera, canvas);
   controls.minDistance = .7;
   controls.maxDistance = 190;
-  controls.maxPolarAngle = Math.PI * .49;
+  controls.maxPolarAngle = maxPolarAngle;
 
   const draw = compact ? () => renderer.render(scene,camera) : contactPass(renderer, scene, camera);
   const actors = ward(scene,camera,render);
@@ -336,7 +295,7 @@ async function start() {
         canvas.height === Math.floor(clientHeight*renderer.getPixelRatio())) return;
     renderer.setSize(clientWidth, clientHeight, false);
     const aspect = clientWidth / clientHeight;
-    if (ready && document.body.classList.contains("guided") && (aspect < .85) !== (camera.aspect < .85)) {
+    if (ready && !travel.active && document.body.classList.contains("guided") && (aspect < .85) !== (camera.aspect < .85)) {
       select(picker.value, false);
       return;
     }
@@ -373,7 +332,7 @@ async function start() {
     elapsed += Math.min(.1, (now-breezeStart) / 1000);
     breezeStart = now;
     detail.breeze.value = elapsed;
-    if (!running && !rebuilding && document.body.dataset.era !== "comparing") render();
+    if (!running && !travel.active && !rebuilding && document.body.dataset.era !== "comparing") render();
     breezeFrame = requestAnimationFrame(moveFoliage);
   }
   wind.addEventListener("change", () => {
@@ -401,27 +360,15 @@ async function start() {
     stopTour();
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     const guided = document.body.classList.contains("guided");
-    const narrow = guided && camera.aspect < .85;
-    const view = guided ? {...views[id], ...tourAngles[id], ...(narrow && narrowTour[id])} : views[id];
-    camera.fov = view.fov ?? (guided && !view.relative && view.vault === undefined ? 54 : 45);
+    const mark = viewpoint(id, camera.aspect, guided);
+    camera.fov = mark.fov;
     camera.updateProjectionMatrix();
     picker.value = id;
-    note.textContent = view.note;
-    const vaultLevel = plan.buildings.keep.vaults[view.vault]?.[0];
-    activeVault = view.vault;
+    note.textContent = views[id].note;
+    activeVault = mark.vault;
     updateVaultLighting();
-    camera.position.copy(vector(view.eye));
-    if (view.ground) camera.position.y += groundHeight(view.eye[0], view.eye[1]);
-    controls.target.copy(vector(view.target));
-    if (view.relative) controls.target.y += surfaceHeight(view.target[0],view.target[1]);
-    if (vaultLevel !== undefined) {
-      camera.position.y += keepFloor + vaultLevel;
-      controls.target.y += keepFloor + vaultLevel;
-    }
-    // Back the overview away a little so the whole enclosure fits on a narrow screen.
-    if (id === "overview" && !narrow && camera.aspect < 1.58) {
-      camera.position.sub(controls.target).multiplyScalar(1.58 / camera.aspect).add(controls.target);
-    }
+    camera.position.copy(mark.eye);
+    controls.target.copy(mark.target);
     if (!controls.update()) render();
     if (updateHash) history.replaceState(null, "", "#" + id);
   }
@@ -649,17 +596,45 @@ async function start() {
     }
     render();
   }
+  const travel = passages({
+    begin() {
+      controls.enabled = false;
+      document.querySelector("#fly").disabled = true;
+    },
+    frame(mark, now) {
+      if (activeVault !== mark.vault) {
+        activeVault = mark.vault;
+        updateVaultLighting();
+      }
+      camera.position.copy(mark.eye);
+      controls.target.copy(mark.target);
+      camera.lookAt(controls.target);
+      camera.fov = mark.fov;
+      camera.updateProjectionMatrix();
+      canvas.style.opacity = mark.opacity;
+      scaleTravel(now);
+      render();
+    },
+    end() {
+      canvas.style.removeProperty("opacity");
+      if (travelRatio !== stillRatio) renderer.setPixelRatio(stillRatio);
+      travelRatio = stillRatio;
+      frames = slowFrames = frameAt = 0;
+      controls.enabled = true;
+      document.querySelector("#fly").disabled = false;
+    }
+  });
   const leaveFlight = flight({
     camera, control:controls, canvas, height:surfaceHeight, floor:-10,
     resize:() => {}, request:render,
-    busy:() => running || !!rebuilding || !!document.querySelector("dialog[open]"),
+    busy:() => running || travel.active || !!rebuilding || !!document.querySelector("dialog[open]"),
     mode:on => {
       if (on) { guidebook.suspend(); render(); }
       document.querySelector("#fly span").textContent = on ? "Exit flight" : "Free flight";
     },
     resume:() => guidebook.resume()
   });
-  const guidebook = guide({ select, restore, compare, leaveFlight, views });
+  const guidebook = guide({ select, restore, compare, leaveFlight, views, travel });
   tour.addEventListener("click", playTour);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && running) playTour();

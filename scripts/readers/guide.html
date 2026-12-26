@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#112c29">
+<title>{{name}} · Illustrated guide | Beyond the Ruins</title>
+<style>
+:root{--ink:#112c29;--green:#1b5c51;--gold:#ffda99;--paper:#fbf9f2;--muted:#49625a;--line:#c8cfc3;scroll-padding-top:4.5rem}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.5 "Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+main,nav,footer{max-width:75rem;margin:auto;padding-inline:clamp(1.15rem,5vw,4rem)}
+header{position:sticky;top:0;z-index:2;background:var(--ink);color:var(--paper)}
+nav,footer,nav a,.scene{display:flex;align-items:center;gap:.55rem}
+nav,footer{justify-content:space-between}
+nav a{font:1.25rem Georgia,serif;color:inherit;min-height:3.6rem}
+nav a:last-child{font:600 .95rem system-ui;color:var(--gold);white-space:nowrap}
+nav svg{width:1.35rem;flex:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+a,summary{color:var(--green);text-underline-offset:.18em}
+a:hover,summary:hover{text-decoration:underline;text-decoration-thickness:.12em}
+:focus-visible,.compare input:focus-visible + label{outline:3px solid #b65525;outline-offset:3px}
+.lead{padding-block:clamp(2rem,5vw,4rem) clamp(1.8rem,4vw,3rem)}
+.label{font-size:.74rem;letter-spacing:.155em;color:var(--green);font-weight:700;text-transform:uppercase}
+h1,h2,figure,p,ol,ul,fieldset{margin:0}
+h1,h2{font:normal clamp(2rem,3vw,2.7rem)/1.06 Georgia,serif;letter-spacing:-.03em;text-wrap:balance;margin-block:.55rem 1.2rem}
+h1{font-size:clamp(2.7rem,6vw,5.2rem);margin-bottom:.7rem}
+.lead p,figcaption,footer{font-size:.93rem;color:var(--muted)}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(2rem,5vw,4.5rem);border-bottom:1px solid var(--line);padding-block:clamp(2.2rem,5vw,4.2rem)}
+article:first-of-type{padding-top:0}
+.illustration{position:sticky;top:5rem}
+img,.plan svg{display:block;width:100%;height:auto;border-radius:.55rem;background:#eeeade}
+figcaption{margin-top:.7rem}
+.compare{position:relative;min-width:0;border:0;padding:0}
+.compare input,.compare legend,.definitions{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.compare label{display:inline-grid;place-items:center;min-height:2.75rem;width:50%;padding:.5rem .25rem;vertical-align:middle;text-align:center;background:#e8e7da;font-size:.94rem;font-weight:600;cursor:pointer}
+.compare label:first-of-type{border-radius:.5rem 0 0 .5rem}
+.compare label:last-of-type{border-radius:0 .5rem .5rem 0}
+.compare input:checked + label{background:var(--ink);color:var(--gold)}
+.compare figure{margin-top:.8rem}
+#then:checked ~ figure img:first-child,#now:checked ~ figure img:last-of-type{display:none}
+.plan svg{border:1px solid #e3ddcd;background-color:#f0ecde;background-image:linear-gradient(#b7baa627 1px,transparent 1px),linear-gradient(90deg,#b7baa627 1px,transparent 1px);background-size:6.25% 8.59%;font:600 16px "Segoe UI",system-ui,sans-serif}
+#ground-plan{fill:var(--ink);stroke-linejoin:round;stroke-linecap:round}
+#ground-plan path:not(:last-of-type){stroke:currentColor}
+.road{color:#d7cdb5}
+.wall{color:#43645a}
+.hall{color:#aa8854}
+.gate{color:#834e37}
+.pin{fill:#963b1b;stroke:#fffbf2;stroke-width:2.2}
+.words>p{font-size:1.1rem;line-height:1.65;margin-bottom:1rem;text-wrap:pretty}
+.words>p:first-of-type{font:1.38rem/1.42 Georgia,serif;color:var(--green)}
+.words p a{text-decoration:underline .07em;text-underline-offset:.15em}
+.words p a:is(:hover,:focus-visible){text-decoration-thickness:.13em}
+details{margin-top:1.3rem;border-block:1px solid var(--line)}
+details p{margin-bottom:.6rem}
+summary{padding-block:.8rem;cursor:pointer;font-weight:650}
+summary::marker{color:#906331}
+li a,footer a{display:block;min-height:2.8rem;padding-block:.6rem}
+ul,ol{list-style:none;padding:0}
+.scene{width:fit-content;min-height:2.8rem;margin-top:.55rem;font-size:.965rem;font-weight:650}
+.scene span{font-size:1.28rem}
+#contents{padding-block:2.8rem}
+ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));column-gap:1.5rem}
+ol a{border-top:1px solid var(--line);display:flex;gap:.7rem;font-weight:600}
+ol span{flex:0 0 1.5rem;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);padding-block:1rem;flex-wrap:wrap}
+nav a:not(:hover),ol a:not(:hover),.scene:not(:hover){text-decoration:none}
+@media(max-width:50rem){
+ main{max-width:40rem}
+ article{display:flex;flex-direction:column;gap:1.35rem}
+ .illustration{position:static;width:100%}
+ .words>p{font-size:1.0625rem}
+ .words>p:first-of-type{font-size:1.31rem}
+ .plan svg{max-height:17rem}
+ figcaption{font-size:.89rem}
+}
+@media(max-width:30rem){
+ nav a{font-size:1.12rem}
+ nav a:first-child svg{display:none}
+ nav a:last-child,.compare label{font-size:.86rem}
+}
+@media(max-height:38rem){header,.illustration{position:static}:root{scroll-padding-top:1rem}}
+@media print{
+ header,.scene,footer,#contents,.compare label{display:none}
+ article{break-before:page;display:block;padding:0;border:0}
+ article:first-of-type{break-before:auto}
+ .illustration{position:static;margin-bottom:1rem}
+ img,.plan svg{width:55%}
+ .words>p{font-size:12pt}
+}
+</style>
+</head>
+<body id="top">
+{{symbol}}
+<header>
+ <nav aria-label="Guide">
+  <a href="#top"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V6h3v3h3V6h3v6h2V6h3v3h3V6h3v15H2M10 21v-4a2 2 0 0 1 4 0v4M1 21h22M6 13v2m12-2v2"/></svg>{{name}}</a>
+  <a href="#contents"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h1m5 0h12M3 12h1m5 0h12M3 19h1m5 0h12"/></svg>All stops</a>
+ </nav>
+</header>
+<main>
+ <div class="lead">
+  <div class="label">{{area}}</div>
+  <h1>{{name}}</h1>
+  <p>{{count}} stops · About {{minutes}} minutes to read</p>
+ </div>
+ {{articles}}
+ <section id="contents" aria-labelledby="heading-contents">
+  <h2 id="heading-contents">All stops</h2>
+  <ol>{{contents}}</ol>
+ </section>
+</main>
+<footer>
+ <a href="../../../ruin.html?castle={{id}}">← About {{name}}</a>
+ <a href="../../../index.html#explore">All ruins</a>
+ <a href="#top">Back to the start ↑</a>
+</footer>
+</body>
+</html>

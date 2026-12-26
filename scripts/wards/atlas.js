@@ -1,3 +1,4 @@
+import {write} from './reading.js'
 import {profile} from './tower.mjs'
 
 // Project the same coordinates used by the masonry. No trace image,
@@ -52,14 +53,20 @@ export function atlas(site,dialog,go){
   text(16,371,m+' m')
   const used=[]
   const current=document.querySelector('#stops').selectedIndex
+  for(const [i,chapter] of site.chapters.slice(0,2).entries()){
+    const jump=document.createElement('button')
+    jump.textContent=i?'1 · '+chapter.title:'Introduction'
+    jump.onclick=()=>{el.close();go(i-2)}
+    chapters.append(jump)
+  }
   for(const [i,[key,title,,look,note]] of site.views.entries()){
     const jump=()=>{el.close();go(i)}
     const row=document.createElement('section')
     const heading=document.createElement('button')
-    heading.textContent=(i+1)+' · '+title
+    heading.textContent=(i<site.landmarks?(i+2)+' · ':'Life · ')+title
     heading.onclick=jump
     const desc=document.createElement('p')
-    desc.textContent=[note,site.history?.[key]].filter(Boolean).join(' ')
+    write(desc,site.chapters[i+2]?.paragraphs.flatMap((parts,j)=>j?[' ',...parts]:parts)??[note])
     row.append(heading,desc)
     chapters.append(row)
     if(i===current)heading.setAttribute('aria-current','step')
@@ -76,7 +83,7 @@ export function atlas(site,dialog,go){
     line([u,v],[x,y],'#20392f',1.8)
     const marker=document.createElement('button')
     marker.setAttribute('aria-label',title)
-    marker.textContent=i+1;marker.title=title
+    marker.textContent=i+2;marker.title=title
     marker.style.left=x/4+'%';marker.style.top=y/4+'%'
     marker.onclick=jump
     if(i===current)marker.setAttribute('aria-current','step')

@@ -227,6 +227,37 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
   .reading{padding-top:2px}
 }
 
+/* Keep the route above phone safe areas and clear the entire scene while
+   travelling. The journey buttons remain usable without steering the view. */
+.walking :is(header,#timeline,#points,#return){display:none!important}
+.walking canvas{pointer-events:none;cursor:default}
+#journey{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px 15px;
+  width:min(91vw,620px);padding:14px 17px;border-radius:22px;background:#0d201ef5}
+#journey progress{width:100%;grid-column:1/-1;height:6px;border:0}
+#journey small{font:600 10px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+#remaining{margin-left:8px;color:#f3edda;font-size:12px;font-variant-numeric:tabular-nums}
+#destination{font:22px/1.1 Georgia,serif;text-wrap:balance;margin-top:4px}
+#journey .rates{display:flex;gap:2px;border-radius:32px;background:#ffffff0c}
+#journey .rates button{padding:0;width:39px;border:0}
+#journey .rates button:not([aria-pressed=true]){background:none}
+#journey .actions{display:flex;gap:6px}
+#skip{background:var(--gold);color:var(--ink)}
+#text a,.chapters p a,#history p a,.stop-sources p a{font:inherit;display:inline;margin:0;color:var(--gold);
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+#text #book{font:600 14px/2.5 system-ui;display:inline-block;text-decoration:none}
+.expanded #text{font-size:clamp(16px,2.2vw,18px);line-height:1.58}
+#text{touch-action:pan-y pinch-zoom}
+@media(max-width:660px){
+  #journey{grid-template-columns:auto auto;justify-content:space-between;padding:12px;gap:9px 4px}
+  #journey .destination{grid-column:1/-1}
+  #journey button{padding:0 10px}
+  #journey .rates button{width:36px}
+  #destination{font-size:20px}
+}
+@media(max-width:360px){
+  #journey button{padding:0 8px;font-size:13px}
+  #text{font-size:16px}
+}
 </style>
 <canvas aria-label="Interactive castle reconstruction"></canvas>
 <div id="points" hidden></div>
@@ -277,6 +308,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
   <div id="text" tabindex="0">
     <section id="arrival" aria-live="polite"><h1></h1><p></p><div class="detail"></div></section>
     <section id="caption" aria-live="polite"><h1></h1><p></p><div class="detail"></div></section>
+    <a id="book">Read the illustrated guide →</a>
   </div>
   <div class="reading">
     <button id="sources"><svg viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 0-5-2-10 0zM12 6v14"/></svg>Sources</button>
@@ -288,17 +320,21 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
   </div>
 </div>
 <footer>
-  <button id="walk">Walk in</button>
+  <button id="walk">Enter gate</button>
   <button id="step"><span>Step beyond the ruins</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-  <button id="tour" aria-pressed="false">Start tour</button>
+  <button id="tour" aria-pressed="false">Autoplay</button>
   <button id="map" aria-label="All stops and plan"><svg viewBox="0 0 24 24"><path d="M4 6h.1M4 12h.1M4 18h.1M9 6h12M9 12h12M9 18h12"/></svg><span>All stops</span></button>
   <label id="quick" title="Choose a view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><select id="stops" aria-label="Castle views"></select></label>
   <button id="prev" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
   <button id="next" aria-label="Next view"><span>Next stop</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 </footer>
-<div id="journey" hidden>
-  <progress max="1" value="0" aria-label="Walk to the entrance"></progress>
-  <button id="pause">Pause</button><button id="pace" aria-label="Walking speed">1×</button><button id="skip">Skip walk</button>
+<div id="journey" hidden role="group" aria-label="Camera transition">
+  <div class="destination" role="status"><small>Next view</small><span id="remaining" aria-hidden="true"></span><div id="destination"></div></div>
+  <div class="rates" role="group" aria-label="Transition speed">
+    <button data-speed="1" aria-pressed="true">1×</button><button id="pace" data-speed="2" aria-pressed="false">2×</button><button data-speed="4" aria-pressed="false">4×</button>
+  </div>
+  <div class="actions"><button id="pause">Pause</button><button id="skip">Skip</button></div>
+  <progress max="1" value="0" aria-label="Transition progress"></progress>
 </div>
 <div id="pad"><button data-fly="a">Left</button><button data-fly="w">Ahead</button><button data-fly="s">Back</button><button data-fly="d">Right</button><button data-fly="e">Up</button><button data-fly="q">Down</button></div>
 <button id="return" hidden>Controls</button>

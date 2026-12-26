@@ -16,7 +16,7 @@ At the entrance and each guided stop, switch between **Present day** and **Beyon
 
 [Meet the ward walker](threejs/Newcastle.html#walker) follows an imagined resident across the yard. Drag to release the camera, or pause to look at his clothing. **Inside the ward** also shows him from a fixed viewpoint. Reduced motion starts the figure paused. An attendant stands beside the route through the gate. Both figures, the cart, casks and pots give a sense of scale. They disappear when you select the ruins or recorded foundations. [Visitor review and limitations](threejs/review/visitor/README.md)
 
-Open `threejs/Newcastle.html` in a WebGL 2 browser. The viewer works offline. Drag to orbit, and scroll or pinch to zoom. Select a fixed view or choose **Walk through the gate** to move from the south approach into the ward. The walk jumps to the ward when reduced motion is enabled.
+Open `threejs/Newcastle.html` in a WebGL 2 browser. The viewer works offline. Drag to orbit, and scroll or pinch to zoom. Select a fixed view or choose **Fly over the south gate** to move from the south approach into the ward. Reduced motion goes straight to the ward. Use the linked text at each stop to follow the evidence.
 
 The full-screen loading panel stays in place while the viewer builds the hill, masonry and lighting and draws the first view. On touch devices and browsers reporting 4 GB of memory or less, the viewer uses smaller shadows and a simpler edge profile on individual stones. The worked gateway retains its raised detail. [Try lighter 3D](threejs/Newcastle.html?lite=1#entrance) also limits the canvas to one pixel per CSS pixel and disables multisample antialiasing.
 

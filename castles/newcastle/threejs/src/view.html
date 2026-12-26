@@ -83,6 +83,28 @@
     body:has(.card.expanded) #marker{display:none}
     .card.expanded #chapter{max-height:none}
     .card:not(.expanded) .context{display:none}
+    #chapter a,#interpretation a{color:var(--gold);text-decoration:underline 1px;text-underline-offset:.16em}
+    #chapter a:hover,#interpretation a:hover{color:#fff;text-decoration-thickness:2px}
+    #book{display:inline-flex;align-items:center;min-height:36px;font-size:13px;font-weight:600;margin-left:auto}
+    [data-travelling] .ui{display:none}
+    [data-travelling] canvas{pointer-events:none;cursor:default}
+    #passage{position:fixed;bottom:var(--base);left:50%;transform:translateX(-50%);width:min(93vw,540px);
+      padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:20px}
+    #passage header,#passage .pace{display:flex;align-items:center;gap:10px;justify-content:space-between}
+    #passage header{font:22px/1.2 Georgia,serif;color:var(--cream)}
+    #passage small,#remaining{display:block;color:var(--gold);font:600 12px system-ui}
+    #remaining{font-variant-numeric:tabular-nums}
+    #passage .pace{margin:12px 0 9px}
+    #passage [role=group]{display:flex;border-radius:25px;background:#ffebc616}
+    #passage button{min-width:44px;min-height:42px}
+    #passage button[aria-pressed=true],#skipWalk{background:var(--gold);color:var(--ink)}
+    #distance{display:block;width:100%;height:4px;accent-color:var(--gold);border:none}
+    @media(max-height:510px) and (min-width:580px){
+      #passage{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 16px;padding:9px 15px}
+      #passage header{font-size:18px}
+      #passage .pace{margin:0}
+      #distance{grid-column:1/-1}
+    }
     .lead{font-weight:680;color:#fff4dc}
     .card p,dialog p{margin-top:12px}
     .context{border-top:1px solid var(--line);margin-top:15px;padding-top:13px;color:var(--cream);font-size:15px}
@@ -99,7 +121,7 @@
     .primary:hover{background:#fff6e6}
     #previous{width:48px;border:1px solid #fff9}
     .advance #next::after,.advance #step::after{content:'⟶';font:20px Georgia}
-    body:has(#opening[hidden]) #step,body:has(#opening:not([hidden])) :is(#replay,#motion),body:has(#tour[hidden]) :is(#previous,#next,#stop-evidence){display:none}
+    body:has(#opening[hidden]) #step,body:has(#opening:not([hidden])) :is(#replay,#motion),body:has(#tour[hidden]) :is(#previous,#next){display:none}
     body:has(#opening[hidden]):has(#tour[hidden]) .card,body:has(#opening:not([hidden])) .caption,body:has(#tour:not([hidden])) .caption{display:none}
     body:has(#opening[hidden]):has(#tour[hidden]) .advance{background:var(--glass);padding:4px 8px;border-radius:36px}
     .caption{position:absolute;left:var(--edge);bottom:var(--base);display:grid;gap:3px;background:var(--glass);border-radius:14px;padding:12px 16px;max-width:46vw}
@@ -172,7 +194,7 @@
     @media(max-width:390px) and (min-height:511px){
       .tools>button,.tools>details>summary{width:30px}
       .brand{padding-inline:6px}
-      .reading-tools button,.advance button{font-size:12px}
+      .reading-tools button,.advance button,#book{font-size:12px}
     }
     @media(max-height:710px) and (max-width:760px){
       .modes button{min-height:34px}
@@ -211,6 +233,7 @@
       #expand,.reading-tools button{min-height:31px;font-size:11px}
       .reading-tools button,#listen{padding-inline:5px}
       .reading-tools svg,.advance #step::after{display:none}
+      #book{font-size:11px;min-height:31px}
       .advance{bottom:var(--base)}
       .advance button{min-height:38px}
       #previous{width:38px}
@@ -296,18 +319,18 @@
       </div>
       <div id="chapter" tabindex="0" role="region" aria-label="Tour reading" aria-live="polite">
         <section id="opening">
-          <h2>On Newcastle Hill</h2>
-          <p class="lead">Look above the steps. How many arches can you see over this one doorway?</p>
-          <p>Newcastle’s carved Norman doorway still stands above the River Ogmore in Bridgend. Henry II once held this fortress. Step beyond the ruins and discover why a river crossing mattered to a king.</p>
+          <h2></h2>
+          <p class="lead"></p>
+          <p id="welcome"></p>
           <div class="context">
             <strong>What survives</strong>
-            <p>The eight visitor steps are modern. The wide window to the left belongs to the south tower’s later life as a home. Our medieval reconstruction shows a narrow slit higher up.</p>
+            <div id="survival"></div>
           </div>
         </section>
         <section id="tour" hidden>
           <h2 id="story-title"></h2>
           <p class="lead" id="lead"></p>
-          <p id="story"></p>
+          <div id="story"></div>
           <div class="context">
             <strong>What the evidence tells us</strong>
             <p id="confidence"></p>
@@ -318,6 +341,7 @@
       <div class="reading-tools">
         <button id="read" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Sources</button>
         <button id="listen" aria-pressed="false" title="Use the browser voice">Listen</button>
+        <a id="book" hidden>Read the guide →</a>
       </div>
     </article>
     <nav class="advance" aria-label="Tour navigation">
@@ -328,6 +352,18 @@
       <span id="rebuilding" role="status">Returning to c. 1190…</span>
     </nav>
   </div>
+  <section id="passage" aria-label="Camera transition" hidden>
+    <header><div role="status"><small>Next view</small><span id="destination"></span></div><span id="remaining"></span></header>
+    <div class="pace">
+      <div role="group" aria-label="Transition speed">
+        <button data-speed="1" title="Normal speed (1)">1×</button>
+        <button data-speed="2" title="Double speed (2)">2×</button>
+        <button data-speed="4" title="Four times speed (4)">4×</button>
+      </div>
+      <button id="skipWalk" title="Skip transition (Esc)" aria-label="Skip to the next view">Skip</button>
+    </div>
+    <progress id="distance" aria-label="Transition progress"></progress>
+  </section>
   <dialog id="stops" aria-labelledby="stops-title">
     <div class="dialog-head"><h2 id="stops-title">All stops</h2><button aria-label="Close" autofocus>×</button></div>
     <nav id="chapters" aria-label="Tour stops"></nav>
@@ -344,7 +380,7 @@
             <button type="button" data-view="ward" aria-pressed="false" disabled>Inside the ward</button>
             <button type="button" data-view="walker" aria-pressed="false" disabled>Meet the ward walker</button>
           </div>
-          <button class="walk" type="button" id="walk" aria-pressed="false" disabled>Walk through the gate →</button>
+          <button class="walk" type="button" id="walk" disabled>Fly over the south gate →</button>
   </dialog>
   <dialog id="notes" class="notes" aria-labelledby="notes-title">
     <div class="dialog-head"><h2 id="notes-title">Sources and interpretation</h2><button aria-label="Close" autofocus>×</button></div>

@@ -370,6 +370,19 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   font-size: 0.95rem;
 }
 
+.tour-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .95rem; margin-block: .7rem 1.05rem; }
+.tour-actions .tour-link { margin: 0; font-size: .9rem; padding-inline: .8rem; }
+.read-link {
+  display: inline-flex;
+  position: relative;
+  z-index: 1;
+  min-height: 42px;
+  align-items: center;
+  color: var(--water-accent);
+  text-underline-offset: .25em;
+  font-size: .9rem;
+  font-weight: 600;
+}
 .status img { flex: none; }
 .status[data-stage="ready"] { color: var(--good); font-weight: 650; }
 

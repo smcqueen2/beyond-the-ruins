@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mkdir } from 'node:fs/promises';
+import { chapters } from '../src/chapters.mjs';
 
 const require = createRequire(new URL('../../../ogmore/threejs/package.json', import.meta.url));
 const { chromium } = require('playwright-core');
@@ -61,6 +62,15 @@ try {
       }
     }
     const lighting = () => get('.stage').getAttribute('data-gateway-light');
+    async function checkLinks(key) {
+      const chapter = chapters.find(c => c.key === key);
+      const links = get((key === 'ruins' ? '#opening' : '#tour') + ' a');
+      assert.deepEqual(await links.evaluateAll(items => items.map(a => [a.textContent, a.href])),
+        chapter.paragraphs.flat().filter(p => p.href).map(p => [p.text, p.href]));
+      assert.ok(await links.evaluateAll(items => items.every(a => a.target === '_blank' &&
+        a.relList.contains('noopener') && a.relList.contains('noreferrer'))));
+    }
+    await checkLinks('ruins');
     assert.equal(await lighting(), 'live');
     assert.equal(await get('#year').textContent(), 'Present day');
     assert.equal(await get('#view-name').textContent(), 'South gateway');
@@ -88,6 +98,16 @@ try {
       assert.ok(await get('#step').isDisabled());
       assert.ok(parseFloat(await get('#timeline').evaluate(el => el.style.getPropertyValue('--turn'))) < 0);
     }
+    if (!mobile) {
+      await get('#passage').waitFor({state:'visible'});
+      assert.ok(await get('#reader').isHidden());
+      assert.ok(await get('#tour-era').isHidden());
+      await get('[data-speed="2"]').click();
+      await page.keyboard.press('4');
+      assert.equal(await get('[data-speed="4"]').getAttribute('aria-pressed'), 'true');
+      await page.waitForFunction(() => document.getElementById('distance').value > 2);
+      await capture('rise');
+    }
     await page.waitForURL('**#tour-overview');
     await page.waitForSelector('body[data-attendant=ready]');
     assert.equal(await get('#year').textContent(), 'c. 1190');
@@ -95,6 +115,9 @@ try {
     assert.equal(await lighting(), 'baked');
     for (const stop of ['overview', 'gateway', 'ward', 'west-ward', 'west', 'bluff', 'foundations']) {
       await page.waitForURL('**#tour-' + stop);
+      assert.ok(await get('#passage').isHidden());
+      await checkLinks(stop);
+      await capture('tour-' + stop);
       assert.equal(await lighting(), stop === 'foundations' ? 'live' : 'baked');
       assert.equal(await get('#stop-evidence').evaluate(el => el.open), false);
       assert.equal(await get('#confidence').textContent(), await get('#interpretation').textContent());
@@ -132,7 +155,12 @@ try {
       if (['gateway', 'west', 'foundations'].includes(stop)) await capture(stop);
       if (mobile) await get('#next').tap();
       else await get('#next').click();
-      if (!mobile && stop === 'gateway') assert.ok(await get('#tour-era').isHidden());
+      if (!mobile && stop !== 'foundations') {
+        assert.ok(await get('#tour-era').isHidden());
+        assert.equal(await get('[data-speed="4"]').getAttribute('aria-pressed'), 'true');
+        if (stop === 'overview') await get('#skipWalk').click();
+        else if (stop === 'west-ward') await page.keyboard.press('Escape');
+      }
     }
     assert.ok(await get('#tour').isHidden());
     assert.ok(await get('#tour-era').isHidden());
@@ -154,7 +182,20 @@ try {
     assert.ok(await get('#pad').isHidden());
     await page.goto(url + '#tour-west');
     await page.waitForSelector('#tour:not([hidden])');
+    if (mobile) {
+      await page.setViewportSize({width:320, height:568});
+      await page.emulateMedia({reducedMotion:'no-preference'});
+    }
     await get('#previous').click();
+    await get('#passage').waitFor({state:'visible'});
+    assert.ok(await get('#passage').evaluate(el => el.scrollWidth <= el.clientWidth));
+    if (mobile) {
+      await get('[data-speed="2"]').tap();
+      await capture('moving');
+      await get('#skipWalk').tap();
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.setViewportSize({width:390, height:844});
+    }
     await page.waitForURL('**#tour-west-ward');
     await get('#tour-era [data-era=ruin]').click();
     await choose('[data-view=bluff]');

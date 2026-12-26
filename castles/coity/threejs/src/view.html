@@ -212,6 +212,27 @@
       #pad p,.modes svg,.brand svg,#bars{display:none}
       #guide .extras{gap:5px}
     }
+    #chapter a,#history a,#book{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.17em}
+    #chapter a:is(:focus-visible,:hover),#history a:is(:focus-visible,:hover){color:white;text-decoration-thickness:2px}
+    #guide #book{margin-left:auto;padding:9px 0;font:600 13px "Segoe UI",sans-serif}
+    @media(max-width:370px){#book span{display:none}}
+    [data-walking] :is(header,fieldset,#guide,#pad){display:none!important}
+    [data-walking] canvas{pointer-events:none;cursor:default}
+    #passage{position:fixed;z-index:5;left:50%;bottom:max(21px,env(safe-area-inset-bottom));transform:translateX(-50%);
+      display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;width:min(570px,94vw);box-sizing:border-box;
+      padding:14px 18px;background:#0d201ef5;color:var(--gold);border:1px solid var(--rule);border-radius:20px;box-shadow:0 5px 24px #0004}
+    #passage small{text-transform:uppercase;letter-spacing:.12em;font:600 10px "Segoe UI",sans-serif}
+    #destination{font:normal 22px Georgia,serif;color:var(--text)}
+    #distance{grid-column:1/-1;display:block;width:100%;height:4px;border:0;accent-color:var(--gold)}
+    #distance::-webkit-progress-bar{background:#fff2}
+    #distance::-webkit-progress-value{background:var(--gold)}
+    .travel-actions,.rates{display:flex;align-items:center;gap:10px}
+    .rates{gap:0;border-radius:25px;background:#ffffff12}
+    #passage button{border:0;border-radius:25px;font-size:14px;min-height:42px;padding:0 15px;background:#ffebc6}
+    #passage [data-speed]{padding:0;width:42px}
+    #passage [aria-pressed=false]{background:transparent;color:var(--gold)}
+    #passage [aria-pressed=false]:hover{background:#ffffff24}
+    @media(max-width:570px){#passage{grid-template-columns:1fr;padding:11px 14px;gap:9px}.travel-actions{justify-content:space-between}}
 </style>
 </head>
 <body>
@@ -304,12 +325,13 @@
         <h2 id="stop-title" aria-live="polite"></h2>
         <div id="chapter" role="region" tabindex="0" aria-labelledby="stop-title">
           <p id="stop-intro"></p>
-          <p id="account"></p>
+          <div id="account"></div>
         </div>
         <div class="extras">
           <button id="read" aria-haspopup="dialog" title="Sources, evidence and audio transcript"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Sources</button>
           <button id="listen" aria-pressed="false">Listen</button>
           <button id="explore" title="Explore the scene and choose a viewpoint">Viewpoints</button>
+          <a id="book" href="Guide.html">Guide<span> ↗</span></a>
         </div>
       </div>
       <nav aria-label="Guided tour">
@@ -318,6 +340,18 @@
         <button id="later">Next stop →</button>
       </nav>
     </footer>
+    <section id="passage" aria-label="Camera transition" hidden>
+      <div role="status"><small>Next view</small><div id="destination"></div></div>
+      <div class="travel-actions">
+        <div class="rates" role="group" aria-label="Transition speed">
+          <button data-speed="1" title="Normal speed (1)">1×</button>
+          <button data-speed="2" title="Double speed (2)">2×</button>
+          <button data-speed="4" title="Four times speed (4)">4×</button>
+        </div>
+        <button id="skipWalk" title="Skip transition (Esc)">Skip</button>
+      </div>
+      <progress id="distance" aria-label="Transition progress"></progress>
+    </section>
     <aside id="pad">
       <p>Drag to look · WASD to fly · Q and E to change height</p>
       <div class="pad">
@@ -330,12 +364,13 @@
       <h2 id="read-title"></h2>
       <button id="listen-more" aria-pressed="false">Listen</button>
       <p id="transcript"></p>
-      <p id="story"></p>
+      <div id="story"></div>
       <h3>What the evidence tells us</h3>
       <p id="evidence"></p>
       <a id="source" target="_blank" rel="noopener"></a>
       <span id="listing"> · <a id="listing-link" target="_blank" rel="noopener">Cadw architectural listing</a></span>
-      <span id="monument"> · <a id="monument-link" target="_blank" rel="noopener">Cadw monument record</a></span>
+      <span id="monument"> · <a id="monument-link" target="_blank" rel="noopener noreferrer">Cadw monument record</a></span>
+      <span id="other-sources"></span>
       <p><a href="../../../ruin.html?castle=coity#historical-confidence">Historical notes</a></p>
     </dialog>
     <dialog id="stops" aria-labelledby="stops-title">

@@ -1,0 +1,87 @@
+// Sample the same camera code used in the tour against the real castle
+// geometry exported for daylight. No browser or graphics device required.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { Triangle, Vector3 } from "three";
+import { exportGateScene } from "./export-gate.mjs";
+import { stops } from "../src/stories.js";
+
+const ground = await readFile(new URL("../assets/ground.bin",import.meta.url),"base64");
+const bundle = await build({
+  stdin:{resolveDir:fileURLToPath(new URL("../",import.meta.url)), contents:`
+    export {route} from "./src/route.js";
+    export {viewpoint} from "./src/views.js";
+    export {surfaceHeight} from "./src/ground.js";`},
+  nodePaths:[fileURLToPath(new URL("../node_modules/",import.meta.url))],
+  bundle:true, platform:"node", write:false, define:{GROUND:JSON.stringify(ground)}
+});
+const api = {};
+new Function("module",bundle.outputFiles[0].text)(api);
+const {route,viewpoint,surfaceHeight} = api.exports;
+const cells = new Map();
+const cell = (east,north) => east*1024+north;
+const hz = 60;
+assert.equal(route(0,1,1),undefined);
+for (let i=1;i<stops.length-1;i++) {
+  let topSpeed = 0, maxTurn = 0;
+  for (const aspect of [390/844, 1, 16/9]) {
+    const a = route(i,i+1,aspect), b = route(i+1,i,aspect);
+    const frames = a.seconds*hz;
+    assert.equal(a.seconds,b.seconds);
+    let last, facing;
+    for (let n=0;n<=frames;n++) {
+      const t = n/frames, previous = b.sample(1-t), now = a.sample(t);
+      const {eye,target,fov,opacity} = now;
+      if (n===0||n===frames) {
+        const mark = viewpoint(stops[n===0?i:i+1].view,aspect);
+        assert.equal(fov,mark.fov);
+        assert.ok(eye.equals(mark.eye)&&target.equals(mark.target));
+      }
+      if (opacity>0) {
+        assert.ok(eye.distanceTo(previous.eye)<1e-7);
+        assert.ok(target.distanceTo(previous.target)<1e-7);
+        assert.ok(eye.y-surfaceHeight(eye.x,-eye.z)>.6);
+        const key = cell(Math.floor(eye.x),Math.floor(-eye.z));
+        if (!cells.has(key)) cells.set(key,[]);
+        cells.get(key).push({id:stops[i].key,t,p:new Vector3(eye.x,-eye.z,eye.y)});
+      }
+      const look = target.clone().sub(eye).normalize();
+      if (last?.opacity>0 && opacity>0) {
+        topSpeed = Math.max(topSpeed,eye.distanceTo(last.eye)*hz);
+        maxTurn = Math.max(maxTurn,facing.angleTo(look)*hz*180/Math.PI);
+      }
+      last = now;
+      facing = look;
+    }
+  }
+  console.log(stops[i].key,"→",stops[i+1].key,topSpeed.toFixed(1),"m/s",maxTurn.toFixed(1),"degrees/s");
+  assert.ok(topSpeed<18 && maxTurn<40);
+}
+
+const {context,surfaces} = await exportGateScene();
+const tri = new Triangle(), nearest = new Vector3();
+const radius = .5; // Padded near plane and travel between samples.
+function test(points) {
+  const [a,b,c] = points;
+  const x0 = Math.floor(Math.min(a[0],b[0],c[0])-radius), x1 = Math.max(a[0],b[0],c[0])+radius;
+  const y0 = Math.floor(Math.min(a[1],b[1],c[1])-radius), y1 = Math.max(a[1],b[1],c[1])+radius;
+  const z0 = Math.min(a[2],b[2],c[2])-radius, z1 = Math.max(a[2],b[2],c[2])+radius;
+  tri.a.fromArray(a);tri.b.fromArray(b);tri.c.fromArray(c);
+  for (let x=x0;x<=x1;x++) for (let y=y0;y<=y1;y++) {
+    const samples = cells.get(cell(x,y));
+    if (!samples) continue;
+    for (const {p,t,id} of samples) {
+      if (p.z<z0||p.z>z1) continue;
+      tri.closestPointToPoint(p,nearest);
+      if (nearest.distanceTo(p)<radius) assert.fail(id+" at "+t+" too close to "+nearest.toArray());
+    }
+  }
+}
+for (const [,points] of context) test(points);
+for (const {charts} of Object.values(surfaces)) for (const {positions} of charts) {
+  test(positions.slice(0,3));
+  test(positions.slice(3));
+}
+console.log("All 11 reversible transitions clear the model in portrait, square and landscape.");

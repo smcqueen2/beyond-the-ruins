@@ -81,8 +81,10 @@ async function checkEras(p,id,motion){
   await p.click('#tour')
   await change('ruin')
   await p.click('#tour')
-  assert.ok(await p.locator('#tour-era').isHidden())
-  assert.equal(await p.getAttribute('body','data-era'),'castle')
+  // Pausing autoplay keeps a visitor at the era and stop they selected.
+  assert.equal(await p.getAttribute('#tour','aria-pressed'),'false')
+  assert.ok(await p.locator('#tour-era').isVisible())
+  assert.equal(await p.getAttribute('body','data-era'),'ruin')
   if(motion)await p.emulateMedia({reducedMotion:'no-preference'})
   console.log(id,count+1,'tour stops compared')
 }
@@ -98,19 +100,66 @@ try{
   p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){console.error(m.text().slice(-1500));failures.push(m.text().slice(0,110))}})
   p.on('requestfailed',r=>console.warn('Request failed',r.url().slice(-65)))
   p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('gate.png'))failures.push([r.status(),r.url()])})
-  const eras=process.argv.includes('--eras')
+  const eras=process.argv.includes('--eras'),routes=process.argv.includes('--routes')
   const ids=process.argv.slice(2).filter(s=>!s.startsWith('--'))
-  if(eras&&!ids.length){
+  if((eras||routes)&&!ids.length){
     const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+'\n;catalogue')
     ids.push(...ruins.filter(r=>r.preview?.endsWith('/Explore.html')).map(r=>r.id))
   }
   for(const id of ids){
-    const guided=eras||process.argv.includes('--guided')
+    const guided=eras||routes||process.argv.includes('--guided')
     const url=offline?pathToFileURL(join(root,'_build/offline',id+'.html')).href:base+'castles/'+id+'/threejs/Explore.html'
-    await p.goto(url+(guided?'?tour=1':terrain?'':'?explore=1'),{waitUntil:'domcontentloaded'})
+    if(routes)await p.emulateMedia({reducedMotion:'reduce'})
+    await p.goto(url+(guided?'?tour=1':terrain?'':'?explore=1')+(process.argv.includes('--lite')?'&lite=1':''),{waitUntil:'domcontentloaded'})
     await p.waitForFunction(()=>document.body.dataset.ready||document.querySelector('#loading p')?.textContent.includes('could not'),null,{timeout:75000})
     assert.equal(await p.getAttribute('body','data-ready'),'yes',id)
     assert.equal(await p.getAttribute('body','data-context'),'lidar',id)
+    if(routes){
+      // Exercise all historical chapters with real controls. Jumping by
+      // menu and reduced motion should never start an animated journey.
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await p.click('#step')
+      assert.equal(await p.getAttribute('body','data-view'),'restored')
+      await p.click('#step')
+      assert.ok(await p.locator('#journey').isHidden())
+      await p.click('#prev')
+      assert.equal(await p.getAttribute('body','data-view'),'restored')
+      await p.emulateMedia({reducedMotion:'no-preference'})
+      const count=await p.evaluate(async()=>{
+        const $=s=>document.querySelector(s)
+        const frame=()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))
+        const keys=['restored']
+        for(const opt of $('#stops').options){keys.push(opt.value);if(opt.value==='plan')break}
+        for(const step of [1,-1]){
+          let i=step===1?0:keys.length-1
+          while(i+step>=0&&i+step<keys.length){
+            const target=keys[i+step]
+            $(i===0?'#step':step===1?'#next':'#prev').click()
+            if($('#journey').hidden||!$('#tour-era').hidden||!$('#destination').textContent)throw Error('Missing transition to '+target)
+            if(i===0){
+              $('#pause').click()
+              $('[data-speed="4"]').click()
+              await frame()
+              if($('#journey progress').value!==0)throw Error('Camera moved during pause')
+              $('#pause').click()
+              await frame()
+              if(!($('#journey progress').value>0))throw Error('Camera still paused')
+            }
+            $('#skip').click()
+            await frame()
+            if(document.body.dataset.view!==target||!$('#journey').hidden||$('#tour-era').hidden||
+              $('#tour').getAttribute('aria-pressed')!=='false'||!$('#book').href.endsWith('Guide.html#'+target))throw Error('Lost chapter '+target)
+            const link=$(target==='restored'?'#arrival a':'#caption a')
+            if(!link||!link.href.startsWith('https://')||link.target!=='_blank')throw Error('Missing reference '+target)
+            if(!$('#caption h1').textContent||$('#text').scrollTop>1)throw Error('Reading scroll '+target)
+            i+=step
+          }
+        }
+        return keys.length-1
+      })
+      console.log(id,count,'reversible shots, references, pause, speed, skip, manual reading and reduced motion')
+      continue
+    }
     if(eras){await checkEras(p,id,motion);continue}
     if(!guided&&!terrain)assert.ok(await p.locator('#tour-era').isHidden(),id+' free exploration')
     if(guided||terrain){
@@ -159,15 +208,16 @@ try{
           await p.click('#skip')
         }
         await p.waitForFunction(()=>document.querySelector('#journey').hidden)
-        assert.equal(await p.textContent('#walk'),'Walk again')
+        assert.equal(await p.textContent('#walk'),'Replay entry')
         assert.notEqual(await p.innerText('#arrival p'),exterior)
         assert.equal(await p.getAttribute('body','data-gates'),'open')
         await p.screenshot({path:join(out,id+'-passage'+(mobile?'-mobile':'')+'.jpg')})
         await p.click('#step')
-        await p.click('#tour')
+        if(motion)await p.click('#skip')
         assert.equal(await p.getAttribute('#tour','aria-pressed'),'false')
         await p.screenshot({path:join(out,id+'-ward'+(mobile?'-mobile':'')+'.jpg')})
         await p.click('#prev')
+        if(motion)await p.click('#skip')
         assert.equal(await p.getAttribute('body','data-view'),'restored')
       }
       if(terrain){
@@ -182,6 +232,8 @@ try{
       await p.click('#photo button')
       await p.click('#step')
       await p.click('#step')
+      if(motion)await p.click('#skip')
+      await p.click('#tour')
       assert.equal(await p.getAttribute('#tour','aria-pressed'),'true')
       await p.click('#tour')
       await p.click('summary')

@@ -1,0 +1,872 @@
+{
+  "kenfig": {
+    "town": [
+      14,
+      -48
+    ],
+    "streets": [
+      14,
+      -45
+    ],
+    "west": [
+      13,
+      21
+    ],
+    "east": [
+      14,
+      0
+    ],
+    "mound": [
+      14,
+      -25
+    ],
+    "gate": [
+      8,
+      7
+    ],
+    "keep": [
+      0,
+      0
+    ],
+    "door": [
+      0,
+      0
+    ],
+    "bank": null,
+    "plan": [
+      14,
+      -33
+    ]
+  },
+  "candleston": {
+    "warren": [
+      8,
+      7
+    ],
+    "gate": [
+      9,
+      -14
+    ],
+    "court": [
+      5,
+      4
+    ],
+    "landing": null,
+    "cellar": null,
+    "solar": null,
+    "walk": null,
+    "plan": null
+  },
+  "llanblethian": {
+    "thaw": [
+      14,
+      27
+    ],
+    "east": [
+      14,
+      -27
+    ],
+    "splay": [
+      2,
+      2
+    ],
+    "passage": [
+      0,
+      -2
+    ],
+    "court": [
+      0,
+      0
+    ],
+    "keep": [
+      3,
+      2
+    ],
+    "turret": [
+      6,
+      5
+    ],
+    "footings": [
+      14,
+      -27
+    ],
+    "plan": [
+      11,
+      18
+    ]
+  },
+  "pennard": {
+    "burrows": [
+      7,
+      6
+    ],
+    "crossing": [
+      7,
+      -6
+    ],
+    "rear": [
+      9,
+      5
+    ],
+    "beams": null,
+    "hall": null,
+    "gallery": [
+      5,
+      -4
+    ],
+    "turret": [
+      6,
+      -5
+    ],
+    "plan": [
+      7,
+      -6
+    ]
+  },
+  "swansea": {
+    "tawe": [
+      14,
+      -29
+    ],
+    "west": [
+      14,
+      27
+    ],
+    "hall": [
+      8,
+      -7
+    ],
+    "arcade": [
+      3,
+      2
+    ],
+    "court": [
+      9,
+      5
+    ],
+    "vault": null,
+    "river": null,
+    "north": [
+      14,
+      5
+    ],
+    "plan": [
+      1,
+      -1
+    ]
+  },
+  "carreg-cennen": {
+    "summit": [
+      14,
+      -24
+    ],
+    "east": [
+      14,
+      25
+    ],
+    "ascent": [
+      5,
+      -4
+    ],
+    "stair": null,
+    "gatehouse": null,
+    "hall": null,
+    "cisterns": [
+      2,
+      -2
+    ],
+    "gallery": null,
+    "plan": null
+  },
+  "dinefwr": {
+    "ridge": [
+      14,
+      -27
+    ],
+    "ditch": [
+      10,
+      -16
+    ],
+    "terraces": [
+      6,
+      5
+    ],
+    "middle": [
+      11,
+      16
+    ],
+    "turn": [
+      9,
+      4
+    ],
+    "door": [
+      9,
+      4
+    ],
+    "north": [
+      1,
+      -1
+    ],
+    "plan": [
+      6,
+      -5
+    ]
+  },
+  "kidwelly": {
+    "crescent": [
+      14,
+      27
+    ],
+    "south": [
+      14,
+      -28
+    ],
+    "turn": null,
+    "hall": [
+      14,
+      5
+    ],
+    "chapel": [
+      14,
+      -15
+    ],
+    "west": [
+      14,
+      29
+    ],
+    "north": [
+      14,
+      25
+    ],
+    "lodgings": [
+      28,
+      -24
+    ],
+    "plan": [
+      3,
+      2
+    ]
+  },
+  "laugharne": {
+    "taf": [
+      14,
+      -34
+    ],
+    "garden": [
+      14,
+      44
+    ],
+    "arrival": [
+      7,
+      -6
+    ],
+    "ditch": null,
+    "court": null,
+    "hall": [
+      1,
+      1
+    ],
+    "keep": [
+      20,
+      4
+    ],
+    "postern": [
+      8,
+      7
+    ],
+    "plan": [
+      5,
+      -4
+    ]
+  },
+  "chepstow": {
+    "ridge": [
+      14,
+      48
+    ],
+    "east": [
+      14,
+      -48
+    ],
+    "new-tower": [
+      14,
+      0
+    ],
+    "household": [
+      2,
+      2
+    ],
+    "approach": [
+      7,
+      6
+    ],
+    "portal": [
+      5,
+      4
+    ],
+    "gallery": [
+      3,
+      -3
+    ],
+    "marshal": null,
+    "barbican": [
+      13,
+      20
+    ],
+    "river": [
+      14,
+      46
+    ],
+    "plan": [
+      14,
+      -27
+    ]
+  },
+  "white-castle": {
+    "hill": [
+      14,
+      45
+    ],
+    "ditch": [
+      14,
+      39
+    ],
+    "lodging": [
+      13,
+      -20
+    ],
+    "moat": [
+      4,
+      -4
+    ],
+    "gate": [
+      0,
+      4
+    ],
+    "hall": [
+      0,
+      3
+    ],
+    "oven": [
+      1,
+      -1
+    ],
+    "chapel": [
+      1,
+      1
+    ],
+    "hornwork": [
+      10,
+      -16
+    ],
+    "plan": [
+      14,
+      -22
+    ]
+  },
+  "grosmont": {
+    "mound": [
+      8,
+      6
+    ],
+    "crossing": [
+      8,
+      -6
+    ],
+    "hall": [
+      10,
+      -16
+    ],
+    "ward": [
+      14,
+      -15
+    ],
+    "south-west": [
+      2,
+      2
+    ],
+    "chambers": [
+      9,
+      -7
+    ],
+    "chimney": [
+      8,
+      -7
+    ],
+    "plan": [
+      1,
+      -1
+    ]
+  },
+  "skenfrith": {
+    "monnow": [
+      14,
+      36
+    ],
+    "wharf": [
+      11,
+      -17
+    ],
+    "bridge": [
+      12,
+      -19
+    ],
+    "postern": [
+      11,
+      18
+    ],
+    "river-steps": [
+      20,
+      -2
+    ],
+    "keep": [
+      2,
+      -2
+    ],
+    "window": [
+      4,
+      3
+    ],
+    "range": [
+      6,
+      -5
+    ],
+    "plan": [
+      1,
+      1
+    ]
+  },
+  "raglan": {
+    "palace": [
+      14,
+      35
+    ],
+    "approach": [
+      14,
+      -34
+    ],
+    "kitchen": [
+      20,
+      7
+    ],
+    "hall": [
+      3,
+      -2
+    ],
+    "chapel": [
+      14,
+      0
+    ],
+    "south": [
+      20,
+      -6
+    ],
+    "island": [
+      8,
+      -7
+    ],
+    "crossing": [
+      10,
+      16
+    ],
+    "plan": [
+      4,
+      -3
+    ]
+  },
+  "cilgerran": {
+    "teifi": [
+      14,
+      -32
+    ],
+    "outer": [
+      14,
+      -29
+    ],
+    "bridge": [
+      4,
+      4
+    ],
+    "drums": [
+      6,
+      -5
+    ],
+    "east": [
+      9,
+      0
+    ],
+    "west": [
+      1,
+      -1
+    ],
+    "kitchen": [
+      0,
+      0
+    ],
+    "river": [
+      14,
+      25
+    ],
+    "plan": [
+      14,
+      -31
+    ]
+  },
+  "tenby": {
+    "headland": [
+      14,
+      -31
+    ],
+    "harbour": [
+      14,
+      32
+    ],
+    "barbican": [
+      2,
+      -2
+    ],
+    "passage": [
+      2,
+      2
+    ],
+    "museum": [
+      9,
+      5
+    ],
+    "neck": [
+      11,
+      17
+    ],
+    "lookout": [
+      14,
+      29
+    ],
+    "stair": [
+      5,
+      4
+    ],
+    "plan": [
+      2,
+      2
+    ]
+  },
+  "dolforwyn": {
+    "ridge": [
+      13,
+      -20
+    ],
+    "west": [
+      13,
+      20
+    ],
+    "keep": [
+      14,
+      -3
+    ],
+    "cut": [
+      14,
+      5
+    ],
+    "south": [
+      9,
+      4
+    ],
+    "drum": [
+      0,
+      3
+    ],
+    "range": [
+      1,
+      1
+    ],
+    "water": [
+      5,
+      4
+    ],
+    "plan": [
+      2,
+      -1
+    ]
+  },
+  "montgomery": {
+    "ridge": [
+      14,
+      -44
+    ],
+    "banks": [
+      14,
+      41
+    ],
+    "outer": [
+      5,
+      4
+    ],
+    "garrison": [
+      14,
+      -5
+    ],
+    "inner": [
+      4,
+      -3
+    ],
+    "well": [
+      9,
+      -8
+    ],
+    "chapel": [
+      10,
+      15
+    ],
+    "kitchen": [
+      1,
+      -1
+    ],
+    "plan": [
+      9,
+      -14
+    ]
+  },
+  "castell-y-bere": {
+    "ridge": [
+      14,
+      29
+    ],
+    "approach": [
+      14,
+      -28
+    ],
+    "barbican": [
+      0,
+      0
+    ],
+    "water": [
+      9,
+      4
+    ],
+    "court": [
+      4,
+      -3
+    ],
+    "middle": [
+      4,
+      4
+    ],
+    "yard": [
+      14,
+      26
+    ],
+    "spur": [
+      9,
+      15
+    ],
+    "plan": [
+      14,
+      -24
+    ]
+  },
+  "criccieth": {
+    "headland": [
+      14,
+      0
+    ],
+    "seagate": [
+      14,
+      39
+    ],
+    "great": [
+      6,
+      5
+    ],
+    "covered": [
+      9,
+      0
+    ],
+    "drums": [
+      20,
+      -6
+    ],
+    "spring": null,
+    "postern": null,
+    "north": null,
+    "plan": [
+      5,
+      -4
+    ]
+  },
+  "harlech": {
+    "crag": [
+      14,
+      29
+    ],
+    "way": [
+      14,
+      48
+    ],
+    "bridge": [
+      14,
+      48
+    ],
+    "tunnel": [
+      0,
+      -5
+    ],
+    "ward": [
+      38,
+      -6
+    ],
+    "hall": [
+      3,
+      -3
+    ],
+    "north": [
+      3,
+      -2
+    ],
+    "plan": [
+      1,
+      1
+    ]
+  },
+  "dolwyddelan": {
+    "ridge": [
+      6,
+      5
+    ],
+    "crossing": [
+      6,
+      -5
+    ],
+    "west": [
+      9,
+      4
+    ],
+    "stair": [
+      1,
+      1
+    ],
+    "pit": [
+      2,
+      2
+    ],
+    "oven": [
+      1,
+      1
+    ],
+    "gable": [
+      5,
+      4
+    ],
+    "plan": [
+      6,
+      -5
+    ]
+  },
+  "denbigh": {
+    "hill": [
+      14,
+      24
+    ],
+    "bridge": [
+      14,
+      -24
+    ],
+    "turn": [
+      0,
+      0
+    ],
+    "ward": null,
+    "hall": [
+      2,
+      1
+    ],
+    "green": [
+      2,
+      -1
+    ],
+    "wicket": [
+      12,
+      18
+    ],
+    "postern": [
+      14,
+      -39
+    ],
+    "plan": [
+      14,
+      27
+    ]
+  },
+  "rhuddlan": {
+    "clwyd": [
+      14,
+      -43
+    ],
+    "town": [
+      14,
+      48
+    ],
+    "west": [
+      6,
+      -5
+    ],
+    "east": null,
+    "well": [
+      0,
+      0
+    ],
+    "ranges": [
+      2,
+      -1
+    ],
+    "crossing": [
+      12,
+      -19
+    ],
+    "dock": [
+      14,
+      28
+    ],
+    "river": [
+      12,
+      19
+    ],
+    "plan": [
+      13,
+      -21
+    ]
+  },
+  "flint": {
+    "dee": [
+      14,
+      -48
+    ],
+    "town": [
+      14,
+      48
+    ],
+    "inner": [
+      14,
+      -22
+    ],
+    "water": [
+      9,
+      0
+    ],
+    "crossing": [
+      0,
+      4
+    ],
+    "gallery": null,
+    "tower-well": null,
+    "chapel": null,
+    "rooms": null,
+    "court": [
+      10,
+      16
+    ],
+    "plan": [
+      14,
+      22
+    ]
+  }
+}
