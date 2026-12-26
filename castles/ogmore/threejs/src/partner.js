@@ -117,6 +117,17 @@ export function receive(time,root,hinge,point,target){
    side.wrist.lerp(contact,counter)
    side.hand=offset.add(side.wrist)
    side.tip=side.hand.clone().addScaledVector(blade,.855)
+   if(counter){
+    // Turn the knuckles out and bring the guard below the point.
+    // Hold the blunted tip on its original line through the rebound.
+    const turn=cue(t,7.15,7.47,7.566,7.834)
+    blade.y+=.141*counter
+    blade.normalize()
+    side.hand.copy(side.tip).addScaledVector(blade,-.855)
+    side.rotation.setFromUnitVectors(up,blade)
+    side.rotation.multiply(new T.Quaternion().setFromAxisAngle(up,1.65*turn))
+    side.wrist.copy(side.hand).sub(V(.011,.018,.055).applyQuaternion(side.rotation))
+   }
    crossSwords(time,root,side,-1)
   }
   const pole=s<0?V(-1,-.69+4.2*Math.max(0,side.wrist.y-1.215),-.875):V(.59,-1,-.37)

@@ -7,6 +7,64 @@ shows the weight transfer, readable equipment and varied silhouettes.
 The following work adapts these principles to a quiet garrison. The movements
 and costumes are illustrative. No SkillBay assets or code are included.
 
+## Watch the finished sequence
+
+Open [the paired view](Ogmore.html?round=3&play=1#partner) in landscape
+or [watch through the helm](Ogmore.html?round=3&play=1#helm). Use the
+eye button to hide the controls. The explicit play link waits for the
+two fighters to load, with an eight-second fallback. Reduced motion
+keeps the viewer paused. Use Play to start it manually. A standalone
+offline copy needs `residents=full` for the detailed cast.
+
+| Time in the loop | What to look for |
+| --- | --- |
+| 0–11.5 s | The pupil sets his feet, lowers his hips and covers with the buckler as he cuts. Watch the instructor's wrist on the reply at 7.51 s. |
+| 11.5–23 s | A feint changes the timing. Both blades slide together near the salute. |
+| 23–31 s | The instructor steps in. The high cut meets the buckler at 24.74 s. The edges meet at 26.30 s and the pupil answers low at 28.24 s. |
+
+The first two rounds adapt captured motion. Shape-preserving curves
+smooth the 20 Hz samples. The final exchange is hand-authored. All three
+use the same time for sword position, eyes, cloth, heel lift and contact.
+The eyes pick up the opponent's hand before a strike and settle on the
+face between attacks. Blinks fall in the recovery. Pausing removes the
+short blade exposure so the actual contact is visible.
+
+The camera can see a passing archer and spearman, with one observer on
+modest hardware by default. Their signals and reactions are scripted.
+The walker passes behind the practice cameras. The carrier adjusts her
+hold on the basket, the walker touches his cap and the shepherd looks
+toward the ewe. The original four character files are shared across the
+cast. Steel samples an additional 37,792-byte reflection atlas made by
+`tools/armour-light.mjs` from the ward and wall under four lighting setups.
+
+### Regression checks
+
+Run these commands from the viewer directory with the project dependencies
+installed. The mesh checks use the actual GLBs, including the moving sole
+vertices, sleeve surfaces and the belt line.
+
+```sh
+node tools/household-test.mjs
+node tools/guard-fit-test.mjs
+node tools/pressure-test.mjs
+node tools/shutter-test.mjs
+node tools/sleeve-test.mjs
+node tools/mantle-test.mjs
+node tools/skirt-test.mjs
+node tools/boot-test.mjs
+node tools/attention-test.mjs
+node tools/civilian-test.mjs
+node tools/onlooker-test.mjs
+```
+
+For a deployed release, pass the site root (including its trailing slash)
+and the 16-character viewer bundle hash to `tools/actor-test.mjs` and
+`tools/resident-test.mjs`. Pass the viewer URL and the same hash to
+`tools/practice-test.mjs` and `tools/round-test.mjs`. The latter two
+exercise touch, orientation, pause, replay, stepping and reduced motion
+in Edge. Inspect the result on a phone as well. Timing checks establish
+contact and repeatability. The impression of weight is a visual judgement.
+
 ## Release plan
 
 1. Change the walking model. Verify foot contacts, terrain and joint lengths.
@@ -189,8 +247,9 @@ twelve Household links, including delayed and failed model loads.
 6. Watch through 14.5 seconds for the second round. The instructor
    threatens a high cut, drawing the buckler up before the next attack.
    This pass changes tempo through the hesitation and paired cuts.
-   Both roles, cloth and landings read the same scene clock. The full
-   sequence repeats at 23 seconds. It is an authored practice routine.
+   Both roles, cloth and landings read the same scene clock. At 23
+   seconds the instructor takes the initiative for an eight-second
+   exchange. The full practice routine repeats at 31 seconds.
 
 7. Open #lesson for a fixed close study of the combatants. In portrait
    the camera steps back so both fit. This is the 76th viewpoint and
@@ -237,7 +296,7 @@ Immersion 1. The practice pair wear illustrative open shin and forearm defences 
 
 Immersion 2. The measured offset of each of four cuts drives the shield rotation and the instructor’s gaze. The wrist takes the initial load while the board stays square until the point clears. A blade morph vibrates on cuts and on the buckler reply. The 120 Hz pose test checks the actual tilted plane and entry beats through both rounds.
 
-Immersion 3. Through the helm (view 77, #helm) reconstructs the pupil’s eye from the same pose before model selection. A soft rim, restrained roll and an aim biased to the instructor keep the two rounds legible. It opens paused and releases on orbit, zoom or flight. Both actors retain the light fallback.
+Immersion 3. Through the helm (view 77, #helm) reconstructs the pupil’s eye from the same pose before model selection. A soft rim, restrained roll and an aim biased to the instructor keep the exchange legible. It opens paused and releases on orbit, zoom or flight. Both actors retain the light fallback.
 
 Immersion 4. The inside of the buckler has a padded seam, stitches, iron handle tangs and pins. The larger board has a fine inner border, split grain and persistent scars located in shield space from the four measured hits. The blade has narrower bevels, a fuller and a bronze socket. All are batched in the existing prop draws.
 

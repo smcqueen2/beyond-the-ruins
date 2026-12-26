@@ -2,7 +2,8 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const root=process.argv[2]||'http://127.0.0.1:8188/pages/'
-const viewer=root+'castles/ogmore/threejs/Ogmore.html?guard=full'
+const digest=process.argv[3]
+const viewer=root+'castles/ogmore/threejs/Ogmore.html?guard=full'+(digest?'&release='+encodeURIComponent(digest):'')
 const browser=await chromium.launch({channel:'msedge',args:['--enable-gpu','--use-angle=d3d11']})
 try{
  for(const failure of [false,true]){
@@ -24,6 +25,8 @@ try{
   const click=id=>page.locator('#'+id).tap()
   const snapshot=()=>page.evaluate(()=>document.querySelector('canvas').toDataURL('image/webp'))
   await page.goto(viewer+(failure?'#tour-entrance':''))
+  if(digest)assert.ok(await page.evaluate(key=>performance.getEntriesByType('resource')
+   .some(r=>r.name.endsWith('/viewer-'+key+'.js')),digest),'Wrong bridge release')
   await wait('ready','yes')
   assert.equal(await page.evaluate(()=>lab.current()),1)
   assert.equal(await page.getAttribute('#motion','aria-pressed'),'false')

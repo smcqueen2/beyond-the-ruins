@@ -4,6 +4,8 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 
 const root=process.argv[2]||'http://127.0.0.1:8188/pages/'
+const digest=process.argv[3]
+const viewer=root+'castles/ogmore/threejs/Ogmore.html?'+(digest?'release='+encodeURIComponent(digest)+'&':'')
 const browser=await chromium.launch({channel:'msedge',args:['--enable-gpu','--use-angle=d3d11']})
 try{
  const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:'reduce'})
@@ -22,7 +24,12 @@ try{
   await route.continue()
  })
  const wait=(id,value)=>page.waitForFunction(([key,v])=>document.body.dataset[key]===v,[id,value])
- await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=full')
+ async function open(query){
+  await page.goto(viewer+query)
+  if(digest)assert.ok(await page.evaluate(key=>performance.getEntriesByType('resource')
+   .some(r=>r.name.endsWith('/viewer-'+key+'.js')),digest),'Wrong resident release')
+ }
+ await open('residents=full')
  await wait('ready','yes')
  await wait('era','ruin')
  assert.deepEqual(requests,[])
@@ -72,7 +79,7 @@ try{
   const hash=id==='guard'?'watchman':id
   soldierFiles=0
   // Default policy should resolve the selected actor on a paused modest GPU.
-  await page.goto(root+'castles/ogmore/threejs/Ogmore.html?shot='+i+'#'+hash)
+  await open('shot='+i+'#'+hash)
   await wait('ready','yes')
   await wait('view',String(63+i))
   if(['drill','partner','exchange','lesson','helm'].includes(id)){
@@ -94,10 +101,10 @@ try{
  assert.equal(soldierFiles,1)
  await wait('flock','lite')
  soldierFiles=0
- await page.goto(root+'castles/ogmore/threejs/Ogmore.html?residents=lite#drill')
+ await open('residents=lite#drill')
  await wait('ready','yes')
  await wait('drill','lite')
  assert.equal(soldierFiles,0)
  assert.deepEqual(problems,[])
- console.log('Thirteen viewpoints, shared garrison, flock, delayed and failed requests, distance, pause and replay passed')
+ console.log('Fourteen viewpoints, shared garrison, flock, delayed and failed requests, distance, pause and replay passed')
 }finally{await browser.close()}
