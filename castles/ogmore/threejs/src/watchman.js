@@ -275,6 +275,7 @@ function dress(mesh){
  const dynamic=mesh.geometry.hasAttribute('cutPattern')
  m.customProgramCacheKey=()=>dynamic?'practice-panels':'household-cloth-5'
  m.onBeforeCompile=shader=>{
+  shader.uniforms.outfit={value:mesh.name==='Watchman'?1:mesh.name==='Garment'?2:0}
   shader.uniforms.insignia={value:mesh.userData.arms?1:0}
   shader.uniforms.woolDye={value:mesh.userData.dye||new T.Vector3(1,1,1)}
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
@@ -283,7 +284,7 @@ function dress(mesh){
   if(dynamic)shader.vertexShader='attribute vec3 cutPattern;\n'+shader.vertexShader
   shader.fragmentShader=`
    uniform vec3 woolDye;
-   uniform float insignia;
+   uniform float insignia,outfit;
    varying vec4 tailoring;
    float fleck(vec2 p){
     vec3 h=fract(p.xyx*vec3(.1031,.1073,.1099));
@@ -332,6 +333,17 @@ function dress(mesh){
     float grainFade=1.-smoothstep(.002,.008,max(frequency.x,frequency.y));
     float dye=fibre(uvCloth*21.)+.52*fibre(uvCloth*57.);
     float fuzz=fibre(uvCloth*332.)*grainFade;
+    // Dirt gathers along the boot edge and lower wool facing. Fade the
+    // fine splashes in the distance. Use garment coordinates only.
+    float wear=0.;
+    if(outfit>.5 && tailoring.y<.85){
+     float cuff=outfit<1.5?.54:.32;
+     float level=tailoring.y+.065*dye+.018*fuzz;
+     float soil=kind<1.5?1.-smoothstep(cuff-.03,cuff+.125,level):
+       (kind<2.5?1.-smoothstep(.02,.187,level):0.);
+     float spots=smoothstep(.24,.53,dye+.47*fuzz)*grainFade;
+     wear=soil*(.25+.56*spots);
+    }
     float glint=0.;
     if(kind<1.5){
      diffuseColor.rgb*=1.+yarn+.23*dye+.32*fuzz;
@@ -356,11 +368,19 @@ function dress(mesh){
     }else if(kind>6.5){
      diffuseColor.rgb*=1.+.18*dye+.26*fuzz;
     }else if(kind>5.5){
-     diffuseColor.rgb*=1.+.34*dye+.18*fuzz;
+     // Scratches along the steel, with subpixel contrast suppression.
+     vec2 cut=vec2(uvCloth.x+.17*uvCloth.y,uvCloth.y);
+     float line=fibre(cut*vec2(17.,487.));
+     float scrape=smoothstep(.245,.46,line)*grainFade;
+     diffuseColor.rgb*=1.+.34*dye+.18*fuzz+.37*scrape;
+     wear=.32*scrape;
+    }
+    if(outfit>.5 && kind<2.5){
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.182,.098,.043)*(.86+dye),wear);
     }`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
     roughnessFactor=kind<.5?.88:kind<1.5?.76:kind<2.5?.54:kind<3.5?.33:kind<4.5?.76:kind<5.5?.51-.3*glint:kind<6.5?.36:.78;
-    roughnessFactor=clamp(roughnessFactor+.12*dye,.23,1.);`)
+    roughnessFactor=clamp(roughnessFactor+.12*dye+.16*wear,.23,1.);`)
    .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
     metalnessFactor=kind>4.5 && kind<6.5?.58:kind>2.5 && kind<3.5?.78:0.;`)
    .replace('#include <opaque_fragment>',`

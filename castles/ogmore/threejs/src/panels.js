@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {cycle,exercise} from './drill.js'
 import {receive} from './partner.js'
+import {surfaceHeight} from './land.js'
 import {hinge} from './joints.js'
 
 // The two performers follow a repeatable score. Solve it once when a
@@ -10,11 +11,23 @@ const cache={}
 const {sin,cos,PI}=Math
 const V=(...p)=>new T.Vector3(...p)
 const up=V(0,1,0)
+export const footfalls=[]
 function build(){
  const root=new T.Object3D()
  const paths={drill:[],partner:[]}
+ const raised=new Map()
  function record(id,pose){
   const {lift,sides}=pose
+  for(const {s,ankle} of sides){
+   const p=ankle.clone().applyMatrix4(root.matrix)
+   const ground=surfaceHeight(p.x,-p.z)
+   const gap=p.y-ground-.083,leg=id+s
+   if(gap>.015)raised.set(leg,true)
+   else if(gap<.0001&&raised.get(leg)){
+    footfalls.push({id,t:paths[id].length/fps,p:p.setY(ground)})
+    raised.delete(leg)
+   }
+  }
   const legs=sides.map(({hip,knee})=>{
    const f=T.MathUtils.clamp((hip.y-lift-.55)/(hip.y-knee.y),0,1)
    return hip.clone().lerp(knee,f)

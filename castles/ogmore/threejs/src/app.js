@@ -8,6 +8,7 @@ import {dressYard} from './yard.js'
 import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
 import {detailedHousehold} from './watchman.js'
+import {yardDust} from './footfalls.js'
 import {contacts} from './contact.js'
 import {household} from './household.js'
 import {cycle} from './drill.js'
@@ -139,8 +140,8 @@ async function start(){
   if(loaded&&session?.active)render()
   else request()
  })
- const shade=contacts(scene,live)
- window.addEventListener('pagehide',e=>{if(!e.persisted)shade.dispose()})
+ const shade=contacts(scene,live),dust=yardDust(scene,live)
+ window.addEventListener('pagehide',e=>{if(!e.persisted){shade.dispose();dust.dispose()}})
  let sceneTime=0,featured,portrait=false
  function actors(){
   pass.focus.value=portrait&&!session?.active&&activity.layer.visible&&document.body.dataset.era==='castle'?camera.position.distanceTo(control.target):0
@@ -148,6 +149,7 @@ async function start(){
   shade.start()
   if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze,shade.stamp)
   shade.finish()
+  dust.pose(sceneTime,document.body.dataset)
  }
  const render=()=>{actors();live.reset();renderer.info.reset();pass()}
  let movingView=false

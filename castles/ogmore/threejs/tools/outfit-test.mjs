@@ -86,6 +86,10 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
    assert.ok(max>.02&&max<.108)
    console.log(name,'panel excursion in metres',max)
   }
+  const steps=mod.exports.footfalls
+  assert.ok(steps.length>=6&&steps.length<=10)
+  for(const step of steps)assert.ok(step.p.toArray().every(Number.isFinite))
+  console.log('Shoe contacts',steps.map(s=>s.t))
   assert.deepEqual(Object.keys(rig.morphTargetDictionary),['LeftStep','RightStep','LeftFold','RightFold'])
  }
  if(actor==='carrier'){
