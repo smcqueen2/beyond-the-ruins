@@ -111,7 +111,7 @@ function portrait(face,id){
  }
 }
 
-function fitGuard(root,route){
+export function fitGuard(root,route){
  const [face,cowl,mantle,body]=['Face','Cowl','Mantle','Watchman'].map(name=>root.getObjectByName(name))
  if(!face||!cowl||!mantle||!body?.skeleton)throw Error('Incomplete guard')
  const joint=name=>body.skeleton.getBoneByName(name)
@@ -119,6 +119,8 @@ function fitGuard(root,route){
  const sleeve=joint('ForearmL'),grip=joint('ForearmR')
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
  const fist=joint('HandR'),training=route===practice||route===partner
+ const legsNow=[{},{}]
+ let clothTime
  const clothPose=training?panelMotion(body,route.id):null
  const shield=route===partner?heater():training?buckler():null
  const faceOut=new T.Vector3(0,0,1)
@@ -170,7 +172,7 @@ function fitGuard(root,route){
  return {
   drape(t,path){cloth=drape(t,path,route===sentry?.54:1)},
   body(lift,lean,turn,dip,seat,t,twist,nod,carry,sway,tilt,raise,roll=0,bank=0,yawHip=0){
-   clothPose?.(t)
+   clothTime=t
    const keys=body.morphTargetDictionary
    body.morphTargetInfluences[keys.LeftFold]=cloth.left
    body.morphTargetInfluences[keys.RightFold]=cloth.right
@@ -235,6 +237,10 @@ function fitGuard(root,route){
     const plate=armour[s>0?1:0]
     plate.position.copy(knee)
     plate.quaternion.copy(calf.quaternion)
+    const leg=legsNow[s>0?1:0]
+    leg.hip=hip
+    leg.knee=knee
+    if(s>0)clothPose(clothTime,legsNow,armour)
    }
    if(training||s>0){
     function rotate(bone,offset,direction,origin,position){

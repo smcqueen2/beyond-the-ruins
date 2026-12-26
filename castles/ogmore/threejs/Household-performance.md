@@ -208,3 +208,11 @@ twelve Household links, including delayed and failed model loads.
    slide along their tapered edges, and disengage. World-space grips
    are solved from a shared point, accounting for the guard and wrist
    offsets. The edge separation during the slide is 1.2 mm.
+
+3. Both fighters now resolve garment contacts after applying the live
+   morph weights and the blended belt and hem pose. The two legs use
+   tapered capsules with separate knee plates. The wool sits farther
+   out than the mail. This tests garment vertices against body shapes,
+   without a full triangle or self-collision solver. Spring pressure
+   follows the cloth outward so it cannot flip through a bent knee.
+   Run node tools/skirt-test.mjs to check the real GLB at 60 Hz.

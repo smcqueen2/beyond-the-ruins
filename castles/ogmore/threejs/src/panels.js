@@ -2,6 +2,7 @@ import * as T from 'three'
 import {cycle,exercise} from './drill.js'
 import {receive} from './partner.js'
 import {surfaceHeight} from './land.js'
+import {skirtContact} from './skirt-contact.js'
 import {hinge} from './joints.js'
 
 // The two performers follow a repeatable score. Solve it once when a
@@ -86,12 +87,13 @@ function solve(path){
    const leg=b.legs[Math.floor(j/columns)],thigh=j>=row
    const left=j%row<columns
    const radius=thigh?.139:.128
-   next.set(p.x-leg.x,0,p.z-leg.z)
-   if(next.lengthSq()<radius**2){
-    next.setLength(radius)
-    p.x=leg.x+next.x
-    p.z=leg.z+next.z
-   }
+   // The rendered skirt resolves exact vertex contacts after skinning.
+   // Feed pressure back into the springs along each panel's outward
+   // direction, so crossing a thigh centre cannot flip the spring.
+   next.copy(rest[j]).normalize()
+   const compression=radius-Math.hypot(p.x-leg.x,p.z-leg.z)
+   if(compression>0)v.addScaledVector(next,compression*3.6)
+   v.clampLength(0,1.52)
    const envelope=Math.hypot(p.x/.274,p.z/.224)/(thigh?.89:1)
    if(envelope<1)p.divideScalar(envelope)
    if(left)p.x=Math.min(-.015,p.x)
@@ -118,10 +120,9 @@ export function panelMotion(mesh,id){
  for(let i=0;i<bind.count;i++)position.copyAt(i,bind,i)
  g.setAttribute('position',position)
  const rest=position.array.slice()
- const [left,right]=['LeftStep','RightStep'].map(k=>g.morphAttributes.position[mesh.morphTargetDictionary[k]])
  const map=[]
  for(let i=0;i<position.count;i++){
-  if(!left.getY(i)&&!right.getY(i)&&!left.getZ(i)&&!right.getZ(i))continue
+  if(!g.morphAttributes.position.some(a=>a.getX(i)||a.getY(i)||a.getZ(i)))continue
   const x=position.getX(i),z=position.getZ(i)
   const a=Math.atan2(Math.abs(x)/.29,z/.24)
   const u=T.MathUtils.clamp((a-.18)/(PI-.36),0,1)*(columns-1)
@@ -137,6 +138,16 @@ export function panelMotion(mesh,id){
  for(let i=0;i<position.count;i++)normal.copyAt(i,g.attributes.normal,i)
  g.setAttribute('normal',normal.setUsage(T.DynamicDrawUsage))
  const moving=new Set(map.map(([n])=>n/3)),triangles=[]
+ const mail=new Set()
+ if(mesh.skeleton){
+  for(let i=0;i<position.count;i++){
+   if(g.attributes._surface.getX(i)===5&&bind.getY(i)<.60){
+    moving.add(i)
+    mail.add(i)
+   }
+  }
+ }
+ const collide=mesh.skeleton?skirtContact(mesh,moving,mail):null
  const index=g.index.array
  for(let i=0;i<index.length;i+=3)
   if(moving.has(index[i])||moving.has(index[i+1])||moving.has(index[i+2]))
@@ -145,7 +156,7 @@ export function panelMotion(mesh,id){
  const offsets=new Float32Array(count*3)
  const mix=T.MathUtils.lerp
  let last
- return time=>{
+ return (time,legs,plates)=>{
   if(last===time)return
   last=time
   const frame=time%cycle*fps,i=Math.floor(frame)%frames,j=(i+1)%frames
@@ -155,6 +166,10 @@ export function panelMotion(mesh,id){
    const lo=a+k,hi=lo+row*3
    position.array[n+k]=rest[n+k]+lower*mix(offsets[lo],offsets[lo+3],w)
     +upper*mix(offsets[hi],offsets[hi+3],w)
+  }
+  if(collide){
+   for(const i of mail)position.copyAt(i,bind,i)
+   collide(legs,plates)
   }
   for(const v of moving)normal.setXYZ(v,0,0,0)
   for(let n=0;n<triangles.length;n+=3){
