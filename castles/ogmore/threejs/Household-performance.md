@@ -232,3 +232,5 @@ twelve Household links, including delayed and failed model loads.
    his spear inward and braces it with both hands. Lowering the bridge
    releases the grip. The gesture follows bridge progress even during
    a reversal or when the rest of the scene is paused.
+
+Immersion 1. The practice pair wear illustrative open shin and forearm defences with raised medial ridges, turned edges, pins and leather ties. The shin is batched into the knee mesh. Two additional arm draws per detailed fighter follow the original bind frames. No changes to distant patrols or model downloads.

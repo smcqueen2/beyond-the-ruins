@@ -5,7 +5,7 @@ import {expression} from './expression.mjs'
 import {panelMotion} from './panels.js'
 import {partner} from './partner.js'
 import {practice} from './drill.js'
-import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,buckler,heater} from './equipment.js'
+import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,armGuard,buckler,heater} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
 import {drape} from './drape.mjs'
@@ -124,7 +124,17 @@ export function fitGuard(root,route){
  const clothPose=panelMotion(body,route.id)
  const shield=route===partner?heater():training?buckler():null
  const faceOut=new T.Vector3(0,0,1)
- const armour=training?[kneeCop(),kneeCop()]:null
+ const armour=training?[kneeCop(),kneeCop(),armGuard(false),armGuard(true)]:null
+ if(training){
+  // Use the authored sleeve frame for roll, including a straight elbow.
+  for(const s of [-1,1]){
+   const guard=armour[s>0?3:2]
+   const v=(...p)=>new T.Vector3(...p)
+   const axis=(s>0?v(.06,.098,.233):v(.018,-.316,.098)).normalize()
+   const cross=v().crossVectors(axis,v(s,0,0)).normalize()
+   guard.geometry.applyMatrix4(new T.Matrix4().makeBasis(cross,axis,v().crossVectors(cross,axis)))
+  }
+ }
  if(training){
   if(route===practice){
    const helm=greatHelm()
@@ -251,6 +261,11 @@ export function fitGuard(root,route){
     rotate(arm,v(.071*s,-.295,.025),waving.upper,v(.177*s,1.397,0),shoulder)
     rotate(s>0?grip:sleeve,s>0?v(.06,.098,.233):v(.018,-.316,.098),
      waving.forearm,v(.248*s,1.102,.025),elbow)
+    if(training){
+     const guard=armour[s>0?3:2]
+     guard.position.copy(elbow)
+     guard.quaternion.copy((s>0?grip:sleeve).quaternion)
+    }
     if(s>0){
      fist.quaternion.copy(waving.rotation)
      fist.position.set(-.308,-1.20,-.258).applyQuaternion(fist.quaternion).add(waving.wrist)

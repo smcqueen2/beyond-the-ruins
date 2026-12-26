@@ -148,6 +148,53 @@ export function heater(){
  return mesh('Heater')
 }
 
+// Open-backed defences, built along the distal limb. Keep the visible
+// return on each side and roll the edges away from the mail.
+function splint(strip,leg){
+ const radius=t=>leg?.077+.005*sin(t*Math.PI*1.3)-.009*t:.079-.026*t
+ const level=t=>leg?-.046-.186*t:t
+ const start=leg?0:.246,end=leg?1:.937
+ const angle=leg?1.49:1.92
+ const point=(a,t,d=0)=>{
+  const r=radius(t)+d
+  return [r*sin(a),level(t),r*cos(a)+.009*Math.max(0,1-Math.abs(a)*2.3)]
+ }
+ const band=(lo,hi,d,tint,kind)=>strip(19,1,tint,kind,(u,v,i)=>{
+  const a=angle*(i/9-1)
+  return [...point(a,lo+v*(hi-lo),d),.94+.049*cos(a*12)]
+ },i=>i===18)
+ band(start,end,.005,0x979c9b,6)
+ for(const s of [-1,1]){
+  strip(6,1,0x787970,6,(a,v)=>point(s*angle+.032*cos(a),v?end:start,.003+.004*sin(a)))
+ }
+ for(const t of [start,end]){
+  const dir=t===start?1:-1
+  band(t,t+dir*.034,.009,0xb0b3ad,6)
+  band(t+dir*.034,t+dir*.05,.006,0x565751,6)
+  const b=t+dir*.112
+  strip(22,1,0x42281a,2,(a,v)=>{
+   const f=b+(v-.5)*(leg?.08:.062),r=radius(f)+.002
+   return [r*sin(a),level(f),r*cos(a)]
+  })
+  for(const h of [-.85,0,.85]){
+   const [x,y,z]=point(h*angle,b,.005)
+   strip(8,4,0xbe9b52,3,(a,v)=>{
+    const r=.006*sin(v*Math.PI)
+    return [x+r*sin(a),y+.005*cos(v*Math.PI)*(leg?1:4),z+r*cos(a)]
+   })
+  }
+ }
+}
+
+export function armGuard(right){
+ const {strip,mesh}=builder()
+ splint(strip,false)
+ // Scale the longitudinal coordinate only, to match the two bind lengths.
+ const g=mesh('ArmGuard')
+ g.geometry.scale(1,right?Math.hypot(.06,.098,.233):Math.hypot(.018,.316,.098),1)
+ return g
+}
+
 export function kneeCop(){
  const {strip,mesh}=builder()
  for(const y of [-.042,.034])strip(24,1,0x472d1c,2,(a,v)=>[
@@ -157,6 +204,7 @@ export function kneeCop(){
   return [.086*cos(f)*sin(a),.094*cos(f)*cos(a),.029+.078*sin(f)]
  })
  strip(24,3,0xb88a4e,3,(a,v)=>[.088*sin(a),.095*cos(a),.028+.008*v])
+ splint(strip,true)
  return mesh('KneeCop')
 }
 

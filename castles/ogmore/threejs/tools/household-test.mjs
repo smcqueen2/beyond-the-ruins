@@ -23,7 +23,7 @@ const source=buildSync({stdin:{contents:`
  export {signal,armPose} from './src/gestures.js'
  export {flock} from './src/flock.js'
  export {sentry,ramparts} from './src/patrols.js'
- export {provisions,spearhead,greatHelm,trainingSword,kneeCop,buckler,heater} from './src/equipment.js'
+ export {provisions,spearhead,greatHelm,trainingSword,kneeCop,armGuard,buckler,heater} from './src/equipment.js'
  export {axis,plan} from './src/model.js'
  export {surfaceHeight} from './src/land.js'
 `,resolveDir:process.cwd()},platform:'node',bundle:true,packages:'external',write:false})
@@ -391,7 +391,7 @@ for(let i=0;i<=mod.exports.cycle*60;i++){
   }
  })
 }
-for(const make of [mod.exports.greatHelm,mod.exports.trainingSword,mod.exports.kneeCop,mod.exports.buckler,mod.exports.heater]){
+for(const make of [mod.exports.greatHelm,mod.exports.trainingSword,mod.exports.kneeCop,mod.exports.armGuard,()=>mod.exports.armGuard(true),mod.exports.buckler,mod.exports.heater]){
  const g=make().geometry
  for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite))
  assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
