@@ -41,7 +41,10 @@ for(const actor of [practice,partner]){
  let maxTurn=0,visits=0
  const proxy={...rig,side(...args){
   const [s,,,,shoulder,elbow,hand]=args
-  const action=args.at(-1),i=s>0?1:0
+  // The hand target precedes the independently sampled boot slope.
+  const action=args[11],slope=args[12],i=s>0?1:0
+  assert.ok(Number.isFinite(slope.pitch)&&Number.isFinite(slope.bank))
+  assert.ok(s>0?action.rotation?.isQuaternion:action.normal?.isVector3)
   const arm=arms[i],guard=guards[i],prop=s>0?sword:shield
   const prior=guard.quaternion.clone()
   rig.side(...args)

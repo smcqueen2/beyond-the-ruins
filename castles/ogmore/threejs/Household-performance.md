@@ -65,6 +65,14 @@ exercise touch, orientation, pause, replay, stepping and reduced motion
 in Edge. Inspect the result on a phone as well. Timing checks establish
 contact and repeatability. The impression of weight is a visual judgement.
 
+Use `node tools/practice-performance.mjs VIEWER_URL HASH` on an otherwise
+idle GPU to measure automatic quality. This starts the third round from
+the public link, waits for both detailed fighters, then samples completed
+viewer draws in the paired, helmet and moving views. Each shot gets a
+two-second warm-up and nine one-second readings from the viewer's meter.
+The reported median is specific to the GPU, resolution and shot. A
+fixed-rate recording cannot establish the live frame rate.
+
 ## Release plan
 
 1. Change the walking model. Verify foot contacts, terrain and joint lengths.
