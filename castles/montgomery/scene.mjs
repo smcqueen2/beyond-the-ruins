@@ -1,4 +1,4 @@
-// North is up. The two crossings share a datum but are on different axes.
+// The ridge runs up the drawing. The two crossings share a datum but are on different axes.
 const walls=[], solids=[];
 function line(points,h,t){
   for(let i=1;i<points.length;i++)walls.push([...points[i-1],...points[i],h,t]);
@@ -21,9 +21,23 @@ const towers=[
   ['D',-1.7,-30.45,7,8.7,9.8],['D',8.8,-30.45,7,8.7,9.8],
   ['D',23,-31.8,4.1,4.4,7.3,46],
   ['D',25.6,8,4,4.5,7.4,90],['D',25.5,20,4.2,4.6,7.4,131],
-  ['round',-5.4,27.75,8.05,8.05,15.5],['round',5.4,27.75,8.05,8.05,15.5],
+  // The solid lower drums carry three upper levels. Raise the first
+  // openings clear of the passage without raising the roofline.
+  ['round',-5.4,27.75,8.05,8.05,12.5,0,3],['round',5.4,27.75,8.05,8.05,12.5,0,3],
   ['D',-15.6,46,11.5,14.3,11.7,-90],['D',-5.55,80.5,6.2,7.15,9.5,180],
 ];
+// The well projects over the broken west edge. A broad terrain cut
+// draws the slope back to the ledges, not a third defensive ditch.
+const ledge=[[-19.4,65],[-20,58],[-19.66,53],[-22.18,50.92],[-23.68,48.55],
+  [-24.12,45.91],[-23.55,42.68],[-21.38,40.17],[-17.36,39.1],[-14.5,39.33],
+  [-13.7,36.86],[-10.3,35.75],[-9.1,32],[-8.2,32],[-8.2,65]];
+for(const [spread,lo,hi] of [[1.16,-11,-4.3],[1.085,-4.3,-2.32],[1,-2.32,-.39]]){
+  solids.push([ledge.map(([x,y])=>[x*spread,y]),lo,hi,'rock']);
+}
+for(const [x,y,w,d,h] of [[-23,45.1,1.25,2.9,.42],[-22,49.38,1.8,2.8,.88],
+  [-21,41,2.3,2,1.1],[-17,39.97,3.13,1.67,.58],[-12.7,37.5,2.1,2,.82]]){
+  solids.push([[[x-w,y],[x-w*.32,y-d],[x+w,y-d*.27],[x+w*.7,y+d],[x-w*.62,y+d*.68]],-3,h,'rock']);
+}
 // Rectangular shoulders behind the inner drums and two open pairs of door leaves.
 for(const s of [-1,1]){
   box(s*4.8,31.35,6.5,7.3,0,14.75,'stone');
@@ -54,12 +68,20 @@ for(const x of [-1.96,-.63,.63,1.96]){
 box(-4.1,36.06,2.4,2.2,4.86,5.1);
 box(-4.1,35.04,1.45,.13,5.1,7.47);
 for(const x of [-5,-3.28])box(x,36.92,.24,.24,0,4.95);
+// Courtyard entrance to the eastern guardroom. A closed plank door
+// marks access from behind the passage and the position is approximate.
+box(4.92,35.04,1.52,.23,0,2.47,'rock');
+for(let i=0;i<7;i++)box(4.92+(i-3)*.174,35.16,.168,.12,.04,2.17);
+for(const z of [.39,1.81])box(4.92,35.24,1.2,.09,z,z+.13);
+box(4.92,35.07,1.8,.36,2.21,2.49,'stone');
 for(let i=0;i<26;i++){
   const y=44.56-.29*i,z=5.1*(i+1)/26;
   box(-4.12,y,1.94,.302,z-.19,z);
   for(const x of [-5,-3.24]){
     box(x,y,.16,.31,z-.46,z-.17);
     if(i%5===0)box(x,y,.13,.13,0,z);
+    if(i%5===0)box(x,y,.14,.14,z,z+.93);
+    box(x,y,.115,.31,z+.73,z+.94);
   }
 }
 
@@ -101,12 +123,13 @@ export default {
     [-14.32,57.65,10.85,5.96,4.7,90,0,'timber'],[-12,69.22,10.1,7.12,5.37,0,0,'timber'],
     [-2.31,61.26,11.96,7.08,5.81,0,0,'timber'],
   ],
-  ditches:[[-23,-42,30,-42,13.7,6.7],[-4.5,16.1,16.7,16.1,13.7,6.1]],
+  ditches:[[-23,-42,30,-42,13.7,6.7],[-4.5,16.1,16.7,16.1,13.7,6.1],
+    [-34,35,-41,66,40,10]],
   paths:[
     [3.55,-19,2,-6,4],[2,-6,0,9,3.35],[3.55,-19,3.55,-34.55,2.56],
-    [3.55,-49.25,3.55,-34.55,3.25,0,0,'bridge'],[3.55,-49.25,3.55,-75,3.75],
+    [3.55,-49.25,3.55,-34.55,3.25,0,0,'bridge',-4.9],[3.55,-49.25,3.55,-75,3.75],
     [3.55,-75,3.55,-80,3.6,0,.81],[3.55,-80,3.55,-95,3.5,.81,.81],
-    [0,9,0,23.25,2.7,0,0,'bridge'],[0,23.25,0,47,1.68],
+    [0,9,0,23.25,2.7,0,0,'bridge',-4.75],[0,23.25,0,47,1.68],
     [0,47,-2.3,57.7,2.1],[0,47,-8.53,46,1.76],[-7,46,-10.65,58,1.68],
     [2,-6,15.7,-14,2.2],[2,-6,-3,-12.6,1.9],[1,1,16.6,3.8,2.12],
   ],
@@ -117,10 +140,21 @@ export default {
     ['banks','Between the banks',[3.56,-76,1.82],[3.54,-44,4.4],'The banks of the barbican once carried palisades. Beyond them a boss of rock narrowed the approach to the outer bridge.'],
     ['outer','The first cut',[-11,-53,9],[3.5,-37,2],'The first ditch was about 6.7 metres deep. Its bridge led to the gate built when stone replaced the middle ward’s timber defences in 1251–53.'],
     ['garrison','The middle ward',[5,-22,1.72],[2,8,4.6],'A garrison needed shelter and stores. The timber buildings here are conjectural because later builders cleared much of the medieval court.'],
-    ['inner','Royal gatehouse',[1,5,2.1],[0,29,7.4],'The inner crossing ends at a passage scarcely two metres wide. Two sets of doors and a portcullis guarded the rooms of the royal household above.'],
-    ['well','Water from the rock',[-47,25,15],[-14,45,6],'The projecting western tower enclosed a well about 64 metres deep. Later rebuilding makes its appearance in 1290 uncertain.'],
+    ['inner','Royal gatehouse',[1,2,2.1],[0,29,8.65],'The inner crossing ends at a passage scarcely two metres wide. Two sets of doors and a portcullis guarded the rooms of the royal household above.'],
+    ['well','Water from the rock',[-48,24,15],[-16,45,3],'The projecting western tower enclosed a well about 64 metres deep. Later rebuilding makes its appearance in 1290 uncertain.'],
     ['chapel','Chapel on posts',[1.8,52,2.18],[-1.1,37.6,5.95],'Look back over the passage. A timber chapel may have stood on two posts here. The stair shows one way to reach the upper rooms.'],
     ['kitchen','The household court',[-5.8,47.5,1.74],[-9.2,62,3.72],'A kitchen and brewhouse occupied the far corner. The position of the timber hall across the court is much less certain.'],
-    ['plan','The two crossings',[0,-7.2,224],[0,-7,0],'North is up. The two gates are slightly offset. Trace the bend in the approach and find the well tower projecting west beyond the inner wall.'],
+    ['plan','The two crossings',[0,-7.2,249],[0,-7,0],'The ridge runs roughly northwards up the screen. The two gates are slightly offset. Trace the bend in the approach and find the well tower projecting west beyond the inner wall.'],
   ],
+  history:{
+    ridge:'The first castle of Montgomery stood about a mile away at Hen Domen. Its timber tower may still have had a job to do when Henry the Third ordered work here in twelve twenty-three. From this high spine of greenstone you could look across the Severn valley, yet the river crossing that mattered to travellers was hidden from view. A watch kept at the older castle could cover that blind spot.',
+    banks:'Imagine coming up from the town with a packhorse. First you would climb onto a rounded mound with a stone facing. Then the way ahead would narrow between two lines of stakes. This long enclosure is the barbican. The banks tell us where its sides ran. The height of the timber screen is a guess, and even a small change would alter how much of the gate you could see.',
+    outer:'Look along the deck towards the two towers. The builders could use the steep sides of the ridge for defence, but here the line of approach ran along its crest. They had to cut a gap through the rock. Imagine the section nearest the gate swinging up. The far end of the bridge could still carry a crowd while the last few paces remained quite impassable. The length of that moving section is uncertain.',
+    garrison:'A cart could turn in the open space ahead. Where would its load go next? Food for the king’s table might travel on across the second bridge, while bedding for the soldiers could stay here. We can only suggest where people slept. Centuries later, builders levelled this ground for a mansion for Sir Edward Herbert, wiping away much of the evidence for everyday life in the yard.',
+    inner:'Look at the blank stone on either side of the arch. The rounded fronts of the towers were solid low down. Tucked behind each was a room with straight walls. A guard could reach the eastern room from the court and work the bar that secured the gate. Some of the people who made this formidable entrance left surprisingly small traces, marks scratched into the stones of that room.',
+    well:'Picture a bucket at the bottom of the shaft. By the time you had hauled it up a distance equal to the height of this tower, most of the climb would still lie ahead. Drawing water within the walls was a great advantage if the bridges were closed. Keeping the tower standing proved difficult. Water seeping through the rock may have added to the strain on foundations perched close to the drop.',
+    chapel:'Two people approaching this doorway could end up directly above one another. One would pass between the posts on the way out of the castle. The other could climb from the courtyard to a place of worship over the passage. A later account helps us picture this unusual arrangement. How far the chapel projected in the thirteenth century, and how daylight reached those inside, are harder questions.',
+    kitchen:'Find the range beside the well tower. The ground plan preserves the curve of a large oven here. Think of the fuel needed to bring it up to heat, the bread carried out and the water going in for brewing next door. Those journeys help explain the value of a small working court. Two unusually substantial walls may mark the hall that once closed off its far side.',
+    plan:'Read the plan backwards, starting at the narrow end beyond the second bridge. The stone enclosure around the king’s rooms came first. For years a visitor would have passed through timber defences before reaching those stone towers. The two entrances look like a pair here. Their resemblance conceals a gap of about a generation between the beginnings of the two great building campaigns.',
+  },
 };

@@ -81,6 +81,19 @@ export function habitat(site,grade,modest){
       tree(u,v,R(.82,1.79)*(dunes?.55:1),false)
     }
   }
+  // Low scrub follows the outer banks. Avoid routes and the castle
+  // platform, and leave the bridge landings and watercourses clear.
+  for(let i=0;i<(modest?25:46);i++){
+    const a=R(0,pi*2),r=R(1.05,1.24)
+    const x=Math.cos(a)*rx*r,y=Math.sin(a)*ry*r
+    for(let j=0;j<4;j++){
+      const u=x+R(-2.3,2.3),v=y+R(-2.3,2.3)
+      if(Math.hypot(u/rx,v/ry)<1.05)continue
+      const [h,w,shore]=grade(u,v)
+      if(w>.005||shore<.8||h<level+.1||Math.abs(grade(u+.8,v)[0]-h)>.49||Math.abs(grade(u,v+.8)[0]-h)>.49)continue
+      tree(u,v,R(.22,.84)*(dunes?.65:1),true)
+    }
+  }
   logs.count=trees;logs.castShadow=true;scene.add(logs)
   twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:brush(),alphaTest:.42,
@@ -114,6 +127,14 @@ export function habitat(site,grade,modest){
   for(let i=0;i<(modest?1300:3800);i++){
     const a=R(0,pi*2),r=R(.94,1.52)
     tuft(rx*r*Math.cos(a),ry*r*Math.sin(a))
+  }
+  for(const [x,y,u,v,w,,,kind] of site.paths){
+    if(kind&&kind!=='road')continue
+    const length=Math.hypot(u-x,v-y)
+    for(let i=0;i<length*(modest?1.6:4);i++){
+      const t=R(),gap=(w*.5+R(.28,.87))*(i%2?1:-1)
+      tuft(x+(u-x)*t-(v-y)*gap/length,y+(v-y)*t+(u-x)*gap/length)
+    }
   }
   const grass=tufts.draw('Seed grass',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   if(grass)animatePlants(grass,flex)

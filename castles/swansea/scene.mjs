@@ -16,21 +16,31 @@ const end = face([23.45,-6.55],[15.25,-2.55]);
 const stair = face([15.25,-2.55],[11.35,-7.45]);
 
 // Three transverse vaults. Build the soffits up in courses between the piers.
-const chambers = [[-9.9,-5.25],[-4.3,-.12],[.85,6.68]];
+// The third ordinate locates each light independently of the vault axis.
+// The interior mouths are roughly 24–28 pixels wide on the Williams plan.
+const chambers = [[-9.9,-5.25,-7.76],[-4.3,-.12,-1.87],[.85,6.68,4.95]];
 let cursor=-11;
-for(const [a,b] of chambers) {
+for(const [a,b,slot] of chambers) {
   box((a+cursor)/2,-12.2,a-cursor,9.49,-1,4.4);
   const x=(a+b)/2, r=(b-a)/2;
-  box(x,-16.4,2*r,1.2,-1,4.4);
+  box(x,-11.625,2*r,8.35,-.15,.04,'gravel');
+  box(x,-16.4,2*r,1.2,-1,.76);
+  box(x,-16.4,2*r,1.2,2.13,4.4);
+  box(slot,-16.41,1.58,1.37,.645,.76,'rock');
+  box(slot,-17.015,.55,.18,2.13,2.31,'rock');
   for(const side of [-1,1]) {
+    const edge=x+side*r, throat=slot+side*.105;
+    solids.push([[[edge,-17],[throat,-17],[throat,-16.76],
+      [slot+side*.76,-15.8],[edge,-15.8]],.76,2.13]);
+    box(throat+side*.078,-16.95,.155,.22,.76,2.13);
     box(x+side*(r+.62)/2,-7.92,r-.62,.94,-1,4.4);
-    for(let i=0;i<14;i++) {
-      const k=(i+.5)/14, w=r*(1-Math.sqrt(1-k*k));
-      box(x+side*(r-w/2),-11.65,w,7.9,1.25+i*.135,1.25+(i+1)*.135);
+    for(let i=0;i<24;i++) {
+      const k=(i+.5)/24, w=r*(1-Math.sqrt(1-.8*k*k)+.4472*k*k);
+      box(x+side*(r-w/2),-12.095,w,7.41,.83+i*.09,.83+(i+1)*.09);
     }
   }
   box(x,-7.92,1.24,.94,2.12,4.4);
-  box(x,-11.65,2*r,7.9,3.14,4.4);
+  box(x,-12.095,2*r,7.41,2.99,4.4);
   cursor=b;
 }
 box((cursor+8.65)/2,-12.2,8.65-cursor,9.49,-1,4.4);
@@ -68,7 +78,6 @@ function light({box},x,z,w,h,door=false) {
   }
 }
 const court=face([0,-7.45],[-1,-7.45]);
-for(const [a,b] of chambers)light(south,11+(a+b)/2,1.15,.21,1.43);
 for(const x of [-.05,4.82]) {
   light(south,11+x,5.36,1.39,3.15);
   light(court,-x,5.36,1.39,3.15);
@@ -97,9 +106,14 @@ function arcade({box,length},start,n,blind=[]) {
     box(x,.1,.32,.68,9.18,9.49);
     if(i===n)break;
     if(blind.includes(i))box(x+step/2,.65,step,.81,9.58,11.74);
+    else {
+      // The projected drip beneath each open bay sheds roof water.
+      box(x+step/2,.02,step-.2,.81,9.61,9.7,'rock');
+      box(x+step/2,-.34,step-.2,.12,9.54,9.64,'lime');
+    }
     const r=(step-.19)/2;
     for(let j=0;j<10;j++){
-      const k=(j+.5)/10, w=.095+r*(1-Math.sqrt(1-k**1.55));
+      const k=(j+.5)/10, w=.095+r*(1.25-Math.sqrt(1.5625-1.5*k*k));
       for(const s of [-1,1])box(x+step/2+s*(step-w)/2,.14,w,.44,10.83+.079*j,10.83+.079*(j+1),'lime');
     }
     box(x+step/2,.14,step,.48,11.62,11.77,'lime');
@@ -112,6 +126,7 @@ function arcade({box,length},start,n,blind=[]) {
     box(x,.17,1.43,.62,12.6,13.78);
     box(x,.17,1.54,.74,13.78,13.9);
     box(x,-.155,.08,.04,12.61,13.53,'tile');
+    box(x,-.156,.41,.045,13.11,13.19,'tile');
   }
 }
 arcade(south,3.03,11);
@@ -169,13 +184,24 @@ export default {
     [px+2.6,py-1.4,26.56,-13.3,1.71,-4.35,-6.25,'steps'],
   ],
   details:[['well',10.34,2.28],['barrels',11.3,11.55],['cart',-12.26,11,-23],['barrels',-10,-4],['flag',15.94,20.42,18,11.31]],
+  history:{
+    tawe:'Imagine coming up from the harbour with the river at your back. Anyone heading inland to the lowest crossing of the Tawe would pass under the eye of the castle. That mattered to the first Norman lords of Gower. By the time these windows looked out over the water, their successors had built a handsome residence here, though the de Braose family often preferred to stay at Oystermouth.',
+    west:'There were gates beyond this gate. A visitor approaching across the outer enclosure might already have passed through one of them. We even know the names of some of the outlying defences, including Harold’s Gate and Donald’s Tower. In the early fourteenth century the lords sold several of them off. The west entrance into this smaller court is recorded, but we have little to go on for its appearance.',
+    hall:'Let your eye travel from the two tall windows towards the round tower. A much smaller opening marks the service end of the building. Upstairs, three doorways linked a side room with the hall. Imagine the traffic through them when a meal was ready to serve. Where the food was cooked is harder to say. A kitchen has been suggested beyond the west end, but its walls have yet to be found.',
+    arcade:'Picture the roof in a downpour. Rain could run between the little columns and drip clear of the wall below. Round the corner the same pattern continues against solid stone, where the arches can do no such work. The bishops’ palaces at Lamphey and St Davids share this taste for arcades. It is tempting to imagine the same people at work here, but the resemblance alone cannot tell us who designed them.',
+    court:'Suppose you had business with someone in the private chamber. You could climb straight to it from the yard without walking the length of a crowded hall. There was a second way in, through a curious wedge of space where the two buildings met. The doors could be barred. Even with the household gathered for a meal, the people at the far end could choose who joined them.',
+    vault:'Stand just inside the doorway and follow the sides of the window recess. They draw together until only a narrow strip of daylight can get through. Outside, that slit gives little hint of the breadth of the room. To reach the neighbouring chamber at this date you would have to go back out into the court. A stair turret built later changed the way people moved between these rooms.',
+    river:'Try counting the floors from this side. Below the level of the yard there was space for another vaulted room, with a small entrance that could be secured with a bar. Goods coming up from the water might have been put away here. Two openings in the vault led to the storey above. We can trace those links more confidently than we can follow the path back down to the river.',
+    north:'Look past the well to the two doorways facing the yard. Behind them the plan shows two vaulted rooms and a third, much narrower space tucked along the back wall. The upper floor tells a different story. In the late eighteenth century builders fitted four rooms into the tower for a debtors’ prison. Even the surviving stonework needs careful reading before we can picture the medieval building.',
+    plan:'Take the well as a starting point and look across to the bend in the east wall. The short stretch of masonry here still links the two surviving blocks. Much of the opposite side of the court has to be supplied by guesswork. Farther north, excavators found the edge of a deep ditch. It belonged to the earthwork castle that stood here long before anyone laid out this courtyard.',
+  },
   views:[
     ['tawe','The New Castle',[52,-61,40],[3,2,4.2],'The Tawe once ran below the east wall. The buildings here occupied just the south-east corner of a much larger enclosure.'],
     ['west','From the outer bailey',[-32,2,1.74],[-17.45,4,4.12],'Visitors entered from the west. The lost gate is shown as a single arched passage. Its height and grille are conjectural.'],
     ['hall','Windows over vaults',[-4,-40,6.2],[-.3,-17,7.14],'Two pointed windows light the first-floor hall. The three narrow openings below belong to separate vaulted rooms. The round tower at the left housed latrines.'],
     ['arcade','Above the hall',[-6.8,-25,11.73],[.61,-16.7,10.82],'The pale arches stop short of the west tower. They may be a later addition. Look for the change to blind arches on the projecting corner.'],
     ['court','Two ways upstairs',[-1,11.76,1.72],[3.68,-7.1,4.47],'One stair leads to the hall, the other to a private chamber called the solar. Their exact flights are reconstructed. The low doors lead beneath the hall.'],
-    ['vault','Below the hall',[3.65,-8.93,1.36],[3.65,-14.35,1.63],'The curve overhead carries the hall floor. This study of the eastern vault simplifies its masonry into horizontal courses.'],
+    ['vault','Below the hall',[3.35,-8.93,1.36],[4.28,-14.35,1.58],'The curve overhead carries the hall floor. Look for the light set off centre in the far wall of this eastern vault.'],
     ['river','The lowest door',[37,-18,1.47],[20.7,-10.34,1.18],'The slope allowed an extra cellar beneath the solar. Its low doorway faced the river. The bank, steps and water level are suggestions.'],
     ['north','The north tower',[2.6,-1.66,2.1],[19.19,10.3,5.72],'A low curtain connects the solar to this separate tower. Look for cross-shaped arrow loops above the doors. The prison rooms came centuries later.'],
     ['plan','A bend in the wall',[3,3.9,78],[3,4,0],'Follow the river side of the court from the angled solar to the north tower. The hall runs across the bottom. The earlier Old Castle lay farther north.'],

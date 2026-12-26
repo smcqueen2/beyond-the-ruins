@@ -1,0 +1,94 @@
+{
+  "id": "llanblethian",
+  "source": "fe76e9bdaa4ce195c64ef2dfd43c844c25e1c9514cf613c46878b3275a63bb1f",
+  "width": 1280,
+  "height": 800,
+  "charts": 2455,
+  "ranges": [
+    [
+      0,
+      11644,
+      15432
+    ],
+    [
+      1,
+      5012,
+      6444
+    ],
+    [
+      3,
+      7364,
+      11016
+    ],
+    [
+      4,
+      1944,
+      2916
+    ],
+    [
+      5,
+      2112,
+      3168
+    ],
+    [
+      8,
+      480,
+      720
+    ],
+    [
+      10,
+      256,
+      384
+    ],
+    [
+      12,
+      6816,
+      10224
+    ],
+    [
+      13,
+      7068,
+      10602
+    ],
+    [
+      17,
+      16896,
+      25344
+    ],
+    [
+      21,
+      72,
+      96
+    ]
+  ],
+  "coverage": 0.9547,
+  "ground": {
+    "x": 3.5,
+    "y": 3.5,
+    "width": 312,
+    "bound": 94.245
+  },
+  "vertices": 210985,
+  "faces": 223470,
+  "samples": 8,
+  "blender": "5.3.1",
+  "bounces": 2,
+  "receivers": 198589,
+  "engine": "Cycles",
+  "seconds": 9.74,
+  "geometry": "b376964e729f949766d762339e034ac99707d3724db90bea6407a73a97805540",
+  "resources": {
+    "sky.png": {
+      "sha256": "0a40c1cc225553983f53e42f87b6f5124acef11719ece4bc1737ab36aacf51d5",
+      "bytes": 360278
+    },
+    "sun.png": {
+      "sha256": "e451ffad9973e2cdd16553a445e56a55aa890c81ec158d8d0e6cec6f0b136e87",
+      "bytes": 98556
+    },
+    "charts.gz": {
+      "sha256": "1fad2fc150d4cf3c6545687d5513c5b59f10a120b8510c74c1ed9e17e3eddd50",
+      "bytes": 26742
+    }
+  }
+}

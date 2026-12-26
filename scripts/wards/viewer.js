@@ -79,6 +79,10 @@ async function main(){
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
   const land=landscape(site,modest,sample)
+  // Balance the pasture against the same warm sun used on the masonry.
+  // Keep a lighter straw colour around the dune sites.
+  if(site.terrain==='dunes')land.land.material.color.setRGB(.74,.83,.98)
+  else land.land.material.color.setRGB(.49,.72,.96)
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   document.body.dataset.bake=cycles?'cycles':'fallback'
@@ -152,6 +156,8 @@ async function main(){
     }
     story.project(!fly&&(index===0||views[index][0]==='plan'))
     animate(camera,time,build.whole&&$('#people').checked,open)
+    // Match the exposure latitude used in Ogmore's enclosed rooms.
+    renderer.toneMappingExposure=1+(build.whole?1.85*skyAccess.cover(camera.position):0)
     const fast=!paused||moving||open!==desired
     if(post){
       post.focus.value=!fly&&['practice-yard','provisions','watch','household-walk'].includes(views[index][0])&&camera.position.distanceTo(control.target)<6?camera.position.distanceTo(control.target):0

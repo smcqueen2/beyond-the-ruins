@@ -102,7 +102,7 @@ export function landscape(site,modest,survey){
     return [h,worn,shore]
   }
   const mat=new T.MeshStandardMaterial({map:tex['leafy_grass-Diffuse'],normalMap:tex['leafy_grass-nor_gl'],roughness:.97})
-  mat.normalScale.setScalar(.46)
+  mat.normalScale.setScalar(.67)
   mat.onBeforeCompile=s=>{
     s.uniforms.bedrock={value:tex['old_stone_wall-Diffuse']}
     s.uniforms.dirt={value:tex['stony_dirt_path-Diffuse']}
@@ -110,23 +110,37 @@ export function landscape(site,modest,survey){
     s.vertexShader='attribute vec2 wear; varying vec2 trace; varying vec3 landPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntrace=wear;landPos=position;')
     s.fragmentShader='uniform sampler2D dirt,crag,bedrock; varying vec2 trace; varying vec3 landPos;\n'+s.fragmentShader.replace('#include <map_fragment>',`
       vec2 uv=landPos.xz;
-      float slope=1.-abs(normalize(vNormal)*mat3(viewMatrix)).y;
+      vec3 facing=abs(normalize(vNormal)*mat3(viewMatrix));
+      float slope=1.-facing.y;
       vec2 p=uv+vec2(landPos.y*.71,-landPos.y*.61);
       vec3 gravel=texture2D(dirt,p*.36).rgb;
       vec3 grain=texture2D(crag,p*.49).rgb;
       float patchiness=texture2D(map,uv*.036).r;
       float coarse=texture2D(crag,uv*.0073).g;
       float humus=texture2D(dirt,uv*.016).g;
+      // Project the crag texture across steep faces. A horizontal map
+      // alone stretches into stripes on near-vertical ditch sides.
+      vec2 rockUV=vec2(landPos.z,landPos.y)*vec2(.23,.31);
+      vec3 outcrop=mix(texture2D(crag,rockUV).rgb,
+        texture2D(crag,landPos.xy*vec2(.23,.31)).rgb,
+        smoothstep(-.38,.38,facing.z-facing.x));
       vec3 detail=texture2D(bedrock,p*vec2(.16,.29)).rgb;
       vec3 pasture=texture2D(map,uv*.25).rgb;
       vec3 field=texture2D(map,mat2(.61,-.79,.79,.61)*uv*.129).rgb;
-      vec3 grass=mix(pasture,field,.4)*vec3(.83,.93,.64)*(.66+.93*patchiness);
-      grass*=mix(vec3(.52,.81,.84),vec3(1.36,1.23,.78),smoothstep(.18,.55,humus+coarse*.37));
+      // Two scales of tussocks keep the field colour readable from
+      // the air while retaining the leaf detail at eye level.
+      float meadow=texture2D(map,uv*.011).g;
+      float tuft=texture2D(map,uv*.076).r;
+      vec3 grass=mix(pasture,field,.27)*vec3(.85,1.01,.57)*(.65+meadow*1.49);
+      grass*=mix(vec3(.58,.74,.59),vec3(1.36,1.22,.95),smoothstep(.085,.42,tuft+.17*patchiness));
+      grass*=mix(vec3(.85,.89,.96),vec3(1.2,1.09,.9),smoothstep(.15,.44,humus+coarse*.37));
       float ruts=smoothstep(.26,.81,trace.x+gravel.r*.56+grain.g*.2);
-      vec3 path=gravel*vec3(.85,.72,.54)*(.82+.77*grain.g);
+      vec3 path=gravel*vec3(.98,.81,.63)*(.82+.77*grain.g);
+      path=mix(path,vec3(.135,.094,.067)*(.74+.84*tuft+.41*meadow),
+        smoothstep(17.,73.,length(vViewPosition))*.7*(1.-trace.y));
       vec3 turf=mix(grass,path,max(ruts,trace.y));
       float band=.5+.5*sin(landPos.y*4.+landPos.x*.43+3.1*coarse+6.*patchiness);
-      vec3 rocks=mix(grain*.45,detail,.62)*vec3(.78,.87,.97)*(.56+coarse+.25*band);
+      vec3 rocks=mix(detail,mix(grain,outcrop,.84),.74)*vec3(.77,.82,.85)*(.63+coarse+.21*band);
       rocks*=.72+.87*texture2D(crag,p*.082).r;
       diffuseColor.rgb*=mix(turf,rocks,smoothstep(.092,.35,slope+.12*grain.r+.06*coarse));
     `)

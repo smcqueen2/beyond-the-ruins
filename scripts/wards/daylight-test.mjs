@@ -8,7 +8,7 @@ const dir=fileURLToPath(new URL('./',import.meta.url))
 const result=await build({absWorkingDir:dir,entryPoints:['daylight.js'],bundle:true,write:false,
   nodePaths:[fileURLToPath(new URL('../../castles/ogmore/threejs/node_modules',import.meta.url))],
   platform:'node',format:'esm',minify:true})
-const {envelope,skylight}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'))
+const {envelope,skylight,cover}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'))
 const n=72,count=12
 const box=(x,y,z,w,h,d)=>({geometry:new T.BoxGeometry(w,h,d).translate(x,y,z)})
 const buildings=[box(0,-.5,0,20,1,20),box(-4,5,0,1,10,9),box(4,5,0,1,10,9),
@@ -25,4 +25,9 @@ assert.ok(sample(0,0,3)<sample(0,0,6))
 assert.ok(sample(0,0,3)<sample(11,11,3))
 assert.equal(sample(0,0,count-1),255)
 assert.deepEqual(volume,skylight(envelope(buildings.reverse(),n),count))
+const roofed=envelope([...buildings,box(0,7,0,9,.5,9)],n)
+assert.equal(cover(grid,{x:0,y:2,z:0}),0)
+assert.equal(cover(roofed,{x:0,y:2,z:0}),1)
+assert.equal(cover(roofed,{x:0,y:8,z:0}),0)
+assert.equal(cover(roofed,{x:29,y:2,z:0}),0)
 console.log('Skylight passed. Enclosed, open and overhead samples',sample(0,0,3),sample(11,11,3),sample(0,0,count-1))

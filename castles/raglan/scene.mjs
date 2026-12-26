@@ -19,39 +19,90 @@ function edge(p,q){
     [[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,r])=>shift(p,a,x+s*w/2,-y+r*d/2)),z,t,m]);
   return {length,box};
 }
-// Distinct hand-built hexagons and half-hexagons. Each face carries its own
-// string courses, slit or paired lights, corbel steps and projecting parapet.
-function faceted(poly,h,levels,overhang=.55){
-  solids.push([poly,-2.6,h]);
+// Build each storey around a void and cut the lights through both wall faces.
+// The thickness, stepped window heads and corbel pitch are illustrative.
+function faceted(poly,h,levels,overhang,kind){
+  const centre=poly.reduce(([u,v],[x,y])=>[u+x/poly.length,v+y/poly.length],[0,0]);
+  const mix=([x,y],[u,v],f)=>[x+(u-x)*f,y+(v-y)*f];
+  const inner=poly.map(p=>mix(p,centre,kind==='keep'?.31:.26));
+  const gate=kind==='gate'||kind==='closet';
+  solids.push([poly,-2.6,.28],[poly,h-.43,h]);
+  for(const z of levels.slice(1))solids.push([inner,z-1.24,z-1.06,'wood']);
   for(let i=0;i<poly.length;i++){
-    const {length:l,box}=edge(poly[i],poly[(i+1)%poly.length]);
-    box(l/2,0,l+.15,.42,-1,.73);
-    box(l/2,0,l+.12,.29,.73,.96);
-    box(l/2,0,l+.12,.25,h*.47,h*.47+.16,'rock');
-    const count=Math.max(2,Math.round(l/1.75)),step=l/count;
-    for(let j=0;j<count;j++){
-      const x=step*(j+.5);
-      for(let k=0;k<3;k++) box(x,overhang*(.15+.14*k),.32+k*.085,
-          overhang*(.48+.33*k),h-1.26+k*.28,h-.97+k*.28);
-      box(x,overhang-.28,.57*step,.58,h+.63,h+1.45);
-      box(x,overhang-.28,.57*step+.085,.68,h+1.45,h+1.58,'rock');
+    const j=(i+1)%poly.length;
+    const {length:l,box}=edge(poly[i],poly[j]);
+    function panel(a,b,z,t){
+      if(b-a<.001||t-z<.001)return;
+      const at=(points,x)=>mix(points[i],points[j],x/l);
+      solids.push([[at(poly,a),at(poly,b),at(inner,b),at(inner,a)],z,t]);
+    }
+    box(l/2,0,l+.15,.42,-1,.34);
+    box(l/2,0,l+.12,.29,.34,.46);
+    const count=Math.max(2,Math.round(l/(gate?.89:1.65))),step=l/count;
+    for(let k=0;k<count;k++){
+      const x=step*(k+.5);
+      const tiers=gate?6:3;
+      for(let n=0;n<tiers;n++){
+        const depth=overhang*(n+1)/tiers;
+        const z=h-.43-(tiers-n)*.249;
+        box(x,depth/2-.04,.245+.035*n,depth+.09,z,z+.255);
+      }
+    }
+    const n=Math.max(2,Math.round(l/1.92));
+    for(let k=0;k<n;k++){
+      const x=l*(k+.5)/n;
+      box(x,overhang-.28,.57*l/n,.58,h+.63,h+1.45);
+      box(x,overhang-.28,.57*l/n+.085,.68,h+1.45,h+1.58,'rock');
     }
     box(l/2,overhang-.48,l+overhang*1.1,.96,h-.43,h);
     box(l/2,overhang-.28,l+overhang*1.1,.56,h,h+.64);
     box(l/2,overhang-.28,l+overhang*1.2,.68,h+.57,h+.69,'rock');
-    const bays=l>8?[.27,.73]:[.5];
-    for(const f of bays)for(const z of levels){
-      const x=l*f, twin=z>6, w=twin?.92:.195, t=z+(twin?1.61:1.02);
-      box(x,.026,w,.095,z,t,'tile');
-      for(const s of [-1,1]) box(x+s*(w+.13)/2,.052,.136,.21,z,t);
-      if(twin) box(x,.08,.108,.18,z,t);
-      box(x,.07,w+.49,.31,z-.14,z,'rock');
-      box(x,.068,w+.44,.26,t,t+.166);
+    // The long inner walls of the paired towers flank the passage.
+    const blind=kind==='gate'&&i===(centre[1]<20?3:0);
+    const bays=blind?[]:l>8?[.27,.73]:[.5];
+    let base=.28;
+    function row(z,t,w){
+      panel(0,l,base,z);
+      let start=0;
+      for(const f of bays){
+        panel(start,l*f-w/2,z,t);
+        start=l*f+w/2;
+      }
+      panel(start,l,z,t);
+      base=t;
     }
+    if(gate&&!blind){
+      row(.61,.66,.138);
+      row(.66,.79,.232);
+      row(.79,.84,.138);
+    }
+    for(const [floor,z] of levels.entries()){
+      const cross=kind==='keep'&&floor===0;
+      const twin=kind==='keep'&&(floor===2||floor===3&&i%2===0)||kind==='kitchen'&&floor===2;
+      const w=cross?.145:twin?1.05:.42, t=z+(cross?1.09:1.47);
+      if(cross){
+        row(z,z+.61,w);
+        row(z+.61,z+.744,.59);
+        row(z+.744,t,w);
+      }else{
+        row(z,t-.24,w);
+        row(t-.24,t-.12,w*.74);
+        row(t-.12,t,w*.41);
+      }
+      for(const f of bays){
+        const x=l*f;
+        if(cross)continue;
+        for(const side of [-1,1])box(x+side*(w+.115)/2,.027,.116,.16,z,t-.22);
+        if(twin)box(x,-.075,.105,.33,z,t);
+        box(x,.057,w+.38,.245,z-.113,z,'rock');
+        box(x,.052,w+.32,.2,t,t+.114);
+      }
+    }
+    panel(0,l,base,h-.43);
   }
 }
 const keep=[36.2,-12.35];
-faceted(hex(keep,9.82,24),23.5,[1.6,5.75,10.55,15.18,19.58],.34);
+faceted(hex(keep,9.82,24),23.5,[1.6,5.75,10.55,15.18,19.58],.34,'keep');
 // The crossing meets a gap in the apron. Keep the bridge fixed while the
 // sequence of doorways and drawbridge sockets is unresolved.
 const apron=hex(keep,14.55,24);
@@ -68,12 +119,13 @@ door.box(3.8,.57,3.05,1.17,3.48,3.76,'rock');
 // Herbert's entrance, with two deeply projecting half-hexagonal fronts.
 for(const y of [15.52,25.12]){
   faceted([[11.9,y-3.06],[23.1,y-3.06],[25.02,y],[23.1,y+3.06],[11.9,y+3.06]],
-    14.45,[2.18,6.74,10.84],.71);
+    15.8,[2.24,6.96,11.67],.91,'gate');
 }
-faceted(hex([16.4,35],5.95,20),14.12,[2,6.62,10.72],.68); // Closet Tower
-faceted(hex([-34,30.15],7.56,24),13.4,[2.65,6.8,10.4]); // kitchen and wet larder
-for(const x of [-37,-31]){
-  const stack=edge([x-1,30],[x+1,30]);
+faceted(hex([16.4,35],5.95,20),15.32,[2.21,6.84,11.36],.89,'closet'); // Closet Tower
+faceted(hex([-34,30.15],7.56,24),13.4,[2.65,6.8,10.4],.55,'kitchen'); // kitchen and wet larder
+// Hearth positions read from the two F symbols on the ground plan.
+for(const [x,y] of [[-36.3,27.2],[-31.3,34.1]]){
+  const stack=edge([x-1,y],[x+1,y]);
   stack.box(1,0,1.92,1.25,13.35,15.8);
   stack.box(1,0,2.12,1.45,15.8,16.03,'rock');
 }
@@ -97,7 +149,7 @@ const halls=[
   [-2.24,-31.94,15.5,7.72,8.8,178,0,'house'],
   [12.57,-20.22,14.14,6.54,8.65,-82,0,'house'],
 ];
-const gates=[[17.51,20.32,4.46,11.14,13.91,90,0,3.35],
+const gates=[[16.74,20.32,4.46,9.6,10.16,90,0,3.35],
   [11.42,-30.63,7.54,8.12,10.24,27,0,3.18],
   [-15.85,-5.82,4.31,6.56,8.32,-10,0,2.32]];
 const paths=[
@@ -112,9 +164,9 @@ const paths=[
 const views=[
   ['palace','The two entrances',[108,-104,89],[1,1,5],
     'The Yellow Tower of Gwent rises from its own island. Look either side of it for the old South Gate and the taller towers of the new entrance.'],
-  ['approach','The Great Gate',[48.7,18.05,2.1],[20.7,20.35,7.32],
+  ['approach','The Great Gate',[54.8,16.05,2.1],[20.7,20.35,7.96],
     'William Herbert brought guests between two half-hexagonal towers. The projecting stone parapets are carried on rows of corbels.'],
-  ['kitchen','Pitched Stone Court',[7.9,13.2,1.74],[-24,24,5.32],
+  ['kitchen','Pitched Stone Court',[7.9,11.5,2.14],[-27,24.5,6.68],
     'Beyond the well stands the six-sided Kitchen Tower. Below its two great hearths was a vaulted larder. The low office range is an estimate of the earlier wing.'],
   ['hall','The hall range',[-4.4,22.2,2.3],[-7,2,6.8],
     'The hall divides the courts. Much of its familiar façade belongs to a later rebuilding, so the windows facing us are conjectural.'],
@@ -129,6 +181,17 @@ const views=[
 ];
 export default {
   period:'Around 1469', stone:'#f6e8c9', terrain:'hill',radius:[76,78],
+  history:{
+    palace:'Imagine approaching Raglan twice, a generation apart. On your first visit, Sir William ap Thomas has bought the manor and is replacing the old house. His enormous stone tower would be the landmark to aim for. Come back in the time of his son, William Herbert, and a whole new group of towers competes for your attention. Herbert became Earl of Pembroke in 1468. Within a year he was dead, executed after the Yorkist defeat at Edgecote.',
+    approach:'Start at the foot of the towers. Look for the little round openings close to the ground. A gun could fire from the basement here. Now follow the three rows of narrow windows up to the stone brackets under the battlements. The builders used fine pale sandstone from Redbrook in the Wye Valley. Imagine the work of cutting each block to turn those sharp corners and keeping the lines level all the way round.',
+    kitchen:'Picture the journey of a dish from the kitchen to the hall. Someone has to go down stone steps for supplies, then carry them up again to the heat of the fires. The plan even marks two ovens in the thickness of the kitchen walls. Find the well out in the court. With water to fetch and meals to carry, a great deal of household traffic must have crossed the path of arriving guests.',
+    hall:'A visitor today can pick out an elegant projecting window and a porch on this side of the hall. Both belong to work carried out long after Herbert died. For a clue to the earlier room, look towards the far wall. Some of the stone brackets that supported a roof still survive there. They help us place the hall, even though we have to imagine how light reached the tables in Herbert’s day.',
+    chapel:'If you could step inside the chapel and look up, you might find a face looking back. The masons carved human heads into the stone brackets that carried the vault. Pieces of the vault still cling to them. That is a rare glimpse of the decoration in this part of Raglan. Across the court, some of the rooms where the family lived have all but vanished above their foundations.',
+    south:'Look through the arch and picture a guest pausing in the passage. Fragments of delicate stone ribs spread out like a fan from the carved supports inside. Even the first few steps into Sir William’s home offered a glimpse of expensive craftsmanship. Above the passage was a pair of narrow windows. One was eventually blocked up, a small reminder that people kept adapting this entrance as life in the castle changed.',
+    island:'Read the floors from the bottom up. Behind the lowest slits was a kitchen with a large fireplace of its own. Higher up, a window could be deep enough to sit in. A winding stair climbed the west side of the tower, while each floor had a privy on the east. Imagine how much of the day a household could spend here without ever having to cross the water.',
+    crossing:'A fireplace in the tower tells a curious story. Where a fire once burned, there had been a doorway. The builders even made use of a socket for a drawbridge, turning it into a flue for smoke. Those clues tell us that the way into the tower changed. They leave a harder question for anyone rebuilding Raglan. Which parts of that earlier approach could a guest still have used in 1469?',
+    plan:'Follow the long wing between the Kitchen Tower and the Closet Tower. On the ground plan, the buried walls of an earlier building run alongside the walls of its successor. Here we follow those buried lines. Now look across to the other court. The open ground in its centre gives you a sense of the space that a later generation would choose for a fountain crowned by a white horse.',
+  },
   walls:walls.map(line), towers:towers.map(([kind,...row])=>[kind,...place(row)]),
   watch:place(gates[1]), gates:gates.map(place), halls:halls.map(place), paths:paths.map(line),
   ditches:ditches.map(line), pool:[[[10,-44],[65,-44],[65,37],[18,37],[9,3]].map(orient),-.68],

@@ -72,6 +72,22 @@ export function skylight({field,size:n,dx,dz,minY,maxY},depth=14){
   return data
 }
 
+// Adapt the camera beneath roofs and vaulted passages. A weighted patch
+// avoids a sudden exposure jump at a lintel or a narrow wall above the eye.
+export function cover({field,size,dx,dz,x0,z0},{x,y,z}){
+  const atX=(x-x0)/dx-.5,atZ=(z-z0)/dz-.5
+  const h=(i,j)=>i<0||j<0||i>=size||j>=size?0:T.MathUtils.smoothstep(field[j*size+i]-y,.15,.96)
+  const mix=T.MathUtils.lerp
+  let sum=0,weight=0
+  for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){
+    const w=1/(1+a*a+b*b)
+    const u=atX+a*.67/dx,v=atZ+b*.67/dz,i=Math.floor(u),j=Math.floor(v)
+    sum+=w*mix(mix(h(i,j),h(i+1,j),u-i),mix(h(i,j+1),h(i+1,j+1),u-i),v-j)
+    weight+=w
+  }
+  return T.MathUtils.smoothstep(sum/weight,.39,.95)
+}
+
 export function lightField(objects,modest){
   const n=modest?104:168,depth=14
   const grid=envelope(objects,n)
@@ -112,5 +128,5 @@ export function lightField(objects,modest){
     }
   }
   for(const mesh of objects)add(mesh)
-  return {strength,add}
+  return {strength,add,cover:p=>cover(grid,p)}
 }
