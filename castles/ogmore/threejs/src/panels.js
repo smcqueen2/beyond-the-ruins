@@ -112,7 +112,8 @@ function solve(path){
 }
 
 export function panelMotion(mesh,id){
- if(!cache[id])build()
+ const practice=id==='drill'||id==='partner'
+ if(practice&&!cache[id])build()
  const data=cache[id],g=mesh.geometry=mesh.geometry.clone()
  const bind=g.attributes.position
  g.setAttribute('cutPattern',bind)
@@ -159,13 +160,19 @@ export function panelMotion(mesh,id){
  return (time,legs,plates)=>{
   if(last===time)return
   last=time
-  const frame=time%cycle*fps,i=Math.floor(frame)%frames,j=(i+1)%frames
-  for(let k=0;k<offsets.length;k++)
-   offsets[k]=mix(data[i*offsets.length+k],data[j*offsets.length+k],frame-Math.floor(frame))
-  for(const [n,a,w,lower,upper] of map)for(let k=0;k<3;k++){
-   const lo=a+k,hi=lo+row*3
-   position.array[n+k]=rest[n+k]+lower*mix(offsets[lo],offsets[lo+3],w)
-    +upper*mix(offsets[hi],offsets[hi+3],w)
+  if(practice){
+   const frame=time%cycle*fps,i=Math.floor(frame)%frames,j=(i+1)%frames
+   for(let k=0;k<offsets.length;k++)
+    offsets[k]=mix(data[i*offsets.length+k],data[j*offsets.length+k],frame-Math.floor(frame))
+   for(const [n,a,w,lower,upper] of map)for(let k=0;k<3;k++){
+    const lo=a+k,hi=lo+row*3
+    position.array[n+k]=rest[n+k]+lower*mix(offsets[lo],offsets[lo+3],w)
+     +upper*mix(offsets[hi],offsets[hi+3],w)
+   }
+  }else{
+   // Patrols already have gait-driven morphs and wind. Start from the
+   // cut pattern each time, without building the paired combat cache.
+   for(const [n] of map)position.copyAt(n/3,bind,n/3)
   }
   if(collide){
    for(const i of mail)position.copyAt(i,bind,i)

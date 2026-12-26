@@ -21,9 +21,18 @@ export function skirtContact(mesh,vertices,mail){
   if(!groups.has(w))groups.set(w,{matrix:new T.Matrix4(),inverse:new T.Matrix4()})
   points.push({i,blend:groups.get(w),lining:mail.has(i)})
  }
+ // Resolve the inner layer first. Bin its posed edge around the body,
+ // so a fold need only query the neighbouring mail links. Preserve
+ // separate front and back slits by changing only the radial offset.
+ points.sort((a,b)=>Number(b.lining)-Number(a.lining))
+ const bins=Array.from({length:32},()=>[])
+ const edge=Array.from(mail,()=>new T.Vector3())
+ const sector=v=>Math.floor(Math.atan2(v.x,v.z)*(16/Math.PI))&31
  const p=new T.Vector3(),out=new T.Vector3(),delta=new T.Vector3(),tmp=new T.Vector3()
  const contacts=[-1,1].map(()=>({edge:new T.Vector3(),cap:new T.Vector3()}))
  return (legs,plates)=>{
+  let index=0,top=-Infinity
+  for(const bin of bins)bin.length=0
   belt.updateMatrix()
   hem.updateMatrix()
   for(const [w,{matrix,inverse}] of groups){
@@ -64,6 +73,22 @@ export function skirtContact(mesh,vertices,mail){
     if(plates){
      delta.subVectors(p,c.cap)
      raise=Math.max(raise,support(.099+margin,.099+margin))
+    }
+   }
+   if(lining){
+    const sample=edge[index++].copy(p).addScaledVector(out,raise)
+    bins[sector(sample)].push(sample)
+    top=Math.max(top,sample.y)
+   }else if(p.y<top+.072){
+    const bucket=sector(p)
+    for(let k=-2;k<=2;k++)for(const sample of bins[(bucket+k)&31]){
+     delta.subVectors(p,sample)
+     // Spread the contact over a small patch around each link. The
+     // influence tapers away at the upper edge of the mail skirt.
+     const depth=delta.dot(out)
+     const side=delta.lengthSq()-depth*depth
+     const patch=Math.max(0,1-side/.005184)
+     if(patch>0)raise=Math.max(raise,(.013-depth)*patch*patch)
     }
    }
    if(raise>0){

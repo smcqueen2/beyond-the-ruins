@@ -13,14 +13,15 @@ const source=buildSync({stdin:{contents:`
  export {fitGuard} from './src/watchman.js'
  export {household} from './src/household.js'
  export {practice} from './src/drill.js'
+ export {sentry,ramparts} from './src/patrols.js'
  export {partner} from './src/partner.js'
 `,resolveDir:process.cwd()},platform:'node',bundle:true,packages:'external',write:false})
 const mod={}
 new Function('module','require',source.outputFiles[0].text)(mod,createRequire(import.meta.url))
-const {fitGuard,household,practice,partner}=mod.exports
+const {fitGuard,household,practice,partner,sentry,ramparts}=mod.exports
 const bytes=readFileSync('assets/watchman.glb')
 const pose=household(new T.Scene())
-for(const actor of [practice,partner]){
+for(const actor of [practice,partner,sentry,...ramparts]){
  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  const body=scene.getObjectByName('Watchman')
  const rig=fitGuard(scene,actor)
@@ -46,28 +47,32 @@ for(const actor of [practice,partner]){
  const original=position.array.slice()
  const p=new T.Vector3(),q=new T.Vector3(),cap=new T.Vector3()
  const before=new Float32Array(position.array.length)
- let jump=0
+ let jump=0,layer=1
+ const mailEdge=points.filter(i=>surface.getX(i)===5).map(i=>({i,point:new T.Vector3()}))
  let wool=1,min=1,max=0,worst
- for(let frame=0;frame<1380;frame++){
+ const frames=actor.seconds?Math.ceil((actor.seconds+actor.rest)*120):1380
+ for(let frame=0;frame<frames;frame++){
   draw(frame/60)
+  if(frame%30===0)for(const {i,point} of mailEdge)body.getVertexPosition(i,point)
   const caps=plates.map(o=>cap.set(0,0,.024).applyMatrix4(o.matrixWorld).clone())
   for(const i of points){
    body.getVertexPosition(i,p)
    if(frame)jump=Math.max(jump,p.distanceTo(q.fromArray(before,3*i)))
    p.toArray(before,3*i)
    const mail=surface.getX(i)===5
+   if(frame%30===0&&!mail&&p.y<.73)for(const {point} of mailEdge)layer=Math.min(layer,point.distanceTo(p))
    const drift=q.fromBufferAttribute(position,i).distanceTo(cap.fromBufferAttribute(cutPattern,i))
    max=Math.max(max,drift)
    for(const [j,line] of legs.entries()){
     const u=line.closestPointToPointParameter(p,true)
-    const gap=Math.min(line.at(u,q).distanceTo(p)-(.08+.029*u),caps[j].distanceTo(p)-.099)
+    const gap=Math.min(line.at(u,q).distanceTo(p)-(.08+.029*u),caps[j]?caps[j].distanceTo(p)-.099:Infinity)
     if(!mail)wool=Math.min(wool,gap)
     if(gap<min){min=gap;worst={frame,i,mail}}
    }
   }
  }
- console.log(actor.id,{points:points.length,min,wool,max,jump,worst})
+ console.log(actor.id,{points:points.length,min,wool,max,jump,layer,worst})
  draw(0)
  assert.deepEqual(position.array,original)
- assert.ok(min>.0038&&wool>.0148&&max<.23&&jump<.07)
+ assert.ok(min>.0038&&wool>.0148&&max<.23&&jump<.07&&layer>.008)
 }

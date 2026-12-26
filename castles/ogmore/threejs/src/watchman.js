@@ -121,7 +121,7 @@ export function fitGuard(root,route){
  const fist=joint('HandR'),training=route===practice||route===partner
  const legsNow=[{},{}]
  let clothTime
- const clothPose=training?panelMotion(body,route.id):null
+ const clothPose=panelMotion(body,route.id)
  const shield=route===partner?heater():training?buckler():null
  const faceOut=new T.Vector3(0,0,1)
  const armour=training?[kneeCop(),kneeCop()]:null
@@ -237,11 +237,11 @@ export function fitGuard(root,route){
     const plate=armour[s>0?1:0]
     plate.position.copy(knee)
     plate.quaternion.copy(calf.quaternion)
-    const leg=legsNow[s>0?1:0]
-    leg.hip=hip
-    leg.knee=knee
-    if(s>0)clothPose(clothTime,legsNow,armour)
    }
+   const leg=legsNow[s>0?1:0]
+   leg.hip=hip
+   leg.knee=knee
+   if(s>0)clothPose(clothTime,legsNow,armour)
    if(training||s>0){
     function rotate(bone,offset,direction,origin,position){
      bone.quaternion.setFromUnitVectors(offset.normalize(),direction)

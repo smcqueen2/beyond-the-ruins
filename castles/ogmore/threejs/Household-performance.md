@@ -216,3 +216,8 @@ twelve Household links, including delayed and failed model loads.
    without a full triangle or self-collision solver. Spring pressure
    follows the cloth outward so it cannot flip through a bent knee.
    Run node tools/skirt-test.mjs to check the real GLB at 60 Hz.
+
+4. All seven soldiers now share the posed contact pass. Resolve mail
+   first and use its actual deformed edge to support the overlying wool.
+   The patrols retain their stride and wind morphs, and can load without
+   computing the practice scene. Run the skirt test across each route.
