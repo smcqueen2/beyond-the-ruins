@@ -1,16 +1,19 @@
 import {temporalResolve} from './temporal.js'
+import {portraitLight,castShader} from './portrait-light.js'
 import {pass,indoor} from './hybrid.js'
 import * as T from 'three'
 // Depth-based obscurance. Use the nearer slope to avoid outlining the silhouette.
 // Everything is lit in linear space. Apply the camera response only at the end.
 export function finish(renderer,scene,camera,sun){
  const focus={value:0},helm={value:0},sunward={value:new T.Vector3()}
+ const close=portraitLight(renderer,scene,sun)
+ window.addEventListener('pagehide',e=>{if(!e.persisted)close.dispose()})
  const grade={value:1},mist={value:1},shadow={value:null},beam={value:1}
  const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
  const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),size=new T.Vector2()
  const cheap=new URLSearchParams(location.search).get('lighting')!=='full'
  const material=(travel=false,lower=travel&&cheap)=>new T.ShaderMaterial({
-  uniforms:{focus,helm,sunward,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
+  uniforms:{...close.uniforms,focus,helm,sunward,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 v;
@@ -21,6 +24,7 @@ export function finish(renderer,scene,camera,sun){
   uniform float grade,mist,beam,edgeFilter,focus,helm;
   uniform vec3 sunward;
   uniform sampler2D shadow;
+  ${castShader}
   #include <packing>
   float passage(vec3 p){
    vec3 eye=fromView[3].xyz;
@@ -116,6 +120,11 @@ export function finish(renderer,scene,camera,sun){
     rgb=mix(rgb,min(avg,2.*rgb+.095),.43*smoothstep(.045,.29,edge));
    }`:''}
    if(focus>0.&&grade>.5)rgb=portrait(rgb,p);
+   if(castStrength>.0){
+    vec3 face=mat3(fromView)*normalize(cross(dFdx(p),dFdy(p)));
+    float lit=smoothstep(-.23,.54,dot(face,sunward));
+    rgb*=vec3(1.)-vec3(.64,.58,.49)*castByActors(p)*(.14+.86*lit);
+   }
    if(p.z > -140.){
     // Small contact shadows anchor props and joints below the lightmap resolution.
     float influence=(technique==0||coverage<.5)?1.:.32*(1.-smoothstep(12.,44.,-p.z));
@@ -174,6 +183,7 @@ export function finish(renderer,scene,camera,sun){
   const exposure=renderer.toneMappingExposure
   renderer.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
+  close.update(camera,focus.value)
   if(aa)temporal.start(size.x,size.y,resetHistory)
   else temporal.reset()
   try{

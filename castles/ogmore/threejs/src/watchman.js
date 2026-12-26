@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
+import {mantleFit} from './mantle.js'
 import {panelMotion} from './panels.js'
 import {partner} from './partner.js'
 import {practice,bladeSpring,cuts} from './drill.js'
@@ -11,6 +12,7 @@ import {sentry,ramparts} from './patrols.js'
 import {drape} from './drape.mjs'
 import {flock} from './flock.js'
 import {tex} from './model.js'
+import {portraitLayer} from './portrait-light.js'
 
 export const steelLight={value:0}
 
@@ -125,6 +127,7 @@ export function fitGuard(root,route){
  const legsNow=[{},{}]
  let clothTime
  const clothPose=panelMotion(body,route.id)
+ const fitChest=training?mantleFit(mantle,belt):null
  const shield=route===partner?heater():training?buckler():null
  const faceOut=new T.Vector3(0,0,1)
  const armour=training?[kneeCop(),kneeCop(),armGuard(false),armGuard(true),upperSleeve(),upperSleeve()]:null
@@ -280,6 +283,7 @@ export function fitGuard(root,route){
      const upper=armour[s>0?5:4]
      upper.position.copy(shoulder)
      upper.quaternion.copy(arm.quaternion)
+     fitChest(s,shoulder,waving.upper)
     }
     if(s>0){
      fist.quaternion.copy(waving.rotation)
@@ -518,7 +522,7 @@ export function detailedHousehold(scene,live,layer,refresh){
  const state=document.body.dataset,loader=new GLTFLoader()
  const frustum=new T.Frustum(),clip=new T.Matrix4(),bounds=new T.Sphere()
  let capable=policy==='full'||!live.modest,closed=false
- let eye,ratio,enabled,subject
+ let eye,ratio,enabled,subject,localLight
  let guards
  let pasture,removePasture
  state.flock='lite'
@@ -553,6 +557,7 @@ export function detailedHousehold(scene,live,layer,refresh){
     root.traverse(o=>{
      if(!o.isMesh)return
      o.castShadow=o.receiveShadow=true
+     o.layers.enable(portraitLayer)
      if(o.name==='Face')skin(o,!!route)
      else dress(o)
     })
@@ -597,6 +602,15 @@ export function detailedHousehold(scene,live,layer,refresh){
    place(root){
     const pose=update(root.position,root.scale.x)
     if(pose){
+     // Keep the selected figures out of the castle's cached shadow.
+     // Their high-resolution silhouettes are drawn after the cache.
+     const local=localLight&&(id===subject||(id==='partner'&&subject==='drill')||(id==='drill'&&subject==='partner'))
+     if(group.userData.localLight!==local){
+      group.userData.localLight=local
+      group.traverse(o=>{if(o.isMesh)o.castShadow=!local})
+      live.invalidate()
+      refresh()
+     }
      group.position.copy(root.position)
      group.quaternion.copy(root.quaternion)
      group.scale.copy(root.scale)
@@ -630,7 +644,8 @@ export function detailedHousehold(scene,live,layer,refresh){
  })
  return {
   get graze(){return pasture?.group.visible?pasture.pose:null},
-  begin(camera,height,featured){
+  begin(camera,height,featured,close=false){
+   localLight=close
    subject=(featured==='helm'||featured==='exchange'||featured==='lesson')?'drill':featured==='watchman'?'guard':featured==='flock'?'shepherd':featured
    enabled=allowed&&!closed&&layer.visible&&state.era==='castle'
    if(!enabled){

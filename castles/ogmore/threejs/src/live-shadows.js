@@ -19,16 +19,17 @@ export function liveShadows(renderer,sun,scene,compact){
   const original=shadow.map
   if(!original){render(lights,world,eye);return}
   const clear=renderer.clear
+  const enabled=flex.filter(o=>o.castShadow)
   try{
    // Restore true visibility when the camera pass is drawing one layer only.
    for(const o of casters)o.visible=visible.has(o)
    if(rebuild){
-    for(const o of flex)o.castShadow=false
+    for(const o of enabled)o.castShadow=false
     shadow.map=source??new T.WebGLRenderTarget(size,size,{minFilter:T.NearestFilter,magFilter:T.NearestFilter})
     render(lights,world,eye)
     source=shadow.map
     shadow.map=original
-    for(const o of flex)o.castShadow=true
+    for(const o of enabled)o.castShadow=true
     rebuild=false
    }
    const src=renderer.properties.get(source).__webglFramebuffer
@@ -47,7 +48,9 @@ export function liveShadows(renderer,sun,scene,compact){
   }finally{
    renderer.clear=clear
    shadow.map=original
-   for(const o of casters){o.castShadow=true;o.visible=layer.has(o)}
+   for(const o of fixed)o.castShadow=true
+   for(const o of enabled)o.castShadow=true
+   for(const o of casters)o.visible=layer.has(o)
   }
  }
  const layer=new Set()

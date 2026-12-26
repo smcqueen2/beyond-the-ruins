@@ -150,7 +150,7 @@ async function start(){
  function actors(){
   pass.helm.value=tracking==='helm'&&!session?.active?1:0
   pass.focus.value=portrait&&!session?.active&&activity.layer.visible&&document.body.dataset.era==='castle'?camera.position.distanceTo(control.target):0
-  const detailed=people.begin(camera,renderer.domElement.height,featured)
+  const detailed=people.begin(camera,renderer.domElement.height,featured,pass.focus.value>0)
   shade.start()
   if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze,shade.stamp)
   shade.finish()
