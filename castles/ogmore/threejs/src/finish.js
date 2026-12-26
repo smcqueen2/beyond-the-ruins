@@ -4,12 +4,13 @@ import * as T from 'three'
 // Depth-based obscurance. Use the nearer slope to avoid outlining the silhouette.
 // Everything is lit in linear space. Apply the camera response only at the end.
 export function finish(renderer,scene,camera,sun){
+ const focus={value:0}
  const grade={value:1},mist={value:1},shadow={value:null},beam={value:1}
  const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
  const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),size=new T.Vector2()
  const cheap=new URLSearchParams(location.search).get('lighting')!=='full'
  const material=(travel=false,lower=travel&&cheap)=>new T.ShaderMaterial({
-  uniforms:{grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
+  uniforms:{focus,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 v;
@@ -17,7 +18,7 @@ export function finish(renderer,scene,camera,sun){
   uniform sampler2D image,depth${travel?',source':''};
   uniform vec2 res;
   uniform mat4 projectionInv,fromView,toSun;
-  uniform float grade,mist,beam,edgeFilter;
+  uniform float grade,mist,beam,edgeFilter,focus;
   uniform sampler2D shadow;
   #include <packing>
   float passage(vec3 p){
@@ -60,6 +61,27 @@ export function finish(renderer,scene,camera,sun){
    }
    return max(.22,1.-sum*${lower?".2178":".099"});
   }
+  // Depth-aware background focus for a framed resident. Reject foreground
+  // samples so thin swords and fingers cannot bleed into the castle.
+  vec3 portrait(vec3 sharp,float z){
+   float farSide=smoothstep(focus+1.05,focus+4.7,z);
+   if(farSide<.005)return sharp;
+   vec2 radius=vec2(min(4.1,.0047*res.y))*farSide/res;
+   vec2 dir=vec2(1.,0.);
+   vec3 sum=sharp;
+   float total=1.;
+   for(int j=0;j<${lower?6:12};j++){
+    dir=mat2(-.737,.676,-.676,-.737)*dir;
+    vec2 uv=v+dir*radius*sqrt((float(j)+.5)/${lower?6:12}.);
+    float depthZ=-pointAt(uv).z;
+    float weight=smoothstep(focus+.64,focus+1.45,depthZ);
+    sum+=texture2D(image,uv).rgb*weight;
+    total+=weight;
+   }
+   vec3 soft=sum/total;
+   float aerial=.09*smoothstep(focus+1.5,focus+15.,z)*mist;
+   return mix(soft,vec3(.36,.33,.285),aerial);
+  }
   void main(){
    vec3 p=pointAt(v);
    float seed=rand(gl_FragCoord.xy);
@@ -80,6 +102,7 @@ export function finish(renderer,scene,camera,sun){
     float edge=abs(dot(avg-rgb,vec3(.25,.6,.15)))/(.04+dot(avg+rgb,vec3(.25,.6,.15)));
     rgb=mix(rgb,min(avg,2.*rgb+.095),.43*smoothstep(.045,.29,edge));
    }`:''}
+   if(focus>0.&&grade>.5)rgb=portrait(rgb,-p.z);
    if(p.z > -140.){
     // Small contact shadows anchor props and joints below the lightmap resolution.
     float influence=(technique==0||coverage<.5)?1.:.32*(1.-smoothstep(12.,44.,-p.z));
@@ -141,5 +164,5 @@ export function finish(renderer,scene,camera,sun){
    renderer.render(post,ortho)
   }finally{renderer.toneMappingExposure=exposure}
  }
- return Object.assign(draw,{grade,mist,status:temporal.status})
+ return Object.assign(draw,{focus,grade,mist,status:temporal.status})
 }

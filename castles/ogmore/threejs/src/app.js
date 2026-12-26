@@ -139,8 +139,9 @@ async function start(){
  })
  const shade=contacts(scene,live)
  window.addEventListener('pagehide',e=>{if(!e.persisted)shade.dispose()})
- let sceneTime=0,featured
+ let sceneTime=0,featured,portrait=false
  function actors(){
+  pass.focus.value=portrait&&!session?.active&&activity.layer.visible&&document.body.dataset.era==='castle'?camera.position.distanceTo(control.target):0
   const detailed=people.begin(camera,renderer.domElement.height,featured)
   shade.start()
   if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze,shade.stamp)
@@ -301,7 +302,7 @@ async function start(){
   control.update();resize()
  })
  const tour=createTour(select,era)
- const leaveFlight=flight({mode:flying=>{if(flying){tracking=null;era.reset()}tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
+ const leaveFlight=flight({mode:flying=>{if(flying){portrait=false;tracking=null;era.reset()}tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
  $('#studio').addEventListener('click',()=>{era.reset();resetTide();if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
@@ -312,6 +313,7 @@ async function start(){
   live.invalidate()
   current=(i+views.length)%views.length
   featured=current>=firstResident?views[current][4]:undefined
+  portrait=!!featured&&featured!=='walker'&&featured!=='shepherd'&&featured!=='flock'
   const [title,p,t]=views[current]
   tracking=ramparts.find(route=>route.bow&&route.id===views[current][4])
   camera.position.copy(V(...p));control.target.copy(V(...t))
@@ -335,7 +337,7 @@ async function start(){
  // OrbitControls sends a complete start/end pair for every wheel event.
  // Settle once at the end of the gesture, including trackpad momentum.
  let settling
- control.addEventListener('start',()=>{tracking=null;clearTimeout(settling);if(!movingView)resize(true)})
+ control.addEventListener('start',()=>{portrait=false;tracking=null;clearTimeout(settling);if(!movingView)resize(true)})
  control.addEventListener('end',()=>{
   clearTimeout(settling)
   settling=setTimeout(()=>{if(control.enabled&&movingView)resize()},280)

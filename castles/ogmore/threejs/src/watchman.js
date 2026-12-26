@@ -369,7 +369,24 @@ function dress(mesh){
      float horizon=smoothstep(-.18,.21,skyRay.y);
      float grazing=1.-max(dot(normal,normalize(vViewPosition)),0.);
      vec3 reflection=mix(vec3(.094,.058,.032),vec3(.38,.45,.55),horizon);
-     outgoingLight+=reflection*(.22+.48*grazing+.12*dye);
+     // The broad sky reflection breaks at the horizon. Hammer marks
+     // break the specular band, with a softer falloff on mail below.
+     float band=exp(-23.*abs(skyRay.y-.16-.054*dye));
+     float rim=pow(clamp(grazing,0.,1.),3.);
+     outgoingLight+=reflection*(.176+.54*rim+.12*dye)+vec3(.16,.148,.114)*band;
+    }
+    #if NUM_DIR_LIGHTS > 0
+    if(kind<1.5 || (kind>4.5 && kind<6.5)){
+     vec3 V=normalize(vViewPosition);
+     vec3 L=directionalLights[0].direction;
+     float rim=pow(1.-clamp(dot(V,normal),0.,1.),3.);
+     float sheen=kind<1.5?.046:.078;
+     float sunward=smoothstep(-.15,.92,dot(normal,L));
+     outgoingLight+=directionalLights[0].color*sheen*sunward*rim;
+    }
+    #endif
+    if(kind>4.5 && kind<5.5){
+     outgoingLight+=vec3(.034,.038,.043)*max(0.,glint)*(.8+.3*dye);
     }
     #include <opaque_fragment>`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
