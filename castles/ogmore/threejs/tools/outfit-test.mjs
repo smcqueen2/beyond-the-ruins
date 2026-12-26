@@ -106,7 +106,8 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
    assert.ok(thigh>.014&&thigh<.065)
   }
   const steps=mod.exports.footfalls
-  assert.ok(steps.length>=6&&steps.length<=10)
+  assert.equal(steps.length,12)
+  assert.equal(steps.filter(s=>s.id==='partner'&&s.t<5.1).length,4)
   for(const step of steps)assert.ok(step.p.toArray().every(Number.isFinite))
   console.log('Shoe contacts',steps.map(s=>s.t))
   assert.deepEqual(Object.keys(rig.morphTargetDictionary),['LeftStep','RightStep','LeftFold','RightFold'])

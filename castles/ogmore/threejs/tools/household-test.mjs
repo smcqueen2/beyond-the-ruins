@@ -390,7 +390,7 @@ assert.ok(prevTip.distanceTo(firstTip)<1e-5&&lowest<-.16&&reach>1&&peakSpeed<16)
 
 let touching=false,strikes=0,worst=0,d=10,blade,old,velocity=0
 const salutes={}
-const plants=new Map()
+const plants=new Map(),travel=new Map()
 let boss,lastTip,closest=Infinity,responseSpeed=0,movingFeet=0
 let previousBoss
 let beat=0,feintGap=Infinity,extension=0,bucklerRise=0,bladeStart
@@ -422,13 +422,15 @@ for(let i=0;i<=mod.exports.cycle*240;i++){
     return
    }
    const boot=world(ankle)
+   const range=travel.get(s)||[Infinity,-Infinity]
+   travel.set(s,[Math.min(range[0],boot.x),Math.max(range[1],boot.x)])
    const air=boot.y-surfaceHeight(boot.x,-boot.z)-.083
    assert.ok(air>-.00001)
    if(air<1e-7){
     if(plants.has(s))assert.ok(plants.get(s).distanceTo(boot)<1e-6)
     plants.set(s,boot)
    }else{
-    assert.equal(s,1)
+    assert.ok(plants.has(-s),'Both boots left the ground at '+beat)
     plants.delete(s)
     movingFeet++
    }
@@ -467,6 +469,7 @@ for(let i=0;i<=mod.exports.cycle*240;i++){
   }
  })
 }
+for(const [lo,hi] of travel.values())assert.ok(Math.abs(hi-lo-.205)<1e-6)
 assert.ok(movingFeet>100&&responseSpeed<6)
 assert.ok(closest>=.051&&closest<.053)
 assert.equal(strikes,8)

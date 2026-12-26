@@ -27,30 +27,37 @@ export function receive(time,root,hinge,point,target){
  }
  // Transfer to the forward foot, advance the rear foot, answer, then
  // withdraw. Both feet have fixed ground targets between their swings.
+ // Open the stance to the sword side after the high blow. The
+ // trailing boot follows only once the leading foot is planted.
+ const lead=cue(t,1.94,2.4,4.55,5.04)
+ const follow=cue(t,2.48,2.98,3.99,4.47)
+ const cross=cue(t,1.99,2.78,4.13,4.99)
+ const weight=cue(t,2.24,2.48,2.57,2.91)-cue(t,4.3,4.5,4.69,5.08)
  const step=cue(t,6.85,7.34,7.78,8.36)
  const advance=cue(t,6.692,7.44,7.64,8.448)
  const feint=time%(2*cycle)>=cycle?cue(t,2.12,2.61,2.67,3.17):0
  const counter=cue(t,7,7.51,7.51,8.009)
  const recoilBlade=cue(t,7.51,7.604,7.63,7.931)
- const x=7.42+.028*Math.sin(Math.min(t,recovery)*4*Math.PI/recovery)-.047*middle-.067*advance
+ const x=7.42+.028*Math.sin(Math.min(t,recovery)*4*Math.PI/recovery)-.047*middle-.067*advance-.172*cross-.052*weight
  const n=1.64+.052*brace-.093*settle+.27*advance
  const floor=surfaceHeight(x,n)
  root.position.set(x,floor,-n)
  root.rotation.y=Math.PI
  root.updateMatrix()
  const lean=.056+.113*brace-.166*settle+.172*counter+.087*bow+.078*feint
- const twist=-.19+.16*brace+.12*recoil-.16*counter
- const roll=-.072*high+.093*low+.046*recoil
- let lift=-.023-.059*low-.04*settle-.063*advance
+ const twist=-.19-.146*cross+.089*weight+.16*brace+.12*recoil-.16*counter
+ const roll=.087*weight-.072*high+.093*low+.046*recoil
+ let lift=-.023-.044*Math.abs(weight)-.059*low-.04*settle-.063*advance
  const sides=[]
  for(const s of [-1,1]){
-  const footX=7.42-s*.18,footN=1.64-s*.205
+  const stride=s>0?lead:follow
+  const footX=7.42-s*.18-.205*stride,footN=1.64-s*.205-.048*stride
   const planted=footN+(s>0?.673*smoothstep(step,.012,.988):0)
-  const air=s>0?.083*Math.sin(Math.PI*step):0
+  const air=(s>0?.083*Math.sin(Math.PI*step):0)+.066*Math.sin(Math.PI*stride)
   const ankle=V(x-footX,.083+surfaceHeight(footX,planted)-floor+air,planted-n)
   const hip=V(.097*s,.84,0)
   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-(hip.x-ankle.x)**2-ankle.z**2)-hip.y)
-  sides.push({s,hip,ankle,pivot:s*.16})
+  sides.push({s,hip,ankle,pivot:s*.16+.104*stride})
  }
  for(const side of sides){
   const {s,hip,ankle}=side
@@ -62,7 +69,7 @@ export function receive(time,root,hinge,point,target){
    const recover=cue(t,5.82,6.23,6.45,6.87)
    const depth=1.609-.21*advance-.135*brace+.044*low-.01*recover+.097*recoil
    const face=Math.max(depth-3.65,point.z+.002)
-   const hand=side.hand=V(-.193+.204*high+.243*middle+.226*low-.096*recover-.103*advance,
+   const hand=side.hand=V(-.193-.165*cross+.204*high+.243*middle+.226*low-.096*recover-.103*advance,
     1.17-.165*salute+.336*high+.284*middle-.116*low+.264*recover+.052*recoil, -n-face-.082)
    side.normal=V(0,0,1)
    side.boss=hand.clone().addScaledVector(side.normal,.082)

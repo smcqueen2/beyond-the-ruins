@@ -196,3 +196,10 @@ twelve Household links, including delayed and failed model loads.
    the camera steps back so both fit. This is the 76th viewpoint and
    thirteenth Household link. Previous numbers are unchanged. As with
    #partner and #exchange the two performers share one soldier asset.
+
+## Movement and contact
+
+1. Watch #partner from 1.9 to 5.1 seconds. The instructor opens his
+   stance, shifts weight, brings the other foot across and steps back.
+   The sole contacts trigger four additional dust events per pass. Both
+   feet are tested in world coordinates across both rounds at 120 Hz.
