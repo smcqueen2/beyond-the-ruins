@@ -35,6 +35,13 @@ const profile=`
  if(abs(along)<2.18 && abs(across)<2.81)
    rim=13.54-.09*floor(abs(across)*1.46)+.045*sin(3.*across);
 `
+// The medieval window recesses extend into the room. Their lime returns
+// are part of a dark box behind each opening. Without the floor and roof,
+// the returns hang in mid air. Cut only the projecting parts in the keep.
+const reveals=`
+ if(rebuildPoint.y>13.46 && abs(tower.x)<3.59 && abs(tower.y)<5.96)
+   rim=3.;
+`
 function clip(material,stone,phase){
  const before=material.onBeforeCompile,key=material.customProgramCacheKey()
  material.customProgramCacheKey=()=>key+'-ogmore-'+stone
@@ -58,7 +65,7 @@ function clip(material,stone,phase){
      rebuildPoint=(modelMatrix*point).xyz;`)
   shader.fragmentShader='uniform float rebuilding; varying vec3 rebuildPoint;\n'+shader.fragmentShader.replace('void main() {',`void main() {
    if(rebuilding<1.){
-    ${stone===true?profile:'float rim=3.;'}
+    ${stone==='reveal'?profile+reveals:stone===true?profile:'float rim=3.;'}
     float limit=mix(rim,32.,rebuilding);
     // Exchange the decks from the gate outwards, including the depth pass.
     vec2 deck=vec2(rebuildPoint.x+9.50,-rebuildPoint.z+12.60);
@@ -71,9 +78,9 @@ function clip(material,stone,phase){
    }`)
  }
 }
-export function restoration(scene,modern,refresh){
- const phase={value:1},materials=new Set(),temporary=[]
- const depth=[false,true,'modern'].map(stone=>{
+export function restoration(scene,modern,phase,refresh){
+ const materials=new Set(),temporary=[]
+ const depth=[false,true,'modern','reveal'].map(stone=>{
   const m=new MeshDepthMaterial({depthPacking:RGBADepthPacking})
   clip(m,stone,phase)
   return m
@@ -88,9 +95,9 @@ export function restoration(scene,modern,refresh){
    continue
   }
   if(!(id<=22||m.name==='Ogmore trial facing'||o.name.startsWith('Drawbridge')))continue
-  const stone=[0,1,11,12,13,14,19,20,22].includes(id)||m.name==='Ogmore trial facing'
+  const stone=id===19?'reveal':[0,1,11,12,13,14,20,22].includes(id)||m.name==='Ogmore trial facing'
   if(!materials.has(m)){clip(m,stone,phase);materials.add(m)}
-  o.customDepthMaterial=depth[+stone]
+  o.customDepthMaterial=depth[stone==='reveal'?3:+stone]
  }
  const timeline=document.getElementById('timeline'),year=document.getElementById('year')
  const present=new Date().getFullYear(),target=1280

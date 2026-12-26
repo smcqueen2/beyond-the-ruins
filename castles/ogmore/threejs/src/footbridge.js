@@ -8,8 +8,44 @@ export function footbridge(scene){
  const [frame,span]=axis(plan.bridge)
  const geometry=new T.BoxGeometry()
  const material=new T.MeshStandardMaterial({
-  map:tex['medieval_wood-Diffuse'],roughness:.94,color:0xbcb8af
+  map:tex['medieval_wood-Diffuse'],normalMap:tex['medieval_wood-nor_gl'],
+  normalScale:new T.Vector2(.53,.53),roughness:.84,color:0xd5d1cb
  })
+ // Sample one plank across a timber rather than squeezing the entire
+ // board scan onto every baluster. Derive direction and metres from the
+ // instance, including the sloping rails and the transverse decking.
+ material.onBeforeCompile=s=>{
+  s.vertexShader='varying vec2 wear;\n'+s.vertexShader.replace('#include <uv_vertex>',`
+   #include <uv_vertex>
+   vec3 size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+   vec3 p=position*size;
+   float seed=fract(float(gl_InstanceID)*.618034);
+   float lengthwise,across;
+   if(size.x>max(size.y,size.z)){
+    lengthwise=abs(normal.x)>.5?p.z:p.x;
+    across=abs(normal.y)>.5?position.z:position.y;
+   }else if(size.z>size.y){
+    lengthwise=abs(normal.z)>.5?p.x:p.z;
+    across=abs(normal.y)>.5?position.x:position.y;
+   }else{
+    lengthwise=abs(normal.y)>.5?p.z:p.y;
+    across=abs(normal.x)>.5?position.z:position.x;
+   }
+   vMapUv=vec2(.05+.1*floor(seed*10.)+.082*across,seed+lengthwise*.265);
+   vNormalMapUv=vMapUv;
+   wear=vec2(across,normal.y);
+  `)
+  s.fragmentShader='varying vec2 wear;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   vec3 grain=texture2D(map,vMapUv+vec2(.3,.49)).rgb;
+   float fibre=dot(grain,vec3(.21,.7,.09));
+   float edge=smoothstep(.40,.5,abs(wear.x));
+   float worn=max(wear.y,0.)*smoothstep(.06,.34,fibre+.18*edge);
+   float grey=dot(diffuseColor.rgb,vec3(.29,.64,.07));
+   diffuseColor.rgb=mix(diffuseColor.rgb,grey*vec3(1.21,1.26,1.28),.24+.48*worn);
+   diffuseColor.rgb*=.78+.88*fibre+.096*edge;
+  `)
+ }
  const mesh=new T.InstancedMesh(geometry,material,256)
  mesh.count=0
  mesh.name='Visitor footbridge'

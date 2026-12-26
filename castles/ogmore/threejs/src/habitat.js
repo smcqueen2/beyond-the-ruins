@@ -1,4 +1,5 @@
 import {cutBank} from './shore.js'
+import {verges} from './verges.js'
 import {animatePlants} from './breeze.js'
 import * as T from 'three'
 import {V,pi,scene,tex,clamp,Frame,surface,plan} from './model.js'
@@ -229,7 +230,7 @@ function forest(h,track,stats){
  animatePlants(shoots.draw('Outer leaves',lambert({}),false),flecks)
  bark.draw('Branching trees',lambert({map:tex['medieval_wood-Diffuse']}))
 }
-function grass(h,track,stats){
+function grass(h,track,stats,tufts){
  const blades=new Batch(),seeds=new Batch(),bladeFlex=[],seedFlex=[]
  // Stamp tuft contact into the existing terrain light field once. Keep
  // ink low so that a bed of overlapping rushes never turns solid black.
@@ -240,16 +241,16 @@ function grass(h,track,stats){
  brush.fillStyle=falloff;brush.fillRect(0,0,16,16)
  shade.save();shade.filter='none'
  const golden=pi*(3-Math.sqrt(5))
- const fill=(x,y,tall=false)=>{
+ const fill=(x,y,tall=false,verge=0)=>{
   const z=h(x,y),line=Math.abs(.948*(x+37.53)+.317*(y-12.88))
-  if(z<4.368||track(x,y)>.24||Math.hypot(x-4,y-8)<23&&z>8.83||line<1.33&&y>3&&y<54)return
+  if(!verge&&(z<4.368||track(x,y)>.24||Math.hypot(x-4,y-8)<23&&z>8.83||line<1.33&&y>3&&y<54))return
   const rush=tall&&z<4.81&&z>4.37&&Math.hypot(x+51.4,y-42.2)>1.86
-  const length=(rush?R(.36,.85):R(.088,.294))*(1+.17*Math.sin(y*.9+x))
+  const length=(verge?verge*R(.15,.34):rush?R(.36,.85):R(.088,.294))*(1+.17*Math.sin(y*.9+x))
   const k=R(.63,1.14),gold=R()+.28*Math.sin(.31*x-.4*y)
   const green=rush?(gold>.85?[.30,.294,.103]:[.151,.237,.069]):
    gold>.84?[.363,.305,.103]:gold>.42?[.225,.269,.063]:[.142,.215,.071]
   const base=tint(green,.41*k),tip=tint(green,1.24*k),mid=tint(green,.87*k)
-  const size=rush?.59:.39
+  const size=verge?.62:rush?.59:.39
   if(Math.max(Math.abs(x),Math.abs(y))<72)shade.drawImage(stamp,x-size*.5,y-size*.5,size,size)
   const angle=x*47+y*19
   const count=rush?14:7
@@ -259,13 +260,15 @@ function grass(h,track,stats){
    // budget as full ribbons. Retain nine indices per unit for distance.js.
    const a=angle+i*golden+R(-.27,.27),u=Math.cos(a),v=Math.sin(a),f=R(.021,.121)
    const px=x+f*u,py=y+f*v,h0=h(px,py)-.032
-   const L=length*R(.60,1.27),w=R(.003,.012)*(rush?1:.77),bend=R(.21,.84)*L
+   const L=length*R(.60,1.27),w=R(.003,.012)*(verge?1.64:rush?1:.77),bend=R(.21,.84)*L
    if(i%3===1){
-    const k=blades.pt(px-3*w*v,py+3*w*u,h0,base)
+    // A wider fan can overhang the downslope edge of its cell.
+    const root=verge?Math.min(h0,h(px-3*w*v,py+3*w*u)-.01,h(px+3*w*v,py-3*w*u)-.01):h0
+    const k=blades.pt(px-3*w*v,py+3*w*u,root,base)
     bladeFlex.push(0)
     for(let j=-1;j<=1;j++){
      const dx=(j*2+1)*w,arc=bend*(.51+.19*j),out=j*L*.43
-     const b=blades.pt(px+dx*v,py-dx*u,h0,base)
+     const b=blades.pt(px+dx*v,py-dx*u,root,base)
      blades.pt(px+arc*u+out*v,py+arc*v-out*u,h0+L*(j===0?.87:.59),mid)
      blades.indices.push(j===-1?k:b-2,b,b+1)
      bladeFlex.push(0,L*.11)
@@ -332,6 +335,7 @@ function grass(h,track,stats){
    if(h(x,y)>5.24)fill(x,y)
   }
  }
+ for(const [x,y,size] of tufts)fill(x,y,false,size)
  shade.restore();tex.contact.needsUpdate=true
  for(const [batch,name] of [[blades,'Meadow and rushes'],[seeds,'Grass seed heads']]){
   const m=lambert({})
@@ -344,17 +348,20 @@ function grass(h,track,stats){
   animatePlants(batch.draw(name,m,false),batch===blades?bladeFlex:seedFlex)
  }
 }
-function gravel(h,track,stats){
+function gravel(h,track,stats,stones){
  const batch=new Batch()
- function pebble(x,y,z,r){
+ function pebble(x,y,z,r,slope=false){
   const q=R(.44,.89),a=R(0,tau),u=Math.cos(a),v=Math.sin(a),l=r*R(.31,.69)
-  const c=tint(R()<.43?[.79,.89,.96]:[.64,.59,.54],R(.47,1.26)*(z<4.47?.4:.87))
+  const c=tint(R()<.43?[.79,.89,.96]:[.64,.59,.54],R(.47,1.26)*(slope?.69:z<4.47?.4:.87))
+  if(slope){c[0]*=.79;c[2]*=1.28}
   const base=batch.pt(x,y,z+l,c,x,y)
   for(let k=0;k<7;k++){
    const b=(k+R(-.18,.18))*tau/7,dx=Math.cos(b)*r,dy=Math.sin(b)*r*q
    for(let i=0;i<2;i++){
     const f=i?1:.73
-    batch.pt(x+(u*dx-v*dy)*f,y+(v*dx+u*dy)*f,i?z-r*.57:z+l*R(.33,.79),tint(c,i?.42:.86),x+dx*f*2,y+dy*f*2)
+    const px=x+(u*dx-v*dy)*f,py=y+(v*dx+u*dy)*f
+    const ground=slope?h(px,py):z
+    batch.pt(px,py,i?ground-r*.57:ground+l*R(.33,.79),tint(c,i?.42:.86),x+dx*f*2,y+dy*f*2)
    }
   }
   for(let k=0;k<7;k++){
@@ -372,12 +379,26 @@ function gravel(h,track,stats){
    if(H>4.29&&H<4.67&&Math.abs(.948*(a+37.53)+.317*(b-12.88))>1.17)pebble(a,b,H,.014+scale*R()**2)
   }
  }
+ const shade=tex.contact.image.getContext('2d')
+ shade.save();shade.filter='none'
+ for(const [x,y,z,r] of stones){
+  pebble(x,y,z,r,true)
+  const s=.14+1.74*r
+  const occlusion=shade.createRadialGradient(x,y,0,x,y,s)
+  occlusion.addColorStop(0,'rgba(0,0,0,.86)')
+  occlusion.addColorStop(.42,'rgba(0,0,0,.41)')
+  occlusion.addColorStop(1,'rgba(0,0,0,0)')
+  shade.fillStyle=occlusion;shade.fillRect(x-s,y-s,s*2,s*2)
+ }
+ shade.restore();tex.contact.needsUpdate=true
  batch.draw('Waterworn shingle',lambert({map:tex['rock_pitted_mossy-Diffuse']}))
 }
 export function habitat(h,track){
  const stats=scene.userData.habitat={shrubs:0,trees:0,grass:0,rushes:0,shingle:0}
  seed=572134;forest(h,track,stats)
- seed=210476;grass(h,track,stats)
- seed=95512;gravel(h,track,stats)
+ const {tufts,stones}=verges(h)
+ scene.userData.verges={tufts:tufts.length,stones:stones.length}
+ seed=210476;grass(h,track,stats,tufts)
+ seed=95512;gravel(h,track,stats,stones)
  cutBank(h,Batch)
 }

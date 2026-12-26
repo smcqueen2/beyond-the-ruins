@@ -23,6 +23,7 @@ import days from './day-views.json'
 import {daylight} from './daylight.js'
 import waters from './river-views.json'
 import {surfaces,washStrength} from './surfaces.js'
+import {groundFinish} from './ground-finish.js'
 import detailViews from './detail.json'
 import {setVariant,loadBake,switchPass,install,probeBall,current as giMode,fallback} from './hybrid.js'
 import siteViews from './site-views.json'
@@ -119,7 +120,8 @@ async function start(){
  performance.mark('ogmore-finishes')
  $('#phase').textContent='Adding stonework and preparing the light maps'
  await paint()
- finishes(scene,sky);surfaces(scene,tex);clusterFacing(scene)
+ const reconstruction={value:1}
+ finishes(scene,sky);surfaces(scene,tex);groundFinish(scene,tex,reconstruction);clusterFacing(scene)
  performance.mark('ogmore-geometry-ready')
  install(scene)
  const moveProbe=probeBall(scene)
@@ -166,7 +168,7 @@ async function start(){
  let movingView=false
  const air=weather(scene,renderer,water)
  const pose=t=>{air(t);sceneTime=t}
- const era=restoration(scene,modern,()=>{
+ const era=restoration(scene,modern,reconstruction,()=>{
   live.invalidate()
   renderer.shadowMap.needsUpdate=true
   request()
