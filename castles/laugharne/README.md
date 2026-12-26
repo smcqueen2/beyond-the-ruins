@@ -20,6 +20,7 @@ I used the north arrow, 20-metre bar and phase colours on [Cadw’s guidebook pl
 
 - The basement view shows the mouth of the exit. Its threshold, the cut of the ditch and the length of the timber span are estimates. The passage arch is simplified and the basement interior is omitted.
 - The south-west spurs, stepped dome, facade details, floor heights and roof pitches are interpretations. The warm stone colour combines several phases of masonry. The courtyard surface stands in for the recorded cobbles.
+- Cadw’s plan marks a curved Tudor stair base in front of the hall and kitchen. The open flight, direction of ascent and upper doorway are conjectural. The stepped supports beneath the hall window are also reconstructed. See the [evidence by tour stop](evidence/README.md#evidence-by-tour-stop).
 - Accounts support a fountain, but its position and the design of its basin are speculative. The grass plots suggest a Tudor garden. The later gazebo and wine cellar are omitted.
 - Much of the outer perimeter follows later boundaries on the plan. The low walls conjecturally close the garden. The lost east range, steps down to the Taf, shoreline and boat are illustrative. The landscape does not resolve the Coran separately.
 

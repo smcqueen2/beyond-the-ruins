@@ -35,10 +35,34 @@ export function guide(site,camera,go,start,stop){
     action.focus({preventScroll:true})
   }
   function sources(){
+    const [key,title]=site.views[$('#stops').selectedIndex]
+    const note=site.notes?.[key]
     const el=dialog()
     const body=document.createElement('div')
     body.innerHTML='<small>Historical confidence</small><h2></h2>'
     body.querySelector('h2').textContent=site.name
+    if(note){
+      const stop=document.createElement('section')
+      stop.className='stop-sources'
+      const heading=document.createElement('h3')
+      heading.textContent=title
+      stop.append(heading)
+      for(const text of note.paragraphs){
+        const p=document.createElement('p')
+        p.textContent=text
+        stop.append(p)
+      }
+      for(const [label,url] of Object.entries(note.links)){
+        const link=document.createElement('a')
+        link.className='citation'
+        link.target='_blank'
+        link.rel='noopener'
+        link.href=url
+        link.textContent=label+' ↗'
+        stop.append(link)
+      }
+      body.append(stop)
+    }
     for(const {level,feature,basis,sources} of site.confidence){
       const item=document.createElement('section')
       item.innerHTML='<h3></h3><p></p>'
@@ -54,7 +78,7 @@ export function guide(site,camera,go,start,stop){
     }
     body.insertAdjacentHTML('beforeend','<button>Close</button> <a>Full sources ↗</a>')
     body.querySelector('button').onclick=()=>el.close()
-    body.querySelector('a').href=history+'#historical-confidence'
+    body.querySelector(':scope > a').href=history+'#historical-confidence'
     el.append(body);el.showModal()
   }
   function finish(){

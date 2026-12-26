@@ -25,12 +25,15 @@ Serve the root over HTTP as described in the [main guide](../../README.md). The 
 node scripts/wards/relief-test.mjs
 node scripts/wards/tower-test.mjs
 node scripts/wards/daylight-test.mjs
-node scripts/wards/review.mjs harlech dolwyddelan --all --guided --baked --pair
+node scripts/wards/bake-test.mjs
+node scripts/wards/review.mjs harlech dolwyddelan --all --guided --baked --pair --sources
 node scripts/wards/review.mjs rhuddlan --mobile --guided --baked
 node scripts/wards/review.mjs harlech --offline --guided
 ```
 
 The review script uses Edge by default. Set `CHANNEL` to another installed Chromium channel or `SITE_URL` to a deployed site root ending in a slash. It serves the staged files on a loopback address, honours reduced motion and writes images to `_build/inspection`. Use `--terrain` to check the opening views across many sites. Desktop review uses 960 × 600. The phone simulation uses a 390 × 844 touch viewport. Test a physical handset separately for heat, memory and sustained animation.
+
+For every historical stop, add a row in the castle’s evidence README under **Evidence by stop**. Start the table with a Stop column and use the exact title or the stop identifier in backticks. Explain what survives and where reconstruction begins. Cite named HTTPS references in the same Markdown file. The build reads these rows into the **Evidence and sources** view. The photograph, notes and narration transcript also travel with the offline file.
 
 Each scene records the eye, target, title and caption for every historical view. The baseline lens is 48° vertical before portrait adjustments. Aerial pins follow the projected targets. **All stops** opens a plan derived from the same geometry, together with the full transcript and a link to the cited confidence notes. The viewer adds household scenes only where there is room. Compare stills using the same stop, viewport, light and motion state. Inspect passages in both directions, contact with the land, room openings, sentries against parapets and moving spans in both positions. A non-blank image alone cannot demonstrate that the camera is clear.
 

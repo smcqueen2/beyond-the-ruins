@@ -50,7 +50,31 @@ function bay(f,level,count) {
 const front=frame(...out(4.84),-113)
 bay(front,5.16,3)
 box(front,0,-.5,3.98,1.31,14.31,14.61)
-bay(frame(4.5,-17.88,3),4.28,1)
+const oriel=frame(4.5,-17.88,3)
+bay(oriel,4.28,1)
+// Carry the estuary oriel back into the south curtain on stepped corbels.
+for(const u of [-1.44,0,1.44])for(let i=0;i<5;i++){
+  const d=.54+i*.165
+  box(oriel,u,.12-d/2,.34+i*.04,d,3.28+i*.2,3.48+i*.2)
+}
+
+// The phase plan marks a curved Tudor stair base (~6.5 m across) north
+// of the hall. Try an open winding stair ending at a first-floor landing.
+const stair=frame(-4.25,-6.62,3)
+const radial=(r,i)=>stair(-r*Math.cos(i*Math.PI/20),r*Math.sin(i*Math.PI/20))
+for(let i=0;i<20;i++){
+  const h=3.45*(i+1)/20
+  const wedge=(a,b)=>[radial(a,i),radial(b,i),radial(b,i+1),radial(a,i+1)]
+  solids.push([wedge(1.15,3.2),-.16,h], [wedge(3,3.2),h,h+.78],
+    [wedge(2.96,3.24),h+.78,h+.87,'rock'])
+}
+solids.push([Array.from({length:21},(_,i)=>radial(1.15,i)),-.15,3.68])
+box(stair,2.55,-1.29,2.8,2.58,-.16,3.45)
+for(const x of [1.26,3.84])box(stair,x,-1.28,.21,2.56,3.45,4.23)
+box(stair,2.72,-2.15,2.14,.68,3.45,6.23)
+box(stair,2.72,-1.77,1.5,.14,3.45,5.9,'wood')
+for(const s of [-1,1])box(stair,2.72+s*.84,-1.74,.21,.24,3.45,5.9,'lime')
+box(stair,2.72,-1.74,2.02,.28,5.9,6.12,'lime')
 
 // Concentric masonry courses suggest the keep's conical dome. The stair
 // turret is set against the back wall of the entire northern range.
@@ -132,6 +156,17 @@ export default {
     ['well',7.14,-6.43],['barrels',-13.08,-5.61],['cart',-28,30,19],
     ['flag',13.4,12.1,18,17.25],['boat',7,-34,41,-7.4],
   ],
+  history:{
+    taf:'The little cliff above the Taf has carried more than one castle. Excavators found a great hearth here, a trace of life inside what may have been a timber enclosure. In twelve fifty-seven, an attack left the castle burnt. The de Brian family rebuilt in stone. Look for the pair of round towers that still marked the northern edge of their stronghold three centuries later.',
+    garden:'Imagine coming down the winding stair and seeing the garden open out through a narrow window. From this side you can pick out the curve of the stair tower against the long straight wall. It gave access to the upper rooms between the old towers. We know that Perrot had gardens here, but the formal planting visitors saw in later centuries belongs to another chapter.',
+    arrival:'Look up from the arch to the gable and count the floors of the bay. A visitor walking across the bridge could have been seen from three different levels. The de Brians had pushed the entrance out in front of the older wall. Perrot took advantage of that commanding position, raising the gatehouse and giving its upper rooms a view back towards the town.',
+    ditch:'The sound of feet on timber would carry down here. Above your head is the way into the courtyard. Ahead, the much smaller door opens at the edge of the ditch. When the builders brought the gatehouse forward in the late thirteenth century, they had a whole extra storey to play with. What the household kept in that basement is harder to say.',
+    court:'Picture the sound of water falling onto water, with footsteps ringing on the cobbles around it. Excavation gives us the surface underfoot. Written accounts give us the sound, describing a fountain at work in the courtyard. The well near the hall is a separate feature on the plan. How the household supplied the fountain, or even where the water landed, remains an open question.',
+    hall:'The plan puts the kitchen and the hall a floor above the foundations. Between the two, a sweep of masonry curves out into the court. Imagine climbing it to dinner, turning as you rise until the hall door comes into sight. The direction of that turn is our guess. In the kitchen, excavators found something much more tangible, a floor of stones laid on edge.',
+    keep:'Follow the rings of stone up towards the crown of the roof. The medieval builders covered the keep with a dome, a striking survival at Laugharne. Below it, the tower once guarded a simple opening in the wall. The great gatehouse came later. Later still, long after Perrot, someone found a new use for the space at the very bottom of the tower, as a wine cellar.',
+    postern:'Think back to the small doorway beneath the bridge. Here is another way out, on quite a different side of the castle. In the fourteenth century the de Brians reshaped this corner to give access to the estuary. A little farther along the wall a projecting window gave the high end of the hall a view across that same stretch of water.',
+    plan:'Trace the narrow approach through the outer gate and notice how far you have to turn before you can enter the inner court. The route follows a castle built in stages. Now trace the long eastern edge of the garden. Parts of the line on the surviving plan belong to much later landscaping. Of all the walls you can see here, these are among the hardest to put back.',
+  },
   views:[
     ['taf','Above the Taf',[-90,-104,88],[-2,16,2],
       'Sir John Perrot fitted a house into a medieval castle. Behind its tall river front, the outer ward gave him space for gardens.'],
@@ -141,10 +176,10 @@ export default {
       'Three tiers of windows rise above the inner arch. Imagine watching visitors approach from the highest room.'],
     ['ditch','Under the crossing',[...out(12.56),-1.74],[...out(7.44),-2.35],
       'The gatehouse reached into the old ditch. This little doorway served a basement beneath the main passage. The bridge and the depth of the ditch are estimates.'],
-    ['court','A fountain in the court',[-6.8,-4.96,1.72],[3,4.9,3.21],
+    ['court','A fountain in the court',[-6.8,-2.74,1.72],[3,4.9,3.21],
       'Contemporary accounts describe a playing fountain. Its octagonal stone bowl is a guess. The household also had a well beside the hall.'],
-    ['hall','Hall and kitchen',[3.73,7.65,1.75],[-3.1,-12,4.64],
-      'Look across the court to the hall, with its neighbouring kitchen on the right. Earlier walls determined the angle between the two roofs.'],
+    ['hall','Hall and kitchen',[-4.75,5.35,3.85],[-3.1,-9,3.78],
+      'The kitchen stands to the right of the hall. A curved foundation survives in front of them. An open stair is one way to reconstruct the climb.'],
     ['keep','The masonry dome',[-22,23.9,25.7],[-6.42,11.6,13.68],
       'Stone covers the old keep. The projecting stair beside it served rooms in the long north range, which may incorporate an earlier building.'],
     ['postern','Down to the estuary',[10.39,-10.7,1.73],[11.48,-18.25,1.32],

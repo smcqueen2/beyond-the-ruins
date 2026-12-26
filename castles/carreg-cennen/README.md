@@ -14,15 +14,15 @@ The [scene](scene.mjs) shows the end of the Giffards’ building campaign, befor
 
 ## Reading the plan
 
-I compared the ground and upper floors of the **J. M. Lewis and Cadw plan** reproduced in [Ancient and Medieval Architecture](https://medievalheritage.eu/en/main-page/heritage/wales/carreg-cennen-castle/) with the [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20923) and [scheduled monument description](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3300&lang=en). The plan changes two provisional readings in the evidence pack.
+The ground and upper floors of the [J. M. Lewis and Cadw plan](https://medievalheritage.eu/wp-content/uploads/2019/10/Carreg-Cennen-plan-11.jpg) help resolve two differences between the [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20923) and [scheduled monument description](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3300&lang=en).
 
 - The upper plans put the small chapel east of the hall. Its outline and the stair beside the hall support the listing. The model shows the projecting tower only.
-- The north-east tower has a broad square body with clipped corners. A regular eight-sided shell approximates it here. Compare its silhouette with the cylindrical north-west tower.
+- The north-east tower has a broad square body with clipped corners. An eight-sided shell with stepped spurs approximates it here. Compare its silhouette with the cylindrical north-west tower.
 
 Local coordinates run east and north from the north-east tower. The inner court is roughly 32 by 28 metres between curtains. Positions follow the plan by eye, with the north curtain treated as horizontal. Heights use an assumed four-metre rise from the outer yard. The landscape compresses the fall to the Cennen valley.
 
 ## What remains uncertain
 
-The stair pitch, bridge spans, door positions, parapets, roof profiles and yard buildings are interpretations. The crossings remain down. The moving grilles illustrate access control only. No bridge machinery or operating clearances have been established. The kiln and paired cisterns show their approximate footprints.
+The stair pitch, bridge spans, door positions, parapets, roof profiles and yard buildings are interpretations. Settings lets you raise the decks and lower the grilles to explore the route. The pivots and pit divisions illustrate one possible arrangement. The model omits the descending tails of the bridges and their lifting gear. The kiln, oven and paired cisterns show approximate footprints.
 
 The south-east stair and gallery give a schematic section through the cliff. Stepped masonry suggests the vault. The small gate and the transition into rock need a measured section. The passage ends at the blocking wall. No unseen cave chambers have been added.

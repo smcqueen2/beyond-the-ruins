@@ -54,6 +54,12 @@ try{
       await p.click('#confidence')
       assert.ok(await p.locator('dialog section').count()>=1)
       assert.ok(await p.locator('dialog .citation').count()>=1)
+      if(process.argv.includes('--sources')){
+        await p.waitForSelector('.stop-sources')
+        assert.match(await p.locator('dialog div > a').first().getAttribute('href'),/#historical-confidence$/)
+        const links=await p.locator('.stop-sources .citation').evaluateAll(items=>items.map(a=>a.href))
+        assert.ok(links.length&&links.every(url=>url.startsWith('https://')),id+' references')
+      }
       await p.click('dialog button')
       await p.click('#map')
       assert.equal(await p.locator('#atlas .chapters section button').count(),await p.locator('#stops option').count())

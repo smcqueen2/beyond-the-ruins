@@ -10,14 +10,23 @@ function box(x,y,w,d,z,H,m='stone'){
 // Arc at the south-west corner, no tower. The thicker north and east
 // curtains face the accessible shoulder of the hill.
 line([[-35,0],[-35,-24.6],[-34.5,-25.9],[-33,-26.65],[-31.2,-26.15],[-13.9,-28.6]],8.7,1.68,4)
-line([[-35,0],[-22,0]],10,2.55,4)
-line([[-14,0],[0,.4]],10,2.55,4)
+line([[-22,0],[-35,0]],10,2.55,4)
+line([[0,.4],[-14,0]],10,2.55,4)
 line([[-3,-27.6],[-3,0]],10.35,2.7,4)
 // Northern and eastern outer walls with a short cross-wall at each end.
-line([[-21,13],[-21,32],[35,35],[34,14]],4.85,1.44)
-line([[34,8],[32,-21],[3,-28.3],[-3,-28.3]],4.85,1.44)
+line([[34,14],[35,35],[-21,32],[-21,13]],4.85,1.44)
+line([[-3,-28.3],[3,-28.3],[32,-21],[34,8]],4.85,1.44)
 line([[6,33.5],[6,26]],3.65,1.05)
 line([[34,12.8],[19,12.5]],3.65,1.05)
+// Short wall closing the east end of the cut between stair and tower.
+box(4.2,6.2,1.05,5.9,-3.5,3.25)
+// Projecting feet under the clipped angles of the north-east tower.
+// Keep the steps down below the lowest loops and clear of the stair.
+for(const u of [-1,1])for(const v of [-1,1])for(let i=0;i<6;i++){
+  const r=4.63-.21*i
+  solids.push([[[1.72*u,4.14*v+.1],[4.23*u,1.7*v+.1],[r*u,r*v+.1]],
+    i?3+.43*i:-3,3+.43*(i+1)])
+}
 
 // The two upper gates meet at right angles. Leave the floor inside the
 // turning tower clear. Its chamber rests above the two archways.
@@ -44,12 +53,23 @@ for(const s of [-1,1]){
     solids.push([[[x+t*.6,4.05],[x+t*2.5,2.1],[x+t*(2+1.45*a),4.23+.64*a]],k?4+k*.46:-2,4.46+k*.46])
   }
   const cx=-18+s*5.1
-  box(cx,-6,2.48,1.78,4,4.57,'rock')
+  box(cx,-6,2.48,1.78,4,4.09,'rock')
   for(const t of [-1,1]){
-    box(cx,-6+.85*t,2.59,.2,4,4.86)
-    box(cx+t*1.21,-6,.23,1.7,4,4.86)
+    box(cx,-6+.85*t,2.59,.2,4,4.75)
+    box(cx+t*1.21,-6,.23,1.5,4,4.75)
+    box(cx,-6+.85*t,2.72,.31,4.75,4.88,'rock')
+    box(cx+t*1.21,-6,.31,1.39,4.75,4.88,'rock')
   }
 }
+// Oven by the western gate pier on the Lewis plan. Represent the
+// round chamber and open throat at low level only. The mouth faces west.
+box(-25.98,-2.63,2.88,2.62,4,4.69)
+for(let j=0;j<20;j++){
+  if(j===9||j===10)continue
+  const p=(i,r)=>[-25.84+r*Math.cos(i*Math.PI/10),-2.63+r*Math.sin(i*Math.PI/10)]
+  solids.push([[p(j,.68),p(j,1.12),p(j+1,1.12),p(j+1,.68)],4.69,5.28])
+}
+for(const t of [-1,1])box(-27.04,-2.63+t*.43,.91,.37,4.69,5.21)
 // An open stair to the upper hall and the storage frontage below it.
 box(-8,-15.1,7.22,27.55,3.9,7.15)
 for(let i=0;i<18;i++)box(-12.7,-17.54+i*.3,1.95,.305,4,4.175+i*.175)
@@ -72,6 +92,10 @@ line([[7.8,9.4],[12.45,9.4],[12.45,5.4]],2.1,.8)
 box(11.2,11,8.4,2.56,-1,1)
 box(-9.98,11,.58,2.7,-1,4)
 box(1.43,11,.55,2.7,-1,1)
+// Stone baulks divide the pits on the plan. Leave the leaves free to turn.
+box(3.75,11,.34,2.67,-2,.42)
+box(-12.34,11,.37,2.66,-2,3.42)
+box(-18,5.8,2.59,.4,-2,3.42)
 
 // Cliff gallery. Cut back the upper court beside the stair. Corbelled
 // courses approximate the vault. The gallery stops at the cave blocking.
@@ -90,9 +114,18 @@ for(let i=0;i<5;i++)for(const s of [-1,1]){
   box(7.2,-30+s*1.04,26.4,.56+.31*i,2.65+i*.17,2.82+i*.17)
 }
 box(7.2,-30,26.4,2.71,3.5,3.8)
-box(20.3,-30,.68,2.7,0,3.8)
-for(let j=0;j<4;j++)for(let k=-1;k<=1;k++)
-  box(19.93,-30+k*.41,.1,.2,.96+j*.42,1.19+j*.42,'rock')
+// Dovecote cells cut back into the cave blocking, with a continuous rear skin.
+box(20.53,-30,.22,2.7,0,3.8,'rock')
+box(20.17,-30,.5,2.7,0,.91)
+for(let j=0;j<4;j++){
+  const z=.91+j*.42
+  for(const t of [-1,1]){
+    box(20.17,-30+t*.945,.5,.81,z,z+.25)
+    box(20.17,-30+t*.21,.5,.18,z,z+.25)
+  }
+  box(20.17,-30,.5,2.7,z+.25,z+.42)
+}
+box(20.17,-30,.5,2.7,2.59,3.8)
 // Rubble throat of the kiln, open at the draw-hole on its south side.
 for(let i=0;i<20;i++){
   const p=(i,r)=>[20+r*Math.cos(i*Math.PI/10),-14+r*Math.sin(i*Math.PI/10)]
@@ -117,8 +150,10 @@ export default {
     ...[-1,1].flatMap(s=>[['D',35,11+s*2.86,3.15,4.55,6.45,90],['D',7,11+s*2.05,3.04,3.45,6.75,s<0?0:180]])
   ],
   halls:[
-    [-8,-3.83,5.1,7.2,4.9,-90,7.15,'service'],[-8,-11.53,10.25,7.2,5.45,-90,7.15,'hall'],
-    [-8,-22.75,12.15,7.2,4.75,-90,7.15,'house'],
+    // Only the hall has an upper courtyard entrance. Turn the other
+    // door faces into the east curtain, where the mural passages ran.
+    [-8,-3.83,5.1,7.2,4.9,90,7.15,'service'],[-8,-11.53,10.25,7.2,5.45,-90,7.15,'hall'],
+    [-8,-22.75,12.15,7.2,4.75,90,7.15,'house'],
     [-10.3,28.2,13,5.4,3.35,0,0,'timber'],[24.5,29.9,10,5,3.7,0,0,'service']
   ],
   gates:[
@@ -138,6 +173,17 @@ export default {
   details:[
     ['flag',-14.05,1,36,18.3],['cart',17,18,46],['barrels',-6,24],['barrels',-11.85,-20,0,4],['barrels',22,25]
   ],
+  history:{
+    summit:'Imagine looking up from the River Cennen, some ninety metres below the crag. A Welsh prince could have looked down from here long before these walls went up. In twelve forty-eight we hear of Rhys Fychan recovering the castle. Edward the First later gave it to John Giffard. The rebuilding by John and his son has left us very little to go on when we try to picture that earlier Welsh stronghold.',
+    east:'Imagine bringing a packhorse up to this gate. The easiest ground for a laden animal was also the ground an attacking force could use. That helps explain why the outer enclosure reaches so far round this side of the rock. There would have been room inside for a stable and a smithy. We can make a much better case for the gate towers than for the position of either workshop or stall.',
+    ascent:'Follow the route with your eye from the foot of the stair. For much of the climb you would have had the high wall of the inner castle at your left shoulder. Anyone watching from above could follow your progress almost step by step. Look how little of the approach points straight at the inner doorway. Even with every gate open, a visitor had to slow down and turn.',
+    stair:'Listen in your imagination for the change underfoot as timber gives way to stone. The bridge pits leave a clue to how the carpenters might have worked. If one end of a deck swung up, the short end could dip into a pit behind its pivot. The masonry gives us the gaps to cross. How the crew above hauled the timber back into place is much harder to recover.',
+    gatehouse:'Just behind you is a room with an unexpected history. A record from thirteen sixty-nine mentions a prison, usually identified with the basement of the square tower at the turn. We cannot be sure anyone was held there in the earlier castle shown here. Ahead, the gatehouse rose through three storeys. A stair in a little round turret on the courtyard side linked the rooms above the passage.',
+    hall:'Imagine a dish coming from the kitchen hearth. It could travel straight into the hall while a guest arriving from the yard had to climb a whole flight of steps. There was another, much narrower route away from the gathering. A stair inside the thickness of the east wall led up to the chapel. The remains of a stone altar help identify that little room high above the yard.',
+    cisterns:'Think back to the climb from the outer gate and imagine making it again with two full buckets. Every shower that ran off the roofs into these tanks saved someone a journey. There was work to do here too. Beside the western end of the gatehouse the plan shows a round bread oven. Water and flour could have come together within a few paces of the guards at the gate.',
+    gallery:'Look into the little recesses at the far end. Pigeons could nest in the very wall that closed the mouth of a fissure in the limestone. Why go to the trouble of building a covered passage out along the cliff? One suggestion is that the builders feared someone could work their way beneath the defences through the rock. The dovecote gives us a more familiar reason to come down here.',
+    plan:'Find the hollow beside the lime kiln in the eastern yard. The builders could quarry limestone here and burn it to make lime for mortar. A century and a half later, taking the stonework apart became a formidable job in itself. After the Yorkists captured Carreg Cennen in fourteen sixty-two, five hundred men spent four months dismantling the castle. Even then, great stretches of the walls remained standing on the crag.'
+  },
   views:[
     ['summit','On the limestone ridge',[90,95,81],[-3,1,5],'The Giffards built up the summit in stages. Low outer walls wrap around two sides of the higher courtyard, where a pair of faceted towers guards the only main entrance.'],
     ['east','The outer gate',[49,6,4.1],[31,11,3.55],'The little drums flank the entrance from the east. Inside, a cross-wall separates the approach to the barbican from the northern yard.'],
@@ -145,8 +191,8 @@ export default {
     ['stair','Inside the barbican',[5.5,11,2.72],[-15,11,6.2],'Beyond the first gate, the next bridge lies at the head of the steps. Its length and the rise of the stair are estimates.'],
     ['gatehouse','The last drawbridge',[-18,7.5,5.75],[-18,-2,7.9],'At the turn the great gatehouse fills the view. Use Settings to lift the decks. The positions of the pivots are conjectural.'],
     ['hall','The hall above the stores',[-31,-19,5.68],[-9,-12.3,9.6],'A stone stair leads up to the hall. The kitchen lies to the left and private chambers to the right. The projecting tower beyond the hall held a small chapel.'],
-    ['cisterns','Water for the household',[-24,-15,9],[-18,-5.8,5.85],'Two tanks behind the gatehouse collected rainwater. Here low stone rims mark their positions. Their covers and pipework remain uncertain.'],
-    ['gallery','Along the cliff',[-5.75,-30,1.91],[14,-30,1.8],'Light enters through slits on the valley side. The built gallery ends at a blocking wall with nesting holes. The natural cave beyond is outside this reconstruction.'],
+    ['cisterns','Water for the household',[-20,-18,11],[-19.4,-5.2,5.5],'Two tanks behind the gatehouse collected rainwater. Here low stone rims mark their positions. Their covers and pipework remain uncertain.'],
+    ['gallery','Along the cliff',[11.2,-30,1.91],[20,-30,1.8],'Light enters through slits on the valley side. The built gallery ends at a blocking wall with nesting holes. The natural cave beyond is outside this reconstruction.'],
     ['plan','The two wards',[0,-.1,117],[0,0,0],'North is up. Look for the rounded south-west bend, the angled corners of the north-east tower and the lime kiln beside the eastern quarry.']
   ]
 }
