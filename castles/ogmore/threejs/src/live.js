@@ -14,6 +14,28 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
  // History is optional. Both paths keep the projection centred.
  temporal.defaultChecked=temporal.checked=false
  const cache=new T.WebGLRenderTarget(1,1,{samples:4,type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
+ // In moving practice shots, render scenery at a smaller size on modest GPUs.
+ // Keep moving figures, dust and sword trails at
+ // the full motion resolution. Pausing restores the standard still pass.
+ const backdrop=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
+ const upsample=new T.Scene()
+ upsample.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  uniforms:{image:{value:backdrop.texture},depth:{value:backdrop.depthTexture}},
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`varying vec2 v;
+   uniform sampler2D image,depth;
+   void main(){
+    gl_FragColor=texture2D(image,v);
+    // Reconstruct the floor slope for depth-based ambient occlusion.
+    ivec2 size=textureSize(depth,0);
+    vec2 p=clamp(v*vec2(size)-.5,vec2(0),vec2(size-1));
+    ivec2 a=ivec2(p),b=min(a+1,size-1);
+    vec2 k=fract(p);
+    gl_FragDepth=mix(
+     mix(texelFetch(depth,a,0).r,texelFetch(depth,ivec2(b.x,a.y),0).r,k.x),
+     mix(texelFetch(depth,ivec2(a.x,b.y),0).r,texelFetch(depth,b,0).r,k.x),k.y);
+   }`
+ })))
  const copyScene=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)
  copyScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms:{colorMap:{value:cache.texture},depthMap:{value:cache.depthTexture}},
@@ -33,7 +55,7 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
  const {width,height}=target
  const fine=meshes.filter(o=>/^(Meadow and rushes|Bank tufts|Grass seed heads|Exposed rootlets|Waterworn shingle) sector$/.test(o.name))
  const oldOrder=water.renderOrder
- let active=false,moving=false,invalid=true,lastCamera='',lastMirror=-Infinity
+ let active=false,follow=false,moving=false,invalid=true,lastCamera='',lastMirror=-Infinity
  let query=null,wet=true,count=0,reused=false
  const world=()=>{for(const o of meshes)o.visible=visible.has(o)}
  const matrix=()=>camera.matrixWorld.elements.join(',')+';'+camera.projectionMatrix.elements.join(',')
@@ -110,10 +132,12 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
   const changed=matrix()!==lastCamera||cache.width!==rt.width||cache.height!==rt.height
   if(changed||invalid)lastCamera=matrix()
   reused=!moving&&!changed&&!invalid
-  if(!moving){
+  if(!moving||follow){
    if(!reused){
-    cache.setSize(rt.width,rt.height)
-    renderer.setRenderTarget(cache)
+    const target=follow?backdrop:cache
+    if(follow)target.setSize(Math.max(1,Math.round(rt.width*.625)),Math.max(1,Math.round(rt.height*.625)))
+    else target.setSize(rt.width,rt.height)
+    renderer.setRenderTarget(target)
     for(const o of dynamic)o.visible=false
     distance.view(camera)
     shadows.remember()
@@ -124,19 +148,20 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
    // Restore linear HDR colour and depth, so the water, cloth, smoke and
    // wind-blown vegetation can move both in front of and behind masonry.
    for(const o of meshes)if(!dynamic.has(o))o.visible=false
-   renderer.render(copyScene,ortho)
+   renderer.render(follow?upsample:copyScene,ortho)
    renderer.autoClear=false
   }
   // Cull only the main eye. The shadow and reflection passes need objects
   // behind this camera, so they restore their own visibility above.
-  distance.view(camera,!moving)
+  distance.view(camera,!moving||follow)
   shadows.remember()
   renderer.render(scene,camera)
  }
  let wasLive=false
- function draw(inMotion){
+ function draw(inMotion,practice=false){
   camera.updateMatrixWorld()
   moving=inMotion
+  follow=modest&&moving&&practice&&pass.focus.value>0&&pass.grade.value>0
   distance(true,camera,renderer.domElement.height)
   visible.clear()
   for(const o of meshes)if(o.visible)visible.add(o)

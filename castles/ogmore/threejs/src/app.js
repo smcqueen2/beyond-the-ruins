@@ -302,7 +302,7 @@ async function start(){
   if(bank)camera.rotateZ(bank)
   if(dirty){camera.updateMatrixWorld();tour.project(camera)}
   const optimise=!force&&!$('#native').checked&&$('#auto').checked&&(playing||movingView)
-  if(optimise){actors();renderer.info.reset();live.draw(movingView||panning)}
+  if(optimise){actors();renderer.info.reset();live.draw(movingView||panning,tracking==='helm'||tracking==='exchange')}
   else render()
   if(!force)status.frame(movingView,optimise)
   dirty=false

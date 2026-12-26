@@ -20,12 +20,41 @@ const pupil=new T.Object3D(),teacher=new T.Object3D()
 const at=v=>v.clone().applyMatrix4(pupil.matrix)
 const stands=new Map()
 const V=(...p)=>new T.Vector3(...p)
+// A take can hit every mark and still hold the same pose for seconds
+// or reverse in one frame. Measure world-space movement at playback
+// speed, including the second pass through the exercise.
+const tracks={}
+function track(name,local){
+ const state=tracks[name]??={hold:0,longest:0,peak:0}
+ const point=local.clone().applyMatrix4(teacher.matrix)
+ if(state.point){
+  const velocity=point.clone().sub(state.point).multiplyScalar(240)
+  state.hold=velocity.length()<.03?state.hold+1:0
+  state.longest=Math.max(state.longest,state.hold)
+  if(state.velocity)state.peak=Math.max(state.peak,velocity.distanceTo(state.velocity)*240)
+  state.velocity=velocity
+ }
+ state.point=point
+}
 let braced=0,counters=0,width=1,angle=0,palm=0,clearance=1
 for(let i=0;i<2*cycle*240;i++){
  const beat=practiceTime(i/240),t=beat%cycle
  const pose=exercise(beat,pupil,hinge)
  const [shield,blade]=pose.sides
  const answer=receive(beat,teacher,hinge,at(blade.tip),at(shield.boss))
+ const [left,right]=answer.sides
+ track('hip',right.hip)
+ track('knee',right.knee)
+ track('sword',right.elbow)
+ track('board',left.elbow)
+ // Continue across the buckler instead of stopping on contact.
+ // The second pass should clear the opposite side.
+ const age=t-7.51
+ if(Math.abs(age)>.021&&Math.abs(age)<.04){
+  const point=right.tip.clone().applyMatrix4(teacher.matrix).sub(at(shield.boss))
+  assert.ok(point.x*Math.sign(age)*(beat<cycle?1:-1)>.012)
+  assert.ok(point.y*Math.sign(age)<-.006)
+ }
  const edge=new T.Line3(at(blade.hand),at(blade.tip))
  const feet=[]
  for(const {s,hip,knee,ankle,pivot} of pose.sides){
@@ -63,3 +92,8 @@ for(let i=0;i<2*cycle*240;i++){
 console.log({braced,counters,width,angle,palm,clearance})
 assert.ok(braced>100&&width>.67&&angle<.32&&clearance>.19)
 assert.ok(counters>120&&palm<1.65)
+for(const [name,limit] of Object.entries({hip:25,knee:50,sword:50,board:185})){
+ const {peak,longest}=tracks[name]
+ console.log(name,{peakAcceleration:peak,longestHold:longest/240})
+ assert.ok(peak<limit&&longest/240<.35,name)
+}
