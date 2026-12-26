@@ -1,14 +1,14 @@
 import * as T from 'three'
 
-// The watchman's two skirt joints share an identity bind transform.
-// Group vertices by belt weight, then invert each blend just once per
+// Both kinds of tunic use two joints with an identity bind transform.
+// Group vertices by waist weight, then invert each blend just once per
 // pose. The shader still skins the corrected pattern and its shadow.
-export function skirtContact(mesh,vertices,mail){
+export function skirtContact(mesh,vertices,mail,waist='Belt'){
  const g=mesh.geometry,{skinWeight,skinIndex,position}=g.attributes
  const bones=mesh.skeleton.bones
- const belt=bones.find(b=>b.name==='Belt'),hem=bones.find(b=>b.name==='Hem')
+ const belt=bones.find(b=>b.name===waist),hem=bones.find(b=>b.name==='Hem')
  const groups=new Map()
- const morph=g.morphAttributes.position
+ const morph=g.morphAttributes.position||[]
  const points=[]
  for(const i of vertices){
   let w=0

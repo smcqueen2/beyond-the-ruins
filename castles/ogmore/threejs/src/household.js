@@ -21,6 +21,28 @@ function sample(track,u){
  return T.MathUtils.lerp(track[i],track[i+1],index-i)*.001
 }
 
+// Ease into the vertical limit of each planted leg. A hard minimum
+// gives the pelvis a sharp change of velocity as a knee straightens.
+function supportedLift(lift,limit){
+ const blend=Math.max(0,.034-Math.abs(lift-limit))
+ return Math.min(lift,limit)-blend*blend/(4*.034)
+}
+
+function stepBeat(cycle,steps,armed){
+ // Preserve the captured stance anchors and match the speed of the
+ // first and last half steps to the full stride at the join.
+ const half=u=>armed?4*u:u*(3+u*(16-48*u))
+ return cycle<.25?half(cycle):cycle>steps-.25?2*steps+1-half(steps-cycle):2*cycle+.5
+}
+
+// The closed capture has one duplicate endpoint. A periodic cubic
+// B-spline keeps velocity continuous as each key goes by.
+function gaitSample(track,u){
+ const n=track.length-1,x=u*n,i=Math.floor(x),f=x-i
+ const a=track[(i+n-1)%n],b=track[i],c=track[(i+1)%n],d=track[(i+2)%n]
+ return (a*(1-f)**3+b*(4-6*f*f+3*f**3)+c*(1+3*f+3*f*f-3*f**3)+d*f**3)/6000
+}
+
 // Each shape uses a single instanced draw for the entire household. The
 // figures share the scene's sun, shadows, water reflections and pause clock.
 export function household(scene,posts=ramparts){
@@ -77,6 +99,14 @@ export function household(scene,posts=ramparts){
  }
  const v=(...args)=>new T.Vector3(...args)
  const smooth=x=>T.MathUtils.smoothstep(x,0,1)
+ function sole(ankle,pivot=0){
+  // Sample the actual patch under the shoe, including the slope on the
+  // pasture. A planted boot keeps this bearing throughout a pivot.
+  const p=ankle.clone().applyMatrix4(root.matrix)
+  const angle=pivot+root.rotation.y,c=Math.cos(angle),s=Math.sin(angle)
+  const at=(x,z)=>surfaceHeight(p.x+x*c+z*s,-p.z+x*s-z*c)
+  return {pitch:Math.atan2(at(0,-.08)-at(0,.18),.26),bank:Math.atan2(at(.06,0)-at(-.06,0),.12)}
+ }
  function figure(coat,hood,lift,lean,turn){
   part(cloth,coat,0,.785+lift,0,.54,.49,.412,lean*.34)
   part(cloth,coat,0,1.17+lift,.18*Math.sin(lean),.493,.49,.368,lean)
@@ -124,9 +154,10 @@ export function household(scene,posts=ramparts){
   const steps=Math.round(length/(scale*1.04)),cycle=f*steps
   const size=length/steps/scale,weight=smooth(Math.min(travel,length-travel)/.29)
   // Half-length first and last steps start and end with the feet together.
-  const beat=cycle<.25?4*cycle:cycle>steps-.25?2*steps+1-4*(steps-cycle):2*cycle+.5
+  const beat=stepBeat(cycle,steps,armed)
   const rhythm=Math.PI*beat
-  const gait=key=>weight*sample(motion.gait[key],beat/2%1)
+  const curve=armed?sample:gaitSample
+  const gait=key=>weight*curve(motion.gait[key],beat/2%1)
   // Reflect the capture's left (+X) onto the garment's left (-X).
   // Hip width is fixed, and the arms and legs solve from the rotated sockets.
   const bank=-gait('bank'),yawHip=gait('strideYaw')
@@ -134,7 +165,13 @@ export function household(scene,posts=ramparts){
   const hipAxis=v(.097,0,0).applyEuler(new T.Euler(0,yawHip,bank,'YZX'))
   let lift=.008*weight+.049*gait('height')
   const lead=Math.sin(Math.PI*pivotTime)
+  const tend=id==='shepherd'?cue(u,8.12,8.92,10.12,10.78):0
+  const pet=tend*nuzzle(t-5)
+  // Move the pelvis over the supporting leg before lifting the other
+  // shoe. Angle the shoulders the other way to keep the head stable.
+  const transfer=armed?0:lead*Math.sin(7*Math.PI*pivotTime+.38)
   const sway=-.026*weight*Math.sin(rhythm)-.048*gait('shift')+.014*lead*direction*Math.sin(7*Math.PI*pivotTime)
+    -.046*transfer+.037*tend-.015*pet
   let twist=1.45*gait('yaw')-.49*yawHip+direction*.135*lead
   let turn=.15*Math.sin(.61*t)+.46*lead,nod=0
   if(id==='walker'){
@@ -176,16 +213,29 @@ export function household(scene,posts=ramparts){
    }
    const stride=(s>0&&(k===0||k===steps))?.72:1
    const air=p>.5?Math.sin((2*p-1)*Math.PI):0
-   const swing=stride*(.068*sample(motion.clearance,p)+.027*air)*(p>.5?smooth((p-.5)*30):0)+rise
-   const pitch=stride*.29*air*Math.sin((2*p-1)*Math.PI*2)
+   const landing=armed?1:smooth((1-p)*20)
+   let swing=stride*(.068*curve(motion.clearance,p)+.027*air)*(p>.5?smooth((p-.5)*30):0)*landing+rise
+   let pitch=stride*.29*air*Math.sin((2*p-1)*Math.PI*2)
    const ankle=v(s*.097,0,step).applyAxisAngle(unit,pivot)
+   if(!armed&&weight){
+    // Peel off the toe, then roll from the heel into flat stance.
+    // Rotate about the sole contact, not about a stationary ankle.
+    const toe=cue(p,.437,.532,.537,.675)
+    const heel=cue((p+.12)%1,0,.092,.092,.165)
+    const rock=weight*stride*(.246*toe-.182*heel)
+    const axis=rock>0?.186:-.081
+    ankle.z+=.08*Math.sin(rock)+axis*(1-Math.cos(rock))
+    swing+=axis*Math.sin(rock)-.08*(1-Math.cos(rock))
+    pitch+=rock
+   }
    const point=ankle.clone().applyMatrix4(root.matrix)
    const ground=armed?0:(surfaceHeight(point.x,-point.z)-root.position.y)/scale
    ankle.y=.083+swing+ground
    // Lower the pelvis on uneven ground before solving either leg.
    const hip=hipAxis.clone().multiplyScalar(s).add(v(sway,.84,0))
-   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-(ankle.z-hip.z)**2-(ankle.x-hip.x)**2)-hip.y)
-   return {s,hip,ankle,pivot,pitch,arc:.195*weight*sample(motion.swing,p)}
+   const limit=ankle.y+Math.sqrt(.772**2-(ankle.z-hip.z)**2-(ankle.x-hip.x)**2)-hip.y
+   lift=armed?Math.min(lift,limit):supportedLift(lift,limit-.005)
+   return {s,hip,ankle,pivot,pitch,arc:.195*weight*curve(motion.swing,p)}
   })
   const carry=Math.max(0,lift+.065*weight+.035*lead)
   const clock=t-(route?.offset||0)
@@ -238,28 +288,33 @@ export function household(scene,posts=ramparts){
    const dir=route?.outward?route.outward*(returning?-1:1):1
    const angle=Math.atan2(dx,-dn)+Math.PI*(+returning+dir*smooth(q))
    const f=distanceFraction(p,seconds),cycle=f*steps
-   const beat=cycle<.25?4*cycle:cycle>steps-.25?2*steps+1-4*(steps-cycle):2*cycle+.5
+   const beat=stepBeat(cycle,steps,armed)
    const stride=smooth(length*Math.min(f,1-f)/.29)*Math.sin(Math.PI*beat)
    return {angle,spin:dir*6*Math.PI*q*(1-q)/duration,stride}
   })
-  const tend=id==='shepherd'?cue(u,8.12,8.92,10.12,10.78):0
-  const lean=.025+.039*weight+gait('lean')+.821*tend
-  lift-=.181*tend
-  nod+=.132*tend
-  twist-=.058*tend
+  const lean=.025+.039*weight+gait('lean')+.821*tend-.093*pet
+  lift-=.181*tend-.027*pet+.016*transfer**2
+  nod+=.132*tend+.103*pet
+  twist-=.058*tend+.089*pet
   nod+=.61*gait('neck')
-  if(rig)rig.body(lift,lean,turn,0,0,t,twist,nod,carry,sway,tilt,raise,roll,bank,yawHip)
+  const shoulderRoll=roll-.072*transfer+.061*tend
+  if(rig)rig.body(lift,lean,turn,0,0,t,twist,nod,carry,sway,tilt,raise,shoulderRoll,bank,yawHip)
   for(const {s,hip,ankle,pivot,pitch,arc} of feet){
    const hand=v(s*.239+sway,.796+lift+arc*arc*.86,.045+arc)
    const shoulder=v(s*.192,1.39+lift,.013).applyAxisAngle(unit,twist)
    shoulder.x+=sway
    shoulder.y+=s*.192*roll
-   if(tend){
-    shoulder.z+=.35*Math.sin(lean)*tend
-    shoulder.y-=.35*(1-Math.cos(lean))*tend
+   if(!armed){
+    // Use the actual sewn shoulder line, including the weight shift
+    // and torso angle. Keep the relaxed fingers clear of the pouch.
+    shoulder.set(s*.198,.375,0).applyEuler(new T.Euler(lean,twist,shoulderRoll+.49*sway))
+      .add(v(sway,1.015+lift,0))
+    hand.x+=s*(.039+.024*lead+.019*Math.abs(arc)/.195)
+    hand.z+=.038*lead-s*.052*transfer
+    hand.y+=.025*lead+s*.19*(shoulderRoll-roll)
    }
    hip.y+=lift
-   hand.y+=s*.192*roll+.033*weight*sample(motion.gait.bend,(beat/2+(s>0?.5:0))%1)
+   hand.y+=s*.192*roll+.033*weight*curve(motion.gait.bend,(beat/2+(s>0?.5:0))%1)
    const knee=hinge(hip,ankle,.40,.375,v(s*.05,0,1))
    let weapon
    if(armed&&s>0){
@@ -289,8 +344,9 @@ export function household(scene,posts=ramparts){
    }
    if(id==='walker'&&s>0){
     const touch=cue(u,18.47,19.34,19.88,20.88)
-    const cap=v(.107,.17,.157).applyAxisAngle(unit,turn)
-    cap.add(v(sway-.45*roll,1.51+lift,.495*lean))
+    const cap=v(.128,.214,.156).applyEuler(new T.Euler(lean*.56+nod,turn,shoulderRoll*.36))
+    cap.add(v(0,.495,0).applyEuler(new T.Euler(lean,twist,shoulderRoll+.49*sway)))
+    cap.add(v(sway,1.015+lift,0))
     hand.lerp(cap,touch)
     hand.x+=.093*Math.sin(touch*Math.PI)
     hand.z+=.287*Math.sin(touch*Math.PI)
@@ -309,7 +365,7 @@ export function household(scene,posts=ramparts){
     const offer=id==='walker'&&s>0?cue(u,18.23,19.09,20.03,21.13):0
     const pole=v(s*.19+.64*offer,-.15-.47*offer,-1+1.38*offer)
     const elbow=armed?(weapon||waving).elbow:hinge(shoulder,hand,.30,.28+.058,pole)
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,weapon||waving)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,armed?(weapon||waving):sole(ankle,pivot))
     continue
    }
    if(armed){
@@ -368,11 +424,26 @@ export function household(scene,posts=ramparts){
   const phase=t%14,stroke=phase<8?motion.down:motion.up
   const progress=phase<8?(phase-2)/2.3:1-(phase-8)/2.1
   const dip=sample(stroke.hip,progress),incline=sample(stroke.torso,progress)
-  const reach=.393+.139*dip
+  // Settle the weight against one hip, then present the fruit before
+  // putting it down. Wrap the performance across the idle loop, leaving
+  // the carrier's feet planted through the whole transfer.
+  const hold=(phase+4)%14
+  const shift=cue(hold,.07,1.04,2.23,3.58)
+  const offer=cue(hold,2.28,3.71,4.77,5.96)
+  const look=cue(hold,1.51,2.54,4.89,5.86)
+  const assent=cue(hold,3.14,3.49,3.56,4.05)
+  const draw=cue(phase,7.53,7.93,8.12,8.67)
+  const rise=cue(phase,8,8.44,9.52,10.58)
+  const breath=.005*Math.sin(t*Math.PI*4/7)
+  const side=-.072*shift+.052*offer
+  const reach=.393+.139*dip+.074*offer-.029*shift
   const floor=v(0,0,reach).applyMatrix4(root.matrix)
-  const base=T.MathUtils.lerp(.63,(surfaceHeight(floor.x,-floor.z)-root.position.y)/.97,dip)
+  const base=T.MathUtils.lerp(.63+.084*offer+.043*shift+breath,
+   (surfaceHeight(floor.x,-floor.z)-root.position.y)/.97,dip)
   // The recorded trunk leads the hips, reduced to clear the wider basket.
-  const lean=.17+.94*T.MathUtils.lerp(dip,incline,.36),lift=-.444*dip,seat=-.11*dip
+  const lean=.17+.94*T.MathUtils.lerp(dip,incline,.36)+.067*offer-.048*shift+.084*draw
+  const lift=-.006-.438*dip-.029*shift-.021*offer-.026*draw-.014*rise
+  const seat=-.11*dip-.017*offer
   // Once the base is fully on the ground she checks the top apple.
   // Only release the rim on the right. Lift vertically before clearing
   // the other fruit, and lower it into its original place before regripping.
@@ -380,16 +451,21 @@ export function household(scene,posts=ramparts){
   const examine=cue(phase,5.34,5.99,6.29,6.96)
   const wrist=examine*Math.sin((phase-5.36)*4.7)
   const fruit=v(.002+.148*examine,.358+.323*examine,-.005+.091*examine+.025*wrist)
-  const turn=.14*Math.sin(Math.PI*t/7)*(1-dip)+.36*examine+.092*wrist
+  const turn=.14*Math.sin(Math.PI*t/7)*(1-dip)+.36*examine+.092*wrist+.384*look
+  const sway=-.054*shift+.027*offer-.019*pick+.017*rise
+  const twist=-.097*shift+.115*offer+.159*examine
+  const roll=-.084*shift+.047*offer+.074*examine
+  const nod=.07+.19*dip-.37*examine-.212*look+.167*assent+.129*draw+.107*rise
   rig?.drape?.(t,()=>({angle:delivery.a,spin:0,stride:0}))
-  if(rig)rig.body(lift,lean,turn,dip,seat,t,0,.07+.19*dip-.496*examine)
+  if(rig)rig.body(lift,lean,turn,dip,seat,t,twist,nod,0,sway,0,0,roll)
   for(const s of [-1,1]){
-   const hip=v(s*.097,.84+lift,seat),ankle=v(s*.123,.08,0)
+   const hip=v(s*.097+sway,.84+lift,seat),ankle=v(s*.123,.08,0)
    const contact=ankle.clone().applyMatrix4(root.matrix)
    ankle.y+=(surfaceHeight(contact.x,-contact.z)-root.position.y)/.97
    const knee=hinge(hip,ankle,.40,.368,v(s*.24,0,1))
-   const shoulder=v(s*.184,1.015+lift+.35*Math.cos(lean),seat+.35*Math.sin(lean))
-   const hand=v(s*.208,base+.32,reach)
+   const shoulder=v(s*.184,.35,0).applyEuler(new T.Euler(lean,twist,roll+.49*sway))
+     .add(v(sway,1.015+lift+breath,seat))
+   const hand=v(s*.208+side,base+.32,reach)
    if(s>0){
     hand.lerp(v(fruit.x+.029,base+fruit.y+.016,reach+fruit.z-.014),pick)
     hand.y+=.098*Math.sin(Math.PI*pick)
@@ -398,7 +474,7 @@ export function household(scene,posts=ramparts){
    const elbow=hinge(shoulder,hand,.252676,.240157+.058,v(s*.64,-.45,-1))
    if(rig){
     stamp?.(root,ankle,0)
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,0,0,lift,0,sole(ankle))
     continue
    }
    limb(0x554434,knee,ankle,.152)
@@ -410,18 +486,18 @@ export function household(scene,posts=ramparts){
   }
   if(!rig)figure(0x596454,0xb5a182,lift,lean,turn)
   if(rig?.basket){
-   rig.basket.position.set(0,base,reach)
+   rig.basket.position.set(side,base,reach)
    const apple=rig.basket.getObjectByName('Apple')
    apple.position.copy(fruit)
    apple.rotation.set(.28*wrist,.73*examine,-.39*wrist)
    stamp?.(root,rig.basket.position,0,undefined,true)
    return
   }
-  part(cloth,0x8f5e35,0,base+.155,reach,.45,.31,.405,Math.PI)
-  for(let i=0;i<6;i++)part(cloth,i%2?0xb7874d:0x976233,0,base+.042+i*.053,reach,.37+i*.024,.037,.348+i*.022,Math.PI)
-  part(round,0x503420,0,base+.31,reach,.387,.033,.355)
-  for(const s of [-1,1])part(round,0xc58341,s*.095,base+.328,reach-.011+.038*Math.cos((1+s)*3),.103,.095,.114)
-  part(round,0x9d4624,fruit.x,base+fruit.y,reach+fruit.z,.09,.083,.087)
+  part(cloth,0x8f5e35,side,base+.155,reach,.45,.31,.405,Math.PI)
+  for(let i=0;i<6;i++)part(cloth,i%2?0xb7874d:0x976233,side,base+.042+i*.053,reach,.37+i*.024,.037,.348+i*.022,Math.PI)
+  part(round,0x503420,side,base+.31,reach,.387,.033,.355)
+  for(const s of [-1,1])part(round,0xc58341,s*.095+side,base+.328,reach-.011+.038*Math.cos((1+s)*3),.103,.095,.114)
+  part(round,0x9d4624,side+fruit.x,base+fruit.y,reach+fruit.z,.09,.083,.087)
  }
 
  function sheep(graze,i,x,n,angle,t,scale,attention=0){

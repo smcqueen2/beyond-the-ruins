@@ -25,16 +25,21 @@ export function expression(face,id){
   // Eyes lead the wrist and settle on the fruit before the head turns.
   const fruit=t%14,pass=t%25.4
   const inspect=carrying?ease((fruit-5.12)/.65)*(1-ease((fruit-6.49)/.61)):0
+  // The eyes find the customer before the load moves out from the hip.
+  // The shepherd's clock includes the five-second approach offset.
+  const hold=(fruit+4)%14
+  const offer=carrying?ease((hold-1.31)/.28)*(1-ease((hold-4.75)/.46)):0
+  const pet=id==='shepherd'?ease((t%25-8.24)/.66)*(1-ease((t%25-10.39)/.59)):0
   const greet=id==='walker'?ease((pass-18.01)/.68)*(1-ease((pass-20.16)/.84)):0
-  const yaw=look*(carrying?.48:1)*(1-alert)*(1-inspect)-.28*turn+.3*alert-.29*inspect
-  const down=carrying?.36+.41*dip-.49*inspect:id==='shepherd'?.29+.16*Math.sin(.63*t):.12*Math.sin(.92*clock)
+  const yaw=look*(carrying?.48:1)*(1-alert)*(1-inspect-offer-pet)-.28*turn+.3*alert-.29*inspect-.32*offer-.19*pet
+  const down=carrying?.36+.41*dip-.49*inspect-.38*offer:id==='shepherd'?.29+.16*Math.sin(.63*t)+.19*pet:.12*Math.sin(.92*clock)
   set('Blink',blink)
   set('Left',yaw*open)
   set('Right',-yaw*open)
   set('Down',down*open)
   set('Up',-down*open)
   set('Focus',open*(carrying?.08+.23*dip+.34*inspect:soldier?.22+.1*Math.sin(clock*.93)+.33*alert:.06))
-  set('Lift',.14*ease(Math.sin(clock*.89))*(1-dip)+.42*alert+.23*greet+.16*inspect)
-  set('Smile',(id==='walker'?.18:.08)*(1-dip)*ease(.5+.5*Math.sin(clock*.77))+.36*greet+.17*inspect)
+  set('Lift',.14*ease(Math.sin(clock*.89))*(1-dip)+.42*alert+.23*greet+.16*inspect+.27*offer+.13*pet)
+  set('Smile',(id==='walker'?.18:.08)*(1-dip)*ease(.5+.5*Math.sin(clock*.77))+.36*greet+.17*inspect+.48*offer+.43*pet)
  }
 }
