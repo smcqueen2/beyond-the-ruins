@@ -23,11 +23,14 @@ export async function offline({root,pages,media,site,heights,template,code}){
   for(const name of Object.keys(site.bounce?.resources||{})){
     bounce[name]=await inline(join(root,'castles',site.id,'threejs/bake',name),name.endsWith('.png')?'image/png':'application/octet-stream')
   }
-  const json=JSON.stringify({site,bounce,home,media:resources,notices,photo,terrain}).replaceAll('<','\\u003c')
+  const stills={}
+  for(const era of ['ruin','castle'])stills[era]=await inline(join(root,'assets/entrances',site.id+'-'+era+'.webp'),'image/webp')
+  const json=JSON.stringify({site,bounce,home,media:resources,notices,photo,terrain,stills}).replaceAll('<','\\u003c')
   const icon=await inline(join(root,'assets/gate.png'),'image/png')
   const source=Buffer.from(code).toString('utf8').replace(/<\/script/gi,'<\\/script')
   const html=template.replace('../../../assets/gate.png',icon)
     .replace('../../../ruin.html',home+'ruin.html')
+    .replace('../../../index.html',home+'index.html')
     .replace(/<script defer src="[^"]+"><\/script>/,'')
     .replace('</body>',()=>'<script>window.WARD_ARCHIVE='+json+';\n'+source+'\n</script></body>')
   if(!html.includes('window.WARD_ARCHIVE='))throw Error('Offline template missing body')

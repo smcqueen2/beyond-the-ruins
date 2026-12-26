@@ -16,6 +16,8 @@ The [wide south front](https://commons.wikimedia.org/wiki/File:Bridgend_Castle_-
 
 ## Guided tour
 
+The touch and lighter profiles keep the same wall plan, individual stone outlines and openings. They pack colours and normals into smaller buffers and omit most stone edge bevels. The desktop daylight export keeps full relief. After the profile change, exporting all 14 charts and 376,966 context triangles gave identical scene data when the source key was excluded. Both manifests were updated for the new source and export checksums. The baked images are unchanged.
+
 | Stop | What to check |
 | --- | --- |
 | [1 · The crossing](../threejs/Newcastle.html#tour-overview) | The [scheduled record][gm063] connects the bluff to the Ogmore crossing. The first documentary mention does not locate the earlier earthwork. |

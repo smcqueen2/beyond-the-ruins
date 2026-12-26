@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-const { chromium } = createRequire(new URL("../../../ogmore/threejs/package.json",import.meta.url))("playwright-core");
+const { chromium, devices } = createRequire(new URL("../../../ogmore/threejs/package.json",import.meta.url))("playwright-core");
 const root = new URL("../Coity.html",import.meta.url);
 const dir = fileURLToPath(new URL("../node_modules/visitor-review/",import.meta.url));
 await mkdir(dir,{ recursive:true });
 const browser = await chromium.launch({channel:"msedge",args:process.env.SOFTWARE ?
   ["--enable-unsafe-swiftshader","--use-angle=swiftshader"] : []});
 try {
-  const page = await browser.newPage({viewport:{width:393,height:852},hasTouch:true,isMobile:true,reducedMotion:"reduce"});
+  const page = await browser.newPage({...devices["Pixel 7"],reducedMotion:"reduce"});
   const errors = [];
   page.setDefaultTimeout(150000);
   page.on("pageerror",e => errors.push(e.message.slice(0,400)));
@@ -20,7 +20,10 @@ try {
   const state = name => page.locator("body").getAttribute("data-"+name);
   const shot = name => page.screenshot({path:dir+name+".jpg",quality:85});
   await page.goto(process.argv[2] || root.href);
-  await page.waitForSelector("#status[hidden]",{state:"attached"});
+  await page.waitForSelector("#status[hidden],#loading[data-error]",{state:"attached"});
+  assert.equal(await page.locator("#loading").count(),0,errors.join("\n"));
+  assert.equal(await state("quality"),"compact");
+  assert.equal(await page.locator("#coity").isVisible(),true);
   assert.equal(await state("era"),"ruin");
   assert.equal(await get("year"),"Present day");
   assert.equal(await get("later"),"Step beyond the ruins");
@@ -80,6 +83,29 @@ try {
   await page.keyboard.press("Escape");
   assert.equal(await state("era"),"ruin");
   assert.deepEqual(errors,[]);
+
+  // If 3D is unavailable, keep the review controls hidden and let the
+  // visitor compare both stills. Re-enable WebGL for the lighter retry.
+  const fallback = await browser.newPage({...devices["Pixel 7"],reducedMotion:"reduce"});
+  fallback.setDefaultTimeout(150000);
+  await fallback.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type,...args) {
+      if (type === "webgl2" && !location.search.includes("lite=1")) return null;
+      return get.call(this,type,...args);
+    };
+  });
+  await fallback.goto(process.argv[2] || root.href);
+  await fallback.locator('#loading[data-error="graphics"] .compare').waitFor();
+  assert.equal(await fallback.locator("#coity").isVisible(),false);
+  await fallback.locator("#loading .compare").tap();
+  await fallback.getByText("Reconstruction · Still image").waitFor();
+  await fallback.locator("#loading .light").tap();
+  await fallback.locator('body[data-quality="lite"] #coity:not([inert])').waitFor();
+  assert.equal(await fallback.locator("#gate-bounce").isDisabled(),true);
+  await fallback.locator("#later").tap();
+  await fallback.locator('body[data-era="castle"]').waitFor();
+  assert.equal(new URL(fallback.url()).hash,"#tour-west");
   console.log("Coity visitor checks passed");
 } finally {
   await browser.close();

@@ -16,7 +16,9 @@ try {
     const page = await browser.newPage({
       viewport: mobile ? { width: 390, height: 844 } : { width: 1400, height: 900 },
       reducedMotion: mobile ? 'reduce' : 'no-preference', isMobile: mobile, hasTouch: mobile,
+      deviceScaleFactor: mobile ? 3 : 1,
     });
+    if (mobile) await page.addInitScript(() => { delete Uint8Array.fromBase64; });
     await page.route(/^https?:/, route => { errors.push(route.request().url()); return route.abort(); });
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', entry => { if (entry.type() === 'error') errors.push(entry.text()); });
@@ -26,6 +28,19 @@ try {
     };
     await page.goto(url + (mobile ? '#ruins' : ''));
     await page.waitForSelector('body[data-ready=true][data-era=ruin]');
+    assert.equal(await get('#loading').count(), 0);
+    if (mobile) {
+      for (const [width, height] of [[320, 568], [844, 390], [390, 844]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForFunction(() => {
+          const scene = document.getElementById('scene');
+          return Math.abs(scene.width - scene.getBoundingClientRect().width * 1.5) < 1;
+        });
+        const button = await get('#step').boundingBox();
+        assert.ok(button && button.y >= 0 && button.y + button.height <= height,
+          'Entrance action fits ' + width + ' × ' + height);
+      }
+    }
     const lighting = () => get('.stage').getAttribute('data-gateway-light');
     assert.equal(await lighting(), 'live');
     assert.equal(await get('#year').textContent(), 'Present day');

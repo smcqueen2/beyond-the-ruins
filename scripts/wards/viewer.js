@@ -18,11 +18,14 @@ import {landscape} from './landscape.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
 import template from './view.html'
+import {localLoader} from '../journey-loader.mjs'
 
 const $=s=>document.querySelector(s),params=new URLSearchParams(location.search)
 const archive=window.WARD_ARCHIVE
 const id=archive?.site.id||location.pathname.split('/').at(-3),base='../../../assets/ward-runtime/'
-document.body.innerHTML=template
+if(WARD_LOCAL&&!window.journey)localLoader(id)
+const journey=window.journey
+document.body.insertAdjacentHTML('beforeend',template)
 for(const link of document.querySelectorAll('.back'))link.href=(archive?.home||'../../../')+'ruin.html?castle='+id
 if(archive){
   for(const link of document.querySelectorAll('a[href]')){
@@ -34,19 +37,29 @@ if(archive){
 }
 $('.evidence').href='https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/'+id+'/evidence/README.md'
 async function main(){
-  const response=archive||await fetch(base+id+'.json?entrance=1')
-  if(!archive&&!response.ok)throw Error('Scene unavailable')
-  const site=archive?.site||await response.json()
+  journey.progress(.1,'Reading the site plan')
+  await journey.paint()
+  let site=archive?.site
+  if(!site){
+    try{
+      const response=await fetch(base+id+'.json?entrance=1')
+      if(!response.ok)throw Error('Scene unavailable ('+response.status+')')
+      site=await response.json()
+    }catch(error){return journey.fail(error,'assets')}
+  }
+  const lite=params.has('lite'),canvas=$('canvas')
+  const modest=lite||innerWidth<750||navigator.deviceMemory<=4||matchMedia('(pointer:coarse)').matches
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  let renderer
+  try{renderer=new T.WebGLRenderer({canvas,powerPreference:modest?'default':'high-performance'})}
+  catch(error){return journey.fail(error,'graphics')}
   const baked=lighting(site,base,archive)
   const heights=site.grid&&fetch(archive?.terrain||base+site.grid.url).then(async r=>{
     if(!r.ok)throw Error('Missing terrain')
     return relief(site.grid,await r.arrayBuffer())
   }).catch(error=>{console.warn(error);return null})
-  const canvas=$('canvas'),modest=innerWidth<750||navigator.deviceMemory<=4||params.has('lite')
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance'})
   renderer.toneMapping=T.ACESFilmicToneMapping
-  renderer.shadowMap.enabled=true
+  renderer.shadowMap.enabled=!lite
   renderer.shadowMap.type=T.PCFSoftShadowMap
   const camera=new T.PerspectiveCamera(48,1,.08,2000)
   const control=new OrbitControls(camera,canvas)
@@ -54,13 +67,18 @@ async function main(){
   control.maxDistance=600
   control.maxPolarAngle=Math.PI*.95
   const loader=new T.TextureLoader()
-  $('#loading p').textContent='Preparing '+site.name+'…'
-  await Promise.all(Object.entries(WARD_MEDIA).filter(([,uri])=>uri.endsWith('.jpg')).map(async ([key,url])=>{
-    const t=tex[key]=await loader.loadAsync(archive?.media[key]||url)
-    if(!key.endsWith('nor_gl'))t.colorSpace=T.SRGBColorSpace
-    t.wrapS=t.wrapT=T.RepeatWrapping
-    t.anisotropy=modest?2:4
-  }))
+  const textures=Object.entries(modest?WARD_COMPACT:WARD_MEDIA).filter(([,uri])=>uri.endsWith('.jpg'))
+  journey.progress(.17,'Loading the landscape and stonework')
+  let loaded=0
+  try{
+    await Promise.all(textures.map(async ([key,url])=>{
+      const t=tex[key]=await loader.loadAsync(archive?.media[key]||url)
+      if(!key.endsWith('nor_gl'))t.colorSpace=T.SRGBColorSpace
+      t.wrapS=t.wrapT=T.RepeatWrapping
+      t.anisotropy=modest?2:4
+      journey.progress(.17+.42*(++loaded/textures.length))
+    }))
+  }catch(error){return journey.fail(error,'assets')}
   const sky=tex['kloppenheim_03_puresky-tonemapped']
   const light=new T.HemisphereLight(rig.skyColor,rig.groundColor,1.6)
   const sun=new T.DirectionalLight()
@@ -70,8 +88,12 @@ async function main(){
   sun.shadow.mapSize.setScalar(modest?1536:3072)
   sun.shadow.bias=-.00013;sun.shadow.normalBias=.035
   scene.add(sun,sun.target,light)
+  journey.progress(.6,'Preparing the terrain and light maps')
   const [sample,maps]=await Promise.all([heights,baked])
+  await journey.paint()
   const slider=construct(site)
+  journey.progress(.76,'Building the walls and surroundings')
+  await journey.paint()
   const build=section(scene,renderer,requestSection,reduced)
   function requestSection(){queueMicrotask(request)}
   const model=scene.children.filter(m=>m.isMesh)
@@ -95,7 +117,7 @@ async function main(){
   $('#baked').parentElement.hidden=!cycles
   $('#baked').onchange=request
   $('#lighting').textContent=cycles?'This castle has its own baked sky and reflected sunlight. Cutting away the walls switches off the bake.':'Using live daylight and estimated sky visibility.'
-  const post=renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
+  const post=!lite&&renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
   if(post)post.mist.value=0
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const {tick:animate,tracks}=population(site,land,request)
@@ -122,7 +144,7 @@ async function main(){
   }
   function size(move=false){
     const width=innerWidth,height=innerHeight
-    const ratio=Math.min(devicePixelRatio,Math.sqrt((move?690000:modest?1150000:2350000)/(width*height)))
+    const ratio=Math.min(devicePixelRatio,Math.sqrt((lite?440000:move?690000:modest?1150000:2350000)/(width*height)))
     renderer.setPixelRatio(ratio);renderer.setSize(width,height,false)
     camera.aspect=width/height
     lens()
@@ -185,8 +207,13 @@ async function main(){
       post(null,fast,{moving:fast})
     }else renderer.render(scene,camera)
     if(!paused||open!==desired)request()
-    document.body.dataset.ready='yes'
-    $('#loading').hidden=true
+    if(!document.body.dataset.ready){
+      const gl=renderer.getContext()
+      if(gl.isContextLost()||!gl.drawingBufferWidth||!gl.drawingBufferHeight||gl.getError()!==gl.NO_ERROR)
+        return journey.fail(Error('Could not render the first frame'),'graphics')
+      document.body.dataset.ready='yes'
+      journey.ready()
+    }
   }
   function stop(){
     touring=false;clearTimeout(until)
@@ -369,11 +396,9 @@ async function main(){
     const x=eye[0]-target[0],y=eye[1]-target[1]
     if(y>-.5*Math.abs(x))look.value=x>0?'1':'2'
   }
+  journey.progress(.94,'Lighting the first view')
   size();daylight();hash()
   if(!entrance&&params.get('section')==='1')$('#section').click()
   if(!entrance&&params.get('fly')==='1')$('#fly').click()
 }
-main().catch(error=>{
-  console.error(error)
-  $('#loading p').textContent='The 3D scene could not start. Check your connection and WebGL support, then reload this page.'
-})
+main().catch(error=>journey.fail(error))

@@ -7,6 +7,7 @@ import { groundHeight, surfaceHeight, landscape } from "./ground.js";
 import { landscapeDetail, workingMaterials } from "./landscape-detail.js";
 import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
+import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
 import { contactPass, sandstone, settleCorners } from "./finish.js";
 import { flight } from "../../../ogmore/threejs/src/flight.js";
 import { guide } from "./tour.js";
@@ -49,8 +50,8 @@ const views = {
 // Share one eye and lens across the two eras. Keep the review camera intact.
 const westEntrance = {eye:[-54,7.75,1.72], target:[-37,7.4,5.75], fov:55, ground:true};
 
-const canvas = document.querySelector("canvas");
-const status = document.querySelector("#status");
+const viewer = document.querySelector("#coity");
+const canvas = viewer.querySelector("canvas");
 const picker = document.querySelector("#view");
 const roofs = document.querySelector("#roofs");
 const highlight = document.querySelector("#highlight");
@@ -70,29 +71,112 @@ function vector([e,n,h]) {
   return new THREE.Vector3(e, h, -n);
 }
 
+let stage = "Starting Coity";
+function startupError(message,reason) {
+  return Object.assign(new Error(message),{reason});
+}
+
+async function milestone(value,message) {
+  stage = message;
+  window.journey.progress(value,message);
+  // Give the browser a paint between CPU-heavy geometry passes.
+  await window.journey.paint();
+}
+
+function graphics(compact) {
+  let detail;
+  canvas.addEventListener("webglcontextcreationerror",e => { detail = e.statusMessage; });
+  // Some mobile drivers can create a context only without multisampling.
+  function request(options) {
+    try { return canvas.getContext("webgl2",options); }
+    catch (error) { detail = error.message; return null; }
+  }
+  const gl = (!compact && request({antialias:true,powerPreference:"high-performance"})) ||
+    request({antialias:false});
+  if (!gl || gl.isContextLost()) throw startupError(detail || "Could not create a WebGL 2 context","graphics");
+  const renderer = new THREE.WebGLRenderer({canvas,context:gl});
+  renderer.debug.onShaderError = (context,program,vertex,fragment) => {
+    const log = [context.getProgramInfoLog(program),context.getShaderInfoLog(vertex),
+      context.getShaderInfoLog(fragment)].filter(Boolean).join(" ");
+    throw startupError("Coity shader failed to link. "+log,"graphics");
+  };
+  return renderer;
+}
+
+async function confirmFrame(renderer) {
+  const gl = renderer.getContext();
+  if (!renderer.info.render.calls || !gl.drawingBufferWidth || !gl.drawingBufferHeight || gl.isContextLost()) {
+    throw startupError("No WebGL frame was drawn","graphics");
+  }
+  // Wait for the GPU to complete the first frame without blocking the page
+  // or reading the canvas. A JS render call alone does not confirm success.
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if (!fence) throw startupError("WebGL could not queue the first frame","graphics");
+  gl.flush();
+  try {
+    let state;
+    do {
+      await new Promise(requestAnimationFrame);
+      state = gl.clientWaitSync(fence,0,0);
+    } while (state === gl.TIMEOUT_EXPIRED && !gl.isContextLost());
+    const error = gl.getError();
+    if (state === gl.WAIT_FAILED || gl.isContextLost() || error !== gl.NO_ERROR) {
+      throw startupError("WebGL frame failed (0x"+error.toString(16)+")","graphics");
+    }
+  } finally {
+    gl.deleteSync(fence);
+  }
+}
+
 async function start() {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  const stillRatio = Math.min(devicePixelRatio, 1.65);
+  const params = new URLSearchParams(location.search);
+  // A retry must still reduce GPU work on phones already using compact walls.
+  const lite = params.get("lite") === "1";
+  const compact = lite || navigator.userAgentData?.mobile ||
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || matchMedia("(pointer: coarse)").matches ||
+    navigator.deviceMemory <= 4;
+  document.body.dataset.quality = lite ? "lite" : compact ? "compact" : "full";
+  await milestone(.12,"Preparing the 3D view");
+  const renderer = graphics(compact);
+  const stillRatio = Math.min(devicePixelRatio,lite ? .88 : compact ? 1.15 : 1.65);
   renderer.setPixelRatio(stillRatio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.26;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !lite;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
+  await milestone(.22,"Loading stone, grass and sky");
   const loader = new THREE.TextureLoader();
-  const gateLightRequest = readGateLight(loader, GATE_BAKE);
+  const gateLightRequest = lite ? null : readGateLight(loader, GATE_BAKE);
+  const maxWidth = lite ? 512 : 1024;
   const maps = Object.fromEntries(await Promise.all(Object.entries(TEXTURES).map(async ([id, source]) => {
-    const texture = await loader.loadAsync(source);
+    if (compact && id === "stoneNormal") return [id,null];
+    let texture;
+    try {
+      texture = await loader.loadAsync(source);
+    } catch {
+      throw startupError("Could not load Coity’s "+id+" texture","assets");
+    }
+    if (compact && texture.image.width > maxWidth) {
+      const small = document.createElement("canvas");
+      small.width = maxWidth;
+      small.height = Math.round(texture.image.height*maxWidth/texture.image.width);
+      const ctx = small.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(texture.image,0,0,small.width,small.height);
+        texture.image = small;
+      }
+    }
     if (id !== "stoneNormal") texture.colorSpace = THREE.SRGBColorSpace;
     if (id !== "sky") {
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      texture.anisotropy = Math.min(compact ? 2 : 8,renderer.capabilities.getMaxAnisotropy());
     }
     return [id, texture];
   })));
   maps.stone.repeat.setScalar(1 / 3.2);
-  maps.stoneNormal.repeat.copy(maps.stone.repeat);
+  maps.stoneNormal?.repeat.copy(maps.stone.repeat);
   maps.slate.repeat.set(.48, .49);
   maps.wood.repeat.set(.53, .53);
 
@@ -104,19 +188,22 @@ async function start() {
   scene.add(skyLight);
   const sun = new THREE.DirectionalLight();
   sun.target.position.set(...daylight.target);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(compact ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -74, right: 74, top: 64, bottom: -64, near: 1, far: 190 });
   sun.shadow.normalBias = .055;
   sun.shadow.bias = -.00017;
   scene.add(sun, sun.target);
 
-  const material = (colour, extra = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: .90, ...extra });
+  const material = (colour, extra = {}) => {
+    if (compact) delete extra.bumpMap;
+    return new THREE.MeshStandardMaterial({ color: colour, roughness: .90, ...extra });
+  };
   const stone = material(0xd2ccbf, { map: maps.stone, normalMap: maps.stoneNormal, normalScale: new THREE.Vector2(.65,.65) });
   const facing = material(0xb0a28e, { map: maps.grain, bumpMap: maps.grain, bumpScale: .030, vertexColors: true });
-  const gateFinish = (colour, strength, extra) => gateStoneFinish(material(colour, {
-    map: maps.grain, bumpMap: maps.grain, bumpScale: .017, ...extra,
-  }), maps.grain, strength);
+  const gateFinish = (colour, strength, extra) => {
+    const base = material(colour,{map:maps.grain,bumpMap:maps.grain,bumpScale:.017,...extra});
+    return lite ? base : gateStoneFinish(base,maps.grain,strength);
+  };
   const vault = gateFinish(0x8a8071, .19, { side: THREE.DoubleSide, roughness: .96, bumpScale: .007 });
   const gateBake = await gateLightRequest;
   const gateCoordinates = gateLightCoordinates(gateBake);
@@ -146,15 +233,17 @@ async function start() {
       iron: material(0x524d46, { metalness: .48, roughness: .69 }),
     },
   };
-  const finish = new URLSearchParams(location.search).get("finish") !== "plain";
+  const finish = !compact && params.get("finish") !== "plain";
+  compactFacing(compact);
   if (finish) {
     for (const m of [facing, palette.gate.rubble]) sandstone(m, maps.grain, 1);
     for (const m of [vault, palette.dressed, ...palette.ribs, ...palette.gate.lining, ...palette.gate.ashlar]) {
       sandstone(m, maps.grain, .71);
     }
     sandstone(palette.gate.mortar, maps.grain, .48);
-    palette.gate.mortar.color.multiplyScalar(.73);
   }
+  if (finish || compact) palette.gate.mortar.color.multiplyScalar(.73);
+  await milestone(.42,"Building the walls and gatehouses");
   const layers = castle(palette, gateCoordinates.attach);
   if (finish) settleCorners(layers, palette.gate.rubble);
   const rebuild = restoration(scene,layers,palette);
@@ -164,9 +253,11 @@ async function start() {
   store.visible = false;
   workingMaterials(store, palette);
   layers.set("C12", store);
+  await milestone(.66,"Shaping the two wards");
   const ground = landscape(maps);
   const mappedDaylight = gateCoordinates.ready() ? bakedSiteMaterials(layers, ground, gateBake) : new Map();
-  const detail = landscapeDetail(maps);
+  const detail = landscapeDetail(maps,compact);
+  await milestone(.80,"Setting the light and viewpoint");
   scene.add(ground, detail.group, ...layers.values());
   const [keepE, keepN] = plan.buildings.keep.center;
   const keepFloor = groundHeight(keepE, keepN) - .28;
@@ -201,7 +292,7 @@ async function start() {
   controls.maxDistance = 190;
   controls.maxPolarAngle = Math.PI * .49;
 
-  const draw = contactPass(renderer, scene, camera);
+  const draw = compact ? () => renderer.render(scene,camera) : contactPass(renderer, scene, camera);
   const actors = ward(scene,camera,render);
   let ready = false;
   function render() {
@@ -360,8 +451,8 @@ async function start() {
   }
 
   controls.addEventListener("change", render);
-  const observer = new ResizeObserver(resize);
-  observer.observe(canvas);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+  else window.addEventListener("resize",resize);
   const originalMaterials = new Map();
   const highlightedMaterials = new Map();
   for (const layer of layers.values()) {
@@ -423,7 +514,7 @@ async function start() {
     sun.position.set(...position);
     sun.intensity = direct;
     sun.color.setHex(colour);
-    sun.castShadow = illumination.value !== "diffuse";
+    sun.castShadow = !lite && illumination.value !== "diffuse";
     skyLight.intensity = ambient;
     skyDome.uniforms.sunDirection.value.copy(sun.position).sub(sun.target.position).normalize();
     skyDome.uniforms.overcast.value = illumination.value === "diffuse" ? 1 : 0;
@@ -516,22 +607,25 @@ async function start() {
     if (event.key === "Escape" && running) playTour();
   });
 
-  resize();
   updateLighting();
   updateEvidence();
   guidebook.open();
   resize();
+  await milestone(.91,"Drawing the first view");
   ready = true;
   render();
-  document.querySelector("fieldset").disabled = false;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  await confirmFrame(renderer);
+  viewer.querySelector("fieldset").disabled = false;
+  viewer.querySelector("#status").hidden = true;
+  viewer.removeAttribute("inert");
+  window.journey.ready();
+  if (!lite && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     wind.checked = true;
     breezeFrame = requestAnimationFrame(moveFoliage);
   }
-  status.hidden = true;
 }
 
 start().catch(error => {
-  console.error(error);
-  status.textContent = "The 3D view could not start. Open this page in a browser with WebGL 2.";
+  console.error("Coity failed during "+stage,error);
+  window.journey.fail(new Error(stage+" — "+error.message),error.reason || "startup");
 });

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { architecture } from './architecture.js';
+import { compactFacing, packFacingNormals } from './facing.js';
 import daylight from './daylight.json';
 import { installGateLight, readGateLight } from './gate-light.js';
 import layout from './Layout.json';
@@ -13,7 +14,9 @@ import { present } from './present.js';
 import { restoration } from './restoration.js';
 
 const canvas = document.querySelector('#scene');
-const loading = document.querySelector('#loading');
+const journey = window.journey;
+const lite = new URLSearchParams(location.search).get('lite') === '1';
+const compact = lite || matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4;
 const stage = document.querySelector('.stage');
 const buttons = [...document.querySelectorAll('[data-view]')];
 const caption = document.querySelector('#view-name');
@@ -122,39 +125,59 @@ function relief(stone) {
 
 async function mapsFor(renderer) {
   const loader = new T.TextureLoader();
-  const maps = Object.fromEntries(await Promise.all(Object.entries(ASSETS).map(async ([name, url]) => {
-    const texture = await loader.loadAsync(url);
+  const entries = Object.entries(ASSETS);
+  let complete = 0;
+  const maps = Object.fromEntries(await Promise.all(entries.map(async ([name, url]) => {
+    const texture = await loader.loadAsync(url).catch(() => {
+      throw new Error('Could not load the ' + name + ' texture.');
+    });
+    journey.progress(.17 + .19 * ++complete / entries.length, 'Loading stone, grass and sky');
     if (name === 'sky') {
       texture.wrapS = T.RepeatWrapping;
     } else {
       texture.wrapS = texture.wrapT = T.RepeatWrapping;
-      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      texture.anisotropy = Math.min(compact ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
     }
     if (!name.endsWith('Normal')) texture.colorSpace = T.SRGBColorSpace;
     return [name, texture];
   })));
-  maps.gateNormal = relief(maps.gateStone);
   return maps;
 }
 
 async function start() {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  journey.progress(.12, 'Preparing the 3D view');
+  await journey.paint();
+  const context = canvas.getContext('webgl2', { antialias: !lite, alpha: true });
+  if (!context) return journey.fail(new Error('WebGL 2 context unavailable.'), 'graphics');
+  const renderer = new T.WebGLRenderer({ canvas, context, antialias: !lite });
+  let shaderError;
+  renderer.debug.onShaderError = (gl, program) => {
+    shaderError = new Error(gl.getProgramInfoLog(program) || 'WebGL shader could not link.');
+  };
   renderer.localClippingEnabled = true;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : compact ? 1.5 : 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping;
 
   const scene = new T.Scene();
-  const [maps, bake] = await Promise.all([mapsFor(renderer), readGateLight(GATE_BAKE)]);
+  let maps, bake;
+  try {
+    [maps, bake] = await Promise.all([mapsFor(renderer), readGateLight(GATE_BAKE)]);
+  } catch (error) {
+    return journey.fail(error, 'assets');
+  }
+  journey.progress(.39, 'Preparing Newcastle Hill');
+  await journey.paint();
+  maps.gateNormal = relief(maps.gateStone);
   scene.fog = new T.FogExp2('#c1cec8', 0.0057);
   const sky = addSky(scene, maps.sky);
   const fill = new T.HemisphereLight();
   scene.add(fill);
   const sun = new T.DirectionalLight();
   sun.castShadow = true;
-  const shadowSize = stage.clientWidth >= 760 ? 3072 : 2048;
+  const shadowSize = lite ? 768 : compact ? 1024 : stage.clientWidth >= 760 ? 3072 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 0.4, far: 139 });
   sun.shadow.normalBias = 0.017;
@@ -163,8 +186,14 @@ async function start() {
   scene.add(sun);
 
   const updateComparisonGround = landscape(scene, maps);
+  journey.progress(.52, 'Building the towers and curtain walls');
+  await journey.paint();
+  compactFacing(compact);
   const layers = architecture(scene, maps);
   const today = present(scene, maps);
+  if (compact) packFacingNormals(scene);
+  journey.progress(.73, 'Lighting the south gateway');
+  await journey.paint();
   if (!CLAY_REVIEW) finish(scene, maps, today.weathering);
   const gateLight = installGateLight(scene, bake);
   const verge = track(scene);
@@ -191,6 +220,7 @@ async function start() {
   let animation = 0;
   let active = 'overview';
   let renderRequest = 0;
+  let started = false;
   function render() {
     renderRequest = 0;
     sky.position.copy(camera.position);
@@ -198,14 +228,20 @@ async function start() {
     tour.project(camera);
   }
   function requestRender() {
-    if (!renderRequest) renderRequest = requestAnimationFrame(render);
+    if (started && !renderRequest) renderRequest = requestAnimationFrame(render);
   }
   function fieldOfView() {
     if (!opening.hidden) return camera.aspect < 1 ? 64 : 69;
     return camera.aspect < 1 ? 58 : 47;
   }
+  let lastWidth, lastHeight;
   function resize() {
     const { width, height: stageHeight } = stage.getBoundingClientRect();
+    // The first ResizeObserver callback reports the initial size. Resetting
+    // the drawing buffer then would wipe the first frame under the loader.
+    if (width === lastWidth && stageHeight === lastHeight) return;
+    lastWidth = width;
+    lastHeight = stageHeight;
     camera.aspect = width / stageHeight;
     camera.fov = fieldOfView();
     camera.updateProjectionMatrix();
@@ -343,7 +379,7 @@ async function start() {
       showEra(true);
     }
     if (tour.route(view)) return;
-    chooseView(Object.hasOwn(views, view) ? view : 'overview', false);
+    chooseView(Object.prototype.hasOwnProperty.call(views, view) ? view : 'overview', false);
   }
 
   function startWalk(done = () => setView('ward')) {
@@ -463,19 +499,33 @@ async function start() {
   });
   controls.addEventListener('change', requestRender);
   controls.addEventListener('start', () => { active = ''; tour.hidePin(); });
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(stage);
-
   resize();
   updateLayers();
   openHashView();
   updateDaylight();
+  journey.progress(.86, 'Preparing the stonework');
+  await journey.paint();
+  if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
+  journey.progress(.96, 'Drawing the first view');
+  await journey.paint();
+  resize();
+  // Leave a full paint opportunity for the composited canvas, including
+  // the deep-linked camera and its layers, before uncovering the scene.
   render();
-  loading.hidden = true;
+  await journey.paint();
+  renderer.debug.onShaderError = null;
+  if (shaderError) return journey.fail(shaderError, 'graphics');
+  if (context.isContextLost() || !context.drawingBufferWidth || !context.drawingBufferHeight) {
+    return journey.fail(new Error('WebGL drawing buffer unavailable.'), 'graphics');
+  }
+  if (!renderer.info.render.calls) throw new Error('The first scene did not render.');
+  started = true;
+  new ResizeObserver(resize).observe(stage);
+  journey.ready();
   document.body.dataset.ready = 'true';
 }
 
 start().catch(error => {
   console.error(error);
-  loading.textContent = 'The reconstruction could not load. Open it in a browser with WebGL 2 enabled.';
+  journey.fail(error, 'startup');
 });

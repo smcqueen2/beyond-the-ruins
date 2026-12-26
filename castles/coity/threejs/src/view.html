@@ -21,6 +21,8 @@
     * { box-sizing: border-box; }
     body { margin: 0; }
     main { width: min(100% - 3rem, 87rem); margin-inline: auto; padding-block: 1.5rem 2rem; }
+    /* Keep the canvas measurable without exposing the default review page. */
+    #coity[inert] { visibility: hidden; }
     a { color: var(--accent); text-underline-offset: .2em; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     header { display: flex; align-items: end; justify-content: space-between; gap: .65rem 2rem; flex-wrap: wrap; padding-block: 0 1.2rem; }
@@ -31,7 +33,6 @@
     .stage { position: relative; }
     canvas { display: block; width: 100%; height: clamp(26rem, 66vh, 61rem); background: #85998e; touch-action: none; cursor: grab; }
     canvas:active { cursor: grabbing; }
-    .status { position: absolute; inset: 50% auto auto 50%; width: max-content; max-width: 90%; transform: translate(-50%,-50%); margin: 0; padding: .7rem 1rem; border-radius: .42rem; color: var(--text); background: var(--page); }
     fieldset { display: flex; margin: 0; border: 0; border-top: 1px solid var(--edge); min-width: 0; padding: .75rem .95rem; align-items: center; gap: .55rem 1.1rem; flex-wrap: wrap; }
     fieldset label { display: flex; align-items: center; gap: .5rem; }
     .label, .roofs, select, button { font-size: .85rem; }
@@ -56,13 +57,9 @@
       canvas { height: clamp(20rem, 57vh, 36rem); }
       .controls-hint { flex-basis: 100%; margin-left: 0; }
     }
-      .building {display:inline-block;vertical-align:middle;width:1em;height:1em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn 1s linear infinite;margin-right:.6em}
-    @keyframes turn{to{transform:rotate(360deg)}}
-    @media(prefers-reduced-motion:reduce){.building{animation:none}}
     [hidden],body:not(.guided) #guide,body:not(.flying) #pad,.guided #resume,.guided #tour,.guided #view-label,
     :is(.guided,.flying) .support,:is(.guided,.flying) .controls-hint,.flying #tour,.flying #view-label {display:none!important}
     :root{--glass:#11211eeb;--gold:#f6d398;--inset:clamp(19px,3.6vw,78px)}
-    body:has(#status:not([hidden])) #guide {visibility:hidden}
     body:is(.guided,.flying){overflow:hidden;color:#fffaf0}
     :is(.guided,.flying) canvas {position:fixed;inset:0;width:100%;height:100dvh}
     :is(.guided,.flying) header {position:fixed;z-index:2;inset:0 0 auto;padding:var(--inset) var(--inset) 90px;background:linear-gradient(#081813bb,transparent);align-items:start;pointer-events:none;text-shadow:0 2px 7px #0008}
@@ -98,7 +95,6 @@
     #stop-list button:not([aria-current=true]){color:var(--text);background:none}
     #stop-list button:hover{background:#ffffff16}
     #stop-list button[aria-current=true]{color:var(--gold);background:#ffffff24}
-    :is(.flying,.guided) .status{position:fixed;z-index:5}
     body:not([data-era=castle]) #settings,[data-era=building] :is(#guide,fieldset){display:none}
     #timeline{display:flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums}
     :is(.guided,.flying) #timeline{background:var(--glass);border:1px solid #ffffff3b;border-radius:25px;padding:7px 13px;color:var(--gold);font-weight:600}
@@ -144,7 +140,7 @@
 </style>
 </head>
 <body>
-  <main>
+  <main id="coity" inert>
     <header>
       <div>
         <a class="back" href="../../../index.html#explore">← All ruins</a> · <a class="back" href="../../../ruin.html?castle=coity">Coity Castle history</a>
@@ -158,8 +154,7 @@
     <section class="viewer" aria-label="Interactive castle reconstruction">
       <div class="stage">
         <canvas aria-label="Coity Castle in 3D">Coity Castle reconstruction.</canvas>
-        <p class="status" id="status" role="status"><span class="building" aria-hidden="true"></span>Loading the reconstruction…</p>
-        <noscript><p>Enable JavaScript to open the 3D view.</p></noscript>
+        <span id="status" aria-hidden="true"></span>
       </div>
       <fieldset aria-label="Scene controls" disabled>
         <button id="resume" type="button">Guided tour</button>

@@ -1,5 +1,24 @@
 import * as T from 'three';
 
+// The offline daylight export always uses the full masonry. Only the
+// interactive viewer opts into simpler relief on phones or a light retry.
+let compact = false;
+export function compactFacing(enabled) {
+  compact = enabled;
+}
+
+// Mitred wall sections recalculate normals after their stones are laid.
+// Wait for that pass to finish so the small face areas retain precision.
+export function packFacingNormals(scene) {
+  scene.traverse(mesh => {
+    if (!mesh.isMesh || !mesh.name.includes(' facing (')) return;
+    const normal = mesh.geometry.attributes.normal;
+    if (!normal || normal.normalized) return;
+    const packed = Int8Array.from(normal.array, n => Math.round(n * 127));
+    mesh.geometry.setAttribute('normal', new T.BufferAttribute(packed, 3, true));
+  });
+}
+
 const styles = {
   rubble: { height: [0.117, 0.25], width: [0.16, 0.63], gap: 0.013, relief: [0.015, 0.055], bevel: 0.017 },
   ashlar: { height: [0.21, 0.27], width: [0.27, 0.58], gap: 0.007, relief: [0.012, 0.032], bevel: 0.010 },
@@ -48,6 +67,7 @@ export function courses(parent, material, {
   ground = () => 0,
 }) {
   const style = styles[kind];
+  const bevels = !compact || kind === 'gateAshlar' || parent.name === 'Romanesque south gateway';
   const random = stream(seed);
   const range = ([a, b]) => T.MathUtils.lerp(a, b, random());
   const positions = [], uvs = [], colours = [], indices = [];
@@ -67,7 +87,7 @@ export function courses(parent, material, {
   function block(outline) {
     const cx = outline.reduce((sum, [x]) => sum + x, 0) / outline.length;
     const cy = outline.reduce((sum, [, y]) => sum + y, 0) / outline.length;
-    const extension = range(style.relief);
+    const extension = range(style.relief) * (bevels ? 1 : .32);
     const lowerWeather = kind === 'plinth' ? 0.19 : 0.055;
     const damp = style.finish ? (1 - T.MathUtils.smoothstep(cy - ground(cx), 0.035, 1.04)) : 0;
     const age = (0.31 + random() * 0.69) * (style.finish ? damp * 0.22 : lowerWeather);
@@ -75,19 +95,25 @@ export function courses(parent, material, {
     stone.setHSL(hue, 0.031 + random() * 0.079, 0.62 + random() * 0.245).lerp(moss, age);
     if (style.finish) stone.multiplyScalar(1.08 - damp * 0.18);
     const offsetU = random(), offsetV = random();
-    const root = outline.map(([x, y]) => [x, y, surface(x, y) - (style.finish ? 0.005 : 0.010)]);
     const front = outline.map(([x, y]) => {
       const inset = Math.min(0.16, style.bevel / (Math.hypot(x - cx, y - cy) || 1));
       const u = T.MathUtils.lerp(x, cx, inset), v = T.MathUtils.lerp(y, cy, inset);
       return [u, v, surface(u, v) + extension * (0.74 + random() * 0.38)];
     });
     face(front, 1, offsetU, offsetV);
+    count++;
+    if (!bevels) {
+      // Keep every face, joint and silhouette. Omit the four extra side
+      // vertices per edge but advance the seed so the bond stays identical.
+      for (let i = 0; i < front.length; i++) random();
+      return;
+    }
+    const root = outline.map(([x, y]) => [x, y, surface(x, y) - (style.finish ? 0.005 : 0.010)]);
     for (let i = 0; i < root.length; i++) {
       const j = (i + 1) % root.length;
       face([root[i], root[j], front[j], front[i]],
         style.finish ? 0.82 + random() * 0.18 : 0.68 + random() * 0.22, offsetU, offsetV);
     }
-    count++;
   }
 
   for (let low = bottom; low < top - 0.002;) {
@@ -129,7 +155,9 @@ export function courses(parent, material, {
   geometry.setIndex(indices);
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
-  geometry.setAttribute('color', new T.Float32BufferAttribute(colours, 3));
+  geometry.setAttribute('color', compact
+    ? new T.BufferAttribute(Uint8Array.from(colours, c => Math.round(Math.min(1, c) * 255)), 3, true)
+    : new T.Float32BufferAttribute(colours, 3));
   geometry.computeVertexNormals();
   const mesh = new T.Mesh(geometry, material);
   mesh.name = kind + ' facing (' + count + ' stones)';

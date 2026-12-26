@@ -92,9 +92,10 @@ for(const name of ['Ogmore','Coity','Newcastle']){
   }
   const src=await save('viewer','js',bundle)
   // Preserve the link out of the full-screen loading panel on download errors.
-  const status=name==='Coity'?'status':name==='Ogmore'?'phase':'loading'
-  const loader=`<script defer src="${src}" onerror="document.addEventListener('DOMContentLoaded', () => {
-    const message = document.getElementById('${status}')
+  const loader=name!=='Ogmore'
+    ? `<script defer src="${src}" onerror="document.addEventListener('DOMContentLoaded',()=>window.journey.fail(event,'download'))"></script>`
+    : `<script defer src="${src}" onerror="document.addEventListener('DOMContentLoaded', () => {
+    const message = document.getElementById('phase')
     const home = document.querySelector('#loading .home')
     if (home) message.parentElement.replaceChildren(message, home, ...document.querySelectorAll('#loading .plainGuide'))
     const retry = document.createElement('button')

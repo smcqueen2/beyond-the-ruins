@@ -75,7 +75,7 @@ const treeBelts = [
   [93,-62,.87],[76,-65,1.08],[65,-72,1.2],[49,-77,1.04],[37,-83,.92],
 ];
 
-function addTrees(root, maps, clock) {
+function addTrees(root, maps, clock, compact) {
   const bark = new THREE.MeshStandardMaterial({ vertexColors: true, map: maps.wood, roughness: .93, side: THREE.DoubleSide });
   const leaves = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, side: THREE.DoubleSide });
   windMaterial(leaves, clock);
@@ -124,34 +124,36 @@ function addTrees(root, maps, clock) {
     }
     const startAngle = random() * Math.PI * 2;
     const close = Math.hypot(e - 19, n) < 92;
-    for (let j = 0; j < 10; j++) {
+    const branches = compact ? 7 : 10;
+    for (let j = 0; j < branches; j++) {
       const a = startAngle + j * 2.399;
-      const level = .39 + .047*j;
+      const level = .39 + .47*j/branches;
       const start = [e + lean * level, base + height * level, -n+.2];
       const reach = (2.15 + random()*1.0) * size * Math.sin(Math.PI*(.27 + .057*j));
       const tip = [start[0]+reach*Math.cos(a), start[1]+height*(.11+.045*random()), start[2]+reach*Math.sin(a)];
       branch(trunks, start, tip, (.12-.006*j)*size, .019*size, twig);
-      for (let k = 0; k < 5; k++) {
-        const part = .42 + k*.13;
+      const twigs = compact ? 3 : 5;
+      for (let k = 0; k < twigs; k++) {
+        const part = .42 + k*.65/twigs;
         const middle = start.map((value, j) => THREE.MathUtils.lerp(value, tip[j],part));
         const side = a + (k%2 ? .92 : -.92);
         const upper = [middle[0]+.75*size*Math.cos(side),middle[1]+(.32+random()*.59)*size,middle[2]+.75*size*Math.sin(side)];
         branch(trunks, middle, upper, .026*size, .008*size, twig);
-        spray(crown, upper, side, (1.35 + random()*.73)*size, close ? 95 : 51);
+        spray(crown, upper, side, (1.35 + random()*.73)*size*(compact ? 1.45 : 1), compact ? 19 : close ? 95 : 51);
       }
     }
-    spray(crown, top, startAngle, 1.7*size, close ? 125 : 75);
+    spray(crown, top, startAngle, 1.7*size, compact ? 26 : close ? 125 : 75);
   }
   for (const [trunks, crown] of tiles.values()) {
     const woody = mesh(trunks, bark, "Rooted trunks and branches");
-    woody.castShadow = true;
+    woody.castShadow = !compact;
     const foliage = mesh(crown, leaves, "Broadleaf crowns");
-    foliage.castShadow = true;
+    foliage.castShadow = !compact;
     root.add(woody, foliage);
   }
 }
 
-function addUnderstory(root, clock) {
+function addUnderstory(root, clock, compact) {
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, roughness: .96, side: THREE.DoubleSide,
   });
@@ -161,7 +163,7 @@ function addUnderstory(root, clock) {
   for (let tx = -64; tx < 84; tx += 14) {
     for (let tn = -51; tn < 32; tn += 14) {
       const batch = buffers();
-      for (let i = 0; i < 140; i++) {
+      for (let i = 0; i < (compact ? 50 : 140); i++) {
         const x = tx + random()*14, n = tn + random()*14, y = surfaceHeight(x,n);
         const [wear, damp] = terrainStyle(x,n,y);
         const fringe = Math.sin(.26*x+.41*n) * Math.sin(.34*n-.69*x);
@@ -229,13 +231,13 @@ function addStones(root, maps) {
   root.add(mesh(batch,material,"Interpreted paving and path gravel"));
 }
 
-export function landscapeDetail(maps) {
+export function landscapeDetail(maps, compact = false) {
   const group = new THREE.Group();
   group.name = "Landscape planting and path surface details";
   const breeze = { value: 0 };
   addStones(group,maps);
-  addTrees(group,maps,breeze);
-  addUnderstory(group,breeze);
+  addTrees(group,maps,breeze,compact);
+  addUnderstory(group,breeze,compact);
   return { group, breeze };
 }
 

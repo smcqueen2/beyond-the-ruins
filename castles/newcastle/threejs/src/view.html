@@ -15,7 +15,7 @@
     .masthead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; padding: 18px 0 13px; border-bottom: 1px solid #ccc6b7; }
     .brand { font-family: Georgia, serif; font-size: 1.13rem; text-decoration: none; }
     .back { font-size: .82rem; }
-    .heading { display: flex; justify-content: space-between; gap: 12px 30px; align-items: end; flex-wrap: wrap; padding: clamp(16px, 3vh, 33px) 0 18px; }
+    main > .heading { display: flex; justify-content: space-between; gap: 12px 30px; align-items: end; flex-wrap: wrap; padding: clamp(16px, 3vh, 33px) 0 18px; }
     h1 { font: normal clamp(2.55rem, 5.1vw, 5rem)/.98 Georgia, serif; letter-spacing: -.055em; margin: 0; }
     .place, .aside-heading { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
     .place { margin: 0 0 9px; color: #526155; }
@@ -30,7 +30,6 @@
     .caption { top: 16px; font: 1.03rem Georgia, serif; }
     .instructions { bottom: 16px; font-size: .71rem; }
     .footing-note { display: block; margin-top: 4px; font: .71rem/1.3 system-ui, sans-serif; }
-    .notice { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 20px; color: white; text-align: center; background: #26382d; }
     aside { padding: 22px 16px 18px; background: #26382d; color: #fbf4e5; display: flex; flex-direction: column; gap: 12px; }
     aside summary { cursor: pointer; padding-block: 7px; color: #f7d9a3; }
     @media (min-width: 756px) {
@@ -113,7 +112,7 @@
       body:has(#tour:not([hidden])) .stage { height: clamp(270px, 42svh, 440px); }
       aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #tour { padding: 10px 0; }
-      .heading { padding: 12px 0; }
+      main > .heading { padding: 12px 0; }
       h1 { font-size: 2.2rem; }
       .period { font-size: 1.1rem; }
       .period small { display: inline; margin-left: 5px; }
@@ -125,12 +124,33 @@
       #opening p { font-size: .9rem; line-height: 1.45; margin: 8px 0 13px; }
     }
     @media (max-width: 380px) {
-      .heading { gap: 8px; }
+      main > .heading { gap: 8px; }
       .period small { display: inline; margin-left: 5px; }
     }
-      .building {display:inline-block;vertical-align:middle;width:1em;height:1em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn 1s linear infinite;margin-right:.6em}
-    @keyframes turn{to{transform:rotate(360deg)}}
-    @media(prefers-reduced-motion:reduce){.building{animation:none}}
+    @media (max-height: 740px) {
+      body:has(#opening:not([hidden])) .masthead { padding: 8px 0; }
+      body:has(#opening:not([hidden])) main > .heading { padding: 8px 0; }
+      body:has(#opening:not([hidden])) h1 { font-size: 1.9rem; }
+      body:has(#opening:not([hidden])) .place { display: none; }
+      aside:has(#opening:not([hidden])) { padding: 12px; }
+      #opening h2 { font-size: 1.3rem; }
+      #opening p { font-size: .86rem; line-height: 1.38; margin: 5px 0 10px; }
+      #step { padding-block: 10px; min-height: 44px; }
+    }
+    @media (max-width: 755px) and (max-height: 740px) {
+      body:has(#opening:not([hidden])) .stage { height: clamp(190px, 100svh - 332px, 430px); }
+    }
+    @media (min-width: 560px) and (max-height: 510px) {
+      .viewer:has(#opening:not([hidden])) { grid-template-columns: minmax(0, 1fr) clamp(245px, 36vw, 330px); }
+      body:has(#opening:not([hidden])) .stage { min-height: 0; height: max(220px, 100svh - 92px); }
+    }
+    @media (max-height: 620px) {
+      body:has(#opening:not([hidden])) .instructions { display: none; }
+    }
+    @media (max-width: 345px) {
+      .back { font-size: .76rem; }
+      body:has(#opening:not([hidden])) .caption { font-size: .86rem; }
+    }
 </style>
 </head>
 <body>
@@ -161,13 +181,11 @@
           <button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button>
           <button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button>
         </div>
-        <p class="notice" id="loading" role="status"><span class="building" aria-hidden="true"></span>Loading Newcastle Castle…</p>
-        <noscript><p class="notice">Enable JavaScript to explore this 3D model.</p></noscript>
       </div>
       <aside aria-label="Reconstruction controls">
         <section id="opening">
           <h2>On Newcastle Hill</h2>
-          <p>Above the River Ogmore in Bridgend, the ruins share a hilltop with St Illtyd’s Church. Only one storey of the west tower survives. Here at the south gate, the carved Norman doorway is still intact. The eight steps are modern.</p>
+          <p>Newcastle shares a hilltop above the River Ogmore with St Illtyd’s Church. The west tower is down to one storey, but this carved Norman doorway survives intact. The eight steps are modern.</p>
           <button id="step" disabled>Step beyond the ruins</button>
           <span id="rebuilding" role="status">Returning to c. 1190…</span>
         </section>

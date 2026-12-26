@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import sharp from "sharp";
 import { gateBakeKey } from "./tools/gate-bake-key.mjs";
+import { loader } from "../../../scripts/journey-loader.mjs";
 
 const here = path => new URL(path, import.meta.url);
 const ogmore = file => here("../../ogmore/threejs/assets/" + file);
@@ -86,5 +87,6 @@ const template = await readFile(here("src/view.html"), "utf8");
 const script = "window.RESIDENTS="+JSON.stringify(actors)+";\n"+
   result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 await writeFile(here("Coity.html"), template.replace("/* BUNDLE */", () => script)
+  .replace("<body>", () => "<body>\n"+loader("Coity Castle","coity"))
   .replace("<!-- THREE-LICENSE -->", () => "<!--\n" + licence + "-->"));
 console.log("Built Coity.html");

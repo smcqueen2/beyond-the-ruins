@@ -11,7 +11,7 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 button:hover,summary:hover,a:hover,select:hover{background:#36534b}
 button[aria-pressed=true],#tour{background:var(--gold);color:var(--ink)}
 button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-header,footer,#pad,#caption,#loading,#return{position:fixed;z-index:2}
+header,footer,#pad,#caption,#return{position:fixed;z-index:2}
 header,footer{left:var(--edge);right:var(--edge);display:flex;align-items:center;gap:9px;pointer-events:none}
 header>*,footer>*{pointer-events:auto}
 header{top:max(19px,env(safe-area-inset-top));align-items:start}
@@ -29,16 +29,13 @@ footer{bottom:max(18px,env(safe-area-inset-bottom));justify-content:center}
 footer .step{font-size:23px;padding:0;width:44px}
 #caption{left:var(--edge);bottom:92px;max-width:min(455px,69vw);pointer-events:none;text-shadow:0 1px 8px #000,0 1px 3px #0009}
 #caption:before{content:"";position:absolute;z-index:-1;inset:-80px -180px -125px -130px;background:radial-gradient(ellipse at 30% 80%,#071512e0,transparent 71%)}
-#caption small,#loading small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:650}
+#caption small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:650}
 h1{font:normal clamp(25px,3.2vw,48px)/1.14 Georgia,serif;margin:5px 0 10px}
 #caption p{margin:0;line-height:1.47;font-size:15px}
 #pad{bottom:20px;left:var(--edge);right:var(--edge);display:flex;gap:6px;pointer-events:none}
 #pad button{pointer-events:auto;touch-action:none;user-select:none;min-width:42px;padding:0 9px}
 #pad button:nth-child(5){margin-left:auto}
 #return{right:var(--edge);top:18px}
-#loading{inset:0;display:grid;place-content:center;background:#14221f;text-align:center;z-index:5}
-#loading a{margin:auto}
-#loading p{max-width:34em;padding:0 18px}
 @media(max-width:680px){
 :root{--edge:12px}
 header,footer{gap:5px}header{top:12px}
@@ -189,4 +186,3 @@ body:not(.entrance) :is(#arrival,#timeline),.entrance header>:not(.back),.entran
 </footer>
 <div id="pad"><button data-fly="a">Left</button><button data-fly="w">Ahead</button><button data-fly="s">Back</button><button data-fly="d">Right</button><button data-fly="e">Up</button><button data-fly="q">Down</button></div>
 <button id="return" hidden>Controls</button>
-<div id="loading"><small>Beyond the Ruins</small><p>Preparing the castle…</p><a class="back">Return to the guide</a></div>

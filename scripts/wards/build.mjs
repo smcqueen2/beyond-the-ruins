@@ -10,9 +10,11 @@ import assert from 'node:assert/strict'
 import {hash,key} from './bake-key.mjs'
 import {offline} from './offline.mjs'
 import {validate} from './validate.mjs'
+import {loader} from '../journey-loader.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const og=join(root,'castles/ogmore/threejs')
 const {build}=createRequire(join(og,'package.json'))('esbuild')
+const sharp=createRequire(join(og,'package.json'))('sharp')
 const local=process.argv.includes('--local')
 const pages=join(root,'_build/pages')
 const out=local?root:pages
@@ -20,12 +22,22 @@ const runtime=join(out,'assets/ward-runtime')
 await mkdir(runtime,{recursive:true})
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+'\n;catalogue',{})
 const staged=join(pages,'castles/ogmore/threejs/scene')
-const media={}
+const media={},compact={}
 for(const file of await readdir(staged)){
   const match=/^(.+)-[a-f0-9]{16}\.(jpg|glb)$/.exec(file)
   if(!match)continue
   media[match[1]]='../../../castles/ogmore/threejs/scene/'+file
   if(local)media[match[1]]='../../../_build/pages/castles/ogmore/threejs/scene/'+file
+  // Supply only the selected resolution to a phone. Decoding the desktop
+  // texture first and resizing it in the browser still costs peak memory.
+  if(match[2]==='jpg'){
+    const width=/^kloppenheim|^old_stone/.test(file)?1536:1024
+    const data=await sharp(join(staged,file)).resize({width,withoutEnlargement:true})
+      .jpeg({quality:88,chromaSubsampling:'4:4:4'}).toBuffer()
+    const path=match[1]+'-'+hash(data).slice(0,16)+'.jpg'
+    await writeFile(join(runtime,path),data)
+    compact[match[1]]='../../../assets/ward-runtime/'+path
+  }
 }
 for(const key of ['old_stone_wall-Diffuse','relief-nor_gl','watchman','walker','carrier'])assert.ok(media[key],key)
 const source=join(og,'src')
@@ -33,7 +45,7 @@ const input=join(root,'scripts/wards')
 const bundle=await build({
   entryPoints:[join(input,'viewer.js')],bundle:true,write:false,minify:true,legalComments:'inline',
   alias:{'@og':source},nodePaths:[join(og,'node_modules')],loader:{'.html':'text'},
-  define:{WARD_MEDIA:JSON.stringify(media)},plugins:[{
+  define:{WARD_MEDIA:JSON.stringify(media),WARD_COMPACT:JSON.stringify(compact),WARD_LOCAL:String(local)},plugins:[{
     // Expose the measured construction routines to these views without
     // changing files whose digests authenticate the original light bake.
     name:'castle-library',setup(api){
@@ -70,10 +82,13 @@ for(const {id,name,preview,summary,image,confidence,status,destination} of ruins
   await writeFile(join(runtime,grid.url),heights)
   const dir=join(out,'castles',id,'threejs')
   await mkdir(dir,{recursive:true})
-  const template=await readFile(join(root,'castles',id,'threejs','Explore.html'),'utf8')
+  const original=await readFile(join(root,'castles',id,'threejs','Explore.html'),'utf8')
+  const template=original.replace(/<body[^>]*>[\s\S]*?<\/body>/,()=>'<body>'+loader(name,id)+'</body>')
   if(!local){
     await copyFile(join(og,'THREE-LICENSE.txt'),join(dir,'THREE-LICENSE.txt'))
-    await writeFile(join(dir,'Explore.html'),template.replace('ward-runtime/launch.js','ward-runtime/'+script))
+    const hosted=template.replace('launch.js">',`${script}" onerror="document.addEventListener('DOMContentLoaded',()=>window.journey.fail(event,'download'))">`)
+    assert.ok(hosted.includes(script)&&hosted.includes('id="loading"'),id+' missing journey shell')
+    await writeFile(join(dir,'Explore.html'),hosted)
   }
   const bake=join(root,'castles',id,'threejs/bake')
   const bounce=await readFile(join(bake,'bounce.json'),'utf8').then(JSON.parse).catch(error=>{

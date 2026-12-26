@@ -10,6 +10,12 @@ Open a viewer directly or choose **Guided 3D tour** to face the surviving entran
 
 The two entrance data files supply a camera, short visitor text, a source and a broken skyline for each site. Areas override the general wall height in order. Their coordinates are in the scene's local metres. Year labels for broad periods are approximate. The viewer clips masonry and its shadows together, removes medieval fittings and people, and adds temporary details such as footbridges. It only applies the complete castle's lighting bake once the castle is whole. The skyline, crossing details, urban backdrop and ground are interpretations. The modern scene shares the reconstruction's underlying plan and much of its terrain. It cannot establish exact surviving heights or today's street layout.
 
+## Loading and recovery
+
+The hosted pages share an inline loading screen with Coity and Newcastle. It appears while the viewer downloads, reports progress during construction and stays in place until the first frame. Phones request smaller surface maps. **Try lighter 3D** preserves the requested stop and reduces resolution further, omitting the shared viewer’s shadow map and finishing pass.
+
+If the viewer cannot start or loses its graphics context, the visitor can retry, read the site history or switch between two labelled images rendered from the entrance camera. Only the recovery screen requests these images. To refresh them after changing a model, serve `_build/pages` on a local HTTP port and run `node scripts/wards/entrance-stills.mjs http://127.0.0.1:8080/ swansea`, substituting the port and site ID. Omit the ID to render all 27 pairs. Check both views in `assets/entrances` before publishing.
+
 ## Reproduce the viewer
 
 Use Node 24. From the checkout root, run the commands below. The Ogmore build regenerates its large standalone HTML file. Keep any unrelated edits to that file safe before rebuilding.
@@ -35,6 +41,8 @@ node scripts/wards/tower-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs
+node scripts/wards/loading-test.mjs --all
+node scripts/wards/loading-test.mjs --loss coity newcastle swansea
 node scripts/wards/review.mjs swansea criccieth dolwyddelan --terrain --motion
 node scripts/wards/review.mjs harlech dolwyddelan --all --guided --baked --pair --sources
 node scripts/wards/review.mjs rhuddlan --mobile --guided --baked

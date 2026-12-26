@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { readGateBake } from './tools/gate-bake-files.mjs';
+import { loader } from '../../../scripts/journey-loader.mjs';
 
 const root = new URL('./', import.meta.url);
 const ogmore = new URL('../../ogmore/threejs/', root);
@@ -45,6 +46,8 @@ const bundle = await build({
   absWorkingDir: fileURLToPath(root),
   entryPoints: ['src/app.js'],
   nodePaths: [fileURLToPath(new URL('node_modules/', ogmore))],
+  // Decode the embedded hill on WebGL 2 browsers without Uint8Array.fromBase64.
+  target: 'es2020',
   loader: { '.bin': 'binary' },
   bundle: true,
   minify: true,
@@ -54,6 +57,7 @@ const bundle = await build({
 });
 const icon = await readFile(new URL('../../../assets/gate.png', root));
 const template = (await readFile(new URL('src/view.html', root), 'utf8'))
+  .replace('<body>', () => '<body>\n' + loader('Newcastle Castle', 'newcastle'))
   .replace('../../../assets/gate.png', 'data:image/png;base64,' + icon.toString('base64'));
 const walker = await readFile(new URL('assets/walker.glb', ogmore));
 const licence = await readFile(new URL('WATCHMAN-LICENSE.txt', ogmore), 'utf8');

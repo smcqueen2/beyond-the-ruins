@@ -18,6 +18,8 @@ In the guide, choose **See the ruins** to cut back the reconstructed masonry and
 
 Open `threejs/Newcastle.html` in a WebGL 2 browser. The viewer works offline. Drag to orbit, and scroll or pinch to zoom. Select a fixed view or choose **Walk through the gate** to move from the south approach into the ward. The walk jumps to the ward when reduced motion is enabled.
 
+The full-screen loading panel stays in place while the viewer builds the hill, masonry and lighting and draws the first view. On touch devices and browsers reporting 4 GB of memory or less, the viewer uses smaller shadows and a simpler edge profile on individual stones. The worked gateway retains its raised detail. [Try lighter 3D](threejs/Newcastle.html?lite=1#entrance) also limits the canvas to one pixel per CSS pixel and disables multisample antialiasing.
+
 Choose **South gateway** to inspect the Sutton stone dressings, shaped voussoirs, carved panels and plain ward-side arch. The sample also refines the passage lining, fitted threshold stones and the masonry where the gate meets the adjoining tower and curtain. Compare the geometry and textured finish under both daylight presets. [Pass 6 review](threejs/review/pass6/README.md)
 
 Switch on **Baked daylight** in either **Raking sun** or **Overcast** to compare Cycles skylight and reflected sunlight with live fill. The bake covers the gate passage, tower reveals, the north and east ward faces and the nearby ground. The surviving-masonry and foundation comparisons use live light so their shadows follow the selected layers. [Daylight comparison](threejs/review/completion/README.md#pass-10--daylight)
@@ -41,6 +43,8 @@ npm --prefix castles/ogmore/threejs ci
 node castles/newcastle/threejs/build.mjs
 node castles/newcastle/threejs/tools/visitor-test.mjs
 ```
+
+The test covers the entrance, tour, replay, reduced motion and a touch browser without the newer native base64 decoder. It checks that the entrance button fits in portrait and landscape. The shared loading panel comes from [journey-loader.mjs](../../scripts/journey-loader.mjs) at build time.
 
 The build embeds the Three.js runtime, terrain and material maps in `Newcastle.html`. Edit [Layout.json](threejs/src/Layout.json) to adjust plan points, the gate, towers and terrain bounds. The committed terrain crop is sufficient for the viewer build. To regenerate it from the [source DTM GeoTIFF](https://dmwproductionblob.blob.core.windows.net/lidar-zips/2020-22/dtm/wg_del_21_290180_20220113dtm.tif), install `tifffile`, `numpy` and `imagecodecs` in a Python environment and run `python castles/newcastle/threejs/tools/crop-terrain.py /path/to/SS9080-dtm.tif`.
 

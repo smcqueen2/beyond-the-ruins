@@ -8,6 +8,12 @@
 
 Open `Coity.html` directly from a local copy of the repository in a WebGL 2 browser. The [entrance](Coity.html#entrance) places you on the west approach facing the present-day ruins. Choose **Step beyond the ruins** to watch the gatehouse rise around the opening as the clock turns back to about 1500. The 4.2-second reveal follows wall height. It makes no claim about the order of construction. With reduced motion it switches immediately. Use the previous arrow at the first stop to replay it. The plain URL, `#ruins` and older `#tour-fabric` links also open on the ruins.
 
+### Loading on a phone
+
+The loading screen stays in place until the first 3D frame has finished drawing. On Android, iOS, coarse-pointer devices and browsers reporting at most 4 GB of memory, Coity uses the compact stone faces shared with Newcastle, lighter vegetation and a smaller shadow map. This keeps the gate openings, the two eras, the tour and free flight available.
+
+If loading fails, select **Try lighter 3D** or open [the lighter entrance](Coity.html?lite=1#entrance). This also reduces texture and screen resolution, turns off baked light and cast shadows, and starts with foliage and household motion paused. **Step beyond the ruins** still animates unless reduced motion is requested. If the browser cannot display 3D, **Show reconstruction** compares still images of the same entrance. The stills are in the repository’s `assets/entrances` folder.
+
 ### What survives at the entrance
 
 [Cadw’s architectural listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254) identifies the west gate as the main entrance and places the church immediately north-east of Coity Castle. The high part of the inner arch stands on the north side, to the left as you approach. Only the footings remain on the south. The 3D pier, broken spring of the arch and opposite footings use the [Royal Commission west gate plan and section A–B](https://medievalheritage.eu/wp-content/uploads/2025/08/Coity-plan-88.jpg) and the [UK Southwest photograph from inside the ward](https://www.uksouthwest.net/bridgend/coity-castle/coity-west-gatehouse.html). The photograph shows the gap between the raised sections of the surviving parapet.
@@ -75,4 +81,4 @@ The shared [Ogmore household](../../ogmore/threejs/Household-rollout.md) supplie
 
 ## Visitor checks
 
-With the Ogmore and Coity dependencies installed and Edge available, run `node tools/visitor-test.mjs`. This checks the phone-width tour and captures the introduction and both residents in `node_modules/visitor-review/`. It substitutes a speech test double to verify narration sequencing independently of installed voices. Supply a hosted viewer URL as the first argument to test that version. Set `SOFTWARE=1` for SwiftShader. A simulated viewport does not measure physical phone performance.
+With the Ogmore and Coity dependencies installed and Edge available, run `node tools/visitor-test.mjs`. This checks the compact tour with Playwright’s Pixel 7 emulation and captures the introduction and both residents in `node_modules/visitor-review/`. It substitutes a speech test double to verify narration sequencing independently of installed voices. A separate trial blocks WebGL, checks the two stills and lets the lighter retry start with graphics enabled. Supply a hosted viewer URL as the first argument to test that version. Set `SOFTWARE=1` for SwiftShader. A simulated viewport does not measure physical phone performance.

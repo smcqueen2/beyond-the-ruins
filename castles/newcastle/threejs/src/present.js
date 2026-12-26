@@ -30,10 +30,11 @@ function block(parent, surface, x, y, z, w, h, d) {
 // A solid broken wall, with a different line of stone on either face.
 // Follow the crest in short, irregular runs of rubble and cap the cut.
 function brokenWall(parent, stone, depth, bottom, profile, seed) {
-  const left = profile[0][0], right = profile.at(-1)[0];
+  const last = profile[profile.length - 1];
+  const left = profile[0][0], right = last[0];
   const height = x => {
     const index = profile.findIndex(([end]) => x <= end);
-    if (index <= 0) return profile.at(index)[1];
+    if (index <= 0) return index < 0 ? last[1] : profile[0][1];
     const [x0, y0] = profile[index - 1], [x1, y1] = profile[index];
     return T.MathUtils.lerp(y0, y1, (x - x0) / (x1 - x0));
   };
