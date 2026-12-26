@@ -59,6 +59,24 @@
     .evidence { margin-top: 14px; font-size: .82rem; line-height: 1.5; max-width: 76ch; }
     .evidence summary { cursor: pointer; font-weight: 600; }
     .evidence p { margin: 7px 0 0; }
+    .actions, .tour-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .actions button, .tour-nav button, #pad button { flex: 1 1 auto; font-size: .8rem; text-align: center; border: 1px solid #87947e; padding: 7px; border-radius: 4px; min-height: 38px; }
+    .actions button:hover, .tour-nav button:hover, #pad button:hover, .actions [aria-pressed=true] { background: #526655; }
+    #era, #next { color: #1c3429; background: #f7d9a3; border-color: #f7d9a3; font-weight: 650; }
+    #era { flex-basis: 100%; }
+    #era:hover, #next:hover { background: #fff0cc; }
+    #tour { padding: 13px 0; border-block: 1px solid #637567; }
+    #tour h2 { font: 1.38rem/1.16 Georgia, serif; margin: 6px 0; }
+    #story, #sources { font-size: .86rem; line-height: 1.48; margin: 7px 0 13px; }
+    #sources { display: block; margin: 12px 0 0; }
+    #marker { pointer-events: none; position: absolute; transform: translate(-50%, calc(-100% - 20px)); width: 136px; font-size: .72rem; line-height: 1.35; text-align: center; padding: 6px; color: #fff8eb; background: #23342de8; border-radius: 4px; }
+    #marker::after { content: ''; position: absolute; top: calc(100% + 14px); left: calc(50% - 6px); width: 10px; height: 10px; border-radius: 50%; background: #f7d9a3; border: 1px solid #23342d; }
+    #pad { display: none; position: absolute; bottom: 14px; right: 14px; grid-template-columns: repeat(3, 43px); gap: 3px; background: #23342de8; color: white; padding: 6px; border-radius: 6px; }
+    .flying #pad { display: grid; }
+    #pad button { min-height: 43px; touch-action: none; font-size: 1.15rem; }
+    .flying .instructions { max-width: calc(100% - 185px); }
+    .instructions { max-width: calc(100% - 32px); }
+    .view-list button:focus-visible, aside button:focus-visible { outline-color: #fff0cc; }
     footer { display: flex; justify-content: space-between; gap: 6px 22px; flex-wrap: wrap; padding: 13px 0 18px; font-size: .71rem; color: #465649; }
     @media (max-width: 755px) {
       .viewer { grid-template-columns: minmax(0, 1fr); }
@@ -66,6 +84,19 @@
       aside { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; }
       .explanation { grid-column: 1 / -1; }
       .choices { border: 0; padding-top: 0; }
+      .actions, #tour { grid-column: 1 / -1; }
+      #era { flex-basis: auto; }
+      .actions button, .tour-nav button { min-height: 43px; }
+      .stage { height: clamp(320px, 54svh, 530px); }
+      body:has(#tour:not([hidden])) .stage { height: clamp(270px, 42svh, 440px); }
+      aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #tour { padding: 10px 0; }
+      .heading { padding: 12px 0; }
+      h1 { font-size: 2.2rem; }
+      .period { font-size: 1.1rem; }
+      .period small { display: inline; margin-left: 5px; }
+      .caption { left: 8px; top: 8px; }
+      .instructions { left: 8px; bottom: 8px; }
     }
     @media (max-width: 380px) {
       .heading { gap: 8px; }
@@ -94,10 +125,33 @@
         <canvas id="scene" tabindex="0" aria-label="Interactive 3D model of Newcastle Castle" aria-describedby="instructions"></canvas>
         <div class="caption"><span id="view-name">Castle overview</span><span id="footing-note" class="footing-note" hidden>Recorded remains from several phases</span></div>
         <div class="instructions" id="instructions">Drag to orbit · Scroll or pinch to zoom · Arrow keys to pan</div>
+        <span id="marker" aria-hidden="true" hidden></span>
+        <div id="pad" role="group" aria-label="Flight controls">
+          <button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button>
+          <button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button>
+        </div>
         <p class="notice" id="loading" role="status"><span class="building" aria-hidden="true"></span>Loading Newcastle Castle…</p>
         <noscript><p class="notice">Enable JavaScript to explore this 3D model.</p></noscript>
       </div>
       <aside aria-label="Reconstruction controls">
+        <div class="actions">
+          <button id="era" disabled>See the ruins</button>
+          <button id="guide" aria-pressed="false" disabled>Guided tour</button>
+          <button id="fly" aria-pressed="false" title="Toggle flight (F)" disabled>Free flight</button>
+        </div>
+        <section id="tour" hidden>
+          <div aria-live="polite" aria-atomic="true">
+            <span class="aside-heading" id="count"></span>
+            <h2 id="story-title"></h2>
+            <p id="story"></p>
+          </div>
+          <div class="tour-nav">
+            <button id="previous" aria-label="Previous stop">←</button>
+            <button id="listen" aria-pressed="false" title="Use the browser voice">Listen</button>
+            <button id="next">Next →</button>
+          </div>
+          <a id="sources" href="../../../ruin.html?castle=newcastle#historical-confidence">Explore the evidence ↗</a>
+        </section>
         <div>
           <h2 class="aside-heading">Viewpoints</h2>
           <div class="view-list" id="viewpoints">
@@ -137,6 +191,7 @@
     <details class="evidence">
       <summary>Reconstruction evidence</summary>
       <p>The castle footprint uses the 1949 Ministry of Works plan. The south gateway and west tower also use Royal Commission survey drawings. The raised wall tops, east facing and the medieval threshold grade are interpretations.</p>
+      <p>The ruins view cuts back reconstructed stonework and shows recorded foundations. It omits later alterations and modern access details. Free flight passes through walls.</p>
       <p>The hill uses Welsh Government LiDAR. The worn approach, hill vegetation and ward surface are modelled interpretations. Modern gravel appears with the recorded foundations, which include remains from several periods.</p>
     </details>
   </main>

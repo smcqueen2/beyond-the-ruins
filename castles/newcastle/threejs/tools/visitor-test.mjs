@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { mkdir } from 'node:fs/promises';
+
+const require = createRequire(new URL('../../../ogmore/threejs/package.json', import.meta.url));
+const { chromium } = require('playwright-core');
+const [input, output] = process.argv.slice(2);
+const url = input ? pathToFileURL(resolve(input)).href : new URL('../Newcastle.html', import.meta.url).href;
+if (output) await mkdir(output, { recursive: true });
+const browser = await chromium.launch({ channel: 'msedge', args: ['--enable-gpu'] });
+const errors = [];
+try {
+  for (const mobile of [false, true]) {
+    const page = await browser.newPage({
+      viewport: mobile ? { width: 390, height: 844 } : { width: 1400, height: 900 },
+      reducedMotion: mobile ? 'reduce' : 'no-preference', isMobile: mobile, hasTouch: mobile,
+    });
+    await page.route(/^https?:/, route => { errors.push(route.request().url()); return route.abort(); });
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', entry => { if (entry.type() === 'error') errors.push(entry.text()); });
+    const get = s => page.locator(s);
+    const capture = async name => {
+      if (output) await page.screenshot({ path: join(output, (mobile ? 'phone-' : '') + name + '.png') });
+    };
+    await page.goto(url + '#ruins');
+    await page.waitForSelector('body[data-ready=true][data-era=ruins]');
+    const lighting = () => get('.stage').getAttribute('data-gateway-light');
+    assert.equal(await lighting(), 'live');
+    await get('#era').click();
+    assert.equal(await lighting(), 'baked');
+    await get('#guide').click();
+    for (const stop of ['overview', 'gateway', 'ward', 'west-ward', 'west', 'bluff', 'foundations']) {
+      await page.waitForURL('**#tour-' + stop);
+      assert.equal(await lighting(), stop === 'foundations' ? 'live' : 'baked');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      if (['gateway', 'west', 'foundations'].includes(stop)) await capture(stop);
+      if (mobile) await get('#next').tap();
+      else await get('#next').click();
+    }
+    assert.ok(await get('#tour').isHidden());
+    assert.equal(await lighting(), 'baked');
+    await get('#fly').click();
+    assert.ok(await get('#pad').isVisible());
+    if (mobile) await get('[data-fly=w]').tap();
+    else await page.keyboard.press('w');
+    await page.keyboard.press('Escape');
+    assert.ok(await get('#pad').isHidden());
+    await page.goto(url + '#tour-west');
+    await page.waitForSelector('#tour:not([hidden])');
+    await get('#previous').click();
+    await page.waitForURL('**#tour-west-ward');
+    await get('[data-view=bluff]').click();
+    assert.ok(await get('#tour').isHidden());
+    await get('#walk').click();
+    await page.waitForURL('**#ward');
+    await page.close();
+    console.log(mobile ? 'Reduced motion and touch passed' : 'Desktop tour and flight passed');
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

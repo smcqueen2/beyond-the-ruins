@@ -5,6 +5,8 @@ import daylight from './daylight.json';
 import { installGateLight, readGateLight } from './gate-light.js';
 import layout from './Layout.json';
 import { gate, gatePoint, height, landscape, towerPoint } from './site.js';
+import { flight } from './flight.js';
+import { guide } from './guide.js';
 
 const canvas = document.querySelector('#scene');
 const loading = document.querySelector('#loading');
@@ -19,6 +21,7 @@ const light = document.querySelector('#daylight');
 const reflectedLight = document.querySelector('#reflected-light');
 const lightNote = document.querySelector('#gateway-light-note');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const era = document.querySelector('#era');
 
 function eye(x, z, overGround = 1.62) {
   const position = gatePoint(x, 0, z);
@@ -146,6 +149,7 @@ async function start() {
     renderRequest = 0;
     sky.position.copy(camera.position);
     renderer.render(scene, camera);
+    tour.project(camera);
   }
   function requestRender() {
     if (!renderRequest) renderRequest = requestAnimationFrame(render);
@@ -166,13 +170,20 @@ async function start() {
     layers.exposedWest.visible = !completion.checked;
     layers.footings.visible = footings.checked;
     footingNote.hidden = !footings.checked;
+    era.textContent = completion.checked && !footings.checked ? 'See the ruins' : 'Rebuild castle';
+    document.body.dataset.era = completion.checked && !footings.checked ? 'castle' :
+      !completion.checked && footings.checked ? 'ruins' : 'comparison';
     updateComparisonGround(footings.checked);
     updateGateLight();
     renderer.shadowMap.needsUpdate = true;
     requestRender();
   }
-  completion.addEventListener('change', updateLayers);
-  footings.addEventListener('change', updateLayers);
+  function manualLayers() {
+    leaveTour();
+    updateLayers();
+  }
+  completion.addEventListener('change', manualLayers);
+  footings.addEventListener('change', manualLayers);
 
   function updateGateLight() {
     const available = gateLight.triangles > 0;
@@ -222,6 +233,7 @@ async function start() {
   }
 
   function setView(view, recordHash = true) {
+    stopFlight();
     stopWalk();
     select(view);
     const [position, target] = views[view];
@@ -237,6 +249,7 @@ async function start() {
   }
 
   function chooseView(view, recordHash = true) {
+    tour.close();
     if (view === 'foundations' && !footings.checked) {
       footings.checked = true;
       updateLayers();
@@ -246,15 +259,23 @@ async function start() {
 
   function openHashView() {
     const view = location.hash.slice(1);
+    if (tour.route(view)) return;
+    if (view === 'ruins') {
+      tour.close();
+      showEra(false);
+      setView('overview', false);
+      return;
+    }
     chooseView(Object.hasOwn(views, view) ? view : 'overview', false);
   }
 
-  function startWalk() {
+  function startWalk(done = () => setView('ward')) {
+    stopFlight();
     if (animation) {
+      tour.close();
       setView('gateway');
       return;
     }
-    const done = () => setView('ward');
     if (reducedMotion.matches) {
       done();
       return;
@@ -288,18 +309,60 @@ async function start() {
     animation = requestAnimationFrame(tick);
   }
 
+  function showEra(rebuild) {
+    completion.checked = rebuild;
+    footings.checked = !rebuild;
+    updateLayers();
+  }
+  function leaveTour() {
+    const guided = !document.querySelector('#tour').hidden;
+    tour.close();
+    if (animation) setView('gateway');
+    if (guided) {
+      history.replaceState(null, '', '#' + (active || 'overview'));
+    }
+  }
+  const tour = guide({
+    stage,
+    walk: startWalk,
+    show(view, hash) {
+      showEra(view !== 'foundations');
+      setView(view, false);
+      history.replaceState(null, '', '#' + hash);
+    },
+  });
+  const instructions = document.querySelector('#instructions');
+  const orbitHint = instructions.textContent;
+  const stopFlight = flight({
+    camera, control: controls, canvas, height, request: requestRender, busy: () => !!animation,
+    mode(on) {
+      if (on) {
+        leaveTour();
+        select('');
+      }
+      caption.textContent = on ? 'Free flight' : 'Free orbit';
+      instructions.textContent = on ? 'Drag to look · WASD to fly · Q / E for height · Esc to orbit' : orbitHint;
+    },
+  });
+  era.disabled = false;
+  era.onclick = () => {
+    leaveTour();
+    const rebuild = !completion.checked || footings.checked;
+    showEra(rebuild);
+    history.replaceState(null, '', '#' + (rebuild ? (active === 'foundations' ? 'overview' : active || 'overview') : 'ruins'));
+  };
   for (const button of buttons) {
     button.disabled = false;
     button.addEventListener('click', () => chooseView(button.dataset.view));
   }
   walk.disabled = completion.disabled = footings.disabled = light.disabled = false;
-  walk.addEventListener('click', startWalk);
+  walk.addEventListener('click', () => { tour.close(); startWalk(); });
   window.addEventListener('hashchange', openHashView);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && animation) setView('gateway');
+    if (event.key === 'Escape') leaveTour();
   });
   controls.addEventListener('change', requestRender);
-  controls.addEventListener('start', () => { active = ''; });
+  controls.addEventListener('start', () => { active = ''; tour.hidePin(); });
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(stage);
 

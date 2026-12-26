@@ -6,6 +6,10 @@ The scene shows the late 12th-century stone ward on Newcastle Hill. Around 1190 
 
 ## Explore the castle and hill
 
+Start [the seven-stop guided tour](threejs/Newcastle.html#tour-overview) to enter the south gate, compare the west tower’s two faces and see the rounded foundations. **Listen** uses your browser’s voice where available. Dragging the camera dismisses the marker. **Free flight** begins at the current eye position. Drag to look, use WASD to move and Q/E to descend or rise, or use the on-screen controls. Escape returns to orbit. Flight can pass through walls.
+
+Open [the ruins](threejs/Newcastle.html#ruins) or choose **See the ruins** to cut back the reconstructed masonry and display the recorded foundations. Choose **Rebuild castle** to compare the same view around 1190. The cutback omits later alterations and modern access features. The layers remain independently selectable under **Advanced settings**.
+
 Open `threejs/Newcastle.html` in a WebGL 2 browser. The viewer works offline. Drag to orbit, and scroll or pinch to zoom. Select a fixed view or choose **Walk through the gate** to move from the south approach into the ward. The walk jumps to the ward when reduced motion is enabled.
 
 Choose **South gateway** to inspect the Sutton stone dressings, shaped voussoirs, carved panels and plain ward-side arch. The sample also refines the passage lining, fitted threshold stones and the masonry where the gate meets the adjoining tower and curtain. Compare the geometry and textured finish under both daylight presets. [Pass 6 review](threejs/review/pass6/README.md)
@@ -29,6 +33,7 @@ From the repository root, use Ogmore’s pinned build dependencies.
 ```sh
 npm --prefix castles/ogmore/threejs ci
 node castles/newcastle/threejs/build.mjs
+node castles/newcastle/threejs/tools/visitor-test.mjs
 ```
 
 The build embeds the Three.js runtime, terrain and material maps in `Newcastle.html`. Edit [Layout.json](threejs/src/Layout.json) to adjust plan points, the gate, towers and terrain bounds. The committed terrain crop is sufficient for the viewer build. To regenerate it from the [source DTM GeoTIFF](https://dmwproductionblob.blob.core.windows.net/lidar-zips/2020-22/dtm/wg_del_21_290180_20220113dtm.tif), install `tifffile`, `numpy` and `imagecodecs` in a Python environment and run `python castles/newcastle/threejs/tools/crop-terrain.py /path/to/SS9080-dtm.tif`.
