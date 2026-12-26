@@ -238,3 +238,5 @@ Immersion 1. The practice pair wear illustrative open shin and forearm defences 
 Immersion 2. The measured offset of each of four cuts drives the shield rotation and the instructor’s gaze. The wrist takes the initial load while the board stays square until the point clears. A blade morph vibrates on cuts and on the buckler reply. The 120 Hz pose test checks the actual tilted plane and entry beats through both rounds.
 
 Immersion 3. Through the helm (view 77, #helm) reconstructs the pupil’s eye from the same pose before model selection. A soft rim, restrained roll and an aim biased to the instructor keep the two rounds legible. It opens paused and releases on orbit, zoom or flight. Both actors retain the light fallback.
+
+Immersion 4. The inside of the buckler has a padded seam, stitches, iron handle tangs and pins. The larger board has a fine inner border, split grain and persistent scars located in shield space from the four measured hits. The blade has narrower bevels, a fuller and a bronze socket. All are batched in the existing prop draws.

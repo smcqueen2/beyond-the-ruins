@@ -28,6 +28,22 @@ export function buckler(){
   })
  }
  strip(12,10,0x412c22,2,(a,v)=>[.015*sin(a),.19*v-.095,.015*cos(a)+.048*(2*v-1)**4])
+ // Seen from inside the guard. A dark annular pad, turned seam and
+ // paired iron tangs keep the clenched fingers clear of the steel.
+ ring([[.071,.044],[.076,.031],[.093,.025],[.131,.029],[.143,.041]],0x553927,2)
+ ring([[.128,.028],[.132,.026],[.137,.031]],0x916339,2)
+ for(let i=0;i<32;i++){
+  const a=i*tau/32
+  strip(5,1,0xbe9659,1,(b,v)=>{
+   const r=.119+.0015*sin(b),u=a+.078*v
+   return [r*sin(u),r*cos(u),.026+.0015*cos(b)]
+  })
+ }
+ for(const sign of [-1,1]){
+  strip(10,4,0x585853,6,(a,v)=>[.017*sin(a),sign*(.077+.084*v),.019+.017*v+.006*cos(a)])
+  for(const r of [.102,.143])strip(8,4,0xb39663,3,(a,v)=>[
+   .007*sin(a)*sin(v*Math.PI),sign*r+.007*cos(a)*sin(v*Math.PI),.014+(r-.102)*.2+.006*cos(v*Math.PI)])
+ }
  return mesh('Buckler')
 }
 
@@ -133,6 +149,13 @@ export function heater(){
  })
  strip(12,1,0xe2cc94,1,(a,v)=>[.049*sin(a),.768*v-.384,.0827+.0006*cos(a)])
  for(const sign of [-1,1])strip(12,1,0xe2cc94,1,(a,v)=>[sign*(.246*v),.132-.163*v+.033*sin(a),.083+.0006*cos(a)])
+ // Fine painted keyline inside the bound edge.
+ for(const [start,end,colour] of [[.89,.902,0xd6a453],[.92,.94,0x471c17]]){
+  strip(48,1,colour,2,(a,v)=>{
+   const [x,y]=surface(cos(a),a),k=start+(end-start)*v
+   return [k*x,k*y,.0835]
+  })
+ }
  for(let i=0;i<24;i++){
   const a=tau*i/24,[x,y]=surface(cos(a),a)
   strip(7,3,0x625c4a,6,(b,v)=>[x*.967+.006*sin(b)*sin(Math.PI*v),y*.967+.006*cos(b)*sin(Math.PI*v),.082+.002*cos(Math.PI*v)])
@@ -211,11 +234,20 @@ export function kneeCop(){
 export function trainingSword(){
  const {strip,mesh}=builder()
  // Blunted diamond section with a darker recessed fuller on both faces.
- const profile=[[0,.003],[.31,.005],[1,.001],[1,-.001],[.31,-.005],[0,-.003],[-.31,-.005],[-1,-.001],[-1,.001],[-.31,.005]]
- strip(10,18,0xbfc7c7,6,(a,v,i)=>{
-  const [x,z]=profile[i],w=(.032-.014*v)*(1-.9*Math.max(0,15*v-14))
-  return [x*w,.075+.78*v,z,x===0?.38:Math.abs(x)===1?1.4:1]
+ const half=[[0,.0029,.49],[.22,.0033,.55],[.31,.005,1.18],[.39,.0049,.96],
+  [.86,.002,.85],[.92,.0019,1.48],[1,.001,1.65]]
+ const front=[...half.slice(1).reverse().map(([x,z,t])=>[-x,z,t]),...half]
+ const profile=[...front,...front.slice().reverse().map(([x,z,t])=>[x,-z,t])]
+ strip(profile.length,28,0xbfc7c7,6,(a,v,i)=>{
+  const [x,z,tone]=profile[i],w=(.032-.014*v)*(1-.9*Math.max(0,15*v-14))
+  const end=T.MathUtils.smoothstep(v,.6,.89)
+  return [x*w,.075+.78*v,z,Math.abs(x)<.3?tone+end*.47:tone]
  })
+ // A bronze socket covers the shoulder of the blade, with a pair of
+ // peened heads on the cross. The working length stays unchanged.
+ strip(18,5,0x96703d,3,(a,v)=>[.043*sin(a),.077+.025*v-.006*v*Math.abs(sin(a)),.016*cos(a)])
+ for(const x of [-.058,.058])strip(10,6,0xddbb73,3,(a,v)=>[
+  x+.006*cos(a)*sin(v*Math.PI),.082+.006*sin(a)*sin(v*Math.PI),.016*cos(v*Math.PI)])
  strip(10,18,0x483023,2,(a,v)=>[.02*sin(a),-.107+.183*v,.019*cos(a),.81+.14*cos(v*tau*9)])
  strip(10,12,0xa68a51,3,(a,v)=>[(v-.5)*.216,.077+.013*cos(a)+.019*(2*v-1)**2,.013*sin(a)])
  strip(18,9,0xb09054,3,(a,v)=>[.039*sin(a)*sin(v*Math.PI),-.129+.037*cos(v*Math.PI),.024*cos(a)*sin(v*Math.PI)])

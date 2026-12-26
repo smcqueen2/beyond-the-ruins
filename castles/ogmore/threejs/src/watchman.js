@@ -4,7 +4,7 @@ import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
 import {panelMotion} from './panels.js'
 import {partner} from './partner.js'
-import {practice,bladeSpring} from './drill.js'
+import {practice,bladeSpring,cuts} from './drill.js'
 import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,armGuard,buckler,heater} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
@@ -298,6 +298,7 @@ function dress(mesh){
  const dynamic=mesh.geometry.hasAttribute('cutPattern')
  m.customProgramCacheKey=()=>dynamic?'practice-panels':'household-cloth-5'
  m.onBeforeCompile=shader=>{
+  shader.uniforms.woodFace={value:mesh.name==='Heater'?1:0}
   shader.uniforms.outfit={value:mesh.name==='Watchman'?1:mesh.name==='Garment'?2:0}
   shader.uniforms.mailRows={value:mesh.name==='Mantle'?96:mesh.name==='Cowl'?66:0}
   shader.uniforms.insignia={value:mesh.userData.arms?1:0}
@@ -308,7 +309,7 @@ function dress(mesh){
   if(dynamic)shader.vertexShader='attribute vec3 cutPattern;\n'+shader.vertexShader
   shader.fragmentShader=`
    uniform vec3 woolDye;
-   uniform float insignia,outfit,mailRows;
+   uniform float insignia,outfit,mailRows,woodFace;
    varying vec4 tailoring;
    float fleck(vec2 p){
     vec3 h=fract(p.xyx*vec3(.1031,.1073,.1099));
@@ -320,6 +321,13 @@ function dress(mesh){
     u=u*u*(3.-2.*u);
     return mix(mix(fleck(p),fleck(p+vec2(1,0)),u.x),
                mix(fleck(p+vec2(0,1)),fleck(p+1.),u.x),u.y)-.5;
+   }
+   // Each nick has a narrow shadow and a torn, lighter lip.
+   float nick(vec2 p,vec2 dir,float fray,float px){
+    float along=dot(p,dir);
+    float across=dot(p,vec2(dir.y,-dir.x))+.004*fray;
+    float end=1.-smoothstep(.018,.063,abs(along));
+    return end*(1.-smoothstep(.001,.004+px,abs(across)))*(across<-.0008?-.6:1.);
    }
    // Overlapping rows of alternating tilted links. Fade to average steel
    // as the rings shrink rather than letting subpixel highlights sparkle.
@@ -413,6 +421,20 @@ function dress(mesh){
      float scrape=smoothstep(.245,.46,line)*grainFade;
      diffuseColor.rgb*=1.+.34*dye+.18*fuzz+.37*scrape;
      wear=.32*scrape;
+    }
+    if(woodFace>.5 && tailoring.z>.080 && kind<2.5){
+     vec2 q=tailoring.xy;
+     float px=max(frequency.x,frequency.y);
+     float damage=0.;
+     // Reflect the measured ward X into the instructor's local frame.
+     ${cuts.map(([,x,y],i)=>'damage+=nick(q-vec2('+(-x)+','+y+'),vec2('+['.57,-.82','.86,.51','.41,-.91','-.66,-.75'][i]+'),dye+fuzz,px);').join(' ')}
+     float split=fibre(vec2(q.x*184.,q.y*9.)+dye);
+     float chip=smoothstep(.22,.56,split+.4*fuzz)*grainFade;
+     diffuseColor.rgb*=1.+.27*split+.16*dye-.3*chip;
+     float scar=damage*(1.-smoothstep(.003,.014,px));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.381,.202,.081),max(scar,0.));
+     diffuseColor.rgb*=1.+min(scar,0.);
+     wear=chip+abs(scar);
     }
     if(outfit>.5 && kind<2.5){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.182,.098,.043)*(.86+dye),wear);
