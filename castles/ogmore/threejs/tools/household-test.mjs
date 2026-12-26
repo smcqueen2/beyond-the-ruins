@@ -146,7 +146,7 @@ for(const t of [0,2,3,5,9,11,13,18,23]){
      for(const p of [hip,knee,ankle,shoulder,elbow,hand])assert.ok(p.toArray().every(Number.isFinite))
      const point=ankle.clone().applyMatrix4(origin)
      assert.ok(point.y>=surfaceHeight(point.x,-point.z)+.075)
-     if(id==='carrier'){
+     if(id==='carrier'&&(sign<0||t%14<=4.56||t%14>=7.79)){
       const rim=new T.Vector3(...base[1][8].slice(12,15))
       const grip=hand.clone().applyMatrix4(origin)
       assert.ok(Math.abs(grip.y-rim.y-.165*.97)<.001)
@@ -171,7 +171,8 @@ for(const t of [0,2,3,5,9,11,13,18,23]){
 console.log('Resident swaps, hand targets, ground clearance, props and sheep passed')
 
 const load=mod.exports.provisions(),tip=mod.exports.spearhead()
-for(const {geometry:g} of [load,tip]){
+const apple=load.getObjectByName('Apple')
+for(const {geometry:g} of [load,tip,apple]){
  for(const a of Object.values(g.attributes)){
   assert.equal(a.count,g.attributes.position.count)
   assert.ok(a.array.every(Number.isFinite))
@@ -181,7 +182,8 @@ for(const {geometry:g} of [load,tip]){
 }
 assert.equal(load.geometry.boundingBox.min.y,0)
 assert.ok(Math.abs(tip.geometry.boundingBox.max.y-.222)<1e-6)
-const frame=new T.Matrix4()
+const frame=new T.Matrix4(),rightHand=new T.Vector3()
+let highest=0
 for(let i=0;i<840;i++){
  const t=i/60
  pose(t)
@@ -196,15 +198,24 @@ for(let i=0;i<840;i++){
     assert.ok(Math.abs(a.distanceTo(b)-length)<1e-6,'Unreachable joint at '+t)
    }
    const grip=hand.clone().applyMatrix4(root.matrix)
-   assert.ok(Math.abs(grip.y-basket.y-.165*.97)<.001)
-   assert.ok(Math.abs(Math.hypot(grip.x-basket.x,grip.z-basket.z)-.208*.97)<.001)
+   if(s>0)rightHand.copy(hand)
+   if(s<0||t<=4.56||t>=7.79){
+    assert.ok(Math.abs(grip.y-basket.y-.165*.97)<.001)
+    assert.ok(Math.abs(Math.hypot(grip.x-basket.x,grip.z-basket.z)-.208*.97)<.001)
+   }else assert.ok(Math.abs(basket.y-.155*.97-surfaceHeight(basket.x,-basket.z))<.001)
    checks++
   }
  })
+ highest=Math.max(highest,apple.position.y)
+ if(t>=5.32&&t<=6.98){
+  const delta=rightHand.clone().sub(load.position).sub(apple.position)
+  assert.ok(delta.distanceTo(new T.Vector3(.029,.016,-.014))<1e-6)
+ }else assert.ok(apple.position.distanceTo(new T.Vector3(.002,.358,-.005))<1e-6)
  assert.equal(checks,2)
  assert.ok(load.position.clone().applyMatrix4(frame).distanceTo(basket.setY(basket.y-.155*.97))<.001)
 }
-console.log('840 carrier poses, both grips and all limb lengths passed')
+assert.ok(highest>.68)
+console.log('840 carrier poses, loaded grips, apple contact and limb lengths passed')
 
 // The longer round trip lasts 25.4 seconds, including both turns.
 let legs=0

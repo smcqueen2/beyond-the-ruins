@@ -302,9 +302,16 @@ export function household(scene,posts=ramparts){
   const base=T.MathUtils.lerp(.63,(surfaceHeight(floor.x,-floor.z)-root.position.y)/.97,dip)
   // The recorded trunk leads the hips, reduced to clear the wider basket.
   const lean=.17+.94*T.MathUtils.lerp(dip,incline,.36),lift=-.444*dip,seat=-.11*dip
-  const turn=.14*Math.sin(Math.PI*t/7)*(1-dip)
+  // Once the base is fully on the ground she checks the top apple.
+  // Only release the rim on the right. Lift vertically before clearing
+  // the other fruit, and lower it into its original place before regripping.
+  const pick=cue(phase,4.56,5.32,6.98,7.79)
+  const examine=cue(phase,5.34,5.99,6.29,6.96)
+  const wrist=examine*Math.sin((phase-5.36)*4.7)
+  const fruit=v(.002+.148*examine,.358+.323*examine,-.005+.091*examine+.025*wrist)
+  const turn=.14*Math.sin(Math.PI*t/7)*(1-dip)+.36*examine+.092*wrist
   rig?.drape?.(t,()=>({angle:delivery.a,spin:0,stride:0}))
-  if(rig)rig.body(lift,lean,turn,dip,seat,t,0,.07+.19*dip)
+  if(rig)rig.body(lift,lean,turn,dip,seat,t,0,.07+.19*dip-.496*examine)
   for(const s of [-1,1]){
    const hip=v(s*.097,.84+lift,seat),ankle=v(s*.123,.08,0)
    const contact=ankle.clone().applyMatrix4(root.matrix)
@@ -312,6 +319,10 @@ export function household(scene,posts=ramparts){
    const knee=hinge(hip,ankle,.40,.368,v(s*.24,0,1))
    const shoulder=v(s*.184,1.015+lift+.35*Math.cos(lean),seat+.35*Math.sin(lean))
    const hand=v(s*.208,base+.32,reach)
+   if(s>0){
+    hand.lerp(v(fruit.x+.029,base+fruit.y+.016,reach+fruit.z-.014),pick)
+    hand.y+=.098*Math.sin(Math.PI*pick)
+   }
    // Measured Female_Adult_03 segments plus 58 mm from wrist to rim.
    const elbow=hinge(shoulder,hand,.252676,.240157+.058,v(s*.64,-.45,-1))
    if(rig){
@@ -324,18 +335,22 @@ export function household(scene,posts=ramparts){
    part(round,leather,s*.123,ankle.y-.016,.04,.146,.128,.282)
    limb(0x596454,shoulder,elbow,.17)
    limb(0x596454,elbow,hand,.13)
-   part(round,skin,s*.208,base+.321,reach,.107,.133,.104)
+   part(round,skin,hand.x,hand.y,hand.z,.107,.133,.104)
   }
   if(!rig)figure(0x596454,0xb5a182,lift,lean,turn)
   if(rig?.basket){
    rig.basket.position.set(0,base,reach)
+   const apple=rig.basket.getObjectByName('Apple')
+   apple.position.copy(fruit)
+   apple.rotation.set(.28*wrist,.73*examine,-.39*wrist)
    stamp?.(root,rig.basket.position,0,undefined,true)
    return
   }
   part(cloth,0x8f5e35,0,base+.155,reach,.45,.31,.405,Math.PI)
   for(let i=0;i<6;i++)part(cloth,i%2?0xb7874d:0x976233,0,base+.042+i*.053,reach,.37+i*.024,.037,.348+i*.022,Math.PI)
   part(round,0x503420,0,base+.31,reach,.387,.033,.355)
-  for(let i=0;i<3;i++)part(round,0xc58341,(i-1)*.095,base+.328,reach-.011+.038*Math.cos(i*3),.103,.095,.114)
+  for(const s of [-1,1])part(round,0xc58341,s*.095,base+.328,reach-.011+.038*Math.cos((1+s)*3),.103,.095,.114)
+  part(round,0x9d4624,fruit.x,base+fruit.y,reach+fruit.z,.09,.083,.087)
  }
 
  function sheep(graze,i,x,n,angle,t,scale,attention=0){

@@ -200,6 +200,7 @@ export function provisions(){
    return [r*sin(a),.309+.005*cos(b)-.007*sin(v*tau),.91*r*cos(a),.93+.19*cos(v*tau)]
   })
  }
+ const fruit=builder()
  // Small loaves and apples, varied by position rather than randomised per load.
  for(const [i,[x,y,z,r,tint]] of [
   [-.06,.301,-.077,.083,0xc79051],[.085,.298,-.062,.075,0xae6e38],
@@ -208,16 +209,22 @@ export function provisions(){
   [.002,.358,-.005,.044,0x9d4624]
  ].entries()){
   const apple=i>1
-  strip(21,14,tint,7,(a,v,k,j)=>{
+  const shape=i===6?fruit.strip:strip
+  shape(21,14,tint,7,(a,v,k,j)=>{
    const arc=sin(v*Math.PI),u=arc*r*(1+.04*cos(a*5+i))
    const vertical=-cos(v*Math.PI)
    const score=!apple&&v>.6&&Math.abs(sin(10*sin(a)*arc+2*cos(a)))<.26
    return [x+u*sin(a),y+r*(apple?vertical*.88-.13*(1-arc)**5:vertical*.78),
     z+u*cos(a)*.94,(score?1.44:.91)+.18*sin(a*3+i)*arc+.12*vertical]
   })
-  if(apple)strip(5,1,0x583a1e,2,(a,v)=>[x+.002*sin(a)+.005*v,y+r*(.7+.34*v),z+.002*cos(a)])
+  if(apple)shape(5,1,0x583a1e,2,(a,v)=>[x+.002*sin(a)+.005*v,y+r*(.7+.34*v),z+.002*cos(a)])
  }
- return mesh('Provisions')
+ const basket=mesh('Provisions')
+ const apple=fruit.mesh('Apple')
+ apple.geometry.translate(-.002,-.358,.005)
+ apple.position.set(.002,.358,-.005)
+ basket.add(apple)
+ return basket
 }
 
 export function spearhead(){
