@@ -42,7 +42,9 @@ views.push(['Drawbridge',[-5.27,-22.55,11.92],[-7.95,-11.4,10.18],49])
 const firstResident=views.length
 views.push(
  ['Ward walker',[5.56,3.18,9.80],[2.62,2.2,9.63],48,'walker'],
- ['Basket delivery',[-.18,14.87,9.48],[-1.24,17.76,8.95],47,'carrier'],
+ // Leave the linen hood clear of the tour switch even on a short
+ // landscape screen. The hands and the basket stay in frame at rest.
+ ['Basket delivery',[-.18,14.87,9.48],[-1.24,17.76,9.19],49,'carrier'],
  ['Shepherd and flock',[-26.4,-22.54,9.64],[-22.84,-20.38,9.02],58,'shepherd'],
  ['Gate watchman',[-6.19,-9.71,10.54],[-3.19,-7.93,10.32],48,'watchman'],
  ['Gatehouse lookout',[-4.11,-9.86,19.95],[-2.33,-7.51,17.52],53,'lookout'],
@@ -325,7 +327,11 @@ async function start(){
   if(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio))renderer.setSize(width,height,false)
   camera.aspect=width/height
   const lens=tour.framing?.fov??views[current][3]
-  camera.fov=Math.min(86,lens*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
+  // In landscape the tour switch can cover a hood or helmet, and the
+  // lower navigation can obscure a planted foot on the same frame.
+  const single=['bowman','archer','watchman','walker','carrier'].includes(featured)
+  const margin=single?.13*(1-T.MathUtils.smoothstep(height,320,480))*T.MathUtils.smoothstep(camera.aspect,1,1.4):0
+  camera.fov=Math.min(86,lens*Math.max(1+margin,Math.pow(1.46/camera.aspect,.62)))
   camera.updateProjectionMatrix();request()
  }
  // The bridge moves on demand, independently of wind and water playback.

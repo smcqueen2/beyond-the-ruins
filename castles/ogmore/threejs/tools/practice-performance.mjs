@@ -5,6 +5,7 @@ import {chromium} from 'playwright-core'
 
 const url=new URL(process.argv[2]||'http://127.0.0.1:8188/pages/castles/ogmore/threejs/Ogmore.html')
 const digest=process.argv[3]
+if(digest)assert.match(digest,/^[a-f0-9]{16}$/,'Pass the 16-character hosted viewer digest')
 url.searchParams.set('round','3')
 url.searchParams.set('play','1')
 url.hash='partner'
@@ -16,6 +17,7 @@ try{
  page.on('console',m=>{if(m.text().includes('Shader Error'))errors.push(m.text())})
  page.setDefaultTimeout(90000)
  await page.goto(url.href)
+ await page.waitForFunction(()=>document.body.dataset.ready==='yes')
  if(digest)assert.ok(await page.evaluate(key=>performance.getEntriesByType('resource')
   .some(r=>r.name.endsWith('/viewer-'+key+'.js')),digest),'Wrong practice release')
  await page.waitForFunction(()=>document.body.dataset.partner==='full'&&document.body.dataset.drill==='full'&&
