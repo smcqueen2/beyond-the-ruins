@@ -55,6 +55,10 @@ try{
       console.log(id,key)
     }
     if(full)await sharp({create:{width:1152,height:Math.ceil(shots.length/3)*240,channels:3,background:'#14221f'}}).composite(shots).jpeg().toFile(join(out,id+'.jpg'))
+    await p.click('#section')
+    assert.equal(await p.getAttribute('body','data-era'),'section')
+    await p.click('#section')
+    assert.equal(await p.getAttribute('body','data-era'),'castle')
     await p.click('#fly')
     assert.equal(await p.getAttribute('#fly','aria-pressed'),'true')
     await p.keyboard.press('Escape')

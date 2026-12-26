@@ -4,6 +4,7 @@ import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {household,delivery} from '@og/household.js'
 import {fitGuard,dress,skin} from '@og/watchman.js'
 import {fitResident} from '@og/residents.js'
+import {progress} from '@og/patrols.js'
 import {practice} from '@og/drill.js'
 import {partner} from '@og/partner.js'
 import {scene,V} from '@og/model.js'
@@ -94,9 +95,14 @@ export function population(site,terrain,redraw){
   const [x,y,u,v,,base=0,end=0]=site.paths[0]
   const length=Math.hypot(u-x,v-y),f=Math.min(.22,1/length),dx=(u-x)*(1-2*f),dy=(v-y)*(1-2*f)
   const X=(x+u)/2,Y=(y+v)/2
+  const tracks=new Map()
   const add=(id,name,eye,look,note)=>site.views.push([id,name,eye,look,note])
   if(length>2&&Math.abs(base-end)<.04){
     company({walker:[-dx/2,-dy/2,dx,dy,Math.hypot(dx,dy)*1.27]},V(X,Y,base),V(X,Y,base),{walker:null})
+    tracks.set('household-walk',t=>{
+      const p=progress(t,Math.hypot(dx,dy)*1.27,2.9)-.5
+      return V(dx*p,dy*p,0)
+    })
     add('household-walk','Crossing the ward',[X+(v-y)*3.3/length,Y-(u-x)*3.3/length,base+1.5],[X,Y,base+1.04],
       'Play the scene to follow a member of the household. The figures give a sense of scale. Their routes and clothing are illustrative.')
   }
@@ -121,8 +127,12 @@ export function population(site,terrain,redraw){
     const route={id:'lookout',frame:at(-w*.28),end:at(w*.28),floor:h+z,
       scale:.985,coat:0x435f74,offset:3.4,seconds:w*.86,rest:4.8,outward:-1}
     company({posts:[route]},V(0,0,0),V(x,y,h+z+1),{lookout:route})
+    tracks.set('watch',t=>{
+      const along=w*.56*(progress(t+route.offset,route.seconds,route.rest)-.5)
+      return V(ux*along,uy*along,0)
+    })
     add('watch','On watch',[x+uy*3.3,y-ux*3.3,h+z+3.42],[x,y,h+z+1.15],
       'A sentry paces above the entrance. Look past the parapet to see how much of the approach the watch could command.')
   }
-  return (...args)=>companies.forEach(tick=>tick(...args))
+  return {tick:(...args)=>companies.forEach(tick=>tick(...args)),tracks}
 }

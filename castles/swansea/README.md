@@ -1,6 +1,6 @@
-# Swansea Castle · modelling brief
+# Swansea Castle · mid-14th century
 
-Swansea and Gower · **Researching** · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
+Swansea and Gower · [Scene definition](scene.mjs) · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![Swansea Castle’s arcaded stone parapet and tower beside a modern high-rise](../../assets/photos/swansea.webp)
 
@@ -8,14 +8,16 @@ Swansea and Gower · **Researching** · [Evidence and sources](evidence/README.m
 
 ## Finding the river beneath the city
 
-The two large windows below Swansea’s arcade once lit a hall high above the former course of the Tawe. Set the modern street plan beside a section through that hall and the vaulted rooms below. The change in level explains how a residence could also have access to the river.
+Start on the south side. The two large windows lit the first-floor hall. Each of the three narrow openings below served a different room. The **Below the hall** view takes you inside the eastern vault. Around the corner, the land falls away far enough to fit another cellar beneath the private chamber, with a door towards the former River Tawe.
 
-**Proposed scene · Mid-14th century.** This is a working interpretation. The [feature register](evidence/README.md#feature-register) separates the surviving evidence from proposed additions.
+This scene concentrates on the New Castle in the south-east corner of the greater enclosure. The earlier Old Castle excavated to the north, the wider bailey, the surrounding medieval town and the later prison lie outside this study. The [scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3759&lang=en) describes these successive uses. [Cadw’s visitor guide](https://cadw.gov.wales/visit/places-to-visit/swansea-castle) explains the lost river setting.
 
-## First modelling pass
+## From drawing to model
 
-1. Place the two surviving blocks within the south-east corner of the greater enclosure. Mark the excavated Old Castle to the north as a separate phase.
-2. Cut a section through the south block. Align the hall windows over the three vaults and follow the change in level into the east wing.
-3. Compare views from the south and the former river side, with and without the parapet. Keep the modern skyline available only as an orientation aid.
+**Scale and orientation.** The [Williams and Cadw plan](https://medievalheritage.eu/wp-content/uploads/2019/11/Swansea-plan-12.jpg) shows the New Castle at two levels. On the ground plan, 10 m spans roughly 173 pixels. The scene aligns the hall with its local east–west axis. Image point (712, 850) corresponds to (−11, −17) metres in the model. Moving up the sheet increases local east and moving left increases local north. The north arrow is oblique to these axes. The model preserves the angled solar, the bend in the short east curtain and the well near (10.3, 2.3). The north tower is squared up slightly.
 
-This folder holds research only. There is no scene to build yet. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+**Levels.** The [Royal Commission section](https://medievalheritage.eu/wp-content/uploads/2025/09/Swansea-plan-77.jpg) suggests a rise of about 4.4 m from cellar floors under the hall to the main floor and a similar drop to the riverside basement. The court is taken as zero. The three vaults vary in span. Their stepped soffits approximate curved masonry and the doors to them are open. Upper rooms and the solar are exterior studies with shallow window and door details.
+
+**The arcade.** The [Royal Commission elevations](https://medievalheritage.eu/wp-content/uploads/2022/03/Swansea-plan-33.jpg) guide the eleven arches over the south range, five blind arches at the corner and eight bays facing the river. The arcade is built separately in the scene definition to allow comparison with an earlier phase. The [listed building record](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11568&lang=en) compares Lamphey and St Davids. The resemblance leaves the designer and date open. The [architectural account and drawings](https://medievalheritage.eu/en/main-page/heritage/wales/swansea-castle/) also distinguish a later court stair turret, omitted here.
+
+**Interpretation.** The west entrance is recorded. Its design, moving grille, western wall line, service buildings, stair flights, roof pitches, tower crowns and furnishings are conjectural. The channel, its bank and the short waterside steps illustrate access only. A surveyed section through the riverbank and archaeological levels would help test them. The model uses local readings from published drawings and has no survey control. AI assisted the plan reading, modelling and text.

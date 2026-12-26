@@ -5,6 +5,7 @@ import {washStrength} from '@og/surfaces.js'
 import {flight} from '@og/flight.js'
 import {finish} from '@og/finish.js'
 import rig from '@og/rig.json'
+import {section} from './section.js'
 import {construct} from './fabric.js'
 import {landscape} from './landscape.js'
 import {population} from './life.js'
@@ -52,11 +53,15 @@ async function main(){
   sun.shadow.bias=-.00013;sun.shadow.normalBias=.035
   scene.add(sun,sun.target,light)
   const slider=construct(site)
+  const build=section(scene,renderer,requestSection,reduced)
+  function requestSection(){queueMicrotask(request)}
   const land=landscape(site,modest)
   const post=renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
   if(post)post.mist.value=0
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
-  const animate=population(site,land,request)
+  const {tick:animate,tracks}=population(site,land,request)
+  const offset=new T.Vector3()
+  let track
   const flags=scene.children.filter(o=>o.userData.option==='streamer').map(o=>[o.geometry.attributes.position,o.geometry.attributes.position.array.slice()])
   const select=$('#stops'),look=$('#light')
   const {views}=site
@@ -78,7 +83,7 @@ async function main(){
     camera.aspect=width/height;camera.updateProjectionMatrix()
   }
   const leave=flight({camera,canvas,control,height:land.height,floor:(site.water?.[3]??-100)+.3,
-    request,resize:size,busy:()=>false,mode:on=>{fly=on;stop();$('details').open=false;request()},resume:request})
+    request,resize:size,busy:()=>false,mode:on=>{fly=on;track=null;stop();$('details').open=false;request()},resume:request})
   function request(){
     if(!frame&&!document.hidden)frame=requestAnimationFrame(draw)
   }
@@ -94,10 +99,16 @@ async function main(){
       for(let i=0;i<p.count;i++)p.setZ(i,original[3*i+2]+.113*Math.sin(3.5*time+original[3*i]*3.78+original[i*3+1]*.74))
       p.needsUpdate=true
     }
-    animate(camera,time,$('#people').checked,open)
+    if(track){
+      const next=track(time)
+      camera.position.sub(offset).add(next)
+      control.target.sub(offset).add(next)
+      offset.copy(next)
+    }
+    animate(camera,time,build.whole&&$('#people').checked,open)
     const fast=!paused||moving||open!==desired
     if(post){
-      post.focus.value=!fly&&['practice-yard','provisions','watch'].includes(views[index][0])&&camera.position.distanceTo(control.target)<6?camera.position.distanceTo(control.target):0
+      post.focus.value=!fly&&['practice-yard','provisions','watch','household-walk'].includes(views[index][0])&&camera.position.distanceTo(control.target)<6?camera.position.distanceTo(control.target):0
       post(null,fast,{moving:fast})
     }else renderer.render(scene,camera)
     if(!paused||open!==desired)request()
@@ -129,6 +140,8 @@ async function main(){
     leave()
     index=(n+views.length)%views.length
     const [key,name,eye,look,text]=views[index]
+    track=tracks.get(key)
+    offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     const dir=camera.position.clone().sub(control.target)
     if(camera.aspect<1&&dir.length()>24)camera.position.copy(control.target).addScaledVector(dir,Math.min(2.18,1.16/camera.aspect))
@@ -140,6 +153,7 @@ async function main(){
     $('#caption p').textContent=text
     document.body.dataset.view=key
     if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)
+    if(tracks.has(key)||['practice-yard','provisions'].includes(key))build.reset()
     if(announce)narrate()
     advance();request()
   }
@@ -154,10 +168,11 @@ async function main(){
     last=performance.now();size(on);request()
   }
   control.addEventListener('change',request)
-  control.addEventListener('start',()=>{stop();moving=true;size(true)})
+  control.addEventListener('start',()=>{stop();track=null;moving=true;size(true)})
   control.addEventListener('end',()=>{moving=false;size(!paused);request()})
   $('#tour').onclick=()=>{
     if(touring){stop();return}
+    build.reset()
     touring=true
     $('#tour').textContent='End tour';$('#tour').setAttribute('aria-pressed','true')
     visit(index===views.length-1?0:index)
@@ -210,6 +225,7 @@ async function main(){
   const hash=()=>manual(Math.max(0,views.findIndex(view=>view[0]===location.hash.slice(1))))
   addEventListener('hashchange',hash)
   size();daylight();hash()
+  if(params.get('section')==='1')$('#section').click()
   if(params.get('fly')==='1')$('#tour').click()
 }
 main().catch(error=>{

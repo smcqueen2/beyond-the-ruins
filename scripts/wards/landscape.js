@@ -47,7 +47,7 @@ export function landscape(site,modest){
       const bank=level+.43*shore+min(6,max(0,shore*.56))
       h=lerp(h,min(h,bank),1-smoothstep(shore,1,coast?22:12))
       if(shore<0)h=min(h,level+.36*shore-.14)
-      if(shore>=0)h=max(h,level+min(4,.34*shore)+swell*.19)
+      if(shore>=0)h=max(h,min(-.065,level+min(4,.34*shore)+swell*.19))
     }
     for(const ditch of site.ditches||[]){
       const [d]=distance(x,y,ditch)

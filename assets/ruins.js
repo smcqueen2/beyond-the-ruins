@@ -528,8 +528,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Pennard_Castle_above_Three_Cliffs_Bay_-_geograph.org.uk_-_7750856.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=pennard",
+      preview: "castles/pennard/threejs/Explore.html",
       summary: "Pennard’s ruined gatehouse and curtain wall stand above Three Cliffs Bay on the Gower Peninsula. The stone defences replaced an earlier earthwork enclosure.",
       visit: "https://www.swansearamblers.org.uk/Self_Guided_Walks_Pages/SGW_U/2010_12_23-Pennard-Castle-SGW_U_Main_Page.php",
       confidence: [
@@ -559,8 +560,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Swansea_Castle_-_geograph.org.uk_-_7157662.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=swansea",
+      preview: "castles/swansea/threejs/Explore.html",
       summary: "The ruins beside Castle Square are part of Swansea’s medieval New Castle. A row of arches crowns the surviving residential block.",
       visit: "https://www.visitswanseabay.com/inspirations/swansea-bay-trails/castle-square-trail/",
       confidence: [
@@ -590,8 +592,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Carreg_Cennen_seen_from_the_southeast_-_geograph.org.uk_-_211604.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=carreg-cennen",
+      preview: "castles/carreg-cennen/threejs/Explore.html",
       summary: "Carreg Cennen crowns a limestone crag above the River Cennen. Its ruins include a twin-towered gatehouse and a vaulted passage leading to a natural cave.",
       visit: carregCennenCadw.url,
       confidence: [
