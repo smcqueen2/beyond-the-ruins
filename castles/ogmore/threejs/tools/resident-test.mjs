@@ -68,14 +68,14 @@ try{
  await page.unroute('**/*.glb')
  let soldierFiles=0
  page.on('request',request=>{if(/\/watchman-[a-f0-9]+\.glb$/.test(request.url()))soldierFiles++})
- for(const [i,id] of ['walker','carrier','shepherd','guard','lookout','archer','bowman','sentry','flock','drill','partner','exchange'].entries()){
+ for(const [i,id] of ['walker','carrier','shepherd','guard','lookout','archer','bowman','sentry','flock','drill','partner','exchange','lesson'].entries()){
   const hash=id==='guard'?'watchman':id
   soldierFiles=0
   // Default policy should resolve the selected actor on a paused modest GPU.
   await page.goto(root+'castles/ogmore/threejs/Ogmore.html?shot='+i+'#'+hash)
   await wait('ready','yes')
   await wait('view',String(63+i))
-  if(['drill','partner','exchange'].includes(id)){
+  if(['drill','partner','exchange','lesson'].includes(id)){
    await wait('drill','full')
    await wait('partner','full')
   }else await wait(id,'full')
@@ -99,5 +99,5 @@ try{
  await wait('drill','lite')
  assert.equal(soldierFiles,0)
  assert.deepEqual(problems,[])
- console.log('Twelve viewpoints, shared garrison, flock, delayed and failed requests, distance, pause and replay passed')
+ console.log('Thirteen viewpoints, shared garrison, flock, delayed and failed requests, distance, pause and replay passed')
 }finally{await browser.close()}

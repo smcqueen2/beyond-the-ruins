@@ -38,7 +38,14 @@ try{
   await page.waitForTimeout(400)
   await shot(id)
  }
+ await page.locator('#viewpoint').evaluate(e=>{e.value='75';e.dispatchEvent(new Event('change',{bubbles:true}))})
+ await page.waitForFunction(()=>document.body.dataset.view==='75'&&document.body.dataset.partner==='full'&&document.body.dataset.drill==='full')
+ await page.waitForTimeout(450)
+ await shot('lesson')
+ await page.setViewportSize({width:390,height:844})
+ await page.waitForTimeout(550)
+ await shot('lesson-portrait')
  if(process.argv[2])assert.equal(files.length,1)
  assert.deepEqual(errors,[])
- console.log('Paired loading, portrait, touch, moving camera, landscape, pause, both fixed cameras and wall walks passed')
+ console.log('Paired loading, portrait, touch, moving camera, landscape, pause, three fixed cameras and wall walks passed')
 }finally{await browser.close()}

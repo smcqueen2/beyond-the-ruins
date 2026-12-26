@@ -51,7 +51,8 @@ views.push(
  ['At pasture',[-28.55,-19.67,9.82],[-24.48,-18.38,8.9],47,'flock'],
  ['Sword practice',[4.47,.98,9.82],[7.49,2.67,9.74],48,'drill'],
  ['Shield practice',[4.23,2.58,9.78],[7.52,2.62,9.72],48,'partner'],
- ['Follow the exchange',[4.47,4.29,10],[7.49,2.67,9.74],48,'exchange']
+ ['Follow the exchange',[4.47,4.29,10],[7.49,2.67,9.74],48,'exchange'],
+ ['Sword lesson up close',[5.69,3.34,10.01],[7.49,2.84,10.16],46,'lesson']
 )
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
@@ -242,10 +243,15 @@ async function start(){
    const y=9.82+.18*Math.cos(phase)+.087*Math.sin(phase*2)
    panning=p.x!==x||p.y!==y||p.z!==z
    p.set(x,y,z)
-  }else if(portrait&&(featured==='drill'||featured==='partner')){
+  }else if(portrait&&(featured==='drill'||featured==='partner'||featured==='lesson')){
    const [eye,aim]=views[current].slice(1,3)
-   p.x=aim[0]+room*(eye[0]-aim[0])
-   p.z=-aim[1]-room*(eye[1]-aim[1])
+   // Fit the two shoulders on narrow screens. Leave the close lens
+   // alone when a user takes the camera or chooses another shot.
+   const span=2*camera.aspect*Math.tan(camera.fov*Math.PI/360)
+   const distance=Math.hypot(eye[0]-aim[0],eye[1]-aim[1])
+   const fit=featured==='lesson'?Math.max(1,3.12/(distance*span)):room
+   p.x=aim[0]+fit*(eye[0]-aim[0])
+   p.z=-aim[1]-fit*(eye[1]-aim[1])
   }else if(tracking){
    const {frame:a,end:b,seconds,rest,offset}=tracking
    const q=patrolProgress(sceneTime+offset,seconds,rest)

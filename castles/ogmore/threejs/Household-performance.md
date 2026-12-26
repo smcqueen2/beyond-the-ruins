@@ -191,3 +191,8 @@ twelve Household links, including delayed and failed model loads.
    This pass changes tempo through the hesitation and paired cuts.
    Both roles, cloth and landings read the same scene clock. The full
    sequence repeats at 23 seconds. It is an authored practice routine.
+
+7. Open #lesson for a fixed close study of the combatants. In portrait
+   the camera steps back so both fit. This is the 76th viewpoint and
+   thirteenth Household link. Previous numbers are unchanged. As with
+   #partner and #exchange the two performers share one soldier asset.
