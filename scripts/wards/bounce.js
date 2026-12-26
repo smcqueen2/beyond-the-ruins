@@ -89,8 +89,8 @@ export function bindBounce(data,meshes,land){
       `)
     }
   }
-  return {set(enabled,index){
-    state.value=enabled?1:0
+  return {set(strength,index){
+    state.value=strength
     direction.value.set(+(index===0),+(index===1),+(index===2))
   }}
 }

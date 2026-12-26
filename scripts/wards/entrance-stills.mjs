@@ -24,7 +24,7 @@ try{
       // Newcastle's tour moves immediately to an overview. Its era control
       // switches just the masonry, preserving the entrance camera.
       if(era==='castle')await page.evaluate(selector=>document.querySelector(selector).click(),
-        id==='newcastle'?'#era':id==='coity'?'#later':'#step')
+        id==='newcastle'?'#tour-era [data-era=castle]':id==='coity'?'#later':'#step')
       await page.waitForSelector('body[data-era='+era+']:not(:has(#loading:not([hidden])))',{state:'attached',timeout:60000})
       if(era==='castle'){
         const dedicated=id==='coity'||id==='newcastle'

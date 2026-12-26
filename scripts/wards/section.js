@@ -24,6 +24,7 @@ export function section(scene,renderer,redraw,reduced){
     cut.constant=low+(high-low)*fraction
     range.value=String(Math.round(fraction*100))
     label.textContent=fraction===1?'Full height':cut.constant.toFixed(1)+' m'
+    document.body.toggleAttribute('data-section',fraction!==1||!!play)
     document.body.dataset.era=fraction===1?'castle':play?'building':'section'
     ramp.textContent=play?'Pause build':fraction===1?'Cut down':'Rebuild'
     toggle.textContent=fraction===1?'Cut away':'Restore'

@@ -6,7 +6,11 @@ Each of the 25 site studies has a measured or estimated plan, individual cameras
 
 ## A visit starts at the entrance
 
-Open a viewer directly or choose **Guided 3D tour** to face the surviving entrance. Where a gateway is lost, the camera looks along its estimated approach. **Site photo** opens the credited reference and a link to the site record. **Step beyond the ruins** holds the view while the clock runs back and the walls rise over 4.2 seconds. Reduced motion switches directly to the same completed frame. **Walk in** goes from that same camera to the passage. Pause, adjust speed or skip to the end. Reduced motion jumps to the end. The arrival text then describes the view from inside. **Next stop** starts the guided stops directly. **Expand** opens the current reading, **Sources** gives its evidence and **All stops** opens the plan and transcript. **Back to today**, replay and **Return to the ruins** in Settings return to the opening. Named stops, **Explore freely** (`?explore=1`), section and flight links still go directly to the reconstruction.
+Open a viewer directly or choose **Guided 3D tour** to face the surviving entrance. Where a gateway is lost, the camera looks along its estimated approach. **Site photo** opens the credited reference and a link to the site record. **Step beyond the ruins** holds the view while the clock runs back and the walls rise over 4.2 seconds. Reduced motion switches directly to the same completed frame. **Walk in** goes from that same camera to the passage. Pause, adjust speed or skip to the end. Reduced motion jumps to the end. The arrival text then describes the view from inside. **Next stop** starts the guided stops directly. **Expand** opens the current reading, **Sources** gives its evidence and **All stops** opens the plan and transcript. **Introduction**, replay and **Return to the ruins** in Settings return to the opening. Named stops, **Explore freely** (`?explore=1`), section and flight links still go directly to the reconstruction.
+
+At each guided stop, **Present day** and **Beyond the ruins** compare the two 3D models from the current camera. Both buttons work while reading at your own pace or playing the tour. The walls rise or fall over 1.55 seconds. Tap the other button to reverse the change. Reduced motion skips the animation. Autoplay waits while the present-day view is selected. Moving to another stop restores its usual scene. The switch is absent in free flight, independent exploration, architectural sections and during the entrance walk.
+
+`scripts/tour-era.js` provides the two buttons and transition timing for all 28 sites. Each viewer draws its own masonry and lighting. After a shared change, rebuild the tracked Coity and Newcastle standalone pages as well as the staged Ogmore and ward viewers.
 
 The two entrance data files supply a camera, short visitor text, a source and a broken skyline for each site. Areas override the general wall height in order. Their coordinates are in the scene's local metres. Year labels for broad periods are approximate. The viewer clips masonry and its shadows together, removes medieval fittings and people, and adds temporary details such as footbridges. It only applies the complete castle's lighting bake once the castle is whole. The skyline, crossing details, urban backdrop and ground are interpretations. The modern scene shares the reconstruction's underlying plan and much of its terrain. It cannot establish exact surviving heights or today's street layout.
 
@@ -45,6 +49,8 @@ node scripts/wards/tower-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs
+node scripts/wards/review.mjs --mobile --eras
+node scripts/wards/review.mjs raglan --mobile --motion --eras
 node scripts/wards/review.mjs tenby dolforwyn denbigh --terrain --walk
 node scripts/wards/review.mjs chepstow --mobile --motion --walk --guided --sources --baked
 node scripts/wards/loading-test.mjs --all

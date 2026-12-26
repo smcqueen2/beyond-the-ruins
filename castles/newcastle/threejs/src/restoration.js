@@ -47,7 +47,7 @@ export function restoration(scene, layers, today, reduced, refresh) {
     layers.completion.visible = t > 0;
     if (document.body.dataset.era !== era) document.body.dataset.era = era;
     timeline.style.setProperty('--turn', (-t * 4) + 'turn');
-    year.textContent = era === 'building' ? String(Math.round(present + (1190 - present) * t)) :
+    year.textContent = era === 'building' || era === 'changing' ? String(Math.round(present + (1190 - present) * t)) :
       era === 'castle' ? 'c. 1190' : era === 'ruin' ? 'Present day' : 'Comparison';
   }
 
@@ -71,5 +71,9 @@ export function restoration(scene, layers, today, reduced, refresh) {
     }
     move(start);
   }
-  return { set, rebuild };
+  function compare(t) {
+    paint(t, 'changing');
+    refresh();
+  }
+  return { set, rebuild, compare };
 }

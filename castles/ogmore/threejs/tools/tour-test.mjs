@@ -11,7 +11,14 @@ const report={stops:[],layouts:[]}
 await launch(async({page:p,get})=>{
  p.setDefaultTimeout(15000)
  const $=s=>p.locator(s),click=id=>$('#'+id).click(),key=k=>p.keyboard.press(k)
- const mode=async name=>assert.equal(await $('body').getAttribute('data-mode'),name)
+ const choice=era=>$('#tour-era [data-era="'+era+'"]')
+ const mode=async name=>{
+  assert.equal(await $('body').getAttribute('data-mode'),name)
+  if(name!=='tour'){
+   assert.ok(await $('#tour-era').isHidden())
+   assert.equal(await $('body').getAttribute('data-era'),'castle')
+  }
+ }
  const current=async i=>{
   await mode('tour')
   assert.equal(await $('body').getAttribute('data-view'),String([2,3,4,19,55,48,16,36][i]))
@@ -27,7 +34,8 @@ await launch(async({page:p,get})=>{
   assert.equal(await $('#advance').textContent(),'Step beyond the ruins')
   assert.ok(await $('#earlier').isHidden())
   assert.ok(await $('#gateBridge').isHidden())
-  assert.equal(await $('#era').count(),0)
+  assert.ok(await choice('ruin').isVisible())
+  assert.equal(await choice('ruin').getAttribute('aria-pressed'),'true')
  }
  await opening()
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'false')
@@ -64,6 +72,21 @@ await launch(async({page:p,get})=>{
   await p.waitForTimeout(230)
   await shot('read-'+stop.key)
   await $('#chapter').evaluate(el=>{el.scrollTop=el.scrollHeight})
+  if(i>0){
+   const url=p.url(),scroll=await $('#chapter').evaluate(el=>el.scrollTop)
+   for(const era of ['ruin','castle']){
+    await choice(era).click()
+    assert.equal(await choice(era).getAttribute('aria-pressed'),'true')
+    assert.equal(await $('body').getAttribute('data-era'),era)
+    assert.equal(await $('body').getAttribute('data-stop'),stop.key)
+    assert.equal(p.url(),url)
+    assert.equal(await $('#chapter').evaluate(el=>el.scrollTop),scroll)
+    if(era==='ruin'){
+     assert.ok(await $('#points').isHidden()&&await $('#compare').isHidden())
+     await shot('today-'+stop.key)
+    }
+   }
+  }
   assert.ok(await $('#book').evaluate(a=>{
    const r=a.getBoundingClientRect()
    return document.elementFromPoint(r.left+5,r.top+r.height/2)===a
@@ -74,7 +97,7 @@ await launch(async({page:p,get})=>{
  await p.setViewportSize({width:1600,height:900})
  await opening()
  console.log('Silent mobile reading, expansion, reset and all nine chapters passed')
- await key('ArrowRight')
+ await choice('castle').click()
  await current(0)
  assert.equal(await $('#year').textContent(),'c. 1280')
  await click('earlier')
@@ -213,8 +236,16 @@ await launch(async({page:p,get})=>{
  await p.waitForSelector('body[data-era="building"]',{state:'attached'})
  await p.waitForSelector('body[data-era="castle"]',{state:'attached'})
  await current(0)
+ await choice('ruin').click()
+ await p.waitForSelector('body[data-era="building"]',{state:'attached'})
+ await choice('castle').click()
+ await p.waitForSelector('body[data-era="castle"]',{state:'attached'})
+ await choice('ruin').click()
+ await p.waitForSelector('body[data-era="ruin"]',{state:'attached'})
  await click('later')
  await $('#passage').waitFor({state:'visible'})
+ assert.ok(await $('#tour-era').isHidden())
+ assert.equal(await $('body').getAttribute('data-era'),'castle')
  await click('skipWalk');await current(1)
  assert.ok(p.url().endsWith('#tour-ward'))
  report.animatedEntrance=true

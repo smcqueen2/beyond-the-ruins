@@ -61,10 +61,6 @@ export function panel() {
     if(event.target.matches('input,select,textarea') || event.repeat) return;
     if(event.key.toLowerCase()==='h') hide(!body.classList.contains('quiet'));
   },true);
-  return function changePanel() {
-    const orbit=get('opening').hidden && get('tour').hidden;
-    document.querySelector(orbit?'.caption':'.reading-tools').append(get('era'));
-  };
 }
 
 export function frameCamera(camera, stage, view) {

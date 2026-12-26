@@ -4,6 +4,7 @@ import {readFile,mkdir} from 'node:fs/promises'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {join,resolve,sep,extname} from 'node:path'
 import assert from 'node:assert/strict'
+import {runInNewContext} from 'node:vm'
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const require=createRequire(join(root,'castles/ogmore/threejs/package.json'))
 const {chromium}=require('playwright-core')
@@ -25,6 +26,66 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base=process.env.SITE_URL||'http://127.0.0.1:'+server.address().port+'/'
 const browser=await chromium.launch({channel:process.env.CHANNEL||'msedge',headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-timer-throttling']})
 const failures=[]
+async function checkEras(p,id,motion){
+  const choice=era=>p.locator('#tour-era [data-era='+era+']')
+  const change=async era=>{
+    await choice(era).click()
+    await p.waitForSelector('body[data-era='+era+']',{state:'attached'})
+    assert.equal(await choice(era).getAttribute('aria-pressed'),'true')
+  }
+  assert.equal(await choice('ruin').getAttribute('aria-pressed'),'true')
+  await change('castle')
+  assert.equal(await p.getAttribute('body','data-view'),'restored')
+  await change('ruin')
+  await p.click('#step')
+  assert.equal(await p.getAttribute('body','data-era'),'castle')
+  if(motion){
+    await choice('ruin').click()
+    await p.waitForSelector('body[data-era=building]',{state:'attached'})
+    await p.waitForFunction(()=>+document.querySelector('#year').textContent>1600)
+    await change('castle')
+    await change('ruin')
+    await change('castle')
+  }
+  // Exercise every stop, including the moving household views. Allow one
+  // full WebGL paint in each era and check the controls are really exposed.
+  await p.emulateMedia({reducedMotion:'reduce'})
+  const count=await p.evaluate(async()=>{
+    const $=sel=>document.querySelector(sel)
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    const select=$('#stops')
+    for(const option of select.options){
+      select.value=option.value
+      select.dispatchEvent(new Event('change'))
+      const key=location.hash,title=$('#caption h1').textContent
+      if(key!=='#'+option.value||document.body.dataset.era!=='castle')throw Error('Unexpected stop '+key)
+      for(const era of ['ruin','castle']){
+        const button=$('#tour-era [data-era='+era+']')
+        const r=button.getBoundingClientRect()
+        if(!r.height||!button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+          throw Error(key+' unreachable '+era)
+        button.click()
+        await frame()
+        if(document.body.dataset.era!==era||button.getAttribute('aria-pressed')!=='true'||
+            location.hash!==key||$('#caption h1').textContent!==title)throw Error(key+' lost stop on '+era)
+      }
+    }
+    return select.options.length
+  })
+  await change('ruin')
+  await p.click('#fly')
+  assert.ok(await p.locator('#tour-era').isHidden())
+  assert.equal(await p.getAttribute('body','data-era'),'castle')
+  await p.click('#guide')
+  assert.ok(await choice('castle').isVisible())
+  await p.click('#tour')
+  await change('ruin')
+  await p.click('#tour')
+  assert.ok(await p.locator('#tour-era').isHidden())
+  assert.equal(await p.getAttribute('body','data-era'),'castle')
+  if(motion)await p.emulateMedia({reducedMotion:'no-preference'})
+  console.log(id,count+1,'tour stops compared')
+}
 try{
   const terrain=process.argv.includes('--terrain')
   const mobile=process.argv.includes('--mobile'),full=process.argv.includes('--all')
@@ -37,13 +98,21 @@ try{
   p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){console.error(m.text().slice(-1500));failures.push(m.text().slice(0,110))}})
   p.on('requestfailed',r=>console.warn('Request failed',r.url().slice(-65)))
   p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('gate.png'))failures.push([r.status(),r.url()])})
-  for(const id of process.argv.slice(2).filter(s=>!s.startsWith('--'))){
-    const guided=process.argv.includes('--guided')
+  const eras=process.argv.includes('--eras')
+  const ids=process.argv.slice(2).filter(s=>!s.startsWith('--'))
+  if(eras&&!ids.length){
+    const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+'\n;catalogue')
+    ids.push(...ruins.filter(r=>r.preview?.endsWith('/Explore.html')).map(r=>r.id))
+  }
+  for(const id of ids){
+    const guided=eras||process.argv.includes('--guided')
     const url=offline?pathToFileURL(join(root,'_build/offline',id+'.html')).href:base+'castles/'+id+'/threejs/Explore.html'
     await p.goto(url+(guided?'?tour=1':terrain?'':'?explore=1'),{waitUntil:'domcontentloaded'})
     await p.waitForFunction(()=>document.body.dataset.ready||document.querySelector('#loading p')?.textContent.includes('could not'),null,{timeout:75000})
     assert.equal(await p.getAttribute('body','data-ready'),'yes',id)
     assert.equal(await p.getAttribute('body','data-context'),'lidar',id)
+    if(eras){await checkEras(p,id,motion);continue}
+    if(!guided&&!terrain)assert.ok(await p.locator('#tour-era').isHidden(),id+' free exploration')
     if(guided||terrain){
       assert.equal(await p.getAttribute('body','data-era'),'ruin',id)
       assert.equal(await p.textContent('#year'),'Present day')

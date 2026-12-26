@@ -373,7 +373,7 @@ async function start() {
     elapsed += Math.min(.1, (now-breezeStart) / 1000);
     breezeStart = now;
     detail.breeze.value = elapsed;
-    if (!running && !rebuilding) render();
+    if (!running && !rebuilding && document.body.dataset.era !== "comparing") render();
     breezeFrame = requestAnimationFrame(moveFoliage);
   }
   wind.addEventListener("change", () => {
@@ -549,7 +549,8 @@ async function start() {
     skyDome.uniforms.brightness.value = sky;
     scene.fog.color.setHex(illumination.value === "diffuse" ? 0xb4bfbe : 0xaebbb8);
     scene.fog.density = illumination.value === "diffuse" ? .0035 : .00225;
-    updateGateLighting();
+    // Keep the clipped materials in place while relighting the ruins.
+    if (complete) updateGateLighting();
     renderer.shadowMap.needsUpdate = true;
     render();
   }
@@ -620,7 +621,7 @@ async function start() {
       return;
     }
     cancelAnimationFrame(rebuilding);
-    controls.enabled = true;
+    controls.enabled = !document.body.classList.contains("flying");
     rebuilding = 0;
     rebuild.reset();
     complete = !ruin;
@@ -632,22 +633,33 @@ async function start() {
     updateEvidence();
     if (ruin) {
       for (const [mesh,original] of originalMaterials) mesh.material = original;
-      rebuild.show(chapelRoof.value);
+      rebuild.show(chapelRoof.value,roofs.checked);
     }
     ready = wasReady;
     done?.();
+  }
+  function compare(value, settled) {
+    // Prepare the live-light materials just once, including on reversals.
+    // No viewpoint change, so an adjusted orbit survives both transitions.
+    if (settled) restore(value === 0);
+    else {
+      if (complete) restore(true);
+      if (document.body.dataset.era !== "comparing") rebuild.start();
+      paint(value,"comparing");
+    }
+    render();
   }
   const leaveFlight = flight({
     camera, control:controls, canvas, height:surfaceHeight, floor:-10,
     resize:() => {}, request:render,
     busy:() => running || !!rebuilding || !!document.querySelector("dialog[open]"),
     mode:on => {
-      if (on) { guidebook.suspend(true); render(); }
+      if (on) { guidebook.suspend(); render(); }
       document.querySelector("#fly span").textContent = on ? "Exit flight" : "Free flight";
     },
     resume:() => guidebook.resume()
   });
-  const guidebook = guide({ select, restore, leaveFlight, views });
+  const guidebook = guide({ select, restore, compare, leaveFlight, views });
   tour.addEventListener("click", playTour);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && running) playTour();

@@ -77,7 +77,7 @@ body:after{content:"";pointer-events:none;position:fixed;inset:0;background:line
 .clean:after,.clean :is(#timeline,#sheet,#journey),.flying #sheet,.walking #sheet,.walking footer,
 .entrance :is(#map,#tour,#section,#more,#quick,#prev,#next,#caption,#points,.cut),
 body:not(.entrance) :is(#arrival,#walk,#step,#today,#photo-link),body[data-era=ruin] #gate,
-body[data-era=building].entrance :is(#sheet,footer,header),.walking :is(#gate,#fly,#guide),
+body[data-era=building].entrance:has(#tour-era[hidden]) :is(#sheet,footer,header),.walking :is(#gate,#fly,#guide),
 .flying #timeline,.clean #points{display:none!important}
 header{z-index:6;top:max(26px,env(safe-area-inset-top));align-items:center;justify-content:space-between}
 .brand,nav,.tools,#timeline,.reading,.kicker,#journey,#quick{display:flex;align-items:center}
@@ -96,6 +96,9 @@ nav button,.tools>button,summary,.reading button,#expand{background:none;border-
 #drawer .cut>*{margin:0 0 11px}
 button:hover,summary:hover,#quick:hover{background:#385549}
 #timeline{position:fixed;right:var(--edge);top:106px;z-index:2;padding:8px 22px;gap:9px;font-weight:600;font-size:14px;pointer-events:none}
+#timeline:has(#tour-era:not([hidden])){padding:0 0 0 14px}
+body[data-section] #timeline,body:is([data-era=ruin],[data-era=building]):not([data-section]) .cut{display:none}
+#section:disabled{opacity:.5;cursor:default}
 #hand{transform-origin:12px 12px;transform:rotate(var(--turn,0turn))}
 #sheet{position:fixed;z-index:3;left:calc(var(--edge)*.6);bottom:calc(var(--safe) + 7px);width:min(542px,48vw);background:var(--sheet);border:1px solid #dacb9b20;box-shadow:0 5px 34px #030d0b2b;border-radius:21px;padding:11px 16px 9px;backdrop-filter:blur(13px)}
 .kicker{gap:14px}
@@ -204,6 +207,25 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
   #next,#tour[aria-pressed=true]{padding:0 8px}
   .reading{flex-wrap:wrap}.reading button{font-size:11px}#sheet{width:43vw}
 }
+@media(max-width:900px),(max-height:540px){
+  #timeline:has(#tour-era:not([hidden])){padding:0;border:0}
+  #timeline:has(#tour-era:not([hidden])) :is(svg,#year){display:none}
+  body[data-era=castle]:has(#tour-era:not([hidden])) .kicker small:after{content:" · " attr(data-period);text-transform:none;letter-spacing:.03em}
+}
+@media(max-width:725px) and (max-height:540px){
+  .ticks{display:none}
+}
+@media(max-width:480px) and (min-height:541px) and (max-height:680px){
+  :root{--safe:max(9px,env(safe-area-inset-bottom))}
+  header{top:max(8px,env(safe-area-inset-top))}
+  .brand{padding:4px 8px}.brand strong{font-size:16px}
+  nav{top:61px;padding:2px}
+  #timeline{top:calc(max(8px,env(safe-area-inset-top)) + 112px)}
+  #sheet{padding-top:4px;padding-bottom:calc(53px + var(--safe))}
+  #sheet:not(.expanded) #text{max-height:18dvh}
+  #text{font-size:14px}h1{font-size:24px;margin-bottom:5px}
+  .reading{padding-top:2px}
+}
 
 </style>
 <canvas aria-label="Interactive castle reconstruction"></canvas>
@@ -260,7 +282,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
     <button id="sources"><svg viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 0-5-2-10 0zM12 6v14"/></svg>Sources</button>
     <button id="listen" aria-pressed="false">Listen</button>
     <button id="photo-link">Site photo</button>
-    <button id="today">Back to today</button>
+    <button id="today">Introduction</button>
     <button id="more">History</button>
     <button id="section">Cut away</button>
   </div>

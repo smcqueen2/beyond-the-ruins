@@ -16,6 +16,7 @@ import { attendant } from '../../../../scripts/wards/attendant.js';
 import { walker } from './walker.js';
 import { present } from './present.js';
 import { restoration } from './restoration.js';
+import { tourEra } from '../../../../scripts/tour-era.js';
 
 const canvas = document.querySelector('#scene');
 const journey = window.journey;
@@ -32,7 +33,7 @@ const light = document.querySelector('#daylight');
 const reflectedLight = document.querySelector('#reflected-light');
 const lightNote = document.querySelector('#gateway-light-note');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const era = document.querySelector('#era');
+const tourChapter = document.querySelector('#tour');
 const opening = document.querySelector('#opening');
 const step = document.querySelector('#step');
 
@@ -236,9 +237,21 @@ async function start() {
 
   const camera = new T.PerspectiveCamera(47, 1, 0.08, 720);
   const restore = restoration(scene, layers, today, reducedMotion, () => {
-    showCourt(today.weathering.value < .59);
+    const t = 1 - today.weathering.value;
+    layers.strippedEast.visible = layers.exposedWest.visible = layers.footings.visible = t < .41;
+    updateComparisonGround(layers.footings.visible);
+    showCourt(t >= .41);
     renderer.shadowMap.needsUpdate = true;
     requestRender();
+  });
+  const comparison = tourEra(document.querySelector('#period'), (t, settled) => {
+    if (settled) return showEra(t === 1);
+    const first = document.body.dataset.era !== 'changing';
+    restore.compare(t);
+    if (first) {
+      showWalker(false);
+      updateGateLight();
+    }
   });
   const controls = new OrbitControls(camera, canvas);
   controls.minDistance = 0.75;
@@ -292,7 +305,6 @@ async function start() {
     layers.footings.visible = footings.checked;
     showCourt(completion.checked && !footings.checked);
     footingNote.hidden = !footings.checked || !opening.hidden;
-    era.textContent = completion.checked && !footings.checked ? 'See the ruins' : 'Rebuild castle';
     updateComparisonGround(footings.checked);
     updateWalker();
     updateGateLight();
@@ -300,7 +312,7 @@ async function start() {
     requestRender();
   }
   function manualLayers() {
-    leaveTour();
+    leaveTour(true);
     updateLayers();
   }
   completion.addEventListener('change', manualLayers);
@@ -308,7 +320,7 @@ async function start() {
 
   function updateGateLight() {
     const available = gateLight.triangles > 0;
-    const compatible = gateLight.available(light.value) && completion.checked && !footings.checked;
+    const compatible = !comparison.moving && gateLight.available(light.value) && completion.checked && !footings.checked;
     const active = available && compatible && reflectedLight.checked;
     reflectedLight.disabled = !available;
     gateLight.enable(active ? light.value : '');
@@ -366,7 +378,7 @@ async function start() {
       controls.enabled = !step.disabled;
     }
     camera.updateProjectionMatrix();
-    const aspect = camera.aspect * (stage.clientWidth<=760 && !document.getElementById('tour').hidden ? 1.64 : 1);
+    const aspect = camera.aspect * (stage.clientWidth<=760 && !tourChapter.hidden ? 1.64 : 1);
     if (aspect < 1 && wideViews.has(view)) {
       const fit = 1 + (1 - aspect) * wideViews.get(view);
       camera.position.sub(controls.target).multiplyScalar(fit).add(controls.target);
@@ -378,12 +390,10 @@ async function start() {
   }
 
   function chooseView(view, recordHash = true) {
-    if (!opening.hidden) {
-      opening.hidden = true;
-      showEra(true);
-    }
+    const guided = !opening.hidden || !tourChapter.hidden;
+    opening.hidden = true;
     tour.close();
-    if (view === 'walker') showEra(true);
+    if (guided || view === 'walker') showEra(true);
     if (view === 'foundations' && !footings.checked) {
       footings.checked = true;
       updateLayers();
@@ -396,6 +406,7 @@ async function start() {
     tour.close();
     stopFlight();
     showEra(false);
+    comparison.show(true);
     setView('entrance', false);
     caption.textContent = 'South gateway';
   }
@@ -403,17 +414,14 @@ async function start() {
   function openHashView() {
     const view = location.hash.slice(1);
     if (['', 'entrance', 'ruins', 'tour-ruins'].includes(view)) return entrance();
-    if (!opening.hidden) {
-      opening.hidden = true;
-      step.disabled = false;
-      showEra(true);
-    }
+    step.disabled = false;
     if (tour.route(view)) return;
     chooseView(Object.prototype.hasOwnProperty.call(views, view) ? view : 'overview', false);
   }
 
   function startWalk(done = () => setView('ward')) {
     stopFlight();
+    showEra(true);
     if (animation) {
       tour.close();
       setView('gateway');
@@ -455,24 +463,33 @@ async function start() {
   function showEra(rebuild) {
     completion.checked = rebuild;
     footings.checked = !rebuild;
+    if (!opening.hidden) step.textContent = rebuild ? 'Begin tour' : 'Step beyond the ruins';
     updateLayers();
   }
-  function leaveTour() {
-    const guided = !document.querySelector('#tour').hidden;
+  function leaveTour(keepLayers = false) {
+    const guided = !opening.hidden || !tourChapter.hidden;
+    opening.hidden = true;
     tour.close();
     if (animation) setView('gateway');
     if (guided) {
+      if (!keepLayers) showEra(true);
+      if (active === 'entrance') select('');
       frameCamera(camera,stage,active);
       requestRender();
       history.replaceState(null, '', '#' + (active || 'overview'));
     }
   }
+  panel();
   const tour = guide({
     stage,
-    changePanel: panel(),
+    comparison,
     walk: startWalk,
     show(view, hash) {
-      showEra(view !== 'foundations');
+      // The last chapter describes recorded remains from several periods.
+      // It starts on the surveyed layer, just as it did before comparison.
+      const ruins = !tourChapter.hidden && view === 'foundations';
+      showEra(!ruins);
+      if (!tourChapter.hidden) comparison.show(ruins);
       setView(view, false);
       history.replaceState(null, '', '#' + hash);
     },
@@ -484,7 +501,6 @@ async function start() {
     busy: () => !!animation || step.disabled || !!document.querySelector('dialog[open]'),
     mode(on) {
       if (on) {
-        opening.hidden = true;
         leaveTour();
         select('');
         frameCamera(camera,stage,'');
@@ -495,35 +511,26 @@ async function start() {
     },
   });
   step.onclick = () => {
+    const restored = !comparison.ruin;
     tour.close();
     if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'nearest' });
-    controls.enabled = false;
-    step.disabled = true;
-    restore.rebuild(() => {
+    function enter() {
       opening.hidden = true;
       step.disabled = false;
       tour.route('tour-overview');
       document.querySelector('#next').focus({ preventScroll: true });
-    });
+    }
+    if (restored) return enter();
+    controls.enabled = false;
+    step.disabled = true;
+    showEra(false);
+    restore.rebuild(enter);
   };
   document.querySelector('#replay').onclick = () => {
     history.replaceState(null, '', '#entrance');
     entrance();
     step.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  };
-  era.disabled = false;
-  era.onclick = () => {
-    // A comparison belongs to the current stop. Keep the camera still and
-    // remove the pin as its target may disappear with the selected layer.
-    if (animation) leaveTour();
-    const rebuild = !completion.checked || footings.checked;
-    showEra(rebuild);
-    if (!document.querySelector('#tour').hidden) {
-      tour.hidePin();
-      return;
-    }
-    history.replaceState(null, '', '#' + (rebuild ? (active === 'foundations' ? 'overview' : active || 'overview') : 'ruins'));
   };
   for (const button of buttons) {
     button.disabled = false;
@@ -537,13 +544,12 @@ async function start() {
     document.getElementById('stops').close();
     opening.hidden = true;
     tour.close();
-    showEra(true);
     frameCamera(camera,stage,'');
     startWalk();
   });
   window.addEventListener('hashchange', openHashView);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) leaveTour();
+    if (event.key === 'Escape' && opening.hidden && !document.querySelector('dialog[open]')) leaveTour();
   });
   controls.addEventListener('change', requestRender);
   controls.addEventListener('start', () => { active = ''; tour.hidePin(); });

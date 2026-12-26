@@ -49,7 +49,7 @@ const observations = {
   foundations: 'The curved outline, straight wall runs and open gaps come from the site plan. They preserve traces of several periods. The gravel helps to distinguish the spaces between the walls.',
 };
 
-export function guide({ show, walk, stage, changePanel }) {
+export function guide({ show, walk, stage, comparison }) {
   const get = id => document.getElementById(id);
   const panel = get('tour'), button = get('guide'), listen = get('listen'), marker = get('marker');
   const previous = get('previous'), next = get('next');
@@ -76,7 +76,7 @@ export function guide({ show, walk, stage, changePanel }) {
       'Stop '+String(i+1).padStart(2,'0')+' / '+String(stops.length).padStart(2,'0');
     bars.forEach((bar,j)=>bar.classList.toggle('current',i===j));
     reading(false);
-    changePanel();
+    comparison.hide();
   }
   for (const [i,[,title]] of stops.entries()) {
     const item=document.createElement('button');
@@ -184,6 +184,12 @@ export function guide({ show, walk, stage, changePanel }) {
     hidePin() { pin = null; marker.hidden = true; },
     project(camera) {
       if (!pin) return;
+      // A marker belongs to the original layer of its stop. Restore it if
+      // the visitor returns to that layer without orbiting the camera.
+      if (document.body.dataset.era !== (stops[index][0] === 'foundations' ? 'ruin' : 'castle')) {
+        marker.hidden = true;
+        return;
+      }
       projected.copy(pin).project(camera);
       const px = (projected.x + 1) * stage.clientWidth * .5;
       const py = (1 - projected.y) * stage.clientHeight * .5;

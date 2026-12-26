@@ -407,14 +407,13 @@ async function start(){
  // Show the appropriate feature markers again after closing the reading pane,
  // even when the camera is stationary and scene motion has been turned off.
  new ResizeObserver(request).observe($('.narrative'))
- const leaveFlight=flight({mode:flying=>{if(flying){portrait=false;tracking=null;setSpeed(1);era.reset()}tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>walk.active||!!session?.active||$('#explore').open})
+ const leaveFlight=flight({mode:flying=>{if(flying){portrait=false;tracking=null;setSpeed(1)}tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>walk.active||!!session?.active||$('#explore').open})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
- $('#studio').addEventListener('click',()=>{era.reset();resetTide();if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
+ $('#studio').addEventListener('click',()=>{tour.leaveEra();resetTide();if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
  function select(i){
   leaveFlight()
-  if(tour.framing?.key==='ruins')era.show()
-  else era.reset()
+  tour.enterEra()
   live.invalidate()
   current=(i+views.length)%views.length
   featured=current>=firstResident?views[current][4]:undefined
@@ -564,15 +563,13 @@ async function start(){
  }
  const updateLayers=()=>{
   comparison()
-  const inRuins=document.body.dataset.era!=='castle'
-  era.reset()
   if(!session.active)resize()
   const hidden=new Set(items.filter(input=>!input.checked).map(input=>input.dataset.part))
   if(range.value!=='built')hidden.add('rangeRoof')
   if(['base','none'].includes(range.value))hidden.add('rangeWalls')
   if(range.value==='none')hidden.add('rangeBase')
   for(const o of scene.children)if(o.userData.option)o.visible=!hidden.has(o.userData.option)
-  if(inRuins)era.show()
+  era.layersChanged()
   style()
   washStrength.value=$('#wash').checked?1:0
   const variant=hidden.has('rangeRoof')||hidden.has('lodging')||hidden.has('house')||hidden.has('yard')

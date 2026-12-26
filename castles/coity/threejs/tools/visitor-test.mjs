@@ -18,6 +18,17 @@ try {
   const get = id => page.locator("#"+id).textContent();
   const mode = () => page.locator("#gate-light-state").getAttribute("data-mode");
   const state = name => page.locator("body").getAttribute("data-"+name);
+  const comparison = page.locator("#tour-era");
+  const era = key => comparison.locator('[data-era="'+key+'"]');
+  async function compare(key) {
+    const title = await get("stop-title"), url = page.url();
+    await era(key).tap();
+    assert.equal(await era(key).getAttribute("aria-pressed"),"true");
+    assert.equal(await state("era"),key);
+    assert.equal(await mode(),key==="castle"?"baked":"live");
+    assert.equal(await get("stop-title"),title);
+    assert.equal(page.url(),url);
+  }
   const shot = name => page.screenshot({path:dir+name+".jpg",quality:85});
   await page.goto(process.argv[2] || root.href);
   await page.waitForSelector("#status[hidden],#loading[data-error]",{state:"attached"});
@@ -26,6 +37,7 @@ try {
   assert.equal(await page.locator("#coity").isVisible(),true);
   assert.equal(await state("era"),"ruin");
   assert.equal(await get("year"),"Present day");
+  assert.equal(await era("ruin").getAttribute("aria-pressed"),"true");
   assert.equal(await get("later"),"Step beyond the ruins");
   assert.match(await get("stop-intro"),/west gate.*arch survives.*1405.*Henry IV.*Gamage family/);
   assert.match(await page.locator("#monument-link").getAttribute("href"),/FullReport\?id=2853/);
@@ -38,6 +50,7 @@ try {
   await page.locator("#expand").tap();
   await page.locator("#hide").tap();
   assert.equal(await page.locator("#guide").isVisible(),false);
+  assert.equal(await comparison.isVisible(),false);
   await page.locator("#hide").tap();
   assert.equal(await page.locator("#guide").isVisible(),true);
   await page.evaluate(() => {
@@ -56,6 +69,9 @@ try {
   assert.equal(await page.locator("#bars [aria-current=true]").count(),1);
   await shot("west");
   assert.deepEqual(await page.evaluate(()=>lines.slice(0,3)),["At the west gate.","cancel","The west gate."]);
+  await compare("ruin");
+  await compare("castle");
+  assert.equal(await page.evaluate(()=>lines.length),3);
   await click("listen");
   await click("all");
   assert.equal(await page.locator("#stop-list button").count(),13);
@@ -65,12 +81,18 @@ try {
   await click("read");
   assert.match(await get("evidence"),/illustrative|imagined/);
   await page.keyboard.press("Escape");
+  await compare("ruin");
   await click("fly");
+  assert.equal(await comparison.isVisible(),false);
+  assert.equal(await state("era"),"castle");
   assert.equal(await page.locator("#fly").getAttribute("aria-pressed"),"true");
   await page.locator("[data-fly=w]").evaluate(b=>b.click());
   await page.keyboard.press("Escape");
   assert.equal(await get("stop-title"),"A delivery at the porch");
+  await compare("ruin");
   await click("explore");
+  assert.equal(await comparison.isVisible(),false);
+  assert.equal(await state("era"),"castle");
   await page.locator("#view").selectOption("walker");
   await page.waitForFunction(()=>document.body.dataset.walker==="full");
   await shot("walker");
@@ -104,9 +126,41 @@ try {
   assert.equal(await mode(),"live");
   assert.equal(new URL(page.url()).hash,"#entrance");
   await click("fly");
-  assert.equal(await state("era"),"ruin");
+  assert.equal(await comparison.isVisible(),false);
+  assert.equal(await state("era"),"castle");
   await page.keyboard.press("Escape");
   assert.equal(await state("era"),"ruin");
+  await era("castle").tap();
+  for (let i=1;i<=12;i++) {
+    const hash = new URL(page.url()).hash;
+    assert.ok(hash.startsWith("#tour-"));
+    await compare("ruin");
+    await compare("castle");
+    if (i<12) {
+      await compare("ruin");
+      await click("later");
+      assert.notEqual(new URL(page.url()).hash,hash);
+      assert.equal(await state("era"),"castle");
+    }
+  }
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.evaluate(() => {
+    const ruin = document.querySelector('#tour-era [data-era="ruin"]');
+    const castle = document.querySelector('#tour-era [data-era="castle"]');
+    ruin.click();
+    if (document.body.dataset.era !== "comparing") throw Error("Missing 3D transition");
+    requestAnimationFrame(() => castle.click());
+  });
+  await page.waitForFunction(()=>document.body.dataset.era==="castle");
+  assert.equal(await mode(),"baked");
+  await page.evaluate(() => {
+    document.querySelector('#tour-era [data-era="ruin"]').click();
+    document.querySelector("#earlier").click();
+  });
+  await page.waitForTimeout(1700);
+  assert.equal(new URL(page.url()).hash,"#tour-gate-reverse");
+  assert.equal(await state("era"),"castle");
+  assert.equal(await era("castle").getAttribute("aria-pressed"),"true");
   assert.deepEqual(errors,[]);
 
   // If 3D is unavailable, keep the review controls hidden and let the

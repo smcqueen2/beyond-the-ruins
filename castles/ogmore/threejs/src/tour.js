@@ -3,6 +3,7 @@ import {opening,stops} from './stories.js'
 import {listing,monument,linkTitle} from './citations.js'
 import {listening} from './listening.js'
 import {chapters} from './reading.js'
+import {tourEra} from '../../../../scripts/tour-era.js'
 import plan from './Layout.json'
 
 const $=id=>document.getElementById(id)
@@ -42,6 +43,7 @@ export function createTour(select,era,walk){
  const dialog=$('explore'),body=document.body
  const voice=listening(()=>{if(index<stops.length-1)next()})
  const mark=annotations(point=>show(false,point))
+ const comparison=tourEra($('timeline'),era.compare)
  let index=-1,guided=true
  const currentStop=()=>stops[index]??opening
  const chapter=$('chapter'),expand=$('expand')
@@ -64,6 +66,16 @@ export function createTour(select,era,walk){
  const nextLabel=()=>index===-1?'Step beyond the ruins':index===stops.length-1?'Finish tour':'Next stop'
  const initial=stops.findIndex(s=>location.hash==='#tour-'+s.key)
  const resume=()=>go(index)
+ function leaveEra(){
+  comparison.hide()
+  era.reset()
+ }
+ function enterEra(){
+  if(!guided){leaveEra();return}
+  if(index===-1)era.show()
+  else era.reset()
+  comparison.show(index===-1,index===-1?next:undefined)
+ }
  function go(i,link=true){
   if(dialog.open)dialog.close()
   $('layers').open=false
@@ -100,6 +112,7 @@ export function createTour(select,era,walk){
   mode(false)
  }
  function mode(flying){
+  if(flying)leaveEra()
   $('fly').title=flying?(guided?'Return to the tour (F)':'Return to orbit (F)'):'Fly from here (F)'
   if(flying||!guided)voice.stop()
   body.dataset.mode=flying?'flight':guided?'tour':'view'
@@ -170,6 +183,7 @@ export function createTour(select,era,walk){
   if(walk.active)return
   if(dialog.open)dialog.close()
   $('layers').open=false
+  leaveEra()
   voice.depart(!matchMedia('(prefers-reduced-motion: reduce)').matches)
   walk.play(currentStop(),stops[to],()=>go(to))
  }
@@ -179,6 +193,7 @@ export function createTour(select,era,walk){
   dialog.close()
   $('layers').open=false
   voice.depart(false)
+  comparison.hide()
   era.rebuild(()=>go(0))
  }
  const previous=()=>{if(index>0)travel(index-1);else if(index===0)go(-1)}
@@ -200,6 +215,6 @@ export function createTour(select,era,walk){
   project(camera){mark(body.dataset.mode==='tour'&&!walk.active?currentStop().key:'',camera)},
   // These lens adjustments belong only to the tour, including flight from a stop.
   get framing(){return guided?currentStop():null},
-  custom,mode,resume(){if(guided)resume()}
+  custom,mode,enterEra,leaveEra,resume(){if(guided)resume()}
  }
 }
