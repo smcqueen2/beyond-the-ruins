@@ -268,8 +268,9 @@ export function household(scene,posts=ramparts){
  function drill(detail,t){
   const pupil=exercise(t,root,hinge)
   const point=pupil.sides[1].tip.clone().applyMatrix4(root.matrix)
+  const target=pupil.sides[0].boss.clone().applyMatrix4(root.matrix)
   fencer(detail,t,practice,pupil)
-  fencer(detail,t,partner,receive(t,root,hinge,point))
+  fencer(detail,t,partner,receive(t,root,hinge,point,target))
  }
  function fencer(detail,t,role,{lift,lean,turn,twist,roll,sides,nod}){
   const rig=detail&&detail(role.id,root)

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {cue} from './gestures.js'
 import frames from './drill.json'
 import {surfaceHeight} from './land.js'
 
@@ -38,7 +39,9 @@ export function exercise(time,root,hinge){
  const roll=-Math.asin(spine.x)*.49+key(5)*.37
  // Direct the sight slit towards the end of the cut. Limit neck rotation
  // relative to the moving chest and let the eyes lead the recovery.
- const turn=twist+T.MathUtils.clamp(-yaw-twist-.19,-1.13,1.13)
+ const defend=cue(t,6.65,7.29,7.78,8.44)
+ const kick=cue(t,7.51,7.613,7.633,7.82)
+ const turn=twist+T.MathUtils.clamp(-yaw-twist-.19+.18*defend,-1.13,1.13)
  const nod=.03+.23*smoothstep(t,4.43,5.27)*(1-smoothstep(t,5.42,5.9))-.1*smoothstep(t,1,1.5)*(1-smoothstep(t,1.94,2.42))
  const x=7.55+key(0),n=3.65-key(2)
  root.position.set(x,surfaceHeight(x,n),-n)
@@ -96,6 +99,10 @@ export function exercise(time,root,hinge){
  const [off,weapon]=sides
  const guard=V(-.34,1.408+lift,.431+lean*.35)
  off.hand.lerp(guard,.72)
+ // Present the centre of the boss to the returning sword. The wrist
+ // gives on impact, then comes back to guard before the seam.
+ const block=local(V(-.418-key(0),1.389+.032*kick,.23-key(2)-.072*kick))
+ off.hand.lerp(block,defend)
  const blade=new T.Line3(weapon.hand,weapon.tip)
  const nearest=V(),delta=V()
  for(let i=0;i<4;i++){
@@ -109,6 +116,7 @@ export function exercise(time,root,hinge){
  off.upper.subVectors(off.elbow,off.shoulder).normalize()
  off.forearm.subVectors(off.hand,off.elbow).normalize()
  off.normal=V(-.55,.13,1).lerp(off.forearm,.41).normalize()
+ off.normal.lerp(local(V(0,0,1)),defend).normalize()
  off.boss=off.hand.clone().addScaledVector(off.normal,.082)
  return {lift,lean,turn,twist,roll,sides,nod}
 }

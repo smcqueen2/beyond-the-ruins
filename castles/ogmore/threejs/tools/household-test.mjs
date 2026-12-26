@@ -353,6 +353,7 @@ assert.ok(prevTip.distanceTo(firstTip)<1e-5&&lowest<-.16&&reach>1&&peakSpeed<16)
 
 let touching=false,strikes=0,worst=0,d=10,blade,old,velocity=0
 const plants=new Map()
+let boss,lastTip,closest=Infinity,responseSpeed=0,movingFeet=0
 for(let i=0;i<=1020;i++){
  guardPose(i/120,0,(id,root)=>!['partner','drill'].includes(id)?null:{
   drape(){},body(){},
@@ -360,16 +361,31 @@ for(let i=0;i<=1020;i++){
    const world=p=>p.clone().applyMatrix4(root.matrix)
    if(id==='drill'){
     if(s>0)blade=world(action.tip)
+    else boss=world(action.boss)
     return
    }
    const boot=world(ankle)
-   if(plants.has(s))assert.ok(plants.get(s).distanceTo(boot)<1e-6)
-   plants.set(s,boot)
+   const air=boot.y-surfaceHeight(boot.x,-boot.z)-.083
+   assert.ok(air>-.00001)
+   if(air<1e-7){
+    if(plants.has(s))assert.ok(plants.get(s).distanceTo(boot)<1e-6)
+    plants.set(s,boot)
+   }else{
+    assert.equal(s,1)
+    plants.delete(s)
+    movingFeet++
+   }
    for(const [a,b,length] of [[hip,knee,.4],[ankle,knee,.375],[shoulder,elbow,Math.hypot(.071,.295,.025)],
     [elbow,action.wrist,s<0?Math.hypot(.018,.316,.098):Math.hypot(.06,.098,.233)]]){
     worst=Math.max(worst,Math.abs(a.distanceTo(b)-length))
    }
-   if(s>0)return
+   if(s>0){
+    const p=world(action.tip)
+    closest=Math.min(closest,p.distanceTo(boss))
+    if(lastTip)responseSpeed=Math.max(responseSpeed,lastTip.distanceTo(p)*120)
+    lastTip=p
+    return
+   }
    const centre=world(action.boss),hit=blade.clone().sub(centre)
    if(old)velocity=Math.max(velocity,old.distanceTo(centre)*120)
    old=centre
@@ -385,6 +401,8 @@ for(let i=0;i<=1020;i++){
   }
  })
 }
+assert.ok(movingFeet>100&&responseSpeed<6)
+assert.ok(closest>=.051&&closest<.053)
 assert.equal(strikes,4)
 assert.ok(worst<1e-6&&d>=.00199&&velocity<2.5)
 console.log('Four shield contacts, planted stance and reach passed')
