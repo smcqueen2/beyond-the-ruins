@@ -17,6 +17,7 @@ for(const [name,curve] of Object.entries(motion.gait)){
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
+ export {practicePath,cycle} from './src/drill.js'
  export {contacts} from './src/contact.js'
  export {household} from './src/household.js'
  export {signal,armPose} from './src/gestures.js'
@@ -295,6 +296,7 @@ console.log('Wall patrols and partial swaps passed',Object.fromEntries(distances
 // Include the authored recovery between the last and first captured keys.
 const drillStance=new Map()
 let shieldCentre,prevShield,minGap=Infinity,shieldSpeed=0
+let groundGap=Infinity,clothRange=0
 let firstTip,prevTip,peakSpeed=0,lowest=Infinity,reach=0
 for(let i=0;i<=510;i++){
  guardPose(i/60,0,(id,root)=>id!=='drill'?null:{
@@ -319,6 +321,7 @@ for(let i=0;i<=510;i++){
     return
    }
    const tip=world(action.tip)
+   groundGap=Math.min(groundGap,tip.y-surfaceHeight(tip.x,-tip.z))
    const edge=new T.Line3(world(hand),tip)
    const closest=edge.closestPointToPoint(shieldCentre,true,new T.Vector3())
    minGap=Math.min(minGap,shieldCentre.distanceTo(closest))
@@ -335,7 +338,16 @@ for(const make of [mod.exports.greatHelm,mod.exports.trainingSword,mod.exports.k
  for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite))
  assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
 }
-console.log({peakSpeed,lowest,reach,minGap,shieldSpeed})
+for(let i=0;i<510;i++){
+ const {practicePath,cycle}=mod.exports
+ const t=i/60
+ const a=drape(t,d=>practicePath(t-d),0)
+ const b=drape(t+cycle,d=>practicePath(t+cycle-d),0)
+ assert.ok(Math.abs(a.hang-b.hang)<1e-9)
+ clothRange=Math.max(clothRange,Math.abs(a.hang))
+}
+console.log({peakSpeed,lowest,reach,minGap,shieldSpeed,groundGap,clothRange})
+assert.ok(groundGap>.13&&clothRange>.08)
 assert.ok(minGap>.222&&shieldSpeed<6)
 assert.ok(prevTip.distanceTo(firstTip)<1e-5&&lowest<-.16&&reach>1&&peakSpeed<16)
 

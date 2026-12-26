@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {exercise,practice} from './drill.js'
+import {exercise,practice,practicePath} from './drill.js'
 import {glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
@@ -265,11 +265,11 @@ export function household(scene,posts=ramparts){
   if(!rig)figure(coat,hood,lift,lean,turn)
  }
  function drill(detail,t){
-  const {lift,lean,turn,twist,roll,sides}=exercise(t,root,hinge)
+  const {lift,lean,turn,twist,roll,sides,nod}=exercise(t,root,hinge)
   const rig=detail&&detail('drill',root)
   if(rig){
-   rig.drape(t,()=>({angle:root.rotation.y,spin:twist,stride:lean}))
-   rig.body(lift,lean,turn,0,0,t,twist,.04,0,0,0,0,roll)
+   rig.drape(t,d=>practicePath(t-d))
+   rig.body(lift,lean,turn,0,0,t,twist,nod,0,0,0,0,roll)
   }else figure(practice.coat,0x646667,lift,lean,turn)
   for(const side of sides){
    const {s,hip,knee,ankle,shoulder,elbow,hand,pivot,tip}=side

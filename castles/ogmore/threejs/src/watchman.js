@@ -173,7 +173,14 @@ function fitGuard(root,route){
    belt.rotation.set(0,yawHip*.6,bank*.56)
    belt.position.set(.99*Math.sin(bank*.56)+sway,lift,0)
    hem.position.x=sway*.5+cloth.drag
-   hem.rotation.y=-.5*twist+.44*cloth.hang
+   hem.rotation.y=-.5*twist+(training?-.72:.44)*cloth.hang
+   // The two folds release separately after the knees pass. Centre
+   // the small lift at the hip so it never displaces the waistband.
+   if(training){
+    const rise=Math.min(.053,.14*Math.abs(cloth.hang)+.014*Math.abs(cloth.left-cloth.right))
+    hem.scale.y=1-rise
+    hem.position.y+=.92*rise
+   }
    hem.scale.z=1
    mantle.position.y=1.04+lift
    mantle.position.x=sway

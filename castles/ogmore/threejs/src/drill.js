@@ -9,6 +9,22 @@ const {lerp,smoothstep}=T.MathUtils
 const duration=(frames.length-1)/20
 export const cycle=duration+1.2
 
+// Reconstruct the waist trajectory independently of the render clock.
+// The finite difference spans two keys so the spring doesn't see a
+// velocity discontinuity at every sample, including the reset step.
+function waist(time){
+ const p=((time%cycle)+cycle)%cycle
+ const k=p*20,i=Math.min(frames.length-2,Math.floor(k))
+ const a=p<duration?frames[i]:frames.at(-1),b=p<duration?frames[i+1]:frames[0]
+ const u=p<duration?k-i:smoothstep(p,duration,cycle)
+ return {yaw:.001*lerp(a[3],b[3],u),lift:.001*lerp(a[1],b[1],u)}
+}
+
+export function practicePath(t){
+ const a=waist(t-.05),b=waist(t+.05)
+ return {angle:(a.yaw+b.yaw)*.5,spin:10*(b.yaw-a.yaw),stride:8*(b.lift-a.lift)}
+}
+
 // Play through the take, then step back to the start, one foot at a time.
 export function exercise(time,root,hinge){
  const t=time%cycle,step=t*20
@@ -20,7 +36,10 @@ export function exercise(time,root,hinge){
  const spine=local(V(-key(7),1,key(6)).normalize())
  const lean=Math.atan2(spine.z,spine.y)*.54
  const roll=-Math.asin(spine.x)*.49+key(5)*.37
- const turn=T.MathUtils.clamp(-yaw*.68,-1,1)
+ // Direct the sight slit towards the end of the cut. Limit neck rotation
+ // relative to the moving chest and let the eyes lead the recovery.
+ const turn=twist+T.MathUtils.clamp(-yaw-twist-.19,-1.13,1.13)
+ const nod=.03+.23*smoothstep(t,4.43,5.27)*(1-smoothstep(t,5.42,5.9))-.1*smoothstep(t,1,1.5)*(1-smoothstep(t,1.94,2.42))
  const x=7.55+key(0),n=3.65-key(2)
  root.position.set(x,surfaceHeight(x,n),-n)
  root.rotation.y=yaw
@@ -60,8 +79,14 @@ export function exercise(time,root,hinge){
   const extend=smoothstep(upper.dot(forearm),-.35,.94)
   const blade=forearm.clone().multiplyScalar(.53+.47*extend)
   blade.y+=1.15-.94*extend
-  blade.y=Math.max(-.33,blade.y)
   blade.normalize()
+  // Bound the actual angle after normalization. Limiting the unscaled
+  // vector still allowed a deeply flexed wrist to skim the dirt.
+  if(blade.y<-.46){
+   blade.y=0
+   blade.setLength(Math.sqrt(1-.46**2))
+   blade.y=-.46
+  }
   side.rotation=new T.Quaternion().setFromUnitVectors(up,blade)
   side.hand=V(.011,.018,.055).applyQuaternion(side.rotation).add(side.wrist)
   side.tip=side.hand.clone().addScaledVector(blade,.855)
@@ -85,5 +110,5 @@ export function exercise(time,root,hinge){
  off.forearm.subVectors(off.hand,off.elbow).normalize()
  off.normal=V(-.55,.13,1).lerp(off.forearm,.41).normalize()
  off.boss=off.hand.clone().addScaledVector(off.normal,.082)
- return {lift,lean,turn,twist,roll,sides}
+ return {lift,lean,turn,twist,roll,sides,nod}
 }
