@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="../../../assets/gate.png" type="image/png">
-<title>Coity Castle around 1500 | Beyond the Ruins</title>
+<title>Coity Castle today and around 1500 | Beyond the Ruins</title>
   <style>
     :root {
       color-scheme: dark;
@@ -99,8 +99,12 @@
     #stop-list button:hover{background:#ffffff16}
     #stop-list button[aria-current=true]{color:var(--gold);background:#ffffff24}
     :is(.flying,.guided) .status{position:fixed;z-index:5}
-    body[data-era=fabric] #settings,body[data-era=building] #settings{display:none}
-    body[data-era=building] #fly{display:none}
+    body:not([data-era=castle]) #settings,[data-era=building] :is(#guide,fieldset){display:none}
+    #timeline{display:flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums}
+    :is(.guided,.flying) #timeline{background:var(--glass);border:1px solid #ffffff3b;border-radius:25px;padding:7px 13px;color:var(--gold);font-weight:600}
+    #timeline svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+    #hand{transform-origin:12px 12px;transform:rotate(var(--turn,0turn))}
+    body[data-era=building] #timeline{font-size:20px}
     @media(max-width:760px){
       :is(.guided,.flying) header{padding-top:16px}
       :is(.guided,.flying) fieldset{top:85px;right:auto;left:var(--inset);max-width:calc(100vw - 2 * var(--inset));gap:9px;padding:3px 8px}
@@ -121,6 +125,21 @@
       :is(.guided,.flying) fieldset{top:12px;right:var(--inset);left:auto}
       #guide,#pad{flex-direction:row;flex-wrap:wrap;align-items:end;padding-bottom:10px}
       #guide h2{font-size:24px}
+      :is(.guided,.flying) #timeline{top:65px;padding:3px 9px}
+      [data-era=ruin] #stop-intro{display:block;max-width:min(54vw,40em);font-size:13px;line-height:1.3}
+      [data-era=ruin] #count{display:none}
+      [data-era=ruin] #guide{padding-top:45px}
+      [data-era=ruin] #guide nav{flex-direction:column-reverse}
+    }
+    @media(max-width:480px){
+      :is(.guided,.flying) #timeline{right:var(--inset);top:42px;padding:6px 9px;letter-spacing:.06em;font-size:11px}
+      [data-era=ruin] #stop-intro{font-size:14px}
+      #guide #later{padding-inline:10px}
+    }
+    @media(max-width:480px) and (max-height:530px) {
+      :is(.guided,.flying) fieldset{top:82px}
+      [data-era=ruin] #stop-intro{max-width:none}
+      [data-era=ruin] #guide nav{flex-direction:row}
     }
 </style>
 </head>
@@ -131,7 +150,10 @@
         <a class="back" href="../../../index.html#explore">← All ruins</a> · <a class="back" href="../../../ruin.html?castle=coity">Coity Castle history</a>
         <h1>Coity Castle</h1>
       </div>
-      <p class="period">Around 1500</p>
+      <p class="period" id="timeline">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
+        <span id="year">Present day</span>
+      </p>
     </header>
     <section class="viewer" aria-label="Interactive castle reconstruction">
       <div class="stage">

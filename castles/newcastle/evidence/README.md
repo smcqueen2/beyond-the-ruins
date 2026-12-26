@@ -4,6 +4,14 @@ Newcastle Castle (Y Castell Newydd) occupies a bluff on the west side of the Ogm
 
 [Ward schematic](ward-plan.svg) · [South gateway schematic](south-gateway.svg)
 
+## The south gate today
+
+The opening view looks north through the surviving south portal, from eye level on the approach. [Cadw’s schedule][gm063] places the castle above the Ogmore crossing, describes the carved doorway and distinguishes the late domestic conversion of the south tower from the ground floor left at the west tower. [The listing][listing] locates St Illtyd’s Church just south of the castle. [Cadw’s visitor information](https://cadw.gov.wales/visit/places-to-visit/newcastle-castle) counts eight steps into the castle, which the schedule identifies as modern.
+
+The [wide south front](https://commons.wikimedia.org/wiki/File:Bridgend_Castle_-_geograph.org.uk_-_7820552.jpg) and [gateway close-up](https://commons.wikimedia.org/wiki/File:Romanesque_gateway_to_Bridgend_Castle_-_geograph.org.uk_-_7823273.jpg) informed the dip over the arch, the higher broken crest to its right, the open ironwork and the grassy approach. Compare the [south tower window and exposed base](https://commons.wikimedia.org/wiki/File:Newcastle_Castle_Bridgend.jpg) with the [gateway reference sheet](south-gateway-reference.md). These are visual references. No photograph is embedded.
+
+[Present-day geometry](../threejs/src/present.js) shares the plan, portal and hill with the medieval interpretation. Wall heights, side returns, the empty window opening, ironwork, tread dimensions and ground finish are estimates. The model leaves out the surrounding town, church and smaller repairs and fittings. The surroundings are described in the introduction. The [4.2-second transition](../threejs/src/restoration.js) exchanges the later fabric for the interpreted medieval walls at one camera position. It illustrates the difference between the two views without dating individual courses.
+
 [South gateway reference sheet](south-gateway-reference.md) rechecks the survey scale and lists the exterior, ward and tower references for the photorealism sample.
 
 ## Guided tour

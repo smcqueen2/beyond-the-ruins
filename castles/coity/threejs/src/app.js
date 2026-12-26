@@ -10,6 +10,7 @@ import { gateStoneFinish } from "./facing.js";
 import { contactPass, sandstone, settleCorners } from "./finish.js";
 import { flight } from "../../../ogmore/threejs/src/flight.js";
 import { guide } from "./tour.js";
+import { restoration } from "./restoration.js";
 import { ward } from "./ward.js";
 import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
@@ -17,7 +18,7 @@ import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-
 // From the west, the long axis of both wards fits without retreating into fog.
 const narrowTour = {
   overview: {eye:[-94, 17, 101], target:[-2, -1, 4], fov:69},
-  west: {eye:[-58, 8.4, 3.5], target:[-37, 7.4, 5.4], fov:59},
+  west: {eye:[-58, 7.8, 1.72], target:[-37, 7.4, 4.85], fov:64},
   barn: {eye:[-34, 15, 10.5], target:[-17, -4, 4.3], fov:72},
   middle: {eye:[-3, 6.7, 3.2], target:[20, -1.5, 5.7], fov:65},
   keep: {eye:[8, 34, 17], target:[29.5, 7, 7], fov:68},
@@ -45,6 +46,8 @@ const views = {
   south: { eye: [12.5, -42.2, 10.6], target: [6.5, -15.8, 6.6], note: "The south gate passage is off centre in the former tower. The illustrated upper chamber and roof follow a published reconstruction." },
   chapel: { eye: [73.0, -31.0, 14.3], target: [56.1, -20.9, 8.30], note: "Two gable lines survive at the chapel’s east end. Compare the earlier and later lines with the chapel roof selector." },
 };
+// Share one eye and lens across the two eras. Keep the review camera intact.
+const westEntrance = {eye:[-54,7.75,1.72], target:[-37,7.4,5.75], fov:55, ground:true};
 
 const canvas = document.querySelector("canvas");
 const status = document.querySelector("#status");
@@ -154,6 +157,7 @@ async function start() {
   }
   const layers = castle(palette, gateCoordinates.attach);
   if (finish) settleCorners(layers, palette.gate.rubble);
+  const rebuild = restoration(scene,layers,palette);
   const store = new THREE.Group();
   store.name = "C12 · Interpreted supplies beside the barn";
   store.userData = { inferred: true, activity: true };
@@ -279,7 +283,7 @@ async function start() {
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     const guided = document.body.classList.contains("guided");
     const narrow = guided && camera.aspect < .85;
-    const view = narrow ? {...views[id], ...narrowTour[id]} : views[id];
+    const view = narrow ? {...views[id], ...narrowTour[id]} : guided && id === "west" ? westEntrance : views[id];
     camera.fov = view.fov ?? (guided && !view.relative && view.vault === undefined ? 54 : 45);
     camera.updateProjectionMatrix();
     picker.value = id;
@@ -402,9 +406,6 @@ async function start() {
     for (const [mesh, original] of originalMaterials) {
       mesh.material = highlight.checked ? highlightedMaterials.get(original) : original;
     }
-    // The high corbels on the surviving keep face are batched with the
-    // lower dressings. Return them with the upper wall so none float.
-    keepDressings.visible = complete;
     chapelRoof.disabled = !roofs.checked;
     confidenceKey.hidden = !highlight.checked;
     updateGateLighting();
@@ -412,7 +413,6 @@ async function start() {
     render();
   }
   const daylightPreset = "daylight";
-  const keepDressings = layers.get("C02").children.find(mesh => mesh.material === palette.dressed);
   const lightPresets = {
     [daylightPreset]: daylight,
     raking: { position: [-20,34,-118], sun: 2.58, ambient: 1.58, colour: 0xffe3bf, sky: .82 },
@@ -445,68 +445,67 @@ async function start() {
     updateVaultLighting();
     render();
   });
-  // Clip only the inferred layers. Shared materials also occur on the
-  // retained walls, so give the reveal its own temporary colour/depth pass.
-  const cut = new THREE.Plane(new THREE.Vector3(0,-1,0),0);
-  const temporary = new Map();
-  function restore(fabric, done) {
-    cancelAnimationFrame(rebuilding);
-    rebuilding = 0;
-    for (const [mesh, original] of temporary) {
-      mesh.material.dispose();
-      mesh.material = original;
-    }
-    temporary.clear();
-    renderer.localClippingEnabled = false;
-    const animate = done && wind.checked && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const changed = complete === fabric || document.body.dataset.era === "building";
-    complete = !fabric;
-    document.body.dataset.era = fabric ? "fabric" : animate ? "building" : "castle";
-    document.querySelector(".period").textContent = fabric ? "Evidence study" : "Around 1500";
-    if (animate) rebuilding = -1;
-    if (changed || animate) {
-      const wasReady = ready;
-      ready = false;
-      updateEvidence();
-      ready = wasReady;
-    }
-    if (!animate) { done?.(); return; }
-    renderer.localClippingEnabled = true;
-    for (const layer of layers.values()) {
-      if (!layer.visible) continue;
-      for (const mesh of layer.children) {
-        if (!layer.userData.inferred && mesh !== keepDressings) continue;
-        const original = mesh.material;
-        temporary.set(mesh,original);
-        const m = mesh.material = original.clone();
-        m.onBeforeCompile = original.onBeforeCompile;
-        m.customProgramCacheKey = () => original.customProgramCacheKey()+"|reveal";
-        m.clippingPlanes = [cut];
-        m.clipShadows = true;
+
+  const timeline = document.querySelector("#timeline"), year = document.querySelector("#year");
+  const present = new Date().getFullYear(), target = 1500;
+  function paint(value, era) {
+    rebuild.progress.value = value;
+    document.body.dataset.era = era;
+    timeline.style.setProperty("--turn", -4*value+"turn");
+    year.textContent = era === "ruin" ? "Present day" : era === "castle" ? "c. "+target :
+      String(Math.round(present+(target-present)*value));
+    renderer.shadowMap.needsUpdate = true;
+  }
+  function restore(ruin, done) {
+    const animate = done && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (animate) {
+      if (rebuilding) return;
+      rebuild.start();
+      controls.enabled = false;
+      let start;
+      function step(now) {
+        start ??= now;
+        const t = THREE.MathUtils.smoothstep((now-start)/4200,0,1);
+        if (t >= 1) {
+          done(); // The first stop restores the normal materials and lighting.
+          return;
+        }
+        paint(t,"building");
+        render();
+        rebuilding = requestAnimationFrame(step);
       }
-    }
-    let start;
-    function step(now) {
-      start ??= now;
-      const t = THREE.MathUtils.smoothstep((now-start)/3600,0,1);
-      if (t >= 1 || !wind.checked) {
-        restore(false);
-        done();
-        return;
-      }
-      cut.constant = 1+18*t;
-      renderer.shadowMap.needsUpdate = true;
-      render();
+      paint(0,"building");
       rebuilding = requestAnimationFrame(step);
+      return;
     }
-    rebuilding = requestAnimationFrame(step);
+    if (!ruin && complete && document.body.dataset.era === "castle") {
+      done?.();
+      return;
+    }
+    cancelAnimationFrame(rebuilding);
+    controls.enabled = true;
+    rebuilding = 0;
+    rebuild.reset();
+    complete = !ruin;
+    paint(ruin ? 0 : 1,ruin ? "ruin" : "castle");
+    // Restore the user's settings on the medieval side. While the view is
+    // changing, use the live sun for both the ruin and the rising masonry.
+    const wasReady = ready;
+    ready = false;
+    updateEvidence();
+    if (ruin) {
+      for (const [mesh,original] of originalMaterials) mesh.material = original;
+      rebuild.show(chapelRoof.value);
+    }
+    ready = wasReady;
+    done?.();
   }
   const leaveFlight = flight({
     camera, control:controls, canvas, height:surfaceHeight, floor:-10,
     resize:() => {}, request:render,
     busy:() => running || !!rebuilding || !!document.querySelector("dialog[open]"),
     mode:on => {
-      if (on) { guidebook.suspend(); render(); }
+      if (on) { guidebook.suspend(true); render(); }
       document.querySelector("#fly").textContent = on ? "Exit flight" : "Free flight";
     },
     resume:() => guidebook.resume()

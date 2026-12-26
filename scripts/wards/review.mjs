@@ -29,7 +29,8 @@ try{
   const terrain=process.argv.includes('--terrain')
   const mobile=process.argv.includes('--mobile'),full=process.argv.includes('--all')
   const viewport=mobile?{width:390,height:844}:{width:960,height:600}
-  const p=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'})
+  const motion=process.argv.includes('--motion')
+  const p=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion:motion?'no-preference':'reduce'})
   const offline=process.argv.includes('--offline')
   if(offline)await p.context().setOffline(true)
   p.on('pageerror',e=>{console.error(e);failures.push(e.message)})
@@ -39,15 +40,52 @@ try{
   for(const id of process.argv.slice(2).filter(s=>!s.startsWith('--'))){
     const guided=process.argv.includes('--guided')
     const url=offline?pathToFileURL(join(root,'_build/offline',id+'.html')).href:base+'castles/'+id+'/threejs/Explore.html'
-    await p.goto(url+(guided?'?tour=1':''),{waitUntil:'domcontentloaded'})
+    await p.goto(url+(guided?'?tour=1':terrain?'':'?explore=1'),{waitUntil:'domcontentloaded'})
     await p.waitForFunction(()=>document.body.dataset.ready||document.querySelector('#loading p')?.textContent.includes('could not'),null,{timeout:75000})
     assert.equal(await p.getAttribute('body','data-ready'),'yes',id)
     assert.equal(await p.getAttribute('body','data-context'),'lidar',id)
-    if(guided){
-      await p.waitForSelector('#photo[open]')
-      await p.waitForFunction(()=>document.querySelector('#photo img')?.naturalWidth>0)
+    if(guided||terrain){
+      assert.equal(await p.getAttribute('body','data-era'),'ruin',id)
+      assert.equal(await p.textContent('#year'),'Present day')
+      assert.equal(await p.textContent('#step span'),'Step beyond the ruins')
+      assert.ok((await p.textContent('#arrival p')).length>90)
+      assert.equal(await p.locator('dialog[open]').count(),0)
+      assert.ok(await p.locator('#step').evaluate(el=>{
+        const r=el.getBoundingClientRect()
+        return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+10,r.y+r.height/2))
+      }),id+' entrance button')
       await p.screenshot({path:join(out,id+'-start'+(mobile?'-mobile':'')+'.jpg')})
-      await p.locator('#photo button').first().click()
+      if(motion){
+        await p.evaluate(()=>{
+          window.clockSamples=[]
+          const record=()=>window.clockSamples.push([document.body.dataset.era,document.querySelector('#year').textContent,performance.now()])
+          new MutationObserver(record).observe(document.querySelector('#year'),{childList:true})
+        })
+      }
+      await p.click('#step')
+      await p.waitForSelector('body[data-era="castle"][data-view="restored"]',{state:'attached'})
+      assert.match(await p.textContent('#year'),/^c\. \d{4}$/)
+      if(motion){
+        const samples=await p.evaluate(()=>window.clockSamples)
+        const during=samples.filter(([era])=>era==='building')
+        assert.ok(during.length>=2&&during.every(([,y],i)=>!i||+y<=+during[i-1][1]),id+' reversing clock')
+        assert.ok(samples.at(-1)[2]-during[0][2]>=4100,id+' duration')
+        assert.equal(await p.locator('#timeline').evaluate(el=>el.style.getPropertyValue('--turn')),'-4turn')
+        console.log(id,during.length,'rebuild frames',Math.round(samples.at(-1)[2]-during[0][2]),'ms')
+      }
+      await p.screenshot({path:join(out,id+'-restored'+(mobile?'-mobile':'')+'.jpg')})
+      if(terrain){
+        assert.equal(await p.getAttribute('body','data-bake'),'cycles',id+' baked')
+        console.log(id,'entrance and restoration')
+        continue
+      }
+      await p.click('#today')
+      assert.equal(await p.getAttribute('body','data-era'),'ruin')
+      await p.click('#photo-link')
+      await p.waitForFunction(()=>document.querySelector('#photo img')?.naturalWidth>0)
+      await p.click('#photo button')
+      await p.click('#step')
+      await p.click('#step')
       assert.equal(await p.getAttribute('#tour','aria-pressed'),'true')
       await p.click('#tour')
       await p.click('summary')
@@ -105,12 +143,6 @@ try{
         .toFile(join(out,id+'-daylight.webp'))
       await p.selectOption('#stops',{index:0})
     }
-    if(terrain){
-      await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true)))))
-      await p.screenshot({path:join(out,id+(mobile?'-phone':offline?'-offline':'-terrain')+'.jpg'),quality:91,type:'jpeg'})
-      console.log(id,'terrain')
-      continue
-    }
     const shots=[]
     for(const [i,key] of stops.entries()){
       if(!full&&i>0&&!['practice-yard','provisions','watch'].includes(key))continue
@@ -158,6 +190,10 @@ try{
     assert.equal(await p.getAttribute('#tour','aria-pressed'),'true')
     await p.click('#tour')
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await p.click('summary')
+    await p.click('#replay')
+    assert.equal(await p.getAttribute('body','data-era'),'ruin')
+    assert.ok(await p.isVisible('#step'))
     console.log('Verified',id,stops.length,'stops',viewport)
   }
 }finally{await browser.close();server.close()}

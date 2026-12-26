@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#26382d">
   <link rel="icon" href="../../../assets/gate.png" type="image/png">
-<title>Newcastle Castle c. 1190 | Beyond the Ruins</title>
+  <title>Newcastle Castle | Beyond the Ruins</title>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #22352c; background: #f4f0e7; }
     * { box-sizing: border-box; }
@@ -81,6 +81,24 @@
     .instructions { max-width: calc(100% - 32px); }
     #motion { position: absolute; right: 10px; top: 15px; color: #fff8eb; background: #23342de8; min-height: 38px; padding: 8px; border-radius: 3px; font-size: .8rem; }
     .view-list button:focus-visible, aside button:focus-visible { outline-color: #fff0cc; }
+    #timeline { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 8px; border: 1px solid #f7d9a36e; border-radius: 25px; padding: 8px 14px; background: #14271ff0; color: #f7d9a3; font: 600 .92rem system-ui; font-variant-numeric: tabular-nums; pointer-events: none; }
+    #timeline svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+    #hand { transform-origin: 12px 12px; transform: rotate(var(--turn, 0turn)); }
+    #opening:not([hidden]) ~ *, body:has(#opening:not([hidden])) .period, body:has(#opening[hidden]) #timeline { display: none; }
+    #opening { margin-block: auto; grid-column: 1 / -1; }
+    #opening h2 { font: normal 1.8rem/1.12 Georgia, serif; margin: 0; }
+    #opening p { font-size: .95rem; line-height: 1.58; }
+    #step { display: block; width: 100%; background: #f7d9a3; padding: 13px 9px; border-radius: 4px; color: #1c3429; font-weight: 650; font-size: .92rem; text-align: center; }
+    #step:hover { background: #fff0cc; }
+    [data-era=building] #step { display: none; }
+    #rebuilding { display: none; color: #f7d9a3; font: 1.18rem/48px Georgia, serif; }
+    [data-era=building] #rebuilding { display: block; }
+    [data-era=building] .instructions { visibility: hidden; }
+    [data-era=building] #timeline { font-size: 1.24rem; }
+    @media (min-width: 756px) {
+      .viewer:has(#opening:not([hidden])) { grid-template-columns: minmax(0, 1fr) clamp(265px, 23vw, 360px); }
+      aside:has(#opening:not([hidden])) { padding: clamp(18px, 2vw, 32px); }
+    }
     footer { display: flex; justify-content: space-between; gap: 6px 22px; flex-wrap: wrap; padding: 13px 0 18px; font-size: .71rem; color: #465649; }
     @media (max-width: 755px) {
       .viewer { grid-template-columns: minmax(0, 1fr); }
@@ -101,6 +119,10 @@
       .period small { display: inline; margin-left: 5px; }
       .caption { left: 8px; top: 8px; }
       .instructions { left: 8px; bottom: 8px; }
+      #timeline { top: 8px; right: 8px; font-size: .79rem; padding: 7px 10px; }
+      body:has(#opening:not([hidden])) .stage { height: clamp(240px, calc(100svh - 403px), 540px); }
+      #opening h2 { font-size: 1.35rem; }
+      #opening p { font-size: .9rem; line-height: 1.45; margin: 8px 0 13px; }
     }
     @media (max-width: 380px) {
       .heading { gap: 8px; }
@@ -127,6 +149,10 @@
     <div class="viewer">
       <div class="stage">
         <canvas id="scene" tabindex="0" aria-label="Interactive 3D model of Newcastle Castle" aria-describedby="instructions"></canvas>
+        <div id="timeline">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
+          <span id="year">Present day</span>
+        </div>
         <div class="caption"><span id="view-name">Castle overview</span><span id="footing-note" class="footing-note" hidden>Recorded remains from several phases</span><span id="resident" class="footing-note" role="status" hidden></span></div>
         <button id="motion" hidden>Pause motion</button>
         <div class="instructions" id="instructions">Drag to orbit · Scroll or pinch to zoom · Arrow keys to pan</div>
@@ -139,10 +165,17 @@
         <noscript><p class="notice">Enable JavaScript to explore this 3D model.</p></noscript>
       </div>
       <aside aria-label="Reconstruction controls">
+        <section id="opening">
+          <h2>On Newcastle Hill</h2>
+          <p>Above the River Ogmore in Bridgend, the ruins share a hilltop with St Illtyd’s Church. Only one storey of the west tower survives. Here at the south gate, the carved Norman doorway is still intact. The eight steps are modern.</p>
+          <button id="step" disabled>Step beyond the ruins</button>
+          <span id="rebuilding" role="status">Returning to c. 1190…</span>
+        </section>
         <div class="actions">
           <button id="era" disabled>See the ruins</button>
           <button id="guide" aria-pressed="false" disabled>Guided tour</button>
           <button id="fly" aria-pressed="false" title="Toggle flight (F)" disabled>Free flight</button>
+          <button id="replay">Replay from today</button>
         </div>
         <section id="tour" hidden>
           <div aria-live="polite" aria-atomic="true">
@@ -202,7 +235,7 @@
     <details class="evidence">
       <summary>Reconstruction evidence</summary>
       <p>The castle footprint uses the 1949 Ministry of Works plan. The south gateway and west tower also use Royal Commission survey drawings. The raised wall tops, east facing and the medieval threshold grade are interpretations.</p>
-      <p>The ruins view cuts back reconstructed stonework and shows recorded foundations. It omits later alterations and modern access details. Free flight passes through walls.</p>
+      <p>The present-day view includes the <a href="https://cadw.gov.wales/visit/places-to-visit/newcastle-castle">eight visitor steps</a>, the open gate and a <a href="https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354">later window in the south tower</a>. The broken wall tops and later fittings are estimates from photographs. The surrounding town and <a href="https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11313">neighbouring church</a> are outside the model. Free flight passes through walls.</p>
       <p>The ward walker gives a sense of scale. His clothes and movements are imagined. <a href="WATCHMAN-LICENSE.txt">Character and motion credits</a></p>
       <p>The hill uses Welsh Government LiDAR. The worn approach, hill vegetation and ward surface are modelled interpretations. Modern gravel appears with the recorded foundations, which include remains from several periods.</p>
     </details>

@@ -6,10 +6,10 @@ const westGates = "https://medievalheritage.eu/wp-content/uploads/2025/08/Coity-
 const survey = file => "https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-" + file + ".jpg";
 const stops = [
   {
-    id:"fabric", view:"west", title:"The missing gatehouse",
-    intro:"At Coity’s west gate, only a fragment of the inner arch survives. How much of a gatehouse can we put back from that curve?",
-    story:"You’re looking east along the road into Castell Coety. On your right, scarcely anything stands above the foundations today. Open the drawing and look for the broken line climbing above the arch. The surveyors used it to suggest a shape for the lost upper room. Watch for that room when you step through to the castle around 1500.",
-    evidence:"Even this first view completes the arch. Hiding selected upper walls and roofs helps us study the gaps. The ground follows modern laser measurements.",
+    id:"entrance", view:"west", title:"At the west gate",
+    intro:"Here in Coity village, the castle stands beside the parish church. On your left, a fragment of the arch still clings to the west gatehouse. On the right, only the foundations remain. Across the grass, the keep’s west wall stands almost to its full height.",
+    story:"You’re looking east along the way into Castell Coety. Look at the left half of the drawing. The broken line above the arch suggests how an upper room might once have spanned this gap. At the far end of the castle, a second entrance faces the churchyard.",
+    evidence:"Cadw identifies the west gate as the main entrance. Its broken arch and the low footings opposite follow the survey drawing. The outlines of the broken walls are approximate. The ground follows modern laser measurements. The paths and trees are illustrative and the surrounding village is outside the model.",
     source:westGates, label:"West and south gate drawings"
   },
   {
@@ -123,7 +123,7 @@ export function guide({ select, restore, leaveFlight, views }) {
     current = i;
     const s = stops[i];
     display(true);
-    $("count").textContent = i ? "Stop "+i+" of "+last : "Introduction";
+    $("count").textContent = i ? "Stop "+i+" of "+last : "Coity today";
     $("stop-title").textContent = $("read-title").textContent = s.title;
     $("stop-intro").textContent = $("transcript").textContent = s.intro;
     $("story").textContent = s.story;
@@ -140,7 +140,7 @@ export function guide({ select, restore, leaveFlight, views }) {
     buttons.forEach((b,k) => b.setAttribute("aria-current",String(i === k)));
     restore(i === 0);
     select(s.view || s.id,false);
-    if (update) history.replaceState(null,"","#tour-"+s.id);
+    if (update) history.replaceState(null,"",i ? "#tour-"+s.id : "#entrance");
     voice.visit(s);
   }
   function explore(id, update = true) {
@@ -152,9 +152,11 @@ export function guide({ select, restore, leaveFlight, views }) {
   function open() {
     const hash = location.hash.slice(1);
     if (Object.hasOwn(views,hash)) return explore(hash,false);
+    if (["","entrance","ruins","tour-ruins","tour-fabric"].includes(hash)) return visit(0,false);
     visit(Math.max(0,stops.findIndex(s => "tour-"+s.id === hash)),false);
   }
   function next() {
+    if (document.body.dataset.era === "building") return;
     if (current === last) {
       voice.stop();
       $("finish").showModal();
@@ -181,5 +183,5 @@ export function guide({ select, restore, leaveFlight, views }) {
     else return;
     e.preventDefault();
   });
-  return { open, suspend:() => {display(false);restore(false);}, resume:() => visit(current) };
+  return { open, suspend:(keepEra=false) => {display(false);if (!keepEra) restore(false);}, resume:() => visit(current) };
 }

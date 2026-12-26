@@ -100,6 +100,43 @@ dialog.feature::backdrop{background:#06100ed4}
 #caption .reading button{padding:0 13px;min-height:36px;font-size:13px}
 #listen[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 @media(max-height:530px){#caption .reading{display:none}}
+/* The first two frames share the same camera and a short, quiet set of
+   controls. The clock remains visible when the text fades away. */
+body:not(.entrance) :is(#arrival,#timeline),.entrance header>:not(.back),.entrance :is(footer,#caption,#points){display:none!important}
+#arrival{position:fixed;z-index:2;bottom:max(30px,5.4vh,env(safe-area-inset-bottom));left:var(--edge);width:min(475px,100vw - 2 * var(--edge));text-shadow:0 2px 6px #0009;pointer-events:none}
+#arrival:before{content:"";position:absolute;z-index:-1;inset:-85px -140px -120px -145px;background:radial-gradient(ellipse at 33% 74%,#081714f5 5%,#081714c9 43%,transparent 73%)}
+#arrival h1{margin:4px 0 10px;text-wrap:balance}
+#arrival p{margin:0;max-width:47ch;line-height:1.53;text-wrap:pretty}
+#arrival small{font-size:11px;line-height:1.3;text-transform:uppercase;letter-spacing:.16em;color:var(--gold);font-weight:650}
+#arrival .actions{display:flex;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+#arrival button{pointer-events:auto}
+#step{color:var(--ink);background:var(--gold);border-color:transparent;font-size:15px;font-weight:650;padding:0 20px;min-height:47px}
+#step:hover{background:#ffe6be}
+#timeline{display:flex;position:fixed;pointer-events:none;align-items:center;gap:9px;justify-content:center;right:var(--edge);top:max(19px,env(safe-area-inset-top));background:var(--pane);color:var(--gold);border:1px solid var(--rule);font-variant-numeric:tabular-nums;font-weight:600;border-radius:30px;padding:8px 16px;min-height:42px;min-width:130px}
+#hand{transform-origin:12px 12px;transform:rotate(var(--turn,0turn))}
+.entrance[data-era=building] #timeline{font-size:20px;background:#10201eee}
+.entrance[data-era=building] #arrival{visibility:hidden}
+@media(max-width:680px){
+  #arrival{bottom:max(20px,env(safe-area-inset-bottom));padding:0 5px}
+  #arrival h1{font-size:clamp(26px,7.6vw,36px)}
+  #arrival p{font-size:14px;line-height:1.44}
+  #arrival:before{background:linear-gradient(transparent,#071711d9 26%,#071711ed)}
+  #arrival .actions{margin-top:15px;gap:7px}
+  #arrival .actions button{padding:0 12px;font-size:13px;min-height:44px}
+  #timeline{top:max(12px,env(safe-area-inset-top));font-size:14px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #arrival{bottom:max(11px,env(safe-area-inset-bottom));width:min(42vw,415px)}
+  #arrival h1{font-size:22px;margin:2px 0 4px}
+  #arrival small{font-size:10px}#arrival p{font-size:12px;line-height:1.35}
+  #arrival .actions{margin-top:9px;gap:6px}
+  #arrival .actions button{padding:0 10px;font-size:12px;min-height:37px}
+  #timeline{top:9px}
+}
+@media(max-width:360px),(max-height:540px) and (max-width:710px){
+  #arrival .actions button{font-size:12px;padding:0 8px}
+  #step svg{display:none}
+}
 </style>
 <canvas aria-label="Interactive castle reconstruction"></canvas>
 <div id="points" hidden></div>
@@ -123,6 +160,7 @@ dialog.feature::backdrop{background:#06100ed4}
 <label><input id="shade" type="checkbox" checked>Sky shadows</label>
 <label><input id="wash" type="checkbox" checked>Patchy limewash</label>
 <button id="gate">Lower grilles</button> <button id="compare">Show site photo</button>
+<button id="replay">Return to the ruins</button>
 <button id="confidence">What survives?</button>
 <button id="hide">Hide controls</button> <button id="fullscreen">Full screen</button>
 <p>Drag to orbit, scroll or pinch to move closer. In flight, drag to look and use W A S D, Q and E or the touch controls. Press Esc to return.</p>
@@ -132,6 +170,15 @@ dialog.feature::backdrop{background:#06100ed4}
 <a class="evidence">Historical evidence</a> · <a href="../../../assets/ward-runtime/WATCHMAN-LICENSE.txt">Figures</a> · <a href="../../../assets/ward-runtime/credits.json">Materials</a> · <a href="THREE-LICENSE.txt">Three.js</a>
 </div></details>
 </header>
+<div id="timeline"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg><span id="year"></span></div>
+<section id="arrival">
+  <div aria-live="polite"><small></small><h1></h1><p></p></div>
+  <div class="actions">
+    <button id="step"><span>Step beyond the ruins</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    <button id="photo-link">Site photo</button>
+    <button id="today">Back to today</button>
+  </div>
+</section>
 <section id="caption" aria-live="polite"><small></small><h1></h1><p></p><div class="reading"><button id="more">More history</button><button id="listen" aria-pressed="false">Listen</button></div></section>
 <footer>
 <button id="map" aria-label="All stops and plan"><svg viewBox="0 0 24 24"><path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>All stops</span></button>

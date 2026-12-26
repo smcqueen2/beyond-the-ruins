@@ -4,6 +4,12 @@ Each of the 25 site studies has a measured or estimated plan, individual cameras
 
 [Compare the daylight and evidence for each castle](Lighting.md). Run `node scripts/wards/lighting-report.mjs` to regenerate the table after a new bake.
 
+## A visit starts at the entrance
+
+Open a viewer directly or choose **Guided 3D tour** to face the surviving entrance. Where a gateway is lost, the camera looks along its estimated approach. **Site photo** opens the credited reference and a link to the site record. **Step beyond the ruins** holds the view while the clock runs back and the walls rise over 4.2 seconds. Reduced motion switches directly to the same completed frame. **Next stop** starts the existing tour. **Back to today**, replay and **Return to the ruins** in Settings return to the opening. Named stops, **Explore freely** (`?explore=1`), section and flight links still go directly to the reconstruction.
+
+The two entrance data files supply a camera, short visitor text, a source and a broken skyline for each site. Areas override the general wall height in order. Their coordinates are in the scene's local metres. Year labels for broad periods are approximate. The viewer clips masonry and its shadows together, removes medieval fittings and people, and adds temporary details such as footbridges. It only applies the complete castle's lighting bake once the castle is whole. The skyline, crossing details, urban backdrop and ground are interpretations. The modern scene shares the reconstruction's underlying plan and much of its terrain. It cannot establish exact surviving heights or today's street layout.
+
 ## Reproduce the viewer
 
 Use Node 24. From the checkout root, run the commands below. The Ogmore build regenerates its large standalone HTML file. Keep any unrelated edits to that file safe before rebuilding.
@@ -28,6 +34,8 @@ node scripts/wards/relief-test.mjs
 node scripts/wards/tower-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs
+node scripts/wards/entrance-test.mjs
+node scripts/wards/review.mjs swansea criccieth dolwyddelan --terrain --motion
 node scripts/wards/review.mjs harlech dolwyddelan --all --guided --baked --pair --sources
 node scripts/wards/review.mjs rhuddlan --mobile --guided --baked
 node scripts/wards/review.mjs harlech --offline --guided

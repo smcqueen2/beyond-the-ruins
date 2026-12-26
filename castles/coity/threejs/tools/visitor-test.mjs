@@ -9,7 +9,7 @@ await mkdir(dir,{ recursive:true });
 const browser = await chromium.launch({channel:"msedge",args:process.env.SOFTWARE ?
   ["--enable-unsafe-swiftshader","--use-angle=swiftshader"] : []});
 try {
-  const page = await browser.newPage({viewport:{width:393,height:852},reducedMotion:"reduce"});
+  const page = await browser.newPage({viewport:{width:393,height:852},hasTouch:true,isMobile:true,reducedMotion:"reduce"});
   const errors = [];
   page.setDefaultTimeout(150000);
   page.on("pageerror",e => errors.push(e.message.slice(0,400)));
@@ -21,7 +21,10 @@ try {
   const shot = name => page.screenshot({path:dir+name+".jpg",quality:85});
   await page.goto(process.argv[2] || root.href);
   await page.waitForSelector("#status[hidden]",{state:"attached"});
-  assert.equal(await state("era"),"fabric");
+  assert.equal(await state("era"),"ruin");
+  assert.equal(await get("year"),"Present day");
+  assert.equal(await get("later"),"Step beyond the ruins");
+  assert.match(await get("stop-intro"),/village.*arch.*foundations/);
   assert.equal(await mode(),"live");
   assert.equal(await page.locator("#wind").isChecked(),false);
   await shot("intro");
@@ -31,10 +34,12 @@ try {
       value:{speak:u=>lines.push(u.text),cancel:()=>lines.push("cancel")} });
   });
   await click("listen");
-  await click("later");
+  await page.locator("#later").tap();
   assert.equal(await state("era"),"castle");
+  assert.equal(await get("year"),"c. 1500");
+  assert.equal(new URL(page.url()).hash,"#tour-west");
   assert.equal(await mode(),"baked");
-  assert.deepEqual(await page.evaluate(()=>lines.slice(0,3)),["The missing gatehouse.","cancel","The west gate."]);
+  assert.deepEqual(await page.evaluate(()=>lines.slice(0,3)),["At the west gate.","cancel","The west gate."]);
   await click("listen");
   await click("all");
   assert.equal(await page.locator("#stop-list button").count(),13);
@@ -66,7 +71,14 @@ try {
   await page.waitForFunction(()=>document.querySelector("#later").textContent==="Finish tour");
   await click("later");
   await click("replay");
-  assert.equal(await state("era"),"fabric");
+  assert.equal(await state("era"),"ruin");
+  assert.equal(await get("year"),"Present day");
+  assert.equal(await mode(),"live");
+  assert.equal(new URL(page.url()).hash,"#entrance");
+  await click("fly");
+  assert.equal(await state("era"),"ruin");
+  await page.keyboard.press("Escape");
+  assert.equal(await state("era"),"ruin");
   assert.deepEqual(errors,[]);
   console.log("Coity visitor checks passed");
 } finally {

@@ -17,7 +17,7 @@ function gradeTexture() {
 
 // Wrap the material callbacks before the light charts clone them. The two
 // world-space projections meet across separate lower and upper wall meshes.
-export function finish(scene, maps) {
+export function finish(scene, maps, age) {
   const grade = gradeTexture();
   const materials = new Map();
   scene.traverse(mesh => {
@@ -32,13 +32,14 @@ export function finish(scene, maps) {
     m.onBeforeCompile = (shader, renderer) => {
       previous.call(m, shader, renderer);
       shader.uniforms.hillGrade = { value: grade };
+      shader.uniforms.age = age;
       shader.uniforms.weathering = { value: rough ? 1 : .42 };
       const coords = 'varying vec3 stonePosition;\n';
       shader.vertexShader = coords + shader.vertexShader.replace('#include <begin_vertex>', `
         #include <begin_vertex>
         stonePosition = (modelMatrix * vec4(position, 1.)).xyz;
       `);
-      shader.fragmentShader = coords + 'uniform sampler2D hillGrade; uniform float weathering;\n' +
+      shader.fragmentShader = coords + 'uniform sampler2D hillGrade; uniform float weathering, age;\n' +
         shader.fragmentShader.replace('#include <color_fragment>', `
           #include <color_fragment>
           vec3 p = stonePosition;
@@ -51,6 +52,9 @@ export function finish(scene, maps) {
           vec3 beds = mix(vec3(.78,.84,.91), vec3(1.21,1.12,.97), strata);
           beds *= clamp(.92 + .85*(grain-.32) + .31*chalk, .65, 1.45);
           diffuseColor.rgb *= mix(vec3(1.), beds, weathering);
+          // Cooler exposed stone, with lichen in the more sheltered seams.
+          vec3 patina = mix(vec3(.58,.71,.57), vec3(.93,1.,1.1), smoothstep(.14,.49,veil));
+          diffuseColor.rgb *= mix(vec3(1.), patina, age);
           diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.74,.71,.64), vec3(.51,.63,.39), strata), wet);
         `).replace('#include <normal_fragment_begin>', `
           roughnessFactor = clamp(roughnessFactor + .12*(.5-chalk)*weathering - .16*wet, .55, 1.);
@@ -62,6 +66,9 @@ export function finish(scene, maps) {
   const original = turf.onBeforeCompile;
   turf.onBeforeCompile = (shader, renderer) => {
     original(shader, renderer);
+    shader.uniforms.age = age;
+    shader.fragmentShader = 'uniform float age;\n' +
+      shader.fragmentShader.replace('float scree =', 'wear *= 1. - .91 * age;\nfloat scree =');
     shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
       #include <roughnessmap_fragment>
       float fleck = texture2D(map, grainUv * .31 + .24).g;

@@ -1,4 +1,5 @@
 import {evidence} from './evidence.mjs'
+import {entranceFor} from './entrances.mjs'
 import {createRequire} from 'node:module'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {join} from 'node:path'
@@ -96,7 +97,7 @@ for(const {id,name,preview,summary,image,confidence,status,destination} of ruins
     }
   }
   const notes=status==='ready'?await evidence(id,site.views):null
-  const record={notes,bounce,id,name,summary,image,confidence,grid,landmarks:site.views.length,...site}
+  const record={notes,bounce,id,name,summary,image,confidence,grid,landmarks:site.views.length,...site,entrance:entranceFor(id)}
   await writeFile(join(runtime,id+'.json'),JSON.stringify(record))
   if(pack==='all'||pack===id){
     await offline({root,pages,media,site:record,heights,template,code})

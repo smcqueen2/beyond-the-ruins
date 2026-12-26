@@ -1,4 +1,4 @@
-# Coity Castle around 1500 · guided tour and free flight
+# Coity Castle today and around 1500 · guided tour and free flight
 
 [Visual assessment and next six passes](Visual-plan.md) · Coity and Ogmore comparisons, gate study and review criteria.
 
@@ -6,7 +6,13 @@
 
 ![Coity’s wards, ditch and west approach](review/release/overview.webp)
 
-Open `Coity.html` directly from a local copy of the repository in a WebGL 2 browser. The tour opens on a study of the west gate with selected inferred masonry and roofs hidden. It does not reproduce today’s ruins. Choose **Step beyond the ruins** to see the interpretation around 1500. The reveal follows the height of the masonry, without claiming a construction sequence. With reduced motion it switches immediately.
+Open `Coity.html` directly from a local copy of the repository in a WebGL 2 browser. The [entrance](Coity.html#entrance) places you on the west approach facing the present-day ruins. Choose **Step beyond the ruins** to watch the gatehouse rise around the opening as the clock turns back to about 1500. The 4.2-second reveal follows wall height. It makes no claim about the order of construction. With reduced motion it switches immediately. Use the previous arrow at the first stop to replay it. The plain URL, `#ruins` and older `#tour-fabric` links also open on the ruins.
+
+### What survives at the entrance
+
+[Cadw’s architectural listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254) identifies the west gate as the main entrance and places the church immediately north-east of Coity Castle. The high part of the inner arch stands on the north side, to the left as you approach. Only the footings remain on the south. The 3D pier, broken spring of the arch and opposite footings use the [Royal Commission west gate plan and section A–B](https://medievalheritage.eu/wp-content/uploads/2025/08/Coity-plan-88.jpg) and the [UK Southwest photograph from inside the ward](https://www.uksouthwest.net/bridgend/coity-castle/coity-west-gatehouse.html). The photograph shows the gap between the raised sections of the surviving parapet.
+
+Across the ward, the model retains the tall west face of the keep and the north-east gate, lowers the barn and south gate to their footings and omits reconstructed roofs and fittings. These are approximate silhouettes based on the listing, with the modern terrain shared between eras. Individual breaks, wall heights, paths and vegetation are illustrative. The model omits the surrounding village, modern visitor furniture and later architectural details outside the medieval model.
 
 Use **Next stop**, **All stops** or the left and right arrows to visit twelve stops. **More history** has a transcript, evidence notes and links to the relevant [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254), [monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2853&lang=en) or reproduced Royal Commission drawing. **Listen** uses the device’s speech synthesis. Voice availability and offline speech depend on the browser. External references need a connection. Bookmark a stop like [the west gate](Coity.html#tour-west), [the barn delivery](Coity.html#tour-carrier) or [the chapel](Coity.html#tour-chapel).
 
@@ -34,6 +40,7 @@ The scene follows Ogmore’s metric local grid, sampled LiDAR terrain, procedura
 | --- | --- |
 | [Layout.json](src/Layout.json) | Curtain centrelines, footprints, working wall heights and approach |
 | [architecture.js](src/architecture.js) | Ward walls and evidence-group assembly |
+| [restoration.js](src/restoration.js) | Surviving west pier, broken wall outlines and rising masonry |
 | [surveyed-buildings.js](src/surveyed-buildings.js) | Keep and vaults, gate façades and passages, chapel east end |
 | [north-east-gate.js](src/north-east-gate.js) | Portal profiles, passage, sill and timber crossing |
 | [gate-light.js](src/gate-light.js) | Local gate charts, contiguous ground chart and exterior light probes |

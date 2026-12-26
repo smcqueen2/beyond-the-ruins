@@ -24,13 +24,28 @@ try {
     const capture = async name => {
       if (output) await page.screenshot({ path: join(output, (mobile ? 'phone-' : '') + name + '.png') });
     };
-    await page.goto(url + '#ruins');
-    await page.waitForSelector('body[data-ready=true][data-era=ruins]');
+    await page.goto(url + (mobile ? '#ruins' : ''));
+    await page.waitForSelector('body[data-ready=true][data-era=ruin]');
     const lighting = () => get('.stage').getAttribute('data-gateway-light');
     assert.equal(await lighting(), 'live');
-    await get('#era').click();
+    assert.equal(await get('#year').textContent(), 'Present day');
+    assert.equal(await get('#view-name').textContent(), 'South gateway');
+    assert.equal(await get('body').getAttribute('data-walker'), 'off');
+    await capture('present');
+    assert.equal(await get('#step').textContent(), 'Step beyond the ruins');
+    if (mobile) await get('#step').tap();
+    else await get('#step').click();
+    if (!mobile) {
+      await page.waitForSelector('body[data-era=building]');
+      await page.waitForFunction(() => Number(document.querySelector('#year').textContent) < new Date().getFullYear());
+      assert.ok(await get('#tour').isHidden());
+      assert.ok(await get('#step').isDisabled());
+      assert.ok(parseFloat(await get('#timeline').evaluate(el => el.style.getPropertyValue('--turn'))) < 0);
+    }
+    await page.waitForURL('**#tour-overview');
+    assert.equal(await get('#year').textContent(), 'c. 1190');
+    assert.equal(await get('body').getAttribute('data-era'), 'castle');
     assert.equal(await lighting(), 'baked');
-    await get('#guide').click();
     for (const stop of ['overview', 'gateway', 'ward', 'west-ward', 'west', 'bluff', 'foundations']) {
       await page.waitForURL('**#tour-' + stop);
       assert.equal(await lighting(), stop === 'foundations' ? 'live' : 'baked');
@@ -87,6 +102,19 @@ try {
     assert.ok(await get('#tour').isHidden());
     await get('#walk').click();
     await page.waitForURL('**#ward');
+    await get('#replay').click();
+    await page.waitForURL('**#entrance');
+    assert.equal(await get('body').getAttribute('data-era'), 'ruin');
+    assert.equal(await get('body').getAttribute('data-walker'), 'off');
+    assert.equal(await get('#year').textContent(), 'Present day');
+    assert.ok(await get('#step').isEnabled());
+    if (!mobile) {
+      await get('#step').click();
+      await page.waitForSelector('body[data-era=building]');
+    }
+    await page.goto(url + '#tour-overview');
+    await page.waitForSelector('body[data-era=castle] #tour:not([hidden])');
+    assert.equal(await get('#year').textContent(), 'c. 1190');
     await page.close();
     console.log(mobile ? 'Reduced motion and touch passed' : 'Desktop tour and flight passed');
   }

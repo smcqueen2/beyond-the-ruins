@@ -322,7 +322,7 @@ function showDetail(detail) {
     const preview = document.querySelector("#ruin-preview");
     if (ruin.status !== "ready") {
       const tour = document.createElement("a");
-      const route = { coity: "#tour-fabric", newcastle: "#tour-overview" }[ruin.id] || "?tour=1";
+      const route = ruin.preview.endsWith("/Explore.html") ? "?tour=1" : "#entrance";
       tour.href = ruin.preview + route;
       tour.className = "button";
       tour.id = "guided-preview";
@@ -332,7 +332,7 @@ function showDetail(detail) {
     }
     preview.classList.remove("button");
     preview.querySelector("span").textContent = "Explore freely";
-    preview.href = ruin.preview + (ruin.id === "coity" ? "#overview" : "");
+    preview.href = ruin.preview + (ruin.preview.endsWith("/Explore.html") ? "?explore=1" : "#overview");
     preview.hidden = false;
     indicateDeparture(preview);
   }

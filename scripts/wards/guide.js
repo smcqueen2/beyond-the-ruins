@@ -3,7 +3,7 @@ import {V} from '@og/model.js'
 
 // One photograph and one confidence register per castle, shared with
 // the public history page. Browser speech remains opt-in.
-export function guide(site,camera,go,start,stop){
+export function guide(site,camera,go,replay,stop){
   const $=s=>document.querySelector(s)
   const history=$('.back').href
   function dialog(){
@@ -15,22 +15,20 @@ export function guide(site,camera,go,start,stop){
     document.body.append(el)
     return el
   }
-  function picture(intro=false){
+  function picture(){
     const el=dialog()
     el.id='photo'
-    el.innerHTML='<img><div><small>Present day</small><h2></h2><p></p><p class="attribution"><a></a> · <a></a></p><button></button> <button id="back">Close</button></div>'
+    el.innerHTML='<img><div><small>Present day</small><h2></h2><p></p><p class="attribution"><a></a> · <a></a></p><p>The 3D view estimates the broken wall heights and the approach on the reconstructed plan. The photograph shows the surviving site from a different angle.</p><button>Return to the model</button> <a target="_blank" rel="noopener">Site record ↗</a></div>'
     const image=el.querySelector('img')
     image.alt=site.image.alt;image.src=window.WARD_ARCHIVE?.photo||'../../../'+site.image.path
     const [source,license]=el.querySelectorAll('a')
     source.href=site.image.source;source.textContent=site.image.author
     license.href=site.image.license.url;license.textContent=site.image.license.label
     el.querySelector('h2').textContent=site.name
-    el.querySelector('p').textContent=site.summary
+    el.querySelector('p').textContent=site.entrance.text
+    el.querySelector('div > a').href=site.entrance.source
     const action=el.querySelector('button')
-    action.textContent=intro?'Step beyond the ruins':'Return to the model'
-    action.onclick=()=>{el.close();if(intro)start(true)}
-    el.querySelector('#back').hidden=!intro
-    el.querySelector('#back').onclick=()=>el.close()
+    action.onclick=()=>el.close()
     el.showModal()
     action.focus({preventScroll:true})
   }
@@ -88,7 +86,7 @@ export function guide(site,camera,go,start,stop){
     el.querySelector('a').href=history+'#historical-confidence'
     if(window.WARD_ARCHIVE)el.querySelectorAll('a')[1].href=window.WARD_ARCHIVE.home+'#explore'
     const [again,fly,back]=el.querySelectorAll('button')
-    again.onclick=()=>{el.close();picture(true)}
+    again.onclick=()=>{el.close();replay()}
     fly.onclick=()=>{el.close();$('#fly').click()}
     back.onclick=()=>el.close()
     el.showModal()
@@ -134,7 +132,9 @@ export function guide(site,camera,go,start,stop){
   }
   $('#more').onclick=historyPanel
   $('#map').onclick=()=>atlas(site,dialog,go)
-  $('#compare').onclick=()=>picture(false)
+  $('#compare').onclick=picture
+  $('#photo-link').onclick=picture
+  $('#replay').onclick=replay
   $('#confidence').onclick=sources
-  return {picture,finish,project}
+  return {finish,project}
 }

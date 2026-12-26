@@ -9,6 +9,8 @@ import { flight } from './flight.js';
 import { guide } from './guide.js';
 import { finish, track } from './finish.js';
 import { walker } from './walker.js';
+import { present } from './present.js';
+import { restoration } from './restoration.js';
 
 const canvas = document.querySelector('#scene');
 const loading = document.querySelector('#loading');
@@ -24,6 +26,8 @@ const reflectedLight = document.querySelector('#reflected-light');
 const lightNote = document.querySelector('#gateway-light-note');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const era = document.querySelector('#era');
+const opening = document.querySelector('#opening');
+const step = document.querySelector('#step');
 
 function eye(x, z, overGround = 1.62) {
   const position = gatePoint(x, 0, z);
@@ -32,7 +36,10 @@ function eye(x, z, overGround = 1.62) {
 }
 
 const west = layout.plan.towers[1];
+const approach = gatePoint(.35, 0, 13.1);
+approach.y = height(approach.x, approach.z) + 1.7;
 const views = {
+  entrance: [approach, gatePoint(-1.28, 4.35, .9)],
   overview: [[41, 30, 52], [3, 2.1, 0]],
   south: [eye(-4.9, 24.8, 2.35), gatePoint(-3.68, 4.30, 1.6)],
   gateway: [eye(0.2, 10.1, 1.77), gatePoint(0, 2.55, 0.6)],
@@ -132,6 +139,7 @@ async function mapsFor(renderer) {
 
 async function start() {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  renderer.localClippingEnabled = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -156,7 +164,8 @@ async function start() {
 
   const updateComparisonGround = landscape(scene, maps);
   const layers = architecture(scene, maps);
-  if (!CLAY_REVIEW) finish(scene, maps);
+  const today = present(scene, maps);
+  if (!CLAY_REVIEW) finish(scene, maps, today.weathering);
   const gateLight = installGateLight(scene, bake);
   const verge = track(scene);
   stage.dataset.gatewayTriangles = String(gateLight.triangles);
@@ -169,6 +178,10 @@ async function start() {
   }
 
   const camera = new T.PerspectiveCamera(47, 1, 0.08, 720);
+  const restore = restoration(scene, layers, today, reducedMotion, () => {
+    renderer.shadowMap.needsUpdate = true;
+    requestRender();
+  });
   const controls = new OrbitControls(camera, canvas);
   controls.minDistance = 0.75;
   controls.maxDistance = 155;
@@ -187,13 +200,17 @@ async function start() {
   function requestRender() {
     if (!renderRequest) renderRequest = requestAnimationFrame(render);
   }
+  function fieldOfView() {
+    if (!opening.hidden) return camera.aspect < 1 ? 64 : 69;
+    return camera.aspect < 1 ? 58 : 47;
+  }
   function resize() {
     const { width, height: stageHeight } = stage.getBoundingClientRect();
     camera.aspect = width / stageHeight;
-    camera.fov = camera.aspect < 1 ? 58 : 47;
+    camera.fov = fieldOfView();
     camera.updateProjectionMatrix();
     renderer.setSize(width, stageHeight, false);
-    if (wideViews.has(active)) setView(active, false);
+    if (wideViews.has(active) || active === 'entrance') setView(active, false);
     requestRender();
   }
 
@@ -208,15 +225,13 @@ async function start() {
     showWalker(!CLAY_REVIEW && completion.checked && !footings.checked && ['ward','walker'].includes(active));
   }
   function updateLayers() {
-    layers.completion.visible = completion.checked;
+    restore.set(completion.checked, completion.checked === footings.checked);
     layers.strippedEast.visible = !completion.checked;
     layers.exposedWest.visible = !completion.checked;
     layers.footings.visible = footings.checked;
     verge.visible = completion.checked && !footings.checked;
-    footingNote.hidden = !footings.checked;
+    footingNote.hidden = !footings.checked || !opening.hidden;
     era.textContent = completion.checked && !footings.checked ? 'See the ruins' : 'Rebuild castle';
-    document.body.dataset.era = completion.checked && !footings.checked ? 'castle' :
-      !completion.checked && footings.checked ? 'ruins' : 'comparison';
     updateComparisonGround(footings.checked);
     updateWalker();
     updateGateLight();
@@ -284,6 +299,12 @@ async function start() {
     const [position, target] = views[view];
     camera.position.set(...position);
     controls.target.set(...target);
+    camera.fov = fieldOfView();
+    if (view === 'entrance') {
+      if (camera.aspect < 1) controls.target.copy(gatePoint(-.55, 3.55, .9));
+      controls.enabled = !step.disabled;
+    }
+    camera.updateProjectionMatrix();
     if (camera.aspect < 1 && wideViews.has(view)) {
       const fit = 1 + (1 - camera.aspect) * wideViews.get(view);
       camera.position.sub(controls.target).multiplyScalar(fit).add(controls.target);
@@ -304,15 +325,24 @@ async function start() {
     setView(view, recordHash);
   }
 
+  function entrance() {
+    tour.close();
+    stopFlight();
+    opening.hidden = step.disabled = false;
+    showEra(false);
+    setView('entrance', false);
+    caption.textContent = 'South gateway';
+  }
+
   function openHashView() {
     const view = location.hash.slice(1);
-    if (tour.route(view)) return;
-    if (view === 'ruins') {
-      tour.close();
-      showEra(false);
-      setView('overview', false);
-      return;
+    if (['', 'entrance', 'ruins', 'tour-ruins'].includes(view)) return entrance();
+    if (!opening.hidden) {
+      opening.hidden = true;
+      step.disabled = false;
+      showEra(true);
     }
+    if (tour.route(view)) return;
     chooseView(Object.hasOwn(views, view) ? view : 'overview', false);
   }
 
@@ -381,7 +411,7 @@ async function start() {
   const instructions = document.querySelector('#instructions');
   const orbitHint = instructions.textContent;
   const stopFlight = flight({
-    camera, control: controls, canvas, height, request: requestRender, busy: () => !!animation,
+    camera, control: controls, canvas, height, request: requestRender, busy: () => !!animation || !opening.hidden,
     mode(on) {
       if (on) {
         leaveTour();
@@ -391,6 +421,23 @@ async function start() {
       instructions.textContent = on ? 'Drag to look · WASD to fly · Q / E for height · Esc to orbit' : orbitHint;
     },
   });
+  step.onclick = () => {
+    if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'nearest' });
+    controls.enabled = false;
+    step.disabled = true;
+    restore.rebuild(() => {
+      opening.hidden = true;
+      step.disabled = false;
+      tour.route('tour-overview');
+      document.querySelector('#next').focus({ preventScroll: true });
+    });
+  };
+  document.querySelector('#replay').onclick = () => {
+    history.replaceState(null, '', '#entrance');
+    entrance();
+    step.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  };
   era.disabled = false;
   era.onclick = () => {
     // A comparison belongs to the current stop. Keep the camera still and
