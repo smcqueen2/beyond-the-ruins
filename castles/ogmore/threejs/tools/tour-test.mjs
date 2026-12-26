@@ -29,10 +29,10 @@ await launch(async({page:p,get})=>{
  }
  await opening()
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'false')
- assert.equal(await $('#viewpoint option').count(),74)
+ assert.equal(await $('#viewpoint option').count(),75)
  assert.deepEqual(await $('#viewpoint optgroup[label="Household"] option').allTextContents(),[
   'Ward walker','Basket delivery','Shepherd and flock','Gate watchman',
-  'Gatehouse lookout','Wall archer','South wall bowman','Curtain watch','At pasture','Sword practice','Shield practice'])
+  'Gatehouse lookout','Wall archer','South wall bowman','Curtain watch','At pasture','Sword practice','Shield practice','Follow the exchange'])
  await shot('tour')
  await key('ArrowRight')
  await current(0)

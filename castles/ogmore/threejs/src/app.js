@@ -10,6 +10,7 @@ import {restoration} from './restoration.js'
 import {detailedHousehold} from './watchman.js'
 import {contacts} from './contact.js'
 import {household} from './household.js'
+import {cycle} from './drill.js'
 import {ramparts,progress as patrolProgress} from './patrols.js'
 import {tide} from './tide.js'
 import {flight} from './flight.js'
@@ -43,12 +44,13 @@ views.push(
  ['Shepherd and flock',[-26.4,-22.54,9.64],[-22.84,-20.38,9.02],58,'shepherd'],
  ['Gate watchman',[-6.19,-9.71,10.54],[-3.19,-7.93,10.32],48,'watchman'],
  ['Gatehouse lookout',[-4.11,-9.86,19.95],[-2.33,-7.51,17.52],53,'lookout'],
- ['Wall archer',[5.19,-9.82,15.58],[5.79,-13.25,14.63],51,'archer'],
- ['South wall bowman',[16.35,-8.42,15.75],[17.81,-11.14,14.63],50,'bowman'],
+ ['Wall archer',[3.35,-11.27,15.17],[5.79,-13.25,14.63],48,'archer'],
+ ['South wall bowman',[14.81,-12.14,15.18],[17.81,-11.14,14.66],48,'bowman'],
  ['Curtain watch',[9.65,-11.12,15.72],[10.9,-14.57,14.75],51,'sentry'],
  ['At pasture',[-28.55,-19.67,9.82],[-24.48,-18.38,8.9],47,'flock'],
- ['Sword practice',[5.17,.96,9.64],[7.55,3.65,9.56],48,'drill'],
- ['Shield practice',[4.23,2.58,9.78],[7.52,2.62,9.72],48,'partner']
+ ['Sword practice',[4.47,.98,9.82],[7.49,2.67,9.74],48,'drill'],
+ ['Shield practice',[4.23,2.58,9.78],[7.52,2.62,9.72],48,'partner'],
+ ['Follow the exchange',[4.47,4.29,10],[7.49,2.67,9.74],48,'exchange']
 )
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
@@ -228,12 +230,29 @@ async function start(){
   if(!force)drawnAt=stamp
   const p=camera.position
   let panning=false
-  if(tracking){
+  // An optional arc through the ward, returning to the same framing
+  // after two exchanges. Drag, zoom and flight all release the camera.
+  const room=1+.18*(1-T.MathUtils.smoothstep(camera.aspect,.4,.72))
+  if(tracking==='exchange'){
+   const phase=Math.PI*sceneTime/cycle
+   const angle=.505*Math.cos(phase),radius=room*(3.45-.23*Math.sin(phase)**2)
+   const x=7.49-radius*Math.cos(angle),z=-2.67-radius*Math.sin(angle)
+   const y=9.82+.18*Math.cos(phase)+.087*Math.sin(phase*2)
+   panning=p.x!==x||p.y!==y||p.z!==z
+   p.set(x,y,z)
+  }else if(portrait&&(featured==='drill'||featured==='partner')){
+   const [eye,aim]=views[current].slice(1,3)
+   p.x=aim[0]+room*(eye[0]-aim[0])
+   p.z=-aim[1]-room*(eye[1]-aim[1])
+  }else if(tracking){
    const {frame:a,end:b,seconds,rest,offset}=tracking
    const q=patrolProgress(sceneTime+offset,seconds,rest)
    panning=control.target.x!==a.x+q*(b.x-a.x)
    control.target.x=a.x+q*(b.x-a.x)
    control.target.z=-a.y-q*(b.y-a.y)
+   const [eye,aim]=views[current].slice(1,3)
+   p.x=control.target.x+eye[0]-aim[0]
+   p.z=control.target.z-eye[1]+aim[1]
   }
   p.y=Math.max(p.y,height(p.x,-p.z)+.75,water.position.y+.41)
   camera.lookAt(control.target)
@@ -315,7 +334,7 @@ async function start(){
   featured=current>=firstResident?views[current][4]:undefined
   portrait=!!featured&&featured!=='walker'&&featured!=='shepherd'&&featured!=='flock'
   const [title,p,t]=views[current]
-  tracking=ramparts.find(route=>route.bow&&route.id===views[current][4])
+  tracking=featured==='exchange'?'exchange':ramparts.find(route=>route.bow&&route.id===views[current][4])
   camera.position.copy(V(...p));control.target.copy(V(...t))
   control.target.y+=tour.framing?.aim??0
   control.update();resize()
