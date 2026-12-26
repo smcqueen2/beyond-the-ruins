@@ -41,6 +41,14 @@ function clip(material,stone,phase){
  material.onBeforeCompile=function(shader,renderer){
   before.call(this,shader,renderer)
   shader.uniforms.rebuilding=phase
+  // The baked sky is for complete rooms. Let live skylight reach the
+  // newly exposed inner faces of the keep and cellar as the roofs recede.
+  if(shader.uniforms.technique)shader.fragmentShader=shader.fragmentShader
+   .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+     vec3 openSky=irradiance;`)
+   .replace('#include <lights_fragment_end>',`
+     if(rebuilding<.68)irradiance=mix(openSky,irradiance,smoothstep(.04,.68,rebuilding));
+     #include <lights_fragment_end>`)
   shader.vertexShader='varying vec3 rebuildPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',
     `#include <project_vertex>
      vec4 point=vec4(transformed,1.);
@@ -98,12 +106,21 @@ export function restoration(scene,modern,refresh){
    String(Math.round(present+(target-present)*value))
   refresh()
  }
+ // Keep the visitor's layer choices when the household and banners are
+ // temporarily hidden, even if a setting changes during the reveal.
+ function hideTemporary(){
+  stored=temporary.map(o=>o.visible)
+  for(const o of temporary)o.visible=false
+ }
+ function compare(value,settled){
+  if(settled&&value===1){reset();return}
+  if(!stored)hideTemporary()
+  paint(value,settled?'ruin':'building')
+ }
  function show(){
   cancelAnimationFrame(job)
   job=0
-  if(!stored)stored=temporary.map(o=>o.visible)
-  for(const o of temporary)o.visible=false
-  paint(0,'ruin')
+  compare(0,true)
  }
  function reset(){
   if(!stored)return
@@ -136,5 +153,5 @@ export function restoration(scene,modern,refresh){
  }
  document.body.dataset.era='castle'
  year.textContent='c. '+target
- return {show,reset,rebuild}
+ return {show,reset,rebuild,compare,layersChanged(){if(stored)hideTemporary()}}
 }

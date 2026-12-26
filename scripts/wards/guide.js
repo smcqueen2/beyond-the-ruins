@@ -112,11 +112,13 @@ export function guide(site,camera,go,replay,stop){
     const used=[]
     const page=$('#sheet').getBoundingClientRect()
     const nav=$('nav').getBoundingClientRect()
+    const clock=$('#timeline').getBoundingClientRect()
     camera.updateMatrixWorld()
     for(const [b,p] of focus){
       const pos=p.clone().project(camera)
       const x=(pos.x+1)*innerWidth*.5,y=(1-pos.y)*innerHeight*.5
       b.hidden=pos.z>1||pos.z<0||x<24||x>innerWidth-24||y<92||y>innerHeight-93||
+        (y>clock.top-22&&y<clock.bottom+22&&x>clock.left-22&&x<clock.right+22)||
         (y>page.top-22&&x<page.right+22)||(y<nav.bottom+22&&x>nav.left-22&&x<nav.right+22)||used.some(([u,v])=>Math.hypot(x-u,y-v)<44)
       if(b.hidden)continue
       used.push([x,y])

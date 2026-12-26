@@ -126,11 +126,12 @@ export function restoration(scene,layers,palette) {
     mesh.castShadow = mesh.receiveShadow = true;
     prepare(mesh,8);
   });
-  function show(variant) {
+  function show(variant,roofs) {
     gate.visible = true;
     progress.value = 0;
     for (const [id,layer] of layers) {
       if (layer.userData.activity || id === "C10" || id === "C11") continue;
+      if (layer.userData.roof && !roofs) continue;
       if (layer.userData.variant && layer.userData.variant !== variant) continue;
       // Avoid drawing the vanished roofs, gate fittings and rebuilt west
       // gate at all until the visitor starts the clock.

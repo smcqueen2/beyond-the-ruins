@@ -35,7 +35,7 @@
     h1,h2{font:normal 34px/1.1 Georgia,serif;letter-spacing:-.025em}
     h1{font-size:clamp(24px,2.7vw,34px)}
     .brand,.modes,.tools,#timeline,.chip{background:var(--glass);display:flex;align-items:center;border-radius:32px;box-shadow:0 2px 16px #0001}
-    .brand,.modes,.tools,#timeline{position:absolute;top:var(--top)}
+    .brand,.modes,.tools,#period{position:absolute;top:var(--top)}
     .brand{left:var(--edge);padding:7px 14px;gap:14px;border-radius:16px}
     .brand svg{width:43px;height:51px}
     .brand a{font-size:13px;font-weight:650;text-decoration:none}
@@ -44,7 +44,7 @@
     .modes{left:50%;transform:translateX(-50%);gap:4px}
     .modes button{white-space:nowrap;padding:0 16px}
     .modes button[aria-pressed=true],body:has(#opening:not([hidden])) #guide{background:var(--gold);color:var(--ink)}
-    .tools,#timeline{right:var(--edge)}
+    .tools,#period{right:var(--edge)}
     .tools{z-index:5}
     .tools>button,.tools>details>summary{width:40px;height:40px;padding:0}
     #motion{padding:0;border:0;font-size:0}
@@ -62,7 +62,9 @@
     select{display:block;background:var(--ink);padding:0 9px;border:1px solid var(--line);width:100%;border-radius:5px}
     .daylight,.settings p{margin-top:10px}
     .settings p{color:var(--cream);font-size:13px}
-    #timeline{top:calc(var(--top) + 76px);min-width:138px;padding:0 15px;gap:9px;min-height:40px;font-size:14px;font-weight:650;justify-content:center;font-variant-numeric:tabular-nums}
+    #period{top:calc(var(--top) + 76px);display:flex;align-items:center;gap:8px;z-index:1;width:max-content}
+    body[data-era=ruin] #period:has(#tour-era:not([hidden])) #timeline{display:none}
+    #timeline{min-width:138px;padding:0 15px;gap:9px;min-height:40px;font-size:14px;font-weight:650;justify-content:center;font-variant-numeric:tabular-nums}
     #timeline svg{width:18px}
     #hand{transform-origin:12px 12px;transform:rotate(var(--turn,0turn))}
     .card{position:absolute;bottom:var(--base);left:clamp(18px,2.2vw,38px);width:min(48vw,542px);border-radius:20px;background:var(--panel);padding:9px 16px;display:flex;flex-direction:column;max-height:calc(100dvh - var(--top) - 86px);box-shadow:0 8px 27px #0002}
@@ -97,13 +99,12 @@
     .primary:hover{background:#fff6e6}
     #previous{width:48px;border:1px solid #fff9}
     .advance #next::after,.advance #step::after{content:'⟶';font:20px Georgia}
-    body:has(#opening[hidden]) #step,body:has(#opening:not([hidden])) :is(#era,#replay,#motion),body:has(#tour[hidden]) :is(#previous,#next,#stop-evidence){display:none}
+    body:has(#opening[hidden]) #step,body:has(#opening:not([hidden])) :is(#replay,#motion),body:has(#tour[hidden]) :is(#previous,#next,#stop-evidence){display:none}
     body:has(#opening[hidden]):has(#tour[hidden]) .card,body:has(#opening:not([hidden])) .caption,body:has(#tour:not([hidden])) .caption{display:none}
     body:has(#opening[hidden]):has(#tour[hidden]) .advance{background:var(--glass);padding:4px 8px;border-radius:36px}
     .caption{position:absolute;left:var(--edge);bottom:var(--base);display:grid;gap:3px;background:var(--glass);border-radius:14px;padding:12px 16px;max-width:46vw}
     #view-name{font:22px Georgia,serif}
     .caption span:not(#view-name){font-size:13px}
-    .caption button{font-size:13px;min-height:34px;border:1px solid var(--line);margin-top:5px}
     #marker{position:absolute;transform:translate(-50%,-50%);background:var(--glass);font:21px/1 system-ui;width:28px;min-height:28px;padding:0 0 3px;border:2px solid var(--gold);box-shadow:0 0 0 3px #0004}
     #marker:focus-visible::before,#marker:hover::before{content:attr(aria-label);position:absolute;bottom:35px;font:600 13px system-ui;padding:6px 9px;background:var(--ink);border-radius:9px;width:134px}
     #pad{display:none;position:absolute;right:var(--edge);bottom:108px;background:var(--glass);border-radius:12px;padding:7px;grid-template-columns:repeat(3,44px)}
@@ -124,7 +125,7 @@
     #stop-evidence p{margin-top:0}
     .notes{font-size:14px}
     .notes footer{margin-top:18px;font-size:12px}
-    body[data-era=building] .ui>*:not(#timeline,.advance),body[data-era=building] .advance button,.quiet .ui>*:not(#reveal),.quiet .stage::after{display:none!important}
+    body[data-era=building] .ui>*:not(#period,.advance),body[data-era=building] .advance button,.quiet .ui>*:not(#reveal),.quiet .stage::after{display:none!important}
     body[data-era=building] #rebuilding{display:flex}
     #reveal{position:absolute;right:18px;top:var(--top);background:var(--glass);width:42px}
     body:not(.quiet) #reveal{display:none}
@@ -133,7 +134,8 @@
       .brand{padding:6px 10px;border-radius:14px}
       :root{--edge:18px}
       .tools,.modes{top:var(--top)}
-      #timeline{top:calc(var(--top) + 62px)}
+      #period{top:calc(var(--top) + 62px)}
+      #period:has(#tour-era:not([hidden])) #timeline{display:none}
       .reading-tools{gap:3px}
       .reading-tools button{font-size:12px}
       .modes button{padding:0 12px}
@@ -146,9 +148,10 @@
       .brand a{font-size:12px}
       .tools>button,.tools>details>summary{width:32px;height:34px;min-height:34px}
       .modes{top:calc(var(--top) + 63px)}
-      #timeline{top:calc(var(--top) + 121px);left:50%;right:auto;transform:translateX(-50%);font-size:13px}
+      #period{top:calc(var(--top) + 121px);left:50%;right:auto;transform:translateX(-50%)}
+      #timeline{font-size:13px}
       .card{width:100%;left:0;bottom:0;border-radius:20px 20px 0 0;padding:7px 15px calc(var(--base) + 56px);max-height:45dvh}
-      .card.expanded{max-height:calc(100dvh - var(--top) - 122px)}
+      .card.expanded{max-height:calc(100dvh - var(--top) - 173px)}
       #chapter{max-height:237px}
       .card.expanded #chapter{max-height:none}
       .card-head>span{font-size:10px}
@@ -172,7 +175,9 @@
       .reading-tools button,.advance button{font-size:12px}
     }
     @media(max-height:710px) and (max-width:760px){
-      #timeline{top:calc(var(--top) + 114px);min-height:33px}
+      .modes button{min-height:34px}
+      #period{top:calc(var(--top) + 114px)}
+      #timeline{min-height:33px}
       .card h2{font-size:23px}
       .card p{font-size:14px;margin-top:7px}
       #expand{min-height:32px}
@@ -195,7 +200,8 @@
       .brand{padding:3px 8px}
       .modes,.tools{top:var(--top)}
       .tools>button,.tools>details>summary{width:31px;height:31px;min-height:31px}
-      #timeline{top:calc(var(--top) + 48px);min-height:32px;font-size:12px}
+      #period{top:calc(var(--top) + 48px)}
+      #timeline{min-height:32px;font-size:12px}
       .modes button,.advance button{font-size:12px;padding:0 9px;min-height:32px}
       .card{width:48vw;bottom:var(--base);left:var(--edge);max-height:calc(100dvh - 78px);padding:6px 12px}
       .card h2{font-size:22px}
@@ -265,10 +271,12 @@
       <button id="hide" title="Hide controls (H)" aria-label="Hide controls"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </aside>
     <button id="reveal" aria-label="Show controls"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <div id="timeline">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
-          <span id="year">Present day</span>
-        </div>
+    <div id="period">
+      <div id="timeline">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
+        <span id="year">Present day</span>
+      </div>
+    </div>
     <button id="marker" hidden>+</button>
     <div class="caption">
       <span id="view-name">Castle overview</span>
@@ -310,7 +318,6 @@
       <div class="reading-tools">
         <button id="read" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Sources</button>
         <button id="listen" aria-pressed="false" title="Use the browser voice">Listen</button>
-        <button id="era" disabled>See the ruins</button>
       </div>
     </article>
     <nav class="advance" aria-label="Tour navigation">

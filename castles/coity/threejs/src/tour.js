@@ -1,4 +1,5 @@
 import { narrator } from "../../../ogmore/threejs/src/guide.js";
+import { tourEra } from "../../../../scripts/tour-era.js";
 
 const cadw = "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254";
 const monument = "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2853&lang=en";
@@ -98,9 +99,10 @@ const stops = [
   }
 ];
 
-export function guide({ select, restore, leaveFlight, views }) {
+export function guide({ select, restore, compare, leaveFlight, views }) {
   const $ = id => document.getElementById(id);
   const voice = narrator($("listen"), $("listen-more"));
+  const comparison = tourEra($("era-slot"), compare);
   const last = stops.length-1;
   let current = 0;
   let guided = false;
@@ -157,7 +159,10 @@ export function guide({ select, restore, leaveFlight, views }) {
     document.body.classList.toggle("guided",on);
     $("resume").setAttribute("aria-pressed",String(on));
     $("resume").querySelector("span").textContent = !on && current ? "Resume tour" : "Guided tour";
-    if (!on) voice.stop();
+    if (!on) {
+      comparison.hide();
+      voice.stop();
+    }
     $("settings").open = false;
   }
   function visit(i, update = true) {
@@ -165,6 +170,7 @@ export function guide({ select, restore, leaveFlight, views }) {
     current = i;
     const s = stops[i];
     display(true);
+    document.body.classList.toggle("introduction", !i);
     $("count").textContent = i ? "Stop "+String(i).padStart(2,"0")+" / "+last : "Introduction";
     bars.forEach((bar,k)=>bar.setAttribute("aria-current",String(k===i-1)));
     $("stop-title").textContent = $("read-title").textContent = s.title;
@@ -182,6 +188,8 @@ export function guide({ select, restore, leaveFlight, views }) {
     $("later").textContent = !i ? "Step beyond the ruins" : i === last ? "Finish tour" : "Next stop →";
     buttons.forEach((b,k) => b.setAttribute("aria-current",String(i === k)));
     restore(i === 0);
+    // The introduction and stop 1 share the same west gate camera.
+    comparison.show(!i, i ? undefined : next);
     select(s.view || s.id,false);
     if (update) history.replaceState(null,"",i ? "#tour-"+s.id : "#entrance");
     voice.visit(s);
@@ -205,6 +213,7 @@ export function guide({ select, restore, leaveFlight, views }) {
       $("finish").showModal();
     } else if (!current) {
       voice.pause();
+      comparison.hide();
       restore(false, () => visit(1));
     } else visit(current+1);
   }
@@ -237,5 +246,5 @@ export function guide({ select, restore, leaveFlight, views }) {
     else return;
     e.preventDefault();
   });
-  return { open, suspend:(keepEra=false) => {display(false);if (!keepEra) restore(false);}, resume:() => visit(current) };
+  return { open, suspend:() => {display(false);restore(false);}, resume:() => visit(current) };
 }

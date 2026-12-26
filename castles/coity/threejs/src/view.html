@@ -60,7 +60,7 @@
     [hidden],body:not(.guided) #guide,body:not(.flying) #pad,
     :is(.guided,.flying) :is(.support,.controls-hint,#tour,#view-label),
     body:not(:is(.guided,.flying)) :is(#hide,#full),[data-era=building] :is(#guide,fieldset),
-    [data-era=ruin] #settings label:not(:has(#light)),.clean :is(#guide,#pad,.modes,header,.tools>*:not(#hide)){display:none!important}
+    :is([data-era=ruin],[data-era=comparing]) #settings label:not(:has(#light)),.clean :is(#guide,#pad,.modes,header,.tools>*:not(#hide)){display:none!important}
     :root{--glass:#0a1b1ae3;--gold:#f6d398;--inset:clamp(19px,3.6vw,78px);--top:clamp(20px,3.8vh,55px);--rule:#ffeedc42}
     svg{stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none;width:20px;height:20px;flex-shrink:0}
     .brand,.tools,.modes,.progress,.extras,#guide nav,#guide button,.modes button,.tools button,#settings summary,.motion,#timeline{display:flex;align-items:center;gap:8px}
@@ -95,9 +95,11 @@
     body:not(:is(.guided,.flying)) #settings .options{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);box-shadow:0 10px 45px #0009}
     #settings .label{justify-content:space-between}
     #settings strong{color:var(--gold)}
-    #timeline{position:fixed;z-index:1;right:var(--inset);top:calc(var(--top) + 75px);gap:9px;padding:8px 14px;
+    #timeline,#era-slot{position:fixed;z-index:1;right:var(--inset);top:calc(var(--top) + 75px)}
+    #era-slot{width:max-content}
+    #timeline{gap:9px;padding:8px 14px;
       min-width:138px;justify-content:center;font:600 15px "Segoe UI",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
-    body:not(.guided) #timeline,body:has(#settings[open]) #timeline{display:none}
+    body:not([data-era=building]) #timeline,body:has(#settings[open]) #era-slot{display:none}
     #hand{transform-origin:12px 12px;transform:rotate(var(--turn,0turn))}
     body[data-era=building] #timeline{font-size:20px}
     .clean .tools{opacity:.38}
@@ -108,6 +110,7 @@
     .narrative{display:flex;flex-direction:column;border-radius:19px;background:linear-gradient(#10211ef5,#081714fa);padding:10px 16px;
       width:min(528px,40vw);margin-left:-16px;max-height:calc(100dvh - 164px);box-shadow:0 5px 22px #00100928}
     #count{white-space:nowrap;text-transform:uppercase;font:650 11px "Segoe UI",sans-serif;letter-spacing:.12em}
+    body[data-era=castle] #count::after{content:" · c. 1500";text-transform:none}
     #bars{display:flex;gap:3px;width:min(38%,215px)}
     #bars span{height:3px;flex:1;border-radius:3px;background:#ffffff55}
     #bars [aria-current=true]{background:var(--gold)}
@@ -154,7 +157,7 @@
       :is(.guided,.flying) .tools{top:var(--top);gap:0}
       .tools button,#settings summary,.motion{width:31px;min-height:36px}
       :is(.guided,.flying) .modes{top:78px}
-      #timeline{top:137px;right:50%;transform:translateX(50%)}
+      #timeline,#era-slot{top:137px;right:50%;transform:translateX(50%)}
       #guide{flex-direction:column;align-items:stretch;border-radius:19px 19px 0 0;gap:8px;
         padding:10px var(--inset) max(env(safe-area-inset-bottom),16px);background:linear-gradient(#10211ef5,#081714)}
       #guide nav{padding:0;gap:6px}
@@ -164,7 +167,7 @@
       #guide #later{padding-inline:16px}
       #guide .narrative{width:100%;padding:0;margin:0;border-radius:0;box-shadow:none;background:none;max-height:calc(100dvh - 245px)}
       #chapter{max-height:clamp(80px,14.7dvh,152px);line-height:1.5}
-      [data-era=ruin]:not(.expanded) #chapter{max-height:min(20dvh,168px);line-height:1.42}
+      .introduction:not(.expanded) #chapter{max-height:min(20dvh,168px);line-height:1.42}
       #guide h2{font-size:clamp(26px,8vw,34px)}
       #pad{flex-direction:column;align-items:start;gap:3px;padding-bottom:max(env(safe-area-inset-bottom),16px)}
       #pad p{margin:0;max-width:18rem}
@@ -190,7 +193,8 @@
     }
     @media(max-height:640px){
       :is(.guided,.flying) .modes{top:66px}
-      #timeline{top:120px;font-size:13px;padding-block:4px}
+      #timeline,#era-slot{top:120px}
+      #timeline{font-size:13px;padding-block:4px}
       #guide h2{font-size:24px;margin-bottom:6px}
       #guide #expand,#guide .extras button{min-height:31px}
       #guide nav button{min-height:40px}
@@ -199,7 +203,7 @@
       :root{--top:9px;--inset:12px}
       :is(.guided,.flying) .modes{top:var(--top)}
       .modes button{padding-inline:9px;font-size:13px}
-      #timeline{top:65px;right:var(--inset);transform:none}
+      #timeline,#era-slot{top:65px;right:var(--inset);transform:none}
       #guide,body.guided.expanded #guide{flex-direction:row;align-items:end;padding:0 var(--inset) 8px;min-height:0;background:none}
       #guide .narrative,body.guided.expanded #guide .narrative{width:calc(100% - 226px);padding:4px 12px;background:#0d201ef5;border-radius:16px;max-height:calc(100dvh - 75px)}
       #guide nav{flex-wrap:wrap;justify-content:end;max-width:214px;padding:0}
@@ -221,6 +225,7 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
         <span id="year">Present day</span>
       </p>
+      <div id="era-slot"></div>
     </header>
     <section class="viewer" aria-label="Interactive castle reconstruction">
       <div class="stage">

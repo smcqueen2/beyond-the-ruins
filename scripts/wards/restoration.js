@@ -122,5 +122,10 @@ export function restoration(site,scene,model,request,reduced){
     }
     tick(start)
   }
-  return {reset,restore,get whole(){return phase.value===1}}
+  function compare(t,settled){
+    paint(t,settled?(t?'castle':'ruin'):'building')
+  }
+  return {reset,restore,compare,get whole(){return phase.value===1},
+    // Bring the enclosed-room lighting in gradually as the roofs return.
+    get shade(){return T.MathUtils.smoothstep(phase.value,.56,1)}}
 }

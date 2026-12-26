@@ -225,15 +225,26 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 #tourTide{display:none}
 :is([data-stop=entrance],[data-stop=defences],[data-stop=stones],[data-tide=high]) #tourTide{display:inline-flex}
 @media(max-width:420px),(max-height:510px){#listen,#read,#gateBridge,#tourTide{padding:0 3px;letter-spacing:-.02em;font-size:12px}}
-#timeline{position:fixed;right:var(--edge);top:calc(clamp(20px,3.8vh,55px) + 75px);display:flex;align-items:center;justify-content:center;gap:9px;min-width:138px;padding:8px 14px;background:var(--pane);border-radius:25px;border:1px solid var(--rule);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--gold);pointer-events:none;z-index:1}
+#timeline{position:fixed;right:var(--edge);top:calc(clamp(20px,3.8vh,55px) + 75px);display:flex;align-items:center;gap:9px;pointer-events:none;z-index:1}
+#tour-date{display:flex;align-items:center;justify-content:center;gap:9px;min-width:120px;padding:8px 14px;background:var(--pane);border-radius:25px;border:1px solid var(--rule);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--gold)}
 #hand{transform-origin:12px 12px;transform:rotate(var(--turn,0turn))}
 body:not([data-mode=tour]) #timeline,.studio #timeline,.clean #timeline,body:has(#layers[open]) #timeline{display:none}
-body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){display:none}
-[data-era=building] footer{visibility:hidden}
-[data-era=building] #timeline{background:#10201eee;font-size:20px}
+body:not([data-era=castle]) :is(#gateBridge,#compare,#points,#tourTide,#bridgeSetting){display:none}
+[data-stop=ruins][data-era=building] footer{visibility:hidden}
+[data-era=building] #tour-date{background:#10201eee;font-size:20px}
+[data-era=ruin] #tour-date{display:none}
+@media(max-width:780px),(max-height:510px){
+ body:not([data-era=building]) #tour-date{display:none}
+ #timeline:has(#tour-era:not([hidden])) #tour-date{
+  position:absolute;top:calc(100% + 5px);right:0;min-width:0;padding:4px 10px;font-size:14px
+ }
+}
+@media(max-width:780px) and (min-height:511px){
+ #timeline:has(#tour-era:not([hidden])) #tour-date{right:50%;transform:translateX(50%)}
+}
 @media(max-width:780px) and (min-height:511px){#timeline{top:137px;right:50%;transform:translateX(50%);white-space:nowrap}}
-@media(max-width:480px) and (min-height:511px) and (max-height:640px){#timeline{top:112px;padding:5px 12px}}
-@media(max-height:510px){#timeline{top:71px;font-size:13px;padding:5px 12px}}
+@media(max-width:480px) and (min-height:511px) and (max-height:640px){#timeline{top:112px}}
+@media(max-height:510px){#timeline{top:66px}}
 @media(max-width:420px){[data-stop=ruins] #later svg{display:none}.end{flex-wrap:wrap;gap:8px}}
 @media(max-width:660px) and (max-height:510px){.tools #full,.tools #hide{display:none}}
 @media(max-width:530px) and (max-height:510px){nav button{padding:0 6px;font-size:12px}.tools>button,summary{width:29px}.brand{padding:1px 4px}header{gap:4px}}
@@ -435,8 +446,10 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
 </header>
 <button id="reveal" title="Show controls (H)" aria-label="Show controls"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button>
 <div id="timeline">
- <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
- <span id="year"></span>
+ <div id="tour-date">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
+  <span id="year"></span>
+ </div>
 </div>
 <div id="points" role="group" aria-label="Points of interest"></div>
 <footer>

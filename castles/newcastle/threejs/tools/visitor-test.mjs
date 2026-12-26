@@ -23,6 +23,15 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', entry => { if (entry.type() === 'error') errors.push(entry.text()); });
     const get = s => page.locator(s);
+    const compare = async era => {
+      const button = get('#tour-era [data-era=' + era + ']');
+      const before = page.url();
+      if (mobile) await button.tap();
+      else await button.click();
+      await page.waitForSelector('body[data-era=' + era + ']');
+      assert.equal(await button.getAttribute('aria-pressed'), 'true');
+      assert.equal(page.url(), before);
+    };
     const choose = async s => {
       await get('#all').click();
       await get(s).click();
@@ -43,6 +52,12 @@ try {
         const button = await get('#step').boundingBox();
         assert.ok(button && button.y >= 0 && button.y + button.height <= height,
           'Entrance action fits ' + width + ' × ' + height);
+        const period = await get('#tour-era').boundingBox();
+        assert.ok(period && period.x >= 0 && period.x + period.width <= width &&
+          period.y >= 0 && period.y + period.height <= height, 'Comparison fits ' + width + ' × ' + height);
+        const modes = await get('.modes').boundingBox();
+        assert.ok(period.y > modes.y + modes.height, 'Comparison clears the mode switch');
+        await capture('entrance-' + width);
       }
     }
     const lighting = () => get('.stage').getAttribute('data-gateway-light');
@@ -52,6 +67,10 @@ try {
     assert.equal(await get('body').getAttribute('data-walker'), 'off');
     assert.equal(await get('body').getAttribute('data-attendant'), 'off');
     await capture('present');
+    await compare('castle');
+    assert.ok(await get('#opening').isVisible());
+    assert.equal(await get('#step').textContent(), 'Begin tour');
+    await compare('ruin');
     await get('#expand').click();
     assert.equal(await get('#opening .context').isVisible(), true);
     await get('#expand').click();
@@ -63,6 +82,7 @@ try {
     else await get('#step').click();
     if (!mobile) {
       await page.waitForSelector('body[data-era=building]');
+      assert.ok(await get('#tour-era').isHidden());
       await page.waitForFunction(() => Number(document.querySelector('#year').textContent) < new Date().getFullYear());
       assert.ok(await get('#tour').isHidden());
       assert.ok(await get('#step').isDisabled());
@@ -80,20 +100,25 @@ try {
       assert.equal(await get('#confidence').textContent(), await get('#interpretation').textContent());
       assert.ok((await get('#interpretation').textContent()).length > 60);
       assert.match(await get('#references a').first().getAttribute('href'), /^https:\/\/(cadwpublic-api\.azurewebsites\.net|medievalheritage\.eu)\//);
+      const ruins = stop === 'foundations';
+      assert.equal(await get('#tour-era [aria-pressed=true]').getAttribute('data-era'), ruins ? 'ruin' : 'castle');
+      if (!mobile && stop === 'overview') {
+        await get('#tour-era [data-era=ruin]').click();
+        await page.waitForSelector('body[data-era=changing]');
+        await compare('castle');
+      }
+      await compare(ruins ? 'castle' : 'ruin');
+      assert.equal(await lighting(), ruins ? 'baked' : 'live');
+      assert.ok(await get('#marker').isHidden());
+      assert.ok(await get('#tour').isVisible());
+      if (stop === 'bluff') await capture('bluff-ruins');
+      await compare(ruins ? 'ruin' : 'castle');
+      assert.equal(await lighting(), ruins ? 'live' : 'baked');
       if (stop === 'bluff') {
         await get('#read').click();
         await get('#stop-evidence summary').click();
         assert.ok(await get('#interpretation').isVisible());
         await get('#notes .dialog-head button').click();
-        await get('#era').click();
-        assert.equal(await lighting(), 'live');
-        assert.equal(await get('body').getAttribute('data-attendant'), 'off');
-        assert.ok(await get('#tour').isVisible());
-        assert.ok(await get('#marker').isHidden());
-        assert.ok(page.url().endsWith('#tour-bluff'));
-        await capture('bluff-ruins');
-        await get('#era').click();
-        assert.equal(await lighting(), 'baked');
         assert.equal(await get('body').getAttribute('data-attendant'), 'ready');
       }
       if (stop === 'ward') {
@@ -107,8 +132,10 @@ try {
       if (['gateway', 'west', 'foundations'].includes(stop)) await capture(stop);
       if (mobile) await get('#next').tap();
       else await get('#next').click();
+      if (!mobile && stop === 'gateway') assert.ok(await get('#tour-era').isHidden());
     }
     assert.ok(await get('#tour').isHidden());
+    assert.ok(await get('#tour-era').isHidden());
     assert.equal(await lighting(), 'baked');
     await choose('[data-view=walker]');
     await get('#motion').waitFor({state:'visible'});
@@ -116,12 +143,11 @@ try {
     await capture('walker');
     await get('#motion').click();
     assert.equal(await get('body').getAttribute('data-walker'), 'moving');
-    await get('#era').click();
-    assert.equal(await get('body').getAttribute('data-walker'), 'off');
-    await get('#era').click();
+    assert.ok(await get('#tour-era').isHidden());
     await choose('[data-view=overview]');
     await get('#fly').click();
     assert.ok(await get('#pad').isVisible());
+    assert.ok(await get('#tour-era').isHidden());
     if (mobile) await get('[data-fly=w]').tap();
     else await page.keyboard.press('w');
     await page.keyboard.press('Escape');
@@ -130,8 +156,11 @@ try {
     await page.waitForSelector('#tour:not([hidden])');
     await get('#previous').click();
     await page.waitForURL('**#tour-west-ward');
+    await get('#tour-era [data-era=ruin]').click();
     await choose('[data-view=bluff]');
     assert.ok(await get('#tour').isHidden());
+    assert.ok(await get('#tour-era').isHidden());
+    assert.equal(await lighting(), 'baked');
     await choose('#walk');
     await page.waitForURL('**#ward');
     await get('#replay').click();
@@ -147,6 +176,11 @@ try {
     await page.goto(url + '#tour-overview');
     await page.waitForSelector('body[data-era=castle] #tour:not([hidden])');
     assert.equal(await get('#year').textContent(), 'c. 1190');
+    await compare('ruin');
+    await get('#fly').click();
+    assert.ok(await get('#pad').isVisible());
+    assert.ok(await get('#tour-era').isHidden());
+    assert.equal(await lighting(), 'baked');
     await page.close();
     console.log(mobile ? 'Reduced motion and touch passed' : 'Desktop tour and flight passed');
   }
