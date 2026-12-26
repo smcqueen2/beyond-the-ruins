@@ -1,3 +1,4 @@
+import {atlas} from './atlas.js'
 import {V} from '@og/model.js'
 
 // One photograph and one confidence register per castle, shared with
@@ -38,11 +39,17 @@ export function guide(site,camera,go,start,stop){
     const body=document.createElement('div')
     body.innerHTML='<small>Historical confidence</small><h2></h2>'
     body.querySelector('h2').textContent=site.name
-    for(const {level,feature,basis} of site.confidence){
+    for(const {level,feature,basis,sources} of site.confidence){
       const item=document.createElement('section')
       item.innerHTML='<h3></h3><p></p>'
       item.firstChild.textContent=feature+' · '+level
       item.lastChild.textContent=basis
+      for(const {url,label} of sources){
+        const link=document.createElement('a')
+        link.href=url;link.textContent=label;link.target='_blank';link.rel='noopener'
+        link.className='citation'
+        item.append(link)
+      }
       body.append(item)
     }
     body.insertAdjacentHTML('beforeend','<button>Close</button> <a>Full sources ↗</a>')
@@ -86,6 +93,7 @@ export function guide(site,camera,go,start,stop){
       b.style.transform='translate('+Math.round(x-17)+'px,'+Math.round(y-17)+'px)'
     }
   }
+  $('#map').onclick=()=>atlas(site,dialog,go)
   $('#compare').onclick=()=>picture(false)
   $('#confidence').onclick=sources
   return {picture,finish,project}

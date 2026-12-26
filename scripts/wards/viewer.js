@@ -247,7 +247,7 @@ async function main(){
   $('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
   canvas.addEventListener('pointerdown',()=>$('details').open=false)
   addEventListener('keydown',e=>{
-    if(e.target.matches('select,input,button')||$('#photo'))return
+    if(e.target.matches('select,input,button')||$('dialog[open]'))return
     if(e.key==='Escape'){stop();clean(false)}
     if(e.key==='ArrowRight')manual(index+1)
     if(e.key==='ArrowLeft')manual(index-1)
@@ -260,7 +260,7 @@ async function main(){
   size();daylight();hash()
   if(params.get('section')==='1')$('#section').click()
   if(params.get('tour')==='1'&&!location.hash.slice(1).startsWith('household'))story.picture(true)
-  else if(params.get('fly')==='1')$('#tour').click()
+  else if(params.get('fly')==='1')$('#fly').click()
 }
 main().catch(error=>{
   console.error(error)

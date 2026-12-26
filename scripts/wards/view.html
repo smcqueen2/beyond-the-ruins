@@ -70,6 +70,30 @@ dialog.feature::backdrop{background:#06100ed4}
 .feature .attribution{font-size:12px}
 .feature button{margin:3px 3px 3px 0}
 @media(max-height:540px){dialog#photo[open]{display:grid;grid-template-columns:35% 1fr;width:94vw}#photo>img{height:100%;min-height:220px}#photo>div{padding:12px}}
+.citation{display:block;font-size:13px;margin-bottom:6px}
+#atlas{width:min(1020px,94vw)}
+#atlas .title{display:flex;align-items:center;justify-content:space-between}
+#atlas .spread{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:18px}
+#atlas .chart{position:relative;width:100%;aspect-ratio:1;background:#eee6d0;border-radius:10px}
+#atlas svg{height:100%;width:100%;display:block}
+#atlas .chart button{position:absolute;margin:0;padding:0;width:clamp(29px,4vw,39px);min-height:0;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid white;background:var(--ink);color:white}
+#atlas .chapters{max-height:58dvh;overflow:auto;padding:4px 14px 0 4px}
+#atlas .chapters button{background:transparent;color:var(--gold);padding:0 11px}
+#atlas button[aria-current],#atlas .chart button:hover,#atlas .chapters button:hover{background:var(--gold);color:var(--ink)}
+#atlas .chapters section+section{padding-top:12px;border-top:1px solid var(--rule)}
+#atlas .chapters p{font-size:14px}
+#atlas button:focus-visible{outline:3px solid #b05b29;outline-offset:1px}
+.flying #map{display:none}
+@media(min-width:701px) and (max-height:730px){
+#atlas .spread{grid-template-columns:min(40%,54dvh) 1fr;margin-top:12px}
+#atlas .chapters{max-height:62dvh}
+#atlas>div{padding:16px 24px}
+#atlas .chart button{width:clamp(22px,5.3dvh,36px)}
+#atlas h2{font-size:26px}
+}
+@media(max-width:700px),(max-height:500px){#atlas .spread{display:block}#atlas .chart{max-width:420px;margin:auto}#atlas .chapters{max-height:none;overflow:visible}}
+@media(max-width:520px){#map{padding:0;width:38px;flex:none}#map span{display:none}}
+@media(max-width:359px){#map{width:31px}#tour{padding:0 7px}}
 </style>
 <canvas aria-label="Interactive castle reconstruction"></canvas>
 <div id="points" hidden></div>
@@ -102,6 +126,7 @@ dialog.feature::backdrop{background:#06100ed4}
 </header>
 <section id="caption" aria-live="polite"><small></small><h1></h1><p></p></section>
 <footer>
+<button id="map" aria-label="All stops and plan"><svg viewBox="0 0 24 24"><path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>All stops</span></button>
 <button id="tour" aria-pressed="false">Start tour</button>
 <button class="step" id="prev" aria-label="Previous view">‹</button>
 <select id="stops" aria-label="Castle views"></select>
