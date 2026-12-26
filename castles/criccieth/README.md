@@ -1,21 +1,23 @@
-# Criccieth Castle · modelling brief
+# Criccieth Castle · around 1275
 
-Gwynedd · **Researching** · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575053) · [All research packs](../../README.md#reconstruction-research-packs)
+Gwynedd · **Interpretive reconstruction** · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575053) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![Two flags above the ruined stone entrance to Criccieth Castle](../../assets/photos/criccieth.webp)
 
 [“Criccieth Castle IMGP2939”](https://commons.wikimedia.org/wiki/File:Criccieth_Castle_IMGP2939.jpg) by Matt Buck · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). The site uses a resized copy and crops it for display.
 
-## A gatehouse before its upper floors changed
+## From the sea gate to the spring
 
-From the outer enclosure, look towards the paired towers at the entrance to the inner ward. Follow the passage to its inner end and find where the western tower held water. Then look north towards the later engine ramp.
+Enter through the small square gate above Cardigan Bay. The south postern offers a shortcut into the inner court. To approach the paired towers instead, cross the outer ward towards the long south-west tower, turn north and follow the roofed way between the walls. In the inner gateway, look west for the spring-fed cistern beneath the stair landing.
 
-**Proposed scene · Around 1275.** See the [feature register](evidence/README.md#feature-register) for the evidence and limits of this interpretation.
+[Scene data](scene.mjs) · [Feature register](evidence/README.md#feature-register)
 
-## First modelling pass
+## The Welsh castle
 
-1. Trace the headland and both enclosures. Mark the lost south and west faces of the south-west tower as uncertain edges.
-2. Cut a section through the spring-fed cistern and the stair behind it. Check the passage width at the entrance to the tower.
-3. Separate the later ramp and upper masonry from the initial volumes. Compare the gateway before and after raising it.
+The [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=4396) dates the inner ward to about 1230 and the outer works to about 1260–70. The model brings both together before the English capture in 1283. It omits the barbican, engine ramp and later masonry around the south-east tower. The north tower appears before its conversion. The surviving upper storeys of the twin towers reflect successive alterations, so their earlier height remains open to interpretation.
 
-This folder holds research only. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+## Reading the model
+
+The [Cadw plan](https://www.peoplescollection.wales/items/575053) distinguishes the two Welsh phases from later work. Its north arrow and 20-metre scale guide the orientation and approximate sizes. Coordinates run east, north and up from a point in the inner court. The narrow western passage is widened slightly for the walk-through. The earthworks, cliff, approach and shoreline are schematic.
+
+The [scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=294&lang=en) describes the cistern, the stairs and exposed rock in the south-east tower. The stone basin with a dark inset, position of the stair flight and raised landing illustrate possible arrangements. The missing south and west faces of the south-west tower follow the plan’s lost-wall outline. The domestic ranges, possible kitchen, roofs, openings, grilles, parapets and everyday objects are illustrative. Most towers are solid masses. The cutaway reveals the spring recess and the relative positions of the enclosures without reconstructing every room.

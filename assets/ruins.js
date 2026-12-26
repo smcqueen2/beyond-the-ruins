@@ -1008,8 +1008,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Castel_y_Bere_site.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=castell-y-bere",
+      preview: "castles/castell-y-bere/threejs/Explore.html",
       summary: "The walls of Castell y Bere follow a rocky ridge in the Dysynni valley. Llywelyn ap Iorwerth began building here in 1221 to guard the southern frontier of Gwynedd.",
       visit: bereCadw.url,
       confidence: [
@@ -1039,8 +1040,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Criccieth_Castle_IMGP2939.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=criccieth",
+      preview: "castles/criccieth/threejs/Explore.html",
       summary: "A grandfather and grandson shaped Criccieth Castle on its headland above Cardigan Bay. One built the imposing entrance and the other extended the defences.",
       visit: cricciethCadw.url,
       confidence: [
@@ -1133,8 +1135,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Denbigh_gatehouse.jpg",
         license: { label: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=denbigh",
+      preview: "castles/denbigh/threejs/Explore.html",
       summary: "Denbigh’s builders changed their plans during construction. An attack on the unfinished castle prompted higher walls, a new gatehouse and a discreet way out.",
       visit: denbighCadw.url,
       confidence: [

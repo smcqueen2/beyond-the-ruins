@@ -1,6 +1,6 @@
-# Denbigh Castle · modelling brief
+# Denbigh Castle · around 1315
 
-Denbighshire · **Researching** · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575021) · [All research packs](../../README.md#reconstruction-research-packs)
+Denbighshire · **Interactive reconstruction** · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575021) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![The high arch and upper window of Denbigh Castle’s ruined gatehouse](../../assets/photos/denbigh.webp)
 
@@ -8,14 +8,20 @@ Denbighshire · **Researching** · [Evidence and sources](evidence/README.md) ·
 
 ## Why does the gate passage turn?
 
-Approach between the front towers and stop in the middle of the gatehouse. The way into the ward turns right. Looking up from that turning point reveals how three towers could enclose a fourth, vaulted space.
+Cross the timber bridge and pass beneath two portcullises. A third tower, Badness, stands directly ahead. In the eight-sided hall the way to the ward turns right between Badness and the Prison Tower. In the plan view, compare this compact entrance with the winding southern route and the short flight behind the western screen.
 
-**Proposed scene · Around 1315.** See the [feature register](evidence/README.md#feature-register) for the evidence and limits of this interpretation.
+[Scene source](scene.mjs) · [Feature register](evidence/README.md#feature-register) · [Reconstruction method](../../docs/realism/README.md)
 
-## First modelling pass
+## Reading the reconstruction
 
-1. Draw three connected octagonal towers around the central octagon. Locate the Prison Tower before tracing the exit to the ward.
-2. Follow the outer crossing through the two portcullis lines. Test the right turn between the Prison and Badness towers at walking height.
-3. Trace the smaller western exit behind its shielding wall. Compare that route with the main gate from outside the castle.
+Henry de Lacy began the castle in 1282. Work resumed after the rising of 1294. The [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=968&lang=en) suggests that the new defences were complete by 1311. This view around 1315 brings the earlier curved towers and the later polygonal work together. Short lengths of town wall show where the castle joined a much larger enclosure.
 
-This folder holds research only. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+- **Gatehouse.** The triangular grouping, turn, two outer grilles and chequered frontage follow the listing. Only the Prison Tower retains its upper stage. The model estimates heights, substitutes round arches for the more complex openings and uses stepped courses to suggest the start of the lost vault. The empty niche marks a surviving sculpture whose identity remains uncertain. The lost barbican is omitted.
+- **Household.** The Great Hall sits between the Great Kitchen and White Chamber towers, with the Green Chambers on the angled wall beyond. The kitchen stacks indicate two hearths. The little pitched building south of the court centre marks the pigeon house. Its roof, the chapel, service ranges, upper windows and everyday fittings are illustrative.
+- **Secondary routes.** The western screen shelters the sally port beside the Bishop’s Tower. To the south the two gates communicate by a bent descending way beside the dry ditch. The levels, simplified stair flights, lengths of timber decking and shape of the hill are conjectural.
+
+## Coordinates and scale
+
+The [1954 Ministry guide plan, page 7](https://commons.wikimedia.org/wiki/File:Denbigh_Castle_plan,_labelled.png) provides the layout. In its 960-pixel-wide preview the model origin is near pixel (490, 555), east to the right and north up. The roughly 148-pixel hall gives a working scale of about 6.7 pixels per metre using the [published architectural account](https://medievalheritage.eu/en/main-page/heritage/wales/denbigh-castle/) and its 22 × 9 metre hall. This is a proportional estimate. The curtain bends and the secondary routes have been simplified.
+
+The court is at zero elevation. In metres the gate hall centres on (19.2, 37.8), the Red Tower on (−13.4, 52.5) and the Postern Tower on (13.2, −48). The gatehouse uses axes rotated 30 degrees clockwise within the plan. A measured survey of the passage and vault springing would be needed to refine these positions and heights.

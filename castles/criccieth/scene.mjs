@@ -1,0 +1,118 @@
+// Local east and north in metres. The Cadw plan has north towards the top right.
+// Approximate 20 m scale and rotated centre lines, simplified at junctions.
+const walls = [];
+function curtain(points,h=5.2,d=1.48) {
+  for (let i=1;i<points.length;i++) walls.push([...points[i-1],...points[i],h,d]);
+}
+// The two outer courts narrow to a roofed walk along the western slope.
+curtain([[-30.2,-33.9],[-.4,-45],[.1,-44.8]],5.2,1.18);
+curtain([[3.4,-42.9],[9.7,-37.5],[11.2,-33.9],[13.8,-22.5]]);
+curtain([[17.7,5.8],[23.1,18.2],[18,35]],5.6,1.86);
+curtain([[7.3,29.4],[6.35,28.15]],5.6,1.86);
+curtain([[4.3,24.85],[-.15,17.7],[-3.55,14.6],[-17.2,-.44],[-22.6,-2.85],[-32.6,-12.8]]);
+curtain([[-12.35,-1.64],[-8.7,-13.25],[4.2,-27.55],[5,-28.1],[6.77,-25.35]],7.55,2.15);
+curtain([[8.59,-22.45],[10.6,-19]],7.55,2.15);
+curtain([[16,-11.5],[16.6,-8.4],[17.8,5.87],[13.1,6.45]],7.55,2.15);
+curtain([[2.55,8.25],[-2.58,10.85],[-11.7,.08],[-12.35,-1.64]],7.55,2.15);
+
+// Use a second frame along the oblique axis of the inner passage.
+const rad=13*Math.PI/180, c=Math.cos(rad), s=Math.sin(rad);
+const gate=(x,y)=>[7.77+c*x+s*y,7.39-s*x+c*y];
+const solids=[];
+function bay(x,y,w,d,base,top,mat='stone') {
+  solids.push([[gate(x-w/2,y-d/2),gate(x+w/2,y-d/2),gate(x+w/2,y+d/2),gate(x-w/2,y+d/2)],base,top,mat]);
+}
+// Shorten the west drum at the rear to leave a real recess under a chamber.
+// The spring head, coping and treads can also be inspected in section.
+bay(-4.84,.95,6.58,2,3.22,11.2);
+bay(-7.95,.94,.45,2.05,11.2,12);
+bay(-4.84,.14,6.58,.42,11.2,11.92);
+bay(-5.98,.95,4.2,2,-.5,3.23);
+bay(-1.83,.95,.57,2,-.5,3.23);
+bay(-3,.97,1.73,1.56,-.12,.27,'rock');
+for (const x of [-3.78,-2.22]) bay(x,.97,.21,1.61,.26,.83);
+for (const y of [.27,1.67]) bay(-3,y,1.36,.2,.26,.83);
+bay(-3,.97,1.38,1.2,.27,.43,'tile');
+for (let i=0;i<15;i++) bay(-7.74+i*.257,-.8,.258,1.48,-.2,(i+1)*.19);
+// A supported landing spans the recess. Leave its walking level accessible below.
+bay(-3.14,-.8,1.55,1.48,2.62,2.85);
+bay(-2.447,-.84,.159,1.51,-.2,2.62,'wood');
+bay(-3.14,-.01,1.25,.12,2.85,4.91,'wood');
+bay(-3.14,-.1,1.47,.24,4.91,5.1);
+for (let i=0;i<8;i++) bay(-7.74+i*.514,-1.48,.12,.12,.22+i*.38,1.26+i*.38,'wood');
+for (let i=0;i<15;i++) bay(-7.74+i*.257,-1.48,.27,.17,1.12+i*.19,1.33+i*.19,'wood');
+
+// A raised threshold and narrow landing at the inner ward's south-east tower.
+const landing=[[10.15,-18.65],[11.95,-18.65],[12.25,-15.5],[10.15,-15.5]];
+solids.push([landing,-.2,1.05],[[[11.64,-17.8],[11.83,-17.8],[11.83,-16.26],[11.64,-16.26]],1.05,3.27,'wood']);
+// Cross-beams under the western roof.
+for (let i=0;i<9;i++) {
+  const x=-14.43+i*1.43,y=-.55+i*1.54;
+  solids.push([[[x-1.48,y+1.15],[x+1.32,y-1.35],[x+1.47,y-1.18],[x-1.33,y+1.32]],3.69,3.94,'wood']);
+}
+
+export default {
+  period:'Around 1275',stone:'#d8d9d6',terrain:'coast',radius:[48,57],water:[0,-77,13,-23],
+  walls,solids,
+  towers:[
+    ['D',...gate(-4.84,5.59),6.55,7.48,11.2,167],
+    ['D',...gate(4.84,4.65),6.55,9.4,11.2,167],
+    ['square',...gate(-8.45,2.35),2.4,3.6,9.15,-13],
+    ['square',15.67,-17.41,7.8,11.9,9.6,-1,1.05],
+    ['square',-31.88,-22.52,11.12,19.8,9.85,-18],
+    ['square',11.38,35.05,9.25,14.4,8.9,-55],
+  ],
+  gates:[
+    [...gate(0,2.73),4.1,5.46,10.64,167,0,2.43],
+    [1.4,-42.97,5.35,4.32,6.95,24,0,2.53],
+    [7.68,-23.9,3.54,2.18,7.55,58,0,1.52],
+    [5.31,26.5,3.94,1.86,5.6,238,0,1.58],
+  ],
+  roofs:[[-8.75,5.59,18.45,3.58,3.94,1.05,47.1]],
+  halls:[
+    [-6.35,-6.77,11.1,5.6,5.68,107.5,0,'hall'],
+    [.92,-17.67,8.2,4.95,3.83,132,0,'service'],
+    [-19.6,-5.96,8.67,3.55,3.34,46,0,'timber'],
+  ],
+  ditches:[[-48,-6,-24,22,7.8,3.1],[-24,22,2,48,7.8,3.1],[2,48,25,56,7.8,3.1]],
+  paths:[
+    [3.1,-10.2,6.1,1.1,3.12],[6.1,1.1,...gate(0,0),2.41],
+    [...gate(0,0),...gate(0,16),2.29],[...gate(0,16),11.5,28,2.25],
+    [11.5,28,7.7,25.04,1.41],[7.7,25.04,5.31,26.5,1.42],
+    [7.7,25.04,2.16,19.48,1.58],[2.16,19.48,-.78,15.45,1.35],[-.78,15.45,-2.65,12.13,1.35],
+    [-2.65,12.13,-14.86,-.98,1.31],[-14.86,-.98,-14.26,-12,1.78],
+    [-14.26,-12,-12.12,-23,2.01],[-12.12,-23,-23.84,-25.28,1.95],
+    [-12.12,-23,-3.34,-32.32,2.31],[-3.34,-32.32,1.4,-42.97,2.27],
+    [1.4,-42.97,5.59,-52.4,2.33],[5.59,-52.4,15,-55.31,2.28,0,-1.2],
+    [15,-55.31,27,-49.12,2.19,-1.2,-3.4],[27,-49.12,34,-38.24,2.25,-3.4,-6],
+    [-3.34,-32.32,7.62,-30.02,1.43],[7.62,-30.02,10.28,-25.52,1.39],
+    [10.28,-25.52,7.68,-23.9,1.39],
+    [7.68,-23.9,5.52,-22.54,1.37],[5.52,-22.54,6.35,-17,1.55],
+    [6.35,-17,3.1,-10.2,1.76],[6.35,-17,8.3,-17,1.48],
+    [8.3,-17,10.17,-17,1.46,0,1.05,'steps'],[3.1,-10.2,-3.65,-6,1.74],
+  ],
+  details:[
+    ['flag',...gate(4.54,4.65),-13,11.2],['barrels',9.2,-13],['barrels',-17.8,-10.8],
+    ['cart',-11,-31,18],['fire',-19,-18],['boat',-6,-83,34,-23],
+  ],
+  views:[
+    ['headland','The princes’ stronghold',[96,98,85],[-7,-2,3],
+      'The paired gate towers look inland. Follow the lower wall round the rock to the long south-west tower overlooking Cardigan Bay.'],
+    ['seagate','Seaward entrance',[8,-56,4],[.8,-42,3.35],
+      'The outer gate lies on the sea side. The short passage suggests a possible entrance before Edward I added a barbican.'],
+    ['great','South-west tower',[-5,-30.65,2.1],[-31,-22,4.6],
+      'Only parts of two walls remain above the cliff. The long room shown here follows the outline of the lost walls on the ground plan.'],
+    ['covered','Between the walls',[-15.7,-1.98,1.62],[-5.65,8.98,2],
+      'The two outer courts meet in this narrow corridor. A roof once sheltered the way. Its timber supports and pitch are conjectural.'],
+    ['drums','Facing the twin towers',[12.6,26.55,2.12],[8.83,11.65,5.62],
+      'Llywelyn ab Iorwerth’s builders flanked the passage with two D-shaped towers. Both were raised after the English conquest.'],
+    ['spring','The spring head',[...gate(-3.17,-2.84),1.92],[...gate(-3,.68),.83],
+      'A spring supplied the cistern in the west tower. The recess and stair suggest how people could collect water and reach the upper rooms.'],
+    ['postern','A second way in',[10.31,-32.87,2.6],[9.55,-21.32,3.54],
+      'A small gate south of the projecting tower led directly to the inner court. Remains just inside may belong to a kitchen.'],
+    ['north','Before the siege engine',[17.3,16.7,2.12],[11.38,35.05,4.23],
+      'Edward I later adapted the north tower for a siege engine. The ramp beside the tower belongs to that later phase.'],
+    ['plan','The two outer courts',[-7,-3.1,131],[-7,-3,0],
+      'North is up. Trace the western passage linking the two ends of the outer ward, then compare the direct route through the little south gate.'],
+  ],
+};

@@ -31,7 +31,7 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 
 ## Reconstruction research packs
 
-### Castles with a viewer
+### Castles with individual viewer builds
 
 | Ruin | Modelling brief and evidence | Schematics |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Choose a castle for its modelling brief or follow the study topic to the evidenc
 | --- | --- | --- |
 | [Candleston Castle](castles/candleston/README.md) | Around 1510 | [How did the hall connect to the tower?](castles/candleston/evidence/README.md) |
 | [Carreg Cennen Castle](castles/carreg-cennen/README.md) | Early 14th century | [From the stepped approach to the cave](castles/carreg-cennen/evidence/README.md) |
-| [Castell y Bere](castles/castell-y-bere/README.md) | Around 1280 | [Where did the first enclosure end?](castles/castell-y-bere/evidence/README.md) |
+| [Castell y Bere](castles/castell-y-bere/README.md) | Around 1290 | [Where did the first enclosure end?](castles/castell-y-bere/evidence/README.md) |
 | [Chepstow Castle](castles/chepstow/README.md) | Around 1300 | [Climbing the ridge from the Wye](castles/chepstow/evidence/README.md) |
 | [Cilgerran Castle](castles/cilgerran/README.md) | Late 13th century | [Two towers with different ways in](castles/cilgerran/evidence/README.md) |
 | [Criccieth Castle](castles/criccieth/README.md) | Around 1275 | [A gatehouse before its upper floors changed](castles/criccieth/evidence/README.md) |
