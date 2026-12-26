@@ -26,8 +26,13 @@ try{
       if(era==='castle')await page.evaluate(selector=>document.querySelector(selector).click(),
         id==='newcastle'?'#era':id==='coity'?'#later':'#step')
       await page.waitForSelector('body[data-era='+era+']:not(:has(#loading:not([hidden])))',{state:'attached',timeout:60000})
+      if(era==='castle'){
+        const dedicated=id==='coity'||id==='newcastle'
+        if(dedicated)await page.waitForSelector('body[data-attendant="ready"]',{state:'attached'})
+        else if(id!=='candleston')await page.waitForSelector('body[data-guard="full"]',{state:'attached'})
+      }
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
-      const shot=await page.locator('canvas').first().screenshot({style:'body *{visibility:hidden!important}body canvas{visibility:visible!important}'})
+      const shot=await page.locator('canvas').first().screenshot({style:'body:after,body *{visibility:hidden!important}body canvas{visibility:visible!important}'})
       assert.ok(shot.length>30000,'Empty frame at '+id)
       await sharp(shot).resize({width:1024,withoutEnlargement:true}).webp({quality:80}).toFile(join(out,id+'-'+era+'.webp'))
       console.log(id,era)

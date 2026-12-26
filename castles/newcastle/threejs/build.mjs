@@ -37,7 +37,9 @@ const images = Object.fromEntries(await Promise.all(
       const bytes = await image.webp({quality:80, effort:5}).toBuffer();
       return [name, 'data:image/webp;base64,' + bytes.toString('base64')];
     }
-    const bytes = await image.jpeg({ quality: 82 }).toBuffer();
+    // Preserve the stone detail. The broad ground normal maps need less
+    // precision and leave room for the yard and hillside in the offline file.
+    const bytes = await image.jpeg({ quality: name.endsWith('Normal') ? 78 : 82 }).toBuffer();
     return [name, 'data:image/jpeg;base64,' + bytes.toString('base64')];
   })
 ));

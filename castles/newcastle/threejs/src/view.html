@@ -2,235 +2,246 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#26382d">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102522">
   <link rel="icon" href="../../../assets/gate.png" type="image/png">
   <title>Newcastle Castle | Beyond the Ruins</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #22352c; background: #f4f0e7; }
-    * { box-sizing: border-box; }
-    body { max-width: 1800px; margin: auto; padding: 0 clamp(14px, 3vw, 50px); }
-    a { color: inherit; text-underline-offset: 4px; }
-    [hidden] { display: none !important; }
-    .masthead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; padding: 18px 0 13px; border-bottom: 1px solid #ccc6b7; }
-    .brand { font-family: Georgia, serif; font-size: 1.13rem; text-decoration: none; }
-    .back { font-size: .82rem; }
-    main > .heading { display: flex; justify-content: space-between; gap: 12px 30px; align-items: end; flex-wrap: wrap; padding: clamp(16px, 3vh, 33px) 0 18px; }
-    h1 { font: normal clamp(2.55rem, 5.1vw, 5rem)/.98 Georgia, serif; letter-spacing: -.055em; margin: 0; }
-    .place, .aside-heading { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    .place { margin: 0 0 9px; color: #526155; }
-    .period { font: normal clamp(1.3rem, 2.2vw, 2rem)/1 Georgia, serif; margin: 0 0 4px; }
-    .period small { display: block; font: 600 .74rem/1.4 system-ui, sans-serif; margin-top: 6px; color: #526155; }
-    .viewer { display: grid; grid-template-columns: minmax(0, 1fr) 245px; border: 1px solid #26382d; }
-    .stage { position: relative; min-width: 0; min-height: clamp(450px, calc(100svh - 220px), 1000px); background: #9aab9d; }
-    canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-    canvas:active { cursor: grabbing; }
-    canvas:focus-visible { outline: 3px solid #ffdc97; outline-offset: -5px; }
-    .caption, .instructions { position: absolute; left: 16px; z-index: 1; color: #fff8eb; background: #23342de8; padding: 9px 13px; pointer-events: none; }
-    .caption { top: 16px; font: 1.03rem Georgia, serif; }
-    .instructions { bottom: 16px; font-size: .71rem; }
-    .footing-note { display: block; margin-top: 4px; font: .71rem/1.3 system-ui, sans-serif; }
-    aside { padding: 22px 16px 18px; background: #26382d; color: #fbf4e5; display: flex; flex-direction: column; gap: 12px; }
-    aside summary { cursor: pointer; padding-block: 7px; color: #f7d9a3; }
-    @media (min-width: 756px) {
-      aside { max-height: clamp(450px, calc(100svh - 220px), 1000px); overflow: auto; }
+    :root{
+      color-scheme:dark; --gold:#f6d398; --cream:#ffebc6; --ink:#0d211f; --edge:clamp(20px,3.65vw,60px);
+      --base:max(env(safe-area-inset-bottom),24px); --top:max(env(safe-area-inset-top),26px);
+      --panel:rgba(12,31,30,.94); --glass:rgba(10,29,27,.79); --line:#faebcf42;
+      color:var(--gold); background:var(--ink); font:16px/1.5 system-ui,sans-serif;
     }
-    .aside-heading { margin: 0 0 9px; color: #ded8c7; }
-    .view-list { display: grid; gap: 3px; }
-    button { color: inherit; font: inherit; background: transparent; border: 1px solid transparent; text-align: left; cursor: pointer; }
-    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #b67830; outline-offset: 3px; }
-    button:disabled { cursor: wait; opacity: .55; }
-    .view-list button, .walk { padding: 5px 10px; min-height: 32px; width: 100%; border-radius: 2px; font-size: .84rem; }
-    .view-list button:hover, .walk:hover { background: #405347; }
-    .view-list button[aria-pressed="true"] { background: #dbe0ca; color: #203328; font-weight: 650; }
-    .walk { border-color: #939d87; margin-top: 9px; }
-    .choices { margin: 0; border: 0; border-top: 1px solid #637567; padding: 13px 0 0; }
-    .choice { display: flex; align-items: center; gap: 8px; font-size: .81rem; min-height: 33px; cursor: pointer; }
-    .choice input { accent-color: #dbe0ca; width: 16px; height: 16px; flex: 0 0 auto; }
-    select { width: 100%; background: #354a3c; color: #fbf4e5; border: 1px solid #939d87; border-radius: 2px; min-height: 37px; padding: 6px; font: inherit; font-size: .83rem; }
-    select:focus-visible { outline: 2px solid #e2ba79; outline-offset: 3px; }
-    .daylight { margin-top: 12px; }
-    .daylight label { display: block; }
-    .gateway-light { margin-top: .5rem; }
-    #gateway-light-note { display: block; min-height: 1.5em; }
-    #gateway-light-note[hidden] { display: block !important; visibility: hidden; }
-    .explanation { margin: auto 0 0; color: #e4e1d4; font-size: .78rem; line-height: 1.5; }
-    .evidence { margin-top: 14px; font-size: .82rem; line-height: 1.5; max-width: 76ch; }
-    .evidence summary { cursor: pointer; font-weight: 600; }
-    .evidence p { margin: 7px 0 0; }
-    .actions, .tour-nav { display: flex; flex-wrap: wrap; gap: 6px; }
-    .actions button, .tour-nav button, #pad button { flex: 1 1 auto; font-size: .8rem; text-align: center; border: 1px solid #87947e; padding: 7px; border-radius: 4px; min-height: 38px; }
-    .actions button:hover, .tour-nav button:hover, #pad button:hover, .actions [aria-pressed=true] { background: #526655; }
-    #era, #next { color: #1c3429; background: #f7d9a3; border-color: #f7d9a3; font-weight: 650; }
-    #era { flex-basis: 100%; }
-    #era:hover, #next:hover { background: #fff0cc; }
-    #tour { padding: 13px 0; border-block: 1px solid #637567; }
-    #tour h2 { font: 1.38rem/1.16 Georgia, serif; margin: 6px 0; }
-    #story, #sources { font-size: .86rem; line-height: 1.48; margin: 7px 0 13px; }
-    #sources { display: block; margin: 12px 0 0; }
-    #stop-evidence { margin-top: 7px; font-size: .8rem; line-height: 1.45; }
-    #interpretation { margin: 0 0 5px; }
-    #references a { display: block; padding: 4px 0; }
-    #marker { pointer-events: none; position: absolute; transform: translate(-50%, calc(-100% - 20px)); width: 136px; font-size: .72rem; line-height: 1.35; text-align: center; padding: 6px; color: #fff8eb; background: #23342de8; border-radius: 4px; }
-    #marker::after { content: ''; position: absolute; top: calc(100% + 14px); left: calc(50% - 6px); width: 10px; height: 10px; border-radius: 50%; background: #f7d9a3; border: 1px solid #23342d; }
-    #pad { display: none; position: absolute; bottom: 14px; right: 14px; grid-template-columns: repeat(3, 43px); gap: 3px; background: #23342de8; color: white; padding: 6px; border-radius: 6px; }
-    .flying #pad { display: grid; }
-    #pad button { min-height: 43px; touch-action: none; font-size: 1.15rem; }
-    .flying .instructions { max-width: calc(100% - 185px); }
-    .instructions { max-width: calc(100% - 32px); }
-    #motion { position: absolute; right: 10px; top: 15px; color: #fff8eb; background: #23342de8; min-height: 38px; padding: 8px; border-radius: 3px; font-size: .8rem; }
-    .view-list button:focus-visible, aside button:focus-visible { outline-color: #fff0cc; }
-    #timeline { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 8px; border: 1px solid #f7d9a36e; border-radius: 25px; padding: 8px 14px; background: #14271ff0; color: #f7d9a3; font: 600 .92rem system-ui; font-variant-numeric: tabular-nums; pointer-events: none; }
-    #timeline svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-    #hand { transform-origin: 12px 12px; transform: rotate(var(--turn, 0turn)); }
-    #opening:not([hidden]) ~ *, body:has(#opening:not([hidden])) .period, body:has(#opening[hidden]) #timeline { display: none; }
-    #opening { margin-block: auto; grid-column: 1 / -1; }
-    #opening h2 { font: normal 1.8rem/1.12 Georgia, serif; margin: 0; }
-    #opening p { font-size: .95rem; line-height: 1.58; }
-    #step { display: block; width: 100%; background: #f7d9a3; padding: 13px 9px; border-radius: 4px; color: #1c3429; font-weight: 650; font-size: .92rem; text-align: center; }
-    #step:hover { background: #fff0cc; }
-    [data-era=building] #step { display: none; }
-    #rebuilding { display: none; color: #f7d9a3; font: 1.18rem/48px Georgia, serif; }
-    [data-era=building] #rebuilding { display: block; }
-    [data-era=building] .instructions { visibility: hidden; }
-    [data-era=building] #timeline { font-size: 1.24rem; }
-    @media (min-width: 756px) {
-      .viewer:has(#opening:not([hidden])) { grid-template-columns: minmax(0, 1fr) clamp(265px, 23vw, 360px); }
-      aside:has(#opening:not([hidden])) { padding: clamp(18px, 2vw, 32px); }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100dvh;overflow:hidden}
+    [hidden]{display:none!important}
+    .stage,.ui,.stage::after{position:fixed;inset:0}
+    canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+    canvas:active{cursor:grabbing}
+    canvas:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+    .stage::after{content:'';pointer-events:none;background:linear-gradient(#0413159c,transparent 27%,transparent 65%,#08171799)}
+    .ui{pointer-events:none}
+    .ui>*{pointer-events:auto}
+    a{color:inherit;text-underline-offset:3px}
+    button,summary,select{font:600 14px/1.2 system-ui;color:inherit;cursor:pointer}
+    button,summary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;border:none;border-radius:30px;padding:0 13px;background:transparent}
+    summary::-webkit-details-marker{display:none}
+    :is(button,summary):hover{background:#ffebc61c;color:#fff1cc}
+    button:disabled{opacity:.45;cursor:default}
+    :is(button,select,summary,input,a):focus-visible{outline:2px solid white;outline-offset:3px}
+    svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    h1,h2,p{margin:0}
+    h1,h2{font:normal 34px/1.1 Georgia,serif;letter-spacing:-.025em}
+    h1{font-size:clamp(24px,2.7vw,34px)}
+    .brand,.modes,.tools,#timeline,.chip{background:var(--glass);display:flex;align-items:center;border-radius:32px;box-shadow:0 2px 16px #0001}
+    .brand,.modes,.tools,#timeline{position:absolute;top:var(--top)}
+    .brand{left:var(--edge);padding:7px 14px;gap:14px;border-radius:16px}
+    .brand svg{width:43px;height:51px}
+    .brand a{font-size:13px;font-weight:650;text-decoration:none}
+    .brand a:hover{text-decoration:underline}
+    .modes,.tools,#timeline{top:calc(var(--top) + 11px);padding:5px;border:1px solid var(--line)}
+    .modes{left:50%;transform:translateX(-50%);gap:4px}
+    .modes button{white-space:nowrap;padding:0 16px}
+    .modes button[aria-pressed=true],body:has(#opening:not([hidden])) #guide{background:var(--gold);color:var(--ink)}
+    .tools,#timeline{right:var(--edge)}
+    .tools{z-index:5}
+    .tools>button,.tools>details>summary{width:40px;height:40px;padding:0}
+    #motion{padding:0;border:0;font-size:0}
+    #motion::before{content:'▷';font:18px Georgia,serif}
+    [data-walker=moving] #motion::before{content:'Ⅱ';font-size:15px}
+    #layers[open] summary{background:var(--gold);color:var(--ink)}
+    #layers .settings{position:absolute;top:calc(100% + 8px);right:0;width:min(330px,92vw);max-height:calc(100dvh - 114px);overflow:auto}
+    .settings,dialog{padding:20px;border:1px solid var(--line);border-radius:18px;background:#102522;color:var(--gold);box-shadow:0 12px 27px #0003}
+    .settings h2,dialog h2{font-size:25px;margin-bottom:10px}
+    fieldset{border:0;margin:0;padding:0}
+    .choice{display:flex;align-items:center;gap:9px;cursor:pointer}
+    .choice,input,select{min-height:36px}
+    input{accent-color:var(--gold);margin:0;width:18px;flex-shrink:0}
+    .settings,.settings select{font-size:14px}
+    select{display:block;background:var(--ink);padding:0 9px;border:1px solid var(--line);width:100%;border-radius:5px}
+    .daylight,.settings p{margin-top:10px}
+    .settings p{color:var(--cream);font-size:13px}
+    #timeline{top:calc(var(--top) + 76px);min-width:138px;padding:0 15px;gap:9px;min-height:40px;font-size:14px;font-weight:650;justify-content:center;font-variant-numeric:tabular-nums}
+    #timeline svg{width:18px}
+    #hand{transform-origin:12px 12px;transform:rotate(var(--turn,0turn))}
+    .card{position:absolute;bottom:var(--base);left:clamp(18px,2.2vw,38px);width:min(48vw,542px);border-radius:20px;background:var(--panel);padding:9px 16px;display:flex;flex-direction:column;max-height:calc(100dvh - var(--top) - 86px);box-shadow:0 8px 27px #0002}
+    .card-head,.reading-tools,.advance,.dialog-head{display:flex;align-items:center;gap:10px}
+    .card-head{flex:none}
+    .card-head>span{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+    #bars{display:flex;gap:4px;flex:1;max-width:211px}
+    #bars i{flex:1;height:3px;border-radius:4px;background:#ffffff52}
+    #bars i.current{background:var(--gold)}
+    #expand{margin-left:auto;padding:0 4px;font-size:13px}
+    #expand svg{width:16px}
+    #expand[aria-expanded=true] svg{transform:rotate(180deg)}
+    #chapter{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;max-height:min(30dvh,246px);padding:0 3px 12px 0}
+    #chapter:focus-visible{outline:1px solid var(--line)}
+    #chapter.more{mask-image:linear-gradient(black calc(100% - 23px),transparent)}
+    body:has(.card.expanded) #marker{display:none}
+    .card.expanded #chapter{max-height:none}
+    .card:not(.expanded) .context{display:none}
+    .lead{font-weight:680;color:#fff4dc}
+    .card p,dialog p{margin-top:12px}
+    .context{border-top:1px solid var(--line);margin-top:15px;padding-top:13px;color:var(--cream);font-size:15px}
+    .context strong{font-size:13px;color:var(--gold);letter-spacing:.05em;text-transform:uppercase}
+    .reading-tools{border-top:1px solid var(--line);padding-top:4px;gap:8px}
+    .reading-tools button,.reading-tools summary{font-size:13px;padding:0 7px;min-height:36px}
+    #listen{border:1px solid var(--line);padding:0 12px}
+    #listen::before{content:'▶';font-size:10px}
+    #listen[aria-pressed=true]::before{content:'■'}
+    .advance{position:absolute;right:var(--edge);bottom:calc(var(--base) + 17px)}
+    .advance button,#rebuilding{min-height:48px;text-shadow:0 1px 3px #0008}
+    .advance .primary,#rebuilding{background:var(--cream);color:var(--ink);text-shadow:none;padding:0 20px;border-radius:28px;font-weight:650;font-size:14px}
+    #rebuilding{display:none;align-items:center}
+    .primary:hover{background:#fff6e6}
+    #previous{width:48px;border:1px solid #fff9}
+    .advance #next::after,.advance #step::after{content:'⟶';font:20px Georgia}
+    body:has(#opening[hidden]) #step,body:has(#opening:not([hidden])) :is(#era,#replay,#motion),body:has(#tour[hidden]) :is(#previous,#next,#stop-evidence){display:none}
+    body:has(#opening[hidden]):has(#tour[hidden]) .card,body:has(#opening:not([hidden])) .caption,body:has(#tour:not([hidden])) .caption{display:none}
+    body:has(#opening[hidden]):has(#tour[hidden]) .advance{background:var(--glass);padding:4px 8px;border-radius:36px}
+    .caption{position:absolute;left:var(--edge);bottom:var(--base);display:grid;gap:3px;background:var(--glass);border-radius:14px;padding:12px 16px;max-width:46vw}
+    #view-name{font:22px Georgia,serif}
+    .caption span:not(#view-name){font-size:13px}
+    .caption button{font-size:13px;min-height:34px;border:1px solid var(--line);margin-top:5px}
+    #marker{position:absolute;transform:translate(-50%,-50%);background:var(--glass);font:21px/1 system-ui;width:28px;min-height:28px;padding:0 0 3px;border:2px solid var(--gold);box-shadow:0 0 0 3px #0004}
+    #marker:focus-visible::before,#marker:hover::before{content:attr(aria-label);position:absolute;bottom:35px;font:600 13px system-ui;padding:6px 9px;background:var(--ink);border-radius:9px;width:134px}
+    #pad{display:none;position:absolute;right:var(--edge);bottom:108px;background:var(--glass);border-radius:12px;padding:7px;grid-template-columns:repeat(3,44px)}
+    .flying #pad{display:grid}
+    #pad button{touch-action:none;min-height:44px;font-size:20px}
+    dialog{width:min(520px,94vw);max-height:89dvh;overscroll-behavior:contain}
+    dialog::backdrop{background:#0008}
+    .dialog-head{justify-content:space-between}
+    .dialog-head button{font-size:24px}
+    .view-list,#chapters{display:grid;gap:4px}
+    .view-list{grid-template-columns:1fr 1fr}
+    dialog button{justify-content:start;text-align:left;border-radius:8px}
+    dialog button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+    dialog h3{padding-top:15px;margin:12px 0;border-top:1px solid var(--line);font-size:14px}
+    #references a,#sources{display:block;margin-top:8px}
+    #stop-evidence summary{font-size:14px;font-weight:700;padding-left:0}
+    #stop-evidence[open]{padding-bottom:10px}
+    #stop-evidence p{margin-top:0}
+    .notes{font-size:14px}
+    .notes footer{margin-top:18px;font-size:12px}
+    body[data-era=building] .ui>*:not(#timeline,.advance),body[data-era=building] .advance button,.quiet .ui>*:not(#reveal),.quiet .stage::after{display:none!important}
+    body[data-era=building] #rebuilding{display:flex}
+    #reveal{position:absolute;right:18px;top:var(--top);background:var(--glass);width:42px}
+    body:not(.quiet) #reveal{display:none}
+    @media(max-width:1080px){
+      .brand svg{display:none}
+      .brand{padding:6px 10px;border-radius:14px}
+      :root{--edge:18px}
+      .tools,.modes{top:var(--top)}
+      #timeline{top:calc(var(--top) + 62px)}
+      .reading-tools{gap:3px}
+      .reading-tools button{font-size:12px}
+      .modes button{padding:0 12px}
+      .card{width:50vw}
     }
-    footer { display: flex; justify-content: space-between; gap: 6px 22px; flex-wrap: wrap; padding: 13px 0 18px; font-size: .71rem; color: #465649; }
-    @media (max-width: 755px) {
-      .viewer { grid-template-columns: minmax(0, 1fr); }
-      .stage { min-height: 0; height: clamp(370px, 65svh, 640px); }
-      aside { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; }
-      .explanation { grid-column: 1 / -1; }
-      .choices { border: 0; padding-top: 0; }
-      .actions, #tour { grid-column: 1 / -1; }
-      #era { flex-basis: auto; }
-      .actions button, .tour-nav button { min-height: 43px; }
-      .stage { height: clamp(320px, 54svh, 530px); }
-      body:has(#tour:not([hidden])) .stage { height: clamp(270px, 42svh, 440px); }
-      aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #tour { padding: 10px 0; }
-      main > .heading { padding: 12px 0; }
-      h1 { font-size: 2.2rem; }
-      .period { font-size: 1.1rem; }
-      .period small { display: inline; margin-left: 5px; }
-      .caption { left: 8px; top: 8px; }
-      .instructions { left: 8px; bottom: 8px; }
-      #timeline { top: 8px; right: 8px; font-size: .79rem; padding: 7px 10px; }
-      body:has(#opening:not([hidden])) .stage { height: clamp(240px, calc(100svh - 403px), 540px); }
-      #opening h2 { font-size: 1.35rem; }
-      #opening p { font-size: .9rem; line-height: 1.45; margin: 8px 0 13px; }
+    @media(max-width:760px) and (min-height:511px){
+      :root{--top:max(16px,env(safe-area-inset-top));--edge:15px;--base:max(15px,env(safe-area-inset-bottom))}
+      h1{font-size:clamp(17px,5vw,22px)}
+      .brand{padding:4px 9px}
+      .brand a{font-size:12px}
+      .tools>button,.tools>details>summary{width:32px;height:34px;min-height:34px}
+      .modes{top:calc(var(--top) + 63px)}
+      #timeline{top:calc(var(--top) + 121px);left:50%;right:auto;transform:translateX(-50%);font-size:13px}
+      .card{width:100%;left:0;bottom:0;border-radius:20px 20px 0 0;padding:7px 15px calc(var(--base) + 56px);max-height:45dvh}
+      .card.expanded{max-height:calc(100dvh - var(--top) - 122px)}
+      #chapter{max-height:237px}
+      .card.expanded #chapter{max-height:none}
+      .card-head>span{font-size:10px}
+      .card h2{font-size:30px}
+      .card p{line-height:1.45}
+      .advance{bottom:var(--base);left:var(--edge);justify-content:flex-end;gap:7px}
+      .advance button,#rebuilding{min-height:44px;padding:0 10px}
+      #all{margin-right:auto;padding-left:0}
+      #previous{width:44px}
+      .advance #step::after{display:none}
+      .caption{left:var(--edge);right:var(--edge);bottom:calc(var(--base) + 70px);max-width:none}
+      .caption #instructions{display:none}
+      #pad{bottom:calc(var(--base) + 185px)}
+      #read svg{display:none}
+      .reading-tools button,#listen{padding:0 6px}
+      #layers .settings{max-height:calc(100dvh - 94px)}
     }
-    @media (max-width: 380px) {
-      main > .heading { gap: 8px; }
-      .period small { display: inline; margin-left: 5px; }
+    @media(max-width:390px) and (min-height:511px){
+      .tools>button,.tools>details>summary{width:30px}
+      .brand{padding-inline:6px}
+      .reading-tools button,.advance button{font-size:12px}
     }
-    @media (max-height: 740px) {
-      body:has(#opening:not([hidden])) .masthead { padding: 8px 0; }
-      body:has(#opening:not([hidden])) main > .heading { padding: 8px 0; }
-      body:has(#opening:not([hidden])) h1 { font-size: 1.9rem; }
-      body:has(#opening:not([hidden])) .place { display: none; }
-      aside:has(#opening:not([hidden])) { padding: 12px; }
-      #opening h2 { font-size: 1.3rem; }
-      #opening p { font-size: .86rem; line-height: 1.38; margin: 5px 0 10px; }
-      #step { padding-block: 10px; min-height: 44px; }
+    @media(max-height:710px) and (max-width:760px){
+      #timeline{top:calc(var(--top) + 114px);min-height:33px}
+      .card h2{font-size:23px}
+      .card p{font-size:14px;margin-top:7px}
+      #expand{min-height:32px}
+      .card{padding-bottom:calc(var(--base) + 49px)}
+      #bars{gap:2px}
+      .reading-tools button{font-size:11px}
+      #pad{bottom:calc(var(--base) + 168px)}
     }
-    @media (max-width: 755px) and (max-height: 740px) {
-      body:has(#opening:not([hidden])) .stage { height: clamp(190px, 100svh - 332px, 430px); }
+    @media(max-width:345px){
+      :root{--edge:8px}
+      .tools>button,.tools>details>summary{width:27px}
+      .tools svg{width:17px}
+      .reading-tools button,#listen{padding:0 5px;font-size:11px}
+      .card{padding-inline:9px}
     }
-    @media (min-width: 560px) and (max-height: 510px) {
-      .viewer:has(#opening:not([hidden])) { grid-template-columns: minmax(0, 1fr) clamp(245px, 36vw, 330px); }
-      body:has(#opening:not([hidden])) .stage { min-height: 0; height: max(220px, 100svh - 92px); }
+    @media(max-height:510px){
+      :root{--top:10px;--base:12px;--edge:14px}
+      .brand svg,.modes svg{display:none}
+      h1{font-size:19px}
+      .brand{padding:3px 8px}
+      .modes,.tools{top:var(--top)}
+      .tools>button,.tools>details>summary{width:31px;height:31px;min-height:31px}
+      #timeline{top:calc(var(--top) + 48px);min-height:32px;font-size:12px}
+      .modes button,.advance button{font-size:12px;padding:0 9px;min-height:32px}
+      .card{width:48vw;bottom:var(--base);left:var(--edge);max-height:calc(100dvh - 78px);padding:6px 12px}
+      .card h2{font-size:22px}
+      .card p{font-size:13px;margin-top:7px}
+      #chapter{max-height:109px}
+      .card.expanded #chapter{max-height:none}
+      #expand,.reading-tools button{min-height:31px;font-size:11px}
+      .reading-tools button,#listen{padding-inline:5px}
+      .reading-tools svg,.advance #step::after{display:none}
+      .advance{bottom:var(--base)}
+      .advance button{min-height:38px}
+      #previous{width:38px}
+      .caption{font-size:12px;padding:7px 11px}
+      #pad{bottom:65px}
+      #layers .settings{max-height:calc(100dvh - 72px)}
     }
-    @media (max-height: 620px) {
-      body:has(#opening:not([hidden])) .instructions { display: none; }
+    @media(max-height:510px) and (max-width:660px){
+      .brand h1,.advance svg,.tools #full{display:none}
+      .advance button{padding-inline:5px;font-size:11px}
+      .advance{gap:3px}
+      #previous{width:30px}
+      .card{padding-inline:7px}
+      .reading-tools{flex-wrap:wrap}
     }
-    @media (max-width: 345px) {
-      .back { font-size: .76rem; }
-      body:has(#opening:not([hidden])) .caption { font-size: .86rem; }
-    }
-</style>
+  </style>
 </head>
 <body>
-  <header class="masthead">
-    <a class="brand" href="../../../index.html#explore">← All ruins</a>
-    <a class="back" href="../../../ruin.html?castle=newcastle">← Newcastle Castle evidence</a>
-  </header>
-  <main>
-    <header class="heading">
-      <div>
-        <p class="place">Bridgend, South Wales</p>
-        <h1>Newcastle Castle</h1>
-      </div>
-      <p class="period">c. 1190 <small>Castle and hill reconstruction</small></p>
+  <main class="stage">
+    <canvas id="scene" tabindex="0" aria-label="Interactive 3D model of Newcastle Castle" aria-describedby="instructions"></canvas>
+  </main>
+  <div class="ui">
+    <header class="brand">
+      <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 15V2c5-3 7 4 14 1l-3 4 3 3c-7 3-10-4-14-1M13 27V15h5v4h8v-4h5v12M4 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M31 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M14 30h16M8.5 35v4M35.5 35v4M22 23v3M1 46h42M18 46v-7q4-8 8 0v7M7 50h30"/></svg>
+      <div><h1>Newcastle Castle</h1><a href="../../../index.html#explore">← All ruins</a></div>
     </header>
-    <div class="viewer">
-      <div class="stage">
-        <canvas id="scene" tabindex="0" aria-label="Interactive 3D model of Newcastle Castle" aria-describedby="instructions"></canvas>
-        <div id="timeline">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
-          <span id="year">Present day</span>
-        </div>
-        <div class="caption"><span id="view-name">Castle overview</span><span id="footing-note" class="footing-note" hidden>Recorded remains from several phases</span><span id="resident" class="footing-note" role="status" hidden></span></div>
-        <button id="motion" hidden>Pause motion</button>
-        <div class="instructions" id="instructions">Drag to orbit · Scroll or pinch to zoom · Arrow keys to pan</div>
-        <span id="marker" aria-hidden="true" hidden></span>
-        <div id="pad" role="group" aria-label="Flight controls">
-          <button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button>
-          <button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button>
-        </div>
-      </div>
-      <aside aria-label="Reconstruction controls">
-        <section id="opening">
-          <h2>On Newcastle Hill</h2>
-          <p>Newcastle’s carved Norman doorway still stands above the River Ogmore in Bridgend. Henry II once held this fortress. Step beyond the ruins and discover why a river crossing mattered to a king.</p>
-          <button id="step" disabled>Step beyond the ruins</button>
-          <span id="rebuilding" role="status">Returning to c. 1190…</span>
-        </section>
-        <div class="actions">
-          <button id="era" disabled>See the ruins</button>
-          <button id="guide" aria-pressed="false" disabled>Guided tour</button>
-          <button id="fly" aria-pressed="false" title="Toggle flight (F)" disabled>Free flight</button>
-          <button id="replay">Replay from today</button>
-        </div>
-        <section id="tour" hidden>
-          <div aria-live="polite" aria-atomic="true">
-            <span class="aside-heading" id="count"></span>
-            <h2 id="story-title"></h2>
-            <p id="story"></p>
-          </div>
-          <div class="tour-nav">
-            <button id="previous" aria-label="Previous stop">←</button>
-            <button id="listen" aria-pressed="false" title="Use the browser voice">Listen</button>
-            <button id="next">Next →</button>
-          </div>
-          <details id="stop-evidence">
-            <summary>How do we know?</summary>
-            <p id="interpretation"></p>
-            <div id="references"></div>
-          </details>
-          <a id="sources" href="../../../ruin.html?castle=newcastle#historical-confidence">Explore the evidence ↗</a>
-        </section>
-        <div>
-          <h2 class="aside-heading">Viewpoints</h2>
-          <div class="view-list" id="viewpoints">
-            <button type="button" data-view="overview" aria-pressed="true" disabled>Castle overview</button>
-            <button type="button" data-view="south" aria-pressed="false" disabled>South front</button>
-            <button type="button" data-view="gateway" aria-pressed="false" disabled>South gateway</button>
-            <button type="button" data-view="west" aria-pressed="false" disabled>West tower</button>
-            <button type="button" data-view="west-ward" aria-pressed="false" disabled>West curtain from the ward</button>
-            <button type="button" data-view="north" aria-pressed="false" disabled>North curtain</button>
-            <button type="button" data-view="bluff" aria-pressed="false" disabled>East bluff</button>
-            <button type="button" data-view="foundations" aria-pressed="false" disabled>Courtyard foundations</button>
-            <button type="button" data-view="ward" aria-pressed="false" disabled>Inside the ward</button>
-            <button type="button" data-view="walker" aria-pressed="false" disabled>Meet the ward walker</button>
-          </div>
-          <button class="walk" type="button" id="walk" aria-pressed="false" disabled>Walk through the gate →</button>
-        </div>
-        <details><summary>Advanced settings</summary>
-          <h2 class="aside-heading" id="layer-title">Layers</h2>
+    <nav class="modes" aria-label="Explore the castle">
+      <button id="guide" aria-pressed="false" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15M16 6v15"/></svg>Guided tour</button>
+      <button id="fly" aria-pressed="false" title="Toggle flight (F)" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3L3 10l8 3 3 8zM11 13 21 3"/></svg>Free flight</button>
+    </nav>
+    <aside class="tools" aria-label="Reconstruction controls">
+      <button id="motion" hidden>Pause motion</button>
+      <button id="replay" title="Replay from today" aria-label="Replay from today"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
+      <details id="layers">
+        <summary title="Scene settings" aria-label="Scene settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg></summary>
+        <div class="settings">
+          <h2 id="layer-title">Scene settings</h2>
           <fieldset class="choices" aria-labelledby="layer-title">
             <label class="choice"><input type="checkbox" id="completion" checked disabled> Reconstructed masonry</label>
             <label class="choice"><input type="checkbox" id="footings" disabled> Recorded foundations</label>
@@ -247,21 +258,105 @@
             <p id="gateway-light-note" class="explanation" role="status" hidden></p>
           </div>
         <p class="explanation">Turn off reconstructed masonry to see the lower curtain profile and exposed east wall core. The foundations show remains recorded across different periods.</p>
-        </details>
-      </aside>
+          <p>Drag to orbit. Scroll or pinch to zoom. In free flight, use WASD to move and Q or E to change height.</p>
+        </div>
+      </details>
+      <button id="full" title="Full screen" aria-label="Full screen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      <button id="hide" title="Hide controls (H)" aria-label="Hide controls"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </aside>
+    <button id="reveal" aria-label="Show controls"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <div id="timeline">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
+          <span id="year">Present day</span>
+        </div>
+    <button id="marker" hidden>+</button>
+    <div class="caption">
+      <span id="view-name">Castle overview</span>
+      <span id="footing-note" hidden>Recorded remains from several phases</span>
+      <span id="resident" role="status" hidden></span>
+      <span id="instructions">Drag to orbit · Scroll or pinch to zoom · Arrow keys to pan</span>
     </div>
-    <details class="evidence">
-      <summary>Reconstruction evidence</summary>
-      <p>The castle footprint uses the 1949 Ministry of Works plan. The south gateway and west tower also use Royal Commission survey drawings. The raised wall tops, east facing and the medieval threshold grade are interpretations.</p>
+    <div id="pad" role="group" aria-label="Flight controls">
+          <button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button>
+          <button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button>
+        </div>
+    <article class="card" id="reader">
+      <div class="card-head">
+        <span id="count">Introduction</span>
+        <div id="bars" aria-hidden="true"></div>
+        <button id="expand" aria-controls="chapter" aria-expanded="false"><span>Expand</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+      </div>
+      <div id="chapter" tabindex="0" role="region" aria-label="Tour reading" aria-live="polite">
+        <section id="opening">
+          <h2>On Newcastle Hill</h2>
+          <p class="lead">Look above the steps. How many arches can you see over this one doorway?</p>
+          <p>Newcastle’s carved Norman doorway still stands above the River Ogmore in Bridgend. Henry II once held this fortress. Step beyond the ruins and discover why a river crossing mattered to a king.</p>
+          <div class="context">
+            <strong>What survives</strong>
+            <p>The eight visitor steps are modern. The wide window to the left belongs to the south tower’s later life as a home. Our medieval reconstruction shows a narrow slit higher up.</p>
+          </div>
+        </section>
+        <section id="tour" hidden>
+          <h2 id="story-title"></h2>
+          <p class="lead" id="lead"></p>
+          <p id="story"></p>
+          <div class="context">
+            <strong>What the evidence tells us</strong>
+            <p id="confidence"></p>
+            <p id="field-note"></p>
+          </div>
+        </section>
+      </div>
+      <div class="reading-tools">
+        <button id="read" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Sources</button>
+        <button id="listen" aria-pressed="false" title="Use the browser voice">Listen</button>
+        <button id="era" disabled>See the ruins</button>
+      </div>
+    </article>
+    <nav class="advance" aria-label="Tour navigation">
+      <button id="all" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h.5M4 12h.5M4 18h.5M9 6h12M9 12h12M9 18h12"/></svg>All stops</button>
+      <button id="previous" aria-label="Previous stop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+      <button id="next" class="primary">Next stop</button>
+      <button id="step" class="primary" disabled>Step beyond the ruins</button>
+      <span id="rebuilding" role="status">Returning to c. 1190…</span>
+    </nav>
+  </div>
+  <dialog id="stops" aria-labelledby="stops-title">
+    <div class="dialog-head"><h2 id="stops-title">All stops</h2><button aria-label="Close" autofocus>×</button></div>
+    <nav id="chapters" aria-label="Tour stops"></nav>
+    <h3>Explore on your own</h3>
+    <div class="view-list" id="viewpoints">
+            <button type="button" data-view="overview" aria-pressed="true" disabled>Castle overview</button>
+            <button type="button" data-view="south" aria-pressed="false" disabled>South front</button>
+            <button type="button" data-view="gateway" aria-pressed="false" disabled>South gateway</button>
+            <button type="button" data-view="west" aria-pressed="false" disabled>West tower</button>
+            <button type="button" data-view="west-ward" aria-pressed="false" disabled>West curtain from the ward</button>
+            <button type="button" data-view="north" aria-pressed="false" disabled>North curtain</button>
+            <button type="button" data-view="bluff" aria-pressed="false" disabled>East bluff</button>
+            <button type="button" data-view="foundations" aria-pressed="false" disabled>Courtyard foundations</button>
+            <button type="button" data-view="ward" aria-pressed="false" disabled>Inside the ward</button>
+            <button type="button" data-view="walker" aria-pressed="false" disabled>Meet the ward walker</button>
+          </div>
+          <button class="walk" type="button" id="walk" aria-pressed="false" disabled>Walk through the gate →</button>
+  </dialog>
+  <dialog id="notes" class="notes" aria-labelledby="notes-title">
+    <div class="dialog-head"><h2 id="notes-title">Sources and interpretation</h2><button aria-label="Close" autofocus>×</button></div>
+    <details id="stop-evidence">
+            <summary>How do we know?</summary>
+            <p id="interpretation"></p>
+            <div id="references"></div>
+          </details>
+          <a id="sources" href="../../../ruin.html?castle=newcastle#historical-confidence">Explore the evidence ↗</a>
+    <p><a class="back" href="../../../ruin.html?castle=newcastle">Newcastle Castle evidence ↗</a></p>
+    <p>The castle footprint uses the 1949 Ministry of Works plan. The south gateway and west tower also use Royal Commission survey drawings. The raised wall tops, east facing and the medieval threshold grade are interpretations.</p>
       <p>The present-day view includes the <a href="https://cadw.gov.wales/visit/places-to-visit/newcastle-castle">eight visitor steps</a>, the open gate and a <a href="https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354">later window in the south tower</a>. The broken wall tops and later fittings are estimates from photographs. The surrounding town and <a href="https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11313">neighbouring church</a> are outside the model. Free flight passes through walls.</p>
-      <p>The ward walker gives a sense of scale. His clothes and movements are imagined. <a href="WATCHMAN-LICENSE.txt">Character and motion credits</a></p>
+      <p>The tower steps, cart, casks, pots and two residents are imagined. The people give a sense of scale. <a href="WATCHMAN-LICENSE.txt">Character and motion credits</a></p>
       <p>The hill uses Welsh Government LiDAR. The worn approach, hill vegetation and ward surface are modelled interpretations. Modern gravel appears with the recorded foundations, which include remains from several periods.</p>
-    </details>
-  </main>
-  <footer>
+    <footer>
     <span>Terrain · Welsh Government and Natural Resources Wales via DataMapWales, OGL v3.0</span>
     <span><a href="https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/">Castle survey drawings</a> · <a href="THREE-LICENSE.txt">Three.js licence</a></span>
   </footer>
+  </dialog>
   <script>/*BUNDLE*/</script>
 </body>
 </html>

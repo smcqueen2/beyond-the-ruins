@@ -102,7 +102,7 @@ export function restoration(scene,layers,palette) {
   const parts = {
     C01:1, C02:2, "C02-rebuilt":2, C04:3, C05:4, C06:5, "C06-rebuilt":5,
     C08:6, "C08-barn-rebuilt":6, "C08-south":6,
-    "C08-west":7, "C08-west-rebuilt":7, "C08-west-roof":7
+    "C08-west":7, "C08-west-rebuilt":7, "C08-west-roof":7, "C08-west-fittings":7
   };
   const progress = { value:0 }, depths = new Map(), surfaces = new Map(), original = new Map();
   const deferred = [];

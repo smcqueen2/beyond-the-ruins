@@ -16,7 +16,7 @@ const stops = [
     id:"west", title:"The west gate",
     intro:"The road disappears into shadow. Beyond the arch lies a second gate, and beyond that a private household.",
     story:"Imagine steering a cart between these walls. You have about three and a quarter metres to play with. A century before our visit, Sir Lawrence Berkerolles defended Coity during Owain Glyndŵr’s uprising. Attempts to relieve the siege in 1405 failed. The castle suffered badly. When the Gamage family took over, their repairs included a new gatehouse here.",
-    evidence:"The west gate section gives the span. The outer arch, upper chamber, gable and slate covering are reconstructed. The passage follows provisional ground levels.",
+    evidence:"The west gate section gives the span. The outer arch, upper chamber, gable and slate covering are reconstructed. The passage follows provisional ground levels. The timber leaves, ironwork, projecting stone courses and attendant are illustrative.",
     source:westGates, label:"West and south gate drawings", history:monument
   },
   {
@@ -72,7 +72,7 @@ const stops = [
     id:"inner", title:"The household court",
     intro:"The hall, kitchen and chapel follow the bend in the curtain wall. Under these roofs, a flight of stairs could take you up to dinner.",
     story:"To reach the hall you turned into a passage from the yard and climbed a winding stair. Guests ate above a vaulted cellar. Under the kitchen, archaeologists found a circle of masonry with flues spreading out like spokes. Cadw identifies it as the base of a kiln for drying malt, an ingredient in ale.",
-    evidence:"The plan shows how the rooms connect. The stair and kiln are described here but omitted from the model. The roofs, upper walls and hall chimney remain provisional.",
+    evidence:"The plan shows how the rooms connect. The stair and kiln are described here but omitted from the model. The roofs, upper walls, doors, shutters and hall chimney remain provisional.",
     source:survey("plan-33"), label:"South range plans"
   },
   {
@@ -104,6 +104,45 @@ export function guide({ select, restore, leaveFlight, views }) {
   const last = stops.length-1;
   let current = 0;
   let guided = false;
+  const chapter = $("chapter"), settings = $("settings");
+  const bars = stops.slice(1).map(() => $("bars").appendChild(document.createElement("span")));
+  function fade() {
+    chapter.classList.toggle("more",chapter.scrollHeight-chapter.scrollTop-chapter.clientHeight>3);
+  }
+  function expand(open) {
+    document.body.classList.toggle("expanded", open);
+    $("expand").setAttribute("aria-expanded", String(open));
+    $("expand").querySelector("span").textContent = open ? "Collapse" : "Expand";
+    if (open) settings.open = false;
+    chapter.scrollTop = 0;
+    requestAnimationFrame(fade);
+  }
+  $("expand").onclick = () => expand(!document.body.classList.contains("expanded"));
+  chapter.addEventListener("scroll",fade);
+  if (window.ResizeObserver) new ResizeObserver(fade).observe(chapter);
+  function clean(on) {
+    document.body.classList.toggle("clean",on);
+    const label = on ? "Show controls" : "Hide controls";
+    $("hide").setAttribute("aria-label",label);
+    $("hide").title = label + " (H)";
+    settings.open=false;
+  }
+  $("hide").onclick = () => clean(!document.body.classList.contains("clean"));
+  $("full").hidden = !document.fullscreenEnabled;
+  $("full").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { $("full").hidden = !document.fullscreenElement; }
+  };
+  document.addEventListener("fullscreenchange",() => {
+    const text = document.fullscreenElement ? "Exit full screen" : "Full screen";
+    $("full").title=text;
+    $("full").setAttribute("aria-label",text);
+  });
+  document.addEventListener("pointerdown",e=>{
+    if(!settings.contains(e.target)) settings.open=false;
+  });
   const buttons = stops.map((s,i) => {
     const b = document.createElement("button");
     b.textContent = (i || "Start")+" · "+s.title;
@@ -113,8 +152,11 @@ export function guide({ select, restore, leaveFlight, views }) {
   });
   function display(on) {
     guided = on;
+    expand(false);
+    clean(false);
     document.body.classList.toggle("guided",on);
-    $("resume").textContent = current ? "Resume tour" : "Guided tour";
+    $("resume").setAttribute("aria-pressed",String(on));
+    $("resume").querySelector("span").textContent = !on && current ? "Resume tour" : "Guided tour";
     if (!on) voice.stop();
     $("settings").open = false;
   }
@@ -123,10 +165,11 @@ export function guide({ select, restore, leaveFlight, views }) {
     current = i;
     const s = stops[i];
     display(true);
-    $("count").textContent = i ? "Stop "+i+" of "+last : "Coity today";
+    $("count").textContent = i ? "Stop "+String(i).padStart(2,"0")+" / "+last : "Introduction";
+    bars.forEach((bar,k)=>bar.setAttribute("aria-current",String(k===i-1)));
     $("stop-title").textContent = $("read-title").textContent = s.title;
     $("stop-intro").textContent = $("transcript").textContent = s.intro;
-    $("story").textContent = s.story;
+    $("story").textContent = $("account").textContent = s.story;
     $("evidence").textContent = s.evidence;
     $("source").href = s.source;
     $("source").textContent = s.label || (s.source === cadw ? "Cadw architectural listing" :
@@ -176,8 +219,19 @@ export function guide({ select, restore, leaveFlight, views }) {
   $("view").onchange = () => explore($("view").value);
   window.addEventListener("hashchange",open);
   document.addEventListener("keydown", e => {
-    if (!guided || e.altKey || e.metaKey || e.ctrlKey || e.repeat ||
+    if (e.altKey || e.metaKey || e.ctrlKey || e.repeat ||
         document.querySelector("dialog[open]") || e.target.matches("input,select,textarea")) return;
+    if (e.key==="Escape") {
+      settings.open=false;
+      clean(false);
+      expand(false);
+      return;
+    }
+    if (e.key.toLowerCase()==="h" && (guided || document.body.classList.contains("flying"))) {
+      $("hide").click();
+      return;
+    }
+    if (!guided) return;
     if (e.key === "ArrowRight") next();
     else if (e.key === "ArrowLeft" && current) visit(current-1);
     else return;

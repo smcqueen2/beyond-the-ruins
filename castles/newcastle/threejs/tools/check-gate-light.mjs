@@ -61,7 +61,8 @@ try {
   const still = async state => {
     assert.equal(await stage.getAttribute('data-gateway-light'), state);
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
-    return page.locator('canvas').screenshot();
+    // Exclude the settings overlay, retaining the full render viewport.
+    return page.locator('canvas').screenshot({ style: '.ui{visibility:hidden!important}' });
   };
 
   await open(viewer);

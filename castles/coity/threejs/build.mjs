@@ -12,6 +12,7 @@ const textures = {
   stone: ["old_stone_wall-Diffuse.jpg", 1024],
   stoneNormal: ["old_stone_wall-nor_gl.jpg", 1024],
   grain: ["white_plaster_rough_01-Diffuse.jpg", 512],
+  mineral: ["rock_pitted_mossy-Diffuse.jpg", 768],
   slate: ["roof_slates_03-Diffuse.jpg", 768],
   wood: ["medieval_wood-Diffuse.jpg", 512],
   grass: ["leafy_grass-Diffuse.jpg", 768],
@@ -22,8 +23,9 @@ const textures = {
 const maps = Object.fromEntries(await Promise.all(Object.entries(textures).map(async ([id, [file, width]]) => {
   const image = sharp(await readFile(ogmore(file))).resize({ width, withoutEnlargement: true });
   if (id === "grain") image.greyscale().linear(.35, 158);
+  if (id === "mineral") image.greyscale();
   const normal = id === "stoneNormal";
-  const resized = await image.webp({ quality: normal ? 92 : 84 }).toBuffer();
+  const resized = await image.webp({ quality: normal ? 92 : id === "mineral" ? 78 : 84 }).toBuffer();
   return [id, "data:image/webp;base64," + resized.toString("base64")];
 })));
 const land = (await readFile(here("assets/ground.bin"))).toString("base64");

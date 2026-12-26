@@ -120,12 +120,12 @@ export function terrainStyle(x, n, height = surfaceHeight(x, n)) {
   if (reach <= 0) return [0, .15, 0];
   const width = 1.65 + .25 * Math.sin(.24 * x + .17 * n) + .16 * Math.sin(1.42 * x - 1.9 * n);
   const along = Math.sqrt(distanceSquared(x, n, paths));
-  const contact = 1 - smoothstep(.65, 3.40, Math.sqrt(distanceSquared(x, n, walls)));
+  const contact = 1 - smoothstep(Math.sqrt(distanceSquared(x, n, walls)), .65, 3.40);
   const wet = clamp(.17 + .18 * Math.sin(.13 * x + .19 * n) + .12 * Math.cos(.44 * n) +
-    (1 - smoothstep(.15, 3.1, height)) * .47 + contact * .22, 0, 1);
+    (1 - smoothstep(height, .15, 3.1)) * .47 + contact * .22, 0, 1);
   const slope = Math.abs(groundHeight(x + .48, n) - groundHeight(x - .48, n)) +
     Math.abs(groundHeight(x, n + .48) - groundHeight(x, n - .48));
-  const bare = smoothstep(.68, 1.96, slope) * .34;
+  const bare = smoothstep(slope, .68, 1.96) * .34;
   return [Math.max(bare, 1 - smoothstep(along, width * .52, width + .52)) * reach,
     lerp(.15, wet, reach), contact * reach];
 }
@@ -152,7 +152,7 @@ export function landscape(maps) {
     material.customProgramCacheKey = () => "coity-ground-surfaces";
     material.onBeforeCompile = shader => {
       shader.uniforms.earthMap = { value: maps.dirt };
-      shader.uniforms.fineGrain = { value: maps.grain };
+      shader.uniforms.fineGrain = { value: maps.mineral ?? maps.grain };
       shader.vertexShader = "attribute vec3 groundStyle; varying vec3 style; varying vec2 fieldUv;\n" +
         shader.vertexShader.replace("#include <begin_vertex>",
           "#include <begin_vertex>\n style = groundStyle; fieldUv = position.xz;");
@@ -160,20 +160,35 @@ export function landscape(maps) {
         shader.fragmentShader.replace("#include <map_fragment>", `
           vec2 q = fieldUv;
           vec2 skew = vec2(.73*q.x-.68*q.y, .68*q.x+.73*q.y);
-          float macro = texture2D(fineGrain,skew*.055).r;
-          float grains = texture2D(fineGrain,q*.78).r;
-          vec3 grassA = texture2D(map,q*.20).rgb;
-          vec3 grassB = texture2D(map,skew*.077).rgb;
-          float pasture = .5+.29*sin(.040*q.x-.025*q.y)+.16*cos(.029*q.x+.086*q.y);
-          vec3 turf = mix(grassA, grassB, .28 + .38 * macro) * mix(vec3(.71,.91,.59),vec3(.79,1.05,.69),pasture);
-          vec3 earth = mix(texture2D(earthMap,skew*.31).rgb,texture2D(earthMap,q*.096).rgb,.32);
-          float path = smoothstep(.08,.91,style.x + (grains-.51)*.26 + (macro-.54)*.35);
-          float drained = 1. - .30*style.y - .16*style.z;
-          vec3 wet = mix(vec3(1.), vec3(.87,.90,.82),style.y);
-          diffuseColor.rgb *= mix(turf*(.87+.24*macro), earth*vec3(1.14,1.04,.83)+vec3(.079,.063,.043),path*.92) * drained * wet;
+          float field = texture2D(map,q*.009).g;
+          float tufts = texture2D(map,skew*.067).r;
+          float tuft = texture2D(fineGrain,q*.21).r;
+          vec3 sward = texture2D(map,skew*.37).rgb;
+          vec3 gravel = texture2D(earthMap,q*.45).rgb;
+          float grit = texture2D(earthMap,skew*.135).r;
+          float dry = smoothstep(.16,.62,.72*tufts+.52*field+.30*tuft-.19*style.y);
+          vec3 turf = sward*mix(vec3(.275,.565,.26),vec3(.79,.98,.51),dry);
+          turf *= clamp(.40+1.16*field+.86*tuft,.57,1.36);
+          vec3 earth = mix(vec3(.108,.073,.045),gravel*1.57,.82)*(.80+1.76*grit);
+          // Irregular scuffed edges, with two shallow wheel tracks on the
+          // west approach fading out beneath the gate, in survey metres.
+          float centre = q.y + mix(10.4,7.8,clamp((q.x+61.)/16.,0.,1.)) - .047*max(q.x+45.,0.);
+          float run = smoothstep(-62.,-56.,q.x)*(1.-smoothstep(-39.,-32.,q.x));
+          float rut = run*(1.-smoothstep(.059,.21,abs(abs(centre+.17*(tuft-.36))-.72)));
+          float path = smoothstep(.18,.88,style.x+.63*sward.r+gravel.r+grit+.63*tufts-.57);
+          path = max(path,rut*.94);
+          earth *= 1.-.30*rut;
+          float contact = 1.-.29*style.y-.46*style.z;
+          diffuseColor.rgb *= mix(turf,earth,path)*max(.34,contact);
         `).replace("#include <roughnessmap_fragment>", `
           #include <roughnessmap_fragment>
-          roughnessFactor *= 1. - .24*style.y*style.x;
+          roughnessFactor *= 1. - .23*style.y*path - .21*rut;
+        `).replace("#include <normal_fragment_maps>", `
+          float height = mix(.028*sward.g,.018*gravel.r-.009*rut,path);
+          vec2 bump = vec2(dFdx(height),dFdy(height))/
+            max(vec2(.002),vec2(length(dFdx(q)),length(dFdy(q))));
+          normal = normalize(normal - normalize(dFdx(-vViewPosition))*clamp(bump.x,-.28,.28)
+                                    - normalize(dFdy(-vViewPosition))*clamp(bump.y,-.28,.28));
         `);
     };
   }

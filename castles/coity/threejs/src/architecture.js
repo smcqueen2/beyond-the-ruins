@@ -253,7 +253,7 @@ function garderobe(group, crowns, m) {
   }
 }
 
-function batch(group, prepareMesh) {
+export function batch(group, prepareMesh) {
   group.updateMatrixWorld(true);
   const byMaterial = new Map();
   group.traverse(object => {

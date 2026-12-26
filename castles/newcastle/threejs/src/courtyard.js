@@ -1,0 +1,164 @@
+import * as T from 'three';
+import layout from './Layout.json';
+import { gate, gatePoint, point, height, towerAngle, towerPoint } from './site.js';
+import { gateMaterials } from './gate-materials.js';
+import { randomStream } from './habitat.js';
+import { surface } from './finish.js';
+
+const { sin, cos, PI } = Math;
+const [south, west] = layout.plan.towers;
+
+// The grade drops below both surveyed door openings. Bed the existing
+// threshold slabs into the hill without widening or raising the openings.
+// Only the c. 1190 interpretation adds the short flights beyond the sills.
+function chamberAccess(scene, yard, maps) {
+  const stone = gateMaterials(maps);
+  for (const t of [south,west]) {
+    const isWest = t===west;
+    const threshold = isWest ? t.wardDoor.threshold : Math.max(.07,height(...point(t.centre))+.19);
+    const width = isWest ? t.wardDoor.clear : 1.28;
+    const sill = isWest ? .26 : .035;
+    const depth = t.wallDepths[isWest ? 1 : 2];
+    const frame = new T.Group();
+    frame.position.copy(isWest ? towerPoint(t,t.width/2,threshold,0) :
+      towerPoint(t,-t.wardDoorOffset,threshold,-t.length/2));
+    frame.rotation.y = towerAngle(t)+(isWest ? PI/2 : PI);
+    const steps = frame.clone();
+    scene.add(frame);
+    yard.add(steps);
+    const bed = new T.Mesh(new T.BoxGeometry(width,1.08,depth+2*sill-.014),stone.mortar);
+    bed.position.set(0,-.646,-depth/2);
+    bed.castShadow = bed.receiveShadow = true;
+    frame.add(bed);
+    for (let i=1;i<=(isWest ? 5 : 2);i++) {
+      const w = width/2 + i*.024;
+      const d = .32;
+      const outline = new T.Shape();
+      outline.moveTo(-w,0);
+      for (const [x,z] of [[w,0],[w,-d+.034],[w-.031,-d],[.1,-d-.008],[-w+.04,-d],[-w,-d+.026]]) outline.lineTo(x,z);
+      const geometry = new T.ExtrudeGeometry(outline,{depth:.81,bevelSize:.008,bevelThickness:.008,bevelSegments:1});
+      geometry.rotateX(-PI/2);
+      const step = new T.Mesh(geometry,stone.paving[i%4]);
+      step.position.set(0,-.818-i*(isWest ? .184 : .151),sill+(i-1)*(d+.009));
+      step.castShadow = step.receiveShadow = true;
+      steps.add(step);
+    }
+  }
+}
+
+// Loose equipment gives scale to the approach and the open yard. Keep its
+// two draw calls separate from the masonry and the architectural light maps.
+function equipment(yard, maps) {
+  const random = randomStream(1193);
+  const timber = new T.MeshStandardMaterial({map:maps.bark,roughness:.92,vertexColors:true});
+  const detail = new T.MeshStandardMaterial({map:maps.pores,roughness:.79,vertexColors:true});
+  const batches = new Map();
+  const frame = new T.Object3D();
+  function place(x,z,rotation) {
+    const p = gatePoint(x,0,z);
+    frame.position.set(p.x,surface(p.x,p.z),p.z);
+    frame.rotation.set(0,gate.angle+rotation,0);
+    frame.updateMatrix();
+  }
+  const colour = new T.Color();
+  function add(geometry,x,y,z,hex,material=timber) {
+    if (!batches.has(material)) batches.set(material,{p:[],n:[],c:[],uv:[],index:[]});
+    const {p,n,c,uv,index} = batches.get(material), base=p.length/3;
+    geometry.translate(x,y,z).applyMatrix4(frame.matrix);
+    const a=geometry.attributes;
+    p.push(...a.position.array);
+    n.push(...a.normal.array);
+    const gain=.83+.25*random();
+    colour.set(hex).multiplyScalar(gain);
+    for(let i=0;i<a.position.count;i++) {
+      c.push(colour.r,colour.g,colour.b);
+      uv.push(a.uv.getX(i)*.47,a.uv.getY(i)*.84);
+    }
+    for(const i of geometry.index.array) index.push(base+i);
+  }
+  const oak=0xf3c398, dark=0xb67c50, band=0x42372b;
+  function plank(x,y,z,w,h,d,colour=oak) {
+    add(new T.BoxGeometry(w,h,d),x,y,z,colour);
+  }
+  function barrel(x,y,z,r,h) {
+    // Slightly barrelled staves with a dark line between them, a recessed
+    // head and four hoops. Different rings follow the bulge in the sides.
+    const sides=14;
+    add(new T.CylinderGeometry(r*.865,r*.865,h*.96,sides),x,y+h*.47,z,dark);
+    for(let i=0;i<sides;i++){
+      const angle=i*PI*2/sides;
+      for(const side of [-1,1]){
+        const stave=new T.CylinderGeometry(r*(1-.096*(1+side)),r*(1-.096*(1-side)),
+          h*.5,1,1,true,angle,2*PI*.975/sides);
+        add(stave,x,y+(.5+side*.25)*h,z,oak);
+      }
+    }
+    for(const k of [.08,.28,.72,.92]){
+      const w=r*(1.038-.384*Math.abs(k-.5));
+      add(new T.CylinderGeometry(w,w,.049*h,sides,1,true),x,y+k*h,z,band,detail);
+    }
+    add(new T.CylinderGeometry(r*.79,r*.79,.013,sides),x,y+h-.024,z,oak);
+  }
+  function pot(x,y,z,scale) {
+    const profile=[[.094,0],[.166,.085],[.175,.24],[.10,.32],[.088,.38],[.104,.394],
+      [.105,.411],[.082,.411],[.076,.38],[.074,.31],[0,.297]];
+    const g=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r*scale,h*scale)),14);
+    add(g,x,y,z,0xcf8454,detail);
+  }
+
+  // A small two-wheeled handcart, parked clear of the route and the
+  // camera's turn. Set the axle to the actual hill at both tyre contacts.
+  place(-.64,-18.5,1.29);
+  const at = side => {
+    const p=new T.Vector3(.68*side,0,0).applyMatrix4(frame.matrix);
+    return surface(p.x,p.z);
+  };
+  const left=at(-1), right=at(1);
+  frame.position.y=(left+right)/2;
+  frame.rotation.z=Math.atan2(right-left,1.36);
+  frame.updateMatrix();
+  for(let i=-3;i<=3;i++) plank(i*.148,.63,0,.144,.082,1.68);
+  plank(0,.477,0,1.63,.123,.135,dark);
+  for (const s of [-1,1]) {
+    for(const z of [-.745,.745]) plank(s*.525,.847,z,.087,.68,.093,dark);
+    for(let j=0;j<3;j++) plank(s*.566,.751+j*.165,0,.06,.134,1.63);
+    plank(s*.406,.561,1.01,.071,.083,3.55,dark);
+    plank(s*.406,.226,1.13,.076,.62,.082,dark);
+    const x=s*.68;
+    add(new T.TorusGeometry(.461,.046,5,22).rotateY(PI/2),x,.494,0,oak);
+    add(new T.CylinderGeometry(.506,.506,.072,22,1,true).rotateZ(PI/2),x,.494,0,band,detail);
+    add(new T.CylinderGeometry(.094,.098,.217,10).rotateZ(PI/2),x,.494,0,oak);
+    for(let i=0;i<6;i++) add(new T.BoxGeometry(.047,.91,.042).rotateX(i*PI/6),x,.494,0,oak);
+  }
+  barrel(0,.68,-.26,.286,.74);
+  for(const [x,z,r,h] of [[-7.18,-5.27,.34,.98],[-8.04,-5.52,.28,.8],[-7.66,-6.06,.247,.69],
+    [-17.7,-30.33,.315,.91],[-16.95,-30.05,.261,.76],[-.62,-17.23,.306,.86]]){
+    place(x,z,random());
+    barrel(0,-.045,0,r,h);
+  }
+  for(const [x,z,h] of [[-6.69,-5.52,1.13],[-6.9,-5.89,.8],[-16.79,-29.4,1]]) {
+    place(x,z,0);
+    pot(0,-.016,0,h);
+  }
+  for(const [material,{p,n,c,uv,index}] of batches) {
+    const g=new T.BufferGeometry();
+    g.setIndex(index);
+    g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+    g.setAttribute('normal',new T.Float32BufferAttribute(n,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    g.setAttribute('color',new T.Float32BufferAttribute(c,3));
+    const mesh=new T.Mesh(g,material);
+    mesh.name='Cart, casks and pottery';
+    mesh.receiveShadow = mesh.castShadow = true;
+    yard.add(mesh);
+  }
+}
+
+export function courtyard(scene, maps) {
+  const yard=new T.Group();
+  yard.name='Illustrative ward equipment and access';
+  chamberAccess(scene,yard,maps);
+  equipment(yard,maps);
+  scene.add(yard);
+  return yard;
+}

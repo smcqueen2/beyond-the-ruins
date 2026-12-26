@@ -39,13 +39,54 @@ const stops = [
     'The schedule suggests a possible keep here. The listing places keep remains to the west. We show the recorded outlines and leave the question open.', schedule, listing],
 ];
 
-export function guide({ show, walk, stage }) {
+const observations = {
+  overview: 'The 1949 Ministry of Works plan fixes the bends in the wall. The model follows a modern terrain survey. We cannot tell how high each section stood in about 1190.',
+  gateway: 'The small panels follow the shallow inner arch. Pale dressings also mark the corners of the towers. We have left the opening clear because the medieval gate fittings remain uncertain.',
+  ward: 'The two people, cart, casks and pottery help you judge the scale of this space. All are imagined.',
+  'west-ward': 'The survey shows a wall nearly two metres thick here. The short flight of steps bridges the modelled threshold and the modern hill surface. Its form is conjectural.',
+  west: 'The upper storey and battlements show one possible completion. Use the comparison to separate them from the surviving walls.',
+  bluff: 'Look at the base where the wall spreads out against the hillside. The wall follows the surveyed line. How far the facing projected from the rough core remains uncertain.',
+  foundations: 'The curved outline, straight wall runs and open gaps come from the site plan. They preserve traces of several periods. The gravel helps to distinguish the spaces between the walls.',
+};
+
+export function guide({ show, walk, stage, changePanel }) {
   const get = id => document.getElementById(id);
   const panel = get('tour'), button = get('guide'), listen = get('listen'), marker = get('marker');
   const previous = get('previous'), next = get('next');
   const voice = window.speechSynthesis;
   const projected = new Vector3();
   let index = -1, speech, pin;
+  const opening = get('opening'), expand = get('expand'), reader = get('reader');
+  const bars = stops.map(() => get('bars').appendChild(document.createElement('i')));
+  function reading(expanded) {
+    reader.classList.toggle('expanded',expanded);
+    expand.setAttribute('aria-expanded',String(expanded));
+    expand.querySelector('span').textContent=expanded?'Collapse':'Expand';
+    get('chapter').scrollTop=0;
+  }
+  expand.onclick=()=>reading(!reader.classList.contains('expanded'));
+  marker.onclick=()=>{
+    reading(true);
+    get('chapter').focus({preventScroll:true});
+    get('chapter').scrollTop=get('chapter').scrollHeight;
+  };
+  function select(i) {
+    index = i;
+    get('count').textContent=i<0?'Introduction':
+      'Stop '+String(i+1).padStart(2,'0')+' / '+String(stops.length).padStart(2,'0');
+    bars.forEach((bar,j)=>bar.classList.toggle('current',i===j));
+    reading(false);
+    changePanel();
+  }
+  for (const [i,[,title]] of stops.entries()) {
+    const item=document.createElement('button');
+    item.textContent=String(i+1).padStart(2,'0')+'   '+title;
+    item.onclick=()=>{
+      get('stops').close();
+      open(i);
+    };
+    get('chapters').append(item);
+  }
   function silence() {
     if (!speech) return;
     speech = null;
@@ -56,7 +97,9 @@ export function guide({ show, walk, stage }) {
   listen.hidden = !voice || !window.SpeechSynthesisUtterance;
   listen.onclick = () => {
     if (speech) return silence();
-    const line = new SpeechSynthesisUtterance(stops[index][1] + '. ' + stops[index][2]);
+    const text=index<0 ? opening.innerText : stops[index][1] + '. ' + stops[index][2] +
+      (reader.classList.contains('expanded') ? ' '+get('confidence').textContent+' '+observations[stops[index][0]] : '');
+    const line = new SpeechSynthesisUtterance(text);
     line.lang = 'en-GB';
     speech = line;
     line.onend = line.onerror = () => { if (speech === line) silence(); };
@@ -68,21 +111,25 @@ export function guide({ show, walk, stage }) {
   function close() {
     silence();
     panel.hidden = marker.hidden = true;
-    index = -1;
+    select(-1);
     pin = null;
-    button.textContent = 'Guided tour';
-    button.setAttribute('aria-pressed', 'false');
+    button.title = 'Guided tour';
+    button.setAttribute('aria-pressed', String(!opening.hidden));
   }
   function open(i, fromGate = false) {
     silence();
-    index = i;
+    opening.hidden = true;
     const [view, title, story, anchor, label, evidence, ...references] = stops[i];
     panel.hidden = false;
     button.setAttribute('aria-pressed', 'true');
-    button.textContent = 'End tour';
-    get('count').textContent = 'Stop ' + (i + 1) + ' of ' + stops.length;
+    button.title = 'Leave the guide and orbit this view';
+    select(i);
     get('story-title').textContent = title;
-    get('story').textContent = story;
+    const end=story.indexOf('. ')+1;
+    get('lead').textContent=story.slice(0,end);
+    get('story').textContent=story.slice(end).trim();
+    get('confidence').textContent = evidence;
+    get('field-note').textContent = observations[view];
     get('stop-evidence').open = false;
     get('interpretation').textContent = evidence;
     get('references').replaceChildren(...references.map(([name, url]) => {
@@ -94,7 +141,7 @@ export function guide({ show, walk, stage }) {
       return link;
     }));
     previous.disabled = !i;
-    next.textContent = i === stops.length - 1 ? 'Finish' : view === 'gateway' ? 'Walk in →' : 'Next →';
+    next.textContent = i === stops.length - 1 ? 'Finish' : view === 'gateway' ? 'Walk in' : 'Next stop';
     get('sources').hidden = i !== stops.length - 1;
     marker.hidden = true;
     pin = null;
@@ -102,7 +149,7 @@ export function guide({ show, walk, stage }) {
       show(view, 'tour-' + view);
       pin = anchor;
       if (pin) {
-        marker.textContent = label;
+        marker.setAttribute('aria-label',label);
         marker.hidden = false;
       }
     };
@@ -111,6 +158,7 @@ export function guide({ show, walk, stage }) {
   }
   button.disabled = false;
   button.onclick = () => {
+    if (!opening.hidden) return get('step').click();
     if (index === -1) open(0);
     else {
       const [view] = stops[index];
@@ -142,7 +190,7 @@ export function guide({ show, walk, stage }) {
       marker.hidden = px < 72 || px > stage.clientWidth - 72 || py < 120 ||
         py > stage.clientHeight - 50 || Math.abs(projected.z) > 1;
       marker.style.left = px + 'px';
-      marker.style.top = py + 'px';
+      marker.style.top = (py - 22) + 'px';
     },
   };
 }

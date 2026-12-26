@@ -8,23 +8,28 @@ import { landscapeDetail, workingMaterials } from "./landscape-detail.js";
 import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
 import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
-import { contactPass, sandstone, settleCorners } from "./finish.js";
+import { contactPass, settleCorners } from "./finish.js";
+import { finishes, jointWidth } from "./surfaces.js";
+import { fittings } from "./fittings.js";
 import { flight } from "../../../ogmore/threejs/src/flight.js";
 import { guide } from "./tour.js";
 import { restoration } from "./restoration.js";
 import { ward } from "./ward.js";
+import { attendant } from "../../../../scripts/wards/attendant.js";
 import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
 // Keep the features discussed in the guide clear of the caption on tall screens.
 // From the west, the long axis of both wards fits without retreating into fog.
 const narrowTour = {
-  overview: {eye:[-94, 17, 101], target:[-2, -1, 4], fov:69},
+  overview: {eye:[-94, 17, 101], target:[-19, 2, 4], fov:80},
   west: {eye:[-58, 7.8, 1.72], target:[-37, 7.4, 4.85], fov:64},
-  barn: {eye:[-34, 15, 10.5], target:[-17, -4, 4.3], fov:72},
-  middle: {eye:[-3, 6.7, 3.2], target:[20, -1.5, 5.7], fov:65},
+  barn: {eye:[-2, 16, 10.5], target:[-17, -4, 4.3], fov:72},
+  middle: {eye:[-3, 6.7, 3.2], target:[20, -1.5, 4.54], fov:69},
   keep: {eye:[8, 34, 17], target:[29.5, 7, 7], fov:68},
-  vault: {target:[26.7, 5.6, 1.56], fov:64},
-  "upper-vault": {target:[26.7, 5.6, 1.65], fov:64},
+  vault: {target:[26.7, 5.6, 1.34], fov:67},
+  "upper-vault": {target:[26.7, 5.6, 1.43], fov:67},
+  "gate-reverse": {eye:[53.75,-2.69,4.01],target:[61.73,2.55,3.17],fov:62},
+  portal: {eye:[72.22,10.65,5.32],target:[63.7,4.0,4.06],fov:60},
   inner: {eye:[23, 8, 37], target:[40, -20, 4], fov:73}
 };
 const views = {
@@ -49,6 +54,10 @@ const views = {
 };
 // Share one eye and lens across the two eras. Keep the review camera intact.
 const westEntrance = {eye:[-54,7.75,1.72], target:[-37,7.4,5.75], fov:55, ground:true};
+const tourAngles = {
+  west: westEntrance,
+  barn: {eye:[-8.6,11.2,7.15],target:[-18,-6,4.65]},
+};
 
 const viewer = document.querySelector("#coity");
 const canvas = viewer.querySelector("canvas");
@@ -151,7 +160,7 @@ async function start() {
   const gateLightRequest = lite ? null : readGateLight(loader, GATE_BAKE);
   const maxWidth = lite ? 512 : 1024;
   const maps = Object.fromEntries(await Promise.all(Object.entries(TEXTURES).map(async ([id, source]) => {
-    if (compact && id === "stoneNormal") return [id,null];
+    if ((compact && id === "stoneNormal") || (lite && id === "mineral")) return [id,null];
     let texture;
     try {
       texture = await loader.loadAsync(source);
@@ -233,19 +242,17 @@ async function start() {
       iron: material(0x524d46, { metalness: .48, roughness: .69 }),
     },
   };
-  const finish = !compact && params.get("finish") !== "plain";
+  const finish = !lite && params.get("finish") !== "plain";
   compactFacing(compact);
-  if (finish) {
-    for (const m of [facing, palette.gate.rubble]) sandstone(m, maps.grain, 1);
-    for (const m of [vault, palette.dressed, ...palette.ribs, ...palette.gate.lining, ...palette.gate.ashlar]) {
-      sandstone(m, maps.grain, .71);
-    }
-    sandstone(palette.gate.mortar, maps.grain, .48);
-  }
-  if (finish || compact) palette.gate.mortar.color.multiplyScalar(.73);
+  if (finish) finishes(palette, maps, compact);
+  else if (compact) palette.gate.mortar.color.multiplyScalar(.73);
   await milestone(.42,"Building the walls and gatehouses");
-  const layers = castle(palette, gateCoordinates.attach);
+  const layers = castle(palette, (group, source, geometry) => {
+    gateCoordinates.attach(group, source, geometry);
+    if (finish && source.material === palette.gate.rubble) jointWidth(geometry, compact);
+  });
   if (finish) settleCorners(layers, palette.gate.rubble);
+  if (finish) fittings(layers, palette, compact);
   const rebuild = restoration(scene,layers,palette);
   const store = new THREE.Group();
   store.name = "C12 · Interpreted supplies beside the barn";
@@ -255,14 +262,14 @@ async function start() {
   layers.set("C12", store);
   await milestone(.66,"Shaping the two wards");
   const ground = landscape(maps);
+  const detail = landscapeDetail(maps,ground,compact);
   const mappedDaylight = gateCoordinates.ready() ? bakedSiteMaterials(layers, ground, gateBake) : new Map();
-  const detail = landscapeDetail(maps,compact);
   await milestone(.80,"Setting the light and viewpoint");
   scene.add(ground, detail.group, ...layers.values());
   const [keepE, keepN] = plan.buildings.keep.center;
   const keepFloor = groundHeight(keepE, keepN) - .28;
   const inspectionLight = new THREE.PointLight(0xffecd6, 9.0, 6.8);
-  const windowLights = [new THREE.PointLight(0xdbe9ff, 2.0, 5.2), new THREE.PointLight(0xe9edff, 1.8, 4.7)];
+  const windowLights = [new THREE.PointLight(0xd6e8ff, 5.2, 6.6), new THREE.PointLight(0xffe4bd, 3.9, 6.4)];
   const apertureLights = [
     [[3.20, 1.02, -1.12], [-3.20, 1.15, 2.48]],
     [[.92, 2.02, -2.43], [-1.05, 2.52, 2.40]],
@@ -294,10 +301,31 @@ async function start() {
 
   const draw = compact ? () => renderer.render(scene,camera) : contactPass(renderer, scene, camera);
   const actors = ward(scene,camera,render);
+  let sentry;
   let ready = false;
   function render() {
     if (!ready) return;
-    actors(elapsed, complete && !rebuilding && household.checked);
+    const occupied = complete && !rebuilding && household.checked;
+    actors(elapsed, occupied);
+    if (occupied && !lite && !sentry) {
+      document.body.dataset.attendant = "loading";
+      sentry = attendant("coity", compact, () => {
+        renderer.shadowMap.needsUpdate = true;
+        render();
+        document.body.dataset.attendant = "ready";
+      });
+      sentry.ready.then(() => {
+        if (document.body.dataset.attendant === "loading") document.body.dataset.attendant = "failed";
+      });
+      sentry.group.position.set(-41.05,surfaceHeight(-41.05,5.52),-5.52);
+      sentry.group.rotation.y = -1.92;
+      scene.add(sentry.group);
+    }
+    if (sentry) {
+      if (sentry.group.visible !== occupied) renderer.shadowMap.needsUpdate = true;
+      sentry.group.visible = occupied;
+      if (occupied) sentry.update(elapsed);
+    }
     skyDome.dome.position.copy(camera.position);
     draw();
   }
@@ -374,7 +402,7 @@ async function start() {
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     const guided = document.body.classList.contains("guided");
     const narrow = guided && camera.aspect < .85;
-    const view = narrow ? {...views[id], ...narrowTour[id]} : guided && id === "west" ? westEntrance : views[id];
+    const view = guided ? {...views[id], ...tourAngles[id], ...(narrow && narrowTour[id])} : views[id];
     camera.fov = view.fov ?? (guided && !view.relative && view.vault === undefined ? 54 : 45);
     camera.updateProjectionMatrix();
     picker.value = id;
@@ -520,7 +548,7 @@ async function start() {
     skyDome.uniforms.overcast.value = illumination.value === "diffuse" ? 1 : 0;
     skyDome.uniforms.brightness.value = sky;
     scene.fog.color.setHex(illumination.value === "diffuse" ? 0xb4bfbe : 0xaebbb8);
-    scene.fog.density = illumination.value === "diffuse" ? .0041 : .0032;
+    scene.fog.density = illumination.value === "diffuse" ? .0035 : .00225;
     updateGateLighting();
     renderer.shadowMap.needsUpdate = true;
     render();
@@ -597,7 +625,7 @@ async function start() {
     busy:() => running || !!rebuilding || !!document.querySelector("dialog[open]"),
     mode:on => {
       if (on) { guidebook.suspend(true); render(); }
-      document.querySelector("#fly").textContent = on ? "Exit flight" : "Free flight";
+      document.querySelector("#fly span").textContent = on ? "Exit flight" : "Free flight";
     },
     resume:() => guidebook.resume()
   });

@@ -27,10 +27,19 @@ try {
   assert.equal(await state("era"),"ruin");
   assert.equal(await get("year"),"Present day");
   assert.equal(await get("later"),"Step beyond the ruins");
-  assert.match(await get("stop-intro"),/village.*arch.*foundations/);
+  assert.match(await get("stop-intro"),/west gate.*arch survives.*1405.*Henry IV.*Gamage family/);
+  assert.match(await page.locator("#monument-link").getAttribute("href"),/FullReport\?id=2853/);
   assert.equal(await mode(),"live");
   assert.equal(await page.locator("#wind").isChecked(),false);
   await shot("intro");
+  await page.locator("#expand").tap();
+  assert.equal(await page.locator("#expand").getAttribute("aria-expanded"),"true");
+  assert.equal(await get("account"),await get("story"));
+  await page.locator("#expand").tap();
+  await page.locator("#hide").tap();
+  assert.equal(await page.locator("#guide").isVisible(),false);
+  await page.locator("#hide").tap();
+  assert.equal(await page.locator("#guide").isVisible(),true);
   await page.evaluate(() => {
     window.lines=[];
     Object.defineProperty(window,"speechSynthesis",{ configurable:true,
@@ -42,6 +51,10 @@ try {
   assert.equal(await get("year"),"c. 1500");
   assert.equal(new URL(page.url()).hash,"#tour-west");
   assert.equal(await mode(),"baked");
+  await page.waitForFunction(()=>["ready","failed"].includes(document.body.dataset.attendant));
+  assert.equal(await state("attendant"),"ready");
+  assert.equal(await page.locator("#bars [aria-current=true]").count(),1);
+  await shot("west");
   assert.deepEqual(await page.evaluate(()=>lines.slice(0,3)),["At the west gate.","cancel","The west gate."]);
   await click("listen");
   await click("all");
@@ -66,6 +79,18 @@ try {
   await page.locator("#chapel-roof").selectOption("earlier");
   assert.equal(await mode(),"live");
   await page.locator("#chapel-roof").selectOption("later");
+  assert.equal(await mode(),"baked");
+  for (const light of ["diffuse","raking","daylight"]) {
+    await page.locator("#light").selectOption(light);
+    assert.equal(await mode(),light==="daylight"?"baked":"live");
+  }
+  await click("highlight");
+  assert.equal(await mode(),"live");
+  await click("highlight");
+  assert.equal(await mode(),"baked");
+  await click("roofs");
+  assert.equal(await mode(),"live");
+  await click("roofs");
   assert.equal(await mode(),"baked");
   await click("tour");
   await page.keyboard.press("Escape");
@@ -105,6 +130,7 @@ try {
   assert.equal(await fallback.locator("#gate-bounce").isDisabled(),true);
   await fallback.locator("#later").tap();
   await fallback.locator('body[data-era="castle"]').waitFor();
+  assert.equal(await fallback.locator("body").getAttribute("data-attendant"),null);
   assert.equal(new URL(fallback.url()).hash,"#tour-west");
   console.log("Coity visitor checks passed");
 } finally {

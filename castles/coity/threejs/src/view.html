@@ -57,94 +57,165 @@
       canvas { height: clamp(20rem, 57vh, 36rem); }
       .controls-hint { flex-basis: 100%; margin-left: 0; }
     }
-    [hidden],body:not(.guided) #guide,body:not(.flying) #pad,.guided #resume,.guided #tour,.guided #view-label,
-    :is(.guided,.flying) .support,:is(.guided,.flying) .controls-hint,.flying #tour,.flying #view-label {display:none!important}
-    :root{--glass:#11211eeb;--gold:#f6d398;--inset:clamp(19px,3.6vw,78px)}
+    [hidden],body:not(.guided) #guide,body:not(.flying) #pad,
+    :is(.guided,.flying) :is(.support,.controls-hint,#tour,#view-label),
+    body:not(:is(.guided,.flying)) :is(#hide,#full),[data-era=building] :is(#guide,fieldset),
+    [data-era=ruin] #settings label:not(:has(#light)),.clean :is(#guide,#pad,.modes,header,.tools>*:not(#hide)){display:none!important}
+    :root{--glass:#0a1b1ae3;--gold:#f6d398;--inset:clamp(19px,3.6vw,78px);--top:clamp(20px,3.8vh,55px);--rule:#ffeedc42}
+    svg{stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none;width:20px;height:20px;flex-shrink:0}
+    .brand,.tools,.modes,.progress,.extras,#guide nav,#guide button,.modes button,.tools button,#settings summary,.motion,#timeline{display:flex;align-items:center;gap:8px}
+    .brand{gap:14px;color:var(--gold)}
+    .brand svg{width:43px;height:51px}
+    .back{color:inherit;font-weight:600;text-decoration:none}
+    .back:hover{text-decoration:underline}
     body:is(.guided,.flying){overflow:hidden;color:#fffaf0}
-    :is(.guided,.flying) canvas {position:fixed;inset:0;width:100%;height:100dvh}
-    :is(.guided,.flying) header {position:fixed;z-index:2;inset:0 0 auto;padding:var(--inset) var(--inset) 90px;background:linear-gradient(#081813bb,transparent);align-items:start;pointer-events:none;text-shadow:0 2px 7px #0008}
-    header a {pointer-events:auto}
-    :is(.guided,.flying) h1 {font:normal clamp(25px,2.3vw,40px)/1 Georgia,serif;letter-spacing:-.025em}
-    :is(.guided,.flying) .period {position:absolute;top:calc(var(--inset) + 4.2rem);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}
-    :is(.guided,.flying) fieldset {position:fixed;z-index:4;right:var(--inset);top:var(--inset);padding:5px 12px;border:1px solid #ffffff3b;border-radius:30px;background:var(--glass);gap:15px}
-    #guide,#pad {position:fixed;bottom:0;left:0;right:0;z-index:2;padding:100px var(--inset) max(24px,4vh);display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none;background:linear-gradient(transparent,#081716c2 57%,#071512ee);text-shadow:0 2px 5px #0009}
-    #guide button,#pad button{pointer-events:auto}
-    #count {font-weight:600;color:var(--gold);letter-spacing:.17em;text-transform:uppercase;font-size:11px}
-    h2 {font:normal clamp(34px,3.5vw,60px)/1.04 Georgia,serif;margin:.22em 0;letter-spacing:-.02em}
-    #stop-intro {font-size:clamp(16px,1.25vw,20px);line-height:1.44;max-width:min(49vw,33em);margin:0 0 .48em;text-wrap:pretty}
-    #guide button,#pad button,:is(.guided,.flying) fieldset button, dialog button {border-radius:28px;font-weight:500;min-height:42px;padding:8px 15px;font-size:14px}
-    #guide button:not(#later), #pad button, .quiet {background:transparent;color:inherit}
-    #guide button:not(#later):hover, #pad button:hover, .quiet:hover {background:#ffffff24}
-    #guide #read {color:var(--gold)!important;margin-left:-14px}
-    #guide #later {background:var(--accent);color:var(--page);font-weight:650;padding-inline:22px}
-    #guide nav,.pad {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-    #guide nav {flex-shrink:0;justify-content:flex-end}
-    #earlier {border-color:#ffffff60}
-    #pad{font-size:14px}
-    .pad{max-width:13rem;background:var(--glass);border-radius:16px;padding:6px}
-    .pad button{min-width:3.8rem;touch-action:none}
-    :is(.guided,.flying) #settings .options {width:min(315px,92vw);position:absolute;right:0;top:calc(100% + 10px);padding:20px;gap:16px;flex-direction:column;border-radius:18px;background:var(--glass);max-height:calc(100dvh - 154px);overflow:auto}
-    #settings summary{padding:10px 5px}
-    dialog{width:min(36rem,93vw);max-height:85dvh;padding:clamp(20px,4vw,35px);color:var(--text);background:#122521;border-radius:20px;border:1px solid #ffffff3b;line-height:1.6}
-    dialog::backdrop{background:#08171399;backdrop-filter:blur(5px)}
-    dialog h2{font-size:34px}
-    dialog h3{font:24px Georgia,serif;color:var(--gold);margin-bottom:0}
-    dialog form{float:right}
-    #stop-list{display:grid;margin-top:1.1rem}
-    #stop-list button{text-align:left}
-    #stop-list button:not([aria-current=true]){color:var(--text);background:none}
-    #stop-list button:hover{background:#ffffff16}
-    #stop-list button[aria-current=true]{color:var(--gold);background:#ffffff24}
-    body:not([data-era=castle]) #settings,[data-era=building] :is(#guide,fieldset){display:none}
-    #timeline{display:flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums}
-    :is(.guided,.flying) #timeline{background:var(--glass);border:1px solid #ffffff3b;border-radius:25px;padding:7px 13px;color:var(--gold);font-weight:600}
-    #timeline svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+    :is(.guided,.flying) canvas{position:fixed;inset:0;width:100%;height:100dvh}
+    :is(.guided,.flying) header{position:fixed;z-index:2;inset:0 0 auto;padding:var(--top) var(--inset) 80px;background:linear-gradient(#071515a8,transparent);align-items:start;pointer-events:none}
+    :is(.guided,.flying) .brand{background:#0a1d1bd9;border-radius:16px;padding:6px 14px;pointer-events:auto}
+    :is(.guided,.flying) h1{font:normal clamp(26px,2.57vw,38px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:0 0 4px}
+    :is(.guided,.flying) fieldset{display:contents}
+    :is(.guided,.flying) :is(.tools,.modes){position:fixed;top:calc(var(--top) + 8px);z-index:4}
+    :is(.guided,.flying) .modes{left:50%;transform:translateX(-50%)}
+    :is(.guided,.flying) .tools{right:var(--inset)}
+    .modes,.tools,#timeline{background:var(--glass);border:1px solid var(--rule);border-radius:35px;gap:4px;padding:5px;color:var(--gold)}
+    .modes button,.tools button,#settings summary,.motion,#guide button,.quiet{
+      justify-content:center;min-height:40px;font:600 14px "Segoe UI",sans-serif;padding:0 16px;
+      background:transparent;color:inherit;border-radius:28px;cursor:pointer;white-space:nowrap}
+    .modes button:hover,.tools button:hover,#settings summary:hover,.motion:hover,#guide button:hover,.quiet:hover{background:#ffffff24}
+    .modes button[aria-pressed=true]{background:#fbe1af;color:#12211d;font-weight:500}
+    .tools button,#settings summary,.motion{width:36px;padding:0}
+    .tools{position:relative}
+    .motion{position:relative}
+    .motion input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+    .motion:focus-within{outline:2px solid var(--gold);border-radius:25px}
+    #wind:checked+svg,#wind:not(:checked)~svg:last-child,#settings summary::-webkit-details-marker{display:none}
+    #settings[open]{flex-basis:auto}
+    #settings .options{position:absolute;z-index:5;top:calc(100% + 7px);right:0;padding:18px 20px;gap:14px;flex-direction:column;
+      width:min(310px,92vw);max-height:calc(100dvh - 128px);overflow-y:auto;flex-wrap:nowrap;border:1px solid var(--rule);border-radius:18px;background:#0d201efc;color:var(--text)}
+    body:not(:is(.guided,.flying)) #settings .options{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);box-shadow:0 10px 45px #0009}
+    #settings .label{justify-content:space-between}
+    #settings strong{color:var(--gold)}
+    #timeline{position:fixed;z-index:1;right:var(--inset);top:calc(var(--top) + 75px);gap:9px;padding:8px 14px;
+      min-width:138px;justify-content:center;font:600 15px "Segoe UI",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+    body:not(.guided) #timeline,body:has(#settings[open]) #timeline{display:none}
     #hand{transform-origin:12px 12px;transform:rotate(var(--turn,0turn))}
     body[data-era=building] #timeline{font-size:20px}
-    @media(max-width:760px){
-      :is(.guided,.flying) header{padding-top:16px}
-      :is(.guided,.flying) fieldset{top:85px;right:auto;left:var(--inset);max-width:calc(100vw - 2 * var(--inset));gap:9px;padding:3px 8px}
-      :is(.guided,.flying) .period{top:42px;right:var(--inset)}
-      #guide,#pad{flex-direction:column;align-items:start;gap:3px;padding-bottom:max(env(safe-area-inset-bottom),16px)}
-      #guide nav{justify-content:start}
-      #guide button,#pad button,:is(.guided,.flying) fieldset button{font-size:13px;padding:6px 10px;min-height:38px}
-      #guide #later{padding-inline:14px}
-      #guide #read{margin-left:-9px}
-      #stop-intro{max-width:none;line-height:1.34;font-size:15px}
+    .clean .tools{opacity:.38}
+    .clean .tools:hover{opacity:1}
+    #guide,#pad{position:fixed;inset:auto 0 0;z-index:3;padding:90px var(--inset) max(18px,3vh);pointer-events:none;
+      display:flex;align-items:end;justify-content:space-between;gap:12px;background:linear-gradient(transparent,#08171640 50%,#071512b8);color:var(--gold)}
+    .narrative,#guide nav,.pad{pointer-events:auto}
+    .narrative{display:flex;flex-direction:column;border-radius:19px;background:linear-gradient(#10211ef5,#081714fa);padding:10px 16px;
+      width:min(528px,40vw);margin-left:-16px;max-height:calc(100dvh - 164px);box-shadow:0 5px 22px #00100928}
+    #count{white-space:nowrap;text-transform:uppercase;font:650 11px "Segoe UI",sans-serif;letter-spacing:.12em}
+    #bars{display:flex;gap:3px;width:min(38%,215px)}
+    #bars span{height:3px;flex:1;border-radius:3px;background:#ffffff55}
+    #bars [aria-current=true]{background:var(--gold)}
+    #guide #expand{margin-left:auto;gap:4px;padding:2px;min-height:36px}
+    #expand svg{width:16px}
+    #expand[aria-expanded=true] svg{transform:rotate(180deg)}
+    h2{font:normal clamp(30px,3vw,46px)/1.09 Georgia,serif;letter-spacing:-.025em;margin:0 0 10px}
+    #chapter{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-width:thin;scrollbar-color:#e7ca9388 transparent;
+      min-height:0;max-height:clamp(110px,20dvh,218px);padding-right:10px;font-size:clamp(1rem,1.14vw,1.125rem);line-height:1.58}
+    #chapter.more{mask-image:linear-gradient(black calc(100% - 23px),transparent)}
+    #chapter p{margin:0 0 .85em;text-wrap:pretty}
+    #chapter #stop-intro{font-weight:600;color:#fff1d9}
+    .expanded #chapter{max-height:none;font-size:1.125rem;line-height:1.62}
+    .extras{border-top:1px solid var(--rule);margin-top:6px;padding-top:4px;gap:10px;flex-wrap:wrap}
+    #guide .extras button{min-height:38px;padding-inline:2px}
+    #guide #listen{border:1px solid var(--rule);padding-inline:12px;gap:6px}
+    #listen:before{content:"";border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent var(--gold)}
+    #listen[aria-pressed=true]:before{border:0;background:currentColor;width:9px;height:9px}
+    #guide nav{padding-bottom:15px}
+    #guide nav button{min-height:48px;font-size:15px}
+    #guide #later{background:#ffebc6;color:#10211e;padding-inline:23px;font-weight:600}
+    #guide #later:hover{background:#fff2dc}
+    #guide #earlier{width:48px;border:1px solid #fff4dd99}
+    #pad{font-size:14px}
+    .pad{max-width:14rem;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--glass);border-radius:16px;padding:6px}
+    .pad button{min-width:3.9rem;touch-action:none;border-radius:22px}
+    dialog{width:min(36rem,93vw);max-height:85dvh;padding:clamp(20px,4vw,35px);color:var(--text);background:#122521;border-radius:20px;border:1px solid var(--rule);line-height:1.6}
+    dialog::backdrop{background:#08171399;backdrop-filter:blur(5px)}
+    dialog h2{font-size:34px}
+    dialog h2,dialog h3{color:var(--gold)}
+    dialog form{float:right}
+    #stop-list{display:grid;margin-top:1.1rem}
+    #stop-list button{text-align:left;background:transparent;color:inherit;border-bottom:1px solid var(--rule);padding:12px 8px}
+    #stop-list button:is(:hover,[aria-current=true]){color:var(--gold);background:#ffffff24}
+    @media(max-width:960px){
+      .brand svg{display:none}
+      :is(.guided,.flying) h1{font-size:22px}
+      :is(.guided,.flying) .brand{padding:5px 10px}
+      .back{font-size:12px}
+      .modes button{padding-inline:12px}
+    }
+    @media(max-width:780px){
+      :root{--inset:15px;--top:16px}
+      :is(.guided,.flying) .tools{top:var(--top);gap:0}
+      .tools button,#settings summary,.motion{width:31px;min-height:36px}
+      :is(.guided,.flying) .modes{top:78px}
+      #timeline{top:137px;right:50%;transform:translateX(50%)}
+      #guide{flex-direction:column;align-items:stretch;border-radius:19px 19px 0 0;gap:8px;
+        padding:10px var(--inset) max(env(safe-area-inset-bottom),16px);background:linear-gradient(#10211ef5,#081714)}
+      #guide nav{padding:0;gap:6px}
+      #guide nav button{font-size:14px;min-height:44px}
+      #guide #earlier{width:44px}
+      #guide #all{padding:0;margin-right:auto}
+      #guide #later{padding-inline:16px}
+      #guide .narrative{width:100%;padding:0;margin:0;border-radius:0;box-shadow:none;background:none;max-height:calc(100dvh - 245px)}
+      #chapter{max-height:clamp(80px,14.7dvh,152px);line-height:1.5}
+      [data-era=ruin]:not(.expanded) #chapter{max-height:min(20dvh,168px);line-height:1.42}
+      #guide h2{font-size:clamp(26px,8vw,34px)}
+      #pad{flex-direction:column;align-items:start;gap:3px;padding-bottom:max(env(safe-area-inset-bottom),16px)}
       #pad p{margin:0;max-width:18rem}
-      #guide h2{font-size:29px}
-      #settings .options{left:-5px;right:auto}
+      body.guided.expanded #guide{min-height:100dvh;border-radius:0;background:#0d201e;padding-top:20px}
+      body.guided.expanded #guide .narrative{flex:1;max-height:calc(100dvh - 104px)}
+      body.guided.expanded :is(header,.modes,.tools){display:none}
+      .expanded #chapter{max-height:none}
     }
-    @media(max-height:530px){
-      :is(.guided,.flying) header{padding:9px var(--inset) 40px}
-      :is(.guided,.flying) .period,#stop-intro,#pad p{display:none}
-      :is(.guided,.flying) fieldset{top:12px;right:var(--inset);left:auto}
-      #guide,#pad{flex-direction:row;flex-wrap:wrap;align-items:end;padding-bottom:10px}
-      #guide h2{font-size:24px}
-      :is(.guided,.flying) #timeline{top:65px;padding:3px 9px}
-      [data-era=ruin] #stop-intro{display:block;max-width:min(54vw,40em);font-size:13px;line-height:1.3}
-      [data-era=ruin] #count{display:none}
-      [data-era=ruin] #guide{padding-top:45px}
-      [data-era=ruin] #guide nav{flex-direction:column-reverse}
+    @media(max-width:460px),(max-height:530px){
+      #guide button,#guide .extras button{font-size:13px}
+      #guide .extras{gap:7px}
+      #count{font-size:10px;letter-spacing:.095em}
+      #guide #listen{padding-inline:9px}
+      #bars{gap:2px;width:32%}
     }
-    @media(max-width:480px){
-      :is(.guided,.flying) #timeline{right:var(--inset);top:42px;padding:6px 9px;letter-spacing:.06em;font-size:11px}
-      [data-era=ruin] #stop-intro{font-size:14px}
+    @media(max-width:370px){
+      #bars{display:none}
+      .tools button,#settings summary,.motion{width:30px}
+      :is(.guided,.flying) h1{font-size:18px}
       #guide #later{padding-inline:10px}
+      #guide nav button{font-size:13px}
+      #guide .extras button{font-size:12px}
     }
-    @media(max-width:480px) and (max-height:530px) {
-      :is(.guided,.flying) fieldset{top:82px}
-      [data-era=ruin] #stop-intro{max-width:none}
-      [data-era=ruin] #guide nav{flex-direction:row}
+    @media(max-height:640px){
+      :is(.guided,.flying) .modes{top:66px}
+      #timeline{top:120px;font-size:13px;padding-block:4px}
+      #guide h2{font-size:24px;margin-bottom:6px}
+      #guide #expand,#guide .extras button{min-height:31px}
+      #guide nav button{min-height:40px}
+    }
+    @media(max-height:530px) and (min-width:531px){
+      :root{--top:9px;--inset:12px}
+      :is(.guided,.flying) .modes{top:var(--top)}
+      .modes button{padding-inline:9px;font-size:13px}
+      #timeline{top:65px;right:var(--inset);transform:none}
+      #guide,body.guided.expanded #guide{flex-direction:row;align-items:end;padding:0 var(--inset) 8px;min-height:0;background:none}
+      #guide .narrative,body.guided.expanded #guide .narrative{width:calc(100% - 226px);padding:4px 12px;background:#0d201ef5;border-radius:16px;max-height:calc(100dvh - 75px)}
+      #guide nav{flex-wrap:wrap;justify-content:end;max-width:214px;padding:0}
+      #guide #all{width:100%;justify-content:end;margin-left:auto}
+      #chapter{max-height:21dvh;font-size:14px}
+      #pad p,.modes svg,.brand svg,#bars{display:none}
+      #guide .extras{gap:5px}
     }
 </style>
 </head>
 <body>
   <main id="coity" inert>
     <header>
-      <div>
-        <a class="back" href="../../../index.html#explore">← All ruins</a> · <a class="back" href="../../../ruin.html?castle=coity">Coity Castle history</a>
-        <h1>Coity Castle</h1>
+      <div class="brand">
+        <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 15V2c5-3 7 4 14 1l-3 4 3 3c-7 3-10-4-14-1M13 27V15h5v4h8v-4h5v12M4 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M31 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M14 30h16M8.5 35v4M35.5 35v4M22 23v3M1 46h42M18 46v-7q4-8 8 0v7M7 50h30"/></svg>
+        <div><h1>Coity Castle</h1><a class="back" href="../../../index.html#explore">← All ruins</a></div>
       </div>
       <p class="period" id="timeline">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg>
@@ -157,7 +228,10 @@
         <span id="status" aria-hidden="true"></span>
       </div>
       <fieldset aria-label="Scene controls" disabled>
-        <button id="resume" type="button">Guided tour</button>
+        <nav aria-label="Explore the castle" class="modes">
+          <button id="resume" type="button" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15M16 6v15"/></svg><span>Guided tour</span></button>
+          <button id="fly" type="button" aria-pressed="false" title="Free flight (F)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3L3 10l8 3 3 8zM11 13 21 3"/></svg><span>Free flight</span></button>
+        </nav>
         <label id="view-label"><span class="label">Viewpoint</span>
           <select id="view">
             <option value="" disabled hidden>West approach</option>
@@ -182,9 +256,13 @@
           </select>
         </label>
         <button id="tour" type="button">Play west approach</button>
-        <button id="fly" type="button" aria-pressed="false">Free flight</button>
-        <label class="roofs"><input id="wind" type="checkbox">Motion</label>
-        <details id="settings"><summary>Settings</summary><div class="options">
+        <div class="tools">
+        <label class="motion" title="Motion"><input id="wind" type="checkbox" aria-label="Foliage and household motion">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+        </label>
+        <details id="settings"><summary aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg></summary><div class="options">
+        <strong>Scene settings</strong>
         <label class="label">Light
           <select id="light">
             <option value="daylight">Daylight</option>
@@ -204,24 +282,34 @@
         <label class="roofs"><input id="vault-inspection" type="checkbox" disabled>Vault inspection light</label>
         <label class="roofs"><input id="site-activity" type="checkbox">Barn supplies</label>
         <label class="roofs"><input id="household" type="checkbox" checked>Household</label>
+        <a href="../../../ruin.html?castle=coity">Coity Castle history →</a>
         </div></details>
+        <button id="full" aria-label="Full screen" title="Full screen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+        <button id="hide" aria-label="Hide controls" title="Hide controls (H)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
         <p class="controls-hint">Drag to orbit · Scroll or pinch to zoom</p>
       </fieldset>
     </section>
     <footer id="guide">
-      <div>
-        <div aria-live="polite">
-          <span id="count"></span>
-          <h2 id="stop-title"></h2>
-          <p id="stop-intro"></p>
+      <div class="narrative">
+        <div class="progress">
+          <span id="count"></span><div id="bars" aria-hidden="true"></div>
+          <button id="expand" aria-expanded="false" aria-controls="chapter"><span>Expand</span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 13 6-6 6 6"/></svg></button>
         </div>
-        <button id="read" aria-haspopup="dialog">More history</button>
-        <button id="listen" aria-pressed="false">Listen</button>
-        <button id="explore">Viewpoints</button>
+        <h2 id="stop-title" aria-live="polite"></h2>
+        <div id="chapter" role="region" tabindex="0" aria-labelledby="stop-title">
+          <p id="stop-intro"></p>
+          <p id="account"></p>
+        </div>
+        <div class="extras">
+          <button id="read" aria-haspopup="dialog" title="Sources, evidence and audio transcript"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Sources</button>
+          <button id="listen" aria-pressed="false">Listen</button>
+          <button id="explore" title="Explore the scene and choose a viewpoint">Viewpoints</button>
+        </div>
       </div>
       <nav aria-label="Guided tour">
-        <button id="all" aria-haspopup="dialog">All stops</button>
-        <button id="earlier" aria-label="Previous stop">←</button>
+        <button id="all" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h.5M4 12h.5M4 18h.5M9 6h12M9 12h12M9 18h12"/></svg>All stops</button>
+        <button id="earlier" aria-label="Previous stop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
         <button id="later">Next stop →</button>
       </nav>
     </footer>

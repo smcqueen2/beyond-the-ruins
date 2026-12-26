@@ -340,7 +340,9 @@ export function keepMasonry(anchored, reconstructed, roofs, m) {
     ]) {
       masonryFacing(inward, m.gate.rubble, {
         left: -span, right: span, bottom: level, top, outlines: openings.map(mirror),
-        seed: seed + side, gate: true, surface: () => -.019,
+        // The old proxy's 19 mm recess would swallow compact relief.
+        // Seat the displayed facing on the finished interior plane.
+        seed: seed + side, gate: true, surface: () => m.gate.rubble.userData.flush ? 0 : -.019,
       });
     }
   }

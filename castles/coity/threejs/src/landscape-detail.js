@@ -27,10 +27,12 @@ function polygon(batch, points, color, flexibility = 0) {
 function mesh(batch, material, name) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(batch.position, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(batch.color, 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(batch.uv, 2));
-  geometry.setAttribute("flex", new THREE.Float32BufferAttribute(batch.wind, 1));
+  geometry.setAttribute("color", new THREE.BufferAttribute(Uint8Array.from(batch.color,x=>Math.round(x*255)),3,true));
+  if (material.map) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(batch.uv, 2));
+  if (batch.wind.length) geometry.setAttribute("flex", new THREE.BufferAttribute(Uint8Array.from(batch.wind,x=>Math.round(x*255)),1,true));
   geometry.computeVertexNormals();
+  const packed = Int8Array.from(geometry.attributes.normal.array,x=>Math.round(x*127));
+  geometry.setAttribute("normal", new THREE.BufferAttribute(packed,3,true));
   const item = new THREE.Mesh(geometry, material);
   item.name = name;
   item.receiveShadow = true;
@@ -44,8 +46,12 @@ function windMaterial(material, clock) {
     shader.vertexShader = "attribute float flex; uniform float breezeClock;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", `
         #include <begin_vertex>
-        float pulse = sin(breezeClock*2.6+.18*position.x+.41*position.z);
-        float tremor = sin(breezeClock*5.4+.91*position.x+.52*position.y);
+        vec3 root = position;
+        #ifdef USE_INSTANCING
+          root = instanceMatrix[3].xyz;
+        #endif
+        float pulse = sin(breezeClock*2.6+.18*root.x+.41*root.z);
+        float tremor = sin(breezeClock*5.4+.91*root.x+.52*position.y);
         float ease = smoothstep(0.,.38,breezeClock);
         transformed.xz += vec2(.73,.34) * (.32*pulse + .15*tremor + .23) * flex * ease;
       `);
@@ -68,6 +74,7 @@ function branch(batch, from, to, low, high, color) {
 }
 
 const treeBelts = [
+  [-44.7,-1.3,1.04],[-45.2,17.1,1.22],[-52,20.6,.9],[-53,-7.2,1.15],
   [-78,26,1.0],[-85,29,1.07],[-92,32,1.14],[-100,33,.89],[-81,-24,.94],[-93,-35,1.18],[-100,-43,1.01],
   [-64,54,.87],[-55,57,1.06],[-46,60,1.07],[-37,64,.95],[-26,61,1.14],[-16,60,.86],[2,65,.94],
   [53,59,.97],[65,52,1.0],[76,46,1.03],[88,38,1.12],[100,31,.78],
@@ -75,37 +82,58 @@ const treeBelts = [
   [93,-62,.87],[76,-65,1.08],[65,-72,1.2],[49,-77,1.04],[37,-83,.92],
 ];
 
-function addTrees(root, maps, clock, compact) {
-  const bark = new THREE.MeshStandardMaterial({ vertexColors: true, map: maps.wood, roughness: .93, side: THREE.DoubleSide });
-  const leaves = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, side: THREE.DoubleSide });
-  windMaterial(leaves, clock);
-  const hues = [0x435a32, 0x4f6435, 0x596f3d, 0x62733f, 0x344c30].map(hex => new THREE.Color(hex));
-  const wood = new THREE.Color(0x7e7366);
-  const twig = new THREE.Color(0x6e6252);
-  const random = seeded(4511);
-  const tiles = new Map();
-  function tile(e, n) {
-    const key = Math.floor(e / 52) + "/" + Math.floor(n / 52);
-    if (!tiles.has(key)) tiles.set(key, [buffers(), buffers()]);
+// Ogmore's leaf-spray technique, drawn here at build-independent scale.
+// Small tilted sprays share one transparent texture. The wood and forks
+// are real mesh limbs, rooted on the triangles of this particular hill.
+function foliageMap() {
+  const canvas=document.createElement("canvas");
+  canvas.width=canvas.height=256;
+  const ctx=canvas.getContext("2d"), random=seeded(64839);
+  for(let i=0;i<32;i++) {
+    const a=i*2.4, d=Math.sqrt(random())*94;
+    const x=128+Math.sin(a)*d, y=128+Math.cos(a)*d;
+    ctx.strokeStyle="#604a29";
+    ctx.beginPath();ctx.moveTo(128,128);ctx.lineTo(x,y);ctx.stroke();
+    for(let k=0;k<63;k++) {
+      const t=random()*6.28, r=Math.sqrt(random())*41;
+      const u=x+r*Math.cos(t), v=y+r*Math.sin(t);
+      if(Math.hypot(u-128,v-128)>121) continue;
+      const shade=Math.round(114+random()*121+r*.38);
+      ctx.fillStyle="rgb("+shade+","+shade+","+Math.round(shade*.86)+")";
+      ctx.beginPath();
+      ctx.ellipse(u,v,2.3+random()*4.6,1.3+random()*2.2,t+random()-.5,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
+function addTrees(root, maps, clock, compact, shade) {
+  const bark=new THREE.MeshLambertMaterial({vertexColors:true,map:maps.wood,side:THREE.DoubleSide});
+  const leaves=new THREE.MeshLambertMaterial({vertexColors:true,map:foliageMap(),alphaTest:.39,
+    side:THREE.DoubleSide,alphaToCoverage:!compact});
+  windMaterial(leaves,clock);
+  const wood=new THREE.Color(0xb6a187), twig=new THREE.Color(0x968472);
+  const random=seeded(4511), tiles=new Map();
+  function tile(e,n) {
+    const key=Math.floor(e/74)+"/"+Math.floor(n/74);
+    if (!tiles.has(key)) tiles.set(key,[buffers(),buffers()]);
     return tiles.get(key);
   }
-  function spray(batch, p, axis, breadth, count) {
-    for (let j = 0; j < count; j++) {
-      const angle = axis + (random() - .5) * Math.PI * 2;
-      const sideX = Math.cos(angle), sideZ = Math.sin(angle);
-      const ly = (random() - .48) * breadth * 1.12;
-      const lx = (random() - .5) * breadth * 1.47;
-      const lz = (random() - .5) * breadth * 1.42;
-      const [x, y, z] = [p[0] + lx, p[1] + ly, p[2] + lz];
-      const length = breadth * (.20 + .28 * random()), half = length * (.32 + .17 * random());
-      const rise = (random() - .24) * length * .85;
-      const color = hues[Math.floor(random() * hues.length)];
-      polygon(batch, [
-        [x, y, z],
-        [x + sideX * length * .40 - sideZ * half, y + rise * .27, z + sideZ * length * .40 + sideX * half],
-        [x + sideX * length, y + rise, z + sideZ * length],
-        [x + sideX * length * .53 + sideZ * half, y + rise * .48, z + sideZ * length * .53 - sideX * half],
-      ], color, .6);
+  function spray(batch,p,axis,breadth,count) {
+    const hue=.177+.066*random();
+    for(let j=0;j<count;j++) {
+      const angle=axis+j*2.399, c=Math.cos(angle), s=Math.sin(angle);
+      const width=breadth*(.53+.32*random()), tilt=.12+1.12*random();
+      const [x,y,z]=[p[0]+.28*c*width,p[1]+width*(random()-.55)*.48,p[2]+.28*s*width];
+      const tint=new THREE.Color().setHSL(hue,.37+.17*random(),.134+.116*random());
+      for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,-1],[1,1],[-1,1]]) {
+        const gain=v>0?1.15:.50;
+        batch.position.push(x+width*(u*c-v*s*tilt),y+width*v*(1-.56*tilt),z+width*(u*s+v*c*tilt));
+        batch.color.push(tint.r*gain,tint.g*gain,tint.b*gain);
+        batch.uv.push(.5+.5*u,.5+.5*v);
+        batch.wind.push(width*(v>0?.069:.028));
+      }
     }
   }
   for (const [e, n, size] of treeBelts) {
@@ -123,7 +151,7 @@ function addTrees(root, maps, clock, compact) {
       branch(trunks, [e, base+.20, -n], [x, surfaceHeight(x,-z)-.055,z], .12*size,.027*size,wood);
     }
     const startAngle = random() * Math.PI * 2;
-    const close = Math.hypot(e - 19, n) < 92;
+    const close = Math.hypot(e + 49, n-8) < 32; shade(e,n,size*4.6);
     const branches = compact ? 7 : 10;
     for (let j = 0; j < branches; j++) {
       const a = startAngle + j * 2.399;
@@ -139,64 +167,130 @@ function addTrees(root, maps, clock, compact) {
         const side = a + (k%2 ? .92 : -.92);
         const upper = [middle[0]+.75*size*Math.cos(side),middle[1]+(.32+random()*.59)*size,middle[2]+.75*size*Math.sin(side)];
         branch(trunks, middle, upper, .026*size, .008*size, twig);
-        spray(crown, upper, side, (1.35 + random()*.73)*size*(compact ? 1.45 : 1), compact ? 19 : close ? 95 : 51);
+        spray(crown, upper, side, (1.35 + random()*.73)*size*(compact ? 1.45 : 1), compact ? 3 : close ? 7 : 4);
       }
     }
-    spray(crown, top, startAngle, 1.7*size, compact ? 26 : close ? 125 : 75);
+    spray(crown, top, startAngle, 1.7*size, compact ? 4 : close ? 8 : 5);
   }
-  for (const [trunks, crown] of tiles.values()) {
-    const woody = mesh(trunks, bark, "Rooted trunks and branches");
-    woody.castShadow = !compact;
-    const foliage = mesh(crown, leaves, "Broadleaf crowns");
-    foliage.castShadow = !compact;
-    root.add(woody, foliage);
+  // Separate seed and shared meshes for the rising ground beyond the ditch.
+  // Use small thickets with gaps, leaving the west approach and bridge open.
+  const distant=seeded(6743);
+  const placements=[];
+  for(let i=0;i<(compact?39:72);i++) {
+    const a=distant()*Math.PI*2, radius=1.12+distant()*2.16;
+    const x=Math.cos(a)*85*radius, n=Math.sin(a)*58*radius;
+    for(let j=0;j<7;j++) {
+      const e=x+(distant()-.5)*28, y=n+(distant()-.5)*28;
+      if(Math.hypot(e/84,y/56)<1.04) continue;
+      const scale=.56+distant()*1.06;
+      shade(e,y,4.25*scale);
+      placements.push([e,surfaceHeight(e,y),-y,scale,distant()*6.28]);
+    }
+  }
+  const stem=buffers(), crown=buffers();
+  branch(stem,[0,-.21,0],[.15,5.83,.27],.34,.093,wood);
+  for (let i=0;i<8;i++) {
+    const a=i*2.399, r=1.25+random()*1.08;
+    const p=[Math.cos(a)*r,3.6+i*.44,Math.sin(a)*r];
+    branch(stem,[0,p[1]*.59,0],p,.12,.023,twig);
+    spray(crown,p,a,2.7,compact?3:5);
+  }
+  for (const [b,mat] of [[stem,bark],[crown,leaves]]) {
+    const group = new THREE.InstancedMesh(mesh(b,mat).geometry,mat,placements.length);
+    group.name="Distant tree belts";
+    const matrix=new THREE.Matrix4(), size=new THREE.Vector3();
+    placements.forEach(([x,y,z,r,turn],i)=>{
+      matrix.makeRotationY(turn).scale(size.set(r,r*(.82+.24*Math.sin(turn)),r)).setPosition(x,y,z);
+      group.setMatrixAt(i,matrix);
+    });
+    group.receiveShadow=true;
+    root.add(group);
+  }
+  // Shrubby growth follows the lip of the banks and the tree roots.
+  for(let i=0;i<150;i++) {
+    const a=i*2.3999,r=.95+.29*distant();
+    const e=7+70*r*Math.cos(a),n=-6+42*r*Math.sin(a);
+    if (e< -34 && n>1 && n<14 || e>56 && n>0 && n<14 || insideFabric(e,n,1.6)) continue;
+    const h=surfaceHeight(e,n), spread=.48+.94*distant();
+    spray(tile(e,n)[1],[e,h+.49*spread,-n],a,spread,compact?4:8);
+    shade(e,n,spread*1.4);
+  }
+  for (const [trunks,crown] of tiles.values()) {
+    for (const [b,mat,name] of [[trunks,bark,"Rooted trunks and branches"],[crown,leaves,"Broadleaf crowns"]]) {
+      if(!b.position.length)continue;
+      const tree=mesh(b,mat,name);
+      tree.castShadow=true;
+      root.add(tree);
+    }
   }
 }
 
-function addUnderstory(root, clock, compact) {
-  const material = new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: .96, side: THREE.DoubleSide,
-  });
-  windMaterial(material, clock);
-  const greens = [0x50663d, 0x657343, 0x6c7849, 0x465935, 0x75794d].map(hex => new THREE.Color(hex));
-  const random = seeded(36421);
-  for (let tx = -64; tx < 84; tx += 14) {
-    for (let tn = -51; tn < 32; tn += 14) {
-      const batch = buffers();
-      for (let i = 0; i < (compact ? 50 : 140); i++) {
-        const x = tx + random()*14, n = tn + random()*14, y = surfaceHeight(x,n);
-        const [wear, damp] = terrainStyle(x,n,y);
-        const fringe = Math.sin(.26*x+.41*n) * Math.sin(.34*n-.69*x);
-        if (wear > .24 || insideFabric(x,n, .71) || random() > .46 + .34*fringe + .36*damp) continue;
-        const size = .085 + .27 * damp + random()*.16;
-        const blades = size > .30 ? 12 : 7;
-        for (let k = 0; k < blades; k++) {
-          const a = random()*Math.PI*2;
-          const b = .04 + random()*.09;
-          const h = size*(.40+.60*random());
-          const e = x+Math.cos(a)*b, northing = n+Math.sin(a)*b;
-          const floor = surfaceHeight(e,northing)-.023;
-          const width = .009 + random()*.014;
-          const dx = Math.cos(a), dz = Math.sin(a);
-          polygon(batch, [
-            [e-dz*width, floor, -northing+dx*width],
-            [e+dz*width, floor, -northing-dx*width],
-            [e+dx*h*.54, floor+h, -northing+dz*h*.54],
-          ], greens[Math.floor(random()*greens.length)], .70);
-        }
-        if (size > .33 && fringe > .47 && random() > .52) {
-          for (let j = 0; j < 30; j++) {
-            const a = j*2.399, reach=.09+random()*.22;
-            const bx=x+Math.cos(a)*reach, bz=-n+Math.sin(a)*reach, by=y+size*(.29+random()*.67);
-            const dx=Math.cos(a)*.08, dz=Math.sin(a)*.08;
-            polygon(batch, [[bx-dx,by-.045,bz-dz],[bx+dz*.48,by,bz-dx*.48],[bx+dx,by+.02,bz+dz],
-              [bx-dz*.48,by+.018,bz+dx*.48]], greens[(j+i)%greens.length], 1.15);
-          }
-        }
-      }
-      if (batch.position.length) root.add(mesh(batch,material,"Grasses and ditch scrub"));
-    }
+function addUnderstory(root,clock,compact) {
+  const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  windMaterial(material,clock);
+  const random=seeded(36421);
+  const tuft=buffers();
+  for(let k=0;k<(compact?9:15);k++) {
+    const a=k*2.399, dx=Math.cos(a), dz=Math.sin(a);
+    const r=random()*.122, w=.006+.012*random(), h=.089+.215*random();
+    const x=dx*r,z=dz*r;
+    const green=new THREE.Color().setHSL(.13+.12*random(),.44,.194+.071*random());
+    polygon(tuft,[[x-dz*w,0,z+dx*w],[x+dz*w,0,z-dx*w],[x+dx*h*.54,h,z+dz*h*.54]],green,.55);
+    for(let i=0;i<9;i++) tuft.color[tuft.color.length-9+i]*=i<6?.29:1.68;
   }
+  const geometry=mesh(tuft,material).geometry;
+  const q=new THREE.Object3D(), tint=new THREE.Color();
+  for(let tx=-68;tx<82;tx+=30) for(let tn=-44;tn<42;tn+=30) {
+    const samples=[], approach=tx===-68 && tn===-14;
+    const yard=tn===-14 && tx>-68;
+    const count=(compact?690:1460)*(approach?4:yard?2.25:1);
+    for(let i=0;i<count;i++) {
+      const x=tx+random()*30,n=tn+random()*30,h=surfaceHeight(x,n);
+      const [wear,damp,wall]=terrainStyle(x,n,h);
+      const patch=Math.sin(.74*x-.32*n)*Math.cos(.27*x+.67*n);
+      if(wear>.56||insideFabric(x,n,.12)||random()>.44+.34*patch+.35*damp+.4*wall) continue;
+      const height=(.39+.52*random()+.62*damp+.47*wall)*(1.-wear);
+      samples.push([x,h-.028,-n,height,random()*6.28,.61+.29*random()+.16*patch]);
+    }
+    if(!samples.length)continue;
+    const field=new THREE.InstancedMesh(geometry,material,samples.length);
+    field.name="Breeze along the path and wall foot";
+    samples.forEach(([x,y,z,size,angle,shade],i)=>{
+      q.rotation.y=angle;
+      q.position.set(x,y,z);
+      q.scale.set(.72+size*.52,size,.72+size*.52);
+      q.updateMatrix();
+      field.setMatrixAt(i,q.matrix);
+      field.setColorAt(i,tint.setRGB(shade,shade*1.04,shade*.84));
+    });
+    field.receiveShadow=true;
+    root.add(field);
+  }
+}
+
+// The distant belts extend beyond the directional map. Shade their roots
+// directly in the terrain's vertex colours on the nonuniform LiDAR grid.
+function rootShade(land) {
+  const p=land.geometry.attributes.position, colors=new Uint8Array(3*p.count).fill(255);
+  land.geometry.setAttribute("color",new THREE.BufferAttribute(colors,3,true));
+  land.material.vertexColors=true;
+  let stride=1;
+  while(stride<p.count && p.getZ(stride)===p.getZ(0))stride++;
+  const xAxis=Array.from({length:stride},(_,i)=>p.getX(i));
+  const nAxis=Array.from({length:p.count/stride},(_,i)=>-p.getZ(i*stride));
+  function index(axis,x) {
+    let a=0,b=axis.length;
+    while(a<b) {const m=(a+b)>>1;if(axis[m]<x)a=m+1;else b=m;}
+    return a;
+  }
+  return (x,n,r)=>{
+    const x0=index(xAxis,x-r), x1=index(xAxis,x+r), y1=index(nAxis,n+r);
+    for(let j=index(nAxis,n-r);j<y1;j++)for(let i=x0;i<x1;i++) {
+      const strength=Math.max(0,1-((x-xAxis[i])**2+(n-nAxis[j])**2)/(r*r));
+      const k=3*(i+j*stride);
+      for(let c=0;c<3;c++)colors[k+c]=Math.min(colors[k+c],255-(163-15*c)*strength**2);
+    }
+  };
 }
 
 function addStones(root, maps) {
@@ -220,23 +314,27 @@ function addStones(root, maps) {
     const x = 40.9 + (i%12)*.55+(random()-.5)*.18, n = -18.95 + Math.floor(i/12)*.47+(random()-.5)*.11;
     if (random()>.22 && !insideFabric(x,n,.16)) fragment(x,n,.24,.21,.038);
   }
-  const zones = [[-50,8,10,2],[-25,5,13,1.7],[1,-18,2.2,8],[68.5,6.4,5,3],[56.4,-4.2,6,2.4],[24.7,-1.8,7,3]];
+  const zones = [[-49,8,17,4.5],[-25,5,13,3.7],[-17,1.5,7,4],[1,-18,3.2,8],
+    [68.5,6.4,5,3],[56.4,-4.2,6,4.4],[24.7,-1.8,7,3],[36,-12,10,8],[8,3,16,6],[14,1.7,5,6]];
   for (const [e,n,w,d] of zones) {
     for (let i=0;i<160;i++) {
       const x=e+(random()-.5)*w, y=n+(random()-.5)*d;
-      if (!insideFabric(x,y,.31) && terrainStyle(x,y)[0]>.34)
-        fragment(x,y,.035+random()*.067,.028+random()*.063,.017+random()*.03);
+      const wear=terrainStyle(x,y)[0];
+      if (!insideFabric(x,y,.14) && wear>.04) {
+        const size=.45+random()*.53+.5*(1.-wear);
+        fragment(x,y,size*(.029+random()*.057),size*(.021+random()*.052),.012+random()*.026);
+      }
     }
   }
   root.add(mesh(batch,material,"Interpreted paving and path gravel"));
 }
 
-export function landscapeDetail(maps, compact = false) {
+export function landscapeDetail(maps, ground, compact = false) {
   const group = new THREE.Group();
   group.name = "Landscape planting and path surface details";
   const breeze = { value: 0 };
   addStones(group,maps);
-  addTrees(group,maps,breeze,compact);
+  addTrees(group,maps,breeze,compact,rootShade(ground));
   addUnderstory(group,breeze,compact);
   return { group, breeze };
 }

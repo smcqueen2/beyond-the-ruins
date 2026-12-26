@@ -29,36 +29,6 @@ export function settleCorners(layers, rubble) {
   }
 }
 
-// Brush the mineral variation across whole walls while keeping the existing
-// per-block UVs and bevels. The second projection avoids streaks on returns.
-export function sandstone(m, grain, strength) {
-  const previous = m.onBeforeCompile, key = m.customProgramCacheKey();
-  m.customProgramCacheKey = () => key + "-beds";
-  m.onBeforeCompile = (shader, renderer) => {
-    previous.call(m, shader, renderer);
-    shader.uniforms.lime = {value:grain};
-    shader.uniforms.weathering = {value:strength};
-    shader.vertexShader = "varying vec3 rock;\n" + shader.vertexShader.replace("#include <begin_vertex>",
-      "#include <begin_vertex>\n rock = position;");
-    shader.fragmentShader = "varying vec3 rock; uniform sampler2D lime; uniform float weathering;\n" +
-      shader.fragmentShader.replace("#include <color_fragment>", `
-        #include <color_fragment>
-        vec2 wall = vec2(dot(rock.xz,vec2(.79,.61)),rock.y);
-        vec2 crossWall = vec2(dot(rock.xz,vec2(-.61,.79)),rock.y);
-        float wash = texture2D(lime,wall*vec2(.095,.067)).r-.56;
-        float stain = texture2D(lime,crossWall*vec2(.31,.185)+wash*.29).r-.56;
-        float grit = texture2D(lime,(wall+crossWall*.3)*vec2(.97,1.66)).r-.56;
-        float veins = texture2D(lime,crossWall*vec2(.42,1.64)+grit*.12).r-.56;
-        float dapple = clamp(3.7*wash + 4.6*stain + 3.3*grit + 2.9*veins,-.53,.49);
-        float foot = 1.-smoothstep(2.05,4.82,rock.y+wash*9.+stain*6.);
-        vec3 tone = vec3(.96+dapple) - foot*vec3(.31,.235,.255);
-        tone += vec3(1.8,.32,-1.34)*clamp(stain*2.+wash,-.09,.09);
-        diffuseColor.rgb *= mix(vec3(1.),max(vec3(.32),tone),weathering);
-      `);
-  };
-  return m;
-}
-
 // Depth-based contact shading adapted from Ogmore. Work in linear light,
 // then use the same ACES response as the direct renderer. Fall back to
 // direct rendering on devices without a floating-point colour attachment.

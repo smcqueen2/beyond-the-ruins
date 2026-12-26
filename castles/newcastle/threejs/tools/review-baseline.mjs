@@ -94,11 +94,15 @@ async function open(context, camera = false) {
   if (withBake) {
     assert.equal(await page.locator('.stage').getAttribute('data-gateway-light'), 'baked');
   }
+  await page.locator('aside > details > summary').click();
   return { page, errors };
 }
 
 const render = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
-const preset = (page, view) => page.locator(`[data-view="${view}"]`).click();
+const preset = async (page, view) => {
+  await page.locator('#all').click();
+  await page.locator(`[data-view="${view}"]`).click();
+};
 
 async function drag(page, fraction, durationMs) {
   const { x, y, width, height } = await page.locator('canvas').boundingBox();
@@ -130,6 +134,7 @@ async function drag(page, fraction, durationMs) {
 
 async function route(page, which) {
   if (which === 'gateWalk') {
+    await page.locator('#all').click();
     await page.locator('#walk').click();
     await page.waitForURL('**#ward');
   } else {
@@ -233,9 +238,11 @@ async function captureStills(page, captures, gateOnly) {
   const shots = gateOnly ? gates : wardStills ? wardDetail : daylightStills ? daylightStudy : [...gateway, ...ward];
   for (const [name, view, daylight, built, reverse = false, zoom = 0, orbit = 0] of shots) {
     await preset(page, view);
+    await page.locator('aside > details > summary').click();
     await page.locator('#daylight').selectOption(daylight);
     await page.locator('#completion').setChecked(built);
     await page.locator('#footings').setChecked(view === 'foundations');
+    await page.locator('aside > details > summary').click();
     if (reverse) await drag(page, 0.5, 700);
     if (orbit) await drag(page, orbit, 350);
     if (zoom) {
@@ -257,7 +264,7 @@ async function captureStills(page, captures, gateOnly) {
       const outside = captures.find(shot => shot.name === 'portal-sun').camera.forward;
       assert.ok(camera.forward.reduce((sum, v, axis) => sum + v * outside[axis], 0) < -0.9, 'Reverse camera faces the passage');
     }
-    const still = await page.locator('canvas').screenshot();
+    const still = await page.locator('canvas').screenshot({ style: '.ui{visibility:hidden!important}' });
     await sharp(still).webp({ quality: 88 }).toFile(resolve(output, name + '.webp'));
     captures.push({ name, view, daylight, exposure: daylight === 'sun' ? 1.12 : 1.08,
       lighting: await page.locator('.stage').getAttribute('data-gateway-light') ?? 'live',
@@ -265,7 +272,7 @@ async function captureStills(page, captures, gateOnly) {
   }
 }
 
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] });
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', args: ['--enable-gpu'] });
 try {
   const report = { viewer: { bytes: source.length, sha256: createHash('sha256').update(source).digest('hex') },
     browser: `Chrome ${browser.version()}`, profiles: {}, captures: [] };

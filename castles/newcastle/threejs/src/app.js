@@ -8,7 +8,11 @@ import layout from './Layout.json';
 import { gate, gatePoint, height, landscape, towerPoint } from './site.js';
 import { flight } from './flight.js';
 import { guide } from './guide.js';
-import { finish, track } from './finish.js';
+import { panel, frameCamera } from './panel.js';
+import { finish, track, surface } from './finish.js';
+import { hillside } from './hillside.js';
+import { courtyard } from './courtyard.js';
+import { attendant } from '../../../../scripts/wards/attendant.js';
 import { walker } from './walker.js';
 import { present } from './present.js';
 import { restoration } from './restoration.js';
@@ -39,16 +43,16 @@ function eye(x, z, overGround = 1.62) {
 }
 
 const west = layout.plan.towers[1];
-const approach = gatePoint(.35, 0, 13.1);
+const approach = gatePoint(.35, 0, 14.4);
 approach.y = height(approach.x, approach.z) + 1.7;
 const views = {
-  entrance: [approach, gatePoint(-1.28, 4.35, .9)],
+  entrance: [approach, gatePoint(-1.48, 4.34, .9)],
   overview: [[41, 30, 52], [3, 2.1, 0]],
   south: [eye(-4.9, 24.8, 2.35), gatePoint(-3.68, 4.30, 1.6)],
   gateway: [eye(0.2, 10.1, 1.77), gatePoint(0, 2.55, 0.6)],
   west: [towerPoint(west, -22.25, 8.8, 9.4), towerPoint(west, 0.65, 5.47, 0.10)],
   'west-ward': [towerPoint(west, 18.9, 4.1, 2.0), towerPoint(west, 1.25, 5.1, -0.55)],
-  ward: [eye(-3.3, -15), gatePoint(-2.5, 2.6, -0.5)],
+  ward: [eye(-3.3, -16.8), gatePoint(-2.5, 2.6, -0.5)],
   walker: [eye(-3.15, -14.1, 1.4), eye(-3.58, -10.4, 1)],
   north: [[8, 12.5, -49], [0.5, 2.2, -18.8]],
   bluff: [[61, 14, -15.5], [17, 0.1, -4.0]],
@@ -76,7 +80,7 @@ function addSky(scene, map) {
       varying vec3 vDirection;
       void main() {
         vec3 direction = normalize(vDirection);
-        vec2 uv = vec2(atan(direction.z, direction.x) / 6.283185 + .18,
+        vec2 uv = vec2(atan(direction.z, direction.x) / 6.283185 + .34,
                        asin(direction.y) / 3.141593 + .5);
         vec2 dx = dFdx(uv);
         vec2 dy = dFdy(uv);
@@ -84,9 +88,9 @@ function addSky(scene, map) {
         dx.x -= round(dx.x);
         dy.x -= round(dy.x);
         vec3 clouds = textureGrad(sky, uv, dx, dy).rgb;
-        vec3 daylight = mix(vec3(.30, .45, .60), clouds * 1.23, .64);
+        vec3 daylight = mix(vec3(.135, .26, .47), clouds * 1.15, .86);
         daylight = mix(daylight, mix(vec3(.58, .63, .66), vec3(dot(clouds, vec3(.25, .56, .19))), .32), cloud);
-        gl_FragColor = vec4(mix(horizon, daylight, smoothstep(.015, .44, direction.y)), 1.);
+        gl_FragColor = vec4(mix(horizon, daylight, smoothstep(-.06, .265, direction.y)), 1.);
         #include <colorspace_fragment>
       }
     `,
@@ -171,7 +175,7 @@ async function start() {
   journey.progress(.39, 'Preparing Newcastle Hill');
   await journey.paint();
   maps.gateNormal = relief(maps.gateStone);
-  scene.fog = new T.FogExp2('#c1cec8', 0.0057);
+  scene.fog = new T.FogExp2('#c9d1d5', 0.0047);
   const sky = addSky(scene, maps.sky);
   const fill = new T.HemisphereLight();
   scene.add(fill);
@@ -191,12 +195,36 @@ async function start() {
   compactFacing(compact);
   const layers = architecture(scene, maps);
   const today = present(scene, maps);
+  const yard = courtyard(scene, maps);
   if (compact) packFacingNormals(scene);
   journey.progress(.73, 'Lighting the south gateway');
   await journey.paint();
   if (!CLAY_REVIEW) finish(scene, maps, today.weathering);
   const gateLight = installGateLight(scene, bake);
   const verge = track(scene);
+  if (!CLAY_REVIEW) hillside(scene, compact);
+  let sentry;
+  function showCourt(visible) {
+    yard.visible = verge.visible = visible;
+    if (CLAY_REVIEW) return;
+    if (visible && !sentry) {
+      sentry = attendant('newcastle', compact, () => {
+        renderer.shadowMap.needsUpdate = true;
+        requestRender();
+      });
+      const p = gatePoint(1.06,0,-4.47);
+      p.y = surface(p.x,p.z);
+      sentry.group.position.copy(p);
+      sentry.group.rotation.y = gate.angle-.28;
+      scene.add(sentry.group);
+      sentry.ready.then(() => {
+        sentry.status = sentry.group.children.length ? 'ready' : 'failed';
+        if (sentry.group.visible) document.body.dataset.attendant = sentry.status;
+      });
+    }
+    if (sentry) sentry.group.visible = visible;
+    document.body.dataset.attendant = visible ? sentry.status || 'loading' : 'off';
+  }
   stage.dataset.gatewayTriangles = String(gateLight.triangles);
   if (CLAY_REVIEW) {
     const clay = new T.MeshStandardMaterial({ color: '#b7afa0', roughness: 0.93 });
@@ -208,6 +236,7 @@ async function start() {
 
   const camera = new T.PerspectiveCamera(47, 1, 0.08, 720);
   const restore = restoration(scene, layers, today, reducedMotion, () => {
+    showCourt(today.weathering.value < .59);
     renderer.shadowMap.needsUpdate = true;
     requestRender();
   });
@@ -230,10 +259,6 @@ async function start() {
   function requestRender() {
     if (started && !renderRequest) renderRequest = requestAnimationFrame(render);
   }
-  function fieldOfView() {
-    if (!opening.hidden) return camera.aspect < 1 ? 64 : 69;
-    return camera.aspect < 1 ? 58 : 47;
-  }
   let lastWidth, lastHeight;
   function resize() {
     const { width, height: stageHeight } = stage.getBoundingClientRect();
@@ -243,14 +268,14 @@ async function start() {
     lastWidth = width;
     lastHeight = stageHeight;
     camera.aspect = width / stageHeight;
-    camera.fov = fieldOfView();
-    camera.updateProjectionMatrix();
+    frameCamera(camera,stage,active);
     renderer.setSize(width, stageHeight, false);
     if (wideViews.has(active) || active === 'entrance') setView(active, false);
     requestRender();
   }
 
-  const showWalker = walker(scene, requestRender, reducedMotion, position => {
+  const showWalker = walker(scene, requestRender, reducedMotion, (position, time) => {
+    sentry?.update(time);
     if (active !== 'walker') return;
     const offset = position.clone().sub(controls.target);
     offset.y += 1;
@@ -265,7 +290,7 @@ async function start() {
     layers.strippedEast.visible = !completion.checked;
     layers.exposedWest.visible = !completion.checked;
     layers.footings.visible = footings.checked;
-    verge.visible = completion.checked && !footings.checked;
+    showCourt(completion.checked && !footings.checked);
     footingNote.hidden = !footings.checked || !opening.hidden;
     era.textContent = completion.checked && !footings.checked ? 'See the ruins' : 'Rebuild castle';
     updateComparisonGround(footings.checked);
@@ -335,14 +360,15 @@ async function start() {
     const [position, target] = views[view];
     camera.position.set(...position);
     controls.target.set(...target);
-    camera.fov = fieldOfView();
+    frameCamera(camera,stage,view);
     if (view === 'entrance') {
       if (camera.aspect < 1) controls.target.copy(gatePoint(-.55, 3.55, .9));
       controls.enabled = !step.disabled;
     }
     camera.updateProjectionMatrix();
-    if (camera.aspect < 1 && wideViews.has(view)) {
-      const fit = 1 + (1 - camera.aspect) * wideViews.get(view);
+    const aspect = camera.aspect * (stage.clientWidth<=760 && !document.getElementById('tour').hidden ? 1.64 : 1);
+    if (aspect < 1 && wideViews.has(view)) {
+      const fit = 1 + (1 - aspect) * wideViews.get(view);
       camera.position.sub(controls.target).multiplyScalar(fit).add(controls.target);
     }
     controls.update();
@@ -352,6 +378,10 @@ async function start() {
   }
 
   function chooseView(view, recordHash = true) {
+    if (!opening.hidden) {
+      opening.hidden = true;
+      showEra(true);
+    }
     tour.close();
     if (view === 'walker') showEra(true);
     if (view === 'foundations' && !footings.checked) {
@@ -362,9 +392,9 @@ async function start() {
   }
 
   function entrance() {
+    opening.hidden = step.disabled = false;
     tour.close();
     stopFlight();
-    opening.hidden = step.disabled = false;
     showEra(false);
     setView('entrance', false);
     caption.textContent = 'South gateway';
@@ -405,7 +435,7 @@ async function start() {
     function tick(now) {
       const progress = Math.min(1, (now - startTime) / 6200);
       const t = T.MathUtils.smoothstep(progress, 0, 1);
-      const z = T.MathUtils.lerp(8.2, -15, t);
+      const z = T.MathUtils.lerp(8.2, -16.8, t);
       const x = -3.3 * T.MathUtils.smoothstep(t, 0.56, 1);
       const turn = T.MathUtils.smoothstep(t, 0.63, 1);
       const heading = T.MathUtils.lerp(initialHeading, wardHeading, turn);
@@ -432,11 +462,14 @@ async function start() {
     tour.close();
     if (animation) setView('gateway');
     if (guided) {
+      frameCamera(camera,stage,active);
+      requestRender();
       history.replaceState(null, '', '#' + (active || 'overview'));
     }
   }
   const tour = guide({
     stage,
+    changePanel: panel(),
     walk: startWalk,
     show(view, hash) {
       showEra(view !== 'foundations');
@@ -447,17 +480,22 @@ async function start() {
   const instructions = document.querySelector('#instructions');
   const orbitHint = instructions.textContent;
   const stopFlight = flight({
-    camera, control: controls, canvas, height, request: requestRender, busy: () => !!animation || !opening.hidden,
+    camera, control: controls, canvas, height, request: requestRender,
+    busy: () => !!animation || step.disabled || !!document.querySelector('dialog[open]'),
     mode(on) {
       if (on) {
+        opening.hidden = true;
         leaveTour();
         select('');
+        frameCamera(camera,stage,'');
+        requestRender();
       }
       caption.textContent = on ? 'Free flight' : 'Free orbit';
       instructions.textContent = on ? 'Drag to look · WASD to fly · Q / E for height · Esc to orbit' : orbitHint;
     },
   });
   step.onclick = () => {
+    tour.close();
     if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'nearest' });
     controls.enabled = false;
     step.disabled = true;
@@ -489,23 +527,33 @@ async function start() {
   };
   for (const button of buttons) {
     button.disabled = false;
-    button.addEventListener('click', () => chooseView(button.dataset.view));
+    button.addEventListener('click', () => {
+      document.getElementById('stops').close();
+      chooseView(button.dataset.view);
+    });
   }
   walk.disabled = completion.disabled = footings.disabled = light.disabled = false;
-  walk.addEventListener('click', () => { tour.close(); startWalk(); });
+  walk.addEventListener('click', () => {
+    document.getElementById('stops').close();
+    opening.hidden = true;
+    tour.close();
+    showEra(true);
+    frameCamera(camera,stage,'');
+    startWalk();
+  });
   window.addEventListener('hashchange', openHashView);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') leaveTour();
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) leaveTour();
   });
   controls.addEventListener('change', requestRender);
   controls.addEventListener('start', () => { active = ''; tour.hidePin(); });
   resize();
-  updateLayers();
   openHashView();
   updateDaylight();
   journey.progress(.86, 'Preparing the stonework');
   await journey.paint();
   if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
+  await sentry?.ready;
   journey.progress(.96, 'Drawing the first view');
   await journey.paint();
   resize();

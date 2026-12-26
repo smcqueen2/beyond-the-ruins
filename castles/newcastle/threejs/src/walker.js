@@ -118,7 +118,7 @@ export function walker(scene, request, reduced, follow) {
     if (playing && previous) time += Math.min(.1,(now-previous)*.001);
     previous = now;
     pose(root,rig,time,contact);
-    follow(root.position);
+    follow(root.position,time);
     request();
     if (playing) frame = requestAnimationFrame(render);
   }
@@ -128,6 +128,7 @@ export function walker(scene, request, reduced, follow) {
     label.hidden = !visible;
     toggle.hidden = !visible || !root;
     toggle.textContent = playing ? 'Pause motion' : 'Play motion';
+    toggle.title = toggle.textContent;
     if (root) root.visible = visible;
     document.body.dataset.walker = !visible ? 'off' : root ? (playing ? 'moving' : 'paused') : 'loading';
     render(performance.now());
