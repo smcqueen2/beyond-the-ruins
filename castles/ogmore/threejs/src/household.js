@@ -574,6 +574,19 @@ export function household(scene,posts=ramparts){
    m.instanceMatrix.needsUpdate=true
   }
  }
+ // Other sites can schedule the same performances in a local, level
+ // coordinate frame without importing Ogmore's fixed routes or livestock.
+ update.perform=(t,plan,actor)=>{
+  round.count=cloth.count=0
+  if(plan.practice)drill(actor,t)
+  if(plan.delivery)provision(actor,t)
+  if(plan.walker){
+   const [x,n,dx,dn,seconds]=plan.walker
+   trip(actor,'walker',t,x,n,dx,dn,seconds,2.9,0x854534,0x435563,1)
+  }
+  for(const post of plan.posts||[])patrol(post,t,plan.signal||0,actor)
+  round.instanceMatrix.needsUpdate=cloth.instanceMatrix.needsUpdate=true
+ }
  update.layer=round
  return update
 }

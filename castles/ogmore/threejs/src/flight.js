@@ -2,7 +2,7 @@ import {Euler,Vector3} from 'three'
 
 // Fly from the current eye, including a user-adjusted orbit. The previous
 // orbit distance is restored along the new heading, without jumping back.
-export function flight({camera,control,canvas,height,resize,request,busy,mode,resume}){
+export function flight({camera,control,canvas,height,resize,request,busy,mode,resume,floor=4.85}){
  const button=document.querySelector('#fly')
  const pressed=new Set(),pad=new Map()
  const angles=new Euler(0,0,0,'YXZ'),forward=new Vector3(),right=new Vector3(),motion=new Vector3()
@@ -33,7 +33,7 @@ export function flight({camera,control,canvas,height,resize,request,busy,mode,re
   const p=camera.position
   p.x=Math.max(-190,Math.min(190,p.x))
   p.z=Math.max(-190,Math.min(190,p.z))
-  p.y=Math.min(155,Math.max(height(p.x,-p.z)+.75,4.85,p.y))
+  p.y=Math.min(155,Math.max(height(p.x,-p.z)+.75,floor,p.y))
   camera.quaternion.setFromEuler(angles)
   control.target.copy(p).addScaledVector(camera.getWorldDirection(forward),distance)
   resize(true)
