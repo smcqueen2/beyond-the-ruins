@@ -8,6 +8,8 @@ The scene shows the late 12th-century stone ward on Newcastle Hill. Around 1190 
 
 Start [the seven-stop guided tour](threejs/Newcastle.html#tour-overview) to enter the south gate, compare the west tower’s two faces and see the rounded foundations. **Listen** uses your browser’s voice where available. Dragging the camera dismisses the marker. **Free flight** begins at the current eye position. Drag to look, use WASD to move and Q/E to descend or rise, or use the on-screen controls. Escape returns to orbit. Flight can pass through walls.
 
+Open **How do we know?** at any stop for a short explanation and links to the records. The explanations work offline. At the [east bluff](threejs/Newcastle.html#tour-bluff), try **See the ruins** and **Rebuild castle** from the same camera position. You stay on the current stop. Moving to another stop restores its intended layers. [Evidence for the seven stops](evidence/README.md#guided-tour)
+
 Open [the ruins](threejs/Newcastle.html#ruins) or choose **See the ruins** to cut back the reconstructed masonry and display the recorded foundations. Choose **Rebuild castle** to compare the same view around 1190. The cutback omits later alterations and modern access features. The layers remain independently selectable under **Advanced settings**.
 
 [Meet the ward walker](threejs/Newcastle.html#walker) follows an imagined resident across the yard. Drag to release the camera, or pause to look at his clothing. **Inside the ward** also shows him from a fixed viewpoint. Reduced motion starts the figure paused. The figure is absent from the archaeological comparisons. [Visitor review and limitations](threejs/review/visitor/README.md)

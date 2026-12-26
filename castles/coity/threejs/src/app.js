@@ -13,6 +13,18 @@ import { guide } from "./tour.js";
 import { ward } from "./ward.js";
 import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
+// Keep the features discussed in the guide clear of the caption on tall screens.
+// From the west, the long axis of both wards fits without retreating into fog.
+const narrowTour = {
+  overview: {eye:[-94, 17, 101], target:[-2, -1, 4], fov:69},
+  west: {eye:[-58, 8.4, 3.5], target:[-37, 7.4, 5.4], fov:59},
+  barn: {eye:[-34, 15, 10.5], target:[-17, -4, 4.3], fov:72},
+  middle: {eye:[-3, 6.7, 3.2], target:[20, -1.5, 5.7], fov:65},
+  keep: {eye:[8, 34, 17], target:[29.5, 7, 7], fov:68},
+  vault: {target:[26.7, 5.6, 1.56], fov:64},
+  "upper-vault": {target:[26.7, 5.6, 1.65], fov:64},
+  inner: {eye:[23, 8, 37], target:[40, -20, 4], fov:73}
+};
 const views = {
   overview: { eye: [-46, -68, 53], target: [10, -5, 4], note: "The broad outer ward leads to the smaller, raised inner ward." },
   bank: { eye: [75.0, 13.8, 3.7], target: [57.0, 3.0, 5.8], note: "The ditch follows the modern surveyed landform. The timber crossing, worn ground and bank vegetation show one possible appearance." },
@@ -200,7 +212,12 @@ async function start() {
     if (camera.aspect === clientWidth / clientHeight && canvas.width === Math.floor(clientWidth*renderer.getPixelRatio()) &&
         canvas.height === Math.floor(clientHeight*renderer.getPixelRatio())) return;
     renderer.setSize(clientWidth, clientHeight, false);
-    camera.aspect = clientWidth / clientHeight;
+    const aspect = clientWidth / clientHeight;
+    if (ready && document.body.classList.contains("guided") && (aspect < .85) !== (camera.aspect < .85)) {
+      select(picker.value, false);
+      return;
+    }
+    camera.aspect = aspect;
     camera.updateProjectionMatrix();
     render();
   }
@@ -259,9 +276,11 @@ async function start() {
 
   function select(id, updateHash = true) {
     stopTour();
-    const view = views[id];
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
-    camera.fov = document.body.classList.contains("guided") && !view.relative && view.vault === undefined ? 54 : 45;
+    const guided = document.body.classList.contains("guided");
+    const narrow = guided && camera.aspect < .85;
+    const view = narrow ? {...views[id], ...narrowTour[id]} : views[id];
+    camera.fov = view.fov ?? (guided && !view.relative && view.vault === undefined ? 54 : 45);
     camera.updateProjectionMatrix();
     picker.value = id;
     note.textContent = view.note;
@@ -277,7 +296,7 @@ async function start() {
       controls.target.y += keepFloor + vaultLevel;
     }
     // Back the overview away a little so the whole enclosure fits on a narrow screen.
-    if (id === "overview" && camera.aspect < 1.58) {
+    if (id === "overview" && !narrow && camera.aspect < 1.58) {
       camera.position.sub(controls.target).multiplyScalar(1.58 / camera.aspect).add(controls.target);
     }
     if (!controls.update()) render();

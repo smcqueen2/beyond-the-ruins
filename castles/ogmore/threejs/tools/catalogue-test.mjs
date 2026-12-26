@@ -36,6 +36,14 @@ try{
      assert.equal(url,href,slug)
    }else assert.ok(!href,slug)
  }
+ // A stretched card link must leave the independent tour action clickable.
+ for(const link of await p.locator('.tour-link').all()){
+   await link.scrollIntoViewIfNeeded()
+   assert.ok(await link.evaluate(a=>{
+     const {left,top,width,height}=a.getBoundingClientRect()
+     return document.elementFromPoint(left+width/2,top+height/2)?.closest('a')===a
+   }),await link.getAttribute('href'))
+ }
  const links=await p.locator('.castle-history').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
  assert.equal(links[0],'ruin.html?castle=ogmore')
  assert.equal(links.length,28)
@@ -85,5 +93,5 @@ try{
   await p.screenshot({path:'work/'+name+'.jpg'})
  }
  assert.deepEqual(errors,[])
- console.log('All castle details, About, reciprocal link and preview viewers passed')
+ console.log('All castle details, About, reciprocal link and tour viewers passed')
 }finally{await browser.close()}

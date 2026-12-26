@@ -393,9 +393,15 @@ async function start() {
   });
   era.disabled = false;
   era.onclick = () => {
-    leaveTour();
+    // A comparison belongs to the current stop. Keep the camera still and
+    // remove the pin as its target may disappear with the selected layer.
+    if (animation) leaveTour();
     const rebuild = !completion.checked || footings.checked;
     showEra(rebuild);
+    if (!document.querySelector('#tour').hidden) {
+      tour.hidePin();
+      return;
+    }
     history.replaceState(null, '', '#' + (rebuild ? (active === 'foundations' ? 'overview' : active || 'overview') : 'ruins'));
   };
   for (const button of buttons) {

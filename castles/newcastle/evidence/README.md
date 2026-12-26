@@ -6,6 +6,17 @@ Newcastle Castle (Y Castell Newydd) occupies a bluff on the west side of the Ogm
 
 [South gateway reference sheet](south-gateway-reference.md) rechecks the survey scale and lists the exterior, ward and tower references for the photorealism sample.
 
+## Guided tour
+
+| Stop | What to check |
+| --- | --- |
+| [1 · The crossing](../threejs/Newcastle.html#tour-overview) | The [scheduled record][gm063] connects the bluff to the Ogmore crossing. The first documentary mention does not locate the earlier earthwork. |
+| [2 · South gate](../threejs/Newcastle.html#tour-gateway) | The [listing][listing] dates the portal on architectural grounds. Compare the shallow opening, shafts and surrounding arch with the [close photograph][portal-close]. |
+| [3 · Courtyard](../threejs/Newcastle.html#tour-ward) | The [reverse photograph][interior-photo] shows the contrast in decoration. The [schedule][gm063] dates the domestic changes next door to the late 16th century. |
+| [4 · Tower entrance](../threejs/Newcastle.html#tour-west-ward) and [5 · Slit](../threejs/Newcastle.html#tour-west) | Drawing **g** in the [survey reproduction][south-survey] gives the chamber and widening slit in plan. The [working dimensions](#third-pass-west-tower-and-curtain) are estimates from that drawing. |
+| [6 · East bluff](../threejs/Newcastle.html#tour-bluff) | Compare both layers with the [east wall photograph][east-curtain-photo]. The [schedule][gm063] describes the lost facing. Its reconstructed courses are illustrative. |
+| [7 · Foundations](../threejs/Newcastle.html#tour-foundations) | Compare the [1949 plan][ministry-plan] with the two accounts. The [schedule][gm063] suggests a possible south-east keep. The [listing][listing] refers to remains to the west. Neither establishes the shape of a standing keep here around 1190. |
+
 ## Reconstruction date and phases
 
 Use **c. 1190** as an illustrative date for the established late 12th-century masonry ward. Cadw and the Royal Commission place most of the surviving stonework in the late 12th century, with Cadw favouring the 1180s for the rebuilding. The listed description offers c. 1175–80 for the portal on architectural grounds. These dates support the same broad scene phase. They leave the exact building sequence, patron and completion date open. [Cadw schedule][gm063] · [Cadw listing][listing] · [RCAHMW site record][rcahmw]

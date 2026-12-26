@@ -4,27 +4,39 @@ import { Vector3 } from 'three';
 
 const west = layout.plan.towers[1];
 const [x, z] = point([716, 840]);
+const [eastX, eastZ] = point([919, 755]);
+const schedule = ['Cadw · GM063', 'https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354'];
+const listing = ['Cadw · listing 11313', 'https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11313'];
+const survey = ['West tower plan · drawing g', 'https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/'];
 const stops = [
-  ['overview', 'A hill above the Ogmore',
-    'Follow the bends in the wall around the hilltop. Two square towers project beyond it. The stone castle took shape late in the twelfth century. Its exact completion date is uncertain.',
-    gatePoint(0, 4.1, 1.2), 'Look for the gateway beside the south tower.'],
+  ['overview', 'Watching the Ogmore crossing',
+    'From this bluff the castle guarded a crossing of the River Ogmore. Trace the hilltop wall. Short straight stretches turn around the summit, with two square towers pushing out beyond them.',
+    gatePoint(0, 4.1, 1.2), 'South gate beside the tower',
+    'A castle was recorded by 1106. Its exact site is uncertain. Cadw suggests the stone rebuilding began in the 1180s, when Henry II held Newcastle.', schedule],
   ['gateway', 'Two arches, one entrance',
-    'A round arch of pale Sutton stone frames a much flatter opening. Look for the carved panels in the space between them. We have left the passage clear because the medieval door is uncertain.',
-    gatePoint(0, 3.35, 1.18), 'The carved stonework sits above the inner arch.'],
+    'Follow the pale Sutton stone up the shafts and round the arch. A second, flatter arch spans the doorway. Small carved panels run across its head and down both sides.',
+    gatePoint(0, 3.35, 1.18), 'Carved panels',
+    'The outer and inner arches survive. Cadw dates the gateway to about 1175–80. The approach slope is our interpretation. The steps at the site today are modern.', listing, schedule],
   ['ward', 'The other face of the gate',
-    'Look back towards the entrance. From here the arch is plain. Imagine the impression the builders wanted to make on a visitor still outside.',
-    gatePoint(0, 3.3, -1.1), 'Compare this plain arch with the entrance outside.'],
+    'Look back across the courtyard. The panels have vanished. Anyone approaching Newcastle saw the carving, while those already inside saw a plain arch. Beside it stands the south tower.',
+    gatePoint(0, 3.3, -1.1), 'Plain courtyard arch',
+    'Parts of the south tower still rise three storeys. Its Tudor windows and fireplaces belong to a later conversion. We leave them out of this medieval view.', schedule],
   ['west-ward', 'A doorway into the west tower',
-    'The doorway opens towards the courtyard. Only the lower part of this tower survives. The higher walls and the shape of the parapet are suggestions.',
-    towerPoint(west, 4.4, 4.45, 0), 'The doorway gives the tower a human scale.'],
+    'See how the foot of the west tower spreads out on either side of the doorway. From this courtyard you could step straight into a chamber about five metres across.',
+    towerPoint(west, 4.4, 4.45, 0), 'Courtyard entrance',
+    'Only the ground floor survives. We estimated the room size from the published plan. Switch to the ruins to see how little of the doorway remains.', survey, schedule],
   ['west', 'A slit in the stone',
-    'Find the narrow slit above the sloping base. Inside the wall the opening spreads out like a fan. Only a thin vertical gap shows on this outer face.',
-    towerPoint(west, -4.45, 5.64, 0), 'The slit opens wider on the inside.'],
-  ['bluff', 'A wall on a slope',
-    'The ground falls steeply away on the east. Compare the restored stone facing with the rough core that survives. The height of the lost wall here is an estimate.'],
+    'Outside, a single slit pierces the west wall. Imagine looking out through it. The sides flare towards you, giving you room to move behind a very narrow opening.',
+    towerPoint(west, -4.45, 5.64, 0), 'West slit',
+    'The plan shows the widening opening. Here the model spans about 24 cm outside and 1.23 m inside. Its sill and head heights are estimates.', survey],
+  ['bluff', 'Where the facing fell away',
+    'Here the builders could run one long wall along the steep eastern slope. Switch to the ruins and watch the smooth outer courses disappear. The rough stone core shows where the facing has been lost.',
+    new Vector3(eastX, .5, eastZ), 'East curtain',
+    'Cadw records the loss of the facing along this entire wall. The sloping base follows the hill. Its restored surface and the height of the parapet are interpretations.', schedule],
   ['foundations', 'Several centuries in one courtyard',
-    'The low walls belong to several phases. Follow the rounded corner in the south-east. It may have belonged to an earlier keep, but the remains leave that question open.',
-    new Vector3(x, 1.1, z), 'Follow the curve of the south-east foundations.'],
+    'Follow the rounded corner in the south-east. Could this have been an early keep? The smaller building further north along the same wall may be later still, from the early thirteenth century.',
+    new Vector3(x, 1.1, z), 'Rounded foundations',
+    'The schedule suggests a possible keep here. The listing places keep remains to the west. We show the recorded outlines and leave the question open.', schedule, listing],
 ];
 
 export function guide({ show, walk, stage }) {
@@ -64,13 +76,23 @@ export function guide({ show, walk, stage }) {
   function open(i, fromGate = false) {
     silence();
     index = i;
-    const [view, title, story, anchor, label] = stops[i];
+    const [view, title, story, anchor, label, evidence, ...references] = stops[i];
     panel.hidden = false;
     button.setAttribute('aria-pressed', 'true');
     button.textContent = 'End tour';
     get('count').textContent = 'Stop ' + (i + 1) + ' of ' + stops.length;
     get('story-title').textContent = title;
     get('story').textContent = story;
+    get('stop-evidence').open = false;
+    get('interpretation').textContent = evidence;
+    get('references').replaceChildren(...references.map(([name, url]) => {
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = name + ' ↗';
+      return link;
+    }));
     previous.disabled = !i;
     next.textContent = i === stops.length - 1 ? 'Finish' : view === 'gateway' ? 'Walk in →' : 'Next →';
     get('sources').hidden = i !== stops.length - 1;

@@ -56,7 +56,7 @@ try {
   const open = async filename => {
     await page.goto(pathToFileURL(resolve(filename)).href + '#gateway');
     await page.waitForSelector('body[data-ready="true"]');
-    await page.locator('aside summary').click();
+    await page.locator('aside > details > summary').click();
   };
   const still = async state => {
     assert.equal(await stage.getAttribute('data-gateway-light'), state);

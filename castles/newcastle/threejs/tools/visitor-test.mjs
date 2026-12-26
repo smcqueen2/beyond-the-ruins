@@ -34,6 +34,21 @@ try {
     for (const stop of ['overview', 'gateway', 'ward', 'west-ward', 'west', 'bluff', 'foundations']) {
       await page.waitForURL('**#tour-' + stop);
       assert.equal(await lighting(), stop === 'foundations' ? 'live' : 'baked');
+      assert.equal(await get('#stop-evidence').evaluate(el => el.open), false);
+      assert.ok((await get('#interpretation').textContent()).length > 60);
+      assert.match(await get('#references a').first().getAttribute('href'), /^https:\/\/(cadwpublic-api\.azurewebsites\.net|medievalheritage\.eu)\//);
+      if (stop === 'bluff') {
+        await get('#stop-evidence summary').click();
+        assert.ok(await get('#interpretation').isVisible());
+        await get('#era').click();
+        assert.equal(await lighting(), 'live');
+        assert.ok(await get('#tour').isVisible());
+        assert.ok(await get('#marker').isHidden());
+        assert.ok(page.url().endsWith('#tour-bluff'));
+        await capture('bluff-ruins');
+        await get('#era').click();
+        assert.equal(await lighting(), 'baked');
+      }
       if (stop === 'ward') {
         await page.waitForSelector('#motion:visible');
         assert.equal(await get('body').getAttribute('data-walker'), mobile ? 'paused' : 'moving');

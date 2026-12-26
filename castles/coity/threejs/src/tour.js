@@ -1,83 +1,85 @@
 import { narrator } from "../../../ogmore/threejs/src/guide.js";
 
 const cadw = "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254";
+const monument = "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2853&lang=en";
+const westGates = "https://medievalheritage.eu/wp-content/uploads/2025/08/Coity-plan-88.jpg";
 const survey = file => "https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-" + file + ".jpg";
 const stops = [
   {
     id:"fabric", view:"west", title:"The missing gatehouse",
-    intro:"Look for the arch at the far end of the passage. How much of the gate can we put back from that single curve?",
-    story:"You are looking east from the road into Coity. The inner arch and part of the wall beside it survived. On the drawing, solid lines and dashed ones tell two different stories. One records what could be measured. The other offers a way to fill the gaps. Watch the outer arch and the room above the entrance return.",
-    evidence:"This opening view hides selected reconstructions. It is a study of the evidence, not a survey of the present ruins. The land surface comes from modern laser measurements.",
-    source:"https://medievalheritage.eu/wp-content/uploads/2025/08/Coity-plan-88.jpg"
+    intro:"At Coity’s west gate, only a fragment of the inner arch survives. How much of a gatehouse can we put back from that curve?",
+    story:"You’re looking east along the road into Castell Coety. On your right, scarcely anything stands above the foundations today. Open the drawing and look for the broken line climbing above the arch. The surveyors used it to suggest a shape for the lost upper room. Watch for that room when you step through to the castle around 1500.",
+    evidence:"Even this first view completes the arch. Hiding selected upper walls and roofs helps us study the gaps. The ground follows modern laser measurements.",
+    source:westGates, label:"West and south gate drawings"
   },
   {
     id:"west", title:"The west gate",
     intro:"The road disappears into shadow. Beyond the arch lies a second gate, and beyond that a private household.",
-    story:"Imagine arriving with a cart. The opening is about three and a quarter metres across. There is room to pass, but the walls on either side funnel you down to one narrow route. This entrance changed during the rebuilding that followed the sieges of 1404 and 1405. By about 1500 it led into a broad working yard.",
+    story:"Imagine steering a cart between these walls. You have about three and a quarter metres to play with. A century before our visit, Sir Lawrence Berkerolles defended Coity during Owain Glyndŵr’s uprising. Attempts to relieve the siege in 1405 failed. The castle suffered badly. When the Gamage family took over, their repairs included a new gatehouse here.",
     evidence:"The west gate section gives the span. The outer arch, upper chamber, gable and slate covering are reconstructed. The passage follows provisional ground levels.",
-    source:"https://medievalheritage.eu/wp-content/uploads/2025/08/Coity-plan-88.jpg"
+    source:westGates, label:"West and south gate drawings", history:monument
   },
   {
     id:"overview", title:"Two wards, one road",
-    intro:"Trace the track from the square yard to the smaller, curved enclosure. That curve may be the oldest clue in the castle.",
+    intro:"Follow the track across the long outer yard. The smaller enclosure beyond it curves around the hilltop. That curve may be our oldest clue.",
     story:"Coity probably began with a bank and timber defences. The inner wall follows the shape of an early ringwork. Later, builders enclosed the outer yard in stone. A ditch once separated the two wards. Filling it in during the fifteenth century changed the journey through the castle. You can now follow the road from one court to the other.",
     evidence:"Cadw describes an early ringwork and bailey. The precise fit of the plan to modern terrain remains provisional. The trees, paths and wear show one possible setting.",
-    source:"https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2853&lang=en"
+    source:monument
   },
   {
     id:"barn", title:"Under a long roof",
-    intro:"The barn stretches along one side of the outer ward. Count the repeated bays between its projecting stone supports.",
-    story:"A visitor looking for the keep might walk right past this building. Pause instead at the porch. A cart could turn aside here before it reached the private court. Under a single long roof there was room to keep a considerable store dry. Imagine the sound of rain on the slates and the work of getting a load under cover.",
-    evidence:"The ground plan gives the footprint, porch and bay divisions. The upper walls, roof, activity and optional supplies are illustrative.",
-    source:"https://www.peoplescollection.wales/items/575074", label:"Cadw ground plan"
+    intro:"Find the little roof jutting out into the yard. It marks the middle of a barn seven bays long.",
+    story:"The builders set the barn against the south wall of the outer yard. They gave it a porch in the middle, with three bays on either side. Even someone standing outside the castle could have guessed its length. Stone supports added to the far side of the curtain wall repeat the rhythm of the bays inside.",
+    evidence:"The porch, buttresses and seven bays can be traced at ground level. The height of the barn walls and the sweep of the slate roof are our interpretation.",
+    source:cadw
   },
   {
     id:"carrier", title:"A delivery at the porch",
     intro:"A basket of fruit has arrived. Look past the carrier to see the scale of the stonework beside a person.",
     story:"It takes just a few steps to leave the broad track and reach the porch. For a moment, imagine the yard as a place of work. A small delivery could be carried in from the gate. A load of timber would need space to turn and somewhere to stack it out of the way.",
     evidence:"The plan records the barn. The carrier, journey, clothes and provisions are imagined. The figure uses a costume made for the earlier Ogmore scene. It is a scale reference, not a reconstruction of Coity dress.",
-    source:"https://www.peoplescollection.wales/items/575074", label:"Cadw ground plan"
+    source:cadw
   },
   {
     id:"middle", title:"A turn by the keep",
     intro:"The arch sits to one side of the gatehouse. A guardroom takes up most of the space beside the passage.",
     story:"Follow the line of the road. It bends to pass beside the great stone tower. From the outer ward the route looks almost straight, but the passage crosses the wall at an angle. Inside, a doorway connected it to the guardroom. Whoever stood there could watch every visitor on the last few steps into the inner ward.",
     evidence:"The measured passage runs for about 9.7 metres. The guardroom survives mainly at low level. The vault, upper room, gate leaves and grille are interpretations.",
-    source:survey("plan-04")
+    source:survey("plan-04"), label:"Keep and gatehouse plan"
   },
   {
     id:"keep", title:"A tower grows",
-    intro:"Look for the sloping foot of the keep. Above it, a second, narrower building presses against the tower.",
-    story:"The first stone keep belonged to the late twelfth century. Later builders made the tower part of a more elaborate home. They extended it with an annexe and fitted stone vaults inside. The outside gives little away about the work needed to support one stone ceiling above another. For that, we need to go below.",
+    intro:"Follow the wall to the keep. A narrower building projects beyond the old line of defence. It gave the household three more floors.",
+    story:"The Turbervilles already had a stone keep here by the end of the twelfth century. Two centuries later the tower had gained an annexe on its north side. Traces of lime plaster still cling to the inside of the walls. Imagine how different these rooms would look in a pale coat of plaster. Below us the masons had another problem. How do you carry two stone ceilings, one above the other?",
     evidence:"The sections and surviving masonry guide the lower walls. The roof and upper openings are provisional. Later Tudor windows and an extra storey are omitted from this interpretation.",
-    source:survey("plan-06")
+    source:survey("plan-06"), label:"Keep and annexe sections"
   },
   {
     id:"vault", title:"The weight of stone",
-    intro:"Stand under the vault. Follow one heavy rib from the central pier until it disappears into the wall.",
+    intro:"Look where the heavy ribs fan out from the pier. There’s a second eight-sided pier standing directly above this one.",
     story:"The walls are nearly two metres thick in places. A central pier divides the span so that the builders could cover the room in smaller sections. Look at the top of the pier, where the separate ribs seem to grow out of a single neck of stone. Even where a vault has fallen, these beginnings can tell us how its arches set out.",
     evidence:"The pier and springing points survive. The heavy, plain rib profile follows the listing. The completed rib runs, individual stones and infill are inferred.",
-    source:survey("plan-06")
+    source:survey("plan-06"), label:"Keep and annexe sections"
   },
   {
     id:"upper-vault", title:"A finer edge",
     intro:"One floor higher, the same idea looks different. Notice the narrow band of light along the edge of each rib.",
     story:"The masons cut away the sharp corners. This sloping face is called a chamfer. It catches the light as you move, making the ribs look slimmer than the ones below. Compare the two rooms from the same angle. In both, the surviving pier helps us locate the centre of a ceiling that has largely disappeared.",
     evidence:"Cadw distinguishes the plain lower ribs from the chamfered ones above. The window light is representative. The optional inspection light is a viewing aid.",
-    source:cadw
+    source:survey("plan-06"), label:"Keep and annexe sections"
   },
   {
     id:"inner", title:"The household court",
-    intro:"Below you, the hall, kitchen and chapel follow the bend in the curtain wall. The well stands apart in the yard.",
-    story:"Imagine carrying water from the well to the kitchen. On this short journey the scale of the castle changes. Here the great outer wall does two jobs. It defines the defences and forms part of the buildings where the household ate, worked and gathered. A projecting tower on the far side housed the garderobe, or latrine.",
-    evidence:"The published range plans guide the layout. Roofs, upper wall heights and the hall chimney are provisional. The date and function of footings farther north remain uncertain.",
-    source:survey("plan-33")
+    intro:"The hall, kitchen and chapel follow the bend in the curtain wall. Under these roofs, a flight of stairs could take you up to dinner.",
+    story:"To reach the hall you turned into a passage from the yard and climbed a winding stair. Guests ate above a vaulted cellar. Under the kitchen, archaeologists found a circle of masonry with flues spreading out like spokes. Cadw identifies it as the base of a kiln for drying malt, an ingredient in ale.",
+    evidence:"The plan shows how the rooms connect. The stair and kiln are described here but omitted from the model. The roofs, upper walls and hall chimney remain provisional.",
+    source:survey("plan-33"), label:"South range plans"
   },
   {
     id:"chapel", title:"Two roof lines",
-    intro:"Look above the chapel window. Two different gable lines in the surviving stonework record a change of roof.",
+    intro:"The stonework above the chapel window preserves two roof lines. Try switching between them in Settings.",
     story:"A wall can preserve a building that no longer exists. Here it preserves two versions. The lower line suggests an earlier roof. The higher one gives the chapel a steeper profile. Try changing the chapel roof in Settings. Only the pitch changes, so you can judge the effect against the same window and the same stretch of curtain wall.",
-    evidence:"Both gable lines are recorded. Their exact heights and the completion of the window are uncertain. The higher profile is the default interpretation around 1500.",
+    evidence:"Cadw dates the lower line to the fourteenth century. The taller gable is our choice for around 1500. The model raises the ridge by 1.1 metres at the same eaves. That difference is an estimate.",
     source:cadw
   },
   {
@@ -85,14 +87,14 @@ const stops = [
     intro:"Beyond the open passage, a timber deck leads towards the churchyard. The arch on this side is remarkably plain.",
     story:"At the west gate you had to cross two wards to reach the household. This later entrance offered a much shorter route. Follow the passage with your eye. It broadens behind the arch, then narrows again at the far end. Look up into the shadow and you can make out the teeth of a raised portcullis.",
     evidence:"The survey shows the simpler inner opening and stepped passage. The completed lining, portcullis, paving, sill and timber crossing are interpretations.",
-    source:survey("plan-22")
+    source:survey("plan-22"), label:"North-east gate sections"
   },
   {
     id:"portal", title:"The churchward face",
     intro:"From the bridge the gate makes a different impression. A square recess frames the point of the arch.",
-    story:"Look at the contrast between the regular stones around the opening and the rougher wall beside them. Among the greys and browns you may find narrow beds of red. This is the final entrance on our route, and a useful reminder of how to read the whole model. A measured opening, a surviving detail and an imagined crossing can all appear together in one view.",
+    story:"Remember the cart we brought through the west gate? Here the opening is barely a metre and eighty centimetres across, a much tighter squeeze. Look up at the stone bar dividing the window in two. The builders took care with the face people saw coming from the church. Turn back towards the yard and you’ll find a much plainer arch.",
     evidence:"The outer doorway, recess and paired lights follow the measured elevation. The parapet, stone colours, individual courses and deck remain provisional.",
-    source:survey("plan-22")
+    source:survey("plan-22"), label:"North-east gate elevation"
   }
 ];
 
@@ -129,6 +131,10 @@ export function guide({ select, restore, leaveFlight, views }) {
     $("source").href = s.source;
     $("source").textContent = s.label || (s.source === cadw ? "Cadw architectural listing" :
       s.source.includes("cadwpublic") ? "Cadw monument record" : "Royal Commission drawing");
+    $("listing").hidden = s.source === cadw;
+    $("listing-link").href = cadw;
+    $("monument").hidden = !s.history;
+    $("monument-link").href = monument;
     $("earlier").hidden = !i;
     $("later").textContent = !i ? "Step beyond the ruins" : i === last ? "Finish tour" : "Next stop →";
     buttons.forEach((b,k) => b.setAttribute("aria-current",String(i === k)));

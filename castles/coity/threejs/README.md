@@ -8,7 +8,9 @@
 
 Open `Coity.html` directly from a local copy of the repository in a WebGL 2 browser. The tour opens on a study of the west gate with selected inferred masonry and roofs hidden. It does not reproduce today’s ruins. Choose **Step beyond the ruins** to see the interpretation around 1500. The reveal follows the height of the masonry, without claiming a construction sequence. With reduced motion it switches immediately.
 
-Use **Next stop**, **All stops** or the left and right arrows to visit twelve stops. **More history** has a transcript, notes on the evidence and a linked source for each stop. **Listen** uses the device’s speech synthesis. Voice availability and offline speech depend on the browser. External references need a connection. Bookmark a stop like [the west gate](Coity.html#tour-west), [the barn delivery](Coity.html#tour-carrier) or [the chapel](Coity.html#tour-chapel).
+Use **Next stop**, **All stops** or the left and right arrows to visit twelve stops. **More history** has a transcript, evidence notes and links to the relevant [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254), [monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2853&lang=en) or reproduced Royal Commission drawing. **Listen** uses the device’s speech synthesis. Voice availability and offline speech depend on the browser. External references need a connection. Bookmark a stop like [the west gate](Coity.html#tour-west), [the barn delivery](Coity.html#tour-carrier) or [the chapel](Coity.html#tour-chapel).
+
+In portrait mode the [overview](Coity.html#tour-overview) looks along the approach from the west. The road runs up the screen from the outer gate to the inner court. Compare the [lower](Coity.html#tour-vault) and [upper](Coity.html#tour-upper-vault) central piers in succession. The guide adapts the framing to the screen while the original review viewpoints stay available under **Viewpoints**.
 
 Choose **Free flight** or press **F** to take off. Drag to look and use WASD to move, Q and E for height, Shift for faster flight, or the on-screen buttons. Flight keeps clear of the terrain but can pass through masonry. Escape returns to the tour. Choose **Viewpoints** to open the original camera list. Drag to orbit and scroll or pinch to zoom. Choose **Keep undercroft** to inspect the reconstructed vault. **Play west approach** gives a 22-second view from outside the west gate to inside the inner ward. Press Escape or **Stop west approach** to inspect the current view.
 
@@ -42,7 +44,7 @@ The scene follows Ogmore’s metric local grid, sampled LiDAR terrain, procedura
 | [tour.js](src/tour.js) | Numbered stops, transcripts, evidence and source links |
 | [ward.js](src/ward.js) | Delivery, walking route, shadows and detailed figures |
 
-The historical reconstruction stays **in progress** in the catalogue. Reproduced Royal Commission measured drawings and photographs of the surviving fabric guide the massing and close-up detail. Stone courses and slate laying are representative. Lost upper fabric, timber fittings, roof profiles and medieval threshold levels remain provisional.
+Reproduced Royal Commission measured drawings and photographs of the surviving fabric guide the massing and close-up detail. Stone courses and slate laying are representative. Lost upper fabric, timber fittings, roof profiles and medieval threshold levels remain provisional. The account of the hall stair and the malting kiln beneath the kitchen follows Cadw’s listing. These interior details are described in the tour and omitted from the model.
 
 ## Rebuild
 

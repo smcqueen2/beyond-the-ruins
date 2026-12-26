@@ -32,6 +32,8 @@ node build.mjs --live "$env:TEMP/Newcastle-live.html"
 node tools/check-gate-light.mjs Newcastle.html "$env:TEMP/Newcastle-live.html"
 ```
 
-The 4,466,476-byte offline viewer passed the Edge tour, ruins and rebuild, animated gate walk, resident visibility and pause, keyboard flight and simulated 390 × 844 touch checks. Reduced motion skips the gate walk and pauses the figure. The browser test blocks external requests.
+The 4,468,772-byte offline viewer passed the Edge tour, ruins and rebuild, animated gate walk, resident visibility and pause, keyboard flight and simulated 390 × 844 touch checks. Reduced motion skips the gate walk and pauses the figure. The browser test blocks external requests.
+
+Each stop now offers a local explanation with links to the relevant record or survey. The checks open the east bluff explanation, compare the cutback from the same position, verify the tour stays on stop six, then restore the baked reconstruction. Shorter labels leave more stonework visible. Comparing layers dismisses the marker because its target may disappear. The geometry and both Cycles atlases are unchanged.
 
 Both daylight presets passed with 79,036 mapped stone triangles. Switching between live and baked light at the gateway changed the mean absolute 8-bit channel value by 0.726 in sun and 1.301 under overcast skies. Layer fallback and missing, stale and damaged atlas checks passed. Physical phone performance and speech quality require separate review. No new hardware timing or full parity claim is made.

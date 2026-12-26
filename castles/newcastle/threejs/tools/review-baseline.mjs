@@ -88,7 +88,7 @@ async function open(context, camera = false) {
   await page.addInitScript(probe, { camera });
   await page.goto(url + '#overview');
   await page.waitForFunction(() => window.newcastleReview.firstReadyFrameMs !== null);
-  await page.locator('aside summary').click();
+  await page.locator('aside > details > summary').click();
   const reflected = page.locator('#reflected-light');
   if (await reflected.isEnabled()) await reflected.setChecked(withBake);
   if (withBake) {
