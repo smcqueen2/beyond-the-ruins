@@ -10,7 +10,7 @@ Gwynedd · [Scene definition](scene.mjs) · [Evidence and sources](evidence/READ
 
 Look south from the north tower. The rectangular middle tower fills the narrow end of the courtyard. Only from the side can you easily see how the defences reach across a cut in the rock to another great tower.
 
-**Why around 1290?** The [initial study](evidence/README.md) asked how much of the castle stood in 1280. The English sheet of [Cadw’s ground plan](https://www.peoplescollection.wales/items/575170) colours the walls of the ditch yard brown, assigning them to the period from 1283 after the English capture. It places the southern tower in the earlier colour. The [scheduled monument record ME023](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2458&lang=en) leaves the date of the tower unresolved. This scene shows one possible arrangement after the linking walls went up and before the siege of 1294. The precise year of that work remains unknown.
+**Why around 1290?** The English sheet of [Cadw’s ground plan](https://www.peoplescollection.wales/items/575170) colours the walls of the ditch yard brown, assigning them to the period from 1283 after the English capture. It places the southern tower in the earlier colour. The [scheduled monument record ME023](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2458&lang=en) leaves the date of the tower unresolved. This scene shows one possible arrangement after the linking walls went up and before the siege of 1294. The precise year of that work remains unknown.
 
 ## Reading the model
 

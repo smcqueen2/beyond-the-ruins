@@ -74,21 +74,56 @@ for (let b=0;b<=5;b++) {
 }
 for (const u of [-17.1,17.1]) for (const v of [-6.13,6.13])
   towers.push(['square',...at(u,v),2.23,2.23,3.05,tilt,26.45]);
-// Short east stair, oak door and stepped dressings.
-keep(18.04,.3,.2,2.1,8.4,11.3,'wood');
-for (const v of [-.9,1.5]) keep(18.1,v,.52,.34,8.4,11.7);
-for (let i=0;i<5;i++) keep(18.12,.3,.52,2.9-i*.41,11.3+i*.18,11.48+i*.18);
+// Square lintel, tympanum and two receding round orders (listing 2475).
+// Horizontal courses approximate curved profiles in the prism renderer.
+const chord=(r,h)=>Math.sqrt(Math.max(0,r*r-h*h));
+keep(18.06,0,.18,2.02,8.4,10.8,'wood');
+for (const side of [-1,1]) {
+  for (const h of [8.82,10.37]) keep(18.165,side*.62,.055,.81,h,h+.083,'rock');
+  for (const [v,depth] of [[1.13,.42],[1.39,.69]]) {
+    keep(18+depth/2,side*v,depth,.26,8.4,10.8);
+    keep(18+depth/2,side*v,depth+.11,.32,8.4,8.61);
+    keep(18+depth/2,side*v,depth+.09,.33,10.68,10.87);
+  }
+}
+keep(18.18,0,.4,2.05,10.8,11.04);
+for (let i=0;i<26;i++) {
+  const z=10.8+.06*i, h=.06*(i+.5);
+  if (h<1) keep(18.1,0,.28,2*chord(1,h),z,z+.06,'lime');
+  for (const [inner,outer,depth] of [[1,1.26,.42],[1.26,1.56,.69]]) {
+    const a=chord(inner,h), b=chord(outer,h);
+    if (b>0) for (const side of [-1,1]) keep(18+depth/2,side*(a+b)/2,depth,b-a,z,z+.06);
+  }
+}
 keep(19.1,.3,2.2,3.65,5.5,8.4);
 for (let i=0;i<16;i++) keep(20.36+i*.32,.3,.32,3.2,5.35,8.22-.18*i);
 curtain([at(18,11.25),at(-18,11.25)],5.6,1.35,8);
 keep(0,8.92,36,4.1,13,13.57);
-for (const u of [-17.75,-12,-6,0,6,12,17.75]) keep(u,10.33,.51,.75,8,13);
+// Recesses in the river wall, with a timber soffit below the walk.
+// The bay count, spans and carpentry are illustrative.
+keep(0,8.85,36,3.76,12.89,13,'wood');
+for (let i=0;i<=12;i++) {
+  const u=-17.72+i*35.44/12;
+  keep(u,8.85,.25,3.76,12.62,12.89,'wood');
+  keep(u,10.35,.55,.73,8,12.63);
+  keep(u,10.31,.72,.83,10.78,10.97);
+  if (i===12) continue;
+  const mid=u+35.44/24;
+  keep(mid,10.36,2.43,.65,12.1,12.9);
+  for (let j=0;j<10;j++) {
+    const r=chord(1.2,(j+.5)*.12);
+    for (const side of [-1,1]) keep(mid+side*(r+1.21)/2,10.36,1.21-r,.65,10.9+.12*j,11.02+.12*j);
+  }
+}
 
 // Upper court, Marshal's lodging, the defended crossing and farm gate.
 curtain([[-77,6.7],[-56,4.1],at(-18,-7)],7.3,2.23,8);
 curtain([at(-18,11.25),[-48,19.3],[-58,23],[-69,21.4],[-71,25.5],[-78,27.8],[-81.5,23]],5.25,1.4,8);
 curtain([[-81.5,18.2],[-81.5,11.8]],7.1,1.95,8);
 towers.push(['square',-78,10.3,8.6,12.3,10.3,-5,8],['D',-106,5.1,9.3,9.6,10.35,-30,8]);
+// Courtyard face of the south-west tower, reconstructed as a timber screen.
+rectangle(-103.54,9.36,9.22,.23,8,18.32,'wood',-30);
+for (const h of [8.3,11.6,15,18]) rectangle(-103.47,9.48,9.31,.24,h,h+.21,'wood',-30);
 curtain([[-106,5.7],[-80.6,6.6]],6.5,2.45,8);
 curtain([[-113,24],[-113.3,16.6],[-112.5,12],[-110.4,8.7],[-106,5.7]],6.5,2.45,8);
 curtain([[-104,31.4],[-106,33.5],[-112.8,33.1],[-113,31.3]],6.5,2.05,8);
@@ -120,10 +155,24 @@ export default {
     [...at(-18,8.9),-66,16.5,2.7,8,8],[-66,16.5,-77,20.6,2.7,8,8],
     [-77,20.6,-83,20.6,2.7,8,8],[-83,20.6,-96,20.6,3.2,8,8,'bridge'],
     [-96,20.6,-109,27.7,3,8,8],[-109,27.7,-117.7,27.7,3,8,8],
-    [-117.7,27.7,-131,27.7,3.1,8,8,'bridge'],[-131,27.7,-138,27.7,3,8,7.5],
+    [-117.7,27.7,-118.2,27.7,3.05,8,8,'wallwalk'],
+    [-118.2,27.7,-131,27.7,3,8,8,'bridge',4.8],[-131,27.7,-138,27.7,3,8,7.5],
   ],
   details:[['well',99,-13.7,54],['barrels',89,15],['barrels',93,14],['cart',76,-15,21],
     ['flag',109,-17,42,15.6],['flag',-78,10.3,0,18.3]],
+  history:{
+    ridge:'Imagine approaching by boat. High on the limestone above you, one stretch of wall after another would come into view. From that ridge the lord of Chepstow could watch traffic on the water and travellers crossing the bridge into south Wales. The bridge and the town below lie outside our reconstruction. The stronghold began in 1067, just a year after the Norman Conquest of England.',
+    east:'Stand facing the entrance and picture a guard in the tower on your right. The tower on your left served as a prison. Between them hung doors with two very different faces. An attacker met sheets of iron, while anyone inside saw a lattice of carefully jointed timber. Visitors today walk between copies. The medieval doors are kept under cover inside the castle.',
+    'new-tower':'The flat wall towards us hides the shape of this tower. Follow it round either corner and the stone curves out towards the town. Three floors rise above the yard, with another room tucked into the roof and a dark basement below. High over the adjoining wall, Roger Bigod even had space for a private chapel. Imagine climbing from the well to that quiet room.',
+    household:'Follow a dish on its way to dinner. From the kitchen it might cross the passage, then climb towards the serving end of the hall. Three doorways opened there. A timber screen probably sheltered the diners from the bustle. At the far end, on a raised platform, the guests at the high table could look back down the whole length of the room.',
+    approach:'Notice how the ground rises partway across the yard. That change of slope may mark an old line of defence. Further on, each step brings the doorway of the Great Tower a little higher into view. Keeping this space open would have made quite an impression on a visitor. Whether anyone planned that effect is harder to tell. Centuries later, timber lodgings crowded the walls.',
+    portal:'Look at the straight line over the door and the two curves above it. On the surviving doorway the stone between them carries a pattern cut into its face. We have left that detail plain. Domesday Book tells us that William fitz Osbern built a castle here. This particular building might belong to a later chapter, after the Crown took possession in 1075.',
+    gallery:'Walk towards the patch of daylight ahead. The wall on your left belongs to the Great Tower. On your right, the river lies beyond a series of recesses. The roof lets you pass from one yard to the next without going through the great rooms beside you. Imagine the sound of another pair of feet keeping pace with yours, overhead on the wall walk.',
+    marshal:'Behind these walls a visitor would have found a surprisingly bright room. Five windows lit the upper chamber, with deep openings cut into the thickness of the stone. Traces of painted plaster survive. One suggestion is that Isabel de Clare, William Marshal’s wife, lodged here. Chepstow had belonged to her family for generations. We can say more about the decoration than about who slept here.',
+    barbican:'Find the bridge nearest Marshal’s Tower. For a long time the castle ended at this ditch. In the decades after Marshal died, builders took the defences across it and wrapped a new wall around the end of the ridge. Look for the wooden back of the corner tower. Further out, the last gate had another ditch to cross. Exactly how its bridge worked is uncertain.',
+    river:'Think of the household arriving at one of the earl’s many homes. Fine cloth, painted furniture and silver might all travel with the family. High in this riverside range was a chamber with a name of its own, the gloriette. Above the rooms where servants worked, the earl could receive a visitor, sit in private or retire for the night.',
+    plan:'Start in the middle this time. The Great Tower measures about thirty six metres by fourteen. Its long sides fit the narrow ridge, leaving just enough space for the gallery beside it. Look towards the town and you can pick out two very different courtyards. William Marshal strengthened this end of the castle. About a century later, Roger Bigod filled much of the lower yard with rooms for his household.',
+  },
   views:[
     ['ridge','Above the Wye',[166,-208,143],[7,2,5],
       'The gates nearest the town stand at the low end of the ridge. Follow the walls uphill past the long roof of the Great Tower to the far western barbican.'],
@@ -137,12 +186,12 @@ export default {
       'The gap between the walls frames the Great Tower. Little evidence survives for medieval buildings in this courtyard.'],
     ['portal','The east stair',[10,-7,7.24],[-4,-2.5,10.3],
       'Steps lead up to the early doorway. Its surround and stair are simplified here. The exact date of the first stone tower is still debated.'],
-    ['gallery','Along the gallery',[...at(15,8.9),9.7],[...at(-14,8.9),10.2],
+    ['gallery','Along the gallery',[...at(15,8.38),9.7],[...at(4,9.42),10.92],
       'This covered way beside the Great Tower linked two courtyards. Its river wall also carried a walk for defenders.'],
     ['marshal','Marshal’s lodging',[-49,12,9.7],[-78,13,13],
       'A fine chamber occupied the upper floor of the rectangular tower. The adjacent gateway led out across a ditch cut through the rock.'],
-    ['barbican','The western crossing',[-102,45,30],[-96,16,9],
-      'A timber bridge crossed the earlier defensive line. Beyond it, the upper barbican protected the route to the castle gardens and farm.'],
+    ['barbican','The western crossing',[-112,55,37],[-104,17,9],
+      'A timber bridge crossed the earlier defensive line. Beyond it, the upper barbican protected the route to the castle gardens and farm. We show a lifting span at the outer gate.'],
     ['river','From the river',[64,82,11],[71,18,4],
       'Bigod set his new apartments high over the Wye. The river was a route for people and supplies. Its course and level here are approximate.'],
     ['plan','Three baileys',[-2,-.1,240],[-2,0,0],

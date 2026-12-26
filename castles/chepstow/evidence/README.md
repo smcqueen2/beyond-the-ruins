@@ -21,6 +21,24 @@ Roger Bigod transformed the lower bailey late in the 13th century. Marten’s To
 | Open approach | Inferred | The schedule finds little indication of medieval buildings in the middle bailey. Leave the principal view clear, while allowing for temporary activity. [MM003] |
 | Ceremonial interior | Speculative | A formal audience function for the Great Tower is plausible. A fixed throne, particular hangings or a named visitor would need independent evidence. [MM003] [Cadw guide] |
 
+## Tour evidence by stop
+
+The landscape outside the walls blends into [modern elevation data](terrain/grid.json). The court heights and medieval shoreline remain estimates. The schedule and listing use different reference points within the site. Neither establishes the orientation of this local plan.
+
+| Stop | Basis and limits |
+| --- | --- |
+| Above the Wye | [MM003] and [Cadw guide] describe the limestone ridge, crossing, river traffic and foundation date. The wider settlement and town bridge are omitted. |
+| Marshal’s gate | [MM003] gives the prison and guardroom positions. [Doors] and [Listing] date the main leaves. The schedule’s separate description of elm and oak boards concerns the upper and middle gateways. The animated grilles illustrate closure. |
+| Marten’s Tower | [MM003] and [Listing] establish the well, projecting chapel, D plan and additional levels. The chapel is a simplified volume. The basement and attic interior are omitted. |
+| Bigod’s household | [Listing] describes the cross passage, kitchen, service doors and probable arrangement inside the hall. The path of a dish is an illustration. [MM003] supports the change in levels. |
+| The open middle bailey | [MM003] suggests a former defensive line and a ceremonial approach. Both remain hypotheses. [Listing] dates the lost timber ranges to the sixteenth century. |
+| The east stair | [Listing] distinguishes the documented foundation from a possible royal building campaign after 1075. The square lintel and paired round arches follow its description. The step count, door fittings and pale tympanum are illustrative. The carving is omitted. |
+| Along the gallery | [Listing] and [MM003] establish a roofed passage. [Architectural study] describes round recesses and an upper walk. The bay spacing and timber soffit are conjectural. The end doors are omitted. |
+| Marshal’s lodging | [MM003] records five chamber windows. [Listing] describes painted plaster and suggests a connection with Isabel. [Doors] explains her family’s tenure. Generic model openings do not reproduce the chamber elevation. |
+| The western crossing | [MM003] dates the extension to the second quarter of the thirteenth century. [Listing] describes the inner timber bridge and a timber rear wall to the corner tower. Its exterior account calls the tower circular. We follow the horseshoe plan in [Architectural study], which also proposes a drawbridge at the later outer gate. Its pivot, 4.8 m leaf and support positions are estimates. |
+| From the river | [Cadw guide] describes travelling households. [MM003] places the gloriette above service rooms. The contents and particular visit are imagined. |
+| Three baileys | [MM003] gives the Great Tower dimensions and order of construction. [Listing] distinguishes successive upper additions. The overhead view combines these phases around 1300. |
+
 ## What to check next
 
 Check the [ground plan] against a longitudinal section. Record which side of each wall the dimensions refer to. For a door study, compare the conserved originals with the replica hinges and locate each photographed pair by gateway. Cadw also describes wooden doors in the upper and middle baileys. [MM003] [Doors]
@@ -32,6 +50,7 @@ Check the [ground plan] against a longitudinal section. Record which side of eac
 - [Cadw guide] · Cadw, *Chepstow Castle*. Foundation, mobile households and successive owners.
 - [Doors] · Cadw, *More about Chepstow Castle*. Door construction, tree-ring dating and display.
 - [ground plan] · Cadw, *Ground Plan 06*, People’s Collection Wales 575077. Reference for the ridge layout.
+- [Architectural study] · Medieval Heritage, *Chepstow – castle*. Secondary reconstruction of the gallery, upper barbican and western gate. Used to interpret features where the Cadw accounts differ in detail.
 
 AI-assisted desk study, 19 December 2026. AI helped compare the records, select the proposed period and draft the feature assessments. No field measurements were taken. The linked sources retain their own reuse terms.
 
@@ -40,3 +59,4 @@ AI-assisted desk study, 19 December 2026. AI helped compare the records, select 
 [Cadw guide]: https://cadw.gov.wales/visit/places-to-visit/chepstow-castle
 [Doors]: https://cadw.gov.wales/more-about-chepstow-castle
 [ground plan]: https://www.peoplescollection.wales/items/575077
+[Architectural study]: https://medievalheritage.eu/en/main-page/heritage/wales/chepstow-castle/
