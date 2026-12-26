@@ -290,7 +290,7 @@ for(let i=0;i<2100;i++){
 guardPose(0)
 assert.equal(distances.size,4)
 assert.ok([...distances.values()].every(d=>d>2))
-assert.deepEqual(watchScene.children.map(o=>o.count),[203,58])
+assert.deepEqual(watchScene.children.map(o=>o.count),[223,62])
 console.log('Wall patrols and partial swaps passed',Object.fromEntries(distances))
 
 // Include the authored recovery between the last and first captured keys.
@@ -350,6 +350,44 @@ console.log({peakSpeed,lowest,reach,minGap,shieldSpeed,groundGap,clothRange})
 assert.ok(groundGap>.13&&clothRange>.08)
 assert.ok(minGap>.222&&shieldSpeed<6)
 assert.ok(prevTip.distanceTo(firstTip)<1e-5&&lowest<-.16&&reach>1&&peakSpeed<16)
+
+let touching=false,strikes=0,worst=0,d=10,blade,old,velocity=0
+const plants=new Map()
+for(let i=0;i<=1020;i++){
+ guardPose(i/120,0,(id,root)=>!['partner','drill'].includes(id)?null:{
+  drape(){},body(){},
+  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,action){
+   const world=p=>p.clone().applyMatrix4(root.matrix)
+   if(id==='drill'){
+    if(s>0)blade=world(action.tip)
+    return
+   }
+   const boot=world(ankle)
+   if(plants.has(s))assert.ok(plants.get(s).distanceTo(boot)<1e-6)
+   plants.set(s,boot)
+   for(const [a,b,length] of [[hip,knee,.4],[ankle,knee,.375],[shoulder,elbow,Math.hypot(.071,.295,.025)],
+    [elbow,action.wrist,s<0?Math.hypot(.018,.316,.098):Math.hypot(.06,.098,.233)]]){
+    worst=Math.max(worst,Math.abs(a.distanceTo(b)-length))
+   }
+   if(s>0)return
+   const centre=world(action.boss),hit=blade.clone().sub(centre)
+   if(old)velocity=Math.max(velocity,old.distanceTo(centre)*120)
+   old=centre
+   d=Math.min(d,-hit.z)
+   const on=-hit.z<.0021
+   if(on){
+    // Inside the broad central part of the tapered shield, not the
+    // infinite plane above or beside it.
+    assert.ok(Math.abs(hit.x)<.227&&Math.abs(hit.y)<.346)
+    if(!touching)strikes++
+   }
+   touching=on
+  }
+ })
+}
+assert.equal(strikes,4)
+assert.ok(worst<1e-6&&d>=.00199&&velocity<2.5)
+console.log('Four shield contacts, planted stance and reach passed')
 
 const {signal,armPose}=mod.exports
 for(const [id,start,peak,end] of [['guard',.08,.93,1.98],['lookout',1.12,2.2,3.26],

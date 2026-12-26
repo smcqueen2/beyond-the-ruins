@@ -1,0 +1,74 @@
+import * as T from 'three'
+import {surfaceHeight} from './land.js'
+import {cycle} from './drill.js'
+import {cue} from './gestures.js'
+
+export const partner={id:'partner',coat:0x88352a}
+const V=(...p)=>new T.Vector3(...p)
+const up=V(0,1,0)
+const {smoothstep}=T.MathUtils
+
+// Face the trainee across a staggered stance. The board is normal to
+// the lane. Its painted face is 82 mm in front of the grip. A late
+// wrist correction prevents the moving blunted tip entering the board.
+export function receive(time,root,hinge,point){
+ const t=time%cycle
+ const high=cue(t,.54,1.44,1.97,2.68)
+ const middle=cue(t,2.82,3.43,4.11,4.66)
+ const low=cue(t,4.72,5.52,6.52,7.39)
+ const brace=high+middle+low
+ let recoil=0,settle=0
+ for(const strike of [1.53,3.57,5.74,6.34]){
+  const d=t-strike
+  recoil+=cue(d,0,.145,.19,.42)
+  settle+=cue(d,.055,.245,.28,.56)
+ }
+ const x=7.42+.028*Math.sin(t*4*Math.PI/cycle)-.047*middle
+ const n=1.64+.052*brace-.093*settle
+ const floor=surfaceHeight(x,n)
+ root.position.set(x,floor,-n)
+ root.rotation.y=Math.PI
+ root.updateMatrix()
+ const lean=.056+.113*brace-.166*settle
+ const twist=-.19+.16*brace+.12*recoil
+ const roll=-.072*high+.093*low+.046*recoil
+ let lift=-.023-.059*low-.04*settle
+ const sides=[]
+ for(const s of [-1,1]){
+  const footX=7.42-s*.18,footN=1.64-s*.205
+  const ankle=V(x-footX,.083+surfaceHeight(footX,footN)-floor,footN-n)
+  const hip=V(.097*s,.84,0)
+  lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-(hip.x-ankle.x)**2-ankle.z**2)-hip.y)
+  sides.push({s,hip,ankle,pivot:s*.16})
+ }
+ for(const side of sides){
+  const {s,hip,ankle}=side
+  hip.y+=lift
+  side.knee=hinge(hip,ankle,.4,.375,V(.29*s,0,1))
+  const shoulder=side.shoulder=V(s*.177,.357,0).applyEuler(new T.Euler(lean,twist,roll))
+  shoulder.y+=1.04+lift
+  if(s<0){
+   const recover=cue(t,5.82,6.23,6.45,6.87)
+   const depth=1.609-.135*brace+.044*low-.01*recover+.097*recoil
+   const face=Math.max(depth-3.65,point.z+.002)
+   const hand=side.hand=V(-.193+.204*high+.243*middle+.226*low-.096*recover,
+    1.17+.336*high+.284*middle-.116*low+.264*recover+.052*recoil, -n-face-.082)
+   side.normal=V(0,0,1)
+   side.boss=hand.clone().addScaledVector(side.normal,.082)
+   side.wrist=hand
+  }else{
+   // Keep the second blade outside the passing point during a block.
+   const ready=cue(t,.3,.89,6.64,7.54)
+   const blade=V(.22+.19*brace,.76+.38*ready,.69-.36*ready).normalize()
+   side.rotation=new T.Quaternion().setFromUnitVectors(up,blade)
+   side.wrist=V(.37+.084*brace,1.009+lift+.169*ready-.073*recoil,.253+.059*ready)
+   side.hand=V(.011,.018,.055).applyQuaternion(side.rotation).add(side.wrist)
+   side.tip=side.hand.clone().addScaledVector(blade,.855)
+  }
+  const elbow=side.elbow=hinge(shoulder,side.wrist,Math.hypot(.071,.295,.025),
+   s<0?Math.hypot(.018,.316,.098):Math.hypot(.06,.098,.233),V(s*.59,-1,-.37))
+  side.upper=elbow.clone().sub(shoulder).normalize()
+  side.forearm=side.wrist.clone().sub(elbow).normalize()
+ }
+ return {sides,lift,lean,twist,roll,turn:-.065+.17*brace,nod:-.084*high+.185*low+.094*settle}
+}

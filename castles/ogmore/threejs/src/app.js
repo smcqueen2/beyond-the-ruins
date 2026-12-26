@@ -47,7 +47,8 @@ views.push(
  ['South wall bowman',[16.35,-8.42,15.75],[17.81,-11.14,14.63],50,'bowman'],
  ['Curtain watch',[9.65,-11.12,15.72],[10.9,-14.57,14.75],51,'sentry'],
  ['At pasture',[-28.55,-19.67,9.82],[-24.48,-18.38,8.9],47,'flock'],
- ['Sword practice',[5.17,.96,9.64],[7.55,3.65,9.56],48,'drill']
+ ['Sword practice',[5.17,.96,9.64],[7.55,3.65,9.56],48,'drill'],
+ ['Shield practice',[4.23,2.58,9.78],[7.52,2.62,9.72],48,'partner']
 )
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]

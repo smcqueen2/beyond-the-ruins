@@ -2,8 +2,9 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
+import {partner} from './partner.js'
 import {practice} from './drill.js'
-import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,buckler} from './equipment.js'
+import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,buckler,heater} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
 import {drape} from './drape.mjs'
@@ -116,21 +117,23 @@ function fitGuard(root,route){
  const belt=joint('Belt'),hem=joint('Hem')
  const sleeve=joint('ForearmL'),grip=joint('ForearmR')
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
- const fist=joint('HandR'),training=route===practice
- const shield=training?buckler():null
+ const fist=joint('HandR'),training=route===practice||route===partner
+ const shield=route===partner?heater():training?buckler():null
  const faceOut=new T.Vector3(0,0,1)
  const armour=training?[kneeCop(),kneeCop()]:null
  if(training){
-  const helm=greatHelm()
-  cowl.geometry=helm.geometry
-  cowl.material=helm.material
+  if(route===practice){
+   const helm=greatHelm()
+   cowl.geometry=helm.geometry
+   cowl.material=helm.material
+  }
   root.add(...armour,shield)
  }
  const point=training?trainingSword():route.bow?bow():spearhead()
  const quiver=route.bow?arrows():null
  const sword=route.bow||training?null:sidearm()
  if(sword)root.add(sword)
- portrait(face,training?'bowman':route.id)
+ portrait(face,route===partner?'lookout':training?'bowman':route.id)
  if(quiver){
   root.add(quiver)
   // Pull the iron brim in to form a close cap for the archers.
@@ -152,7 +155,7 @@ function fitGuard(root,route){
   for(const piece of [body,mantle]){
    piece.material=piece.material.clone()
    piece.userData.dye=ratio
-   piece.userData.arms=training
+   piece.userData.arms=route===practice
   }
  }
  const animate=expression(face,'guard')
@@ -447,7 +450,8 @@ export function detailedHousehold(scene,live,layer,refresh){
     if(!capable)capable=window.performanceStats().fps>=40
     // A paused close-up has no frame rate yet. Prioritise only the
     // selected subject and keep the tour's capability gate for others.
-    if(capable||subject===id)load()
+    const paired=(subject==='drill'||subject==='partner')&&(id==='drill'||id==='partner')
+    if(capable||subject===id||paired)load()
    }
    show(wanted)
    return wanted&&group?rig:null
@@ -472,7 +476,7 @@ export function detailedHousehold(scene,live,layer,refresh){
    }
   }
  }
- const guardsById=Object.fromEntries([sentry,...ramparts,practice].map(route=>
+ const guardsById=Object.fromEntries([sentry,...ramparts,practice,partner].map(route=>
   [route.id,actor(route.id,window.RESIDENTS.watchman,fitGuard,route)]))
  const others=Object.fromEntries(['walker','carrier','shepherd'].map(id=>[id,actor(id,window.RESIDENTS[id],fitResident)]))
  const all=[...Object.values(guardsById),...Object.values(others)]

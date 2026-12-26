@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {exercise,practice,practicePath} from './drill.js'
+import {partner,receive} from './partner.js'
 import {glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
@@ -35,7 +36,7 @@ export function household(scene,posts=ramparts){
  let stamp
  const wool=new T.MeshStandardMaterial({roughness:1,flatShading:true})
  function batch(geometry){
-  const mesh=new T.InstancedMesh(geometry,wool,geometry.type==='SphereGeometry'?220:64)
+  const mesh=new T.InstancedMesh(geometry,wool,geometry.type==='SphereGeometry'?240:72)
   mesh.name='Household'
   mesh.userData.option='household'
   mesh.castShadow=mesh.receiveShadow=true
@@ -265,12 +266,17 @@ export function household(scene,posts=ramparts){
   if(!rig)figure(coat,hood,lift,lean,turn)
  }
  function drill(detail,t){
-  const {lift,lean,turn,twist,roll,sides,nod}=exercise(t,root,hinge)
-  const rig=detail&&detail('drill',root)
+  const pupil=exercise(t,root,hinge)
+  const point=pupil.sides[1].tip.clone().applyMatrix4(root.matrix)
+  fencer(detail,t,practice,pupil)
+  fencer(detail,t,partner,receive(t,root,hinge,point))
+ }
+ function fencer(detail,t,role,{lift,lean,turn,twist,roll,sides,nod}){
+  const rig=detail&&detail(role.id,root)
   if(rig){
-   rig.drape(t,d=>practicePath(t-d))
+   rig.drape(t,d=>role===practice?practicePath(t-d):{angle:Math.PI,spin:twist,stride:lean})
    rig.body(lift,lean,turn,0,0,t,twist,nod,0,0,0,0,roll)
-  }else figure(practice.coat,0x646667,lift,lean,turn)
+  }else figure(role.coat,0x646667,lift,lean,turn)
   for(const side of sides){
    const {s,hip,knee,ankle,shoulder,elbow,hand,pivot,tip}=side
    if(rig){
@@ -287,7 +293,8 @@ export function household(scene,posts=ramparts){
    if(tip)limb(0xb8b8ae,hand,tip,.057)
    else{
     const {boss,normal}=side
-    part(round,0x485863,boss.x,boss.y,boss.z,.368,.368,.112,
+    const large=role===partner
+    part(round,large?0x853328:0x485863,boss.x,boss.y,boss.z,large?.64:.368,large?.82:.368,.112,
      -Math.atan2(normal.y,normal.z),0,Math.asin(normal.x))
    }
   }

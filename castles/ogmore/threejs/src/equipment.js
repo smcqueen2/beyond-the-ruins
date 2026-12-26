@@ -112,6 +112,35 @@ export function greatHelm(){
  return mesh('GreatHelm')
 }
 
+// A flat board for the instructor, with a rawhide edge, painted pale
+// and iron nails. All the front details stay within 2 mm of the face.
+export function heater(){
+ const {strip,mesh}=builder()
+ const width=y=>.337*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,-y/.425),1.6)))
+ const surface=(v,a,r=1)=>{
+  const y=.409*v
+  return [r*width(y)*Math.sign(sin(a))*Math.abs(sin(a))**.55,y]
+ }
+ strip(48,3,0x563725,2,(a,v)=>[...surface(cos(a),a),.041+v*.041])
+ for(const [z,dye] of [[.041,0x63452d],[.082,0x8c3022]])
+  strip(48,16,dye,2,(a,v)=>{
+   const [x,y]=surface(cos(a),a)
+   return [x*v,y*v,z,.86+.09*sin(60*x*v)]
+  })
+ strip(48,1,0xd6b36d,2,(a,v)=>{
+  const [x,y]=surface(cos(a),a),k=.94+.061*v
+  return [k*x,k*y,.083]
+ })
+ strip(12,1,0xe2cc94,1,(a,v)=>[.049*sin(a),.768*v-.384,.0827+.0006*cos(a)])
+ for(const sign of [-1,1])strip(12,1,0xe2cc94,1,(a,v)=>[sign*(.246*v),.132-.163*v+.033*sin(a),.083+.0006*cos(a)])
+ for(let i=0;i<24;i++){
+  const a=tau*i/24,[x,y]=surface(cos(a),a)
+  strip(7,3,0x625c4a,6,(b,v)=>[x*.967+.006*sin(b)*sin(Math.PI*v),y*.967+.006*cos(b)*sin(Math.PI*v),.082+.002*cos(Math.PI*v)])
+ }
+ strip(14,12,0x422f24,2,(a,v)=>[.016*sin(a),.211*v-.105,.016*cos(a)+.048*(2*v-1)**4])
+ return mesh('Heater')
+}
+
 export function kneeCop(){
  const {strip,mesh}=builder()
  for(const y of [-.042,.034])strip(24,1,0x472d1c,2,(a,v)=>[
