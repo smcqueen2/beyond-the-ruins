@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
+import {panelMotion} from './panels.js'
 import {partner} from './partner.js'
 import {practice} from './drill.js'
 import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,buckler,heater} from './equipment.js'
@@ -118,6 +119,7 @@ function fitGuard(root,route){
  const sleeve=joint('ForearmL'),grip=joint('ForearmR')
  const legs=['L','R'].map(s=>['Thigh','Calf','Boot','Arm'].map(k=>joint(k+s)))
  const fist=joint('HandR'),training=route===practice||route===partner
+ const clothPose=training?panelMotion(body,route.id):null
  const shield=route===partner?heater():training?buckler():null
  const faceOut=new T.Vector3(0,0,1)
  const armour=training?[kneeCop(),kneeCop()]:null
@@ -168,6 +170,7 @@ function fitGuard(root,route){
  return {
   drape(t,path){cloth=drape(t,path,route===sentry?.54:1)},
   body(lift,lean,turn,dip,seat,t,twist,nod,carry,sway,tilt,raise,roll=0,bank=0,yawHip=0){
+   clothPose?.(t)
    const keys=body.morphTargetDictionary
    body.morphTargetInfluences[keys.LeftFold]=cloth.left
    body.morphTargetInfluences[keys.RightFold]=cloth.right
@@ -176,7 +179,7 @@ function fitGuard(root,route){
    belt.rotation.set(0,yawHip*.6,bank*.56)
    belt.position.set(.99*Math.sin(bank*.56)+sway,lift,0)
    hem.position.x=sway*.5+cloth.drag
-   hem.rotation.y=-.5*twist+(training?-.72:.44)*cloth.hang
+   hem.rotation.y=-.5*twist+(training?-.26:.44)*cloth.hang
    // The two folds release separately after the knees pass. Centre
    // the small lift at the hip so it never displaces the waistband.
    if(training){
@@ -269,13 +272,15 @@ function dress(mesh){
  m.roughness=.94
  m.metalness=0
  if(!mesh.geometry.hasAttribute('_surface'))return
- m.customProgramCacheKey=()=>'household-cloth-5'
+ const dynamic=mesh.geometry.hasAttribute('cutPattern')
+ m.customProgramCacheKey=()=>dynamic?'practice-panels':'household-cloth-5'
  m.onBeforeCompile=shader=>{
   shader.uniforms.insignia={value:mesh.userData.arms?1:0}
   shader.uniforms.woolDye={value:mesh.userData.dye||new T.Vector3(1,1,1)}
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
    .replace('#include <begin_vertex>',`#include <begin_vertex>
-    tailoring=vec4(position,_surface);`)
+    tailoring=vec4(${dynamic?'cutPattern':'position'},_surface);`)
+  if(dynamic)shader.vertexShader='attribute vec3 cutPattern;\n'+shader.vertexShader
   shader.fragmentShader=`
    uniform vec3 woolDye;
    uniform float insignia;

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {buildSync} from 'esbuild'
+import {createRequire} from 'node:module'
 import {expression} from '../src/expression.mjs'
 
 // Inspect the geometry via the same attribute mapping used in the viewer.
@@ -59,6 +61,31 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
  if(actor==='watchman'){
   const rig=scene.getObjectByName('Watchman')
   for(const name of ['ArmR','ArmL','ForearmL','ForearmR','HandR'])assert.ok(rig.skeleton.getBoneByName(name))
+  globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
+  const source=buildSync({entryPoints:['src/panels.js'],platform:'node',bundle:true,packages:'external',write:false})
+  const mod={}
+  new Function('module','require',source.outputFiles[0].text)(mod,createRequire(import.meta.url))
+  for(const name of ['drill','partner']){
+   const copy={geometry:rig.geometry,morphTargetDictionary:rig.morphTargetDictionary}
+   const run=mod.exports.panelMotion(copy,name)
+   const {position,normal,cutPattern}=copy.geometry.attributes
+   run(0)
+   const initial=position.array.slice()
+   let max=0
+   for(let j=1;j<510;j+=5){
+    run(j/60)
+    for(let i=0;i<position.count;i++){
+     const d=Math.hypot(position.getX(i)-cutPattern.getX(i),position.getY(i)-cutPattern.getY(i),position.getZ(i)-cutPattern.getZ(i))
+     if(cutPattern.getY(i)>1.01||cutPattern.getY(i)<.49)assert.equal(d,0)
+     max=Math.max(max,d)
+    }
+    assert.ok(normal.array.every(Number.isFinite))
+   }
+   run(8.5)
+   assert.deepEqual(position.array,initial)
+   assert.ok(max>.02&&max<.108)
+   console.log(name,'panel excursion in metres',max)
+  }
   assert.deepEqual(Object.keys(rig.morphTargetDictionary),['LeftStep','RightStep','LeftFold','RightFold'])
  }
  if(actor==='carrier'){

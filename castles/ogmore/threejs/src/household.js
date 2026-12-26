@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {exercise,practice,practicePath} from './drill.js'
 import {partner,receive} from './partner.js'
+import {hinge} from './joints.js'
 import {glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
@@ -17,16 +18,6 @@ function sample(track,u){
  const index=T.MathUtils.clamp(u,0,1)*(track.length-1)
  const i=Math.min(Math.floor(index),track.length-2)
  return T.MathUtils.lerp(track[i],track[i+1],index-i)*.001
-}
-
-// Intersect the two spheres of possible joint positions. Project the bend
-// direction onto that circle to keep the elbow or knee on the intended side.
-function hinge(start,end,a,b,pole){
- const axis=end.clone().sub(start),d=axis.length()
- axis.divideScalar(d)
- const along=(d*d+a*a-b*b)/(2*d)
- pole.addScaledVector(axis,-pole.dot(axis)).setLength(Math.sqrt(Math.max(0,a*a-along*along)))
- return pole.addScaledVector(axis,along).add(start)
 }
 
 // Each shape uses a single instanced draw for the entire household. The

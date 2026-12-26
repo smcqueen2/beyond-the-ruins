@@ -1,0 +1,146 @@
+import * as T from 'three'
+import {cycle,exercise} from './drill.js'
+import {receive} from './partner.js'
+import {hinge} from './joints.js'
+
+// The two performers follow a repeatable score. Solve it once when a
+// close model loads. Every camera, shadow and replay uses the same folds.
+const fps=60,frames=cycle*fps,columns=13,count=2*columns
+const cache={}
+const {sin,cos,PI}=Math
+const V=(...p)=>new T.Vector3(...p)
+const up=V(0,1,0)
+function build(){
+ const root=new T.Object3D()
+ const paths={drill:[],partner:[]}
+ function record(id,pose){
+  const {lift,sides}=pose
+  const legs=sides.map(({hip,knee})=>{
+   const f=T.MathUtils.clamp((hip.y-lift-.55)/(hip.y-knee.y),0,1)
+   return hip.clone().lerp(knee,f)
+  })
+  paths[id].push({yaw:root.rotation.y,x:root.position.x,z:root.position.z,legs})
+ }
+ for(let i=0;i<frames;i++){
+  const t=i/fps,pupil=exercise(t,root,hinge)
+  record('drill',pupil)
+  const tip=pupil.sides[1].tip.clone().applyMatrix4(root.matrix)
+  const target=pupil.sides[0].boss.clone().applyMatrix4(root.matrix)
+  record('partner',receive(t,root,hinge,tip,target))
+ }
+ for(const [name,path] of Object.entries(paths))cache[name]=solve(path)
+}
+
+function solve(path){
+ // Two independent open chains. Each point has a tether to its rest
+ // position and springs to its neighbours, never across a slit.
+ const rest=Array.from({length:count},(_,i)=>{
+  const a=.18+(PI-.36)*(i%columns)/(columns-1)
+  return V((i<columns?-1:1)*.29*sin(a),0,.24*cos(a))
+ })
+ const points=rest.map(v=>v.clone()),velocity=rest.map(()=>V())
+ const pull=V(),next=V(),swing=V()
+ const data=new Float32Array(frames*count*3)
+ // Warm through one whole cycle, including the return step.
+ for(let frame=-frames;frame<frames;frame++){
+  const i=(frame+frames)%frames,a=path[(i+frames-3)%frames],b=path[i],c=path[(i+3)%frames]
+  const spin=(c.yaw-a.yaw)*10
+  const accel=(c.yaw+a.yaw-2*b.yaw)*400
+  swing.set(c.x+a.x-2*b.x,0,c.z+a.z-2*b.z).multiplyScalar(-400)
+  swing.clampLength(0,6).applyAxisAngle(up,-b.yaw)
+  for(let j=0;j<count;j++){
+   const p=points[j],v=velocity[j],k=j%columns
+   pull.subVectors(rest[j],p).multiplyScalar(108).addScaledVector(v,-9)
+   for(let h=-1;h<=1;h+=2){
+    if(k+h<0||k+h>=columns)continue
+    next.subVectors(points[j+h],p)
+    const len=next.length()
+    pull.addScaledVector(next,270*(len-rest[j].distanceTo(rest[j+h]))/Math.max(len,.001))
+   }
+   const turn=T.MathUtils.clamp(-.52*accel-2.5*spin,-24,24)
+   pull.x+=p.z*turn+.74*swing.x+p.x*spin*spin
+   pull.z+=-p.x*turn+.74*swing.z+p.z*spin*spin
+   v.addScaledVector(pull,1/fps)
+  }
+  for(let j=0;j<count;j++){
+   const p=points[j],v=velocity[j]
+   p.addScaledVector(v,1/fps)
+   // Keep the lower edge outside the thigh and the underlying mail.
+   const leg=b.legs[j<columns?0:1]
+   next.set(p.x-leg.x,0,p.z-leg.z)
+   if(next.lengthSq()<.128**2){
+    next.setLength(.128)
+    p.x=leg.x+next.x
+    p.z=leg.z+next.z
+   }
+   const envelope=Math.hypot(p.x/.274,p.z/.224)
+   if(envelope<1)p.divideScalar(envelope)
+   if(j<columns)p.x=Math.min(-.015,p.x)
+   else p.x=Math.max(.015,p.x)
+   if(frame>=0){
+    next.subVectors(p,rest[j]).clampLength(0,.104)
+    next.y=next.lengthSq()*1.7
+    next.toArray(data,3*(frame*count+j))
+   }
+  }
+ }
+ return data
+}
+
+export function panelMotion(mesh,id){
+ if(!cache[id])build()
+ const data=cache[id],g=mesh.geometry=mesh.geometry.clone()
+ const bind=g.attributes.position
+ g.setAttribute('cutPattern',bind)
+ const position=new T.BufferAttribute(new Float32Array(bind.count*3),3)
+ for(let i=0;i<bind.count;i++)position.copyAt(i,bind,i)
+ g.setAttribute('position',position)
+ const rest=position.array.slice()
+ const [left,right]=['LeftStep','RightStep'].map(k=>g.morphAttributes.position[mesh.morphTargetDictionary[k]])
+ const map=[]
+ for(let i=0;i<position.count;i++){
+  if(!left.getY(i)&&!right.getY(i)&&!left.getZ(i)&&!right.getZ(i))continue
+  const x=position.getX(i),z=position.getZ(i)
+  const a=Math.atan2(Math.abs(x)/.29,z/.24)
+  const u=T.MathUtils.clamp((a-.18)/(PI-.36),0,1)*(columns-1)
+  const j=Math.min(columns-2,Math.floor(u))
+  const fall=T.MathUtils.clamp((1.01-position.getY(i))/.47,0,1)**1.65
+  map.push([3*i,3*(j+(x>0?columns:0)),u-j,fall])
+ }
+ if(!map.length)throw Error('Missing surcoat panels')
+ position.setUsage(T.DynamicDrawUsage)
+ const normal=new T.BufferAttribute(new Float32Array(position.count*3),3)
+ for(let i=0;i<position.count;i++)normal.copyAt(i,g.attributes.normal,i)
+ g.setAttribute('normal',normal.setUsage(T.DynamicDrawUsage))
+ const moving=new Set(map.map(([n])=>n/3)),triangles=[]
+ const index=g.index.array
+ for(let i=0;i<index.length;i+=3)
+  if(moving.has(index[i])||moving.has(index[i+1])||moving.has(index[i+2]))
+   triangles.push(index[i],index[i+1],index[i+2])
+ const a=V(),b=V(),c=V()
+ const offsets=new Float32Array(count*3)
+ const mix=T.MathUtils.lerp
+ let last
+ return time=>{
+  if(last===time)return
+  last=time
+  const frame=time%cycle*fps,i=Math.floor(frame)%frames,j=(i+1)%frames
+  for(let k=0;k<offsets.length;k++)
+   offsets[k]=mix(data[i*offsets.length+k],data[j*offsets.length+k],frame-Math.floor(frame))
+  for(const [n,a,w,f] of map)for(let k=0;k<3;k++)
+   position.array[n+k]=rest[n+k]+f*mix(offsets[a+k],offsets[a+3+k],w)
+  for(const v of moving)normal.setXYZ(v,0,0,0)
+  for(let n=0;n<triangles.length;n+=3){
+   a.fromBufferAttribute(position,triangles[n])
+   b.fromBufferAttribute(position,triangles[n+1]).sub(a)
+   c.fromBufferAttribute(position,triangles[n+2]).sub(a)
+   b.cross(c)
+   for(let k=n;k<n+3;k++){
+    const v=triangles[k]
+    if(moving.has(v))normal.setXYZ(v,normal.getX(v)+b.x,normal.getY(v)+b.y,normal.getZ(v)+b.z)
+   }
+  }
+  for(const v of moving)a.fromBufferAttribute(normal,v).normalize().toArray(normal.array,v*3)
+  position.needsUpdate=normal.needsUpdate=true
+ }
+}
