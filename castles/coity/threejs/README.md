@@ -17,6 +17,10 @@ Open `Coity.html` directly from a local copy of the repository in a WebGL 2 brow
 
 ## What carries over from Ogmore
 
+Coity now uses Ogmore’s depth-based contact shading to ground the wall feet, ribs and passage stones. The finish varies across the sandstone, with quieter grain on the dressings. The gate rubble tapers under the corner stones. Compare [the inner arch](Coity.html#gate-reverse) with [the previous finish](Coity.html?finish=plain#gate-reverse), or compare [the outer arch](Coity.html#portal) with [the same view before treatment](Coity.html?finish=plain#portal). Both use the same camera and daylight atlas. The tone and amount of weathering are illustrative.
+
+The corner adjustment affects the outer few centimetres of rubble only. The original wall remains the indirect-light proxy. It leaves the surveyed passage, threshold, gate charts and terrain unchanged. Devices without floating-point colour attachments use direct rendering with the stone treatment. The previous finish is available on all devices with `?finish=plain`.
+
 The scene follows Ogmore’s metric local grid, sampled LiDAR terrain, procedural masonry and roofs, reusable surface maps, fixed review cameras and standalone Three.js build. Coity’s geometry is new. Local coordinates use British National Grid metres east and north from **E 292300, N 181500**. Scene heights are relative to **65 m** in the source DTM. A 1 m mesh covers the castle and immediate approaches, with coarser spacing towards the horizon. The terrain represents the current site.
 
 | Source | What to edit |
@@ -26,6 +30,7 @@ The scene follows Ogmore’s metric local grid, sampled LiDAR terrain, procedura
 | [surveyed-buildings.js](src/surveyed-buildings.js) | Keep and vaults, gate façades and passages, chapel east end |
 | [north-east-gate.js](src/north-east-gate.js) | Portal profiles, passage, sill and timber crossing |
 | [gate-light.js](src/gate-light.js) | Local gate charts, contiguous ground chart and exterior light probes |
+| [finish.js](src/finish.js) | Contact shadows, gate corners and sandstone variation |
 | [facing.js](src/facing.js) and [slate.js](src/slate.js) | Opening-aware facing courses and overlapping roof slates |
 | [ground.js](src/ground.js) and [landscape-detail.js](src/landscape-detail.js) | Modern terrain, illustrative wear and paving, rooted vegetation |
 | [app.js](src/app.js) and [sky.js](src/sky.js) | Views, route playback, lighting and matching sky |

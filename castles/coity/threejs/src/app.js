@@ -7,6 +7,7 @@ import { groundHeight, surfaceHeight, landscape } from "./ground.js";
 import { landscapeDetail, workingMaterials } from "./landscape-detail.js";
 import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
+import { contactPass, sandstone, settleCorners } from "./finish.js";
 import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
 const views = {
@@ -49,7 +50,7 @@ function vector([e,n,h]) {
 }
 
 async function start() {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const stillRatio = Math.min(devicePixelRatio, 1.65);
   renderer.setPixelRatio(stillRatio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -124,7 +125,17 @@ async function start() {
       iron: material(0x524d46, { metalness: .48, roughness: .69 }),
     },
   };
+  const finish = new URLSearchParams(location.search).get("finish") !== "plain";
+  if (finish) {
+    for (const m of [facing, palette.gate.rubble]) sandstone(m, maps.grain, 1);
+    for (const m of [vault, palette.dressed, ...palette.ribs, ...palette.gate.lining, ...palette.gate.ashlar]) {
+      sandstone(m, maps.grain, .71);
+    }
+    sandstone(palette.gate.mortar, maps.grain, .48);
+    palette.gate.mortar.color.multiplyScalar(.73);
+  }
   const layers = castle(palette, gateCoordinates.attach);
+  if (finish) settleCorners(layers, palette.gate.rubble);
   const store = new THREE.Group();
   store.name = "C12 · Interpreted supplies beside the barn";
   store.userData = { inferred: true, activity: true };
@@ -168,9 +179,12 @@ async function start() {
   controls.maxDistance = 190;
   controls.maxPolarAngle = Math.PI * .49;
 
+  const draw = contactPass(renderer, scene, camera);
+  let ready = false;
   function render() {
+    if (!ready) return;
     skyDome.dome.position.copy(camera.position);
-    renderer.render(scene, camera);
+    draw();
   }
 
   function resize() {
@@ -402,6 +416,8 @@ async function start() {
   updateLighting();
   updateEvidence();
   select(viewFromHash(), false);
+  ready = true;
+  render();
   document.querySelector("fieldset").disabled = false;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     wind.checked = true;
