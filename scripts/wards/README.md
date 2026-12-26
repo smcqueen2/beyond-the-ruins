@@ -52,6 +52,7 @@ Serve the root over HTTP as described in the [main guide](../../README.md). The 
 ```sh
 node scripts/wards/relief-test.mjs
 node scripts/wards/tower-test.mjs
+node scripts/wards/coursing-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs
@@ -74,6 +75,8 @@ For every historical stop, add a row in the castle’s evidence README under **E
 Each scene records the eye, target, title and caption for every historical view. The baseline lens is 48° vertical before portrait adjustments. Aerial pins follow the projected targets. **All stops** opens a plan derived from the same geometry, together with the full transcript and a link to the cited confidence notes. The viewer adds household scenes only where there is room. Compare stills using the same stop, viewport, light and motion state. Inspect passages in both directions, contact with the land, room openings, sentries against parapets and moving spans in both positions. A non-blank image alone cannot demonstrate that the camera is clear.
 
 The tower test casts rays through the individual wall facets and checks masonry above, below and on both sides of every opening. It excludes independent custom solids, shutters and neighbouring structures. The light test checks open sky against enclosed space. The viewer keeps a geometric sky visibility estimate for missing or unsupported lighting files. Open Settings to check the current mode.
+
+The coursing test checks that the stone texture wraps around the inner and outer shells, including the closing joint. Each ring uses a whole number of scans at close to the original scale. Only display UVs change. Glass, stone splays, gate openings and the lightmap coordinates retain their own geometry. Inspect the curving towers at Chepstow, the storeys of the gate at Raglan and the threshold at Tenby in both eras after changing these materials.
 
 ## Bake each castle
 

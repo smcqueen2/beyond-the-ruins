@@ -1,5 +1,6 @@
 import {ground} from './ground.js'
 import {water} from './water.js'
+import {stonework} from './stone.js'
 import {passage} from './passage.mjs'
 import {doors} from './threshold.js'
 import {daylight as atmosphere} from '@og/daylight.js'
@@ -104,6 +105,7 @@ async function main(){
   function requestSection(){queueMicrotask(request)}
   const model=scene.children.filter(m=>m.isMesh)
   const fixed=model.filter(m=>!m.userData.option)
+  stonework(site,model,tex)
   // The sky dome belongs outside the static lightmap receiver list.
   const alignSky=atmosphere(scene,sky)
   const skyAccess=lightField(fixed,modest)

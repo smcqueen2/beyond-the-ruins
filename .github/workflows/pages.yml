@@ -30,6 +30,7 @@ jobs:
         run: |
           node scripts/wards/relief-test.mjs
           node scripts/wards/tower-test.mjs
+          node scripts/wards/coursing-test.mjs
           node scripts/wards/daylight-test.mjs
           node scripts/wards/bake-test.mjs
           node scripts/wards/lighting-report.mjs --check
