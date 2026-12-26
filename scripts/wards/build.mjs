@@ -51,7 +51,7 @@ const script='ward-'+createHash('sha256').update(code).digest('hex').slice(0,16)
 await writeFile(join(runtime,script),code)
 for(const file of ['WATCHMAN-LICENSE.txt','assets/credits.json'])await copyFile(join(og,file),join(runtime,file.split('/').pop()))
 let count=0
-for(const {id,name,preview} of ruins){
+for(const {id,name,preview,summary,image,confidence} of ruins){
   const file=join(root,'castles',id,'scene.mjs')
   if(!preview?.endsWith('/Explore.html'))continue
   const site=(await import(pathToFileURL(file))).default
@@ -63,7 +63,7 @@ for(const {id,name,preview} of ruins){
     await copyFile(join(og,'THREE-LICENSE.txt'),join(dir,'THREE-LICENSE.txt'))
     await writeFile(join(dir,'Explore.html'),template.replace('ward-runtime/launch.js','ward-runtime/'+script))
   }
-  await writeFile(join(runtime,id+'.json'),JSON.stringify({id,name,...site}))
+  await writeFile(join(runtime,id+'.json'),JSON.stringify({id,name,summary,image,confidence,landmarks:site.views.length,...site}))
   count++
 }
 if(local)await writeFile(join(runtime,'launch.js'),code)

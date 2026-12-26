@@ -52,8 +52,27 @@ footer .step{min-width:40px}
 @media(max-width:400px){header button,header summary,.back{padding:0 9px}#pad{gap:3px}#pad button{padding:0 6px;min-width:37px;font-size:12px}}
 @media(max-height:530px){header{top:9px}footer{bottom:9px}#caption{bottom:62px;max-width:415px}#caption p{font-size:12px}h1{font-size:22px;margin:2px 0}#caption small{font-size:10px}}
 @media(max-width:349px){header button,header summary,.back{padding:0 7px;font-size:12px}}
+
+#points{position:fixed;inset:0;pointer-events:none;z-index:1}
+#points button{position:absolute;pointer-events:auto;border:1px solid var(--gold);background:#14221fc9;left:0;top:0;width:34px;min-height:34px;padding:0;box-shadow:0 2px 8px #0005}
+#points button:hover,#points button:focus-visible{background:var(--gold);color:var(--ink)}
+.clean #points,body:has(details[open]) #points{display:none}
+dialog.feature{border:1px solid var(--rule);border-radius:15px;padding:0;background:#152924;color:inherit;width:min(600px,92vw);max-height:91dvh}
+dialog.feature::backdrop{background:#06100ed4}
+.feature>img{display:block;width:100%;height:min(36dvh,320px);object-fit:cover}
+.feature>div{padding:clamp(16px,3vw,29px)}
+.feature small{color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
+.feature h2{font:normal clamp(24px,4vw,36px)/1.16 Georgia,serif;margin:6px 0}
+.feature h3{font-size:16px;margin-bottom:5px;color:var(--gold)}
+.feature p{margin:8px 0 15px}
+.feature a{color:var(--gold)}
+.feature button:first-of-type{background:var(--gold);color:var(--ink)}
+.feature .attribution{font-size:12px}
+.feature button{margin:3px 3px 3px 0}
+@media(max-height:540px){dialog#photo[open]{display:grid;grid-template-columns:35% 1fr;width:94vw}#photo>img{height:100%;min-height:220px}#photo>div{padding:12px}}
 </style>
 <canvas aria-label="Interactive castle reconstruction"></canvas>
+<div id="points" hidden></div>
 <header>
 <a class="back"><svg viewBox="0 0 24 24"><path d="M20 12H4m6-7-7 7 7 7"/></svg><span>Castle guide</span></a>
 <button id="motion" aria-label="Play scene motion" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3l14 9L6 21z"/></svg><span>Play scene</span></button>
@@ -66,13 +85,15 @@ footer .step{min-width:40px}
 <p>This cut shows the proposed buildings at different heights. The surviving masonry may differ.</p>
 <label>Daylight <select id="light" aria-label="Daylight"></select></label>
 <label><input id="voices" type="checkbox">Read captions aloud</label>
+<label><input id="pins" type="checkbox" checked>Numbered viewpoints</label>
 <label><input id="people" type="checkbox" checked>Household</label>
 <label><input id="notes" type="checkbox" checked>View captions</label>
 <label><input id="wash" type="checkbox" checked>Patchy limewash</label>
 <button id="gate">Lower grilles</button> <button id="compare">Show site photo</button>
+<button id="confidence">What survives?</button>
 <button id="hide">Hide controls</button> <button id="fullscreen">Full screen</button>
 <p>Drag to orbit, scroll or pinch to move closer. In flight, drag to look and use W A S D, Q and E or the touch controls. Press Esc to return.</p>
-<p>Interpretive reconstruction. Heights, landscape, finishes, mechanisms and daily life include artistic choices. The photograph shows the surviving site from a different viewpoint.</p>
+<p>Interpretive reconstruction. Heights, landscape, finishes, mechanisms and daily life include artistic choices. Figures in Ogmore clothing illustrate scale across periods. The photograph shows the surviving site from a different viewpoint.</p>
 <a class="evidence">Historical evidence</a> · <a href="../../../assets/ward-runtime/WATCHMAN-LICENSE.txt">Figures</a> · <a href="../../../assets/ward-runtime/credits.json">Materials</a> · <a href="THREE-LICENSE.txt">Three.js</a>
 </div></details>
 </header>

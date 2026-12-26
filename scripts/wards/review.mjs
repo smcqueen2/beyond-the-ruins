@@ -34,9 +34,27 @@ try{
   p.on('requestfailed',r=>console.warn('Request failed',r.url().slice(-65)))
   p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('gate.png'))failures.push([r.status(),r.url()])})
   for(const id of process.argv.slice(2).filter(s=>!s.startsWith('--'))){
-    await p.goto(base+'castles/'+id+'/threejs/Explore.html',{waitUntil:'domcontentloaded'})
+    const guided=process.argv.includes('--guided')
+    await p.goto(base+'castles/'+id+'/threejs/Explore.html'+(guided?'?tour=1':''),{waitUntil:'domcontentloaded'})
     await p.waitForFunction(()=>document.body.dataset.ready||document.querySelector('#loading p')?.textContent.includes('could not'),null,{timeout:75000})
     assert.equal(await p.getAttribute('body','data-ready'),'yes',id)
+    if(guided){
+      await p.waitForSelector('#photo[open]')
+      await p.waitForFunction(()=>document.querySelector('#photo img')?.naturalWidth>0)
+      await p.screenshot({path:join(out,id+'-start.jpg')})
+      await p.locator('#photo button').first().click()
+      assert.equal(await p.getAttribute('#tour','aria-pressed'),'true')
+      await p.click('#tour')
+      await p.click('summary')
+      await p.click('#confidence')
+      assert.ok(await p.locator('dialog section').count()>=1)
+      await p.click('dialog button')
+      if(await p.locator('#points button:visible').count()){
+        await p.locator('#points button:visible').first().click()
+        assert.notEqual(await p.locator('#stops').evaluate(e=>e.selectedIndex),0)
+        await p.selectOption('#stops',{index:0})
+      }
+    }
     const stops=await p.locator('#stops option').evaluateAll(items=>items.map(o=>o.value))
     const shots=[]
     for(const [i,key] of stops.entries()){

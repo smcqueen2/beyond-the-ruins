@@ -1,6 +1,6 @@
-# White Castle · modelling brief
+# White Castle · late 13th century
 
-Monmouthshire · **Researching** · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
+Monmouthshire · [Scene definition](scene.mjs) · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![The rounded stone gate towers of White Castle seen across the grassy outer ward](../../assets/photos/white-castle.webp)
 
@@ -8,14 +8,16 @@ Monmouthshire · **Researching** · [Evidence and sources](evidence/README.md) �
 
 ## The castle that changed its entrance
 
-Approach across the dry ditch and cross the broad outer ward. Only then does the deep water-filled moat separate you from the inner gate. From inside, look towards the far end of the enclosure. The earlier entrance lay over there, beside a keep that had disappeared by the period of this study.
+Cross the dry ditch on the east side of the outer ward. The track turns across an open space large enough to assemble a garrison. Only at the far edge can you see how deep the water crossing is. Two great drums guard the other end of the bridge.
 
-**Proposed scene · Late 13th century.** This is a working interpretation. The [feature register](evidence/README.md#feature-register) separates the surviving evidence from proposed additions.
+In the plan view, start again at the crescent of earth below the castle. The early approach came this way, beside a small keep. In this later scene a narrow postern occupies that end of the court. A few courses of masonry mark where the keep stood.
 
-## First modelling pass
+## How to read the reconstruction
 
-1. Give the outer ditch and inner moat independent sections. Trace the pear-shaped inner enclosure and preserve its straight masonry facets.
-2. Compare two plans from the same viewpoint. Show the earlier southern approach beside the keep, then the northern gate with its flanking towers and the old keep removed.
-3. At eye level, follow the route past the portcullis slots into the inner ward. Test a small patch of pale finish on one wall and keep the rest of the material study reversible.
+**Plan and scale.** The [labelled site plan](https://commons.wikimedia.org/wiki/File:White_Castle_plan_labelled.png) informed the bends of the curtains, the offset gatehouses and the position of the hornwork. The scene uses the inner gate as its origin and the bridge as its local north axis. The approximate sizes of 46 by 34 metres for the inner ward and 98 by 52 for the outer ward come from the [architectural summary and references to Knight and Radford](https://en.wikipedia.org/wiki/White_Castle,_Monmouthshire#Architecture). The separate wall runs, ditch profiles and building footprints are estimates from these relationships. The coordinates are local to this model and have no survey control.
 
-This folder holds research only. There is no scene to build yet. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+**Surviving evidence.** [Cadw’s listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2079&lang=en) describes the two gate passages, the four mural towers of each enclosure and the fireplace in the rectangular outer tower. [The monument schedule](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2957&lang=en) locates the kitchen and round oven opposite the hall and stores. The chapel nave projects from the south-east tower. The records disagree on the level of the chancel, so the scene shows their external junction and leaves the tower interior unresolved. The date of the keep’s removal and the patron of the remodelling are also open questions.
+
+**Interpretation.** The two main crossings follow [Cadw’s description](https://cadw.gov.wales/visit/places-to-visit/white-castle). The timber decks, bridge supports, revetment, cross dams and water level 3.7 metres below the courtyard are illustrative. A third, narrow bridge suggests how the southern postern could have served the hornwork. Its use during this phase is uncertain.
+
+**Further limits.** Timber lodgings, tents, the oven dome, masonry heights and roofs are proposals. The shared tower openings simplify the distinctive arrow loops and blind storeys. A small patch of pale finish on the outside of the east curtain tests one possible origin of the castle’s name. The extent of any medieval coating is unknown. AI assisted the plan comparison, modelling and text. See the [feature register](evidence/README.md#feature-register) for the evidence behind these choices.

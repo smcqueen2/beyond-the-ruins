@@ -720,8 +720,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Chepstow_Castle_early_morning.jpg",
         license: { label: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=chepstow",
+      preview: "castles/chepstow/threejs/Explore.html",
       summary: "Chepstow Castle stretches along a limestone cliff over the Wye. Work began in 1067, and later owners extended its defences and domestic buildings.",
       visit: chepstowCadw.url,
       confidence: [
@@ -751,8 +752,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:White_Castle,_Monmouthshire_-_geograph.org.uk_-_6006146.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=white-castle",
+      preview: "castles/white-castle/threejs/Explore.html",
       summary: "A water-filled moat surrounds White Castle’s inner ward. The fortress is one of Monmouthshire’s Three Castles, along with Grosmont and Skenfrith.",
       visit: whiteCastleCadw.url,
       confidence: [
@@ -782,8 +784,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Grosmont_Castle_from_the_east%2C_2011.jpg",
         license: { label: "CC BY 2.0", url: "https://creativecommons.org/licenses/by/2.0/" },
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=grosmont",
+      preview: "castles/grosmont/threejs/Explore.html",
       summary: "Grosmont was one of the Three Castles of Gwent with Skenfrith and White Castle. Inside the defences, generations of builders made room for a noble household.",
       visit: grosmontCadw.url,
       confidence: [

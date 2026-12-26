@@ -53,5 +53,5 @@ export function section(scene,renderer,redraw,reduced){
   }
   range.oninput=()=>{stop();paint(+range.value/100)}
   paint(1)
-  return {get whole(){return portion===1},reset(){stop();paint(1)}}
+  return {rebuild(){stop();paint(0);run(0,1)},get whole(){return portion===1},reset(){stop();paint(1)}}
 }

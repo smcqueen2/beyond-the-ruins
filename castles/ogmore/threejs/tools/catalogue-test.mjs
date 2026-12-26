@@ -30,13 +30,23 @@ try{
  assert.equal(links[0],'ruin.html?castle=ogmore')
  assert.equal(links.length,28)
  assert.equal(new Set(links).size,links.length)
- assert.equal(await p.locator('.ruin-card .status').nth(3).textContent(),'Researching')
+ const models=await p.evaluate(()=>catalogue.ruins.filter(r=>r.preview||r.status==='ready').map(r=>r.id))
+ assert.ok(models.length>=11)
+ assert.equal(await p.locator('.ruin-card .status').filter({hasText:'3D'}).count(),models.length)
  for(const href of links){
   assert.match(href,/^ruin\.html\?castle=[a-z-]+$/)
   await open(href)
   assert.ok(await p.locator('#historical-confidence').isVisible())
   assert.ok(await p.locator('#ruin-credit').isVisible())
-  assert.equal(await p.locator('#credits').isVisible(),/=(ogmore|coity|newcastle)$/.test(href))
+  const slug=href.split('=')[1]
+  assert.equal(await p.locator('#credits').isVisible(),models.includes(slug))
+  if(models.includes(slug)&&slug!=='ogmore'){
+   const preview=p.locator('#ruin-preview')
+   assert.ok(await preview.isVisible(),slug)
+   assert.ok(await p.locator('#guided-preview').isVisible(),slug)
+   assert.match(await p.locator('#guided-preview').getAttribute('href'),/\?tour=1$|#tour-(fabric|overview)$/)
+   assert.match(await preview.getAttribute('href'),new RegExp('^castles/'+slug+'/threejs/'))
+  }
   if(href.endsWith('=ogmore')){
    assert.equal(await p.locator('#crossing a').last().getAttribute('href'),'https://ogmore-stepping-stones.github.io/')
    await p.screenshot({path:'work/history.jpg'})
@@ -50,9 +60,15 @@ try{
   const coity=name==='Coity'
   await p.waitForSelector(coity?'#status':'#loading',{state:'hidden',timeout:60000})
   assert.ok(await p.locator(coity?'#gate-bounce':'#reflected-light').isChecked(),name+' bake')
+  if(coity){
+   assert.equal(await p.getAttribute('body','data-era'),'fabric')
+   await p.click('#later')
+   assert.equal(await p.getAttribute('#gate-light-state','data-mode'),'baked')
+   await p.click('#explore')
+  }
   if(!coity)assert.equal(await p.locator('.stage').getAttribute('data-gateway-light'),'baked')
   assert.ok(!await p.locator(coity?'#light':'#daylight').isVisible())
-  await p.getByText('Advanced settings').click()
+  await p.getByText(coity?'Settings':'Advanced settings',{exact:true}).click()
   assert.ok(await p.locator(coity?'#light':'#daylight').isVisible())
   assert.ok(await p.getByText('← All ruins').isVisible())
   await p.screenshot({path:'work/'+name+'.jpg'})

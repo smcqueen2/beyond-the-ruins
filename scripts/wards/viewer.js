@@ -5,6 +5,7 @@ import {washStrength} from '@og/surfaces.js'
 import {flight} from '@og/flight.js'
 import {finish} from '@og/finish.js'
 import rig from '@og/rig.json'
+import {guide} from './guide.js'
 import {section} from './section.js'
 import {construct} from './fabric.js'
 import {landscape} from './landscape.js'
@@ -63,6 +64,8 @@ async function main(){
   const offset=new T.Vector3()
   let track
   const flags=scene.children.filter(o=>o.userData.option==='streamer').map(o=>[o.geometry.attributes.position,o.geometry.attributes.position.array.slice()])
+  const story=guide(site,camera,manual,startTour,stop)
+  $('#pins').onchange=request
   const select=$('#stops'),look=$('#light')
   const {views}=site
   views.forEach(([key,label],i)=>select.add(new Option(String(i+1).padStart(2,'0')+'  ·  '+label,key)))
@@ -80,10 +83,21 @@ async function main(){
     const width=innerWidth,height=innerHeight
     const ratio=Math.min(devicePixelRatio,Math.sqrt((move?690000:modest?1150000:2350000)/(width*height)))
     renderer.setPixelRatio(ratio);renderer.setSize(width,height,false)
-    camera.aspect=width/height;camera.updateProjectionMatrix()
+    camera.aspect=width/height
+    lens()
+  }
+  // A phone has less horizontal room for both guards. Widen the lens
+  // without moving the camera backwards into the surrounding buildings.
+  function lens(){
+    const key=site.views[index][0],ratio=camera.aspect
+    const people=['practice-yard','household-walk','provisions','watch'].includes(key)
+    camera.zoom=fly?1:key==='practice-yard'?Math.min(1,ratio*.815):
+      people?Math.min(1,Math.max(.68,ratio*1.16)):Math.min(1,Math.max(.66,ratio*1.56))
+    if(!fly&&ratio<1)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*(people?.094:.06),innerWidth,innerHeight)
+    else camera.clearViewOffset()
   }
   const leave=flight({camera,canvas,control,height:land.height,floor:(site.water?.[3]??-100)+.3,
-    request,resize:size,busy:()=>false,mode:on=>{fly=on;track=null;stop();$('details').open=false;request()},resume:request})
+    request,resize:size,busy:()=>false,mode:on=>{fly=on;track=null;lens();stop();$('details').open=false;request()},resume:request})
   function request(){
     if(!frame&&!document.hidden)frame=requestAnimationFrame(draw)
   }
@@ -105,6 +119,7 @@ async function main(){
       control.target.sub(offset).add(next)
       offset.copy(next)
     }
+    story.project(!fly&&(index===0||views[index][0]==='plan'))
     animate(camera,time,build.whole&&$('#people').checked,open)
     const fast=!paused||moving||open!==desired
     if(post){
@@ -132,7 +147,7 @@ async function main(){
     if(!touring)return
     until=setTimeout(()=>{
       if(document.hidden||$('details').open||$('#photo')||window.speechSynthesis?.speaking){advance();return}
-      if(index===views.length-1)stop()
+      if(index===views.length-1)story.finish()
       else visit(index+1)
     },Math.max(8400,views[index][4].length*70))
   }
@@ -140,11 +155,12 @@ async function main(){
     leave()
     index=(n+views.length)%views.length
     const [key,name,eye,look,text]=views[index]
+    lens()
     track=tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     const dir=camera.position.clone().sub(control.target)
-    if(camera.aspect<1&&dir.length()>24)camera.position.copy(control.target).addScaledVector(dir,Math.min(2.18,1.16/camera.aspect))
+    if(camera.aspect<1&&dir.length()>24)camera.position.copy(control.target).addScaledVector(dir,Math.min(2.18,1.03*camera.zoom/camera.aspect))
     scene.fog.density=Math.min(.00136,.145/camera.position.distanceTo(control.target))
     control.update()
     select.value=key
@@ -170,12 +186,14 @@ async function main(){
   control.addEventListener('change',request)
   control.addEventListener('start',()=>{stop();track=null;moving=true;size(true)})
   control.addEventListener('end',()=>{moving=false;size(!paused);request()})
-  $('#tour').onclick=()=>{
+  $('#tour').onclick=()=>startTour(false)
+  function startTour(intro=false){
     if(touring){stop();return}
     build.reset()
     touring=true
     $('#tour').textContent='End tour';$('#tour').setAttribute('aria-pressed','true')
-    visit(index===views.length-1?0:index)
+    visit(intro||index===views.length-1?0:index)
+    if(intro)build.rebuild()
     if(!reduced)motion(true)
   }
   $('#prev').onclick=()=>manual(index-1)
@@ -201,17 +219,6 @@ async function main(){
   $('#return').onclick=()=>clean(false)
   $('#fullscreen').hidden=!document.fullscreenEnabled
   $('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-  $('#compare').onclick=()=>{
-    stop();$('details').open=false
-    const dialog=document.createElement('dialog')
-    dialog.id='photo'
-    dialog.innerHTML='<img alt="Present-day site" style="display:block;max-width:83vw;max-height:69dvh"><p>Present day · <a>Photo credit and sources</a></p><button>Back to reconstruction</button>'
-    dialog.querySelector('img').src='../../../assets/photos/'+id+'.webp'
-    dialog.querySelector('a').href=$('.back').href
-    dialog.querySelector('button').onclick=()=>dialog.close()
-    dialog.onclose=()=>dialog.remove()
-    document.body.append(dialog);dialog.showModal()
-  }
   canvas.addEventListener('pointerdown',()=>$('details').open=false)
   addEventListener('keydown',e=>{
     if(e.target.matches('select,input,button')||$('#photo'))return
@@ -226,7 +233,8 @@ async function main(){
   addEventListener('hashchange',hash)
   size();daylight();hash()
   if(params.get('section')==='1')$('#section').click()
-  if(params.get('fly')==='1')$('#tour').click()
+  if(params.get('tour')==='1'&&!location.hash.slice(1).startsWith('household'))story.picture(true)
+  else if(params.get('fly')==='1')$('#tour').click()
 }
 main().catch(error=>{
   console.error(error)

@@ -1,0 +1,91 @@
+import {V} from '@og/model.js'
+
+// One photograph and one confidence register per castle, shared with
+// the public history page. Browser speech remains opt-in.
+export function guide(site,camera,go,start,stop){
+  const $=s=>document.querySelector(s)
+  const history=$('.back').href
+  function dialog(){
+    stop()
+    $('details').open=false
+    const el=document.createElement('dialog')
+    el.className='feature'
+    el.onclose=()=>el.remove()
+    document.body.append(el)
+    return el
+  }
+  function picture(intro=false){
+    const el=dialog()
+    el.id='photo'
+    el.innerHTML='<img><div><small>Present day</small><h2></h2><p></p><p class="attribution"><a></a> · <a></a></p><button></button> <button id="back">Close</button></div>'
+    const image=el.querySelector('img')
+    image.alt=site.image.alt;image.src='../../../'+site.image.path
+    const [source,license]=el.querySelectorAll('a')
+    source.href=site.image.source;source.textContent=site.image.author
+    license.href=site.image.license.url;license.textContent=site.image.license.label
+    el.querySelector('h2').textContent=site.name
+    el.querySelector('p').textContent=site.summary
+    const action=el.querySelector('button')
+    action.textContent=intro?'Step beyond the ruins':'Return to the model'
+    action.onclick=()=>{el.close();if(intro)start(true)}
+    el.querySelector('#back').hidden=!intro
+    el.querySelector('#back').onclick=()=>el.close()
+    el.showModal()
+    action.focus({preventScroll:true})
+  }
+  function sources(){
+    const el=dialog()
+    const body=document.createElement('div')
+    body.innerHTML='<small>Historical confidence</small><h2></h2>'
+    body.querySelector('h2').textContent=site.name
+    for(const {level,feature,basis} of site.confidence){
+      const item=document.createElement('section')
+      item.innerHTML='<h3></h3><p></p>'
+      item.firstChild.textContent=feature+' · '+level
+      item.lastChild.textContent=basis
+      body.append(item)
+    }
+    body.insertAdjacentHTML('beforeend','<button>Close</button> <a>Full sources ↗</a>')
+    body.querySelector('button').onclick=()=>el.close()
+    body.querySelector('a').href=history+'#historical-confidence'
+    el.append(body);el.showModal()
+  }
+  function finish(){
+    const el=dialog()
+    el.innerHTML='<div><small>End of the tour</small><h2></h2><p>Explore on your own, or check which features survive and where the reconstruction fills a gap.</p><button>Replay</button> <button>Free flight</button> <button>Close</button><p><a>Read the evidence</a> · <a href="../../../index.html#explore">All ruins</a></p></div>'
+    el.querySelector('h2').textContent=site.name
+    el.querySelector('a').href=history+'#historical-confidence'
+    const [again,fly,back]=el.querySelectorAll('button')
+    again.onclick=()=>{el.close();picture(true)}
+    fly.onclick=()=>{el.close();$('#fly').click()}
+    back.onclick=()=>el.close()
+    el.showModal()
+  }
+  const markers=$('#points')
+  const focus=site.views.slice(1,site.landmarks).map(([key,title,,look],i)=>{
+    const b=document.createElement('button')
+    b.setAttribute('aria-label',title)
+    b.title=title;b.textContent=i+2
+    b.onclick=()=>go(i+1)
+    markers.append(b)
+    return [b,V(...look)]
+  })
+  const project=(show)=>{
+    markers.hidden=!show||!$('#pins').checked
+    if(markers.hidden)return
+    const used=[]
+    camera.updateMatrixWorld()
+    for(const [b,p] of focus){
+      const pos=p.clone().project(camera)
+      const x=(pos.x+1)*innerWidth*.5,y=(1-pos.y)*innerHeight*.5
+      b.hidden=pos.z>1||pos.z<0||x<24||x>innerWidth-24||y<92||y>innerHeight-93||
+        y>innerHeight-236&&x<Math.min(innerWidth-12,505)||used.some(([u,v])=>Math.hypot(x-u,y-v)<44)
+      if(b.hidden)continue
+      used.push([x,y])
+      b.style.transform='translate('+Math.round(x-17)+'px,'+Math.round(y-17)+'px)'
+    }
+  }
+  $('#compare').onclick=()=>picture(false)
+  $('#confidence').onclick=sources
+  return {picture,finish,project}
+}

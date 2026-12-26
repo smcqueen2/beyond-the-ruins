@@ -1,6 +1,6 @@
-# Grosmont Castle · modelling brief
+# Grosmont Castle · around 1350
 
-Monmouthshire · **Researching** · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575251) · [All research packs](../../README.md#reconstruction-research-packs)
+Monmouthshire · [Scene definition](scene.mjs) · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575251) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![The roofless walls and arched windows of Grosmont Castle above a grassy slope](../../assets/photos/grosmont.webp)
 
@@ -8,14 +8,16 @@ Monmouthshire · **Researching** · [Evidence and sources](evidence/README.md) �
 
 ## What changed when the castle became a residence?
 
-Find the slender chimney beyond the northern wall. Then look across the courtyard at the older hall block. The distance between them shows how a household spread beyond the first stone enclosure.
+Look up at the eight-sided chimney on the north side of the courtyard. Its carved crown belonged to a new range of chambers that took the place of a defensive tower. The two western towers still commanded the ditch, but now the household could enjoy heated rooms in them. Across the court, the older hall kept its place on the straight side of the mound.
 
-**Proposed scene · Around 1350.** See the [feature register](evidence/README.md#feature-register) for the evidence and limits of this interpretation.
+The scene imagines Grosmont around 1350, after the Lancasters had begun to remodel the castle. Use the overhead view to trace the curtain, then compare the outer face of the hall with the courtyard entrance.
 
-## First modelling pass
+## Reading the evidence
 
-1. Place the rectangular hall against the straight side of the mound. Let the opposite wall follow the curve.
-2. Stack the narrow lower openings beneath the larger upper windows. Fit the stair at the south-east corner.
-3. Add the northern chambers and octagonal chimney as a separate phase. Check the silhouette from the drawbridge.
+**Plan and scale.** On the English sheet of [Cadw’s ground plan](https://www.peoplescollection.wales/items/575251), north is up and the 30 m scale spans about 319 pixels at 1676 × 953. The scene measures east and north from pixel (415, 520). The hall runs about 54° south of east. Its outer footprint measures roughly 29 × 13 m on this sheet. The [Medieval Heritage account](https://medievalheritage.eu/en/main-page/heritage/wales/grosmont-castle/) gives a narrower 9.8 m dimension. The model follows the plan outline and keeps the gate tight against the hall. A measured building survey could resolve that difference.
 
-This folder holds research only. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+**Surviving fabric.** [Cadw’s listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=1949&lang=en) describes eleven narrow lower openings, the buttressed rear of the south-west tower and the elaborate chimney. The scene represents the windows in relief and the pierced chimney crown with eight stepped points. The stepped stonework simplifies the carved trefoils. The listing and the [scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2343&lang=en) differ on when construction of the hall began. Both put it well before this scene.
+
+**Interpretation.** The model retains a curved base under the northern chambers where the plan marks older fabric. It follows the listing in removing the upper part of the third tower. The plan groups the Lancaster work within 1320–60. Its completion by 1350 is an assumption. The service building west of the gate may be later. The timber stair, roof profiles, tower heights, dry ditch section, bridge spans and warm sandstone tint are estimates. The bridge is shown down. The internal spiral stair, basement chambers, drawbridge mechanism, outer settlement and earlier timber circuit are outside the model.
+
+See the [feature register](evidence/README.md#feature-register) for the evidence behind the room functions. AI assisted with reading the plan, modelling and writing. No field measurements were taken. The source plan remains with its publisher.
