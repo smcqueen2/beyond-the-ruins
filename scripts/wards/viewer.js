@@ -1,4 +1,5 @@
 import {ground} from './ground.js'
+import {water} from './water.js'
 import {passage} from './passage.mjs'
 import {doors} from './threshold.js'
 import {daylight as atmosphere} from '@og/daylight.js'
@@ -161,6 +162,7 @@ async function main(){
   $('#lighting').textContent=cycles?'This castle has its own baked sky and reflected sunlight. Cutting away the walls switches off the bake.':'Using live daylight and estimated sky visibility.'
   const post=!lite&&renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
   if(post)post.mist.value=0
+  const tide=water(site,scene,land.land,tex,modest,post)
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const route=passage(site),shut=doors(route)
   const {tick:animate,tracks}=population(site,land,request,route)
@@ -268,6 +270,7 @@ async function main(){
     // Match the exposure latitude used in Ogmore's enclosed rooms.
     renderer.toneMappingExposure=1+(shade?shade*1.85*skyAccess.cover(camera.position):0)
     const fast=(walking&&!hold)||!paused||moving||open!==desired||document.body.dataset.era==='building'
+    tide(time,fast)
     if(post){
       post.focus.value=!fly&&['practice-yard','provisions','watch','household-walk'].includes(views[index][0])&&camera.position.distanceTo(control.target)<6?camera.position.distanceTo(control.target):0
       post(null,fast,{moving:fast})
