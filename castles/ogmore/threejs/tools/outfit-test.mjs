@@ -89,7 +89,7 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
    run(0)
    const initial=position.array.slice()
    let max=0,thigh=0
-   for(let j=1;j<690;j+=5){
+   for(let j=1;j<1860;j+=5){
     run(j/60)
     for(let i=0;i<position.count;i++){
      const d=Math.hypot(position.getX(i)-cutPattern.getX(i),position.getY(i)-cutPattern.getY(i),position.getZ(i)-cutPattern.getZ(i))
@@ -99,14 +99,16 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
     }
     assert.ok(normal.array.every(Number.isFinite))
    }
-   run(11.5)
+   run(31)
    assert.deepEqual(position.array,initial)
    assert.ok(max>.02&&max<.108)
    console.log(name,'panel excursion in metres',max,'thigh',thigh)
    assert.ok(thigh>.014&&thigh<.065)
   }
   const steps=mod.exports.footfalls
-  assert.equal(steps.length,12)
+  assert.equal(steps.filter(s=>s.t<11.5).length,12)
+  assert.equal(steps.filter(s=>s.t<23).length,24)
+  assert.equal(steps.length,41)
   assert.equal(steps.filter(s=>s.id==='partner'&&s.t<5.1).length,4)
   for(const step of steps)assert.ok(step.p.toArray().every(Number.isFinite))
   console.log('Shoe contacts',steps.map(s=>s.t))

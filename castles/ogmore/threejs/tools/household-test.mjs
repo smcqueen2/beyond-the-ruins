@@ -17,7 +17,7 @@ for(const [name,curve] of Object.entries(motion.gait)){
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
- export {nextContact,cuts,practicePath,practiceTime,cycle} from './src/drill.js'
+ export {nextContact,cuts,practicePath,practiceTime,practiceDuration,cycle} from './src/drill.js'
  export {contacts} from './src/contact.js'
  export {household} from './src/household.js'
  export {signal,armPose} from './src/gestures.js'
@@ -396,11 +396,11 @@ for(const make of [mod.exports.greatHelm,mod.exports.trainingSword,mod.exports.k
  for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite))
  assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
 }
-for(let i=0;i<mod.exports.cycle*60;i++){
- const {practicePath,cycle}=mod.exports
+for(let i=0;i<mod.exports.practiceDuration*60;i++){
+ const {practicePath,practiceDuration}=mod.exports
  const t=i/60
  const a=drape(t,d=>practicePath(t-d),0)
- const b=drape(t+cycle,d=>practicePath(t+cycle-d),0)
+ const b=drape(t+practiceDuration,d=>practicePath(t+practiceDuration-d),0)
  assert.ok(Math.abs(a.hang-b.hang)<1e-9)
  clothRange=Math.max(clothRange,Math.abs(a.hang))
 }
@@ -522,12 +522,12 @@ assert.ok(closest>=.051&&closest<.053)
 assert.equal(strikes,8)
 assert.ok(bindSamples>=50)
 let seek=0
-for(let i=0;i<33;i++){
+for(let i=0;i<42;i++){
  const t=mod.exports.nextContact(seek)
  assert.ok(t>seek)
- const beat=mod.exports.practiceTime(t)%(2*mod.exports.cycle)
- const expected=[1.54,3.59,5.78,6.35,7.51,13.04,15.09,17.28,17.85,19.01,21.48]
- assert.ok(Math.abs(beat-expected[i%11])<1e-6)
+ const beat=mod.exports.practiceTime(t)%mod.exports.practiceDuration
+ const expected=[1.54,3.59,5.78,6.35,7.51,13.04,15.09,17.28,17.85,19.01,21.48,24.74,26.3,28.24]
+ assert.ok(Math.abs(beat-expected[i%expected.length])<1e-6)
  seek=t
 }
 console.log('Crossed sword samples',bindSamples)

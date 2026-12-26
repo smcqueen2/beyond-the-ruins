@@ -50,7 +50,7 @@ for(const actor of [practice,partner,sentry,...ramparts]){
  let jump=0,layer=1
  const mailEdge=points.filter(i=>surface.getX(i)===5).map(i=>({i,point:new T.Vector3()}))
  let wool=1,min=1,max=0,worst
- const frames=actor.seconds?Math.ceil((actor.seconds+actor.rest)*120):1380
+ const frames=actor.seconds?Math.ceil((actor.seconds+actor.rest)*120):plates.length?1860:1380
  for(let frame=0;frame<frames;frame++){
   draw(frame/60)
   if(frame%30===0)for(const {i,point} of mailEdge)body.getVertexPosition(i,point)

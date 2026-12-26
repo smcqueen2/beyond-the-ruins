@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {cycle,exercise} from './drill.js'
+import {practiceDuration,exercise} from './drill.js'
 import {receive} from './partner.js'
 import {surfaceHeight} from './land.js'
 import {skirtContact} from './skirt-contact.js'
@@ -7,7 +7,7 @@ import {hinge} from './joints.js'
 
 // The two performers follow a repeatable score. Solve it once when a
 // close model loads. Every camera, shadow and replay uses the same folds.
-const fps=60,frames=cycle*fps,columns=13,row=2*columns,count=2*row
+const fps=60,frames=practiceDuration*fps,columns=13,row=2*columns,count=2*row
 const cache={}
 const {sin,cos,PI}=Math
 const V=(...p)=>new T.Vector3(...p)
@@ -56,7 +56,7 @@ function solve(path){
  const points=rest.map(v=>v.clone()),velocity=rest.map(()=>V())
  const pull=V(),next=V(),swing=V()
  const data=new Float32Array(frames*count*3)
- // Warm through one whole cycle, including the return step.
+ // Warm through one whole practice, including the return step.
  for(let frame=-frames;frame<frames;frame++){
   const i=(frame+frames)%frames,a=path[(i+frames-3)%frames],b=path[i],c=path[(i+3)%frames]
   const spin=(c.yaw-a.yaw)*10
@@ -162,7 +162,7 @@ export function panelMotion(mesh,id){
   if(last===time&&id!=='guard')return
   last=time
   if(practice){
-   const frame=time%cycle*fps,i=Math.floor(frame)%frames,j=(i+1)%frames
+   const frame=time%practiceDuration*fps,i=Math.floor(frame)%frames,j=(i+1)%frames
    for(let k=0;k<offsets.length;k++)
     offsets[k]=mix(data[i*offsets.length+k],data[j*offsets.length+k],frame-Math.floor(frame))
    for(const [n,a,w,lower,upper] of map)for(let k=0;k<3;k++){

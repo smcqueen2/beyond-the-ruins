@@ -397,15 +397,15 @@ export function household(scene,posts=ramparts){
    rig.body(lift,lean,turn,0,0,t,twist,nod,0,0,0,0,roll)
   }else figure(role.coat,0x646667,lift,lean,turn)
   for(const side of sides){
-   const {s,hip,knee,ankle,shoulder,elbow,hand,pivot,tip}=side
+   const {s,hip,knee,ankle,shoulder,elbow,hand,pivot,tip,pitch=0}=side
    if(rig){
     stamp?.(root,ankle,pivot)
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,0,lift,0,side)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,0,lift,pitch,side)
     continue
    }
    limb(0x594638,hip,knee,.158)
    limb(0x594638,knee,ankle,.128)
-   part(round,leather,ankle.x,ankle.y-.02,ankle.z,.15,.124,.27,0,0,pivot)
+   part(round,leather,ankle.x,ankle.y-.02,ankle.z,.15,.124,.27,pitch,0,pivot)
    limb(0x646667,shoulder,elbow,.167)
    limb(0x646667,elbow,hand,.13)
    part(round,skin,hand.x,hand.y,hand.z,.11,.129,.11)

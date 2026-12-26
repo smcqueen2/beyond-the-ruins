@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {surfaceHeight} from './land.js'
-import {cycle,recovery,bindWeight,crossSwords,cuts,shock} from './drill.js'
+import {pressureTime,practiceDuration,cycle,recovery,bindWeight,crossSwords,cuts,shock} from './drill.js'
 import {cue} from './gestures.js'
+import {pressure} from './pressure.js'
 
 export const partner={id:'partner',coat:0x88352a}
 const V=(...p)=>new T.Vector3(...p)
@@ -11,7 +12,19 @@ const {smoothstep}=T.MathUtils
 // Face the trainee across a staggered stance. The board is normal to
 // the lane. Its painted face is 82 mm in front of the grip. A late
 // wrist correction prevents the moving blunted tip entering the board.
+let ready
 export function receive(time,root,hinge,point,target){
+ const extra=pressureTime(time)
+ if(extra>=0){
+  if(!ready){
+   // Use the initial guard as both endpoints. The blunted point
+   // is clear of the board, and no counter is active in this pose.
+   const base=new T.Object3D()
+   ready={base,hinge,pose:receive(0,base,hinge,V(0,0,-4),V())}
+  }
+  return pressure(extra,root,-1,ready)
+ }
+ time%=practiceDuration
  const t=time%cycle
  const bind=bindWeight(time)
  const salute=cue(t,8.52,9.23,9.78,10.75)
@@ -38,7 +51,7 @@ export function receive(time,root,hinge,point,target){
  const weight=cue(t,2.24,2.48,2.57,2.91)-cue(t,4.3,4.5,4.69,5.08)
  const step=cue(t,6.85,7.34,7.78,8.36)
  const advance=cue(t,6.692,7.44,7.64,8.448)
- const feint=time%(2*cycle)>=cycle?cue(t,2.12,2.61,2.67,3.17):0
+ const feint=time>=cycle?cue(t,2.12,2.61,2.67,3.17):0
  const counter=cue(t,7,7.51,7.51,8.009)
  const recoilBlade=cue(t,7.51,7.604,7.63,7.931)
  const x=7.42+.028*Math.sin(Math.min(t,recovery)*4*Math.PI/recovery)-.047*middle-.067*advance-.172*cross-.052*weight
@@ -62,7 +75,8 @@ export function receive(time,root,hinge,point,target){
   const ankle=V(x-footX,.083+surfaceHeight(footX,planted)-floor+air,planted-n)
   const hip=V(.097*s,.84,0)
   lift=Math.min(lift,ankle.y+Math.sqrt(.772**2-(hip.x-ankle.x)**2-ankle.z**2)-hip.y)
-  sides.push({s,hip,ankle,pivot:s*.16+.104*stride})
+  const pitch=air*(.74+(s>0&&step>0?(1-2*step)*(t<7.51?3.29:-3.29):.42))
+  sides.push({s,hip,ankle,pitch,pivot:s*.16+.104*stride})
  }
  for(const side of sides){
   const {s,hip,ankle}=side

@@ -1,7 +1,9 @@
 import * as T from 'three'
 import {cue} from './gestures.js'
+import {pressure,pressureHits,pressureWaist} from './pressure.js'
 import frames from './drill.json'
 import {surfaceHeight} from './land.js'
+export {pressureHits,pressureTrack} from './pressure.js'
 
 export const practice={id:'drill',coat:0x2f5973}
 const V=(...args)=>new T.Vector3(...args)
@@ -11,13 +13,18 @@ const duration=(frames.length-1)/20
 export const recovery=duration+1.2
 // Leave time for the instructor's salute and the pupil's answer.
 export const cycle=recovery+3
+export const practiceDuration=2*cycle+8
+export function pressureTime(time){
+ const t=(time%practiceDuration+practiceDuration)%practiceDuration-2*cycle
+ return t<0?-1:t
+}
 
 // Hold back for the instructor's feint and quicken the following pair
 // of cuts. Keep time monotone and match speed at both ends of a round.
 // The same clock drives the limbs, cloth samples and shoe contacts.
 export function practiceTime(time){
- const p=time%(2*cycle)-cycle
- if(p<=0)return time
+ const p=time%practiceDuration-cycle
+ if(p<=0||p>=cycle)return time
  return time-.43*cue(p,.55,3.32,3.76,6.52)+.22*cue(p,6.52,8.21,8.43,11.39)
 }
 
@@ -31,8 +38,10 @@ export function shock(age){
 
 export function bladeSpring(time,reply){
  let bend=0
+ const extra=pressureTime(time)
+ if(extra>=0)return shock(extra-pressureHits[reply?0:2].t)
  const ring=age=>shock(age)*.63+shock(age*2.45)*.47
- const t=time%cycle
+ const t=time%practiceDuration%cycle
  if(reply)return ring(t-7.51)
  for(const [at,x] of cuts)bend+=Math.sign(x)*ring(t-at)
  return bend
@@ -42,12 +51,13 @@ export function bladeSpring(time,reply){
 // edges. Both weapons follow one moving contact in world space. Slide
 // along the taper before breaking away and returning to guard.
 export function bindWeight(time){
- return time%(2*cycle)>=cycle?cue(time%cycle,8.92,9.73,10.24,11.09):0
+ const t=time%practiceDuration
+ return t>=cycle&&t<2*cycle?cue(t%cycle,8.92,9.73,10.24,11.09):0
 }
 export function crossSwords(time,root,side,sign){
  const w=bindWeight(time)
  if(!w)return
- const push=smoothstep(time%cycle,9.73,10.24)
+ const push=smoothstep(time%practiceDuration%cycle,9.73,10.24)
  const reach=.658+.057*push
  const bevel=.032-.014*(reach-.075)/.78
  const angle=1.02-.136*push
@@ -68,7 +78,9 @@ export function crossSwords(time,root,side,sign){
 // The finite difference spans two keys so the spring doesn't see a
 // velocity discontinuity at every sample, including the reset step.
 function waist(time){
- const p=((time%cycle)+cycle)%cycle
+ const extra=pressureTime(time)
+ if(extra>=0)return pressureWaist(extra)
+ const p=(time%practiceDuration+practiceDuration)%practiceDuration%cycle
  const k=p*20,i=Math.min(frames.length-2,Math.floor(k))
  const a=p<duration?frames[i]:frames.at(-1),b=p<duration?frames[i+1]:frames[0]
  const u=p<duration?k-i:smoothstep(p,duration,recovery)
@@ -80,8 +92,25 @@ export function practicePath(t){
  return {angle:(a.yaw+b.yaw)*.5,spin:10*(b.yaw-a.yaw),stride:8*(b.lift-a.lift)}
 }
 
+// Derive ankle roll from the vertical velocity in the take. A fixed
+// sole on the ground and the 20 Hz sample limit bound the tilt.
+const toeRoll=[9,19].map(k=>frames.map((frame,i)=>{
+ const before=frames[Math.max(0,i-1)],after=frames[Math.min(frames.length-1,i+1)]
+ return .001*frame[k]*(.68+T.MathUtils.clamp((after[k]-before[k])*.114,-2.87,2.87))
+}))
+
 // Play through the take, then step back to the start, one foot at a time.
+let ready
 export function exercise(time,root,hinge){
+ const extra=pressureTime(time)
+ if(extra>=0){
+  if(!ready){
+   const base=new T.Object3D()
+   ready={base,hinge,pose:exercise(0,base,hinge)}
+  }
+  return pressure(extra,root,1,ready)
+ }
+ time%=practiceDuration
  const t=time%cycle,step=t*20
  const salute=cue(t,8.97,9.92,10.36,11.43)
  const acknowledge=cue(t,9.84,10.17,10.24,10.68)
@@ -95,7 +124,7 @@ export function exercise(time,root,hinge){
  const roll=-Math.asin(spine.x)*.49+key(5)*.37
  // Direct the sight slit towards the end of the cut. Limit neck rotation
  // relative to the moving chest and let the eyes lead the recovery.
- const cover=time%(2*cycle)>=cycle?cue(t,2.29,2.68,2.86,3.32):0
+ const cover=time>=cycle?cue(t,2.29,2.68,2.86,3.32):0
  const defend=cue(t,6.65,7.29,7.78,8.44)
  const kick=cue(t,7.51,7.613,7.633,7.82)
  const turn=twist+T.MathUtils.clamp(-yaw-twist-.19+.18*defend,-1.13,1.13)
@@ -121,7 +150,9 @@ export function exercise(time,root,hinge){
   const shoulder=V(s*.177,.357,0).applyEuler(new T.Euler(lean,twist,roll,'ZXY'))
   shoulder.y+=1.04
   const upper=dir(4),forearm=dir(7)
-  sides.push({s,hip,ankle,pivot,shoulder,upper,forearm})
+  const rollKeys=toeRoll[s<0?0:1]
+  const pitch=t<=duration?lerp(rollKeys[i],rollKeys[i+1],step-i):.137*(1-2*q)*Math.sin(q*Math.PI)**2
+  sides.push({s,hip,ankle,pivot,pitch,shoulder,upper,forearm})
  }
  for(const side of sides){
   const {s,hip,ankle,shoulder,upper,forearm}=side
@@ -203,8 +234,8 @@ export function exercise(time,root,hinge){
 // Invert the monotone playback curve once. Centre each stop inside the
 // measured contact window so a still frame always shows the meeting.
 const beats=[1.54,3.59,5.78,6.35,7.51]
-const round=2*cycle
-const stops=[...beats,...beats.map(t=>t+cycle),cycle+9.98].map(beat=>{
+const round=practiceDuration
+const stops=[...beats,...beats.map(t=>t+cycle),cycle+9.98,...pressureHits.map(hit=>2*cycle+hit.t)].map(beat=>{
  let lo=0,hi=round
  for(let i=0;i<28;i++){
   const t=(lo+hi)/2

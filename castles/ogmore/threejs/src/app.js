@@ -12,7 +12,7 @@ import {yardDust} from './footfalls.js'
 import {contacts} from './contact.js'
 import {household} from './household.js'
 import {helmView} from './helm.js'
-import {recovery,nextContact} from './drill.js'
+import {cycle,recovery,nextContact} from './drill.js'
 import {ramparts,walkerPath,progress as patrolProgress} from './patrols.js'
 import {tide} from './tide.js'
 import {flight} from './flight.js'
@@ -443,6 +443,33 @@ async function start(){
  const initialBridge=new URLSearchParams(location.search).get('bridge')
  setBridge(initialBridge?initialBridge==='raised':location.hash==='#drawbridge',false)
  tour.start(preview[location.hash])
+ // Link directly to an exchange without changing the tour numbering
+ // or the user's chosen playback state on subsequent camera switches.
+ const params=new URLSearchParams(location.search)
+ if(practiceViews.includes(featured)){
+  const start=Number(params.get('round'))
+  if(start===2||start===3){elapsed=(start-1)*cycle;pose(elapsed)}
+  if(params.get('play')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   // Give the two players time to load before the first swing.
+   const view=featured
+   const input=new AbortController()
+   const cancel=()=>input.abort()
+   const wait=new MutationObserver(check)
+   const expiry=setTimeout(begin,8000)
+   input.signal.addEventListener('abort',()=>{wait.disconnect();clearTimeout(expiry)})
+   for(const event of ['pointerdown','keydown','wheel'])window.addEventListener(event,cancel,{signal:input.signal,passive:true})
+   function begin(){
+    cancel()
+    if(!playing&&featured===view&&!session?.active)toggle()
+   }
+   function check(){
+    const {drill,partner}=document.body.dataset
+    if((drill==='full'&&partner==='full')||drill==='failed'||partner==='failed'||params.get('residents')==='lite')begin()
+   }
+   wait.observe(document.body,{attributes:true,attributeFilter:['data-drill','data-partner']})
+   check()
+  }
+ }
  $('#phase').textContent='Lighting the castle and preparing your first view'
  await paint()
  performance.mark('ogmore-first-draw')
