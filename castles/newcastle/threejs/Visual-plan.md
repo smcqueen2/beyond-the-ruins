@@ -6,6 +6,18 @@ Start with **one face of the west tower and its battered base**. It puts ordinar
 
 [Open Newcastle](Newcastle.html#west) · [Passes 5–11](Photorealism-plan.md) · [Site evidence](../evidence/README.md) · [Ogmore gallery](../../ogmore/threejs/Review.html) · [First assignment](#first-assignment)
 
+## 26 December update · The hill in both eras
+
+The south entrance, west tower, ward and bluff now share [stone weathering and ground detail](src/finish.js). Patches of lime, rain streaks, changes in grass cover, wheel wear, the equipment shadows and the [woodland](src/hillside.js) are illustrative. The work used AI assistance and the existing credited maps. It leaves the registered plan, heights, recorded breaks, ground survey and both Cycles exports unchanged.
+
+[Shelter](src/shelter.js) samples the wall cores once as the viewer starts. Two filtered volumes in a single texture describe the sky screened by neighbouring walls in each era. This approximation affects diffuse fill around openings, corners and wall bases. It does not count individual stones or reproduce a full light simulation. [Detail selection](src/detail.js) groups rigid carved fittings by material, keeps the dressing and arch profile, and omits small bevel faces at a distance. Shadow maps retain the full surfaces.
+
+The merged cinematic viewer is **4,497,533 bytes** under Node 24.22.3. Both presets still cover 79,036 mapped stone triangles. The seven camera movements cleared the architecture in both directions at four screen sizes. Checks included a separate pass against the new trees. The gallery and starting measurements below document earlier versions.
+
+On the Intel HD 4600, Edge 159 at 1600 × 1000, the ten-second gateway journey submitted 114–116 frames over three uncapped runs. With a 1024 × 810 maximum drawing buffer during automatic travel, it submitted 125–152 frames. Median frame times improved from 99.8–99.9 ms to 66.7–83.4 ms. The slowest frames varied with concurrent work, with p95 rising from 116.7–116.8 ms to 116.5–183.3 ms. This machine still misses the 33 ms target. The cap applies only to older Intel HD 4000/5000-series or software rendering during automatic camera moves. Stationary views, skipped destinations, free flight and other GPUs keep their original resolution. Physical handset timing remains open.
+
+Run `node tools/check-shelter.mjs`, `node tools/tour-path-test.mjs` and `node tools/visitor-test.mjs` here. To verify live fallback, also run `node build.mjs --live ../../../_build/newcastle-live.html` and `node tools/check-gate-light.mjs Newcastle.html ../../../_build/newcastle-live.html`. For the gate benchmark use `node tools/review-baseline.mjs Newcastle.html ../../../_build/newcastle-timing --gate-timing --with-bake`. Set `BROWSER_CHANNEL` to `msedge` for the last two browser checks.
+
 ## What is already working
 
 The [Pass 11 release](review/completion/README.md) has a registered ward, individual masonry courses, a carved south entrance, splayed openings, LiDAR terrain, a guided walk and switchable archaeological layers. Live lighting is the default. Both Raking sun and Overcast have optional Cycles daylight. The strongest work is the shape of the gateway and the distinction between surviving and reconstructed stonework.

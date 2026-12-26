@@ -1,55 +1,39 @@
 import { gatePoint, point, towerPoint } from './site.js';
 import layout from './Layout.json';
 import { Vector3 } from 'three';
+import { chapters } from './chapters.mjs';
 
 const west = layout.plan.towers[1];
 const [x, z] = point([716, 840]);
 const [eastX, eastZ] = point([919, 755]);
-const schedule = ['Cadw · GM063', 'https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354'];
-const listing = ['Cadw · listing 11313', 'https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11313'];
-const survey = ['West tower plan · drawing g', 'https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/'];
-const stops = [
-  ['overview', 'Watching the Ogmore crossing',
-    'From this bluff the castle guarded a crossing of the River Ogmore. Trace the hilltop wall. Short straight stretches turn around the summit, with two square towers pushing out beyond them.',
-    gatePoint(0, 4.1, 1.2), 'South gate beside the tower',
-    'A castle was recorded by 1106. Its exact site is uncertain. Cadw suggests the stone rebuilding began in the 1180s, when Henry II held Newcastle.', schedule],
-  ['gateway', 'Two arches, one entrance',
-    'Follow the pale Sutton stone up the shafts and round the arch. A second, flatter arch spans the doorway. Small carved panels run across its head and down both sides.',
-    gatePoint(0, 3.35, 1.18), 'Carved panels',
-    'The outer and inner arches survive. Cadw dates the gateway to about 1175–80. The approach slope is our interpretation. The steps at the site today are modern.', listing, schedule],
-  ['ward', 'The other face of the gate',
-    'Look back across the courtyard. The panels have vanished. Anyone approaching Newcastle saw the carving, while those already inside saw a plain arch. Beside it stands the south tower.',
-    gatePoint(0, 3.3, -1.1), 'Plain courtyard arch',
-    'Parts of the south tower still rise three storeys. Its Tudor windows and fireplaces belong to a later conversion. We leave them out of this medieval view.', schedule],
-  ['west-ward', 'A doorway into the west tower',
-    'See how the foot of the west tower spreads out on either side of the doorway. From this courtyard you could step straight into a chamber about five metres across.',
-    towerPoint(west, 4.4, 4.45, 0), 'Courtyard entrance',
-    'Only the ground floor survives. We estimated the room size from the published plan. Switch to the ruins to see how little of the doorway remains.', survey, schedule],
-  ['west', 'A slit in the stone',
-    'Outside, a single slit pierces the west wall. Imagine looking out through it. The sides flare towards you, giving you room to move behind a very narrow opening.',
-    towerPoint(west, -4.45, 5.64, 0), 'West slit',
-    'The plan shows the widening opening. Here the model spans about 24 cm outside and 1.23 m inside. Its sill and head heights are estimates.', survey],
-  ['bluff', 'Where the facing fell away',
-    'Here the builders could run one long wall along the steep eastern slope. Switch to the ruins and watch the smooth outer courses disappear. The rough stone core shows where the facing has been lost.',
-    new Vector3(eastX, .5, eastZ), 'East curtain',
-    'Cadw records the loss of the facing along this entire wall. The sloping base follows the hill. Its restored surface and the height of the parapet are interpretations.', schedule],
-  ['foundations', 'Several centuries in one courtyard',
-    'Follow the rounded corner in the south-east. Could this have been an early keep? The smaller building further north along the same wall may be later still, from the early thirteenth century.',
-    new Vector3(x, 1.1, z), 'Rounded foundations',
-    'The schedule suggests a possible keep here. The listing places keep remains to the west. We show the recorded outlines and leave the question open.', schedule, listing],
-];
-
-const observations = {
-  overview: 'The 1949 Ministry of Works plan fixes the bends in the wall. The model follows a modern terrain survey. We cannot tell how high each section stood in about 1190.',
-  gateway: 'The small panels follow the shallow inner arch. Pale dressings also mark the corners of the towers. We have left the opening clear because the medieval gate fittings remain uncertain.',
-  ward: 'The two people, cart, casks and pottery help you judge the scale of this space. All are imagined.',
-  'west-ward': 'The survey shows a wall nearly two metres thick here. The short flight of steps bridges the modelled threshold and the modern hill surface. Its form is conjectural.',
-  west: 'The upper storey and battlements show one possible completion. Use the comparison to separate them from the surviving walls.',
-  bluff: 'Look at the base where the wall spreads out against the hillside. The wall follows the surveyed line. How far the facing projected from the rough core remains uncertain.',
-  foundations: 'The curved outline, straight wall runs and open gaps come from the site plan. They preserve traces of several periods. The gravel helps to distinguish the spaces between the walls.',
+const pins = {
+  overview: [gatePoint(0, 4.1, 1.2), 'South gate beside the tower'],
+  gateway: [gatePoint(0, 3.35, 1.18), 'Carved panels'],
+  ward: [gatePoint(0, 3.3, -1.1), 'Plain courtyard arch'],
+  'west-ward': [towerPoint(west, 4.4, 4.45, 0), 'Courtyard entrance'],
+  west: [towerPoint(west, -4.45, 5.64, 0), 'West slit'],
+  bluff: [new Vector3(eastX, .5, eastZ), 'East curtain'],
+  foundations: [new Vector3(x, 1.1, z), 'Rounded foundations'],
 };
+const [intro, ...stops] = chapters;
+const plain = parts => parts.map(part => part.text ?? part).join('');
+function inline(part) {
+  if (typeof part === 'string') return part;
+  const link = document.createElement('a');
+  link.href = part.href;
+  link.textContent = part.text;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.title = 'Open source in a new tab';
+  return link;
+}
+function paragraph(parts) {
+  const p = document.createElement('p');
+  p.append(...parts.map(inline));
+  return p;
+}
 
-export function guide({ show, walk, stage, comparison }) {
+export function guide({ show, transition, stage, comparison }) {
   const get = id => document.getElementById(id);
   const panel = get('tour'), button = get('guide'), listen = get('listen'), marker = get('marker');
   const previous = get('previous'), next = get('next');
@@ -78,12 +62,25 @@ export function guide({ show, walk, stage, comparison }) {
     reading(false);
     comparison.hide();
   }
-  for (const [i,[,title]] of stops.entries()) {
-    const item=document.createElement('button');
-    item.textContent=String(i+1).padStart(2,'0')+'   '+title;
-    item.onclick=()=>{
+  const book = get('book');
+  book.hidden = location.protocol === 'file:';
+  function evidence(chapter) {
+    book.href = 'Guide.html#' + chapter.key;
+    get('stop-evidence').open = false;
+    get('interpretation').replaceChildren(...chapter.paragraphs.at(-2).map(inline));
+    get('references').replaceChildren(...chapter.sources.map(([name, href]) => inline({ text: name + ' ↗', href })));
+  }
+  opening.querySelector('h2').textContent = intro.title;
+  opening.querySelector('.lead').replaceChildren(...intro.paragraphs[0].map(inline));
+  get('welcome').replaceChildren(...intro.paragraphs[1].map(inline));
+  get('survival').replaceChildren(...intro.paragraphs.slice(2).map(paragraph));
+  for (const [n, chapter] of chapters.entries()) {
+    const item = document.createElement('button');
+    item.textContent = !n ? 'Introduction' : String(n).padStart(2, '0') + '   ' + chapter.title;
+    item.onclick = () => {
       get('stops').close();
-      open(i);
+      if (!n) return get('replay').click();
+      open(n - 1);
     };
     get('chapters').append(item);
   }
@@ -97,8 +94,9 @@ export function guide({ show, walk, stage, comparison }) {
   listen.hidden = !voice || !window.SpeechSynthesisUtterance;
   listen.onclick = () => {
     if (speech) return silence();
-    const text=index<0 ? opening.innerText : stops[index][1] + '. ' + stops[index][2] +
-      (reader.classList.contains('expanded') ? ' '+get('confidence').textContent+' '+observations[stops[index][0]] : '');
+    const current = index < 0 ? intro : stops[index];
+    const parts = reader.classList.contains('expanded') ? current.paragraphs : current.paragraphs.slice(0, -2);
+    const text = [current.title, ...parts.map(plain)].join('. ').replaceAll('..', '.');
     const line = new SpeechSynthesisUtterance(text);
     line.lang = 'en-GB';
     speech = line;
@@ -112,72 +110,69 @@ export function guide({ show, walk, stage, comparison }) {
     silence();
     panel.hidden = marker.hidden = true;
     select(-1);
+    evidence(intro);
     pin = null;
     button.title = 'Guided tour';
     button.setAttribute('aria-pressed', String(!opening.hidden));
   }
-  function open(i, fromGate = false) {
+  function open(i) {
     silence();
     opening.hidden = true;
-    const [view, title, story, anchor, label, evidence, ...references] = stops[i];
+    const chapter = stops[i], view = chapter.key;
     panel.hidden = false;
     button.setAttribute('aria-pressed', 'true');
     button.title = 'Leave the guide and orbit this view';
     select(i);
-    get('story-title').textContent = title;
-    const end=story.indexOf('. ')+1;
-    get('lead').textContent=story.slice(0,end);
-    get('story').textContent=story.slice(end).trim();
-    get('confidence').textContent = evidence;
-    get('field-note').textContent = observations[view];
-    get('stop-evidence').open = false;
-    get('interpretation').textContent = evidence;
-    get('references').replaceChildren(...references.map(([name, url]) => {
-      const link = document.createElement('a');
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.textContent = name + ' ↗';
-      return link;
-    }));
-    previous.disabled = !i;
-    next.textContent = i === stops.length - 1 ? 'Finish' : view === 'gateway' ? 'Walk in' : 'Next stop';
+    const parts = chapter.paragraphs;
+    get('story-title').textContent = chapter.title;
+    get('lead').replaceChildren(...parts[0].map(inline));
+    get('story').replaceChildren(...parts.slice(1, -2).map(paragraph));
+    get('confidence').replaceChildren(...parts.at(-2).map(inline));
+    get('field-note').replaceChildren(...parts.at(-1).map(inline));
+    evidence(chapter);
+    next.textContent = i === stops.length - 1 ? 'Finish' : 'Next stop';
     get('sources').hidden = i !== stops.length - 1;
-    marker.hidden = true;
+    show(view, 'tour-' + view);
+    const [anchor, label] = pins[view];
+    pin = anchor;
+    marker.setAttribute('aria-label', label);
+    marker.hidden = false;
+  }
+  function travel(i) {
+    silence();
+    reading(false);
+    comparison.hide();
     pin = null;
-    const arrive = () => {
-      show(view, 'tour-' + view);
-      pin = anchor;
-      if (pin) {
-        marker.setAttribute('aria-label',label);
-        marker.hidden = false;
-      }
-    };
-    if (fromGate) walk(arrive);
-    else arrive();
+    marker.hidden = true;
+    transition({
+      from: stops[index]?.key ?? 'entrance', to: stops[i].key, title: stops[i].title, guided: true,
+    }, () => {
+      open(i);
+      next.focus({ preventScroll: true });
+    });
   }
   button.disabled = false;
   button.onclick = () => {
     if (!opening.hidden) return get('step').click();
     if (index === -1) open(0);
     else {
-      const [view] = stops[index];
+      const view = stops[index].key;
       close();
       show(view, view);
     }
   };
-  previous.onclick = () => open(index - 1);
+  previous.onclick = () => index === 0 ? get('replay').click() : travel(index - 1);
   next.onclick = () => {
     if (index === stops.length - 1) {
       close();
       show('overview', 'overview');
       button.focus({ preventScroll: true });
-    } else open(index + 1, stops[index][0] === 'gateway');
+    } else travel(index + 1);
   };
   return {
-    close,
+    close, begin: () => travel(0),
     route(hash) {
-      const i = stops.findIndex(([view]) => 'tour-' + view === hash);
+      const i = stops.findIndex(({key}) => 'tour-' + key === hash);
       if (i !== -1) open(i);
       return i !== -1;
     },
@@ -186,7 +181,7 @@ export function guide({ show, walk, stage, comparison }) {
       if (!pin) return;
       // A marker belongs to the original layer of its stop. Restore it if
       // the visitor returns to that layer without orbiting the camera.
-      if (document.body.dataset.era !== (stops[index][0] === 'foundations' ? 'ruin' : 'castle')) {
+      if (document.body.dataset.era !== (stops[index].key === 'foundations' ? 'ruin' : 'castle')) {
         marker.hidden = true;
         return;
       }

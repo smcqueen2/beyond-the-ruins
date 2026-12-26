@@ -1,3 +1,4 @@
+import {write,guideURL} from './reading.js'
 import {atlas} from './atlas.js'
 import {V} from '@og/model.js'
 
@@ -89,6 +90,9 @@ export function guide(site,camera,go,replay,stop){
     const el=dialog()
     el.innerHTML='<div><small>End of the tour</small><h2></h2><p>Explore on your own, or check which features survive and where the reconstruction fills a gap.</p><button>Replay</button> <button>Free flight</button> <button>Close</button><p><a>Read the evidence</a> · <a href="../../../index.html#explore">All ruins</a></p></div>'
     el.querySelector('h2').textContent=site.name
+    const book=document.createElement('a')
+    book.href=guideURL('ruins');book.textContent='Read the illustrated guide'
+    el.querySelector('div').append(book)
     el.querySelector('a').href=history+'#historical-confidence'
     if(window.WARD_ARCHIVE)el.querySelectorAll('a')[1].href=window.WARD_ARCHIVE.home+'#explore'
     const [again,fly,back]=el.querySelectorAll('button')
@@ -101,7 +105,7 @@ export function guide(site,camera,go,replay,stop){
   const focus=site.views.slice(1,site.landmarks).map(([key,title,,look],i)=>{
     const b=document.createElement('button')
     b.setAttribute('aria-label',title)
-    b.title=title;b.textContent=i+2
+    b.title=title;b.textContent=i+3
     b.onclick=()=>go(i+1)
     markers.append(b)
     return [b,V(...look)]
@@ -133,7 +137,7 @@ export function guide(site,camera,go,replay,stop){
     el.querySelector('small').textContent=site.name+' · '+site.period
     el.querySelector('h2').textContent=title
     const [summary,detail]=el.querySelectorAll('p')
-    summary.textContent=caption
+    write(summary,site.chapters.find(c=>c.key===key)?.paragraphs[0]||[caption])
     detail.textContent=site.history?.[key]||''
     const [back,evidence]=el.querySelectorAll('button')
     back.onclick=()=>el.close()

@@ -204,7 +204,15 @@ function showCatalogue(grid) {
       tour.dataset.stage = "ready";
       tour.setAttribute("aria-label", "Guided 3D tour of " + ruin.name);
       tour.href = ruin.destination;
-      status.replaceWith(tour);
+      const read = document.createElement("a");
+      read.className = "read-link";
+      read.textContent = "Read guide";
+      read.setAttribute("aria-label", "Read the illustrated guide to " + ruin.name);
+      read.href = new URL("Guide.html", tour.href);
+      const actions = document.createElement("div");
+      actions.className = "tour-actions";
+      actions.append(tour, read);
+      status.replaceWith(actions);
       indicateDeparture(tour);
     } else if (ruin.preview) {
       status.textContent = "3D preview available";
@@ -317,13 +325,11 @@ function showDetail(detail) {
     viewer.querySelector(".viewer-label").textContent = ruin.viewerAction || stages[ruin.status].action;
     viewer.hidden = false;
     indicateDeparture(viewer);
-    if (id === "ogmore") {
-      const guide = document.createElement("a");
-      guide.href = new URL("Guide.html", viewer.href);
-      guide.className = "button";
-      guide.textContent = "Read the illustrated guide";
-      viewer.before(guide);
-    }
+    const guide = document.createElement("a");
+    guide.href = new URL("Guide.html", viewer.href);
+    guide.className = "button";
+    guide.textContent = "Read the illustrated guide";
+    viewer.before(guide);
   }
   if (ruin.preview) {
     const preview = document.querySelector("#ruin-preview");

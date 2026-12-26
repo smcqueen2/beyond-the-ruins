@@ -30,3 +30,5 @@ Thumbs.db
 
 # Local shared viewer build
 assets/ward-runtime/
+/castles/*/threejs/Guide.html
+!/castles/ogmore/threejs/Guide.html

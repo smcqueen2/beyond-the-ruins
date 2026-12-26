@@ -6,7 +6,11 @@ Each of the 25 site studies has a measured or estimated plan, individual cameras
 
 ## A visit starts at the entrance
 
-Open a viewer directly or choose **Guided 3D tour** to face the surviving entrance. Where a gateway is lost, the camera looks along its estimated approach. **Site photo** opens the credited reference and a link to the site record. **Step beyond the ruins** holds the view while the clock runs back and the walls rise over 4.2 seconds. Reduced motion switches directly to the same completed frame. **Walk in** goes from that same camera to the passage. Pause, adjust speed or skip to the end. Reduced motion jumps to the end. The arrival text then describes the view from inside. **Next stop** starts the guided stops directly. **Expand** opens the current reading, **Sources** gives its evidence and **All stops** opens the plan and transcript. **Introduction**, replay and **Return to the ruins** in Settings return to the opening. Named stops, **Explore freely** (`?explore=1`), section and flight links still go directly to the reconstruction.
+Open a viewer directly or choose **Guided 3D tour** to face the surviving entrance. Where a gateway is lost, the camera looks along its estimated approach. **Site photo** opens the credited reference and a link to the site record. **Step beyond the ruins** holds the view while the clock runs back and the walls rise over 4.2 seconds. Reduced motion switches directly to the same completed frame.
+
+**Next stop** starts a smooth camera move. The camera can rise above walls, pan and settle at a vantage point. In enclosed spaces it fades between views. Pause, change speed (1×, 2× or 4×) or skip at any time. Reduced motion goes straight to the destination. The tour waits at each stop until the visitor chooses to continue or enables **Autoplay**. **Enter gate** adds an optional glide into the passage and a description of the view from inside. **Replay entry** repeats it.
+
+The guide includes source links in the text. **Expand** opens the current reading, **Sources** gives its evidence and **All stops** opens the plan and transcript. The illustrated reader links each chapter back to the matching camera. **Introduction** and **Return to the ruins** in Settings return to the opening. **Explore freely** (`?explore=1`), section and flight links still go directly to the reconstruction.
 
 At each guided stop, **Present day** and **Beyond the ruins** compare the two 3D models from the current camera. Both buttons work while reading at your own pace or playing the tour. The walls rise or fall over 1.55 seconds. Tap the other button to reverse the change. Reduced motion skips the animation. Autoplay waits while the present-day view is selected. Moving to another stop restores its usual scene. The switch is absent in free flight, independent exploration, architectural sections and during the entrance walk.
 
@@ -43,11 +47,14 @@ node scripts/check-catalogue.mjs
 node scripts/stage-viewers.mjs
 node scripts/wards/build.mjs
 node scripts/wards/build.mjs --local
+node scripts/readers/build.mjs --local
 ```
 
 Serve the root over HTTP as described in the [main guide](../../README.md). The local launcher expects the staged assets to remain under `_build/pages`. Pages uses hashed bundles and shares the same photos, maps and licensed models across sites. To produce a single file for offline use, run `node scripts/wards/build.mjs --offline=harlech`. Open `_build/offline/harlech.html` directly in a WebGL 2 browser. Use `--offline=all` for all 25 files, allow about 600 MB. The photo, confidence notes, credit files, models, elevation grid and textures travel with the file. External reference links and the catalogue require internet access. Narration depends on voices installed in the browser or operating system.
 
 ## Repeatable checks
+
+When a stop or the architecture changes, run `node scripts/wards/routes.mjs --write` and review the affected flights before committing `routes.json`. The route check samples the camera path against the static scene. Check sightlines, moving objects and vegetation in the viewer. The reader build runs after the viewer builds and uses the same chapter data. Omit `--local` to write the readers only to `_build/pages`.
 
 ```sh
 node scripts/wards/relief-test.mjs
@@ -56,6 +63,9 @@ node scripts/wards/coursing-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs
+node scripts/wards/routes.mjs
+node scripts/wards/review.mjs --mobile --routes --lite
+node scripts/readers/test.mjs
 node scripts/wards/review.mjs --mobile --eras
 node scripts/wards/review.mjs raglan --mobile --motion --eras
 node scripts/wards/review.mjs tenby dolforwyn denbigh --terrain --walk

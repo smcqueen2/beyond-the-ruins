@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { chapters } from "../src/stories.js";
 const { chromium, devices } = createRequire(new URL("../../../ogmore/threejs/package.json",import.meta.url))("playwright-core");
 const root = new URL("../Coity.html",import.meta.url);
 const dir = fileURLToPath(new URL("../node_modules/visitor-review/",import.meta.url));
@@ -18,6 +19,16 @@ try {
   const get = id => page.locator("#"+id).textContent();
   const mode = () => page.locator("#gate-light-state").getAttribute("data-mode");
   const state = name => page.locator("body").getAttribute("data-"+name);
+  async function checkChapter(i) {
+    const { key, paragraphs } = chapters[i];
+    assert.equal(await page.locator("#book").getAttribute("href"),"Guide.html#"+key);
+    assert.equal(await page.locator("#book").isVisible(),!page.url().startsWith("file:"));
+    assert.deepEqual(await page.locator("#chapter p").allTextContents(),paragraphs.map(parts=>parts.map(p=>p.text??p).join("")));
+    const references = paragraphs.flat().filter(p=>p.href);
+    assert.ok(references.length);
+    assert.deepEqual(await page.locator("#chapter a").evaluateAll(links=>links.map(a=>({text:a.textContent,href:a.href}))),references);
+    assert.ok(await page.locator("#chapter a").evaluateAll(links=>links.every(a=>a.target==="_blank"&&a.relList.contains("noopener"))));
+  }
   const comparison = page.locator("#tour-era");
   const era = key => comparison.locator('[data-era="'+key+'"]');
   async function compare(key) {
@@ -43,6 +54,7 @@ try {
   assert.match(await page.locator("#monument-link").getAttribute("href"),/FullReport\?id=2853/);
   assert.equal(await mode(),"live");
   assert.equal(await page.locator("#wind").isChecked(),false);
+  await checkChapter(0);
   await shot("intro");
   await page.locator("#expand").tap();
   assert.equal(await page.locator("#expand").getAttribute("aria-expanded"),"true");
@@ -134,6 +146,8 @@ try {
   for (let i=1;i<=12;i++) {
     const hash = new URL(page.url()).hash;
     assert.ok(hash.startsWith("#tour-"));
+    await checkChapter(i);
+    await shot("stop-"+i);
     await compare("ruin");
     await compare("castle");
     if (i<12) {
@@ -157,10 +171,41 @@ try {
     document.querySelector('#tour-era [data-era="ruin"]').click();
     document.querySelector("#earlier").click();
   });
-  await page.waitForTimeout(1700);
+  assert.equal(await comparison.isVisible(),false);
+  assert.equal(await state("walking"),"gate-reverse");
+  assert.ok(await page.locator("#passage").isVisible());
+  await page.keyboard.press("f");
+  assert.equal(await page.locator("#fly").getAttribute("aria-pressed"),"false");
+  await page.locator('[data-speed="4"]').tap();
+  await page.waitForFunction(()=>document.querySelector("#distance").value>2);
+  await shot("transition");
+  await page.locator("#passage").waitFor({state:"hidden",timeout:30000});
   assert.equal(new URL(page.url()).hash,"#tour-gate-reverse");
   assert.equal(await state("era"),"castle");
   assert.equal(await era("castle").getAttribute("aria-pressed"),"true");
+  await click("later");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({width:320,height:568});
+  for (const direction of [-1,1]) {
+    for (let i=direction===1?2:11;i>0&&i<=12;i+=direction) {
+      await click(direction===1?"later":"earlier");
+      assert.equal(await state("walking"),chapters[i].key);
+      assert.equal(await page.locator('[data-speed="4"]').getAttribute("aria-pressed"),"true");
+      assert.ok(await page.locator("#passage").evaluate(el=>el.scrollWidth<=el.clientWidth));
+      if (i===7 && direction===1) {
+        await page.waitForFunction(()=>document.querySelector("#distance").value>2.6);
+        await shot("enter-vault");
+      }
+      await page.locator("#skipWalk").tap();
+      assert.equal(await state("walking"),null);
+      assert.equal(new URL(page.url()).hash,"#tour-"+chapters[i].key);
+      assert.equal(await page.locator("canvas").evaluate(el=>el.style.opacity),"");
+    }
+  }
+  await click("earlier");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.locator("#passage").waitFor({state:"hidden"});
+  assert.equal(new URL(page.url()).hash,"#tour-gate-reverse");
   assert.deepEqual(errors,[]);
 
   // If 3D is unavailable, keep the review controls hidden and let the

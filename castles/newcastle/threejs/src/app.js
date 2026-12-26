@@ -4,11 +4,12 @@ import { architecture } from './architecture.js';
 import { compactFacing, packFacingNormals } from './facing.js';
 import daylight from './daylight.json';
 import { installGateLight, readGateLight } from './gate-light.js';
-import layout from './Layout.json';
-import { gate, gatePoint, height, landscape, towerPoint } from './site.js';
+import { gate, gatePoint, height, landscape } from './site.js';
+import { lens, viewpoint, views, wideViews } from './routes.js';
+import { passage } from './passage.js';
 import { flight } from './flight.js';
 import { guide } from './guide.js';
-import { panel, frameCamera } from './panel.js';
+import { panel, applyLens } from './panel.js';
 import { finish, track, surface } from './finish.js';
 import { detail } from './detail.js';
 import { hillside } from './hillside.js';
@@ -38,30 +39,6 @@ const tourChapter = document.querySelector('#tour');
 const opening = document.querySelector('#opening');
 const step = document.querySelector('#step');
 
-function eye(x, z, overGround = 1.62) {
-  const position = gatePoint(x, 0, z);
-  position.y = Math.max(gate.threshold - 0.045, height(position.x, position.z)) + overGround;
-  return position;
-}
-
-const west = layout.plan.towers[1];
-const approach = gatePoint(.35, 0, 14.4);
-approach.y = height(approach.x, approach.z) + 1.7;
-const views = {
-  entrance: [approach, gatePoint(-1.48, 4.34, .9)],
-  overview: [[41, 30, 52], [3, 2.1, 0]],
-  south: [eye(-4.9, 24.8, 2.35), gatePoint(-3.68, 4.30, 1.6)],
-  gateway: [eye(0.2, 10.1, 1.77), gatePoint(0, 2.55, 0.6)],
-  west: [towerPoint(west, -22.25, 8.8, 9.4), towerPoint(west, 0.65, 5.47, 0.10)],
-  'west-ward': [towerPoint(west, 18.9, 4.1, 2.0), towerPoint(west, 1.25, 5.1, -0.55)],
-  ward: [eye(-3.3, -16.8), gatePoint(-2.5, 2.6, -0.5)],
-  walker: [eye(-3.15, -14.1, 1.4), eye(-3.58, -10.4, 1)],
-  north: [[8, 12.5, -49], [0.5, 2.2, -18.8]],
-  bluff: [[61, 14, -15.5], [17, 0.1, -4.0]],
-  foundations: [[-10, 30, 11], [11.5, -0.6, -1.1]],
-};
-const wideViews = new Map([['overview', 1.35], ['bluff', 1.35], ['south', 0.74], ['west', 1.0],
-  ['west-ward', 0.72], ['north', 1.03], ['foundations', 0.79]]);
 
 function addSky(scene, map) {
   const material = new T.ShaderMaterial({
@@ -170,7 +147,11 @@ async function start() {
     shaderError = new Error(gl.getProgramInfoLog(program) || 'WebGL shader could not link.');
   };
   renderer.localClippingEnabled = true;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : compact ? 1.5 : 1.75));
+  const stillRatio = Math.min(devicePixelRatio, lite ? 1 : compact ? 1.5 : 1.75);
+  renderer.setPixelRatio(stillRatio);
+  const adapter = context.getExtension('WEBGL_debug_renderer_info');
+  const modest = /Intel.*HD Graphics [45]\d{3}|SwiftShader|llvmpipe/i.test(
+    context.getParameter(adapter?.UNMASKED_RENDERER_WEBGL || context.RENDERER));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -271,12 +252,30 @@ async function start() {
   controls.maxPolarAngle = Math.PI * 0.55;
   controls.listenToKeyEvents(canvas);
 
-  let animation = 0;
+  const travel = passage({ stage, camera, controls, reducedMotion, render: requestRender,
+    changeEra(move, elapsed, seconds) {
+      // The final chapter starts on the surveyed remains. Bring that layer
+      // in as we approach. Coming back, raise the walls as we pull away.
+      const u = move.to === 'foundations' ? 1 - Math.min(1, (seconds - elapsed) / 2) : Math.min(1, elapsed / 2);
+      const target = move.to === 'foundations' ? 0 : 1;
+      const rebuilt = T.MathUtils.lerp(move.startLayer, target, T.MathUtils.smoothstep(u, 0, 1));
+      if (Math.abs(rebuilt - (1 - today.weathering.value)) < 1e-6) return;
+      if (u === 1) showEra(!!target);
+      else {
+        if (document.body.dataset.era !== 'changing') gateLight.enable('');
+        restore.compare(rebuilt);
+      }
+    },
+  });
   let active = 'overview';
   let renderRequest = 0;
   let started = false;
   function render() {
     renderRequest = 0;
+    // As at Ogmore, bound the work on older integrated graphics during
+    // travel. Arrival and skip restore every pixel before the next draw.
+    const ratio = modest && travel.active ? Math.min(stillRatio,1024/lastWidth,810/lastHeight) : stillRatio;
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     sky.position.copy(camera.position);
     renderer.render(scene, camera);
     tour.project(camera);
@@ -293,9 +292,10 @@ async function start() {
     lastWidth = width;
     lastHeight = stageHeight;
     camera.aspect = width / stageHeight;
-    frameCamera(camera,stage,active);
     renderer.setSize(width, stageHeight, false);
-    if (wideViews.has(active) || active === 'entrance') setView(active, false);
+    if (travel.active) travel.resize();
+    else if (wideViews.has(active) || active === 'entrance') setView(active, false);
+    else frameCamera(active);
     requestRender();
   }
 
@@ -370,31 +370,18 @@ async function start() {
     }
   }
 
-  function stopWalk() {
-    if (animation) cancelAnimationFrame(animation);
-    animation = 0;
-    controls.enabled = true;
-    walk.textContent = 'Walk through the gate →';
-    walk.setAttribute('aria-pressed', 'false');
+  function frameCamera(view) {
+    applyLens(camera, stage, lens(view, stage.clientWidth, stage.clientHeight, view === 'entrance' || !tourChapter.hidden));
   }
 
   function setView(view, recordHash = true) {
     stopFlight();
-    stopWalk();
-    const [position, target] = views[view];
-    camera.position.set(...position);
-    controls.target.set(...target);
-    frameCamera(camera,stage,view);
-    if (view === 'entrance') {
-      if (camera.aspect < 1) controls.target.copy(gatePoint(-.55, 3.55, .9));
-      controls.enabled = !step.disabled;
-    }
-    camera.updateProjectionMatrix();
-    const aspect = camera.aspect * (stage.clientWidth<=760 && !tourChapter.hidden ? 1.64 : 1);
-    if (aspect < 1 && wideViews.has(view)) {
-      const fit = 1 + (1 - aspect) * wideViews.get(view);
-      camera.position.sub(controls.target).multiplyScalar(fit).add(controls.target);
-    }
+    travel.cancel();
+    const mark = viewpoint(view, stage.clientWidth, stage.clientHeight, view === 'entrance' || !tourChapter.hidden);
+    camera.position.copy(mark.position);
+    controls.target.copy(mark.target);
+    applyLens(camera, stage, mark);
+    controls.enabled = !step.disabled;
     controls.update();
     select(view);
     if (recordHash) history.replaceState(null, '', '#' + view);
@@ -431,45 +418,11 @@ async function start() {
     chooseView(Object.prototype.hasOwnProperty.call(views, view) ? view : 'overview', false);
   }
 
-  function startWalk(done = () => setView('ward')) {
+  function transition(move, done) {
     stopFlight();
-    showEra(true);
-    if (animation) {
-      tour.close();
-      setView('gateway');
-      return;
-    }
-    if (reducedMotion.matches) {
-      done();
-      return;
-    }
-    controls.enabled = false;
     select('');
-    caption.textContent = 'Through the south gateway';
-    walk.textContent = 'Stop walk';
-    walk.setAttribute('aria-pressed', 'true');
-    const startTime = performance.now();
-    const [wardEye, wardTarget] = views.ward;
-    const initialHeading = -gate.angle;
-    const wardHeading = Math.atan2(wardTarget.x - wardEye.x, wardEye.z - wardTarget.z);
-    function tick(now) {
-      const progress = Math.min(1, (now - startTime) / 6200);
-      const t = T.MathUtils.smoothstep(progress, 0, 1);
-      const z = T.MathUtils.lerp(8.2, -16.8, t);
-      const x = -3.3 * T.MathUtils.smoothstep(t, 0.56, 1);
-      const turn = T.MathUtils.smoothstep(t, 0.63, 1);
-      const heading = T.MathUtils.lerp(initialHeading, wardHeading, turn);
-      const position = eye(x, z);
-      camera.position.copy(position);
-      const lookDistance = Math.hypot(wardTarget.x - wardEye.x, wardTarget.z - wardEye.z);
-      camera.lookAt(position.x + Math.sin(heading) * lookDistance,
-        position.y + T.MathUtils.lerp(0.1, wardTarget.y - wardEye.y, turn),
-        position.z - Math.cos(heading) * lookDistance);
-      requestRender();
-      if (progress === 1) done();
-      else animation = requestAnimationFrame(tick);
-    }
-    animation = requestAnimationFrame(tick);
+    document.getElementById('layers').open = false;
+    travel.play({ ...move, startLayer: 1 - today.weathering.value }, done);
   }
 
   function showEra(rebuild) {
@@ -482,11 +435,11 @@ async function start() {
     const guided = !opening.hidden || !tourChapter.hidden;
     opening.hidden = true;
     tour.close();
-    if (animation) setView('gateway');
+    travel.cancel();
     if (guided) {
       if (!keepLayers) showEra(true);
       if (active === 'entrance') select('');
-      frameCamera(camera,stage,active);
+      frameCamera(active);
       requestRender();
       history.replaceState(null, '', '#' + (active || 'overview'));
     }
@@ -495,7 +448,7 @@ async function start() {
   const tour = guide({
     stage,
     comparison,
-    walk: startWalk,
+    transition,
     show(view, hash) {
       // The last chapter describes recorded remains from several periods.
       // It starts on the surveyed layer, just as it did before comparison.
@@ -510,12 +463,12 @@ async function start() {
   const orbitHint = instructions.textContent;
   const stopFlight = flight({
     camera, control: controls, canvas, height, request: requestRender,
-    busy: () => !!animation || step.disabled || !!document.querySelector('dialog[open]'),
+    busy: () => travel.active || step.disabled || !!document.querySelector('dialog[open]'),
     mode(on) {
       if (on) {
         leaveTour();
         select('');
-        frameCamera(camera,stage,'');
+        frameCamera('');
         requestRender();
       }
       caption.textContent = on ? 'Free flight' : 'Free orbit';
@@ -529,8 +482,7 @@ async function start() {
     function enter() {
       opening.hidden = true;
       step.disabled = false;
-      tour.route('tour-overview');
-      document.querySelector('#next').focus({ preventScroll: true });
+      tour.begin();
     }
     if (restored) return enter();
     controls.enabled = false;
@@ -556,8 +508,12 @@ async function start() {
     document.getElementById('stops').close();
     opening.hidden = true;
     tour.close();
-    frameCamera(camera,stage,'');
-    startWalk();
+    showEra(true);
+    setView('gateway', false);
+    transition({ from: 'gateway', to: 'ward', title: 'Inside the ward', guided: false }, () => {
+      setView('ward');
+      document.getElementById('all').focus({ preventScroll: true });
+    });
   });
   window.addEventListener('hashchange', openHashView);
   document.addEventListener('keydown', event => {

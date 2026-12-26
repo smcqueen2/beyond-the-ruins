@@ -63,28 +63,8 @@ export function panel() {
   },true);
 }
 
-export function frameCamera(camera, stage, view) {
-  const reading = view==='entrance' || !document.getElementById('tour').hidden;
-  const width=stage.clientWidth, height=stage.clientHeight;
-  const portrait=width<=760 && height>510;
-  const aspect=width/height;
-  let fov = view==='entrance' ? 69 : aspect<1 ? 58 : 47;
-  let x=0,y=0;
-  if(reading && portrait) {
-    const area = height*.55;
-    const fit = Math.min(1, width/area);
-    const angle = view==='entrance' ? 58 : 49;
-    fov = 360/Math.PI * Math.atan(Math.tan(angle*Math.PI/360)*height/area);
-    y=height*(.164-.027*fit);
-  } else if (reading) {
-    x=-width*(view==='overview' ? .067 : .112);
-    y=height*.037;
-    if (view==='overview') fov=55;
-  } else if (view==='walker' && portrait) {
-    // Allow room for the standing figure's feet above the orbit caption.
-    fov=66;
-    y=.047*height;
-  }
-  camera.fov=fov;
-  camera.setViewOffset(width,height,x,y,width,height);
+export function applyLens(camera, stage, { fov, x, y }) {
+  const width = stage.clientWidth, height = stage.clientHeight;
+  camera.fov = fov;
+  camera.setViewOffset(width, height, width * x, height * y, width, height);
 }

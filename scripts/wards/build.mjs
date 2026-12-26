@@ -1,4 +1,5 @@
 import {evidence} from './evidence.mjs'
+import {chapters} from './chapters.mjs'
 import {entranceFor} from './entrances.mjs'
 import {createRequire} from 'node:module'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -66,6 +67,7 @@ const code=bundle.outputFiles[0].contents
 const script='ward-'+createHash('sha256').update(code).digest('hex').slice(0,16)+'.js'
 await writeFile(join(runtime,script),code)
 for(const file of ['WATCHMAN-LICENSE.txt','assets/credits.json'])await copyFile(join(og,file),join(runtime,file.split('/').pop()))
+const profiles=JSON.parse(await readFile(join(input,'routes.json'),'utf8'))
 const pack=process.argv.find(arg=>arg.startsWith('--offline='))?.slice(10)
 let count=0,packed=0
 for(const {id,name,preview,summary,image,confidence,status,destination} of ruins){
@@ -113,6 +115,9 @@ for(const {id,name,preview,summary,image,confidence,status,destination} of ruins
   }
   const notes=status==='ready'?await evidence(id,site.views):null
   const record={notes,bounce,id,name,summary,image,confidence,grid,landmarks:site.views.length,...site,entrance:entranceFor(id)}
+  if(notes)record.chapters=chapters(record)
+  record.shots=profiles[id]
+  assert.deepEqual(Object.keys(record.shots),site.views.map(view=>view[0]),id+' camera itinerary')
   await writeFile(join(runtime,id+'.json'),JSON.stringify(record))
   if(pack==='all'||pack===id){
     await offline({root,pages,media,site:record,heights,template,code})

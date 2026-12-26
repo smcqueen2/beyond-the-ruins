@@ -13,6 +13,8 @@ import {flight} from '@og/flight.js'
 import {finish} from '@og/finish.js'
 import rig from '@og/rig.json'
 import {guide} from './guide.js'
+import {caption,write,guideURL} from './reading.js'
+import {marks,shot,ease} from './shots.mjs'
 import {lighting,bindBounce} from './bounce.js'
 import {lightField} from './daylight.js'
 import {section} from './section.js'
@@ -49,14 +51,15 @@ async function main(){
   let site=archive?.site
   if(!site){
     try{
-      const response=await fetch(base+id+'.json?entrance=3')
+      const response=await fetch(base+id+'.json?entrance=4')
       if(!response.ok)throw Error('Scene unavailable ('+response.status+')')
       site=await response.json()
     }catch(error){return journey.fail(error,'assets')}
   }
   const lite=params.has('lite'),canvas=$('canvas')
   const modest=lite||innerWidth<750||navigator.deviceMemory<=4||matchMedia('(pointer:coarse)').matches
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const preference=matchMedia('(prefers-reduced-motion: reduce)')
+  const reduced=preference.matches
   let renderer
   try{renderer=new T.WebGLRenderer({canvas,powerPreference:modest?'default':'high-performance'})}
   catch(error){return journey.fail(error,'graphics')}
@@ -138,7 +141,9 @@ async function main(){
   }
   $('#name').textContent=site.name
   let entrance=false,walking=false,walkTime=0,hold=false,speed=1,arrived=false
-  let walkSeconds,playBeforeWalk
+  let walkSeconds,playBeforeWalk,move
+  const points=marks(site)
+  const chapters=new Map(site.chapters.map(item=>[item.key,item]))
   const ticks=$('.ticks'),sheet=$('#sheet')
   function expand(on){
     sheet.classList.toggle('expanded',on)
@@ -148,9 +153,11 @@ async function main(){
   }
   $('#expand').onclick=()=>{expand(!sheet.classList.contains('expanded'));stop()}
   function counter(number){
-    $('.kicker small').textContent=number?'Stop '+String(number).padStart(2,'0')+' / '+String(views.length+1).padStart(2,'0'):'Introduction'
+    const bonus=number>site.landmarks+1
+    $('.kicker small').textContent=bonus?'Life at the castle':number?'Stop '+String(number).padStart(2,'0')+' / '+String(site.landmarks+1).padStart(2,'0'):'Introduction'
+    $('#book').href=guideURL(number===0?'ruins':number===1?'restored':bonus?'plan':views[index][0])
     ticks.replaceChildren()
-    for(let i=1;i<=views.length+1;i++){
+    for(let i=1;i<=site.landmarks+1;i++){
       const tick=document.createElement('i')
       tick.classList.toggle('lit',i===number)
       ticks.append(tick)
@@ -175,7 +182,7 @@ async function main(){
   $('#pins').onchange=request
   const select=$('#stops'),look=$('#light')
   const {views}=site
-  views.forEach(([key,label],i)=>select.add(new Option(String(i+1).padStart(2,'0')+'  ·  '+label,key)))
+  views.forEach(([key,label],i)=>select.add(new Option((i<site.landmarks?String(i+2).padStart(2,'0'):'Life')+'  ·  '+label,key)))
   rig.lights.forEach(([label],i)=>look.add(new Option(label,String(i))))
   let haze=0
   function daylight(){
@@ -197,34 +204,35 @@ async function main(){
     camera.aspect=width/height
     lens()
   }
-  // A phone has less horizontal room for both guards. Widen the lens
-  // without moving the camera backwards into the surrounding buildings.
-  function lens(){
-    const key=site.views[index][0],ratio=camera.aspect
-    if(entrance&&!fly){
-      // Leave the masonry clear of the text. Keep the same lens and
-      // position in both eras, including after a change of orientation.
-      const portrait=ratio<1
+  // Widen the lens on phones instead of moving the camera backwards
+  // through the wall. Interpolate the lens and reading offset with the shot.
+  function optics(i){
+    const r=camera.aspect
+    if(fly)return [1,0,0]
+    if(i<0){
       const zoom=site.entrance.zoom??.84
-      camera.zoom=portrait?Math.min(zoom,Math.max(.47,ratio*1.28)):zoom
-      const fraction=walking?walkTime/walkSeconds:0
-      const centre=walking?1-T.MathUtils.smoothstep(fraction,0,.26)+T.MathUtils.smoothstep(fraction,.85,1):1
-      camera.setViewOffset(innerWidth,innerHeight,portrait?0:-innerWidth*(innerHeight<=540?.18:.105)*centre,
-        innerHeight*(portrait?.134:.045)*centre,innerWidth,innerHeight)
-      return
+      return r<1?[Math.min(zoom,Math.max(.47,r*1.28)),0,.134]:
+        [zoom,innerHeight<=540?-.18:-.105,.045]
     }
-    const people=['practice-yard','household-walk','provisions','watch'].includes(key)
-    camera.zoom=fly?1:key==='practice-yard'?Math.min(1,ratio*.815):
-      people?Math.min(1,Math.max(.68,ratio*1.16)):Math.min(1,Math.max(.66,ratio*1.56))
-    const read=!fly&&!document.body.classList.contains('muted')
-    if(read){
-      // Place the subject in the unobscured part of the frame. Keep the
-      // optical axis on the chosen stop instead of moving into its walls.
-      const phone=innerWidth<=900&&innerHeight>540
-      if(people&&!phone)camera.zoom*=.88
-      camera.setViewOffset(innerWidth,innerHeight,phone?0:-innerWidth*(people?.184:.134),
-        innerHeight*(phone?.12:people?.012:.036),innerWidth,innerHeight)
-    }else camera.clearViewOffset()
+    const [key,,eye,look]=views[i],people=i>=site.landmarks
+    const phone=innerWidth<=900&&innerHeight>540
+    let zoom=key==='practice-yard'?Math.min(1,r*.815):
+      people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
+    if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
+    if(document.body.classList.contains('muted'))return [zoom,0,0]
+    if(people&&!phone)zoom*=.88
+    return [zoom,phone?0:people?-.184:-.134,phone?.12:people?.012:.036]
+  }
+  function lens(){
+    const [zoom,x,y]=optics(entrance?-1:index)
+    let values=[zoom,x,y]
+    if(walking){
+      const t=walkTime/walkSeconds,end=optics(move.to)
+      const weight=1-.8*Math.sin(Math.PI*t)**2
+      values=values.map((v,k)=>T.MathUtils.lerp(v,end[k],ease(t))*(k?weight:1))
+    }
+    camera.zoom=values[0]
+    camera.setViewOffset(innerWidth,innerHeight,values[1]*innerWidth,values[2]*innerHeight,innerWidth,innerHeight)
   }
   const leave=flight({camera,canvas,control,height:land.height,floor:(site.water?.[3]??-100)+.3,
     request,resize:size,busy:()=>walking||(document.body.dataset.era==='building'&&!comparison.moving),mode:on=>{
@@ -264,7 +272,7 @@ async function main(){
       control.target.sub(offset).add(next)
       offset.copy(next)
     }
-    story.project(!entrance&&!fly&&(index===0||views[index][0]==='plan'))
+    story.project(!entrance&&!fly&&!walking&&(index===0||views[index][0]==='plan'))
     animate(camera,time,complete&&$('#people').checked,open)
     // A distant overhead stop can sit several hundred metres from the
     // plan. Cap optical depth there while retaining haze on distant hills.
@@ -288,7 +296,7 @@ async function main(){
   }
   function stop(){
     touring=false;clearTimeout(until)
-    $('#tour').setAttribute('aria-pressed','false');$('#tour').textContent='Start tour'
+    $('#tour').setAttribute('aria-pressed','false');$('#tour').textContent='Autoplay'
     if(window.speechSynthesis)speechSynthesis.cancel()
   }
   function transcript(){
@@ -311,8 +319,8 @@ async function main(){
     if(!touring)return
     until=setTimeout(()=>{
       if(document.hidden||!era.whole||comparison.moving||$('details').open||$('dialog[open]')||window.speechSynthesis?.speaking){advance();return}
-      if(index===views.length-1)story.finish()
-      else visit(index+1)
+      if(index===site.landmarks-1)story.finish()
+      else travel(index+1)
     },Math.max(8400,(site.history?.[views[index][0]]?transcript().length:views[index][4].length)*66))
   }
   function frameStop(){
@@ -321,8 +329,6 @@ async function main(){
     track=tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
-    const dir=camera.position.clone().sub(control.target)
-    if(camera.aspect<1&&dir.length()>24)camera.position.copy(control.target).addScaledVector(dir,Math.min(2.18,1.03*camera.zoom/camera.aspect))
     control.update()
   }
   function visit(n){
@@ -340,10 +346,9 @@ async function main(){
     frameStop()
     select.value=key
     counter(index+2)
-    $('#caption .detail').textContent=site.history?.[key]||''
-    $('#next span').textContent=index===views.length-1?'Finish':'Next stop'
+    caption($('#caption'),chapters.get(key),text,site.history?.[key])
+    $('#next span').textContent=index===site.landmarks-1||index===views.length-1?'Finish':'Next stop'
     $('#caption h1').textContent=name
-    $('#caption p').textContent=text
     $('#more').hidden=!site.history?.[key]
     $('#listen').hidden=!window.speechSynthesis
     document.body.dataset.view=key
@@ -352,7 +357,11 @@ async function main(){
     narrate()
     advance();request()
   }
-  function manual(i){stop();visit(i)}
+  function manual(i){
+    stop()
+    if(i<0)atGate(i===-1)
+    else visit(i)
+  }
   function motion(on){
     paused=!on
     const button=$('#motion')
@@ -367,20 +376,20 @@ async function main(){
   control.addEventListener('end',()=>{moving=false;size(!paused);request()})
   $('#tour').onclick=()=>startTour()
   function startTour(){
-    if(touring){
-      stop();guided=false
-      build.reset();era.reset();compareStop()
-      return
-    }
+    if(touring){stop();return}
     guided=true
     build.reset()
     touring=true
-    $('#tour').textContent='End tour';$('#tour').setAttribute('aria-pressed','true')
-    visit(entrance||index===views.length-1?0:index)
+    $('#tour').textContent='Pause tour';$('#tour').setAttribute('aria-pressed','true')
+    visit(index>=site.landmarks-1?0:index)
     if(!reduced)motion(true)
   }
-  function previous(){if(index===0)atGate(true,guided);else manual(index-1)}
-  function next(){if(index===views.length-1)story.finish();else manual(index+1)}
+  function previous(){stop();travel(index-1)}
+  function next(){
+    stop()
+    if(index===site.landmarks-1||index===views.length-1)story.finish()
+    else travel(index+1)
+  }
   $('#prev').onclick=previous
   $('#next').onclick=next
   $('#guide').onclick=()=>{
@@ -425,11 +434,14 @@ async function main(){
     counter(+restored)
     $('#arrival h1').textContent=restored?(arrived?'Inside the entrance':'At the entrance'):site.name+' today'
     const intro=site.entrance.text,lead=document.createElement('strong')
-    lead.textContent=restored?(arrived?route.inside:route.caption):intro.split(' Step beyond the ruins ')[0]
+    const parts=chapters.get(document.body.dataset.view).paragraphs[0]
+    if(arrived)lead.textContent=route.inside
+    else if(restored)write(lead,parts)
+    else write(lead,[...parts.slice(0,-1),parts.at(-1).split(' Step beyond the ruins ')[0]])
     $('#arrival p').replaceChildren(lead,restored?'':intro.slice(lead.textContent.length))
     $('#arrival .detail').textContent=restored&&!arrived?site.summary:''
     $('#walk').hidden=!restored
-    $('#walk').textContent=arrived?'Walk again':'Walk in'
+    $('#walk').textContent=arrived?'Replay entry':'Enter gate'
     $('#listen').hidden=!window.speechSynthesis
     $('#gate').disabled=walking
     narrate()
@@ -462,7 +474,7 @@ async function main(){
   function showRuins(){atGate(false)}
   function step(){
     if(walking||fly||$('#step').disabled)return
-    if(document.body.dataset.view==='restored'){startTour();$('#next').focus({preventScroll:true});return}
+    if(document.body.dataset.view==='restored'){travel(0);return}
     comparison.hide()
     $('#step').disabled=true
     control.enabled=false
@@ -475,6 +487,8 @@ async function main(){
   function cancelWalk(){
     if(!walking)return
     walking=false
+    move=null
+    canvas.style.opacity=''
     document.body.classList.remove('walking')
     $('#journey').hidden=true
     $('#gate').disabled=false
@@ -484,47 +498,85 @@ async function main(){
   function advanceWalk(dt){
     walkTime=Math.min(walkSeconds,walkTime+dt*speed)
     const t=walkTime/walkSeconds
-    const f=t*t*(3-2*t)*.25+.75*t
-    const {eye,look}=route.pose(f)
-    if(!reduced)eye[2]+=.017*Math.sin(f*route.distance*8.4)*Math.sin(Math.PI*t)
-    camera.position.copy(V(...eye));control.target.copy(V(...look))
-    lens();control.update()
+    const {eye,look,opacity=1}=move.sample(t)
+    camera.position.copy(V(...eye))
+    control.target.copy(V(...look))
+    camera.lookAt(control.target)
+    canvas.style.opacity=String(opacity)
+    lens()
     $('#journey progress').value=t
+    $('#remaining').textContent=Math.ceil((walkSeconds-walkTime)/speed)+'s'
     if(t===1){
-      cancelWalk();arrived=true
-      lens();arrival(true)
-      $('#step').focus({preventScroll:true})
+      const {finish}=move
+      cancelWalk()
+      finish()
+      $(entrance?'#step':'#next').focus({preventScroll:true})
     }
   }
-  $('#walk').onclick=()=>{
-    if(!entrance||document.body.dataset.view!=='restored'||walking||fly)return
+  function playMove(to,title,clip,finish){
+    if(walking)return
+    clearTimeout(until)
+    window.speechSynthesis?.cancel()
     comparison.hide()
+    build.reset()
     era.reset()
-    stop()
+    track=null
     $('details').open=false
+    clean(false)
     open=desired=1
     $('#gate').textContent=gateLabel()
+    if(preference.matches){finish();return}
     $('#gate').disabled=true
-    walkSeconds=Math.max(6,route.distance/1.65)
+    move={...clip,to,finish}
+    walkSeconds=move.seconds
     playBeforeWalk=!paused
     walkTime=0;walking=true;hold=false
     document.body.classList.add('walking')
     $('#journey').hidden=false
+    $('#destination').textContent=title
     $('#pause').textContent='Pause'
     $('#pause').focus({preventScroll:true})
     control.enabled=false
-    motion(!reduced)
-    advanceWalk(reduced?walkSeconds:0)
+    motion(true)
+    advanceWalk(0)
+  }
+  function travel(to){
+    if(walking)return
+    const from=entrance?-1:index
+    const finish=()=>to===-1?atGate(true,guided):visit(to)
+    if(!guided||Math.max(from,to)>=site.landmarks){finish();return}
+    const leg=Math.max(from,to)
+    const profile=site.shots[views[leg][0]]
+    // Visitors who chose to explore the inside of the gate are now
+    // beneath a roof. Leave that interior with a short, separate edit.
+    const clip=entrance&&arrived?shot(route.pose(1),points[1],null):
+      shot(points[leg],points[leg+1],profile)
+    const sample=t=>clip.sample(from<to?t:1-t)
+    playMove(to,to<0?'At the entrance':views[to][1],{...clip,sample},finish)
+  }
+  $('#walk').onclick=()=>{
+    if(!entrance||document.body.dataset.view!=='restored'||walking||fly)return
+    stop()
+    playMove(-1,'Inside the entrance',{
+      seconds:Math.max(5,Math.min(12,route.distance/3)),
+      sample:t=>route.pose(ease(t))
+    },()=>{arrived=true;const {eye,look}=route.pose(1)
+      camera.position.copy(V(...eye));control.target.copy(V(...look));control.update()
+      lens();arrival(true)
+    })
   }
   $('#pause').onclick=()=>{
     hold=!hold;$('#pause').textContent=hold?'Resume':'Pause'
     motion(!hold)
   }
-  $('#pace').onclick=()=>{
-    speed=speed===1?1.5:speed===1.5?2:1
-    $('#pace').textContent=speed+'×'
+  function pace(value){
+    speed=value
+    for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===value))
+    if(walking)advanceWalk(0)
   }
+  for(const b of document.querySelectorAll('[data-speed]'))b.onclick=()=>pace(+b.dataset.speed)
   $('#skip').onclick=()=>advanceWalk(walkSeconds)
+  preference.addEventListener('change',()=>{if(preference.matches&&walking)$('#skip').click()})
   $('#step').onclick=step
   $('#today').onclick=showRuins
   $('#fullscreen').hidden=!document.fullscreenEnabled
@@ -533,8 +585,8 @@ async function main(){
   addEventListener('keydown',e=>{
     if($('dialog[open]')||fly||e.target.matches('select,input'))return
     if(walking){
-      if(e.key==='Escape')atGate(true)
-      if(e.key==='ArrowRight')$('#skip').click()
+      if(['Escape','ArrowRight','ArrowLeft'].includes(e.key)&&!e.repeat){e.preventDefault();$('#skip').click()}
+      if(['1','2','4'].includes(e.key))pace(+e.key)
       return
     }
     if(entrance){
@@ -543,13 +595,13 @@ async function main(){
       if(e.key==='ArrowLeft'||e.key==='Escape')showRuins()
       return
     }
-    if(e.target.matches('select,input,button'))return
+    if(e.repeat)return
     if(e.key==='Escape'){stop();clean(false)}
     if(e.key==='ArrowRight')next()
     if(e.key==='ArrowLeft')previous()
     if(e.key.toLowerCase()==='b'&&(site.gates.length||bridge))$('#gate').click()
   })
-  addEventListener('resize',()=>{size(!paused);if(!entrance&&!fly&&!moving)frameStop();request()})
+  addEventListener('resize',()=>{size(!paused);if(!walking&&!entrance&&!fly&&!moving)frameStop();request()})
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();request()}})
   const opening=key=>['entrance','ruins','tour-ruins'].includes(key)||(!key&&!direct)
   const hash=()=>{

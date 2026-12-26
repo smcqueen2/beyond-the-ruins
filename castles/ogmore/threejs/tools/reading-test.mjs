@@ -86,6 +86,6 @@ try{
  await site.getByText('Read the illustrated guide',{exact:true}).click()
  assert.equal(site.url(),url.href)
  await site.goto(new URL('../../../../ruin.html?castle=coity',import.meta.url).href)
- assert.equal(await site.getByText('Read the illustrated guide',{exact:true}).count(),0)
+ assert.match(await site.getByText('Read the illustrated guide',{exact:true}).getAttribute('href'),/coity\/threejs\/Guide\.html$/)
  console.log('Ogmore detail entry and neighbouring castle passed.')
 }finally{await browser.close()}
