@@ -122,21 +122,7 @@ export function surfaces(scene,tex){
   if(m.name==='Ogmore trial facing'){facingMaterial(o,tex,washStrength);return}
   // Blend adjacent normals on worn corners while retaining broad stone faces.
   if(m.name==='Ewenny stones'){
-   const baseStone=m.onBeforeCompile
-   m.customProgramCacheKey=()=> 'wet-crossing'
-   m.onBeforeCompile=(s,r)=>{
-    baseStone.call(m,s,r)
-    s.fragmentShader=s.fragmentShader.replace('vec3 chips=texture2D(map,vMapUv).rgb;',`
-      vec3 chips=texture2D(map,vMapUv).rgb;
-      vec3 fissure=texture2D(map,bankP.xz*.52+st*.73).rgb;
-      float wetEdge=1.-smoothstep(4.424,4.565,bankP.y-.075*fissure.r);
-      chips=mix(chips,fissure,.28);
-     `).replace('roughnessFactor=mix(.83,.235,waterline);',`
-      diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.64,.62),wetEdge);
-      roughnessFactor=mix(.79,.195,max(waterline,.69*wetEdge));
-     `)
-   }
-   m.bumpScale=.009
+   // The river material owns both the wet edge and the dry tread.
    const {position,normal}=o.geometry.attributes,groups=new Map()
    for(let i=0;i<position.count;i++){
     const key=[position.getX(i),position.getY(i),position.getZ(i)].join('/')

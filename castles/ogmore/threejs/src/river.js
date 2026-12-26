@@ -33,19 +33,29 @@ export function profiles(){
 function stones(){
  const m=surface('rock_pitted_mossy',1.23,0xa7b9c7,0,.86)
  m.name='Ewenny stones'
- m.bumpMap=tex['rock_pitted_mossy-Diffuse'];m.bumpScale=.005
+ m.customProgramCacheKey=()=> 'wet-crossing'
+ m.bumpMap=tex['rock_pitted_mossy-Diffuse'];m.bumpScale=.009
  m.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 bankP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbankP=position;')
   s.fragmentShader='varying vec3 bankP;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    vec2 st=vec2(bankP.x*.86+bankP.z*.53,bankP.y+bankP.z*.14);
-   vec3 chips=texture2D(map,vMapUv).rgb;
+   vec3 fissure=texture2D(map,bankP.xz*.52+st*.73).rgb;
+   vec3 chips=mix(texture2D(map,vMapUv).rgb,fissure,.28);
    float speckle=texture2D(map,st*3.2).g;
-   float waterline=1.-smoothstep(4.427,4.49,bankP.y-.052*speckle-.024*chips.r);
-   float algae=1.-smoothstep(4.384,4.436,bankP.y-.043*chips.g);
+   // Wetting climbs the pores in the scan. Splash marks dry out first
+   // on the high, smooth parts of each tread.
+   float pits=texture2D(map,bankP.xz*2.32+st*.91).r;
+   float grain=texture2D(map,vec2(st.x*2.7+st.y*.7,st.y*1.4)).g;
+   float damp=bankP.y+.147*(pits-.31)+.092*(grain-.28)+.063*(speckle-.28);
+   float waterline=1.-smoothstep(4.395,4.535,damp);
+   float algae=(1.-smoothstep(4.416,4.54,damp))*smoothstep(.12,.35,grain);
+   float wetEdge=1.-smoothstep(4.396,4.53,damp-.077*fissure.r);
+   float wear=smoothstep(4.52,4.65,bankP.y)*smoothstep(.16,.4,chips.g);
    vec3 limestone=mix(chips,vec3(dot(chips,vec3(.26,.58,.16))),.58);
-   diffuseColor.rgb*=limestone*(.74+speckle*.94)*mix(vec3(1.),vec3(.29,.33,.32),waterline);
-   diffuseColor.rgb*=mix(vec3(1.),vec3(.53,.76,.38),algae);
-  `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.83,.235,waterline);')
+   diffuseColor.rgb*=limestone*clamp(.41+speckle*.73+pits*.9+.15*wear,.53,1.55);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.41,.46,.45),max(waterline,.79*wetEdge));
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.81,.39),algae);
+  `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.91-.21*wear,.22,max(waterline,.69*wetEdge));')
  }
  for(const {frame:f,n,points,top,shade} of profiles()){
   for(let j=0;j<n;j++){
@@ -75,6 +85,15 @@ function waveField(){
    x+=q*u;y+=q*v
   }
   pixels.set([Math.min(255,Math.max(0,128+10*x)),Math.min(255,Math.max(0,128+12*y)),R(2,254),255],4*(j*n+i))
+ }
+ // Signed curvature from the same periodic slopes, in the unused alpha
+ // channel. Five texels span the small choppy waves. Packing this here
+ // keeps the focussing term in phase without a second water render.
+ const at=(x,y)=>4*((x&255)+n*(y&255))
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const spread=pixels[at(i+2,j)]-pixels[at(i-2,j)]+pixels[at(i,j+2)+1]-pixels[at(i,j-2)+1]
+  // Refraction under the surface bends rays against the normal slope.
+  pixels[at(i,j)+3]=Math.max(0,Math.min(255,128+.75*spread))
  }
  const map=new T.DataTexture(pixels,n,n)
  map.wrapS=map.wrapT=T.RepeatWrapping;map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.needsUpdate=true
@@ -166,7 +185,8 @@ export function river(sun){
  float cycle=fract(sec*.25),cycleB=fract(cycle+.5);
  vec2 drift=p-4.*current*(cycle-.5),other=p-4.*current*(cycleB-.5);
  float phaseMix=smoothstep(.0,1.,abs(2.*cycle-1.));
- vec2 ripple=mix(texture2D(normalSampler,drift*.153).rg,texture2D(normalSampler,other*.153+.397).rg,phaseMix)-.5;
+ vec4 swell=mix(texture2D(normalSampler,drift*.153),texture2D(normalSampler,other*.153+.397),phaseMix);
+ vec2 ripple=swell.rg-.5;
  vec2 chop=texture2D(normalSampler,(p-sec*downstream*.72)*.338+ripple*.038).rg-.5;
  vec3 fine=mix(texture2D(normalSampler,(drift+chop*.067)*.627).rgb,texture2D(normalSampler,(other+chop*.067)*.627+.193).rgb,phaseMix);
  vec2 slope=(ripple*.247+chop*.149+(fine.xy-.5)*.073)*(.44+.56*energy)*(.41+.59*nearDetail);
@@ -180,20 +200,28 @@ export function river(sun){
     (1.-smoothstep(4.,25.,rangeM))*energy;
  vec3 N=normalize(vec3(slope.x,1.,-slope.y));
  float ndv=clamp(dot(eyeRay,N),0.,1.);
- float fresnel=.057+.943*pow(1.-ndv,5.);
+ // Air to water. Use the refracted path length for both the shingle
+ // sample and the amount of suspended sediment seen through the surface.
+ vec3 through=refract(-eyeRay,N,1./1.333);
+ float fresnel=.0204+.9796*pow(1.-ndv,5.);
  float shade=getShadowMask();
- vec2 ray=vec2(eyeRay.x,-eyeRay.z);
- vec2 bed=p-(ray*.55+slope*1.21)*depth;
+ float travel=depth/max(.48,-through.y);
+ vec2 bed=p+vec2(through.x,-through.z)*travel;
  vec3 shingle=mix(texture2D(gravel,bed*.645).rgb,vec3(.146,.132,.104),smoothstep(7.,36.,rangeM));
  float silt=mix(texture2D(gravel,bed*.081).g,.155,smoothstep(9.,45.,rangeM));
  depth+=smoothstep(.18,.44,depth)*(.14+.09*sin(p.x*.175+p.y*.27)+.11*field.b);
  vec3 substrate=shingle*vec3(1.14,1.09,.83)*(.87+1.72*silt);
- vec3 trans=exp(-vec3(3.65,2.4,2.85)*depth/max(.5,ndv));
+ // Bright folds are short-lived where the surface bends sunlight
+ // together. Limit these to clear sunlit shallows, well below the foam.
+ float focus=smoothstep(.48,.96,swell.a);
+ float shallows=smoothstep(.025,.16,depth)*(1.-smoothstep(.35,.82,depth));
+ substrate*=1.+(focus-.22)*.91*shade*sunColor.g*nearDetail*shallows;
+ vec3 trans=exp(-vec3(3.6,2.57,3.14)*depth/max(.48,-through.y));
  float farWater=smoothstep(23.,68.,rangeM);
- vec3 body=mix(vec3(.024,.064,.055)*(.81+.36*field.b),substrate,trans);
- body=mix(body,vec3(.019,.049,.043)*(.86+.204*sin(p.x*.086-.1*p.y)+.24*field.b),farWater*.75);
+ vec3 body=mix(vec3(.028,.058,.045)*(.68+.61*field.b),substrate,trans);
+ body=mix(body,vec3(.019,.043,.036)*(.77+.19*sin(p.x*.086-.1*p.y)+.43*field.b),farWater*.75);
  body*=mix(.3,1.,shade)*mix(1.,field.r*field.a,coverage);
- vec2 distortion=vec2(N.x,N.z)*(.012+.71/max(rangeM,2.6))*smoothstep(.002,.16,depth);
+ vec2 distortion=vec2(N.x,N.z)*(.023+.56/max(rangeM,2.6))*smoothstep(.002,.16,depth);
  vec3 mirror=texture2D(mirrorSampler,clamp(mirrorCoord.xy/mirrorCoord.w+distortion,.001,.999)).rgb;
  float glint=pow(max(0.,dot(reflect(-sunDirection,N),eyeRay)),570.);
  vec3 outgoingLight=mix(body,mirror*.956+.005,clamp(fresnel,0.,.982));
@@ -202,8 +230,10 @@ export function river(sun){
  float open=energy*(1.-smoothstep(22.,86.,rangeM));
  float trail=(.73*flotsam.r+.36*flotsam.g+.31*ribbons.r+.24*ribbons.g)*
    (.73+.27*ribbons.b)*(1.-.85*clamp(quiet,0.,1.));
- float froth=bubbles*.53+open*(trail+(.19+.5*flotsam.b+.43*flotsam.r)*wakeTrain+
-     .26*jet*(.39+ribbons.b));
+ // Narrow trails shred into bubbles against the shear of the current.
+ float fragments=mix(1.,.27+1.38*smoothstep(.3,.77,fine.b+.36*chop.y),nearDetail);
+ float froth=bubbles*.48+open*(trail*.74+(.132+.43*flotsam.b+.37*flotsam.r)*wakeTrain+
+     .23*jet*(.31+ribbons.b))*fragments;
  outgoingLight=mix(outgoingLight,vec3(.79,.82,.74)*(.45+.55*shade),clamp(froth,0.,.83));
  `+m.fragmentShader.slice(end)
  water.rotation.x=-pi/2;water.position.y=datum;water.receiveShadow=true

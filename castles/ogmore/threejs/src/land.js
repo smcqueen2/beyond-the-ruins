@@ -162,11 +162,18 @@ function ground(){
    float tuft=texture2D(map,p*.076).r;
    float broken=mix(texture2D(road,p*.091).r,.16,smoothstep(24.,68.,length(vViewPosition)));
    gravel=mix(gravel,vec3(.135,.094,.067)*(.74+.84*tuft+.41*field),smoothstep(17.,59.,length(vViewPosition))*.82);
-   float blend=smoothstep(.24,.944,vColor.r+vColor.b*.21+gravel.r*1.14+broken*.81+tuft*.61-.406);
+   float blend=smoothstep(.24,.944,vColor.r+max(vColor.b,0.)*.21+gravel.r*1.14+broken*.81+tuft*.61-.406);
    vec3 grass=diffuseColor.rgb*vec3(.315,.584,.324)*(.66+field*1.55);
    grass*=mix(vec3(.57,.71,.48),vec3(1.29,1.19,.86),smoothstep(.10,.49,tuft+.17*field));
-   grass*=.79+.42*smoothstep(.13,.38,texture2D(map,p*.003).r);
+   // Slow changes in pasture colour above the wetter fringe. Twist the
+   // coarse texture relative to the blades so no straight repeats line up.
+   vec2 pasture=mat2(.8,-.6,.6,.8)*p*vec2(.004,.0027);
+   float dry=smoothstep(.08,.37,texture2D(map,pasture).r+.35*field);
+   grass*=mix(vec3(.58,.79,.85),vec3(1.33,1.11,.93),dry);
+   grass*=1.+min(vColor.b,0.);
    float damp=smoothstep(.08,.81,vColor.g+tuft*.3-.06);
+   float fringe=1.-smoothstep(.18,.98,vColor.g+.29*(tuft-.21));
+   grass*=mix(vec3(1.),vec3(.57,.76,.83),fringe);
    vec3 soil=mix(vec3(.107,.079,.052),gravel*1.4,.68+.21*damp)*(.76+1.37*broken);
    float trail=abs(dot(p-vec2(-30.,-43.),normalize(vec2(.8575,-.5145)))+.13*sin(.48*p.y));
    float rut=(1.-smoothstep(.058,.21,abs(trail-.792)))*smoothstep(-46.,-41.,p.y)*(1.-smoothstep(-21.,-17.,p.y));
@@ -181,15 +188,36 @@ function ground(){
    float walked=(1.-smoothstep(.35,1.31,abs(p.y-16.2-.28*sin(p.x*.72))))*
        smoothstep(-5.,-1.,p.x)*(1.-smoothstep(7.,11.,p.x));
    soil*=1.-(.5+.36*tuft)*wheel-.18*walked*broken;
+   // Compacted, darker earth collects in the wheel runs. Break the road
+   // edges and let turf return in the less travelled strip between them.
+   float lane=smoothstep(-46.,-41.,p.y)*(1.-smoothstep(-21.,-17.,p.y));
+   float centre=lane*(1.-smoothstep(.07,.55,trail));
+   blend*=1.-centre*smoothstep(.07,.33,tuft+.42*broken)*.77;
+   blend=smoothstep(.035,.985,blend+(tuft-.18)*.32);
+   soil*=mix(vec3(.78,.83,.86),vec3(1.11,1.075,1.02),dry);
+   float compacted=max(max(wheel,rut),fringe);
    blend=max(blend,max(wheel,walked*(.57+broken)));
    vec3 earth=mix(grass,soil,blend)*mix(vec3(.31,.34,.33),vec3(1.),damp);
    diffuseColor.rgb=earth*relief*texture2D(contact,vMapUv*(3.7*7./1024.)+.5).r;
+    `).replace('#include <roughnessmap_fragment>',`
+     #include <roughnessmap_fragment>
+     roughnessFactor-=blend*compacted*(.21+.29*fringe);
     `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('texture2D( normalMap, vNormalMapUv )','mix(texture2D(normalMap,vNormalMapUv),texture2D(pathN,vMapUv*1.33),blend)'))
  }
  const land=new T.Mesh(g,m);land.receiveShadow=true;scene.add(land)
+ return g.attributes.color
+}
+// Outside the yard its mask is zero. Use the negative half for a coarse
+// canopy occlusion field on the original land grid, even beyond the shadow map.
+function canopy(shade,x,y,r){
+ const [i]=index(x-r),[j]=index(-y-r)
+ for(let v=j;v<n&&axis[v]<r-y;v++)for(let u=i;u<n&&axis[u]<r+x;u++){
+  const k=v*n+u,d=((axis[u]-x)**2+(axis[v]+y)**2)/(r*r)
+  if(d<1&&shade.getZ(k)<=0)shade.setZ(k,Math.max(-.69,shade.getZ(k)-.54*(1-d)**2))
+ }
 }
 // Branches and individually lit leaf clusters baked into a small cutout atlas at startup.
-function foliage(){
+function foliage(shade){
  let canvas=document.createElement('canvas');canvas.width=1536;canvas.height=512
  const ctx=canvas.getContext('2d')
  for(let i=0;i<3;i++){
@@ -211,15 +239,32 @@ function foliage(){
    }
   }
   for(let j=0;j<3;j++)limb(ox,513,114,R(-.21,.21),6)
+  // At the coarser mips the slim branch lines disappear. A flared bole
+  // keeps each fork connected to the hillside through the alpha cutoff.
+  ctx.fillStyle='#453e2b'
+  ctx.beginPath();ctx.moveTo(ox-27,512);ctx.lineTo(ox-12,463)
+  ctx.lineTo(ox-6,393);ctx.lineTo(ox+6,393);ctx.lineTo(ox+11,473)
+  ctx.lineTo(ox+27,512);ctx.fill()
  }
- const m=surface(null,1);m.map=new T.CanvasTexture(canvas);m.map.colorSpace=T.SRGBColorSpace;m.alphaTest=.38; m.roughness=1; m.map.anisotropy=2
+ const m=surface(null,1);m.map=new T.CanvasTexture(canvas);m.map.colorSpace=T.SRGBColorSpace;m.alphaTest=.28; m.roughness=1; m.map.anisotropy=2
+ // Light the two silhouettes like a single crown. Otherwise one plane
+ // goes dark at grazing angles, leaving a conspicuous seam down the tree.
+ m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`
+  #include <normal_fragment_begin>
+  normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.)+.16*normal);
+  diffuseColor.rgb*=mix(.47,1.15,smoothstep(.19,.91,vMapUv.y));
+ `)}
  function tree(x,y,h,br=1){
-  let z=height(x,y)-.68
-  if(z<4.02)return
-  let id=Math.floor(R(0,3)),t=R(0,pi),w=h*R(.42,.61)
+  if(height(x,y)<4.7)return
+  const id=Math.floor(R(0,3)),t=R(0,pi),w=h*R(.37,.59)
+  const level=surfaceHeight(x,y)
+  if(level<4.56)return
+  canopy(shade,x,y,h*.91)
+  const z=level-.29
   for(let i=0;i<2;i++){
    let f=new Frame(x,y,t+i*pi/2)
-   f.face(m,[[-w,0,z],[w,0,z],[w,h*.30,z+h],[-w,h*.30,z+h]],br,[[id/3,0],[(id+1)/3,0],[(id+1)/3,1],[id/3,1]])
+   const lean=.08*h*Math.sin(x+y+i),l=(id+i)/3,r=(id+1-i)/3
+   f.face(m,[[-w,0,z],[w,0,z],[w,lean,z+h],[-w,lean,z+h]],br,[[l,0],[r,0],[r,1],[l,1]])
   }
  }
  for(let j=0;j<165;j++){
@@ -251,9 +296,9 @@ function shingle(){
  }
 }
 export function landscape(sun){
- ground()
+ const shade=ground()
  const water=river(sun)
- stream('vegetation');foliage();shingle()
+ stream('vegetation');foliage(shade);shingle()
  habitat(surfaceHeight,track)
  return water
 }

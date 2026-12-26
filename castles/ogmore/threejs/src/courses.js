@@ -17,7 +17,7 @@ export function refitCellar(sill){
  const front=runs.find(r=>r.name==='undercroft'&&r.cuts.some(c=>c[4]==='door'))
  const cuts=front.cuts.map(c=>c[4]==='door'?[c[0],c[1],sill,c[3],c[4]]:c)
  runs.push({...front,cuts,refit:true})
- front.g={pt:front.g.pt.bind(front.g),face(){}}
+ front.g={pt:front.g.pt.bind(front.g),face(){},skipFacing:true}
 }
 export const slit=(x,z)=>[x,.205,z-.51,1.02,'slot']
 export function slotted(g,l,d,lo,hi,xs,z,stone,name){
@@ -93,7 +93,8 @@ export function courses(stone,R){
  for(const [g,l] of sides(f.sub(2.65,3.72),1.35,.99))panel('chimney',g,l,23.6,26.21,[],.83)
  // Keep the approved masonry sequence when adding the optional south range.
  const order=r=>r.refit?2:Number(r.name.startsWith('Offices'))
- for(const {name,g,l,base,top,cuts,scale:k,layer,limit} of runs.sort((a,b)=>order(a)-order(b))){
+ for(const run of runs.sort((a,b)=>order(a)-order(b))){
+  const {name,g,l,base,top,cuts,scale:k,layer,limit}=run
   option(layer)
   const info=census[name]??={panels:0,blocks:0}
   info.panels++
@@ -109,10 +110,10 @@ export function courses(stone,R){
     if(t>Math.min(a,b)){
      const s=Math.min(t,a),e=Math.min(t,b)
      const shim={face:(m,p,...args)=>g.face(m,p.map(([v,y,h])=>[v,y,z+(h-z)*((s-z)+(e-s)*(v-x)/(u-x))/(t-z)]),...args)}
-     stone(shim,x,u,z,t);info.blocks++;return
+     stone(shim,x,u,z,t,run);info.blocks++;return
     }
    }
-   stone(g,x,u,z,t);info.blocks++
+   stone(g,x,u,z,t,run);info.blocks++
   }
   function row(a,b,z,t){
    while(a<b-.01){

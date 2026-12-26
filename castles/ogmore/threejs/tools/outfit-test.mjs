@@ -4,6 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {buildSync} from 'esbuild'
 import {createRequire} from 'node:module'
 import {expression} from '../src/expression.mjs'
+import {residentLook} from '../src/resident-look.mjs'
 
 // Inspect the geometry via the same attribute mapping used in the viewer.
 // Substitute a texture stub in Node where no image decoder is available.
@@ -16,15 +17,17 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
  let garments=0,blends=0
  const face=scene.getObjectByName('Face')
  assert.ok(face.isMesh&&face.material.roughnessMap&&face.material.normalMap)
- const animate=expression(face,actor==='watchman'?'guard':actor)
+ const animate=expression(face,actor==='watchman'?'guard':actor,residentLook.focus)
  const get=()=>face.morphTargetInfluences.slice()
  animate(0)
  const before=get(),peaks=before.slice()
+ const {Left,Right,Blink}=face.morphTargetDictionary
+ let previous,holds=0,glances=0
  assert.equal(before.length,actor==='watchman'?12:8)
  if(actor==='watchman'){
   const blinks=new Set()
   for(const name of ['guard','archer','bowman','sentry','lookout','drill','partner']){
-   const act=expression(face,name)
+   const act=expression(face,name,residentLook.focus)
    let first=-1
    for(let i=0;i<720;i++){
     act(i/60)
@@ -41,11 +44,22 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
  }
  for(let i=0;i<840;i++){
   animate(i/60)
-  get().forEach((x,k)=>{
+  const pose=get()
+  // Open-eye scans should hold a target between short, bounded shifts.
+  // Exclude the animated eyelid's reset of the horizontal weights.
+  if(previous&&pose[Blink]===0&&previous[Blink]===0){
+   const shift=Math.abs((pose[Left]-pose[Right])-(previous[Left]-previous[Right]))
+   assert.ok(shift<.16)
+   if(shift<.0015)holds++
+   if(shift>.016)glances++
+  }
+  previous=pose
+  pose.forEach((x,k)=>{
    assert.ok(Number.isFinite(x)&&x>=0&&x<=1)
    peaks[k]=Math.max(peaks[k],x)
   })
  }
+ assert.ok(holds>600&&glances>=3&&glances<100,actor+' gaze timing')
  for(const key of ['Blink','Left','Right','Focus','Smile']){
   const i=face.morphTargetDictionary[key]
   assert.ok(peaks[i]>(key==='Blink'?.98:.03))

@@ -9,15 +9,26 @@ export function daylight(scene,panorama){
  T.ShaderChunk.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 pathToEye;\n#endif\n'
  T.ShaderChunk.fog_vertex+='\n#ifdef USE_FOG\npathToEye=mvPosition.xyz*mat3(viewMatrix);\n#endif\n'
  T.ShaderChunk.fog_pars_fragment+='\n#ifdef USE_FOG\nvarying vec3 pathToEye;\n#endif\n'
- T.ShaderChunk.fog_fragment=T.ShaderChunk.fog_fragment.replace(
+ T.ShaderChunk.fog_fragment='{\n'+T.ShaderChunk.fog_fragment.replace('#ifdef USE_FOG','#ifdef USE_FOG\nvec3 hazeColour=fogColor;').replace(
   'float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );',
   `float rise=pathToEye.y;
    float start=max(0.,cameraPosition.y-5.);
    float endH=max(0.,cameraPosition.y+rise-5.);
    float dh=(endH-start)*.023;
    float column=exp(-.023*start)*(abs(dh)<.002?1.:(1.-exp(-dh))/dh);
-   float optical=max(0.,length(pathToEye)-8.)*fogDensity*(.32+.68*column);
-   float fogFactor=1.-exp(-optical*(.145+.95*optical));`)
+   // Keep the nearby masonry clear. Haze builds fastest through the
+   // valley floor and when the line of sight points into the sun.
+   vec3 line=normalize(pathToEye);
+   float forward=0.;
+   #if (defined(STANDARD) || defined(LAMBERT)) && NUM_DIR_LIGHTS > 0
+    vec3 sunBearing=directionalLights[0].direction*mat3(viewMatrix);
+    float sunlit=clamp(directionalLights[0].color.g*.32,0.,1.);
+    forward=pow(max(dot(line,sunBearing),0.),4.)*sunlit;
+   #endif
+   float optical=max(0.,length(pathToEye)-10.)*fogDensity*(.19+.81*column);
+   float fogFactor=1.-exp(-optical*(.077+.81*optical)*(.91+.87*forward));
+   hazeColour*=mix(vec3(.91,.96,1.05),vec3(1.38,1.2,1.04),forward);`)
+  .replace('fogColor, fogFactor','hazeColour, fogFactor')+'\n}\n'
  const dome=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,depthTest:false,uniforms:u,
   vertexShader:`varying vec3 ray;
@@ -39,9 +50,14 @@ export function daylight(scene,panorama){
    vec3 c=textureGrad(panorama,uv,dx,dy).rgb;
    float l=dot(c,vec3(.213,.715,.072));
    float bloom=max(0.,dot(keyDir,d));
-   c=mix(c,vec3(.76,.84,.92)*(.29+.55*l),soft);
+   // Preserve the blue openings in the panorama between the warm
+   // cloud banks. Diffuse skies keep their lower contrast.
+   float blue=(1.-soft)*smoothstep(.016,.125,c.b-c.r);
+   c*=mix(vec3(1.),vec3(.72,.91,1.15),blue);
+   c=mix(c,vec3(.76,.84,.92)*(.23+.66*l),soft);
    c=c*gain*tint+(1.-soft)*(pow(bloom,25.)*.19+pow(bloom,650.)*2.7)*tint;
-   gl_FragColor=vec4(mix(air,c,smoothstep(.037,.258,d.y)),1.);
+   vec3 horizon=air*mix(vec3(.91,.96,1.05),vec3(1.38,1.2,1.04),pow(bloom,4.)*(1.-soft));
+   gl_FragColor=vec4(mix(horizon,c,smoothstep(.012,.195,d.y)),1.);
   }`
  }))
  dome.name='Sky';dome.frustumCulled=false;dome.renderOrder=-1000

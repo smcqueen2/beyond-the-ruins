@@ -6,9 +6,14 @@ import mix from './stone.json'
 // Separate pigment, tool marks and edge response from the geometry seed.
 export function facingMaterial(object,tex,washStrength){
  const m=object.material,g=object.geometry
- const {position,color}=g.attributes
- const attr=new Float32Array(position.count*4)
- if(position.count%40)throw Error('Unexpected facing topology')
+ const {position,color,uv}=g.attributes
+ const layer=object.userData.option,weights=m.userData.weather[layer]
+ if(position.count%40||weights?.length!==position.count/10)throw Error('Unexpected facing topology')
+ // Two short vectors replace one float vector at the same GPU byte cost.
+ // Joint distances come from the existing unfolded UVs, before any texture
+ // repetition. Subtract the slope at each bed so it follows the course.
+ const attr=new Int16Array(position.count*4),beds=new Int16Array(attr.length)
+ const corners=[0,1,1,2,2,3,3,0]
  for(let start=0;start<position.count;start+=40){
   const seed=Math.sin((start/40+19)*37.177)*3321.61
   const type=seed-Math.floor(seed)
@@ -19,15 +24,27 @@ export function facingMaterial(object,tex,washStrength){
   // Negative ground encodes the second projection without another varying.
   const grade=(h<12?surfaceHeight(x,-z):5)
   const ground=Math.abs(.60181*dx+.79864*dz)<Math.abs(.79864*dx-.60181*dz)?-grade:grade
+  const left=uv.getX(start+6),right=uv.getX(start+2)
+  const lo=uv.getY(start),hi=uv.getY(start+5)
+  const slopeLo=(uv.getY(start+1)-lo)/(uv.getX(start+1)-uv.getX(start))
+  const slopeHi=(uv.getY(start+4)-hi)/(uv.getX(start+4)-uv.getX(start+5))
   for(let j=0;j<40;j++){
-   const i=start+j
-   attr[4*i]=type
-   attr[4*i+1]=level
-   attr[4*i+2]=j<8?1:[.92,.24,.24,.92][j%4]
-   attr[4*i+3]=ground
+   const i=start+j,k=4*i,u=uv.getX(i),v=uv.getY(i)
+   const vertex=j<8?j:(Math.floor((j-8)/4)+(j%4>=2?1:0))%8
+   const bevel=j<8?100:j%4===0||j%4===3?92:24
+   attr[k]=Math.round(type*10000)
+   attr[k+1]=Math.round(level*10000)
+   attr[k+2]=bevel*256+Math.round(255*weights[start/10+corners[vertex]])
+   attr[k+3]=Math.round(ground*1000)
+   beds[k]=Math.round((u-left)*m.scaleM*10000)
+   beds[k+1]=Math.round((right-u)*m.scaleM*10000)
+   beds[k+2]=Math.round((v-lo-slopeLo*(u-uv.getX(start)))*m.scaleM*10000)
+   beds[k+3]=Math.round((hi-v+slopeHi*(u-uv.getX(start+5)))*m.scaleM*10000)
   }
  }
+ delete m.userData.weather[layer]
  g.setAttribute('mineral',new T.BufferAttribute(attr,4))
+ g.setAttribute('bedEdges',new T.BufferAttribute(beds,4))
  m.bumpMap=m.map;m.bumpScale=mix.bumpMetres
  m.customProgramCacheKey=()=> 'ogmore-split-faced'
  m.onBeforeCompile=s=>{
@@ -37,8 +54,14 @@ export function facingMaterial(object,tex,washStrength){
   s.uniforms.baseStone={value:new T.Vector3(...mix.dry)}
   s.uniforms.shell={value:new T.Vector3(...mix.shell)}
   s.uniforms.mottling={value:mix.mottling}
-  s.vertexShader='attribute vec4 mineral; varying vec3 stoneP; varying vec4 minerals;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n stoneP=position;minerals=mineral;')
-  s.fragmentShader='varying vec3 stoneP; varying vec4 minerals; uniform sampler2D powder,striation; uniform float washStrength,mottling; uniform vec3 baseStone,shell;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  const varying='varying vec4 stoneP,minerals,edgeMetres;\n'
+  s.vertexShader='attribute vec4 mineral,bedEdges;\n'+varying+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   stoneP=vec4(position,mod(mineral.z,256.)/255.);
+   minerals=vec4(mineral.xy*.0001,floor(mineral.z/256.)*.01,mineral.w*.001);
+   edgeMetres=bedEdges*.0001;
+  `)
+  s.fragmentShader=varying+'uniform sampler2D powder,striation; uniform float washStrength,mottling; uniform vec3 baseStone,shell;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    vec2 loc=vec2(dot(stoneP.xz,minerals.w>0.?vec2(.60181,.79864):vec2(.79864,-.60181)),stoneP.y);
    float origin=minerals.x;
    float bevel=minerals.z;
@@ -55,17 +78,39 @@ export function facingMaterial(object,tex,washStrength){
    float vein=texture2D(striation,loc*vec2(.32,.53)+mineralMap.rb*.16).r;
    float hardness=clamp(.81+mottling*(cleft-.27)+.57*(pore-.26)+.08*(minerals.y-.93)+.73*(vein-.25),.39,1.6);
    float slurry=smoothstep(.35,.63,.55*pore+.52*cleft+.36*flint+.12*origin+.12*vein);
-   float runOff=(1.-smoothstep(0.,1.75,mod(17.7-loc.y+5.16,5.16)))*rivulet;
-   vec3 chalk=mix(pigment*hardness,vec3(.53,.466,.36)*(.62+.72*pore),washStrength*slurry*.84);
-   chalk=mix(chalk,vec3(.34,.30,.24)*(.66+pore),.54*(1.-bevel));
+   float runOff=stoneP.w*(.22+.78*smoothstep(.26,.53,rivulet+.12*flint));
+   float wash=washStrength*slurry*.67*(1.-.63*runOff);
+   vec3 chalk=mix(pigment*hardness,vec3(.53,.466,.36)*(.62+.72*pore),wash);
+   // Recesses catch lime. Break up the straight bed with worn chips and
+   // let the subpixel seam fade as the face recedes.
+   float joint=min(min(edgeMetres.x,edgeMetres.y),min(edgeMetres.z,edgeMetres.w));
+   float pixel=max(.0009,fwidth(joint));
+   float worn=.039*(cleft-.34)+.036*(pore-.17)+.024*(vein-.21);
+   float width=.005+.006*flint+.003*origin;
+   float lip=1.-smoothstep(width-.003-pixel,width+.002+pixel,joint+worn);
+   lip*=1.-smoothstep(.009,.038,pixel);
+   float filling=max(lip,.83*(1.-bevel));
+   vec3 lime=vec3(.304,.275,.226)*(.54+.84*pore+.21*flint);
+   chalk=mix(chalk,lime,.82*filling);
+   chalk*=mix(1.,.63+.38*bevel,filling);
    float groundDist=stoneP.y-abs(minerals.w);
    float damp=1.-smoothstep(.035,1.18,groundDist+.60*(vein-.23)+.33*(flint-.26));
    float moss=smoothstep(.18,.56,.74*strata+.66*flint+.3*pore);
    chalk*=mix(vec3(1.),mix(vec3(.54,.57,.55),vec3(.44,.57,.31),moss),damp);
-   diffuseColor.rgb*=chalk*mix(.72,1.,bevel)*(1.-.51*runOff)/mix(1.,minerals.y,.71);
+   chalk*=mix(vec3(1.),vec3(.56,.59,.54),runOff);
+   diffuseColor.rgb*=chalk*mix(.82,1.,bevel)/mix(1.,minerals.y,.75);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(.94-.18*localSun+.095*(1.-bevel)-.16*runOff-.17*damp,.53,1.);
+   roughnessFactor=clamp(.94-.18*localSun+.095*filling-.19*runOff-.17*damp,.53,1.);
+  `).replace('#include <normal_fragment_maps>',`
+   // The same height field shades the chips, shallow lime and rock.
+   // Gradients have physical units. Limit the tilt across grazing bevels.
+   // Keep the differentiated height independent of the screen-space
+   // antialiasing above. Nested derivatives are undefined in GLSL.
+   float chip=1.-smoothstep(width-.004,width+.003,joint+worn);
+   float height=bumpScale*mix(.16*cleft+.05*vein,.05*pore-.083,chip);
+   vec2 relief=vec2(dFdx(height),dFdy(height))/max(vec2(.0015),vec2(length(dFdx(stoneP.xyz)),length(dFdy(stoneP.xyz))));
+   normal=perturbNormalArb(-vViewPosition,normal,clamp(relief,-.32,.32)*bevel,faceDirection);
   `)
  }
 }

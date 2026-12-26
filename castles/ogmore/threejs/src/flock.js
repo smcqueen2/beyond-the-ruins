@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {sheepCoat} from './fleece.js'
 import {surfaceHeight} from './land.js'
 
 const {sin,cos,PI}=Math
@@ -20,48 +21,101 @@ export function crown(t){
  point.applyEuler(tilt).add(head).applyAxisAngle(new T.Vector3(0,1,0),ewe.yaw)
  return point.add(new T.Vector3(ewe.x,surfaceHeight(ewe.x,ewe.n),-ewe.n))
 }
-const wool=0xd2c7ae,warm=0xb6a388,sock=0x674e3c,dark=0x34251f
-// Fleece, fleece shadow and the face are vertex colours. Make one indexed
-// surface per articulated part and instance it across all three sheep.
+const wool=0xc7bba1,warm=0xab936d,sock=0x514036,dark=0x29201c
+// Profile rings share normals at the back of the UV seam. Their local UVs
+// follow the part through the neck stretch, breathing and grazing poses.
 function shape(){
- const pts=[],colours=[],triangles=[]
+ const pts=[],colours=[],triangles=[],uv=[],pile=[],seams=[]
  const colour=new T.Color()
- function oval(x,y,z,w,h,d,tint,rough=0,pitch=0,roll=0){
-  const rows=rough?24:9,cols=rows*2
-  const rotation=new T.Euler(pitch,0,roll)
-  const v=new T.Vector3()
+ function rings(rows,cols,turns,length,point,flip=false){
+  const base=pts.length/3
   for(let i=0;i<=rows;i++){
-   const a=PI*(i/rows-.5)
-   for(let j=0;j<cols;j++){
+   const t=i/rows
+   for(let j=0;j<=cols;j++){
     const b=tau*j/cols
-    const u=cos(a)*sin(b),q=sin(a),r=cos(a)*cos(b)
-    const lock=sin(14*u+4*r+cos(9*q))*cos(17*q+4*u)*sin(19*r+3*q)
-    const curl=.8*lock+.36*cos(24*u-11*r)*sin(25*q-6*r)
-    const k=1+rough*.059*curl
-    v.set(w*u*k,h*q*k,d*r*k).applyEuler(rotation)
-    const n=pts.length/3,m=j===cols-1?n+1-cols:n+1
-    pts.push(x+v.x,y+v.y,z+v.z)
-    const shade=.88+.115*q+rough*(.185*curl+.08*q+.037*sin(7*r+3*u))
+    const [x,y,z,tint,shade,coat]=point(t,sin(b),cos(b))
+    const n=pts.length/3
+    pts.push(x,y,z)
     colour.setHex(tint).multiplyScalar(shade)
     colours.push(colour.r,colour.g,colour.b)
-    if(i)triangles.push(n-cols,m-cols,m,n-cols,m,n)
+    pile.push(coat)
+    uv.push(turns*j/cols,length*t)
+    if(i&&j){
+     const m=n-cols-1
+     if(flip)triangles.push(m-1,n,n-1,m-1,m,n)
+     else triangles.push(m-1,n-1,n,m-1,n,m)
+    }
    }
+   const start=base+i*(cols+1)
+   seams.push([start,start+cols])
   }
+ }
+ function oval(x,y,z,w,h,d,tint,coat=0,pitch=0,roll=0,yaw=0){
+  const thick=coat>=.45,rows=thick?22:10,cols=2*rows
+  const rotation=new T.Euler(pitch,yaw,roll),v=new T.Vector3()
+  rings(rows,cols,Math.max(1,Math.round(Math.PI*(w+d)/.35)),h*8,(t,s,c)=>{
+   const a=PI*(t-.5),u=cos(a)*s,q=sin(a),r=cos(a)*c
+   const lock=sin(14*u+4*r+cos(9*q))*cos(17*q+4*u)*sin(19*r+3*q)
+   const k=1+(thick?.056*coat*lock:0)
+   v.set(w*u*k,h*q*k,d*r*k).applyEuler(rotation)
+   return [x+v.x,y+v.y,z+v.z,tint,.89+.13*q+(thick?.19*lock:0),coat]
+  },true)
+ }
+ // Rings along the spine. The shoulders and haunches rise through one
+ // wool surface, keeping the outline unbroken when seen from the side.
+ function body(){
+  rings(54,64,5,3.6,(t,s,c)=>{
+   const r=sin((t-.5)*PI),z=r*.538
+   const width=Math.pow(Math.max(0,1-r**4),.48)
+   const fold=.53*sin(33*s+8*c+sin(17*r))*cos(28*r+13*c)+
+      .33*sin(51*c+7*s+26*r)*cos(43*r+4*s)+.25*cos(52*s-17*c+43*r)
+   const k=width*(1+.048*fold)
+   const rump=Math.exp(-((r+.58)**2)/.076),chest=Math.exp(-((r-.52)**2)/.11)
+   const x=.248*s*k*(1+.086*rump-.068*r-.067*c)
+   const y=.261*c*k+.026*rump+.041*chest+.012*r
+   const shade=.81+.23*c+.205*fold+.055*sin(7*s+5*r)
+   return [x,y,z,wool,shade,1]
+  })
+ }
+ function profile(sections,tint,coat){
+  rings(sections.length-1,48,2,1.4,(t,s,c)=>{
+   const [z,y,width,height,shade]=sections[Math.round(t*(sections.length-1))]
+   const blaze=soft(c,.45,.96)*(1-soft(z,.075,.165))
+   return [s*width,y+c*height,z,tint,shade*(.86+.19*c+.44*blaze),coat]
+  })
+ }
+ function ear(side){
+  // A folded pinna, cupped towards the nose and tapered at both ends.
+  rings(16,20,1,.7,(t,s,c)=>{
+   const k=Math.pow(Math.max(0,sin(PI*t)),.62)
+   const x=side*(.074+.199*t)
+   const y=.057+.059*t-.078*t*t+k*.043*s
+   const z=-.03-.062*t+.036*k*s*s+.016*c*k
+   const lining=c>0&&Math.abs(s)<.76&&t>.21&&t<.83
+   return [x,y,z,lining?0x9f7460:0x4a372a,lining?.45+.4*t+.24*s:.86+.28*s,.27]
+  },side<0)
  }
  function complete(){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pts,3))
   g.setAttribute('color',new T.Float32BufferAttribute(colours,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setAttribute('pile',new T.Float32BufferAttribute(pile,1))
   g.setIndex(triangles)
   g.computeVertexNormals()
+  const normals=g.attributes.normal,v=new T.Vector3(),w=v.clone()
+  for(const [a,b] of seams){
+   v.fromBufferAttribute(normals,a).add(w.fromBufferAttribute(normals,b)).normalize()
+   for(const i of [a,b])normals.setXYZ(i,v.x,v.y,v.z)
+  }
   return g
  }
- return {oval,complete}
+ return {oval,body,profile,ear,complete}
 }
 
 export function flock(){
  const group=new T.Group()
- const material=new T.MeshStandardMaterial({roughness:.96,vertexColors:true})
+ const material=sheepCoat()
  const meshes=[]
  function batch(name,geometry,total){
   const mesh=new T.InstancedMesh(geometry.complete(),material,total)
@@ -73,28 +127,36 @@ export function flock(){
   return mesh
  }
  const torso=shape(),limb=shape(),skull=shape(),ruff=shape()
- torso.oval(0,0,0,.259,.262,.503,wool,1)
- torso.oval(0,.022,-.245,.24,.246,.287,wool,1)
- torso.oval(0,.026,.26,.225,.243,.25,wool,1)
- torso.oval(0,-.043,-.512,.079,.155,.064,warm,.65,-.29)
- // Legs extend from the hoof centre up to the belly.
- limb.oval(0,.374,0,.086,.19,.094,warm,.55)
- limb.oval(0,.245,0,.049,.154,.054,sock)
- limb.oval(0,.12,.009,.034,.112,.036,sock,0,-.07)
- limb.oval(0,.215,0,.046,.052,.05,sock)
- for(const s of [-1,1])limb.oval(.019*s,.032,.024,.023,.034,.055,dark)
- ruff.oval(0,0,0,.159,.148,.267,wool,.9)
- skull.oval(0,0,0,.119,.137,.158,sock)
- skull.oval(0,.075,-.034,.142,.104,.137,wool,.8)
- skull.oval(0,-.028,.086,.092,.09,.149,0x735542,0,.34)
- skull.oval(0,-.093,.183,.066,.051,.061,dark)
+ torso.body()
+ torso.oval(0,-.048,-.51,.061,.155,.057,warm,.79,-.29)
+ // Lean shanks, a pastern above the cleft, and a dark horn edge.
+ limb.oval(0,.416,0,.092,.195,.119,warm,.72)
+ limb.oval(0,.279,-.004,.046,.131,.048,sock,.17,.13)
+ limb.oval(0,.204,-.014,.039,.043,.041,0x43332a,.22)
+ limb.oval(0,.125,-.008,.026,.101,.027,sock,.15,-.065)
+ limb.oval(0,.069,.003,.034,.036,.034,0x3c2b22,.15)
+ for(const s of [-1,1])limb.oval(.018*s,.027,.024,.017,.028,.049,dark,-.22,.08)
+ ruff.oval(0,0,0,.16,.164,.267,wool,1)
+ // A single tapered cheek and nasal bridge. The lower lip sits just
+ // below the upper pad, giving the jaw its own silhouette in profile.
+ skull.profile([
+  [-.145,.01,0,0,.56],[-.106,.006,.094,.095,.72],[-.052,0,.116,.123,.82],
+  [.002,-.005,.114,.126,.9],[.043,-.012,.108,.116,.97],[.081,-.018,.097,.098,1.1],
+  [.118,-.027,.079,.081,1.13],[.159,-.047,.067,.067,1.17],[.2,-.071,.059,.054,1.09],
+  [.227,-.083,.048,.038,.97],[.237,-.087,0,0,.78]
+ ],0x534138,.32)
+ skull.oval(0,.075,-.034,.142,.104,.137,wool,.86)
+ skull.oval(0,-.115,.151,.049,.026,.076,0x49362d,.19,.19)
+ skull.oval(0,-.117,.19,.052,.005,.043,0x1d1512,.05,.15)
+ skull.oval(0,-.089,.218,.055,.034,.029,0x322620,-.38,.14)
  for(const s of [-1,1]){
-  skull.oval(.029*s,-.089,.233,.013,.01,.008,0x130f0d)
-  skull.oval(.165*s,.06,-.032,.101,.038,.047,0x74513c,0,0,s*.255)
-  skull.oval(.18*s,.064,.002,.066,.021,.013,0x976d56,0,0,s*.255)
-  skull.oval(.089*s,.02,.083,.032,.027,.031,0x493126)
-  skull.oval(.102*s,.023,.1,.017,.015,.019,0x160f0d)
-  skull.oval(.11*s,.03,.114,.004,.004,.004,0xdcd2bc)
+  skull.ear(s)
+  skull.oval(.027*s,-.085,.242,.014,.006,.006,0x120e0b,-.35,0,.43*s)
+  // Sit the eyelid flush to the taper of the cheek.
+  skull.oval(.092*s,.021,.069,.012,.018,.036,0x37271f,.19,.11,0,-.49*s)
+  skull.oval(.097*s,.019,.072,.011,.012,.022,0x372619,-.89,.11,0,-.49*s)
+  skull.oval(.106*s,.019,.079,.004,.004,.016,0x0e0c09,-1,.11,0,-.49*s)
+  skull.oval(.103*s,.024,.086,.002,.002,.002,0xb8c1be,-1)
  }
  const bodies=batch('Fleece',torso,3),legs=batch('Hooves',limb,12)
  const heads=batch('Muzzles',skull,3),necks=batch('Ruffs',ruff,3)

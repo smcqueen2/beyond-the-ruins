@@ -7,7 +7,7 @@ const cues={
 }
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 
-export function expression(face,id){
+export function expression(face,id,focus){
  const channels=face.morphTargetDictionary,weights=face.morphTargetInfluences
  if(!channels||!weights)return ()=>{}
  const [offset,period,width]=cues[id]
@@ -32,7 +32,8 @@ export function expression(face,id){
   const pulse=x=>ease(x/.073)*(1-ease((x-.092)/.121))
   const blink=Math.max(pulse(phase-period*.61),pulse(phase-period*1.72))
   const open=1-blink
-  const look=width*Math.tanh(4*Math.sin(clock*1.19))+.07*Math.sin(clock*3.53)
+  const target=focus?.(phase,period,width,clock,alert,ease)
+  const look=target?.look??width*Math.tanh(4*Math.sin(clock*1.19))+.07*Math.sin(clock*3.53)
   const carrying=id==='carrier'
   // Eyes lead the wrist and settle on the fruit before the head turns.
   const fruit=t%14,pass=t%25.4
@@ -44,7 +45,7 @@ export function expression(face,id){
   const pet=id==='shepherd'?ease((t%25-8.24)/.66)*(1-ease((t%25-10.39)/.59)):0
   const greet=id==='walker'?ease((pass-18.01)/.68)*(1-ease((pass-20.16)/.84)):0
   const yaw=look*(carrying?.48:1)*(1-alert)*(1-inspect-offer-pet)-.28*turn+.3*alert-.29*inspect-.32*offer-.19*pet
-  const down=carrying?.36+.41*dip-.49*inspect-.38*offer:id==='shepherd'?.29+.16*Math.sin(.63*t)+.19*pet:.12*Math.sin(.92*clock)
+  const down=carrying?.36+.41*dip-.49*inspect-.38*offer:id==='shepherd'?.29+.16*Math.sin(.63*t)+.19*pet:target?.down??.12*Math.sin(.92*clock)
   set('Blink',blink)
   set('Left',yaw*open)
   set('Right',-yaw*open)

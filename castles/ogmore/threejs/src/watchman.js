@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
+import {residentLook} from './resident-look.mjs'
 import {attention} from './attention.js'
 import {mantleFit} from './mantle.js'
 import {panelMotion} from './panels.js'
@@ -42,7 +43,7 @@ function dispose(group){
 
 // The gaze key moves only the eyeballs. Derive the mask once from its
 // displacement so the wet highlight follows the eyes beneath the eyelids.
-function skin(face,helmet){
+function skin(face,helmet,look){
  const geometry=face.geometry
  if(!geometry.hasAttribute('cornea')){
   const gaze=geometry.morphAttributes.position[face.morphTargetDictionary.Left]
@@ -52,10 +53,11 @@ function skin(face,helmet){
   geometry.setAttribute('cornea',eye)
  }
  const m=face.material,prepare=m.onBeforeCompile,key=m.customProgramCacheKey()
- m.customProgramCacheKey=()=>key+'-skin'
+ m.customProgramCacheKey=()=>key+(look?'-skin-2':'-skin')
  m.onBeforeCompile=(shader,renderer)=>{
   prepare.call(m,shader,renderer)
   shader.uniforms.brim={value:helmet?1:0}
+  if(look)return look.skin(shader,tex,steelLight)
   shader.vertexShader='attribute float cornea; varying vec2 complexion;\n'+shader.vertexShader
    .replace('#include <begin_vertex>','#include <begin_vertex>\ncomplexion=vec2(cornea,position.y);')
   shader.fragmentShader='uniform float brim; varying vec2 complexion;\n'+shader.fragmentShader
@@ -76,7 +78,7 @@ function skin(face,helmet){
  }
 }
 
-function portrait(face,id){
+function portrait(face,id,look){
  const options={
   guard:[.88,.15,0x482f24],lookout:[.93,.62,0x7b6957],
   archer:[.20,0,0x735138],bowman:[.68,.08,0x783f25],sentry:[.95,.8,0x423025]
@@ -102,7 +104,7 @@ function portrait(face,id){
   `+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    vec3 q=restFace*1000.;
    float x=abs(q.x),y=q.y;
-   float line=83.+.92*x+4.*sin(x*.08);
+${look?.beard??`   float line=83.+.92*x+4.*sin(x*.08);
    float chin=1.-smoothstep(line-6.,line+4.,y);
    float mouth=smoothstep(21.,31.,length(vec2(x,(y-102.)*2.3)));
    float lip=1.-smoothstep(3.,7.,abs(y-115.+.39*x));
@@ -114,12 +116,12 @@ function portrait(face,id){
    strand=mix(.5,strand,coverage);
    vec3 tint=mix(hairTint,vec3(.41,.34,.29),beard.y*strand*strand);
    diffuseColor.rgb=mix(diffuseColor.rgb,tint*(.55+.78*strand),
-    mask*beard.x*(.52+.46*strand));
+    mask*beard.x*(.52+.46*strand));`}
   `)
  }
 }
 
-export function fitGuard(root,route){
+export function fitGuard(root,route,look){
  const [face,cowl,mantle,body]=['Face','Cowl','Mantle','Watchman'].map(name=>root.getObjectByName(name))
  if(!face||!cowl||!mantle||!body?.skeleton)throw Error('Incomplete guard')
  const joint=name=>body.skeleton.getBoneByName(name)
@@ -166,7 +168,7 @@ export function fitGuard(root,route){
  const quiver=route.bow?arrows():null
  const sword=route.bow||training?null:sidearm()
  if(sword)root.add(sword)
- portrait(face,route===partner?'lookout':training?'bowman':route.portrait||route.id)
+ portrait(face,route===partner?'lookout':training?'bowman':route.portrait||route.id,look)
  if(quiver){
   root.add(quiver)
   // Pull the iron brim in to form a close cap for the archers.
@@ -191,7 +193,7 @@ export function fitGuard(root,route){
    piece.userData.arms=route===practice
   }
  }
- const animate=expression(face,route.portrait||route.id)
+ const animate=expression(face,route.portrait||route.id,look?.focus)
  const down=new T.Vector3(0,-1,0),d=new T.Vector3()
  function segment(bone,x,h,a,b){
   bone.quaternion.setFromUnitVectors(down,d.subVectors(b,a).normalize())
@@ -313,14 +315,14 @@ export function fitGuard(root,route){
 // Keep one draw per garment. The exporter tags the panels before dye shading.
 // Use rest coordinates so the weave moves with the sleeves and loses contrast
 // below pixel size. No UV unwrap, maps or new requests are needed.
-function dress(mesh){
+function dress(mesh,look){
  const m=mesh.material
  m.side=T.DoubleSide
  m.roughness=.94
  m.metalness=0
  if(!mesh.geometry.hasAttribute('_surface'))return
  const dynamic=mesh.geometry.hasAttribute('cutPattern')
- m.customProgramCacheKey=()=>dynamic?'practice-panels':'household-cloth-5'
+ m.customProgramCacheKey=()=>look?(dynamic?'practice-panels-2':'household-cloth-6'):(dynamic?'practice-panels':'household-cloth-5')
  m.onBeforeCompile=shader=>{
   shader.uniforms.steelProbe={value:tex['ward-steel']}
   shader.uniforms.steelLight=steelLight
@@ -333,9 +335,9 @@ function dress(mesh){
    .replace('#include <begin_vertex>',`#include <begin_vertex>
     tailoring=vec4(${dynamic?'cutPattern':'position'},_surface);`)
   if(dynamic)shader.vertexShader='attribute vec3 cutPattern;\n'+shader.vertexShader
-  shader.fragmentShader=`
+  shader.fragmentShader=(look?.header??`
    uniform sampler2D steelProbe;
-   uniform float steelLight;
+   uniform float steelLight;`)+`
    uniform vec3 woolDye;
    uniform float insignia,outfit,mailRows,woodFace;
    varying vec4 tailoring;
@@ -359,7 +361,7 @@ function dress(mesh){
    }
    // Overlapping rows of alternating tilted links. Fade to average steel
    // as the rings shrink rather than letting subpixel highlights sparkle.
-   float links(vec2 st,float row,float aa){
+${look?.links??`   float links(vec2 st,float row,float aa){
     vec2 q=vec2(fract(st.x+row*.5)-.5,st.y-row);
     float tilt=mod(row,2.)-.5;
     q.x+=q.y*tilt*.27;
@@ -368,7 +370,7 @@ function dress(mesh){
     float ring=1.-smoothstep(max(.003,.074-aa),.095+aa,abs(bevel));
     float wire=1.-smoothstep(.0,.056+aa,abs(bevel+.028));
     return ring*(.54+.36*wire+.53*q.y+.68*q.x*(2.*tilt));
-   }
+   }`}
    `+shader.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     float kind=tailoring.w;
@@ -406,10 +408,10 @@ function dress(mesh){
      float spots=smoothstep(.24,.53,dye+.47*fuzz)*grainFade;
      wear=soil*(.25+.56*spots);
     }
-    float glint=0.;
+${look?.cloth??`    float glint=0.;
     if(kind<1.5){
      diffuseColor.rgb*=1.+yarn+.23*dye+.32*fuzz;
-     // The belt compresses the wool. The drape opens out below it.
+`}     // The belt compresses the wool. The drape opens out below it.
      if(outfit==1. && kind<.5){
       float bind=tailoring.y-.957;
       float seam=abs(bind+.009*dye);
@@ -425,7 +427,7 @@ function dress(mesh){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.35,.11),thread*.75);
      }
     }else if(kind<2.5){
-     diffuseColor.rgb*=1.+.31*dye+.21*fuzz;
+${look?.hide??`     diffuseColor.rgb*=1.+.31*dye+.21*fuzz;`}
     }else if(kind>4.5 && kind<5.5){
      // Wrap rows around the coif and shoulders in bind space. Use
      // whole link counts and unwrap the derivative at the rear seam.
@@ -443,10 +445,10 @@ function dress(mesh){
      }
      float span=max(length(dx),length(dy));
      float row=floor(st.y);
-     float aa=min(.18,.24*span);
+${look?.mail??`     float aa=min(.18,.24*span);
      float weight=1.-smoothstep(.31,.81,span);
      glint=(max(links(st,row,aa),links(st,row+1.,aa))-.48)*weight;
-     diffuseColor.rgb*=max(.22,.99+glint*1.43+.26*dye);
+     diffuseColor.rgb*=max(.22,.99+glint*1.43+.26*dye);`}
     }else if(kind>6.5){
      diffuseColor.rgb*=1.+.18*dye+.26*fuzz;
     }else if(kind>5.5){
@@ -454,7 +456,7 @@ function dress(mesh){
      vec2 cut=vec2(uvCloth.x+.17*uvCloth.y,uvCloth.y);
      float line=fibre(cut*vec2(17.,487.));
      float scrape=smoothstep(.245,.46,line)*grainFade;
-     diffuseColor.rgb*=.78+.34*dye+.18*fuzz+.37*scrape;
+${look?.steel??`     diffuseColor.rgb*=.78+.34*dye+.18*fuzz+.37*scrape;`}
      wear=.32*scrape;
     }
     if(woodFace>.5 && tailoring.z>.080 && kind<2.5){
@@ -475,10 +477,12 @@ function dress(mesh){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.182,.098,.043)*(.86+dye),wear);
     }`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=kind<.5?.88:kind<1.5?.76:kind<2.5?.54:kind<3.5?.33:kind<4.5?.76:kind<5.5?.49-.36*glint:kind<6.5?.36:.78;
+${look?.roughness??`    roughnessFactor=kind<.5?.88:kind<1.5?.76:kind<2.5?.54:kind<3.5?.33:kind<4.5?.76:kind<5.5?.49-.36*glint:kind<6.5?.36:.78;`}
     roughnessFactor=clamp(roughnessFactor+.12*dye+.16*wear,.23,1.);`)
    .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
     metalnessFactor=kind>4.5 && kind<6.5?.58:kind>2.5 && kind<3.5?.78:0.;`)
+  if(look)return look.finish(shader)
+  shader.fragmentShader=shader.fragmentShader
    .replace('#include <opaque_fragment>',`
     if(kind>5.5 && kind<6.5){
      vec3 skyRay=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
@@ -557,7 +561,7 @@ export function detailedHousehold(scene,live,layer,refresh){
      root=clone((await guards).scene)
     }else root=(await loader.loadAsync(url)).scene
     if(closed){dispose(root);return}
-    rig=fit(root,route||id)
+    rig=fit(root,route||id,residentLook)
     root.visible=false
     root.traverse(o=>{
      if(!o.isMesh)return
@@ -565,8 +569,8 @@ export function detailedHousehold(scene,live,layer,refresh){
      // The onlookers are behind the portrait plane. Give them the
      // regular sun and sole shadows without duplicating the close pass.
      if(!route?.portrait)o.layers.enable(portraitLayer)
-     if(o.name==='Face')skin(o,!!route)
-     else dress(o)
+     if(o.name==='Face')skin(o,!!route,residentLook)
+     else dress(o,residentLook)
     })
     unregister=live.register(root)
     group=root

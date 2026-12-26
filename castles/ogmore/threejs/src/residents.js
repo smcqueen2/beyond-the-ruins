@@ -10,7 +10,7 @@ const bind=(x,y)=>new T.Vector3(-x,-y,0)
 const down=new T.Vector3(0,-1,0)
 
 /** Pose the fitted wool, hood and Rocketbox head from the lightweight actor's targets. */
-export function fitResident(group,id){
+export function fitResident(group,id,look){
  const face=group.getObjectByName('Face'),body=group.getObjectByName('Garment')
  const skeleton=body?.skeleton
  const joint=name=>{
@@ -19,7 +19,7 @@ export function fitResident(group,id){
   return bone
  }
  if(!face?.isMesh)throw Error('Missing resident face')
- const animate=expression(face,id)
+ const animate=expression(face,id,look?.focus)
  const basket=id==='carrier'?provisions():null
  if(basket)group.add(basket)
  const wool=basket?null:tunic(body),pose=[{},{}]

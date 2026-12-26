@@ -1,0 +1,17 @@
+# Ogmore stonework and iron fittings
+
+At the stair slit, the old front polygons met in ruler-straight dark seams. The wall shader placed the same damp band every 5.16 metres, regardless of openings or ledges. The new finish follows all 48,994 fitted stones across four layers, including the curved stair and the optional south range.
+
+## Reference checks
+
+- [Bassem Chagra’s r/threejs house builder](https://www.reddit.com/r/threejs/comments/1tt2p20/) links to a [demo](https://ch-bas.github.io/threejs-sims-house-builder/) and [source](https://github.com/ch-bas/threejs-sims-house-builder/blob/9c7c9d5c6a082db7bc9be24d5200f285f0651864/components/room-organizer/three/wall-patterns.ts). Its [relief generator](https://github.com/ch-bas/threejs-sims-house-builder/blob/9c7c9d5c6a082db7bc9be24d5200f285f0651864/components/room-organizer/three/surface-maps.ts) aligns joints, normals and roughness. Ogmore applies that principle to the actual block outlines. A repeating brick tile would contradict the fitted courses. [MIT](https://github.com/ch-bas/threejs-sims-house-builder/blob/9c7c9d5c6a082db7bc9be24d5200f285f0651864/LICENSE).
+- Pavel Boytchev’s [gallery](https://boytchev.github.io/tsl-textures/) pairs [Wooden Toys on X](https://x.com/PavelBoytchev/status/1813922290813509737) and [Texture in Motion on X](https://x.com/PavelBoytchev/status/1874560640200921418) with runnable examples. X playback was unavailable. The author’s [gallery source](https://github.com/boytchev/tsl-textures/blob/af611d38514cd438efd2dde702048f175429cc63/index.html) confirms both links. His [Bricks demo](https://boytchev.github.io/tsl-textures/online/bricks.html) and [source](https://github.com/boytchev/tsl-textures/blob/af611d38514cd438efd2dde702048f175429cc63/src/bricks.js) separate noisy joint borders from colour variation. Ogmore varies the border using its existing scans and fades fine seams at distance. [MIT](https://github.com/boytchev/tsl-textures/blob/af611d38514cd438efd2dde702048f175429cc63/LICENSE).
+- The [r/threejs greenhouse study](https://www.reddit.com/r/threejs/comments/1ygg3bo/cheap_tricks_for_better_realism/) illustrates surface-specific ageing. Ogmore places runoff beneath panel tops and sill ends, changes roughness in damp pockets and reduces reflection on oxidised iron. The extent of wear is interpretive.
+
+## Integration and checks
+
+The implementation uses the installed [Three.js r180 bump helper](https://github.com/mrdoob/three.js/blob/r180/src/renderers/shaders/ShaderChunk/bumpmap_pars_fragment.glsl.js) and [existing credited Poly Haven scans](../../assets/credits.json). No external demo code, assets or new dependencies were imported. Two short vectors occupy the same 16 bytes per vertex as the original material attribute. Fine relief affects shading only.
+
+Run `node tools/stone-weather.mjs` to check runoff, option layers and attribute packing. The export remained byte-identical at 528,178 polygons, SHA-256 `a431abff2c1bc21b99141e9748fa287511f1270e36c59f0136acb36a77ed6f17`. Only the two changed architectural source digests needed refreshing. The existing lighting charts and atlas remain valid.
+
+For a matched visual check use `node tools/realism-review.mjs Ogmore.html work/walls bridge windows gate stair joints`. Inspect the sill ends, narrow slit, gate barrel and shutter straps. Check that shadows beneath projections stay narrow and fine joints recede in the bridge view.

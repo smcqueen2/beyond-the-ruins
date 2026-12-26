@@ -1,6 +1,7 @@
 import {courses} from './courses.js'
 import {axis,sides,plan,zone,surface} from './model.js'
 import {dress,grey,bed} from './masonry.js'
+import {runoff} from './stone-weather.js'
 
 // Narrow mouth, outward-facing sill and a widening interior. The side
 // masses have a trapezoidal plan so there is no dark card at the mouth.
@@ -32,8 +33,9 @@ export function facing(){
  const [f,w,d]=axis(plan.keep),[g,l]=sides(f,w,d)[3]
  const mat=surface('rock_pitted_mossy',1.08,0xffffff)
  mat.name='Ogmore trial facing'
+ const weather=mat.userData.weather={}
  const zSlit=11.61
- function stone(frame,x0,x1,y0,y1){
+ function stone(frame,x0,x1,y0,y1,panel=west){
   const W=x1-x0,H=y1-y0
   if(W<.058||H<.062)return
   // Thin beds of lime. Clip the corners separately so the joints don't
@@ -52,6 +54,12 @@ export function facing(){
   }
   const uv=p=>[p[0]+u,p[2]+v]
   const tone=R(.72,1.21)*(R(0,1)>.94?1.19:1)
+  // Save the four corners in developed wall space, including the curved
+  // stair. Each option has its own vertex buffer after the model is flushed.
+  if(!frame.skipFacing){
+   const weights=weather[panel.layer]??=[]
+   weights.push(runoff(panel,x0,y0),runoff(panel,x1,y0),runoff(panel,x1,y1),runoff(panel,x0,y1))
+  }
   zone('facing')
   frame.face(mat,inner,tone,inner.map(uv))
   zone('arrises')
@@ -62,6 +70,7 @@ export function facing(){
  }
  // Trim courses around the existing rough openings, sills and voussoirs.
  const bays=[[0,.427,14.03,1.54],[3.5,.427,14.03,1.54],[0,.306,19.19,1.17],[3.5,.306,19.19,1.17]]
+ const west={layer:'',cuts:[...bays,[3.5,.205,zSlit-.51,1.02,'slot']]}
  function row(a,b,z,t){
   let x=a
   while(x<b-.01){
@@ -76,6 +85,7 @@ export function facing(){
   }
  }
  for(const [base,top] of [[10.055,17.63],[17.807,22.76]]){
+  west.top=top
   for(let z=base;z<top-.01;){
    const h=R(.113,.251),t=top-z<h+.086?top:z+h
    const cuts=[]

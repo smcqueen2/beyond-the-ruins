@@ -1,6 +1,8 @@
 # Ogmore Castle in its prime | Guided tour and free flight
 
-[Start at the main gate](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance) · [See all comparison images](Review.html)
+[Start at the main gate](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance) · [Earlier comparison studies](Review.html)
+
+[Review the Ogmore realism study](review/realism/README.md) with 15 matched views, references and test results. [See the detailed household offline](Ogmore.html?residents=full#watchman).
 
 The guided tour opens on the present-day ruins, facing the gate. Choose **Step beyond the ruins** to watch the clock wind back to around 1280 as the castle takes shape. The eight numbered stops lead from the bridge to the Ewenny crossing. Use **Next stop** and the back arrow, or the left and right keys. **All stops** opens a numbered list and, on larger screens, a clickable site plan. The eight stops contain about 1,050 spoken words, roughly eight minutes at a relaxed pace. Choose **Listen** in the scene or in **More history**. Move on at your own pace. Narration stays on between stops until you mute it, enter free flight or finish the tour. Voice availability and offline support depend on the browser.
 
