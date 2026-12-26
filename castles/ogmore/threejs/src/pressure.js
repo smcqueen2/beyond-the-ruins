@@ -10,7 +10,7 @@ const {smoothstep,lerp}=T.MathUtils
 // Fit a cubic spline through the marks with continuous acceleration.
 // In particular a change of direction in one component should not
 // stop every joint on that frame. Both guard endpoints have zero speed.
-function track(keys){
+export function track(keys){
  const last=keys.length-1
  const slopes=keys.map(row=>row.map(()=>0))
  const ratio=[0]
@@ -34,7 +34,7 @@ function track(keys){
 
 // Round a reach limit from below, before the leg locks. The knee
 // stays flexed and the pelvis keeps travelling through the step.
-function below(x,limit,width){
+export function below(x,limit,width){
  if(!width)return Math.min(x,limit)
  const d=Math.max(0,1-Math.abs(x-limit)/width)
  return Math.min(x,limit)-width*d*d*d*(4-d)/16
@@ -272,7 +272,7 @@ export function pressure(t,root,sign,start){
  const sides=pose.sides.map((side,i)=>stride(t,root,base,side,steps[i]))
  let lift=rise
  for(const {hip,ankle} of sides)
-  lift=below(lift,ankle.y+Math.sqrt((.773-.009*blend)**2-(hip.x-ankle.x)**2-ankle.z**2)-hip.y,.05*blend)
+  lift=below(lift,ankle.y+Math.sqrt((.773-.009*blend)**2-(hip.x-ankle.x)**2-ankle.z**2)-hip.y,sign>0?.047:.05*blend)
  const lean=lerp(pose.lean,pitch,blend),bank=lerp(pose.roll,roll,blend)
  const chest=new T.Euler(lean,twist,bank,sign>0?'ZXY':'XYZ')
  for(const side of sides){

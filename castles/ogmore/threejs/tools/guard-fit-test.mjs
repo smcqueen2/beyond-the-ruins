@@ -8,14 +8,14 @@ import assert from 'node:assert/strict'
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
- export {exercise,practiceTime,cycle} from './src/drill.js'
+ export {exercise,practiceTime,practiceDuration,cycle} from './src/drill.js'
  export {receive} from './src/partner.js'
  export {hinge} from './src/joints.js'
  export {surfaceHeight} from './src/land.js'
 `,resolveDir:process.cwd()},platform:'node',bundle:true,packages:'external',write:false})
 const mod={}
 new Function('module','require',source.outputFiles[0].text)(mod,createRequire(import.meta.url))
-const {exercise,receive,practiceTime,cycle,hinge,surfaceHeight}=mod.exports
+const {exercise,receive,practiceTime,practiceDuration,cycle,hinge,surfaceHeight}=mod.exports
 const pupil=new T.Object3D(),teacher=new T.Object3D()
 const at=v=>v.clone().applyMatrix4(pupil.matrix)
 const stands=new Map()
@@ -24,9 +24,9 @@ const V=(...p)=>new T.Vector3(...p)
 // or reverse in one frame. Measure world-space movement at playback
 // speed, including the second pass through the exercise.
 const tracks={}
-function track(name,local){
+function track(name,root,local){
  const state=tracks[name]??={hold:0,longest:0,peak:0}
- const point=local.clone().applyMatrix4(teacher.matrix)
+ const point=local.clone().applyMatrix4(root.matrix)
  if(state.point){
   const velocity=point.clone().sub(state.point).multiplyScalar(240)
   state.hold=velocity.length()<.03?state.hold+1:0
@@ -37,16 +37,31 @@ function track(name,local){
  state.point=point
 }
 let braced=0,counters=0,width=1,angle=0,palm=0,clearance=1
-for(let i=0;i<2*cycle*240;i++){
+// Sample the closing exchange and the first two frames of the next
+// loop too. A new guard must join both ends of the advancing sequence.
+for(let i=0;i<=practiceDuration*240+2;i++){
  const beat=practiceTime(i/240),t=beat%cycle
  const pose=exercise(beat,pupil,hinge)
  const [shield,blade]=pose.sides
  const answer=receive(beat,teacher,hinge,at(blade.tip),at(shield.boss))
  const [left,right]=answer.sides
- track('hip',right.hip)
- track('knee',right.knee)
- track('sword',right.elbow)
- track('board',left.elbow)
+ track('hip',teacher,right.hip)
+ track('knee',teacher,right.knee)
+ track('sword',teacher,right.elbow)
+ track('board',teacher,left.elbow)
+ track('belt',pupil,blade.hip.clone().lerp(shield.hip,.5))
+ track('front',pupil,blade.knee)
+ track('back',pupil,shield.knee)
+ track('elbow',pupil,blade.elbow)
+ track('buckler',pupil,shield.boss)
+ track('point',pupil,blade.tip)
+ if(beat>=2*cycle)continue
+ // The pupil ducks the second feint with a change of line and a
+ // higher guard. Merely playing the original stroke faster fails.
+ if(Math.abs(t-2.92)<.015){
+  const lifted=at(blade.hand).y-pupil.position.y
+  assert.ok(beat<cycle?lifted<1.15:lifted>1.26)
+ }
  // Continue across the buckler instead of stopping on contact.
  // The second pass should clear the opposite side.
  const age=t-7.51
@@ -92,8 +107,9 @@ for(let i=0;i<2*cycle*240;i++){
 console.log({braced,counters,width,angle,palm,clearance})
 assert.ok(braced>100&&width>.67&&angle<.32&&clearance>.19)
 assert.ok(counters>120&&palm<1.65)
-for(const [name,limit] of Object.entries({hip:25,knee:50,sword:50,board:185})){
+const limits={hip:25,knee:50,sword:50,board:185,belt:40,front:55,back:60,elbow:110,buckler:80,point:220}
+for(const [name,limit] of Object.entries(limits)){
  const {peak,longest}=tracks[name]
  console.log(name,{peakAcceleration:peak,longestHold:longest/240})
- assert.ok(peak<limit&&longest/240<.35,name)
+ assert.ok(peak<limit&&longest/240<(name==='front'?.5:.35),name)
 }

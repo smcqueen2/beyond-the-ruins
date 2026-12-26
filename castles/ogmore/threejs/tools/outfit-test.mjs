@@ -106,9 +106,13 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
    assert.ok(thigh>.014&&thigh<.065)
   }
   const steps=mod.exports.footfalls
-  assert.equal(steps.filter(s=>s.t<11.5).length,12)
-  assert.equal(steps.filter(s=>s.t<23).length,24)
-  assert.equal(steps.length,41)
+  // A step in and out for each reply and two changes of line during
+  // the second pass. Match boot contacts to the dust cues.
+  for(const t of [9.17,11.26,14.25,16.17,20.67,22.76])
+   assert.ok(steps.some(s=>s.id==='drill'&&Math.abs(s.t-t)<1/60))
+  assert.equal(steps.filter(s=>s.t<11.5).length,14)
+  assert.equal(steps.filter(s=>s.t<23).length,30)
+  assert.equal(steps.length,47)
   assert.equal(steps.filter(s=>s.id==='partner'&&s.t<5.1).length,4)
   for(const step of steps)assert.ok(step.p.toArray().every(Number.isFinite))
   console.log('Shoe contacts',steps.map(s=>s.t))
