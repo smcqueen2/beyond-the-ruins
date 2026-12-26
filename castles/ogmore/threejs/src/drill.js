@@ -21,6 +21,23 @@ export function practiceTime(time){
  return time-.43*cue(p,.55,3.32,3.76,6.52)+.22*cue(p,6.52,8.21,8.43,11.39)
 }
 
+// Entry beats and measured offsets (metres, ward axes) on the heater.
+// Replay is an absolute-time response, including skipped frames and seeks.
+export const cuts=[[1.517,-.202,.249],[3.575,-.127,-.07],[5.747,-.205,-.147],[6.30,.159,.254]]
+export function shock(age){
+ if(age<=0||age>=.46)return 0
+ return Math.sin(age*32)*Math.exp(-age*8)*(1-smoothstep(age,.31,.46))
+}
+
+export function bladeSpring(time,reply){
+ let bend=0
+ const ring=age=>shock(age)*.63+shock(age*2.45)*.47
+ const t=time%cycle
+ if(reply)return ring(t-7.51)
+ for(const [at,x] of cuts)bend+=Math.sign(x)*ring(t-at)
+ return bend
+}
+
 // On alternate passes finish the salute by crossing the two blunted
 // edges. Both weapons follow one moving contact in world space. Slide
 // along the taper before breaking away and returning to guard.
@@ -82,7 +99,7 @@ export function exercise(time,root,hinge){
  const defend=cue(t,6.65,7.29,7.78,8.44)
  const kick=cue(t,7.51,7.613,7.633,7.82)
  const turn=twist+T.MathUtils.clamp(-yaw-twist-.19+.18*defend,-1.13,1.13)
- const nod=.03+.093*cover+.185*acknowledge+.23*smoothstep(t,4.43,5.27)*(1-smoothstep(t,5.42,5.9))-.1*smoothstep(t,1,1.5)*(1-smoothstep(t,1.94,2.42))
+ const nod=.03-.063*shock(t-7.51)+.093*cover+.185*acknowledge+.23*smoothstep(t,4.43,5.27)*(1-smoothstep(t,5.42,5.9))-.1*smoothstep(t,1,1.5)*(1-smoothstep(t,1.94,2.42))
  const x=7.55+key(0),n=3.65-key(2)
  root.position.set(x,surfaceHeight(x,n),-n)
  root.rotation.y=yaw

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {surfaceHeight} from './land.js'
-import {cycle,recovery,bindWeight,crossSwords} from './drill.js'
+import {cycle,recovery,bindWeight,crossSwords,cuts,shock} from './drill.js'
 import {cue} from './gestures.js'
 
 export const partner={id:'partner',coat:0x88352a}
@@ -20,9 +20,11 @@ export function receive(time,root,hinge,point,target){
  const middle=cue(t,2.82,3.43,4.11,4.66)
  const low=cue(t,4.72,5.52,6.52,7.39)
  const brace=high+middle+low
- let recoil=0,settle=0
- for(const strike of [1.53,3.57,5.74,6.34]){
+ let recoil=0,settle=0,kickX=0,kickY=0
+ for(const [strike,dx,dy] of cuts){
   const d=t-strike
+  kickX+=dx*shock(d-.055)
+  kickY-=dy*shock(d-.055)
   recoil+=cue(d,0,.145,.19,.42)
   settle+=cue(d,.055,.245,.28,.56)
  }
@@ -72,7 +74,10 @@ export function receive(time,root,hinge,point,target){
    const face=Math.max(depth-3.65,point.z+.002)
    const hand=side.hand=V(-.193-.165*cross-.208*bind+.204*high+.243*middle+.226*low-.096*recover-.103*advance,
     1.17-.165*salute+.336*high+.284*middle-.116*low+.264*recover+.052*recoil, -n-face-.082)
-   side.normal=V(0,0,1)
+   // The grip yields first. As the point clears, let the board rock
+   // about the wrist. Reserve the full swept radius before tipping it.
+   const give=smoothstep(face-point.z,.002,.104)
+   side.normal=V(1.04*kickX*give,kickY*give,1).normalize()
    side.boss=hand.clone().addScaledVector(side.normal,.082)
    side.wrist=hand
   }else{
@@ -103,5 +108,5 @@ export function receive(time,root,hinge,point,target){
   side.upper=elbow.clone().sub(shoulder).normalize()
   side.forearm=side.wrist.clone().sub(elbow).normalize()
  }
- return {sides,lift,lean,twist,roll,turn:-.065+.17*brace,nod:.208*bow-.084*high+.185*low+.094*settle}
+ return {sides,lift,lean,twist,roll,turn:-.065+.17*brace+.47*kickX,nod:.33*kickY+.208*bow-.084*high+.185*low+.094*settle}
 }

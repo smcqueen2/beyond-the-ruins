@@ -4,7 +4,7 @@ import {fitResident} from './residents.js'
 import {expression} from './expression.mjs'
 import {panelMotion} from './panels.js'
 import {partner} from './partner.js'
-import {practice} from './drill.js'
+import {practice,bladeSpring} from './drill.js'
 import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,armGuard,buckler,heater} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
@@ -271,6 +271,7 @@ export function fitGuard(root,route){
      fist.position.set(-.308,-1.20,-.258).applyQuaternion(fist.quaternion).add(waving.wrist)
      if(route===sentry)point.position.x=hand.x
      if(training||route.bow){
+      if(training)point.morphTargetInfluences[0]=bladeSpring(clothTime,route===partner)
       point.quaternion.copy(fist.quaternion)
       point.position.copy(hand)
      }

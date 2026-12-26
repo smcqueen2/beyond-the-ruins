@@ -233,7 +233,19 @@ export function trainingSword(){
  })
  for(const sign of [-1,1])strip(14,5,0x604628,3,(a,v)=>[
   .018*cos(a)*v,-.129+.018*sin(a)*v,sign*(.026-.003*v)])
- return mesh('PracticeBlade')
+ // Flex across the flat. Pin the guard and rounded end, including
+ // during the buckler reply. A static morph keeps the buffers reusable.
+ const sword=mesh('PracticeBlade')
+ const g=sword.geometry,p=g.getAttribute('position')
+ const delta=new T.BufferAttribute(new Float32Array(3*p.count),3)
+ for(let i=0;i<p.count;i++){
+  const u=T.MathUtils.clamp((p.getY(i)-.115)/.74,0,1)
+  delta.setZ(i,.031*sin(Math.PI*u)**2)
+ }
+ g.morphTargetsRelative=true
+ g.morphAttributes.position=[delta]
+ sword.updateMorphTargets()
+ return sword
 }
 
 export function provisions(){

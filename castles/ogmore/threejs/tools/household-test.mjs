@@ -17,7 +17,7 @@ for(const [name,curve] of Object.entries(motion.gait)){
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
- export {practicePath,practiceTime,cycle} from './src/drill.js'
+ export {cuts,practicePath,practiceTime,cycle} from './src/drill.js'
  export {contacts} from './src/contact.js'
  export {household} from './src/household.js'
  export {signal,armPose} from './src/gestures.js'
@@ -414,6 +414,7 @@ const salutes={}
 const plants=new Map(),travel=new Map()
 let boss,lastTip,closest=Infinity,responseSpeed=0,movingFeet=0
 let previousBoss,bindSamples=0
+let rocks=0
 let beat=0,feintGap=Infinity,extension=0,bucklerRise=0,bladeStart
 for(let i=0;i<=mod.exports.cycle*240;i++){
  const next=mod.exports.practiceTime(i/120)
@@ -495,18 +496,26 @@ for(let i=0;i<=mod.exports.cycle*240;i++){
    const centre=world(action.boss),hit=blade.clone().sub(centre)
    if(old)velocity=Math.max(velocity,old.distanceTo(centre)*120)
    old=centre
+   const outward=action.normal.clone().transformDirection(root.matrix)
+   assert.ok(hit.dot(outward)>=.00199,'tip crosses tilted board')
+   if(Math.abs(outward.x)>.06)rocks++
    d=Math.min(d,-hit.z)
    const on=-hit.z<.0021
    if(on){
     // Inside the broad central part of the tapered shield, not the
     // infinite plane above or beside it.
     assert.ok(Math.abs(hit.x)<.227&&Math.abs(hit.y)<.346)
-    if(!touching)strikes++
+    if(!touching){
+     const [at,x,y]=mod.exports.cuts[strikes++%4]
+     assert.ok(Math.abs(beat%mod.exports.cycle-at)<.014)
+     assert.ok(Math.hypot(hit.x-x,hit.y-y)<.045)
+    }
    }
    touching=on
   }
  })
 }
+assert.ok(rocks>25)
 for(const [lo,hi] of travel.values())assert.ok(Math.abs(hi-lo-.205)<1e-6)
 assert.ok(movingFeet>100&&responseSpeed<6)
 assert.ok(closest>=.051&&closest<.053)
