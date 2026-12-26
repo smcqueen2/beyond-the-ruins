@@ -1,6 +1,7 @@
 import { Group, MeshDepthMaterial, RGBADepthPacking } from "three";
 import plan from "./Layout.json";
 import { groundHeight } from "./ground.js";
+import { batch } from "./architecture.js";
 import { block, groupAt, section } from "./masonry.js";
 import { masonryFacing } from "./facing.js";
 
@@ -8,7 +9,7 @@ import { masonryFacing } from "./facing.js";
 // from the west, only the north (left) spring of the INNER arch remains.
 // Give it a solid broken edge, including the two raised sections
 // of the parapet, so the gap can also be inspected from inside the ward.
-function westRemains(m) {
+function westRemains(m, finishJoints) {
   const { center, depth, outward:[e,n], flanks:[left,right], opening, spring } = plan.gates.west;
   const gate = groupAt(center, groundHeight(...center)-.1, Math.atan2(e,-n));
   gate.name = "West gate · surviving north pier and south footings";
@@ -17,7 +18,8 @@ function westRemains(m) {
     [-1.15,3.98],[-1.06,4.27],[-.89,4.32],[-.98,4.54],[-.81,4.85],
     [-.86,5.02],[-.69,5.14],[-.62,5.59]];
   const core = [[left,-.6], ...edge, [left,5.59]];
-  section(gate,m.stone,core,.84,0,0,back);
+  const mortar=finishJoints ? m.gate.mortar : m.stone;
+  section(gate,mortar,core,.84,0,0,back);
   const gap = [...edge, [0,5.59], [0,-.6]];
   function face(x,z,yaw,width,bottom,top,seed,outlines=[]) {
     const panel = new Group();
@@ -32,18 +34,33 @@ function westRemains(m) {
   face(jamb,back+.84,Math.PI/2,.84,-.6,spring,806);
   face(left,back,-Math.PI/2,.84,-.6,5.59,807);
   function remnant(x,z,w,d,h,seed,bottom=-.55) {
-    block(gate,m.stone,w,h-bottom,d,x+w/2,(h+bottom)/2,z+d/2);
+    block(gate,mortar,w,h-bottom,d,x+w/2,(h+bottom)/2,z+d/2);
     face(x,z+d,0,w,bottom,h,seed);
     face(x+w,z,Math.PI,w,bottom,h,seed+1);
     face(x+w,z+d,Math.PI/2,d,bottom,h,seed+2);
     face(x,z,-Math.PI/2,d,bottom,h,seed+3);
+    if (!finishJoints) return;
+    // A few centimetres of broken rubble on the exposed tops. Clip it
+    // with the pier as it disappears into the reconstructed gate.
+    const cols=Math.round(w/.31), rows=Math.round(d/.33);
+    for(let i=0;i<cols;i++) for(let j=0;j<rows;j++){
+      const k=seed+27*i+13*j;
+      const piece=block(gate,m.gate.ashlar[k%4],.92*w/cols,.12,.92*d/rows,
+        x+(i+.5)*w/cols,h-.017+.025*Math.sin(k*.77),z+(j+.5)*d/rows,.13*Math.sin(k));
+      piece.rotation.x=.139*Math.sin(7.31*k);
+      piece.rotation.z=.123*Math.cos(1.17*k);
+    }
   }
   remnant(left,back,1.26,.81,6.39,811,5.59);
   remnant(-1.9,back,1.26,.79,6.25,815,5.59);
   remnant(left,back+.84,.83,2.33,3.42,819);
   remnant(left+.83,back+.84,1.15,2.21,2.31,823);
   for (let i=0;i<4;i++) remnant(-jamb,back+i*.68,right+jamb,.68,.82-.17*i,830+4*i);
-  return gate;
+  // Share one draw per material, as in the complete castle. Apply
+  // the narrowing while each face still has its own index buffer.
+  return batch(gate, (_,mesh,geometry) => {
+    if (finishJoints && mesh.material === m.gate.rubble) finishJoints(geometry);
+  });
 }
 
 // Heights in metres above the site's common datum. The uneven crests are
@@ -95,8 +112,8 @@ function reveal(material, part, progress) {
   return material;
 }
 
-export function restoration(scene,layers,palette) {
-  const gate = westRemains(palette);
+export function restoration(scene,layers,palette,finishJoints) {
+  const gate = westRemains(palette,finishJoints);
   gate.visible = false;
   scene.add(gate);
   const parts = {

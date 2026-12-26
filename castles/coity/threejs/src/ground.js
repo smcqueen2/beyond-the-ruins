@@ -166,25 +166,40 @@ export function landscape(maps) {
           vec3 sward = texture2D(map,skew*.37).rgb;
           vec3 gravel = texture2D(earthMap,q*.45).rgb;
           float grit = texture2D(earthMap,skew*.135).r;
-          float dry = smoothstep(.16,.62,.72*tufts+.52*field+.30*tuft-.19*style.y);
-          vec3 turf = sward*mix(vec3(.275,.565,.26),vec3(.79,.98,.51),dry);
-          turf *= clamp(.40+1.16*field+.86*tuft,.57,1.36);
-          vec3 earth = mix(vec3(.108,.073,.045),gravel*1.57,.82)*(.80+1.76*grit);
+          float fines = texture2D(fineGrain,skew*.69).r;
+          float dry = smoothstep(.12,.66,.61*tufts+.47*field+.49*tuft-.21*style.y);
+          vec3 turf = sward*mix(vec3(.168,.406,.230),vec3(.75,.79,.52),dry);
+          turf *= clamp(.34+1.04*field+.87*tuft,.46,1.19);
+          // Break the fine repeating grain into broader patches on the
+          // far slopes. Sample the same map across tens of metres here.
+          float fieldEdge = texture2D(fineGrain,skew*.0042+.027*tufts).r;
+          float cover = smoothstep(.22,.55,fieldEdge);
+          float fallow = smoothstep(42.,132.,length(q*vec2(.87,1.28)));
+          turf *= mix(vec3(1.),mix(vec3(.41,.58,.71),vec3(1.17,1.04,.82),cover),fallow);
           // Irregular scuffed edges, with two shallow wheel tracks on the
           // west approach fading out beneath the gate, in survey metres.
           float centre = q.y + mix(10.4,7.8,clamp((q.x+61.)/16.,0.,1.)) - .047*max(q.x+45.,0.);
           float run = smoothstep(-62.,-56.,q.x)*(1.-smoothstep(-39.,-32.,q.x));
-          float rut = run*(1.-smoothstep(.059,.21,abs(abs(centre+.17*(tuft-.36))-.72)));
-          float path = smoothstep(.18,.88,style.x+.63*sward.r+gravel.r+grit+.63*tufts-.57);
-          path = max(path,rut*.94);
-          earth *= 1.-.30*rut;
+          float wheel = abs(abs(centre+.24*(tuft-.36)+.09*(fines-.36))-.72);
+          float rut = run*(1.-smoothstep(.038,.227,wheel))*clamp(.74+2.7*(fines-.36),.18,1.);
+          float crown = run*(1.-smoothstep(.09,.56,abs(centre)));
+          float track = style.x+.54*sward.r+gravel.r+grit+.59*tufts-.51;
+          float scour = .96*(tuft-.36)+.71*(fines-.36);
+          float path = smoothstep(.25,.69,track+scour-.31*crown);
+          path = max(path,rut*.95);
+          // Compacted silt in the wheel lines, paler crushed stone thrown
+          // to either side. Keep the earth texture attached to the slope.
+          float silt = smoothstep(.36,.86,style.x+scour*.64+.43*rut);
+          vec3 gritColour = gravel*vec3(1.49,1.69,1.89);
+          vec3 earth = mix(gritColour,vec3(.197,.143,.094),.42*silt);
+          earth *= (.71+1.40*grit+1.06*(fines-.36))*(1.-.36*rut);
           float contact = 1.-.29*style.y-.46*style.z;
           diffuseColor.rgb *= mix(turf,earth,path)*max(.34,contact);
         `).replace("#include <roughnessmap_fragment>", `
           #include <roughnessmap_fragment>
-          roughnessFactor *= 1. - .23*style.y*path - .21*rut;
+          roughnessFactor *= 1. - .29*style.y*path - .39*rut*silt;
         `).replace("#include <normal_fragment_maps>", `
-          float height = mix(.028*sward.g,.018*gravel.r-.009*rut,path);
+          float height = mix(.031*sward.g,.025*gravel.r+.009*fines-.028*rut-.008,path);
           vec2 bump = vec2(dFdx(height),dFdy(height))/
             max(vec2(.002),vec2(length(dFdx(q)),length(dFdy(q))));
           normal = normalize(normal - normalize(dFdx(-vViewPosition))*clamp(bump.x,-.28,.28)

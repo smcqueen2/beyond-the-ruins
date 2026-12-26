@@ -72,48 +72,64 @@ function shelterMap() {
 
 // Tie the mineral scale to metres even on irregular soffits, quoins and
 // flagstones. The two oblique projections are independent of block UVs.
-function sandstone(material, maps, relief, strength, compact, rubble) {
+function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
   material.customProgramCacheKey = () => "coity-sandstone-"+strength+"-"+compact+"-"+rubble;
   material.onBeforeCompile = shader => {
     shader.uniforms.pits = { value:maps.mineral };
     shader.uniforms.siteRelief = { value:relief };
     shader.uniforms.erosion = { value:strength };
+    shader.uniforms.enclosed = shelter;
     shader.vertexShader = "varying vec3 atStone;\n" + shader.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\n atStone = (modelMatrix * vec4(position,1.)).xyz;");
     shader.fragmentShader = `
       varying vec3 atStone;
       uniform sampler2D pits, siteRelief;
-      uniform float erosion;
+      uniform float erosion, enclosed;
     ` + shader.fragmentShader.replace("#include <map_fragment>", `
       vec3 P = atStone;
       vec2 level = texture2D(siteRelief,(vec2(P.x,-P.z)+vec2(70.,50.))/vec2(160.,96.)).rg;
+      // Roofless ruins admit sky where the gate and vaulted keep would
+      // otherwise be in deep shade. Restore the occlusion with their roofs.
+      level.g *= mix(.24,1.,smoothstep(.12,.77,enclosed));
       float above = P.y - (level.r * 15.9375 - 8.);
       vec2 bed = vec2(dot(P.xz,vec2(.806,.592)),P.y+dot(P.xz,vec2(.074,-.101)));
       vec2 crossBed = vec2(dot(P.xz,vec2(-.592,.806)),P.y);
-      vec3 plane = abs(vNormal*mat3(viewMatrix));
+      vec3 outward = normalize(vNormal*mat3(viewMatrix));
+      vec3 plane = abs(outward);
       vec2 chips = plane.y > .75 ? P.xz : plane.x > plane.z ? P.zy : P.xy;
       float crust = texture2D(pits,chips*1.09).r;
       float bands = texture2D(pits,bed*vec2(.093,.24)).r;
       float vein = texture2D(pits,crossBed*vec2(.34,1.43)+.21*crust).r;
-      float runoff = texture2D(pits,crossBed*vec2(.81,.079)+.047*bands).r;
+      // Vertical washes follow the wall across adjacent faces. Change
+      // the sampling axis on returns rather than stretching the stain.
+      float exposed = (1.-level.g)*(1.-smoothstep(.55,.87,plane.y));
+      float runoff = texture2D(pits,chips*vec2(.46,.051)+.036*bands).r;
+      runoff = mix(.38,runoff,exposed);
       float sand = ${compact ? "crust" : "texture2D(pits,chips*3.45+vein*.041).r"};
-      float mineral = smoothstep(.21,.55,.62*bands+.47*vein+.11*runoff);
-      float rain = smoothstep(.16,.42,.77*runoff+.31*crust);
-      float fleck = clamp(.98+1.03*(crust-.36)+.68*(vein-.36)+.48*(sand-.36),.44,1.51);
-      float damp = (1.-smoothstep(.02,1.53,above+1.9*(vein-.36)+1.15*(bands-.36)))*(1.-level.g);
-      damp *= 1.-smoothstep(.55,.87,plane.y);
-      vec3 tint = mix(vec3(.74,.82,.94),vec3(1.11,1.018,.88),mineral);
-      tint *= mix(.70,1.095,rain)*fleck;
-      tint *= mix(vec3(1.),mix(vec3(.54,.56,.54),vec3(.42,.55,.27),rain),damp);
+      float mineral = smoothstep(.245,.585,.74*bands+.33*vein+.11*runoff);
+      float rain = smoothstep(.19,.45,.72*runoff+.28*crust);
+      float fleck = clamp(1.+1.15*(crust-.38)+.64*(vein-.38)+.39*(sand-.38),.43,1.62);
+      float roughBase = above+2.2*(vein-.38)+2.76*(bands-.38)+1.34*(runoff-.38);
+      float damp = (1.-smoothstep(-.10,mix(1.49,1.15,enclosed),roughBase))*exposed;
+      vec3 tint = mix(vec3(.68,.79,.95),vec3(1.14,1.038,.90),mineral);
+      tint *= mix(mix(.65,.80,enclosed),1.075,rain)*fleck;
+      tint *= mix(vec3(1.),vec3(.48,.52,.47),damp);
       diffuseColor.rgb *= mix(vec3(.91),tint,erosion);
     `).replace("#include <color_fragment>", `
       #include <color_fragment>
       ${rubble ? `
         // Lime settles over the softest faces and catches around bevels.
-        float chalk = smoothstep(.22,.54,.54*crust+.41*bands+.18*runoff);
+        float chalk = smoothstep(.31,.58,.54*crust+.41*bands+.18*runoff);
         vec3 lime = vec3(.34,.312,.265)*(.61+.84*vein)*(1.-.53*damp);
-        diffuseColor.rgb = mix(diffuseColor.rgb,lime,.36*chalk);
+        // Carry the colour of each coursed stone through its bevels.
+        // Some faces retain more pale lime than others.
+        float bedTone = dot(vColor.rgb,vec3(.26,.65,.09));
+        float dark = 1.-smoothstep(.44,.73,bedTone);
+        diffuseColor.rgb *= mix(vec3(1.04),vec3(.66,.72,.79),dark);
+        diffuseColor.rgb = mix(diffuseColor.rgb,lime,.29*chalk);
       ` : ""}
+      float moss = smoothstep(.14,.84,damp+1.63*(crust-.38)-.34*rain)*exposed;
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.062,.079,.034)*fleck,.58*moss);
     `).replace("#include <roughnessmap_fragment>", `
       #include <roughnessmap_fragment>
       roughnessFactor=clamp(roughnessFactor-.16*damp-.12*(1.-rain)+.20*(crust-.36),.52,.99);
@@ -126,14 +142,14 @@ function sandstone(material, maps, relief, strength, compact, rubble) {
       normal = normalize(normal-gx*clamp(gradient.x,-.26,.26)-gy*clamp(gradient.y,-.26,.26));
     `).replace("#include <lights_fragment_end>", `
       float enclosure = level.g*(1.-smoothstep(6.9,8.7,above));
-      irradiance *= mix(vec3(.78,.81,.89),vec3(.052,.070,.093),enclosure);
-      irradiance *= 1.-.32*(1.-smoothstep(.01,.65,above));
+      irradiance *= mix(vec3(.67,.73,.88),vec3(.055,.075,.101),enclosure);
+      irradiance *= 1.-.47*(1.-smoothstep(.01,.78,above));
       #include <lights_fragment_end>
     `);
   };
 }
 
-export function finishes(m, maps, compact) {
+export function finishes(m, maps, compact, shelter) {
   const relief=shelterMap();
   m.facing.color.setHex(0x9e9688);
   m.gate.rubble.color.setHex(0xa49a89);
@@ -164,16 +180,16 @@ export function finishes(m, maps, compact) {
         float flake = texture2D(pits,roof.xz*.66).r;
         float lichen = smoothstep(.49,.71,flake+.69*damp-.11);
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.062,.073,.088),.45);
-        diffuseColor.rgb *= vec3(.68,.84,1.)*(.43+1.04*damp+.49*flake);
+        diffuseColor.rgb *= vec3(.84,.92,1.)*(.34+1.22*damp+.53*flake);
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.175,.17,.079),lichen*.37);
       `).replace("#include <roughnessmap_fragment>", `
         #include <roughnessmap_fragment>
         roughnessFactor=.46+.49*damp+.12*lichen;
       `);
   };
-  for (const base of [m.facing,m.gate.rubble]) sandstone(base,maps,relief,1,compact,true);
+  for (const base of [m.facing,m.gate.rubble]) sandstone(base,maps,relief,1,compact,true,shelter);
   for (const base of [m.vault,m.dressed,...m.ribs,...m.gate.lining,...m.gate.ashlar]) {
-    sandstone(base,maps,relief,.81,compact,false);
+    sandstone(base,maps,relief,.81,compact,false,shelter);
   }
-  sandstone(m.gate.mortar,maps,relief,.92,compact,false);
+  sandstone(m.gate.mortar,maps,relief,.92,compact,false,shelter);
 }

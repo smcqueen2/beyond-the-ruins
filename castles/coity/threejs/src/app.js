@@ -22,12 +22,12 @@ import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-
 // From the west, the long axis of both wards fits without retreating into fog.
 const narrowTour = {
   overview: {eye:[-94, 17, 101], target:[-19, 2, 4], fov:80},
-  west: {eye:[-58, 7.8, 1.72], target:[-37, 7.4, 4.85], fov:64},
+  west: {eye:[-58, 7.8, 1.72], target:[-37, 7.4, 4.85], fov:68},
   barn: {eye:[-2, 16, 10.5], target:[-17, -4, 4.3], fov:72},
   middle: {eye:[-3, 6.7, 3.2], target:[20, -1.5, 4.54], fov:69},
   keep: {eye:[8, 34, 17], target:[29.5, 7, 7], fov:68},
-  vault: {target:[26.7, 5.6, 1.34], fov:67},
-  "upper-vault": {target:[26.7, 5.6, 1.43], fov:67},
+  vault: {target:[26.7, 5.6, .58], fov:74},
+  "upper-vault": {target:[26.7, 5.6, .75], fov:74},
   "gate-reverse": {eye:[53.75,-2.69,4.01],target:[61.73,2.55,3.17],fov:62},
   portal: {eye:[72.22,10.65,5.32],target:[63.7,4.0,4.06],fov:60},
   inner: {eye:[23, 8, 37], target:[40, -20, 4], fov:73}
@@ -57,6 +57,10 @@ const westEntrance = {eye:[-54,7.75,1.72], target:[-37,7.4,5.75], fov:55, ground
 const tourAngles = {
   west: westEntrance,
   barn: {eye:[-8.6,11.2,7.15],target:[-18,-6,4.65]},
+  // Compare both vaults from the same corner, far enough back to see
+  // the base of the pier and the curve of the ribs above it.
+  vault: {eye:[26.67,1.18,1.49],target:[27.22,7.16,1.35],fov:55},
+  "upper-vault": {eye:[26.67,1.18,1.66],target:[27.22,7.16,1.52],fov:55},
 };
 
 const viewer = document.querySelector("#coity");
@@ -243,8 +247,9 @@ async function start() {
     },
   };
   const finish = !lite && params.get("finish") !== "plain";
+  const shelter = {value:1};
   compactFacing(compact);
-  if (finish) finishes(palette, maps, compact);
+  if (finish) finishes(palette, maps, compact, shelter);
   else if (compact) palette.gate.mortar.color.multiplyScalar(.73);
   await milestone(.42,"Building the walls and gatehouses");
   const layers = castle(palette, (group, source, geometry) => {
@@ -253,7 +258,7 @@ async function start() {
   });
   if (finish) settleCorners(layers, palette.gate.rubble);
   if (finish) fittings(layers, palette, compact);
-  const rebuild = restoration(scene,layers,palette);
+  const rebuild = restoration(scene,layers,palette,finish && (geometry => jointWidth(geometry,compact)));
   const store = new THREE.Group();
   store.name = "C12 · Interpreted supplies beside the barn";
   store.userData = { inferred: true, activity: true };
@@ -269,9 +274,9 @@ async function start() {
   const [keepE, keepN] = plan.buildings.keep.center;
   const keepFloor = groundHeight(keepE, keepN) - .28;
   const inspectionLight = new THREE.PointLight(0xffecd6, 9.0, 6.8);
-  const windowLights = [new THREE.PointLight(0xd6e8ff, 5.2, 6.6), new THREE.PointLight(0xffe4bd, 3.9, 6.4)];
+  const windowLights = [new THREE.PointLight(0xd6e8ff, 6.6, 7.1), new THREE.PointLight(0xffe4bd, 5.1, 7.0)];
   const apertureLights = [
-    [[3.20, 1.02, -1.12], [-3.20, 1.15, 2.48]],
+    [[2.98, 1.02, -1.12], [-2.97, 1.15, 2.48]],
     [[.92, 2.02, -2.43], [-1.05, 2.52, 2.40]],
   ];
   const keepAngle = THREE.MathUtils.degToRad(plan.buildings.keep.angle);
@@ -570,6 +575,7 @@ async function start() {
   const present = new Date().getFullYear(), target = 1500;
   function paint(value, era) {
     rebuild.progress.value = value;
+    shelter.value = value;
     document.body.dataset.era = era;
     timeline.style.setProperty("--turn", -4*value+"turn");
     year.textContent = era === "ruin" ? "Present day" : era === "castle" ? "c. "+target :

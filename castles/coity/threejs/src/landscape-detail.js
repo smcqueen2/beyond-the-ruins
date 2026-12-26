@@ -26,6 +26,7 @@ function polygon(batch, points, color, flexibility = 0) {
 
 function mesh(batch, material, name) {
   const geometry = new THREE.BufferGeometry();
+  if (batch.indices) geometry.setIndex(batch.indices);
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(batch.position, 3));
   geometry.setAttribute("color", new THREE.BufferAttribute(Uint8Array.from(batch.color,x=>Math.round(x*255)),3,true));
   if (material.map) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(batch.uv, 2));
@@ -39,8 +40,8 @@ function mesh(batch, material, name) {
   return item;
 }
 
-function windMaterial(material, clock) {
-  material.customProgramCacheKey = () => "coity-leaf-breeze";
+function windMaterial(material, clock, grass = false) {
+  material.customProgramCacheKey = () => grass ? "coity-sward" : "coity-leaf-breeze";
   material.onBeforeCompile = shader => {
     shader.uniforms.breezeClock = clock;
     shader.vertexShader = "attribute float flex; uniform float breezeClock;\n" +
@@ -54,7 +55,18 @@ function windMaterial(material, clock) {
         float tremor = sin(breezeClock*5.4+.91*root.x+.52*position.y);
         float ease = smoothstep(0.,.38,breezeClock);
         transformed.xz += vec2(.73,.34) * (.32*pulse + .15*tremor + .23) * flex * ease;
+        ${grass ? `
+          // Fold sprays into the sward before individual leaves become
+          // subpixel flecks. Root positions are stable in wind and flight.
+          transformed.y *= 1.-smoothstep(17.,46.,distance(root,cameraPosition));
+        ` : ""}
       `);
+    // Individual leaves point up and out, whatever the direction of the
+    // sheet carrying them. Keep the two sides of a spray similarly lit.
+    shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_begin>", `
+      #include <normal_fragment_begin>
+      normal = normalize(normal*${grass ? ".36" : ".98"}+viewMatrix[1].xyz);
+    `);
   };
 }
 
@@ -128,7 +140,7 @@ function addTrees(root, maps, clock, compact, shade) {
       const [x,y,z]=[p[0]+.28*c*width,p[1]+width*(random()-.55)*.48,p[2]+.28*s*width];
       const tint=new THREE.Color().setHSL(hue,.37+.17*random(),.134+.116*random());
       for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,-1],[1,1],[-1,1]]) {
-        const gain=v>0?1.15:.50;
+        const gain=v>0 ? .98 : .39;
         batch.position.push(x+width*(u*c-v*s*tilt),y+width*v*(1-.56*tilt),z+width*(u*s+v*c*tilt));
         batch.color.push(tint.r*gain,tint.g*gain,tint.b*gain);
         batch.uv.push(.5+.5*u,.5+.5*v);
@@ -225,18 +237,65 @@ function addTrees(root, maps, clock, compact, shade) {
   }
 }
 
+// Two intersecting sprays replace the isolated triangular spikes. Draw
+// the blades once into a mipmapped atlas using a fixed local seed. Each
+// clump uses four triangles, including the taller flowering stems.
+function grassAtlas() {
+  const canvas=document.createElement("canvas");
+  canvas.width=512;
+  canvas.height=256;
+  const ctx=canvas.getContext("2d"), random=seeded(4281);
+  for(let side=0;side<2;side++) {
+    const offset=128+side*256;
+    for(let i=0;i<78;i++) {
+      const stem=i<5;
+      const x=offset+47*(random()+random()-1);
+      const spread=(x-offset)/47;
+      const y=stem ? 10+random()*60 : 54+random()*105+52*spread*spread;
+      const tip=x+spread*47+(random()-.5)*59;
+      const bend=x+(tip-x)*.36;
+      const width=stem ? .85 : .84+random()*2.04;
+      const tone=random()*33;
+      const gradient=ctx.createLinearGradient(x,256,x,y);
+      gradient.addColorStop(0,"#50542d");
+      gradient.addColorStop(.44,"hsl("+(55+tone)+" 37% 33%)");
+      gradient.addColorStop(1,"hsl("+(44+tone)+" 48% "+(51+random()*27)+"%)");
+      ctx.fillStyle=gradient;
+      ctx.beginPath();
+      ctx.moveTo(x-width,256);
+      ctx.quadraticCurveTo(bend-width,87+y*.43,tip,y);
+      ctx.quadraticCurveTo(bend+width,87+y*.43,x+width,256);
+      ctx.fill();
+      if(stem) {
+        ctx.fillStyle="#d7c08a";
+        ctx.beginPath();
+        ctx.ellipse(tip,y,1.66,7.3,(tip-x)*.004,0,Math.PI*2);
+        ctx.fill();
+      }
+    }
+  }
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  return texture;
+}
+
 function addUnderstory(root,clock,compact) {
-  const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
-  windMaterial(material,clock);
+  const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,
+    map:grassAtlas(),alphaTest:.23,alphaToCoverage:!compact});
+  windMaterial(material,clock,true);
   const random=seeded(36421);
+  const drift=seeded(6104);
   const tuft=buffers();
-  for(let k=0;k<(compact?9:15);k++) {
-    const a=k*2.399, dx=Math.cos(a), dz=Math.sin(a);
-    const r=random()*.122, w=.006+.012*random(), h=.089+.215*random();
-    const x=dx*r,z=dz*r;
-    const green=new THREE.Color().setHSL(.13+.12*random(),.44,.194+.071*random());
-    polygon(tuft,[[x-dz*w,0,z+dx*w],[x+dz*w,0,z-dx*w],[x+dx*h*.54,h,z+dz*h*.54]],green,.55);
-    for(let i=0;i<9;i++) tuft.color[tuft.color.length-9+i]*=i<6?.29:1.68;
+  for(let k=0;k<2;k++) {
+    const a=k*1.54, dx=Math.cos(a), dz=Math.sin(a);
+    for (const [u,v] of [[-1,0],[1,0],[-1,1],[1,0],[1,1],[-1,1]]) {
+      const w=u*.237;
+      tuft.position.push(dx*w-dz*v*.078,v*.56,dz*w+dx*v*.078);
+      tuft.uv.push((k+.50+.49*u)/2,v);
+      const brightness=v ? .96 : .64;
+      tuft.color.push(brightness,brightness,brightness);
+      tuft.wind.push(v*.15);
+    }
   }
   const geometry=mesh(tuft,material).geometry;
   const q=new THREE.Object3D(), tint=new THREE.Color();
@@ -248,9 +307,21 @@ function addUnderstory(root,clock,compact) {
       const x=tx+random()*30,n=tn+random()*30,h=surfaceHeight(x,n);
       const [wear,damp,wall]=terrainStyle(x,n,h);
       const patch=Math.sin(.74*x-.32*n)*Math.cos(.27*x+.67*n);
-      if(wear>.56||insideFabric(x,n,.12)||random()>.44+.34*patch+.35*damp+.4*wall) continue;
-      const height=(.39+.52*random()+.62*damp+.47*wall)*(1.-wear);
-      samples.push([x,h-.028,-n,height,random()*6.28,.61+.29*random()+.16*patch]);
+      if(wear>.66||insideFabric(x,n,.12)||random()>.44+.46*patch+.35*damp+.4*wall) continue;
+      const height=(.24+.45*random()+.49*damp+.44*wall+.21*patch)*(1.-wear);
+      const shade=.49+.31*random()+.13*patch;
+      samples.push([x,h-.041,-n,height,random()*6.28,shade]);
+      // Low regrowth around established clumps softens the abrupt edge
+      // of the verge. Sample the ground again so it follows the slope.
+      if ((approach || yard) && height>.37 && wear<.30 && drift()<.59+.27*patch) {
+        const neighbours = compact ? 1 : 2;
+        for(let j=0;j<neighbours;j++) {
+          const a=drift()*6.28, r=.15+.22*drift();
+          const u=x+r*Math.cos(a), v=n+r*Math.sin(a);
+          if(insideFabric(u,v,.04))continue;
+          samples.push([u,surfaceHeight(u,v)-.029,-v,height*(.39+.29*drift()),a,shade*.81]);
+        }
+      }
     }
     if(!samples.length)continue;
     const field=new THREE.InstancedMesh(geometry,material,samples.length);
@@ -258,10 +329,10 @@ function addUnderstory(root,clock,compact) {
     samples.forEach(([x,y,z,size,angle,shade],i)=>{
       q.rotation.y=angle;
       q.position.set(x,y,z);
-      q.scale.set(.72+size*.52,size,.72+size*.52);
+      q.scale.set(.81+size*.79,size,.81+size*.79);
       q.updateMatrix();
       field.setMatrixAt(i,q.matrix);
-      field.setColorAt(i,tint.setRGB(shade,shade*1.04,shade*.84));
+      field.setColorAt(i,tint.setRGB(shade*(1.33-.61*size),shade,shade*.88));
     });
     field.receiveShadow=true;
     root.add(field);
@@ -296,18 +367,31 @@ function rootShade(land) {
 function addStones(root, maps) {
   const material = new THREE.MeshStandardMaterial({ map: maps.grain, vertexColors: true, roughness: .91, side: THREE.DoubleSide });
   const batch = buffers();
+  batch.indices=[];
+  function vertex(x,y,z,colour,gain) {
+    batch.position.push(x,y,z);
+    batch.color.push(colour.r*gain,colour.g*gain,colour.b*gain);
+    batch.uv.push(x*.42+y*.78,z*.42+y*.47);
+  }
   const random = seeded(6620);
   const slate = [0x786e61,0x8d8374,0xa19982,0x838070,0x6f7068].map(hex => new THREE.Color(hex));
   function fragment(x,n,w,d,rise) {
-    const points = [];
     const a = random()*Math.PI;
+    const first=batch.position.length/3;
+    const face=slate[Math.floor(random()*slate.length)];
+    vertex(x,surfaceHeight(x,n)+rise,-n,face,1.06);
+    // Share the crown and both rings of vertices across all eighteen
+    // triangles. Sink the lower ring into the path at walking height.
     for (let i=0;i<6;i++) {
       const t = a+i*Math.PI/3;
       const e = x+w*Math.cos(t)*(.77+.23*random());
       const north = n+d*Math.sin(t)*(.78+.22*random());
-      points.push([e, surfaceHeight(e,north)+rise*(.55+.45*random()), -north]);
+      const ground=surfaceHeight(e,north);
+      vertex(e,ground+rise*(.27+.44*random()),-north,face,.84);
+      vertex(x+(e-x)*1.15,ground-.012,-n+(n-north)*1.15,face,.40);
+      const p=first+1+i*2, q=first+1+((i+1)%6)*2;
+      batch.indices.push(p,q,first,p,p+1,q+1,p,q+1,q);
     }
-    polygon(batch, points.slice().reverse(), slate[Math.floor(random()*slate.length)]);
   }
   // A short, irregular patch near the inner range represents Cadw's recorded paving.
   for (let i=0;i<74;i++) {
