@@ -9,6 +9,7 @@ import {partner} from './partner.js'
 import {observers} from './onlookers.js'
 import {practice,bladeSpring,cuts} from './drill.js'
 import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,armGuard,upperSleeve,buckler,heater} from './equipment.js'
+import {fitBoots} from './boots.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
 import {drape} from './drape.mjs'
@@ -134,6 +135,7 @@ export function fitGuard(root,route){
  const faceOut=new T.Vector3(0,0,1)
  const armour=training?[kneeCop(),kneeCop(),armGuard(false),armGuard(true),upperSleeve(),upperSleeve()]:null
  if(training){
+  fitBoots(body)
   // The patrol has an open, hanging left hand. Mask both original arms
   // on the practice copy only. Their replacements follow the same bone
   // frames, with closed gloves batched into the three gripped props.

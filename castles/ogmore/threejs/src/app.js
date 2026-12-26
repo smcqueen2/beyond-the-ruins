@@ -41,7 +41,7 @@ views.push(['Drawbridge',[-5.27,-22.55,11.92],[-7.95,-11.4,10.18],49])
 // Append these viewpoints to keep the tour and existing deep links stable.
 const firstResident=views.length
 views.push(
- ['Ward walker',[6.74,3.18,9.80],[3.8,2.2,9.63],48,'walker'],
+ ['Ward walker',[5.56,3.18,9.80],[2.62,2.2,9.63],48,'walker'],
  ['Basket delivery',[-.18,14.87,9.48],[-1.24,17.76,8.95],47,'carrier'],
  ['Shepherd and flock',[-26.4,-22.54,9.64],[-22.84,-20.38,9.02],58,'shepherd'],
  ['Gate watchman',[-6.19,-9.71,10.54],[-3.19,-7.93,10.32],48,'watchman'],
