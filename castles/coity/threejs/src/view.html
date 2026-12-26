@@ -59,6 +59,69 @@
       .building {display:inline-block;vertical-align:middle;width:1em;height:1em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn 1s linear infinite;margin-right:.6em}
     @keyframes turn{to{transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce){.building{animation:none}}
+    [hidden],body:not(.guided) #guide,body:not(.flying) #pad,.guided #resume,.guided #tour,.guided #view-label,
+    :is(.guided,.flying) .support,:is(.guided,.flying) .controls-hint,.flying #tour,.flying #view-label {display:none!important}
+    :root{--glass:#11211eeb;--gold:#f6d398;--inset:clamp(19px,3.6vw,78px)}
+    body:has(#status:not([hidden])) #guide {visibility:hidden}
+    body:is(.guided,.flying){overflow:hidden;color:#fffaf0}
+    :is(.guided,.flying) canvas {position:fixed;inset:0;width:100%;height:100dvh}
+    :is(.guided,.flying) header {position:fixed;z-index:2;inset:0 0 auto;padding:var(--inset) var(--inset) 90px;background:linear-gradient(#081813bb,transparent);align-items:start;pointer-events:none;text-shadow:0 2px 7px #0008}
+    header a {pointer-events:auto}
+    :is(.guided,.flying) h1 {font:normal clamp(25px,2.3vw,40px)/1 Georgia,serif;letter-spacing:-.025em}
+    :is(.guided,.flying) .period {position:absolute;top:calc(var(--inset) + 4.2rem);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}
+    :is(.guided,.flying) fieldset {position:fixed;z-index:4;right:var(--inset);top:var(--inset);padding:5px 12px;border:1px solid #ffffff3b;border-radius:30px;background:var(--glass);gap:15px}
+    #guide,#pad {position:fixed;bottom:0;left:0;right:0;z-index:2;padding:100px var(--inset) max(24px,4vh);display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none;background:linear-gradient(transparent,#081716c2 57%,#071512ee);text-shadow:0 2px 5px #0009}
+    #guide button,#pad button{pointer-events:auto}
+    #count {font-weight:600;color:var(--gold);letter-spacing:.17em;text-transform:uppercase;font-size:11px}
+    h2 {font:normal clamp(34px,3.5vw,60px)/1.04 Georgia,serif;margin:.22em 0;letter-spacing:-.02em}
+    #stop-intro {font-size:clamp(16px,1.25vw,20px);line-height:1.44;max-width:min(49vw,33em);margin:0 0 .48em;text-wrap:pretty}
+    #guide button,#pad button,:is(.guided,.flying) fieldset button, dialog button {border-radius:28px;font-weight:500;min-height:42px;padding:8px 15px;font-size:14px}
+    #guide button:not(#later), #pad button, .quiet {background:transparent;color:inherit}
+    #guide button:not(#later):hover, #pad button:hover, .quiet:hover {background:#ffffff24}
+    #guide #read {color:var(--gold)!important;margin-left:-14px}
+    #guide #later {background:var(--accent);color:var(--page);font-weight:650;padding-inline:22px}
+    #guide nav,.pad {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+    #guide nav {flex-shrink:0;justify-content:flex-end}
+    #earlier {border-color:#ffffff60}
+    #pad{font-size:14px}
+    .pad{max-width:13rem;background:var(--glass);border-radius:16px;padding:6px}
+    .pad button{min-width:3.8rem;touch-action:none}
+    :is(.guided,.flying) #settings .options {width:min(315px,92vw);position:absolute;right:0;top:calc(100% + 10px);padding:20px;gap:16px;flex-direction:column;border-radius:18px;background:var(--glass);max-height:calc(100dvh - 154px);overflow:auto}
+    #settings summary{padding:10px 5px}
+    dialog{width:min(36rem,93vw);max-height:85dvh;padding:clamp(20px,4vw,35px);color:var(--text);background:#122521;border-radius:20px;border:1px solid #ffffff3b;line-height:1.6}
+    dialog::backdrop{background:#08171399;backdrop-filter:blur(5px)}
+    dialog h2{font-size:34px}
+    dialog h3{font:24px Georgia,serif;color:var(--gold);margin-bottom:0}
+    dialog form{float:right}
+    #stop-list{display:grid;margin-top:1.1rem}
+    #stop-list button{text-align:left}
+    #stop-list button:not([aria-current=true]){color:var(--text);background:none}
+    #stop-list button:hover{background:#ffffff16}
+    #stop-list button[aria-current=true]{color:var(--gold);background:#ffffff24}
+    :is(.flying,.guided) .status{position:fixed;z-index:5}
+    body[data-era=fabric] #settings,body[data-era=building] #settings{display:none}
+    body[data-era=building] #fly{display:none}
+    @media(max-width:760px){
+      :is(.guided,.flying) header{padding-top:16px}
+      :is(.guided,.flying) fieldset{top:85px;right:auto;left:var(--inset);max-width:calc(100vw - 2 * var(--inset));gap:9px;padding:3px 8px}
+      :is(.guided,.flying) .period{top:42px;right:var(--inset)}
+      #guide,#pad{flex-direction:column;align-items:start;gap:3px;padding-bottom:max(env(safe-area-inset-bottom),16px)}
+      #guide nav{justify-content:start}
+      #guide button,#pad button,:is(.guided,.flying) fieldset button{font-size:13px;padding:6px 10px;min-height:38px}
+      #guide #later{padding-inline:14px}
+      #guide #read{margin-left:-9px}
+      #stop-intro{max-width:none;line-height:1.34;font-size:15px}
+      #pad p{margin:0;max-width:18rem}
+      #guide h2{font-size:29px}
+      #settings .options{left:-5px;right:auto}
+    }
+    @media(max-height:530px){
+      :is(.guided,.flying) header{padding:9px var(--inset) 40px}
+      :is(.guided,.flying) .period,#stop-intro,#pad p{display:none}
+      :is(.guided,.flying) fieldset{top:12px;right:var(--inset);left:auto}
+      #guide,#pad{flex-direction:row;flex-wrap:wrap;align-items:end;padding-bottom:10px}
+      #guide h2{font-size:24px}
+    }
 </style>
 </head>
 <body>
@@ -72,12 +135,13 @@
     </header>
     <section class="viewer" aria-label="Interactive castle reconstruction">
       <div class="stage">
-        <canvas aria-label="Coity Castle exterior in 3D">Coity Castle exterior reconstruction.</canvas>
+        <canvas aria-label="Coity Castle in 3D">Coity Castle reconstruction.</canvas>
         <p class="status" id="status" role="status"><span class="building" aria-hidden="true"></span>Loading the reconstruction…</p>
         <noscript><p>Enable JavaScript to open the 3D view.</p></noscript>
       </div>
       <fieldset aria-label="Scene controls" disabled>
-        <label><span class="label">Viewpoint</span>
+        <button id="resume" type="button">Guided tour</button>
+        <label id="view-label"><span class="label">Viewpoint</span>
           <select id="view">
             <option value="" disabled hidden>West approach</option>
             <option value="overview">Both wards</option>
@@ -89,6 +153,8 @@
             <option value="inner">Inner ward</option>
             <option value="hall-south">Hall and garderobe</option>
             <option value="barn">Outer-ward barn</option>
+            <option value="carrier">Delivery by the porch</option>
+            <option value="walker">Across the ward</option>
             <option value="northeast">North-east gate</option>
             <option value="bank">North-east ditch</option>
             <option value="portal">North-east gate close-up</option>
@@ -99,8 +165,9 @@
           </select>
         </label>
         <button id="tour" type="button">Play west approach</button>
-        <label class="roofs"><input id="wind" type="checkbox">Breeze</label>
-        <details><summary>Advanced settings</summary><div class="options">
+        <button id="fly" type="button" aria-pressed="false">Free flight</button>
+        <label class="roofs"><input id="wind" type="checkbox">Motion</label>
+        <details id="settings"><summary>Settings</summary><div class="options">
         <label class="label">Light
           <select id="light">
             <option value="daylight">Daylight</option>
@@ -119,10 +186,56 @@
         <label class="roofs"><input id="gate-bounce" type="checkbox" checked disabled>Baked daylight</label>
         <label class="roofs"><input id="vault-inspection" type="checkbox" disabled>Vault inspection light</label>
         <label class="roofs"><input id="site-activity" type="checkbox">Barn supplies</label>
+        <label class="roofs"><input id="household" type="checkbox" checked>Household</label>
         </div></details>
         <p class="controls-hint">Drag to orbit · Scroll or pinch to zoom</p>
       </fieldset>
     </section>
+    <footer id="guide">
+      <div>
+        <div aria-live="polite">
+          <span id="count"></span>
+          <h2 id="stop-title"></h2>
+          <p id="stop-intro"></p>
+        </div>
+        <button id="read" aria-haspopup="dialog">More history</button>
+        <button id="listen" aria-pressed="false">Listen</button>
+        <button id="explore">Viewpoints</button>
+      </div>
+      <nav aria-label="Guided tour">
+        <button id="all" aria-haspopup="dialog">All stops</button>
+        <button id="earlier" aria-label="Previous stop">←</button>
+        <button id="later">Next stop →</button>
+      </nav>
+    </footer>
+    <aside id="pad">
+      <p>Drag to look · WASD to fly · Q and E to change height</p>
+      <div class="pad">
+        <button data-fly="a">Left</button><button data-fly="w">Fwd</button><button data-fly="e">Up</button>
+        <button data-fly="d">Right</button><button data-fly="s">Back</button><button data-fly="q">Down</button>
+      </div>
+    </aside>
+    <dialog id="history" aria-labelledby="read-title">
+      <form method="dialog"><button class="quiet">Close</button></form>
+      <h2 id="read-title"></h2>
+      <button id="listen-more" aria-pressed="false">Listen</button>
+      <p id="transcript"></p>
+      <p id="story"></p>
+      <h3>What the evidence tells us</h3>
+      <p id="evidence"></p>
+      <a id="source" target="_blank" rel="noopener"></a> · <a href="../../../ruin.html?castle=coity#historical-confidence">Historical notes</a>
+    </dialog>
+    <dialog id="stops" aria-labelledby="stops-title">
+      <form method="dialog"><button class="quiet">Close</button></form>
+      <h2 id="stops-title">All stops</h2>
+      <div id="stop-list"></div>
+    </dialog>
+    <dialog id="finish" aria-labelledby="finish-title">
+      <h2 id="finish-title">Beyond the gate</h2>
+      <p>Return to the west approach, or choose a viewpoint to explore Coity at your own pace.</p>
+      <p><a href="../../../ruin.html?castle=coity">Read about Coity</a> · <a href="../../../index.html#explore">All ruins</a></p>
+      <button id="replay" class="quiet">Replay tour</button> <button id="end">Explore the wards</button>
+    </dialog>
     <div class="support">
       <p id="view-note" aria-live="polite"></p>
       <p id="gate-light-state" aria-live="polite" hidden></p>

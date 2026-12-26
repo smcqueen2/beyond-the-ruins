@@ -73,6 +73,11 @@ async function instrumentedViewer() {
   await writeFile(join(output, archivedViewer), original);
   if (candidate) {
     await cp(join(repo, coity, "src"), join(work, "src"), { recursive: true });
+    const shared = "castles/ogmore/threejs";
+    await cp(join(repo,shared,"src"), join(scratch,shared,"src"), { recursive:true });
+    for (const file of ["assets/walker.glb","assets/carrier.glb","WATCHMAN-LICENSE.txt"]) {
+      await copyFile(join(repo,shared,file),join(scratch,shared,file));
+    }
     await copyFile(join(repo, coity, "build.mjs"), join(work, "build.mjs"));
     await mkdir(join(work, "tools"), { recursive: true });
     await copyFile(new URL("gate-bake-key.mjs", import.meta.url), join(work, "tools/gate-bake-key.mjs"));

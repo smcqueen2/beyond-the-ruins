@@ -54,18 +54,37 @@ async function pilotBake() {
   }
 }
 const bake = await pilotBake();
+const actors = {};
+for (const id of ["walker", "carrier"]) {
+  const bytes = await readFile(ogmore(id+".glb"));
+  actors[id] = "data:model/gltf-binary;base64,"+bytes.toString("base64");
+}
 const result = await build({
   entryPoints: [fileURLToPath(here("src/app.js"))],
   nodePaths: [fileURLToPath(here("node_modules/"))],
+  plugins: [{
+    name:"coity-household",
+    setup(builder) {
+      // Bind the shared performance to Coity's actual terrain triangles.
+      builder.onResolve({filter:/^\.\/land\.js$/}, () => ({
+        path:fileURLToPath(here("src/household-ground.js"))
+      }));
+      builder.onResolve({filter:/^three$/}, () => ({
+        path:fileURLToPath(here("node_modules/three/build/three.module.js"))
+      }));
+    }
+  }],
   bundle: true,
   minify: true,
   write: false,
   target: "es2022",
   define: { TEXTURES: JSON.stringify(maps), GROUND: JSON.stringify(land), GATE_BAKE: JSON.stringify(bake) },
 });
-const licence = await readFile(here("THREE-LICENSE.txt"), "utf8");
+const licence = await readFile(here("THREE-LICENSE.txt"), "utf8") + "\n" +
+  await readFile(here("../../ogmore/threejs/WATCHMAN-LICENSE.txt"), "utf8");
 const template = await readFile(here("src/view.html"), "utf8");
-const script = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+const script = "window.RESIDENTS="+JSON.stringify(actors)+";\n"+
+  result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 await writeFile(here("Coity.html"), template.replace("/* BUNDLE */", () => script)
   .replace("<!-- THREE-LICENSE -->", () => "<!--\n" + licence + "-->"));
 console.log("Built Coity.html");

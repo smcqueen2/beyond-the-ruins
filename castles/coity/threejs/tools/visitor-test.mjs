@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+const { chromium } = createRequire(new URL("../../../ogmore/threejs/package.json",import.meta.url))("playwright-core");
+const root = new URL("../Coity.html",import.meta.url);
+const dir = fileURLToPath(new URL("../node_modules/visitor-review/",import.meta.url));
+await mkdir(dir,{ recursive:true });
+const browser = await chromium.launch({channel:"msedge",args:process.env.SOFTWARE ?
+  ["--enable-unsafe-swiftshader","--use-angle=swiftshader"] : []});
+try {
+  const page = await browser.newPage({viewport:{width:393,height:852},reducedMotion:"reduce"});
+  const errors = [];
+  page.setDefaultTimeout(150000);
+  page.on("pageerror",e => errors.push(e.message.slice(0,400)));
+  page.on("console",m => { if(m.type()==="error")errors.push(m.text().slice(0,500)); });
+  const click = id => page.locator("#"+id).evaluate(b=>b.click());
+  const get = id => page.locator("#"+id).textContent();
+  const mode = () => page.locator("#gate-light-state").getAttribute("data-mode");
+  const state = name => page.locator("body").getAttribute("data-"+name);
+  const shot = name => page.screenshot({path:dir+name+".jpg",quality:85});
+  await page.goto(process.argv[2] || root.href);
+  await page.waitForSelector("#status[hidden]",{state:"attached"});
+  assert.equal(await state("era"),"fabric");
+  assert.equal(await mode(),"live");
+  assert.equal(await page.locator("#wind").isChecked(),false);
+  await shot("intro");
+  await page.evaluate(() => {
+    window.lines=[];
+    Object.defineProperty(window,"speechSynthesis",{ configurable:true,
+      value:{speak:u=>lines.push(u.text),cancel:()=>lines.push("cancel")} });
+  });
+  await click("listen");
+  await click("later");
+  assert.equal(await state("era"),"castle");
+  assert.equal(await mode(),"baked");
+  assert.deepEqual(await page.evaluate(()=>lines.slice(0,3)),["The missing gatehouse.","cancel","The west gate."]);
+  await click("listen");
+  await click("all");
+  assert.equal(await page.locator("#stop-list button").count(),13);
+  await page.locator("#stop-list button").filter({hasText:"A delivery"}).evaluate(b=>b.click());
+  await page.waitForFunction(()=>document.body.dataset.carrier==="full");
+  await shot("carrier");
+  await click("read");
+  assert.match(await get("evidence"),/illustrative|imagined/);
+  await page.keyboard.press("Escape");
+  await click("fly");
+  assert.equal(await page.locator("#fly").getAttribute("aria-pressed"),"true");
+  await page.locator("[data-fly=w]").evaluate(b=>b.click());
+  await page.keyboard.press("Escape");
+  assert.equal(await get("stop-title"),"A delivery at the porch");
+  await click("explore");
+  await page.locator("#view").selectOption("walker");
+  await page.waitForFunction(()=>document.body.dataset.walker==="full");
+  await shot("walker");
+  await click("household");
+  await page.locator("#settings summary").evaluate(b=>b.click());
+  await page.locator("#chapel-roof").selectOption("earlier");
+  assert.equal(await mode(),"live");
+  await page.locator("#chapel-roof").selectOption("later");
+  assert.equal(await mode(),"baked");
+  await click("tour");
+  await page.keyboard.press("Escape");
+  assert.equal(await get("tour"),"Play west approach");
+  await page.evaluate(()=>location.hash="tour-portal");
+  await page.waitForFunction(()=>document.querySelector("#later").textContent==="Finish tour");
+  await click("later");
+  await click("replay");
+  assert.equal(await state("era"),"fabric");
+  assert.deepEqual(errors,[]);
+  console.log("Coity visitor checks passed");
+} finally {
+  await browser.close();
+}

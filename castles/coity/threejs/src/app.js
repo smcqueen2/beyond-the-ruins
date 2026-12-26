@@ -8,6 +8,9 @@ import { landscapeDetail, workingMaterials } from "./landscape-detail.js";
 import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
 import { contactPass, sandstone, settleCorners } from "./finish.js";
+import { flight } from "../../../ogmore/threejs/src/flight.js";
+import { guide } from "./tour.js";
+import { ward } from "./ward.js";
 import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
 const views = {
@@ -21,6 +24,8 @@ const views = {
   inner: { eye: [36.4, 1.1, 19.3], target: [42, -25, 6.2], note: "The hall, kitchen, chapel and garderobe occupy the south side of the inner ward." },
   "hall-south": { eye: [52, -51.2, 12.7], target: [43.8, -29.6, 6.1], note: "The hall rises above the southern curtain beside the curved garderobe. The completed upper walls, roof and chimney are inferred." },
   barn: { eye: [-25.2, 9.5, 6.1], target: [-16.7, -7.1, 4.6], note: "The barn follows the recorded outer-ward footprint, bay divisions and porch. Its upper walls and roof are inferred." },
+  carrier: { eye: [-21.32, 6.05, 1.57], ground:true, target: [-18.72, 2.16, .67], relative:true, note:"A delivery by the barn porch. The carrier, dress, basket and fruit are illustrative." },
+  walker: { eye: [3.28, 4.1, 1.59], ground:true, target:[10,2.7,1.17], relative:true, note:"A figure crosses the outer ward. The route and clothing are illustrative." },
   northeast: { eye: [80, 15.5, 9.8], target: [61, 1.8, 8.0], note: "The two-centred arch, square recess, paired lights and corbels follow the surviving north-east gate. The crown and crossing are inferred." },
   portal: { eye: [70.8, 9.8, 5.1], target: [63.7, 4.0, 4.95], note: "A square recess frames the pointed outer arch. The dressed stones turn into the reveal, and the deck meets the working sill. The sill level and timberwork are inferred." },
   "gate-passage": { eye: [61.86, 2.56, 3.92], target: [57.60, -.14, 4.10], note: "The passage widens behind the outer arch and narrows again towards the inner ward. The raised portcullis and completed floor are inferred." },
@@ -40,6 +45,7 @@ const gateBounce = document.querySelector("#gate-bounce");
 const gateLightState = document.querySelector("#gate-light-state");
 const inspection = document.querySelector("#vault-inspection");
 const wind = document.querySelector("#wind");
+const household = document.querySelector("#household");
 const activity = document.querySelector("#site-activity");
 const confidenceKey = document.querySelector("#confidence-key");
 const tour = document.querySelector("#tour");
@@ -180,15 +186,19 @@ async function start() {
   controls.maxPolarAngle = Math.PI * .49;
 
   const draw = contactPass(renderer, scene, camera);
+  const actors = ward(scene,camera,render);
   let ready = false;
   function render() {
     if (!ready) return;
+    actors(elapsed, complete && !rebuilding && household.checked);
     skyDome.dome.position.copy(camera.position);
     draw();
   }
 
   function resize() {
     const { clientWidth, clientHeight } = canvas;
+    if (camera.aspect === clientWidth / clientHeight && canvas.width === Math.floor(clientWidth*renderer.getPixelRatio()) &&
+        canvas.height === Math.floor(clientHeight*renderer.getPixelRatio())) return;
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     camera.updateProjectionMatrix();
@@ -217,22 +227,25 @@ async function start() {
   }
   let breezeFrame = 0;
   let breezeStart;
+  let elapsed = 0;
   function moveFoliage(now) {
     breezeStart ??= now;
-    detail.breeze.value = (now - breezeStart) / 1000;
-    if (!running) render();
+    elapsed += Math.min(.1, (now-breezeStart) / 1000);
+    breezeStart = now;
+    detail.breeze.value = elapsed;
+    if (!running && !rebuilding) render();
     breezeFrame = requestAnimationFrame(moveFoliage);
   }
   wind.addEventListener("change", () => {
     cancelAnimationFrame(breezeFrame);
     breezeStart = undefined;
-    detail.breeze.value = 0;
     if (wind.checked) breezeFrame = requestAnimationFrame(moveFoliage);
     render();
   });
   function stopTour() {
     if (!running) return;
     running = false;
+    document.querySelector("#fly").disabled = false;
     cancelAnimationFrame(playback);
     if (travelRatio !== stillRatio) renderer.setPixelRatio(stillRatio);
     travelRatio = stillRatio;
@@ -247,6 +260,9 @@ async function start() {
   function select(id, updateHash = true) {
     stopTour();
     const view = views[id];
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+    camera.fov = document.body.classList.contains("guided") && !view.relative && view.vault === undefined ? 54 : 45;
+    camera.updateProjectionMatrix();
     picker.value = id;
     note.textContent = view.note;
     const vaultLevel = plan.buildings.keep.vaults[view.vault]?.[0];
@@ -255,6 +271,7 @@ async function start() {
     camera.position.copy(vector(view.eye));
     if (view.ground) camera.position.y += groundHeight(view.eye[0], view.eye[1]);
     controls.target.copy(vector(view.target));
+    if (view.relative) controls.target.y += surfaceHeight(view.target[0],view.target[1]);
     if (vaultLevel !== undefined) {
       camera.position.y += keepFloor + vaultLevel;
       controls.target.y += keepFloor + vaultLevel;
@@ -263,8 +280,7 @@ async function start() {
     if (id === "overview" && camera.aspect < 1.58) {
       camera.position.sub(controls.target).multiplyScalar(1.58 / camera.aspect).add(controls.target);
     }
-    controls.update();
-    render();
+    if (!controls.update()) render();
     if (updateHash) history.replaceState(null, "", "#" + id);
   }
 
@@ -289,7 +305,10 @@ async function start() {
       note.textContent = "The west approach is paused. Choose a viewpoint or drag to inspect the model.";
       return;
     }
+    guidebook.suspend();
+    leaveFlight();
     running = true;
+    document.querySelector("#fly").disabled = true;
     controls.enabled = false;
     activeVault = undefined;
     updateVaultLighting();
@@ -317,14 +336,7 @@ async function start() {
     playback = requestAnimationFrame(step);
   }
 
-  function viewFromHash() {
-    const id = location.hash.slice(1);
-    return Object.hasOwn(views, id) ? id : "overview";
-  }
-
   controls.addEventListener("change", render);
-  picker.addEventListener("change", () => select(picker.value));
-  window.addEventListener("hashchange", () => select(viewFromHash(), false));
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   const originalMaterials = new Map();
@@ -348,8 +360,9 @@ async function start() {
   gateBounce.title = gateLightAvailable ? "Use the compatible Cycles daylight bake" :
     "Live lighting is available in this copy of the viewer.";
   gateBounce.checked &&= gateLightAvailable;
+  let complete = true, rebuilding = 0;
   function updateGateLighting() {
-    const active = gateLightAvailable && gateBounce.checked && illumination.value === daylightPreset &&
+    const active = complete && !rebuilding && gateLightAvailable && gateBounce.checked && illumination.value === daylightPreset &&
       roofs.checked && chapelRoof.value === "later" && !highlight.checked && !activity.checked;
     for (const [mesh, { original, baked }] of mappedDaylight) {
       mesh.material = active ? baked : highlight.checked && originalMaterials.has(mesh)
@@ -363,12 +376,16 @@ async function start() {
   function updateEvidence() {
     for (const layer of layers.values()) {
       const { roof, variant, activity: supplies } = layer.userData;
-      if (roof) layer.visible = roofs.checked && (!variant || variant === chapelRoof.value);
-      if (supplies) layer.visible = activity.checked;
+      if (!layer.userData.inferred) continue;
+      layer.visible = complete && (!roof || (roofs.checked && (!variant || variant === chapelRoof.value))) &&
+        (!supplies || activity.checked);
     }
     for (const [mesh, original] of originalMaterials) {
       mesh.material = highlight.checked ? highlightedMaterials.get(original) : original;
     }
+    // The high corbels on the surviving keep face are batched with the
+    // lower dressings. Return them with the upper wall so none float.
+    keepDressings.visible = complete;
     chapelRoof.disabled = !roofs.checked;
     confidenceKey.hidden = !highlight.checked;
     updateGateLighting();
@@ -376,6 +393,7 @@ async function start() {
     render();
   }
   const daylightPreset = "daylight";
+  const keepDressings = layers.get("C02").children.find(mesh => mesh.material === palette.dressed);
   const lightPresets = {
     [daylightPreset]: daylight,
     raking: { position: [-20,34,-118], sun: 2.58, ambient: 1.58, colour: 0xffe3bf, sky: .82 },
@@ -399,6 +417,7 @@ async function start() {
   }
   for (const control of [roofs, chapelRoof, highlight, activity]) control.addEventListener("change", updateEvidence);
   illumination.addEventListener("change", updateLighting);
+  household.addEventListener("change",render);
   gateBounce.addEventListener("change", () => {
     updateGateLighting();
     render();
@@ -407,6 +426,73 @@ async function start() {
     updateVaultLighting();
     render();
   });
+  // Clip only the inferred layers. Shared materials also occur on the
+  // retained walls, so give the reveal its own temporary colour/depth pass.
+  const cut = new THREE.Plane(new THREE.Vector3(0,-1,0),0);
+  const temporary = new Map();
+  function restore(fabric, done) {
+    cancelAnimationFrame(rebuilding);
+    rebuilding = 0;
+    for (const [mesh, original] of temporary) {
+      mesh.material.dispose();
+      mesh.material = original;
+    }
+    temporary.clear();
+    renderer.localClippingEnabled = false;
+    const animate = done && wind.checked && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const changed = complete === fabric || document.body.dataset.era === "building";
+    complete = !fabric;
+    document.body.dataset.era = fabric ? "fabric" : animate ? "building" : "castle";
+    document.querySelector(".period").textContent = fabric ? "Evidence study" : "Around 1500";
+    if (animate) rebuilding = -1;
+    if (changed || animate) {
+      const wasReady = ready;
+      ready = false;
+      updateEvidence();
+      ready = wasReady;
+    }
+    if (!animate) { done?.(); return; }
+    renderer.localClippingEnabled = true;
+    for (const layer of layers.values()) {
+      if (!layer.visible) continue;
+      for (const mesh of layer.children) {
+        if (!layer.userData.inferred && mesh !== keepDressings) continue;
+        const original = mesh.material;
+        temporary.set(mesh,original);
+        const m = mesh.material = original.clone();
+        m.onBeforeCompile = original.onBeforeCompile;
+        m.customProgramCacheKey = () => original.customProgramCacheKey()+"|reveal";
+        m.clippingPlanes = [cut];
+        m.clipShadows = true;
+      }
+    }
+    let start;
+    function step(now) {
+      start ??= now;
+      const t = THREE.MathUtils.smoothstep((now-start)/3600,0,1);
+      if (t >= 1 || !wind.checked) {
+        restore(false);
+        done();
+        return;
+      }
+      cut.constant = 1+18*t;
+      renderer.shadowMap.needsUpdate = true;
+      render();
+      rebuilding = requestAnimationFrame(step);
+    }
+    rebuilding = requestAnimationFrame(step);
+  }
+  const leaveFlight = flight({
+    camera, control:controls, canvas, height:surfaceHeight, floor:-10,
+    resize:() => {}, request:render,
+    busy:() => running || !!rebuilding || !!document.querySelector("dialog[open]"),
+    mode:on => {
+      if (on) { guidebook.suspend(); render(); }
+      document.querySelector("#fly").textContent = on ? "Exit flight" : "Free flight";
+    },
+    resume:() => guidebook.resume()
+  });
+  const guidebook = guide({ select, restore, leaveFlight, views });
   tour.addEventListener("click", playTour);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && running) playTour();
@@ -415,13 +501,14 @@ async function start() {
   resize();
   updateLighting();
   updateEvidence();
-  select(viewFromHash(), false);
+  guidebook.open();
+  resize();
   ready = true;
   render();
   document.querySelector("fieldset").disabled = false;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     wind.checked = true;
-    wind.dispatchEvent(new Event("change"));
+    breezeFrame = requestAnimationFrame(moveFoliage);
   }
   status.hidden = true;
 }

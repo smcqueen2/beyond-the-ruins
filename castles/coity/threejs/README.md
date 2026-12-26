@@ -1,4 +1,4 @@
-# Coity Castle around 1500 · photorealism release
+# Coity Castle around 1500 · guided tour and free flight
 
 [Visual assessment and next six passes](Visual-plan.md) · Coity and Ogmore comparisons, gate study and review criteria.
 
@@ -6,14 +6,19 @@
 
 ![Coity’s wards, ditch and west approach](review/release/overview.webp)
 
-Open `Coity.html` directly from a local copy of the repository in a WebGL 2 browser. Drag to orbit and scroll or pinch to zoom. Choose **Keep undercroft** to inspect the reconstructed vault. **Play west approach** gives a 22-second view from outside the west gate to inside the inner ward. Press Escape or **Stop west approach** to inspect the current view.
+Open `Coity.html` directly from a local copy of the repository in a WebGL 2 browser. The tour opens on a study of the west gate with selected inferred masonry and roofs hidden. It does not reproduce today’s ruins. Choose **Step beyond the ruins** to see the interpretation around 1500. The reveal follows the height of the masonry, without claiming a construction sequence. With reduced motion it switches immediately.
+
+Use **Next stop**, **All stops** or the left and right arrows to visit twelve stops. **More history** has a transcript, notes on the evidence and a linked source for each stop. **Listen** uses the device’s speech synthesis. Voice availability and offline speech depend on the browser. External references need a connection. Bookmark a stop like [the west gate](Coity.html#tour-west), [the barn delivery](Coity.html#tour-carrier) or [the chapel](Coity.html#tour-chapel).
+
+Choose **Free flight** or press **F** to take off. Drag to look and use WASD to move, Q and E for height, Shift for faster flight, or the on-screen buttons. Flight keeps clear of the terrain but can pass through masonry. Escape returns to the tour. Choose **Viewpoints** to open the original camera list. Drag to orbit and scroll or pinch to zoom. Choose **Keep undercroft** to inspect the reconstructed vault. **Play west approach** gives a 22-second view from outside the west gate to inside the inner ward. Press Escape or **Stop west approach** to inspect the current view.
 
 - **North-east gate close-up**, **North-east gate passage** and **North-east gate from the ward** show both openings and their connected reveals. Try **Raking sun** for relief and **Diffuse light** for material colour.
 - **Baked daylight** adds Cycles skylight and bounce to the gate, the ground across both wards and the ditch, and the exposed facing within the probe grid. Other presets, alternative or hidden roofs, evidence highlighting and barn supplies use live light. [Matched lighting views](Review.html#release-light)
 - **Keep undercroft** and **Upper keep vault** show the difference between the heavy plain ribs and the chamfered ribs above. **Vault inspection light** adds a local light for examining the ribs and piers.
 - **Highlight inferred details** marks the selected masonry, vault completions, gate fittings, roofs and crossings in ochre.
 - **Chapel roof** compares the earlier lower gable and the default later gable on the same c.1500 walls. **Show inferred roofs** toggles both profiles and the other roofs.
-- **North-east ditch** shows the bank and timber crossing at ground level. **Breeze** animates the foliage. **Barn supplies** adds an illustrative timber stack and cask. Both are off initially.
+- **North-east ditch** shows the bank and timber crossing at ground level. **Motion** pauses and resumes the foliage and household together. It starts off when the browser requests reduced motion. **Barn supplies** adds an illustrative timber stack and cask.
+- **Settings → Household** shows a [carrier at the porch](Coity.html#carrier) and [walker crossing the yard](Coity.html#walker). These are illustrative figures reused from Ogmore’s earlier scene. Their appearance, clothing, actions and provisions are not evidence for Coity around 1500. Detailed models load on approach and lightweight figures remain available if a model fails. Compare `?residents=lite#carrier` and `?residents=full#carrier`.
 
 ## What carries over from Ogmore
 
@@ -34,6 +39,8 @@ The scene follows Ogmore’s metric local grid, sampled LiDAR terrain, procedura
 | [facing.js](src/facing.js) and [slate.js](src/slate.js) | Opening-aware facing courses and overlapping roof slates |
 | [ground.js](src/ground.js) and [landscape-detail.js](src/landscape-detail.js) | Modern terrain, illustrative wear and paving, rooted vegetation |
 | [app.js](src/app.js) and [sky.js](src/sky.js) | Views, route playback, lighting and matching sky |
+| [tour.js](src/tour.js) | Numbered stops, transcripts, evidence and source links |
+| [ward.js](src/ward.js) | Delivery, walking route, shadows and detailed figures |
 
 The historical reconstruction stays **in progress** in the catalogue. Reproduced Royal Commission measured drawings and photographs of the surviving fabric guide the massing and close-up detail. Stone courses and slate laying are representative. Lost upper fabric, timber fittings, roof profiles and medieval threshold levels remain provisional.
 
@@ -50,7 +57,13 @@ The build reads the packed ground in `assets/ground.bin`, downsizes existing map
 
 ## Credits
 
+The shared [Ogmore household](../../ogmore/threejs/Household-rollout.md) supplies the two residents and their motion. The [motion and face credits](../../ogmore/threejs/WATCHMAN-LICENSE.txt) are embedded in the offline file. Coity uses its own terrain for foot and basket contacts. AI assistance was used for the viewer code, comparison checks and draft narration based on the [Coity evidence register](../evidence/README.md).
+
 - Welsh Government LiDAR via DataMapWales, tile **SS9281**, DTM and DSM acquired **2022-01-13**. The model includes a subset of the DTM, with varying grid spacing and centimetre quantization. The DSM was consulted for alignment. Contains public sector information licensed under the Open Government Licence v3.0. [Tile catalogue](https://datamap.gov.wales/layers/geonode:welsh_government_lidar_tile_catalogue_2020_2023) · [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)
 - Cadw’s ground plan was used as a visual reference for the working footprint. The drawing is available from [People’s Collection Wales](https://www.peoplescollection.wales/items/575074).
 - Charlotte Baglioni’s **Old Stone Wall** and **Leafy Grass**, Rob Tuytel’s **Medieval Wood**, **Roof Slates 03** and **White Plaster Rough 01**, Greg Zaal and Jarod Guest’s **Kloppenheim 03 Pure Sky**, and eye-candy.xyz’s **Stony Dirt Path**. The reduced maps use the same CC0 sources as Ogmore. The plaster image is desaturated and lightened for fine surface grain. [Ogmore map credits and source files](https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/threejs/assets/credits.json) · [Poly Haven licence](https://polyhaven.com/license)
 - Three.js and OrbitControls are covered by the [MIT licence](THREE-LICENSE.txt).
+
+## Visitor checks
+
+With the Ogmore and Coity dependencies installed and Edge available, run `node tools/visitor-test.mjs`. This checks the phone-width tour and captures the introduction and both residents in `node_modules/visitor-review/`. It substitutes a speech test double to verify narration sequencing independently of installed voices. Supply a hosted viewer URL as the first argument to test that version. Set `SOFTWARE=1` for SwiftShader. A simulated viewport does not measure physical phone performance.
