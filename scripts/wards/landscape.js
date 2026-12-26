@@ -156,5 +156,5 @@ export function landscape(site,modest){
     scene.add(pool)
   }
   const breeze=habitat(site,grade,modest)
-  return {height:(x,y)=>grade(x,y)[0],tick:t=>{breeze(t);if(pool)pool.material.normalMap.offset.set(t*.02,0);if(sea){sea.material.normalMap.offset.set(.026*t,.013*t);sea.material.userData.clock.value=t}}}
+  return {land,height:(x,y)=>grade(x,y)[0],tick:t=>{breeze(t);if(pool)pool.material.normalMap.offset.set(t*.02,0);if(sea){sea.material.normalMap.offset.set(.026*t,.013*t);sea.material.userData.clock.value=t}}}
 }

@@ -816,8 +816,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:SKENFRITH_CASTLE.jpg",
         license: { label: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=skenfrith",
+      preview: "castles/skenfrith/threejs/Explore.html",
       summary: "Beside the River Monnow, Skenfrith guarded a route between Wales and England. Its outer walls still surround a squat round tower on a mound.",
       visit: skenfrithCadw.url,
       confidence: [
@@ -847,8 +848,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Raglan_Castle%27s_main_entrance.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=raglan",
+      preview: "castles/raglan/threejs/Explore.html",
       summary: "At Raglan, a father and son left their mark in stone. Sir William ap Thomas built the Great Tower, and his son William Herbert gave the castle its imposing entrance.",
       visit: raglanCadw.url,
       confidence: [
@@ -878,8 +880,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:01_Cilgerran_Castle.jpg",
         license: { label: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=cilgerran",
+      preview: "castles/cilgerran/threejs/Explore.html",
       summary: "Two round towers stand above the Teifi gorge and the Plysog stream. A walkway along the wall leads from the eastern tower.",
       visit: cilgerranCadw.url,
       confidence: [

@@ -6,6 +6,7 @@ import {flight} from '@og/flight.js'
 import {finish} from '@og/finish.js'
 import rig from '@og/rig.json'
 import {guide} from './guide.js'
+import {lightField} from './daylight.js'
 import {section} from './section.js'
 import {construct} from './fabric.js'
 import {landscape} from './landscape.js'
@@ -56,7 +57,9 @@ async function main(){
   const slider=construct(site)
   const build=section(scene,renderer,requestSection,reduced)
   function requestSection(){queueMicrotask(request)}
+  const skyAccess=lightField(scene.children.filter(m=>m.isMesh&&!m.userData.option),modest)
   const land=landscape(site,modest)
+  skyAccess.add(land.land)
   const post=renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
   if(post)post.mist.value=0
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
@@ -107,6 +110,7 @@ async function main(){
     last=now
     if(!paused)time+=dt
     if(open!==desired)open=reduced?desired:open+Math.sign(desired-open)*Math.min(Math.abs(desired-open),dt*.43)
+    skyAccess.strength.value=+($('#shade').checked&&build.whole)
     slider(open)
     land.tick(time)
     for(const [p,original] of flags){
@@ -202,6 +206,7 @@ async function main(){
   select.onchange=()=>manual(select.selectedIndex)
   look.onchange=daylight
   $('#people').onchange=request
+  $('#shade').onchange=request
   $('#notes').onchange=e=>$('#caption').hidden=!e.target.checked
   $('#voices').disabled=!window.speechSynthesis
   $('#voices').onchange=narrate
