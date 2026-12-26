@@ -160,7 +160,7 @@ function fitGuard(root,route){
    piece.userData.arms=route===practice
   }
  }
- const animate=expression(face,'guard')
+ const animate=expression(face,route.id)
  const down=new T.Vector3(0,-1,0),d=new T.Vector3()
  function segment(bone,x,h,a,b){
   bone.quaternion.setFromUnitVectors(down,d.subVectors(b,a).normalize())

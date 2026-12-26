@@ -158,3 +158,9 @@ Run `node tools/practice-test.mjs` after building for the touch, camera,
 rotation and pause checks. It also accepts a hosted viewer URL and an
 optional expected bundle hash. `tools/resident-test.mjs` exercises all
 twelve Household links, including delayed and failed model loads.
+
+## Ward follow-up
+
+1. All seven garrison roles now blink on separate schedules. Look for the
+   carrier's gaze rising to the apple at six seconds, the walker's smile
+   as he raises his hand and the sentries focusing during signals.

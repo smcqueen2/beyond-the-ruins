@@ -22,6 +22,18 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
  const before=get(),peaks=before.slice()
  assert.equal(before.length,actor==='watchman'?12:8)
  if(actor==='watchman'){
+  const blinks=new Set()
+  for(const name of ['guard','archer','bowman','sentry','lookout','drill','partner']){
+   const act=expression(face,name)
+   let first=-1
+   for(let i=0;i<720;i++){
+    act(i/60)
+    if(get()[face.morphTargetDictionary.Blink]>.9){first=i;break}
+   }
+   assert.ok(first>=0)
+   blinks.add(first)
+  }
+  assert.equal(blinks.size,7)
   for(const name of ['lookout','archer','bowman','sentry']){
    const pos=face.geometry.morphAttributes.position[face.morphTargetDictionary[name]]
    assert.ok(pos.array.some(x=>Math.abs(x)>.002))
@@ -41,6 +53,11 @@ for(const actor of ['watchman','carrier','walker','shepherd']){
  }
  animate(0)
  assert.deepEqual(get(),before)
+ if(actor==='carrier'||actor==='walker'){
+  animate(actor==='walker'?19.5:6,actor==='carrier'?1:0)
+  const value=name=>get()[face.morphTargetDictionary[name]]
+  assert.ok(actor==='walker'?value('Smile')>.33:value('Focus')>.6&&value('Down')<.35)
+ }
  scene.traverse(o=>{
   if(!o.isMesh||o.name==='Face')return
   garments++
