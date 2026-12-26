@@ -1,0 +1,110 @@
+import * as T from 'three'
+import {brush,Batch} from '@og/habitat.js'
+import {breeze,animatePlants} from '@og/breeze.js'
+import {scene,tex,rand as R,stream,pi,V} from '@og/model.js'
+
+export function habitat(site,grade,modest){
+  const [rx,ry]=site.radius
+  const dunes=site.terrain==='dunes'
+  const [,,,level=-100]=site.water||[]
+  stream('vegetation')
+  const twigs=new Batch(),leaf=new Batch(),tufts=new Batch()
+  const wind=[],flex=[]
+  const q=new T.Object3D(),shade=new T.Color()
+  const logs=new T.InstancedMesh(new T.CylinderGeometry(.12,.36,4.36,7),
+    new T.MeshStandardMaterial({color:0x857356,map:tex['medieval_wood-Diffuse']}),360)
+  let trees=0
+  const leafColor=new T.Color()
+  function spray(batch,p,a,r,tilt,colour,weight,weights){
+    const s=Math.sin(a)*r,c=Math.cos(a)*r
+    const points=[]
+    for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+      const h=v>0?1.18:.53
+      points.push(batch.pt(p.x+u*c-v*s*tilt,-p.z+u*s+v*c*tilt,p.y+v*r*(1-.41*tilt),
+        [colour.r*h,colour.g*h,colour.b*h],(u+1)*.5,(v+1)*.5))
+      weights.push(weight*(v>0?1:.4))
+    }
+    batch.quad(...points)
+  }
+  function tree(x,y,size,shrub){
+    const [h,w,shore]=grade(x,y)
+    if(w>.02||shore<1.1||h<level-.1||trees>=360)return
+    if(!shrub){
+      q.position.copy(V(x,y,h+1.54*size))
+      q.scale.setScalar(size);q.rotation.set(0,R(0,pi),R(-.06,.06));q.updateMatrix()
+      logs.setMatrixAt(trees++,q.matrix)
+    }
+    const count=shrub?5:modest?7:11
+    const phase=R(0,pi),hue=R(.178,.284),green=R(.097,.201)
+    const centre=V(x,y,h+(shrub?.06:2.36)*size)
+    for(let j=0;j<count;j++){
+      const angle=phase+j*2.39996
+      const dist=(shrub?R(.32,.93):R(.28,2.13))*size
+      const z=shrub?R(.45,.91)*size:R(4.1,6.8)*size-.48*dist
+      const tip=V(x+Math.cos(angle)*dist,y+Math.sin(angle)*dist,z+h)
+      if(!shrub){
+        const v=V(-Math.sin(angle)*.061,Math.cos(angle)*.061,0).multiplyScalar(size)
+        const b=(p,k)=>twigs.pt(p.x+v.x*k,-p.z-v.z*k,p.y,[.089,.067,.045])
+        twigs.quad(b(centre,1.5),b(centre,-1.5),b(tip,-.49),b(tip,.49))
+      }
+      leafColor.setHSL(hue,R(.38,.63),green*R(.69,1.23))
+      for(let k=0;k<(shrub?3:5);k++){
+        const r=(shrub?R(.38,.99):R(1.16,2.22))*size
+        spray(leaf,tip,k*1.34+angle,r,R(.14,1.46),leafColor,r*.045,wind)
+      }
+    }
+  }
+  // Plant in uneven groups beyond the inhabited ground. Keep sightlines
+  // open across gates, cliff stairways and the approach lanes.
+  const clusters=modest?46:75
+  for(let i=0;i<clusters;i++){
+    const a=R(0,pi*2),r=R(1.31,3.36)
+    const x=Math.cos(a)*rx*r,y=Math.sin(a)*ry*r
+    for(let j=0;j<7;j++){
+      const u=x+R(-9,9),v=y+R(-9,9)
+      if(Math.hypot(u/rx,v/ry)<1.25)continue
+      tree(u,v,R(.54,1.38)*(dunes?.76:1),j>4)
+    }
+  }
+  for(let i=0;i<(modest?140:280);i++){
+    const a=R(0,pi*2),r=R(1.08,1.72)
+    tree(Math.cos(a)*rx*r,Math.sin(a)*ry*r,R(.28,1.37),true)
+  }
+  logs.count=trees;logs.castShadow=true;scene.add(logs)
+  twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
+  const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:brush(),alphaTest:.42,
+    side:T.DoubleSide,vertexColors:true,alphaToCoverage:true}),true)
+  if(leaves)animatePlants(leaves,wind)
+  // Keep the worn ground clear and favour the foot of curtains. Each
+  // clump has individual bend weights, a dark base and sunlit seed tips.
+  function tuft(x,y){
+    const [z,w,shore]=grade(x,y)
+    if(w>.14||shore<.31||z<level+.14)return
+    const len=R(.08,.24)*(shore<1.67?2.45:1)
+    shade.setHSL(R(.144,.247),R(.32,.64),R(.17,.29))
+    for(let i=0;i<6;i++){
+      const a=i*2.4,s=Math.sin(a),c=Math.cos(a)
+      const width=R(.009,.022),lean=R(.07,.16)
+      const h=len*R(.61,1.22)
+      const v=(d,l,u,k)=>{
+        flex.push(h*.34*l)
+        return tufts.pt(x+s*d+c*u,y-c*d+s*u,z-.037+l*h,[shade.r*k,shade.g*k,shade.b*k])
+      }
+      tufts.quad(v(-width,0,.022,.15),v(width,0,.022,.15),v(.001,1,lean,1.35),v(-.001,1,lean,1.15))
+    }
+  }
+  for(const [x,y,u,v,,d] of site.walls){
+    const length=Math.hypot(u-x,v-y)
+    for(let i=0;i<length*(modest?2:5);i++){
+      const t=R(),gap=(d/2+R(.1,.68))*(i%2?1:-1)
+      tuft(x+(u-x)*t-(v-y)*gap/length,y+(v-y)*t+(u-x)*gap/length)
+    }
+  }
+  for(let i=0;i<(modest?1300:3800);i++){
+    const a=R(0,pi*2),r=R(.94,1.52)
+    tuft(rx*r*Math.cos(a),ry*r*Math.sin(a))
+  }
+  const grass=tufts.draw('Seed grass',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
+  if(grass)animatePlants(grass,flex)
+  return t=>{breeze.clock.value=t}
+}

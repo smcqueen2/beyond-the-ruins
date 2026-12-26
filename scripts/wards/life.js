@@ -33,6 +33,7 @@ function locate(site,height,distance,avoid){
   for(const [type,x,y] of site.details||[])boxes.push([x,y,type==='cart'?5:3,type==='cart'?5:3])
   for(let i=2;i<17;i++)for(let j=0;j<24;j++){
     const x=mid[0]+i*Math.cos(j*Math.PI/12),y=mid[1]+i*Math.sin(j*Math.PI/12)
+    if(site.views.some(([key,,[u,v,h]])=>h<3&&Math.hypot(x-u,y-v)<distance+1.24))continue
     if(avoid&&Math.hypot(x-avoid[0],y-avoid[1])<4.7)continue
     if(boxes.some(([u,v,w,d,h,angle=0])=>{
       const cos=Math.cos(angle*Math.PI/180),sin=Math.sin(angle*Math.PI/180)

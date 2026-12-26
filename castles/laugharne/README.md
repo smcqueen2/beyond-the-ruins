@@ -1,6 +1,6 @@
-# Laugharne Castle · modelling brief
+# Laugharne Castle · around 1592
 
-Carmarthenshire · **Researching** · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575113) · [All research packs](../../README.md#reconstruction-research-packs)
+Carmarthenshire · [Scene source](scene.mjs) · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575113) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![Laugharne Castle’s stone towers and large windows overlooking the estuary and lawns](../../assets/photos/laugharne.webp)
 
@@ -8,14 +8,19 @@ Carmarthenshire · **Researching** · [Evidence and sources](evidence/README.md)
 
 ## From the gatehouse basement to Perrot’s courtyard
 
-Stand below the gate passage and look for the little exit towards the ditch. Above it a projecting Tudor window looked out from the same gatehouse. Those two viewpoints capture the change from defended entrance to country house.
+Follow the path around the old keep to the west entrance. The timber crossing passes above a small doorway roughly a storey below the arch. Look up from the approach to see how the gatehouse also became a grandstand with three tiers of windows. Inside, the kitchen and hall meet at an angle along the south wall. The best view of the stair serving the north range is from the garden.
 
-**Proposed scene · Around 1592.** See the [feature register](evidence/README.md#feature-register) for the evidence and limits of this interpretation.
+## Reconstructing the house around 1592
 
-## First modelling pass
+The [Cadw listing for Laugharne](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9653&lang=en) dates Sir John Perrot’s work to 1587–92. It describes the surviving keep dome, the gabled bay above the entrance and earlier work in the northern range. The [scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3078&lang=en) gives Perrot a larger role in rebuilding that range. The model shows a completed four-storey block and leaves the age of its core open.
 
-1. Build the ditch section and basement before laying the floor of the gate passage. Test the low exit at walking height.
-2. Place the two northern towers and fit the residential range between them. Keep the projecting stair distinct from both towers.
-3. Compare the approach beneath the bay window with the view across the cobbled court towards the hall.
+I used the north arrow, 20-metre bar and phase colours on [Cadw’s guidebook plan](https://www.peoplescollection.wales/items/575113) to estimate the relative positions. Local coordinates run east and north in metres from the inner court. The northern towers stand about 21 m apart centre to centre. The outer gate lies about 46 m north of the keep. The plan also locates the well beside the hall and shows the north stair projecting towards the garden.
 
-This folder holds research only. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+## Where the evidence runs out
+
+- The basement view shows the mouth of the exit. Its threshold, the cut of the ditch and the length of the timber span are estimates. The passage arch is simplified and the basement interior is omitted.
+- The south-west spurs, stepped dome, facade details, floor heights and roof pitches are interpretations. The warm stone colour combines several phases of masonry. The courtyard surface stands in for the recorded cobbles.
+- Accounts support a fountain, but its position and the design of its basin are speculative. The grass plots suggest a Tudor garden. The later gazebo and wine cellar are omitted.
+- Much of the outer perimeter follows later boundaries on the plan. The low walls conjecturally close the garden. The lost east range, steps down to the Taf, shoreline and boat are illustrative. The landscape does not resolve the Coran separately.
+
+See the [feature register](evidence/README.md#feature-register) for the building sequence and outstanding research questions.

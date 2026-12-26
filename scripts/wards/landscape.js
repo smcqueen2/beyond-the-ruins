@@ -1,5 +1,6 @@
+import {habitat} from './habitat.js'
 import * as T from 'three'
-import {scene,V,tex,rand as R,stream,pi} from '@og/model.js'
+import {scene,V,tex,pi} from '@og/model.js'
 const {smoothstep,lerp,clamp}=T.MathUtils
 const {sin,cos,abs,hypot,min,max}=Math
 function distance(x,y,[a,b,c,d,w]){
@@ -57,6 +58,9 @@ export function landscape(site,modest){
     for(const path of routes){
       const [d,t]=distance(x,y,path)
       if(path[7]!=='pad')worn=max(worn,1-smoothstep(d,-.59,.58))
+      // The road to a basement can pass directly under a bridge.
+      // Never fill a surveyed lower approach with an expanded gate pad.
+      if(path[7]==='pad'&&near<.38)continue
       if(d<near){near=d;target=lerp(path[5]??0,path[6]??0,t)-(path[7]==='steps'?.17:0)}
     }
     if(near<5)h=lerp(target,h,smoothstep(near,.17,5))
@@ -137,33 +141,20 @@ export function landscape(site,modest){
     sea.position.copy(V(u+(depth*.5-7)*sin(a),v-(depth*.5-7)*cos(a),level))
     sea.receiveShadow=true;scene.add(sea)
   }
-  stream('vegetation')
-  const bark=new T.MeshStandardMaterial({color:0x625344,flatShading:true})
-  const leaves=new T.MeshStandardMaterial({flatShading:true,roughness:1})
-  const patches=new T.InstancedMesh(new T.DodecahedronGeometry(1,1),leaves,2200)
-  const trunks=new T.InstancedMesh(new T.CylinderGeometry(.24,.48,4,7),bark,440)
-  const q=new T.Object3D()
-  let count=0
-  for(let i=0;i<440;i++){
-    const angle=R(0,2*pi),r=R(1.28,5.4)
-    const x=cos(angle)*rx*r,y=sin(angle)*ry*r,[h,w,shore]=grade(x,y)
-    if(w>.01||shore<4||h<level+.6||r<1.7&&coast)continue
-    const k=R(.44,1.65)*(dunes?.47:1)
-    q.position.copy(V(x,y,h+1.82*k))
-    q.scale.setScalar(k);q.rotation.set(0,angle,0);q.updateMatrix()
-    trunks.setMatrixAt(count,q.matrix)
-    const tone=new T.Color().setHSL(R(.182,.278),R(.22,.39),R(.075,.155))
-    for(let j=0;j<5;j++){
-      q.position.copy(V(x+1.45*k*cos(j*1.57),y+1.36*k*sin(j*1.57),h+k*(j===4?5.82:R(3.5,4.5))))
-      q.rotation.set(R(-.25,.25),R(-pi,pi),R(-.33,.33))
-      q.scale.set(R(1.51,2.22)*k,R(1.53,2.77)*k,R(1.64,2.18)*k)
-      q.updateMatrix()
-      patches.setMatrixAt(count*5+j,q.matrix)
-      patches.setColorAt(count*5+j,tone.clone().multiplyScalar(R(.73,1.23)))
-    }
-    count++
+  let pool
+  if(site.pool){
+    const [corners,z]=site.pool
+    const shape=new T.Shape(corners.map(([x,y])=>new T.Vector2(x,y)))
+    const g=new T.ShapeGeometry(shape)
+    const water=new T.MeshStandardMaterial({color:0x516f62,roughness:.29,metalness:.16,side:T.DoubleSide,
+      normalMap:tex['stony_dirt_path-nor_gl'].clone()})
+    water.normalMap.repeat.set(.12,.23)
+    water.normalScale.set(.12,.075)
+    pool=new T.Mesh(g,water)
+    pool.rotation.x=-pi/2;pool.position.y=z
+    pool.receiveShadow=true
+    scene.add(pool)
   }
-  trunks.count=count;patches.count=count*5
-  scene.add(trunks,patches)
-  return {height:(x,y)=>grade(x,y)[0],tick:t=>{if(sea){sea.material.normalMap.offset.set(.026*t,.013*t);sea.material.userData.clock.value=t}}}
+  const breeze=habitat(site,grade,modest)
+  return {height:(x,y)=>grade(x,y)[0],tick:t=>{breeze(t);if(pool)pool.material.normalMap.offset.set(t*.02,0);if(sea){sea.material.normalMap.offset.set(.026*t,.013*t);sea.material.userData.clock.value=t}}}
 }

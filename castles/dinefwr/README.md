@@ -1,6 +1,6 @@
-# Dinefwr Castle · modelling brief
+# Dinefwr Castle · around 1300
 
-Carmarthenshire · **Researching** · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
+Carmarthenshire · [Scene definition](scene.mjs) · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![Dinefwr Castle’s stone curtain wall and round keep on a wooded hilltop](../../assets/photos/dinefwr.webp)
 
@@ -8,14 +8,15 @@ Carmarthenshire · **Researching** · [Evidence and sources](evidence/README.md)
 
 ## Where was the entrance to the keep?
 
-The doorway at ground level invites a misleading reading of Dinefwr. In the medieval castle the entrance was a floor higher. Start in the terraced outer ward, follow the narrow passage into the inner ward and look up at the round keep to find the original approach.
+Start in the lower terrace of the outer ward. From the middle gate the path runs below the great round keep, then turns sharply into the inner ward. Look for a projecting band of stone above the splayed foot of the tower. The medieval doorway was a floor above the courtyard. A later stone bridge obscures it today. The ground-level opening visitors now use came later too. [Cadw describes both changes](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=678&lang=en).
 
-**Proposed scene · Around 1300.** This is a working interpretation. The [feature register](evidence/README.md#feature-register) separates the surviving evidence from proposed additions.
+The scene shows a Welsh princely stronghold under English control after 1287. Follow **A door above the ground** for the keep entrance and **Two enclosures** to trace the whole approach. The [feature register](evidence/README.md#feature-register) separates surviving evidence from proposed additions.
 
-## First modelling pass
+## Plan and interpretation
 
-1. Build the ridge and its rock-cut ditch before tracing the east approach, middle gate and turn into the inner ward.
-2. Use the sloping base and projecting stone band to match the keep in two views. Mark the blocked upper doorway and remove the later arched bridge in the medieval view.
-3. Draw a section from the basement to the surviving medieval masonry. Compare alternative tower heights with the later summerhouse switched off.
+- **Scale and orientation.** On [the phased ground plan, page 6](https://drtomsbooks.com/wp-content/uploads/2020/06/castles-wales-south-2020.pdf#page=6), north is up. At 1,097 × 1,550 pixels the 30 m bar spans about 94 pixels. Local east and north are approximately (x − 762) / 3.13 and (376 − y) / 3.13 metres. This puts the keep near (−12, 6.5) and the smaller tower near (−38, 37). The inner court sets the height datum. These are rounded readings from a diagram. Cadw’s grid references identify the monument and listed building at different points.
+- **The keep.** The 13.5 m drum sits above diminishing courses of stone and a rounded projecting band. Its blind base, raised door and lack of a summerhouse follow the [schedule](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=678&lang=en). The timber stair, exact doorway position, 4.18 m threshold and approximately 14.4 m roof walk are proposals. The exterior model leaves the suggested basement hatch unseen.
+- **North and south.** The [listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11117&lang=en) distinguishes the circular north-west tower from rectangular additions. The adjoining chamber range and hall show one possible early arrangement. [The architectural account and phased plan](https://medievalheritage.eu/en/main-page/heritage/wales/dinefwr-castle/) allow a later date for the hall, potentially after 1300. The southern turret, an inward-projecting gatehouse and a corbelled latrine projection use simplified footprints.
+- **Outer ward and valley.** The two terraces and eastern approach follow Cadw. The five service buildings illustrate the recorded 1282 works. Their uses and sites are unknown. The perimeter follows the approximate edge of the earthworks, including stretches where only much later masonry survives. Its height, the terrace rise of 1.85 m, gates, grilles, bridge, lost eastern curtain, ditch profiles and distant Tywi are interpretive. The neighbouring town is omitted because its position is uncertain.
 
-This folder holds research only. There is no scene to build yet. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+The model uses original geometry and shared materials. No survey, field measurement or medieval elevation was available for this pass.

@@ -34,6 +34,9 @@ const bundle=await build({
     // changing files whose digests authenticate the original light bake.
     name:'castle-library',setup(api){
       api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(input,'level.js')}))
+      api.onLoad({filter:/[\\/]habitat\.js$/},async ({path})=>{
+        if(path===join(source,'habitat.js'))return {contents:await readFile(path,'utf8')+'\nexport {Batch,brush}'}
+      })
       api.onLoad({filter:/[\\/]watchman\.js$/},async ({path})=>({
         contents:await readFile(path,'utf8')+'\nexport {dress,skin}'
       }))

@@ -6,6 +6,10 @@ export function validate(id,site){
   check(site.period&&/^#[0-9a-f]{6}$/i.test(site.stone),'period and stone')
   numbers(site.radius,2,'radius')
   if(site.water)numbers(site.water,4,'water')
+  if(site.pool){
+    check(site.pool[0].length>=3&&Number.isFinite(site.pool[1]),'pool')
+    for(const p of site.pool[0])numbers(p,2,'pool edge')
+  }
   for(const [key,n] of Object.entries({walls:6,halls:5,gates:5,paths:5,ditches:6})){
     for(const row of site[key]||[]){
       numbers(row,n,key)

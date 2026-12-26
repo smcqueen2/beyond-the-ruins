@@ -1,6 +1,6 @@
-# Kidwelly Castle · modelling brief
+# Kidwelly Castle · around 1430
 
-Carmarthenshire · **Researching** · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
+Carmarthenshire · [Scene definition](scene.mjs) · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![The walls and towers of Kidwelly Castle with fields stretching behind them](../../assets/photos/kidwelly.webp)
 
@@ -8,14 +8,14 @@ Carmarthenshire · **Researching** · [Evidence and sources](evidence/README.md)
 
 ## Two lines of defence above the river
 
-From the south, the gatehouse dominates the approach to Kidwelly. Once through it, look up again. The four towers of the inner ward rise behind the curved outer wall. The challenge is to show how the two lines worked together while keeping the river side open to view.
+Cross the south bridge and look up at the three openings over the gateway. By 1422 the builders had finished a gatehouse large enough for a hall above the passage. Go through and turn left towards the entrance to the inner ward. Its east range held a second hall, reached by stairs from the court. On the river side, the projecting chapel marks the southern end of that range.
 
-**Proposed scene · Around 1430.** This is a working interpretation. The [feature register](evidence/README.md#feature-register) separates the surviving evidence from proposed additions.
+## Reading the reconstruction
 
-## First modelling pass
+**Plan and scale.** On the English sheet of [Cadw’s ground plan](https://www.peoplescollection.wales/items/575185), the 20 m bar measures about 472 pixels. The model uses pixel (2050, 1660) as its origin, with the sheet’s right edge towards local north and the bottom towards local east. The north arrow points roughly 20° above the local north axis. The model keeps the two south entrances about 7.5 m apart across the approach. The north entrances align much more closely. Wall runs, tower outlines and gate angles have been simplified. These are estimates from the drawing, without field survey.
 
-1. Trace the river scarp and crescent of the earlier ringwork. Fit the square inner ward inside that outline and retain the contrast between curved and straight walls.
-2. Take a section across the western defences. Test whether the raised inner towers can see over the outer wall without assuming exact fighting heights.
-3. Walk through the south gate, then look back from the inner ward. Compare the gatehouse hall with the separate east hall and projecting chapel above the river.
+**Documented.** [Cadw’s scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2750) describes the earlier crescent bank, the raising of the four inner towers and the two halls. The gatehouse contains rooms on several levels. Only its exterior and passage are shown. One moving grille represents its two portcullises. The projections above the passage simplify the three arched machicolations. The chapel has a polygonal end and pale surrounds to suggest Sutton stone. Its cross-gabled neighbour housed the priest’s bedchamber below the sacristy.
 
-This folder holds research only. There is no scene to build yet. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+**Dating choice.** The ground plan colours the south-west kitchen as work of about 1300. [Cadw’s listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11876) dates the kitchen to around 1500, and the scheduled record also associates it with later work. This scene follows the latter interpretation and leaves that corner open. It also omits the late western and northern ranges and bakehouse.
+
+**Interpretation.** The horseshoe-shaped mural towers, stair heads and elevated hall draw on the [Medieval Heritage architectural account](https://medievalheritage.eu/en/main-page/heritage/wales/kidwelly-castle/). The western outer walk sits at about 7 m above the court and the inner tower walks at 16–17 m to test the view across the defences. A measured section would help refine these heights. The low riverside wall follows a partly lost line. The ditch profile, river course, roofs, stairs, window patterns, bridge spans and household activity are illustrative. AI assisted the plan reading, modelling and text. The source plan is linked and is not included in the scene.

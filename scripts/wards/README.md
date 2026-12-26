@@ -17,3 +17,4 @@ Write castles/SLUG/scene.mjs exporting a plain default object. Use local metres 
 - Optional roofs: array [x,y,width,depth,eavesZ,rise,angle=0] for pitched slate roofs and gables on custom structures.
 
 - Optional watch replaces the default guard route on a gate. Supply a gate array at the actual walk height, or false to omit the guard.
+- Optional pool is [arrayOfXYpoints,waterZ] for a wet ditch. It adds a water surface without lowering ground. Shape the trench separately with ditches.

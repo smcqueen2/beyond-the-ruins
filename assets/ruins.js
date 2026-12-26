@@ -624,8 +624,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Dinefwr_Castle_-_geograph.org.uk_-_6046385.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=dinefwr",
+      preview: "castles/dinefwr/threejs/Explore.html",
       summary: "Dinefwr was a seat of the Welsh rulers of Deheubarth. Its round keep and curtain walls stand above the Tywi Valley near Llandeilo.",
       visit: dinefwrCadw.url,
       confidence: [
@@ -655,8 +656,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Kidwelly_Castle,_South_Wales_-_geograph.org.uk_-_3608728.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=kidwelly",
+      preview: "castles/kidwelly/threejs/Explore.html",
       summary: "Kidwelly’s stone walls overlook the River Gwendraeth. A four-towered inner ward stands inside a second line of defences.",
       visit: kidwellyCadw.url,
       confidence: [
@@ -686,8 +688,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Laugharne_Castle_-_geograph.org.uk_-_3274241.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=laugharne",
+      preview: "castles/laugharne/threejs/Explore.html",
       summary: "Two medieval towers rise above the Taf estuary. Between the castle walls, the broad windows of a Tudor hall tell a different story about life at Laugharne.",
       visit: laugharneCadw.url,
       confidence: [

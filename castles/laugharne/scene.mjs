@@ -1,0 +1,155 @@
+// Approximate metres east and north from the inner court, based on the
+// orientation and 20 m bar of Cadw's guidebook plan. See the modelling notes.
+const solids = []
+const walls = []
+function run(points, h, d) {
+  for (let i=1; i<points.length; i++) walls.push([...points[i-1],...points[i],h,d])
+}
+function ring(x,y,r,n=16) {
+  return Array.from({length:n},(_,i)=>[x+r*Math.cos(2*Math.PI*i/n),y+r*Math.sin(2*Math.PI*i/n)])
+}
+function disk(x,y,r,z,t,mat='stone',n=16) {
+  solids.push([ring(x,y,r,n),z,t,mat])
+}
+function frame(x,y,deg) {
+  const a=deg*Math.PI/180, c=Math.cos(a), s=Math.sin(a)
+  return (u,v)=>[x+c*u-s*v,y+s*u+c*v]
+}
+function box(f,x,y,w,d,base,top,mat='stone') {
+  solids.push([[f(x-w/2,y-d/2),f(x+w/2,y-d/2),f(x+w/2,y+d/2),f(x-w/2,y+d/2)],base,top,mat])
+}
+
+// Work outwards from the arch. Positive distances point towards the town.
+const west=frame(-17.9,5.75,-113)
+const out=(d,u=0)=>west(u,-d)
+const gate=[-17.9,5.75,8.3,9.65,14.6,-113,0,3.12]
+const outer=[-14,57,14.2,7.3,7.65,173,0,3.34]
+// The lower opening is separate from the timber bridge above. Bring the
+// mouth forward of the gate's terrain pad to keep the threshold visible.
+for(const s of [-1,1]) {
+  box(west,s*1.27,-6.1,1.38,2.75,-4.5,-.37)
+  box(west,s*.64,-7.52,.17,.24,-3.4,-1.21,'rock')
+}
+box(west,0,-6.13,3.95,2.88,-1.28,-.06)
+box(west,0,-7.52,1.63,.25,-1.39,-1.15,'rock')
+box(west,0,-5.22,1.22,.19,-3.5,-1.22,'wood')
+box(west,0,-6.46,1.19,2.65,-4.45,-3.35)
+// Three projecting tiers. Slate behind the pale mullions stands for dark glazing.
+function bay(f,level,count) {
+  for(let i=0;i<count;i++) {
+    const z=level+i*3.05
+    box(f,0,-.41,3.6,1.05,z,z+.58)
+    box(f,0,-.5,3.82,1.2,z+.52,z+.72,'lime')
+    box(f,0,-.42,3.38,1.03,z+.72,z+2.86,'tile')
+    for(let k=-3;k<=3;k++) box(f,k*.55,-.972,.102,.16,z+.72,z+2.86,'lime')
+    for(const k of [-1,1]) box(f,k*1.706,-.43,.125,1.02,z+.72,z+2.86,'stone')
+    box(f,0,-.975,3.42,.165,z+2.13,z+2.24,'lime')
+    box(f,0,-.46,3.85,1.25,z+2.86,z+3.05,'stone')
+  }
+}
+const front=frame(...out(4.84),-113)
+bay(front,5.16,3)
+box(front,0,-.5,3.98,1.31,14.31,14.61)
+bay(frame(4.5,-17.88,3),4.28,1)
+
+// Concentric masonry courses suggest the keep's conical dome. The stair
+// turret is set against the back wall of the entire northern range.
+for(let i=0;i<24;i++) disk(-7.8,11.4,4.35*Math.sqrt(1-(i/24)**1.58),14.9+i*.152,15.06+i*.152,'stone',32)
+// Two wide triangular feet support the smaller south-west tower.
+for(const side of [-1,1]) {
+  const foot=frame(-18.8,-14.25,side*46)
+  for(let i=0;i<9;i++) {
+    solids.push([[foot(-1.9,-1.55),foot(0,-4.7+i*.27),foot(1.9,-1.55)],i*.62-.5,i*.62+.12])
+  }
+}
+// Small octagonal display basin, central shaft and upper bowl. No jet is assumed.
+for(const [r,z,h,m] of [[1.64,0,.17],[1.47,.17,.62],[1.54,.62,.76],[1.29,.76,.79,'tile'],
+  [.37,.79,.95],[.22,.95,1.52],[.4,1.52,1.65],[.72,1.65,1.83],[.15,1.83,2.08]]) {
+  disk(2.6,2.1,r,z,h,m,8)
+}
+// Low edging defines grass plots in the outer garden, leaving the axes open.
+const beds=frame(15,34,-12)
+for(const x of [-16,-5.3,5.3,16]) for(const y of [-5.2,5.2]) {
+  for(const side of [-1,1]) {
+    box(beds,x+side*4.2,y,.27,8.1,-.17,.27)
+    box(beds,x,y+side*3.92,8.16,.27,-.17,.27)
+  }
+}
+
+// Follow the polygon counterclockwise in plan from the outer entrance towards
+// the Coran. Low eastern stretches interpret the lost enclosing line.
+run([[-20,56],[-52,35],[-68,25],[-46,5],[-31,-7.2],[-17.2,-8.1]],4.05,1.29)
+run([[26,-2.9],[42,8],[62,38],[-7.5,56]],3.35,1.07)
+run([[-18.8,-14.25],[-16.9,-2.9],out(-3.6,3.64)],9.1,2.12)
+run([out(-3.6,-3.68),[-7.8,11.4]],9.9,1.98)
+run([[-18.8,-14.25],[-5.25,-18.05],[10.12,-17.26]],9.25,1.73)
+run([[12.5,-17.15],[15,-16.5],[14,-7.72],[26,-2.9],[13.4,12.1]],8.45,1.54)
+
+export default {
+  period:'Around 1592',
+  stone:'#f5dbca',
+  terrain:'coast',
+  radius:[83,68],
+  water:[0,-30,15,-7.4],
+  walls,solids,
+  towers:[
+    ['round',-7.8,11.4,10.15,10.15,14.9],
+    ['round',13.4,12.1,9.55,9.55,17.25],
+    ['D',2.6,17.36,4.34,4.96,14.63,190,0,'cap'],
+    ['round',-18.8,-14.25,5.75,5.75,13.25],
+    ['square',14.35,-14.59,3.48,5.16,10.42,5],
+    ['D',...out(5.6,-3.73),3.73,4.19,11.35,-113],
+    ['D',...out(5.6,3.73),3.28,4.07,10.61,-113],
+    ['square',-18.51,-1.42,2.59,2.47,9.26,-23],
+    ['square',-12.76,-16.79,2.76,3.43,8.91,-18],
+  ],
+  gates:[gate,outer,[11.34,-17.18,3.63,2.83,8.52,3,0,1.44]],
+  watch:outer,
+  roofs:[[...out(4.38),3.95,3.51,14.58,2.29,-23]],
+  halls:[
+    [2.12,13.24,13.83,6.16,13.73,10,0,'hall'],
+    [.96,-12.82,15.12,7.97,10.35,183,0,'hall'],
+    [-11.17,-11.86,10.23,6.39,8.84,162,0,'service'],
+    [17,2.17,14.77,5.41,8.01,-50,0,'house'],
+  ],
+  courts:[[[[-15.1,-7.56],[8.28,-8.51],[12.95,-6.23],[17,-2.16],[9.2,8.87],[-6.46,7.76],[-11.8,3]],.008]],
+  ditches:[[...out(10.33,-10),...out(10.33,9.23),12.1,3.55]],
+  paths:[
+    [-9.4,-2,8.65,-2,2.7],
+    [-9.4,-2,...out(-4.83),2.56],
+    [...out(4.8),...out(17.02),3.04,0,0,'bridge'],
+    [...out(6.15),...out(12.8),1.98,-3.35,-3.35],
+    [...out(17.02),-40,23,3],[-40,23,-34,32,3],[-34,32,-13.6,47.2,3],
+    [-13.6,47.2,-14.85,64,3.1],
+    [-.64,37.32,32.72,30.23,1.9],[12.05,20.13,17.92,47.74,1.81],
+    [-.63,37.32,-13.6,47.2,2.13],
+    [-2,-2,1.6,10.2,1.72],[-2,-2,1.16,-8.92,1.88],
+    [8.65,-2,11.72,-9.17,1.62],[11.72,-9.17,11.34,-17.2,1.53],
+    [11.34,-17.2,11.68,-23.3,1.56,0,-3.07,'steps'],
+    [11.68,-23.3,7,-28,1.6,-3.07,-6.72,'steps'],
+  ],
+  details:[
+    ['well',7.14,-6.43],['barrels',-13.08,-5.61],['cart',-28,30,19],
+    ['flag',13.4,12.1,18,17.25],['boat',7,-34,41,-7.4],
+  ],
+  views:[
+    ['taf','Above the Taf',[-90,-104,88],[-2,16,2],
+      'Sir John Perrot fitted a house into a medieval castle. Behind its tall river front, the outer ward gave him space for gardens.'],
+    ['garden','The outer garden',[-16,50,8],[3,15,7],
+      'The stair turret projects into the garden between two older towers. The beds suggest how Perrot might have divided this ground.'],
+    ['arrival','A window over the bridge',[-42.3,18.13,2.1],[-22.35,7.65,8.2],
+      'Three tiers of windows rise above the inner arch. Imagine watching visitors approach from the highest room.'],
+    ['ditch','Under the crossing',[...out(12.56),-1.74],[...out(7.44),-2.35],
+      'The gatehouse reached into the old ditch. This little doorway served a basement beneath the main passage. The bridge and the depth of the ditch are estimates.'],
+    ['court','A fountain in the court',[-6.8,-4.96,1.72],[3,4.9,3.21],
+      'Contemporary accounts describe a playing fountain. Its octagonal stone bowl is a guess. The household also had a well beside the hall.'],
+    ['hall','Hall and kitchen',[3.73,7.65,1.75],[-3.1,-12,4.64],
+      'Look across the court to the hall, with its neighbouring kitchen on the right. Earlier walls determined the angle between the two roofs.'],
+    ['keep','The masonry dome',[-22,23.9,25.7],[-6.42,11.6,13.68],
+      'Stone covers the old keep. The projecting stair beside it served rooms in the long north range, which may incorporate an earlier building.'],
+    ['postern','Down to the estuary',[10.39,-10.7,1.73],[11.48,-18.25,1.32],
+      'This narrow exit led from the hall end of the castle towards the estuary. The steps beyond it suggest a route down the bank.'],
+    ['plan','House and gardens',[0,17.9,150],[0,18,0],
+      'North is up. Follow the route from the outer gate, around the keep and back through the projecting gatehouse. The eastern boundary is particularly uncertain.'],
+  ],
+}
