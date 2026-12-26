@@ -218,7 +218,7 @@ assert.ok(highest>.68)
 console.log('840 carrier poses, loaded grips, apple contact and limb lengths passed')
 
 // The longer round trip lasts 25.4 seconds, including both turns.
-let legs=0
+let legs=0,previousArm,raisedFrames=0
 const planted=new Map()
 let holds=0
 let contacts=0,roll=0,shift=0
@@ -231,6 +231,14 @@ for(let i=0;i<1524;i++){
    for(const [a,b,length] of [[shoulder,elbow,.3],[elbow,hand,.338],
       [hip,knee,.40],[knee,ankle,.375]]){
     assert.ok(Math.abs(a.distanceTo(b)-length)<1e-6,id+' unreachable at '+t)
+   }
+   if(id==='walker'&&s>0){
+    if(previousArm){
+     assert.ok(previousArm.hand.distanceTo(hand)<.075,'Hand jump at '+t)
+     assert.ok(previousArm.elbow.distanceTo(elbow)<.075,'Elbow jump at '+t)
+    }
+    if(hand.y>1.6)raisedFrames++
+    previousArm={hand,elbow}
    }
    const foot=ankle.clone().applyMatrix4(root.matrix)
    assert.ok(foot.y-surfaceHeight(foot.x,-foot.z)>=.08*root.scale.y)
@@ -259,6 +267,7 @@ for(let i=0;i<1524;i++){
  })
 }
 assert.equal(legs,1524*4)
+assert.ok(raisedFrames>29&&raisedFrames<80)
 assert.ok(holds>250)
 assert.ok(contacts>2500&&roll>.18&&shift>.025)
 console.log({contacts,roll,shift})

@@ -9,8 +9,8 @@ export function distanceFraction(phase,seconds){
  return phase<seconds/2?f:1-f
 }
 
-// The two longer wall views pan from a fixed position until the visitor
-// takes control. Sample the same ease and rest interval as the walk.
+// Close cameras and feet must agree at both turns.
+export const walkerPath={frame:{x:3.8,y:2.2},end:{x:4.48,y:9.81},seconds:9.8,rest:2.9,offset:0}
 export function progress(time,seconds,rest){
  const leg=seconds+rest,u=time%(2*leg)
  const f=distanceFraction(u%leg,seconds)

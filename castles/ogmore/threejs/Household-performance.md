@@ -109,5 +109,52 @@ building. The drill checks include 511 samples at 60 Hz, with speed bounds,
 blade length, shield clearance, stance, terrain and the return pose.
 Check `#watchman`, `#archer` and `#carrier` for grip, cloth and contact
 changes. The lightweight mode retains the movement with simplified kit.
-The drill is solo choreography. Paired blade contact and an opponent
-reacting to a hit remain outside this sequence.
+This was the original solo drill. The releases below extend the same take.
+
+## Paired practice and household reactions
+
+Open **Follow the exchange** with `#exchange` and select **Play scene motion**.
+The camera makes one arc over the 8.5-second drill and returns during the
+next repetition. Dragging or zooming takes control. **Sword practice**
+(`#drill`) and **Shield practice** (`#partner`) hold their positions.
+
+| Time in seconds | Action to check |
+| --- | --- |
+| 1.55 | The painted shield catches the first high cut. |
+| 3.60 | The instructor braces behind the middle of the board. |
+| 5.80 | The shield dips to intercept the rising blade. |
+| 6.35 | The instructor raises it for the descending return. |
+| 7.51 | The instructor steps in. The pupil catches the point on the buckler boss. |
+
+The CMU take still supplies the trainee's principal motion. The partner,
+shield targets, return stroke and responses are authored choreography.
+Contact checks cover the scheduled strikes, without a general combat
+simulation. This is an illustrative practice scene for the reconstruction.
+
+The nine updates in this round cover the following changes.
+
+1. Sample angular velocity and crouch history, turn the head and correct
+   the low wrist angle so the point clears the ground.
+2. Fit an instructor and his shield to four observed passes of the tip.
+   Both soldiers share the same streamed model as the rest of the garrison.
+3. Add a return step and a thrust towards the buckler. Test the arm
+   lengths, stance and clearance at 120 Hz.
+4. Solve two open chains of 13 points for each training surcoat, with
+   spring tethers, neighbour constraints and simplified leg and mail
+   envelopes. Cache the result across camera changes. Keep the embroidery
+   in its original fabric coordinates and update normals with the folds.
+5. Add depth-aware background focus to framed close views and improve
+   edge reflections. Taking camera control releases focus.
+6. Track the wall walks inside the rail. Add the optional moving view
+   and allow extra space on narrow phones.
+7. Have the carrier check the top apple at about six seconds on `#carrier`.
+   The basket must rest on the ground before the right hand lets go.
+8. Derive small dust puffs from seven landings, weather the lower hems
+   and boots and add fine scratches to steel.
+9. Follow the walker on `#walker` through the entire route. Look for a
+   glance on the first pass and a hand raised to the cap around 19.5 seconds.
+
+Run `node tools/practice-test.mjs` after building for the touch, camera,
+rotation and pause checks. It also accepts a hosted viewer URL and an
+optional expected bundle hash. `tools/resident-test.mjs` exercises all
+twelve Household links, including delayed and failed model loads.

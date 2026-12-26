@@ -6,7 +6,7 @@ import {glance} from './watchman.js'
 import {surfaceHeight} from './land.js'
 import motion from './household-motion.json'
 import {axis,plan} from './model.js'
-import {sentry,ramparts,distanceFraction} from './patrols.js'
+import {sentry,ramparts,distanceFraction,walkerPath} from './patrols.js'
 import {armPose,cue,signal} from './gestures.js'
 
 // Beside the market pottery, on the open side of the counter.
@@ -126,8 +126,18 @@ export function household(scene,posts=ramparts){
   let lift=.008*weight+.049*gait('height')
   const lead=Math.sin(Math.PI*pivotTime)
   const sway=-.026*weight*Math.sin(rhythm)-.048*gait('shift')+.014*lead*direction*Math.sin(7*Math.PI*pivotTime)
-  const twist=1.45*gait('yaw')-.49*yawHip+direction*.135*lead
+  let twist=1.45*gait('yaw')-.49*yawHip+direction*.135*lead
   let turn=.15*Math.sin(.61*t)+.46*lead,nod=0
+  if(id==='walker'){
+   // Look across the ward on the first cut, then acknowledge the pair
+   // on the way back. Use a wrapped bearing when crossing north.
+   const glance=cue(u,.39,1.26,2.17,3.44)+cue(u,17.44,18.61,21.78,22.72)
+   const bearing=Math.atan2(7.47-root.position.x,-2.65-root.position.z)-yaw
+   const aim=T.MathUtils.clamp(Math.atan2(Math.sin(bearing),Math.cos(bearing)),-1.08,1.08)
+   turn=T.MathUtils.lerp(turn,aim,glance)
+   twist+=.20*glance*aim
+   nod=.162*cue(u,19.31,19.65,19.76,20.23)-.067*glance
+  }
   if(id==='shepherd'&&!back){
    const focus=smooth((f-.31)/.48)*(1-smooth(pivotTime*3))
    const bearing=Math.atan2(-25-root.position.x,17-root.position.z)-yaw
@@ -232,13 +242,23 @@ export function household(scene,posts=ramparts){
     shoulder.copy(waving.base)
     hand.copy(waving.hand)
    }
+   if(id==='walker'&&s>0){
+    const touch=cue(u,18.47,19.34,19.88,20.88)
+    const cap=v(.107,.17,.157).applyAxisAngle(unit,turn)
+    cap.add(v(sway-.45*roll,1.51+lift,.495*lean))
+    hand.lerp(cap,touch)
+    hand.x+=.093*Math.sin(touch*Math.PI)
+    hand.z+=.287*Math.sin(touch*Math.PI)
+   }
    if(id==='shepherd'&&s>0){
     const reach=cue(t%25,7.55,8.65,9.16,9.81)
     hand.lerp(v(.38,1.15+lift,.492),reach)
    }
    if(rig){
     stamp?.(root,ankle,pivot,floor)
-    const elbow=armed?(weapon||waving).elbow:hinge(shoulder,hand,.30,.28+.058,v(s*.19,-.15,-1))
+    const offer=id==='walker'&&s>0?cue(u,18.23,19.09,20.03,21.13):0
+    const pole=v(s*.19+.64*offer,-.15-.47*offer,-1+1.38*offer)
+    const elbow=armed?(weapon||waving).elbow:hinge(shoulder,hand,.30,.28+.058,pole)
     rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,weapon||waving)
     continue
    }
@@ -371,7 +391,8 @@ export function household(scene,posts=ramparts){
  function update(t,angle=0,detail=false,resident,graze,contact){
   stamp=contact
   round.count=cloth.count=0
-  trip(resident,'walker',t,3.8,2.2,.68,7.61,9.8,2.9,0x854534,0x435563,1)
+  const {frame:a,end:b,seconds,rest}=walkerPath
+  trip(resident,'walker',t,a.x,a.y,b.x-a.x,b.y-a.y,seconds,rest,0x854534,0x435563,1)
   provision(resident,t)
   trip(resident,'shepherd',t+5,-21.4,-22.7,-2.85,4.64,8.7,3.8,0x906a3b,0x4e4a3c,1.02)
   sheep(graze,0,-25,-17,.6,t,1,cue(t%25,3.28,3.86,5.11,6.36))
