@@ -44,6 +44,7 @@ export function buckler(){
   for(const r of [.102,.143])strip(8,4,0xb39663,3,(a,v)=>[
    .007*sin(a)*sin(v*Math.PI),sign*r+.007*cos(a)*sin(v*Math.PI),.014+(r-.102)*.2+.006*cos(v*Math.PI)])
  }
+ practiceGlove(strip,false)
  return mesh('Buckler')
 }
 
@@ -168,19 +169,62 @@ export function heater(){
   for(const h of [-.207,.031,.29])strip(10,4,0x71675d,6,(a,v)=>[
    sign*.158+.009*cos(a)*sin(Math.PI*v),h+.009*sin(a)*sin(Math.PI*v),.032+.004*cos(Math.PI*v)])
  }
+ practiceGlove(strip,false)
  return mesh('Heater')
+}
+
+// The two training grips stand on Y. Build each closed glove directly
+// around its handle so the fingers and thumb follow the prop, even when
+// the wrist turns away from the forearm. Leave the back of the shield
+// clear at z = 41 mm. Darken the creases where the fingers meet.
+function practiceGlove(strip,right){
+ const s=right?1:-1,hide=0x6b4128,edge=0x98643a
+ const rows=[
+  [-.084,-.014,-.017,0,0],
+  [-.079,-.014,-.017,.024,.026],[-.064,-.011,-.014,.04,.038],
+  [-.047,-.004,-.003,.044,.049],[-.034,.007,.001,.042,.055],
+  [-.021,.014,.004,.034,.052],[-.01,.023,.004,.023,.049],
+  [.002,.03,.004,.014,.044],[.012,.029,.002,.01,.04],[.015,.029,.002,0,0]
+ ]
+ strip(20,rows.length-1,hide,2,(a,v,i,j)=>{
+  const [z,x,y,w,h]=rows[j]
+  return [s*(x+w*sin(a)),y+h*cos(a),z,.87+.11*cos(4*a)+.08*cos(v*18)]
+ })
+ // Each finger turns around the haft then tucks underneath the thumb.
+ for(let k=0;k<4;k++)strip(12,18,hide,2,(a,v)=>{
+  const b=1.78-(3.51-.21*Math.abs(2-k))*v
+  const t=(.0116+.0011*cos(6*Math.PI*v)-.0014*v)*(1-.92*Math.max(0,v*9-8))
+  const r=(right?.031:.027)+.001*cos(b*4)+t*cos(a)
+  return [s*r*sin(b),.022*(k-1.5)+t*sin(a)-.004*v+.0017*cos(2*b+k),
+   r*cos(b),.74+.17*cos(a)+.09*cos(6*Math.PI*v)]
+ })
+ // Sweep elliptic sections normal to the curved thumb, keeping its
+ // root inside the palm and its tip resting across the first finger.
+ strip(14,16,hide,2,(a,v)=>{
+  const b=Math.PI*v,dx=-.019*Math.PI*cos(b)-.005,dy=.018*Math.PI*cos(b),dz=.067
+  const h=Math.hypot(dx,dz),l=Math.hypot(h,dy)
+  const r=(.021-.008*v)*Math.sqrt(1-Math.max(0,5*v-4)**2)
+  const u=r*cos(a)/h,w=r*sin(a)/l
+  return [s*(-.016-.019*sin(b)-.005*v+dz*u-dx*dy*w/h),
+   .019+.018*sin(b)+h*w,-.04+.067*v-dx*u-dz*dy*w/h,.87+.09*cos(3*a)]
+ })
+ // Raised palm seam and a row of waxed stitches on the glove back.
+ for(let k=0;k<6;k++)strip(5,1,edge,2,(a,v)=>{
+  const t=(k+.64*v)/6
+  return [s*(.039+.01*sin(2.85*t)+.0016*cos(a)),.023-.046*t,-.03+.0016*sin(a)]
+ })
 }
 
 // Open-backed defences, built along the distal limb. Keep the visible
 // return on each side and roll the edges away from the mail.
-function splint(strip,leg){
- const radius=t=>leg?.077+.005*sin(t*Math.PI*1.3)-.009*t:.079-.026*t
- const level=t=>leg?-.046-.186*t:t
+function splint(strip,leg,armLength){
+ const radius=t=>leg?.077+.005*sin(t*Math.PI*1.3)-.009*t:.079-.031*t
+ const level=t=>leg?-.046-.186*t:armLength*t
  const start=leg?0:.246,end=leg?1:.937
  const angle=leg?1.49:1.92
  const point=(a,t,d=0)=>{
   const r=radius(t)+d
-  return [r*sin(a),level(t),r*cos(a)+.009*Math.max(0,1-Math.abs(a)*2.3)]
+  return [r*sin(a),level(t),r*cos(a)+(leg?.009:.006)*Math.max(0,1-Math.abs(a)*2.3)]
  }
  const band=(lo,hi,d,tint,kind)=>strip(19,1,tint,kind,(u,v,i)=>{
   const a=angle*(i/9-1)
@@ -203,19 +247,99 @@ function splint(strip,leg){
    const [x,y,z]=point(h*angle,b,.005)
    strip(8,4,0xbe9b52,3,(a,v)=>{
     const r=.006*sin(v*Math.PI)
-    return [x+r*sin(a),y+.005*cos(v*Math.PI)*(leg?1:4),z+r*cos(a)]
+    return [x+r*sin(a),y+.005*cos(v*Math.PI),z+r*cos(a)]
    })
   }
  }
 }
 
+// Both pieces use Y from shoulder to elbow or elbow to wrist. Shape
+// the underlying mail around the deltoid, biceps and elbow, gathering
+// it under leather ties. Let the two rounded ends overlap on flexion.
+function wrappedMail(strip,rows){
+ strip(28,rows.length-1,0x626568,5,(a,v,i,j)=>{
+  const [y,w,d,offset,shade]=rows[j]
+  const fold=sin(a*5+2*sin(y*14))+.49*sin(a*9-y*17)+.42*sin(a*3+y*63)
+  const crease=.0023*fold
+  return [(w+crease)*sin(a),y+.003*cos(4*a+y*33),offset+(d+crease)*cos(a),shade+.06*fold]
+ })
+}
+
+export function upperSleeve(){
+ const {strip,mesh}=builder()
+ wrappedMail(strip,[
+  [-.07,.008,.008,0,.48],[-.052,.06,.059,.004,.58],
+  [-.023,.084,.081,.009,.64],[.009,.093,.094,.011,.72],
+  [.056,.095,.091,.012,.88],[.105,.088,.082,.007,.83],
+  [.117,.082,.078,.006,.57],[.137,.082,.077,.005,.54],
+  [.152,.089,.084,.002,.86],[.196,.085,.08,.001,.95],
+  [.23,.08,.074,-.003,.93],[.251,.075,.069,-.004,.79],
+  [.266,.076,.069,0,.84],[.276,.073,.064,0,.62],
+  [.298,.072,.069,0,.58],[.33,.063,.064,0,.73],
+  [.356,.041,.045,0,.72],[.369,.004,.004,0,.65]
+ ])
+ // A turned leather band, edge piping and the brass keeper.
+ const band=(a,y,r)=>[(.088+r)*sin(a),y+.004*sin(2*a),.006+(.084+r)*cos(a)]
+ strip(36,1,0x513323,2,(a,v)=>band(a,.112+.028*v,0))
+ for(const y of [.112,.136])strip(36,2,0x956540,2,(a,v)=>band(a,y+.004*v,.001*sin(v*Math.PI)))
+ for(const side of [-1,1]){
+  strip(7,1,0xb8964b,3,(a,v)=>band(side*.23+.029*sin(a),.109+.034*v,.002+.002*cos(a)))
+  strip(7,5,0xb8964b,3,(a,v)=>band(.46*v-.23,.126+side*.016+.002*sin(a),.002+.002*cos(a)))
+ }
+ strip(14,4,0x462a19,2,(a,v)=>band(.06-.69*v,.126+.011*sin(a),.005+.002*cos(a)))
+ for(const x of [-.52,-.13,.34])strip(8,4,0xc49a52,3,(a,v)=>
+  band(x+.045*sin(a)*sin(v*Math.PI),.126+.004*cos(a)*sin(v*Math.PI),.006+.004*cos(v*Math.PI)))
+ return mesh('UpperSleeve')
+}
+
 export function armGuard(right){
  const {strip,mesh}=builder()
- splint(strip,false)
- // Scale the longitudinal coordinate only, to match the two bind lengths.
- const g=mesh('ArmGuard')
- g.geometry.scale(1,right?Math.hypot(.06,.098,.233):Math.hypot(.018,.316,.098),1)
- return g
+ wrappedMail(strip,[
+  [-.065,.01,.01,0,.62],[-.045,.055,.052,0,.71],[-.02,.069,.071,0,.82],
+  [.012,.071,.071,0,.91],[.042,.064,.064,0,.88],[.062,.059,.059,0,.72]
+ ])
+ // Dished elbow defence and rolled margin, tied over the padded sleeve.
+ strip(28,1,0x4a3022,2,(a,v)=>[.073*sin(a),-.023+.024*v,.074*cos(a)])
+ strip(32,8,0x8f9496,6,(a,v)=>{
+  const b=1.54*v,r=cos(b)
+  return [.081*r*sin(a),-.008+.074*r*cos(a),.023+.066*sin(b)+.008*sin(2*b)*cos(2*a),.92+.08*cos(6*a)]
+ })
+ strip(32,4,0x626461,6,(a,v)=>{
+  const r=.004*sin(v*Math.PI)
+  return [(.081+r)*sin(a),-.008+(.074+r)*cos(a),.019+.011*v]
+ })
+ strip(32,3,0xafa178,3,(a,v)=>[.084*sin(a),-.008+.077*cos(a),.029+.004*v])
+ for(const side of [-1,1])strip(10,4,0xbc974e,3,(a,v)=>[
+  side*(.074+.005*cos(v*Math.PI)),.005*sin(a)*sin(v*Math.PI)-.012,
+  .053+.005*cos(a)*sin(v*Math.PI)])
+ // Leave room for the glove between the plate and the grip. The left
+ // solve reports the handle itself, 65 mm beyond the wrist joint.
+ const length=right?Math.hypot(.06,.098,.233):Math.hypot(.018,.316,.098)-.065
+ const backing=(a,v,d=0)=>{
+  const r=.077-.032*v+.0012*sin(14*v+a*2)+d
+  return [r*sin(a),v*length,r*cos(a),.91+.08*sin(v*20+a*2)]
+ }
+ strip(28,13,0x573629,2,(a,v)=>backing(a,.161+.852*v))
+ strip(28,3,0x46291c,2,(a,v)=>backing(a,.161+.022*v,.002*sin(v*Math.PI)-.01*(1-v)**3))
+ // The open side is prominent through the helm. Lace the split in
+ // the leather liner and add rolled edges to the two retaining straps.
+ for(const s of [-1,1]){
+  strip(6,12,0x3a231b,2,(a,v)=>backing(Math.PI+s*.19+.04*cos(a),.27+.669*v,.002+.002*sin(a)))
+  for(let j=0;j<5;j++){
+   strip(6,5,0xa88052,2,(a,v)=>backing(Math.PI+s*(v-.5)*.49,
+    .422+.068*j+.059*v+.008*cos(a),.003+.002*sin(a)))
+  }
+ }
+ for(const t of [.316,.79]){
+  strip(28,3,0x3d251a,2,(a,v)=>backing(a,t+.076*v,.004+.002*sin(Math.PI*v)))
+  strip(28,1,0xad8045,3,(a,v)=>backing(a,t+.023+.01*v,.0065))
+ }
+ strip(24,6,0x583520,2,(a,v)=>{
+  const r=.046*cos(v*1.57)
+  return [r*sin(a),length+.027*sin(v*1.57),r*cos(a)]
+ })
+ splint(strip,false,length)
+ return mesh('ArmGuard')
 }
 
 export function kneeCop(){
@@ -263,6 +387,7 @@ export function trainingSword(){
   const turn=9*tau*v,r=.020+.0015*cos(a)
   return [r*sin(turn),-.084+.14*v+.0015*sin(a),.96*r*cos(turn)]
  })
+ practiceGlove(strip,true)
  for(const sign of [-1,1])strip(14,5,0x604628,3,(a,v)=>[
   .018*cos(a)*v,-.129+.018*sin(a)*v,sign*(.026-.003*v)])
  // Flex across the flat. Pin the guard and rounded end, including

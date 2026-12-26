@@ -5,7 +5,7 @@ import {expression} from './expression.mjs'
 import {panelMotion} from './panels.js'
 import {partner} from './partner.js'
 import {practice,bladeSpring,cuts} from './drill.js'
-import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,armGuard,buckler,heater} from './equipment.js'
+import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,armGuard,upperSleeve,buckler,heater} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {sentry,ramparts} from './patrols.js'
 import {drape} from './drape.mjs'
@@ -127,18 +127,27 @@ export function fitGuard(root,route){
  const clothPose=panelMotion(body,route.id)
  const shield=route===partner?heater():training?buckler():null
  const faceOut=new T.Vector3(0,0,1)
- const armour=training?[kneeCop(),kneeCop(),armGuard(false),armGuard(true)]:null
+ const armour=training?[kneeCop(),kneeCop(),armGuard(false),armGuard(true),upperSleeve(),upperSleeve()]:null
  if(training){
+  // The patrol has an open, hanging left hand. Mask both original arms
+  // on the practice copy only. Their replacements follow the same bone
+  // frames, with closed gloves batched into the three gripped props.
+  const g=body.geometry,indices=g.index.array
+  const sleeveJoint=body.skeleton.bones.map(b=>/^(Arm|Forearm|Hand)[LR]$/.test(b.name))
+  g.setIndex(new T.BufferAttribute(indices.filter(i=>!sleeveJoint[g.attributes.skinIndex.getX(i)]),1))
   // Use the authored sleeve frame for roll, including a straight elbow.
+  const v=(...p)=>new T.Vector3(...p)
   for(const s of [-1,1]){
-   const guard=armour[s>0?3:2]
-   const v=(...p)=>new T.Vector3(...p)
-   const axis=(s>0?v(.06,.098,.233):v(.018,-.316,.098)).normalize()
-   const cross=v().crossVectors(axis,v(s,0,0)).normalize()
-   guard.geometry.applyMatrix4(new T.Matrix4().makeBasis(cross,axis,v().crossVectors(cross,axis)))
+   const align=(piece,axis)=>{
+    axis.normalize()
+    const cross=v().crossVectors(axis,v(s,0,0)).normalize()
+    // Keep longitudinal coordinates for the rows of mail.
+    piece.geometry.setAttribute('cutPattern',piece.geometry.attributes.position.clone())
+    piece.geometry.applyMatrix4(new T.Matrix4().makeBasis(cross,axis,v().crossVectors(cross,axis)))
+   }
+   align(armour[s>0?3:2],s>0?v(.06,.098,.233):v(.018,-.316,.098))
+   align(armour[s>0?5:4],v(.071*s,-.295,.025))
   }
- }
- if(training){
   if(route===practice){
    const helm=greatHelm()
    cowl.geometry=helm.geometry
@@ -268,6 +277,9 @@ export function fitGuard(root,route){
      const guard=armour[s>0?3:2]
      guard.position.copy(elbow)
      guard.quaternion.copy((s>0?grip:sleeve).quaternion)
+     const upper=armour[s>0?5:4]
+     upper.position.copy(shoulder)
+     upper.quaternion.copy(arm.quaternion)
     }
     if(s>0){
      fist.quaternion.copy(waving.rotation)
@@ -305,7 +317,7 @@ function dress(mesh){
   shader.uniforms.steelLight=steelLight
   shader.uniforms.woodFace={value:mesh.name==='Heater'?1:0}
   shader.uniforms.outfit={value:mesh.name==='Watchman'?1:mesh.name==='Garment'?2:0}
-  shader.uniforms.mailRows={value:mesh.name==='Mantle'?96:mesh.name==='Cowl'?66:0}
+  shader.uniforms.mailRows={value:mesh.name==='Mantle'?96:mesh.name==='Cowl'?66:mesh.name==='UpperSleeve'?38:mesh.name==='ArmGuard'?34:0}
   shader.uniforms.insignia={value:mesh.userData.arms?1:0}
   shader.uniforms.woolDye={value:mesh.userData.dye||new T.Vector3(1,1,1)}
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader

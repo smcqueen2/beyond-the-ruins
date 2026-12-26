@@ -42,7 +42,9 @@ export function receive(time,root,hinge,point,target){
  const counter=cue(t,7,7.51,7.51,8.009)
  const recoilBlade=cue(t,7.51,7.604,7.63,7.931)
  const x=7.42+.028*Math.sin(Math.min(t,recovery)*4*Math.PI/recovery)-.047*middle-.067*advance-.172*cross-.052*weight
- const n=1.64+.052*brace-.093*settle+.27*advance
+ // Let the hips take the blow as the wrist yields. Keep the elbow back
+ // behind the board even as the last low parry rises to head height.
+ const n=1.64+.052*brace-.093*settle-.075*recoil-.049*(high+middle)-.069*cue(t,5.93,6.25,6.44,6.79)+.27*advance
  const floor=surfaceHeight(x,n)
  root.position.set(x,floor,-n)
  root.rotation.y=Math.PI
@@ -103,8 +105,9 @@ export function receive(time,root,hinge,point,target){
    side.tip=side.hand.clone().addScaledVector(blade,.855)
    crossSwords(time,root,side,-1)
   }
+  const pole=s<0?V(-1,-.69+4.2*Math.max(0,side.wrist.y-1.215),-.875):V(.59,-1,-.37)
   const elbow=side.elbow=hinge(shoulder,side.wrist,Math.hypot(.071,.295,.025),
-   s<0?Math.hypot(.018,.316,.098):Math.hypot(.06,.098,.233),V(s*.59,-1,-.37))
+   s<0?Math.hypot(.018,.316,.098):Math.hypot(.06,.098,.233),pole)
   side.upper=elbow.clone().sub(shoulder).normalize()
   side.forearm=side.wrist.clone().sub(elbow).normalize()
  }

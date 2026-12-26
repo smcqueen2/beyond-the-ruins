@@ -178,8 +178,9 @@ export function exercise(time,root,hinge){
  // gives on impact, then comes back to guard before the seam.
  const block=local(V(-.418-key(0),1.389+.032*kick,.23-key(2)-.072*kick))
  off.hand.lerp(block,defend)
- // Catch the suggestion of a high cut, then open the line again.
- off.hand.lerp(local(V(-.362-key(0),1.536,.236-key(2))),cover)
+ // Raise the buckler on the shoulder side as he turns. A fixed yard
+ // target would pull this elbow through the chest in the feint.
+ off.hand.lerp(V(-.271,1.536,.381),cover)
  const blade=new T.Line3(weapon.hand,weapon.tip)
  const nearest=V(),delta=V()
  for(let i=0;i<4;i++){
@@ -193,7 +194,7 @@ export function exercise(time,root,hinge){
  off.upper.subVectors(off.elbow,off.shoulder).normalize()
  off.forearm.subVectors(off.hand,off.elbow).normalize()
  off.normal=V(-.55,.13,1).lerp(off.forearm,.41).normalize()
- off.normal.lerp(local(V(0,.16*cover,1)),defend+cover).normalize()
+ off.normal.lerp(local(V(0,0,1)),defend).lerp(V(-.41,.35,1),cover).normalize()
  off.boss=off.hand.clone().addScaledVector(off.normal,.082)
  return {lift,lean,turn,twist,roll,sides,nod}
 }
