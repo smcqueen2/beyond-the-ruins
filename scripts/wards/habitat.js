@@ -95,6 +95,22 @@ export function habitat(site,grade,modest){
       tree(u,v,R(.22,.84)*(dunes?.65:1),true)
     }
   }
+  // Low, discontinuous thickets, kept off the route to the entrance.
+  // Tree canopies at the camera would obscure the towers from above.
+  const mouth=site.entrance?.eye
+  if(mouth&&site.id!=='swansea'){
+    const [x,y,z]=mouth,[tx,ty]=site.entrance.look
+    const d=Math.hypot(tx-x,ty-y),c=(tx-x)/d,s=(ty-y)/d
+    for(const side of [-1,1]){
+      for(let i=0;i<5;i++){
+        const reach=R(3,Math.max(4,d*.54)),gap=side*R(3.7,8.7)
+        const u=x+reach*c-gap*s,v=y+reach*s+gap*c
+        const [h,w,shore]=grade(u,v)
+        if(w>.015||shore<1.5||Math.abs(z-1.6-h)>1.6||Math.abs(grade(u+1,v)[0]-h)>.37||Math.abs(grade(u,v+1)[0]-h)>.37)continue
+        tree(u,v,R(.29,.82)*(dunes?.56:1),true)
+      }
+    }
+  }
   logs.count=trees;logs.castShadow=true;scene.add(logs)
   twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:brush({fineLeaves:true}),alphaTest:.42,
@@ -102,11 +118,11 @@ export function habitat(site,grade,modest){
   if(leaves)animatePlants(leaves,wind)
   // Keep the worn ground clear and favour the foot of curtains. Each
   // clump has individual bend weights, a dark base and sunlit seed tips.
-  function tuft(x,y){
+  function tuft(x,y,clump=1){
     const [z,w,shore]=grade(x,y)
     if(w>.14||shore<.31||z<level+.14)return
-    const len=R(.08,.24)*(shore<1.67?2.45:1)
-    shade.setHSL(R(.144,.247),R(.32,.64),R(.17,.29))
+    const len=clump*R(.08,.24)*(shore<1.67?2.45:1)
+    shade.setHSL(dunes?R(.091,.161):R(.14,.245),R(.32,.64),R(.17,.29)+(clump>1?.065:0))
     for(let i=0;i<6;i++){
       const a=i*2.4,s=Math.sin(a),c=Math.cos(a)
       const width=R(.009,.022),lean=R(.07,.16)
@@ -136,6 +152,58 @@ export function habitat(site,grade,modest){
       const t=R(),gap=(w*.5+R(.28,.87))*(i%2?1:-1)
       tuft(x+(u-x)*t-(v-y)*gap/length,y+(v-y)*t+(u-x)*gap/length)
     }
+  }
+  // Strips of long grass and seed heads break up the foot of a bank.
+  // Leave the road, open water and the planked spans clear.
+  stream('verge-'+site.id)
+  for(const [a,b,c,d,w,,,kind] of site.paths){
+    if(kind&&kind!=='road')continue
+    const l=Math.hypot(c-a,d-b)
+    if(l<1)continue
+    for(let i=0;i<l*(modest?.51:1.04);i++){
+      const t=R(),offset=(w*.5+R(.19,1.84))*(i%2?1:-1)
+      const x=a+t*(c-a)-(d-b)*offset/l,y=b+t*(d-b)+(c-a)*offset/l
+      const size=R(1.05,2.07)
+      for(let j=0;j<8;j++)tuft(x+R(-.42,.42),y+R(-.42,.42),size)
+    }
+  }
+  for(const [a,b,c,d,w] of site.ditches||[]){
+    const l=Math.hypot(c-a,d-b)
+    if(l<1)continue
+    for(let i=0;i<l*(modest?.24:.64);i++){
+      const t=R(),offset=(w*.5+R(-.74,.31))*(i%2?1:-1)
+      const x=a+t*(c-a)-(d-b)*offset/l,y=b+t*(d-b)+(c-a)*offset/l
+      for(let j=0;j<7;j++)tuft(x+R(-.37,.37),y+R(-.37,.37),1.68)
+    }
+  }
+  // Close foreground. Sample the actual triangles, including on steep
+  // ground where the analytical grade can be quite different.
+  if(mouth&&site.id!=='swansea'){
+    const [x,y,z]=mouth,[tx,ty]=site.entrance.look
+    const d=Math.hypot(tx-x,ty-y),c=(tx-x)/d,s=(ty-y)/d
+    const gravel=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),
+      new T.MeshStandardMaterial({roughness:1}),modest?470:1060)
+    gravel.name='Road gravel'
+    let chips=0
+    for(let j=0;j<(modest?640:1460);j++){
+      const forward=R(.74,Math.min(26,d)),gap=R(-1,1)*Math.min(10,forward*.84)
+      const u=x+c*forward-gap*s,v=y+s*forward+gap*c
+      const [h,worn,shore]=grade(u,v)
+      if(shore<.9||Math.abs(h-(z-1.6))>1.48)continue
+      if(worn<.44&&Math.abs(gap)>1.14){
+        const size=R(.84,1.61)
+        for(let i=0;i<4;i++)tuft(u+R(-.27,.27),v+R(-.27,.27),size)
+      }
+      if(worn<.12||chips>=gravel.instanceMatrix.count)continue
+      const size=R(.012,.063)*(worn>.79?.68:1.22)
+      q.position.copy(V(u,v,h+.002))
+      q.scale.set(size,.41*size,size*R(.48,1.05))
+      q.rotation.set(R(-.27,.27),R(0,pi),R(-.21,.21));q.updateMatrix()
+      gravel.setMatrixAt(chips,q.matrix)
+      gravel.setColorAt(chips++,shade.setHSL(R(.065,.106),R(.08,.25),R(.24,.52)))
+    }
+    gravel.count=chips;gravel.receiveShadow=true
+    scene.add(gravel)
   }
   const grass=tufts.draw('Seed grass',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   if(grass)animatePlants(grass,flex)

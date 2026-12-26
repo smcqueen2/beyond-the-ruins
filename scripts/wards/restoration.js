@@ -57,6 +57,18 @@ function reveal(material,stone,uniforms){
         if(ruinPoint.y>mix(crest,upperLimit,restored))discard;
       }
     `)
+    // The broken crown stays damp and catches lichen. Use the same cut
+    // as the shadow pass so the crownDamp follows the actual exposed stones.
+    if(stone&&material.isMeshStandardMaterial)shader.fragmentShader=shader.fragmentShader
+      .replace('if(restored<1.){','float crownDamp=0.; if(restored<1.){')
+      .replace('if(ruinPoint.y>mix',`
+        float fleck=fract(sin(dot(floor(ruinPoint*18.),vec3(1.56,3.47,4.02)))*583.14);
+        crownDamp=(1.-smoothstep(.03,.83,crest-ruinPoint.y+.29*fleck))*(1.-restored)*(.62+.38*fleck);
+        if(ruinPoint.y>mix`)
+      .replace('#include <color_fragment>',`
+        #include <color_fragment>
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.46,.62,.27),crownDamp);
+      `)
   }
 }
 

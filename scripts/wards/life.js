@@ -43,7 +43,7 @@ function locate(site,height,distance,avoid){
     if([[0,0],[0,1],[0,-1],[1,0],[-1,0]].every(([u,v])=>Math.abs(height(x+u*distance,y+v*distance))<.06))return [x,y]
   }
 }
-export function population(site,terrain,redraw){
+export function population(site,terrain,redraw,passage){
   const loader=new GLTFLoader(),cache=new Map(),companies=[]
   const lite=new URLSearchParams(location.search).get('residents')==='lite'
   function company(plan,position,focus,route={}){
@@ -85,9 +85,9 @@ export function population(site,terrain,redraw){
     }
     let requested=false
     companies.push((camera,t,visible,open)=>{
-      group.visible=visible
-      if(!visible)return
-      const close=camera.position.distanceTo(focus)<19
+      group.visible=visible&&(!route.guard||open===1)
+      if(!group.visible)return
+      const close=camera.position.distanceTo(focus)<(route.guard?Math.max(34,passage.distance+2):19)
       if(close&&!lite&&!requested){requested=true;load()}
       for(const {mesh} of rigs.values())mesh.visible=close
       plan.signal=(1-open)*Math.PI*.5
@@ -113,7 +113,7 @@ export function population(site,terrain,redraw){
     const [x,y]=yard
     company({practice:true},V(x-7.47,y-2.69,0),V(x,y,1),{drill:practice,partner})
     add('practice-yard','Sword practice',[x+3.96,y-.62,1.53],[x,y,1.05],
-      'Two soldiers rehearse a sequence of attacks and parries. This imagined lesson uses the same choreography as Ogmore.')
+      'Two soldiers rehearse a sequence of attacks and parries. Watch how each one turns the shield to cover the sword arm. The exchange is illustrative.')
   }
   const stall=locate(site,terrain.height,1.61,yard)
   if(stall){
@@ -121,6 +121,19 @@ export function population(site,terrain,redraw){
     company({delivery:true},V(x-delivery.x,y-delivery.y,0),V(x,y,1),{carrier:null})
     add('provisions','Bringing provisions',[x+1.84,y-2.49,1.36],[x,y,1.01],
       'Fresh produce arrives in a woven basket. This small scene imagines the everyday work of provisioning the household.')
+  }
+  // Stand just inside the mouth of the gate, clear of the visitor and
+  // of the leaves folded against the jambs. The manor has no gatehouse.
+  if(site.gates.length){
+    const {at,width,z,d,front}=passage
+    const side=site.id.charCodeAt(0)%2?1:-1
+    const point=f=>{
+      const [x,y]=at(side*(width*.5-.61),front+f,0)
+      return {x,y}
+    }
+    const route={id:'guard',frame:point(Math.min(1.19,d-.32)),end:point(.39),
+      floor:z+.024,seconds:1.46,rest:16,offset:2.6,scale:.98,coat:side===1?0x873d32:0x425962}
+    company({posts:[route]},V(0,0,0),V(route.end.x,route.end.y,z+1),{guard:route})
   }
   const g=site.watch??site.gates.find(([x,y,w,d,h])=>w>3.8&&d>3.5&&h>=6)
   if(g){

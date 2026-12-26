@@ -9,9 +9,9 @@ button,summary,select,a{font:inherit;cursor:pointer;color:inherit}
 button,summary,select,.back{display:inline-flex;align-items:center;justify-content:center;background:var(--pane);border:1px solid var(--rule);padding:0 16px;gap:9px;min-height:42px;font-size:14px;font-weight:500;border-radius:32px;text-decoration:none}
 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button:hover,summary:hover,a:hover,select:hover{background:#36534b}
-button[aria-pressed=true],#tour{background:var(--gold);color:var(--ink)}
+button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-header,footer,#pad,#caption,#return{position:fixed;z-index:2}
+header,footer,#pad,#return{position:fixed;z-index:2}
 header,footer{left:var(--edge);right:var(--edge);display:flex;align-items:center;gap:9px;pointer-events:none}
 header>*,footer>*{pointer-events:auto}
 header{top:max(19px,env(safe-area-inset-top));align-items:start}
@@ -24,32 +24,10 @@ summary::-webkit-details-marker{display:none}
 #drawer input{width:19px;height:19px;accent-color:var(--gold)}
 #drawer #slice{display:block;width:100%} #elevation{margin-left:auto;color:var(--gold)} #drawer a{color:var(--gold)}
 #drawer p{font-size:13px;color:#d4dbd5}
-footer{bottom:max(18px,env(safe-area-inset-bottom));justify-content:center}
-#stops{max-width:min(39vw,320px);padding-right:8px}
-footer .step{font-size:23px;padding:0;width:44px}
-#caption{left:var(--edge);bottom:92px;max-width:min(455px,69vw);pointer-events:none;text-shadow:0 1px 8px #000,0 1px 3px #0009}
-#caption:before{content:"";position:absolute;z-index:-1;inset:-80px -180px -125px -130px;background:radial-gradient(ellipse at 30% 80%,#071512e0,transparent 71%)}
-#caption small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:650}
-h1{font:normal clamp(25px,3.2vw,48px)/1.14 Georgia,serif;margin:5px 0 10px}
-#caption p{margin:0;line-height:1.47;font-size:15px}
 #pad{bottom:20px;left:var(--edge);right:var(--edge);display:flex;gap:6px;pointer-events:none}
 #pad button{pointer-events:auto;touch-action:none;user-select:none;min-width:42px;padding:0 9px}
 #pad button:nth-child(5){margin-left:auto}
 #return{right:var(--edge);top:18px}
-@media(max-width:680px){
-:root{--edge:12px}
-header,footer{gap:5px}header{top:12px}
-button,summary,select,.back{font-size:13px;padding:0 11px}
-.back span,#motion span{display:none}
-#caption{max-width:calc(100vw - 30px);bottom:79px}
-#caption p{font-size:14px}#caption small{font-size:10px}
-#stops{min-width:0;max-width:none;width:1px;flex:1}
-footer .step{min-width:40px}
-}
-@media(max-width:400px){header button,header summary,.back{padding:0 9px}#pad{gap:3px}#pad button{padding:0 6px;min-width:37px;font-size:12px}}
-@media(max-height:530px){header{top:9px}footer{bottom:9px}#caption{bottom:62px;max-width:415px}#caption p{font-size:12px}h1{font-size:22px;margin:2px 0}#caption small{font-size:10px}}
-@media(max-width:349px){header button,header summary,.back{padding:0 7px;font-size:12px}}
-
 #points{position:fixed;inset:0;pointer-events:none;z-index:1}
 #points button{position:absolute;pointer-events:auto;border:1px solid var(--gold);background:#14221fc9;left:0;top:0;width:34px;min-height:34px;padding:0;box-shadow:0 2px 8px #0005}
 #points button:hover,#points button:focus-visible{background:var(--gold);color:var(--ink)}
@@ -91,62 +69,164 @@ dialog.feature::backdrop{background:#06100ed4}
 #atlas h2{font-size:26px}
 }
 @media(max-width:700px),(max-height:500px){#atlas .spread{display:block}#atlas .chart{max-width:420px;margin:auto}#atlas .chapters{max-height:none;overflow:visible}}
-@media(max-width:520px){#map{padding:0;width:38px;flex:none}#map span{display:none}}
-@media(max-width:359px){#map{width:31px}#tour{padding:0 7px}}
-#caption .reading{display:flex;gap:14px;pointer-events:auto;margin-top:10px}
-#caption .reading button{padding:0 13px;min-height:36px;font-size:13px}
-#listen[aria-pressed=true]{background:var(--gold);color:var(--ink)}
-@media(max-height:530px){#caption .reading{display:none}}
-/* The first two frames share the same camera and a short, quiet set of
-   controls. The clock remains visible when the text fades away. */
-body:not(.entrance) :is(#arrival,#timeline),.entrance header>:not(.back),.entrance :is(footer,#caption,#points){display:none!important}
-#arrival{position:fixed;z-index:2;bottom:max(30px,5.4vh,env(safe-area-inset-bottom));left:var(--edge);width:min(475px,100vw - 2 * var(--edge));text-shadow:0 2px 6px #0009;pointer-events:none}
-#arrival:before{content:"";position:absolute;z-index:-1;inset:-85px -140px -120px -145px;background:radial-gradient(ellipse at 33% 74%,#081714f5 5%,#081714c9 43%,transparent 73%)}
-#arrival h1{margin:4px 0 10px;text-wrap:balance}
-#arrival p{margin:0;max-width:47ch;line-height:1.53;text-wrap:pretty}
-#arrival small{font-size:11px;line-height:1.3;text-transform:uppercase;letter-spacing:.16em;color:var(--gold);font-weight:650}
-#arrival .actions{display:flex;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
-#arrival button{pointer-events:auto}
-#step{color:var(--ink);background:var(--gold);border-color:transparent;font-size:15px;font-weight:650;padding:0 20px;min-height:47px}
-#step:hover{background:#ffe6be}
-#timeline{display:flex;position:fixed;pointer-events:none;align-items:center;gap:9px;justify-content:center;right:var(--edge);top:max(19px,env(safe-area-inset-top));background:var(--pane);color:var(--gold);border:1px solid var(--rule);font-variant-numeric:tabular-nums;font-weight:600;border-radius:30px;padding:8px 16px;min-height:42px;min-width:130px}
+/* The title, modes and control strip follow the Ogmore reader. */
+:root{--gold:#f6d79f;--ink:#11201c;--sheet:#0c201dec;--edge:clamp(15px,3.65vw,60px);--safe:max(16px,env(safe-area-inset-bottom))}
+body{color:var(--gold);font-family:"Segoe UI",Arial,sans-serif}
+.muted:not(.entrance) #sheet{display:none}
+body:after{content:"";pointer-events:none;position:fixed;inset:0;background:linear-gradient(#05110f66,transparent 22%,transparent 69%,#030e0b85)}
+.clean:after,.clean :is(#timeline,#sheet,#journey),.flying #sheet,.walking #sheet,.walking footer,
+.entrance :is(#map,#tour,#section,#more,#quick,#prev,#next,#caption,#points,.cut),
+body:not(.entrance) :is(#arrival,#walk,#step,#today,#photo-link),body[data-era=ruin] #gate,
+body[data-era=building].entrance :is(#sheet,footer,header),.walking :is(#gate,#fly,#guide),
+.flying #timeline,.clean #points{display:none!important}
+header{z-index:6;top:max(26px,env(safe-area-inset-top));align-items:center;justify-content:space-between}
+.brand,nav,.tools,#timeline,.reading,.kicker,#journey,#quick{display:flex;align-items:center}
+.brand,nav,.tools,#timeline,#journey,footer button,#quick{background:#0b1c1bd1;border:1px solid #fff2;border-radius:30px;box-shadow:0 2px 11px #0001;backdrop-filter:blur(10px)}
+.brand{padding:8px 14px;gap:12px;border-radius:16px;max-width:33vw}
+.brand svg{width:43px;height:52px;stroke-width:1.5}
+.brand strong,h1{font:normal clamp(23px,2.66vw,34px)/1.1 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+.brand strong{display:block}.home{font-size:13px;text-decoration:none;font-weight:600}
+nav,.tools{padding:5px}
+nav{position:absolute;width:max-content;white-space:nowrap;left:50%;transform:translateX(-50%);gap:4px}
+nav button,.tools>button,summary,.reading button,#expand{background:none;border-color:transparent;min-height:40px;font-weight:600}
+.tools>button,summary{width:40px;padding:0}
+.tools svg{stroke-width:1.7}
+#drawer{position:fixed;right:var(--edge);top:96px;max-height:calc(100dvh - 106px);width:min(355px,100vw - 2 * var(--edge));color:#fff6e1}
+.tools{backdrop-filter:none}
+#drawer .cut>*{margin:0 0 11px}
+button:hover,summary:hover,#quick:hover{background:#385549}
+#timeline{position:fixed;right:var(--edge);top:106px;z-index:2;padding:8px 22px;gap:9px;font-weight:600;font-size:14px;pointer-events:none}
 #hand{transform-origin:12px 12px;transform:rotate(var(--turn,0turn))}
-.entrance[data-era=building] #timeline{font-size:20px;background:#10201eee}
-.entrance[data-era=building] #arrival{visibility:hidden}
-@media(max-width:680px){
-  #arrival{bottom:max(20px,env(safe-area-inset-bottom));padding:0 5px}
-  #arrival h1{font-size:clamp(26px,7.6vw,36px)}
-  #arrival p{font-size:14px;line-height:1.44}
-  #arrival:before{background:linear-gradient(transparent,#071711d9 26%,#071711ed)}
-  #arrival .actions{margin-top:15px;gap:7px}
-  #arrival .actions button{padding:0 12px;font-size:13px;min-height:44px}
-  #timeline{top:max(12px,env(safe-area-inset-top));font-size:14px}
+#sheet{position:fixed;z-index:3;left:calc(var(--edge)*.6);bottom:calc(var(--safe) + 7px);width:min(542px,48vw);background:var(--sheet);border:1px solid #dacb9b20;box-shadow:0 5px 34px #030d0b2b;border-radius:21px;padding:11px 16px 9px;backdrop-filter:blur(13px)}
+.kicker{gap:14px}
+.kicker small{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.ticks{display:flex;flex:1;gap:4px;max-width:212px}
+.ticks i{flex:1;height:3px;border-radius:3px;background:#faf8f460}
+.ticks i.lit{background:var(--gold)}
+#expand{font-size:13px;margin-left:auto;min-height:34px;padding:0 8px}
+#expand:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(-45deg);margin-top:4px}
+#expand[aria-expanded=true]:after{transform:rotate(135deg);margin-top:-4px}
+h1{font-size:clamp(27px,3.23vw,37px);margin:1px 0 11px}
+#text{max-height:min(30dvh,227px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ead0a44d transparent;font-size:16px;line-height:1.53}
+#text:focus-visible{outline:1px dotted #eac688}
+#text p{color:#fff3dc;font-weight:600;margin:0 0 13px}
+#text #arrival p{font-weight:400;color:var(--gold)}
+#arrival strong{display:block;color:#fff3dc;margin:0 0 13px;font-weight:650}
+.detail{padding-bottom:13px;white-space:pre-line}
+.expanded #text{max-height:calc(100dvh - 245px)}
+.reading{border-top:1px solid var(--rule);gap:9px;padding-top:5px}
+.reading button{font-size:14px;padding:0 6px;min-height:38px}
+.reading #sources{padding-left:0}
+#listen{border-color:var(--rule);padding:0 13px}
+#listen:before{content:"";border:solid transparent;border-width:5px 0 5px 8px;border-left-color:currentColor}
+#listen[aria-pressed=true]:before{width:8px;height:8px;background:currentColor;border:none}
+footer{bottom:calc(var(--safe) + 24px);left:auto;justify-content:flex-end;gap:8px;z-index:4}
+footer button,#quick{min-height:48px;color:var(--gold);font-weight:600}
+#prev{padding:0;width:48px;border-color:#ffffff80}
+#next,#step,#walk,#tour[aria-pressed=true]{background:#ffebc6;color:var(--ink);padding:0 20px;gap:13px}
+#step:hover,#next:hover,#walk:hover{background:#fff6df}
+#tour,.entrance[data-era=castle] #step{background:#102420dc;color:var(--gold)}
+#tour[aria-pressed=true]{padding:0 16px}
+#map{border-top-right-radius:0;border-bottom-right-radius:0;padding-right:4px;border-right:none}
+#quick{margin-left:-8px;position:relative;justify-content:center;width:36px;cursor:pointer;border-radius:0 32px 32px 0;border-left:none}
+#stops{opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0}
+#quick:focus-within{outline:2px solid}
+#journey{position:fixed;bottom:var(--safe);left:50%;transform:translateX(-50%);z-index:5;gap:6px;padding:6px 12px}
+progress{width:min(32vw,260px);accent-color:var(--gold)}
+#journey button{padding:0 13px;white-space:nowrap}
+@media(max-width:1030px){
+  .brand svg{display:none}.brand strong{font-size:22px}
+  footer button{padding:0 11px}#tour[aria-pressed=true],#next,#walk,#step{padding:0 13px}
+  #quick{width:31px}#map{gap:5px}
+  .reading{gap:4px}.reading button{font-size:13px}
 }
-@media(max-height:540px) and (orientation:landscape){
-  #arrival{bottom:max(11px,env(safe-area-inset-bottom));width:min(42vw,415px)}
-  #arrival h1{font-size:22px;margin:2px 0 4px}
-  #arrival small{font-size:10px}#arrival p{font-size:12px;line-height:1.35}
-  #arrival .actions{margin-top:9px;gap:6px}
-  #arrival .actions button{padding:0 10px;font-size:12px;min-height:37px}
-  #timeline{top:9px}
+@media(max-width:900px) and (min-height:541px){
+  :root{--edge:16px}
+  header{top:max(16px,env(safe-area-inset-top));align-items:start}
+  .brand{max-width:calc(100vw - 202px);padding:6px 9px}
+  .brand strong{font-size:clamp(17px,5vw,23px)}
+  .brand{line-height:1.14}
+  .brand .home{font-size:12px}
+  nav{top:68px}nav button{font-size:13px;padding:0 14px}
+  #timeline{top:calc(max(16px,env(safe-area-inset-top)) + 127px);right:50%;transform:translateX(50%);white-space:nowrap;font-size:13px}
+  .tools>button,summary{width:32px;min-height:36px}
+  #drawer{top:71px;max-height:calc(100dvh - 88px)}
+  #sheet{width:100%;left:0;bottom:0;padding:10px 14px calc(65px + var(--safe));border-radius:20px 20px 0 0}
+  #text{max-height:min(25dvh,219px);font-size:16px}
+  .expanded #text{max-height:calc(100dvh - 275px - var(--safe))}
+  h1{font-size:30px}.ticks{max-width:136px;gap:3px}
+  .reading{gap:5px}.reading button{padding:0 4px;min-height:42px}
+  footer{left:14px;right:14px;bottom:var(--safe);gap:6px}
+  footer button,#quick{min-height:44px;padding:0 8px;font-size:13px}
+  #tour,#tour[aria-pressed=true],#map,#quick{background:transparent;border-color:transparent;padding:0 4px;color:var(--gold);backdrop-filter:none}
+  #map{order:-1}#quick{order:-1;margin-left:-6px;margin-right:auto}
+  #prev{width:43px}#next{gap:7px}
+  .muted footer{background:var(--sheet);border-radius:34px;padding:4px}
+  #journey{display:grid;grid-template-columns:repeat(3,auto);border-radius:22px;padding:12px}
+  #journey progress{grid-column:1/-1;width:100%}
 }
-@media(max-width:360px),(max-height:540px) and (max-width:710px){
-  #arrival .actions button{font-size:12px;padding:0 8px}
-  #step svg{display:none}
+@media(max-width:420px){
+  nav button{padding:0 10px}
+  #sources svg,#map svg{display:none}
+  .reading{gap:2px}.reading button{font-size:12px}
+  #listen{padding:0 9px}#quick{width:24px}
+  #tour,#tour[aria-pressed=true]{font-size:12px}#next{padding:0 12px}
+  #pad{gap:2px}#pad button{font-size:12px;min-width:36px;padding:0 6px}
 }
+@media(max-width:360px){
+  nav button{font-size:12px}
+  #next svg{display:none}#next{padding:0 8px}#prev{width:36px}
+  footer{left:9px;right:9px;gap:3px}
+  .kicker{gap:7px}.kicker small{font-size:10px}
+  .brand{max-width:calc(100vw - 175px)}.tools>button,summary{width:29px}
+  #sheet{padding-inline:10px}#text{font-size:14px}h1{font-size:25px}
+  .reading button{padding:0 3px}#listen{padding:0 6px}
+}
+@media(max-height:540px){
+  :root{--edge:12px;--safe:10px}
+  header{top:9px}.brand{padding:5px 10px}.brand strong{font-size:18px}.home{font-size:11px}
+  .tools>button,summary{width:31px;min-height:33px}
+  nav button{font-size:12px;padding:0 9px;min-height:33px}
+  #timeline{top:64px;font-size:12px;padding:5px 14px}
+  #drawer{top:60px;max-height:calc(100dvh - 66px)}
+  #sheet{width:min(43vw,420px);padding:4px 11px 5px;bottom:10px}
+  #text{font-size:13px;max-height:29dvh}.expanded #text{max-height:calc(100dvh - 157px)}
+  #text p{margin-bottom:7px}h1{font-size:21px;margin:0 0 5px}
+  .kicker{gap:7px}.kicker small{font-size:10px}#expand{min-height:30px}
+  .reading{gap:3px;padding-top:2px}.reading button,#listen{padding:0 4px;min-height:31px;font-size:12px}
+  #sources svg,#listen:before,#map svg{display:none}
+  footer{bottom:10px;gap:5px}footer button,#quick{min-height:40px;font-size:12px;padding:0 8px}
+  #quick{width:27px}#prev{width:38px}#next{gap:4px}
+}
+@media(max-height:540px) and (max-width:725px){
+  .brand{max-width:27vw;padding:4px 6px}.brand strong{font-size:14px}
+  nav button{padding:0 8px;gap:4px}nav svg,#next svg{display:none}
+  #next,#tour[aria-pressed=true]{padding:0 8px}
+  .reading{flex-wrap:wrap}.reading button{font-size:11px}#sheet{width:43vw}
+}
+
 </style>
 <canvas aria-label="Interactive castle reconstruction"></canvas>
 <div id="points" hidden></div>
 <header>
-<a class="back"><svg viewBox="0 0 24 24"><path d="M20 12H4m6-7-7 7 7 7"/></svg><span>Castle guide</span></a>
-<button id="motion" aria-label="Play scene motion" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3l14 9L6 21z"/></svg><span>Play scene</span></button>
-<button id="section">Cut away</button>
-<button id="fly" aria-pressed="false">Fly</button>
-<details><summary>Settings</summary><div id="drawer">
-<label for="slice">Section height <output id="elevation"></output></label>
+<div class="brand">
+  <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 15V2c5-3 7 4 14 1l-3 4 3 3c-7 3-10-4-14-1M13 27V15h5v4h8v-4h5v12M4 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M31 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M14 30h16M8.5 35v4M35.5 35v4M22 23v3M1 46h42M18 46v-7q4-8 8 0v7M7 50h30"/></svg>
+  <div><strong id="name"></strong><a class="home" href="../../../index.html#explore">← All ruins</a></div>
+ </div>
+ <nav aria-label="Explore the castle">
+  <button id="guide" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15M16 6v15"/></svg>Guided tour</button>
+  <button id="fly" aria-pressed="false" title="Fly from here (F)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3L3 10l8 3 3 8zM11 13 21 3"/></svg>Free flight</button>
+ </nav>
+
+<div class="tools">
+<button id="motion" aria-label="Play scene motion" aria-pressed="false" title="Play or pause scene"><svg viewBox="0 0 24 24"><path d="M6 3l14 9L6 21z"/></svg><span hidden>Play scene</span></button>
+<details><summary aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg></summary><div id="drawer">
+<a class="back">Castle guide</a>
+<div class="cut"><label for="slice">Section height <output id="elevation"></output></label>
 <input type="range" id="slice" min="0" max="100" value="100">
 <button id="raise">Cut down</button>
 <p>This cut shows the proposed buildings at different heights. The surviving masonry may differ.</p>
+</div>
 <label>Daylight <select id="light" aria-label="Daylight"></select></label>
 <label><input id="voices" type="checkbox">Listen to the tour</label>
 <label><input id="pins" type="checkbox" checked>Numbered viewpoints</label>
@@ -159,30 +239,44 @@ body:not(.entrance) :is(#arrival,#timeline),.entrance header>:not(.back),.entran
 <button id="gate">Lower grilles</button> <button id="compare">Show site photo</button>
 <button id="replay">Return to the ruins</button>
 <button id="confidence">What survives?</button>
-<button id="hide">Hide controls</button> <button id="fullscreen">Full screen</button>
 <p>Drag to orbit, scroll or pinch to move closer. In flight, drag to look and use W A S D, Q and E or the touch controls. Press Esc to return.</p>
 <p>Interpretive reconstruction. Heights, landscape, finishes, mechanisms and daily life include artistic choices. Figures in Ogmore clothing illustrate scale across periods. The photograph shows the surviving site from a different viewpoint.</p>
 <p id="context"></p>
 <p>Terrain © Welsh Government and Natural Resources Wales. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. <a href="https://datamap.gov.wales/maps/lidar-data-download/">DataMapWales</a></p>
 <a class="evidence">Historical evidence</a> · <a href="../../../assets/ward-runtime/WATCHMAN-LICENSE.txt">Figures</a> · <a href="../../../assets/ward-runtime/credits.json">Materials</a> · <a href="THREE-LICENSE.txt">Three.js</a>
 </div></details>
+<button id="fullscreen" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+<button id="hide" title="Hide controls" aria-label="Hide controls"><svg viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div>
 </header>
 <div id="timeline"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="hand" d="M12 5v7l4 2"/></svg><span id="year"></span></div>
-<section id="arrival">
-  <div aria-live="polite"><small></small><h1></h1><p></p></div>
-  <div class="actions">
-    <button id="step"><span>Step beyond the ruins</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+<div id="sheet">
+  <div class="kicker"><small></small><div class="ticks" aria-hidden="true"></div><button id="expand" aria-expanded="false" aria-controls="text">Expand</button></div>
+  <div id="text" tabindex="0">
+    <section id="arrival" aria-live="polite"><h1></h1><p></p><div class="detail"></div></section>
+    <section id="caption" aria-live="polite"><h1></h1><p></p><div class="detail"></div></section>
+  </div>
+  <div class="reading">
+    <button id="sources"><svg viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 0-5-2-10 0zM12 6v14"/></svg>Sources</button>
+    <button id="listen" aria-pressed="false">Listen</button>
     <button id="photo-link">Site photo</button>
     <button id="today">Back to today</button>
+    <button id="more">History</button>
+    <button id="section">Cut away</button>
   </div>
-</section>
-<section id="caption" aria-live="polite"><small></small><h1></h1><p></p><div class="reading"><button id="more">More history</button><button id="listen" aria-pressed="false">Listen</button></div></section>
+</div>
 <footer>
-<button id="map" aria-label="All stops and plan"><svg viewBox="0 0 24 24"><path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>All stops</span></button>
-<button id="tour" aria-pressed="false">Start tour</button>
-<button class="step" id="prev" aria-label="Previous view">‹</button>
-<select id="stops" aria-label="Castle views"></select>
-<button class="step" id="next" aria-label="Next view">›</button>
+  <button id="walk">Walk in</button>
+  <button id="step"><span>Step beyond the ruins</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+  <button id="tour" aria-pressed="false">Start tour</button>
+  <button id="map" aria-label="All stops and plan"><svg viewBox="0 0 24 24"><path d="M4 6h.1M4 12h.1M4 18h.1M9 6h12M9 12h12M9 18h12"/></svg><span>All stops</span></button>
+  <label id="quick" title="Choose a view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><select id="stops" aria-label="Castle views"></select></label>
+  <button id="prev" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+  <button id="next" aria-label="Next view"><span>Next stop</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 </footer>
+<div id="journey" hidden>
+  <progress max="1" value="0" aria-label="Walk to the entrance"></progress>
+  <button id="pause">Pause</button><button id="pace" aria-label="Walking speed">1×</button><button id="skip">Skip walk</button>
+</div>
 <div id="pad"><button data-fly="a">Left</button><button data-fly="w">Ahead</button><button data-fly="s">Back</button><button data-fly="d">Right</button><button data-fly="e">Up</button><button data-fly="q">Down</button></div>
 <button id="return" hidden>Controls</button>

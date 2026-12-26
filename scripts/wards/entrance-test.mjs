@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
 import {runInNewContext} from 'node:vm'
 import {generate} from './bake-geometry.mjs'
+import {passage} from './passage.mjs'
 import {entranceFor} from './entrances.mjs'
 
 const root=new URL('../../',import.meta.url)
@@ -42,7 +43,24 @@ for(const {id,preview,destination} of ruins){
     return hit?.distance??distance
   }))
   if(!groundHit||groundHit.distance<.65||clear<distance*.45)errors.push({id,ground:groundHit?.distance,clear,distance})
+  // Probe a shoulder-width corridor rather than a centre-line alone.
+  // Use the real triangles of the standing model and the full terrain.
+  const route=passage({...site,id,entrance:e})
+  assert.ok(route.caption&&route.distance>9&&Math.abs(route.pose(0).eye[2]-e.eye[2])<.001,id)
+  const pieces=10,across=new Vector3(route.c,0,-route.s)
+  for(const [u,h] of [[-.29,0],[.29,0],[0,.18],[0,-.95]]){
+    const point=t=>vector(route.pose(t).eye).addScaledVector(across,u).addScaledVector(new Vector3(0,1,0),h)
+    for(let step=0;step<pieces;step++){
+      const origin=point(step/pieces),dir=point((step+1)/pieces).sub(origin)
+      const distance=dir.length()
+      const hit=new Raycaster(origin,dir.normalize(),0,distance).intersectObjects([...objects,ground])[0]
+      if(hit){
+        errors.push({id,u,h,step,point:hit.point.toArray().map(x=>+x.toFixed(2)),surface:hit.object.material.surfaceId??'land'})
+        break
+      }
+    }
+  }
   count++
 }
 assert.deepEqual(errors,[])
-console.log(count,'entrances have ground below the eye and clear sightlines into the restored approach.')
+console.log(count,'entrances have ground below the eye and clear sightlines and room to walk up to the entrance.')

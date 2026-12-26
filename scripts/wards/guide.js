@@ -39,7 +39,13 @@ export function guide(site,camera,go,replay,stop){
     const body=document.createElement('div')
     body.innerHTML='<small>Historical confidence</small><h2></h2>'
     body.querySelector('h2').textContent=site.name
-    if(note){
+    if(document.body.classList.contains('entrance')){
+      const section=document.createElement('section')
+      section.className='stop-sources'
+      section.innerHTML='<h3>At the entrance</h3><p>The model uses the same viewpoint for both periods. The broken edges, ground levels, door fittings, people and their movements are illustrative.</p><a class="citation" target="_blank" rel="noopener">Site record ↗</a>'
+      section.querySelector('a').href=site.entrance.source
+      body.append(section)
+    }else if(note){
       const stop=document.createElement('section')
       stop.className='stop-sources'
       const heading=document.createElement('h3')
@@ -104,12 +110,14 @@ export function guide(site,camera,go,replay,stop){
     markers.hidden=!show||!$('#pins').checked
     if(markers.hidden)return
     const used=[]
+    const page=$('#sheet').getBoundingClientRect()
+    const nav=$('nav').getBoundingClientRect()
     camera.updateMatrixWorld()
     for(const [b,p] of focus){
       const pos=p.clone().project(camera)
       const x=(pos.x+1)*innerWidth*.5,y=(1-pos.y)*innerHeight*.5
       b.hidden=pos.z>1||pos.z<0||x<24||x>innerWidth-24||y<92||y>innerHeight-93||
-        y>innerHeight-236&&x<Math.min(innerWidth-12,505)||used.some(([u,v])=>Math.hypot(x-u,y-v)<44)
+        (y>page.top-22&&x<page.right+22)||(y<nav.bottom+22&&x>nav.left-22&&x<nav.right+22)||used.some(([u,v])=>Math.hypot(x-u,y-v)<44)
       if(b.hidden)continue
       used.push([x,y])
       b.style.transform='translate('+Math.round(x-17)+'px,'+Math.round(y-17)+'px)'
@@ -135,6 +143,6 @@ export function guide(site,camera,go,replay,stop){
   $('#compare').onclick=picture
   $('#photo-link').onclick=picture
   $('#replay').onclick=replay
-  $('#confidence').onclick=sources
+  $('#sources').onclick=$('#confidence').onclick=sources
   return {finish,project}
 }

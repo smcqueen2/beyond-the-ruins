@@ -74,6 +74,31 @@ try{
         console.log(id,during.length,'rebuild frames',Math.round(samples.at(-1)[2]-during[0][2]),'ms')
       }
       await p.screenshot({path:join(out,id+'-restored'+(mobile?'-mobile':'')+'.jpg')})
+      if(process.argv.includes('--walk')){
+        if(id!=='candleston')await p.waitForSelector('body[data-guard="full"]',{state:'attached'})
+        await p.click('#expand')
+        assert.equal(await p.getAttribute('#expand','aria-expanded'),'true')
+        await p.click('#expand')
+        await p.click('#walk')
+        if(motion){
+          await p.click('#pause')
+          assert.equal(await p.textContent('#pause'),'Resume')
+          await p.click('#pace')
+          await p.click('#pause')
+          await p.waitForFunction(()=>document.querySelector('#journey progress').value>.14)
+          await p.click('#skip')
+        }
+        await p.waitForFunction(()=>document.querySelector('#journey').hidden)
+        assert.equal(await p.textContent('#walk'),'Walk again')
+        assert.equal(await p.getAttribute('body','data-gates'),'open')
+        await p.screenshot({path:join(out,id+'-passage'+(mobile?'-mobile':'')+'.jpg')})
+        await p.click('#step')
+        await p.click('#tour')
+        assert.equal(await p.getAttribute('#tour','aria-pressed'),'false')
+        await p.screenshot({path:join(out,id+'-ward'+(mobile?'-mobile':'')+'.jpg')})
+        await p.click('#prev')
+        assert.equal(await p.getAttribute('body','data-view'),'restored')
+      }
       if(terrain){
         assert.equal(await p.getAttribute('body','data-bake'),'cycles',id+' baked')
         console.log(id,'entrance and restoration')
