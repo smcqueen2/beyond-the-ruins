@@ -1,29 +1,31 @@
 import {annotations} from './guide.js'
-import {listing,monument,opening,stops} from './stories.js'
+import {opening,stops} from './stories.js'
+import {listing,monument,linkTitle} from './citations.js'
 import {listening} from './listening.js'
 import {chapters} from './reading.js'
 import plan from './Layout.json'
 
 const $=id=>document.getElementById(id)
-/** Build the reading view without inserting HTML from the tour copy. */
+// Use the same markup in the reading pane and transcript. Text stays plain
+// for narration and a reference opens without losing the current viewpoint.
+function inline(part){
+ if(typeof part==='string')return part
+ const link=document.createElement('a')
+ link.href=part.href
+ link.textContent=part.text
+ link.title=linkTitle(part.href)
+ link.target='_blank'
+ link.rel='noopener noreferrer'
+ return link
+}
+function paragraph(parts){
+ const p=document.createElement('p')
+ p.append(...parts.map(inline))
+ return p
+}
 function showStory(stop,point){
  const paragraphs=point?[[point.text]]:[[stop.intro],...stop.story]
- $('story').replaceChildren(...paragraphs.map(parts=>{
-  const paragraph=document.createElement('p')
-  for(const part of parts){
-   if(typeof part==='string'){
-    paragraph.append(part)
-   }else{
-    const link=document.createElement('a')
-    link.href=part.href
-    link.textContent=part.text
-    link.target='_blank'
-    link.rel='noopener noreferrer'
-    paragraph.append(link)
-   }
-  }
-  return paragraph
- }))
+ $('story').replaceChildren(...paragraphs.map(paragraph))
  $('readListen').hidden=Boolean(point)
 }
 
@@ -71,13 +73,9 @@ export function createTour(select,era,walk){
   if (link)history.replaceState(null,'','#tour-'+stop.key)
   $('stop').textContent=index===-1?'Introduction':'Stop '+number(index)+' / '+stops.length.toString().padStart(2,'0')
   $('title').textContent=stop.title
-  const [lead,...paragraphs]=chapters[stop.key].text
-  $('intro').textContent=lead
-  $('copy').replaceChildren(...paragraphs.map(line=>{
-   const p=document.createElement('p')
-   p.textContent=line
-   return p
-  }))
+  const [lead,...paragraphs]=chapters[stop.key].paragraphs
+  $('intro').replaceChildren(...lead.map(inline))
+  $('copy').replaceChildren(...paragraphs.map(paragraph))
   $('book').href=$('allChapters').href='Guide.html#'+stop.key
   chapter.scrollTop=0
   requestAnimationFrame(updateFade)
@@ -120,8 +118,8 @@ export function createTour(select,era,walk){
   $('kicker').textContent=finish?'End of the tour':all?'Ogmore Castle':$('stop').textContent
   if(!all&&!finish)showStory(s,point)
   // A feature can have different evidence and links from the surrounding stop.
-  const {evidence,source=listing,label,guide,reading,plan:planUrl}=point?.reference??s
-  $('evidence').textContent=evidence
+  const {evidence,notes,source=listing,label,guide,reading,plan:planUrl}=point?.reference??s
+  $('evidence').replaceChildren(...(notes??[evidence]).map(inline))
   $('source').href=source
   $('source').textContent=label||(source===listing?'Cadw architectural listing ↗':source===monument?'Cadw monument record ↗':'Visit Ogmore with Cadw ↗')
   $('guideSource').hidden=!guide
@@ -129,14 +127,7 @@ export function createTour(select,era,walk){
    $('guideSource').href=guide
    $('guideSource').textContent='1974 guide, p. '+guide.split('#page=')[1]+' ↗'
   }
-  $('extraSources').replaceChildren(...(reading??[]).map(([name,url])=>{
-   const a=document.createElement('a')
-   a.textContent=name+' ↗'
-   a.href=url
-   a.target='_blank'
-   a.rel='noopener noreferrer'
-   return a
-  }))
+  $('extraSources').replaceChildren(...(reading??[]).map(([name,href])=>inline({text:name+' ↗',href})))
   voice.highlight()
   $('sourcePlan').hidden=!planUrl
   if(planUrl)$('sourcePlan').href=planUrl

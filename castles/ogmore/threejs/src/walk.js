@@ -1,121 +1,71 @@
-import {CatmullRomCurve3,Vector3} from 'three'
-import {axis,clamp,plan} from './model.js'
+import {CubicBezierCurve3,Vector3} from 'three'
+import {clamp} from './model.js'
 
-// Camera marks and sightlines in the site plan's east, north, elevation
-// coordinates. Only the guide uses them. Gallery photographs can still
-// be taken from the original raised viewpoints.
+// Site coordinates are east, north and elevation in metres. Keep the first
+// camera matched across the ruin reveal. The others can hang above the site.
 const marks={
  entrance:[[-17.8,-19.82],[-3.4,-6.65,17.2],70],
- ward:[[5.8,7.1],[-2.3,6.65,16.6],76],
- hall:[[5.2,10.6],[3.25,23.3,11.97],63],
- cellar:[[6.35,6.8],[15.35,9.1,11.66],64],
- south:[[6.5,-4.2],[13.45,-7.25,11.45],66],
- defences:[[-6.65,-26.2],[8.1,-14.2,11.35],58],
- turret:[[-24.6,-5.75],[-14.32,5.05,16.3],68],
- stones:[[-34.6,9.35],[-39.45,18.7,5.22],54]
+ ward:[[12.3,0,19.5],[-4.7,4.2,19.1],74,-.15],
+ hall:[[7.45,3.1,14.6],[3.4,25.6,12.1],50,.08],
+ cellar:[[2.5,4.9,13.7],[16.6,9.6,11.6],59,.1],
+ south:[[3.7,3.15,16.3],[13.7,-8.3,11.8],54,.1],
+ defences:[[-7.8,-29.8,12.1],[9.55,-16.7,9.6],60,.09],
+ turret:[[-31,-4.6,15.8],[-13.4,5.6,15.7],64,-.08],
+ stones:[[-32.3,6,10.8],[-40.8,22,4.6],55,.1]
 }
 const itinerary=Object.keys(marks)
 
-// Pass to the watchman's left (towards the keep). Follow the same
-// planks coming back out of the ward. The outside path to the river
-// leaves through the stockade opening instead of cutting through it.
-const crossing=[[-14,-16.54],[-10,-13.02],[-7.4,-10.23],[-4.72,-7.6],
- [-1.5,-5.22],[.85,-3.57]]
-const lanes=[
- [...crossing,[2.4,-2.04],[3.92,.34],[4.39,3.18],[4.81,5.12]],
- [[5.86,8.45]],
- [[5.84,9.12]],
- [[4.99,5.81],[4.37,3.37],[3.91,.5],[2.25,-1.97],[2,-3.9],[3.8,-4.92]],
- [[3.89,-4.81],...crossing.slice().reverse(),[-16.96,-19.63],[-17.05,-21.96],[-13.3,-24.56]],
- [[-12.84,-23.53],[-17.49,-20.81],[-19.4,-16.39],[-22.7,-10.68]],
- [[-22.7,-10.68],[-19.4,-16.39],[-18.34,-20.29],[-21.15,-27.34],
-  [-30,-43.5],[-33.7,-48.65],[-37.65,-48.62],[-42.4,-41.14],[-47.43,-33.84],
-  [-50.22,-26],[-51,-20],[-49.1,-14.83],[-44.83,-7.31],[-40.48,-2.68],
-  [-36.82,4.22],[-36.1,8.65]]
+// Each shot has a duration, two spatial Bézier handles and a pitch offset
+// in degrees at the crest. Pan separately from movement so the subject can
+// stay in view as the camera tracks sideways or pulls back over a wall.
+const shots=[
+ [11,[-8,-17,30],[10.8,-11,29],-28],    // crane up over the gate, turn to the keep
+ [7,[11.6,3.9,19],[10.5,5.4,15.6],-8],  // round the yard to reveal the hall
+ [6,[6.2,5.9,13],[4.1,6.7,12.4],-3],    // drop towards the timber lodging
+ [6,[2.1,4.1,14.3],[2.9,3.4,15.6],-5],  // swing past the cart to the south range
+ [10,[5.8,-9,26],[4.3,-25,27],-30],     // pull out over the curtain and ditch
+ [11,[-16,-32,27],[-31,-19,26],-16],    // arc across the approach to the turret
+ [8,[-33.4,-.6,20.1],[-35.3,3.9,16],-19] // drift down the bank to the crossing
 ]
-const [deck,span]=axis(plan.bridge)
-const eyeLevel=1.62,pace=1.48,ramp=.82
-const smooth=t=>{const p=clamp(t);return p*p*(3-2*p)}
+const ease=t=>t*t*(3-2*t)
 const mix=(a,b,t)=>a+(b-a)*t
-const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
-const bearing=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)
 function gaze({eye:[x,y,z],aim:[a,b,c]}){
- return {yaw:Math.atan2(b-y,a-x),pitch:Math.atan2(c-z,Math.hypot(b-y,a-x))}
+ const r=Math.hypot(b-y,a-x)
+ return {yaw:Math.atan2(b-y,a-x),pitch:Math.atan2(c-z,r),r}
 }
 
 export function walkStop(key,height,aspect=1){
  const mark=marks[key==='ruins'?'entrance':key]
  if(!mark)return null
- const [[x,y],aim,fov]=mark
- const eye=[x,y,height(x,y)+eyeLevel]
- // Leave the feature above the controls in a tall phone viewport.
- // Use the same sightline at both ends of a walk and when jumping.
+ const [[x,y,h],aim,fov,lower=.24]=mark
+ const eye=[x,y,h??height(x,y)+1.62]
+ // Leave the subject above the reading pane on tall phones.
  const [a,b,c]=aim,r=Math.hypot(a-x,b-y)
- const z=Math.max(eye[2]-.24*r,c-.24*r*smooth((1-aspect)/.44))
+ // Stay inside the orbit pitch limit so controls cannot shift the camera on arrival.
+ const z=Math.min(eye[2]+.27*r,c-lower*r*ease(clamp((1-aspect)/.44)))
  return {eye,aim:[a,b,z],fov}
 }
 
-// The ditch terrain continues *under* the lifting span. Follow the
-// wooden approach, level deck and gate paving, then step down to earth.
-function floor(x,y,height,bridge){
- const z=height(x,y)
- if(!bridge)return z
- const u=(x-deck.x)*deck.c+(y-deck.y)*deck.s
- const across=(y-deck.y)*deck.c-(x-deck.x)*deck.s
- if(u< -span/2||u>11.2||Math.abs(across)>1.4)return z
- return mix(9.243+Math.min(0,u+3)*.113,z,smooth((u-10.28)/.92))
-}
-
-/** Adjacent stops only. Sample in walking seconds, independent of the
- * renderer and household clocks. A change of speed need only affect dt. */
+// Use one timeline in both directions. A speed change affects elapsed time
+// only. Easing the whole shot brings movement, pan and lens to rest together.
 export function walkRoute(fromKey,toKey,height,aspect=1){
  const a=itinerary.indexOf(fromKey),b=itinerary.indexOf(toKey)
  if(a<0||b<0||Math.abs(a-b)!==1)return null
- const leg=Math.min(a,b),bridge=leg===0||leg===4
- const start=walkStop(fromKey,height,aspect),end=walkStop(toKey,height,aspect)
- const points=[marks[fromKey][0],...(a<b?lanes[leg]:lanes[leg].slice().reverse()),marks[toKey][0]]
- const curve=new CatmullRomCurve3(points.map(([x,y])=>new Vector3(x,y,0)))
- curve.arcLengthDivisions=points.length*48
- const length=curve.getLength()
- const at=d=>curve.getPointAt(clamp(d/length))
- const ground=p=>floor(p.x,p.y,height,bridge)
- const look=d=>bearing(at(d-.55),at(d+1.22))
- const first=gaze(start),last=gaze(end)
- const depart=turn(first.yaw,look(0)),arrive=turn(look(length),last.yaw)
- // Allow enough time to turn round on the spot before stepping away,
- // and to look up at the next feature as the last step comes to rest.
- const opening=.72+Math.abs(depart)*.6,closing=.84+Math.abs(arrive)*.6
- const delay=Math.max(0,opening-.94),travel=length/pace+ramp
- const seconds=delay+travel+Math.max(0,closing-1.22)
- const advance=t=>t<ramp?t*t/(2*ramp):t-ramp/2
+ const leg=Math.min(a,b),[seconds,p,q,tilt]=shots[leg]
+ const start=walkStop(itinerary[leg],height,aspect),end=walkStop(itinerary[leg+1],height,aspect)
+ const curve=new CubicBezierCurve3(...[start.eye,p,q,end.eye].map(x=>new Vector3(...x)))
+ const first=gaze(start),last=gaze(end),delta=last.yaw-first.yaw
+ const pan=Math.atan2(Math.sin(delta),Math.cos(delta))
  function sample(t){
-  if(t<=0)return start
-  if(t>=seconds)return end
-  const u=Math.max(0,Math.min(t-delay,travel))
-  const d=u<travel/2?pace*advance(u):length-pace*advance(travel-u)
-  const foot=at(d),heading=look(d)
-  const stride=Math.PI*d/.74,weight=smooth(Math.min(u,travel-u)/ramp)
-  const sway=.018*Math.sin(stride)*weight
-  // Smooth the terrain between footfalls. Keep the horizon level.
-  const z=.5*ground(foot)+.25*(ground(at(d-.48))+ground(at(d+.48)))
-  const eye=[foot.x-sway*Math.sin(heading),foot.y+sway*Math.cos(heading),
-   mix(ground(foot),z,weight)+eyeLevel-.014*Math.cos(2*stride)*weight]
-  const leaving=1-smooth(t/opening),settling=1-smooth((seconds-t)/closing)
-  let yaw=heading-depart*leaving+arrive*settling
-  let pitch=mix(mix(-.047,first.pitch,leaving),last.pitch,settling)
-  // A glance into the training yard on emerging from the passage.
-  // Outside, glance left over the water as the path bends.
-  if(a===0){
-   const glance=smooth((length-d-2)/3)*smooth((d-length+10)/3.6)
-   yaw-=.87*glance
-   pitch-=.045*glance
-  }
-  if(a===6){
-   const glance=smooth((length-d-9)/6)*smooth((d-length+25)/5)
-   yaw+=.65*glance
-  }
-  const aim=[eye[0]+8*Math.cos(yaw),eye[1]+8*Math.sin(yaw),eye[2]+8*Math.tan(pitch)]
-  return {eye,aim,fov:mix(mix(65,start.fov,leaving),end.fov,settling)}
+  if(t<=0)return a<b?start:end
+  if(t>=seconds)return a<b?end:start
+  const u=ease(a<b?t/seconds:1-t/seconds)
+  const eye=curve.getPoint(u).toArray()
+  const yaw=first.yaw+pan*u
+  const pitch=mix(first.pitch,last.pitch,u)+4*u*(1-u)*tilt*Math.PI/180
+  const r=mix(first.r,last.r,u)
+  const aim=[eye[0]+r*Math.cos(yaw),eye[1]+r*Math.sin(yaw),eye[2]+r*Math.tan(pitch)]
+  return {eye,aim,fov:mix(start.fov,end.fov,u)}
  }
- return {seconds,sample,bridge}
+ return {seconds,sample,bridge:leg===0||leg===4}
 }

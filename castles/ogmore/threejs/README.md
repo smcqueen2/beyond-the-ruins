@@ -1,20 +1,20 @@
 # Ogmore Castle in its prime | Guided tour and free flight
 
-[Read the illustrated guide](Guide.html) · [Start the 3D walk](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance) · [Earlier comparison studies](Review.html)
+[Read the illustrated guide](Guide.html) · [Start the 3D tour](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance) · [Earlier comparison studies](Review.html)
 
 [Review the Ogmore realism study](review/realism/README.md) with 15 matched views, references and test results. [See the detailed household offline](Ogmore.html?residents=full#watchman).
 
 [Why this route and these stories?](Audio-guide.md) · [Jump to the reconstructed gate](Ogmore.html#tour-entrance) · [Look across the Ewenny](Ogmore.html#tour-stones)
 
-Start with **The way across**, a seven-minute illustrated walk through the present-day ruins and eight reconstructed stops. Read it on a phone without JavaScript, WebGL or audio. Choose **All stops** to find a particular chapter. Each illustration links to the same view in the 3D tour.
+Start with **The way across**, a seven-minute illustrated tour through the present-day ruins and eight reconstructed stops. Read it on a phone without JavaScript, WebGL or audio. Choose **All stops** to find a particular chapter. Each illustration links to the same view in the 3D tour.
 
-In 3D, scroll the story at each stop or choose **Expand** for larger type. **Step beyond the ruins** takes the castle back to around 1280. **Next stop** and the back arrow start the walk. The guide waits for you to finish reading.
+In 3D, scroll the story at each stop or choose **Expand** for larger type. **Step beyond the ruins** takes the castle back to around 1280. **Next stop** and the back arrow play a short, automatic camera move. The guide waits for you to finish reading.
 
-- **During a walk**, the camera follows a fixed path. Choose **1×**, **2×** or **4×** with the buttons or number keys. **Skip walk**, Escape or either arrow key takes you straight to the destination. Speed affects travel alone. On reduced motion the walk, restoration, bridge and tide switch instantly.
-- **Sources** opens the evidence, references and exact audio transcript. Select a + for more detail. Try removing the timber rooms above the cellar or the disputed south range with the comparison controls.
-- **Listen** starts optional narration. You can pause, resume, replay, seek or turn it off. To move on automatically, enable **Walk on after each recording** in Settings. Allow about nine minutes for the recordings or twelve minutes including the walks at normal speed.
-- **All stops** jumps directly to a chapter or the introduction. The site plan is available on larger screens. Use **Finish tour** for further reading or a replay. **Free flight** is available between walks. **Resume tour** restores the stop and **Guided tour** resets the camera. The address identifies the last stop reached.
-- **High tide** gives a separate view of the moat from the entrance and curtain wall. Departures restore low water. The bridge is lowered before a crossing. Pausing scene motion stops the household, wind and current independently of the guide.
+- **Between stops**, the camera glides over the gate, pans around the ward and sweeps down to the river. Choose **1×**, **2×** or **4×** with the buttons or number keys. **Skip**, Escape or either arrow key takes you straight to the destination. Speed affects travel alone. With reduced motion enabled the camera, restoration, bridge and tide switch instantly.
+- Underlined phrases open the original records in a separate tab. **Sources** opens the evidence, references and exact audio transcript. Select a + for more detail. Try removing the timber rooms above the cellar or the disputed south range with the comparison controls.
+- **Listen** starts optional narration. You can pause, resume, replay, seek or turn it off. To move on automatically, enable **Continue after each recording** in Settings. Allow about nine minutes for the recordings or ten minutes including the camera moves at normal speed.
+- **All stops** jumps directly to a chapter or the introduction. The site plan is available on larger screens. Use **Finish tour** for further reading or a replay. **Free flight** is available at each stop. **Resume tour** restores the stop and **Guided tour** resets the camera. The address identifies the last stop reached.
+- **High tide** gives a separate view of the moat from the entrance and curtain wall. Departures restore low water. The bridge lowers for the approach to the gate. Pausing scene motion stops the household, wind and current independently of the guide.
 
 The standalone file includes the new synthetic narration and riverside ambience made with Sound. On the website, the player loads individual tracks on demand. A device voice can read the script if a track is unavailable. Following external references needs a connection. The weather, household, damaged walls and reconstructed camera paths are illustrative.
 

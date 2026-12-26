@@ -4,6 +4,28 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {opening,stops} from '../src/stories.js'
 import {chapters} from '../src/reading.js'
+import {visit,sourceNames} from '../src/citations.js'
+
+async function checkReferences(page){
+ for(const {key} of [opening,...stops]){
+  const article=page.locator('article#'+key)
+  const expected=chapters[key].paragraphs.flat().filter(part=>part.href)
+  assert.ok(expected.length>0,key+' needs inline sources')
+  const links=await article.locator('.words p a').evaluateAll(anchors=>anchors.map(a=>({text:a.textContent,href:a.href})))
+  assert.deepEqual(links,expected)
+  const sources=await article.locator('details a').evaluateAll(anchors=>anchors.map(a=>a.href))
+  assert.ok(sources.length>=2)
+  assert.equal(new Set(sources).size,sources.length)
+  for(const {href} of links)assert.ok(sources.includes(href)&&sourceNames.has(href),key+' missing '+href)
+ }
+ assert.ok(await page.locator('.words a').evaluateAll(links=>links.every(a=>
+  a.protocol==='https:'&&a.target==='_blank'&&a.relList.contains('noopener')&&a.relList.contains('noreferrer')&&a.textContent.trim())))
+ const advice=page.locator('#stones .words p').last()
+ assert.equal(await advice.locator('a').textContent(),'Cadw')
+ assert.equal(await advice.locator('a').getAttribute('href'),visit)
+ assert.match(await advice.textContent(),/^Cadw advises against .*slippery and uneven\.$/)
+ assert.ok(stops.at(-1).evidence.endsWith(await advice.textContent()))
+}
 
 await mkdir('work',{recursive:true})
 const browser=await chromium.launch({channel:'msedge'})
@@ -25,9 +47,8 @@ try{
   assert.equal(await a.locator('.scene').getAttribute('href'),'Ogmore.html#tour-'+key)
   assert.equal(await a.locator('img').getAttribute('alt'),chapters[key].alt)
   size+=(await stat(new URL('guide/'+key+'.webp',url))).size
-  assert.ok((await a.locator('details a').count())>=2)
-  assert.ok(await a.locator('details a').evaluateAll(links=>links.every(a=>a.href.startsWith('https://'))))
  }
+ await checkReferences(p)
  assert.ok(size<750000)
  for(const [width,height] of [[390,844],[320,568],[667,375],[1320,860]]){
   await p.setViewportSize({width,height})
@@ -49,6 +70,7 @@ try{
   requests.length=0
   await p.goto(portable.href)
   assert.equal(await p.locator('article').count(),9)
+  await checkReferences(p)
   assert.ok(await p.locator('img').evaluateAll(images=>images.length===9&&images.every(el=>el.src.startsWith('data:')&&el.naturalWidth>0)))
   assert.ok(await p.locator('a').evaluateAll(links=>links.every(el=>/^(#|https:\/\/)/.test(el.getAttribute('href')))))
   await p.locator('nav [href="#contents"]').click()

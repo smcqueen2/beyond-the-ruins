@@ -1,5 +1,6 @@
 import {readFile,writeFile,access} from 'node:fs/promises'
-import {opening,stops,listing,monument} from '../src/stories.js'
+import {opening,stops} from '../src/stories.js'
+import {linkTitle,sourceNames} from '../src/citations.js'
 import {chapters} from '../src/reading.js'
 
 // This build needs neither WebGL nor any audio files. Keep directions and
@@ -8,36 +9,22 @@ const root=new URL('../',import.meta.url)
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const sections=[opening,...stops]
 const numbers=i=>String(i).padStart(2,'0')
+const link=(href,text)=>'<a href="'+escape(href)+'" target="_blank" rel="noopener noreferrer" title="'+escape(linkTitle(href))+'">'+escape(text)+'</a>'
+const inline=part=>typeof part==='string'?escape(part):link(part.href,part.text)
 const sources=stop=>{
- const references=new Map()
- const link=(href,label)=>{
-  if(!href||references.has(href))return
-  const page=href.split('#page=')[1]
-  const names={
-   [listing]:'Cadw · Castle architecture',
-   [monument]:'Cadw · Castle archaeology',
-   'https://cadw.gov.wales/visit/places-to-visit/ogmore-castle':'Cadw · Visiting Ogmore',
-   'https://coflein.gov.uk/en/sites/93019':'Royal Commission · Ogmore Castle',
-   'https://coflein.gov.uk/en/sites/414237':'Royal Commission · Ogmore mill'
-  }
-  if(href.includes('OgmoreCastlehistory1974'))label='Radford · Castle guide, p. '+page
-  if(href.includes('id=2875&'))label='Cadw · The stepping stones'
-  if(href.includes('museum.wales/collections'))label='Museum Wales · The Ogmore cross'
-  if(href.includes('Drefach-Source'))label='Museum Wales · Fulling cloth'
-  if(href.includes('heneb.org.uk'))label='Heneb · The village of Ogmore'
-  references.set(href,names[href]||label)
+ const references=new Set([stop.source])
+ for(const parts of [...chapters[stop.key].paragraphs,...stop.story,stop.notes]){
+  for(const part of parts)if(part.href)references.add(part.href)
  }
- link(stop.source)
- for(const part of stop.story.flat())if(part.href)link(part.href,part.text[0].toUpperCase()+part.text.slice(1))
- link(stop.guide)
- link(stop.plan,'Plan of the castle')
- for(const [label,url] of stop.reading??[])link(url,label)
- return [...references].map(([url,label])=>'<li><a href="'+escape(url)+'">'+escape(label)+'</a></li>').join('')
+ if(stop.guide)references.add(stop.guide)
+ if(stop.plan)references.add(stop.plan)
+ for(const [,url] of stop.reading??[])references.add(url)
+ return [...references].map(url=>'<li>'+link(url,sourceNames.get(url))+'</li>').join('')
 }
 for(const {key} of sections)await access(new URL('guide/'+key+'.webp',root))
 const toc=sections.map(({key,title},i)=>'<li><a href="#'+key+'"><span>'+(i?numbers(i):'–')+'</span>'+escape(title)+'</a></li>').join('')
 const articles=sections.map(({key,title},i)=>{
- const {alt,caption,text}=chapters[key]
+ const {alt,caption,paragraphs}=chapters[key]
  const number=i?'Stop '+numbers(i)+' of '+numbers(stops.length)+' · c. 1280':'Introduction · Present day'
  return [
   '<article id="'+key+'" aria-labelledby="title-'+key+'">',
@@ -47,7 +34,7 @@ const articles=sections.map(({key,title},i)=>{
   '<a class="scene" href="Ogmore.html#tour-'+key+'">Open this view in 3D <span aria-hidden="true">→</span></a></div>',
   '<div class="words"><div class="label">'+number+'</div>',
   '<h2 id="title-'+key+'">'+escape(title)+'</h2>',
-  ...text.map(p=>'<p>'+escape(p)+'</p>'),
+  ...paragraphs.map(parts=>'<p>'+parts.map(inline).join('')+'</p>'),
   '<details><summary>Sources for this stop</summary><ul>'+sources(sections[i])+'</ul></details>',
   '</div></article>'
  ].join('\n')

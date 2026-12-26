@@ -217,7 +217,7 @@ async function start(){
    elapsed+=Math.min(.75,(now-lastTime)*.001)*speed
    lastTime=now
    pose(elapsed)
-   if(!dirty&&now!==drawnAt)draw(now)
+   if(!walk.active&&!dirty&&now!==drawnAt)draw(now)
   }
   if(lastTime===null)lastTime=now
   job=requestAnimationFrame(tick)
@@ -310,11 +310,11 @@ async function start(){
   dirty=false
  }
  const request=()=>{if(!dirty){dirty=true;requestAnimationFrame(t=>{if(dirty)draw(t)})}}
- // Centre the stop in the space above the reading pane on phones. Ease
- // back to a full-height view as the guide sets off on foot.
+ // Keep a consistent lens through the shot. Ease just the vertical offset
+ // as the reading pane gives way to the smaller travel controls.
  function frameTour(width,height,weight=1){
   if(width<=780&&height>510&&tour.active&&!document.body.classList.contains('flying')){
-   const extra=.38*weight*(1-T.MathUtils.smoothstep(width/height,.55,1.15))
+   const extra=.38*(1-T.MathUtils.smoothstep(width/height,.55,1.15))
    const shift=.13*weight*(1+extra)
    camera.setViewOffset(width,height,-width*extra/2,height*(shift-extra/2),width*(1+extra),height*(1+extra))
   }else if(camera.view?.enabled)camera.clearViewOffset()
@@ -391,13 +391,15 @@ async function start(){
    live.invalidate()
    resize(true)
   },
-  frame({eye,aim,fov},secondsFromStop){
+  frame({eye,aim,fov},progress,now){
    camera.position.copy(V(...eye))
    control.target.copy(V(...aim))
    walkLens=fov
    camera.fov=Math.min(86,fov*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
-   frameTour(innerWidth,innerHeight,1-T.MathUtils.smoothstep(secondsFromStop,0,1.6))
-   request()
+   frameTour(innerWidth,innerHeight,1-.6*Math.sin(Math.PI*progress)**2)
+   // The guide owns this animation frame, even with scene motion paused.
+   if(now!==undefined)draw(now)
+   else request()
   },
   end(){control.enabled=true}
  })

@@ -21,6 +21,20 @@ try{
  await p.tap('#cellar .scene')
  await p.waitForSelector('body[data-ready][data-stop="cellar"]',{state:'attached',timeout:125000})
  await p.tap('#expand')
+ // Exercise a real tap and a separate browser tab without depending on
+ // the museum's availability or sending any test traffic to the collection.
+ const slab=p.locator('#chapter a[href^="https://museum.wales/"]')
+ const reference=await slab.getAttribute('href')
+ assert.match(reference,/Ogmore-slab-cross-shaft/)
+ await p.context().route(reference,route=>route.fulfill({contentType:'text/html',body:'Museum Wales'}))
+ const [record]=await Promise.all([p.waitForEvent('popup'),slab.tap()])
+ await record.waitForLoadState()
+ assert.equal(record.url(),reference)
+ assert.equal(await record.evaluate(()=>window.opener),null)
+ await record.close()
+ assert.equal(await p.locator('body').getAttribute('data-stop'),'cellar')
+ assert.equal(await p.locator('#expand').getAttribute('aria-expanded'),'true')
+ await p.locator('#chapter').evaluate(el=>{el.scrollTop=0})
  const c=await p.context().newCDPSession(p)
  const swipe=async()=>{
   const rect=await p.locator('#chapter').boundingBox()

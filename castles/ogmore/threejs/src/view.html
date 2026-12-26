@@ -216,7 +216,8 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 #points button:before{content:"+";display:grid;place-items:center;background:#11221feb;border:2px solid #ffe1ad;border-radius:50%;box-shadow:0 2px 9px #0009;color:#ffe1ad;width:22px;height:22px;font:20px/1 system-ui}
 #points button:hover:before,#points button:focus-visible:before{color:#12261e;background:#ffe1ad}
 .clean #points,.studio #points,body:not([data-mode=tour]) #points{display:none}
-#story a{font:inherit;display:inline;margin:0}
+#chapter p a,#story p a,#evidence a{display:inline;margin:0;color:var(--gold);font:inherit;text-decoration:underline;text-underline-offset:.17em;text-decoration-thickness:1px}
+:is(#chapter,#story,#evidence) a:is(:hover,:focus-visible){color:#fff6e4;text-decoration-thickness:2px}
 #history>a,#extraSources a{line-height:2;max-width:100%}
 #readListen{margin-bottom:15px;border:1px solid var(--rule);padding:0 16px;color:var(--gold)}
 #listen,[data-tide]{color:var(--gold);padding:0 8px}
@@ -259,7 +260,6 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
 }
 #story .spoken{box-shadow:-3px 0 var(--gold);padding-left:12px;color:#fff7db}
 #story p:not(.spoken){padding-left:12px}
-#story a{font-weight:500}
 .recordingNote{font-size:13px;color:#b9cac3;margin:12px 0 0}
 #history:has(#readListen[hidden]) :is(.recordingNote,.spokenTitle),#seek[hidden]~#audioTime{display:none}
 #passage{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(590px,93vw);padding:16px 20px;background:#0e201ef2;border:1px solid #e7cba655;box-shadow:0 6px 30px #0004;border-radius:22px}
@@ -401,7 +401,7 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
   <button id="motion" aria-pressed="false" title="Play the wind and current" aria-label="Play the wind and current"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <details id="layers"><summary aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg></summary><div>
    <strong>Scene settings</strong>
-   <label><input type="checkbox" id="continuous"> Walk on after each recording</label>
+   <label><input type="checkbox" id="continuous"> Continue after each recording</label>
    <label>Viewpoints <select id="viewpoint" aria-label="Viewpoints"></select></label>
    <p>In free flight, drag to look and use WASD to move. Rise and descend with ↑ and ↓, or Space and Shift + Space.</p>
    <button data-tide></button>
@@ -481,21 +481,21 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
  <button class="primary" id="resume"></button>
 </footer>
 <audio id="narration" preload="none"></audio>
-<section id="passage" hidden aria-label="Walking between stops">
+<section id="passage" hidden aria-label="Camera transition between stops">
  <div class="journey">
   <div>
-   <div role="status"><small>Walking to</small><div id="destination"></div></div>
+   <div role="status"><small>Next view</small><div id="destination"></div></div>
    <span id="remaining" title="Time remaining"></span>
   </div>
   <div>
    <button id="walkMute" hidden aria-label="Turn off audio guide" title="Turn off audio guide"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg></button>
-   <div class="rates" role="group" aria-label="Walking speed">
-    <button data-speed="1" title="Normal pace (1)">1×</button><button data-speed="2" title="Double speed (2)">2×</button><button data-speed="4" title="Four times speed (4)">4×</button>
+   <div class="rates" role="group" aria-label="Transition speed">
+    <button data-speed="1" title="Normal speed (1)">1×</button><button data-speed="2" title="Double speed (2)">2×</button><button data-speed="4" title="Four times speed (4)">4×</button>
    </div>
-   <button id="skipWalk" class="primary" title="Skip walk (Esc)">Skip walk<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4l9 6-9 6zM16 3v14"/></svg></button>
+   <button id="skipWalk" class="primary" title="Skip transition (Esc)" aria-label="Skip to the next view">Skip<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4l9 6-9 6zM16 3v14"/></svg></button>
   </div>
  </div>
- <progress id="distance" aria-label="Walk progress"></progress>
+ <progress id="distance" aria-label="Transition progress"></progress>
 </section>
 <dialog id="explore" aria-labelledby="heading">
  <article>
@@ -507,7 +507,7 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
   </div>
   <div id="endTour" hidden>
    <p>If you visit Ogmore, try finding three clues on the castle side of the river. Look for the stone ends of the bridge, the line where the keep grew taller and the low walls of the hall.</p>
-   <p>Thank you for walking with me. Fly back over the walls, take the tour again or follow the evidence further.</p>
+   <p>Thank you for joining me. Fly back over the walls, take the tour again or follow the evidence further.</p>
    <a href="../../../ruin.html?castle=ogmore#historical-confidence">Explore the sources</a> · <a href="https://cadw.gov.wales/visit/places-to-visit/ogmore-castle">Cadw visitor guide ↗</a> · <a href="../../../index.html#explore">All ruins</a>
   </div>
   <div id="history">

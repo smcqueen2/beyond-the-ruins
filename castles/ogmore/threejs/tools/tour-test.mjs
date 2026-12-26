@@ -42,6 +42,12 @@ await launch(async({page:p,get})=>{
  for(const [i,stop] of [ruins,...stops].entries()){
   assert.equal(await $('body').getAttribute('data-stop'),stop.key)
   assert.deepEqual(await $('#chapter p').allTextContents(),chapters[stop.key].text)
+  const links=$('#chapter p a')
+  const expected=chapters[stop.key].paragraphs.flat().filter(part=>part.href)
+  assert.ok(expected.length>0)
+  assert.deepEqual(await links.evaluateAll(all=>all.map(a=>({href:a.href,text:a.textContent}))),expected)
+  assert.ok(await links.evaluateAll(all=>all.every(a=>a.target==='_blank'&&a.relList.contains('noopener')&&
+   a.relList.contains('noreferrer')&&getComputedStyle(a).display==='inline'&&getComputedStyle(a).textDecorationLine==='underline')))
   assert.equal(await $('#book').getAttribute('href'),'Guide.html#'+stop.key)
   assert.equal(await $('#chapter').evaluate(el=>el.scrollTop),0)
   assert.equal(await $('#narration').evaluate(el=>el.currentSrc),'')
@@ -112,6 +118,7 @@ await launch(async({page:p,get})=>{
   await click('read')
   assert.equal(await $('#listen').getAttribute('aria-pressed'),'false')
   assert.ok((await $('#evidence').innerText()).length>55)
+  assert.deepEqual(await $('#evidence a').evaluateAll(all=>all.map(a=>a.href)),stops[i].notes.filter(x=>x.href).map(x=>x.href))
   const source=await $('#source').getAttribute('href')
   assert.ok(/^https:\/\/cadw/.test(source))
   assert.equal(await $('#sourcePlan').isVisible(),i===4)
