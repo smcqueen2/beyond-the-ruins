@@ -10,6 +10,7 @@ import { flight } from './flight.js';
 import { guide } from './guide.js';
 import { panel, frameCamera } from './panel.js';
 import { finish, track, surface } from './finish.js';
+import { detail } from './detail.js';
 import { hillside } from './hillside.js';
 import { courtyard } from './courtyard.js';
 import { attendant } from '../../../../scripts/wards/attendant.js';
@@ -66,7 +67,8 @@ function addSky(scene, map) {
   const material = new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
-    uniforms: { sky: { value: map }, horizon: { value: scene.fog.color }, cloud: { value: 0 } },
+    uniforms: { sky: { value: map }, horizon: { value: scene.fog.color }, cloud: { value: 0 },
+      toSun: { value: new T.Vector3().fromArray(daylight.sun.position).normalize() } },
     vertexShader: `
       varying vec3 vDirection;
       void main() {
@@ -76,28 +78,36 @@ function addSky(scene, map) {
     `,
     fragmentShader: `
       uniform sampler2D sky;
-      uniform vec3 horizon;
+      uniform vec3 horizon, toSun;
       uniform float cloud;
       varying vec3 vDirection;
       void main() {
         vec3 direction = normalize(vDirection);
-        vec2 uv = vec2(atan(direction.z, direction.x) / 6.283185 + .34,
-                       asin(direction.y) / 3.141593 + .5);
+        // Register the panorama's brightest cloud with the raking key.
+        // Keep the horizon level and both poles fixed.
+        float angle = atan(direction.z, direction.x) - atan(toSun.z, toSun.x);
+        float elevation = asin(clamp(direction.y, 0., 1.)) / 1.5707963;
+        float bend = 1. + 3.72 * (1.-cloud) * pow(max(0., cos(angle)), 3.);
+        vec2 uv = vec2(angle / 6.283185 + .608,
+                       .5 + .5 * elevation * bend / (1. + (bend-1.) * elevation));
         vec2 dx = dFdx(uv);
         vec2 dy = dFdy(uv);
         // The azimuth wraps at the panorama seam. Use the short UV step for its mip level.
         dx.x -= round(dx.x);
         dy.x -= round(dy.x);
         vec3 clouds = textureGrad(sky, uv, dx, dy).rgb;
-        vec3 daylight = mix(vec3(.135, .26, .47), clouds * 1.15, .86);
-        daylight = mix(daylight, mix(vec3(.58, .63, .66), vec3(dot(clouds, vec3(.25, .56, .19))), .32), cloud);
-        gl_FragColor = vec4(mix(horizon, daylight, smoothstep(-.06, .265, direction.y)), 1.);
+        float mu = max(0., dot(direction, toSun));
+        vec3 daylight = vec3(.035, .104, .205) + clouds * vec3(1.21,1.25,1.36);
+        daylight += vec3(1.,.78,.47) * (.23 * pow(mu, 8.) + .54 * pow(mu, 180.));
+        daylight = mix(daylight, mix(vec3(.63, .71, .79), vec3(dot(clouds, vec3(.25, .56, .19))), .46), cloud);
+        gl_FragColor = vec4(mix(horizon, daylight, smoothstep(-.02, .22, direction.y)), 1.);
         #include <colorspace_fragment>
       }
     `,
   });
   const sky = new T.Mesh(new T.SphereGeometry(450, 32, 20), material);
-  sky.renderOrder = -1;
+  // Draw the panorama through the remaining gaps after opaque geometry.
+  sky.renderOrder = 5;
   scene.add(sky);
   return sky;
 }
@@ -176,7 +186,7 @@ async function start() {
   journey.progress(.39, 'Preparing Newcastle Hill');
   await journey.paint();
   maps.gateNormal = relief(maps.gateStone);
-  scene.fog = new T.FogExp2('#c9d1d5', 0.0047);
+  scene.fog = new T.FogExp2('#cad9df', 0.0053);
   const sky = addSky(scene, maps.sky);
   const fill = new T.HemisphereLight();
   scene.add(fill);
@@ -197,11 +207,15 @@ async function start() {
   const layers = architecture(scene, maps);
   const today = present(scene, maps);
   const yard = courtyard(scene, maps);
+  const post = gatePoint(1.06,0,-4.47);
+  post.y = surface(post.x,post.z);
+  yard.userData.contacts.push([post.x,post.z,.52,.61]);
   if (compact) packFacingNormals(scene);
   journey.progress(.73, 'Lighting the south gateway');
   await journey.paint();
-  if (!CLAY_REVIEW) finish(scene, maps, today.weathering);
+  if (!CLAY_REVIEW) finish(scene, maps, today, layers, compact, yard.userData.contacts);
   const gateLight = installGateLight(scene, bake);
+  if (!CLAY_REVIEW) detail(scene, maps.gateStone, compact);
   const verge = track(scene);
   if (!CLAY_REVIEW) hillside(scene, compact);
   let sentry;
@@ -213,9 +227,7 @@ async function start() {
         renderer.shadowMap.needsUpdate = true;
         requestRender();
       });
-      const p = gatePoint(1.06,0,-4.47);
-      p.y = surface(p.x,p.z);
-      sentry.group.position.copy(p);
+      sentry.group.position.copy(post);
       sentry.group.rotation.y = gate.angle-.28;
       scene.add(sentry.group);
       sentry.ready.then(() => {

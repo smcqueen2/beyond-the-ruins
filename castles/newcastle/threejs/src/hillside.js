@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { gatePoint, gateOffset, groundCover, height } from './site.js';
-import { randomStream } from './habitat.js';
+import { planting, randomStream } from './habitat.js';
+import daylight from './daylight.json';
 import { toWall, yardWear, surface } from './finish.js';
 
 const { cos, sin, PI } = Math;
@@ -51,6 +52,7 @@ function batch(group, geometry, material, specimens, name, casts = false) {
   plants.receiveShadow = true;
   plants.name = name;
   group.add(plants);
+  return plants;
 }
 
 function grasses(group, compact) {
@@ -85,20 +87,38 @@ function grasses(group, compact) {
       for (let j=0;j<5;j++) tuft(x+(random()-.5)*.55,z+(random()-.5)*.61,scale*(.38+1.06*random()));
     }
   }
-  batch(group,clump(compact),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
-    plants,'Tufts on the batter and verge');
+  // Vicinity batches let the frustum discard the far side of the hill.
+  const patches = new Map();
+  for(const plant of plants){
+    const key = Math.floor(plant[0]/14)*10 + Math.floor(plant[2]/14);
+    if(!patches.has(key)) patches.set(key,[]);
+    patches.get(key).push(plant);
+  }
+  const tuftMesh = clump(compact);
+  const material = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  for(const patch of patches.values()){
+    const leaves = new T.BufferGeometry();
+    leaves.setIndex(tuftMesh.index);
+    for(const [name, attribute] of Object.entries(tuftMesh.attributes)) leaves.setAttribute(name,attribute);
+    const bed = batch(group,leaves,material,patch,'Tufts on the batter and verge');
+    bed.computeBoundingBox();
+    bed.onBeforeRender = (renderer,scene,camera) => {
+      const d = bed.boundingBox.distanceToPoint(camera.position);
+      leaves.setDrawRange(0,d > 38 ? 36 : d > 20 ? 72 : leaves.index.count);
+    };
+  }
 }
 
 // Reuse the hill's cutout leaf texture on overlapping, pitched fans. The
 // coppices are illustrative scenery beyond the ward and add no survey claims.
-function crown(compact) {
+function crown(compact, far = false) {
   const random = randomStream(1514);
   const p=[], uv=[], colour=[], indices=[];
-  for (let i=0;i<(compact ? 22 : 35);i++) {
-    const a=i*2.399, radius=.31*Math.sqrt(random()), tilt=.32+random()*1.2;
-    const x=cos(a)*radius,z=sin(a)*radius,y=.54+random()*.34-.43*radius;
-    const scale=.16+random()*.118, axis=turn*random();
-    const center=p.length/3, light=.8+1.12*(y-.35);
+  for (let i=0;i<(far ? 9 : compact ? 19 : 28);i++) {
+    const a=i*2.399, radius=(far ? .21 : .31)*Math.sqrt(random()), tilt=.32+random()*1.2;
+    const x=cos(a)*radius,z=sin(a)*radius,y=.54+random()*.34-.36*radius;
+    const scale=(far ? .265 : .16)+random()*.118, axis=turn*random();
+    const center=p.length/3, light=.52+1.52*(y-.35);
     p.push(x,y+.086,z);
     uv.push(.5,.5);
     colour.push(light,light,light);
@@ -121,9 +141,9 @@ function crown(compact) {
 }
 
 function groves(group,leaves,bark,compact,terrain) {
-  const random = randomStream(927), trees=[], bushes=[], trunks=[];
-  const colours = ['#859c4f','#587c3d','#728544','#6f8b52','#9ba653'].map(c=>new T.Color(c));
-  function plant(x,z,size,shrub) {
+  const random = randomStream(927), trees=[], bushes=[], trunks=[], distant=[];
+  const colours = ['#728a48','#4b6939','#708254','#648057','#9b9b52'].map(c=>new T.Color(c));
+  function plant(x,z,size,shrub,far=false) {
     if (toWall(x,height(x,z),z)<size*.5 || groundCover(x,z)[0]>.055) return;
     // Keep a corridor clear for both sides of the slit study and the
     // longer portrait camera. The south approach also needs headroom.
@@ -131,7 +151,7 @@ function groves(group,leaves,bark,compact,terrain) {
     if (!shrub && Math.abs(gateOffset(x,z)[0])<6 && z>12) return;
     const y=height(x,z), a=turn*random();
     const colour=colours[Math.floor(random()*colours.length)];
-    (shrub ? bushes : trees).push([x,y-(shrub ? .32*size : 0),z,size*(.83+.41*random()),size,a,colour]);
+    (shrub ? bushes : far ? distant : trees).push([x,y-(shrub ? .32*size : 0),z,size*(.83+.41*random()),size,a,colour]);
     if(!shrub) trunks.push([x,y+.19*size,z,size,size,a,new T.Color('#99745b')]);
   }
   for (const [x,z,w,d,n,size] of [
@@ -148,14 +168,31 @@ function groves(group,leaves,bark,compact,terrain) {
     const {x,z}=gatePoint(u+(random()-.5)*w,0,v+(random()-.5)*d);
     plant(x,z,size*(.46+.75*random()),true);
   }
+  // Broken woodland along the far slope. Keep it inside the terrain crop
+  // and let gaps expose the strong eastward fall of the actual hill.
+  for (const [x,z,w,d] of [
+    [-93,-9,52,93],[-67,46,65,35],[-97,-79,72,66],[-35,-116,112,46],
+    [56,-118,118,63],[105,-58,53,79],[144,2,61,124],[78,51,71,24],
+  ]) {
+    for (let j=0;j<(compact ? 7 : 12);j++) {
+      const u=x+(random()-.5)*w, v=z+(random()-.5)*d;
+      for (let i=0;i<10;i++) {
+        const angle=i*2.39, r=14*Math.sqrt(random());
+        const px=u+r*cos(angle), pz=v+r*sin(angle);
+        const size=6+random()*8;
+        if (px>=-149.5 && pz<=72.5) plant(px,pz,size,false,true);
+      }
+    }
+  }
   const spray=crown(compact);
   const crownMaterial = leaves.clone();
-  crownMaterial.emissive.set('#172815');
+  crownMaterial.emissive.set('#132014');
   batch(group,spray,crownMaterial,trees,'Woodland beyond the hill');
   batch(group,spray,crownMaterial,bushes,'Scrub below the curtain',true);
+  batch(group,crown(compact,true),crownMaterial,distant,'Far valley trees');
   const wood=bark.clone();
   wood.vertexColors=false;
-  batch(group,new T.CylinderGeometry(.017,.031,.72,5),wood,trunks,'Distant trunks');
+  batch(group,new T.CylinderGeometry(.014,.026,.72,5,1,true),wood,trunks,'Distant trunks');
   // Root shade beyond the directional light's near shadow map. Only
   // inspect terrain samples inside each crown's footprint.
   const {position,cover}=terrain.geometry.attributes;
@@ -165,19 +202,34 @@ function groves(group,leaves,bark,compact,terrain) {
     if (!rows.length || z!==rows[rows.length-1].z) rows.push({z,first:i});
     rows[rows.length-1].end=i+1;
   }
-  for (const [x,,z,w] of [...trees,...bushes]) {
-    const radius=w*.53+.31;
+  const shade = new Uint8Array(position.count);
+  function footprint(x,z,radius,cast) {
     for (const row of rows) {
       if (Math.abs(row.z-z)>radius) continue;
       for(let i=row.first;i<row.end;i++){
         const dx=position.getX(i)-x;
         if (dx>radius) break;
         if (dx< -radius) continue;
-        const shadow=1-T.MathUtils.smoothstep(Math.hypot(dx,row.z-z),.05,radius);
-        cover.setY(i,Math.max(cover.getY(i),shadow*1.74));
+        const shadow=1-T.MathUtils.smoothstep(Math.hypot(dx,row.z-z),cast ? .36*radius : .05,radius);
+        if (cast) shade[i]=Math.max(shade[i],Math.round(255*shadow));
+        else cover.setY(i,Math.max(cover.getY(i),shadow*1.74));
       }
     }
   }
+  // Beyond the 72 m sun frustum, project soft crown shadows along the
+  // actual raking ray. Suppress these when switching to overcast.
+  const [a,b,c] = daylight.sun.position;
+  const prior = planting().flat().filter(p=>p.size>3).map(({x,z,size})=>[x,height(x,z),z,size,size]);
+  for (const [x,y,z,w,h] of [...trees,...bushes,...distant,...prior]) {
+    footprint(x,z,w*.57+.31,false);
+    if(h<3) continue;
+    for (const ratio of [.51,.82]) {
+      const t=ratio*h/b;
+      const drop=Math.min(t*1.55,Math.max(.45*t,t+(y-height(x-t*a,z-t*c))/b));
+      footprint(x-drop*a,z-drop*c,w*.67,true);
+    }
+  }
+  terrain.geometry.setAttribute('canopy',new T.BufferAttribute(shade,1,true));
 }
 
 export function hillside(scene, compact) {
@@ -185,9 +237,15 @@ export function hillside(scene, compact) {
   const bark=scene.getObjectByName('Tapered branches and roots').material;
   leaves.alphaToCoverage=false;
   leaves.alphaTest=.30;
+  leaves.color.set('#ced9cc');
   bark.color.set('#9f856e');
   const group=new T.Group();
   grasses(group,compact);
   groves(group,leaves,bark,compact,scene.getObjectByName('2022 LiDAR terrain with illustrative approach'));
   scene.add(group);
+  // Cutout leaves often overlap by many layers. Give opaque terrain and
+  // wall depths a chance to reject hidden foliage first.
+  scene.traverse(mesh => {
+    if(mesh.isMesh && mesh.material.alphaTest > 0) mesh.renderOrder = 4;
+  });
 }

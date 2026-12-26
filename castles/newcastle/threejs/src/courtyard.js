@@ -50,6 +50,7 @@ function chamberAccess(scene, yard, maps) {
 // two draw calls separate from the masonry and the architectural light maps.
 function equipment(yard, maps) {
   const random = randomStream(1193);
+  const contacts = yard.userData.contacts = [];
   const timber = new T.MeshStandardMaterial({map:maps.bark,roughness:.92,vertexColors:true});
   const detail = new T.MeshStandardMaterial({map:maps.pores,roughness:.79,vertexColors:true});
   const batches = new Map();
@@ -59,6 +60,10 @@ function equipment(yard, maps) {
     frame.position.set(p.x,surface(p.x,p.z),p.z);
     frame.rotation.set(0,gate.angle+rotation,0);
     frame.updateMatrix();
+  }
+  function shade(x,z,radius,strength) {
+    const p = new T.Vector3(x,0,z).applyMatrix4(frame.matrix);
+    contacts.push([p.x,p.z,radius,strength]);
   }
   const colour = new T.Color();
   function add(geometry,x,y,z,hex,material=timber) {
@@ -81,6 +86,7 @@ function equipment(yard, maps) {
     add(new T.BoxGeometry(w,h,d),x,y,z,colour);
   }
   function barrel(x,y,z,r,h) {
+    if (y<.1) shade(x,z,r*2.13,.86);
     // Slightly barrelled staves with a dark line between them, a recessed
     // head and four hoops. Different rings follow the bulge in the sides.
     const sides=14;
@@ -100,6 +106,7 @@ function equipment(yard, maps) {
     add(new T.CylinderGeometry(r*.79,r*.79,.013,sides),x,y+h-.024,z,oak);
   }
   function pot(x,y,z,scale) {
+    shade(x,z,.3*scale,.72);
     const profile=[[.094,0],[.166,.085],[.175,.24],[.10,.32],[.088,.38],[.104,.394],
       [.105,.411],[.082,.411],[.076,.38],[.074,.31],[0,.297]];
     const g=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r*scale,h*scale)),14);
@@ -117,6 +124,7 @@ function equipment(yard, maps) {
   frame.position.y=(left+right)/2;
   frame.rotation.z=Math.atan2(right-left,1.36);
   frame.updateMatrix();
+  shade(0,0,1.33,.48);
   for(let i=-3;i<=3;i++) plank(i*.148,.63,0,.144,.082,1.68);
   plank(0,.477,0,1.63,.123,.135,dark);
   for (const s of [-1,1]) {
@@ -125,6 +133,8 @@ function equipment(yard, maps) {
     plank(s*.406,.561,1.01,.071,.083,3.55,dark);
     plank(s*.406,.226,1.13,.076,.62,.082,dark);
     const x=s*.68;
+    shade(x,0,.34,.69);
+    shade(s*.406,1.13,.21,.52);
     add(new T.TorusGeometry(.461,.046,5,22).rotateY(PI/2),x,.494,0,oak);
     add(new T.CylinderGeometry(.506,.506,.072,22,1,true).rotateZ(PI/2),x,.494,0,band,detail);
     add(new T.CylinderGeometry(.094,.098,.217,10).rotateZ(PI/2),x,.494,0,oak);
