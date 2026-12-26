@@ -17,7 +17,7 @@ for(const [name,curve] of Object.entries(motion.gait)){
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
- export {cuts,practicePath,practiceTime,cycle} from './src/drill.js'
+ export {nextContact,cuts,practicePath,practiceTime,cycle} from './src/drill.js'
  export {contacts} from './src/contact.js'
  export {household} from './src/household.js'
  export {signal,armPose} from './src/gestures.js'
@@ -521,6 +521,15 @@ assert.ok(movingFeet>100&&responseSpeed<6)
 assert.ok(closest>=.051&&closest<.053)
 assert.equal(strikes,8)
 assert.ok(bindSamples>=50)
+let seek=0
+for(let i=0;i<33;i++){
+ const t=mod.exports.nextContact(seek)
+ assert.ok(t>seek)
+ const beat=mod.exports.practiceTime(t)%(2*mod.exports.cycle)
+ const expected=[1.54,3.59,5.78,6.35,7.51,13.04,15.09,17.28,17.85,19.01,21.48]
+ assert.ok(Math.abs(beat-expected[i%11])<1e-6)
+ seek=t
+}
 console.log('Crossed sword samples',bindSamples)
 console.log({feintGap,extension,bucklerRise})
 assert.ok(feintGap>.045&&extension>1.21&&bucklerRise>1.43)

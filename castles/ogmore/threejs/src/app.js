@@ -12,7 +12,7 @@ import {yardDust} from './footfalls.js'
 import {contacts} from './contact.js'
 import {household} from './household.js'
 import {helmView} from './helm.js'
-import {recovery} from './drill.js'
+import {recovery,nextContact} from './drill.js'
 import {ramparts,walkerPath,progress as patrolProgress} from './patrols.js'
 import {tide} from './tide.js'
 import {flight} from './flight.js'
@@ -207,7 +207,7 @@ async function start(){
   job=0
   if(!playing||session?.active||document.hidden)return
   if(lastTime!==null&&now>lastTime){
-   elapsed+=Math.min(.75,(now-lastTime)*.001)
+   elapsed+=Math.min(.75,(now-lastTime)*.001)*speed
    lastTime=now
    pose(elapsed)
    if(!dirty&&now!==drawnAt)draw(now)
@@ -227,6 +227,28 @@ async function start(){
   resize();resume()
  }
  $('#motion').onclick=toggle
+ const practiceViews=['drill','partner','exchange','lesson','helm']
+ let speed=1,outside='lesson'
+ function setSpeed(rate){
+  speed=rate
+  const pace=$('#pace')
+  pace.textContent=rate+'×'
+  pace.classList.toggle('slow',rate!==1)
+  pace.setAttribute('aria-label','Playback speed '+pace.textContent)
+  resume()
+ }
+ function seek(seconds,run){
+  elapsed=seconds
+  live.invalidate()
+  pose(elapsed)
+  if(playing!==run)toggle()
+  else resume()
+  request()
+ }
+ $('#pace').onclick=()=>setSpeed(speed===1?.5:speed===.5?.25:1)
+ $('#restartPractice').onclick=()=>seek(0,true)
+ $('#strike').onclick=()=>seek(nextContact(elapsed),false)
+ $('#angle').onclick=()=>tour.custom(views.findIndex(v=>v[4]===(featured==='helm'?outside:'helm')))
  document.addEventListener('visibilitychange',()=>{resume();if(!document.hidden)request()})
  const motionSize=$('#motionSize')
  motionSize.options[0].textContent='Auto · '+(live.modest?1024:1600)
@@ -336,7 +358,7 @@ async function start(){
   control.update();resize()
  })
  const tour=createTour(select,era)
- const leaveFlight=flight({mode:flying=>{if(flying){portrait=false;tracking=null;era.reset()}tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
+ const leaveFlight=flight({mode:flying=>{if(flying){portrait=false;tracking=null;setSpeed(1);era.reset()}tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
  $('#studio').addEventListener('click',()=>{era.reset();resetTide();if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
@@ -347,6 +369,10 @@ async function start(){
   live.invalidate()
   current=(i+views.length)%views.length
   featured=current>=firstResident?views[current][4]:undefined
+  const practice=practiceViews.includes(featured)
+  $('#practice').hidden=!practice
+  if(!practice&&speed!==1)setSpeed(1)
+  if(practice&&featured!=='helm')outside=featured
   portrait=!!featured&&featured!=='shepherd'&&featured!=='flock'
   const [title,p,t]=views[current]
   tracking=featured==='helm'||featured==='exchange'?featured:featured==='walker'?walkerPath:ramparts.find(route=>route.bow&&route.id===views[current][4])

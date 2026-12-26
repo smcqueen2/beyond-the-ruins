@@ -167,6 +167,24 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
  .navigation{padding-bottom:0}footer{padding-top:48px}#read,#all{font-size:13px}
 }
 @media(max-width:365px){.brand svg,#later svg{display:none}#bars button{width:20px}}
+[data-mode=view] #practice:not([hidden]){display:flex!important;background:var(--pane);border:1px solid var(--rule);border-radius:36px;padding:3px;backdrop-filter:blur(12px)}
+#practice button{min-width:42px;color:var(--gold);font-size:14px}
+#practice #strike{padding:0 9px}
+#practice #pace{min-width:49px;font-variant-numeric:tabular-nums}
+#practice #pace.slow{background:var(--gold);color:var(--ink)}
+@media(max-width:780px) and (min-height:511px),(max-width:660px){
+ [data-mode=view] footer:has(#practice:not([hidden])){display:grid;grid-template-columns:auto auto;justify-content:center;gap:6px 10px}
+ footer:has(#practice:not([hidden])) .switch{grid-column:1/-1;justify-self:center}
+}
+@media(max-width:365px),(max-width:560px) and (max-height:510px){
+ [data-mode=view] footer:has(#practice:not([hidden])) #resume{display:none!important}
+ [data-mode=view] footer:has(#practice:not([hidden])){grid-template-columns:auto}
+ #practice{justify-self:center}
+}
+@media(max-height:510px) and (min-width:561px) and (max-width:660px){
+ [data-mode=view] footer:has(#practice:not([hidden])){display:flex;flex-wrap:nowrap}
+ [data-mode=view] footer:has(#practice:not([hidden])) #resume{display:none!important}
+}
 #capture{display:none}
 .studio{background:#0d1413;display:grid;height:100dvh;place-items:center}
 .studio canvas{max-height:100dvh;object-fit:contain}
@@ -287,6 +305,12 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
   <button id="later" class="primary" title="Next stop (→)"><span id="advance"></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M13 5l7 7-7 7"/></svg></button>
  </div>
  <div class="switch"><button id="prev" title="Previous view" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="reset" title="Reset viewpoint"><span id="count"></span><span id="name"></span></button><button id="next" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+ <div id="practice" role="group" aria-label="Sword practice playback" hidden>
+  <button id="restartPractice" aria-label="Restart practice" title="Restart practice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+  <button id="pace" title="Change playback speed" aria-label="Playback speed 1×">1×</button>
+  <button id="strike" title="Pause on the next contact">Next hit</button>
+  <button id="angle" aria-label="Switch between helm and outside view" title="Switch between helm and outside view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+ </div>
  <aside><span><kbd>W A S D</kbd> Move</span><span><kbd>↑ ↓</kbd> Up / down</span><span><kbd>Shift</kbd> Faster</span>Drag to look</aside>
  <button id="sideBridge" hidden data-bridge><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M4 19v-5h4v5M19 19V5h-3v3h-3V5h-3v4m8 6L7 11m1 0 9-4"/></svg><span>Raise bridge</span></button>
  <button class="primary" id="resume"></button>

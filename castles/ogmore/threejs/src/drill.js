@@ -197,3 +197,22 @@ export function exercise(time,root,hinge){
  off.boss=off.hand.clone().addScaledVector(off.normal,.082)
  return {lift,lean,turn,twist,roll,sides,nod}
 }
+
+// Seek by contact instead of assuming the two passes share a tempo.
+// Invert the monotone playback curve once. Centre each stop inside the
+// measured contact window so a still frame always shows the meeting.
+const beats=[1.54,3.59,5.78,6.35,7.51]
+const round=2*cycle
+const stops=[...beats,...beats.map(t=>t+cycle),cycle+9.98].map(beat=>{
+ let lo=0,hi=round
+ for(let i=0;i<28;i++){
+  const t=(lo+hi)/2
+  if(practiceTime(t)<beat)lo=t
+  else hi=t
+ }
+ return hi
+})
+export function nextContact(elapsed){
+ const offset=elapsed%round
+ return elapsed-offset+(stops.find(t=>t>offset+.001)??round+stops[0])
+}

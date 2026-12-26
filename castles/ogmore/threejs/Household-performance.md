@@ -240,3 +240,5 @@ Immersion 2. The measured offset of each of four cuts drives the shield rotation
 Immersion 3. Through the helm (view 77, #helm) reconstructs the pupil’s eye from the same pose before model selection. A soft rim, restrained roll and an aim biased to the instructor keep the two rounds legible. It opens paused and releases on orbit, zoom or flight. Both actors retain the light fallback.
 
 Immersion 4. The inside of the buckler has a padded seam, stitches, iron handle tangs and pins. The larger board has a fine inner border, split grain and persistent scars located in shield space from the four measured hits. The blade has narrower bevels, a fuller and a bronze socket. All are batched in the existing prop draws.
+
+Immersion 5. The five practice viewpoints share a clock and playback strip. Restart plays from zero, speed cycles through normal, half and quarter speed, Next hit pauses at the next contact (including the buckler and blade bind), and the camera toggles the helm and last outside angle. The speed resets on flight or leaving the practice views. Seek times invert the second round’s tempo curve.
