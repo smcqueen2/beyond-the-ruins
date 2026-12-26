@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {exercise,practice,practicePath} from './drill.js'
+import {exercise,practice,practicePath,practiceTime} from './drill.js'
 import {partner,receive} from './partner.js'
 import {hinge} from './joints.js'
 import {glance} from './watchman.js'
@@ -297,7 +297,8 @@ export function household(scene,posts=ramparts){
   }
   if(!rig)figure(coat,hood,lift,lean,turn)
  }
- function drill(detail,t){
+ function drill(detail,time){
+  const t=practiceTime(time)
   const pupil=exercise(t,root,hinge)
   const point=pupil.sides[1].tip.clone().applyMatrix4(root.matrix)
   const target=pupil.sides[0].boss.clone().applyMatrix4(root.matrix)

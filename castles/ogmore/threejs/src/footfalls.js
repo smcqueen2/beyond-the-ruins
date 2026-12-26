@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {cycle} from './drill.js'
+import {cycle,practiceTime} from './drill.js'
 import {footfalls} from './panels.js'
 
 // Derive every wisp from a grounded shoe in the rehearsal. Each draw
@@ -29,10 +29,11 @@ export function yardDust(scene,live){
  scene.add(mesh)
  const remove=live.register(mesh)
  function pose(time,state){
+  const beat=practiceTime(time)%cycle
   mesh.count=0
   for(const {id,t,p} of footfalls){
    if(state[id]!=='full')continue
-   const age=(time%cycle+cycle-t)%cycle
+   const age=(beat+cycle-t)%cycle
    if(age>=.92)continue
    for(let i=0;i<12;i++){
     const u=age/(.48+.04*i)

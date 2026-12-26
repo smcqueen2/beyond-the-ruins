@@ -12,6 +12,15 @@ export const recovery=duration+1.2
 // Leave time for the instructor's salute and the pupil's answer.
 export const cycle=recovery+3
 
+// Hold back for the instructor's feint and quicken the following pair
+// of cuts. Keep time monotone and match speed at both ends of a round.
+// The same clock drives the limbs, cloth samples and shoe contacts.
+export function practiceTime(time){
+ const p=time%(2*cycle)-cycle
+ if(p<=0)return time
+ return time-.43*cue(p,.55,3.32,3.76,6.52)+.22*cue(p,6.52,8.21,8.43,11.39)
+}
+
 // Reconstruct the waist trajectory independently of the render clock.
 // The finite difference spans two keys so the spring doesn't see a
 // velocity discontinuity at every sample, including the reset step.
@@ -43,10 +52,11 @@ export function exercise(time,root,hinge){
  const roll=-Math.asin(spine.x)*.49+key(5)*.37
  // Direct the sight slit towards the end of the cut. Limit neck rotation
  // relative to the moving chest and let the eyes lead the recovery.
+ const cover=time%(2*cycle)>=cycle?cue(t,2.29,2.68,2.86,3.32):0
  const defend=cue(t,6.65,7.29,7.78,8.44)
  const kick=cue(t,7.51,7.613,7.633,7.82)
  const turn=twist+T.MathUtils.clamp(-yaw-twist-.19+.18*defend,-1.13,1.13)
- const nod=.03+.185*acknowledge+.23*smoothstep(t,4.43,5.27)*(1-smoothstep(t,5.42,5.9))-.1*smoothstep(t,1,1.5)*(1-smoothstep(t,1.94,2.42))
+ const nod=.03+.093*cover+.185*acknowledge+.23*smoothstep(t,4.43,5.27)*(1-smoothstep(t,5.42,5.9))-.1*smoothstep(t,1,1.5)*(1-smoothstep(t,1.94,2.42))
  const x=7.55+key(0),n=3.65-key(2)
  root.position.set(x,surfaceHeight(x,n),-n)
  root.rotation.y=yaw
@@ -118,6 +128,8 @@ export function exercise(time,root,hinge){
  // gives on impact, then comes back to guard before the seam.
  const block=local(V(-.418-key(0),1.389+.032*kick,.23-key(2)-.072*kick))
  off.hand.lerp(block,defend)
+ // Catch the suggestion of a high cut, then open the line again.
+ off.hand.lerp(local(V(-.362-key(0),1.536,.236-key(2))),cover)
  const blade=new T.Line3(weapon.hand,weapon.tip)
  const nearest=V(),delta=V()
  for(let i=0;i<4;i++){
@@ -131,7 +143,7 @@ export function exercise(time,root,hinge){
  off.upper.subVectors(off.elbow,off.shoulder).normalize()
  off.forearm.subVectors(off.hand,off.elbow).normalize()
  off.normal=V(-.55,.13,1).lerp(off.forearm,.41).normalize()
- off.normal.lerp(local(V(0,0,1)),defend).normalize()
+ off.normal.lerp(local(V(0,.16*cover,1)),defend+cover).normalize()
  off.boss=off.hand.clone().addScaledVector(off.normal,.082)
  return {lift,lean,turn,twist,roll,sides,nod}
 }

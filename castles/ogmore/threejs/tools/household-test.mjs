@@ -17,7 +17,7 @@ for(const [name,curve] of Object.entries(motion.gait)){
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
- export {practicePath,cycle} from './src/drill.js'
+ export {practicePath,practiceTime,cycle} from './src/drill.js'
  export {contacts} from './src/contact.js'
  export {household} from './src/household.js'
  export {signal,armPose} from './src/gestures.js'
@@ -392,7 +392,13 @@ let touching=false,strikes=0,worst=0,d=10,blade,old,velocity=0
 const salutes={}
 const plants=new Map()
 let boss,lastTip,closest=Infinity,responseSpeed=0,movingFeet=0
-for(let i=0;i<=mod.exports.cycle*120;i++){
+let previousBoss
+let beat=0,feintGap=Infinity,extension=0,bucklerRise=0,bladeStart
+for(let i=0;i<=mod.exports.cycle*240;i++){
+ const next=mod.exports.practiceTime(i/120)
+ if(i)assert.ok((next-beat)*120>.7&&(next-beat)*120<1.3)
+ beat=next
+ const testing=beat>mod.exports.cycle+2.12&&beat<mod.exports.cycle+3.32
  guardPose(i/120,0,(id,root)=>!['partner','drill'].includes(id)?null:{
   drape(){},body(){},
   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,action){
@@ -402,8 +408,17 @@ for(let i=0;i<=mod.exports.cycle*120;i++){
     if(action.tip.y-hand.y>.849&&hand.y>1.3)salutes[id]??=i/120
    }
    if(id==='drill'){
-    if(s>0)blade=world(action.tip)
-    else boss=world(action.boss)
+    if(s>0){
+     blade=world(action.tip)
+     bladeStart=world(hand)
+     assert.ok(new T.Line3(bladeStart,blade).closestPointToPoint(boss,true,new T.Vector3()).distanceTo(boss)>.22)
+    }else{
+     boss=world(action.boss)
+     if(previousBoss)assert.ok(previousBoss.distanceTo(boss)*120<6,'buckler jumps at '+i/120)
+     previousBoss=boss
+     assert.ok(Math.abs(hand.distanceTo(elbow)-Math.hypot(.018,.316,.098))<1e-6)
+     if(testing)bucklerRise=Math.max(bucklerRise,boss.y-root.position.y)
+    }
     return
    }
    const boot=world(ankle)
@@ -424,6 +439,15 @@ for(let i=0;i<=mod.exports.cycle*120;i++){
    if(s>0){
     const p=world(action.tip)
     closest=Math.min(closest,p.distanceTo(boss))
+    if(testing){
+     extension=Math.max(extension,root.position.z-p.z)
+     const edge=new T.Line3(bladeStart,blade)
+     for(let j=0;j<=24;j++){
+      const at=world(hand).lerp(p,j/24)
+      const near=edge.closestPointToPoint(at,true,new T.Vector3())
+      feintGap=Math.min(feintGap,at.distanceTo(near),at.distanceTo(boss)-.185)
+     }
+    }
     if(lastTip)responseSpeed=Math.max(responseSpeed,lastTip.distanceTo(p)*120)
     lastTip=p
     return
@@ -445,11 +469,13 @@ for(let i=0;i<=mod.exports.cycle*120;i++){
 }
 assert.ok(movingFeet>100&&responseSpeed<6)
 assert.ok(closest>=.051&&closest<.053)
-assert.equal(strikes,4)
+assert.equal(strikes,8)
+console.log({feintGap,extension,bucklerRise})
+assert.ok(feintGap>.045&&extension>1.21&&bucklerRise>1.43)
 console.log('Salutes',salutes)
 assert.ok(salutes.drill>salutes.partner+.35)
 assert.ok(worst<1e-6&&d>=.00199&&velocity<2.5)
-console.log('Four shield contacts, planted stance and reach passed')
+console.log('Two rounds, eight shield contacts, planted stance and reach passed')
 
 const {signal,armPose}=mod.exports
 for(const [id,start,peak,end] of [['guard',.08,.93,1.98],['lookout',1.12,2.2,3.26],

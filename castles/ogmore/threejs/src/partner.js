@@ -29,6 +29,7 @@ export function receive(time,root,hinge,point,target){
  // withdraw. Both feet have fixed ground targets between their swings.
  const step=cue(t,6.85,7.34,7.78,8.36)
  const advance=cue(t,6.692,7.44,7.64,8.448)
+ const feint=time%(2*cycle)>=cycle?cue(t,2.12,2.61,2.67,3.17):0
  const counter=cue(t,7,7.51,7.51,8.009)
  const recoilBlade=cue(t,7.51,7.604,7.63,7.931)
  const x=7.42+.028*Math.sin(Math.min(t,recovery)*4*Math.PI/recovery)-.047*middle-.067*advance
@@ -37,7 +38,7 @@ export function receive(time,root,hinge,point,target){
  root.position.set(x,floor,-n)
  root.rotation.y=Math.PI
  root.updateMatrix()
- const lean=.056+.113*brace-.166*settle+.172*counter+.087*bow
+ const lean=.056+.113*brace-.166*settle+.172*counter+.087*bow+.078*feint
  const twist=-.19+.16*brace+.12*recoil-.16*counter
  const roll=-.072*high+.093*low+.046*recoil
  let lift=-.023-.059*low-.04*settle-.063*advance
@@ -74,9 +75,13 @@ export function receive(time,root,hinge,point,target){
    // using the same grip-to-tip offset as the trainee's blade.
    blade.lerp(V(-.155,.058+.12*recoilBlade,1).normalize(),counter).normalize()
    blade.lerp(V(.045,.996,.08),salute).normalize()
+   // Offer the point from outside the heater, then draw it back
+   // before the next cut. The feet hold their ground throughout.
+   blade.lerp(V(.015,.234,1).normalize(),feint).normalize()
    side.rotation=new T.Quaternion().setFromUnitVectors(up,blade)
    side.wrist=V(.37+.084*brace,1.009+lift+.169*ready-.073*recoil,.253+.059*ready)
    side.wrist.lerp(V(.15,1.337,.361),salute)
+   side.wrist.lerp(V(.403,1.323,.419),feint)
    const offset=V(.011,.018,.055).applyQuaternion(side.rotation)
    const contact=V(x-target.x,target.y-floor,-n-target.z-.052)
    contact.addScaledVector(blade,-.855-.09*recoilBlade).sub(offset)

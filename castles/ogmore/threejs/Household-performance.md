@@ -185,3 +185,9 @@ twelve Household links, including delayed and failed model loads.
    distance filtering. The practice swords have wire-bound grips and
    worked guard ends. The heater has leather backing strips and nails.
    These additions share the existing prop draws and textures.
+
+6. Watch through 14.5 seconds for the second round. The instructor
+   threatens a high cut, drawing the buckler up before the next attack.
+   This pass changes tempo through the hesitation and paired cuts.
+   Both roles, cloth and landings read the same scene clock. The full
+   sequence repeats at 23 seconds. It is an authored practice routine.
