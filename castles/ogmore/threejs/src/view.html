@@ -52,7 +52,6 @@ footer{bottom:0;align-items:end;padding-block:110px clamp(26px,5vh,62px);backgro
 #bars button:after{content:"";background:#ffffff61;height:3px;width:85%;border-radius:2px}
 #bars button[aria-current]:after,#bars button:hover:after{background:var(--gold)}
 h2{font-size:clamp(36px,3.5vw,60px);margin-top:6px}
-#intro{font-size:clamp(16px,1.2vw,19px);margin:12px 0 10px;line-height:1.55;text-wrap:pretty}
 #read,#all,#depart{padding:0 9px;margin-left:-9px}
 #read{color:var(--gold);font-size:15px}
 button[data-bridge]{color:var(--gold);padding:0 10px}
@@ -221,7 +220,6 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 #history>a{line-height:2;max-width:100%}
 #readListen{margin-bottom:15px;border:1px solid var(--rule);padding:0 16px;color:var(--gold)}
 #listen,[data-tide]{color:var(--gold);padding:0 8px}
-#readListen[aria-pressed=true],#listen[aria-pressed=true]{background:#ffffff20}
 #endTour a{color:var(--gold)}
 @media(max-width:460px),(max-height:510px){#read,#listen,#gateBridge,[data-tide]{font-size:12px;margin:0;padding:0 4px;min-height:34px;gap:3px}#read svg,#gateBridge svg{display:none}}
 #tourTide{display:none}
@@ -239,6 +237,151 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
 @media(max-width:420px){[data-stop=ruins] #later svg{display:none}.end{flex-wrap:wrap;gap:8px}}
 @media(max-width:660px) and (max-height:510px){.tools #full,.tools #hide{display:none}}
 @media(max-width:530px) and (max-height:510px){nav button{padding:0 6px;font-size:12px}.tools>button,summary{width:29px}.brand{padding:1px 4px}header{gap:4px}}
+.player,.extras{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.player{margin:6px 0;min-height:38px}
+#listen,#readListen{border:1px solid var(--rule);color:var(--gold);min-height:38px;padding:0 13px;font-size:14px;gap:7px}
+#listen:hover,#readListen:hover{background:#ffffff1c}
+:is(#listen,#readListen) svg{width:16px;height:16px;fill:currentColor;stroke:none}
+[aria-pressed=false] .pauseIcon,[aria-pressed=true] .playIcon{display:none}
+#audioTime,#remaining{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#seek{accent-color:var(--gold);flex:1;min-width:40px;max-width:165px;margin:0;pointer-events:auto;height:30px;cursor:pointer}
+#muteGuide,#walkMute{width:38px;min-height:38px;background:#08171785;border:1px solid var(--rule)}
+#audioStatus{font-size:13px;color:var(--gold)}
+#audioStatus:empty{display:none}
+#read{margin:0;padding-left:0}
+.extras{gap:4px}
+.extras button{min-height:32px}
+#gateBridge{margin:0}
+#compare{color:var(--gold);padding:0 7px;border:1px solid var(--rule)}
+@media(max-width:380px){#compare{font-size:12px;padding:0 5px}}
+@media(min-width:961px){
+ [data-mode=tour] footer{background:linear-gradient(transparent,#07110f1a 30%,#07110fc9),radial-gradient(ellipse 54% 65% at left 77%,#07110fe0,transparent)}
+}
+#story .spoken{box-shadow:-3px 0 var(--gold);padding-left:12px;color:#fff7db}
+#story p:not(.spoken){padding-left:12px}
+#story a{font-weight:500}
+.recordingNote{font-size:13px;color:#b9cac3;margin:12px 0 0}
+#history:has(#readListen[hidden]) :is(.recordingNote,.spokenTitle),#seek[hidden]~#audioTime{display:none}
+#passage{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(590px,93vw);padding:16px 20px;background:#0e201ef2;border:1px solid #e7cba655;box-shadow:0 6px 30px #0004;border-radius:22px}
+.journey,.journey>div,.rates{display:flex;align-items:center;gap:10px}
+.journey{justify-content:space-between}
+.journey small{color:var(--gold);font-size:10px}
+#destination{font:23px Georgia,serif}
+#distance{display:block;height:4px;width:100%;accent-color:var(--gold);margin-top:14px;border:0;background:#fff3;border-radius:5px;overflow:hidden}
+#distance::-webkit-progress-bar{background:#fff2}
+#distance::-webkit-progress-value{background:var(--gold)}
+.rates{gap:0;background:#ffffff12;border-radius:25px}
+.rates button{width:40px;font-variant-numeric:tabular-nums}
+.rates button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#skipWalk{gap:6px;height:42px;padding:0 16px}
+#skipWalk svg{width:16px}
+[data-walking] :is(header,footer,#timeline,#reveal,#points){display:none!important}
+[data-walking] canvas{cursor:default;pointer-events:none}
+@media(max-width:640px){
+ #passage{padding:12px 14px}
+ .journey{flex-direction:column;align-items:stretch}
+ .journey>div{justify-content:space-between;gap:5px}
+ #destination{font-size:21px}
+ #skipWalk{padding:0 12px;font-size:14px}
+ .rates button{width:36px}
+ #skipWalk svg{display:none}
+}
+@media(max-width:460px),(max-height:570px){
+ .player{gap:6px;margin:3px 0}
+ #listen{min-height:35px;padding:0 12px;font-size:13px}
+ #audioTime{font-size:12px}
+ #seek{max-width:118px}
+ #muteGuide{width:34px;min-height:34px}
+ .extras{gap:6px}
+ .extras button{font-size:13px}
+}
+@media(max-height:420px){
+ .player{min-height:32px}
+ .player #listen{min-height:31px}
+ #passage{bottom:10px}
+}
+/* The scene and the reading pane have independent touch and scroll areas. */
+#allChapters{margin:.6rem .9rem 0;line-height:2}
+.plainGuide{font:600 15px/2 system-ui}
+#expand{margin-left:auto;color:var(--gold);padding-inline:6px;gap:5px;white-space:nowrap}
+#expand svg{width:17px}
+#expand[aria-expanded=true] svg{transform:rotate(180deg)}
+#title{margin:0 0 10px;font-size:clamp(31px,3vw,46px)}
+[data-mode=tour] .narrative{
+ display:flex!important;flex-direction:column;pointer-events:auto;isolation:isolate;position:relative;
+ max-height:calc(100dvh - 178px);text-shadow:none
+}
+.narrative:before{content:"";position:absolute;inset:-9px 0 -12px;z-index:-1;border-radius:20px;
+ background:linear-gradient(120deg,#10201efa,#0c201de8);box-shadow:0 5px 18px #0002;pointer-events:none}
+.navigation{position:relative}
+#chapter{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-width:thin;
+ scrollbar-color:#e7ca9388 transparent;min-height:0;max-height:clamp(129px,21dvh,252px);
+ padding-right:12px;font-size:clamp(1rem,1.14vw,1.125rem);line-height:1.58}
+#chapter.more{mask-image:linear-gradient(black calc(100% - 22px),transparent)}
+#chapter p{font:inherit;text-wrap:pretty;margin:0 0 .82em}
+#chapter #intro{font-weight:500;color:#fff2d8}
+#book{line-height:2.5}
+.narrative:has(#expand[aria-expanded=true]) #chapter{max-height:none;font-size:1.125rem;line-height:1.65}
+.extras{border-top:1px solid var(--rule);margin-top:6px;padding-top:4px;gap:4px 10px}
+.extras button{min-height:38px}
+#read{order:-1}
+.player{margin:0}
+.player:has(#seek:not([hidden]),#audioStatus:not(:empty)){flex-basis:100%;order:-2}
+#listen svg{width:12px}
+@media(min-width:781px){
+ [data-mode=tour] .narrative{width:min(542px,calc(100% - 360px));padding-inline:16px;margin-inline:-16px 0}
+}
+@media(min-width:781px) and (max-width:1000px){
+ #bars button{width:21px}
+ .progress{gap:8px}
+}
+@media(max-width:780px) and (min-height:511px){
+ [data-mode=tour] .narrative{width:auto;padding-inline:var(--edge);margin-inline:calc(0px - var(--edge))}
+ .narrative:before{inset:-6px 0 -130px;border-radius:19px 19px 0 0;background:linear-gradient(#10211ef5,#081714)}
+ #chapter{max-height:clamp(95px,19dvh,185px)}
+ #title{font-size:clamp(28px,8vw,34px)}
+ [data-mode=tour]:has(#expand[aria-expanded=true]) .narrative{max-height:calc(100dvh - 107px)}
+ [data-mode=tour]:has(#expand[aria-expanded=true]):not([data-walking],[data-era=building]) :is(header,#timeline,#points){display:none}
+ [data-mode=tour]:has(#expand[aria-expanded=true]) footer{background:#0d201e;padding-top:12px;min-height:100dvh;justify-content:end}
+ [data-mode=tour]:has(#expand[aria-expanded=true]) .narrative{flex:1}
+}
+@media(max-width:460px),(max-height:510px){
+ .progress{gap:6px}
+ #bars button{width:clamp(12px,4vw,21px)}
+ #stop{font-size:10px;letter-spacing:.12em}
+ .extras{gap:3px 7px}
+ .extras button,#expand{font-size:13px}
+ #expand{padding:0 2px}
+ #listen{padding:0 8px}
+ #read,#tourTide,#gateBridge,#listen{min-height:40px}
+ #read{padding:0}
+}
+@media(max-width:370px){
+ .extras{gap:3px 5px}
+ .extras button,#listen{font-size:12px;padding-inline:3px}
+ #expand[aria-expanded=true]{font-size:12px}
+ #expand[aria-expanded=true] svg{display:none}
+ #listen svg{display:none}
+}
+@media(max-height:640px) and (min-height:511px){
+ #title{margin-bottom:6px}
+ #expand,.extras button{min-height:34px}
+}
+@media(max-height:510px){
+ [data-mode=tour] .narrative{width:calc(100% - 294px);max-height:calc(100dvh - 87px);padding-inline:9px;margin-inline:-9px 0}
+ #title{margin-bottom:5px;font-size:26px}
+ .narrative:before{inset:-3px 0 -12px}
+ #chapter{max-height:28dvh}
+ #expand,.extras button{min-height:32px}
+ .extras{margin-top:3px;padding-top:2px}
+ [data-mode=tour]:has(#expand[aria-expanded=true]) .narrative{width:calc(100% - 190px)}
+ [data-mode=tour]:has(#expand[aria-expanded=true]) .navigation{max-width:163px;flex-wrap:wrap;justify-content:end}
+ [data-mode=tour]:has(#expand[aria-expanded=true]) #later svg{display:none}
+ #bars{display:none!important}
+}
+@media(max-width:660px) and (max-height:510px){
+ [data-mode=tour] .narrative{width:calc(100% - 179px)}
+}
 </style></head><body>
 <header>
  <div class="brand">
@@ -253,6 +396,7 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
   <button id="motion" aria-pressed="false" title="Play the wind and current" aria-label="Play the wind and current"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <details id="layers"><summary aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg></summary><div>
    <strong>Scene settings</strong>
+   <label><input type="checkbox" id="continuous"> Walk on after each recording</label>
    <label>Viewpoints <select id="viewpoint" aria-label="Viewpoints"></select></label>
    <p>In free flight, drag to look and use WASD to move. Rise and descend with ↑ and ↓, or Space and Shift + Space.</p>
    <button data-tide></button>
@@ -292,12 +436,28 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
 <div id="points" role="group" aria-label="Points of interest"></div>
 <footer>
  <section class="narrative">
-  <div class="progress"><span id="stop"></span><div id="bars" role="group" aria-label="Jump to a stop"></div></div>
-  <div aria-live="polite" aria-atomic="true"><h2 id="title"></h2><p id="intro"></p></div>
-  <button id="read" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>More history</button>
-  <button id="listen" aria-pressed="false" title="Read the tour aloud with your device voice">Listen</button>
+  <div class="progress">
+   <span id="stop"></span><div id="bars" role="group" aria-label="Jump to a stop"></div>
+   <button id="expand" aria-expanded="false" aria-controls="chapter"><span>Expand</span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 13 6-6 6 6"/></svg></button>
+  </div>
+  <h2 id="title" aria-live="polite" aria-atomic="true"></h2>
+  <div id="chapter" role="region" tabindex="0" aria-labelledby="title">
+   <p id="intro"></p><div id="copy"></div>
+   <a id="book" href="Guide.html">Read the illustrated guide →</a>
+  </div>
+  <div class="extras">
+  <div class="player">
+   <button id="listen" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20"><path class="playIcon" d="M4 2l14 8L4 18z"/><path class="pauseIcon" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg><span>Listen</span></button>
+   <input id="seek" type="range" step=".1" value="0" min="0" aria-label="Position in the recording" hidden>
+   <span id="audioTime"></span>
+   <button id="muteGuide" hidden aria-label="Turn off audio guide" title="Turn off audio guide"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg></button>
+   <span id="audioStatus" role="status"></span>
+  </div>
+  <button id="read" aria-haspopup="dialog" title="Sources, evidence and audio transcript"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Sources</button>
   <button id="tourTide" data-tide></button>
+  <button id="compare" hidden></button>
   <button id="gateBridge" data-bridge><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M4 19v-5h4v5M19 19V5h-3v3h-3V5h-3v4m8 6L7 11m1 0 9-4"/></svg><span>Raise bridge</span></button>
+  </div>
  </section>
  <div class="navigation">
   <button id="all" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h.5M4 12h.5M4 18h.5M9 6h12M9 12h12M9 18h12"/></svg>All stops</button>
@@ -315,13 +475,30 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
  <button id="sideBridge" hidden data-bridge><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M4 19v-5h4v5M19 19V5h-3v3h-3V5h-3v4m8 6L7 11m1 0 9-4"/></svg><span>Raise bridge</span></button>
  <button class="primary" id="resume"></button>
 </footer>
+<audio id="narration" preload="none"></audio>
+<section id="passage" hidden aria-label="Walking between stops">
+ <div class="journey">
+  <div>
+   <div role="status"><small>Walking to</small><div id="destination"></div></div>
+   <span id="remaining" title="Time remaining"></span>
+  </div>
+  <div>
+   <button id="walkMute" hidden aria-label="Turn off audio guide" title="Turn off audio guide"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg></button>
+   <div class="rates" role="group" aria-label="Walking speed">
+    <button data-speed="1" title="Normal pace (1)">1×</button><button data-speed="2" title="Double speed (2)">2×</button><button data-speed="4" title="Four times speed (4)">4×</button>
+   </div>
+   <button id="skipWalk" class="primary" title="Skip walk (Esc)">Skip walk<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4l9 6-9 6zM16 3v14"/></svg></button>
+  </div>
+ </div>
+ <progress id="distance" aria-label="Walk progress"></progress>
+</section>
 <dialog id="explore" aria-labelledby="heading">
  <article>
   <button id="close" class="circle" aria-label="Close" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
   <div id="kicker"></div><h2 id="heading"></h2>
   <div id="list">
    <div id="map" aria-hidden="true"><svg id="plan" viewBox="-57 -52 100 100"></svg><div id="markers"></div></div>
-   <div id="stops"></div>
+   <div id="stops"><a id="allChapters" href="Guide.html">Read the illustrated guide →</a></div>
   </div>
   <div id="endTour" hidden>
    <p>If you visit Ogmore, try finding three clues on the castle side of the river. Look for the stone ends of the bridge, the line where the keep grew taller and the low walls of the hall.</p>
@@ -329,11 +506,15 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
    <a href="../../../ruin.html?castle=ogmore#historical-confidence">Explore the sources</a> · <a href="https://cadw.gov.wales/visit/places-to-visit/ogmore-castle">Cadw visitor guide ↗</a> · <a href="../../../index.html#explore">All ruins</a>
   </div>
   <div id="history">
-   <button id="readListen" aria-pressed="false">Listen</button>
-   <div id="story"></div><h3>Reading the ruins</h3><p id="evidence"></p>
+   <h3>Reading the ruins</h3><p id="evidence"></p>
    <a id="source" target="_blank" rel="noopener noreferrer"></a>
    <a id="guideSource" target="_blank" rel="noopener noreferrer">1974 guide, p. 4 ↗</a>
+   <a id="extraSource" target="_blank" rel="noopener noreferrer"></a>
    <a id="sourcePlan" target="_blank" rel="noopener noreferrer">Castle plan ↗</a>
+   <h3 class="spokenTitle">Audio transcript</h3>
+   <button id="readListen" aria-pressed="false"><span>Listen</span></button>
+   <div id="story"></div>
+   <p class="recordingNote">This recording uses a synthetic voice.</p>
   </div>
   <div class="end"><button id="depart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3L3 10l8 3 3 8zM11 13 21 3"/></svg>Free flight</button><button id="readNext" class="primary"></button></div>
  </article>
@@ -344,5 +525,6 @@ body:not([data-era=castle]) :is(#gateBridge,#points,#tourTide,#bridgeSetting){di
 <div id="loading" role="status"><div><span class="building" aria-hidden="true"></span>Building Ogmore Castle…
 <progress aria-label="Preparing the 3D scene"></progress>
 <p id="phase">Loading the landscape, stonework and light maps</p>
-<a class="home" href="../../../index.html#explore">← All ruins</a></div></div>
+<a class="home" href="../../../index.html#explore">← All ruins</a>
+<a class="plainGuide" href="Guide.html">Read the illustrated guide →</a></div></div>
 <script>/*BUNDLE*/</script></body></html>

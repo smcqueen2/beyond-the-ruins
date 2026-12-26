@@ -10,6 +10,7 @@ await launch(async({page:p,get})=>{
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'false')
  // Isolate text, cancellation and sequencing from installed voices.
  await p.evaluate(()=>{
+  HTMLMediaElement.prototype.play=()=>Promise.reject(new Error('Simulated recording failure'))
   window.spoken=[]
   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
    speak(utterance){window.lastLine=utterance;spoken.push(utterance.text)},
@@ -30,7 +31,7 @@ await launch(async({page:p,get})=>{
  await p.evaluate(()=>previousLine.onend())
  await click('#listen')
  await p.evaluate(()=>lastLine.onend())
- assert.deepEqual(await p.evaluate(()=>spoken.map(text=>text.split('.')[0])),['Ogmore Castle today','cancel','Welcome to Ogmore','cancel','Inside the ward','cancel'])
+ assert.deepEqual(await p.evaluate(()=>spoken.map(text=>text.split('.')[0])),['Welcome to Ogmore','cancel','That gateway is only twelve feet deep','cancel','Look up at the keep','cancel'])
  await click('#earlier')
  await shot('entry')
  assert.equal(await $('#points button:visible').count(),4)
@@ -40,7 +41,7 @@ await launch(async({page:p,get})=>{
   const bridge=title==='The lifting span'
   assert.equal((await $('#evidence').innerText()).includes('drawbridge'),bridge)
   assert.equal(await $('#guideSource').isVisible(),bridge)
-  if(title==='The banner')assert.match(await $('#source').getAttribute('href'),/#historical-confidence$/)
+  if(title==='The banner')assert.match(await $('#source').getAttribute('href'),/searcharchives.bl.uk/)
   await click('#close')
  }
  await click('#tourTide')

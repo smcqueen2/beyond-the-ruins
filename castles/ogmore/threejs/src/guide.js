@@ -5,24 +5,30 @@ import {Vector3} from 'three'
 const features={
  entrance:[
   [-5.7,-9.2,10.4,'The lifting span','Watch the last section of the crossing when you raise the bridge. The stone supports survive, but the chains and pivot are a possible solution.'],
-  [-8.7,-.6,15,'The keep windows','Deep recesses let light into the thick-walled tower. Imagine sitting in the window seat, looking out over the approach.',{
+  [-8.7,-.6,19.8,'The keep windows','Deep recesses let light into the thick-walled tower. Imagine sitting in the window seat, looking out over the approach.',{
    evidence:'The surviving keep helps us place the windows. The view from a furnished seat is imagined.'
   }],
   [4,-12.8,13.8,'The parapet','The gaps let defenders look out while sheltering behind the stone. The spacing and height here are reconstructed.',{
    evidence:'Parts of the curtain wall survive, especially on the east. The wall walk and the pattern of the battlements are inferred.'
   }],
-  [-5.6,-3.4,28.5,'The banner','The stripes and small birds represent the arms of Patrick de Chaworth. We cannot tell whether a banner actually flew here.',{
-   evidence:'The heraldry informed the design. The position of the flag and its presence here around 1280 are artistic choices.',
-   source:'../../../ruin.html?castle=ogmore#historical-confidence',label:'Ogmore reconstruction notes'
+  [-5.6,-3.4,28.5,'The banner','How can a shield help date a manuscript? Patrick de Chaworth’s arms are number 149 in the Camden Roll. Patrick had just succeeded his brother, and another man whose shield appears there died in 1280. Those two lives help date the roll to within a few years.',{
+   evidence:'The stripes and small birds follow the heraldry. We cannot tell whether a banner actually flew at Ogmore.',
+   source:'https://searcharchives.bl.uk/catalog/040-004066384',label:'British Library · Camden Roll'
   }]
  ],
- ward:[[-2,5,19.7,'A taller tower','Look for the horizontal band below the top windows. The extra floor changed the silhouette of the whole castle.']],
- hall:[[3,24,12,'The hall roof','The low walls give us the width of the room. The angle and covering of the roof are an interpretation.']],
+ ward:[[-2,5,19.7,'A taller tower','Look for the horizontal band below the top windows. Imagine hauling supplies into a dark basement through a trapdoor in the floor above. The ground-level doorway familiar to visitors today was probably a later addition.']],
+ hall:[[3,24,12,'A place at the table','What might have been on a table here? Museum Wales holds a fragment of unglazed medieval pottery from Ogmore Castle, weighing just over 47 grams. We can put it at the castle, but we cannot place it in this particular room.',{
+  evidence:'The angle and covering of the roof are interpretive. The potsherd gives us neither the menu nor a date for a meal.',
+  source:'https://museum.wales/collections/online/object/b225df7e-370f-3868-b0e1-de4af98dd2a4/Medieval-pottery-vessel/',label:'Museum Wales · 34.745/24'
+ }]],
  cellar:[[15,9,12,'Timber above stone','The vaulted cellar is real. Try hiding the timber upper floor in Advanced settings to see what the masonry alone tells us.']],
  south:[[14,-9,11,'Three rooms?','We show three rooms. Look for the smaller room at the north-east end. The position of the western partition is less certain.']],
  defences:[[16,-13,13.5,'The curtain','The change of direction follows the earlier earth bank. Below the wall, the quarried ditch could admit river water.']],
  turret:[[-13,6,18,'The stair','The projecting turret enclosed a stair. It also provided a place for a latrine over the ditch.']],
- stones:[[-43,19,4.7,'The crossing','Look along the line of stones. They trace a way across the river today, though their positions in 1280 are uncertain.']]
+ stones:[[-39.5,19,4.7,'The crossing','The line of stones survived the decline of the castle. So did a surprising part of castle life. People were still coming to the courthouse in the outer yard in 1803, long after the great hall fell into ruin.',{
+  evidence:'The castle was abandoned between the 1530s and 1631. The court continued to operate for at least another 170 years.',
+  source:'https://coflein.gov.uk/en/sites/93019',label:'Royal Commission · Ogmore Castle'
+ }]]
 }
 
 export function annotations(open){

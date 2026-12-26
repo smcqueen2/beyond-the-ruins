@@ -2,6 +2,8 @@ import {comparePixels,checkKeepReplay} from './compare-pixels.mjs'
 import {launch} from './browser.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
+import {opening as ruins,stops,paragraphs as script} from '../src/stories.js'
+import {chapters} from '../src/reading.js'
 import {pathToFileURL} from 'node:url'
 
 await fs.mkdir('work',{recursive:true})
@@ -34,6 +36,38 @@ await launch(async({page:p,get})=>{
   'Ward walker','Basket delivery','Shepherd and flock','Gate watchman',
   'Gatehouse lookout','Wall archer','South wall bowman','Curtain watch','At pasture','Sword practice','Shield practice','Follow the exchange','Sword lesson up close','Through the helm'])
  await shot('tour')
+ // Read silently at phone size. The entire chapter must be present before
+ // opening a dialog, enabling narration or triggering any travel.
+ await p.setViewportSize({width:390,height:844})
+ for(const [i,stop] of [ruins,...stops].entries()){
+  assert.equal(await $('body').getAttribute('data-stop'),stop.key)
+  assert.deepEqual(await $('#chapter p').allTextContents(),chapters[stop.key].text)
+  assert.equal(await $('#book').getAttribute('href'),'Guide.html#'+stop.key)
+  assert.equal(await $('#chapter').evaluate(el=>el.scrollTop),0)
+  assert.equal(await $('#narration').evaluate(el=>el.currentSrc),'')
+  assert.ok(await $('#chapter').evaluate(el=>el.clientHeight>=90&&parseFloat(getComputedStyle(el).fontSize)>=16))
+  if(i===0){
+   const height=(await $('#chapter').boundingBox()).height
+   await click('expand')
+   assert.ok((await $('#chapter').boundingBox()).height>height*2)
+   await shot('read-expanded')
+  }else if(i===1){
+   assert.equal(await $('#expand').getAttribute('aria-expanded'),'true')
+   await click('expand')
+  }
+  await p.waitForTimeout(230)
+  await shot('read-'+stop.key)
+  await $('#chapter').evaluate(el=>{el.scrollTop=el.scrollHeight})
+  assert.ok(await $('#book').evaluate(a=>{
+   const r=a.getBoundingClientRect()
+   return document.elementFromPoint(r.left+5,r.top+r.height/2)===a
+  }))
+  await click('later')
+ }
+ await click('readNext')
+ await p.setViewportSize({width:1600,height:900})
+ await opening()
+ console.log('Silent mobile reading, expansion, reset and all nine chapters passed')
  await key('ArrowRight')
  await current(0)
  assert.equal(await $('#year').textContent(),'c. 1280')
@@ -51,6 +85,7 @@ await launch(async({page:p,get})=>{
  await current(0)
  // Exercise the real speech sequence without relying on an installed voice.
  await p.evaluate(()=>{
+  HTMLMediaElement.prototype.play=()=>Promise.reject(new Error('Simulated recording failure'))
   window.spoken=[]
   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
    speak(line){spoken.push(line.text);line.onend()},
@@ -63,14 +98,18 @@ await launch(async({page:p,get})=>{
   await click('read')
   assert.equal(await $('#heading').innerText(),title)
   const paragraphs=await $('#story p').allTextContents()
-  assert.equal(paragraphs[0],await $('#intro').textContent())
+  assert.deepEqual(paragraphs,script(stops[i]))
   assert.ok(paragraphs.length>=2)
   const citations=await $('#story a').evaluateAll(links=>links.map(link=>link.href))
   assert.ok(citations.length>0&&citations.every(url=>url.startsWith('https://')))
   await click('readListen')
-  assert.equal(await $('#listen').getAttribute('aria-pressed'),'true')
-  assert.equal(await p.evaluate(()=>spoken.splice(0).join(' ')),title+'. '+paragraphs.join(' '))
+  assert.equal(await $('#listen').innerText(),'Replay')
+  assert.equal(await p.evaluate(()=>spoken.splice(0).join(' ')),paragraphs.join(' '))
   await click('readListen')
+  assert.equal(await p.evaluate(()=>spoken.splice(0).join(' ')),paragraphs.join(' '))
+  await click('close')
+  await click('muteGuide')
+  await click('read')
   assert.equal(await $('#listen').getAttribute('aria-pressed'),'false')
   assert.ok((await $('#evidence').innerText()).length>55)
   const source=await $('#source').getAttribute('href')
@@ -162,7 +201,9 @@ await launch(async({page:p,get})=>{
  await p.waitForSelector('body[data-era="building"]',{state:'attached'})
  await p.waitForSelector('body[data-era="castle"]',{state:'attached'})
  await current(0)
- await click('later');await current(1)
+ await click('later')
+ await $('#passage').waitFor({state:'visible'})
+ await click('skipWalk');await current(1)
  assert.ok(p.url().endsWith('#tour-ward'))
  report.animatedEntrance=true
  console.log('Catalogue entrance and classic viewpoints passed')

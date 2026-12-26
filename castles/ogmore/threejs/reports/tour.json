@@ -1,20 +1,20 @@
 {
   "stops": [
     {
-      "title": "Welcome to Ogmore",
-      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793"
+      "title": "The drawbridge",
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en"
     },
     {
       "title": "Inside the ward",
-      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793"
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793&lang=en"
     },
     {
       "title": "The great hall",
-      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793"
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en"
     },
     {
       "title": "Above the cellar",
-      "source": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en"
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793&lang=en"
     },
     {
       "title": "The south range",
@@ -26,7 +26,7 @@
     },
     {
       "title": "The stair turret",
-      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793"
+      "source": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793&lang=en"
     },
     {
       "title": "The stepping stones",

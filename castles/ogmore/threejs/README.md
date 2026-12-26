@@ -1,22 +1,46 @@
 # Ogmore Castle in its prime | Guided tour and free flight
 
-[Start at the main gate](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance) · [Earlier comparison studies](Review.html)
+[Read the illustrated guide](Guide.html) · [Start the 3D walk](Ogmore.html) · [Fly from the bridge](Ogmore.html?fly=1#entrance) · [Earlier comparison studies](Review.html)
 
 [Review the Ogmore realism study](review/realism/README.md) with 15 matched views, references and test results. [See the detailed household offline](Ogmore.html?residents=full#watchman).
 
-The guided tour opens on the present-day ruins, facing the gate. Choose **Step beyond the ruins** to watch the clock wind back to around 1280 as the castle takes shape. The eight numbered stops lead from the bridge to the Ewenny crossing. Use **Next stop** and the back arrow, or the left and right keys. **All stops** opens a numbered list and, on larger screens, a clickable site plan. The eight stops contain about 1,050 spoken words, roughly eight minutes at a relaxed pace. Choose **Listen** in the scene or in **More history**. Move on at your own pace. Narration stays on between stops until you mute it, enter free flight or finish the tour. Voice availability and offline support depend on the browser.
+[Why this route and these stories?](Audio-guide.md) · [Jump to the reconstructed gate](Ogmore.html#tour-entrance) · [Look across the Ewenny](Ogmore.html#tour-stones)
 
-**More history** includes the full transcript with linked historical sources, followed by separate notes on the evidence. The text works offline in a rebuilt viewer. Following the references needs a connection. Select a + marker for a detail, then **Finish tour** at the river for further reading and replay.
+Start with **The way across**, a seven-minute illustrated walk through the present-day ruins and eight reconstructed stops. Read it on a phone without JavaScript, WebGL or audio. Choose **All stops** to find a particular chapter. Each illustration links to the same view in the 3D tour.
 
-Use the back arrow at the first numbered stop or choose **Ogmore Castle today** in **All stops** to replay the introduction. [Go straight to the reconstructed gate](Ogmore.html#tour-entrance). **High tide** raises the river over the moat and shows the approach from above. The tide, residents, animals and broken wall profiles are illustrative. Pause motion to stop the household, wind and current. With reduced motion, the bridge, tide and restoration switch instantly.
+In 3D, scroll the story at each stop or choose **Expand** for larger type. **Step beyond the ruins** takes the castle back to around 1280. **Next stop** and the back arrow start the walk. The guide waits for you to finish reading.
 
-Switch to **Free flight** at any point. **Resume tour** returns you to the camera for the stop you left. Selecting **Guided tour** while already on the tour resets that camera. The address changes with the stop, so you can bookmark a favourite.
+- **During a walk**, the camera follows a fixed path. Choose **1×**, **2×** or **4×** with the buttons or number keys. **Skip walk**, Escape or either arrow key takes you straight to the destination. Speed affects travel alone. On reduced motion the walk, restoration, bridge and tide switch instantly.
+- **Sources** opens the evidence, references and exact audio transcript. Select a + for more detail. Try removing the timber rooms above the cellar or the disputed south range with the comparison controls.
+- **Listen** starts optional narration. You can pause, resume, replay, seek or turn it off. To move on automatically, enable **Walk on after each recording** in Settings. Allow about nine minutes for the recordings or twelve minutes including the walks at normal speed.
+- **All stops** jumps directly to a chapter or the introduction. The site plan is available on larger screens. Use **Finish tour** for further reading or a replay. **Free flight** is available between walks. **Resume tour** restores the stop and **Guided tour** resets the camera. The address identifies the last stop reached.
+- **High tide** gives a separate view of the moat from the entrance and curtain wall. Departures restore low water. The bridge is lowered before a crossing. Pausing scene motion stops the household, wind and current independently of the guide.
+
+The standalone file includes the new synthetic narration and riverside ambience made with Sound. On the website, the player loads individual tracks on demand. A device voice can read the script if a track is unavailable. Following external references needs a connection. The weather, household, damaged walls and reconstructed camera paths are illustrative.
 
 Historical notes draw on [Cadw’s scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en), its [architectural listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793) and [visitor guide](https://cadw.gov.wales/visit/places-to-visit/ogmore-castle). The [castle plan](https://www.peoplescollection.wales/items/575065) helps identify the south range. The tour describes the date of that building and the timber rooms over the cellar as open questions.
 
 The [1974 guide](https://www.peoplescollection.wales/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page=2) traces the owners and suggests a possible upper hall. [Museum Wales](https://museum.wales/collections/online/object/4b776955-da00-35ad-a04c-9173c47a54e1/ECM-Ogmore-slab-cross-shaft/) identifies the inscribed cross found in the later kiln. [Heneb](https://heneb.org.uk/hcla/merthyr-mawr-kenfig-and-margam-burrows/ogmore/) describes the village, [Coflein](https://coflein.gov.uk/en/sites/93019) records the courthouse’s continued use, and [Cadw’s separate crossing record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2875&lang=en) explains the siting of the stones.
 
-To edit a stop in [tour.js](src/tour.js), keep the opening line short enough for the scene. Each row in `story` is a paragraph. Mix plain strings with `cite('linked words', url)` to keep the transcript and narration in sync. After [rebuilding the viewer](../../../README.md#publishing-the-site), run `node tools/tour-test.mjs` and `node tools/visitor-test.mjs` in this directory with Edge installed.
+### Editing the guide
+
+The [written chapters](src/reading.js) supply the full 3D reading pane and the illustrated guide. The [spoken version](src/stories.js) supplies the chapter titles, audio transcript, evidence and citations. Check both versions when changing historical claims. Keep the short opening question or observation close to the feature a visitor can see.
+
+Run `node tools/build-guide.mjs` to refresh the reading page alone. Keep `Guide.html` beside its `guide/` folder for offline reading. The stills are taken from the actual tour cameras. Regenerate them with `node tools/guide-stills.mjs` after rebuilding the 3D scene if the views change. Review each caption and image description afterwards.
+
+For a single file to copy to a phone, run `node tools/build-guide.mjs --portable`. This creates `Ogmore-reading-guide.html` with all nine pictures embedded. The external references still need an internet connection. Links to the separate 3D viewer and catalogue are omitted.
+
+### Recording a personal narration
+
+1. Open the [recording script](Voice-script.md). It lists the introduction and each stop in order, with the matching filename. If you change the spoken wording in `src/stories.js`, refresh it with `node tools/recording-script.mjs`.
+2. Keep the original takes. Export each finished chapter as an MP3 under its listed name in `audio/`. You can replace one chapter at a time. Run `node build.mjs` to include it in the tour and check it with **Listen**. The player uses the new track’s duration automatically. It ignores the placeholder’s paragraph times and synthetic voice label.
+3. For optional paragraph highlighting, note each paragraph’s end in seconds from the start of that file. In `audio/timing.json` replace the entry for this chapter with an object containing `sha256` (the MP3’s file hash) and `ends` (the increasing list of times). On Windows, get the hash with `Get-FileHash audio/ruins.mp3 -Algorithm SHA256` for the introduction. Rebuild and listen through the joins.
+
+### Checks
+
+Run `node tools/build-guide.mjs --check`, `node tools/recording-script.mjs --check` and `node tools/reading-test.mjs`. The browser test checks the guide with scripting switched off, the links from the castle page, and the illustrated stops on small and large screens. Pass the portable HTML filename to the reading test to check that copy too. After `node ../../../scripts/stage-viewers.mjs`, run `node tools/touch-reading-test.mjs` to follow a chapter into 3D and scroll both reading sizes using emulated touch input.
+
+After [rebuilding](../../../README.md#publishing-the-site), run `node tools/walk-path-test.mjs` for clearance. With Edge installed, run `node tools/walk-tour-test.mjs`, `node tools/listening-test.mjs`, `node tools/tour-test.mjs` and `node tools/visitor-test.mjs`. These cover the fixed path, timing, recording and fallback controls, mobile layouts, restoration, navigation and return from flight.
 
 ## Lodging entrance
 

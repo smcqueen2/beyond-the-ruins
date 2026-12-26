@@ -4,6 +4,8 @@ import {clusterFacing} from './facing.js'
 import * as lodging from './lodging.js'
 import {drawbridge} from './drawbridge.js'
 import {createTour} from './tour.js'
+import {passages} from './passage.js'
+import {walkStop} from './walk.js'
 import {dressYard} from './yard.js'
 import {footbridge} from './footbridge.js'
 import {restoration} from './restoration.js'
@@ -308,9 +310,19 @@ async function start(){
   dirty=false
  }
  const request=()=>{if(!dirty){dirty=true;requestAnimationFrame(t=>{if(dirty)draw(t)})}}
+ // Centre the stop in the space above the reading pane on phones. Ease
+ // back to a full-height view as the guide sets off on foot.
+ function frameTour(width,height,weight=1){
+  if(width<=780&&height>510&&tour.active&&!document.body.classList.contains('flying')){
+   const extra=.38*weight*(1-T.MathUtils.smoothstep(width/height,.55,1.15))
+   const shift=.13*weight*(1+extra)
+   camera.setViewOffset(width,height,-width*extra/2,height*(shift-extra/2),width*(1+extra),height*(1+extra))
+  }else if(camera.view?.enabled)camera.clearViewOffset()
+  else camera.updateProjectionMatrix()
+ }
  function resize(moving=false){
   if(session?.active)return
-  movingView=moving===true
+  movingView=moving===true||walk.active
   const native=document.querySelector('#native').checked
   // A turn, drag or wheel gesture never renegotiates an animated canvas.
   // A paused still and an exported PNG retain their original limits.
@@ -326,13 +338,13 @@ async function start(){
   if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
   if(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio))renderer.setSize(width,height,false)
   camera.aspect=width/height
-  const lens=tour.framing?.fov??views[current][3]
+  const lens=walkLens??views[current][3]
   // In landscape the tour switch can cover a hood or helmet, and the
   // lower navigation can obscure a planted foot on the same frame.
   const single=['bowman','archer','watchman','walker','carrier'].includes(featured)
   const margin=single?.13*(1-T.MathUtils.smoothstep(height,320,480))*T.MathUtils.smoothstep(camera.aspect,1,1.4):0
   camera.fov=Math.min(86,lens*Math.max(1+margin,Math.pow(1.46/camera.aspect,.62)))
-  camera.updateProjectionMatrix();request()
+  frameTour(width,height);request()
  }
  // The bridge moves on demand, independently of wind and water playback.
  // Rebuild the cached architecture and sun shadows only as the angle changes.
@@ -368,8 +380,32 @@ async function start(){
   control.target.copy(V(0,-3,8))
   control.update();resize()
  })
- const tour=createTour(select,era)
- const leaveFlight=flight({mode:flying=>{if(flying){portrait=false;tracking=null;setSpeed(1);era.reset()}tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>!!session?.active||$('#explore').open})
+ const range=$('#range'),compare=$('#compare'),timber=$('[data-part=lodging]')
+ let walkLens
+ const walk=passages({height,
+  begin(bridge){
+   clearTimeout(settling)
+   control.enabled=false
+   resetTide()
+   if(bridge&&(raised||bridgeFrame))setBridge(false,false)
+   live.invalidate()
+   resize(true)
+  },
+  frame({eye,aim,fov},secondsFromStop){
+   camera.position.copy(V(...eye))
+   control.target.copy(V(...aim))
+   walkLens=fov
+   camera.fov=Math.min(86,fov*Math.max(1,Math.pow(1.46/camera.aspect,.62)))
+   frameTour(innerWidth,innerHeight,1-T.MathUtils.smoothstep(secondsFromStop,0,1.6))
+   request()
+  },
+  end(){control.enabled=true}
+ })
+ const tour=createTour(select,era,walk)
+ // Show the appropriate feature markers again after closing the reading pane,
+ // even when the camera is stationary and scene motion has been turned off.
+ new ResizeObserver(request).observe($('.narrative'))
+ const leaveFlight=flight({mode:flying=>{if(flying){portrait=false;tracking=null;setSpeed(1);era.reset()}tour.mode(flying)},resume:tour.resume,camera,control,canvas:renderer.domElement,height,resize:travel=>{if(!travel||!movingView)resize(travel)},request,busy:()=>walk.active||!!session?.active||$('#explore').open})
  $('#native').onchange=$('#auto').onchange=()=>{live.invalidate();resize()}
  document.querySelectorAll('.tools select').forEach(el=>el.addEventListener('change',()=>el.blur()))
  $('#studio').addEventListener('click',()=>{era.reset();resetTide();if(bridgeFrame)setBridge(raised,false);leaveFlight();$('#layers').open=false})
@@ -387,14 +423,17 @@ async function start(){
   portrait=!!featured&&featured!=='shepherd'&&featured!=='flock'
   const [title,p,t]=views[current]
   tracking=featured==='helm'||featured==='exchange'?featured:featured==='walker'?walkerPath:ramparts.find(route=>route.bow&&route.id===views[current][4])
-  camera.position.copy(V(...p));control.target.copy(V(...t))
-  control.target.y+=tour.framing?.aim??0
+  const mark=walkStop(tour.framing?.key,height,innerWidth/innerHeight)
+  if(mark)resetTide()
+  walkLens=mark?.fov
+  camera.position.copy(V(...(mark?.eye??p)));control.target.copy(V(...(mark?.aim??t)))
   control.update();resize()
   $('#name').textContent=title
   $('#count').textContent=String(current+1).padStart(2,'0')+' / '+views.length
   $('#viewpoint').value=current
   document.body.dataset.view=current
   $('#sideBridge').hidden=current!==bridgeView
+  comparison()
  }
  const viewpoint=$('#viewpoint')
  for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Household',firstResident,views.length],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
@@ -426,6 +465,7 @@ async function start(){
  $('#reveal').onclick=$('#hide').onclick=()=>document.body.classList.toggle('clean')
  window.addEventListener('keydown',e=>{
   if($('#explore').open||e.defaultPrevented)return
+  if(walk.active){walk.key(e);return}
   if(session?.active){
    if(e.key==='Escape')$('#back').click()
    return
@@ -507,9 +547,21 @@ async function start(){
  }
  $('#clay').onchange=e=>clay(e.target.checked)
  $('#back').addEventListener('click',()=>{if($('#clay').checked)clay(false)})
- const range=$('#range'),menu=$('#layers'),hint=$('#layerHint'),initialHint=hint.textContent
+ const menu=$('#layers'),hint=$('#layerHint'),initialHint=hint.textContent
  const items=[...menu.querySelectorAll('[data-part]')]
+ function comparison(){
+  const stop=document.body.dataset.stop
+  compare.hidden=stop!=='cellar'&&stop!=='south'
+  compare.textContent=stop==='cellar'?(timber.checked?'Hide timber':'Show timber'):
+   range.value==='none'?'Rebuild rooms':'Remove rooms'
+ }
+ compare.onclick=()=>{
+  if(document.body.dataset.stop==='cellar')timber.checked=!timber.checked
+  else range.value=range.value==='none'?'built':'none'
+  updateLayers()
+ }
  const updateLayers=()=>{
+  comparison()
   const inRuins=document.body.dataset.era!=='castle'
   era.reset()
   if(!session.active)resize()
@@ -529,7 +581,7 @@ async function start(){
   if(variant){probe.checked=false;position.hidden=true;moveProbe(null)}
   refresh()
  }
- menu.onchange=e=>{if(!e.target.matches('#viewpoint,.gi'))updateLayers()}
+ menu.onchange=e=>{if(!e.target.matches('#viewpoint,.gi,#continuous'))updateLayers()}
  $('#save').addEventListener('click',()=>{menu.open=false})
  const state=new URLSearchParams(location.search).get('range')
  if(['open','base','none'].includes(state)){range.value=state;updateLayers()}
@@ -554,4 +606,8 @@ async function start(){
  performance.mark('ogmore-ready')
  document.body.dataset.ready='yes';$('#loading').remove()
 }
-start().catch(e=>{console.error(e);$('#loading').innerHTML='Could not load the scene. Check WebGL 2 support. <a class="home" href="../../../index.html#explore">← All ruins</a>'})
+start().catch(e=>{
+ console.error(e)
+ const panel=$('#loading')
+ panel.replaceChildren('Could not load the 3D scene. Check WebGL 2 support.',panel.querySelector('.plainGuide'),panel.querySelector('.home'))
+})

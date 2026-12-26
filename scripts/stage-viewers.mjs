@@ -1,7 +1,7 @@
 // Publish a small HTML document at each existing viewer URL. Extract only
 // the prepared offline bundles. Build Ogmore before staging changes to its source.
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
@@ -40,6 +40,13 @@ for(const name of ['Ogmore','Coity','Newcastle']){
     await writeFile(join(out,'WATCHMAN-LICENSE.txt'),await readFile(notice))
   }
   if(name==='Ogmore'){
+    // The illustrated tour can be read independently of the viewer and audio.
+    const book=await readFile(join(root,dir,'Guide.html'),'utf8')
+    await writeFile(join(out,'Guide.html'),book)
+    await mkdir(join(out,'guide'),{recursive:true})
+    for(const [,image] of book.matchAll(/src="(guide\/[a-z]+\.webp)"/g)){
+      await copyFile(join(root,dir,image),join(out,image))
+    }
     const prefix='window.GATE_LIGHT=', separator=';const ASSETS='
     const split=bundle.indexOf(separator),body=bundle.indexOf(';\n',split)
     assert.ok(bundle.startsWith(prefix)&&split>0&&body>split,'Unexpected Ogmore asset layout')
@@ -64,6 +71,15 @@ for(const name of ['Ogmore','Coity','Newcastle']){
     assert.deepEqual(Object.keys(models).sort(),['carrier','shepherd','walker','watchman'])
     await stageResidents(models)
     bundle=prefix+JSON.stringify(bake)+separator+JSON.stringify(assets)+';\nwindow.RESIDENTS='+JSON.stringify(models)+';'+code.slice(manifest[0].length)
+    const guide=/window\.GUIDE_RECORDINGS=(\{[^\n]+\});/.exec(bundle)
+    if(guide){
+      const tracks=JSON.parse(guide[1])
+      for(const [id,track] of Object.entries(tracks)){
+        assert.ok(track.url.startsWith('data:audio/mpeg;base64,'))
+        track.url=await save('guide-'+id,'mp3',Buffer.from(track.url.split(',')[1],'base64'))
+      }
+      bundle=bundle.replace(guide[0],'window.GUIDE_RECORDINGS='+JSON.stringify(tracks)+';')
+    }
   }else{
     // Preserve existing offline releases without a household, and only
     // extract the actors actually selected for this castle.
@@ -80,7 +96,7 @@ for(const name of ['Ogmore','Coity','Newcastle']){
   const loader=`<script defer src="${src}" onerror="document.addEventListener('DOMContentLoaded', () => {
     const message = document.getElementById('${status}')
     const home = document.querySelector('#loading .home')
-    if (home) message.parentElement.replaceChildren(message, home)
+    if (home) message.parentElement.replaceChildren(message, home, ...document.querySelectorAll('#loading .plainGuide'))
     const retry = document.createElement('button')
     retry.type = 'button'
     retry.textContent = 'Retry'

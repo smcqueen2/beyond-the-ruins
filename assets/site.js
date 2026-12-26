@@ -317,6 +317,13 @@ function showDetail(detail) {
     viewer.querySelector(".viewer-label").textContent = ruin.viewerAction || stages[ruin.status].action;
     viewer.hidden = false;
     indicateDeparture(viewer);
+    if (id === "ogmore") {
+      const guide = document.createElement("a");
+      guide.href = new URL("Guide.html", viewer.href);
+      guide.className = "button";
+      guide.textContent = "Read the illustrated guide";
+      viewer.before(guide);
+    }
   }
   if (ruin.preview) {
     const preview = document.querySelector("#ruin-preview");
