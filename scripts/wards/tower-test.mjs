@@ -21,6 +21,7 @@ for(const {id,preview} of ruins){
       const j=(i+1)%p.length,a=p[i],b=p[j],l=Math.hypot(a[0]-b[0],a[1]-b[1])
       assert.ok(l>.01,id+' '+kind+' has a degenerate facet')
       const lights=lightsFor(i,l,w,top,levels)
+      if(site.arrowTowers)for(const t of lights)Object.assign(t,{home:false,r:Math.min(.08,t.r),h:.95})
       const triangles=[]
       towerFace(a,b,inset[i],inset[j],Math.min(z+1.32,top-.33),top-.31,lights,points=>{
         const [A,B,C,D]=points.map(q=>new V(...q))

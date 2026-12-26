@@ -320,6 +320,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 }
 
 .ruin-card {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -331,6 +332,12 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   text-decoration: none;
 }
 
+.castle-history { color: inherit; text-decoration: none; }
+.castle-history::after { content: ""; position: absolute; inset: 0; }
+.castle-history:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -4px; border-radius: var(--radius); }
+.tour-link { position: relative; z-index: 1; align-self: flex-start; min-height: 42px; padding-inline: 0.9rem; border-radius: 30px; border: 1px solid currentColor; text-decoration: none; }
+.tour-link::before { content: ""; border: 5px solid transparent; border-right: 0; border-left: 8px solid currentColor; }
+.tour-link:hover, .tour-link:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .ruin-card:hover { border-color: var(--focus); background: var(--surface-hover); }
 
 .ruin-media {

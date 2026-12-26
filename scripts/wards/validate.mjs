@@ -35,9 +35,11 @@ export function validate(id,site){
   for(const [key,title,eye,look,note] of site.views){
     check(/^[a-z0-9-]+$/.test(key)&&!hashes.has(key)&&title&&note,key)
     hashes.add(key)
+    if(site.history)check(typeof site.history[key]==='string'&&site.history[key].trim().split(/\s+/).length>=42,key+' history')
     numbers(eye,3,key)
     numbers(look,3,key)
     check(eye.some((x,i)=>x!==look[i]),key+' camera')
   }
+  if(site.history)check(Object.keys(site.history).length===hashes.size,'orphan history')
   check(hashes.size>=6,'views')
 }

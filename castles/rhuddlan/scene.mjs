@@ -2,7 +2,7 @@
 const walls = [], solids = [], ditches = [];
 const towers = [
   ['round',0,31.5,11,11,16.4], ['round',2.7,-34,11,11,16.4],
-  ['square',-56,-68,7.5,7.5,15.2,6,-5.6],
+  ['square',-56,-68,7.5,7.5,15.6,6,-5.6],
   ['square',-63.6,7,5.5,5.5,10.5,6,-5.6],
 ];
 for (const [x,y] of [[-28,1.7],[28,-.6]]) {
@@ -54,8 +54,38 @@ function descent(a,b,n) {
 }
 descent([-7,-58],[-45.9,-66],7);
 descent([-54,16],[-63.6,7],5);
-run([[-51,-67.1],[-56,-68],[-61.4,-14.4]],6.8,1.65,-5.6);
-run([[-62,-9.5],[-63.6,7]],6.8,1.65,-5.6);
+run([[-51,-67.1],[-56,-68]],6.8,1.65,-5.6);
+// Cadw identifies a row of arrowloops in the river wall. Build the reveals
+// from the two faces separately so there is a clear sightline to the water.
+function riverWall(a,b,count) {
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const band=(u,v,...args)=>strip(a,b,u/length,v/length,...args);
+  const point=(s,d)=>[a[0]+((b[0]-a[0])*s+(b[1]-a[1])*d)/length,
+    a[1]+((b[1]-a[1])*s-(b[0]-a[0])*d)/length];
+  band(0,length,-.825,.825,-12,-3.95);
+  band(0,length,-.825,.825,-2.63,1.2);
+  band(0,length,-.84,1,-5.65,-4.95,'rock');
+  band(0,length,-.85,.96,.87,1.05,'rock');
+  const pitch=length/count;
+  for(let i=0;i<count;i++) {
+    const mid=(i+.5)*pitch;
+    for(const side of [-1,1]) {
+      const p=(x,d)=>point(mid+x*side,d);
+      solids.push([[p(.1,.825),p(.1,.58),p(.74,-.825),
+        p(pitch/2,-.825),p(pitch/2,.825)],-3.95,-2.63]);
+      band(mid+side*.1,mid+side*.29,.82,.902,-3.95,-2.63,'rock');
+    }
+    for(const z of [-4.11,-2.63]) band(mid-.39,mid+.39,.82,.96,z,z+.16,'rock');
+  }
+  band(0,length,.27,.825,1.2,1.86);
+  const step=length/Math.round(length/2);
+  for(let i=step/2;i<length;i+=step){
+    band(i-.53,i+.53,.27,.825,1.86,2.74);
+    band(i-.59,i+.59,.22,.88,2.74,2.89,'rock');
+  }
+}
+riverWall([-61.4,-14.4],[-56.36,-64.5],11);
+riverWall([-63.33,4.4],[-62,-9.5],3);
 
 // Revetment along the outer lip. The last, deeper cut admits the Clwyd.
 const lip=[[-64,15],[-56.6,30],[-15.6,61],[20,58],[59.4,15.6],[63,-15],
@@ -85,6 +115,21 @@ for (const x of [-50.6,-48.3,-46.1]) {
   strip([x,y],[x,y+.32],0,1,-.16,.16,-10,-5.35,'wood');
 }
 strip([17,-53.5],[23,-59.5],0,1,-2.45,2.45,-8,-.04);
+// Illustrative winding drum, crank and stave bucket at the court well.
+const theta=42*Math.PI/180;
+const well=(x,y)=>[1.6+x*Math.cos(theta)-y*Math.sin(theta),
+  -6.9+x*Math.sin(theta)+y*Math.cos(theta)];
+const timber=(u,v,d,z,top)=>strip(well(u,0),well(v,0),0,1,-d,d,z,top,'wood');
+timber(-.46,.46,.144,1.825,2.095);
+for(const s of [-1,1]) timber(.41*s,.46*s,.182,1.78,2.14);
+timber(-1.3,-1.2,.054,1.56,2.01);
+timber(-1.59,-1.23,.055,1.51,1.61);
+for(let i=0;i<14;i++){
+  const pt=k=>well(.206*Math.cos(k*Math.PI/7),.206*Math.sin(k*Math.PI/7));
+  strip(pt(i),pt(i+1),0,.98,-.021,.02,.88,1.28,'wood');
+  for(const z of [.95,1.19]) strip(pt(i),pt(i+1),0,1,-.015,.038,z,z+.042,'rock');
+}
+timber(-.21,.21,.023,1.27,1.31);
 export default {
   period:'Around 1290', stone:'#e4dbd2', terrain:'valley', radius:[81,93],
   water:[-69,0,-84,-6.35,39],
@@ -117,6 +162,18 @@ export default {
     ['barrels',-51,-62,6,-5.6],['boat',-49,-73.6,12,-6.35],
     ['boat',-74,-9,96,-6.35],['flag',-28,8.65,20,16.4],
   ],
+  history:{
+    clwyd:'Imagine arriving here from the Irish Sea with a heavy cargo. Several miles inland, the boat can draw right alongside the defences. That journey took an extraordinary amount of work to make possible. Edward conscripted hundreds of labourers to deepen and divert the winding river during his campaigns against the Welsh. The straight reach below us suggests what they achieved. The exact line of the medieval bank is harder to recover.',
+    town:'Look through the first arch. Even with the way open, you can see very little of the court beyond. The castle and the new borough grew together from 1277, and this was the way in from the streets of the town. Much of the stone facing that held the sides of the ditch in place survives. We have had to imagine how carpenters built the bridge above it.',
+    west:'Stand close to the arch and notice how far the curved walls reach out on either side. Anyone approaching the doors would pass close under the windows and arrow slits of both towers. Above this narrow way there was room for a considerable household. Each tower had four principal rooms. One gatehouse probably housed the castle constable, though we cannot point to his window with any certainty.',
+    east:'The bright opening at the far end frames a second arch across the courtyard. Here in the shadows, the masonry still tells us how guards could close the passage. There are channels for a sliding grille and places where doors fitted. The guardroom on the south side changed later. Early in the fourteenth century, builders broke into its original arrangement of arrow slits to fit a fireplace. Our visit falls before that alteration.',
+    well:'Picture winding up a full bucket from a depth greater than the height of the wall walk. Now think how often someone would have to make that effort just to keep the kitchens supplied. The well lies a little to one side of the route between the gates. Its position and depth are recorded. The handle, drum and bucket show one way the household might have raised water.',
+    ranges:'Look between the two long roofs. The round tower beyond them still stands, while the timber buildings that filled this court have disappeared. We know that the royal household needed separate rooms for the king and queen, as well as kitchens and a chapel. Try imagining the journey from a hot kitchen to a crowded hall. Several arrangements would fit this space, and the doors you see are our suggestion.',
+    crossing:'Follow the causeway across the ditch to the small entrance. A traveller arriving here still had to turn along the outer ward to reach the eastern pair of towers. This route helps date the scene. Anyone visiting just a generation later would have found the gate converted into a turret. The line of the crossing is clearer than the form of the arch or the length of the wooden span.',
+    dock:'Notice how the wall steps down towards the boat. The little gate beside the tower gives an idea of the climb facing anyone unloading supplies. The tower itself had four storeys, and its original doorway was up on the third. Two windows there still preserve unusually fine dressed stone. The name may remember Gillot de Chalons, a mason who worked here. The shape of the landing remains uncertain.',
+    river:'At boat level, look for the narrow cuts in the long wall facing you. From this side each opening offers a very small target. Inside, we have widened each one to give an archer space to aim along the river. The row of arrowloops is recorded, though their spacing here is approximate. Beyond them, the landing by the river gate suggests another way for people to reach the castle from a boat.',
+    plan:'Pick out the four corners of the inner enclosure. Single towers mark north and south. The pairs mark the entrances. Now trace the lower wall around them and see how much space opens up beside the river. Accounts of life in the outer ward include stables, a granary, a forge and even a workshop for the queen’s goldsmith. Their buildings have left so little behind that we cannot confidently assign each trade a particular roof.',
+  },
   views:[
     ['clwyd','Above the Clwyd',[-169,-116,113],[-4,-9,1],
       'Edward I had the Clwyd channelled so that supplies could reach Rhuddlan by boat. Follow the river wall to the square tower at the mouth of the dock.'],
@@ -134,6 +191,8 @@ export default {
       'A second crossing still leads into the outer ward here. Around 1300 the south-eastern entrance became a turret.'],
     ['dock','Gillot’s Tower',[-65,-97,11],[-49,-66,-1.2],
       'Only the short southern end of the moat served as a dock. The square tower guarded the landing. The water level and timber platform are estimates.'],
+    ['river','Below the river wall',[-79,-27,-3.6],[-61,-19,-1.9],
+      'The river wall has its own line of arrowloops. A second waterside entrance gives access to the slope above the Clwyd.'],
     ['plan','The two circuits',[0,-10.1,190],[0,-10,0],
       'North is up. Compare the narrow strips around the landward walls with the much wider slope between the inner castle and the Clwyd.'],
   ],

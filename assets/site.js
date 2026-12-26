@@ -22,6 +22,9 @@ function setUpHeroVideo(video, button) {
 
   const play = () => {
     if (!visible || document.hidden || !wantsPlayback || video.hidden) return;
+    // An observer entry can predate the browser restoring a deep link.
+    const rect = video.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= innerHeight) return;
     if (!video.hasAttribute("src")) {
       const mobile = window.matchMedia("(max-width: 44rem)").matches;
       video.src = mobile ? video.dataset.mobileSrc : video.dataset.src;
@@ -156,6 +159,7 @@ function photoCredit(photo) {
 function showCatalogue(grid) {
   // Keep the editorial order within each group, including when filtering by area.
   const priority = ruin => {
+    if (ruin.id === "ogmore") return -1;
     if (ruin.status === "ready") return 0;
     return ruin.preview ? 1 : 2;
   };
@@ -182,8 +186,8 @@ function showCatalogue(grid) {
 
   const cards = ruins.map(ruin => {
     const card = template.content.firstElementChild.cloneNode(true);
-    card.querySelector(".ruin-card").href = `ruin.html?castle=${encodeURIComponent(ruin.id)}`;
-    card.querySelector("h3").textContent = ruin.name;
+    card.querySelector(".castle-history").href = `ruin.html?castle=${encodeURIComponent(ruin.id)}`;
+    card.querySelector(".castle-history").textContent = ruin.name;
     card.querySelector(".card-action span").textContent = "Discover the castle";
     if (areas.length > 1) {
       const cardArea = card.querySelector(".card-area");
@@ -194,8 +198,14 @@ function showCatalogue(grid) {
     showPhoto(card.querySelector(".ruin-media"), ruin, "lazy");
     const status = card.querySelector(".status");
     if (ruin.status === "ready") {
-      status.textContent = "Guided 3D tour";
-      status.dataset.stage = "ready";
+      const tour = document.createElement("a");
+      tour.className = "status tour-link";
+      tour.textContent = "Guided 3D tour";
+      tour.dataset.stage = "ready";
+      tour.setAttribute("aria-label", "Guided 3D tour of " + ruin.name);
+      tour.href = ruin.destination;
+      status.replaceWith(tour);
+      indicateDeparture(tour);
     } else if (ruin.preview) {
       status.textContent = "3D preview available";
     } else if (ruin.status === "researching") {
@@ -266,7 +276,7 @@ function showConfidence(ruin) {
 // Give the visitor feedback during the gap before the new page can paint.
 // Leave modified clicks, keyboard shortcuts and the browser's Back cache alone.
 function indicateDeparture(link) {
-  const label = link.querySelector("span");
+  const label = link.querySelector("span") || link;
   const original = label.textContent;
   let timer;
   function reset() {
@@ -310,14 +320,16 @@ function showDetail(detail) {
   }
   if (ruin.preview) {
     const preview = document.querySelector("#ruin-preview");
-    const tour = document.createElement("a");
-    const route = { coity: "#tour-fabric", newcastle: "#tour-overview" }[ruin.id] || "?tour=1";
-    tour.href = ruin.preview + route;
-    tour.className = "button";
-    tour.id = "guided-preview";
-    tour.innerHTML = '<span>Take the 3D tour</span> <span aria-hidden="true">→</span>';
-    preview.before(tour);
-    indicateDeparture(tour);
+    if (ruin.status !== "ready") {
+      const tour = document.createElement("a");
+      const route = { coity: "#tour-fabric", newcastle: "#tour-overview" }[ruin.id] || "?tour=1";
+      tour.href = ruin.preview + route;
+      tour.className = "button";
+      tour.id = "guided-preview";
+      tour.innerHTML = '<span>Take the 3D tour</span> <span aria-hidden="true">→</span>';
+      preview.before(tour);
+      indicateDeparture(tour);
+    }
     preview.classList.remove("button");
     preview.querySelector("span").textContent = "Explore freely";
     preview.href = ruin.preview + (ruin.id === "coity" ? "#overview" : "");

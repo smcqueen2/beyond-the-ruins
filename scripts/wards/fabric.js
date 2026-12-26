@@ -113,6 +113,11 @@ export function construct(site){
         g.box(dress,0,.217,top+(up?1.56:.63),l+.049,.596,.147,R(.78,1))
       }
       const next=(i+1)%p.length,lights=lightsFor(i,l,w,top,levels)
+      if(site.arrowTowers)for(const light of lights){
+        light.home=false
+        light.r=Math.min(.08,light.r)
+        light.h=.95
+      }
       towerFace(outline[i],outline[next],inside[i],inside[next],toe,top-.31,
         lights,(points,tone,uv)=>world.face(stone,points,tone,uv))
       for(const {n,z:high,r:half,h:height,home} of lights){

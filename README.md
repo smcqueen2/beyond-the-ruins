@@ -51,7 +51,7 @@ Choose a castle for its modelling brief or follow the study topic to the evidenc
 | [Chepstow Castle](castles/chepstow/README.md) | Around 1300 | [Climbing the ridge from the Wye](castles/chepstow/evidence/README.md) |
 | [Cilgerran Castle](castles/cilgerran/README.md) | Late 13th century | [Two towers with different ways in](castles/cilgerran/evidence/README.md) |
 | [Criccieth Castle](castles/criccieth/README.md) | Around 1275 | [A gatehouse before its upper floors changed](castles/criccieth/evidence/README.md) |
-| [Denbigh Castle](castles/denbigh/README.md) | Around 1315 | [Why does the gate passage turn?](castles/denbigh/evidence/README.md) |
+| [Denbigh Castle](castles/denbigh/README.md) | Around 1363 | [Why does the gate passage turn?](castles/denbigh/evidence/README.md) |
 | [Dinefwr Castle](castles/dinefwr/README.md) | Around 1300 | [Where was the entrance to the keep?](castles/dinefwr/evidence/README.md) |
 | [Dolforwyn Castle](castles/dolforwyn/README.md) | Around 1276 | [Crossing the ditch inside the castle](castles/dolforwyn/evidence/README.md) |
 | [Dolwyddelan Castle](castles/dolwyddelan/README.md) | Around 1290 | [Which parts of the keep belong on the skyline?](castles/dolwyddelan/evidence/README.md) |

@@ -5,6 +5,7 @@ import {readFile,mkdir,writeFile,copyFile,readdir} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
+import {hash,key} from './bake-key.mjs'
 import {offline} from './offline.mjs'
 import {validate} from './validate.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
@@ -53,7 +54,7 @@ await writeFile(join(runtime,script),code)
 for(const file of ['WATCHMAN-LICENSE.txt','assets/credits.json'])await copyFile(join(og,file),join(runtime,file.split('/').pop()))
 const pack=process.argv.find(arg=>arg.startsWith('--offline='))?.slice(10)
 let count=0,packed=0
-for(const {id,name,preview,summary,image,confidence} of ruins){
+for(const {id,name,preview,summary,image,confidence,status,destination} of ruins){
   const file=join(root,'castles',id,'scene.mjs')
   if(!preview?.endsWith('/Explore.html'))continue
   const site=(await import(pathToFileURL(file))).default
@@ -72,7 +73,28 @@ for(const {id,name,preview,summary,image,confidence} of ruins){
     await copyFile(join(og,'THREE-LICENSE.txt'),join(dir,'THREE-LICENSE.txt'))
     await writeFile(join(dir,'Explore.html'),template.replace('ward-runtime/launch.js','ward-runtime/'+script))
   }
-  const record={id,name,summary,image,confidence,grid,landmarks:site.views.length,...site}
+  const bake=join(root,'castles',id,'threejs/bake')
+  const bounce=await readFile(join(bake,'bounce.json'),'utf8').then(JSON.parse).catch(error=>{
+    if(error.code==='ENOENT')return null
+    throw error
+  })
+  if(status==='ready'){
+    assert.ok(bounce&&site.history,id+' needs a site bake and narrated stops')
+    assert.equal(destination,preview+'?tour=1',id+' guided entry')
+  }
+  if(bounce){
+    assert.equal(bounce.id,id)
+    assert.equal(bounce.source,await key(id),id+' requires a new bake')
+    assert.ok(bounce.engine==='Cycles'&&bounce.charts>0&&bounce.receivers>0)
+    for(const name of ['charts.gz','sky.png','sun.png']){
+      const entry=bounce.resources[name],bytes=await readFile(join(bake,name))
+      assert.equal(hash(bytes),entry.sha256,id+' '+name)
+      assert.equal(bytes.length,entry.bytes)
+      entry.url=id+'-'+entry.sha256.slice(0,16)+(name==='charts.gz'?'.uv':'.png')
+      await writeFile(join(runtime,entry.url),bytes)
+    }
+  }
+  const record={bounce,id,name,summary,image,confidence,grid,landmarks:site.views.length,...site}
   await writeFile(join(runtime,id+'.json'),JSON.stringify(record))
   if(pack==='all'||pack===id){
     await offline({root,pages,media,site:record,heights,template,code})

@@ -19,7 +19,11 @@ export async function offline({root,pages,media,site,heights,template,code}){
   }
   const photo=await inline(join(root,site.image.path),'image/webp')
   const terrain='data:application/octet-stream;base64,'+heights.toString('base64')
-  const json=JSON.stringify({site,home,media:resources,notices,photo,terrain}).replaceAll('<','\\u003c')
+  const bounce={}
+  for(const name of Object.keys(site.bounce?.resources||{})){
+    bounce[name]=await inline(join(root,'castles',site.id,'threejs/bake',name),name.endsWith('.png')?'image/png':'application/octet-stream')
+  }
+  const json=JSON.stringify({site,bounce,home,media:resources,notices,photo,terrain}).replaceAll('<','\\u003c')
   const icon=await inline(join(root,'assets/gate.png'),'image/png')
   const source=Buffer.from(code).toString('utf8').replace(/<\/script/gi,'<\\/script')
   const html=template.replace('../../../assets/gate.png',icon)

@@ -1,4 +1,4 @@
-# Denbigh Castle · around 1315
+# Denbigh Castle · around 1363
 
 Denbighshire · **Interactive reconstruction** · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575021) · [All research packs](../../README.md#reconstruction-research-packs)
 
@@ -14,11 +14,11 @@ Cross the timber bridge and pass beneath two portcullises. A third tower, Badnes
 
 ## Reading the reconstruction
 
-Henry de Lacy began the castle in 1282. Work resumed after the rising of 1294. The [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=968&lang=en) suggests that the new defences were complete by 1311. This view around 1315 brings the earlier curved towers and the later polygonal work together. Short lengths of town wall show where the castle joined a much larger enclosure.
+Henry de Lacy began the castle in 1282. Work resumed after the rising of 1294. The [Cadw listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=968&lang=en) suggests that the new defences were complete by 1311. The residential buildings developed further. The [1362–63 account cited by Wilfrid Hemp](https://upload.wikimedia.org/wikipedia/commons/6/60/Y_Cymmrodor_%28IA_ycymmrodor36cymmuoft%29.pdf#page=132) mentions a lock for the Green Chamber door. The scene uses that date to show the rooms alongside the earlier fortifications. Short lengths of town wall show where the castle joined a much larger enclosure.
 
-- **Gatehouse.** The triangular grouping, turn, two outer grilles and chequered frontage follow the listing. Only the Prison Tower retains its upper stage. The model estimates heights, substitutes round arches for the more complex openings and uses stepped courses to suggest the start of the lost vault. The empty niche marks a surviving sculpture whose identity remains uncertain. The lost barbican is omitted.
-- **Household.** The Great Hall sits between the Great Kitchen and White Chamber towers, with the Green Chambers on the angled wall beyond. The kitchen stacks indicate two hearths. The little pitched building south of the court centre marks the pigeon house. Its roof, the chapel, service ranges, upper windows and everyday fittings are illustrative.
-- **Secondary routes.** The western screen shelters the sally port beside the Bishop’s Tower. To the south the two gates communicate by a bent descending way beside the dry ditch. The levels, simplified stair flights, lengths of timber decking and shape of the hill are conjectural.
+- **Gatehouse.** The triangular grouping, turn, two outer grilles and chequered frontage follow the listing. Only the Prison Tower retains its upper stage. The model estimates heights, substitutes round arches for the more complex openings and uses stepped courses to suggest the start of the lost vault. The empty niche marks a surviving sculpture whose identity remains uncertain. Excavations found the base of a barbican. Its upper walls, known from a later survey, are omitted.
+- **Household.** The Great Hall sits between the Great Kitchen and White Chamber towers, with the Green Chambers on the angled wall beyond. The kitchen stacks indicate two hearths. Two porches face the court. The southern one connects to the Green Chambers by a raised gallery. Surviving masonry indicates the connection, while the timber bays and roof are proposals. The small building in the court may have been a pigeon house. The north range, service buildings and everyday fittings are illustrative.
+- **Secondary routes.** The western screen shelters the sally port beside the Bishop’s Tower. To the south the two gates communicate by a bent descending way beside the dry ditch. The lower gate opens west towards the ditch. The steps and horse ramp share one modelled flight. Pits support lifting decks at the town entrance and upper postern. The later extensions at the lower gate are omitted. Levels, deck lengths and hill profile are estimates.
 
 ## Coordinates and scale
 

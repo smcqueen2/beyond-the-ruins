@@ -69,6 +69,36 @@ try{
       }
     }
     const stops=await p.locator('#stops option').evaluateAll(items=>items.map(o=>o.value))
+    if(process.argv.includes('--baked'))assert.equal(await p.getAttribute('body','data-bake'),'cycles',id+' baked')
+    if(process.argv.includes('--pair')){
+      await p.click('#more')
+      assert.ok((await p.locator('#history p').last().textContent()).length>180)
+      await p.locator('#history button').first().click()
+      await p.selectOption('#stops',{index:1})
+      const capture=async (on)=>{
+        await p.evaluate(async flag=>{
+          const box=document.querySelector('#baked')
+          if(box.checked!==flag)box.click()
+          await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true))))
+        },on)
+        return p.screenshot({style:'header,footer,#caption,#points{display:none!important}'})
+      }
+      const off=await capture(false),on=await capture(true)
+      const pixels=await Promise.all([off,on].map(data=>sharp(data).removeAlpha().raw().toBuffer()))
+      let delta=0,changed=0
+      for(let n=0;n<pixels[0].length;n++){
+        const diff=Math.abs(pixels[0][n]-pixels[1][n])
+        delta+=diff
+        if(diff>2)changed++
+      }
+      delta/=pixels[0].length;changed/=pixels[0].length
+      console.log('Difference',id,delta.toFixed(3),changed.toFixed(3))
+      assert.ok(delta>.02&&changed>.001,id+' bake made no visible change')
+      await sharp({create:{width:viewport.width*2,height:viewport.height,channels:3,background:'#000000'}})
+        .composite([{input:off,left:0,top:0},{input:on,left:viewport.width,top:0}]).webp({quality:86})
+        .toFile(join(out,id+'-daylight.webp'))
+      await p.selectOption('#stops',{index:0})
+    }
     if(terrain){
       await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true)))))
       await p.screenshot({path:join(out,id+'-terrain.jpg'),quality:91,type:'jpeg'})

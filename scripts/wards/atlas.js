@@ -59,7 +59,7 @@ export function atlas(site,dialog,go){
     heading.textContent=(i+1)+' · '+title
     heading.onclick=jump
     const desc=document.createElement('p')
-    desc.textContent=note
+    desc.textContent=[note,site.history?.[key]].filter(Boolean).join(' ')
     row.append(heading,desc)
     chapters.append(row)
     if(i===current)heading.setAttribute('aria-current','step')

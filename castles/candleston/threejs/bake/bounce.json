@@ -1,0 +1,99 @@
+{
+  "id": "candleston",
+  "source": "ce6f3f2e4b7a781db9a373d2ab7a1b995a4aef72ae4734f5102cca5825d006e3",
+  "width": 1280,
+  "height": 544,
+  "charts": 1632,
+  "ranges": [
+    [
+      0,
+      8120,
+      10440
+    ],
+    [
+      1,
+      1508,
+      1932
+    ],
+    [
+      2,
+      1916,
+      3024
+    ],
+    [
+      3,
+      7024,
+      10224
+    ],
+    [
+      4,
+      1104,
+      1656
+    ],
+    [
+      5,
+      24,
+      36
+    ],
+    [
+      7,
+      36,
+      48
+    ],
+    [
+      8,
+      24,
+      36
+    ],
+    [
+      12,
+      1344,
+      2016
+    ],
+    [
+      16,
+      384,
+      576
+    ],
+    [
+      17,
+      10752,
+      16128
+    ],
+    [
+      20,
+      2912,
+      3744
+    ]
+  ],
+  "coverage": 0.8932,
+  "ground": {
+    "x": 3.5,
+    "y": 3.5,
+    "width": 272,
+    "bound": 82.4
+  },
+  "vertices": 186469,
+  "faces": 211308,
+  "samples": 8,
+  "blender": "5.3.1",
+  "bounces": 2,
+  "receivers": 197210,
+  "engine": "Cycles",
+  "seconds": 5.87,
+  "resources": {
+    "sky.png": {
+      "sha256": "1592e8ca74af4567f3374d9cb87cb6a5a4a1261120c87b748ae06ccd3973dca8",
+      "bytes": 195784
+    },
+    "sun.png": {
+      "sha256": "42dc4ff3b17a21c9fc6910e70cabbe421a644d1cd6562647ebdec0cb916c5a1c",
+      "bytes": 59261
+    },
+    "charts.gz": {
+      "sha256": "3876219dd0608dd6ea6576714bde56a77d77d91caabab1af17595ab98334851b",
+      "bytes": 16414
+    }
+  },
+  "geometry": "a5f407398805c017a20540e556196f0b30fb146dcbf60b128ddabcf0bea47578"
+}

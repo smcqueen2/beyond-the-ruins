@@ -24,9 +24,19 @@ try{
  await open(base)
  assert.equal(await p.locator('.hero-actions .button').getAttribute('href'),'#explore')
  assert.ok(await p.locator('#explore').isVisible())
- assert.deepEqual(await p.locator('.ruin-card .status').evaluateAll(els=>els.slice(0,3).map(el=>el.textContent)),
-  ['Guided 3D tour','3D preview available','3D preview available'])
- const links=await p.locator('.ruin-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
+ const results=await p.locator('.ruin-card').evaluateAll(cards=>cards.map(card=>{
+   const slug=card.querySelector('.castle-history').getAttribute('href').split('=')[1]
+   const entry=catalogue.ruins.find(item=>item.id===slug)
+   const link=card.querySelector('.tour-link')
+   return [slug,entry.status,entry.destination,link?.textContent,link?.getAttribute('href')]
+ }))
+ for(const [slug,status,url,label,href] of results){
+   if(status==='ready'){
+     assert.equal(label,'Guided 3D tour',slug)
+     assert.equal(url,href,slug)
+   }else assert.ok(!href,slug)
+ }
+ const links=await p.locator('.castle-history').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
  assert.equal(links[0],'ruin.html?castle=ogmore')
  assert.equal(links.length,28)
  assert.equal(new Set(links).size,links.length)
@@ -43,8 +53,9 @@ try{
   if(models.includes(slug)&&slug!=='ogmore'){
    const preview=p.locator('#ruin-preview')
    assert.ok(await preview.isVisible(),slug)
-   assert.ok(await p.locator('#guided-preview').isVisible(),slug)
-   assert.match(await p.locator('#guided-preview').getAttribute('href'),/\?tour=1$|#tour-(fabric|overview)$/)
+   const tour=p.locator(results.find(row=>row[0]===slug)[1]==='ready'?'#ruin-viewer':'#guided-preview')
+   assert.ok(await tour.isVisible(),slug)
+   assert.match(await tour.getAttribute('href'),/\?tour=1$|#tour-(fabric|overview)$/)
    assert.match(await preview.getAttribute('href'),new RegExp('^castles/'+slug+'/threejs/'))
   }
   if(href.endsWith('=ogmore')){

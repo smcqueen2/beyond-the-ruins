@@ -93,6 +93,22 @@ export function guide(site,camera,go,start,stop){
       b.style.transform='translate('+Math.round(x-17)+'px,'+Math.round(y-17)+'px)'
     }
   }
+  function historyPanel(){
+    const [key,title,,,caption]=site.views[$('#stops').selectedIndex]
+    const el=dialog()
+    el.id='history'
+    el.innerHTML='<div><small></small><h2></h2><p></p><p></p><button>Back to the view</button> <button>Evidence and sources</button></div>'
+    el.querySelector('small').textContent=site.name+' · '+site.period
+    el.querySelector('h2').textContent=title
+    const [summary,detail]=el.querySelectorAll('p')
+    summary.textContent=caption
+    detail.textContent=site.history?.[key]||''
+    const [back,evidence]=el.querySelectorAll('button')
+    back.onclick=()=>el.close()
+    evidence.onclick=()=>{el.close();sources()}
+    el.showModal()
+  }
+  $('#more').onclick=historyPanel
   $('#map').onclick=()=>atlas(site,dialog,go)
   $('#compare').onclick=()=>picture(false)
   $('#confidence').onclick=sources

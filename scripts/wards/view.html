@@ -94,6 +94,10 @@ dialog.feature::backdrop{background:#06100ed4}
 @media(max-width:700px),(max-height:500px){#atlas .spread{display:block}#atlas .chart{max-width:420px;margin:auto}#atlas .chapters{max-height:none;overflow:visible}}
 @media(max-width:520px){#map{padding:0;width:38px;flex:none}#map span{display:none}}
 @media(max-width:359px){#map{width:31px}#tour{padding:0 7px}}
+#caption .reading{display:flex;gap:14px;pointer-events:auto;margin-top:10px}
+#caption .reading button{padding:0 13px;min-height:36px;font-size:13px}
+#listen[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+@media(max-height:530px){#caption .reading{display:none}}
 </style>
 <canvas aria-label="Interactive castle reconstruction"></canvas>
 <div id="points" hidden></div>
@@ -108,10 +112,12 @@ dialog.feature::backdrop{background:#06100ed4}
 <button id="raise">Cut down</button>
 <p>This cut shows the proposed buildings at different heights. The surviving masonry may differ.</p>
 <label>Daylight <select id="light" aria-label="Daylight"></select></label>
-<label><input id="voices" type="checkbox">Read captions aloud</label>
+<label><input id="voices" type="checkbox">Listen to the tour</label>
 <label><input id="pins" type="checkbox" checked>Numbered viewpoints</label>
 <label><input id="people" type="checkbox" checked>Household</label>
 <label><input id="notes" type="checkbox" checked>View captions</label>
+<label><input id="baked" type="checkbox" checked>Reflected daylight</label>
+<p id="lighting"></p>
 <label><input id="shade" type="checkbox" checked>Sky shadows</label>
 <label><input id="wash" type="checkbox" checked>Patchy limewash</label>
 <button id="gate">Lower grilles</button> <button id="compare">Show site photo</button>
@@ -124,7 +130,7 @@ dialog.feature::backdrop{background:#06100ed4}
 <a class="evidence">Historical evidence</a> · <a href="../../../assets/ward-runtime/WATCHMAN-LICENSE.txt">Figures</a> · <a href="../../../assets/ward-runtime/credits.json">Materials</a> · <a href="THREE-LICENSE.txt">Three.js</a>
 </div></details>
 </header>
-<section id="caption" aria-live="polite"><small></small><h1></h1><p></p></section>
+<section id="caption" aria-live="polite"><small></small><h1></h1><p></p><div class="reading"><button id="more">More history</button><button id="listen" aria-pressed="false">Listen</button></div></section>
 <footer>
 <button id="map" aria-label="All stops and plan"><svg viewBox="0 0 24 24"><path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>All stops</span></button>
 <button id="tour" aria-pressed="false">Start tour</button>

@@ -6,6 +6,7 @@ import {flight} from '@og/flight.js'
 import {finish} from '@og/finish.js'
 import rig from '@og/rig.json'
 import {guide} from './guide.js'
+import {lighting,bindBounce} from './bounce.js'
 import {lightField} from './daylight.js'
 import {section} from './section.js'
 import {construct} from './fabric.js'
@@ -32,6 +33,7 @@ async function main(){
   const response=archive||await fetch(base+id+'.json')
   if(!archive&&!response.ok)throw Error('Scene unavailable')
   const site=archive?.site||await response.json()
+  const baked=lighting(site,base,archive)
   const heights=site.grid&&fetch(archive?.terrain||base+site.grid.url).then(async r=>{
     if(!r.ok)throw Error('Missing terrain')
     return relief(site.grid,await r.arrayBuffer())
@@ -68,15 +70,21 @@ async function main(){
   sun.shadow.mapSize.setScalar(modest?1536:3072)
   sun.shadow.bias=-.00013;sun.shadow.normalBias=.035
   scene.add(sun,sun.target,light)
-  const sample=await heights
+  const [sample,maps]=await Promise.all([heights,baked])
   const slider=construct(site)
   const build=section(scene,renderer,requestSection,reduced)
   function requestSection(){queueMicrotask(request)}
-  const skyAccess=lightField(scene.children.filter(m=>m.isMesh&&!m.userData.option),modest)
+  const fixed=scene.children.filter(m=>m.isMesh&&!m.userData.option)
+  const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
   const land=landscape(site,modest,sample)
   skyAccess.add(land.land)
+  const cycles=bindBounce(maps,fixed,land.land)
+  document.body.dataset.bake=cycles?'cycles':'fallback'
+  $('#baked').parentElement.hidden=!cycles
+  $('#baked').onchange=request
+  $('#lighting').textContent=cycles?'This castle has its own baked sky and reflected sunlight. Cutting away the walls switches off the bake.':'Using live daylight and estimated sky visibility.'
   const post=renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
   if(post)post.mist.value=0
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
@@ -128,6 +136,7 @@ async function main(){
     if(!paused)time+=dt
     if(open!==desired)open=reduced?desired:open+Math.sign(desired-open)*Math.min(Math.abs(desired-open),dt*.43)
     skyAccess.strength.value=+($('#shade').checked&&build.whole)
+    cycles?.set(build.whole&&$('#baked').checked,+look.value)
     slider(open)
     document.body.dataset.gates=open===1?'open':open===0?'closed':'moving'
     land.tick(time)
@@ -157,11 +166,18 @@ async function main(){
     $('#tour').setAttribute('aria-pressed','false');$('#tour').textContent='Start tour'
     if(window.speechSynthesis)speechSynthesis.cancel()
   }
+  function transcript(){
+    const [key,title,,,note]=views[index]
+    return [title+'.',note,site.history?.[key]].filter(Boolean).join(' ')
+  }
   function narrate(){
+    const active=$('#voices').checked
+    $('#listen').textContent=active?'Mute':'Listen'
+    $('#listen').setAttribute('aria-pressed',String(active))
     if(!window.speechSynthesis)return
     speechSynthesis.cancel()
     if(!$('#voices').checked)return
-    const item=new SpeechSynthesisUtterance(views[index][1]+'. '+views[index][4])
+    const item=new SpeechSynthesisUtterance(transcript())
     item.lang='en-GB';speechSynthesis.speak(item)
   }
   function advance(){
@@ -171,7 +187,7 @@ async function main(){
       if(document.hidden||$('details').open||$('#photo')||window.speechSynthesis?.speaking){advance();return}
       if(index===views.length-1)story.finish()
       else visit(index+1)
-    },Math.max(8400,views[index][4].length*70))
+    },Math.max(8400,(site.history?.[views[index][0]]?transcript().length:views[index][4].length)*66))
   }
   function visit(n,announce=true){
     leave()
@@ -189,6 +205,9 @@ async function main(){
     $('#caption small').textContent=site.name+' · '+site.period
     $('h1').textContent=name
     $('#caption p').textContent=text
+    $('#more').hidden=!site.history?.[key]
+    $('#listen').hidden=!window.speechSynthesis||!site.history?.[key]
+    $('.reading').hidden=!site.history?.[key]
     document.body.dataset.view=key
     if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)
     if(tracks.has(key)||['practice-yard','provisions'].includes(key))build.reset()
@@ -228,6 +247,7 @@ async function main(){
   $('#notes').onchange=e=>$('#caption').hidden=!e.target.checked
   $('#voices').disabled=!window.speechSynthesis
   $('#voices').onchange=narrate
+  $('#listen').onclick=()=>{$('#voices').checked=!$('#voices').checked;narrate()}
   $('#wash').onchange=e=>{washStrength.value=+e.target.checked;request()}
   const bridge=site.paths.some(path=>path[8])
   const gateLabel=()=>bridge?(desired?'Raise bridges and close gates':'Lower bridges and open gates'):(desired?'Lower grilles':'Raise grilles')

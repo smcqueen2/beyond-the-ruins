@@ -10,7 +10,7 @@ let code=await readFile(file,'utf8')
 const {ruins}=runInNewContext(code+'\n;catalogue',{})
 for(const id of process.argv.slice(2)){
   const entry=ruins.find(r=>r.id===id)
-  assert.ok(entry&&['in-progress','researching'].includes(entry.status))
+  assert.ok(entry&&['in-progress','researching','ready'].includes(entry.status))
   const dir=join(root,'castles',id)
   const site=(await import(pathToFileURL(join(dir,'scene.mjs')))).default
   validate(id,site)

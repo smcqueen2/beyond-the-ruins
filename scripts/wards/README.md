@@ -17,7 +17,7 @@ node scripts/wards/build.mjs
 node scripts/wards/build.mjs --local
 ```
 
-Serve the root over HTTP as described in the [main guide](../../README.md). The local launcher expects the staged assets to remain under `_build/pages`. Pages uses hashed bundles and shares the same photos, maps and licensed models across sites. To produce a single file for offline use, run `node scripts/wards/build.mjs --offline=harlech`. Open `_build/offline/harlech.html` directly in a WebGL 2 browser. Use `--offline=all` for all 25 files, about 490 MB. The photo, confidence notes, credit files, models, elevation grid and textures travel with the file. External reference links and the catalogue require internet access. Narration depends on voices installed in the browser or operating system.
+Serve the root over HTTP as described in the [main guide](../../README.md). The local launcher expects the staged assets to remain under `_build/pages`. Pages uses hashed bundles and shares the same photos, maps and licensed models across sites. To produce a single file for offline use, run `node scripts/wards/build.mjs --offline=harlech`. Open `_build/offline/harlech.html` directly in a WebGL 2 browser. Use `--offline=all` for all 25 files, allow about 600 MB. The photo, confidence notes, credit files, models, elevation grid and textures travel with the file. External reference links and the catalogue require internet access. Narration depends on voices installed in the browser or operating system.
 
 ## Repeatable checks
 
@@ -25,8 +25,8 @@ Serve the root over HTTP as described in the [main guide](../../README.md). The 
 node scripts/wards/relief-test.mjs
 node scripts/wards/tower-test.mjs
 node scripts/wards/daylight-test.mjs
-node scripts/wards/review.mjs harlech dolwyddelan --all --guided
-node scripts/wards/review.mjs rhuddlan --mobile --guided
+node scripts/wards/review.mjs harlech dolwyddelan --all --guided --baked --pair
+node scripts/wards/review.mjs rhuddlan --mobile --guided --baked
 node scripts/wards/review.mjs harlech --offline --guided
 ```
 
@@ -34,7 +34,15 @@ The review script uses Edge by default. Set `CHANNEL` to another installed Chrom
 
 Each scene records the eye, target, title and caption for every historical view. The baseline lens is 48° vertical before portrait adjustments. Aerial pins follow the projected targets. **All stops** opens a plan derived from the same geometry, together with the full transcript and a link to the cited confidence notes. The viewer adds household scenes only where there is room. Compare stills using the same stop, viewport, light and motion state. Inspect passages in both directions, contact with the land, room openings, sentries against parapets and moving spans in both positions. A non-blank image alone cannot demonstrate that the camera is clear.
 
-The tower test casts rays through the individual wall facets and checks masonry above, below and on both sides of every opening. It excludes independent custom solids, shutters and neighbouring structures. The light test checks open sky against enclosed space. Sunlight uses live shadow maps. Indirect lighting uses a three-dimensional sky visibility estimate from the static geometry, with screen-space shading where supported. Moving doors, bridges and residents are excluded from that field. It switches off for a section cut. This approach does not reproduce Ogmore’s separate offline light transport bake.
+The tower test casts rays through the individual wall facets and checks masonry above, below and on both sides of every opening. It excludes independent custom solids, shutters and neighbouring structures. The light test checks open sky against enclosed space. The viewer keeps a geometric sky visibility estimate for missing or unsupported lighting files. Open Settings to check the current mode.
+
+## Bake each castle
+
+From the repository root run `node scripts/wards/bake.mjs denbigh` after changing its scene, underlying terrain or shared construction code. Supply more slugs to process several castles in series. Set `BLENDER` to the Blender executable if necessary. These studies were traced in Blender 5.3 using Cycles on the CPU. The baker skips existing, matching inputs unless `FORCE_BAKE` is set. Check in all four files under that castle’s `threejs/bake` directory. The Pages build verifies the input fingerprint, pixel assets and vertex chart digests and requires a bake and a history passage for every published guided study.
+
+Each run builds the static model and terrain from the production geometry, assigns UV charts to substantial surfaces and traces diffuse light through the site. The sky layer includes direct and reflected skylight. The three channels of a smaller map store the indirect luminance for three solar directions. Direct sunlight and its shadows remain live. Keep a clear distinction between the traced light and a historical claim about the weather or surface finishes. Small trim may cast shade without receiving a separate chart. Residents, moving doors, lifting spans, planting and banners retain dynamic shading. Section cuts disable the static solution.
+
+Use `--pair` for a matched comparison of the second stop with the bake disabled on the left and enabled on the right. The images in `_build/inspection` use the same view, time of day and exposure. Use `--baked` to fail a review that falls back to estimated light. Read each castle’s evidence key alongside its tour when assessing archaeological accuracy.
 
 ## Terrain provenance and limits
 
