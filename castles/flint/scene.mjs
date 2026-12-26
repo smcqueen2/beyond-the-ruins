@@ -75,9 +75,9 @@ const paths = [
   [-10,1,10,1,3.6],[10,1,12,-6,3],[12,-6,12,-28,2.8],
   [12,-28,12,-43.5,3.22,0,0,'bridge'],[12,-43.5,12,-57,4],
   [12,-57,...outer(7),4],[...outer(7),...outer(-5),2.52],
-  [...outer(-5),...outer(-32),3.2,0,0,'bridge'],[...outer(-32),...outer(-43),4],
+  [...outer(-5),...outer(-32),3.2,0,0,'bridge',4.36],[...outer(-32),...outer(-43),4],
   [12,-6,...polar(22,112.5),2],[...polar(22,112.5),...polar(18.2,112.5),1.9],
-  [...polar(18.2,112.5),...polar(11.1,112.5),1.86,0,.04,'bridge'],
+  [...polar(18.2,112.5),...polar(11.1,112.5),1.86,0,.04,'bridge',-4.02],
   [-10,1,-19.7,3,2],[-10,1,-13.532,11,2],[-13.532,11,-14.423,28,1.82],
   [10,1,10,4.9,1.6],[-3,1,-3,17.4,2]
 ];
@@ -114,7 +114,7 @@ export default {
     ['dee','Above the Dee',[147,-189,152],[-9,-46,2],
       'The road from the town bends across the open outer ward. Beyond it, the Great Tower stands apart from the three smaller corner towers.'],
     ['town','The turning bridge',[...outer(-28),3.4],[...outer(-1),3.8],
-      'Excavation revealed bridge supports and a pivoting span at this gate. The timber deck is shown down.'],
+      'Excavation revealed bridge supports and a pivoting span at this gate. Use Settings to raise the deck. Its mechanism is conjectural.'],
     ['inner','The inner gate',[3,-54,4],[17,-25,5.3],
       'The gatehouse sits behind the south curtain. Look to the right for the separate tower commanding the crossing.'],
     ['water','The courtyard well',[3.2,-2,1.72],[11.6,8,3.1],

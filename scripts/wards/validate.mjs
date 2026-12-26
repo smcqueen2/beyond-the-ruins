@@ -15,6 +15,10 @@ export function validate(id,site){
       numbers(row,n,key)
       check(row[4]>0,key+' dimension')
       if(['walls','paths','ditches'].includes(key))check(row[0]!==row[2]||row[1]!==row[3],key+' length')
+      if(key==='paths'&&row[8]!==undefined){
+        const length=Math.hypot(row[2]-row[0],row[3]-row[1])
+        check(row[7]==='bridge'&&Number.isFinite(row[8])&&Math.abs(row[8])<=length+.02&&Math.abs(row[8])>.5,'drawbridge span')
+      }
       if(key==='gates')check(row[2]>(row[7]??3),key+' passage')
     }
   }

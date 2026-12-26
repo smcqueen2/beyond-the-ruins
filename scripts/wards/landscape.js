@@ -32,6 +32,7 @@ export function landscape(site,modest){
     return [x-dx,y-dy,x+dx,y+dy,w,z,z,'pad']
   })
   const routes=roads.concat(pads)
+  const bridges=site.paths.filter(p=>p[7]==='bridge').map(p=>[p,Math.hypot(p[2]-p[0],p[3]-p[1])])
   const grade=(x,y)=>{
     const r=hypot(x/rx,y/ry),edge=(r-1)*min(rx,ry)
     const swell=noise(x,y,18)+.37*noise(x,y,6)+.094*noise(x,y,1.4)
@@ -64,6 +65,15 @@ export function landscape(site,modest){
       if(d<near){near=d;target=lerp(path[5]??0,path[6]??0,t)-(path[7]==='steps'?.17:0)}
     }
     if(near<5)h=lerp(target,h,smoothstep(near,.17,5))
+    // Keep the broad landing blend from resurfacing through the deck.
+    // Retain any deeper rock cut, with just a short ramp at each abutment.
+    for(const [path,length] of bridges){
+      const [d,t]=distance(x,y,path)
+      if(d>.85||!t||t===1)continue
+      const end=Math.min(t,1-t)*length
+      const bed=lerp(path[5]??0,path[6]??0,t)-.29-min(2.35,end*1.63)
+      h=lerp(h,min(h,bed),smoothstep(end,0,.35)*(1-smoothstep(d,0,.85)))
+    }
     return [h,worn,shore]
   }
   const mat=new T.MeshStandardMaterial({map:tex['leafy_grass-Diffuse'],normalMap:tex['leafy_grass-nor_gl'],roughness:.97})

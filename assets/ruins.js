@@ -1104,8 +1104,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Dolwyddelan_Castle%2C_Conwy%2C_Wales_%28cropped%29.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=dolwyddelan",
+      preview: "castles/dolwyddelan/threejs/Explore.html",
       summary: "Dolwyddelan guarded the mountain passes of Eryri. The outline of its keep has changed more than once, most recently when a later owner added medieval-style battlements.",
       visit: dolwyddelanCadw.url,
       confidence: [
@@ -1167,8 +1168,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Rhuddlan_Castle%2C_May_2012.jpg",
         license: { label: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=rhuddlan",
+      preview: "castles/rhuddlan/threejs/Explore.html",
       summary: "Rhuddlan stands several miles inland. To bring supplies to the castle by water, Edward I ordered a change to the course of the River Clwyd.",
       visit: rhuddlanCadw.url,
       confidence: [

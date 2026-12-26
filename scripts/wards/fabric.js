@@ -222,7 +222,7 @@ export function construct(site){
   for(const [x,y,w,d,eaves,rise,a=0] of site.roofs||[])roof(frame(x,y,a),w,d,eaves,rise)
   for(const [poly,h] of site.courts||[])solid(poly,Math.min(-2,h-1),h,'stone','gravel')
   for(const spec of site.solids||[])solid(spec[0],spec[1],spec[2],spec[3]??'stone')
-  dressCourt(site,{stone,tile,oak,dark,red,brass,iron,wool,gravel,shadow})
+  const hinges=dressCourt(site,{stone,tile,oak,dark,red,brass,iron,wool,gravel,shadow})
   flush()
   surfaces(scene,tex)
   // Ogmore's groundwater weathering shader uses a local datum eight
@@ -232,8 +232,17 @@ export function construct(site){
     finishStone(shader,renderer)
     shader.fragmentShader=shader.fragmentShader.replace('vec3 P=masonryPoint;', 'vec3 P=masonryPoint+vec3(0.,8.5,0.);')
   }
-  const sliders=[]
+  const sliders=[],leaves=[]
   scene.traverse(o=>{
+    const hinge=hinges.find(h=>o.userData.option===h.id)
+    if(hinge){
+      const {a,b,H,dx,dy}=hinge
+      const pivot=new T.Vector3(a,H,-b),axis=new T.Vector3(dy,0,dx)
+      leaves.push(fraction=>{
+        o.quaternion.setFromAxisAngle(axis,(1-fraction)*1.46)
+        o.position.copy(pivot).applyQuaternion(o.quaternion).negate().add(pivot)
+      })
+    }
     const item=layers.find(l=>o.userData.option===l.layer)
     if(item){
       const attr=o.geometry.attributes.position
@@ -247,6 +256,7 @@ export function construct(site){
   return fraction=>{
     if(fraction===previous)return
     previous=fraction
+    for(const move of leaves)move(fraction*fraction*(3-2*fraction))
     for(const {attr,initial,lift,top} of sliders){
       for(let i=1;i<initial.length;i+=3)attr.array[i]=Math.min(top,initial[i]+lift*fraction)
       attr.needsUpdate=true

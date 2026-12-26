@@ -112,6 +112,7 @@ async function main(){
     if(open!==desired)open=reduced?desired:open+Math.sign(desired-open)*Math.min(Math.abs(desired-open),dt*.43)
     skyAccess.strength.value=+($('#shade').checked&&build.whole)
     slider(open)
+    document.body.dataset.gates=open===1?'open':open===0?'closed':'moving'
     land.tick(time)
     for(const [p,original] of flags){
       for(let i=0;i<p.count;i++)p.setZ(i,original[3*i+2]+.113*Math.sin(3.5*time+original[3*i]*3.78+original[i*3+1]*.74))
@@ -211,9 +212,12 @@ async function main(){
   $('#voices').disabled=!window.speechSynthesis
   $('#voices').onchange=narrate
   $('#wash').onchange=e=>{washStrength.value=+e.target.checked;request()}
-  $('#gate').hidden=!site.gates.length
+  const bridge=site.paths.some(path=>path[8])
+  const gateLabel=()=>bridge?(desired?'Raise bridges and close gates':'Lower bridges and open gates'):(desired?'Lower grilles':'Raise grilles')
+  $('#gate').textContent=gateLabel()
+  $('#gate').hidden=!site.gates.length&&!bridge
   $('#gate').onclick=()=>{
-    desired=1-desired;$('#gate').textContent=desired?'Lower grilles':'Raise grilles'
+    desired=1-desired;$('#gate').textContent=gateLabel()
     $('details').open=false
     last=performance.now();request()
   }
@@ -230,7 +234,7 @@ async function main(){
     if(e.key==='Escape'){stop();clean(false)}
     if(e.key==='ArrowRight')manual(index+1)
     if(e.key==='ArrowLeft')manual(index-1)
-    if(e.key.toLowerCase()==='b'&&site.gates.length)$('#gate').click()
+    if(e.key.toLowerCase()==='b'&&(site.gates.length||bridge))$('#gate').click()
   })
   addEventListener('resize',()=>{size(!paused);if(!fly&&!moving)visit(index,false);else request()})
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();request()}})

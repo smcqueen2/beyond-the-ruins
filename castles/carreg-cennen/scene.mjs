@@ -130,8 +130,8 @@ export default {
   paths:[
     [23,4,23,-8,3.3],[23,4,23,11,3],[23,11,44,11,2.7],[23,4,14,3,2.7],
     [14,3,14,10,2.3,0,1,'steps'],[14,11,8,11,2.1,1,1,'wallwalk'],
-    [6,11,1.5,11,2.15,1,1,'bridge'],[1.5,11,-10.2,11,2.46,1,4,'steps'],
-    [-10.2,11,-14.5,11,2.28,4,4,'bridge'],[-18,7.75,-18,3.8,2.35,4,4,'bridge'],
+    [6,11,1.5,11,2.15,1,1,'bridge',4.08],[1.5,11,-10.2,11,2.46,1,4,'steps'],
+    [-10.2,11,-14.5,11,2.28,4,4,'bridge',-4],[-18,7.75,-18,3.8,2.35,4,4,'bridge',-3.78],
     [-18,-4.95,-18,-17,2.6,4,4],[-18,-17,-12.65,-17.82,2,4,4],
     [23,14,13,21,2.4],[13,21,-10,23,2.4],[13,21,24,25,2.3]
   ],
@@ -143,7 +143,7 @@ export default {
     ['east','The outer gate',[49,6,4.1],[31,11,3.55],'The little drums flank the entrance from the east. Inside, a cross-wall separates the approach to the barbican from the northern yard.'],
     ['ascent','Three crossings',[25,25,26],[-5,10,4],'Turn north, then west up the long stair. Two timber spans interrupt that climb. At the square tower the route turns again for the final crossing.'],
     ['stair','Inside the barbican',[5.5,11,2.72],[-15,11,6.2],'Beyond the first gate, the next bridge lies at the head of the steps. Its length and the rise of the stair are estimates.'],
-    ['gatehouse','The last drawbridge',[-18,7.5,5.75],[-18,-2,7.9],'At the turn the great gatehouse fills the view. The bridge is shown lowered, with its lifting gear left unresolved.'],
+    ['gatehouse','The last drawbridge',[-18,7.5,5.75],[-18,-2,7.9],'At the turn the great gatehouse fills the view. Use Settings to lift the decks. The positions of the pivots are conjectural.'],
     ['hall','The hall above the stores',[-31,-19,5.68],[-9,-12.3,9.6],'A stone stair leads up to the hall. The kitchen lies to the left and private chambers to the right. The projecting tower beyond the hall held a small chapel.'],
     ['cisterns','Water for the household',[-24,-15,9],[-18,-5.8,5.85],'Two tanks behind the gatehouse collected rainwater. Here low stone rims mark their positions. Their covers and pipework remain uncertain.'],
     ['gallery','Along the cliff',[-5.75,-30,1.91],[14,-30,1.8],'Light enters through slits on the valley side. The built gallery ends at a blocking wall with nesting holes. The natural cave beyond is outside this reconstruction.'],

@@ -31,7 +31,7 @@ try{
  assert.equal(links.length,28)
  assert.equal(new Set(links).size,links.length)
  const models=await p.evaluate(()=>catalogue.ruins.filter(r=>r.preview||r.status==='ready').map(r=>r.id))
- assert.ok(models.length>=11)
+ assert.equal(models.length,links.length,'Every current castle has a working viewer')
  assert.equal(await p.locator('.ruin-card .status').filter({hasText:'3D'}).count(),models.length)
  for(const href of links){
   assert.match(href,/^ruin\.html\?castle=[a-z-]+$/)

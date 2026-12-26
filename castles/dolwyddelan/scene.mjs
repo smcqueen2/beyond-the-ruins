@@ -1,0 +1,143 @@
+// Metres east and north from the yard. The towers have different bearings.
+const solids = [], roofs = [], walls = [];
+function local(x,y,angle) {
+  const a = angle*Math.PI/180, c = Math.cos(a), s = Math.sin(a);
+  const pt = (u,v) => [x+c*u-s*v,y+s*u+c*v];
+  const box = (l,r,b,t,z,h,material='stone') =>
+    solids.push([[pt(l,b),pt(r,b),pt(r,t),pt(l,t)],z,h,material]);
+  return {pt,box};
+}
+
+// Build hollow chambers. Leave openings through the full wall thickness
+// so that window seats, beam ends and hearths show in a horizontal section.
+function chamber(x,y,angle,w,d,thick,floor,eaves,rise,openings) {
+  const f = local(x,y,angle), {box} = f, l=w/2, b=d/2;
+  roofs.push([x,y,w,d,eaves,rise,angle]);
+  for (const sign of [-1,1]) {
+    const edge = sign*b, inner = edge-sign*thick;
+    const panel = (u,v,z,h) => box(u,v,inner,edge,z,h);
+    let left = -l;
+    for (const [side,u,r,sill,high] of openings) {
+      if (side!==sign) continue;
+      panel(left,u-r,-.3,eaves);
+      panel(u-r,u+r,-.3,sill);
+      panel(u-r,u+r,high,eaves);
+      box(u-r-.21,u+r+.21,edge+sign*.13,edge-sign*.3,high,high+.18,'rock');
+      if (sill>0 && sill!==floor) {
+        box(u-r-.15,u+r+.15,edge+sign*.13,inner,sill-.14,sill,'rock');
+        if(r>.32) {
+          box(u-.037,u+.037,edge,edge-sign*.12,sill,high,'wood');
+          box(u-r,u+r,edge,edge-sign*.12,high-.46,high-.39,'wood');
+          for (const k of [-1,1]) {
+            const j=u+k*r;
+            box(j,j-k*.3,inner,inner+sign*(thick-.36),floor,floor+.46);
+          }
+        }
+      } else {
+        // Set the oak boarding back into the arched reveal.
+        for(let j=0;j<9;j++)box(u-r+j*2*r/9,u-r+(j+1)*2*r/9-.009,
+          edge-sign*.47,edge-sign*.58,sill,high,'wood');
+        for(const z of [sill+.35,high-.48])
+          box(u-r,u+r,edge-sign*.4,edge-sign*.48,z,z+.1,'rock');
+        for(let j=0;j<8;j++) {
+          const a=(j+.5)*Math.PI/16;
+          for(const k of [-1,1])box(u+k*r*Math.sin(a),u+k*r,edge,edge-sign*.47,
+            high-.38+.38*Math.cos((j+1)*Math.PI/16),high-.38+.38*Math.cos(j*Math.PI/16));
+        }
+      }
+      left=u+r;
+    }
+    panel(left,l,-.3,eaves);
+    box(sign*l,sign*(l-thick),-b+thick,b-thick,-.3,eaves);
+    box(-l-.035,l+.035,edge+sign*.08,inner,eaves-.24,eaves-.09,'rock');
+  }
+  box(-l+.1,l-.1,-b+.1,b-.1,floor-.17,floor,'wood');
+  for(let u=-l+thick;u<l-thick;u+=.82)box(u,u+.19,-b+.3,b-.3,floor-.41,floor-.17,'wood');
+  box(-1.02,1.02,-b+thick,-b+thick+.57,floor,floor+.13,'rock');
+  for(const k of [-1,1])box(k*.85,k*1.11,-b+thick,-b+thick+.51,floor,floor+1.57);
+  box(-1.19,1.19,-b+thick,-b+thick+.62,floor+1.57,floor+1.86,'rock');
+  box(-.76,.76,-b+.13,-b+1.21,eaves-.15,eaves+2.22);
+  box(-.87,.87,-b+.02,-b+1.32,eaves+2.22,eaves+2.39,'rock');
+  return f;
+}
+
+const keep = chamber(13,-9.7,38.5,14,9.4,1.95,3.6,9.05,4.8,[
+  [-1,-3.25,.48,4.53,6.17],[-1,3.25,.48,4.53,6.17],
+  [1,-2.51,.51,4.53,6.17],[1,3.6,.76,3.6,5.96],
+]);
+const west = chamber(-8.77,7.8,68.5,16,9,1.61,3.84,8.23,3.54,[
+  [-1,-3.54,.76,0,2.46],[-1,3.62,.14,1.04,2.24],
+]);
+// South gable loop and two outlets below the projecting west garderobe.
+west.box(-8.05,-8,-.16,.16,1.03,2.3,'tile');
+west.box(2.75,6.26,4.48,6.02,1.15,7.28);
+for(const u of [2.75,4.28,5.79])west.box(u,u+.47,4.47,6.02,-.18,1.15);
+west.box(2.67,6.34,4.42,6.1,7.28,7.48,'rock');
+west.box(7.82,9.21,-2.65,-.58,-.2,5.12);
+
+// Stair parallel to the keep. The visitor turns right at the landing.
+const {box,pt} = keep;
+for (let i=0;i<20;i++)box(-3.4+i*.3,-3.1+i*.3,6.71,8.39,-.12,(i+1)*.18);
+box(2.6,4.62,6.71,8.39,-.13,3.6);
+box(2.18,5.02,8.39,8.79,-.12,4.54);
+for(const u of [2.18,4.62])box(u,u+.4,4.7,6.71,-.12,4.51);
+box(4.62,5.02,6.71,8.39,-.12,4.51);
+
+// The curtains stop against the two separate tower footprints.
+function curtain(points,h=5.05,d=1.56) {
+  for(let i=1;i<points.length;i++)walls.push([...points[i-1],...points[i],h,d]);
+}
+curtain([[-15.17,2.03],[-12.89,-11.7],[-5.48,-15.84],[.1,-15.84],[9.87,-15.56]]);
+curtain([[15.8,-2.11],[10.96,1.54],[5.61,5.92],[1.72,8.65]]);
+curtain([[-1.62,10.95],[-3.03,11.94]]);
+curtain([[23.95,-4.41],[23.68,-3.6],[15.8,-1.51]],3.24,.89);
+curtain([[25.67,-8.91],[24.83,-6.83]],3.24,.89);
+const wicket = local(24.39,-5.62,20);
+for(const u of [-1.3,.54])wicket.box(u,u+.76,-.44,.44,-.2,3.24);
+wicket.box(-.54,.54,-.44,.44,2.17,3.24);
+wicket.box(-.54,.54,-.12,.05,0,2.17,'wood');
+
+// A low baking chamber tucked into the south angle. Leave a mouth to the yard.
+const oven=local(4.54,-13.58,18);
+for(const s of [-1,1])oven.box(s*.42,s*1.25,-1.13,1.02,-.1,1.12);
+oven.box(-.42,.42,-1.13,.05,-.1,1.12);
+oven.box(-1.27,1.27,-1.14,1.03,1.12,1.36,'rock');
+for(let j=0;j<5;j++){
+  const r=1.22-j*.16;
+  solids.push([Array.from({length:12},(_,i)=>oven.pt(r*Math.cos(i*Math.PI/6),r*.87*Math.sin(i*Math.PI/6))),1.36+j*.16,1.52+j*.16]);
+}
+
+export default {
+  period:'Around 1290', stone:'#d2d7de', terrain:'ridge', radius:[30,27],
+  solids,roofs,walls,towers:[],halls:[],
+  gates:[[.05,9.8,4.12,1.56,5.05,145.5,0,2.46]],
+  watch:[4.94,6.13,5.1,1.56,5.05,145.5],
+  ditches:[[-3,20,25,.7,7.8,4.1],[-26,6,-18,-20,7.4,4.3]],
+  paths:[
+    [-6,-5,3,-2,2.27],[3,-2,-1.48,7.58,2.16],[-1.48,7.58,1.52,11.94,2.21],
+    [1.52,11.94,7.95,21.3,2.91,0,0,'bridge'],[7.95,21.3,13,28,2.48,0,-.85],
+    [13,28,26,38,2.45,-.85,-7.5],[3,-2,...pt(-3.4,7.55),1.54],
+    [-6,-5,-4.38,2.26,1.64],[-4.38,2.26,...west.pt(-3.54,-4.5),1.52],
+    [-6,-5,2.95,-10.73,1.37],
+    [...pt(3.6,4.7),...pt(3.6,6.71),1.55,3.6,3.6,'bridge',2.01],
+  ],
+  details:[['barrels',-9.8,-9,24],['barrels',-2.31,4.5,-14]],
+  views:[
+    ['ridge','Above the Lledr',[35,46,37],[1,0,3.1],
+      'On the slopes of Moel Siabod, two towers overlook the old road from Nant Conwy to Meirionydd. The Welsh princes built the keep before the curtain enclosed the yard.'],
+    ['crossing','The rock-cut ditch',[10,23.5,3.4],[.05,9.8,2.6],
+      'A bridge led straight to a simple opening beside the west tower. Its timber rails and the sliding grille are conjectural.'],
+    ['west','A door at ground level',[4,-3,1.67],[-6.2,3.4,3.3],
+      'The west tower fits inside an older corner of the curtain. Its wide doorway had sandstone jambs, a rare use of imported stone here.'],
+    ['stair','Climb to the keep',[-3.6,1.9,1.68],[10,-4.3,4.56],
+      'The stone stair brings you to the upper room. Anyone fetching stores from the basement would have climbed down through a hatch inside.'],
+    ['pit','A second bridge',[...pt(-.19,7.63),6.6],[...pt(3.6,5.82),3.78],
+      'Turn at the stair head. A short timber deck covers the pit between the landing and the doorway. It could lift against the entrance.'],
+    ['oven','Bread in the yard',[-3,-7.8,1.68],[4.3,-13.51,1.84],
+      'The plan marks an oven in this sheltered corner. Its date is uncertain. The stepped stone cover suggests one way to keep the baking chamber hot.'],
+    ['gable','The lost roof',[2,-36,13.6],[13,-9.7,6.74],
+      'A steep gable left its outline inside the keep. This version retains one main room above a basement. The familiar battlements came with Victorian restoration.'],
+    ['plan','The bends in the wall',[2,-.1,69],[2,0,0],
+      'North is up. Find the narrow enclosure beyond the keep and its little postern. Ditches cut the ridge on two sides. The steep southern slope needed no trench.'],
+  ],
+};

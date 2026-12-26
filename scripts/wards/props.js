@@ -2,9 +2,25 @@ import {Frame,span,rand as R,pi,option} from '@og/model.js'
 import {grey,dress,strap} from '@og/masonry.js'
 
 export function dressCourt(site,{stone,tile,oak,dark,red,brass,iron,wool,gravel,shadow}){
-  for(const [x,y,X,Y,w,z=0,Z=0,type='road'] of site.paths){
+  const hinges=[]
+  for(const path of site.paths){
+    const [x,y,X,Y,w,z=0,Z=0,type='road',leaf=0]=path
+    if(leaf){
+      const [a,b,c,d,H,h]=leaf>0?[x,y,X,Y,z,Z]:[X,Y,x,y,Z,z]
+      const length=Math.hypot(c-a,d-b),dx=(c-a)/length,dy=(d-b)/length
+      const l=Math.min(length,Math.abs(leaf)),r=l/length
+      const u=a+dx*l,v=b+dy*l,far=H+(h-H)*r
+      const id='deck'+hinges.length
+      hinges.push({id,a,b,H,dx,dy})
+      option(id)
+      segment(a,b,u,v,w,H,far,type,true)
+      option()
+      if(length-l>.02)segment(u,v,c,d,w,far,h,type,false)
+    }else segment(x,y,X,Y,w,z,Z,type,false)
+  }
+  function segment(x,y,X,Y,w,z,Z,type,leaf){
     const [f,l]=span([x,y],[X,Y])
-    if(type==='road')continue // Ground material follows the worn line.
+    if(type==='road')return // Ground material follows the worn line.
     const height=t=>z+t*(Z-z)
     const bridge=type==='bridge'
     const n=type==='steps'?Math.max(1,Math.round(Math.abs(Z-z)/.18)):Math.ceil(l/(bridge?.238:.52))
@@ -15,7 +31,21 @@ export function dressCourt(site,{stone,tile,oak,dark,red,brass,iron,wool,gravel,
       if(!bridge)f.box(grey,u,0,h-.041,l/n-.005,w+.065,.093,R(.79,1))
       else for(const s of [-1,1])f.box(iron,u,s*(w/2-.27),h,.042,.04,.026)
     }
-    if(bridge)for(const s of [-1,1]){
+    if(leaf){
+      // The leaf carries its own stiffeners and ironwork. The handrails
+      // and piles stay on the fixed span as the timber deck turns.
+      for(const s of [-1,1]){
+        const v=s*(w/2-.27)
+        f.beam([-l/2,v,z-.27],[l/2,v,Z-.27],.218,dark)
+        f.beam([-l/2,v,z+.009],[l/2,v,Z+.009],.082,strap,.024)
+        f.beam([-l*.45,v,z-.394],[l*.45,-v,Z-.394],.126,oak,.117)
+        for(let j=0;j<7;j++){
+          const a=j*pi*2/7,b=(j+1)*pi*2/7
+          const p=t=>[-l/2+.064+.108*Math.cos(t),z-.06+.108*Math.sin(t)]
+          f.prism(iron,[[-l/2+.064,z-.06],p(a),p(b)],v-.185,v+.185)
+        }
+      }
+    }else if(bridge)for(const s of [-1,1]){
       const v=s*(w/2-.156)
       for(const h of [-.32,.54,1.013])f.beam([-l/2,v,z+h],[l/2,v,Z+h],h<0?.34:.103,dark)
       const count=Math.ceil(l/1.72)
@@ -106,4 +136,5 @@ export function dressCourt(site,{stone,tile,oak,dark,red,brass,iron,wool,gravel,
       }
     }
   }
+  return hinges
 }
