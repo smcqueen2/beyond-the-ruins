@@ -254,6 +254,7 @@ export function fitGuard(root,route){
     if(s>0){
      fist.quaternion.copy(waving.rotation)
      fist.position.set(-.308,-1.20,-.258).applyQuaternion(fist.quaternion).add(waving.wrist)
+     if(route===sentry)point.position.x=hand.x
      if(training||route.bow){
       point.quaternion.copy(fist.quaternion)
       point.position.copy(hand)

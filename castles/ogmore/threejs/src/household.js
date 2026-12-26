@@ -189,8 +189,16 @@ export function household(scene,posts=ramparts){
   })
   const carry=Math.max(0,lift+.065*weight+.035*lead)
   const clock=t-(route?.offset||0)
-  const raise=armed?signal(id,clock):0
-  const tilt=armed?weight*(.111+.046*Math.sin(rhythm+.7))+.055*lead+.067*raise:0
+  // The leaf is also the clock for the gate signals, so reversing or
+  // pausing the bridge never leaves a hand behind on a moving shaft.
+  const escort=id==='guard',above=id==='lookout'
+  const brace=escort?T.MathUtils.smoothstep(angle,.38,.91):0
+  const call=escort?cue(angle,.02,.21,.32,.62):above?cue(angle,.22,.48,.64,.93):0
+  const raise=armed?Math.max(signal(id,clock),call)*(1-brace):0
+  const staffX=.319-.157*brace
+  twist+=.18*brace
+  lift-=.031*brace
+  const tilt=armed?weight*(.111+.046*Math.sin(rhythm+.7))+.055*lead+.067*raise+.074*brace:0
   // At the first rest on the wall, bring the stave across the chest
   // and feel along the string. The return stop stays free for signals.
   const stop=phase-seconds
@@ -201,6 +209,8 @@ export function household(scene,posts=ramparts){
   if(armed){
    turn=glance(t,angle)*(1-raise)+direction*.43*lead-.22*raise
    nod=.045*Math.sin(t*1.34)-.08*angle+.09*raise*Math.sin(clock*5)
+   nod+=above?.44*call:-.235*call+.143*brace
+   turn-=above?.37*call:.195*brace
    if(inspect){
     turn=T.MathUtils.lerp(turn,.04,inspect)
     nod=T.MathUtils.lerp(nod,.46+.065*Math.sin(stop*3),inspect)
@@ -216,8 +226,8 @@ export function household(scene,posts=ramparts){
      limb(0xa3834b,v(.234,1.07+lift,-.27),v(.239,1.37+lift,-.32),.065)
     }
    }else{
-    part(cloth,0x694222,.319,height(-.158),depth(-.158),.041,2.12,.041,tilt)
-    if(!rig)part(round,0x7b807d,.319,height(.983),depth(.983),.075,.236,.054,tilt)
+    part(cloth,0x694222,staffX,height(-.158),depth(-.158),.041,2.12,.041,tilt)
+    if(!rig)part(round,0x7b807d,staffX,height(.983),depth(.983),.075,.236,.054,tilt)
    }
   }
   // Reconstruct each excitation from the actual past path, including the
@@ -255,7 +265,7 @@ export function household(scene,posts=ramparts){
    if(armed&&s>0){
     // Lock the curled hand to the tilted grip. Solve backwards from
     // the wrist so shoulder roll never pulls the elbow off the sleeve.
-    hand.set(.319,1.218+carry,.313)
+    hand.set(staffX,1.218+carry,.313)
     if(bowGrip)hand.copy(bowGrip)
     const rotation=bowAngle||new T.Quaternion().setFromAxisAngle(v(1,0,0),tilt)
     const wrist=v(-.011,-.018,-.055).applyQuaternion(rotation).add(hand)
@@ -266,6 +276,10 @@ export function household(scene,posts=ramparts){
    }
    if(armed&&s<0){
     waving.solve(arc,lift-.177*roll,sway,raise,clock,weight*.18+.45*gait('bend'),twist)
+    if(brace){
+     const grasp=v(staffX,1.218+carry+.175*Math.cos(tilt),.313+.175*Math.sin(tilt))
+     waving.touch(grasp,brace)
+    }
     if(check){
      const along=.16+.068*Math.cos(3*stop)
      waving.touch(v(.11,along,-.144).applyQuaternion(bowAngle).add(bowGrip),check)
@@ -436,7 +450,7 @@ export function household(scene,posts=ramparts){
   sheep(graze,1,-27,-18,1.9,t+2,.91)
   sheep(graze,2,-26,-15,-.8,t+5,.87)
   patrol(sentry,t,angle,detail)
-  for(const route of posts)patrol(route,t,0,detail)
+  for(const route of posts)patrol(route,t,route.id==='lookout'?angle:0,detail)
   if(posts.length)drill(detail,t)
   for(const m of [round,cloth]){
    m.instanceMatrix.needsUpdate=true

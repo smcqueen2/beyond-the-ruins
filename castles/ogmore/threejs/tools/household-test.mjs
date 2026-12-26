@@ -86,9 +86,10 @@ for(let i=0;i<=972;i++){
   const base=root.matrix.clone()
   return {
    body(lift,lean,turn,dip,seat,time,twist,nod,carry,sway,tilt){
-    const tip=new T.Vector3(.319,1.218+carry-.158*Math.cos(tilt),.313-.158*Math.sin(tilt)).applyMatrix4(base)
+    const x=.319-.157*T.MathUtils.smoothstep(angle,.38,.91)
+    const tip=new T.Vector3(x,1.218+carry-.158*Math.cos(tilt),.313-.158*Math.sin(tilt)).applyMatrix4(base)
     assert.ok(tip.distanceTo(shaft)<.001)
-    const socket=new T.Vector3(.319,1.218+carry+.902*Math.cos(tilt),.313+.902*Math.sin(tilt)).applyMatrix4(base)
+    const socket=new T.Vector3(x,1.218+carry+.902*Math.cos(tilt),.313+.902*Math.sin(tilt)).applyMatrix4(base)
     assert.ok(socket.distanceTo(new T.Vector3(0,.5,0).applyMatrix4(shaftMatrix))<.00001)
    },
    side(s,hip,knee,ankle,shoulder,elbow,hand){
@@ -109,6 +110,26 @@ for(let i=0;i<=972;i++){
  if(t===5){
   const basket=centre(cloth,8)
   assert.ok(Math.abs(basket.y-.155*.97-surfaceHeight(basket.x,-basket.z))<.001)
+ }
+}
+for(const t of [0,.94,3,6,8,11,13,15]){
+ let prev
+ for(let i=0;i<=100;i++){
+  const progress=i/100
+  let off
+  pose(t,progress,()=>({
+   body(){},side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,action){
+    if(s<0){
+     off=hand.clone()
+     assert.ok(Math.abs(hand.distanceTo(elbow)-Math.hypot(.018,.316,.098))<1e-6)
+     if(prev)assert.ok(hand.distanceTo(prev)<.116,'Gate signal jump')
+     prev=off
+    }else if(progress>=.91){
+     const grip=new T.Vector3(0,.175,0).applyQuaternion(action.rotation).add(hand)
+     assert.ok(grip.distanceTo(off)<1e-6)
+    }
+   }
+  }))
  }
 }
 assert.ok(margin>1&&Math.max(...ends)-Math.min(...ends)>2)

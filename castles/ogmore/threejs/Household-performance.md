@@ -226,3 +226,9 @@ twelve Household links, including delayed and failed model loads.
    ewe around four seconds. She raises her head into his palm before
    he turns. The hand follows the moving fleece on successive passes.
    Both pasture links prioritise the detailed animal on modest hardware.
+
+6. On #watchman raise the bridge using B or the bridge control.
+   The guard signals first, the lookout answers, and the guard shifts
+   his spear inward and braces it with both hands. Lowering the bridge
+   releases the grip. The gesture follows bridge progress even during
+   a reversal or when the rest of the scene is paused.

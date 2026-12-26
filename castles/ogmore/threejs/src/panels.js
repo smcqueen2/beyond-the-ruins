@@ -158,7 +158,8 @@ export function panelMotion(mesh,id){
  const mix=T.MathUtils.lerp
  let last
  return (time,legs,plates)=>{
-  if(last===time)return
+  // The gate guard changes his stance with the leaf even when paused.
+  if(last===time&&id!=='guard')return
   last=time
   if(practice){
    const frame=time%cycle*fps,i=Math.floor(frame)%frames,j=(i+1)%frames
