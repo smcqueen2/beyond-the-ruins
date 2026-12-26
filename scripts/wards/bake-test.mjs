@@ -58,4 +58,4 @@ for(const {id,preview,status,destination} of ruins){
   area+=b.coverage
 }
 assert.ok(sites>0)
-console.log(sites,'distinct Cycles bakes,',charts,'charts,',stops,'narrated historical stops, mean static fabric coverage',+(100*area/sites).toFixed(1)+'%')
+console.log(sites,'distinct Cycles bakes,',charts,'charts,',stops,'narrated historical stops, mean chart coverage estimate',+(100*area/sites).toFixed(1)+'%')

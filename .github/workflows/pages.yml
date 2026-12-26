@@ -32,6 +32,7 @@ jobs:
           node scripts/wards/tower-test.mjs
           node scripts/wards/daylight-test.mjs
           node scripts/wards/bake-test.mjs
+          node scripts/wards/lighting-report.mjs --check
       - uses: actions/configure-pages@v5
       - name: Prepare static site
         run: |

@@ -2,6 +2,8 @@
 
 Each of the 25 site studies has a measured or estimated plan, individual cameras, a dated interpretation and a terrain crop. The shared viewer uses Ogmore’s Three.js construction library, materials, figures, flight controls and finishing pass. Ogmore, Coity and Newcastle retain their separate builds. For a given castle, read its README together with its evidence register. A plausible view alone cannot establish a medieval feature.
 
+[Compare the daylight and evidence for each castle](Lighting.md). Run `node scripts/wards/lighting-report.mjs` to regenerate the table after a new bake.
+
 ## Reproduce the viewer
 
 Use Node 24. From the checkout root, run the commands below. The Ogmore build regenerates its large standalone HTML file. Keep any unrelated edits to that file safe before rebuilding.

@@ -46,7 +46,7 @@ try{
     if(guided){
       await p.waitForSelector('#photo[open]')
       await p.waitForFunction(()=>document.querySelector('#photo img')?.naturalWidth>0)
-      await p.screenshot({path:join(out,id+'-start.jpg')})
+      await p.screenshot({path:join(out,id+'-start'+(mobile?'-mobile':'')+'.jpg')})
       await p.locator('#photo button').first().click()
       assert.equal(await p.getAttribute('#tour','aria-pressed'),'true')
       await p.click('#tour')
@@ -107,7 +107,7 @@ try{
     }
     if(terrain){
       await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true)))))
-      await p.screenshot({path:join(out,id+'-terrain.jpg'),quality:91,type:'jpeg'})
+      await p.screenshot({path:join(out,id+(mobile?'-phone':offline?'-offline':'-terrain')+'.jpg'),quality:91,type:'jpeg'})
       console.log(id,'terrain')
       continue
     }

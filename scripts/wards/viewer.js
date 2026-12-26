@@ -1,3 +1,5 @@
+import {daylight as atmosphere} from '@og/daylight.js'
+import {steelLight} from '@og/watchman.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {scene,V,tex} from '@og/model.js'
@@ -13,6 +15,7 @@ import {construct} from './fabric.js'
 import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
 import {population} from './life.js'
+import {treeShade} from './habitat.js'
 import template from './view.html'
 
 const $=s=>document.querySelector(s),params=new URLSearchParams(location.search)
@@ -58,10 +61,6 @@ async function main(){
     t.anisotropy=modest?2:4
   }))
   const sky=tex['kloppenheim_03_puresky-tonemapped']
-  sky.mapping=T.EquirectangularReflectionMapping
-  scene.background=sky
-  scene.backgroundIntensity=1.48
-  scene.fog=new T.FogExp2(0xb8c6c1,.00136)
   const light=new T.HemisphereLight(rig.skyColor,rig.groundColor,1.6)
   const sun=new T.DirectionalLight()
   const length=Math.max(44,Math.min(155,Math.max(...site.radius)*1.17))
@@ -75,6 +74,8 @@ async function main(){
   const build=section(scene,renderer,requestSection,reduced)
   function requestSection(){queueMicrotask(request)}
   const fixed=scene.children.filter(m=>m.isMesh&&!m.userData.option)
+  // The sky dome belongs outside the static lightmap receiver list.
+  const alignSky=atmosphere(scene,sky)
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
@@ -83,6 +84,7 @@ async function main(){
   // Keep a lighter straw colour around the dune sites.
   if(site.terrain==='dunes')land.land.material.color.setRGB(.74,.83,.98)
   else land.land.material.color.setRGB(.49,.72,.96)
+  treeShade(land.land)
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   document.body.dataset.bake=cycles?'cycles':'fallback'
@@ -103,11 +105,14 @@ async function main(){
   views.forEach(([key,label],i)=>select.add(new Option(String(i+1).padStart(2,'0')+'  ·  '+label,key)))
   rig.lights.forEach(([label],i)=>look.add(new Option(label,String(i))))
   function daylight(){
-    const [,dir,col,power,skyPower,rot]=rig.lights[+look.value]
+    const mode=+look.value
+    const [,dir,col,power,skyPower]=rig.lights[mode]
     sun.position.copy(V(...dir)).normalize().multiplyScalar(length*2.1)
     sun.color.setHex(col);sun.intensity=power
-    scene.backgroundRotation.y=rot
-    scene.backgroundIntensity=power?1.48:1.1
+    steelLight.value=mode
+    alignSky(mode,sun.position.clone().normalize())
+    // Broad sites such as Kenfig need a longer clear foreground.
+    scene.fog.density*=Math.min(1,95/Math.max(...site.radius))
     light.intensity=skyPower*1.13
     request()
   }
@@ -205,7 +210,6 @@ async function main(){
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     const dir=camera.position.clone().sub(control.target)
     if(camera.aspect<1&&dir.length()>24)camera.position.copy(control.target).addScaledVector(dir,Math.min(2.18,1.03*camera.zoom/camera.aspect))
-    scene.fog.density=Math.min(.00136,.145/camera.position.distanceTo(control.target))
     control.update()
     select.value=key
     $('#caption small').textContent=site.name+' · '+site.period

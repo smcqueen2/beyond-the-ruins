@@ -13,6 +13,7 @@ export function habitat(site,grade,modest){
   const q=new T.Object3D(),shade=new T.Color()
   const logs=new T.InstancedMesh(new T.CylinderGeometry(.12,.36,4.36,7),
     new T.MeshStandardMaterial({color:0x857356,map:tex['medieval_wood-Diffuse']}),720)
+  logs.name='Tree trunks'
   let trees=0
   const leafColor=new T.Color()
   function spray(batch,p,a,r,tilt,colour,weight,weights){
@@ -96,7 +97,7 @@ export function habitat(site,grade,modest){
   }
   logs.count=trees;logs.castShadow=true;scene.add(logs)
   twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
-  const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:brush(),alphaTest:.42,
+  const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:brush({fineLeaves:true}),alphaTest:.42,
     side:T.DoubleSide,vertexColors:true,alphaToCoverage:true}),true)
   if(leaves)animatePlants(leaves,wind)
   // Keep the worn ground clear and favour the foot of curtains. Each
@@ -139,4 +140,46 @@ export function habitat(site,grade,modest){
   const grass=tufts.draw('Seed grass',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   if(grass)animatePlants(grass,flex)
   return t=>{breeze.clock.value=t}
+}
+
+// The live shadow map covers the castle. Beyond it, soften the ground
+// beneath each canopy using the actual trunk positions and crown sizes.
+export function treeShade(land){
+  const trees=scene.getObjectByName('Tree trunks')
+  if(!trees?.count)return
+  const p=land.geometry.attributes.position,n=Math.sqrt(p.count)
+  const axis=Array.from({length:n},(_,i)=>p.getX(i))
+  const shadow=new Float32Array(p.count)
+  const matrix=new T.Matrix4(),root=new T.Vector3()
+  const start=x=>{
+    let lo=0,hi=n
+    while(lo<hi){
+      const mid=(lo+hi)>>1
+      if(axis[mid]<x)lo=mid+1
+      else hi=mid
+    }
+    return lo
+  }
+  for(let i=0;i<trees.count;i++){
+    trees.getMatrixAt(i,matrix)
+    root.setFromMatrixPosition(matrix)
+    const r=matrix.getMaxScaleOnAxis()*4.8
+    const x=root.x,y=-root.z
+    const l=start(x-r),h=start(x+r),b=start(y+r)
+    for(let j=start(y-r);j<b;j++)for(let k=l;k<h;k++){
+      const u=(axis[k]-x)/r,v=(axis[j]-y)/r
+      const cover=Math.max(0,1-u*u-v*v)
+      const idx=j*n+k
+      shadow[idx]=Math.max(shadow[idx],cover*cover)
+    }
+  }
+  const color=new Uint8Array(p.count*3)
+  for(let i=0;i<p.count;i++){
+    const a=shadow[i]
+    color[i*3]=255-117*a
+    color[i*3+1]=255-102*a
+    color[i*3+2]=255-85*a
+  }
+  land.geometry.setAttribute('color',new T.BufferAttribute(color,3,true))
+  land.material.vertexColors=true
 }

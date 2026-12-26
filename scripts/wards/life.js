@@ -1,3 +1,4 @@
+import {residentLook} from '@og/resident-look.mjs'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
@@ -65,11 +66,11 @@ export function population(site,terrain,redraw){
         if(!cache.has(model))cache.set(model,loader.loadAsync(window.WARD_ARCHIVE?.media[model]||WARD_MEDIA[model]))
         try{
           const mesh=clone((await cache.get(model)).scene)
-          const pose=role?fitGuard(mesh,role):fitResident(mesh,id)
+          const pose=role?fitGuard(mesh,role,residentLook):fitResident(mesh,id,residentLook)
           mesh.traverse(o=>{
             if(o.isMesh){o.castShadow=o.receiveShadow=true;o.layers.enable(3)
-              if(o.name==='Face')skin(o,!!role)
-              else dress(o)
+              if(o.name==='Face')skin(o,!!role,residentLook)
+              else dress(o,residentLook)
             }
           })
           group.add(mesh)
