@@ -24,6 +24,21 @@ for(const name of ['Ogmore','Coity','Newcastle']){
   assert.ok(start>0 && end>start && html.indexOf('<script>',start+1)===-1, name+' bundle boundary')
   let bundle=html.slice(start+8,end)
   const hints=[]
+  const stageResidents=async models=>{
+    const entries=Object.entries(models)
+    assert.ok(entries.length,'Empty resident manifest')
+    for(const [id,uri] of entries){
+      assert.ok(['watchman','walker','carrier','shepherd'].includes(id),'Unknown actor '+id)
+      const match=/^data:model\/gltf-binary;base64,([A-Za-z0-9+/=]+)$/.exec(uri)
+      assert.ok(match,'Missing model '+id)
+      const glb=Buffer.from(match[1],'base64')
+      assert.equal(glb.toString('ascii',0,4),'glTF')
+      assert.equal(glb.readUInt32LE(8),glb.length)
+      models[id]=await save(id,'glb',glb)
+    }
+    const notice=join(root,'castles/ogmore/threejs/WATCHMAN-LICENSE.txt')
+    await writeFile(join(out,'WATCHMAN-LICENSE.txt'),await readFile(notice))
+  }
   if(name==='Ogmore'){
     const prefix='window.GATE_LIGHT=', separator=';const ASSETS='
     const split=bundle.indexOf(separator),body=bundle.indexOf(';\n',split)
@@ -47,16 +62,17 @@ for(const name of ['Ogmore','Coity','Newcastle']){
     assert.ok(manifest,'Missing household payload')
     const models=JSON.parse(manifest[1])
     assert.deepEqual(Object.keys(models).sort(),['carrier','shepherd','walker','watchman'])
-    for(const [id,uri] of Object.entries(models)){
-      const match=/^data:model\/gltf-binary;base64,([A-Za-z0-9+/=]+)$/.exec(uri)
-      assert.ok(match,'Missing model '+id)
-      const glb=Buffer.from(match[1],'base64')
-      assert.equal(glb.toString('ascii',0,4),'glTF')
-      assert.equal(glb.readUInt32LE(8),glb.length)
-      models[id]=await save(id,'glb',glb)
-    }
-    await writeFile(join(out,'WATCHMAN-LICENSE.txt'),await readFile(join(root,dir,'WATCHMAN-LICENSE.txt')))
+    await stageResidents(models)
     bundle=prefix+JSON.stringify(bake)+separator+JSON.stringify(assets)+';\nwindow.RESIDENTS='+JSON.stringify(models)+';'+code.slice(manifest[0].length)
+  }else{
+    // Preserve existing offline releases without a household, and only
+    // extract the actors actually selected for this castle.
+    const manifest=/window\.RESIDENTS=(\{[^}\n]+\});/.exec(bundle)
+    if(manifest){
+      const models=JSON.parse(manifest[1])
+      await stageResidents(models)
+      bundle=bundle.replace(manifest[0],'window.RESIDENTS='+JSON.stringify(models)+';')
+    }
   }
   const src=await save('viewer','js',bundle)
   // Preserve the link out of the full-screen loading panel on download errors.
