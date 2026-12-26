@@ -4,7 +4,7 @@ import {surfaceHeight} from './land.js'
 // Small, local occlusion patches for close actors. Fit a grid to the
 // actual terrain or deck, and fade with the sole's height above it.
 export function contacts(scene,live){
- const capacity=24,segments=4,edge=segments+1
+ const capacity=26,segments=4,edge=segments+1
  const g=new T.BufferGeometry(),indices=[]
  const vertices=capacity*edge*edge
  const xyz=new T.BufferAttribute(new Float32Array(vertices*3),3).setUsage(T.DynamicDrawUsage)

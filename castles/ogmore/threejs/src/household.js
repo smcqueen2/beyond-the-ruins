@@ -9,6 +9,7 @@ import motion from './household-motion.json'
 import {axis,plan} from './model.js'
 import {sentry,ramparts,distanceFraction,walkerPath} from './patrols.js'
 import {armPose,cue,signal} from './gestures.js'
+import {attend,turnToWatch} from './onlookers.js'
 
 // Beside the market pottery, on the open side of the counter.
 export const delivery=axis(plan.hall)[0].sub(-6.7,-8.75,.51)
@@ -28,10 +29,10 @@ function supportedLift(lift,limit){
  return Math.min(lift,limit)-blend*blend/(4*.034)
 }
 
-function stepBeat(cycle,steps,armed){
+function stepBeat(cycle,steps,deck){
  // Preserve the captured stance anchors and match the speed of the
  // first and last half steps to the full stride at the join.
- const half=u=>armed?4*u:u*(3+u*(16-48*u))
+ const half=u=>deck?4*u:u*(3+u*(16-48*u))
  return cycle<.25?half(cycle):cycle>steps-.25?2*steps+1-half(steps-cycle):2*cycle+.5
 }
 
@@ -107,6 +108,21 @@ export function household(scene,posts=ramparts){
   const at=(x,z)=>surfaceHeight(p.x+x*c+z*s,-p.z+x*s-z*c)
   return {pitch:Math.atan2(at(0,-.08)-at(0,.18),.26),bank:Math.atan2(at(.06,0)-at(-.06,0),.12)}
  }
+ // At the change of grade below the lodging the toe and heel may sit
+ // on different triangles. Use the fitted boot outline to take up that
+ // difference before solving the knees, retaining any airborne lift.
+ const outline=Array.from({length:16},(_,i)=>v(.066*Math.cos(i*Math.PI/8),-.083,.06+.143*Math.sin(i*Math.PI/8)))
+ function seatBoot(ankle,pivot,pitch){
+  const slope=sole(ankle,pivot)
+  const rotation=new T.Quaternion().setFromEuler(new T.Euler(pitch+slope.pitch,pivot,slope.bank,'YXZ'))
+  let adjust=0
+  for(const point of outline){
+   vector.copy(point).applyQuaternion(rotation).add(ankle).applyMatrix4(root.matrix)
+   adjust=Math.max(adjust,surfaceHeight(vector.x,-vector.z)-vector.y)
+  }
+  ankle.y+=adjust/root.scale.y
+  return slope
+ }
  function figure(coat,hood,lift,lean,turn){
   part(cloth,coat,0,.785+lift,0,.54,.49,.412,lean*.34)
   part(cloth,coat,0,1.17+lift,.18*Math.sin(lean),.493,.49,.368,lean)
@@ -128,11 +144,13 @@ export function household(scene,posts=ramparts){
  // During stance the foot moves backwards in local space at walking speed.
  function trip(resident,id,t,x,n,dx,dn,seconds,rest,coat,hood,scale,floor,angle,route){
   const length=Math.hypot(dx,dn),leg=seconds+rest
+  const watching=!!route?.portrait
   const u=t%(2*leg),back=u>=leg,phase=u%leg
   const f=distanceFraction(phase,seconds),travel=length*f
   // Finish the string check while still facing along the planks.
   const inspectTime=rest*.55
   function pivot(p,returning){
+   if(watching)return turnToWatch(route,p,returning)
    const wave=id==='guard'&&!returning,check=route?.bow&&!returning
    const tend=id==='shepherd'&&!returning
    const duration=tend?1.61:wave?2.32:check?rest*.42:.75*rest
@@ -145,18 +163,19 @@ export function household(scene,posts=ramparts){
   const yaw=Math.atan2(dx,-dn)+Math.PI*(+back)+rotation
   const ratio=back?1-f:f
   place(x+dx*ratio,n+dn*ratio,yaw,scale)
-  const armed=floor!==undefined
-  if(armed){
+  const deck=floor!==undefined,armed=deck||watching
+  if(deck){
    root.position.y=floor
    root.updateMatrix()
   }
   const rig=resident?.(id,root)
+  if(watching&&!rig)return
   const steps=Math.round(length/(scale*1.04)),cycle=f*steps
   const size=length/steps/scale,weight=smooth(Math.min(travel,length-travel)/.29)
   // Half-length first and last steps start and end with the feet together.
-  const beat=stepBeat(cycle,steps,armed)
+  const beat=stepBeat(cycle,steps,deck)
   const rhythm=Math.PI*beat
-  const curve=armed?sample:gaitSample
+  const curve=deck?sample:gaitSample
   const gait=key=>weight*curve(motion.gait[key],beat/2%1)
   // Reflect the capture's left (+X) onto the garment's left (-X).
   // Hip width is fixed, and the arms and legs solve from the rotated sockets.
@@ -169,7 +188,7 @@ export function household(scene,posts=ramparts){
   const pet=tend*nuzzle(t-5)
   // Move the pelvis over the supporting leg before lifting the other
   // shoe. Angle the shoulders the other way to keep the head stable.
-  const transfer=armed?0:lead*Math.sin(7*Math.PI*pivotTime+.38)
+  const transfer=deck?0:direction*lead*Math.sin(7*Math.PI*pivotTime+.38)
   const sway=-.026*weight*Math.sin(rhythm)-.048*gait('shift')+.014*lead*direction*Math.sin(7*Math.PI*pivotTime)
     -.046*transfer+.037*tend-.015*pet
   let twist=1.45*gait('yaw')-.49*yawHip+direction*.135*lead
@@ -213,11 +232,11 @@ export function household(scene,posts=ramparts){
    }
    const stride=(s>0&&(k===0||k===steps))?.72:1
    const air=p>.5?Math.sin((2*p-1)*Math.PI):0
-   const landing=armed?1:smooth((1-p)*20)
+   const landing=deck?1:smooth((1-p)*20)
    let swing=stride*(.068*curve(motion.clearance,p)+.027*air)*(p>.5?smooth((p-.5)*30):0)*landing+rise
    let pitch=stride*.29*air*Math.sin((2*p-1)*Math.PI*2)
    const ankle=v(s*.097,0,step).applyAxisAngle(unit,pivot)
-   if(!armed&&weight){
+   if(!deck&&weight){
     // Peel off the toe, then roll from the heel into flat stance.
     // Rotate about the sole contact, not about a stationary ankle.
     const toe=cue(p,.437,.532,.537,.675)
@@ -229,31 +248,33 @@ export function household(scene,posts=ramparts){
     pitch+=rock
    }
    const point=ankle.clone().applyMatrix4(root.matrix)
-   const ground=armed?0:(surfaceHeight(point.x,-point.z)-root.position.y)/scale
+   const ground=deck?0:(surfaceHeight(point.x,-point.z)-root.position.y)/scale
    ankle.y=.083+swing+ground
+   const slope=watching?seatBoot(ankle,pivot,pitch):null
    // Lower the pelvis on uneven ground before solving either leg.
    const hip=hipAxis.clone().multiplyScalar(s).add(v(sway,.84,0))
    const limit=ankle.y+Math.sqrt(.772**2-(ankle.z-hip.z)**2-(ankle.x-hip.x)**2)-hip.y
-   lift=armed?Math.min(lift,limit):supportedLift(lift,limit-.005)
-   return {s,hip,ankle,pivot,pitch,arc:.195*weight*curve(motion.swing,p)}
+   lift=deck?Math.min(lift,limit):supportedLift(lift,limit-.005)
+   return {s,hip,ankle,pivot,pitch,slope,arc:.195*weight*curve(motion.swing,p)}
   })
   const carry=Math.max(0,lift+.065*weight+.035*lead)
   const clock=t-(route?.offset||0)
+  const reaction=watching?attend(route,root,clock):null
   // The leaf is also the clock for the gate signals, so reversing or
   // pausing the bridge never leaves a hand behind on a moving shaft.
   const escort=id==='guard',above=id==='lookout'
-  const brace=escort?T.MathUtils.smoothstep(angle,.38,.91):0
+  const brace=escort?T.MathUtils.smoothstep(angle,.38,.91):reaction?.brace||0
   const call=escort?cue(angle,.02,.21,.32,.62):above?cue(angle,.22,.48,.64,.93):0
-  const raise=armed?Math.max(signal(id,clock),call)*(1-brace):0
+  const raise=watching?reaction.answer:armed?Math.max(signal(id,clock),call)*(1-brace):0
   const staffX=.319-.157*brace
-  twist+=.18*brace
-  lift-=.031*brace
+  twist+=.18*brace+(reaction?.twist||0)
+  lift-=.031*brace+(reaction?.crouch||0)
   const tilt=armed?weight*(.111+.046*Math.sin(rhythm+.7))+.055*lead+.067*raise+.074*brace:0
   // At the first rest on the wall, bring the stave across the chest
   // and feel along the string. The return stop stays free for signals.
   const stop=phase-seconds
-  const inspect=route?.bow&&!back?cue(stop,.04,.78,inspectTime-.72,inspectTime):0
-  const check=inspect?cue(stop,.24,.96,inspectTime-.91,inspectTime-.14):0
+  const inspect=watching?reaction.check:route?.bow&&!back?cue(stop,.04,.78,inspectTime-.72,inspectTime):0
+  const check=watching?reaction.check:inspect?cue(stop,.24,.96,inspectTime-.91,inspectTime-.14):0
   const bowGrip=route?.bow?v(.319-.212*inspect,1.218+carry-.038*inspect,.313+.119*inspect):null
   const bowAngle=route?.bow?new T.Quaternion().setFromEuler(new T.Euler(tilt+.12*inspect,.81*inspect,.14*inspect,'YXZ')):null
   if(armed){
@@ -261,6 +282,10 @@ export function household(scene,posts=ramparts){
    nod=.045*Math.sin(t*1.34)-.08*angle+.09*raise*Math.sin(clock*5)
    nod+=above?.44*call:-.235*call+.143*brace
    turn-=above?.37*call:.195*brace
+   if(reaction){
+    turn=reaction.turn+.19*lead*direction
+    nod=reaction.nod+.041*Math.sin(1.42*t)
+   }
    if(inspect){
     turn=T.MathUtils.lerp(turn,.04,inspect)
     nod=T.MathUtils.lerp(nod,.46+.065*Math.sin(stop*3),inspect)
@@ -284,22 +309,22 @@ export function household(scene,posts=ramparts){
   // turn and stop. No wind or pivot lag depends on the last frame drawn.
   rig?.drape?.(clock,delay=>{
    const u=(t+2*leg-delay)%(2*leg),returning=u>=leg,p=u%leg
-   const {duration,q}=pivot(p,returning)
+   const {duration,q,rate}=pivot(p,returning)
    const dir=route?.outward?route.outward*(returning?-1:1):1
    const angle=Math.atan2(dx,-dn)+Math.PI*(+returning+dir*smooth(q))
    const f=distanceFraction(p,seconds),cycle=f*steps
-   const beat=stepBeat(cycle,steps,armed)
+   const beat=stepBeat(cycle,steps,deck)
    const stride=smooth(length*Math.min(f,1-f)/.29)*Math.sin(Math.PI*beat)
-   return {angle,spin:dir*6*Math.PI*q*(1-q)/duration,stride}
+   return {angle,spin:dir*6*Math.PI*q*(1-q)*(rate??1/duration),stride}
   })
-  const lean=.025+.039*weight+gait('lean')+.821*tend-.093*pet
+  const lean=.025+.039*weight+gait('lean')+.821*tend-.093*pet+(reaction?.lean||0)
   lift-=.181*tend-.027*pet+.016*transfer**2
   nod+=.132*tend+.103*pet
   twist-=.058*tend+.089*pet
   nod+=.61*gait('neck')
   const shoulderRoll=roll-.072*transfer+.061*tend
   if(rig)rig.body(lift,lean,turn,0,0,t,twist,nod,carry,sway,tilt,raise,shoulderRoll,bank,yawHip)
-  for(const {s,hip,ankle,pivot,pitch,arc} of feet){
+  for(const {s,hip,ankle,pivot,pitch,arc,slope} of feet){
    const hand=v(s*.239+sway,.796+lift+arc*arc*.86,.045+arc)
    const shoulder=v(s*.192,1.39+lift,.013).applyAxisAngle(unit,twist)
    shoulder.x+=sway
@@ -330,7 +355,13 @@ export function household(scene,posts=ramparts){
      forearm:wrist.clone().sub(elbow).normalize()}
    }
    if(armed&&s<0){
-    waving.solve(arc,lift-.177*roll,sway,raise,clock,weight*.18+.45*gait('bend'),twist)
+    waving.solve(arc,lift-.177*roll,sway,watching?0:raise,clock,weight*.18+.45*gait('bend'),twist)
+    if(watching&&raise){
+     // The archer signals over the line of practice. The spearman
+     // acknowledges him a beat later with a hand to his chest.
+     const target=route.bow?v(-.335,1.823,.265):v(-.052,1.346,.225)
+     waving.touch(target,raise)
+    }
     if(brace){
      const grasp=v(staffX,1.218+carry+.175*Math.cos(tilt),.313+.175*Math.sin(tilt))
      waving.touch(grasp,brace)
@@ -365,7 +396,8 @@ export function household(scene,posts=ramparts){
     const offer=id==='walker'&&s>0?cue(u,18.23,19.09,20.03,21.13):0
     const pole=v(s*.19+.64*offer,-.15-.47*offer,-1+1.38*offer)
     const elbow=armed?(weapon||waving).elbow:hinge(shoulder,hand,.30,.28+.058,pole)
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,armed?(weapon||waving):sole(ankle,pivot))
+    const action=armed?(weapon||waving):sole(ankle,pivot)
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,action,slope)
     continue
    }
    if(armed){
@@ -528,6 +560,10 @@ export function household(scene,posts=ramparts){
   patrol(sentry,t,angle,detail)
   for(const route of posts)patrol(route,t,route.id==='lookout'?angle:0,detail)
   if(posts.length)drill(detail,t)
+  if(detail?.observers){
+   const clock=practiceTime(t)
+   for(const route of detail.observers)patrol(route,clock,0,detail)
+  }
   for(const m of [round,cloth]){
    m.instanceMatrix.needsUpdate=true
   }

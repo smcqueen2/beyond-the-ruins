@@ -5,6 +5,7 @@ import {expression} from './expression.mjs'
 import {mantleFit} from './mantle.js'
 import {panelMotion} from './panels.js'
 import {partner} from './partner.js'
+import {observers} from './onlookers.js'
 import {practice,bladeSpring,cuts} from './drill.js'
 import {spearhead,bow,arrows,sidearm,trainingSword,greatHelm,kneeCop,armGuard,upperSleeve,buckler,heater} from './equipment.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
@@ -162,7 +163,7 @@ export function fitGuard(root,route){
  const quiver=route.bow?arrows():null
  const sword=route.bow||training?null:sidearm()
  if(sword)root.add(sword)
- portrait(face,route===partner?'lookout':training?'bowman':route.id)
+ portrait(face,route===partner?'lookout':training?'bowman':route.portrait||route.id)
  if(quiver){
   root.add(quiver)
   // Pull the iron brim in to form a close cap for the archers.
@@ -187,7 +188,7 @@ export function fitGuard(root,route){
    piece.userData.arms=route===practice
   }
  }
- const animate=expression(face,route.id)
+ const animate=expression(face,route.portrait||route.id)
  const down=new T.Vector3(0,-1,0),d=new T.Vector3()
  function segment(bone,x,h,a,b){
   bone.quaternion.setFromUnitVectors(down,d.subVectors(b,a).normalize())
@@ -245,11 +246,11 @@ export function fitGuard(root,route){
     quiver.rotation.y=-.28*twist+.37*cloth.hang
    }
   },
-  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,waving){
+  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,waving,slope){
    const [thigh,calf,boot,arm]=legs[s>0?1:0],x=.108*s
    segment(thigh,x,.84,hip,knee)
    segment(calf,x,.44,knee,ankle)
-   boot.rotation.set(pitch,pivot,0,'YXZ')
+   boot.rotation.set(pitch+(slope?.pitch||0),pivot,slope?.bank||0,'YXZ')
    boot.position.set(-x,-.083,0).applyQuaternion(boot.quaternion).add(ankle)
    hem.scale.z=Math.max(hem.scale.z,1+Math.max(0,knee.z-.08)*1.65)
    const panel=body.morphTargetDictionary[s<0?'LeftStep':'RightStep']
@@ -288,7 +289,7 @@ export function fitGuard(root,route){
     if(s>0){
      fist.quaternion.copy(waving.rotation)
      fist.position.set(-.308,-1.20,-.258).applyQuaternion(fist.quaternion).add(waving.wrist)
-     if(route===sentry)point.position.x=hand.x
+     if(route===sentry||route.portrait)point.position.x=hand.x
      if(training||route.bow){
       if(training)point.morphTargetInfluences[0]=bladeSpring(clothTime,route===partner)
       point.quaternion.copy(fist.quaternion)
@@ -557,7 +558,9 @@ export function detailedHousehold(scene,live,layer,refresh){
     root.traverse(o=>{
      if(!o.isMesh)return
      o.castShadow=o.receiveShadow=true
-     o.layers.enable(portraitLayer)
+     // The onlookers are behind the portrait plane. Give them the
+     // regular sun and sole shadows without duplicating the close pass.
+     if(!route?.portrait)o.layers.enable(portraitLayer)
      if(o.name==='Face')skin(o,!!route)
      else dress(o)
     })
@@ -592,7 +595,7 @@ export function detailedHousehold(scene,live,layer,refresh){
     // A paused close-up has no frame rate yet. Prioritise only the
     // selected subject and keep the tour's capability gate for others.
     const paired=(subject==='drill'||subject==='partner')&&(id==='drill'||id==='partner')
-    if(capable||subject===id||paired)load()
+    if(capable||subject===id||paired||route?.portrait)load()
    }
    show(wanted)
    return wanted&&group?rig:null
@@ -626,11 +629,12 @@ export function detailedHousehold(scene,live,layer,refresh){
    }
   }
  }
- const guardsById=Object.fromEntries([sentry,...ramparts,practice,partner].map(route=>
+ const guardsById=Object.fromEntries([sentry,...ramparts,practice,partner,...observers].map(route=>
   [route.id,actor(route.id,window.RESIDENTS.watchman,fitGuard,route)]))
  const others=Object.fromEntries(['walker','carrier','shepherd'].map(id=>[id,actor(id,window.RESIDENTS[id],fitResident)]))
  const all=[...Object.values(guardsById),...Object.values(others)]
  const soldier=(id,root)=>guardsById[id].place(root)
+ const lane=observers.filter(route=>!route.bow),yard=observers.filter(route=>route.bow)
  window.addEventListener('pagehide',e=>{
   if(e.persisted)return
   closed=true
@@ -648,6 +652,13 @@ export function detailedHousehold(scene,live,layer,refresh){
    localLight=close
    subject=(featured==='helm'||featured==='exchange'||featured==='lesson')?'drill':featured==='watchman'?'guard':featured==='flock'?'shepherd':featured
    enabled=allowed&&!closed&&layer.visible&&state.era==='castle'
+   // Optional background parts use the same request as the lesson.
+   // Keep one extra actor on modest GPUs and none on the lite path.
+   const drill=(subject==='drill'||subject==='partner')&&
+    Math.hypot(camera.position.x-7.47,camera.position.z+2.67)<12
+   const modest=live.modest&&policy!=='full'
+   soldier.observers=enabled&&drill?(modest?(featured==='helm'?lane:yard):observers):null
+   for(const route of observers)if(!soldier.observers?.includes(route))guardsById[route.id].show(false)
    if(!enabled){
     for(const item of all)item.show(false)
     showPasture(false)
