@@ -4,13 +4,13 @@ import * as T from 'three'
 // Depth-based obscurance. Use the nearer slope to avoid outlining the silhouette.
 // Everything is lit in linear space. Apply the camera response only at the end.
 export function finish(renderer,scene,camera,sun){
- const focus={value:0},helm={value:0}
+ const focus={value:0},helm={value:0},sunward={value:new T.Vector3()}
  const grade={value:1},mist={value:1},shadow={value:null},beam={value:1}
  const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
  const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),size=new T.Vector2()
  const cheap=new URLSearchParams(location.search).get('lighting')!=='full'
  const material=(travel=false,lower=travel&&cheap)=>new T.ShaderMaterial({
-  uniforms:{focus,helm,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
+  uniforms:{focus,helm,sunward,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 v;
@@ -19,6 +19,7 @@ export function finish(renderer,scene,camera,sun){
   uniform vec2 res;
   uniform mat4 projectionInv,fromView,toSun;
   uniform float grade,mist,beam,edgeFilter,focus,helm;
+  uniform vec3 sunward;
   uniform sampler2D shadow;
   #include <packing>
   float passage(vec3 p){
@@ -63,10 +64,13 @@ export function finish(renderer,scene,camera,sun){
   }
   // Depth-aware background focus for a framed resident. Reject foreground
   // samples so thin swords and fingers cannot bleed into the castle.
-  vec3 portrait(vec3 sharp,float z){
-   float farSide=smoothstep(focus+1.05,focus+4.7,z);
-   if(farSide<.005)return sharp;
-   vec2 radius=vec2(min(4.1,.0047*res.y))*farSide/res;
+  vec3 portrait(vec3 sharp,vec3 p){
+   float z=-p.z;
+   float farSide=smoothstep(focus+.92,focus+4.1,z);
+   float closeSide=1.-smoothstep(.22,.63,z);
+   float blur=max(farSide,closeSide*.63);
+   if(blur<.005)return sharp;
+   vec2 radius=vec2(min(6.2,.0078*res.y))*blur/res;
    vec2 dir=vec2(1.,0.);
    vec3 sum=sharp;
    float total=1.;
@@ -74,13 +78,22 @@ export function finish(renderer,scene,camera,sun){
     dir=mat2(-.737,.676,-.676,-.737)*dir;
     vec2 uv=v+dir*radius*sqrt((float(j)+.5)/${lower?6:12}.);
     float depthZ=-pointAt(uv).z;
-    float weight=smoothstep(focus+.64,focus+1.45,depthZ);
+    float weight=closeSide>.0?1.-smoothstep(.15,.34,abs(depthZ-z)):
+     smoothstep(focus+.63,focus+1.45,depthZ);
     sum+=texture2D(image,uv).rgb*weight;
     total+=weight;
    }
    vec3 soft=sum/total;
-   float aerial=.09*smoothstep(focus+1.5,focus+15.,z)*mist;
-   return mix(soft,vec3(.36,.33,.285),aerial);
+   // Air is brightest in the direction of the low sun. Limit the
+   // warm ground haze to the first few metres above the yard.
+   vec3 ray=mat3(fromView)*p;
+   float forward=max(dot(normalize(ray),sunward),0.);
+   float height=fromView[3].y+ray.y;
+   float low=1.-smoothstep(9.,15.,height);
+   float shaft=beam*forward*forward*forward;
+   float aerial=mist*farSide*(.075+.13*shaft+.046*low)*smoothstep(focus+1.,focus+10.,z);
+   vec3 air=mix(vec3(.41,.445,.47),vec3(.68,.53,.38),.64*low);
+   return mix(soft,air+vec3(.46,.318,.146)*shaft,aerial);
   }
   void main(){
    vec3 p=pointAt(v);
@@ -102,10 +115,11 @@ export function finish(renderer,scene,camera,sun){
     float edge=abs(dot(avg-rgb,vec3(.25,.6,.15)))/(.04+dot(avg+rgb,vec3(.25,.6,.15)));
     rgb=mix(rgb,min(avg,2.*rgb+.095),.43*smoothstep(.045,.29,edge));
    }`:''}
-   if(focus>0.&&grade>.5)rgb=portrait(rgb,-p.z);
+   if(focus>0.&&grade>.5)rgb=portrait(rgb,p);
    if(p.z > -140.){
     // Small contact shadows anchor props and joints below the lightmap resolution.
     float influence=(technique==0||coverage<.5)?1.:.32*(1.-smoothstep(12.,44.,-p.z));
+    if(focus>0.&&grade>.5)influence*=1.-smoothstep(focus+.92,focus+4.1,-p.z);
     if(influence>.001)rgb*=mix(1.,occlusion(p,seed),influence*(1.-smoothstep(72.,140.,-p.z)));
    }
    vec2 xy=(v-.5);
@@ -121,12 +135,20 @@ export function finish(renderer,scene,camera,sun){
    col+=vec3(.002,.004,.007)*(1.-smoothstep(.0,.2,col.g));
    col*=1.+.47*(1.-smoothstep(.008,.136,y));
    }
-   // The out-of-focus brow, cheek edges and the inside of the lower rim.
+   // The near plate falls outside the eye's focal range. Catch reflected
+   // light on the rolled lip and through the two rows of lower vents.
    if(helm>.5){
-    vec2 a=abs(xy)*2.;
-    float rim=max(a.y+.19*a.x*a.x,a.x*.87+.28*a.y*a.y);
-    float shade=smoothstep(.71,1.03,rim);
-    col=mix(col,vec3(.006,.005,.004),.91*shade);
+    vec2 a=xy*2.;
+    float wide=smoothstep(.7,1.5,res.x/res.y);
+    float edge=abs(a.y-.035)+.145*a.x*a.x+.042*abs(a.x);
+    float gap=.84-.141*wide;
+    float lip=exp(-pow(abs(edge-gap-.024)*22.,2.));
+    float shade=smoothstep(gap-.128,gap+.14,edge);
+    float row=clamp(floor((-a.y-.79)*8.+.5),0.,1.);
+    vec2 vent=vec2(fract((abs(a.x)-.09)*6.5+.5+.5*row)-.5,(-a.y-.79)*8.-row);
+    float light=exp(-5.2*dot(vent,vent))*smoothstep(.08,.18,abs(a.x))*(1.-smoothstep(.63,.86,abs(a.x)));
+    vec3 steel=vec3(.006,.005,.005)+vec3(.045,.034,.023)*lip;
+    col=mix(col,steel,shade*(.983-.46*light*wide));
    }
    gl_FragColor.rgb=col;
    #include <colorspace_fragment>
@@ -162,6 +184,7 @@ export function finish(renderer,scene,camera,sun){
    else renderer.render(scene,camera)
    shadow.value=sun.shadow.map?.texture||null
    beam.value=live&&camera.position.distanceToSquared(gate)>39*39?0:sun.intensity/4.14
+   sunward.value.copy(sun.position).normalize()
    if(aa)m.uniforms.image.value=temporal.resolve(target)
    reduced.uniforms.source.value=target.texture
    reduced.uniforms.edgeFilter.value=fast?1:0
