@@ -49,6 +49,7 @@ jobs:
           cp castles/coity/threejs/tools/capture-baseline.mjs _build/pages/castles/coity/threejs/tools/
           cp castles/newcastle/threejs/THREE-LICENSE.txt _build/pages/castles/newcastle/threejs/
           node scripts/stage-viewers.mjs
+          node scripts/wards/build.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _build/pages

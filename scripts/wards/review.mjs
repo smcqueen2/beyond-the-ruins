@@ -1,0 +1,74 @@
+import {createRequire} from 'node:module'
+import {createServer} from 'node:http'
+import {readFile,mkdir} from 'node:fs/promises'
+import {fileURLToPath} from 'node:url'
+import {join,resolve,sep,extname} from 'node:path'
+import assert from 'node:assert/strict'
+const root=fileURLToPath(new URL('../../',import.meta.url))
+const require=createRequire(join(root,'castles/ogmore/threejs/package.json'))
+const {chromium}=require('playwright-core')
+const sharp=require('sharp')
+const pages=join(root,'_build/pages'),out=join(root,'_build/inspection')
+await mkdir(out,{recursive:true})
+const server=createServer(async (req,res)=>{
+  const path=new URL(req.url,'http://localhost').pathname.slice(1)
+  try{
+    let file=resolve(pages,path)
+    assert.ok(file.startsWith(pages+sep))
+    if(path.startsWith('assets/photos/'))file=join(root,path)
+    const data=await readFile(file)
+    res.setHeader('Content-Type',({'.html':'text/html;charset=utf-8','.js':'text/javascript','.jpg':'image/jpeg','.json':'application/json','.webp':'image/webp'})[extname(file)]||'application/octet-stream')
+    res.end(data)
+  }catch{res.writeHead(404);res.end()}
+})
+await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
+const base=process.env.SITE_URL||'http://127.0.0.1:'+server.address().port+'/'
+const browser=await chromium.launch({channel:process.env.CHANNEL||'msedge',headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-timer-throttling']})
+const failures=[]
+try{
+  const mobile=process.argv.includes('--mobile'),full=process.argv.includes('--all')
+  const viewport=mobile?{width:390,height:844}:{width:960,height:600}
+  const p=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'})
+  p.on('pageerror',e=>{console.error(e);failures.push(e.message)})
+  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){console.error(m.text().slice(-1500));failures.push(m.text().slice(0,110))}})
+  p.on('requestfailed',r=>console.warn('Request failed',r.url().slice(-65)))
+  p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('gate.png'))failures.push([r.status(),r.url()])})
+  for(const id of process.argv.slice(2).filter(s=>!s.startsWith('--'))){
+    await p.goto(base+'castles/'+id+'/threejs/Explore.html',{waitUntil:'domcontentloaded'})
+    await p.waitForFunction(()=>document.body.dataset.ready||document.querySelector('#loading p')?.textContent.includes('could not'),null,{timeout:75000})
+    assert.equal(await p.getAttribute('body','data-ready'),'yes',id)
+    const stops=await p.locator('#stops option').evaluateAll(items=>items.map(o=>o.value))
+    const shots=[]
+    for(const [i,key] of stops.entries()){
+      if(!full&&i>0&&!['practice-yard','provisions','watch'].includes(key))continue
+      if(i)await p.selectOption('#stops',key)
+      if(['practice-yard','provisions','watch'].includes(key)){
+        const who=key==='practice-yard'?'partner':key==='watch'?'lookout':'carrier'
+        await p.waitForFunction(who=>document.body.dataset[who],who,{timeout:30000})
+        assert.equal(await p.getAttribute('body','data-'+who),'full')
+      }
+      await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true)))))
+      const image=await p.screenshot({type:'jpeg',quality:90,path:join(out,id+'-'+key+(mobile?'-mobile':'')+'.jpg')})
+      const stats=await sharp(image).stats()
+      assert.ok(stats.channels[0].stdev>12,id+' '+key)
+      if(full)shots.push({input:await sharp(image).resize(384,240).toBuffer(),left:shots.length%3*384,top:Math.floor(shots.length/3)*240})
+      console.log(id,key)
+    }
+    if(full)await sharp({create:{width:1152,height:Math.ceil(shots.length/3)*240,channels:3,background:'#14221f'}}).composite(shots).jpeg().toFile(join(out,id+'.jpg'))
+    await p.click('#fly')
+    assert.equal(await p.getAttribute('#fly','aria-pressed'),'true')
+    await p.keyboard.press('Escape')
+    await p.click('#motion')
+    await p.click('#motion')
+    await p.click('summary')
+    if(await p.isVisible('#gate')){await p.click('#gate');await p.click('summary')}
+    await p.selectOption('#light','2')
+    await p.click('summary')
+    await p.click('#tour')
+    assert.equal(await p.getAttribute('#tour','aria-pressed'),'true')
+    await p.click('#tour')
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    console.log('Verified',id,stops.length,'stops',viewport)
+  }
+}finally{await browser.close();server.close()}
+assert.deepEqual(failures,[])

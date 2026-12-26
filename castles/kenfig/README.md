@@ -1,6 +1,6 @@
-# Kenfig Castle · modelling brief
+# Kenfig Castle · the defended borough
 
-Bridgend area, South Wales · **Researching** · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
+Bridgend area, South Wales · **Late 13th century** · [Scene source](scene.mjs) · [Evidence and sources](evidence/README.md) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![A low stone wall of Kenfig Castle’s keep among brambles and dune scrub](../../assets/photos/kenfig.webp)
 
@@ -8,14 +8,13 @@ Bridgend area, South Wales · **Researching** · [Evidence and sources](evidence
 
 ## How did the town meet the keep?
 
-Approach Kenfig through the medieval town. A small fragment of masonry breaks the surface of the dunes today. The scale of the defended settlement becomes clearer if you start at the bank and follow the two routes that archaeologists traced towards the castle.
+Follow the western street towards the keep beside the Afon Cynffig. Then try the eastern approach. Both roads run towards the castle, but the sand has concealed how they joined. Look back through the south-west doorway to see what someone entering the keep could have seen if a gate stood on this line.
 
-**Proposed scene · Late 13th century.** This is a working interpretation. The [feature register](evidence/README.md#feature-register) separates the surviving evidence from proposed additions.
+## Reading the reconstruction
 
-## First modelling pass
+- **Keep.** [Cadw GM042](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2235) gives about 14 × 15 m outside, 2 m thick walls and a 2 m entrance at the south-west corner. In the model the doorway pierces the south wall, with clear space behind it. The arch, three levels, timber floors, windows and parapet are conjectural. The north gun loop is omitted pending dating. Short lengths of wall south of the keep stand for unphased remains.
+- **Castle and town.** The castle ditch and gravel bank follow the excavation account summarised in [Wessex Archaeology 77509](https://www.wessexarch.co.uk/sites/default/files/77509_Kenfig_report.pdf), §§1.3–1.4. Their outline, timber screen, bridge, gatehouse, hall and service range are proposals. The much larger town bank and ditch follow parts of the projected line in figure 1. A 76 m straight run tests Cadw’s description. Gaps show uncertainty. The documented estimate of 3.34 hectares relates to the borough.
+- **Streets.** Figure 2 and §§7.3–7.4 suggest widths of 7 m at Trench 2 and 6 m at Trench 4. The visible lengths approximate the geophysical responses, of which only short sections were excavated. Buildings illustrate lighter construction along the western road and substantial masonry near the eastern one. Plot divisions, roofs and street furnishings are illustrative. Occupation continued beyond the defences. Blank ground indicates the limits of this study.
+- **Land and water.** Local metres run east and north from approximately SS 80070 82480, using the printed grid in figure 1. The keep centre is modelled at (21, 105). All horizontal placements are approximate. Zero represents an assumed occupation surface. The stepped banks, open ditches, low surrounding dunes and straight reach of river give context. Modern dune heights, the castle mound profile and the medieval water level remain unresolved.
 
-1. Draw the town defences and keep separately. Test the keep at about 14 × 15 m and leave the gaps in the rampart visible in plan.
-2. Look back from the south-west doorway towards the excavated streets. Fade out the road surfaces where the evidence ends.
-3. Compare the modern dune surface with a provisional occupation level in section. The entrance should make sense from the town without cutting a convenient road through the present sand.
-
-This folder holds research only. There is no scene to build yet. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+See the [feature register and sources](evidence/README.md#feature-register) for confidence assessments and [the reconstruction guide](../../docs/realism/README.md) for the wider project.

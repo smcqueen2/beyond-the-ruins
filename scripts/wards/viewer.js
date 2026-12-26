@@ -1,0 +1,218 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {scene,V,tex} from '@og/model.js'
+import {washStrength} from '@og/surfaces.js'
+import {flight} from '@og/flight.js'
+import {finish} from '@og/finish.js'
+import rig from '@og/rig.json'
+import {construct} from './fabric.js'
+import {landscape} from './landscape.js'
+import {population} from './life.js'
+import template from './view.html'
+
+const $=s=>document.querySelector(s),params=new URLSearchParams(location.search)
+const id=location.pathname.split('/').at(-3),base='../../../assets/ward-runtime/'
+document.body.innerHTML=template
+for(const link of document.querySelectorAll('.back'))link.href='../../../ruin.html?castle='+id
+$('.evidence').href='https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/'+id+'/evidence/README.md'
+async function main(){
+  const response=await fetch(base+id+'.json')
+  if(!response.ok)throw Error('Scene unavailable')
+  const site=await response.json()
+  const canvas=$('canvas'),modest=innerWidth<750||navigator.deviceMemory<=4||params.has('lite')
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance'})
+  renderer.toneMapping=T.ACESFilmicToneMapping
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFSoftShadowMap
+  const camera=new T.PerspectiveCamera(48,1,.08,2000)
+  const control=new OrbitControls(camera,canvas)
+  control.minDistance=.46
+  control.maxDistance=600
+  control.maxPolarAngle=Math.PI*.95
+  const loader=new T.TextureLoader()
+  $('#loading p').textContent='Building '+site.name+' · '+site.period
+  await Promise.all(Object.entries(WARD_MEDIA).filter(([,uri])=>uri.endsWith('.jpg')).map(async ([key,url])=>{
+    const t=tex[key]=await loader.loadAsync(url)
+    if(!key.endsWith('nor_gl'))t.colorSpace=T.SRGBColorSpace
+    t.wrapS=t.wrapT=T.RepeatWrapping
+    t.anisotropy=modest?2:4
+  }))
+  const sky=tex['kloppenheim_03_puresky-tonemapped']
+  sky.mapping=T.EquirectangularReflectionMapping
+  scene.background=sky
+  scene.backgroundIntensity=1.48
+  scene.fog=new T.FogExp2(0xb8c6c1,.00136)
+  const light=new T.HemisphereLight(rig.skyColor,rig.groundColor,1.6)
+  const sun=new T.DirectionalLight()
+  const length=Math.max(44,Math.min(155,Math.max(...site.radius)*1.17))
+  sun.castShadow=true
+  Object.assign(sun.shadow.camera,{left:-length,right:length,bottom:-length,top:length,near:1,far:length*5})
+  sun.shadow.mapSize.setScalar(modest?1536:3072)
+  sun.shadow.bias=-.00013;sun.shadow.normalBias=.035
+  scene.add(sun,sun.target,light)
+  const slider=construct(site)
+  const land=landscape(site,modest)
+  const post=renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
+  if(post)post.mist.value=0
+  let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
+  const animate=population(site,land,request)
+  const flags=scene.children.filter(o=>o.userData.option==='streamer').map(o=>[o.geometry.attributes.position,o.geometry.attributes.position.array.slice()])
+  const select=$('#stops'),look=$('#light')
+  const {views}=site
+  views.forEach(([key,label],i)=>select.add(new Option(String(i+1).padStart(2,'0')+'  ·  '+label,key)))
+  rig.lights.forEach(([label],i)=>look.add(new Option(label,String(i))))
+  function daylight(){
+    const [,dir,col,power,skyPower,rot]=rig.lights[+look.value]
+    sun.position.copy(V(...dir)).normalize().multiplyScalar(length*2.1)
+    sun.color.setHex(col);sun.intensity=power
+    scene.backgroundRotation.y=rot
+    scene.backgroundIntensity=power?1.48:1.1
+    light.intensity=skyPower*1.13
+    request()
+  }
+  function size(move=false){
+    const width=innerWidth,height=innerHeight
+    const ratio=Math.min(devicePixelRatio,Math.sqrt((move?690000:modest?1150000:2350000)/(width*height)))
+    renderer.setPixelRatio(ratio);renderer.setSize(width,height,false)
+    camera.aspect=width/height;camera.updateProjectionMatrix()
+  }
+  const leave=flight({camera,canvas,control,height:land.height,floor:(site.water?.[3]??-100)+.3,
+    request,resize:size,busy:()=>false,mode:on=>{fly=on;stop();$('details').open=false;request()},resume:request})
+  function request(){
+    if(!frame&&!document.hidden)frame=requestAnimationFrame(draw)
+  }
+  function draw(now){
+    frame=0
+    const dt=Math.min(.11,(now-last)/1000)
+    last=now
+    if(!paused)time+=dt
+    if(open!==desired)open=reduced?desired:open+Math.sign(desired-open)*Math.min(Math.abs(desired-open),dt*.43)
+    slider(open)
+    land.tick(time)
+    for(const [p,original] of flags){
+      for(let i=0;i<p.count;i++)p.setZ(i,original[3*i+2]+.113*Math.sin(3.5*time+original[3*i]*3.78+original[i*3+1]*.74))
+      p.needsUpdate=true
+    }
+    animate(camera,time,$('#people').checked,open)
+    const fast=!paused||moving||open!==desired
+    if(post){
+      post.focus.value=!fly&&['practice-yard','provisions','watch'].includes(views[index][0])&&camera.position.distanceTo(control.target)<6?camera.position.distanceTo(control.target):0
+      post(null,fast,{moving:fast})
+    }else renderer.render(scene,camera)
+    if(!paused||open!==desired)request()
+    document.body.dataset.ready='yes'
+    $('#loading').hidden=true
+  }
+  function stop(){
+    touring=false;clearTimeout(until)
+    $('#tour').setAttribute('aria-pressed','false');$('#tour').textContent='Start tour'
+    if(window.speechSynthesis)speechSynthesis.cancel()
+  }
+  function narrate(){
+    if(!window.speechSynthesis)return
+    speechSynthesis.cancel()
+    if(!$('#voices').checked)return
+    const item=new SpeechSynthesisUtterance(views[index][1]+'. '+views[index][4])
+    item.lang='en-GB';speechSynthesis.speak(item)
+  }
+  function advance(){
+    clearTimeout(until)
+    if(!touring)return
+    until=setTimeout(()=>{
+      if(document.hidden||$('details').open||$('#photo')||window.speechSynthesis?.speaking){advance();return}
+      if(index===views.length-1)stop()
+      else visit(index+1)
+    },Math.max(8400,views[index][4].length*70))
+  }
+  function visit(n,announce=true){
+    leave()
+    index=(n+views.length)%views.length
+    const [key,name,eye,look,text]=views[index]
+    camera.position.copy(V(...eye));control.target.copy(V(...look))
+    const dir=camera.position.clone().sub(control.target)
+    if(camera.aspect<1&&dir.length()>24)camera.position.copy(control.target).addScaledVector(dir,Math.min(2.18,1.16/camera.aspect))
+    scene.fog.density=Math.min(.00136,.145/camera.position.distanceTo(control.target))
+    control.update()
+    select.value=key
+    $('#caption small').textContent=site.name+' · '+site.period
+    $('h1').textContent=name
+    $('#caption p').textContent=text
+    document.body.dataset.view=key
+    if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)
+    if(announce)narrate()
+    advance();request()
+  }
+  function manual(i){stop();visit(i)}
+  function motion(on){
+    paused=!on
+    const button=$('#motion')
+    button.setAttribute('aria-pressed',String(on))
+    button.setAttribute('aria-label',on?'Pause scene motion':'Play scene motion')
+    button.querySelector('span').textContent=on?'Pause scene':'Play scene'
+    button.querySelector('path').setAttribute('d',on?'M8 4v16M16 4v16':'M6 3l14 9L6 21z')
+    last=performance.now();size(on);request()
+  }
+  control.addEventListener('change',request)
+  control.addEventListener('start',()=>{stop();moving=true;size(true)})
+  control.addEventListener('end',()=>{moving=false;size(!paused);request()})
+  $('#tour').onclick=()=>{
+    if(touring){stop();return}
+    touring=true
+    $('#tour').textContent='End tour';$('#tour').setAttribute('aria-pressed','true')
+    visit(index===views.length-1?0:index)
+    if(!reduced)motion(true)
+  }
+  $('#prev').onclick=()=>manual(index-1)
+  $('#next').onclick=()=>manual(index+1)
+  $('#motion').onclick=()=>motion(paused)
+  select.onchange=()=>manual(select.selectedIndex)
+  look.onchange=daylight
+  $('#people').onchange=request
+  $('#notes').onchange=e=>$('#caption').hidden=!e.target.checked
+  $('#voices').disabled=!window.speechSynthesis
+  $('#voices').onchange=narrate
+  $('#wash').onchange=e=>{washStrength.value=+e.target.checked;request()}
+  $('#gate').hidden=!site.gates.length
+  $('#gate').onclick=()=>{
+    desired=1-desired;$('#gate').textContent=desired?'Lower grilles':'Raise grilles'
+    $('details').open=false
+    last=performance.now();request()
+  }
+  const clean=on=>{
+    $('details').open=false;document.body.classList.toggle('clean',on);$('#return').hidden=!on
+  }
+  $('#hide').onclick=()=>clean(true)
+  $('#return').onclick=()=>clean(false)
+  $('#fullscreen').hidden=!document.fullscreenEnabled
+  $('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+  $('#compare').onclick=()=>{
+    stop();$('details').open=false
+    const dialog=document.createElement('dialog')
+    dialog.id='photo'
+    dialog.innerHTML='<img alt="Present-day site" style="display:block;max-width:83vw;max-height:69dvh"><p>Present day · <a>Photo credit and sources</a></p><button>Back to reconstruction</button>'
+    dialog.querySelector('img').src='../../../assets/photos/'+id+'.webp'
+    dialog.querySelector('a').href=$('.back').href
+    dialog.querySelector('button').onclick=()=>dialog.close()
+    dialog.onclose=()=>dialog.remove()
+    document.body.append(dialog);dialog.showModal()
+  }
+  canvas.addEventListener('pointerdown',()=>$('details').open=false)
+  addEventListener('keydown',e=>{
+    if(e.target.matches('select,input,button')||$('#photo'))return
+    if(e.key==='Escape'){stop();clean(false)}
+    if(e.key==='ArrowRight')manual(index+1)
+    if(e.key==='ArrowLeft')manual(index-1)
+    if(e.key.toLowerCase()==='b'&&site.gates.length)$('#gate').click()
+  })
+  addEventListener('resize',()=>{size(!paused);if(!fly&&!moving)visit(index,false);else request()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();request()}})
+  const hash=()=>manual(Math.max(0,views.findIndex(view=>view[0]===location.hash.slice(1))))
+  addEventListener('hashchange',hash)
+  size();daylight();hash()
+  if(params.get('fly')==='1')$('#tour').click()
+}
+main().catch(error=>{
+  console.error(error)
+  $('#loading p').textContent='The 3D scene could not start. Check your connection and WebGL support, then reload this page.'
+})

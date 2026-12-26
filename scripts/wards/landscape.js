@@ -1,0 +1,169 @@
+import * as T from 'three'
+import {scene,V,tex,rand as R,stream,pi} from '@og/model.js'
+const {smoothstep,lerp,clamp}=T.MathUtils
+const {sin,cos,abs,hypot,min,max}=Math
+function distance(x,y,[a,b,c,d,w]){
+  const dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1)
+  return [hypot(x-a-t*dx,y-b-t*dy)-w*.5,t]
+}
+export function landscape(site,modest){
+  const [rx,ry]=site.radius
+  const [u,v,degrees,level,width=9999]=site.water||[0,0,0,-120]
+  const a=degrees*pi/180
+  // Multi-scale value noise shared by the coast, ridge and heath.
+  const hash=(x,y)=>{
+    let h=Math.imul(x,365851)+Math.imul(y,539343)
+    h=Math.imul(h^(h>>>13),1274126177)
+    return ((h^(h>>>16))>>>0)/2147483648-1
+  }
+  function noise(x,y,k){
+    const a=Math.floor(x/k),b=Math.floor(y/k),u=smoothstep(x/k-a,0,1),v=smoothstep(y/k-b,0,1)
+    return lerp(lerp(hash(a,b),hash(a+1,b),u),lerp(hash(a,b+1),hash(a+1,b+1),u),v)
+  }
+  const limit=max(80,rx*1.5,ry*1.5,...site.paths.map(([x,y])=>hypot(x,y)+10))
+  const dunes=site.terrain==='dunes',coast=site.terrain==='coast'
+  const drop=({coast:25,ridge:29,hill:18,plain:2,valley:7,dunes:4})[site.terrain]
+  const roads=site.paths.filter(p=>!p[7]||['road','steps'].includes(p[7]))
+  // Extend the landings precisely under gatehouses without filling the
+  // entire ditch. Walkways and the free spans of bridges remain independent.
+  const pads=site.gates.map(([x,y,w,d,h,a=0,z=0])=>{
+    const dx=sin(a*pi/180)*d*.39,dy=-cos(a*pi/180)*d*.39
+    return [x-dx,y-dy,x+dx,y+dy,w,z,z,'pad']
+  })
+  const routes=roads.concat(pads)
+  const grade=(x,y)=>{
+    const r=hypot(x/rx,y/ry),edge=(r-1)*min(rx,ry)
+    const swell=noise(x,y,18)+.37*noise(x,y,6)+.094*noise(x,y,1.4)
+    const rim=edge-3.5-3.1*swell
+    const cliff=coast||site.terrain==='ridge'
+    let h=-.026-drop*smoothstep(rim,0,coast?21:39)
+    h+=smoothstep(rim,-.16,cliff?10:19)*(swell*(cliff?4.45:2.3)+noise(x,y,34)*3.2)
+    h+=smoothstep(edge,24,290)*(16+noise(x,y,112)*22+noise(x,y,55)*12+3*swell)
+    if(edge<0)h+=.018*noise(x,y,3.4)
+    let shore=Infinity
+    if(site.water){
+      const dist=(x-u)*sin(a)-(y-v)*cos(a)
+      shore=max(-dist,dist-width)+(width>50?3.9:.26)*swell
+      const bank=level+.43*shore+min(6,max(0,shore*.56))
+      h=lerp(h,min(h,bank),1-smoothstep(shore,1,coast?22:12))
+      if(shore<0)h=min(h,level+.36*shore-.14)
+      if(shore>=0)h=max(h,level+min(4,.34*shore)+swell*.19)
+    }
+    for(const ditch of site.ditches||[]){
+      const [d]=distance(x,y,ditch)
+      h-=ditch[5]*(1-smoothstep(d,-ditch[4]*.39,.16))
+    }
+    let worn=0,near=Infinity,target
+    for(const path of routes){
+      const [d,t]=distance(x,y,path)
+      if(path[7]!=='pad')worn=max(worn,1-smoothstep(d,-.59,.58))
+      if(d<near){near=d;target=lerp(path[5]??0,path[6]??0,t)-(path[7]==='steps'?.17:0)}
+    }
+    if(near<5)h=lerp(target,h,smoothstep(near,.17,5))
+    return [h,worn,shore]
+  }
+  const mat=new T.MeshStandardMaterial({map:tex['leafy_grass-Diffuse'],normalMap:tex['leafy_grass-nor_gl'],roughness:.97})
+  mat.normalScale.setScalar(.46)
+  mat.onBeforeCompile=s=>{
+    s.uniforms.bedrock={value:tex['old_stone_wall-Diffuse']}
+    s.uniforms.dirt={value:tex['stony_dirt_path-Diffuse']}
+    s.uniforms.crag={value:tex['rock_pitted_mossy-Diffuse']}
+    s.vertexShader='attribute vec2 wear; varying vec2 trace; varying vec3 landPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntrace=wear;landPos=position;')
+    s.fragmentShader='uniform sampler2D dirt,crag,bedrock; varying vec2 trace; varying vec3 landPos;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+      vec2 uv=landPos.xz;
+      float slope=1.-abs(normalize(vNormal)*mat3(viewMatrix)).y;
+      vec2 p=uv+vec2(landPos.y*.71,-landPos.y*.61);
+      vec3 gravel=texture2D(dirt,p*.36).rgb;
+      vec3 grain=texture2D(crag,p*.49).rgb;
+      float patchiness=texture2D(map,uv*.036).r;
+      float coarse=texture2D(crag,uv*.0073).g;
+      float humus=texture2D(dirt,uv*.016).g;
+      vec3 detail=texture2D(bedrock,p*vec2(.16,.29)).rgb;
+      vec3 pasture=texture2D(map,uv*.25).rgb;
+      vec3 field=texture2D(map,mat2(.61,-.79,.79,.61)*uv*.129).rgb;
+      vec3 grass=mix(pasture,field,.4)*vec3(.83,.93,.64)*(.66+.93*patchiness);
+      grass*=mix(vec3(.52,.81,.84),vec3(1.36,1.23,.78),smoothstep(.18,.55,humus+coarse*.37));
+      float ruts=smoothstep(.26,.81,trace.x+gravel.r*.56+grain.g*.2);
+      vec3 path=gravel*vec3(.85,.72,.54)*(.82+.77*grain.g);
+      vec3 turf=mix(grass,path,max(ruts,trace.y));
+      float band=.5+.5*sin(landPos.y*4.+landPos.x*.43+3.1*coarse+6.*patchiness);
+      vec3 rocks=mix(grain*.45,detail,.62)*vec3(.78,.87,.97)*(.56+coarse+.25*band);
+      rocks*=.72+.87*texture2D(crag,p*.082).r;
+      diffuseColor.rgb*=mix(turf,rocks,smoothstep(.092,.35,slope+.12*grain.r+.06*coarse));
+    `)
+  }
+  // Dense near the castle, logarithmic falloff into the distant hills.
+  const n=modest?100:154,axis=[]
+  for(let i=-n-40;i<=n+40;i++)axis.push(Math.sign(i)*(limit*min(abs(i)/n,1)+.53*max(abs(i)-n,0)**2))
+  const g=new T.BufferGeometry(),pos=[],uv=[],wear=[],index=[]
+  for(const y of axis)for(const x of axis){
+    const [h,w,shore]=grade(x,y),i=pos.length/3,l=axis.length
+    pos.push(x,h,-y);uv.push(x/4,y/4)
+    wear.push(w,max(dunes?.61:0,1-smoothstep(shore,1.2,5)))
+    if(i%l&&i>=l)index.push(i-l-1,i-l,i,i-l-1,i,i-1)
+  }
+  for(const [key,data,k] of [['position',pos,3],['uv',uv,2],['wear',wear,2]])g.setAttribute(key,new T.Float32BufferAttribute(data,k))
+  g.setIndex(index);g.computeVertexNormals()
+  const land=new T.Mesh(g,mat)
+  land.receiveShadow=true
+  scene.add(land)
+  let sea
+  if(site.water){
+    const depth=min(4000,width)+14
+    const material=new T.MeshStandardMaterial({color:coast?0x54828a:0x647b72,roughness:.31,metalness:.14,
+      normalMap:tex['stony_dirt_path-nor_gl'].clone()})
+    material.normalMap.repeat.set(90,depth*.11)
+    material.normalScale.set(.26,.13)
+    const clock={value:0}
+    material.userData.clock=clock
+    material.onBeforeCompile=s=>{
+      s.uniforms.waterTime=clock
+      s.vertexShader='varying vec3 wavePos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwavePos=(modelMatrix*vec4(position,1.)).xyz;')
+      s.fragmentShader='varying vec3 wavePos;uniform float waterTime;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        vec2 xz=wavePos.xz;
+        float t=waterTime*.48;
+        float p=.11*xz.x+.17*xz.y+sin(xz.y*.39)+t;
+        float ridge=sin(.61*xz.y+.17*xz.x+.55*cos(xz.x*.84)-t)*.46;
+        float wave=sin(p)+ridge+.4*cos(.092*xz.y+.83*sin(p*.31));
+        float silk=pow(.5+.5*cos(xz.y*3.+.41*xz.x+wave*5.+t*1.31),8.);
+        float fresnel=pow(1.-max(dot(vec3(0.,1.,0.),normalize(cameraPosition-wavePos)),0.),3.);
+        diffuseColor.rgb*=.63+.092*wave+.23*silk;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.48,.58),.13+.68*fresnel);
+      `)
+    }
+    sea=new T.Mesh(new T.PlaneGeometry(5200,depth),material)
+    sea.rotation.order='YXZ';sea.rotation.x=-pi/2;sea.rotation.y=a
+    sea.position.copy(V(u+(depth*.5-7)*sin(a),v-(depth*.5-7)*cos(a),level))
+    sea.receiveShadow=true;scene.add(sea)
+  }
+  stream('vegetation')
+  const bark=new T.MeshStandardMaterial({color:0x625344,flatShading:true})
+  const leaves=new T.MeshStandardMaterial({flatShading:true,roughness:1})
+  const patches=new T.InstancedMesh(new T.DodecahedronGeometry(1,1),leaves,2200)
+  const trunks=new T.InstancedMesh(new T.CylinderGeometry(.24,.48,4,7),bark,440)
+  const q=new T.Object3D()
+  let count=0
+  for(let i=0;i<440;i++){
+    const angle=R(0,2*pi),r=R(1.28,5.4)
+    const x=cos(angle)*rx*r,y=sin(angle)*ry*r,[h,w,shore]=grade(x,y)
+    if(w>.01||shore<4||h<level+.6||r<1.7&&coast)continue
+    const k=R(.44,1.65)*(dunes?.47:1)
+    q.position.copy(V(x,y,h+1.82*k))
+    q.scale.setScalar(k);q.rotation.set(0,angle,0);q.updateMatrix()
+    trunks.setMatrixAt(count,q.matrix)
+    const tone=new T.Color().setHSL(R(.182,.278),R(.22,.39),R(.075,.155))
+    for(let j=0;j<5;j++){
+      q.position.copy(V(x+1.45*k*cos(j*1.57),y+1.36*k*sin(j*1.57),h+k*(j===4?5.82:R(3.5,4.5))))
+      q.rotation.set(R(-.25,.25),R(-pi,pi),R(-.33,.33))
+      q.scale.set(R(1.51,2.22)*k,R(1.53,2.77)*k,R(1.64,2.18)*k)
+      q.updateMatrix()
+      patches.setMatrixAt(count*5+j,q.matrix)
+      patches.setColorAt(count*5+j,tone.clone().multiplyScalar(R(.73,1.23)))
+    }
+    count++
+  }
+  trunks.count=count;patches.count=count*5
+  scene.add(trunks,patches)
+  return {height:(x,y)=>grade(x,y)[0],tick:t=>{if(sea){sea.material.normalMap.offset.set(.026*t,.013*t);sea.material.userData.clock.value=t}}}
+}

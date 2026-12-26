@@ -433,8 +433,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Kenfig_Castle_-_geograph.org.uk_-_5211087.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=kenfig",
+      preview: "castles/kenfig/threejs/Explore.html",
       summary: "Fragments of a rectangular keep rise among the dunes at Kenfig. The castle stood beside a fortified medieval town, much of which now lies under sand.",
       visit: kenfigWalk.url,
       confidence: [
@@ -464,8 +465,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Candelston_Castle_2009.JPG",
         license: { label: "CC BY 3.0", url: "https://creativecommons.org/licenses/by/3.0/" },
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=candleston",
+      preview: "castles/candleston/threejs/Explore.html",
       summary: "On the edge of the Merthyr Mawr dunes, a curved wall encloses the remains of a medieval manor. Look for the square tower at one end of the house.",
       confidence: [
         {
@@ -494,8 +496,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:St_Quentin%27s_Castle,_Llanblethian_-_geograph.org.uk_-_4980724.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=llanblethian",
+      preview: "castles/llanblethian/threejs/Explore.html",
       summary: "Also called St Quintin’s Castle, this ruin near Cowbridge retains a twin-towered gatehouse and part of its northern curtain wall.",
       visit: llanblethianCadw.url,
       confidence: [
@@ -1052,8 +1055,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Harlech_Castle_%28geograph_4561829%29_%28cropped%29.jpg",
         license: ccBySa20,
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=harlech",
+      preview: "castles/harlech/threejs/Explore.html",
       summary: "The sea looks distant from Harlech today. During a medieval siege, ships could bring supplies to the foot of the rock, leaving a steep climb to the castle.",
       visit: harlechCadw.url,
       confidence: [
@@ -1176,8 +1180,9 @@ const catalogue = {
         source: "https://commons.wikimedia.org/wiki/File:Flint_-_Flint_Castle_-_20220322133345.jpg",
         license: { label: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
       },
-      status: "researching",
+      status: "in-progress",
       destination: "ruin.html?castle=flint",
+      preview: "castles/flint/threejs/Explore.html",
       summary: "One corner of Flint Castle stands apart. A moat separated the great tower from the rest of the fortress, and a drawbridge controlled the crossing.",
       visit: flintCadw.url,
       confidence: [

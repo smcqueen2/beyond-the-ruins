@@ -27,3 +27,6 @@ __pycache__/
 *.dll
 .DS_Store
 Thumbs.db
+
+# Local shared viewer build
+assets/ward-runtime/

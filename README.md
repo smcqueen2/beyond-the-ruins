@@ -39,9 +39,9 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 | Newcastle Castle | [North curtain](castles/newcastle/threejs/Newcastle.html#north) · [Courtyard foundations](castles/newcastle/threejs/Newcastle.html#foundations) · [Modelling notes](castles/newcastle/README.md) · [Evidence and sources](castles/newcastle/evidence/README.md) | [Ward plan](castles/newcastle/evidence/ward-plan.svg) · [South gateway](castles/newcastle/evidence/south-gateway.svg) |
 | Ogmore Castle | [Viewer](castles/ogmore/threejs/Ogmore.html#entrance) · [Rebuild guide](castles/ogmore/README.md) · [Evidence and interpretation](castles/ogmore/evidence/README.md) | [Plan comparison](castles/ogmore/evidence/Review.png) · [Ward study](castles/ogmore/evidence/Ward.png) |
 
-### Castles under research
+### Site studies and guided reconstructions
 
-Choose a castle for its modelling brief or follow the study topic to the evidence. Each brief links to its reference photograph. Where available, use the linked ground plan to compare the surviving layout with the proposed scene. Each proposed period is a starting point for a reconstruction. The records distinguish surviving fabric, interpretation and gaps in the evidence.
+Choose a castle for its modelling brief or follow the study topic to the evidence. Each brief links to its reference photograph. The catalogue links completed modelling passes as **3D previews**. These guided studies share Ogmore’s building and figure library. Their terrain, heights and reconstructed scenes remain interpretive. See [authoring a site](scripts/wards/README.md) for the coordinate system and tests. Where available, use the linked ground plan to compare the surviving layout with the proposed scene. Each proposed period is a starting point for a reconstruction. The records distinguish surviving fabric, interpretation and gaps in the evidence.
 
 | Castle | Proposed period | Evidence and sources |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ Choose a castle for its modelling brief or follow the study topic to the evidenc
 
 Maintainers run **Deploy Beyond the Ruins** from `main` in [GitHub Actions](https://github.com/smcqueen2/beyond-the-ruins/actions/workflows/pages.yml) when site changes are ready to publish. The workflow packages the homepage, About page, detail page, site assets and the explicitly listed viewer files. [Viewer staging](scripts/stage-viewers.mjs) creates a small loading page and cacheable resources for each model under the existing URLs. The workflow builds Ogmore from source before staging so changes to the tour reach Pages without committing a new 42 MB file for every edit.
 
-The tracked viewer HTML files are self-contained offline snapshots. For the latest Ogmore tour, run the following commands from the repository root with Node.js 24. This refreshes the local `Ogmore.html` snapshot using the existing lighting data.
+The tracked Ogmore, Coity and Newcastle viewer files are self-contained offline snapshots. The other previews use a shared browser bundle and need the build below before local HTTP preview. For the latest Ogmore tour, run the following commands from the repository root with Node.js 24. This refreshes the local `Ogmore.html` snapshot using the existing lighting data. To serve the guided studies from the repository root, also run `node scripts/stage-viewers.mjs` followed by `node scripts/wards/build.mjs --local` from the root after this build.
 
 ```sh
 cd castles/ogmore/threejs

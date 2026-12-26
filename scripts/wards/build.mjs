@@ -1,0 +1,67 @@
+import {createRequire} from 'node:module'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+import {join} from 'node:path'
+import {readFile,mkdir,writeFile,copyFile,readdir} from 'node:fs/promises'
+import {runInNewContext} from 'node:vm'
+import {createHash} from 'node:crypto'
+import assert from 'node:assert/strict'
+import {validate} from './validate.mjs'
+const root=fileURLToPath(new URL('../../',import.meta.url))
+const og=join(root,'castles/ogmore/threejs')
+const {build}=createRequire(join(og,'package.json'))('esbuild')
+const local=process.argv.includes('--local')
+const pages=join(root,'_build/pages')
+const out=local?root:pages
+const runtime=join(out,'assets/ward-runtime')
+await mkdir(runtime,{recursive:true})
+const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+'\n;catalogue',{})
+const staged=join(pages,'castles/ogmore/threejs/scene')
+const media={}
+for(const file of await readdir(staged)){
+  const match=/^(.+)-[a-f0-9]{16}\.(jpg|glb)$/.exec(file)
+  if(!match)continue
+  media[match[1]]='../../../castles/ogmore/threejs/scene/'+file
+  if(local)media[match[1]]='../../../_build/pages/castles/ogmore/threejs/scene/'+file
+}
+for(const key of ['old_stone_wall-Diffuse','relief-nor_gl','watchman','walker','carrier'])assert.ok(media[key],key)
+const source=join(og,'src')
+const input=join(root,'scripts/wards')
+const bundle=await build({
+  entryPoints:[join(input,'viewer.js')],bundle:true,write:false,minify:true,legalComments:'inline',
+  alias:{'@og':source},nodePaths:[join(og,'node_modules')],loader:{'.html':'text'},
+  define:{WARD_MEDIA:JSON.stringify(media)},plugins:[{
+    // Expose the measured construction routines to these views without
+    // changing files whose digests authenticate the original light bake.
+    name:'castle-library',setup(api){
+      api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(input,'level.js')}))
+      api.onLoad({filter:/[\\/]watchman\.js$/},async ({path})=>({
+        contents:await readFile(path,'utf8')+'\nexport {dress,skin}'
+      }))
+      api.onLoad({filter:/[\\/]architecture\.js$/},async ({path})=>({
+        contents:await readFile(path,'utf8')+'\nexport {wall,quoins,course}'
+      }))
+    }
+  }]
+})
+const code=bundle.outputFiles[0].contents
+const script='ward-'+createHash('sha256').update(code).digest('hex').slice(0,16)+'.js'
+await writeFile(join(runtime,script),code)
+for(const file of ['WATCHMAN-LICENSE.txt','assets/credits.json'])await copyFile(join(og,file),join(runtime,file.split('/').pop()))
+let count=0
+for(const {id,name,preview} of ruins){
+  const file=join(root,'castles',id,'scene.mjs')
+  if(!preview?.endsWith('/Explore.html'))continue
+  const site=(await import(pathToFileURL(file))).default
+  validate(id,site)
+  const dir=join(out,'castles',id,'threejs')
+  await mkdir(dir,{recursive:true})
+  const template=await readFile(join(root,'castles',id,'threejs','Explore.html'),'utf8')
+  if(!local){
+    await copyFile(join(og,'THREE-LICENSE.txt'),join(dir,'THREE-LICENSE.txt'))
+    await writeFile(join(dir,'Explore.html'),template.replace('ward-runtime/launch.js','ward-runtime/'+script))
+  }
+  await writeFile(join(runtime,id+'.json'),JSON.stringify({id,name,...site}))
+  count++
+}
+if(local)await writeFile(join(runtime,'launch.js'),code)
+console.log('Built',count,'ward tours with',script)

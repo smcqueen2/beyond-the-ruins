@@ -1,6 +1,6 @@
-# Harlech Castle · modelling brief
+# Harlech Castle · around 1330
 
-Gwynedd · **Researching** · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575062) · [All research packs](../../README.md#reconstruction-research-packs)
+Gwynedd · [Scene definition](scene.mjs) · [Evidence and sources](evidence/README.md) · [Cadw ground plan](https://www.peoplescollection.wales/items/575062) · [All research packs](../../README.md#reconstruction-research-packs)
 
 ![Harlech Castle’s towers and outer wall on a rocky rise above the trees](../../assets/photos/harlech.webp)
 
@@ -8,14 +8,16 @@ Gwynedd · **Researching** · [Evidence and sources](evidence/README.md) · [Cad
 
 ## From the sea gate to the gatehouse apartments
 
-Start below the rock at the sea gate. Trace the protected ascent to the upper defences, then cross the courtyard and climb into the gatehouse. The last climb leads to rooms above the busy entrance passage.
+Look along the west side of the rock for the supply route from the sea. It turns around the south-west corner before reaching the outer ward. From the opposite side, the approach from town passes between a pair of massive drums. Above that passage sat two suites of rooms, reached from the courtyard.
 
-**Proposed scene · Around 1330.** See the [feature register](evidence/README.md#feature-register) for the evidence and limits of this interpretation.
+The scene follows the bridge work of 1323–24. It combines the two main construction phases of the 1280s with the later bridge towers. The perimeter around the whole northern outcrop, added around 1295, lies outside the modelled defences.
 
-## First modelling pass
+## How the scene was built
 
-1. Place the lower gate and the rock-cut platforms above it. Trace the walled route against the rock before introducing a shoreline.
-2. Model the two enclosing walls independently. Check that the front gate towers rise above the corner towers and the rear stair towers rise higher still.
-3. Fit the three flights of the courtyard stair to the off-centre entrance. Test the sightline back across the ward from both residential levels.
+**Plan and scale.** The English sheet of [Cadw’s plan](https://www.peoplescollection.wales/items/575062) has north to the right. The 20 m scale bar spans about 392 pixels. The scene uses east and north offsets from image pixel (1169, 1214), with the courtyard at zero height. Reading tower centres against that scale gives about 52 m between the western pair and 59 m between the eastern pair. The bridge towers lie approximately 9 m apart centre to centre. The model keeps this taper and spacing. These are readings of a published diagram with rounded corners and straightened wall runs in the model. No survey control was available.
 
-This folder holds research only. Follow the [reconstruction guide](../../docs/realism/README.md) when starting a model.
+**Documented.** [Cadw’s listing](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=25500) identifies the three flights of the courtyard stair and the order of tower heights. [Jeremy Ashbee’s gatehouse study](https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-3493-1%2Fdissemination%2F169-170%2F08-Arch_Camb_170_Ashbee_193-229.pdf) (2021, pp. 198–200, 206) gives the 19.6 m front elevation and 16 m passage used here. It also describes the two chimney bases and the difficulty of operating the portcullises beside a chapel. The scene simplifies these barriers, the windows and the upper stair door. The upper rooms are represented by their exterior only.
+
+**Inferred.** The [scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2464&lang=en) places the two engine platforms above the track. Their position here follows the plan. The gatehouse stair turrets rise one estimated storey above the drums. The heights of the two western corner towers follow the [Medieval Heritage architectural account](https://medievalheritage.eu/en/main-page/heritage/wales/harlech-castle/). The hall, service ranges and chapel follow the broad footprints on the plan.
+
+**Speculative.** [Cadw](https://cadw.gov.wales/visit/places-to-visit/castell-harlech) describes 108 steps. The scene shows the ascent in sections with an illustrative 22 m rise. The tread count, cliff, shoreline, bridge decks, roof pitches, masonry colours and loose equipment remain conjectural. A terrain survey and a section through the stair would be the next checks. AI assisted the plan reading, modelling and text. The reference plan is linked and has not been redistributed.

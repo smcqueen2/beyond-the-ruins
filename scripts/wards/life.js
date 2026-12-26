@@ -1,0 +1,128 @@
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {clone} from 'three/addons/utils/SkeletonUtils.js'
+import {household,delivery} from '@og/household.js'
+import {fitGuard,dress,skin} from '@og/watchman.js'
+import {fitResident} from '@og/residents.js'
+import {practice} from '@og/drill.js'
+import {partner} from '@og/partner.js'
+import {scene,V} from '@og/model.js'
+
+// Choose open, level ground in the yard. Exclude paths used by the walker,
+// building envelopes, cisterns and standing props from the rehearsal area.
+function locate(site,height,distance,avoid){
+  const [a,b,c,d]=site.paths[0],mid=[(a+c)/2,(b+d)/2]
+  const boxes=[...site.halls,...site.gates,...site.towers.map(t=>t.slice(1))]
+  for(const [x,y,u,v,h,w] of site.walls){
+    boxes.push([(x+u)/2,(y+v)/2,Math.hypot(u-x,v-y),w,h,Math.atan2(v-y,u-x)*180/Math.PI])
+  }
+  for(const [points,z,top] of site.solids||[]){
+    if(top<.1||z>2)continue
+    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+    boxes.push([(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2,
+      Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)])
+  }
+  for(const [p,z] of site.courts||[]){
+    if(z<=0)continue
+    const xs=p.map(q=>q[0]),ys=p.map(q=>q[1])
+    boxes.push([(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2,
+      Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)])
+  }
+  boxes.push([...mid,Math.hypot(c-a,d-b),1.45,1,Math.atan2(d-b,c-a)*180/Math.PI])
+  for(const [type,x,y] of site.details||[])boxes.push([x,y,type==='cart'?5:3,type==='cart'?5:3])
+  for(let i=2;i<17;i++)for(let j=0;j<24;j++){
+    const x=mid[0]+i*Math.cos(j*Math.PI/12),y=mid[1]+i*Math.sin(j*Math.PI/12)
+    if(avoid&&Math.hypot(x-avoid[0],y-avoid[1])<4.7)continue
+    if(boxes.some(([u,v,w,d,h,angle=0])=>{
+      const cos=Math.cos(angle*Math.PI/180),sin=Math.sin(angle*Math.PI/180)
+      return Math.abs((x-u)*cos+(y-v)*sin)<w/2+distance&&Math.abs((x-u)*sin-(y-v)*cos)<d/2+distance
+    }))continue
+    if([[0,0],[0,1],[0,-1],[1,0],[-1,0]].every(([u,v])=>Math.abs(height(x+u*distance,y+v*distance))<.06))return [x,y]
+  }
+}
+export function population(site,terrain,redraw){
+  const loader=new GLTFLoader(),cache=new Map(),companies=[]
+  const lite=new URLSearchParams(location.search).get('residents')==='lite'
+  function company(plan,position,focus,route={}){
+    const group=new T.Group()
+    group.position.copy(position)
+    scene.add(group)
+    const update=household(group,[]),rigs=new Map()
+    function place(id,frame){
+      const part=rigs.get(id)
+      if(!part)return null
+      const {mesh,pose}=part
+      mesh.position.copy(frame.position)
+      mesh.quaternion.copy(frame.quaternion)
+      mesh.scale.copy(frame.scale)
+      return pose
+    }
+    async function load(){
+      for(const [id,role] of Object.entries(route)){
+        const model=role?'watchman':id
+        if(!cache.has(model))cache.set(model,loader.loadAsync(WARD_MEDIA[model]))
+        try{
+          const mesh=clone((await cache.get(model)).scene)
+          const pose=role?fitGuard(mesh,role):fitResident(mesh,id)
+          mesh.traverse(o=>{
+            if(o.isMesh){o.castShadow=o.receiveShadow=true;o.layers.enable(3)
+              if(o.name==='Face')skin(o,!!role)
+              else dress(o)
+            }
+          })
+          group.add(mesh)
+          rigs.set(id,{mesh,pose})
+          document.body.dataset[id]='full'
+          redraw()
+        }catch(error){
+          document.body.dataset[id]='lite'
+          console.warn('Lightweight resident in use',id,error)
+        }
+      }
+    }
+    let requested=false
+    companies.push((camera,t,visible,open)=>{
+      group.visible=visible
+      if(!visible)return
+      const close=camera.position.distanceTo(focus)<19
+      if(close&&!lite&&!requested){requested=true;load()}
+      for(const {mesh} of rigs.values())mesh.visible=close
+      plan.signal=(1-open)*Math.PI*.5
+      update.perform(t,plan,close?place:null)
+    })
+  }
+  const [x,y,u,v,,base=0,end=0]=site.paths[0]
+  const length=Math.hypot(u-x,v-y),f=Math.min(.22,1/length),dx=(u-x)*(1-2*f),dy=(v-y)*(1-2*f)
+  const X=(x+u)/2,Y=(y+v)/2
+  const add=(id,name,eye,look,note)=>site.views.push([id,name,eye,look,note])
+  if(length>2&&Math.abs(base-end)<.04){
+    company({walker:[-dx/2,-dy/2,dx,dy,Math.hypot(dx,dy)*1.27]},V(X,Y,base),V(X,Y,base),{walker:null})
+    add('household-walk','Crossing the ward',[X+(v-y)*3.3/length,Y-(u-x)*3.3/length,base+1.5],[X,Y,base+1.04],
+      'Play the scene to follow a member of the household. The figures give a sense of scale. Their routes and clothing are illustrative.')
+  }
+  const yard=locate(site,terrain.height,3.12)
+  if(yard){
+    const [x,y]=yard
+    company({practice:true},V(x-7.47,y-2.69,0),V(x,y,1),{drill:practice,partner})
+    add('practice-yard','Sword practice',[x+3.96,y-.62,1.53],[x,y,1.05],
+      'Two soldiers rehearse a sequence of attacks and parries. This imagined lesson uses the same choreography as Ogmore.')
+  }
+  const stall=locate(site,terrain.height,1.61,yard)
+  if(stall){
+    const [x,y]=stall
+    company({delivery:true},V(x-delivery.x,y-delivery.y,0),V(x,y,1),{carrier:null})
+    add('provisions','Bringing provisions',[x+1.84,y-2.49,1.36],[x,y,1.01],
+      'Fresh produce arrives in a woven basket. This small scene imagines the everyday work of provisioning the household.')
+  }
+  const g=site.watch??site.gates.find(([x,y,w,d,h])=>w>3.8&&d>3.5&&h>=6)
+  if(g){
+    const [x,y,w,d,h,angle=0,z=0]=g,a=angle*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a)
+    const at=s=>({x:x+ux*s,y:y+uy*s})
+    const route={id:'lookout',frame:at(-w*.28),end:at(w*.28),floor:h+z,
+      scale:.985,coat:0x435f74,offset:3.4,seconds:w*.86,rest:4.8,outward:-1}
+    company({posts:[route]},V(0,0,0),V(x,y,h+z+1),{lookout:route})
+    add('watch','On watch',[x+uy*3.3,y-ux*3.3,h+z+3.42],[x,y,h+z+1.15],
+      'A sentry paces above the entrance. Look past the parapet to see how much of the approach the watch could command.')
+  }
+  return (...args)=>companies.forEach(tick=>tick(...args))
+}

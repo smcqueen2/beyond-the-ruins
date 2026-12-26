@@ -1,0 +1,82 @@
+<style>
+:root{--gold:#f6d398;--ink:#14221f;--edge:clamp(20px,3.65vw,84px);--pane:rgba(13,26,26,.85);--rule:#ffffff38;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--ink);color:#fffaf0;font:15px/1.48 "Segoe UI",system-ui,sans-serif}
+canvas{display:block;touch-action:none;cursor:grab;position:fixed;inset:0;width:100%;height:100%}
+canvas:active{cursor:grabbing}
+[hidden],body:not(.flying) #pad,.flying footer,.flying #caption,.clean header,.clean footer,.clean #caption,.clean #pad{display:none!important}
+button,summary,select,a{font:inherit;cursor:pointer;color:inherit}
+button,summary,select,.back{display:inline-flex;align-items:center;justify-content:center;background:var(--pane);border:1px solid var(--rule);padding:0 16px;gap:9px;min-height:42px;font-size:14px;font-weight:500;border-radius:32px;text-decoration:none}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button:hover,summary:hover,a:hover,select:hover{background:#36534b}
+button[aria-pressed=true],#tour{background:var(--gold);color:var(--ink)}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header,footer,#pad,#caption,#loading,#return{position:fixed;z-index:2}
+header,footer{left:var(--edge);right:var(--edge);display:flex;align-items:center;gap:9px;pointer-events:none}
+header>*,footer>*{pointer-events:auto}
+header{top:max(19px,env(safe-area-inset-top));align-items:start}
+header .back{margin-right:auto}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+#drawer{position:absolute;right:0;top:52px;width:min(335px,100%);padding:20px;background:#142522f5;border:1px solid var(--rule);border-radius:14px;max-height:calc(100dvh - 98px);overflow:auto;box-shadow:0 12px 48px #0b171846}
+#drawer>*{margin:0 0 14px}
+#drawer label{display:flex;align-items:center;gap:10px}
+#drawer input{width:19px;height:19px;accent-color:var(--gold)}
+#drawer a{color:var(--gold)}
+#drawer p{font-size:13px;color:#d4dbd5}
+footer{bottom:max(18px,env(safe-area-inset-bottom));justify-content:center}
+#stops{max-width:min(39vw,320px);padding-right:8px}
+footer .step{font-size:23px;padding:0;width:44px}
+#caption{left:var(--edge);bottom:92px;max-width:min(455px,69vw);pointer-events:none;text-shadow:0 1px 8px #000,0 1px 3px #0009}
+#caption:before{content:"";position:absolute;z-index:-1;inset:-80px -180px -125px -130px;background:radial-gradient(ellipse at 30% 80%,#071512e0,transparent 71%)}
+#caption small,#loading small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:650}
+h1{font:normal clamp(25px,3.2vw,48px)/1.14 Georgia,serif;margin:5px 0 10px}
+#caption p{margin:0;line-height:1.47;font-size:15px}
+#pad{bottom:20px;left:var(--edge);right:var(--edge);display:flex;gap:6px;pointer-events:none}
+#pad button{pointer-events:auto;touch-action:none;user-select:none;min-width:42px;padding:0 9px}
+#pad button:nth-child(5){margin-left:auto}
+#return{right:var(--edge);top:18px}
+#loading{inset:0;display:grid;place-content:center;background:#14221f;text-align:center;z-index:5}
+#loading a{margin:auto}
+#loading p{max-width:34em;padding:0 18px}
+@media(max-width:680px){
+:root{--edge:12px}
+header,footer{gap:5px}header{top:12px}
+button,summary,select,.back{font-size:13px;padding:0 11px}
+.back span,#motion span{display:none}
+#caption{max-width:calc(100vw - 30px);bottom:79px}
+#caption p{font-size:14px}#caption small{font-size:10px}
+#stops{min-width:0;max-width:none;width:1px;flex:1}
+footer .step{min-width:40px}
+}
+@media(max-width:400px){#pad{gap:3px}#pad button{padding:0 6px;min-width:37px;font-size:12px}}
+@media(max-height:530px){header{top:9px}footer{bottom:9px}#caption{bottom:62px;max-width:415px}#caption p{font-size:12px}h1{font-size:22px;margin:2px 0}#caption small{font-size:10px}}
+</style>
+<canvas aria-label="Interactive castle reconstruction"></canvas>
+<header>
+<a class="back"><svg viewBox="0 0 24 24"><path d="M20 12H4m6-7-7 7 7 7"/></svg><span>Castle guide</span></a>
+<button id="motion" aria-label="Play scene motion" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3l14 9L6 21z"/></svg><span>Play scene</span></button>
+<button id="fly" aria-pressed="false">Fly</button>
+<details><summary>Settings</summary><div id="drawer">
+<label>Daylight <select id="light" aria-label="Daylight"></select></label>
+<label><input id="voices" type="checkbox">Read captions aloud</label>
+<label><input id="people" type="checkbox" checked>Household</label>
+<label><input id="notes" type="checkbox" checked>View captions</label>
+<label><input id="wash" type="checkbox" checked>Patchy limewash</label>
+<button id="gate">Lower grilles</button> <button id="compare">Show site photo</button>
+<button id="hide">Hide controls</button> <button id="fullscreen">Full screen</button>
+<p>Drag to orbit, scroll or pinch to move closer. In flight, drag to look and use W A S D, Q and E or the touch controls. Press Esc to return.</p>
+<p>Interpretive reconstruction. Heights, landscape, finishes, mechanisms and daily life include artistic choices. The photograph shows the surviving site from a different viewpoint.</p>
+<a class="evidence">Historical evidence</a> · <a href="../../../assets/ward-runtime/WATCHMAN-LICENSE.txt">Figures</a> · <a href="../../../assets/ward-runtime/credits.json">Materials</a> · <a href="THREE-LICENSE.txt">Three.js</a>
+</div></details>
+</header>
+<section id="caption" aria-live="polite"><small></small><h1></h1><p></p></section>
+<footer>
+<button id="tour" aria-pressed="false">Start tour</button>
+<button class="step" id="prev" aria-label="Previous view">‹</button>
+<select id="stops" aria-label="Castle views"></select>
+<button class="step" id="next" aria-label="Next view">›</button>
+</footer>
+<div id="pad"><button data-fly="a">Left</button><button data-fly="w">Ahead</button><button data-fly="s">Back</button><button data-fly="d">Right</button><button data-fly="e">Up</button><button data-fly="q">Down</button></div>
+<button id="return" hidden>Controls</button>
+<div id="loading"><small>Beyond the Ruins</small><p>Preparing the castle…</p><a class="back">Return to the guide</a></div>
