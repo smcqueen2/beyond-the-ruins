@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {readFile} from 'node:fs/promises'
+import {join} from 'node:path'
+import {entranceFor} from './entrances.mjs'
+const dir=import.meta.dirname,og=join(dir,'../../castles/ogmore/threejs')
+const require=createRequire(join(og,'package.json')),T=require('three')
+const lights=require(join(og,'src/rig.json')).lights.filter(([, , ,power])=>power>0)
+const code=await readFile(join(dir,'cloud-light.js'))
+const {cloudLight}=await import('data:text/javascript;base64,'+code.toString('base64'))
+const ids=Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
+const original=T.ShaderChunk.lights_fragment_begin
+const cameras=[[20,8,70],[-130,60,-85],[0,260,0]].map(([x,y,z])=>{
+  const camera=new T.PerspectiveCamera(48,1,.08,2000)
+  camera.position.set(x,y,z)
+  camera.lookAt(0,0,0)
+  camera.updateMatrixWorld()
+  return camera
+})
+// Use the same inverse rotation as the shader. A wall and a blade of
+// grass on one ray must agree, whatever the visitor's camera orientation.
+function intercept(p,sun,camera){
+  const view=camera.matrixWorldInverse
+  const rot=new T.Matrix3().setFromMatrix4(view).transpose()
+  const world=p.clone().applyMatrix4(view).applyMatrix3(rot).add(camera.position)
+  const dir=sun.clone().transformDirection(view).applyMatrix3(rot)
+  return world.addScaledVector(dir,-world.y/Math.max(.26,dir.y))
+}
+let samples=0
+for(const id of ids){
+  const {look}=entranceFor(id),[x,north,h]=look
+  const chunks={lights_fragment_begin:original}
+  cloudLight(chunks,look)
+  const f=chunks.lights_fragment_begin
+  const params=f.match(/cloudBase=mat2\(([-.0-9,]+)\)\*breakLight\+vec2\(([-.0-9]+),.13\)/)
+  assert.ok(params,id)
+  const [a,b,c,d]=params[1].split(',').map(Number),axis=+params[2]
+  assert.ok(Math.abs(b*x-d*north)<1e-5,id+' lateral shift')
+  assert.ok(Math.abs(.46*(a*x-c*north)+axis-.96)<1e-5,id+' gate offset')
+  assert.ok(Math.abs(a*b+c*d)<1e-7&&a*d-b*c>0,id+' distorted patch')
+  const insert=f.indexOf('directLight.color*=mix')
+  assert.ok(insert>f.indexOf('getDirectionalLightInfo('))
+  assert.ok(insert<f.indexOf('getShadow( directionalShadowMap'))
+  assert.equal(f.match(/texture/g)?.length,original.match(/texture/g)?.length)
+  assert.ok(f.includes('cameraPosition+geometryPosition*mat3(viewMatrix)'))
+  assert.ok(f.includes('pointM.xz-pointM.y*fromSun.xz/max(.26,fromSun.y)'))
+  cloudLight(chunks,look)
+  assert.equal(chunks.lights_fragment_begin,f)
+  for(const [,direction] of lights){
+    const [e,n,y]=direction
+    const sun=new T.Vector3(e,y,-n).normalize()
+    assert.ok(sun.y>.26)
+    const wall=new T.Vector3(x,h,-north)
+    const ground=wall.clone().addScaledVector(sun,-wall.y/sun.y)
+    for(const camera of cameras){
+      for(const step of [-5,0,10,70]){
+        const p=wall.clone().addScaledVector(sun,step)
+        assert.ok(intercept(p,sun,camera).distanceTo(ground)<1e-8)
+        samples++
+      }
+    }
+  }
+}
+assert.equal(T.ShaderChunk.lights_fragment_begin,original)
+console.log(ids.length,'sites,',samples,'matching intersections under three sun angles and three camera positions.')

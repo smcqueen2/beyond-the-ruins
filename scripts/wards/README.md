@@ -32,6 +32,8 @@ Gate attendants and iron-bound timber leaves are interpretations. The doors fold
 
 On the five coastal sites the water texture stores the distance to the nearest dry bank alongside the terrain height. At Tenby the wave fronts also follow the bases of the sea stacks. Inspect the water from the headland and fly down to the rocks north-east of the castle. The white water should form in patches and pull back when time advances. Flight stops 30 cm above open water. Expect gentler foam at Flint and Laugharne. These are illustrative waves at a fixed water level.
 
+In the full viewer a break in the clouds runs from the courtyard towards the approach. The patches of direct light are fixed in world coordinates and project along the selected sun angle. Look across the Wye at Chepstow or the slopes at Raglan with afternoon and high sun, then switch to overcast to remove this effect. The local cloud cover is illustrative.
+
 The sky, the lighter water reflection and the windows around Swansea Castle Square use one panorama projection. It retains the sun bearing and lets the clouds near the horizon occupy more of the image. In lighter 3D, check that the sky and the masonry have the same display conversion. At Swansea the street frontages are illustrative. Review the hall and riverbank in the present-day view whenever the blocks move.
 
 At Montgomery and Grosmont, fly beneath the restored bridges and follow the legs down to the sloping ground. Cross ties and braces on these trestles illustrate a possible construction. Only fixed timbers with exposed feet are extended. Watch the lifting span as the gates close, then reverse the reconstruction. Piers at Chepstow already enclose the ends of their piles.
@@ -130,6 +132,7 @@ node scripts/wards/water-test.mjs
 node scripts/wards/breakers-test.mjs
 node scripts/wards/city-test.mjs
 node scripts/wards/clouds-test.mjs
+node scripts/wards/cloud-light-test.mjs
 node scripts/wards/teifi-test.mjs
 node scripts/wards/verge-test.mjs
 node scripts/wards/ground-relief-test.mjs

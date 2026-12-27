@@ -14,6 +14,7 @@ import {passageLight,meter} from './passage-light.js'
 import {passage} from './passage.mjs'
 import {doors} from './threshold.js'
 import {clouds} from './clouds.js'
+import {cloudLight} from './cloud-light.js'
 import {daylight as atmosphere} from '@og/daylight.js'
 import {steelLight} from '@og/watchman.js'
 import * as T from 'three'
@@ -89,6 +90,7 @@ async function main(){
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.shadowMap.enabled=!lite
   renderer.shadowMap.type=T.PCFSoftShadowMap
+  if(!lite)cloudLight(T.ShaderChunk,site.entrance.look)
   const camera=new T.PerspectiveCamera(48,1,.08,2000)
   const control=new OrbitControls(camera,canvas)
   control.minDistance=.46
