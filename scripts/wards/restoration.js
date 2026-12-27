@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {brokenCrowns} from './broken-crowns.js'
 import {plinths} from './plinths.js'
+import {supportedEdges} from './supported-edges.js'
 import {approach} from './approach.js'
 
 // Rasterise the oriented outlines once. Both the camera and shadow pass
@@ -101,8 +102,9 @@ export function restoration(site,scene,model,request,reduced,modest){
     mesh.customDepthMaterial=depth[+stone]
   }
   plinths(site,model)
+  const edges=supportedEdges(site,model)
   const modern=approach(site,scene)
-  const crowns=brokenCrowns(site,scene,model,uniforms,modest)
+  const crowns=brokenCrowns(site,scene,model,uniforms,modest,edges)
   const timeline=document.getElementById('timeline'),year=document.getElementById('year')
   const now=new Date().getFullYear()
   let job=0

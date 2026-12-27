@@ -44,6 +44,8 @@ On steep slopes a thin, fractured rock surface follows the terrain. The camera c
 
 Deep dry cuts can expose rock on the inside of the original hill as well. Compare Harlech's bridge from the entrance and the side of the ditch. Check that the grass is continuous at the lip, that the bridge sills stay clear and that the faces blend into the bank in all lighting presets. The rock shares the terrain's ground lighting and the small texture used for pasture variation. The pattern of seams and colour changes is illustrative.
 
+Where the surviving heights meet, a tower's outline can cross an adjoining curtain or gate. Dinefwr, Chepstow, Criccieth, Kidwelly, Cilgerran and Rhuddlan mark individual faces to keep them with their supporting wall, roof or timber range in the colour and shadow passes. Inspect the open chambers above the gates as well as the wall ends. At Grosmont the rubble follows the breach by the chimney. The exposed faces of the cuts are an interpretation. When changing the plan or how faces are batched, run the supported edges test and compare both eras from above the gate.
+
 Nineteen sites have water. The viewer uses the existing surface outlines and levels, and estimates shallow water from the terrain mesh. Wind ripples move with the scene clock. The sky follows the lighting preset. On larger displays with floating-point rendering, a single 576 × 352 reflected view adds masonry, bridges and banks. It uses the live shadow map, updates at most ten times a second in motion and redraws on arrival. High aerial views, compact devices and lighter 3D use the sky alone for reflections. Neither the optical depth nor the wave pattern is a historical measurement.
 
 Compare White Castle at the moat, the approach to Raglan and the overhead view at Harlech in both eras. Check the bank contact, bridge reflection, free-flight camera, return from motion, and the view after changing the light. At Criccieth the pool and sea lie at different heights and must not share the same reflected castle.
@@ -88,6 +90,7 @@ node scripts/wards/tower-test.mjs
 node scripts/wards/coursing-test.mjs
 node scripts/wards/arch-courses-test.mjs
 node scripts/wards/broken-crowns-test.mjs
+node scripts/wards/supported-edges-test.mjs
 node scripts/wards/plinths-test.mjs
 node scripts/wards/banks-test.mjs
 node scripts/wards/landing-test.mjs
