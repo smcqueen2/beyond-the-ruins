@@ -153,8 +153,10 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
     `).replace("#include <normal_fragment_maps>", `
       // Differentiate the actual mottling so chips catch oblique sun.
       float contour = (.012*crust+.007*vein+.003*sand)*erosion;
+      // Stop fine mottling from tilting entire 2x2 pixel blocks under
+      // grazing window light. Keep the mineral colour and broad relief.
       vec2 gradient = vec2(dFdx(contour),dFdy(contour)) /
-        max(vec2(.0013),vec2(length(dFdx(P)),length(dFdy(P))));
+        max(vec2(.0013+.034*level.g),vec2(length(dFdx(P)),length(dFdy(P))));
       vec3 gx = normalize(dFdx(-vViewPosition)), gy = normalize(dFdy(-vViewPosition));
       normal = normalize(normal-gx*clamp(gradient.x,-.26,.26)-gy*clamp(gradient.y,-.26,.26));
     `).replace("#include <lights_fragment_end>", `
@@ -201,7 +203,10 @@ export function finishes(m, maps, compact, shelter) {
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.175,.17,.079),lichen*.37);
       `).replace("#include <roughnessmap_fragment>", `
         #include <roughnessmap_fragment>
-        roughnessFactor=.46+.49*damp+.12*lichen;
+        // Broaden the glint when several centimetres of slate fit in a
+        // pixel, especially through the paired north-east gate windows.
+        float footprint=max(length(dFdx(roof)),length(dFdy(roof)));
+        roughnessFactor=max(.46+.49*damp+.12*lichen,.78*smoothstep(.018,.082,footprint));
       `);
   };
   for (const base of [m.facing,m.gate.rubble]) sandstone(base,maps,relief,1,compact,true,shelter);
