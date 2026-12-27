@@ -16,6 +16,21 @@ function setUpHeroVideo(video, button) {
   let visible = false;
   let timer;
 
+  // Match the edit in tools/homepage.mjs. Keep one stable destination for
+  // keyboard and pointer users even as the name beside the controls changes.
+  const credits = button.parentElement.querySelector("a");
+  credits.href = "about.html#film";
+  const updateCaption = () => {
+    const t = video.hidden ? 0 : video.currentTime;
+    const place = t < 16.5 || t >= 31.5 ? "Ogmore" :
+      t < 22.5 ? "Harlech" : t < 26.5 ? "Raglan" : "Criccieth";
+    const label = place + " Castle · film credits";
+    if (credits.textContent !== label) credits.textContent = label;
+  };
+  updateCaption();
+  video.addEventListener("timeupdate", updateCaption);
+  video.addEventListener("emptied", updateCaption);
+
   const updateButton = () => {
     button.textContent = video.paused ? "Play video" : "Pause video";
   };
@@ -62,6 +77,7 @@ function setUpHeroVideo(video, button) {
   video.addEventListener("error", () => {
     if (!video.hasAttribute("src")) return;
     video.hidden = true;
+    updateCaption();
     button.hidden = true;
   });
 
