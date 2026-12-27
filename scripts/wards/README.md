@@ -32,6 +32,10 @@ Gate attendants and iron-bound timber leaves are interpretations. The doors fold
 
 The sky, the lighter water reflection and the windows around Swansea Castle Square use one panorama projection. It retains the sun bearing and lets the clouds near the horizon occupy more of the image. In lighter 3D, check that the sky and the masonry have the same display conversion. At Swansea the street frontages are illustrative. Review the hall and riverbank in the present-day view whenever the blocks move.
 
+At Harlech the damp band on the bridge piers follows the sides of the dry moat. At Rhuddlan and Swansea, compare the river walls with their door sills. The floor at the bottom of the slope gives a better guide to staining than the upper courtyard.
+
+At Carreg Cennen and Rhuddlan, look just off the entrance path for folded leaves, seed heads and small flowers. They share the wind direction with the grass. Check that stems meet the ground when motion resumes. Placement uses the rendered terrain, path wear and wet margins. The plants illustrate a possible verge. They do not represent a species survey. The dune sites and Swansea omit this planting.
+
 The stone shader blends two offsets of the existing wall scan, using their relief to keep mortar and projecting blocks aligned. On the steepest banks the ground shader reads a pair of slopes stored alongside the pasture variation. For a motion check, pan slowly across the riverbank below the solar at Swansea under high sun. The rock should hold still against the doorway.
 
 At the 13 covered wells the rafters, boards and ridge support meet the underside of the slate. The joints in the circular stone lining have a recessed backing. The extra details receive live light and shadows. At Rhuddlan, check the winding drum from below, then switch eras and check that the two hoops disappear with the bucket.
@@ -57,6 +61,8 @@ Dolwyddelan's present-day battlements share the temporary bridge batch. Their st
 In the ruin, an approximation to ground contact reduces indirect light on standing masonry and the ground immediately beside it. The mask uses vertical stone faces and the terrain triangles. Its influence fades as the reconstruction and its baked light return. The terrain height check keeps the effect off raised banks. Compare the arch at Chepstow and the low wall at Rhuddlan with sky shading on and off.
 
 The sun's shadow map can be reused when only the camera moves. A change in the light, simulation time, gates, surviving fabric or visible shadow casters requires a fresh depth pass. The viewer also renders fresh shadows throughout a rebuild or cutaway and on restoration of the WebGL context. When adding an animation or changing the geometry of a shadow caster independently of the clock, include its state in the check in `sunlight.mjs`.
+
+At Cilgerran, look over the castle towards the far bank of the Teifi. A low strip of gravel and turf fills angular gaps in the distant terrain. Its profile is illustrative. It stays clear of the lighting footprint and preserves the existing terrain vertices. Fly along both banks and check the waterline with live and paused reflections.
 
 On steep slopes a thin, fractured rock surface follows the terrain. The camera checks the upper rock face when flying. Tenby's summit ledges and sea stacks stay in place through both eras. These small rock formations, the plinths under exposed tower bases, the weathering of slate and the individual courses of each roof are illustrative. The lighter viewer omits the additional cliff faces.
 
@@ -107,6 +113,8 @@ node scripts/wards/reflection-view-test.mjs
 node scripts/wards/water-test.mjs
 node scripts/wards/city-test.mjs
 node scripts/wards/clouds-test.mjs
+node scripts/wards/teifi-test.mjs
+node scripts/wards/verge-test.mjs
 node scripts/wards/ground-relief-test.mjs
 node scripts/wards/stone-test.mjs
 node scripts/wards/wells-test.mjs

@@ -6,6 +6,7 @@ import {timber} from './timber.js'
 import {roofs} from './roofs.js'
 import {countryside,horizon} from './countryside.js'
 import {headland,stacks,summitCover} from './tenby.js'
+import {teifiBank} from './teifi.js'
 import {riverBanks} from './river-banks.js'
 import {passageLight,meter} from './passage-light.js'
 import {passage} from './passage.mjs'
@@ -144,7 +145,7 @@ async function main(){
   const ledges=!lite&&stacks(site,scene,land,modest)
   const summit=site.id==='tenby'&&fixed.find(m=>m.material.surfaceId===20)
   if(summit)summitCover(summit.material,tex)
-  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),keepBank(site,land))
+  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),keepBank(site,land),sample&&teifiBank(site,scene,land))
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   const era=restoration(site,scene,model,request,reduced,modest)
