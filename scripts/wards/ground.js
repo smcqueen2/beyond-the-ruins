@@ -102,12 +102,49 @@ function tracks(site){
   return {map,area:new T.Vector3(x,y,extent)}
 }
 
-export function ground(site,land){
+function closeGround(dunes){
+  return `
+    #ifdef USE_NORMALMAP_TANGENTSPACE
+    // A second, close layer of the same meadow and gravel scans.
+    float nearCover=(1.-smoothstep(2.,11.,length(vViewPosition)))*(1.-smoothstep(.06,.36,slope));
+    ${dunes?'nearCover*=1.-rippled;':''}
+    vec2 lowUV=uv*.827+vec2(.09*swale,.028*blade);
+    vec2 soilUV=p*.94;
+    // Capture tile gradients outside the conditional. In the distance
+    // the fine layer contributes nothing and needs no texture reads.
+    vec2 du=dFdx(lowUV),dv=dFdy(lowUV);
+    vec2 ds=dFdx(soilUV),dt=dFdy(soilUV);
+    if(nearCover>0.){
+      float shortGrass=(1.-smoothstep(.07,.71,trace.y))*(1.-trodden);
+      float pattern=0.;
+      if(shortGrass>0.){
+        vec3 thatch=textureGrad(map,lowUV,du,dv).rgb;
+        float pale=dot(thatch,vec3(.33,.53,.14));
+        float chaff=clamp((pale-.241)*3.47,-.69,1.2);
+        pattern+=.7*chaff*shortGrass;
+        vec2 bladeTilt=textureGrad(normalMap,lowUV,du,dv).xy*2.-1.;
+        nearTilt+=.93*bladeTilt*shortGrass;
+      }
+      if(trodden>0.){
+        vec3 gritMask=textureGrad(dirt,soilUV,ds,dt).rgb;
+        float grains=clamp((gritMask.g-.056)*10.,-.63,1.5);
+        pattern+=.49*grains*trodden;
+        vec2 gritTilt=textureGrad(grit,soilUV,ds,dt).xy*2.-1.;
+        nearTilt+=.67*gritTilt*trodden;
+      }
+      verge*=1.+nearCover*pattern;
+      nearTilt*=nearCover;
+    }
+    #endif
+  `
+}
+
+export function ground(site,land,lite=false){
   const dunes=site.terrain==='dunes'
   const {map,area}=tracks(site),m=land.material,sward=pasture()
   const heath=dunes?null:tussocks()
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')
+  m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')+(lite?'-lite':'')
   m.onBeforeCompile=function(s,r){
     compile.call(this,s,r)
     if(heath){
@@ -173,15 +210,19 @@ export function ground(site,land){
         float bank=smoothstep(.086,.33,slope+.16*grain.r+.13*coarse-.12*chips+.107*(spur-.58));
         float shelf=(1.-smoothstep(.09,.59,slope))*.62*smoothstep(.22,.68,tuft+chips*.16+fault*.44);
         ${dunes?'bank*=1.-.78*rippled;':''}
+        vec2 nearTilt=vec2(0.);
+        ${lite?'':closeGround(dunes)}
         vec3 bankRock=mix(scree,lawn*.51,shelf);
         diffuseColor.rgb=mix(verge,bankRock,bank)*diffuse;
         #include <color_fragment>
       `)
       .replace('#include <normal_fragment_maps>',`
         #ifdef USE_NORMALMAP_TANGENTSPACE
-          vec3 bedNormal=mix(texture2D(normalMap,vNormalMapUv).xyz,texture2D(grit,p*.36).xyz,trodden);
+          // Both scans face +Z. The mesh stores its bitangent toward -Z.
+          vec3 bedNormal=mix(texture2D(normalMap,uv*.25).xyz,texture2D(grit,p*.36).xyz,trodden);
           bedNormal=bedNormal*2.-1.;
-          bedNormal.xy*=normalScale;
+          bedNormal.xy+=nearTilt;
+          bedNormal.xy*=normalScale*vec2(1.,-1.);
           ${dunes?duneNormal:relief}
           // The plate normals live in metres, independent of pixel quads.
           // Project the two cross sections and fine chips onto the hillside.

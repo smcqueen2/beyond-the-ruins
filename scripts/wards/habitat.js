@@ -207,6 +207,7 @@ export function habitat(site,grade,modest){
     const gravel=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),
       new T.MeshStandardMaterial({roughness:1}),modest?470:1060)
     gravel.name='Road gravel'
+    dressGravel(gravel)
     let chips=0
     for(let j=0;j<(modest?640:1460);j++){
       const forward=R(.74,Math.min(26,d)),gap=R(-1,1)*Math.min(10,forward*.84)
@@ -276,5 +277,36 @@ export function treeShade(land){
     color[i*3]=255-117*a
     color[i*3+1]=255-102*a
     color[i*3+2]=255-85*a
+  }
+}
+
+// The stones are only a few centimetres across. Keep some of each
+// facet's flat normal while turning the light around the worn corners.
+// Colour their buried halves more deeply. No extra draw or shadow pass.
+function dressGravel(mesh){
+  const {position,normal}=mesh.geometry.attributes
+  const face=new T.Vector3(),radial=new T.Vector3(),tint=[]
+  for(let j=0;j<position.count;j++){
+    radial.fromBufferAttribute(position,j)
+    face.fromBufferAttribute(normal,j).lerp(radial,.67).normalize()
+    normal.setXYZ(j,face.x,face.y,face.z)
+    const h=T.MathUtils.smoothstep(radial.y,-.23,.72)
+    tint.push(.29+h*1.15,.32+h*1.32,.34+h*1.69)
+  }
+  mesh.geometry.setAttribute('color',new T.Float32BufferAttribute(tint,3))
+  mesh.material.vertexColors=true
+  mesh.material.onBeforeCompile=s=>{
+    s.uniforms.aggregate={value:tex['rock_pitted_mossy-Diffuse']}
+    s.vertexShader='varying vec2 gritUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      vec3 fragment=mat3(instanceMatrix)*position;
+      gritUV=.41*instanceMatrix[3].xz+2.13*fragment.xz+fragment.y*vec2(.58,-.91);
+    `)
+    s.fragmentShader='uniform sampler2D aggregate;varying vec2 gritUV;\n'+s.fragmentShader
+      .replace('#include <color_fragment>',`
+        #include <color_fragment>
+        vec3 mineral=texture2D(aggregate,gritUV).rgb;
+        diffuseColor.rgb*=vec3(.34,.32,.32)+vec3(1.21,1.89,3.11)*mineral;
+      `)
   }
 }

@@ -44,6 +44,8 @@ At Carreg Cennen and Rhuddlan, look just off the entrance path for folded leaves
 
 The ground retains two layers of plant cover beside the worn-track data. A short shadow falls away from the sun as the light changes, and a diffuse shadow stays near the roots. Check the edge of the path at Rhuddlan with low and high sun. The lightest viewer skips this effect.
 
+In the full viewer, the short grass and gravel scans have finer detail for the first eleven metres. Each loose pebble has its own patch of mineral grain. At Carreg Cennen, look down at the track in low sun and check for surface grain, dark edges and steady highlights while walking.
+
 At Swansea, look up from the eastern cellar, then compare the south windows and the parapet in both eras. Each cellar has a continuous lighting chart from one spring to the other. Check the angled return above the river and the point where the wall meets the slope. The upper hall is a shell with open windows. The doors and glazing return with the roof.
 
 Across 14 sites, window surrounds and chimneys built as part of a timber range now follow that range through the reconstruction. The footings and neighbouring walls remain in the ruin. At 56 level foundations, soil and a broken rim of stones replace the stretched wall texture under the missing rooms. This finish is illustrative. At Montgomery, check the kitchen from the courtyard and from above.

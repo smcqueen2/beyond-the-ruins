@@ -141,7 +141,7 @@ async function main(){
   // Keep a lighter straw colour around the dune sites.
   if(site.terrain==='dunes')land.land.material.color.setRGB(.74,.83,.98)
   else land.land.material.color.setRGB(.49,.72,.96)
-  const lanes=ground(site,land.land)
+  const lanes=ground(site,land.land,lite)
   if(!lite)lowShade(scene,land.land,sun,lanes)
   treeShade(land.land)
   if(!lite)countryside(site,scene,land,modest)

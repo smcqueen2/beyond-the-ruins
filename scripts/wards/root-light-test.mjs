@@ -24,9 +24,9 @@ const bundle=await require('esbuild').build({
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
 const {scene,tex,tracks,landscape,habitat,rootField,lowShade,riverBanks}=lib.exports
-for(const key of ['medieval_wood-Diffuse','leafy_grass-Diffuse','leafy_grass-nor_gl'])tex[key]=new T.Texture()
+for(const key of ['rock_pitted_mossy-Diffuse','medieval_wood-Diffuse','leafy_grass-Diffuse','leafy_grass-nor_gl'])tex[key]=new T.Texture()
 const ids=Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
-let total=0,inside=0,peak=0,flowers=0
+let total=0,inside=0,peak=0,flowers=0,gravel=0
 for(const id of ids){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   site.bounce=JSON.parse(await readFile(join(dir,'../../castles',id,'threejs/bake/bounce.json')))
@@ -39,6 +39,28 @@ for(const id of ids){
     const grade=landscape(site,modest,heights)
     habitat(site,grade,modest)
     const grass=scene.getObjectByName('Seed grass'),plants=scene.getObjectByName('Wayside plants')
+    const stones=scene.getObjectByName('Road gravel')
+    if(stones){
+      const {position,normal,color}=stones.geometry.attributes
+      const {material}=stones
+      assert.equal(position.count,108)
+      assert.equal(position.count,color.count)
+      assert.equal(normal.count,color.count)
+      const v=new T.Vector3(),u=new T.Vector3()
+      for(let j=0;j<position.count;j++){
+        v.fromBufferAttribute(normal,j)
+        u.fromBufferAttribute(position,j)
+        assert.ok(Math.abs(v.length()-1)<1e-5&&v.dot(u)>.95)
+        if(u.y>.72)assert.ok(color.getX(j)>1.)
+        if(u.y<-.23)assert.ok(color.getX(j)<.3)
+      }
+      const shader={...T.ShaderLib.standard,uniforms:{}}
+      material.onBeforeCompile(shader)
+      assert.equal(shader.uniforms.aggregate.value,tex['rock_pitted_mossy-Diffuse'])
+      assert.ok(shader.vertexShader.includes('instanceMatrix[3].xz'))
+      assert.ok(material.vertexColors&&stones.isInstancedMesh)
+      gravel+=stones.count
+    }else assert.equal(id,'swansea')
     const {map}=tracks(site),previous=map.image.data
     const scale=rootField(grass,plants,map)
     const {data,width,height}=map.image
@@ -89,6 +111,6 @@ for(const id of ids){
     for(let i=0;i<width*height;i+=width)assert.equal(data[i*4+2]+data[(i+width-1)*4+2],0)
   }
 }
-assert.ok(flowers>0)
+assert.ok(flowers>0&&gravel>0)
 assert.equal(inside,total)
-console.log(ids.length,'sites,',total,'grass clumps,',flowers,'basal leaves, peak bytes',peak)
+console.log(ids.length,'sites,',total,'grass clumps,',flowers,'basal leaves,',gravel,'pebbles, peak bytes',peak)
