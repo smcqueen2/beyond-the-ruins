@@ -145,45 +145,61 @@ for(const [id,rows,fn] of [['angles',angles,i=>chooseAngle(i,state)],['roofs',st
 }
 $('#prior').onclick=()=>chooseAngle(angle-1,state)
 $('#later').onclick=()=>chooseAngle(angle+1,state)
-let active=0,mode=2
+let active=0,mode=2,beforeImage,afterImage
+const daylightViews=new Map([['25','turret'],['61','stair'],['27','hall'],['59','defences'],['60','shallows'],['47','breeze']])
+const daylightImages=new Map()
+for(const [lens,view] of daylightViews){
+ for(const light of ['0','1','2','3']){
+  const key=lens+'-'+light
+  daylightImages.set(key,{image:'review/light-'+key+'.webp',light,view})
+ }
+}
 function split(){
  const pct=mode===1?Number($('#slider').value):mode===0?100:0
  $('main').style.setProperty('--split',pct+'%')
  $('#slider').hidden=$('#divider').hidden=mode!==1
  $('#left').hidden=pct<16
  $('#right').hidden=pct>84||mode===3
- $('#link').href=$(mode===0?'#before':'#after').src
+ $('#link').href=new URL(mode===0?beforeImage:afterImage,document.baseURI).href
  $('#link').textContent=mode===1?'South range ↗':'Full size ↗'
  buttons.forEach((e,i)=>e.setAttribute('aria-pressed',i===mode))
 }
 function show(i){
  const [key,label,note]=views[i]
  active=i
- $('#after').src='review/'+key+'-new.webp'
- $('#before').src='review/'+key+'-old.webp'
+ afterImage='review/'+key+'-new.webp'
+ beforeImage='review/'+key+'-old.webp'
  $('#after').alt=label+' · South range'
  $('#before').alt=label+' · 5C trial'
- $('.action').href='Ogmore.html#'+key
+ let target=key,query=''
  $('#caption').textContent=note
  $('#title').textContent=label
  $('#conditions').hidden=mode!==3
  if(mode===3){
-   const lens=$('#where').value,light=$('#sky').value
+   const daylight=daylightImages.get($('#where').value+'-'+$('#sky').value)
+   if(!daylight)return
    const label=$('#where').selectedOptions[0].textContent+' · '+$('#sky').selectedOptions[0].textContent
-   $('#after').src='review/light-'+lens+'-'+light+'.webp'
+   afterImage=daylight.image
    $('#after').alt=$('#title').textContent=label
    $('#caption').textContent='Watch the shadows and surface texture change with the light. The lens and exposure stay fixed.'
-   $('.action').href='Ogmore.html?light='+light+'#'+({47:'breeze',25:'turret',27:'hall',59:'defences',60:'shallows',61:'stair'})[lens]
+   query='?light='+daylight.light
+   target=daylight.view
  }
- const target=new URL($('.action').href)
- target.searchParams.set('fly','1')
- $('#flight').href='Ogmore.html'+target.search+target.hash
+ $('#after').src=afterImage
+ $('#before').src=beforeImage
+ $('.action').href='Ogmore.html'+query+'#'+target
+ $('#flight').href='Ogmore.html'+query+(query?'&':'?')+'fly=1#'+target
  Array.from($('.strip').children).forEach((el,j)=>el.setAttribute('aria-pressed',mode<3&&i===j))
  split()
 }
 views.forEach(([key,label],i)=>{
  const el=document.createElement('button')
- el.innerHTML='<img alt="" src="review/'+key+'-new.webp"><span>'+label+'</span>'
+ const image=document.createElement('img')
+ image.alt=''
+ image.src='review/'+key+'-new.webp'
+ const title=document.createElement('span')
+ title.textContent=label
+ el.append(image,title)
  el.onclick=()=>navigate(i)
  $('.strip').append(el)
 })

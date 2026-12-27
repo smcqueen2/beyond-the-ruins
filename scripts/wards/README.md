@@ -1,5 +1,7 @@
 # Building and reviewing the guided reconstructions
 
+This guide covers the original shared Welsh models. For a new historical building start with [site authoring](../../docs/authoring.md). For a paragraph correction edit `castles/<id>/guide.md` under its stable stop heading and run `npm run check` and `npm run build`. Camera captions and geometry remain in `scene.mjs`.
+
 Each of the 25 site studies has a measured or estimated plan, individual cameras, a dated interpretation and a terrain crop. The shared viewer uses Ogmore’s Three.js construction library, materials, figures, flight controls and finishing pass. Ogmore, Coity and Newcastle retain their separate builds. For a given castle, read its README together with its evidence register. A plausible view alone cannot establish a medieval feature.
 
 [Compare the daylight and evidence for each castle](Lighting.md). Run `node scripts/wards/lighting-report.mjs` to regenerate the table after a new bake.

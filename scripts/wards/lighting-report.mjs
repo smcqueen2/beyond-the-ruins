@@ -21,7 +21,7 @@ for(const {name,id,preview,destination} of ruins){
 }
 const report=`# Daylight and evidence by castle
 
-The 25 tours below share a viewer. Each has its own model, archaeological notes, camera route and Cycles bake. Follow the castle name to open the tour, or the evidence link for the archaeological basis and limits of each stop. Source counts record distinct URLs cited in the stop table.
+The ${rows.length} tours below share a viewer. Each has its own model, archaeological notes, camera route and Cycles bake. Follow the castle name to open the tour, or the evidence link for the archaeological basis and limits of each stop. Source counts record distinct URLs cited in the stop table.
 
 Each comparison shows the **same view with the bake off on the left and on at the right**. Both sides retain live sunlight, shadows and a sky visibility estimate. The camera, time of day and exposure are fixed. The images record the reviewed build and can be regenerated with the [review commands](README.md).
 

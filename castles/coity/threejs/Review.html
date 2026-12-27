@@ -428,33 +428,28 @@ bindSplit("gate-light-split", "gate-light-comparison");
 bindSplit("architecture-split", "architecture-comparison");
 bindSplit("release-split", "release-comparison");
 bindSplit("release-light-split", "release-light-comparison");
-document.querySelector("#release-view").addEventListener("change", event => {
-  const root = "review/release/";
-  const image = event.target.value + ".webp";
-  document.querySelector("#release-before").src = root + "pass-7-" + image;
-  document.querySelector("#release-after").src = root + image;
-});
-document.querySelector("#release-light-view").addEventListener("change", event => {
-  const root = "review/release/" + event.target.value;
-  document.querySelector("#release-light-before").src = root + "-live.webp";
-  document.querySelector("#release-light-after").src = root + ".webp";
-});
-document.querySelector("#architecture-view").addEventListener("change", event => {
-  const root = "review/pass-7/";
-  const image = event.target.value + ".webp";
-  document.querySelector("#architecture-before").src = root + "pass-6-" + image;
-  document.querySelector("#architecture-after").src = root + image;
-});
-document.querySelector("#gate-light-view").addEventListener("change", event => {
-  const root = "review/pass-6/" + event.target.value;
-  document.querySelector("#gate-light-before").src = root + "-live.webp";
-  document.querySelector("#gate-light-after").src = root + "-baked.webp";
-});
-document.querySelector("#comparison-light").addEventListener("change", event => {
-  const file = event.target.value + ".webp";
-  document.querySelector("#comparison-before").src = "review/pass-4/media/" + file;
-  document.querySelector("#comparison-after").src = "review/pass-5/media/" + file;
-});
+// Only the image pairs in the review archive can be selected. Use the option
+// value to look up a pair, never as part of a file path.
+function bindImages(selectId, pairId, keys, before, after) {
+  const picker = document.getElementById(selectId);
+  const files = new Map(keys.map(key => [key, [before(key), after(key)]]));
+  picker.addEventListener("change", () => {
+    const pair = files.get(picker.value);
+    if (!pair) return;
+    document.getElementById(pairId + "-before").src = pair[0];
+    document.getElementById(pairId + "-after").src = pair[1];
+  });
+}
+bindImages("release-view", "release", ["west", "inner", "overview", "portal", "south", "upper-vault"],
+  key => `review/release/pass-7-${key}.webp`, key => `review/release/${key}.webp`);
+bindImages("release-light-view", "release-light", ["gate-passage", "portal", "inner"],
+  key => `review/release/${key}-live.webp`, key => `review/release/${key}.webp`);
+bindImages("architecture-view", "architecture", ["west", "middle", "inner", "vault"],
+  key => `review/pass-7/pass-6-${key}.webp`, key => `review/pass-7/${key}.webp`);
+bindImages("gate-light-view", "gate-light", ["gate-passage", "portal", "gate-reverse"],
+  key => `review/pass-6/${key}-live.webp`, key => `review/pass-6/${key}-baked.webp`);
+bindImages("comparison-light", "comparison", ["portal-diffuse", "portal-raking", "portal"],
+  key => `review/pass-4/media/${key}.webp`, key => `review/pass-5/media/${key}.webp`);
 </script>
 </body>
 </html>

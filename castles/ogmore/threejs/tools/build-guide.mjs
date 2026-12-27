@@ -42,7 +42,7 @@ const articles=sections.map(({key,title},i)=>{
 const minutes=Math.round(sections.reduce((n,{key})=>n+chapters[key].text.join(' ').split(/\s+/).length,0)/200)
 const template=await readFile(new URL('src/guide.html',root),'utf8')
 const html=template.replace('<!--CONTENTS-->',()=>toc).replace('<!--CHAPTERS-->',()=>articles).replace('{{minutes}}',minutes)
-const target=new URL('Guide.html',root)
+const target=process.env.BTR_STAGING ? process.env.BTR_STAGING+'/Guide.html' : new URL('Guide.html',root)
 const portable=process.argv.indexOf('--portable')
 if(portable!==-1){
  // A single file for reading on a phone away from the rest of the site.

@@ -33,7 +33,7 @@ try {
   })
   let stops = 0, count = 0, references = 0, maxBytes = 0
   for(const {id,image,preview} of ruins){
-    if(id==='ogmore') continue
+    if(id==='ogmore'||!preview) continue
     const standalone = ['coity','newcastle'].includes(id)
     const chapters = {coity,newcastle}[id] || JSON.parse(await read(new URL('assets/ward-runtime/'+id+'.json',pages))).chapters
     const viewer = preview.split('/').pop()+(standalone?'#tour-':'?tour=1#')

@@ -65,12 +65,13 @@ const sets=[
 ]
 const $=id=>document.getElementById(id)
 const picker=$('view')
+const comparisons=[]
 for(const [label,caption,views] of sets){
  const group=document.createElement('optgroup')
  group.label=label
  for(const [key,title] of Object.entries(views)){
   const option=new Option(label+' · '+title,key)
-  option.dataset.caption=caption
+  comparisons.push({key,caption,title:label+' · '+title})
   group.append(option)
  }
  picker.append(group)
@@ -82,15 +83,18 @@ function split(){
  $('right').hidden=x>82
 }
 function show(){
- const option=picker.selectedOptions[0]
+ const comparison=comparisons[picker.selectedIndex]
+ if(!comparison)return
+ const {key,title,caption}=comparison
  for(const id of ['before','after']){
-  $(id).src=option.value+'-'+id+'.webp'
-  $(id).alt=option.text+' '+id
+  $(id).src=key+'-'+id+'.webp'
+  $(id).alt=title+' '+id
  }
- $('caption').textContent=option.dataset.caption
- history.replaceState(null,'','#'+option.value)
+ $('caption').textContent=caption
+ history.replaceState(null,'','#'+key)
 }
-if([...picker.options].some(o=>o.value===location.hash.slice(1)))picker.value=location.hash.slice(1)
+const initial=comparisons.findIndex(({key})=>key===location.hash.slice(1))
+if(initial>=0)picker.selectedIndex=initial
 picker.onchange=show
 for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{
  picker.selectedIndex=(picker.selectedIndex+step+picker.length)%picker.length
