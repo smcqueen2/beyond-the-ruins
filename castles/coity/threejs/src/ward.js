@@ -1,6 +1,7 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { household, delivery } from "../../../ogmore/threejs/src/household.js";
+import { fitCarrier } from "../../../ogmore/threejs/src/carrier.js";
 import { fitResident } from "../../../ogmore/threejs/src/residents.js";
 import { contacts } from "../../../../scripts/wards/footing.js";
 import { surfaceHeight } from "./ground.js";
@@ -50,6 +51,7 @@ export function ward(scene, camera, refresh, lights) {
     try {
       const {scene:model} = await loader.loadAsync(window.RESIDENTS[id]);
       actor.pose = fitResident(model,id);
+      if (id === "carrier") fitCarrier(model,actor.pose);
       contact.fit(model,actor.pose);
       model.traverse(m => {
         if (!m.isMesh) return;

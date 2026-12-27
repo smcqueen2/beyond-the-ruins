@@ -280,6 +280,17 @@ async function main(){
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
     if(document.body.classList.contains('muted'))return [zoom,0,0]
     if(people&&!phone)zoom*=.88
+    if(key==='provisions'&&!sheet.classList.contains('expanded')){
+      // Across the delivery the coif reaches .28 frame heights above
+      // the sight line and the basket .47 below it at unit zoom.
+      const h=innerHeight,top=$('#timeline').getBoundingClientRect().bottom
+      const bottom=(phone?sheet:$('footer')).getBoundingClientRect().top
+      if(bottom>top+50){
+        const fit=Math.min(zoom,(bottom-top-18)/(.77*h))
+        const low=.5+.48*fit-(bottom-8)/h,high=.5-.29*fit-(top+8)/h
+        return [fit,phone?0:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
+      }
+    }
     return [zoom,phone?0:people?-.184:-.134,phone?.12:people?.012:.036]
   }
   let wheel=0
@@ -423,7 +434,6 @@ async function main(){
     compareStop()
     index=(n+views.length)%views.length
     const [key,name,,,text]=views[index]
-    frameStop()
     select.value=key
     counter(index+2)
     caption($('#caption'),chapters.get(key),text,site.history?.[key])
@@ -434,6 +444,7 @@ async function main(){
     document.body.dataset.view=key
     if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)
     if(tracks.has(key)||['practice-yard','provisions'].includes(key))build.reset()
+    frameStop()
     narrate()
     advance();request()
   }

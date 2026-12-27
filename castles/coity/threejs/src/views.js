@@ -59,6 +59,14 @@ export function vector([e,n,h]) {
 export function viewpoint(id, aspect, guided = true) {
   const narrow = guided && aspect < .85;
   const view = guided ? {...views[id], ...tourAngles[id], ...(narrow && narrowTour[id])} : views[id];
+  if (narrow && id === "carrier") {
+    // Keep the hood and lowered basket between the date and the guide.
+    // The shorter mobile controls at 640px free another strip of space.
+    const h = globalThis.innerHeight ?? 844;
+    const compact = THREE.MathUtils.clamp((844 - h - (h<=640 ? 60 : 0))/204, 0, 1.2);
+    view.target = [-18.72, 2.16, .32 - .34*compact];
+    view.fov = 61 + 24*compact;
+  }
   const fov = view.fov ?? (guided && !view.relative && view.vault === undefined ? 54 : 45);
   const eye = vector(view.eye), target = vector(view.target);
   if (view.ground) eye.y += groundHeight(view.eye[0], view.eye[1]);

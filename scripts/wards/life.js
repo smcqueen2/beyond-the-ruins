@@ -4,6 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {household,delivery} from '@og/household.js'
 import {fitGuard,dress,skin} from '@og/watchman.js'
+import {fitCarrier} from '@og/carrier.js'
 import {fitResident} from '@og/residents.js'
 import {progress} from '@og/patrols.js'
 import {practice} from '@og/drill.js'
@@ -70,6 +71,7 @@ export function population(site,terrain,redraw,passage){
         try{
           const mesh=clone((await cache.get(model)).scene)
           const pose=role?fitGuard(mesh,role,residentLook):fitResident(mesh,id,residentLook)
+          if(id==='carrier')fitCarrier(mesh,pose)
           shade.fit(mesh,pose,floor)
           mesh.traverse(o=>{
             if(o.isMesh){o.castShadow=o.receiveShadow=true;o.layers.enable(3)
