@@ -1,6 +1,6 @@
 # Beyond the Ruins
 
-A field guide to Britain’s ruined castles and how they might have looked in use. The catalogue spans Wales, from the dunes at Candleston to the Dee estuary at Flint. The project combines present-day photographs, historical evidence and AI-assisted 3D reconstruction.
+An open field guide to historic buildings around the world. Our first collection explores 28 Welsh castles through present-day photographs, historical evidence, illustrated guides and AI-assisted 3D reconstructions. We welcome surviving buildings, ruins and lost places from any country.
 
 Each ruin page has **Historical confidence** notes that explain which features are documented, which are inferred and which are speculative.
 
@@ -8,26 +8,39 @@ Each ruin page has **Historical confidence** notes that explain which features a
 
 Choose **List** or **Map** to browse the same collection by area. On the map, select a number to separate nearby sites, then choose a castle pin for its photograph. In either view, select the card to open the ruin’s page. The top map button brings all matching sites back into view.
 
-On a touch screen, choose **Free flight** at any ruin. Drag one finger to look around in place through a full 360°. Spread two fingers to fly straight forward or pinch them together to fly backwards. Tap or hold the arrows to move. Use + to rise and − to descend.
+On a touch screen, choose **Free flight** at any of the original Welsh castles. Drag one finger to look around in place through a full 360°. Spread two fingers to fly straight forward or pinch them together to fly backwards. Tap or hold the arrows to move. Use + to rise and − to descend.
 
-## Contribute a ruin
+## Contribute
 
-You can contribute a site suggestion, a photograph with reuse permission, historical research or a 3D reconstruction. A catalogue entry with a sourced description and historical confidence notes is a complete first contribution.
+**[Start here](docs/learn.md)** · [Twelve first contributions](docs/starter-tasks.md) · [Contributor guide](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
-- [Propose a ruin](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=propose-a-ruin.md) with its location, sources and any material you can share.
-- [Review the visitor feedback release](docs/visitor-feedback.md) for the tour, restoration, controls and verification notes.
-- [Read the contributing guide](CONTRIBUTING.md) for the catalogue format, photo credits, reconstruction stages and pull request checks.
-- [Build a 3D reconstruction](docs/realism/README.md) with the Ogmore workflow, comparison images and a task template for human and AI contributors.
-- [Browse open issues](https://github.com/smcqueen2/beyond-the-ruins/issues) to find work already under discussion.
+- [Suggest a site](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=propose.yml), [correct a guide](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=correction.yml) or [offer a photograph](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=media.yml). No installation is needed.
+- [Write a site record, guide or model](docs/authoring.md) using the [examples](examples/). A sourced catalogue entry can stand alone.
+- [Study the Ogmore reconstruction](docs/realism/README.md) for survey, lighting, matched views and a human or AI task brief. [Visitor feedback](docs/visitor-feedback.md) records the tour and control improvements.
+- [Browse issues](https://github.com/smcqueen2/beyond-the-ruins/issues) and read [governance](GOVERNANCE.md), [community standards](CODE_OF_CONDUCT.md) and [security reporting](SECURITY.md).
 
 ## Preview locally
 
-From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local homepage](http://127.0.0.1:8000/). Python serves the static files. The catalogue needs only a browser. For the 25 shared 3D viewers, [build the local runtime or a standalone HTML copy](scripts/wards/README.md#reproduce-the-viewer) first.
+Use Node.js 24 and npm in the repository root. [First setup and troubleshooting](docs/learn.md)
+
+```sh
+npm run setup
+npm run dev
+```
+
+Open the address printed by the server. Run `npm run check` for automated checks and `npm run build` for the full staged site. No hosting account or API key is needed.
+
+## Reuse and credit
+
+Eligible original software uses [MIT](LICENSE). Original writing, documentation and creative work we can license use [CC BY-SA 4.0](LICENSE-CONTENT.md). Photographs, third-party data, models, libraries and other inputs have individual terms. Check the [rights guide and outstanding reviews](docs/rights.md) and [source register](docs/rights.json) before reuse.
+
+## Project map
 
 | Path | Contents |
 | --- | --- |
 | [index.html](index.html), [ruin.html](ruin.html) and [about.html](about.html) | Homepage, castle details and project story |
-| [assets/ruins.js](assets/ruins.js) | Catalogue entries, [locations and sources](docs/ruin-locations.md), areas, statuses and destinations |
+| `sites/<id>/` and [examples](examples/) | Community records, guides and optional scenes. See [authoring](docs/authoring.md) |
+| [assets/ruins.js](assets/ruins.js) | Original Welsh catalogue entries, [locations and sources](docs/ruin-locations.md), areas, statuses and destinations |
 | [assets/map/](assets/map/) | Interactive map, [terrain credits](docs/map-relief.md) and [maintenance notes](scripts/map/README.md) |
 | [assets/photos/](assets/photos/) | Photographs used on the site |
 | [assets/video/](assets/video/) | Ogmore’s three-shot homepage loop and matching still |
@@ -78,18 +91,9 @@ Choose a castle for its modelling brief or follow the study topic to the evidenc
 
 ## Publishing the site
 
-Cloudflare Pages serves [Beyond the Ruins](https://beyond-the-ruins.pages.dev/). Follow the [deployment guide](scripts/cloudflare/README.md) to publish and verify a release. The [build script](scripts/build-pages.sh) checks the catalogue, builds Ogmore from source and packages the site in `_build/pages`. [Viewer staging](scripts/stage-viewers.mjs) separates the large offline files into small HTML pages and cacheable resources. The build then creates the 25 shared tours and their illustrated guides, along with guides for Coity and Newcastle.
+Cloudflare Pages serves [Beyond the Ruins](https://beyond-the-ruins.pages.dev/). Publication is an owner responsibility. See [operations](docs/operations.md) and the [deployment guide](scripts/cloudflare/README.md). The [site build](scripts/build-pages.sh) stages files in `_build/pages`. Keep changes in source. The full build recreates the Welsh viewers and readers for publication.
 
-The tracked Ogmore, Coity and Newcastle viewer files are self-contained offline snapshots. The other 25 tours use a shared browser bundle and need the build below before local HTTP preview. For the latest Ogmore tour, run the following commands from the repository root with Node.js 24. This refreshes the local `Ogmore.html` snapshot using the existing lighting data. To serve the guided studies from the repository root, also run `node scripts/stage-viewers.mjs` then `node scripts/wards/build.mjs`, `node scripts/wards/build.mjs --local` and `node scripts/readers/build.mjs --local` from the root after this build.
-
-```sh
-cd castles/ogmore/threejs
-npm ci --ignore-scripts --no-audit --no-fund
-node -e "require('node:fs').mkdirSync('work', { recursive: true })"
-npm run build
-```
-
-The [flight controller](castles/ogmore/threejs/src/flight.js) is shared by all 28 sites. After changing it, rebuild the Coity and Newcastle snapshots as well as Ogmore before staging. Run `node scripts/mobile-flight-test.mjs` from the repository root to check touch gestures in Edge across all four viewer builds. Pass ruin IDs to check specific sites or set `SITE_URL` to test a deployed build.
+The [flight controller](castles/ogmore/threejs/src/flight.js) is shared by the original 28 castles. Check the four viewer builds after changing shared controls. Run `node scripts/mobile-flight-test.mjs` from the repository root for touch gestures in Edge. Pass site IDs to check specific sites or set `SITE_URL` to test a deployed build.
 
 To measure a cold visit in Edge, run `node tools/profile-start.mjs https://beyond-the-ruins.pages.dev/ 10 ogmore` from `castles/ogmore/threejs`. Use 0 for unthrottled network or a download speed in Mbps. The script opens a fresh browser, clicks the detail page link and records milliseconds from the click to navigation, first content, loading stages and two animation frames after readiness. Compare the same device and network settings. The frame measurement is a proxy for the first usable view.
 

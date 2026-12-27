@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/smcqueen2/beyond-the-ruins/blob/main/SECURITY.md
+    about: Keep security findings and sensitive information out of public issues.
+  - name: Find a first contribution
+    url: https://github.com/smcqueen2/beyond-the-ruins/blob/main/docs/starter-tasks.md
+    about: Choose a small task and check for work already in progress.

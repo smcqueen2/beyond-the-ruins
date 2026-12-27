@@ -1,13 +1,23 @@
 ## What changed
 
-<!-- For a ruin entry, include its name, area and reconstruction status. Link any related issue. -->
+<!-- Name the site, affected page or stop and visitor benefit. Link the issue. -->
 
 ## Evidence and credits
 
-<!-- A historical confidence record is required for every ruin. Link the evidence for documented or inferred features and explain gaps for speculative features. For reconstruction updates, check that the record covers the major features shown. For new assets, include creator, original source, licence and any changes. -->
+<!-- Link the source, page or figure for each material historical change. Distinguish documented, inferred and speculative claims. List asset creators, sources, exact licences and edits. -->
+
+- [ ] I have permission to submit this work under the [project terms](https://github.com/smcqueen2/beyond-the-ruins/blob/main/LICENSE-CONTENT.md) and [MIT for code](https://github.com/smcqueen2/beyond-the-ruins/blob/main/LICENSE). I identified third-party terms and removed private data.
+
+## Assistance and review
+
+<!-- Describe any AI assistance and who checked its sources, rights and output. Say “None” if applicable. -->
 
 ## Checks
 
-<!-- For catalogue changes, run node scripts/check-catalogue.mjs and check the visitor-facing Historical confidence notes. Include desktop and phone previews for visible changes, keyboard and destination checks for catalogue entries, and a packaged viewer check for a new fly-through. -->
+<!-- Give commands, results and untested cases. For visible changes include screenshots, phone and desktop sizes, input and browser. Distinguish emulation from device tests. -->
+
+## Deployment or cost impact
+
+<!-- State “None” or identify changed dependencies, remote requests, build size, privacy or spending risks. New spending needs separate explicit owner approval. -->
 
 [Contribution guide](https://github.com/smcqueen2/beyond-the-ruins/blob/main/CONTRIBUTING.md)
