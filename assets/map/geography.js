@@ -77,11 +77,26 @@ function paintTile(canvas, layers, coords) {
   return places;
 }
 
+// Pause the whole map on rate limiting. Do not retry or switch providers.
+let pauseUntil = 0;
+function pauseTiles(header) {
+  const now = Date.now();
+  const until = /^\d+$/.test(header) ? now + Number(header) * 1000 : Date.parse(header);
+  pauseUntil = Math.max(pauseUntil, Number.isFinite(until) && until > now ? until : now + 60000);
+}
+
 const Geography = L.GridLayer.extend({
   createTile(coords, done) {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = tileSize * Math.min(2, devicePixelRatio);
     canvas.zoom = coords.z;
+    if (Date.now() < pauseUntil) {
+      canvas.cancel = () => {};
+      queueMicrotask(() => {
+        if (canvas.isConnected) done(new Error("Map tile requests paused"), canvas);
+      });
+      return canvas;
+    }
     const request = new AbortController();
     const timer = setTimeout(() => request.abort(), 15000);
     canvas.cancel = () => {
@@ -90,6 +105,7 @@ const Geography = L.GridLayer.extend({
     };
     const url = L.Util.template(this.options.url, { ...coords, z: coords.z - 1 });
     fetch(url, { signal: request.signal }).then(async response => {
+      if (response.status === 429) pauseTiles(response.headers.get("Retry-After"));
       if (!response.ok) throw new Error("Map tile unavailable");
       const { layers } = new VectorTile(new Pbf(await response.arrayBuffer()));
       canvas.repaint = () => paintTile(canvas, layers, coords);
