@@ -38,6 +38,8 @@ The build runs the local checks, rebuilds the dedicated bundles, checks shared g
 
 Only the owner merges. A merge to `main` automatically builds on Cloudflare. Confirm the exact revision there. Use the [deployment and bookmark instructions](../scripts/cloudflare/README.md) to verify production, both redirect sites, query strings, fragments, mobile navigation, playback, real 404s and keyboard operation. The manual GitHub Pages job is solely for changed bookmark routes. Restrict it to the main branch in the github-pages environment. Enable repository SHA enforcement once the pinned workflows have landed.
 
+Once the code of conduct, reporting routes and issue templates are visible on the default branch, verify the links while signed out. Enable Discussions when the owner can moderate them. Keep concrete changes in Issues and PRs, direct private matters to the reporting routes and use the [starter tasks](starter-tasks.md) for newcomers.
+
 If a release fails, pause merges, roll back in Cloudflare to a known good deployment, verify the public URLs, then correct or revert the source by PR. If integrity is in doubt, suspend deployments, revoke affected permissions and rotate exposed credentials privately. Never put confidential details in an issue.
 
 Triage security notices as they arrive, review contributions and moderation weekly, check quotas and billing monthly and recheck licences, access, recovery options and contributor instructions quarterly. Follow [community standards](../CODE_OF_CONDUCT.md) when moderating. Honour requests to withhold sensitive site details, obtain permission for public contributor credits and keep evidence of takedown requests private.

@@ -99,6 +99,11 @@ export function siteRecord(dir, {draft=false}={}) {
   if (!draft) {
     const example = /https:\/\/(?:www\.)?example\.(org|com|net)(?:[\/\s"]|$)/i
     assert(!example.test(JSON.stringify([site,chapters])) && !['Your country','Your region'].includes(site.area) && site.country!=='Your country', 'Replace sample sources and placeholder details')
+    const boilerplate=['Describe what survives here.','Explain why this site matters.','Describe the remains.',
+      'Sample geometry for local study. Replace with evidence for this site.',
+      'Describe a feature that a visitor can identify and distinguish it from the reconstructed elements.']
+    const submitted=[site.summary,site.significance,site.condition,...confidence.map(n=>n.basis),...chapters.map(c=>c.text)]
+    assert(!submitted.some(value=>boilerplate.includes(value.trim())), 'Replace all sample narrative, evidence and assumptions before publication')
     assert(chapters.length || confidence.some(n=>n.sources.length), 'Add at least one verifiable source')
   }
   const model=has('scene.json')||has('model.glb')
@@ -113,7 +118,10 @@ export function siteRecord(dir, {draft=false}={}) {
     file(dir,credit.path)
     for(const k of ['author','title','changes']) words(credit[k],credit.path+' '+k)
     url(credit.source); reference(credit.license)
-    if(credit===image) words(credit.alt,'photo alt text')
+    if(credit===image) {
+      assert(credit.path!=='model.glb', 'The catalogue photo must be an image')
+      words(credit.alt,'photo alt text')
+    }
     files.set(credit.path,credit)
   }
   for(const chapter of chapters) for(const picture of chapter.pictures)

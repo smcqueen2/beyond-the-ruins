@@ -44,7 +44,7 @@ try {
     if(r.preview) assert(existsSync(join(output,r.preview)))
   }
   const record=join(base,'planned/site.json'),good=JSON.parse(readFileSync(record))
-  for(const fields of [{id:'ogmore'},{visit:'javascript:void(0)'},{draft:true},{location:{lat:123,lng:5}},{status:'ready'},{confidence:[]},{preview:'/outside'},{image:{path:'../photo.jpg'}}]){
+  for(const fields of [{id:'ogmore'},{significance:'Explain why this site matters.'},{visit:'javascript:void(0)'},{draft:true},{location:{lat:123,lng:5}},{status:'ready'},{confidence:[]},{preview:'/outside'},{image:{path:'../photo.jpg'}}]){
     json(record,{...good,...fields})
     assert.throws(()=>siteRecord(join(base,'planned')))
   }

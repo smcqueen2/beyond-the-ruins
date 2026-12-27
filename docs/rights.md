@@ -28,7 +28,7 @@ The offline check compares catalogue credits and image bytes, rejects unregister
 
 ## Review outstanding before wider promotion
 
-The initial register transcribes 28 catalogue records, including 26 CC BY-SA and two CC BY photographs. The [photo review](photo-review.md) records 22 matching creator and licence pairs and six unresolved file pages. Confirm the precise originals, transformations and displayed credits before marking a source checked. The source groups index known materials. They do not establish clearance or complete coverage.
+The initial register transcribes 28 catalogue records, including 26 CC BY-SA and two CC BY photographs. The [photo review](photo-review.md) records matching creator and licence pairs for all 28. Confirm the precise originals, transformations and displayed credits before marking a source checked. The source groups index known materials. They do not establish clearance or complete coverage.
 
 | Review | Evidence needed for release |
 | --- | --- |

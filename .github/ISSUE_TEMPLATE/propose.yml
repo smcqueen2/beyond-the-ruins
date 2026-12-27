@@ -1,5 +1,5 @@
 name: "Suggest a historic site"
-description: "Propose a surviving building, ruin or lost place anywhere in the world."
+description: "Suggest a ruined or dilapidated building of historical significance anywhere in the world."
 title: "[Site] "
 body:
   - type: markdown
@@ -24,7 +24,7 @@ body:
     id: story
     attributes:
       label: "What survives or could be reconstructed?"
-      description: "Describe a period, a feature and why it matters."
+      description: "Describe a period, a feature and why it matters locally or more widely. A formal listing is optional."
     validations:
       required: true
   - type: textarea

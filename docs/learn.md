@@ -60,6 +60,12 @@ For a first model, use one feature from a [worked example](../examples/). Establ
 
 Edit the sources and rebuild. Changes to generated HTML, minified JS, `_build` files or offline snapshots alone will be lost. For a camera or geometry change consult the [shared viewer instructions](../scripts/wards/README.md) before regenerating routes or lighting. For Ogmore, check that the transcript still matches the recording. Flag any spoken change that needs a new recording and have the reviewer resolve it before publication.
 
+## Working with an assistant
+
+Give a coding assistant a focused task and review its sources yourself. For example, replace the items in square brackets in this brief.
+
+> Read AGENTS.md and CONTRIBUTING.md. Check the existing [site] guide and evidence for [stop]. Compare the claim about [feature] with [specific source and page]. Point out uncertainty before making a small correction in the source guide. Preserve stop keys, credit, spoken timing and model geometry. Run the relevant checks. Show me the wording, exact evidence, files changed and anything that still needs human review. Leave publication to the owner.
+
 ## If you get stuck
 
 - **An unknown npm command** usually means the terminal is inside a viewer directory. Return to the folder containing the project README.
