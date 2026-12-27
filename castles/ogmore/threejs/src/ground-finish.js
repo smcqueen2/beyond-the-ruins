@@ -1,8 +1,10 @@
+import {shingle} from './shingle.js'
 import {footprints} from './footprints.js'
 
 // Extend only Ogmore's own materials. The base surface library is shared
 // with other castles whose ground datum and plan are different.
 export function groundFinish(scene,images,reconstruction){
+ shingle(scene,images)
  const floor=scene.children.find(o=>o.material?.surfaceId===0).material
  const wall=floor.onBeforeCompile
  floor.onBeforeCompile=(shader,renderer)=>{
