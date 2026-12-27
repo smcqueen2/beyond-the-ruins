@@ -183,12 +183,15 @@ export function fitGuard(root,route,look){
   cowl.geometry.computeVertexNormals()
  }else point.rotation.y=.3
  root.add(point)
+ // The GLB uses one default material for the coif, mantle and tunic.
+ // Their mail spacing and the tunic cutting pattern require distinct uniforms.
+ body.material=body.material.clone()
+ mantle.material=mantle.material.clone()
  if(route!==sentry){
   const dye=new T.Color(route.coat)
   const base=new T.Color(0x85442b)
   const ratio=new T.Vector3(dye.r/base.r,dye.g/base.g,dye.b/base.b)
   for(const piece of [body,mantle]){
-   piece.material=piece.material.clone()
    piece.userData.dye=ratio
    piece.userData.arms=route===practice
   }
@@ -531,7 +534,8 @@ export function detailedHousehold(scene,live,layer,refresh){
  const state=document.body.dataset,loader=new GLTFLoader()
  const frustum=new T.Frustum(),clip=new T.Matrix4(),bounds=new T.Sphere()
  let capable=policy==='full'||!live.modest,closed=false
- let eye,ratio,enabled,subject,localLight
+ let eye,ratio,enabled,subject,localLight,closePixels
+ const motion=document.getElementById('motion')
  let guards
  let pasture,removePasture
  state.flock='lite'
@@ -591,7 +595,8 @@ export function detailedHousehold(scene,live,layer,refresh){
    refresh()
   }
   function update(position,scale){
-   const pixels=ratio*scale/Math.max(.1,position.distanceTo(eye))
+   const distance=position.distanceTo(eye)
+   const pixels=ratio*scale/Math.max(.1,distance)
    // The tour starts across the ditch, about 25 m from the gate.
    near=pixels>(id==='guard'?(near?21:30):(near?46:64))
    bounds.center.copy(position)
@@ -600,10 +605,16 @@ export function detailedHousehold(scene,live,layer,refresh){
    const wanted=enabled&&near&&frustum.intersectsSphere(bounds)
    if(wanted&&!requested&&!document.hidden){
     if(!capable)capable=window.performanceStats().fps>=40
-    // A paused close-up has no frame rate yet. Prioritise only the
-    // selected subject and keep the tour's capability gate for others.
-    const paired=(subject==='drill'||subject==='partner')&&(id==='drill'||id==='partner')
+    const lesson=id==='drill'||id==='partner'
+    const paired=lesson&&(subject==='drill'||subject==='partner')
     if(capable||subject===id||paired||route?.portrait)load()
+    else if(state.mode==='flight'&&motion?.getAttribute('aria-pressed')==='false'&&
+            !navigator.connection?.saveData&&(navigator.deviceMemory??4)>2){
+     // Paused flight has no sustained frame rate. Resolve only the figure
+     // being approached, before it fills the frame. Treat a drill as one pair.
+     const range=lesson?Math.hypot(eye.x-7.47,eye.y-9.82,eye.z+2.67):distance
+     if(range<8.5&&ratio*scale>closePixels*range)load()
+    }
    }
    show(wanted)
    return wanted&&group?rig:null
@@ -675,6 +686,7 @@ export function detailedHousehold(scene,live,layer,refresh){
    camera.updateMatrixWorld()
    frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    eye=camera.position
+   closePixels=Math.max(84,height*.15)
    ratio=1.84*height/(2*Math.tan(camera.fov*Math.PI/360))
    bounds.center.set(-26,8.65,16.5)
    bounds.radius=2.9

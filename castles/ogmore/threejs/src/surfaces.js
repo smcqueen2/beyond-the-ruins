@@ -2,9 +2,12 @@ import * as T from 'three'
 import {facingMaterial} from './facing.js'
 import {chaworth} from './heraldry.js'
 // Display-only UVs. The exported face order and lightmap coordinates stay fixed.
-function orient(g,id){
+function orient(g,id,filterLaps){
  const {position:p,uv}=g.attributes,I=g.index.array
  const a=new T.Vector3(),u=a.clone(),v=u.clone(),d=u.clone()
+ // The small slate step is only needed while its long edge is resolved.
+ const steps=filterLaps&&id===2?new T.Int8BufferAttribute(p.count*4,4,true):null
+ if(steps)g.setAttribute('slateLift',steps)
  let counter=0
  for(let i=0;i<I.length;){
   const first=I[i]
@@ -16,6 +19,20 @@ function orient(g,id){
   v.fromBufferAttribute(p,last).sub(a)
   if(id===2){
    if(Math.abs(u.y)>.001||v.y<.085||u.length()<1.4)continue
+   // roof() emits the upper surface and its 42 mm lip consecutively.
+   // Their shared eave runs from A0 to A1. Ridge caps and other quads stay put.
+   const c=last+1
+   if(steps&&I[i]===c&&I[i+5]===c+3&&d.fromBufferAttribute(p,c+3).distanceToSquared(a)<1e-10){
+    d.fromBufferAttribute(p,c).sub(a)
+    if(Math.abs(d.length()-.042)<.0001){
+     d.normalize().negate()
+     for(let k=first;k<c+4;k++){
+      // Signed displacement along the roof normal, in units of 28 mm.
+      const lift=k<first+2||k>=c+2?1:k>=c?-.5:0
+      steps.setXYZW(k,d.x,d.y,d.z,lift)
+     }
+    }
+   }
    // One photographed row per overlapping strip, including alternate joints.
    const start=uv.getY(first),row=counter++%30
    const offset=.137*Math.floor(start/2.7)
@@ -113,7 +130,9 @@ function wall(m,tex){
   `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('texture2D( normalMap, vNormalMapUv )','mix(texture2D(normalMap,stoneUV),texture2D(normalMap,patched),areaMix)').replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-.61*wash);'))
  }
 }
-export function surfaces(scene,tex){
+// Ogmore has a continuous photographed roof. The shared tours have
+// their own per-slate courses, ridge and joint shader in wards/roofs.js.
+export function surfaces(scene,tex,filterLaps=false){
  const done=new Set()
  groundDetail(scene,tex)
  scene.traverse(o=>{
@@ -171,25 +190,41 @@ export function surfaces(scene,tex){
    o.material.surfaceId=id
    return
   }
-  if([2,3,4,16].includes(id))orient(o.geometry,id)
+  if([2,3,4,16].includes(id))orient(o.geometry,id,filterLaps)
   if(done.has(m))return
   done.add(m)
   if(id===0)wall(m,tex)
   if(id===2){
    m.normalScale.setScalar(.87);m.color.setHex(0xabbcd0)
-   m.customProgramCacheKey=()=> 'slates'
+   m.customProgramCacheKey=()=>filterLaps?'slate-laps':'slates'
    m.onBeforeCompile=s=>{
+    // A course is ~260 mm up the slope. At grazing angles use the
+    // photographed lap instead of stacking subpixel edges on top of it.
+    if(filterLaps)s.vertexShader='attribute vec4 slateLift; varying float courseFade;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     vec3 toEye=cameraPosition-position;
+     float span=.13*projectionMatrix[1][1]*abs(dot(toEye,slateLift.xyz))/max(dot(toEye,toEye),.01);
+     courseFade=(1.-smoothstep(.0032,.0085,span))*min(1.,dot(slateLift.xyz,slateLift.xyz));
+     transformed-=slateLift.xyz*(.028*slateLift.w-.011)*courseFade*.91;
+    `)
     s.uniforms.patina={value:tex['rock_pitted_mossy-Diffuse']}
-    s.fragmentShader='uniform sampler2D patina;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    s.fragmentShader=(filterLaps?'varying float courseFade; ':'')+'uniform sampler2D patina;\n'+s.fragmentShader.replace('#include <map_fragment>',`
      #include <map_fragment>
      vec3 point=cameraPosition-vViewPosition*mat3(viewMatrix);
      float grain=texture2D(patina,point.xz*.89).g;
      float patinaLevel=texture2D(patina,point.xz*.146).r;
+     ${filterLaps?`
+     float phase=vMapUv.y*30.;
+     float edge=fract(phase);
+     float blur=courseFade*smoothstep(.14,.46,fwidth(phase));
+     float wet=1.-smoothstep(.23,.58,.67*patinaLevel+.44*grain+.055*mix(edge,.5,blur));`:`
      float edge=fract(vMapUv.y*30.);
-     float wet=1.-smoothstep(.23,.58,.67*patinaLevel+.44*grain+.055*edge);
+     float wet=1.-smoothstep(.23,.58,.67*patinaLevel+.44*grain+.055*edge);`}
      float lichen=smoothstep(.80,.98,.61*patinaLevel+.73*grain)*smoothstep(.38,.69,grain);
      diffuseColor.rgb*=mix(vec3(.91,.98,1.075),vec3(.54,.63,.74),wet);
-     diffuseColor.rgb*=.74+.26*smoothstep(.0,.115,edge);
+     ${filterLaps?`
+     float lap=.52+.48*smoothstep(.02,.23,min(edge,1.-edge));
+     diffuseColor.rgb*=mix(.74+.26*smoothstep(.0,.115,edge),.92*mix(lap,.885,blur),courseFade);`:'diffuseColor.rgb*=.74+.26*smoothstep(.0,.115,edge);'}
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.152,.087),lichen*.23);
     `).replace('#include <roughnessmap_fragment>',`
      #include <roughnessmap_fragment>

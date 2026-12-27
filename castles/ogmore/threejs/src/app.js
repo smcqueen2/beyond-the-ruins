@@ -123,7 +123,7 @@ async function start(){
  $('#phase').textContent='Adding stonework and preparing the light maps'
  await paint()
  const reconstruction={value:1}
- finishes(scene,sky);surfaces(scene,tex);groundFinish(scene,tex,reconstruction);clusterFacing(scene)
+ finishes(scene,sky);surfaces(scene,tex,true);groundFinish(scene,tex,reconstruction);clusterFacing(scene)
  performance.mark('ogmore-geometry-ready')
  install(scene)
  const moveProbe=probeBall(scene)
