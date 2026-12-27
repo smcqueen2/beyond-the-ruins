@@ -64,7 +64,10 @@ export function finish(renderer,scene,camera,sun,interior=null){
    for(int i=0;i<${lower?10:22};i++){
      float u=(float(i)+seed)/${lower?10:22}.;
      dir=mat2(-.737,.676,-.676,-.737)*dir;
-     vec3 diff=pointAt(v+dir*(1.6+radius*u*u)*t)-p;
+     // A nearest depth is valid on the ray through its texel centre.
+     // Reconstruct it there, including on steep and clipped faces.
+     vec2 ray=clamp(gl_FragCoord.xy+floor(dir*(1.6+radius*u*u)+.5),vec2(.5),res-.5);
+     vec3 diff=pointAt(ray*t)-p;
      float r=length(diff);
      sum+=max(0.,dot(n,diff)/max(.0001,r)-.075)*(1.-smoothstep(.04,2.6,r));
    }

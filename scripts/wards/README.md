@@ -42,6 +42,8 @@ Look down on Raglan or Dolforwyn for the longer streaks of grass following the w
 
 At Carreg Cennen and Rhuddlan, look just off the entrance path for folded leaves, seed heads and small flowers. They share the wind direction with the grass. Check that stems meet the ground when motion resumes. Placement uses the rendered terrain, path wear and wet margins. The plants illustrate a possible verge. They do not represent a species survey. The dune sites and Swansea omit this planting.
 
+The build pairs the faces of the main stone mesh to find exposed corners and stores distances to them in each tour. The close view softens the lighting across those corners without changing the silhouette or the baked shadows. Check window returns and battlements in raking light. The lean rendering path skips this detail.
+
 The stone shader blends two offsets of the existing wall scan, using their relief to keep mortar and projecting blocks aligned. On the steepest banks the ground shader reads a pair of slopes stored alongside the pasture variation. For a motion check, pan slowly across the riverbank below the solar at Swansea under high sun. The rock should hold still against the doorway.
 
 At the 13 covered wells the rafters, boards and ridge support meet the underside of the slate. The joints in the circular stone lining have a recessed backing. The extra details receive live light and shadows. At Rhuddlan, check the winding drum from below, then switch eras and check that the two hoops disappear with the bucket.
@@ -125,6 +127,8 @@ node scripts/wards/verge-test.mjs
 node scripts/wards/ground-relief-test.mjs
 node scripts/wards/heath-test.mjs
 node scripts/wards/stone-test.mjs
+node scripts/wards/edge-map-test.mjs
+node scripts/wards/frame-test.mjs
 node scripts/wards/wells-test.mjs
 node scripts/wards/wind-test.mjs
 node scripts/wards/wheel-test.mjs
