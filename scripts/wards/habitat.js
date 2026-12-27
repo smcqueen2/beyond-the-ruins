@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {verge} from './verge.js'
 import {wetMargins} from './margins.mjs'
 import {brush,Batch,thinLeaves} from '@og/habitat.js'
 import {breeze} from '@og/breeze.js'
@@ -232,6 +233,7 @@ export function habitat(site,grade,modest){
     grass.material.onBeforeCompile=thinLeaves
     meadowWind(grass,flex)
   }
+  verge(site,grade,modest)
   return t=>{breeze.clock.value=t}
 }
 
