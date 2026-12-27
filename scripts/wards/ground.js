@@ -97,9 +97,26 @@ export function ground(site,land){
         lawn*=mix(vec3(1.),vec3(.82,.97,1.15),rangeFade);
         vec3 verge=mix(lawn,earth,trodden);
         verge=mix(verge,mix(path,earth,.37),trace.y*(1.-trodden));
-        float bank=smoothstep(.087,.32,slope+.16*grain.r+.13*coarse-.12*chips);
-        vec3 bankRock=mix(rocks*vec3(.59,.67,.82),lawn*.64,
-          smoothstep(.09,.43,tuft+chips*.32)*.47*(1.-smoothstep(.17,.59,slope)));
+        // Broken beds and thin ledges follow the slope. Disturb the
+        // bedding with a warp in metres so vertical faces never reduce
+        // to a horizontal stretch of the meadow scan.
+        vec2 cliff=vec2(landPos.x+.77*landPos.z,landPos.y);
+        float spur=texture2D(sward,mat2(.0038,.0014,-.0014,.0038)*cliff+.006*swale).r;
+        float fault=texture2D(sward,cliff*vec2(.0012,.006)+spur*.003).r;
+        float breakage=texture2D(sward,cliff*.013+.018*blade).r;
+        float bed=landPos.y+.117*landPos.x-.089*landPos.z+.79*spur+.74*fault+.28*breakage;
+        float fissure=abs(fract(.53*bed+.32*blade+.19*outcrop.r)-.5);
+        float joint=(1.-smoothstep(.01,.096,fissure))*smoothstep(.26,.76,spur);
+        joint*=1.-smoothstep(.04,.53,fwidth(bed));
+        float ridge=.49*spur+.33*fault+.34*breakage-.061*joint;
+        float spall=smoothstep(.28,.86,ridge);
+        vec3 scree=(outcrop*.62+grain*.21+detail*.17)*vec3(.5,.61,.77);
+        scree*=mix(vec3(.45,.54,.61),vec3(1.21,1.09,.97),spall);
+        scree*=.94+.46*(breakage-.37)-.23*joint;
+        float bank=smoothstep(.086,.33,slope+.16*grain.r+.13*coarse-.12*chips+.107*(spur-.58));
+        float shelf=(1.-smoothstep(.09,.59,slope))*.62*smoothstep(.22,.68,tuft+chips*.16+fault*.44);
+        vec3 bankRock=mix(scree,lawn*.51,shelf);
+        float shoulder=(ridge*.52+.18*outcrop.r+.097*breakage);
         diffuseColor.rgb=mix(verge,bankRock,bank)*diffuse;
         #include <color_fragment>
       `)
@@ -109,6 +126,11 @@ export function ground(site,land){
           bedNormal=bedNormal*2.-1.;
           bedNormal.xy*=normalScale;
           normal=normalize(tbn*bedNormal);
+          vec3 cliffDx=dFdx(-vViewPosition),cliffDy=dFdy(-vViewPosition);
+          vec3 r1=cross(cliffDy,normal),r2=cross(normal,cliffDx);
+          float det=dot(cliffDx,r1);
+          vec3 bevel=(dFdx(shoulder)*r1+dFdy(shoulder)*r2)*sign(det)/max(.00000001,abs(det));
+          normal=normalize(normal-clamp(bevel*.31,vec3(-.36),vec3(.36))*bank);
         #else
           #include <normal_fragment_maps>
         #endif

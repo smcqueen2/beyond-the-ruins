@@ -37,7 +37,9 @@ function sampler({skyline,ruinExtent}){
     const hi=data[k+n]+(u-i)*(data[k+n+1]-data[k+n])
     const crest=(lo+(v-j)*(hi-lo))/6-10
     const wave=1.17*Math.sin(x*1.32+y*.96)+.83*Math.sin(y*1.8-x*.62)
-    return crest+.105*(wave-2.23)
+    // Reduce the chipped edge at ground-level footings. A full-size cut
+    // through a 13 cm remnant can remove its entire upper face.
+    return crest+.105*T.MathUtils.smoothstep(Math.abs(crest),0,.64)*(wave-2.23)
   }
 }
 

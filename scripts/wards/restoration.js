@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {brokenCrowns} from './broken-crowns.js'
+import {plinths} from './plinths.js'
 import {approach} from './approach.js'
 
 // Rasterise the oriented outlines once. Both the camera and shadow pass
@@ -53,7 +54,8 @@ function reveal(material,stone,uniforms){
           crest=texture2D(skyline,.5+.5*p/ruinExtent).r*42.5-10.;
           vec2 course=floor(p*2.05);
           float chip=fract(sin(dot(mod(course,97.),vec2(21.27,37.19)))*1371.);
-          crest+=floor(3.*chip+1.17*sin(p.x*1.32+p.y*.96)+.83*sin(p.y*1.8-p.x*.62)-1.)*.105;
+          float scale=.105*smoothstep(.0,.64,abs(crest));
+          crest+=floor(3.*chip+1.17*sin(p.x*1.32+p.y*.96)+.83*sin(p.y*1.8-p.x*.62)-1.)*scale;
         `:''}
         if(ruinPoint.y>mix(crest,upperLimit,restored))discard;
       }
@@ -90,10 +92,14 @@ export function restoration(site,scene,model,request,reduced,modest){
   for(const mesh of model){
     const m=mesh.material
     // Surface numbers are assigned in construct() and masonry.prepare().
+    // At Tenby every rock face belongs to the hill or sea stacks. Clipping
+    // the hill to the ruin height removes the ground under the lookout.
+    if(site.id==='tenby'&&m.surfaceId===20)continue
     const stone=[0,1,11,12,13,14,19,20,21].includes(m.surfaceId)
     if(!assigned.has(m)){reveal(m,stone,uniforms);assigned.add(m)}
     mesh.customDepthMaterial=depth[+stone]
   }
+  plinths(site,model)
   const modern=approach(site,scene)
   const crowns=brokenCrowns(site,scene,model,uniforms,modest)
   const timeline=document.getElementById('timeline'),year=document.getElementById('year')

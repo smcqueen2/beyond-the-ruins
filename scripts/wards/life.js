@@ -9,6 +9,7 @@ import {progress} from '@og/patrols.js'
 import {practice} from '@og/drill.js'
 import {partner} from '@og/partner.js'
 import {scene,V} from '@og/model.js'
+import {contacts,deck,yardLevel} from './footing.js'
 
 // Choose open, level ground in the yard. Exclude paths used by the walker,
 // building envelopes, cisterns and standing props from the rehearsal area.
@@ -46,7 +47,8 @@ function locate(site,height,distance,avoid){
 export function population(site,terrain,redraw,passage){
   const loader=new GLTFLoader(),cache=new Map(),companies=[]
   const lite=new URLSearchParams(location.search).get('residents')==='lite'
-  function company(plan,position,focus,route={}){
+  const shade=lite?null:contacts(scene,terrain.height)
+  function company(plan,position,focus,route={},floor){
     const group=new T.Group()
     group.position.copy(position)
     scene.add(group)
@@ -58,6 +60,7 @@ export function population(site,terrain,redraw,passage){
       mesh.position.copy(frame.position)
       mesh.quaternion.copy(frame.quaternion)
       mesh.scale.copy(frame.scale)
+      mesh.updateMatrix()
       return pose
     }
     async function load(){
@@ -67,6 +70,7 @@ export function population(site,terrain,redraw,passage){
         try{
           const mesh=clone((await cache.get(model)).scene)
           const pose=role?fitGuard(mesh,role,residentLook):fitResident(mesh,id,residentLook)
+          shade.fit(mesh,pose,floor)
           mesh.traverse(o=>{
             if(o.isMesh){o.castShadow=o.receiveShadow=true;o.layers.enable(3)
               if(o.name==='Face')skin(o,!!role,residentLook)
@@ -92,6 +96,8 @@ export function population(site,terrain,redraw,passage){
       for(const {mesh} of rigs.values())mesh.visible=close
       plan.signal=(1-open)*Math.PI*.5
       update.perform(t,plan,close?place:null)
+      const carrier=rigs.get('carrier')
+      if(carrier?.mesh.visible)shade.basket(carrier.mesh,carrier.pose)
     })
   }
   const [x,y,u,v,,base=0,end=0]=site.paths[0]
@@ -111,14 +117,14 @@ export function population(site,terrain,redraw,passage){
   const yard=locate(site,terrain.height,3.12)
   if(yard){
     const [x,y]=yard
-    company({practice:true},V(x-7.47,y-2.69,0),V(x,y,1),{drill:practice,partner})
+    company({practice:true},V(x-7.47,y-2.69,yardLevel(terrain.height,x,y)),V(x,y,1),{drill:practice,partner})
     add('practice-yard','Sword practice',[x+3.96,y-.62,1.53],[x,y,1.05],
       'Two soldiers rehearse a sequence of attacks and parries. Watch how each one turns the shield to cover the sword arm. The exchange is illustrative.')
   }
   const stall=locate(site,terrain.height,1.61,yard)
   if(stall){
     const [x,y]=stall
-    company({delivery:true},V(x-delivery.x,y-delivery.y,0),V(x,y,1),{carrier:null})
+    company({delivery:true},V(x-delivery.x,y-delivery.y,terrain.height(x,y)),V(x,y,1),{carrier:null})
     add('provisions','Bringing provisions',[x+1.84,y-2.49,1.36],[x,y,1.01],
       'Fresh produce arrives in a woven basket. This small scene imagines the everyday work of provisioning the household.')
   }
@@ -133,7 +139,7 @@ export function population(site,terrain,redraw,passage){
     }
     const route={id:'guard',frame:point(Math.min(1.19,d-.32)),end:point(.39),
       floor:z+.024,seconds:1.46,rest:16,offset:2.6,scale:.98,coat:side===1?0x873d32:0x425962}
-    company({posts:[route]},V(0,0,0),V(route.end.x,route.end.y,z+1),{guard:route})
+    company({posts:[route]},V(0,0,0),V(route.end.x,route.end.y,z+1),{guard:route},deck(passage.gate,true))
   }
   const g=site.watch??site.gates.find(([x,y,w,d,h])=>w>3.8&&d>3.5&&h>=6)
   if(g){
@@ -141,7 +147,7 @@ export function population(site,terrain,redraw,passage){
     const at=s=>({x:x+ux*s,y:y+uy*s})
     const route={id:'lookout',frame:at(-w*.28),end:at(w*.28),floor:h+z,
       scale:.985,coat:0x435f74,offset:3.4,seconds:w*.86,rest:4.8,outward:-1}
-    company({posts:[route]},V(0,0,0),V(x,y,h+z+1),{lookout:route})
+    company({posts:[route]},V(0,0,0),V(x,y,h+z+1),{lookout:route},deck(g))
     tracks.set('watch',t=>{
       const along=w*.56*(progress(t+route.offset,route.seconds,route.rest)-.5)
       return V(ux*along,uy*along,0)
@@ -150,5 +156,9 @@ export function population(site,terrain,redraw,passage){
     add('watch','On watch',[x+uy*distance+ux*along,y-ux*distance+uy*along,h+z+(d<3.5?3.18:3.42)],[x,y,h+z+1.15],
       'A sentry paces above the entrance. Look past the parapet to see how much of the approach the watch could command.')
   }
-  return {tick:(...args)=>companies.forEach(tick=>tick(...args)),tracks}
+  return {tick:(camera,...args)=>{
+    shade?.start(camera)
+    for(const tick of companies)tick(camera,...args)
+    shade?.finish()
+  },tracks}
 }

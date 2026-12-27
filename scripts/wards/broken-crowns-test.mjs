@@ -45,6 +45,11 @@ function build(site,height,modest=false){
 }
 const hit=(mesh,x,y)=>new T.Raycaster(new T.Vector3(x,16,-y),new T.Vector3(0,-1,0)).intersectObject(mesh).length>0
 const wall=[-9,0,9,0,7,2,1]
+const foot={walls:[[-9,0,9,0,3.2,1.12,0]]}
+for(const modest of [true,false]){
+  const low=build(foot,()=>.13,modest)
+  for(let i=-8;i<=8;i++)assert.ok(hit(low,i,0),'cut through a low footing')
+}
 assert.equal(build({walls:[wall]},()=>.5),null)
 assert.equal(build({walls:[wall]},()=>10),null)
 assert.equal(build({solids:[[[[0,0],[1,0],[1,1],[0,1]],0,.21]]},()=>.15),null)

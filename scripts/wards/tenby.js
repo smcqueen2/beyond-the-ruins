@@ -111,3 +111,105 @@ export function headland(site,scene,land,sample){
   // Water's depth lookup and free flight use the same exposed surface.
   return {geometry:new T.BufferGeometry().setAttribute('position',p)}
 }
+
+// Break up the continuous flat stone under the lookout. A worn band
+// connects the end of the stair to the two doors on the sheltered side.
+export function summitCover(m,tex){
+  m.bumpScale=.021
+  m.customProgramCacheKey=()=> 'castle-hill'
+  m.onBeforeCompile=shader=>{
+    shader.uniforms.summitGrass={value:tex['leafy_grass-Diffuse']}
+    shader.uniforms.summitDirt={value:tex['stony_dirt_path-Diffuse']}
+    shader.fragmentShader='uniform sampler2D summitGrass,summitDirt;\n'+shader.fragmentShader
+      .replace('#include <map_fragment>',`
+        vec3 here=cameraPosition-vViewPosition*mat3(viewMatrix);
+        vec2 ground=vec2(here.x,-here.z);
+        vec2 q=ground+vec2(.67,-.59)*here.y;
+        vec3 rock=texture2D(map,q*.39).rgb;
+        vec3 grass=texture2D(summitGrass,ground*.25).rgb;
+        vec3 dirt=texture2D(summitDirt,q*.36).rgb;
+        float lobe=texture2D(summitGrass,ground*.044).r;
+        float seam=texture2D(map,q*.129).g;
+        float bare=length(vec2(max(0.,here.x-12.),ground.y-1.8));
+        float tread=1.-smoothstep(.13,1.45,bare+.53*dirt.g-.81*lobe);
+        vec2 summit=(ground-vec2(12.,5.))/vec2(11.,9.);
+        float turf=smoothstep(.36,.94,length(summit)+.26*grass.r+.51*lobe-.34*seam+.38*(3.85-here.y));
+        turf*=smoothstep(.55,.91,abs((normalize(vNormal)*mat3(viewMatrix)).y))*(1.-tread);
+        vec3 lichen=grass*vec3(.39,.68,.51)*(.7+1.4*lobe+.24*seam);
+        vec3 path=dirt*vec3(.63,.52,.47)*(.71+.93*rock.g);
+        vec3 ledge=mix(rock,texture2D(map,q*.063).rgb,.29)*vec3(.33,.4,.47);
+        ledge*=.56+1.01*smoothstep(.16,.54,seam+.28*dirt.r+.13*lobe);
+        diffuseColor.rgb=mix(mix(ledge,path,tread*.82),lichen,turf);
+      `)
+  }
+}
+
+// Tessellate the sides of the three authored summit ledges and six
+// natural stacks. Retain their centre, height and the actual structural
+// surfaces under the tower, including the west stair and door clearances.
+export function stacks(site,scene,land,modest){
+  if(site.id!=='tenby')return
+  const pos=[],uv=[],tone=[],wear=[],index=[]
+  const water=site.pool[1]
+  const spacing=modest?.82:.49
+  let seed=17063
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  const {smoothstep,lerp}=T.MathUtils
+  for(const [points,base,top,kind] of site.solids){
+    if(kind!=='rock')continue
+    const stack=top<0,n=points.length,bottom=Math.max(base,water-.7)
+    const cx=points.reduce((x,v)=>x+v[0],0)/n,cy=points.reduce((y,v)=>y+v[1],0)/n
+    const rim=[]
+    for(let i=0;i<n;i++){
+      const [x,y]=points[i],[a,b]=points[(i+1)%n]
+      const count=Math.ceil(Math.hypot(a-x,b-y)/spacing)
+      for(let j=0;j<count;j++){
+        const u=lerp(x,a,j/count),v=lerp(y,b,j/count)
+        const r=Math.hypot(u-cx,v-cy)
+        const step=stack?1:Math.max(smoothstep(Math.abs(v-1.8),1,2.45),smoothstep(u,4.6,5.5))
+        rim.push([u,v,(u-cx)/r,(v-cy)/r,step])
+      }
+    }
+    const start=pos.length/3,rows=Math.max(3,Math.ceil((top-bottom)/spacing))
+    const count=rim.length
+    // The last ring folds back just under the flat stone above. Every
+    // preceding row shares its vertices with the next, including the seam.
+    for(let j=0;j<=rows+1;j++)for(let i=0;i<count;i++){
+      const [x,y,nx,ny,step]=rim[i]
+      const t=Math.min(1,j/rows),lip=j>rows
+      const angle=i*2*Math.PI/count
+      const large=.53+.22*Math.sin(4*angle+.37*top)+.25*Math.sin(7*angle+2*t)
+      const split=.22*Math.cos(angle*13+top*.71)+.36*random()
+      const lower=stack?1.33:1.76
+      const extension=lip?-.125:.21+(1-t)*lower+.92*large+split
+      const delta=step*(extension-(stack?.23:.48)*t)-.12*(1-step)
+      const u=x+nx*delta,v=y+ny*delta
+      const offset=lip?-.085:step*((stack?.81:.32)*(large-.25+split)+.17*(random()-.5))
+      const z=lerp(bottom-.14,top,t)+offset
+      const dry=smoothstep(z-water,.03,1.7)
+      const tint=(.47+.51*dry)*(.61+.23*t+.31*large+.23*random())
+      pos.push(u,z,-v);uv.push(u*.25,v*.25)
+      tone.push(tint*.97,tint,tint*1.035)
+      wear.push(0,1-dry)
+      if(j>0){
+        const a=start+(j-1)*count+i,b=start+(j-1)*count+(i+1)%count
+        index.push(a,b,b+count,a,b+count,a+count)
+      }
+    }
+  }
+  if(!index.length)return
+  const geometry=new T.BufferGeometry()
+  for(const [key,values,dim] of [['position',pos,3],['uv',uv,2],['wear',wear,2],['color',tone,3]]){
+    geometry.setAttribute(key,new T.Float32BufferAttribute(values,dim))
+  }
+  geometry.setIndex(index)
+  geometry.computeVertexNormals()
+  const m=land.land.material,material=m.clone()
+  material.onBeforeCompile=m.onBeforeCompile
+  material.customProgramCacheKey=m.customProgramCacheKey
+  const mesh=new T.Mesh(geometry,material)
+  mesh.castShadow=mesh.receiveShadow=true
+  mesh.name='Castle Hill ledges and sea stacks'
+  scene.add(mesh)
+  return mesh
+}

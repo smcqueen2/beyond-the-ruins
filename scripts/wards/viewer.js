@@ -1,9 +1,11 @@
+import {outcrops,flightGround} from './outcrops.js'
 import {ground} from './ground.js'
 import {water} from './water.js'
 import {stonework} from './stone.js'
 import {timber} from './timber.js'
+import {roofs} from './roofs.js'
 import {countryside,horizon} from './countryside.js'
-import {headland} from './tenby.js'
+import {headland,stacks,summitCover} from './tenby.js'
 import {wye} from './chepstow.js'
 import {passageLight,meter} from './passage-light.js'
 import {passage} from './passage.mjs'
@@ -129,6 +131,11 @@ async function main(){
   treeShade(land.land)
   if(!lite)countryside(site,scene,land,modest)
   const saddle=headland(site,scene,land,sample)
+  const cliffs=!lite&&outcrops(site,scene,land)
+  const ledges=!lite&&stacks(site,scene,land,modest)
+  const summit=site.id==='tenby'&&fixed.find(m=>m.material.surfaceId===20)
+  if(summit)summitCover(summit.material,tex)
+  const height=flightGround(land.height,cliffs,ledges,summit)
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   const era=restoration(site,scene,model,request,reduced,modest)
@@ -184,6 +191,7 @@ async function main(){
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const route=passage(site),shut=doors(route)
   timber(site,scene,model,tex,modest)
+  roofs(site,model,tex,modest)
   const {tick:animate,tracks}=population(site,land,request,route)
   const offset=new T.Vector3()
   let track
@@ -244,7 +252,7 @@ async function main(){
     camera.zoom=values[0]
     camera.setViewOffset(innerWidth,innerHeight,values[1]*innerWidth,values[2]*innerHeight,innerWidth,innerHeight)
   }
-  const leave=flight({camera,canvas,control,height:land.height,floor:(site.water?.[3]??-100)+.3,
+  const leave=flight({camera,canvas,control,height,floor:(site.water?.[3]??-100)+.3,
     request,resize:size,busy:()=>walking||(document.body.dataset.era==='building'&&!comparison.moving),mode:on=>{
       fly=on;track=null;lens();stop()
       const intro=entrance&&document.body.dataset.view==='ruins'
