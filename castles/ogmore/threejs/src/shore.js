@@ -49,7 +49,7 @@ export function cutBank(h,Batch){
   }
  }
  const clamp=t=>Math.min(1,Math.max(0,t))
- const ends=[plan.stones[0],plan.stones.at(-1)]
+ const ends=[plan.stones[0],plan.stones.at(-1)],fringe=[]
  for(const line of lines){
   const extent=line.at(-1)[2]
   let join=false
@@ -80,6 +80,7 @@ export function cutBank(h,Batch){
    const rich=R(.66,1.15)
    const earth=k=>scale([.89,.645,.47],rich*k*1.68)
    const turf=k=>scale([.379,.56,.19],rich*k)
+   const start=cap.vertices.length
    const top=[lip+a,z-.047,turf(.58),z-.047]
    slice(m,[
     [lip+toe,Math.min(4.278,z-.177),earth(.18),4.278],
@@ -92,7 +93,9 @@ export function cutBank(h,Batch){
    const back=lip-.19,mid=lip-.51,foot=lip-.98
    slice(cap,[top,[lip+.015,crown,turf(.956),z+.04],[back,Math.max(ground(back),z)+.011,turf(1.14),z+.28],
      [mid,Math.max(ground(mid),z-.069),turf(1),z+.61],[foot,ground(foot)-.044,turf(.85),z+1.1]],piece)
-   if(fade<.43||r>155)continue
+   const planted=fade>=.43&&r<=155
+   if(clearance<3.68)fringe.push({x,y,start,end:cap.vertices.length,clearance,planted})
+   if(!planted)continue
    const L=R(.075,.18)*(.93+.32*Math.sin(along*1.7))
    const blades=r<32?16:r<70?10:r<112?5:3
    report.tufts+=blades
@@ -108,6 +111,19 @@ export function cutBank(h,Batch){
      report.roots++
     }
    }
+  }
+ }
+ // Sink bare turf into the gravel at both landings. Ease off at the
+ // planted sections to keep the sod, dangling roots and tufts together.
+ const rooted=fringe.filter(p=>p.planted)
+ for(const p of fringe){
+  if(p.planted)continue
+  let weight=clamp((3.36-p.clearance)/.59)
+  for(const q of rooted)weight=Math.min(weight,Math.hypot(q.x-p.x,q.y-p.y)/.31)
+  const drop=.117*weight*weight*(3-2*weight)
+  for(let i=p.start+1;i<p.end;i+=3){
+   cap.vertices[i]-=drop
+   m.vertices[i]-=drop
   }
  }
  function physical(map,normal,roughness,scale){
