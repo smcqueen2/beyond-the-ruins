@@ -46,6 +46,7 @@ for(let i=0;i<ids.length;i+=3){
 }
 assert.ok(edges.length>300)
 let count=0,depth=0,speed=0,clearance=1
+const hold=Array(5).fill(-Infinity)
 for(let i=0;i<=840;i++){
  const t=i/60
  pose(t,0,null,id=>id==='carrier'?rig:null)
@@ -83,21 +84,29 @@ for(let i=0;i<=840;i++){
   const lift=x>0&&t>=5.32&&t<=6.98
   if(!lift&&x>0&&t>4.56&&t<7.79)continue
   let gap=Infinity
-  for(const n of ids){
+  // The palm occupies 6 x 14 vertices. Test each 9 x 8 finger sweep
+  // and the shorter opposing thumb against the actual rotating mesh.
+  const pads=Array(5).fill(Infinity)
+  for(const [j,n] of ids.entries()){
    body.getVertexPosition(n,p)
    if(lift){
     p.sub(ray.ray.origin)
     const dist=p.length()
-    if(dist>.052)continue
+    if(dist>.06)continue
     ray.ray.direction.copy(p).normalize()
     const hit=ray.intersectObject(apple)[0]
-    if(hit)gap=Math.min(gap,dist-hit.distance)
+    if(hit){
+     gap=Math.min(gap,dist-hit.distance)
+     const k=Math.floor((j-84)/72)
+     if(k>=0)pads[k]=Math.min(pads[k],dist-hit.distance)
+    }
    }else{
     p.sub(rig.basket.position)
     gap=Math.min(gap,Math.hypot(Math.hypot(p.x,p.z/.91)-.208,p.y-.309))
    }
   }
   if(lift){
+   pads.forEach((d,j)=>hold[j]=Math.max(hold[j],d))
    count++
    assert.ok(gap>-.0035&&gap<.001,'grip at '+t+' seconds, '+gap+' m from apple')
    depth=Math.max(depth,-gap)
@@ -106,4 +115,5 @@ for(let i=0;i<=840;i++){
 }
 assert.ok(count>30&&speed<2.5)
 assert.ok(clearance>.002&&clearance<.02,'cloth against wicker')
-console.log({count,depth,speed,clearance})
+assert.ok(hold[0]<.007&&hold.slice(1).every(d=>d<.003),'detached finger or thumb')
+console.log({count,depth,speed,clearance,hold})
