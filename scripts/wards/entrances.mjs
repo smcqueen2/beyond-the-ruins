@@ -11,7 +11,7 @@ const schedule=id=>'https://cadwpublic-api.azurewebsites.net/reports/sam/FullRep
 const entrances={
   ...west,
   kenfig:{
-    eye:[1,59,2.25],look:[10,79.2,2.65],year:1300,source:schedule(2235),
+    eye:[1,59,3.5],look:[10,79.2,2.95],year:1300,source:schedule(2235),zoom:.92,
     text:'At Kenfig, the broken walls of a castle keep rise from the dunes. Beneath the sand lie the streets of a medieval town. Step beyond the ruins and follow the roads its townspeople took to the castle gate.',
     rim:-.65,areas:[[21,105,7.5,8,0,3],[21,98,8,2,0,1.55],[21,111.5,7.5,1.4,0,3.65],
       [16,93.2,4.2,3.9,0,.51],[26,102,3.4,1.7,0,2.35]]
