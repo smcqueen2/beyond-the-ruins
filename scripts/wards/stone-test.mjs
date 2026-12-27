@@ -43,6 +43,12 @@ assert.equal(fs.match(/float areaMix=/g).length,1)
 for(const pair of ['leftBed,rightBed','wallA,wallB','texture2D(normalMap,stoneUV),texture2D(normalMap,patched)']){
   assert.ok(fs.includes('mix('+pair+',areaMix)'))
 }
+// Check the branch selected for the wall. The object-space branch comes
+// first in Three's shader chunk and is not used for these tangent maps.
+assert.equal(material.normalMapType,T.TangentSpaceNormalMap)
+const tangent=fs.split('#elif defined( USE_NORMALMAP_TANGENTSPACE )')[1].split('#elif')[0]
+assert.match(tangent,/vec3 mapN = mix\(texture2D\(normalMap,stoneUV\),texture2D\(normalMap,patched\),areaMix\)/)
+assert.doesNotMatch(tangent,/vNormalMapUv/)
 assert.ok(fs.includes('normalScale*(1.-.61*wash)')&&fs.includes('nearStone*(1.-wash)'))
 assert.ok(fs.includes('stoneUV=vMapUv+runShift')&&fs.includes('patched=vMapUv+vec2(.406+.046*p.x,.173+.072*vMapUv.y)-runShift'))
 assert.doesNotMatch(fs,/skyFace/)

@@ -127,7 +127,7 @@ function wall(m,tex){
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
    roughnessFactor=clamp(.84+.14*seam-.085*flake-.21*base+.12*rough,.44,.99);
-  `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('texture2D( normalMap, vNormalMapUv )','mix(texture2D(normalMap,stoneUV),texture2D(normalMap,patched),areaMix)').replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-.61*wash);'))
+  `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )','mix(texture2D(normalMap,stoneUV),texture2D(normalMap,patched),areaMix)').replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-.61*wash);'))
  }
 }
 // Ogmore has a continuous photographed roof. The shared tours have
