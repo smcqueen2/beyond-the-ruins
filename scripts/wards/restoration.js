@@ -1,3 +1,4 @@
+import {lichen} from './lichen.js'
 import * as T from 'three'
 import {brokenCrowns} from './broken-crowns.js'
 import {plinths} from './plinths.js'
@@ -42,7 +43,9 @@ function reveal(material,stone,uniforms){
     `)
     // The broken crown stays damp and catches lichen. Use the same cut
     // as the shadow pass so the crownDamp follows the actual exposed stones.
-    if(stone&&material.isMeshStandardMaterial)shader.fragmentShader=shader.fragmentShader
+    if(stone&&material.isMeshStandardMaterial&&material.surfaceId===0&&shader.uniforms.grainMap){
+      shader.fragmentShader=lichen(shader.fragmentShader)
+    }else if(stone&&material.isMeshStandardMaterial)shader.fragmentShader=shader.fragmentShader
       .replace('if(restored<1.){','float crownDamp=0.; if(restored<1.){')
       .replace('if(ruinPoint.y>mix',`
         float fleck=fract(sin(dot(floor(ruinPoint*18.),vec3(1.56,3.47,4.02)))*583.14);

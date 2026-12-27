@@ -6,6 +6,8 @@ Each of the 25 site studies has a measured or estimated plan, individual cameras
 
 ## A visit starts at the entrance
 
+In present-day views the wall scan also supplies grain for pale patches of lichen and darker moss. The exposed crest, sheltered mortar, orientation and damp strip near the ground affect the cover. Check the side light at Harlech and White Castle, then wind back the clock. The patches should fade well before the new wall reaches its full height. These details are illustrative.
+
 The exposed tops of cut walls use the same height field as the masonry. They follow simple curtains, tower rings and large convex stone panels. Gate openings, halls, steps and splayed window openings stay clear. Complex fragments can still have gaps at a close viewing distance. The individual rubble, timber joints and wear patterns are illustrative.
 
 Coastal planting respects local water levels and the outlines of standing water. The distant groves leave a corridor around the entrance and tour cameras. The lightest viewer omits these extra trees. Tracks fade into the grass where a road ends beyond the walls. The remains of a road on the ground cannot be inferred from this effect.
@@ -167,6 +169,7 @@ node scripts/wards/timber-test.mjs
 node scripts/wards/timber-beds-test.mjs
 node scripts/wards/trestles-test.mjs
 node scripts/wards/roofs-test.mjs
+node scripts/wards/lichen-test.mjs
 node scripts/wards/restoration-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/sunlight-test.mjs
