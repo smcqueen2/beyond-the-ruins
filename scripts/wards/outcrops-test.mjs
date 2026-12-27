@@ -15,6 +15,7 @@ const profiles=await json(join(here,'routes.json'))
 const bundle=await require('esbuild').build({
   stdin:{resolveDir:here,contents:[
     "export {landscape} from './landscape.js'",
+    "export {ground} from './ground.js'",
     "export {outcrops,flightGround} from './outcrops.js'",
     "export {riverBanks} from './river-banks.js'",
     "export {tex,scene} from '@og/model.js'"
@@ -26,7 +27,7 @@ const bundle=await require('esbuild').build({
 })
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
-const {landscape,outcrops,flightGround,scene,tex,riverBanks}=lib.exports
+const {landscape,outcrops,flightGround,scene,tex,riverBanks,ground}=lib.exports
 for(const id of ['leafy_grass-Diffuse','leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[id]=new T.Texture()
 
 let active=0,peak=0,samples=0,flight=0
@@ -55,12 +56,30 @@ for(const [id,shots] of Object.entries(profiles)){
     const terrain=landscape(site,modest,riverBanks(site,sample)),g=terrain.land.geometry
     const p=g.attributes.position
     g.setAttribute('color',new T.BufferAttribute(new Uint8Array(p.count*3).fill(255),3,true))
+    if(id==='harlech'){
+      ground(site,terrain.land)
+      const shader={uniforms:{},vertexShader:'',fragmentShader:''}
+      terrain.land.material.onBeforeCompile(shader)
+      const map=shader.uniforms.sward.value
+      assert.equal(map.image.data.length,128*128*4)
+      assert.equal(map.wrapS,T.RepeatWrapping)
+      assert.equal(map.wrapT,T.RepeatWrapping)
+      assert.ok(map.generateMipmaps)
+      // Packing the rock detail must leave the original pasture unchanged.
+      let seed=37127
+      for(let i=0;i<map.image.data.length;i+=4){
+        seed=(Math.imul(1664525,seed)+1013904223)>>>0
+        assert.equal(map.image.data[i],seed>>>24)
+      }
+    }
     const positions=p.array.slice(),faces=g.index.array.slice()
     const mesh=outcrops(site,scene,terrain)
     assert.deepEqual(p.array,positions)
     assert.deepEqual(g.index.array,faces)
+    if(id==='harlech')assert.ok(mesh)
     if(!mesh)continue
     active++
+    assert.equal(mesh.material,terrain.land.material,'Use the same sky and ground bounce')
     const m=mesh.geometry,I=m.index.array,q=m.attributes.position
     assert.ok(I.length>0&&I.length<3*(modest?23000:50000),id+' cliff triangle budget')
     peak=Math.max(peak,I.length/3)
@@ -75,6 +94,16 @@ for(const [id,shots] of Object.entries(profiles)){
     const bounds=new T.Box3(),triangle=new T.Triangle(),nearest=new T.Vector3()
     const floor=flightGround(terrain.height,mesh)
     assert.equal(floor(0,0),terrain.height(0,0))
+    if(id==='harlech'){
+      // The eastern cut's inner slope lies inside the plateau ellipse.
+      // Require real relief there and leave the two bridge sills clear.
+      let raised=0
+      for(let y=-12;y<=12;y+=.5)for(let x=36;x<43;x+=.25){
+        if(floor(x,y)>terrain.height(x,y)+.15)raised++
+      }
+      assert.ok(raised>50,'Missing dry rock cut at the crossing')
+      for(const x of [35.8,39.4,53.7,58])assert.equal(floor(x,0),terrain.height(x,0))
+    }
     const groups=new Map()
     for(let i=0;i<I.length;i+=3){
       triangle.setFromAttributeAndIndices(q,I[i],I[i+1],I[i+2])

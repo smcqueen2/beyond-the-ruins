@@ -11,7 +11,31 @@ function pasture(){
     seed=(Math.imul(1664525,seed)+1013904223)>>>0
     return seed>>>24
   })
-  const map=new T.DataTexture(noise,128,128,T.RedFormat)
+  // Use the remaining channels for bedding on the scarp. Build a periodic
+  // set of broken planes, each with its own tilt and mineral colour. The
+  // two nearest centres give a shallow split at their common edge.
+  const pixels=new Uint8Array(noise.length*4)
+  for(let i=0;i<noise.length;i++){
+    const x=(i%128+.5)/16,y=((i>>7)+.5)/16
+    let first=100,next=100,grade=0,stone=0
+    for(let v=Math.floor(y)-1;v<=Math.floor(y)+1;v++){
+      for(let u=Math.floor(x)-1;u<=Math.floor(x)+1;u++){
+        const j=4*((u&7)+8*(v&7))
+        const dx=x-u-.1-noise[j]/319,dy=y-v-.1-noise[j+1]/319
+        const d=dx*dx+dy*dy
+        if(d<first){
+          next=first;first=d
+          grade=127+(noise[j+2]-128)*dx*.63+(noise[j+3]-128)*dy*.52
+          stone=noise[j+3]
+        }else if(d<next)next=d
+      }
+    }
+    pixels[i*4]=noise[i]
+    pixels[i*4+1]=255*T.MathUtils.smoothstep(next-first,.0,.21)
+    pixels[i*4+2]=T.MathUtils.clamp(grade,0,255)
+    pixels[i*4+3]=stone
+  }
+  const map=new T.DataTexture(pixels,128,128,T.RGBAFormat)
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter
@@ -110,13 +134,23 @@ export function ground(site,land){
         joint*=1.-smoothstep(.04,.53,fwidth(bed));
         float ridge=.49*spur+.33*fault+.34*breakage-.061*joint;
         float spall=smoothstep(.28,.86,ridge);
+        vec2 fold=vec2(.076*spur+.031*breakage+.031*outcrop.r,.087*fault+.04*grain.r+.024*blade);
+        float dip=landPos.y+.27*landPos.x-.37*landPos.z;
+        vec3 plates=mix(texture2D(sward,vec2(.062*landPos.z,.31*dip)+fold).gba,
+          texture2D(sward,vec2(.062*landPos.x,.31*dip)+fold).gba,
+          smoothstep(-.38,.38,facing.z-facing.x));
+        float exposed=smoothstep(.15,.48,slope)*smoothstep(.05,.51,spall+.33*grain.g);
+        float fracture=exposed*(1.-plates.x)*smoothstep(.19,.79,.76*breakage+.41*spur-.34*outcrop.g);
         vec3 scree=(outcrop*.62+grain*.21+detail*.17)*vec3(.5,.61,.77);
         scree*=mix(vec3(.45,.54,.61),vec3(1.21,1.09,.97),spall);
         scree*=.94+.46*(breakage-.37)-.23*joint;
+        scree*=mix(vec3(1.),vec3(.67,.79,.94)*(.55+plates.y*.72+plates.z*.39),exposed);
+        scree*=1.-.56*fracture;
         float bank=smoothstep(.086,.33,slope+.16*grain.r+.13*coarse-.12*chips+.107*(spur-.58));
         float shelf=(1.-smoothstep(.09,.59,slope))*.62*smoothstep(.22,.68,tuft+chips*.16+fault*.44);
         vec3 bankRock=mix(scree,lawn*.51,shelf);
-        float shoulder=(ridge*.52+.18*outcrop.r+.097*breakage);
+        float shoulder=ridge*.52+.18*outcrop.r+.097*breakage+
+          exposed*(.43*plates.y+.14*plates.z)-.13*fracture;
         diffuseColor.rgb=mix(verge,bankRock,bank)*diffuse;
         #include <color_fragment>
       `)
