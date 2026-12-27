@@ -103,7 +103,7 @@ export function restoration(site,scene,model,request,reduced,modest){
   }
   plinths(site,model)
   const edges=supportedEdges(site,model)
-  const modern=approach(site,scene)
+  const modern=approach(site,scene,modest)
   const crowns=brokenCrowns(site,scene,model,uniforms,modest,edges)
   const timeline=document.getElementById('timeline'),year=document.getElementById('year')
   const now=new Date().getFullYear()

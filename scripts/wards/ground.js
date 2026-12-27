@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {duneSurface,duneNormal} from './dunes.js'
 import {openEnd} from './margins.mjs'
 import {tex} from '@og/model.js'
 
@@ -89,9 +90,10 @@ function tracks(site){
 }
 
 export function ground(site,land){
+  const dunes=site.terrain==='dunes'
   const {map,area}=tracks(site),m=land.material,sward=pasture()
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+'-tracks'
+  m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')
   m.onBeforeCompile=function(s,r){
     compile.call(this,s,r)
     Object.assign(s.uniforms,{lanes:{value:map},sward:{value:sward},boundsXY:{value:area},grit:{value:tex['stony_dirt_path-nor_gl']}})
@@ -119,8 +121,10 @@ export function ground(site,land){
           mix(pasture,field,.5)*vec3(.76,.91,.75),rangeFade*.59);
         lawn*=mix(vec3(.43,.66,.71),vec3(1.36,1.11,.88),dampness);
         lawn*=mix(vec3(1.),vec3(.82,.97,1.15),rangeFade);
+        ${dunes?duneSurface(site):`
         vec3 verge=mix(lawn,earth,trodden);
         verge=mix(verge,mix(path,earth,.37),trace.y*(1.-trodden));
+        `}
         // Broken beds and thin ledges follow the slope. Disturb the
         // bedding with a warp in metres so vertical faces never reduce
         // to a horizontal stretch of the meadow scan.
@@ -148,6 +152,7 @@ export function ground(site,land){
         scree*=1.-.56*fracture;
         float bank=smoothstep(.086,.33,slope+.16*grain.r+.13*coarse-.12*chips+.107*(spur-.58));
         float shelf=(1.-smoothstep(.09,.59,slope))*.62*smoothstep(.22,.68,tuft+chips*.16+fault*.44);
+        ${dunes?'bank*=1.-.78*rippled;':''}
         vec3 bankRock=mix(scree,lawn*.51,shelf);
         float shoulder=ridge*.52+.18*outcrop.r+.097*breakage+
           exposed*(.43*plates.y+.14*plates.z)-.13*fracture;
@@ -159,6 +164,7 @@ export function ground(site,land){
           vec3 bedNormal=mix(texture2D(normalMap,vNormalMapUv).xyz,texture2D(grit,p*.36).xyz,trodden);
           bedNormal=bedNormal*2.-1.;
           bedNormal.xy*=normalScale;
+          ${dunes?duneNormal:''}
           normal=normalize(tbn*bedNormal);
           vec3 cliffDx=dFdx(-vViewPosition),cliffDy=dFdy(-vViewPosition);
           vec3 r1=cross(cliffDy,normal),r2=cross(normal,cliffDx);

@@ -33,13 +33,35 @@ for(const id of ['pennard','skenfrith','kenfig']){
     const read=groundAt(Array.from({length:n},(_,i)=>p.getX(i)),p.array,attrs.wear.array,()=>[0,0,0])
     land.geometry.setAttribute('color',new T.BufferAttribute(new Uint8Array(3*p.count).fill(234),3,true))
     const original=Object.values(attrs).map(a=>a.array.slice())
-    const paint=approach(site,scene),group=scene.children.at(-1),bank=group.children[0]
+    const paint=approach(site,scene,modest),group=scene.children.at(-1),bank=group.children[0]
     assert.equal(bank.material,land.material)
     const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader}
     bank.material.onBeforeCompile(shader)
     assert.ok(shader.fragmentShader.includes('track=wearRG.r*clamp(1.+trace.x,0.,1.)'))
     assert.ok(attrs.wear.array.every(v=>v>=0))
     assert.deepEqual(Object.values(attrs).map(a=>a.array),original)
+    const grass=bank.getObjectByName('Marram'),dunes=site.terrain==='dunes'
+    assert.equal(shader.fragmentShader.includes('vec2 duneWind='),dunes)
+    assert.equal(Boolean(grass),dunes,id+' only the covered dune approaches have marram')
+    if(grass){
+      assert.equal(grass.parent,bank)
+      const g=grass.geometry,{position:blades,blade,uv}=g.attributes
+      assert.ok(g.index.count/3<=(modest?6000:11000))
+      const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
+      for(let i=0;i<blades.count;i+=5){
+        assert.equal(blade.getX(i),0)
+        assert.equal(blade.getX(i+2),-blade.getX(i+4))
+        assert.ok(Math.hypot(uv.getX(i),uv.getY(i))>.09)
+        const x=(blades.getX(i)+blades.getX(i+1))*.5,z=(blades.getZ(i)+blades.getZ(i+1))*.5
+        ray.ray.origin.set(x,2,z)
+        const hit=ray.intersectObject(bank,false)[0]
+        assert.ok(hit&&hit.point.y>=blades.getY(i)-.005,id+' root above sand')
+        for(const [a,b,u,v,width] of site.paths){
+          const dx=u-a,dy=v-b,t=T.MathUtils.clamp(((x-a)*dx+(-z-b)*dy)/(dx*dx+dy*dy||1),0,1)
+          assert.ok(Math.hypot(x-a-t*dx,-z-b-t*dy)>width*.5,id+' root in path')
+        }
+      }
+    }
     paint(0)
     assert.ok(group.visible&&group.position.y===0)
     paint(.3)
