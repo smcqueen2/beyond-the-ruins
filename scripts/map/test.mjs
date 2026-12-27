@@ -71,6 +71,8 @@ async function check(page, touch) {
   const preview = page.locator(".map-preview");
   await preview.waitFor();
   assert.equal(await preview.locator(".castle-history").textContent(), ruin.name);
+  await page.waitForFunction(name => ![...document.querySelectorAll(".place-label.castle")]
+    .some(label => label.textContent === name), ruin.name);
   const href = selector => preview.locator(selector).evaluate(link => link.href);
   assert.equal(await href(".castle-history"), new URL("ruin.html?castle=" + id, base).href);
   if (ruin.status === "ready") {

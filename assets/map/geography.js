@@ -121,7 +121,8 @@ function labelPlaces(map, layer, labels) {
   if (z >= 6.5 && z < 10) places.unshift(...regionalLabels);
   const bounds = map.getContainer().getBoundingClientRect();
   if (z >= 9) {
-    for (const pin of map.getContainer().querySelectorAll(".ruin-pin")) {
+    // The open card already names its pin and can cover part of a label above it.
+    for (const pin of map.getContainer().querySelectorAll(".ruin-pin:not(.selected)")) {
       const rect = pin.getBoundingClientRect();
       const center = [rect.left - bounds.left + rect.width / 2, rect.bottom - bounds.top + 16];
       places.unshift({ name: pin.title, at: map.containerPointToLatLng(center), kind: "castle" });
@@ -189,6 +190,6 @@ export function addGeography(map, message) {
     updateNames();
   });
   layer.addTo(map);
-  map.on("moveend", updateNames);
+  map.on("moveend popupopen popupclose", updateNames);
   new MutationObserver(() => layer.redraw()).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 }
