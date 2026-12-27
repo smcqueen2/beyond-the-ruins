@@ -24,6 +24,8 @@ The two entrance data files supply a camera, short visitor text, a source and a 
 
 The walk uses a separate route for each entrance and a standing eye height of 1.61 m at the threshold. The test traces the route at head, shoulder and waist height against the reconstructed fabric and terrain. The routes are illustrative and provide no information about physical access to the monuments.
 
+At Pennard, Kenfig and Skenfrith the temporary present-day banks follow the colour, wear and shading of the surrounding ground. At Swansea the paving, bollards and approximate city blocks share the same instanced geometry across lighting presets. Grass beneath the square returns when the town disappears. Nearby residents cast soft contact shadows at the feet and basket on the full models.
+
 Gate attendants and iron-bound timber leaves are interpretations. The doors fold back only where the depth behind the grille can accommodate them. The manor at Candleston uses its own opening. Working parts and people are rendered with live lighting. Fixed receivers retain the individual Cycles maps. The foreground uses the existing terrain triangles for foot and plant contact. Track marks follow the modelled roads.
 
 ## Water and reflections
@@ -31,6 +33,8 @@ Gate attendants and iron-bound timber leaves are interpretations. The doors fold
 At Tenby the terrain grid uses a hilltop datum. The model's sea would submerge the low saddle into town if both were drawn at the same offset. A separate surface follows the contours of the mainland, aligned locally with the western end of the road. Its height blends back to the surrounding grid away from the approach. It leaves the gate, the travelled road, the castle and the original lightmap receivers in place. This connection is an interpretation of the neck between the two beaches. It does not locate a historical shoreline.
 
 At Chepstow the illustrative Wye channel cuts across a high return in the modern elevation grid. Outside the castle's baked area the upper banks taper towards the channel. The navigation surface, original survey data and protected elevations around the monument remain unchanged.
+
+On steep slopes a thin, fractured rock surface follows the terrain. The camera checks the upper rock face when flying. Tenby's summit ledges and sea stacks stay in place through both eras. These small rock formations, the plinths under exposed tower bases, the weathering of slate and the individual courses of each roof are illustrative. The lighter viewer omits the additional cliff faces.
 
 Nineteen sites have water. The viewer uses the existing surface outlines and levels, and estimates shallow water from the terrain mesh. Wind ripples move with the scene clock. The sky follows the lighting preset. On larger displays with floating-point rendering, a single 576 × 352 reflected view adds masonry, bridges and banks. It uses the live shadow map, updates at most ten times a second in motion and redraws on arrival. High aerial views, compact devices and lighter 3D use the sky alone for reflections. Neither the optical depth nor the wave pattern is a historical measurement.
 
@@ -67,12 +71,15 @@ When a stop or the architecture changes, run `node scripts/wards/routes.mjs --wr
 ```sh
 node scripts/wards/relief-test.mjs
 node scripts/wards/tenby-test.mjs
+node scripts/wards/outcrops-test.mjs
 node scripts/wards/chepstow-test.mjs
 node scripts/wards/reflection-view-test.mjs
 node scripts/wards/tower-test.mjs
 node scripts/wards/coursing-test.mjs
 node scripts/wards/arch-courses-test.mjs
 node scripts/wards/broken-crowns-test.mjs
+node scripts/wards/plinths-test.mjs
+node scripts/wards/banks-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs

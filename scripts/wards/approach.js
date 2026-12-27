@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {V,tex} from '@og/model.js'
+import {square} from './swansea.js'
+import {bankSurface} from './banks.js'
 
 // Temporary foreground details share a single set of instanced boxes.
 // Coordinates and contemporary surroundings are illustrative.
@@ -29,33 +31,36 @@ export function approach(site,scene){
       for(let i=0;i<=posts;i++)line(i/posts,edge,.491,.082,.082,1.22,0x56534a,0)
     }
   }
+  let city
   if(id==='swansea'){
     // Indicate the change of setting at Castle Square and the lost west
     // entrance. The city blocks do not reproduce individual businesses.
+    city=[]
+    function part(kind,...args){city.push(kind);box(...args)}
     for(let i=0;i<16;i++)for(let j=0;j<17;j++)
-      box(-41+i*1.91,4+(j-8)*2.62,.078,1.898,2.61,.16,(i+j)%3?0xb5b1a6:0xaca99f)
+      part(1,-41+i*1.91,4+(j-8)*2.62,.078,1.898,2.61,.16,(i+j)%3?0xb5b1a6:0xaca99f)
     for(const y of [-4,12]){
-      for(let x=-38;x<-19;x+=2.5)box(x,y,.47,.117,.117,.92,0x49514f)
+      for(let x=-38;x<-19;x+=2.5)part(2,x,y,.47,.117,.117,.92,0x49514f)
     }
     for(const [x,y,angle,count] of [[42,0,Math.PI/2,8],[0,37,Math.PI,7],[0,-39,0,7]]){
       const c=Math.cos(angle),s=Math.sin(angle)
-      const segment=(u,v,z,l,w,h,col)=>box(x+c*u-s*v,y+s*u+c*v,z,l,w,h,col,angle)
+      const segment=(kind,u,v,z,l,w,h,col)=>part(kind,x+c*u-s*v,y+s*u+c*v,z,l,w,h,col,angle)
       for(let i=0;i<count;i++){
         const u=(i-(count-1)/2)*11.8,floors=[4,6,3,4,7,4,3,5][i]
         const tower=x===42&&i===3
         const top=tower?34:floors*3.3
-        segment(u,0,top/2-6,11.7,11,top+12,[0xbb9780,0xbbbcb9,0xc8b796,0x8a7c70][i%4])
-        segment(u,0,top,11.95,11.25,.34,0x68665f)
-        segment(u,0,top+1,5,4,1.9,0x8b9391)
+        segment(3,u,0,top/2-6,11.7,11,top+12,[0xbb9780,0xbbbcb9,0xc8b796,0x8a7c70][i%4])
+        segment(4,u,0,top,11.95,11.25,.34,0x68665f)
+        segment(5,u,0,top+1,5,4,1.9,0x8b9391)
         if(tower){
-          segment(u,5.55,17,10.24,.28,34,0x718899)
-          for(let j=-5;j<=5;j++)segment(u+j,5.73,17,.087,.16,34,0xb6c1c5)
-          for(let j=1;j<=13;j++)segment(u,5.71,j*2.38,10.24,.19,.11,0x3d4854)
+          segment(7,u,5.55,17,10.24,.28,34,0x718899)
+          for(let j=-5;j<=5;j++)segment(8,u+j,5.73,17,.087,.16,34,0xb6c1c5)
+          for(let j=1;j<=13;j++)segment(8,u,5.71,j*2.38,10.24,.19,.11,0x3d4854)
           continue
         }
         for(let level=0;level<floors;level++){
-          for(let j=-2;j<=2;j++)segment(u+j*2.18,5.52,1.6+3.3*level,1.52,.17,1.93,(j+level)%3?0x4f666c:0x788d95)
-          segment(u,5.6,.59+3.3*level,11.7,.37,.15,0xd7d1be)
+          for(let j=-2;j<=2;j++)segment(6,u+j*2.18,5.52,1.6+3.3*level,1.52,.17,1.93,(j+level)%3?0x4f666c:0x788d95)
+          segment(9,u,5.6,.59+3.3*level,11.7,.37,.15,0xd7d1be)
         }
       }
     }
@@ -76,12 +81,14 @@ export function approach(site,scene){
       }
     }
   }
+  let clearGrass
   if(parts.length){
     const map=id==='dolwyddelan'?tex['old_stone_wall-Diffuse']:null
     const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map,roughness:.86}),parts.length)
     parts.forEach(([transform,colour],i)=>{mesh.setMatrixAt(i,transform);mesh.setColorAt(i,colour)})
     mesh.castShadow=mesh.receiveShadow=true
     present.add(mesh)
+    if(city)clearGrass=square(scene,mesh,tex,city)
   }
   // At sites where sand or grass now covers the approach, replace the
   // medieval ditch and its crossing with a gently irregular bank.
@@ -101,12 +108,15 @@ export function approach(site,scene){
     }
     g.computeVertexNormals()
     g.setAttribute('color',new T.Float32BufferAttribute(colours,3))
-    const bank=new T.Mesh(g,new T.MeshStandardMaterial({map:tex['leafy_grass-Diffuse'],vertexColors:id==='kenfig',color:id==='kenfig'?0xfffdca:0x9ab27a}))
+    const material=bankSurface(scene,g,id)??new T.MeshStandardMaterial({map:tex['leafy_grass-Diffuse'],
+      vertexColors:id==='kenfig',color:id==='kenfig'?0xfffdca:0x9ab27a})
+    const bank=new T.Mesh(g,material)
     bank.receiveShadow=true
     present.add(bank)
   }
   return phase=>{
     present.visible=phase<.38
     present.position.y=-T.MathUtils.smoothstep(phase,.12,.38)*(id==='swansea'?37:3.5)
+    clearGrass?.(present.position.y)
   }
 }
