@@ -1,0 +1,31 @@
+{
+  "id": "riverside-mill",
+  "draft": true,
+  "name": "Riverside Mill · teaching model",
+  "country": "United Kingdom",
+  "area": "Lancashire",
+  "type": "Industrial",
+  "period": "Around 1880",
+  "summary": "Fictional example. A tall chimney rises above a partly roofed brick mill. In this exercise the standing walls and the upper floors tell different stories.",
+  "significance": "A training exercise in reading a building.",
+  "condition": "Partially surviving",
+  "purpose": "Industrial",
+  "status": "ready",
+  "location": {
+    "lat": 53.8,
+    "lng": -2.38
+  },
+  "approximate": true,
+  "image": null,
+  "contributors": [
+    "Beyond the Ruins"
+  ],
+  "confidence": [
+    {
+      "feature": "Reconstruction",
+      "level": "speculative",
+      "basis": "All details and locations are invented for this teaching model.",
+      "sources": []
+    }
+  ]
+}

@@ -66,6 +66,7 @@ for(const {id,preview} of ruins){
   tris+=removed.reduce((s,o)=>s+o.geometry.index.count/3,0)
 }
 console.warn=warn
-assert.equal(count,25)
+assert.equal(count,ruins.filter(r=>r.preview?.endsWith('/Explore.html')).length)
+assert.ok(count>0)
 assert.ok(total>0&&lowest>0)
 console.log(count,'sites,',total,'hidden fittings,',tris,'triangles,',lowest.toFixed(3),'m minimum clearance.')

@@ -1,11 +1,11 @@
+import {inspect} from '../community/policy.mjs'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../_build/pages/', import.meta.url))
-const files = readdirSync(root, {recursive: true})
-  .filter(file => statSync(join(root, file)).isFile())
+const files = inspect(root,true)
 
 for (const name of ['404.html', 'index.html', 'ruin.html', 'about.html']) {
   assert(files.includes(name), 'Missing ' + name)
@@ -17,6 +17,7 @@ assert(home.includes('property="og:url" content="' + site + '"'), 'Unexpected sh
 assert(home.includes('property="og:image" content="' + site + 'assets/'), 'Unexpected sharing image')
 assert(!/noindex/i.test(home), 'Production home page must allow indexing')
 assert(!files.includes('_redirects'), 'Never publish the trial redirect to production')
+assert(files.includes('_headers') && readFileSync(join(root,'_headers'),'utf8').includes('Content-Security-Policy:'),'Missing security headers')
 if (files.includes('_headers')) {
   assert(!/noindex/i.test(readFileSync(join(root, '_headers'), 'utf8')), 'Check indexing rules')
 }

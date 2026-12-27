@@ -1,0 +1,31 @@
+{
+  "id": "valley-abbey",
+  "draft": true,
+  "name": "Valley Abbey · teaching model",
+  "country": "Ireland",
+  "area": "Leinster",
+  "type": "Religious",
+  "period": "Around 1250",
+  "summary": "Fictional example. A broken arcade stands beside an open court. The repeating arches suggest how far the building might once have continued.",
+  "significance": "A training exercise in reading a building.",
+  "condition": "Partially surviving",
+  "purpose": "Religious",
+  "status": "ready",
+  "location": {
+    "lat": 53.3,
+    "lng": -6.9
+  },
+  "approximate": true,
+  "image": null,
+  "contributors": [
+    "Beyond the Ruins"
+  ],
+  "confidence": [
+    {
+      "feature": "Reconstruction",
+      "level": "speculative",
+      "basis": "All details and locations are invented for this teaching model.",
+      "sources": []
+    }
+  ]
+}

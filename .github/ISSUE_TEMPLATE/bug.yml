@@ -1,0 +1,36 @@
+name: "Report a site problem"
+description: "Report a reproducible display, navigation, browser or accessibility issue."
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Please keep private details, sensitive locations and unlicensed uploads out of this form. [Report security issues privately](https://github.com/smcqueen2/beyond-the-ruins/blob/main/SECURITY.md).
+  - type: input
+    id: site
+    attributes:
+      label: "Page or feature"
+      description: "Give a public link without personal search terms."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "What did you try?"
+      description: "Give numbered steps, including input method or assistive technology where relevant."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "Expected and actual result"
+      description: "Describe the difference. Please redact screenshots and logs."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: "Test environment"
+      description: "Browser, device class and approximate window size. Distinguish a real device from emulation."
+    validations:
+      required: false

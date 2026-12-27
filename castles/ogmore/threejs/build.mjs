@@ -74,6 +74,6 @@ const html=template.replace('/*BUNDLE*/',()=> extra+'const ASSETS='+JSON.stringi
 // The no-bake document lives one folder deeper, including its error links.
 if(process.argv.includes('--no-bake')){
  await fs.writeFile('work/missing.html',html.replaceAll('href="../../../','href="../../../../'))
-}else await fs.writeFile('Ogmore.html',html)
+}else await fs.writeFile(process.env.BTR_STAGING ? process.env.BTR_STAGING+'/Ogmore.html' : 'Ogmore.html',html)
 if(!process.argv.includes('--no-bake'))await import('./tools/build-guide.mjs')
 console.log('Built Ogmore.html')

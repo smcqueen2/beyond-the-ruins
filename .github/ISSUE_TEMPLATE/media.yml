@@ -1,0 +1,29 @@
+name: "Offer a photograph, survey or model"
+description: "Discuss a source or reusable asset before adding it to the project."
+title: "[Asset] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Please keep private details, sensitive locations and unlicensed uploads out of this form. [Report security issues privately](https://github.com/smcqueen2/beyond-the-ruins/blob/main/SECURITY.md).
+  - type: input
+    id: site
+    attributes:
+      label: "Site or feature"
+      description: "Which site, date or guide would this support?"
+    validations:
+      required: true
+  - type: textarea
+    id: asset
+    attributes:
+      label: "Description and source"
+      description: "Who created the work? Link to a public record if available. No private documents or attachments."
+    validations:
+      required: true
+  - type: textarea
+    id: rights
+    attributes:
+      label: "What reuse is allowed?"
+      description: "Give the licence and version or say “reference only” if uncertain. Mention modifications and AI assistance."
+    validations:
+      required: true

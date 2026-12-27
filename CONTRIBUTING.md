@@ -1,45 +1,18 @@
 # Contributing to Beyond the Ruins
 
-Help document what survives of a ruined castle or explore how it might have looked in use. A site suggestion, present-day photograph, historical source, or correction is a useful contribution in its own right.
+Help document a building in your community, whether it still stands, survives in fragments or is known from historical records. A single reliable correction is valuable. Start with [the learning guide](docs/learn.md) or [twelve starter tasks](docs/starter-tasks.md). Everyone follows our [community standards](CODE_OF_CONDUCT.md).
 
-## Propose a ruin
+## Contribute without installing anything
 
-Check the [live catalogue](https://beyond-the-ruins.pages.dev/#explore) and [open issues](https://github.com/smcqueen2/beyond-the-ruins/issues) for the site. [Open a ruin proposal](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=propose-a-ruin.md) with the name, location, a heritage record or other reliable source, and any photographs or research you can contribute. For a small correction to an existing entry, you can open a pull request directly.
+Search [the collection](https://beyond-the-ruins.pages.dev/#explore) and [issues](https://github.com/smcqueen2/beyond-the-ruins/issues) first. [Suggest a site](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=propose.yml), [correct a guide](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=correction.yml), [offer media](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=media.yml) or [report a bug](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=bug.yml). Include a public source, what it supports and where the evidence ends. Use [private security reporting](SECURITY.md) for sensitive findings.
 
-## Add a catalogue entry
+## Write a guide or add a site
 
-1. Fork the repository and create a branch from `main`. A focused pull request for one ruin is easiest to review.
-2. Add an object to `catalogue.ruins` in [assets/ruins.js](assets/ruins.js). Give it a unique, stable `id` using lower-case letters, numbers and hyphens. Match an existing `area` label exactly if the ruin belongs to that collection. The site builds the area selector when the catalogue has more than one distinct area.
-3. Set `location` to the ruin’s latitude and longitude in decimal degrees. Record the source in [the location register](docs/ruin-locations.md). The map reads this entry directly and expands to include sites beyond the current overview.
-4. Write a short, sourced `summary` about the surviving ruin. You can also set `visit` to an official visitor or heritage-record URL. Until there is a working viewer, use `ruin.html?castle=<id>` as the destination so the shared detail page opens for that ruin.
-5. Add at least one feature-level note to `confidence` using the requirements below. This applies at every catalogue stage, including `planned`.
-
-This abbreviated Coity entry shows the required confidence record and uses the photo placeholder for illustration.
-
-```js
-{
-  id: "coity",
-  name: "Coity Castle",
-  area: "Bridgend",
-  location: { lat: 51.52214, lng: -3.55360 },
-  image: null,
-  status: "in-progress",
-  destination: "ruin.html?castle=coity",
-  summary: "The ruined keep and curtain walls at Coity record centuries of rebuilding.",
-  confidence: [
-    {
-      feature: "Later rebuilding",
-      level: "documented",
-      basis: "Cadw records major rebuilding in the 14th and 15th centuries.",
-      sources: [
-        { label: "Cadw · Castell Coety", url: "https://cadw.gov.wales/visit/places-to-visit/castell-coety" },
-      ],
-    },
-  ],
-},
-```
-
-Every card leads to the castle’s detail page. Use **planned** before research begins, **researching** while gathering evidence, and **in-progress** while modelling. Set **preview** for a working draft. Use **ready** and a viewer **destination** when the main features have evidence notes and the visitor journey has been tested. Check each viewer’s materials and data credits on its detail page.
+1. Fork the repo and branch from `main`. With Node.js 24 installed, run `npm run setup` then `npm run dev`. See [first setup](docs/learn.md#your-first-local-change).
+2. For a small edit go straight to the [guide source map](docs/learn.md#find-the-source-for-an-existing-guide). Preserve heading keys, citations and existing bookmarks. For a new place, agree the scope and a unique, stable lower-case id in a proposal before substantial work.
+3. Run `npm run site:new -- site-id`, replacing `site-id` with your chosen id. Fill in `sites/<id>/site.json` using [authoring](docs/authoring.md). Remove sample data. Add local names and context, cite the period shown, distinguish modern conditions from interpretation and explain uncertain or approximate locations. Omit sensitive coordinates.
+4. A sourced entry with a confidence note is enough. Optionally add `guide.md`, then `scene.json` or a credited model. Set `planned` for an outline, `researching` during evidence gathering and `in-progress` while developing a model. Reserve `ready` for a tested reconstruction with a guide.
+5. Use `npm run site:preview -- site-id` while drafting. Replace or omit the example guide and scene, remove the `draft` field when ready, then run `npm run site:check -- site-id`. Check the landing page and all available destinations. Follow the [review checklist](#open-a-pull-request) before submission.
 
 ## Historical confidence
 
@@ -53,36 +26,28 @@ Every entry needs at least one note describing what is known about the ruin. A n
 
 Classify individual claims. For example, record a surviving keep footprint as documented and its reconstructed roof as a separate inferred or speculative feature. Before moving a reconstruction to `ready`, cover the major visible features and material assumptions in the viewer, film or render. Record which decisions used AI assistance in the accompanying evidence notes. [London Charter · Documentation](https://www.london-charter.org/documentation.html)
 
-Run `node scripts/check-catalogue.mjs` from the checkout. Pull request and Pages deployment checks reject missing or malformed records, including documented or inferred claims without a source link. Reviewers check whether the cited material supports the claim and whether the record covers the main features shown.
+Reviewers check the cited material against each claim. A valid link by itself is insufficient.
 
 ## Photos, evidence and rights
 
-- Use a real photograph of the surviving ruin. Put an optimised landscape image in [assets/photos/](assets/photos/) and check how it crops on the card. In the `image` object, supply `path`, descriptive `alt` text, `title`, `author`, `source` and `license: { label, url }`. Use a stable link for the original photograph in `source`. Follow the Coity entry for a complete example. [Catalogue data](assets/ruins.js)
-- Use material you have permission to share publicly. Record the creator, original source, licence and changes such as cropping or colour edits. The site credits already identify resizing and display cropping. Note other edits in the asset’s evidence notes or pull request. For your own photograph, name yourself as the creator and state its reuse terms. Use `image: null` if you still need a photograph with suitable terms.
-- For substantial research or a reconstruction, keep the fuller source record, method and interpretation notes in `castles/<id>/evidence/README.md`. Link it from relevant confidence notes using its public GitHub URL. [Ogmore evidence notes](castles/ogmore/evidence/README.md)
+Use a real, optimised photograph of the present-day building with descriptive alternative text, or set `image: null`. Provide creator, title, original source, exact licence, version and changes. See [rights and permissions](docs/rights.md) before uploading anything. In new site folders keep asset records in `site.json`. For existing Welsh entries match [catalogue credits](assets/ruins.js) with [the register](docs/rights.json) and preserve [location sources](docs/ruin-locations.md).
 
-The repository currently has no project-wide licence. Existing assets and third-party components retain their own terms. [GitHub’s guide to repository licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+You retain ownership and agree to license your own eligible code under [MIT](LICENSE) and original creative work under [CC BY-SA 4.0](LICENSE-CONTENT.md). Identify third-party material separately. Keep unidentified or restricted assets out of public submissions.
 
-## Add a 3D reconstruction
+## Reconstruct a building
 
-Start with the [Ogmore reconstruction guide](docs/realism/README.md). It covers survey controls, masonry, terrain, Cycles daylight and matched visual checks. The [Coity and Newcastle studies](docs/realism/studies.md) include a reversible material trial. Give a contributor or language model [one feature brief](docs/realism/brief.md) and keep the review record with the scene.
-
-Use `castles/<id>/` for the reconstruction and a short README covering the period shown, evidence, credits, how to open the scene and any rebuild steps. Follow Ogmore’s layout and put the browser viewer under `castles/<id>/threejs/`. Keep large Blender archives and finished masters for versioned releases. Source scripts, evidence notes, manageable previews and checksums belong with the reconstruction. [Ogmore source and rebuild notes](castles/ogmore/README.md)
-
-When the viewer is ready, point the catalogue entry to its HTML page and set the status to `ready`. Keep the `.html` suffix in the catalogue so links work locally. Cloudflare Pages redirects visitors to the extensionless URL. Use relative paths for links and assets, and keep Three.js on the viewer page. Update the [site build](scripts/build-pages.sh) to include the viewer, its runtime assets and licence notices.
+Start with the [examples](examples/) and [site authoring guide](docs/authoring.md). Choose a single documented feature, state the period, establish scale and compare surviving and reconstructed views. Keep large Blender masters and render directories out of Git. For deeper work see the [Ogmore reconstruction guide](docs/realism/README.md), [Coity and Newcastle studies](docs/realism/studies.md) and [feature brief](docs/realism/brief.md). Preserve the evidence notes and source units for each study. The [shared Welsh viewer](scripts/wards/README.md) has separate terrain, route and lighting requirements.
 
 ## Guided experiences
 
 Welcome visitors to a specific place and time. Introduce the occupants and distinguish ownership from who might actually have been present. Start with a detail visitors can spot and give them something to try. At each stop, explain one feature and link its evidence. Finish with a reflection, replay, free exploration, sources and a way back to all ruins.
 
-The [Ogmore tour](castles/ogmore/threejs/src/tour.js) holds the spoken text, sources, camera and plan position. [Scene markers and narration](castles/ogmore/threejs/src/guide.js) use local east, north and height in metres. Give every marker a keyboard-accessible name and test its alignment in portrait and landscape. Keep a text equivalent for everything spoken. To add a human recording set the stop’s **audio** property to a relative URL, credit the speaker with permission and package the audio file in Pages and offline releases. Without a recording, Listen uses the visitor’s device voice.
+Keep movement optional and respect reduced motion. Give controls keyboard names, test portrait and landscape and supply text for speech. For Ogmore, check [the written and spoken versions](castles/ogmore/threejs/README.md) alongside recordings, timings and sources. Obtain permission before contributing a recorded voice.
 
-Keep animation optional, respect reduced motion, and test both baked and fallback lighting. Run `node tools/visitor-test.mjs` and `node tools/tour-test.mjs` from the built Ogmore viewer directory with Edge installed. Include your browser, viewport sizes and any unverified hardware in the pull request.
+## Open a pull request
 
-## Preview and open a pull request
-
-Run `python3 -m http.server 8000 --bind 127.0.0.1` from the checkout and visit [the local homepage](http://127.0.0.1:8000/). For a catalogue change, check that the card and its destination work at desktop and phone widths and that you can reach and activate the card with Tab and Enter. Open the ruin’s **Historical confidence** notes and check the explanations and source links. If you added an area, try selecting it and switching back to **All areas**. Check that the photo and credit appear, or that the labelled placeholder appears.
-
-For a viewer contribution, build the site from a clean checkout using the [Cloudflare Pages instructions](scripts/cloudflare/README.md). Run `python3 -m http.server 8001 --bind 127.0.0.1 --directory _build/pages` and open [the staged site](http://127.0.0.1:8001/) in a WebGL 2 browser. Follow the catalogue link, open the illustrated guide and try the flight controls.
-
-Open a pull request against `main`. Summarise the ruin and status, link any related issue and sources, and include relevant asset credits and the checks you ran. A screenshot or short capture helps reviewers check visible changes. Maintainers handle publication on Cloudflare Pages.
+- Keep one focused change per branch. Run `npm run check` and for publication changes `npm run build`. Include the exact results and anything untested.
+- Check List and Map where applicable, filters, keyboard focus, the landing page, historical confidence notes, photo credit or placeholder, source links and guide-to-viewer return. Include phone and desktop screenshots for visible changes. State browser, viewport and whether testing used a device or emulation.
+- Review `git status` and `git diff`. Commit only intended sources and required assets. Push your branch to your fork, open a PR against upstream `main`, link the issue and describe evidence, rights, uncertainties and checks. Respond to feedback on the same branch.
+- AI assistance is welcome. Name the tools, describe their role, and explain who verified sources, rights and behaviour. A person is responsible for the submission. Never send private data to tools. See [agent instructions](AGENTS.md).
+- The [owner](GOVERNANCE.md) reviews and merges contributions and handles publication. Keep changes free to run. No contributor needs deployment credentials or payment details.

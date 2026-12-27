@@ -96,7 +96,7 @@ const licence = await readFile(here("THREE-LICENSE.txt"), "utf8") + "\n" +
 const template = await readFile(here("src/view.html"), "utf8");
 const script = "window.RESIDENTS="+JSON.stringify(actors)+";\n"+
   result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
-await writeFile(here("Coity.html"), template.replace("/* BUNDLE */", () => script)
+await writeFile(process.env.BTR_STAGING ? process.env.BTR_STAGING+"/Coity.html" : here("Coity.html"), template.replace("/* BUNDLE */", () => script)
   .replace("<body>", () => "<body>\n"+loader("Coity Castle","coity"))
   .replace("<!-- THREE-LICENSE -->", () => "<!--\n" + licence + "-->"));
 console.log("Built Coity.html");

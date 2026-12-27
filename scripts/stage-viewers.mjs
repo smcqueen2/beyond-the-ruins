@@ -10,7 +10,8 @@ const root=fileURLToPath(new URL('../', import.meta.url))
 const output=resolve(root,'_build/pages')
 for(const name of ['Ogmore','Coity','Newcastle']){
   const dir='castles/'+name.toLowerCase()+'/threejs'
-  const html=await readFile(join(root,dir,name+'.html'),'utf8')
+  const built=process.env.BTR_STAGING || join(root,dir)
+  const html=await readFile(join(built,name+'.html'),'utf8')
   const out=join(output,dir)
   await mkdir(join(out,'scene'),{recursive:true})
   const save=async (key,ext,data)=>{
@@ -41,7 +42,7 @@ for(const name of ['Ogmore','Coity','Newcastle']){
   }
   if(name==='Ogmore'){
     // The illustrated tour can be read independently of the viewer and audio.
-    const book=await readFile(join(root,dir,'Guide.html'),'utf8')
+    const book=await readFile(join(built,'Guide.html'),'utf8')
     await writeFile(join(out,'Guide.html'),book)
     await mkdir(join(out,'guide'),{recursive:true})
     for(const [,image] of book.matchAll(/src="(guide\/[a-z]+\.webp)"/g)){

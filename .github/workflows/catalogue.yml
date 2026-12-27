@@ -1,4 +1,4 @@
-name: Check ruin catalogue
+name: Check contributions
 
 on:
   pull_request:
@@ -9,13 +9,47 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: contribution-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   historical-confidence:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          node-version: '24'
-      - name: Validate historical confidence
-        run: node scripts/check-catalogue.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: node scripts/check-catalogue.mjs
+      - run: node scripts/check-rights.mjs
+      - run: node scripts/community/policy.mjs
+
+  publish-check:
+    needs: historical-confidence
+    if: ${{ !cancelled() && needs.historical-confidence.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Build the production site and test old bookmarks
+        run: bash scripts/build-pages.sh
+      - name: Verify the accessible guides, catalogue and mixed publication stages
+        run: |
+          node scripts/readers/test.mjs
+          node scripts/community/samples.mjs
+          node scripts/community/browser.mjs
+          node scripts/community/browser.mjs _build/samples
+          node scripts/heritage/test.mjs --browser

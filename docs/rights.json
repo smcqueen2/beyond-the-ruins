@@ -1,0 +1,559 @@
+{
+  "version": 1,
+  "photos": [
+    {
+      "id": "candleston",
+      "path": "assets/photos/candleston.webp",
+      "title": "Candelston Castle 2009",
+      "author": "Thruxton",
+      "source": "https://commons.wikimedia.org/wiki/File:Candelston_Castle_2009.JPG",
+      "license": {
+        "label": "CC BY 3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "44114778f56d338e8b0f5d89f6019ec8efb5df4fcd94c6da3e5a356951e361c5",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "carreg-cennen",
+      "path": "assets/photos/carreg-cennen.webp",
+      "title": "Carreg Cennen seen from the southeast",
+      "author": "Nigel Davies",
+      "source": "https://commons.wikimedia.org/wiki/File:Carreg_Cennen_seen_from_the_southeast_-_geograph.org.uk_-_211604.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "6c061dd93e99b740a2f3f4556df2f485e2783c1b935e40833fa6e87c47b3f0b6",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "castell-y-bere",
+      "path": "assets/photos/castell-y-bere.webp",
+      "title": "Castel y Bere site",
+      "author": "Gareth James",
+      "source": "https://commons.wikimedia.org/wiki/File:Castel_y_Bere_site.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "3a789fa229fa00d73ee253fc4405aa397fdc3479f85798eba2cbb3259b73a108",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "chepstow",
+      "path": "assets/photos/chepstow.webp",
+      "title": "Chepstow Castle early morning",
+      "author": "Brassknocker",
+      "source": "https://commons.wikimedia.org/wiki/File:Chepstow_Castle_early_morning.jpg",
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "e1f91902591b58609f714df1bb3e43dae0f41252903e0eba249af08dd804b308",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "cilgerran",
+      "path": "assets/photos/cilgerran.webp",
+      "title": "01 Cilgerran Castle",
+      "author": "Waterborough",
+      "source": "https://commons.wikimedia.org/wiki/File:01_Cilgerran_Castle.jpg",
+      "license": {
+        "label": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "c2d3979a254eeee9527fccdbf4b79cc4c1c5b8f5106cc691b177fea178e1abd5",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "coity",
+      "path": "assets/photos/coity.webp",
+      "title": "Ruins of Coity Castle, viewed from the West Gate",
+      "author": "John Lord",
+      "source": "https://commons.wikimedia.org/wiki/File:Ruins_of_Coity_Castle,_viewed_from_the_West_Gate_(geograph_2125809).jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "6c571f054b9b4b303b71775798a5119470e83d857c041d8a30c1de716bc85e44",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "criccieth",
+      "path": "assets/photos/criccieth.webp",
+      "title": "Criccieth Castle IMGP2939",
+      "author": "Matt Buck",
+      "source": "https://commons.wikimedia.org/wiki/File:Criccieth_Castle_IMGP2939.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "db9610e6e4f4eff943564743d82e9e0b3490d207b3fcb4f1d20d985df09fd00d",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "denbigh",
+      "path": "assets/photos/denbigh.webp",
+      "title": "Denbigh gatehouse",
+      "author": "Errol Edwards",
+      "source": "https://commons.wikimedia.org/wiki/File:Denbigh_gatehouse.jpg",
+      "license": {
+        "label": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "125a7756daca9a5365cca1d4bf7bb93c3b027ac9d762d17cc2dbfe214c87daf1",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "dinefwr",
+      "path": "assets/photos/dinefwr.webp",
+      "title": "Dinefwr Castle",
+      "author": "Alan Hughes",
+      "source": "https://commons.wikimedia.org/wiki/File:Dinefwr_Castle_-_geograph.org.uk_-_6046385.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "7a0a6447f352ee6eed830509f7ee96473c0225baf17a80b9753fb6249707ca3a",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "dolforwyn",
+      "path": "assets/photos/dolforwyn.webp",
+      "title": "Dolforwyn Castle, Powys",
+      "author": "Mr M Evison",
+      "source": "https://commons.wikimedia.org/wiki/File:Dolforwyn_Castle%2C_Powys_-_geograph.org.uk_-_404113.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "ad27b3246c7b9458e3c4093c32bed27a0812191373a11feff5c5523bfb2acdcd",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "dolwyddelan",
+      "path": "assets/photos/dolwyddelan.webp",
+      "title": "Dolwyddelan Castle, Conwy, Wales (cropped)",
+      "author": "Jeff Buck",
+      "source": "https://commons.wikimedia.org/wiki/File:Dolwyddelan_Castle%2C_Conwy%2C_Wales_%28cropped%29.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "ffeef66dd74d2d071a58b2cfae34e1c6cd62e0bd16e1c9b69bd3c2f8f9a0fac6",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "flint",
+      "path": "assets/photos/flint.webp",
+      "title": "Flint - Flint Castle - 20220322133345",
+      "author": "Gary Bealr",
+      "source": "https://commons.wikimedia.org/wiki/File:Flint_-_Flint_Castle_-_20220322133345.jpg",
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "f66134a9cda12ae78125e721398b7a2111effb0eb74dae521ff094868cd6db00",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "grosmont",
+      "path": "assets/photos/grosmont.webp",
+      "title": "Grosmont Castle from the east, 2011",
+      "author": "Robert Cutts",
+      "source": "https://commons.wikimedia.org/wiki/File:Grosmont_Castle_from_the_east%2C_2011.jpg",
+      "license": {
+        "label": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "ec3bb7b3d2a62104e2820087a3d072d263241f9dfa3c01b2af6887fd22f95dff",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "harlech",
+      "path": "assets/photos/harlech.webp",
+      "title": "Harlech Castle (geograph 4561829) (cropped)",
+      "author": "Jeff Buck",
+      "source": "https://commons.wikimedia.org/wiki/File:Harlech_Castle_%28geograph_4561829%29_%28cropped%29.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "8f86e165bd2af95b3f45336273dedb2cbab8dd40142c47d46d19df18674c22d8",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "kenfig",
+      "path": "assets/photos/kenfig.webp",
+      "title": "Kenfig Castle",
+      "author": "Alan Hughes",
+      "source": "https://commons.wikimedia.org/wiki/File:Kenfig_Castle_-_geograph.org.uk_-_5211087.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "a5f3a61d45974088da6a7036eae6dd54aec095eed4d8f23aa4e82f54218166e2",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "kidwelly",
+      "path": "assets/photos/kidwelly.webp",
+      "title": "Kidwelly Castle, South Wales",
+      "author": "Kevin Powell",
+      "source": "https://commons.wikimedia.org/wiki/File:Kidwelly_Castle,_South_Wales_-_geograph.org.uk_-_3608728.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "fa1d396bb1d83c5336d4b2b66173704bc1802b0e8df925b5e15ea14999921750",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "laugharne",
+      "path": "assets/photos/laugharne.webp",
+      "title": "Laugharne Castle",
+      "author": "Lynn Matthews",
+      "source": "https://commons.wikimedia.org/wiki/File:Laugharne_Castle_-_geograph.org.uk_-_3274241.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "82de1a92b91cdb4dbcd1090e2aff58818ebf638a06bcd83ccaae1035e1a7dfa5",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "llanblethian",
+      "path": "assets/photos/llanblethian.webp",
+      "title": "St Quentin’s Castle, Llanblethian",
+      "author": "Chris Andrews",
+      "source": "https://commons.wikimedia.org/wiki/File:St_Quentin%27s_Castle,_Llanblethian_-_geograph.org.uk_-_4980724.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "5117d3b66b448ec90b3cd1be671612257ad0736014d4f52d41c45d9f7bf8047c",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "montgomery",
+      "path": "assets/photos/montgomery.webp",
+      "title": "Castle and Path",
+      "author": "Stoker243",
+      "source": "https://commons.wikimedia.org/wiki/File:Castle_and_Path.JPG",
+      "license": {
+        "label": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "df5bb9559429c68b428e100de8c15351c39a33156eba93b969e75140cc8033b4",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "newcastle",
+      "path": "assets/photos/newcastle.webp",
+      "title": "Bridgend: Newcastle Castle",
+      "author": "Lewis Clarke",
+      "source": "https://commons.wikimedia.org/wiki/File:Bridgend_,_Newcastle_Castle_-_geograph.org.uk_-_4153593.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "a24363fc755c35ca023c22998a6b11ae3e00872a1deefbbd25d5266f4988826f",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "ogmore",
+      "path": "assets/photos/ogmore.webp",
+      "title": "Ogmore Castle, viewed across the Ewenny River",
+      "author": "Joseph French",
+      "source": "https://commons.wikimedia.org/wiki/File:Ogmore_Castle,_viewed_across_the_Ewenny_River_-_geograph.org.uk_-_8414496.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "683eb420060a811438ad88406060d373ea9f8035cbdde77d243ac16f24ac48c6",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "pennard",
+      "path": "assets/photos/pennard.webp",
+      "title": "Pennard Castle above Three Cliffs Bay",
+      "author": "Alan Hughes",
+      "source": "https://commons.wikimedia.org/wiki/File:Pennard_Castle_above_Three_Cliffs_Bay_-_geograph.org.uk_-_7750856.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "a5a690083ec4031c25dcd2e35a71fc20670e827bc7fd0a3d29ba043f82123137",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "raglan",
+      "path": "assets/photos/raglan.webp",
+      "title": "Raglan Castle's main entrance",
+      "author": "Bob McCaffrey",
+      "source": "https://commons.wikimedia.org/wiki/File:Raglan_Castle%27s_main_entrance.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "bbdb4eb450ca8c6db7ccaafcd8503e953e4f82f216fef6111f0b4a8690d75876",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "rhuddlan",
+      "path": "assets/photos/rhuddlan.webp",
+      "title": "Rhuddlan Castle, May 2012",
+      "author": "Julie Anne Workman",
+      "source": "https://commons.wikimedia.org/wiki/File:Rhuddlan_Castle%2C_May_2012.jpg",
+      "license": {
+        "label": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "6e0bec4ff010813eb6adeabbb953aa787ce365c7bc9b3d7471837f103a499f91",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "skenfrith",
+      "path": "assets/photos/skenfrith.webp",
+      "title": "SKENFRITH CASTLE",
+      "author": "Davidmholmes51",
+      "source": "https://commons.wikimedia.org/wiki/File:SKENFRITH_CASTLE.jpg",
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "07230cbc23f7897a2c38794859392edd3b629d0fc16678bd5dc588ef221a34f1",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "swansea",
+      "path": "assets/photos/swansea.webp",
+      "title": "Swansea Castle",
+      "author": "Kevin Waterhouse",
+      "source": "https://commons.wikimedia.org/wiki/File:Swansea_Castle_-_geograph.org.uk_-_7157662.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "3bc280cc1f41c2f9656f42a4a83f590f62c5ccac2453078a1caca7857c5421ba",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "tenby",
+      "path": "assets/photos/tenby.webp",
+      "title": "Part of Tenby Castle",
+      "author": "Robert Edwards",
+      "source": "https://commons.wikimedia.org/wiki/File:Part_of_Tenby_Castle_-_geograph.org.uk_-_893440.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "d8d0992c25fb3d460f3cb48eb737b2c3f153381886c58816effc404989b61232",
+      "review": "catalogue-record"
+    },
+    {
+      "id": "white-castle",
+      "path": "assets/photos/white-castle.webp",
+      "title": "White Castle, Monmouthshire",
+      "author": "Colin Park",
+      "source": "https://commons.wikimedia.org/wiki/File:White_Castle,_Monmouthshire_-_geograph.org.uk_-_6006146.jpg",
+      "license": {
+        "label": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "changes": "Resized and converted to WebP. Display crop varies with viewport.",
+      "sha256": "1a2db3373e19d7a40fb808c5b2686fe76bb9762341c9b57905eb776cf8bcdb80",
+      "review": "catalogue-record"
+    }
+  ],
+  "groups": [
+    {
+      "id": "three",
+      "use": "included",
+      "author": "Three.js authors",
+      "scope": "Three.js and bundled helpers",
+      "terms": "MIT",
+      "source": "https://github.com/mrdoob/three.js",
+      "changes": "Bundled in viewer applications.",
+      "records": [
+        "castles/ogmore/threejs/THREE-LICENSE.txt"
+      ]
+    },
+    {
+      "id": "map-packages",
+      "use": "included",
+      "author": "Authors named in vendor-licenses.txt",
+      "scope": "Leaflet, Supercluster, KDBush, Pbf, @mapbox/vector-tile, @mapbox/point-geometry",
+      "terms": "Individual package notices",
+      "source": "https://www.npmjs.com/",
+      "changes": "Compiled JS and CSS. Check the locked versions and bundled notices together.",
+      "records": [
+        "assets/map/vendor-licenses.txt",
+        "scripts/map/package-lock.json",
+        "scripts/map/vendor.mjs"
+      ]
+    },
+    {
+      "id": "tiles",
+      "use": "service",
+      "author": "OpenStreetMap contributors and VersaTiles",
+      "scope": "Base map tiles",
+      "terms": "ODbL and provider terms",
+      "source": "https://www.openstreetmap.org/copyright",
+      "changes": "Drawn on demand. No tile archive is distributed.",
+      "records": [
+        "index.html",
+        "assets/map/geography.js",
+        "scripts/map/README.md"
+      ]
+    },
+    {
+      "id": "relief",
+      "use": "included",
+      "author": "USGS and NOAA via Mapzen Terrain Tiles",
+      "scope": "Welsh map shading",
+      "terms": "See terrain dataset terms and credits",
+      "source": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "changes": "Calculated hillshade, resampled and coloured.",
+      "records": [
+        "assets/map/relief.webp",
+        "docs/map-relief.md"
+      ]
+    },
+    {
+      "id": "locations",
+      "use": "included",
+      "author": "Welsh Government historic environment service (Cadw)",
+      "scope": "Welsh catalogue pin coordinates",
+      "terms": "Open Government Licence v3.0",
+      "source": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "changes": "Converted grid references and rounded decimal coordinates. See per-site sources.",
+      "records": [
+        "docs/ruin-locations.md"
+      ]
+    },
+    {
+      "id": "lidar",
+      "use": "included",
+      "author": "Welsh Government and Natural Resources Wales",
+      "scope": "Modern terrain and elevation crops",
+      "terms": "Open Government Licence v3.0",
+      "source": "https://datamap.gov.wales/maps/lidar-data-download/",
+      "changes": "Cropped and resampled with local adjustments. Check tile, capture date, origin and edits for each site.",
+      "records": [
+        "scripts/wards/README.md",
+        "castles/ogmore/evidence/README.md",
+        "castles/harlech/evidence/terrain/grid.json"
+      ]
+    },
+    {
+      "id": "surfaces",
+      "use": "included",
+      "author": "Poly Haven contributors listed in source records",
+      "scope": "Surface maps and skies",
+      "terms": "CC0 1.0",
+      "source": "https://polyhaven.com/license",
+      "changes": "Resampled, combined into texture maps or used for rendering. Review individual entries in linked manifests.",
+      "records": [
+        "castles/ogmore/source/maps.json",
+        "castles/ogmore/threejs/assets/credits.json",
+        "docs/realism/studies.md"
+      ]
+    },
+    {
+      "id": "residents",
+      "use": "included",
+      "author": "Microsoft and bassem chagra",
+      "scope": "Rocketbox face assets and adaptations",
+      "terms": "MIT notices",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "changes": "Adapted faces, movements and maps. Includes work from rocketbox-threejs.",
+      "records": [
+        "castles/ogmore/threejs/WATCHMAN-LICENSE.txt",
+        "castles/newcastle/threejs/WATCHMAN-LICENSE.txt"
+      ]
+    },
+    {
+      "id": "motion",
+      "use": "review",
+      "author": "Carnegie Mellon University Graphics Lab and Bruce Hahne",
+      "scope": "Motion samples and BVH conversion",
+      "terms": "Check source and conversion terms",
+      "source": "https://mocap.cs.cmu.edu/",
+      "changes": "Reduced to motion curves and adapted to characters. Review redistribution of derivatives and acknowledgements.",
+      "records": [
+        "castles/ogmore/threejs/WATCHMAN-LICENSE.txt"
+      ]
+    },
+    {
+      "id": "archive",
+      "use": "reference",
+      "author": "Heneb, RCAHMW, Cadw and individual archive owners",
+      "scope": "Historic plans, surveys, photographs and heritage records",
+      "terms": "Item-specific rights and permissions",
+      "source": "https://coflein.gov.uk/en/legals",
+      "changes": "Citations and research leads. Verify permissions separately for any incorporation or adaptation.",
+      "records": [
+        "castles/coity/evidence/README.md",
+        "castles/newcastle/evidence/README.md"
+      ]
+    },
+    {
+      "id": "audio",
+      "use": "review",
+      "author": "Project team using Sound",
+      "scope": "Ogmore synthetic narration and ambient audio",
+      "terms": "Confirm applicable generation and redistribution terms",
+      "source": "https://github.com/smcqueen2/beyond-the-ruins/tree/main/castles/ogmore/threejs/audio",
+      "changes": "Edited into chapter tracks. Confirm provenance and rights before reissuing under any project licence.",
+      "records": [
+        "castles/ogmore/threejs/README.md",
+        "castles/ogmore/threejs/Voice-script.md",
+        "castles/ogmore/threejs/audio/timing.json"
+      ]
+    },
+    {
+      "id": "renders",
+      "use": "review",
+      "author": "Project contributors and embedded asset creators",
+      "scope": "Review imagery, entrance comparisons, guide art, video, posters and social images",
+      "terms": "Review individual inputs and rendered outputs",
+      "source": "https://github.com/smcqueen2/beyond-the-ruins",
+      "changes": "Derived outputs may include third-party textures, data or models. Check release archives individually.",
+      "records": [
+        "assets/video/ogmore-hero-tour.mp4",
+        "assets/social/ogmore-castle-preview.jpg",
+        "assets/entrances/harlech-castle.webp",
+        "castles/ogmore/threejs/Guide.html"
+      ]
+    }
+  ]
+}

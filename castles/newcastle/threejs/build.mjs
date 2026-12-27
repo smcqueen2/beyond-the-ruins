@@ -81,9 +81,9 @@ const licence = await readFile(new URL('WATCHMAN-LICENSE.txt', ogmore), 'utf8');
 const models = { walker: 'data:model/gltf-binary;base64,' + walker.toString('base64') };
 const output = 'window.RESIDENTS=' + JSON.stringify(models) + ';\n/*! ' + licence + ' */\n' +
   bundle.outputFiles[0].text.replace(/[ \t]+$/gm, '').replaceAll('</script', '<\\/script');
-await writeFile(reviewOutput ? resolve(reviewOutput) : new URL('Newcastle.html', root),
+await writeFile(reviewOutput ? resolve(reviewOutput) : process.env.BTR_STAGING ? resolve(process.env.BTR_STAGING,'Newcastle.html') : new URL('Newcastle.html', root),
   template.replace('/*BUNDLE*/', () => output));
-if (!reviewOutput) await writeFile(new URL('THREE-LICENSE.txt', root), await readFile(new URL('THREE-LICENSE.txt', ogmore)));
-if (!reviewOutput) await writeFile(new URL('WATCHMAN-LICENSE.txt', root), licence);
+if (!reviewOutput && !process.env.BTR_STAGING) await writeFile(new URL('THREE-LICENSE.txt', root), await readFile(new URL('THREE-LICENSE.txt', ogmore)));
+if (!reviewOutput && !process.env.BTR_STAGING) await writeFile(new URL('WATCHMAN-LICENSE.txt', root), licence);
 console.log('Built ' + (reviewOutput || 'Newcastle.html') +
   (Object.keys(gateBake).length ? ' with baked daylight' : ' with live light'));

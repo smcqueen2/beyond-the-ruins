@@ -1,10 +1,12 @@
 import { L, Supercluster } from "./vendor.js";
-import { addGeography } from "./geography.js";
+import { addGeography } from "./geography.js?v=world1";
 
-const castle = `<svg viewBox="0 0 40 48" aria-hidden="true">
+const pin = symbol => `<svg viewBox="0 0 40 48" aria-hidden="true">
   <path class="drop" d="M20 46C16 39 2 30 2 19a18 18 0 1 1 36 0c0 11-14 20-18 27Z"/>
-  <path fill="currentColor" d="M10 11h3v3h2v-3h3v6h4v-6h3v3h2v-3h3v8l-1 1v7h-6v-4a3 3 0 0 0-6 0v4h-6v-7l-1-1Z"/>
+  ${symbol}
 </svg>`;
+const castle = pin('<path fill="currentColor" d="M10 11h3v3h2v-3h3v6h4v-6h3v3h2v-3h3v8l-1 1v7h-6v-4a3 3 0 0 0-6 0v4h-6v-7l-1-1Z"/>');
+const site = pin('<circle cx="20" cy="19" r="7" stroke="currentColor" stroke-width="4" fill="none"/>');
 
 function styles(name) {
   return new Promise((resolve, reject) => {
@@ -18,7 +20,7 @@ function styles(name) {
 }
 
 export async function createMap(panel, createCard) {
-  await Promise.all([styles("vendor.css"), styles("catalogue.css")]);
+  await Promise.all([styles("vendor.css"), styles("catalogue.css?v=world1")]);
   const canvas = panel.querySelector("#map-canvas");
   const plus = panel.querySelector("#map-plus");
   const minus = panel.querySelector("#map-minus");
@@ -76,17 +78,20 @@ export async function createMap(panel, createCard) {
   function addMarker(point) {
     const { cluster, cluster_id, point_count, ruin } = point.properties;
     const [lng, lat] = point.geometry.coordinates;
-    const title = cluster ? `Zoom to ${point_count} ruins` : ruin.name;
+    const title = cluster ? `Zoom to ${point_count} sites` : ruin.name + (ruin.approximate ? " (approximate)" : "");
     const icon = L.divIcon({
       className: cluster ? "ruin-cluster" : "ruin-pin",
-      html: cluster ? `<span>${point_count}</span>` : castle,
+      html: cluster ? `<span>${point_count}</span>` : ruin.community ? site : castle,
       iconSize: [44, 46], iconAnchor: cluster ? [22, 23] : [22, 45],
     });
     const marker = L.marker([lat, lng], { icon, title, riseOnHover: true }).addTo(map);
     const element = marker.getElement();
     element.setAttribute("aria-label", title);
     if (cluster) element.dataset.count = point_count;
-    else element.dataset.ruin = ruin.id;
+    else {
+      element.dataset.ruin = ruin.id;
+      if (ruin.approximate) element.classList.add("approximate");
+    }
     const activate = () => cluster ? openCluster(marker, cluster_id) : preview(marker, createCard(ruin));
     marker.on("click", activate);
     // A fast pair of taps on a group then a pin mustn't zoom the map again.

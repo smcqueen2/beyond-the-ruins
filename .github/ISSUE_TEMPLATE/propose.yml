@@ -1,0 +1,43 @@
+name: "Suggest a historic site"
+description: "Suggest a ruined or dilapidated building of historical significance anywhere in the world."
+title: "[Site] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Please keep private details, sensitive locations and unlicensed uploads out of this form. [Report security issues privately](https://github.com/smcqueen2/beyond-the-ruins/blob/main/SECURITY.md).
+  - type: input
+    id: site
+    attributes:
+      label: "Site name"
+      description: "Include local names and spellings when known."
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: "Location"
+      description: "Nearest town, region and country. Omit protected coordinates and private addresses."
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: "What survives or could be reconstructed?"
+      description: "Describe a period, a feature and why it matters locally or more widely. A formal listing is optional."
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: "Evidence"
+      description: "Link a heritage record, local history, archive catalogue or other reliable source. Mention any gaps."
+    validations:
+      required: false
+  - type: textarea
+    id: offer
+    attributes:
+      label: "How would you like to help?"
+      description: "A suggestion alone is welcome. Tell us if you can research, write, photograph or model this place."
+    validations:
+      required: false

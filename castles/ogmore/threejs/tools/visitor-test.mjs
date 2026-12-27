@@ -41,7 +41,7 @@ await launch(async({page:p,get})=>{
   const bridge=title==='The lifting span'
   assert.equal((await $('#evidence').innerText()).includes('drawbridge'),bridge)
   assert.equal(await $('#guideSource').isVisible(),bridge)
-  if(title==='The banner')assert.match(await $('#source').getAttribute('href'),/searcharchives.bl.uk/)
+  if(title==='The banner')assert.equal(new URL(await $('#source').getAttribute('href')).origin,'https://searcharchives.bl.uk')
   await click('#close')
  }
  await click('#tourTide')

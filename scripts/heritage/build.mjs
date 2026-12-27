@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { copyFile, mkdir, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { loadModel } from './model.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const deps = join(here, '../../castles/ogmore/threejs')
+const escape = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+
+export function exampleModel() {
+  // A small roofed shelter. Three walls and the platform survive in part.
+  return {
+    ground: '#8f996c',
+    parts: [
+      {type:'floor', at:[0,0,-.2], size:[8,5,.4]},
+      {type:'wall', at:[0,2,.2], size:[7,.4,3]},
+      {type:'wall', at:[-3.3,0,.2], size:[.4,3.6,3]},
+      {type:'wall', at:[3.3,0,.2], size:[.4,3.6,1]},
+      {type:'wall', at:[3.3,0,1.2], size:[.4,3.6,2], phase:'past'},
+      {type:'column', at:[0,-1.65,.2], size:[.45,.45,3], material:'timber', phase:'past'},
+      {type:'roof', at:[0,0,3.2], size:[7.8,4.9,1.7], phase:'past'}
+    ],
+    views:[{eye:[9,-12,7], look:[0,0,1.5]}, {eye:[-3,-7,1.7], look:[0,1,1.8]}]
+  }
+}
+
+export async function validateModel(dir, site, chapters = []) {
+  return (await loadModel(dir, chapters)).scene
+}
+
+let bundle
+function viewerBundle() {
+  const { build } = createRequire(join(deps, 'package.json'))('esbuild')
+  bundle ??= build({
+    entryPoints:[join(here,'viewer.js')], bundle:true, minify:true, write:false,
+    legalComments:'inline', target:'es2020', nodePaths:[join(deps,'node_modules')]
+  }).then(result => result.outputFiles[0].contents)
+  return bundle
+}
+
+export async function buildViewer({site, dir, out, chapters = []}) {
+  assert(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(site.id), 'Invalid site id')
+  const {scene, glb, terrain} = await loadModel(dir, chapters)
+  await mkdir(out, {recursive:true})
+  const put = (file, contents) => writeFile(join(out, file), contents)
+  await Promise.all([
+    put('Explore.html', render(site, chapters, scene, terrain)),
+    put('viewer.js', await viewerBundle()),
+    put('scene.json', JSON.stringify(scene)),
+    copyFile(join(here, 'viewer.css'), join(out, 'viewer.css')),
+    copyFile(join(deps, 'THREE-LICENSE.txt'), join(out, 'THREE-LICENSE.txt')),
+    glb && put('model.glb', glb),
+    terrain && put('terrain.json', JSON.stringify(terrain))
+  ])
+}
+
+function render(site, chapters, scene, terrain) {
+  const hasGuide = chapters.length > 0
+  const compare = scene.model || scene.parts?.some(part => part.phase && part.phase !== 'both')
+  const stops = hasGuide ? chapters : [{key:'overview', title:site.name, text:site.summary}]
+  const articles = stops.map(s => [
+    '<article lang="' + escape(site.language || 'en-GB') + '" dir="auto" data-key="' + escape(s.key) + '">',
+    '<h2>' + escape(s.title) + '</h2>',
+    '<p>' + escape(s.text) + '</p>',
+    hasGuide ? '<a class="guide" href="Guide.html#' + encodeURIComponent(s.key) + '">Read this stop in the guide →</a>' : '',
+    '</article>'
+  ].join('')).join('\n')
+  const options = stops.map((s, i) => '<option value="' + i + '">' + (i+1) + '. ' + escape(s.title) + '</option>').join('')
+  const controls = [
+    ['left', 'Move left', '←'], ['forward', 'Move forward', '↑'], ['right', 'Move right', '→'],
+    ['up', 'Move up', '＋'], ['back', 'Move back', '↓'], ['down', 'Move down', '−']
+  ].map(([dir, label, icon]) => '<button data-move="' + dir + '" aria-label="' + label + '" title="' + label + '">' + icon + '</button>').join('')
+  return [
+    '<!doctype html><html lang="en-GB"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
+    '<title>' + escape(site.name) + ' · Explore in 3D | Beyond the Ruins</title>',
+    '<link rel="icon" href="../../assets/gate.png" type="image/png">',
+    '<link rel="stylesheet" href="viewer.css"><script defer src="viewer.js"></script></head>',
+    '<body><header><a href="../../ruin.html?site=' + site.id + '">← Site history</a>',
+    '<h1>' + escape(site.name) + '</h1><span>' + escape(site.period) + '</span></header>',
+    '<main><div id="fallback"><p id="message">Read the tour below or enable JavaScript and WebGL 2 to explore in 3D.</p>',
+    '<button id="retry" hidden>Try again</button></div>',
+    '<section id="stage" aria-label="3D reconstruction" hidden>',
+    '<canvas tabindex="0" aria-label="Explore the model" aria-describedby="help"></canvas>',
+    '<div id="bar"><button id="home">Reset view</button><button id="flight" aria-pressed="false">Free flight</button></div>',
+    compare ? '<div id="eras" role="group" aria-label="Compare eras"><button id="present" aria-pressed="false">Present day</button><button id="past" aria-pressed="true">Reconstruction</button></div>' : '',
+    '<div id="pad" hidden>' + controls + '</div>',
+    '<div id="help">Drag to orbit · Pinch or scroll to zoom</div></section>',
+    '<section id="tour" aria-label="Guided tour"><div id="navigation" hidden>',
+    '<select id="jump" aria-label="Choose a stop">' + options + '</select>',
+    '<div class="row"><button id="prev">← Prev</button><span id="position"></span><button id="next">Next →</button></div></div>',
+    '<div id="reading" aria-live="polite" aria-atomic="true">' + articles + '</div>',
+    '<details><summary>Controls and credits</summary>',
+    '<p>Drag to orbit and pinch or scroll to zoom. In free flight drag to look around and pinch to travel. Use the six buttons or W A S D to travel, Q and E to descend and rise. Use the arrow keys on the model to look around. Escape returns to the tour.</p>',
+    '<p>This model is an interpretation. See the site history for evidence and uncertainties.</p>',
+    terrain ? '<p>Terrain · ' + escape(terrain.source) + ' · ' + escape(terrain.licence) + '</p>' : '',
+    '<a href="THREE-LICENSE.txt">Three.js licence</a></details></section></main></body></html>'
+  ].join('\n')
+}

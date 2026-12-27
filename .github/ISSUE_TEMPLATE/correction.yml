@@ -1,0 +1,36 @@
+name: "Correct a guide or reconstruction"
+description: "Share a correction to a fact, interpretation, map pin, translation or visual detail."
+title: "[Correction] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Please keep private details, sensitive locations and unlicensed uploads out of this form. [Report security issues privately](https://github.com/smcqueen2/beyond-the-ruins/blob/main/SECURITY.md).
+  - type: input
+    id: site
+    attributes:
+      label: "Site"
+      description: "Enter the site name or link."
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: "Where does the problem occur?"
+      description: "Give a stop title, page, chapter, feature or map view."
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: "What should change?"
+      description: "Identify the existing claim or appearance and suggest a correction. Explain what remains uncertain."
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: "Supporting evidence"
+      description: "Link a record, page or figure. For a language or access issue, describe the observation."
+    validations:
+      required: true

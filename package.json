@@ -1,0 +1,17 @@
+{
+  "name": "beyond-the-ruins",
+  "private": true,
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "setup": "node scripts/community/cli.mjs setup",
+    "dev": "node scripts/community/cli.mjs dev",
+    "site:new": "node scripts/community/cli.mjs site:new",
+    "site:preview": "node scripts/community/cli.mjs site:preview",
+    "site:check": "node scripts/community/cli.mjs site:check",
+    "site:bake": "node scripts/community/cli.mjs site:bake",
+    "check": "node scripts/community/cli.mjs check",
+    "build": "node scripts/community/cli.mjs build"
+  }
+}
