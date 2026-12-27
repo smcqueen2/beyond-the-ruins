@@ -245,21 +245,31 @@ function grassAtlas() {
   canvas.width=512;
   canvas.height=256;
   const ctx=canvas.getContext("2d"), random=seeded(4281);
+  // A faint underpaint below the cutout threshold keeps black out of
+  // the colour channels as the atlas filters down at a distance.
+  const wash=ctx.createLinearGradient(0,0,0,256);
+  wash.addColorStop(0,"rgba(124,137,69,.047)");
+  wash.addColorStop(1,"rgba(94,100,48,.047)");
+  ctx.fillStyle=wash;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
   for(let side=0;side<2;side++) {
     const offset=128+side*256;
-    for(let i=0;i<78;i++) {
-      const stem=i<5;
-      const x=offset+47*(random()+random()-1);
-      const spread=(x-offset)/47;
-      const y=stem ? 10+random()*60 : 54+random()*105+52*spread*spread;
-      const tip=x+spread*47+(random()-.5)*59;
-      const bend=x+(tip-x)*.36;
-      const width=stem ? .85 : .84+random()*2.04;
-      const tone=random()*33;
+    // Open spaces between small fans keep the foot of a clump from
+    // resolving into a solid horizontal bar on the smaller mip levels.
+    const fans=side ? [-34,-8,12,39] : [-41,-19,6,28,42];
+    for(let i=0;i<(side?43:54);i++) {
+      const stem=i<4, dry=stem||random()<.21;
+      const foot=fans[i%fans.length], x=offset+foot+12*(random()-.5);
+      const spread=foot/46;
+      const y=stem ? 13+random()*53 : 42+random()*131+36*spread*spread;
+      const tip=x+spread*(side?45:32)+(random()-.5)*53;
+      const bend=x+(tip-x)*.29+19*(random()-.5);
+      const width=stem ? .74 : .79+random()*1.23;
+      const tone=dry?35+random()*22:60+random()*28;
       const gradient=ctx.createLinearGradient(x,256,x,y);
-      gradient.addColorStop(0,"#50542d");
-      gradient.addColorStop(.44,"hsl("+(55+tone)+" 37% 33%)");
-      gradient.addColorStop(1,"hsl("+(44+tone)+" 48% "+(51+random()*27)+"%)");
+      gradient.addColorStop(0,"hsl("+tone+" 33% 27%)");
+      gradient.addColorStop(.43,"hsl("+tone+" 42% "+(dry?51:38)+"%)");
+      gradient.addColorStop(1,"hsl("+(tone-9)+" 46% "+(53+random()*25)+"%)");
       ctx.fillStyle=gradient;
       ctx.beginPath();
       ctx.moveTo(x-width,256);
@@ -279,15 +289,15 @@ function grassAtlas() {
   return texture;
 }
 
-function addUnderstory(root,clock,compact) {
+function addUnderstory(root,clock,compact,shadeRoot) {
   const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,
-    map:grassAtlas(),alphaTest:.23,alphaToCoverage:!compact});
+    map:grassAtlas(),alphaTest:.22,alphaToCoverage:!compact});
   windMaterial(material,clock,true);
   const random=seeded(36421);
   const drift=seeded(6104);
   const tuft=buffers();
   for(let k=0;k<2;k++) {
-    const a=k*1.54, dx=Math.cos(a), dz=Math.sin(a);
+    const a=k*Math.PI/2, dx=Math.cos(a), dz=Math.sin(a);
     for (const [u,v] of [[-1,0],[1,0],[-1,1],[1,0],[1,1],[-1,1]]) {
       const w=u*.237;
       tuft.position.push(dx*w-dz*v*.078,v*.56,dz*w+dx*v*.078);
@@ -310,7 +320,7 @@ function addUnderstory(root,clock,compact) {
       if(wear>.66||insideFabric(x,n,.12)||random()>.44+.46*patch+.35*damp+.4*wall) continue;
       const height=(.24+.45*random()+.49*damp+.44*wall+.21*patch)*(1.-wear);
       const shade=.49+.31*random()+.13*patch;
-      samples.push([x,h-.041,-n,height,random()*6.28,shade]);
+      samples.push([x,h,-n,height,random()*6.28,shade]);
       // Low regrowth around established clumps softens the abrupt edge
       // of the verge. Sample the ground again so it follows the slope.
       if ((approach || yard) && height>.37 && wear<.30 && drift()<.59+.27*patch) {
@@ -319,7 +329,7 @@ function addUnderstory(root,clock,compact) {
           const a=drift()*6.28, r=.15+.22*drift();
           const u=x+r*Math.cos(a), v=n+r*Math.sin(a);
           if(insideFabric(u,v,.04))continue;
-          samples.push([u,surfaceHeight(u,v)-.029,-v,height*(.39+.29*drift()),a,shade*.81]);
+          samples.push([u,surfaceHeight(u,v),-v,height*(.39+.29*drift()),a,shade*.81]);
         }
       }
     }
@@ -328,11 +338,21 @@ function addUnderstory(root,clock,compact) {
     field.name="Breeze along the path and wall foot";
     samples.forEach(([x,y,z,size,angle,shade],i)=>{
       q.rotation.y=angle;
-      q.position.set(x,y,z);
-      q.scale.set(.81+size*.79,size,.81+size*.79);
+      q.position.set(x,y-Math.min(.032,.063*size),z);
+      q.scale.set(.47+size*1.11,size,.52+size*.94);
       q.updateMatrix();
+      // Follow the terrain across each spray without tilting its growth.
+      // The visible roots occupy the inner 10 cm either side of its centre.
+      const m=q.matrix.elements;
+      for(const k of [0,8]) {
+        const dx=m[k]*.10,dz=m[k+2]*.10;
+        const a=surfaceHeight(x-dx,-z+dz),b=surfaceHeight(x+dx,-z-dz);
+        m[k+1]=(b-a)/.20;
+        m[13]=Math.min(m[13],(a+b)*.5-.014);
+      }
+      if(size>.37)shadeRoot(x,-z,.21+.37*size,.23);
       field.setMatrixAt(i,q.matrix);
-      field.setColorAt(i,tint.setRGB(shade*(1.33-.61*size),shade,shade*.88));
+      field.setColorAt(i,tint.setRGB(shade*(1.21-.34*size),shade,shade*.87));
     });
     field.receiveShadow=true;
     root.add(field);
@@ -354,12 +374,12 @@ function rootShade(land) {
     while(a<b) {const m=(a+b)>>1;if(axis[m]<x)a=m+1;else b=m;}
     return a;
   }
-  return (x,n,r)=>{
+  return (x,n,r,gain=1)=>{
     const x0=index(xAxis,x-r), x1=index(xAxis,x+r), y1=index(nAxis,n+r);
     for(let j=index(nAxis,n-r);j<y1;j++)for(let i=x0;i<x1;i++) {
       const strength=Math.max(0,1-((x-xAxis[i])**2+(n-nAxis[j])**2)/(r*r));
       const k=3*(i+j*stride);
-      for(let c=0;c<3;c++)colors[k+c]=Math.min(colors[k+c],255-(163-15*c)*strength**2);
+      for(let c=0;c<3;c++)colors[k+c]=Math.min(colors[k+c],255-gain*(163-15*c)*strength**2);
     }
   };
 }
@@ -418,8 +438,9 @@ export function landscapeDetail(maps, ground, compact = false) {
   group.name = "Landscape planting and path surface details";
   const breeze = { value: 0 };
   addStones(group,maps);
-  addTrees(group,maps,breeze,compact,rootShade(ground));
-  addUnderstory(group,breeze,compact);
+  const shade=rootShade(ground);
+  addTrees(group,maps,breeze,compact,shade);
+  addUnderstory(group,breeze,compact,shade);
   return { group, breeze };
 }
 

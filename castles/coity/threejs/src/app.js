@@ -9,7 +9,7 @@ import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
 import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
 import { contactPass, settleCorners } from "./finish.js";
-import { finishes, jointWidth } from "./surfaces.js";
+import { finishes, jointWidth, crossingGrain } from "./surfaces.js";
 import { fittings } from "./fittings.js";
 import { flight } from "../../../ogmore/threejs/src/flight.js";
 import { guide } from "./tour.js";
@@ -210,6 +210,9 @@ async function start() {
   const layers = castle(palette, (group, source, geometry) => {
     gateCoordinates.attach(group, source, geometry);
     if (finish && source.material === palette.gate.rubble) jointWidth(geometry, compact);
+    if (finish && group.name.startsWith("C05-crossing") && palette.gate.timber.includes(source.material)) {
+      crossingGrain(source,geometry,maps.wood.repeat);
+    }
   });
   if (finish) settleCorners(layers, palette.gate.rubble);
   if (finish) fittings(layers, palette, compact);

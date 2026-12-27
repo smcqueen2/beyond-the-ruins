@@ -2,6 +2,23 @@ import * as T from "three";
 import plan from "./Layout.json";
 import { surfaceHeight } from "./ground.js";
 
+// The crossing rails and stringers run along their local Z axis. Sample
+// one of the ten boards in the timber scan along the length of each beam.
+// Only adjust the display copy after the crossing charts have been bound.
+export function crossingGrain(source, geometry, repeat) {
+  const box=source.geometry;
+  if (!(box.parameters?.depth>1.45) || box.type!=="BoxGeometry") return;
+  const {position,normal}=box.attributes, {uv}=geometry.attributes;
+  const phase=geometry.attributes.position.getX(0)*.63+geometry.attributes.position.getZ(0)*.24;
+  const centre=(Math.floor(10*(phase-Math.floor(phase)))+.5)/10;
+  for(let i=0;i<uv.count;i++) {
+    const j=box.index.getX(i);
+    if (normal.getZ(j)) continue;
+    const across=normal.getX(j) ? position.getY(j) : position.getX(j);
+    uv.setXY(i,(centre+.28*across)/repeat.x,(phase+.28*position.getZ(j))/repeat.y);
+  }
+}
+
 // Coursing gives each face a fan and a matching strip of bevel quads.
 // Draw lime closer to the lips of the rubble, keeping the joints, outer
 // boundaries, openings and surveyed wall cores intact. The compact mesh
