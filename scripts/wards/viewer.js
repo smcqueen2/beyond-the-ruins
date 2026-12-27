@@ -2,6 +2,7 @@ import {outcrops,flightGround} from './outcrops.js'
 import {ground} from './ground.js'
 import {water} from './water.js'
 import {stonework} from './stone.js'
+import {trestles} from './trestles.js'
 import {timber} from './timber.js'
 import {roofs} from './roofs.js'
 import {countryside,horizon} from './countryside.js'
@@ -148,7 +149,8 @@ async function main(){
   const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),keepBank(site,land),sample&&teifiBank(site,scene,land))
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
-  const era=restoration(site,scene,model,request,reduced,modest)
+  const furnished=model.concat(trestles(site,scene,fixed,land.height))
+  const era=restoration(site,scene,furnished,request,reduced,modest)
   const contact=stoneContact(land.land,fixed,era.survival,modest,site.id)
   courtLight(fixed,site.courtLight,contact)
   // Autoplay is optional. A visitor stepping through the guide manually
@@ -202,7 +204,7 @@ async function main(){
   const tide=water(site,scene,saddle||land.land,tex,modest,post)
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const route=passage(site),shut=doors(route)
-  timber(site,scene,model,tex,modest)
+  timber(site,scene,furnished,tex,modest)
   roofs(site,model,tex,modest)
   const {tick:animate,tracks}=population(site,land,request,route)
   const offset=new T.Vector3()

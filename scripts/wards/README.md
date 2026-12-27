@@ -34,6 +34,8 @@ On the five coastal sites the water texture stores the distance to the nearest d
 
 The sky, the lighter water reflection and the windows around Swansea Castle Square use one panorama projection. It retains the sun bearing and lets the clouds near the horizon occupy more of the image. In lighter 3D, check that the sky and the masonry have the same display conversion. At Swansea the street frontages are illustrative. Review the hall and riverbank in the present-day view whenever the blocks move.
 
+At Montgomery and Grosmont, fly beneath the restored bridges and follow the legs down to the sloping ground. Cross ties and braces on these trestles illustrate a possible construction. Only fixed timbers with exposed feet are extended. Watch the lifting span as the gates close, then reverse the reconstruction. Piers at Chepstow already enclose the ends of their piles.
+
 At Harlech the damp band on the bridge piers follows the sides of the dry moat. At Rhuddlan and Swansea, compare the river walls with their door sills. The floor at the bottom of the slope gives a better guide to staining than the upper courtyard.
 
 At Carreg Cennen and Rhuddlan, look just off the entrance path for folded leaves, seed heads and small flowers. They share the wind direction with the grass. Check that stems meet the ground when motion resumes. Placement uses the rendered terrain, path wear and wet margins. The plants illustrate a possible verge. They do not represent a species survey. The dune sites and Swansea omit this planting.
@@ -137,6 +139,7 @@ node scripts/wards/banks-test.mjs
 node scripts/wards/landing-test.mjs
 node scripts/wards/skenfrith-test.mjs
 node scripts/wards/timber-test.mjs
+node scripts/wards/trestles-test.mjs
 node scripts/wards/roofs-test.mjs
 node scripts/wards/restoration-test.mjs
 node scripts/wards/daylight-test.mjs
