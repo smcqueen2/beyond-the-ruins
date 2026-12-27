@@ -87,10 +87,59 @@ function shelterMap() {
   return texture;
 }
 
+// The mineral scan is greyscale. Terrain, lichen and stone take the
+// untouched red channel. Use G and B for signed slope on two scales so
+// the same chips catch light as the camera moves, including in the vault.
+function mineralRelief(texture) {
+  if (texture.userData.coityRelief) return;
+  const {width:w,height:h}=texture.image;
+  const canvas=document.createElement("canvas");
+  canvas.width=w;
+  canvas.height=h;
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  if (!ctx) return;
+  let image;
+  try {
+    ctx.drawImage(texture.image,0,0);
+    image=ctx.getImageData(0,0,w,h);
+  } catch {
+    // Browsers that block canvas readback can use the original scan.
+    return;
+  }
+  const pixels=image.data;
+  // Keep a neutral gradient at half intensity in the sRGB texture. Mips
+  // then average opposing slopes in linear light. Wrap both axes at seams.
+  const code=new Uint8ClampedArray(1021);
+  for(let i=0;i<code.length;i++){
+    const v=T.MathUtils.clamp(.5+(i-510)*.004,.15,.85);
+    code[i]=255*(1.055*Math.pow(v,1/2.4)-.055);
+  }
+  const neighbours=new Uint16Array(4*w);
+  for(let x=0;x<w;x++)for(const [k,d] of [-1,1,-5,5].entries())neighbours[4*x+k]=4*((x+w+d)%w);
+  for(let y=0;y<h;y++){
+    const up=4*w*((y+h-1)%h), down=4*w*((y+1)%h);
+    const high=4*w*((y+h-5)%h), low=4*w*((y+5)%h);
+    const row=4*w*y;
+    for(let x=0;x<w;x++){
+      // Canvas Y points down. WebGL flips the texture at upload.
+      const x4=4*x;
+      const du=pixels[row+neighbours[x4]]-pixels[row+neighbours[x4+1]]
+        +pixels[row+neighbours[x4+2]]-pixels[row+neighbours[x4+3]];
+      const dv=pixels[down+x4]-pixels[up+x4]+pixels[low+x4]-pixels[high+x4];
+      pixels[row+x4+1]=code[510+du];
+      pixels[row+x4+2]=code[510+dv];
+    }
+  }
+  ctx.putImageData(image,0,0);
+  texture.image=canvas;
+  texture.needsUpdate=true;
+  texture.userData.coityRelief=true;
+}
+
 // Tie the mineral scale to metres even on irregular soffits, quoins and
 // flagstones. The two oblique projections are independent of block UVs.
 function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
-  material.customProgramCacheKey = () => "coity-sandstone-"+strength+"-"+compact+"-"+rubble;
+  material.customProgramCacheKey = () => "coity-sandstone-"+strength+"-"+compact+"-"+rubble+"-"+!!maps.mineral.userData.coityRelief;
   material.onBeforeCompile = shader => {
     shader.uniforms.pits = { value:maps.mineral };
     shader.uniforms.siteRelief = { value:relief };
@@ -114,8 +163,10 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
       vec3 outward = normalize(vNormal*mat3(viewMatrix));
       vec3 plane = abs(outward);
       vec2 chips = plane.y > .75 ? P.xz : plane.x > plane.z ? P.zy : P.xy;
-      float crust = texture2D(pits,chips*1.09).r;
-      float bands = texture2D(pits,bed*vec2(.093,.24)).r;
+      vec3 rind = texture2D(pits,chips*1.09).rgb;
+      float crust = rind.r;
+      vec3 bedding = texture2D(pits,bed*vec2(.093,.24)).rgb;
+      float bands = bedding.r;
       float vein = texture2D(pits,crossBed*vec2(.34,1.43)+.21*crust).r;
       // Vertical washes follow the wall across adjacent faces. Change
       // the sampling axis on returns rather than stretching the stain.
@@ -150,16 +201,18 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
     `).replace("#include <roughnessmap_fragment>", `
       #include <roughnessmap_fragment>
       roughnessFactor=clamp(roughnessFactor-.16*damp-.12*(1.-rain)+.20*(crust-.36),.52,.99);
-    `).replace("#include <normal_fragment_maps>", `
-      // Differentiate the actual mottling so chips catch oblique sun.
-      float contour = (.012*crust+.007*vein+.003*sand)*erosion;
-      // Stop fine mottling from tilting entire 2x2 pixel blocks under
-      // grazing window light. Keep the mineral colour and broad relief.
-      vec2 gradient = vec2(dFdx(contour),dFdy(contour)) /
-        max(vec2(.0013+.034*level.g),vec2(length(dFdx(P)),length(dFdy(P))));
-      vec3 gx = normalize(dFdx(-vViewPosition)), gy = normalize(dFdy(-vViewPosition));
-      normal = normalize(normal-gx*clamp(gradient.x,-.26,.26)-gy*clamp(gradient.y,-.26,.26));
-    `).replace("#include <lights_fragment_end>", `
+    `).replace("#include <normal_fragment_maps>", maps.mineral.userData.coityRelief ? `
+      // Use the same world projection as the pits. A second, broader
+      // layer follows the tilted mineral beds across adjoining faces.
+      vec2 ripple = rind.gb-vec2(.5);
+      vec3 relief = plane.y > .75 ? vec3(ripple.x,0.,ripple.y) :
+        plane.x > plane.z ? vec3(0.,ripple.y,ripple.x) : vec3(ripple,0.);
+      vec2 tilt = bedding.gb-vec2(.5);
+      relief += .39*vec3(.312*tilt.x+.074*tilt.y,tilt.y,.229*tilt.x-.101*tilt.y);
+      relief -= outward*dot(outward,relief);
+      vec3 bump = mat3(viewMatrix)*relief;
+      normal = normalize(normal + bump*(1.15-.31*level.g)*erosion);
+    `: "").replace("#include <lights_fragment_end>", `
       float enclosure = level.g*(1.-smoothstep(6.9,8.7,above));
       irradiance *= mix(vec3(.67,.73,.88),vec3(.055,.075,.101),enclosure);
       irradiance *= 1.-.47*(1.-smoothstep(.01,.78,above));
@@ -169,6 +222,7 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
 }
 
 export function finishes(m, maps, compact, shelter) {
+  mineralRelief(maps.mineral);
   const relief=shelterMap();
   m.facing.color.setHex(0x9e9688);
   m.gate.rubble.color.setHex(0xa49a89);
