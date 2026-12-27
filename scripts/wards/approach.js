@@ -43,12 +43,14 @@ export function approach(site,scene,modest){
     for(const y of [-4,12]){
       for(let x=-38;x<-19;x+=2.5)part(2,x,y,.47,.117,.117,.92,0x49514f)
     }
-    for(const [x,y,angle,count] of [[42,0,Math.PI/2,8],[0,37,Math.PI,7],[0,-39,0,7]]){
+    // Leave the views from the former riverbank and the hall elevation
+    // on the castle side of the glazed and rendered street frontages.
+    for(const [x,y,angle,count] of [[54,0,Math.PI/2,8],[0,37,Math.PI,7],[0,-54,0,7]]){
       const c=Math.cos(angle),s=Math.sin(angle)
       const segment=(kind,u,v,z,l,w,h,col)=>part(kind,x+c*u-s*v,y+s*u+c*v,z,l,w,h,col,angle)
       for(let i=0;i<count;i++){
         const u=(i-(count-1)/2)*11.8,floors=[4,6,3,4,7,4,3,5][i]
-        const tower=x===42&&i===3
+        const tower=x>0&&i===3
         const top=tower?34:floors*3.3
         segment(3,u,0,top/2-6,11.7,11,top+12,[0xbb9780,0xbbbcb9,0xc8b796,0x8a7c70][i%4])
         segment(4,u,0,top,11.95,11.25,.34,0x68665f)
