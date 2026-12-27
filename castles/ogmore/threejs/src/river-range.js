@@ -1,7 +1,9 @@
+import {crossing} from './crossing.js'
 // At the plan camera the close wake detail has fallen below a pixel.
 // Broaden the current bands using the existing flow and depth fields.
 // Fade them out as the eye drops towards the stepping stones.
 export function riverRange(water){
+ crossing(water)
  const material=water.material
  const marker='float glint=pow('
  if(!material.fragmentShader.includes(marker))throw Error('River lighting stage changed')
