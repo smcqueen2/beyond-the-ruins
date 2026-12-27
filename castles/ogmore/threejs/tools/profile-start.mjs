@@ -35,7 +35,8 @@ try {
   const button=page.locator('#ruin-viewer:visible, #ruin-preview:visible')
   await button.evaluate(a=>a.addEventListener('click',()=>sessionStorage.profileClick=performance.timeOrigin+performance.now(),{capture:true}))
   await button.click({noWaitAfter:true})
-  await page.waitForURL(/threejs\/.*\.html/,{waitUntil:'commit'})
+  // Cloudflare Pages redirects the viewer to its extensionless URL.
+  await page.waitForURL(url=>/\/threejs\/[^/]+$/.test(url.pathname),{waitUntil:'commit'})
   await page.waitForFunction(()=>window.startupTimes?.frame)
   const stats=await page.evaluate(()=>{
     const nav=performance.getEntriesByType('navigation')[0]
