@@ -241,9 +241,27 @@ function grass(h,track,stats,tufts){
  brush.fillStyle=falloff;brush.fillRect(0,0,16,16)
  shade.save();shade.filter='none'
  const golden=pi*(3-Math.sqrt(5))
+ // Thin a few clumps in open southern pasture. Replant them at the
+ // edge of the cart road on an independent stream so existing trees,
+ // rushes and pasture beyond that field stay in the same places.
+ let plant=7879,tread=0,side=0
+ const pick=()=>((plant=(Math.imul(plant,1664525)+1013904223)>>>0)/4294967296)
  const fill=(x,y,tall=false,verge=0)=>{
   const z=h(x,y),line=Math.abs(.948*(x+37.53)+.317*(y-12.88))
   if(!verge&&(z<4.368||track(x,y)>.24||Math.hypot(x-4,y-8)<23&&z>8.83||line<1.33&&y>3&&y<54))return
+  if(!tall&&!verge&&z>4.8&&y< -29&&(x< -22||x>26)&&Math.abs(x-y*.91-9)>7&&pick()<.58){
+   if(!tread||pick()<.21){
+    tread=23+pick()*60
+    side=tread>52&&pick()<.16?0:(pick()<.5?-1:1)*(1.95+2.15*pick()**2)
+   }
+   const b=-tread+1.28*(pick()-.5)
+   const gate=T.MathUtils.smoothstep(-b,37,47)
+   const turn=.44+2.6*T.MathUtils.smoothstep(-b,55,97)
+   const curve=gate*(turn*Math.sin(.122*b-.36)-.21)+.103*Math.sin(.48*b)
+   const drift=side+(pick()-.5)*(side?.72:.34)
+   const a=-30+((b+43.5)*(.5145+.178*gate)+drift-curve)/(.8575-.1361*gate)
+   if(!side||track(a,b)<.43){x=a;y=b;verge=side?.58+pick()*.88:.29+pick()*.27}
+  }
   const rush=tall&&z<4.81&&z>4.37&&Math.hypot(x+51.4,y-42.2)>1.86
   const length=(verge?verge*R(.15,.34):rush?R(.36,.85):R(.088,.294))*(1+.17*Math.sin(y*.9+x))
   const k=R(.63,1.14),gold=R()+.28*Math.sin(.31*x-.4*y)

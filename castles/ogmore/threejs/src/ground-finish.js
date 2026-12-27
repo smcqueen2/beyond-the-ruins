@@ -30,7 +30,29 @@ export function groundFinish(scene,images,reconstruction){
   prior.call(m,s,r)
   Object.assign(s.uniforms,traces,{builtPhase:reconstruction})
   s.fragmentShader='uniform float builtPhase,yardPresent,roomsPresent;\n'+s.fragmentShader
-  s.fragmentShader=s.fragmentShader.replace('float wheel=','float wheel=yardPresent*')
+  s.fragmentShader=s.fragmentShader
+   // Continue the wheel tracks past the gate and let them fade into turf.
+   .replace(/float trail=.*;\s*float rut=.*;/,`
+   float trail=9.,lane=0.,rut=0.,fadeOut=0.;
+   if(p.y< -17. && p.y> -104. && abs(p.x-p.y-12.)<25.){
+    float gateTurn=smoothstep(37.,47.,-p.y);
+    fadeOut=smoothstep(55.,97.,-p.y);
+    float run=dot(p+vec2(30.,43.5),mix(vec2(.8575,-.5145),vec2(.7214,-.6925),gateTurn));
+    float twist=sin(.122*p.y-.36);
+    trail=abs(run+.103*sin(.48*p.y)+gateTurn*((.44+fadeOut*2.6)*twist-.21)+.29*(tuft-.15));
+    lane=smoothstep(-104.,-66.,p.y)*(1.-smoothstep(-21.,-17.,p.y));
+    rut=(1.-smoothstep(.034,.146+.21*tuft+.15*broken,abs(trail-.792)))*lane;
+    // The old road mask ends just beyond the bank. Feather the valley side
+    // of the turn into that mask while keeping the two intersecting paths.
+    float outer=smoothstep(44.,53.,-p.y)*(1.-smoothstep(3.,6.,trail));
+    float width=1.85-.75*fadeOut+.17*twist;
+    float edge=trail+1.31*(tuft-.14)+.7*(broken-.17)+.63*(gravel.g-.085);
+    float tread=1.-smoothstep(width-.61,width+.58,edge);
+    blend=mix(blend,smoothstep(.02,.96,tread*lane),outer);
+   }`)
+   // Fade distant wear where the stepping stone path reaches the meadow.
+   .replace(/float lane=smoothstep.*;/,'blend*=1.-smoothstep(63.,83.,p.y)*smoothstep(59.,72.,-p.x);')
+   .replace('float wheel=','float wheel=yardPresent*')
    .replace('float walked=','float walked=yardPresent*')
    .replace('texture2D(contact,vMapUv*(3.7*7./1024.)+.5).r','contactLight')
    .replace('vec3 earth=mix(grass,soil,blend)',`
@@ -47,6 +69,20 @@ export function groundFinish(scene,images,reconstruction){
    grass*=mix(vec3(1.),vec3(.8,.93,1.07),.81*closeUp);
    blend=max(blend,.71*cut);
    soil*=mix(vec3(1.),vec3(.62,.73,.76),bankSlope);
+   if(trail<2.57){
+    float track=smoothstep(21.,32.,-p.y)*(1.-smoothstep(1.22,2.57,trail))*lane;
+    float compact=(1.-smoothstep(.15,.72,abs(trail-.792)+.26*localCover))*track;
+    float growth=smoothstep(.17,.56,localCover+.63*tuft+.09*field+.24*broken);
+    float grassEdge=track*(1.-compact)*(.39+.35*fadeOut);
+    blend=max(blend*(1.-grassEdge*growth),compact*(.93-.39*fadeOut*growth));
+    // Hoof traffic through the opening wears down the central strip.
+    float mouth=1.-smoothstep(1.3,8.7,abs(p.y+43.5));
+    float recovery=smoothstep(.07,.39,.82*tuft+.63*field+.21*localCover);
+    blend=max(blend,(.65*mouth+.33*(1.-growth))*track);
+    blend*=1.-.54*fadeOut*track*recovery;
+    soil*=mix(vec3(1.),vec3(.76,.8,.83)+.18*growth-.1*compact,track);
+    grass*=mix(vec3(1.),vec3(.77,.91,.85),track);
+   }
    // Long grass comes back over the compacted ground when the yard empties.
    float court=1.-smoothstep(12.,19.,length(p-vec2(5.,8.)));
    float lawn=court*(1.-smoothstep(.02,.43,builtPhase));
