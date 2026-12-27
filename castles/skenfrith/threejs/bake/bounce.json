@@ -1,6 +1,6 @@
 {
   "id": "skenfrith",
-  "source": "551efaf24f2a1b732f16bb9d6fa28e30bcc628b773900489be2dad1c859d3c00",
+  "source": "f7cb0e704efd0f2b62368275903f23f08162dc50be35e3874761c1504b69c6d0",
   "width": 1280,
   "height": 2048,
   "charts": 8614,
@@ -95,21 +95,21 @@
   },
   "vertices": 384889,
   "faces": 308608,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 209100,
   "engine": "Cycles",
-  "seconds": 66.87,
+  "seconds": 167.56,
   "geometry": "d83bea26890af73c789597b7de798206a347ffd4e6f199eadee9813de9f06242",
   "resources": {
     "sky.png": {
-      "sha256": "f7a475033768d7effb15e905f39a5eb3861db7f534c494691c0a74b2af8bbe88",
-      "bytes": 1183028
+      "sha256": "7bf23e758f4030df51e87512c29dcb83dbe2be16a4fc4373f213315bed4c8da0",
+      "bytes": 1186315
     },
     "sun.png": {
-      "sha256": "a1db868669384a067e8c45c76616378235316d21f04e1f8c4a031f409717d7cf",
-      "bytes": 351315
+      "sha256": "e9340d2591d18cc8ea508d95ea34c0828f32f23707df1e6d8e0abb596029b070",
+      "bytes": 370776
     },
     "charts.gz": {
       "sha256": "928c6f48384604cfb75330b516543fdf34802b62155357dac175b1512bd5576d",

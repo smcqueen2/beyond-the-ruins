@@ -1,6 +1,6 @@
 {
   "id": "raglan",
-  "source": "99511f88cb9284cfa0b0446aac266dca22469680366440eeb8c52e0e6fd0b164",
+  "source": "d1677d6a3225e92ba5c8fe837dea67201a82750f0dbf211813225b24d7a2278a",
   "width": 1280,
   "height": 4000,
   "charts": 24269,
@@ -95,21 +95,21 @@
   },
   "vertices": 1080857,
   "faces": 653460,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 237322,
   "engine": "Cycles",
-  "seconds": 268.06,
+  "seconds": 497.97,
   "geometry": "81ef3d4d023164269bce10b83744d994d420098cadca00dc88d92d110a662ec3",
   "resources": {
     "sky.png": {
-      "sha256": "fd732586e8e7151da70a8f4d6c2a91656f407bb39d72b26c9d8f851e5330761d",
-      "bytes": 2109289
+      "sha256": "c41cb6ceacbbb33a57e9179cd6b1f17864f430a6033dad91c341cd6086ccb209",
+      "bytes": 2144736
     },
     "sun.png": {
-      "sha256": "1154f36cc0e0dbf9ff2269b2e167a98713f3d60e2e43b82322b48f775a224f89",
-      "bytes": 781230
+      "sha256": "81365dfe99fb0d1dfe6bd823a2876be349a90fd394f876ba68a739a7f39a5982",
+      "bytes": 824746
     },
     "charts.gz": {
       "sha256": "93361a4ae0f199ecc23125af0176db826d82b617e7f95786ff8ef1e8fb6c1353",

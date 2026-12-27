@@ -167,6 +167,9 @@ for(const s of [-1,1]){
   box(gate,s*2.22,-10.06,1.04,6.98,2.33,2.52,'rock');
   box(gate,s*3.58,0,.45,12.95,8.45,9.53);
 }
+// Only the outer ends of the cheeks hang over the cut. Set their feet
+// slightly back beneath the masonry, leaving the drawbridge pit clear.
+for(const s of [-1,1])box(gate,s*2.22,-13.07,.88,.83,-4.5,-3.16);
 paths.push([...point(318,505),...point(445,522),3.1],
   [...point(445,522),...gate(0,6.8),2.9],
   [...gate(0,6.8),...gate(0,-6.65),2.82],

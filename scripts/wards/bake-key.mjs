@@ -7,7 +7,7 @@ export const hash=data=>createHash('sha256').update(data).digest('hex')
 export async function key(id){
   const files=[
     'castles/'+id+'/scene.mjs','castles/'+id+'/evidence/terrain/grid.json',
-    ...['bake.mjs','bake-geometry.mjs','cycles.py','fabric.js','props.js','tower.mjs','landscape.js','relief.mjs'].map(f=>'scripts/wards/'+f),
+    ...['bake.mjs','bake-geometry.mjs','cycles.py','fabric.js','arches.js','props.js','tower.mjs','landscape.js','relief.mjs'].map(f=>'scripts/wards/'+f),
     ...['model.js','rig.json','architecture.js','masonry.js'].map(f=>'castles/ogmore/threejs/src/'+f)
   ]
   const hashes=await Promise.all(files.map(async f=>hash((await readFile(join(root,f),'utf8')).replaceAll('\r\n','\n'))))

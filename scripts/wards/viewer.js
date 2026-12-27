@@ -2,6 +2,7 @@ import {outcrops,flightGround} from './outcrops.js'
 import {ground} from './ground.js'
 import {water} from './water.js'
 import {stonework} from './stone.js'
+import {glazing} from './glazing.js'
 import {trestles} from './trestles.js'
 import {timber} from './timber.js'
 import {roofs} from './roofs.js'
@@ -149,6 +150,7 @@ async function main(){
   const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),keepBank(site,land),sample&&teifiBank(site,scene,land))
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
+  glazing(site,scene,model)
   const furnished=model.concat(trestles(site,scene,fixed,land.height))
   const era=restoration(site,scene,furnished,request,reduced,modest)
   const contact=stoneContact(land.land,fixed,era.survival,modest,site.id)

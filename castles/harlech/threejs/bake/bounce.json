@@ -1,6 +1,6 @@
 {
   "id": "harlech",
-  "source": "40c8f78f3db1376423c33ae8eb07280f750761c89133e00dbf70deec6940a470",
+  "source": "88a9435f5d83a3c58fd93c9207332f2ac7e204cde4cfff5ce4538c324f62dc16",
   "width": 1280,
   "height": 2912,
   "charts": 14918,
@@ -95,21 +95,21 @@
   },
   "vertices": 603011,
   "faces": 417632,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 222286,
   "engine": "Cycles",
-  "seconds": 145.95,
+  "seconds": 246.92,
   "geometry": "352dcd8f3674a636dc7d9f4b9b77d55c5fd41658529114f2e0464efbe1aa0840",
   "resources": {
     "sky.png": {
-      "sha256": "d6c6848412f8b22a9679006acb4fee0ff34c022bb50c3c0fb678fd858b047f7c",
-      "bytes": 2122910
+      "sha256": "e9407a4b7cd6c395c40cdcabb1d09c70e1496300139b907dfb8b261fd6699779",
+      "bytes": 2118204
     },
     "sun.png": {
-      "sha256": "958b7d3f9d8d31959ec179fbba6384707e80ff2152d36d9ffbccf0e785b9dd4e",
-      "bytes": 603772
+      "sha256": "db00e585a8e1daa3b18f9764c6a6a92f3c8e88605e723eaa9749792ce920bee0",
+      "bytes": 632002
     },
     "charts.gz": {
       "sha256": "0906da6d7e70b746769b51cd99121e340ad817c713fd83e1756fbfca5561aa4f",

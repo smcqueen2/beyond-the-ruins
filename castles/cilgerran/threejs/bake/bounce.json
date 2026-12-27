@@ -1,6 +1,6 @@
 {
   "id": "cilgerran",
-  "source": "5d26cd41c52120a041f8018cf97f793e06423778591053709e635bc5ccc46be9",
+  "source": "bed47da081fbc33ca85c481cf8d9d17651666fba0d04483e498e238827aae19f",
   "width": 1280,
   "height": 1504,
   "charts": 7608,
@@ -95,21 +95,21 @@
   },
   "vertices": 404513,
   "faces": 320474,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 209116,
   "engine": "Cycles",
-  "seconds": 67.26,
+  "seconds": 177.42,
   "geometry": "d523ee9ee276b697874cc6620f417219ff530c704722976e1d66e95f79f7b5ed",
   "resources": {
     "sky.png": {
-      "sha256": "9fe224a3dd827bc8767ed9c100d7fcbb8ed52803074c586f39c5efad6b64d263",
-      "bytes": 1122554
+      "sha256": "67168d88f841e96d6d7c435ff5cf235735d6ee5e8328c9687b97d2560d5c99fc",
+      "bytes": 1119965
     },
     "sun.png": {
-      "sha256": "175e8cd84ec961d5141eb3ffb85a59351fdd6a01b7ac199ced8899c9d283b391",
-      "bytes": 395025
+      "sha256": "3aee82b1e6f1211cbed25fe0e733f581f5cc3372899c73e6411f3c6000fd4c8b",
+      "bytes": 411367
     },
     "charts.gz": {
       "sha256": "c6e79968130183b996540f4dc1d594dcd0054808ce356f399af937873377f660",

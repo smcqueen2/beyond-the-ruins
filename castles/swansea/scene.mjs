@@ -1,5 +1,5 @@
 // Local axes follow the hall and its gable, with the yard at zero.
-const solids = [];
+const solids = [], vaults = [], arcades = [], lights = [];
 function face([x,y],[X,Y]) {
   const length = Math.hypot(X-x,Y-y), c = (X-x)/length, s = (Y-y)/length;
   const pt = (u,v) => [x+c*u-s*v,y+s*u+c*v];
@@ -15,7 +15,7 @@ const east = face([16.75,-18.9],[23.45,-6.55]);
 const end = face([23.45,-6.55],[15.25,-2.55]);
 const stair = face([15.25,-2.55],[11.35,-7.45]);
 
-// Three transverse vaults. Build the soffits up in courses between the piers.
+// Three transverse vaults. Follow the spring, crown and span of each chamber.
 // The third ordinate locates each light independently of the vault axis.
 // The interior mouths are roughly 24–28 pixels wide on the Williams plan.
 const chambers = [[-9.9,-5.25,-7.76],[-4.3,-.12,-1.87],[.85,6.68,4.95]];
@@ -27,24 +27,27 @@ for(const [a,b,slot] of chambers) {
   box(x,-16.4,2*r,1.2,-1,.76);
   box(x,-16.4,2*r,1.2,2.13,4.4);
   box(slot,-16.41,1.58,1.37,.645,.76,'rock');
-  box(slot,-17.015,.55,.18,2.13,2.31,'rock');
+  box(slot,-17.015,.55,.18,2.13,2.31,'lime');
   for(const side of [-1,1]) {
     const edge=x+side*r, throat=slot+side*.105;
     solids.push([[[edge,-17],[throat,-17],[throat,-16.76],
       [slot+side*.76,-15.8],[edge,-15.8]],.76,2.13]);
-    box(throat+side*.078,-16.95,.155,.22,.76,2.13);
-    box(x+side*(r+.62)/2,-7.92,r-.62,.94,-1,4.4);
-    for(let i=0;i<24;i++) {
-      const k=(i+.5)/24, w=r*(1-Math.sqrt(1-.8*k*k)+.4472*k*k);
-      box(x+side*(r-w/2),-12.095,w,7.41,.83+i*.09,.83+(i+1)*.09);
+    for(let j=0;j<6;j++){
+      const width=j%2 ? .19 : .156;
+      box(throat+side*width/2,-16.977,width,.224,.76+j*1.37/6,.76+(j+1)*1.37/6-.004,'lime');
     }
+    box(x+side*(r+.62)/2,-7.92,r-.62,.94,-1,4.4);
   }
   box(x,-7.92,1.24,.94,2.12,4.4);
-  box(x,-12.095,2*r,7.41,2.99,4.4);
+  vaults.push([[a,-15.8],[b,-15.8],7.41,.83,2.99,4.4]);
   cursor=b;
 }
 box((cursor+8.65)/2,-12.2,8.65-cursor,9.49,-1,4.4);
-box(-1.175,-12.225,19.65,9.55,4.4,9.56);
+// Leave the hall roofless in the ruin. Its two long walls are assembled
+// around the actual openings below, with stepped access on the court side.
+box(-1.175,-12.225,17.45,7.47,4.37,4.406,'gravel');
+box(-10.43,-12.225,1.14,7.45,4.4,9.56);
+box(8.08,-12.225,1.14,7.45,4.4,9.56);
 box(-12.96,-16.32,3.94,1.36,-1,10.1);
 
 // The solar descends one more storey towards the river. Offset courses
@@ -56,28 +59,23 @@ for(let i=0;i<7;i++) {
   solids.push([solar.map(([x,y])=>[15+(x-15)*k,-11+(y+11)*k]),-7.3+i*.48,-6.82+i*.48]);
 }
 
-// Dark reveals, pointed heads, dressed sills and tracery on the closed rooms.
-function light({box},x,z,w,h,door=false) {
+// Windows in the hall pass through both faces. The solar and north block
+// remain closed, using the same surrounds with a shallow recess.
+const court=face([0,-7.45],[-1,-7.45]);
+const openings=new Map([[south,[]],[court,[]]]);
+function light(wall,x,z,w,h,door=false) {
+  const {box,pt}=wall, row=openings.get(wall), depth=row ? 1.05 : 0;
   const r=w/2, rise=Math.min(.8,r*1.12), spring=z+h-rise;
-  const fill=door?'wood':'tile';
-  box(x,-.033,w,.074,z,spring,fill);
+  lights.push([pt(x-r,0),pt(x+r,0),z,spring,z+h,door,depth,depth ? 9.56 : 0]);
+  if(row)row.push([x-r,x+r,z]);
   box(x,-.072,w+.44,.29,z-.12,z,'rock');
-  for(const side of [-1,1])box(x+side*(r+.08),-.063,.16,.2,z,spring,'stone');
-  for(let j=0;j<9;j++){
-    const k=(j+.5)/9, a=r*Math.sqrt(1-k*k*1.68+.68*k);
-    const lo=spring+j*rise/9, hi=spring+(j+1)*rise/9;
-    box(x,-.032,2*a,.075,lo,hi,fill);
-    for(const side of [-1,1])box(x+side*(a+.08),-.055,.17,.21,lo,hi);
-  }
   if(door) {
-    for(const h of [.35,1.42])box(x,-.083,w*.93,.06,z+h,z+h+.085,'rock');
+    for(const h of [.35,1.42])box(x,-.083,w*.93,.06,z+h,z+h+.085,'strap');
     box(x,-.084,.048,.06,z,spring,'wood');
   } else if(w>1) {
-    box(x,-.097,.105,.18,z,spring+.22,'stone');
-    box(x,-.078,w,.125,spring-.14,spring-.06,'wood');
+    box(x,-.083,w,.083,spring-.14,spring-.06,'wood');
   }
 }
-const court=face([0,-7.45],[-1,-7.45]);
 for(const x of [-.05,4.82]) {
   light(south,11+x,5.36,1.39,3.15);
   light(court,-x,5.36,1.39,3.15);
@@ -85,6 +83,16 @@ for(const x of [-.05,4.82]) {
 light(south,5.5,5.82,.64,1.21);
 light(court,4.7,4.4,1.38,2.45,true);
 light(court,8.45,5.8,.74,1.42);
+for(const [wall,row] of openings){
+  const panel=(a,b,h)=>wall.box((a+b)/2,.525,b-a,1.05,4.4,h);
+  let at=wall===south ? 0 : -8.65;
+  for(const [a,b,z] of row.sort(([x],[y])=>x-y)){
+    panel(at,a,9.56);
+    if(z>4.4)panel(a,b,z);
+    at=b;
+  }
+  panel(at,wall===south ? 19.65 : 11,9.56);
+}
 light(stair,2.36,4.4,1.23,2.32,true);
 light(east,11.4,-4.35,1.21,2.05,true);
 for(const x of [4.7,8.58])light(east,x,-2.59,.18,1.16);
@@ -96,7 +104,7 @@ for(const x of [1.48,3.58,5.77])light(front,x,1.4+x*.49,.19,1.24);
 
 // Outer parapet. Each arch is open between the shafts except where
 // a stair or passage backs the recess. Keep this phase separate.
-function arcade({box,length},start,n,blind=[]) {
+function arcade({box,pt,length},start,n,blind=[],corner=false) {
   const step=(length-start)/n, centre=start+n*step/2;
   box(centre,.2,n*step,.73,9.44,9.68);
   for(let i=0;i<=n;i++) {
@@ -105,18 +113,16 @@ function arcade({box,length},start,n,blind=[]) {
     box(x,.14,.3,.6,10.72,10.86,'lime');
     box(x,.1,.32,.68,9.18,9.49);
     if(i===n)break;
-    if(blind.includes(i))box(x+step/2,.65,step,.81,9.58,11.74);
+    // Set the last blind panel within its own corner pier. A full-depth
+    // return would close the first open light on the north-east face.
+    if(corner&&i===n-1)box(x+step/2,.028,step,.104,9.58,11.74);
+    else if(blind.includes(i))box(x+step/2,.65,step,.81,9.58,11.74);
     else {
       // The projected drip beneath each open bay sheds roof water.
       box(x+step/2,.02,step-.2,.81,9.61,9.7,'rock');
       box(x+step/2,-.34,step-.2,.12,9.54,9.64,'lime');
     }
-    const r=(step-.19)/2;
-    for(let j=0;j<10;j++){
-      const k=(j+.5)/10, w=.095+r*(1.25-Math.sqrt(1.5625-1.5*k*k));
-      for(const s of [-1,1])box(x+step/2+s*(step-w)/2,.14,w,.44,10.83+.079*j,10.83+.079*(j+1),'lime');
-    }
-    box(x+step/2,.14,step,.48,11.62,11.77,'lime');
+    arcades.push([pt(x+.095,-.08),pt(x+step-.095,-.08),.44,10.83,11.62,11.77]);
   }
   box(centre,.17,n*step,.62,11.77,12.49);
   box(centre,.17,n*step,.73,12.49,12.6,'rock');
@@ -131,7 +137,7 @@ function arcade({box,length},start,n,blind=[]) {
 }
 arcade(south,3.03,11);
 arcade(front,0,5,[0,1,2,3,4]);
-arcade(east,0,8,[0,7]);
+arcade(east,0,8,[0,7],true);
 arcade(end,0,5);
 box(8.36,-17.93,.59,1.86,8.4,12.6);
 box(-9.48,-16.66,3.04,.68,9.56,12.58);
@@ -155,13 +161,23 @@ for(const x of [3,8.85]){
   north.box(x,-.065,.13,.15,5.02,6.55,'tile');
   north.box(x,-.065,.72,.15,5.82,5.96,'tile');
 }
+// The bank drops below the curtain's usual -2.4 m footing at the
+// solar. Continue the two runs into the slope, including the same
+// 6 cm overlap at either end. Their buried depth is illustrative.
+const eastCurtain=[
+  [22.56,-6.27,24.85,.33,3.5,1.79],[24.85,.33,24.9,8.8,3.5,1.79],
+];
+for(const [x,y,u,v,,d] of eastCurtain){
+  const run=face([x,y],[u,v]);
+  run.box(run.length/2,0,run.length+.12,d,-4.6,-2.4);
+}
 const [px,py]=east.pt(11.4,0);
 export default {
   period:'Mid-14th century',stone:'#c9c7bd',terrain:'valley',
   radius:[39,42],water:[24,-19,75,-6.6,36],
   walls:[
     [-17.45,-16.31,-14.9,-16.31,8.2,1.4],
-    [22.56,-6.27,24.85,.33,3.5,1.79],[24.85,.33,24.9,8.8,3.5,1.79],
+    ...eastCurtain,
     [15.3,20.85,-17.45,25.45,7.8,1.81],
     [-17.45,25.9,-17.45,7.1,7.3,1.8],[-17.45,.9,-17.45,-16.94,7.3,1.8],
   ],
@@ -174,7 +190,7 @@ export default {
     ['square',15.94,20.42,3.23,3.1,11.31,-9],
   ],
   roofs:[[-1.34,-12,19.31,8.56,9.56,3.87],[15.65,-10.75,11.6,7.04,9.59,3.58,61.53]],
-  solids,
+  solids,vaults,arcades,lights,
   halls:[[-10.02,20.47,10.6,5.1,3.03,-8,0,'timber'],[3.53,18.72,11.48,5.62,3.92,-8,0,'service']],
   paths:[
     [-10,4,8,4,3.45],[-33,4,-10,4,3.3],[-4.7,4,-4.7,1.65,1.94],

@@ -1,6 +1,6 @@
 {
   "id": "white-castle",
-  "source": "48e89630d4220ab4eac9305716d6d942549db1b3568ee7c9570f25500b4f383e",
+  "source": "0ccc4cb46445da3e0aa87c39cd8b5df7434f6208c9d7da8ee4c84d74677a2e2c",
   "width": 1280,
   "height": 2368,
   "charts": 11032,
@@ -105,21 +105,21 @@
   },
   "vertices": 516887,
   "faces": 375588,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 215064,
   "engine": "Cycles",
-  "seconds": 108.16,
+  "seconds": 261,
   "geometry": "3bf12cb0c3c7bc11f96d924b7f788017d674bb349c53ad6896b96863ed8c7161",
   "resources": {
     "sky.png": {
-      "sha256": "01fe6a4883a92dfb74c0f05739b523493646a7bd24ddcfe0a6339722372244ac",
-      "bytes": 1678596
+      "sha256": "c0fe89d5066eb2a300405b3be8d0dd9ef1a42375d4d520713786958b21d17b1e",
+      "bytes": 1676058
     },
     "sun.png": {
-      "sha256": "dbbcfae5945ba2777ff9169cef3a7728ecba58e4440819a39731fc29ac167a4d",
-      "bytes": 517547
+      "sha256": "755ef0e20300e0dde4ead5198f2646865b35d5965d3de5566f40a037838811b2",
+      "bytes": 542404
     },
     "charts.gz": {
       "sha256": "4dee0f1c0e296c56c9e24f74834b9b53a10fc66dc46f1b6238c59006b7f9adfd",

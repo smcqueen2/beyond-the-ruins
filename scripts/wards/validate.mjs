@@ -39,6 +39,21 @@ export function validate(id,site){
       check(outer>0&&inner>0&&2*(outer+.56)<row[2+face%2],'portal width')
     }
   }
+  for(const key of ['vaults','arcades','lights'])for(const [a,b,...values] of site[key]||[]){
+    numbers(a,2,key)
+    numbers(b,2,key)
+    check(Math.hypot(a[0]-b[0],a[1]-b[1])>.1,key+' span')
+    if(key==='lights'){
+      const [foot,spring,crown,door,depth,top]=values
+      numbers(values,3,key)
+      check(foot<spring&&spring<crown&&typeof door==='boolean',key+' dimensions')
+      check(Number.isFinite(depth)&&depth>=0&&Number.isFinite(top)&&(!depth||top>crown),key+' recess')
+    }else{
+      const [depth,spring,crown,top]=values
+      numbers(values,4,key)
+      check(depth>0&&spring<crown&&crown<top,key+' dimensions')
+    }
+  }
   for(const [poly,z] of [...site.solids||[],...site.courts||[]]){
     check(poly.length>=3&&Number.isFinite(z),'prism')
     for(const p of poly)numbers(p,2,'point')

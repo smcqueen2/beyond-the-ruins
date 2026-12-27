@@ -1,6 +1,6 @@
 {
   "id": "kidwelly",
-  "source": "30d12f81edc3bf272391ca059d0e143973ad042e6a3664d0a8a9683bbafe0474",
+  "source": "f01e36466e7db44f764857bd9909c4e278a756186c91faa2a37dba00128d1f59",
   "width": 1280,
   "height": 2432,
   "charts": 12665,
@@ -105,21 +105,21 @@
   },
   "vertices": 484659,
   "faces": 358524,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 217682,
   "engine": "Cycles",
-  "seconds": 106.18,
+  "seconds": 204.46,
   "geometry": "c2864f04652fd7f99af9710f942c274b1a3736f6afc363f4bfdf9e93c70cc0dd",
   "resources": {
     "sky.png": {
-      "sha256": "873c99f40591f3f7eb5f1421cfcc58a7f24347f8866226e261146ad60ab7f39e",
-      "bytes": 1643839
+      "sha256": "575fe6465739a0da461cf3d9c68ef260ee0f2033259a50b4e2dc7767e98cf810",
+      "bytes": 1644836
     },
     "sun.png": {
-      "sha256": "6f720b2f5eeb30ee8f371934dae526b168492b516d455cff35ef08ac81f124d0",
-      "bytes": 490554
+      "sha256": "8706ceda005b425f6a02f9be01a9af2ccd651780808d14ea1c7921b5b5e1054c",
+      "bytes": 514705
     },
     "charts.gz": {
       "sha256": "07fea2f6d52ba2af6827c1e2a74b0ea66784e690f2666960f1fe0714b0cf8e28",

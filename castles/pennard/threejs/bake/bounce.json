@@ -1,6 +1,6 @@
 {
   "id": "pennard",
-  "source": "2fe27eb1b9fe8b1640f1070cf756d30deafeaf6b86fee4ae518fdce6824899d8",
+  "source": "1aaae54064a1fc26e9f1047eac55fd02cbd14114dcb3010655b93efa52042c7d",
   "width": 1280,
   "height": 608,
   "charts": 2023,
@@ -75,21 +75,21 @@
   },
   "vertices": 202985,
   "faces": 219398,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 198267,
   "engine": "Cycles",
-  "seconds": 17.42,
+  "seconds": 27.83,
   "geometry": "7bfa4f488a7708ccf21b90946db94aa1727dee1a8f9f5dbddbbfd72197bac9f9",
   "resources": {
     "sky.png": {
-      "sha256": "73babbcbb129226ff0669491be3c1b8f0b3a9fce7a140cff45b5d6d68c618c88",
-      "bytes": 345667
+      "sha256": "23c2a19a1aa95335cb1f41a05b3f084739def1477da0cbe4f19f58b006fd5a53",
+      "bytes": 346496
     },
     "sun.png": {
-      "sha256": "1272d5139b3332eef38fa975eb66e29845b149928321b1833a40561f27a1eb99",
-      "bytes": 122485
+      "sha256": "ef831b40155408f8c3a6837eefe74766163b37751bbd410579bbdbff54a9390e",
+      "bytes": 130004
     },
     "charts.gz": {
       "sha256": "e6a5b3d3716ae057099b9107dc80fc6549ca73106a50919df3a1636d84911508",

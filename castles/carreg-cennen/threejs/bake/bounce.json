@@ -1,6 +1,6 @@
 {
   "id": "carreg-cennen",
-  "source": "d65cf1a7be768bd98122a11d23976b9374e3ec93d6252d9250e88713f4d5be0e",
+  "source": "ed6056c05c397cdc4a2152a66a5c22e2b75857a477a557c429473ab0c03eda48",
   "width": 1280,
   "height": 2048,
   "charts": 9906,
@@ -95,21 +95,21 @@
   },
   "vertices": 447857,
   "faces": 341198,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 212761,
   "engine": "Cycles",
-  "seconds": 99,
+  "seconds": 185.6,
   "geometry": "14f336dc38a58ba43e3edaad4d30d43ac9b7c8b543244c94209417482ba9ba6a",
   "resources": {
     "sky.png": {
-      "sha256": "706ed29dfe7ce8c4e234ebecf00c62ad97725344dd94d723a2eb11ac4906ca37",
-      "bytes": 1440237
+      "sha256": "361e2ee6ef00b858cd71186518bf3d0e914ed436a58c69b85825041b4285cf56",
+      "bytes": 1431996
     },
     "sun.png": {
-      "sha256": "94aa8c3b887239ea189a74fd883e320dca9d01463db76b95fc2b280b8a1fed70",
-      "bytes": 466796
+      "sha256": "407fe902e5be23c3bf329b944b192d59113bab19aa3c750eaf1712565c94658b",
+      "bytes": 485827
     },
     "charts.gz": {
       "sha256": "38d50421e5dec44d6fada5ee598623c86a0622811d080310fd8c2e5240032168",

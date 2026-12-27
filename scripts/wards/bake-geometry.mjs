@@ -47,7 +47,24 @@ export function charts({objects,land,limit},density){
     const pt=i=>new T.Vector3().fromBufferAttribute(a,i)
     // Every Frame.face has disjoint vertices and a fan of triangles.
     for(let i=0;i<index.length;){
-      const s=index[i],A=pt(s),B=pt(s+1)
+      const s=index[i],vault=g.userData.vaults?.get(s)
+      if(vault){
+        // Give the unfolded soffit one island. UVs meet exactly on both
+        // sides of every joint, even on a panel smaller than one texel.
+        const {depth,dist}=vault,length=dist.at(-1)
+        const xy=[]
+        for(let j=1;j<dist.length;j++){
+          const a=dist[j-1]/length,b=dist[j]/length
+          xy.push([0,a],[1,a],[1,b],[0,b])
+          i+=6
+        }
+        const size=d=>Math.max(4,2*Math.ceil(d*density/2))
+        charts.push({w:size(depth),h:size(length),offset:start+s,xy})
+        area+=length*depth
+        covered+=length*depth
+        continue
+      }
+      const A=pt(s),B=pt(s+1)
       const u=B.sub(A).normalize()
       do{i+=3}while(i<index.length&&index[i]===s)
       const last=index[i-1],v=pt(last).sub(A)

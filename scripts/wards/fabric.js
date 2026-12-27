@@ -1,15 +1,25 @@
 import * as T from 'three'
-import {scene,tex,Frame,span,option,sides,surface,flush,rand as R,pi} from '@og/model.js'
+import {scene,tex,Frame,span,option,sides,surface,flush,zone,collect,rand as R,pi} from '@og/model.js'
 import {prepare,ring,block,dress,grey,strap,wood,rock} from '@og/masonry.js'
 import {start,wall,roof,quoins,course} from '@og/architecture.js'
 import {surfaces} from '@og/surfaces.js'
 import {towerFace,storeys,lightsFor,profile} from './tower.mjs'
 import {dressCourt} from './props.js'
+import {arches} from './arches.js'
 
 export const frame=(x,y,a=0)=>new Frame(x,y,a*pi/180)
 const world=new Frame(0,0)
 const point=(f,[x,y])=>[f.x+x*f.c-y*f.s,f.y+y*f.c+x*f.s]
-export function construct(site){
+export function construct(site,inspect){
+  // Window trim and chimney pots share their stone with the curtain.
+  // Record just the vertex spans made above each timber hall's footing.
+  collect((key,name,m,points,tone,b)=>{
+    inspect?.(key,name,m,points,tone,b)
+    if(name!=='timber'||![0,12,13,19].includes(m.surfaceId))return
+    const spans=m.userData.timberSpans??=[],start=b.v.length/3
+    if(spans.at(-1)!==start)spans.push(start,start)
+    spans[spans.length-1]=start+points.length
+  })
   // Preserve the material order used by the scan, slate and timber shaders.
   const stone=surface('old_stone_wall',2.98,site.stone,1)
   const lime=surface('white_plaster_rough_01',1.4,0xfff3d9)
@@ -163,6 +173,7 @@ export function construct(site){
     const f=frame(x,y,a),top=z+h,timber=kind==='timber',chapel=kind==='chapel'
     const rise=Math.min(w*.74,d*(chapel?.72:.51))
     f.box(stone,0,0,z-2,w,d,4)
+    if(timber)zone('timber')
     f.box(dark,0,0,z+.018,w-.06,d-.06,.055)
     roof(f,w,d,top,rise)
     for(const [i,[g,l]] of sides(f,w,d).entries()){
@@ -199,6 +210,7 @@ export function construct(site){
       for(const k of [1,1.25])f.box(dress,u,0,H+k,1,.92,.122)
       f.box(shadow,u,0,H+1.32,.61,.54,.035)
     }
+    if(timber)zone('')
   }
   for(const [x,y,w,d,h,a=0,z=0,width=3] of site.gates){
     const f=frame(x,y,a),top=z+h,r=width/2,spring=z+Math.min(2.9,h-r-.7)
@@ -253,7 +265,10 @@ export function construct(site){
   for(const [poly,h] of site.courts||[])solid(poly,Math.min(-2,h-1),h,'stone','gravel')
   for(const spec of site.solids||[])solid(spec[0],spec[1],spec[2],spec[3]??'stone')
   const hinges=dressCourt(site,{stone,tile,oak,dark,red,brass,iron,wool,gravel,shadow})
+  collect(null)
+  const smooth=arches(site,{stone,lime,oak,iron,plaster})
   flush()
+  smooth()
   surfaces(scene,tex)
   // Ogmore's groundwater weathering shader uses a local datum eight
   // metres below the ward. Rebase only the material, never the geometry.

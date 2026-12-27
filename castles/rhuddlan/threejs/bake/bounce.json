@@ -1,6 +1,6 @@
 {
   "id": "rhuddlan",
-  "source": "716259e9095a11f63579fa8ca7df7a464253aa1e20820dea936ec6f3dd2c1bc2",
+  "source": "e868cd2e5755d1f53abee1bc3b736a7a345962ccf4b29ee20fcac2bafac2a570",
   "width": 1280,
   "height": 3168,
   "charts": 15928,
@@ -95,21 +95,21 @@
   },
   "vertices": 634785,
   "faces": 434228,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 224370,
   "engine": "Cycles",
-  "seconds": 144.26,
+  "seconds": 375.78,
   "geometry": "cd6e8de7890d1fb0916e53975926fe5208c3e76e029ffcd7e52bfed1f7670efc",
   "resources": {
     "sky.png": {
-      "sha256": "bd4fb2adf6ff951a57aff6099c607f08199c4ae72bf07878f681901ab6fd5983",
-      "bytes": 2399146
+      "sha256": "5a0c086f046621e63181ee05ae002a72587401f2963057ddc00a2419da2a56e5",
+      "bytes": 2391691
     },
     "sun.png": {
-      "sha256": "ccd4c346e2e2b020571565555f5583475f66951126e99362fd49d5e34897f9e1",
-      "bytes": 721949
+      "sha256": "864be76d35ef39f28e267d2b95f148883b443e84a6cd6072834d388b48e0bcc4",
+      "bytes": 757524
     },
     "charts.gz": {
       "sha256": "79f7c72e0659fbc21d24e15805636f687177fea91b2dac3b87fb4cb445bde7bf",

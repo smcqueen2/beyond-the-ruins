@@ -1,6 +1,6 @@
 {
   "id": "candleston",
-  "source": "7b26be4923883eb1f083f02296dadbf0ffc41dbc55e5a6ade8baf692d3f1dc70",
+  "source": "e9dbaeaf8d122be71a8620a0ee04f90980619552bb82a04dfdfb2555b77b7b81",
   "width": 1280,
   "height": 544,
   "charts": 1632,
@@ -75,21 +75,21 @@
   },
   "vertices": 186469,
   "faces": 211308,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 197210,
   "engine": "Cycles",
-  "seconds": 13.75,
+  "seconds": 30.26,
   "geometry": "a5f407398805c017a20540e556196f0b30fb146dcbf60b128ddabcf0bea47578",
   "resources": {
     "sky.png": {
-      "sha256": "8283f81a288a182af9a1812712f28d43ae1beeaba6a6dc63be787680f3ae3f91",
-      "bytes": 215043
+      "sha256": "02a99813554571f2f86da73e2fbbd7b6942dbaa6b5751af0ca8a1547c5c50069",
+      "bytes": 223423
     },
     "sun.png": {
-      "sha256": "723a8a5680d116375c0f1d8b1a83a6b95ff3900cfc8509b2afdb4e43ccf6eea6",
-      "bytes": 78386
+      "sha256": "01b723c0592dc900322c6e5e7a1b61c3fdab5127d2e1333f34303187f594560b",
+      "bytes": 86101
     },
     "charts.gz": {
       "sha256": "3876219dd0608dd6ea6576714bde56a77d77d91caabab1af17595ab98334851b",

@@ -1,6 +1,6 @@
 {
   "id": "montgomery",
-  "source": "43e49756055a73272acc65a6c722a7e05cb7883d677a61b3e39360c492850f3e",
+  "source": "088d2142bff813f3b5e3234a05286cf60165c116a46b615f2b9dce528a67b0cb",
   "width": 1280,
   "height": 2336,
   "charts": 10079,
@@ -110,21 +110,21 @@
   },
   "vertices": 465197,
   "faces": 352412,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 216061,
   "engine": "Cycles",
-  "seconds": 69.67,
+  "seconds": 215.87,
   "geometry": "b238f798a7346f78e99b93a3fdfbefc221d8d932e5f2fd9ce95044899b2f11a8",
   "resources": {
     "sky.png": {
-      "sha256": "3b7ebd258a7de1a507c3370c469213f5fe46915f7d767c9b860a7bb412c68a04",
-      "bytes": 1677210
+      "sha256": "a40b9f53ed671f597d851e830a0f60e1c32eb265eb3bd2bc5a3db8facd0c98dc",
+      "bytes": 1686435
     },
     "sun.png": {
-      "sha256": "a10879e691f5e436956a951f7418c8f3024d1cdb8c403e1aaa8861c6867cc8e4",
-      "bytes": 539974
+      "sha256": "230a7e7ab3f4bcd5322d9769a9f29aadabdbdcfc013d5e10442cfd4b03374f96",
+      "bytes": 569775
     },
     "charts.gz": {
       "sha256": "f00515618607d077bf213150f9058b63b50a272dcbf26a25722fe1e9f4ea912c",

@@ -1,29 +1,29 @@
 {
   "id": "swansea",
-  "source": "866c31a34b0eeaea0116a62ba75f921c710ee4aaad10893ea3a0640ce4a33088",
+  "source": "e3ac47b87257cf7740545bb41b49722ef369c554357886b9788cca24d7e68cae",
   "width": 1280,
-  "height": 1088,
-  "charts": 4499,
+  "height": 1024,
+  "charts": 4601,
   "ranges": [
     [
       0,
-      32802,
-      44376
+      22452,
+      32466
     ],
     [
       1,
-      19516,
-      25092
+      39748,
+      58860
     ],
     [
       2,
-      10266,
-      14508
+      5786,
+      8748
     ],
     [
       3,
-      11234,
-      16272
+      9931,
+      14733
     ],
     [
       4,
@@ -32,13 +32,13 @@
     ],
     [
       5,
-      24,
-      36
+      288,
+      732
     ],
     [
       7,
-      2616,
-      3900
+      7944,
+      11892
     ],
     [
       8,
@@ -47,8 +47,8 @@
     ],
     [
       12,
-      60192,
-      90288
+      79128,
+      118692
     ],
     [
       13,
@@ -67,8 +67,8 @@
     ],
     [
       17,
-      15168,
-      22752
+      15448,
+      23112
     ],
     [
       18,
@@ -82,43 +82,43 @@
     ],
     [
       20,
-      2054,
-      2628
+      1690,
+      2160
     ],
     [
       21,
-      108,
-      144
+      136,
+      180
     ]
   ],
-  "coverage": 0.7527,
+  "coverage": 0.7418,
   "ground": {
     "x": 3.5,
     "y": 3.5,
     "width": 272,
     "bound": 82.4
   },
-  "vertices": 342561,
-  "faces": 286650,
-  "samples": 32,
+  "vertices": 371132,
+  "faces": 303843,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
-  "receivers": 202434,
+  "receivers": 203841,
   "engine": "Cycles",
-  "seconds": 62.66,
-  "geometry": "856e58d11d38cf4598a5909313ebfd9f628f1deddb6d725ddbd3cc8fed152b59",
+  "seconds": 76.4,
+  "geometry": "35059b2dbc2ed2abd5b27ee85e6a15e6e1fed570c3511cc2260ff01345601c8d",
   "resources": {
     "sky.png": {
-      "sha256": "6ebd279d400e29510dd5310bec02e0891d0da7a08de1828fb4a8e20c791ecfcd",
-      "bytes": 680988
+      "sha256": "aeb7bf396a628ac0c8551d28010b02a3506af5eb34eed20a91c5043966621f7d",
+      "bytes": 677235
     },
     "sun.png": {
-      "sha256": "c7a4016be5d8ea67f4f592efcb3cbc352fe108e5bdab8ef51f43f9650050887e",
-      "bytes": 239089
+      "sha256": "59e508ddb6d48d8df3f1119d0adef2a35b73c5f3dd2efdd29a3da680755af0ad",
+      "bytes": 251555
     },
     "charts.gz": {
-      "sha256": "72f998ef5aedc62a2e05255c54d47dab91f60dd1c87738c7a035312c4f23d689",
-      "bytes": 49561
+      "sha256": "1b57d748c5d096bc41de21f67d979965d26eb4baff6857524992218219324abc",
+      "bytes": 54444
     }
   }
 }

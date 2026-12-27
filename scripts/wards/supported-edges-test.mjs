@@ -11,11 +11,18 @@ const require=createRequire(join(og,'package.json')),T=require('three')
 // Build actual geometry and use the model's face callback to retain the
 // source of every face before the viewer batches objects by material.
 const bundle=await require('esbuild').build({
-  stdin:{contents:"export {construct} from './fabric.js';export {restoration} from './restoration.js';export {scene,zone,collect} from '@og/model.js'",resolveDir:here},
+  stdin:{contents:"export {construct} from './fabric.js';export {restoration} from './restoration.js';export {scene,zone} from '@og/model.js'",resolveDir:here},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',bundle:true,write:false,
   nodePaths:[join(og,'node_modules')],external:['three'],
   plugins:[{name:'headless',setup(api){
     api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(here,'level.js')}))
+    // Observe even unlabelled faces. A premature zone('') must not
+    // shorten both the captured reference and the actual timber spans.
+    api.onLoad({filter:/[\\/]model\.js$/},async({path})=>{
+      const src=await readFile(path,'utf8')
+      assert.ok(src.includes('if(region&&hook)'))
+      return {contents:src.replace('if(region&&hook)','if(hook)')}
+    })
     api.onLoad({filter:/architecture\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {wall,quoins,course}'}))
     api.onLoad({filter:/surfaces\.js$/},()=>({contents:'export function surfaces(){}'}))
     api.onLoad({filter:/approach\.js$/},()=>({contents:'export function approach(){return ()=>{}}'}))
@@ -27,33 +34,40 @@ const sourcesAllowed={
   kidwelly:/^(towers11|solids18[5-8]|solids23[4-7]|solids240)$/,
   criccieth:/^(towers0|walls8)$/,
   cilgerran:/^(walls8|gates0)$/,
-  rhuddlan:/^(halls[0-7]|solids\d+)$/,
+  rhuddlan:/^solids\d+$/,
   harlech:/^walls(9|12|19|26|31|32|35|36)$/,
   grosmont:/^none$/,
   laugharne:/^solids23$/,
   pennard:/^none$/
 }
 const opened={chepstow:[0,1],criccieth:[0],kidwelly:[11]}
-for(const [id,allowed] of Object.entries(sourcesAllowed)){
+for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json'))))){
+  const allowed=sourcesAllowed[id]
   const lib={},document={body:{dataset:{}},getElementById:()=>({style:{setProperty(){}}})}
   new Function('module','require','document','cancelAnimationFrame',bundle.outputFiles[0].text)(lib,require,document,()=>{})
-  const {construct,restoration,scene,zone,collect}=lib.exports
+  const {construct,restoration,scene,zone}=lib.exports
   const site=structuredClone({...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)})
+  if(!allowed&&!site.halls.some(h=>h[7]==='timber'))continue
   const sources=new Map()
-  collect((key,name,m,pts,col,b)=>{
+  let owner,expected=0,observed=0
+  function inspect(key,name,m,pts,col,b){
+    if(!owner)return
     if(!sources.has(m))sources.set(m,new Map())
-    sources.get(m).set(b.v.length/3,name)
-  })
+    const hall=owner.startsWith('halls')&&site.halls[+owner.slice(5)]
+    const lost=hall&&hall[7]==='timber'&&([12,13,19].includes(m.surfaceId)||
+      (m.surfaceId===0&&pts[0].y>(hall[6]||0)+.1))
+    if(lost)expected++
+    sources.get(m).set(b.v.length/3,{owner,lost})
+  }
   for(const name of ['walls','towers','gates','halls','solids']){
     const items=site[name]
     if(!items)continue
     items[Symbol.iterator]=function*(){
-      for(let i=0;i<items.length;i++){zone(name+i);yield items[i]}
-      zone('')
+      for(let i=0;i<items.length;i++){owner=name+i;zone(owner);yield items[i]}
+      owner=null;zone('')
     }
   }
-  construct(site)
-  collect(null)
+  construct(site,inspect)
   const model=scene.children.filter(o=>o.isMesh)
   for(const m of model)m.geometry.computeBoundingBox()
   const original=model.map(({geometry:g})=>[g.attributes.position.array.slice(),g.index.array.slice()])
@@ -79,7 +93,9 @@ for(const [id,allowed] of Object.entries(sourcesAllowed)){
       const code=codes.getX(start)
       for(let j=start;j<=index[i-1];j++)assert.equal(codes.getX(j),code,'mixed face')
       if(!code)continue
-      const key=sources.get(m.material)?.get(start)
+      const {owner:key,lost}=sources.get(m.material).get(start)
+      if(lost){observed++;assert.equal(code,3)}
+      else assert.match(key,allowed||/^none$/,id+' unexpected ownership '+key)
       ownerCounts[key]=(ownerCounts[key]||0)+1
       actions[code]=(actions[code]||0)+1
       if(id==='chepstow'){
@@ -88,7 +104,6 @@ for(const [id,allowed] of Object.entries(sourcesAllowed)){
         else if(key==='solids32')assert.equal(code,3)
         else assert.ok(code<=3)
       }
-      assert.match(key,allowed,id+' unexpected ownership '+key)
     }
     for(const [material,shader] of [[m.material,T.ShaderLib.standard],[m.customDepthMaterial,T.ShaderLib.depth]]){
       const pass={...shader,uniforms:{}}
@@ -104,6 +119,7 @@ for(const [id,allowed] of Object.entries(sourcesAllowed)){
       skyline=pass.uniforms.skyline.value
     }
   }
+  assert.equal(observed,expected,id+' missing detached trim')
   if(id==='pennard'||id==='grosmont')assert.equal(bytes,0)
   else assert.ok(bytes>0&&bytes<450000)
   if(id==='harlech'){

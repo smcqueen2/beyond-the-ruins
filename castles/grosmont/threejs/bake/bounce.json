@@ -1,14 +1,14 @@
 {
   "id": "grosmont",
-  "source": "eb0f2f8e7eda4ebf30dde8b89ecc7bd37099b6c5cb06219963f39c9c0c1b1ade",
+  "source": "a1152d1b93163e389bb8d72e6f84945f492c373ad11e78b899ad078f3ae5e691",
   "width": 1280,
   "height": 960,
-  "charts": 3583,
+  "charts": 3599,
   "ranges": [
     [
       0,
-      35120,
-      47028
+      35176,
+      47100
     ],
     [
       2,
@@ -93,27 +93,27 @@
     "width": 272,
     "bound": 82.4
   },
-  "vertices": 279181,
-  "faces": 255478,
-  "samples": 32,
+  "vertices": 279237,
+  "faces": 255502,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
-  "receivers": 200994,
+  "receivers": 201018,
   "engine": "Cycles",
-  "seconds": 47.87,
-  "geometry": "ced75263a62a5201166c5b53fb1253eef38ca9a9fd760e9683d5df92b079085f",
+  "seconds": 87.61,
+  "geometry": "b8a6599a4bcd5cbb5dec9947188cabd3081ed9651ccf812ab4cc53429ee3d651",
   "resources": {
     "sky.png": {
-      "sha256": "a69e0714ee26213d57c76202b36a24b29d071c788f79705b83c64a8786e2016b",
-      "bytes": 589216
+      "sha256": "ff22d0b8af2a711fe726e025dfd491caa51cfb5ac8ae5ce289d88e1330e9b87f",
+      "bytes": 596891
     },
     "sun.png": {
-      "sha256": "0f91406e40dba9c3940da4602fe57946d4f53fe7ef568e45d8dd70a8bda19b90",
-      "bytes": 212355
+      "sha256": "8507d0c6fd3ac6468237871cab93b4ed5b6e5d373f20e214bba3c3d048194e8c",
+      "bytes": 223639
     },
     "charts.gz": {
-      "sha256": "fe405a5d907d107069f5114841f14d15f9abf82cac93a7bbbdea7d82f01e5a34",
-      "bytes": 38817
+      "sha256": "1ebf9a6bfc992eb7bc9237986ec5b124166901c12c4dafc91bfe0da959bd0c9b",
+      "bytes": 39057
     }
   }
 }

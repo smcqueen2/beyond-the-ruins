@@ -42,6 +42,10 @@ Look down on Raglan or Dolforwyn for the longer streaks of grass following the w
 
 At Carreg Cennen and Rhuddlan, look just off the entrance path for folded leaves, seed heads and small flowers. They share the wind direction with the grass. Check that stems meet the ground when motion resumes. Placement uses the rendered terrain, path wear and wet margins. The plants illustrate a possible verge. They do not represent a species survey. The dune sites and Swansea omit this planting.
 
+At Swansea, look up from the eastern cellar, then compare the south windows and the parapet in both eras. Each cellar has a continuous lighting chart from one spring to the other. Check the angled return above the river and the point where the wall meets the slope. The upper hall is a shell with open windows. The doors and glazing return with the roof.
+
+Across 14 sites, window surrounds and chimneys built as part of a timber range now follow that range through the reconstruction. The footings and neighbouring walls remain in the ruin. At Montgomery, check the kitchen from the courtyard and from above.
+
 The build pairs the faces of the main stone mesh to find exposed corners and stores distances to them in each tour. The close view softens the lighting across those corners without changing the silhouette or the baked shadows. Check window returns and battlements in raking light. The lean rendering path skips this detail.
 
 The stone shader blends two offsets of the existing wall scan, using their relief to keep mortar and projecting blocks aligned. On the steepest banks the ground shader reads a pair of slopes stored alongside the pasture variation. For a motion check, pan slowly across the riverbank below the solar at Swansea under high sun. The rock should hold still against the doorway.
@@ -141,6 +145,9 @@ node scripts/wards/coursing-test.mjs
 node scripts/wards/arch-courses-test.mjs
 node scripts/wards/broken-crowns-test.mjs
 node scripts/wards/supported-edges-test.mjs
+node scripts/wards/swansea-test.mjs
+node scripts/wards/swansea-footing-test.mjs
+node scripts/wards/grosmont-footings-test.mjs
 node scripts/wards/plinths-test.mjs
 node scripts/wards/banks-test.mjs
 node scripts/wards/landing-test.mjs
@@ -185,7 +192,7 @@ The reflection test clips each linked water triangle against the current camera 
 
 ## Bake each castle
 
-From the repository root run `node scripts/wards/bake.mjs denbigh` after changing its scene, underlying terrain or shared construction code. Supply more slugs to process several castles in series. Set `BLENDER` to the Blender executable if necessary. These studies were traced in Blender 5.3 using Cycles on the CPU at 32 samples per texel. The input fingerprint includes the sampling and compression settings in the bake driver. The baker skips existing, matching inputs unless `FORCE_BAKE` is set. Check in all four files under that castle’s `threejs/bake` directory. The Pages build verifies the input fingerprint, pixel assets and vertex chart digests and requires a bake and a history passage for every published guided study.
+From the repository root run `node scripts/wards/bake.mjs denbigh` after changing its scene, underlying terrain or shared construction code. Supply more slugs to process several castles in series. Set `BLENDER` to the Blender executable if necessary. These studies were traced in Blender 5.3 using Cycles on the CPU at 64 samples per texel. The input fingerprint includes the sampling and compression settings in the bake driver. The baker skips existing, matching inputs unless `FORCE_BAKE` is set. Check in all four files under that castle’s `threejs/bake` directory. The Pages build verifies the input fingerprint, pixel assets and vertex chart digests and requires a bake and a history passage for every published guided study.
 
 Each run builds the static model and terrain from the production geometry, assigns UV charts to substantial surfaces and traces diffuse light through the site. The sky layer includes direct and reflected skylight. The three channels of a smaller map store the indirect luminance for three solar directions. Direct sunlight and its shadows remain live. Keep a clear distinction between the traced light and a historical claim about the weather or surface finishes. Small trim may cast shade without receiving a separate chart. Residents, moving doors, lifting spans, planting and banners retain dynamic shading. Section cuts disable the static solution.
 

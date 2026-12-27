@@ -1,6 +1,6 @@
 {
   "id": "denbigh",
-  "source": "ca094294a24a25fa541acb651e672c194d4281b383706abbdf1739d96b9cecd2",
+  "source": "1a4c875d8c9a3baa7ee4a557e606cd00949ef80a65dc72688b66cf19beed700d",
   "width": 1280,
   "height": 3584,
   "charts": 17253,
@@ -100,21 +100,21 @@
   },
   "vertices": 672197,
   "faces": 453920,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 227674,
   "engine": "Cycles",
-  "seconds": 185.76,
+  "seconds": 339.15,
   "geometry": "802dfc75a9d2b85a2c8ae5e2c97425fa801f11ffcc8c5fdb42d88f18b41c2caa",
   "resources": {
     "sky.png": {
-      "sha256": "b6340dc8e35889c69c31e96969e1fa174fb55fccb74a1a1cdb0c14293052f33e",
-      "bytes": 2422661
+      "sha256": "767f385004e1a4683471c9d82d544931dd197c57810dcf7cc335d061d7129b4f",
+      "bytes": 2428199
     },
     "sun.png": {
-      "sha256": "6efee82316e1d8c40975fbea4c2f1977c0591481783bca00d9f7c16202339a9d",
-      "bytes": 867652
+      "sha256": "2906c85b50f5d3125c3297fe43e630900a126b1a0428f75a44eac33a6d49dfe2",
+      "bytes": 909811
     },
     "charts.gz": {
       "sha256": "81a45fdde4b548bae8d9de2a71152523d4073ed8e0082e615d7a7d92fb267ba1",

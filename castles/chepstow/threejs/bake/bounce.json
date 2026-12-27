@@ -1,6 +1,6 @@
 {
   "id": "chepstow",
-  "source": "ba1ef2da2f55eeb35178aef682a54bb54213be12c28d56a7aef7aaff3ee4037d",
+  "source": "8ef08d5b64efb184158816d8bca43d678935b14b4b35ac3aeeed8374cb7ebbb6",
   "width": 1280,
   "height": 3840,
   "charts": 17655,
@@ -100,21 +100,21 @@
   },
   "vertices": 734557,
   "faces": 487224,
-  "samples": 32,
+  "samples": 64,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 230895,
   "engine": "Cycles",
-  "seconds": 177.45,
+  "seconds": 418.34,
   "geometry": "29deb27f33ceeb13426a59f6a75fe25e2571ca7532b0a51ae142edfafd38bb9c",
   "resources": {
     "sky.png": {
-      "sha256": "bb225fad7a7c084584063ca40eeae842941f2dc6382df6ee3c646e0d39a14745",
-      "bytes": 2564179
+      "sha256": "5c455505690e3e270c268b56a8f6488ecf0734f4748a4d07813cd0fe469dcaa0",
+      "bytes": 2576952
     },
     "sun.png": {
-      "sha256": "dc72bd9b5a29e096db653f30a32d605ff43a1f7509ac5497a41f6622faa99026",
-      "bytes": 929454
+      "sha256": "398c2aa77cd03b9dcbe202ef2948bf845a7123f6879077a821b176c1cb72fa0b",
+      "bytes": 972174
     },
     "charts.gz": {
       "sha256": "0957f57950ac305b5d69f2944bec5b054788be05b690700564b3802a9ad274d1",
