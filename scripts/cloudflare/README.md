@@ -45,6 +45,7 @@ To test a preview URL with indexing disabled, add `--preview`.
 With Edge installed, run the following from the same checkout.
 
 ```bash
+SITE_URL=https://beyond-the-ruins.pages.dev/ node scripts/map/test.mjs
 SITE_URL=https://beyond-the-ruins.pages.dev/ node scripts/mobile-flight-test.mjs
 node castles/ogmore/threejs/tools/hosted-seek-test.mjs https://beyond-the-ruins.pages.dev/
 ```

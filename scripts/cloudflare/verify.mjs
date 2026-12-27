@@ -33,7 +33,9 @@ function relative(url) {
 }
 function asset(file, query = '') {
   assert(files.has(file), 'Missing asset ' + file)
-  if (!assets.has(file) || query) assets.set(file, query)
+  if (!assets.has(file)) assets.set(file, new Set())
+  // The map and the detail page can request different versions of the same asset.
+  if (query) assets.get(file).add(query)
 }
 function page(file, query = '') {
   assert(files.has(file), 'Missing page ' + file)
@@ -56,6 +58,7 @@ function page(file, query = '') {
 }
 
 page('index.html')
+page('index.html', '?view=map')
 page('about.html')
 for (const { id, destination, image } of ruins) {
   page('ruin.html', '?castle=' + id)
@@ -214,7 +217,10 @@ same('index.html', home.data)
 await batch([['missing-ruins-check'], ['assets/ward-runtime/missing-ruins-check.uv']], verify404)
 await batch(routes, verifyPage)
 console.log('HTML checks', stats.html, 'of', routes.size, 'finished, validating assets…')
-await batch(assets, verifyAsset)
+const requests = [...assets].flatMap(([file, queries]) => queries.size
+  ? [...queries].map(query => [file, query])
+  : [[file, '']])
+await batch(requests, verifyAsset)
 console.log('Live results', { ...stats, bundles: Object.fromEntries(matchedBundles), failed: failures.length })
 if (failures.length) process.exitCode = 1
 else {
