@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {wetMargins} from './margins.mjs'
 import {brush,Batch,thinLeaves} from '@og/habitat.js'
-import {breeze,animatePlants} from '@og/breeze.js'
+import {breeze} from '@og/breeze.js'
+import {meadowWind,woodWind} from './wind.js'
 import {scene,tex,rand as R,stream,pi,V} from '@og/model.js'
 
 export function habitat(site,grade,modest){
@@ -18,14 +19,16 @@ export function habitat(site,grade,modest){
   logs.name='Tree trunks'
   let trees=0
   const leafColor=new T.Color()
-  function spray(batch,p,a,r,tilt,colour,weight,weights){
+  // Keep branch and canopy phase identical after byte conversion.
+  const angleByte=a=>Math.round((((a/pi+1)%2+2)%2-1)*127)
+  function spray(batch,p,a,r,tilt,colour,swing,phase,shrub){
+    wind.push(phase,swing,angleByte(a+.59*p.y),Math.min(127,Math.round(r*(shrub?-63:31))))
     const s=Math.sin(a)*r,c=Math.cos(a)*r
     const points=[]
     for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
       const h=v>0?1.18:.53
       points.push(batch.pt(p.x+u*c-v*s*tilt,-p.z+u*s+v*c*tilt,p.y+v*r*(1-.41*tilt),
         [colour.r*h,colour.g*h,colour.b*h],(u+1)*.5,(v+1)*.5))
-      weights.push(weight*(v>0?1:.4))
     }
     batch.quad(...points)
   }
@@ -45,15 +48,16 @@ export function habitat(site,grade,modest){
       const dist=(shrub?R(.32,.93):R(.28,2.13))*size
       const z=shrub?R(.45,.91)*size:R(4.1,6.8)*size-.48*dist
       const tip=V(x+Math.cos(angle)*dist,y+Math.sin(angle)*dist,z+h)
+      const gust=angleByte(.041*tip.x+.23*tip.z),swing=shrub?0:Math.round(34*size)
       if(!shrub){
         const v=V(-Math.sin(angle)*.061,Math.cos(angle)*.061,0).multiplyScalar(size)
-        const b=(p,k)=>twigs.pt(p.x+v.x*k,-p.z-v.z*k,p.y,[.089,.067,.045])
+        const b=(p,k)=>twigs.pt(p.x+v.x*k,-p.z-v.z*k,p.y,[.089,.067,.045],gust*pi/127,p===tip?swing*.08/127:0)
         twigs.quad(b(centre,1.5),b(centre,-1.5),b(tip,-.49),b(tip,.49))
       }
       leafColor.setHSL(hue,R(.38,.63),green*R(.69,1.23))
       for(let k=0;k<(shrub?3:5);k++){
         const r=(shrub?R(.38,.99):R(1.16,2.22))*size
-        spray(leaf,tip,k*1.34+angle,r,R(.14,1.46),leafColor,r*.045,wind)
+        spray(leaf,tip,k*1.34+angle,r,R(.14,1.46),leafColor,swing,gust,shrub)
       }
     }
   }
@@ -113,12 +117,12 @@ export function habitat(site,grade,modest){
     }
   }
   logs.count=trees;logs.castShadow=true;scene.add(logs)
-  twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
+  const branches=twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:brush({fineLeaves:true}),alphaTest:.42,
     side:T.DoubleSide,vertexColors:true,alphaToCoverage:true}),true)
   if(leaves){
     leaves.material.onBeforeCompile=thinLeaves
-    animatePlants(leaves,wind)
+    woodWind(branches,leaves,wind)
   }
   // Keep the worn ground clear and favour the foot of curtains. Each
   // clump has individual bend weights, a dark base and sunlit seed tips.
@@ -132,15 +136,15 @@ export function habitat(site,grade,modest){
     // a curve and a different wind response from the rooted lower half.
     for(let i=0;i<4;i++){
       const a=i*2.4+angle,s=Math.sin(a),c=Math.cos(a)
-      const width=R(.009,.022),lean=R(.06,.16)
+      const width=R(.007,.017),lean=R(.06,.16)
       const h=len*R(.61,1.22)
       const v=(d,l,u,k)=>{
-        flex.push(h*.34*l*l)
-        return tufts.pt(x+s*d+c*u,y-c*d+s*u,z-.037+l*h,[shade.r*k,shade.g*k,shade.b*k])
+        flex.push(l===0?0:l===1?h:-h)
+        return tufts.pt(x+s*d+c*u,y-c*d+s*u,z-.037+l*h,[shade.r*k,shade.g*k,shade.b*k],c*lean,s*lean)
       }
       const m=.014+.27*lean
-      const left=v(-width,0,.009,.12),right=v(width,0,.009,.12)
-      const p=v(width*.61,.62,m,.69),q=v(-width*.61,.62,m,.82)
+      const left=v(-width,0,.009,.29),right=v(width,0,.009,.29)
+      const p=v(width*.61,.62,m,.75),q=v(-width*.61,.62,m,.84)
       tufts.quad(left,right,p,q)
       tufts.indices.push(q,p,v(0,1,lean,1.35))
     }
@@ -219,7 +223,7 @@ export function habitat(site,grade,modest){
   const grass=tufts.draw('Seed grass',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   if(grass){
     grass.material.onBeforeCompile=thinLeaves
-    animatePlants(grass,flex)
+    meadowWind(grass,flex)
   }
   return t=>{breeze.clock.value=t}
 }

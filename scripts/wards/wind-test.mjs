@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {join} from 'node:path'
+import {readFile} from 'node:fs/promises'
+import {fileURLToPath} from 'node:url'
+import {entranceFor} from './entrances.mjs'
+import pennard from '../../castles/pennard/scene.mjs'
+
+const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
+const require=createRequire(join(og,'package.json')),T=require('three')
+// Use the same batches and foliage generator. An empty texture stands
+// in for the browser's canvas, with no changes to the planting stream.
+const bundle=await require('esbuild').build({
+  stdin:{resolveDir:dir,contents:"export {habitat} from './habitat.js';export {scene,tex} from '@og/model.js';export {breeze} from '@og/breeze.js'"},
+  alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
+  plugins:[{name:'plants',setup(api){
+    api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(dir,'level.js')}))
+    api.onLoad({filter:/habitat\.js$/},async({path})=>{
+      if(path===join(og,'src/habitat.js'))return {
+        contents:await readFile(path,'utf8')+'\nconst texture=()=>new T.Texture();export {texture as brush,Batch,thinLeaves}'
+      }
+    })
+  }}]
+})
+function close(a,b){
+  assert.ok(Math.abs(a-b)<.0001,'inconsistent plant attachment')
+}
+function compile(material,depth=false){
+  const pass={...(depth?T.ShaderLib.depth:T.ShaderLib.lambert),uniforms:{}}
+  material.onBeforeCompile(pass)
+  return pass
+}
+for(const modest of [false,true]){
+  const lib={}
+  new Function('module','require',bundle.outputFiles[0].text)(lib,require)
+  const {habitat,scene,tex,breeze}=lib.exports
+  tex['medieval_wood-Diffuse']=new T.Texture()
+  const site={...pennard,id:'pennard',entrance:entranceFor('pennard')}
+  const tick=habitat(site,()=>[0,0,12],modest)
+  const grass=scene.getObjectByName('Seed grass'),wood=scene.getObjectByName('Woodland')
+  const branches=scene.getObjectByName('Branches')
+  const {position:p,uv,blade}=grass.geometry.attributes
+  assert.equal(grass.castShadow,false)
+  assert.equal(p.count%20,0)
+  assert.equal(grass.geometry.index.count,p.count/5*9)
+  assert.equal(blade.array.byteLength,p.count*4)
+  const base=new T.Vector3(),knee=new T.Vector3(),tip=new T.Vector3(),q=new T.Vector3()
+  const pair=(out,p,i)=>out.fromBufferAttribute(p,i).lerp(q.fromBufferAttribute(p,i+1),.5)
+  // The wind shader relies on exactly these rest lengths, UV axes and
+  // signs. Test the generated geometry, including the smallest clumps.
+  for(let i=0;i<p.count;i+=5){
+    pair(base,p,i)
+    pair(knee,p,i+2)
+    tip.fromBufferAttribute(p,i+4)
+    const height=blade.getX(i+4),u=uv.getX(i),v=uv.getY(i),lean=Math.hypot(u,v)
+    assert.ok(height>0&&lean>0)
+    assert.equal(blade.getX(i),0)
+    assert.equal(blade.getX(i+1),0)
+    assert.equal(blade.getX(i+2),-height)
+    assert.equal(blade.getX(i+3),-height)
+    close(knee.y-base.y,height*.62)
+    close(tip.y-base.y,height)
+    close(knee.x-base.x,u*(.27+.005/lean))
+    close(knee.z-base.z,-v*(.27+.005/lean))
+    close(tip.x-base.x,u*(1-.009/lean))
+    close(tip.z-base.z,-v*(1-.009/lean))
+  }
+  const {stem,position:leaf}=wood.geometry.attributes
+  const {uv:g,position:b}=branches.geometry.attributes
+  assert.equal(stem.array.byteLength,leaf.count*4)
+  assert.ok(stem.normalized)
+  let sprays=0,shrubs=0
+  for(let i=0;i<leaf.count;i+=4){
+    if(!stem.getY(i)){
+      shrubs++
+      assert.equal(stem.getW(i),0)
+      assert.equal(stem.getW(i+1),0)
+      continue
+    }
+    const j=Math.floor(sprays++/5)*4
+    assert.equal(g.getY(j),0)
+    assert.equal(g.getY(j+1),0)
+    pair(tip,b,j+2)
+    base.fromBufferAttribute(leaf,i).lerp(q.fromBufferAttribute(leaf,i+2),.5)
+    close(tip.distanceTo(base),0)
+    close(g.getX(j+2),stem.getX(i)*Math.PI)
+    close(g.getY(j+2),stem.getY(i)*.08)
+    close(stem.getW(i),-stem.getW(i+2))
+    close(stem.getW(i+1),-stem.getW(i+3))
+  }
+  assert.ok(shrubs>0&&sprays>0)
+  assert.equal(sprays,b.count/4*5)
+  const depth=wood.customDepthMaterial
+  assert.equal(depth.map,wood.material.map)
+  assert.equal(depth.alphaTest,wood.material.alphaTest)
+  const blades=compile(grass.material),twigs=compile(branches.material)
+  const leaves=compile(wood.material),shadow=compile(depth,true)
+  assert.ok(blades.vertexShader.includes('if(blade==0.)return vec3(0.)'))
+  assert.ok(blades.fragmentShader.includes('fwidth(across)'))
+  assert.ok(twigs.vertexShader.includes('position+limb(uv)'))
+  for(const pass of [leaves,shadow])assert.ok(pass.vertexShader.includes('position+movement(position)'))
+  for(const t of [0,1.25,1.25,0]){
+    tick(t)
+    for(const pass of [blades,twigs,leaves,shadow]){
+      assert.equal(pass.uniforms.clock,breeze.clock)
+      assert.equal(pass.uniforms.clock.value,t)
+      assert.equal(pass.uniforms.heading,breeze.heading)
+    }
+  }
+  console.log(modest?'Compact':'Full',p.count/5,'blades,',b.count/4,'branch tips,',leaf.count/4,'sprays')
+}
