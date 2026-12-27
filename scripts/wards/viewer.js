@@ -90,7 +90,6 @@ async function main(){
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.shadowMap.enabled=!lite
   renderer.shadowMap.type=T.PCFSoftShadowMap
-  if(!lite)cloudLight(T.ShaderChunk,site.entrance.look)
   const camera=new T.PerspectiveCamera(48,1,.08,2000)
   const control=new OrbitControls(camera,canvas)
   control.minDistance=.46
@@ -145,6 +144,7 @@ async function main(){
   else land.land.material.color.setRGB(.49,.72,.96)
   const lanes=ground(site,land.land,lite)
   if(!lite)lowShade(scene,land.land,sun,lanes)
+  if(!lite)cloudLight(T.ShaderChunk,site.entrance.look,land.land,sun)
   treeShade(land.land)
   if(!lite)countryside(site,scene,land,modest)
   const saddle=headland(site,scene,land,sample)

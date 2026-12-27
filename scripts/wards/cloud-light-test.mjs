@@ -26,14 +26,27 @@ function intercept(p,sun,camera){
   const dir=sun.clone().transformDirection(view).applyMatrix3(rot)
   return world.addScaledVector(dir,-world.y/Math.max(.26,dir.y))
 }
-let samples=0
+let samples=0,fragment
 for(const id of ids){
   const {look}=entranceFor(id),[x,north,h]=look
   const chunks={lights_fragment_begin:original}
-  cloudLight(chunks,look)
+  const land=new T.Mesh(new T.PlaneGeometry(),new T.MeshStandardMaterial())
+  const light=new T.DirectionalLight()
+  cloudLight(chunks,look,land,light)
+  const ground={...T.ShaderLib.standard,uniforms:{}}
+  land.material.onBeforeCompile(ground)
+  assert.equal(ground.uniforms.cloudSun.value,light.position)
+  assert.ok(ground.vertexShader.includes('vec3 pointM=position;'))
+  assert.ok(ground.vertexShader.includes('cloudCover=amount;'))
+  assert.ok(!ground.fragmentShader.includes('breakLight'))
+  assert.ok(ground.fragmentShader.includes('1.085),cloudCover);'))
+  assert.ok(ground.fragmentShader.indexOf('directLight.color*=mix')<ground.fragmentShader.indexOf('getShadow( directionalShadowMap'))
+  fragment??=ground.fragmentShader
+  assert.equal(ground.fragmentShader,fragment,id+' changed terrain fragment shader')
   const f=chunks.lights_fragment_begin
   const params=f.match(/cloudBase=mat2\(([-.0-9,]+)\)\*breakLight\+vec2\(([-.0-9]+),.13\)/)
   assert.ok(params,id)
+  assert.ok(ground.vertexShader.includes(params[0]))
   const [a,b,c,d]=params[1].split(',').map(Number),axis=+params[2]
   assert.ok(Math.abs(b*x-d*north)<1e-5,id+' lateral shift')
   assert.ok(Math.abs(.46*(a*x-c*north)+axis-.96)<1e-5,id+' gate offset')
