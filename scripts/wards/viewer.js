@@ -1,6 +1,8 @@
 import {outcrops,flightGround} from './outcrops.js'
 import {ground} from './ground.js'
 import {water} from './water.js'
+import {moatBoundary} from './margins.mjs'
+import {rushes} from './rushes.js'
 import {stonework} from './stone.js'
 import {glazing} from './glazing.js'
 import {trestles} from './trestles.js'
@@ -137,6 +139,7 @@ async function main(){
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
+  site=moatBoundary(site)
   const land=landscape(site,modest,riverBanks(site,sample))
   // Balance the pasture against the same warm sun used on the masonry.
   // Keep a lighter straw colour around the dune sites.
@@ -146,6 +149,7 @@ async function main(){
   if(!lite)lowShade(scene,land.land,sun,lanes)
   if(!lite)cloudLight(T.ShaderChunk,site.entrance.look,land.land,sun)
   treeShade(land.land)
+  if(!lite)rushes(site,land.land,modest)
   if(!lite)countryside(site,scene,land,modest)
   const saddle=headland(site,scene,land,sample)
   const cliffs=!lite&&outcrops(site,scene,land)

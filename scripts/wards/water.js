@@ -1,9 +1,10 @@
+import {riverCuts} from './margins.mjs'
 import {breakers} from './breakers.mjs'
 import {cloudProjection} from './clouds.js'
 import * as T from 'three'
 import {reflectionView} from './reflection-view.js'
 
-// Preserve the original water planes and their elevations. Sample the ground
+// Preserve the water elevations. Sample the ground
 // under them, including the curved ditch banks. Use the actual mesh grid so
 // phone and desktop shallows stay registered with their respective banks.
 function bed(geometry,level,openSea,rocks){
@@ -237,10 +238,28 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed){
   }
 }
 
+// These narrow extensions close visible straight cuts across the ditches.
+// Keep a single surface, the original map scale and the same reflection.
+export function fitBanks(mesh,cuts){
+  const g=mesh.geometry,{width,height}=g.parameters
+  const x=width*.5,y=height*.5
+  const ring=[[-x,-y],[x,-y],[x,y]]
+  for(const [from,to,reach] of cuts)ring.push([to,y],[to,y+reach-46],[from,y+reach-46],[from,y])
+  ring.push([-x,y])
+  const shape=new T.ShapeGeometry(new T.Shape(ring.map(([a,b])=>new T.Vector2(a,b))))
+  const {uv}=shape.attributes
+  for(let i=0;i<uv.count;i++)uv.setXY(i,.5+uv.getX(i)/width,.5+uv.getY(i)/height)
+  for(const [key,value] of Object.entries(shape.attributes))g.setAttribute(key,value)
+  g.setIndex(shape.index)
+  g.computeBoundingSphere()
+}
+
 export function water(site,scene,land,tex,modest,post){
   if(!site.water&&!site.pool)return ()=>{}
   const planes=scene.children.filter(o=>o.isMesh&&(o.material.userData.clock||
     (site.pool&&o.geometry.type==='ShapeGeometry'&&o.position.y===site.pool[1])))
+  const cuts=riverCuts(site.id)
+  if(cuts.length)fitBanks(planes.find(p=>p.material.userData.clock),cuts)
   const sky=scene.getObjectByName('Sky').material.uniforms
   const level=site.water?.[3]??site.pool[1]
   const common={...bed(land.geometry,level,site.terrain==='coast',site.id==='tenby'&&site.solids),

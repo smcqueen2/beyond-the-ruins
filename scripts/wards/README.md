@@ -30,6 +30,8 @@ Gate attendants and iron-bound timber leaves are interpretations. The doors fold
 
 ## Daylight and surface detail
 
+At Kenfig, fly under the bridge. At White Castle, follow the western bend of the moat. At Rhuddlan, follow the water into the ditch south of the castle. The water should meet the bank all the way around, with no exposed straight edge. The water levels are unchanged. Patches of rushes along the moat and river edges at twelve sites are illustrative. On each terrain layout the plants take root in the displayed triangles and leave paths and masonry clear.
+
 On the five coastal sites the water texture stores the distance to the nearest dry bank alongside the terrain height. At Tenby the wave fronts also follow the bases of the sea stacks. Inspect the water from the headland and fly down to the rocks north-east of the castle. The white water should form in patches and pull back when time advances. Flight stops 30 cm above open water. Expect gentler foam at Flint and Laugharne. These are illustrative waves at a fixed water level.
 
 In the full viewer a break in the clouds runs from the courtyard towards the approach. The patches of direct light are fixed in world coordinates and project along the selected sun angle. Look across the Wye at Chepstow or the slopes at Raglan with afternoon and high sun, then switch to overcast to remove this effect. The local cloud cover is illustrative.
@@ -129,6 +131,7 @@ node scripts/wards/outcrops-test.mjs
 node scripts/wards/chepstow-test.mjs
 node scripts/wards/reflection-view-test.mjs
 node scripts/wards/water-test.mjs
+node scripts/wards/rushes-test.mjs
 node scripts/wards/breakers-test.mjs
 node scripts/wards/city-test.mjs
 node scripts/wards/clouds-test.mjs

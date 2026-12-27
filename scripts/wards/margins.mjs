@@ -1,13 +1,38 @@
+// The river plane normally extends 46 m beyond the channel. At three
+// crossings its inland edge passes through a ditch. Continue the same
+// surface under the bank there, measured along and across the river.
+export function riverCuts(id){
+  if(id==='kenfig')return [[131,157,65],[-41,46,65]]
+  if(id==='rhuddlan')return [[60,80,56]]
+  return []
+}
+
+// Trace the west bend inside the dry outer ditch. This is the visible
+// waterline only. Leave the terrain, water level and source plan intact.
+export function moatBoundary(site){
+  if(site.id!=='white-castle')return site
+  const [ring,level]=site.pool
+  const edge=ring.slice()
+  edge[6]=[24,-65]
+  edge.splice(9,1,[-39,-40],[-41,-37],[-45,-36],[-45,-30],[-41,-23])
+  return {...site,pool:[edge,level]}
+}
+
 export function wetMargins(site){
   // A moat's surface is above much of the valley beyond its banks. Only
   // exclude low terrain under a water plane, not the whole hillside.
   const [wx,wy,angle,level,width=4000]=site.water||[0,0,0,-Infinity]
   const bearing=angle*Math.PI/180,acrossX=Math.sin(bearing),acrossY=-Math.cos(bearing)
+  const cuts=riverCuts(site.id)
   const [pool,poolLevel]=site.pool||[[],-Infinity]
   return (x,y,z,margin=1)=>{
     if(z<level+margin){
       const d=(x-wx)*acrossX+(y-wy)*acrossY
       if(d>=-49&&d<=width+49)return true
+      if(cuts.length){
+        const along=(y-wy)*acrossX-(x-wx)*acrossY
+        for(const [from,to,reach] of cuts)if(along>from&&along<to&&d>=-reach&&d<-46)return true
+      }
     }
     if(z>poolLevel+margin)return false
     let inside=false
