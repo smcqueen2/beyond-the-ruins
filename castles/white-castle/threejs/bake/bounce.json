@@ -1,14 +1,14 @@
 {
   "id": "white-castle",
-  "source": "a22c262f73ae5d9270045b71ca41cb672a70d70c865ad8bcedafff1e3013448e",
+  "source": "b6569def4a961ea14afbdb5bc068e9196f2c8a009a24c0e614869e40b0b3b211",
   "width": 1280,
   "height": 2368,
-  "charts": 11022,
+  "charts": 11032,
   "ranges": [
     [
       0,
-      44748,
-      63864
+      44796,
+      63924
     ],
     [
       1,
@@ -103,27 +103,27 @@
     "width": 521,
     "bound": 157.59
   },
-  "vertices": 516839,
-  "faces": 375568,
+  "vertices": 516887,
+  "faces": 375588,
   "samples": 8,
   "blender": "5.3.1",
   "bounces": 2,
-  "receivers": 215048,
+  "receivers": 215064,
   "engine": "Cycles",
-  "seconds": 45,
-  "geometry": "5c076de739b79b9c853835a394465c45783412c3fe83c182b27ac5dd0bf6825d",
+  "seconds": 29.17,
+  "geometry": "3bf12cb0c3c7bc11f96d924b7f788017d674bb349c53ad6896b96863ed8c7161",
   "resources": {
     "sky.png": {
-      "sha256": "fc7d15786ed8251c0a0691169dd43bf4428f4adb36c2074b73e1b13b494d5bb5",
-      "bytes": 1718981
+      "sha256": "0af1cb0e1941136bc337233857f5261d0bdf29b698c58afccabda66e2d558d38",
+      "bytes": 1718654
     },
     "sun.png": {
-      "sha256": "481eda259c80ce8f89eb7ef739954005cfaa0825d9547641f07bf29479b47cc5",
-      "bytes": 429712
+      "sha256": "6a5ad9a6059a2ab47a813ecbc85cc655dd21ff02a6d96a71574c3084b7835605",
+      "bytes": 430198
     },
     "charts.gz": {
-      "sha256": "7587d14f5add38d39b3ae781eea060d8dc79a4ab9b9add5717ebaecfd2032af5",
-      "bytes": 123084
+      "sha256": "4dee0f1c0e296c56c9e24f74834b9b53a10fc66dc46f1b6238c59006b7f9adfd",
+      "bytes": 123300
     }
   }
 }

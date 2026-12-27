@@ -48,8 +48,17 @@ runs(ditches,[[-24,7],[-13,15],[0,17.6],[13,16.3],[24,10],[30,-1],[32,-24],
   [-33,-12],[-24,7]],17.3,6.2);
 strip([-29,10.5],[-18.2,3.3],1.37,-13,.34);
 strip([6.9,-50],[2.8,-65.6],1.35,-13,.28);
-// Revet the outer bank at the bridge.
-for (const s of [-1,1]) strip([0,22.6],[s*10,21.6],.95,-12,.14);
+// Revet the outer bank. Step the coping down under the fixed bridge
+// to bear on the 173 mm planks. The movable leaf is at the other end.
+const seat=[],half=.475*Math.hypot(1,.1);
+for (const s of [-1,1]) {
+  strip([s*1.72,22.428],[s*10,21.6],.95,-12,.14);
+  // Mitre the two halves across the bridge centreline. Standalone
+  // square-ended strips would leave a V-shaped notch under the deck.
+  const [end]=solids.at(-1);
+  seat.push(end[0],end[3],[0,22.6+s*half]);
+}
+solids.push([seat,-12,-.171,'stone']);
 // The hornwork survives as a crescent of earth beyond the old approach.
 runs(ditches,[[-42,-34],[-45,-49],[-44,-67],[-39,-80],[-29,-87],
   [-16,-89],[-4,-85],[7,-77],[12,-67]],10,3.6);

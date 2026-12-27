@@ -36,6 +36,8 @@ At Candleston, Chepstow, Cilgerran, Kidwelly, Llanblethian and Skenfrith the ill
 
 The distant woodland uses the existing tree texture. On higher ridges the atmospheric haze thins above the valley floor. These groupings suggest scale and distance. They cannot identify where a particular tree or wood stood.
 
+At White Castle the coping steps down under the fixed end of the inner bridge. Its top meets the underside of the planks. The drawbridge hinge, deck levels and original plan stay fixed. This seating detail is illustrative.
+
 On steep slopes a thin, fractured rock surface follows the terrain. The camera checks the upper rock face when flying. Tenby's summit ledges and sea stacks stay in place through both eras. These small rock formations, the plinths under exposed tower bases, the weathering of slate and the individual courses of each roof are illustrative. The lighter viewer omits the additional cliff faces.
 
 Nineteen sites have water. The viewer uses the existing surface outlines and levels, and estimates shallow water from the terrain mesh. Wind ripples move with the scene clock. The sky follows the lighting preset. On larger displays with floating-point rendering, a single 576 × 352 reflected view adds masonry, bridges and banks. It uses the live shadow map, updates at most ten times a second in motion and redraws on arrival. High aerial views, compact devices and lighter 3D use the sky alone for reflections. Neither the optical depth nor the wave pattern is a historical measurement.

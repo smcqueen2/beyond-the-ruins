@@ -22,6 +22,30 @@ const bundle=await require('esbuild').build({
   }}]
 })
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue',{})
+
+// The inner bridge at White Castle used to have a 14 cm stone sill
+// through its walkway. Check the actual triangles in the baked model.
+function bridgeSeat(site,geometry){
+  const deck=site.paths.find(([x,y,,,w])=>x===0&&y===25.85&&w===3.12)
+  assert.equal(deck[7],'bridge')
+  assert.equal(deck[5],0)
+  assert.equal(deck[6],0)
+  assert.ok(deck[8]<0&&deck[3]-deck[8]<21,'moving leaf reaches the fixed seat')
+  const p=geometry.attributes.position,I=geometry.index.array
+  const zone=new T.Box3(new T.Vector3(-1.56,-.2,-23.2),new T.Vector3(1.56,.2,-21.9))
+  const faces=[],triangle=new T.Triangle(),ray=new T.Ray(new T.Vector3(),new T.Vector3(0,-1,0))
+  const hit=new T.Vector3()
+  for(let j=0;j<I.length;j+=3){
+    triangle.setFromAttributeAndIndices(p,I[j],I[j+1],I[j+2])
+    if(zone.intersectsTriangle(triangle))faces.push(triangle.clone())
+  }
+  for(let i=-156;i<=156;i++)for(const offset of [-.3,0,.3]){
+    ray.origin.set(i/100,.2,-22.6+.001*Math.abs(i)+offset)
+    let h=-Infinity
+    for(const f of faces)if(ray.intersectTriangle(f.a,f.b,f.c,false,hit))h=Math.max(h,hit.y)
+    assert.ok(h>=-.173&&h<-.168,'revetted bank meets underside at '+i+' cm')
+  }
+}
 let towers=0,faces=0,nose=0
 for(const {id,preview} of ruins){
   if(!preview?.endsWith('/Explore.html'))continue
@@ -32,6 +56,7 @@ for(const {id,preview} of ruins){
   construct(site)
   const model=scene.children.filter(m=>m.isMesh)
   const rock=model.find(m=>!m.userData.option&&m.material.surfaceId===0)
+  if(id==='white-castle')bridgeSeat(site,rock.geometry)
   const g=rock.geometry,{position:p,uv}=g.attributes,I=g.index.array
   const original=[p.array.slice(),uv.array.slice(),I.slice()]
   rock.customDepthMaterial=new T.MeshDepthMaterial()
