@@ -40,7 +40,7 @@ At Harlech the damp band on the bridge piers follows the sides of the dry moat. 
 
 Look down on Raglan or Dolforwyn for the longer streaks of grass following the wind. This surface fades into the existing near-field vegetation, reaching zero within 24 metres. Dunes keep their own treatment.
 
-At Carreg Cennen and Rhuddlan, look just off the entrance path for folded leaves, seed heads and small flowers. They share the wind direction with the grass. Check that stems meet the ground when motion resumes. Placement uses the rendered terrain, path wear and wet margins. The plants illustrate a possible verge. They do not represent a species survey. The dune sites and Swansea omit this planting.
+At Carreg Cennen and Rhuddlan, look just off the entrance path for folded leaves, seed heads and small flowers. The leaf veins, serrations and pollen centres fade with distance. They share the wind direction with the grass. Check that stems meet the ground when motion resumes. Placement uses the rendered terrain, path wear and wet margins. The plants illustrate a possible verge. They do not represent a species survey. The dune sites and Swansea omit this planting.
 
 The ground retains two layers of plant cover beside the worn-track data. A short shadow falls away from the sun as the light changes, and a diffuse shadow stays near the roots. Check the edge of the path at Rhuddlan with low and high sun. The lightest viewer skips this effect.
 

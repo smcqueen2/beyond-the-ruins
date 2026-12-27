@@ -10,7 +10,7 @@ import {wetMargins} from './margins.mjs'
 const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three')
 const bundle=await require('esbuild').build({
-  stdin:{resolveDir:dir,contents:"export {verge} from './verge.js';export {scene} from '@og/model.js';export {landscape} from './landscape.js';export {riverBanks} from './river-banks.js'"},
+  stdin:{resolveDir:dir,contents:"export {verge} from './verge.js';export {scene,tex} from '@og/model.js';export {landscape} from './landscape.js';export {riverBanks} from './river-banks.js'"},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'growth',setup(api){
     api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(dir,'level.js')}))
@@ -23,9 +23,10 @@ const bundle=await require('esbuild').build({
 })
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
-const {scene,landscape,verge,riverBanks}=lib.exports
+const {scene,tex,landscape,verge,riverBanks}=lib.exports
+for(const key of ['leafy_grass-Diffuse','leafy_grass-nor_gl'])tex[key]=new T.Texture()
 const ids=Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
-let total=0,triangles=0,skipped=0
+let total=0,triangles=0,skipped=0,flowers=0,leaves=0
 for(const id of ids){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   site.bounce=JSON.parse(await readFile(join(dir,'../../castles',id,'threejs/bake/bounce.json')))
@@ -45,7 +46,30 @@ for(const id of ids){
     const mesh=scene.children[0]
     assert.equal(mesh.name,'Wayside plants')
     assert.ok(!mesh.castShadow&&mesh.receiveShadow)
-    const {position:p,uv,color}=mesh.geometry.attributes
+    const {position:p,uv,color,lobe}=mesh.geometry.attributes
+    assert.ok(lobe.normalized&&lobe.array instanceof Int8Array)
+    assert.equal(lobe.array.byteLength,3*p.count)
+    const corners=mesh.geometry.index.array
+    for(let j=0;j<corners.length;j+=3){
+      const a=corners[j],b=corners[j+1],c=corners[j+2],kind=lobe.getZ(a)
+      assert.equal(kind,lobe.getZ(b))
+      assert.equal(kind,lobe.getZ(c))
+      if(kind===-1){
+        assert.equal(lobe.getX(a)+lobe.getY(a),0)
+        assert.equal(lobe.getX(b)+lobe.getX(c),1)
+        assert.equal(lobe.getY(b)+lobe.getY(c),1)
+        flowers++
+      }else if(kind===1){
+        // Each of the four triangles meets the central vein.
+        assert.equal(Math.abs(lobe.getX(a))+Math.abs(lobe.getX(b))+Math.abs(lobe.getX(c)),1)
+        leaves++
+      }else assert.equal(kind,0)
+    }
+    const shader={...T.ShaderLib.lambert,uniforms:{}}
+    mesh.material.onBeforeCompile(shader)
+    assert.ok(shader.vertexShader.includes('vLobe=lobe;'))
+    assert.ok(shader.fragmentShader.includes('vec2 width=fwidth(part);'))
+    assert.ok(shader.fragmentShader.includes('ring>.885'))
     const count=mesh.geometry.index.count/3
     assert.ok(count<=(modest?5400:14400))
     triangles+=count
@@ -62,5 +86,6 @@ for(const id of ids){
     }
   }
 }
-assert.ok(total>5000)
+assert.ok(total>5000&&flowers>0&&leaves>0)
+assert.equal(flowers%10+leaves%24,0)
 console.log(ids.length,'sites,',total,'stem and leaf roots,',triangles,'triangles,',skipped,'empty approaches')
