@@ -95,6 +95,10 @@ nav button,.tools>button,summary,.reading button,#expand{background:none;border-
 .tools{backdrop-filter:none}
 #drawer .cut>*{margin:0 0 11px}
 button:hover,summary:hover,#quick:hover{background:#385549}
+#fly[aria-pressed=true]{background:var(--gold)}
+@media(pointer:coarse) and (min-height:510px){
+  #pad::after{content:"Drag to pan · Pinch to zoom · Drag two fingers to look";position:absolute;bottom:calc(100% + 8px);left:0;max-width:100%;font-size:12px;color:var(--gold);background:var(--pane);border-radius:14px;padding:7px 12px}
+}
 #timeline{position:fixed;right:var(--edge);top:106px;z-index:2;padding:8px 22px;gap:9px;font-weight:600;font-size:14px;pointer-events:none}
 #timeline:has(#tour-era:not([hidden])){padding:0 0 0 14px}
 body[data-section] #timeline,body:is([data-era=ruin],[data-era=building]):not([data-section]) .cut{display:none}
@@ -292,7 +296,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
 <button id="gate">Lower grilles</button> <button id="compare">Show site photo</button>
 <button id="replay">Return to the ruins</button>
 <button id="confidence">What survives?</button>
-<p>Drag to orbit, scroll or pinch to move closer. In flight, drag to look and use W A S D, Q and E or the touch controls. Press Esc to return.</p>
+<p>Drag to orbit. Scroll or pinch to zoom. In free flight, drag one finger to pan, pinch to zoom or drag two fingers together to look around. With a mouse, drag to look. Use WASD to move and Q or E to change height. Press Esc to return.</p>
 <p>Interpretive reconstruction. Heights, landscape, finishes, mechanisms and daily life include artistic choices. Figures in Ogmore clothing illustrate scale across periods. The photograph shows the surviving site from a different viewpoint.</p>
 <p id="context"></p>
 <p>Terrain © Welsh Government and Natural Resources Wales. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. <a href="https://datamap.gov.wales/maps/lidar-data-download/">DataMapWales</a></p>

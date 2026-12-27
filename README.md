@@ -6,6 +6,8 @@ Each ruin page has **Historical confidence** notes that explain which features a
 
 [Explore the live site](https://smcqueen2.github.io/beyond-the-ruins/) · [Fly through Ogmore Castle](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?fly=1#entrance)
 
+On a touch screen, choose **Free flight** at any ruin. Drag one finger to pan across the site. Spread two fingers to move closer or pinch them together to pull back. Drag two fingers in the same direction to look around. Use the on-screen buttons to change height.
+
 ## Contribute a ruin
 
 You can contribute a site suggestion, a photograph with reuse permission, historical research or a 3D reconstruction. A catalogue entry with a sourced description and historical confidence notes is a complete first contribution.
@@ -83,6 +85,8 @@ npm ci --ignore-scripts --no-audit --no-fund
 node -e "require('node:fs').mkdirSync('work', { recursive: true })"
 npm run build
 ```
+
+The [flight controller](castles/ogmore/threejs/src/flight.js) is shared by all 28 sites. After changing it, rebuild the Coity and Newcastle snapshots as well as Ogmore before staging. Run `node scripts/mobile-flight-test.mjs` from the repository root to check touch gestures in Edge across all four viewer builds. Pass ruin IDs to check specific sites or set `SITE_URL` to test a deployed build.
 
 To measure a cold visit in Edge, run `node tools/profile-start.mjs https://smcqueen2.github.io/beyond-the-ruins/ 10 ogmore` from `castles/ogmore/threejs`. Use 0 for unthrottled network or a download speed in Mbps. The script opens a fresh browser, clicks the detail page link and records milliseconds from the click to navigation, first content, loading stages and two animation frames after readiness. Compare the same device and network settings. The frame measurement is a proxy for the first usable view.
 

@@ -629,6 +629,9 @@ async function start() {
       document.querySelector("#fly").disabled = false;
     }
   });
+  if (matchMedia("(pointer: coarse)").matches) {
+    document.querySelector("#pad p").textContent = "Drag to pan · Pinch to zoom · Drag two fingers together to look around";
+  }
   const leaveFlight = flight({
     camera, control:controls, canvas, height:surfaceHeight, floor:-10,
     resize:() => {}, request:render,

@@ -7,7 +7,7 @@ import { installGateLight, readGateLight } from './gate-light.js';
 import { gate, gatePoint, height, landscape } from './site.js';
 import { lens, viewpoint, views, wideViews } from './routes.js';
 import { passage } from './passage.js';
-import { flight } from './flight.js';
+import { flight } from '../../../ogmore/threejs/src/flight.js';
 import { guide } from './guide.js';
 import { panel, applyLens } from './panel.js';
 import { finish, track, surface } from './finish.js';
@@ -438,18 +438,25 @@ async function start() {
   });
   const instructions = document.querySelector('#instructions');
   const orbitHint = instructions.textContent;
+  document.querySelector('#fly').disabled = false;
   const stopFlight = flight({
-    camera, control: controls, canvas, height, request: requestRender,
+    camera, control: controls, canvas, request: requestRender,
+    // The shared controller samples east/north. Newcastle uses world X/Z.
+    height: (east, north) => height(east, -north), floor: -Infinity,
     busy: () => travel.active || step.disabled || !!document.querySelector('dialog[open]'),
     mode(on) {
       if (on) {
+        canvas.focus({ preventScroll: true });
         leaveTour();
         select('');
         frameCamera('');
         requestRender();
       }
       caption.textContent = on ? 'Free flight' : 'Free orbit';
-      instructions.textContent = on ? 'Drag to look · WASD to fly · Q / E for height · Esc to orbit' : orbitHint;
+      const hint = matchMedia('(pointer: coarse)').matches
+        ? 'Drag to pan · Pinch to zoom · Drag two fingers to look'
+        : 'Drag to look · WASD to fly · Q / E for height · Esc to orbit';
+      instructions.textContent = on ? hint : orbitHint;
     },
   });
   step.onclick = () => {
