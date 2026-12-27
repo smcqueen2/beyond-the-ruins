@@ -1,6 +1,6 @@
 # How decisions are made
 
-Beyond the Ruins documents historic buildings around the world, including surviving buildings, ruins and lost sites. We want visitors to distinguish the surviving evidence from possible reconstructions. A useful contribution can be one corrected source.
+Beyond the Ruins welcomes any ruined or dilapidated building of historical significance, anywhere in the world. Significance can be local. A formal heritage listing is optional. We want visitors to distinguish the surviving evidence from possible reconstructions. A useful contribution can be one corrected source.
 
 ## Roles
 

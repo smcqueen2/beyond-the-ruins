@@ -1,6 +1,6 @@
 # Beyond the Ruins
 
-An open field guide to historic buildings around the world. Our first collection explores 28 Welsh castles through present-day photographs, historical evidence, illustrated guides and AI-assisted 3D reconstructions. We welcome surviving buildings, ruins and lost places from any country.
+An open field guide to historic buildings around the world. Our first collection explores 28 Welsh castles through present-day photographs, historical evidence, illustrated guides and AI-assisted 3D reconstructions. We welcome historically significant ruined and dilapidated buildings of any kind, anywhere in the world.
 
 Each ruin page has **Historical confidence** notes that explain which features are documented, which are inferred and which are speculative.
 
@@ -38,7 +38,7 @@ Eligible original software uses [MIT](LICENSE). Original writing, documentation 
 
 | Path | Contents |
 | --- | --- |
-| [index.html](index.html), [ruin.html](ruin.html) and [about.html](about.html) | Homepage, castle details and project story |
+| [index.html](index.html), [ruin.html](ruin.html) and [about.html](about.html) | Homepage, site details and project story |
 | `sites/<id>/` and [examples](examples/) | Community records, guides and optional scenes. See [authoring](docs/authoring.md) |
 | [assets/ruins.js](assets/ruins.js) | Original Welsh catalogue entries, [locations and sources](docs/ruin-locations.md), areas, statuses and destinations |
 | [assets/map/](assets/map/) | Interactive map, [terrain credits](docs/map-relief.md) and [maintenance notes](scripts/map/README.md) |

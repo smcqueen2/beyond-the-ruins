@@ -28,8 +28,8 @@ Replace `YOUR-USERNAME` with your fork owner. Open the local URL printed by the 
 ### Exercise 1 · Improve a chapter
 
 1. Open [Harlech's evidence](../castles/harlech/evidence/README.md). Pick one row and find its stop in [the scene](../castles/harlech/scene.mjs).
-2. Follow the reference. Draft a sentence in your own words that helps someone identify the feature. Edit the paragraph under its matching `## stop-id` in [Harlech’s guide](../castles/harlech/guide.md). Keep the stop key and leave the camera alone.
-3. Check the [phrase list](../scripts/wards/chapters.mjs) if changing the caption, and update the evidence table if the claim changes. The linked words must remain in the text and the named source must resolve.
+2. Follow the reference. Draft a sentence in your own words that helps someone identify the feature. Edit the paragraph under its matching `## stop-id` in [Harlech’s guide](../castles/harlech/guide.md). Keep the stop key and leave the camera alone. Each shared Welsh stop needs at least 42 words of narrative.
+3. Check the [phrase list](../scripts/wards/chapters.mjs) if changing the caption, and update the evidence table if the claim changes. The linked words must remain in the text and the named source must resolve. When the number of distinct evidence URLs changes, run `node scripts/wards/lighting-report.mjs` and include the updated `scripts/wards/Lighting.md`.
 4. Stop your first server. Run `npm run site:check -- harlech` and `npm run site:preview -- harlech`. This legacy preview runs the full build. Inspect the new guide and the same stop in 3D. Check the source link and the route back. Include your verification and any uncertainties in the PR.
 
 ### Exercise 2 · Build a site of your own
@@ -43,7 +43,7 @@ npm run site:preview -- my-site
 
 Preview accepts the starter draft. Replace the example details in `site.json` and record your research in `README.md`. Check the local names, country, period, location, source and confidence of each claim. A catalogue record can stand alone. Remove the generated `guide.md` and `scene.json` from your new folder if you have no guide or model to offer. Otherwise replace their sample content. Never submit a demonstration model as a historical reconstruction.
 
-Once ready, remove the `draft` field and run `npm run site:check -- my-site`. Check the real visitor experience with `npm run dev` and use `npm run build` for the final staged result. Drafts intentionally fail publication checks. For existing Welsh models, `npm run site:bake -- harlech` is an advanced rendering step requiring Blender. For a new community site the bake command packages a real-time model. Neither is needed for a text correction.
+Once ready, remove the `draft` field and run `npm run site:check -- my-site`. Check the real visitor experience with `npm run dev` and use `npm run build` for the final staged result. Drafts intentionally fail publication checks. For existing Welsh models, `npm run site:bake -- harlech` is an advanced rendering step requiring Blender. For a new community site the bake command packages a real-time model. A change confined to `guide.md` needs no bake. The shared Welsh tours still use the entire `scene.mjs` in the lighting check. Even a caption edit there requires a new bake. Ask for help on the issue if you need one.
 
 For a first model, use one feature from a [worked example](../examples/). Establish scale from a documented distance, set the surviving structure, then add the uncertain past phase separately. Record assumptions, compare both states from the same camera and ask someone to identify the difference. Follow the [realism guide](realism/README.md) for deeper work on survey, material, lighting and review.
 

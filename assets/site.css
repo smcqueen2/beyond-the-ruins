@@ -545,6 +545,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ruin-card:hover .card-action span:first-child { text-decoration: underline; text-underline-offset: 0.22em; }
 
 .about { max-width: 44rem; }
+.site-credits { margin-top: 1.25rem; overflow-wrap: anywhere; }
+.site-credits summary { cursor: pointer; font-weight: 650; padding-block: .65rem; }
+.site-credits ul { padding-inline-start: 1.25rem; }
+.site-credits li { margin-block: 1.05rem; }
 .about p, .about figure, .about .button, .credits p { margin-top: 1rem; }
 .about figure img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
 .about h2, .credits { margin-top: 2rem; }

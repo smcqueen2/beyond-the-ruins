@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {legacy,root,source} from './content.mjs'
 import {validateModel,buildViewer} from '../heritage/build.mjs'
 
-const sharp = createRequire(join(root,'castles/ogmore/threejs/package.json'))('sharp')
+const require = createRequire(join(root,'castles/ogmore/threejs/package.json'))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const link=(href,label)=>'<a href="'+esc(href)+'" rel="noopener noreferrer">'+esc(label)+'</a>'
 const credit=c=>link(c.source,c.title)+' · '+esc(c.author)+' · '+link(c.license.url,c.license.label)+' · '+esc(c.changes)
@@ -33,6 +33,7 @@ function guide({site,entry,chapters,files}) {
 }
 
 export async function verifyRecords(records) {
+  const sharp = require('sharp')
   for(const r of records) {
     if(r.model) await validateModel(r.dir,r.site,r.chapters)
     for(const [name] of r.files) {
@@ -43,8 +44,27 @@ export async function verifyRecords(records) {
     }
   }
 }
+// Generate the credits from the same validated records as the catalogue.
+// The list remains accessible without scripts and includes non-GitHub contributors.
+async function listCredits(records,output,isolated) {
+  const path=join(output,'about.html')
+  const about=await readFile(path,'utf8').catch(e=>{if(e.code!=='ENOENT') throw e})
+  if (about===undefined) return // standalone publishing test without the page shell
+  assert(about.includes('<!-- site-credits -->'),'Missing contributor list in About')
+  const sites=[...(isolated?[]:legacy), ...records.map(r=>r.site)]
+  const items=sites.sort((a,b)=>a.name.localeCompare(b.name,'en')).map(site=>{
+    const people=(site.contributors||[]).map(esc)
+    if(site.image) people.push(credit({changes:'Resized and converted to WebP. Display crop varies.',...site.image}))
+    for (const item of site.media||[]) people.push(credit(item))
+    const name=link('ruin.html?site='+site.id,site.name)
+    return '<li><strong>'+name+'</strong><br>'+people.join('<br>')+'</li>'
+  })
+  const list='<details class="site-credits"><summary>Credits by site ('+items.length+')</summary><ul>'+items.join('\n')+'</ul></details>'
+  await writeFile(path,about.replace('<!-- site-credits -->',()=>list))
+}
 export async function publish(records,output,{isolated=false}={}) {
   await verifyRecords(records)
+  await listCredits(records,output,isolated)
   const periods={ogmore:'Around 1280',coity:'Around 1500',newcastle:'Around 1190'}
   for(const {id,preview} of legacy) if(preview?.endsWith('/Explore.html'))
     periods[id]=(await import('../../castles/'+id+'/scene.mjs')).default.period

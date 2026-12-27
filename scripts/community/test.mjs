@@ -62,10 +62,10 @@ try {
   cpSync(join(root,'castles/harlech/scene.mjs'),scene)
   cpSync(join(root,'castles/harlech/guide.md'),historyFile)
   const first=history(pathToFileURL(scene))
-  writeFileSync(historyFile,readFileSync(historyFile,'utf8').replace('1283','1283 (spring)'))
+  writeFileSync(historyFile,readFileSync(historyFile,'utf8') + '\nA test correction to the final stop.\n')
   assert.notDeepEqual(history(pathToFileURL(scene)),first)
   assert.equal(await key('harlech',scene),original)
-  writeFileSync(scene,readFileSync(scene,'utf8').replace('[-21,-22]','[-21,-23]'))
+  writeFileSync(scene,readFileSync(scene,'utf8') + '\n// Changed scene input\n')
   assert.notEqual(await key('harlech',scene),original)
   console.log('Mixed stages, credits, source validation, escaping, hosting policy and lighting invalidation passed')
 } finally {

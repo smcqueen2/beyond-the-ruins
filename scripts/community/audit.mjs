@@ -63,7 +63,7 @@ function inspect(data, type, counts) {
   const tiff = jpeg>=0 ? jpeg+6 : png>=0 ? png+4 : webp>=0 ? webp+8 : -1
   if (tiff>=0) counts.exif++
   if ((tiff>=0 && hasGpsTag(data,tiff)) || data.includes('GPSLatitude') || data.includes('GPSLongitude')) counts.gpsIndicators++
-  if (data.includes('xmpmeta') || data.includes('XMP ') || data.includes('Photoshop 3.0') || data.includes('iptc.org')) counts.xmpOrIptc++
+  if (data.includes('xmpmeta') || data.includes('XMP ') || data.includes('Photoshop 3.0') || data.includes(Buffer.from('8BIM\x04\x04', 'latin1'))) counts.xmpOrIptc++
 }
 function local(base, paths) {
   const result = report()

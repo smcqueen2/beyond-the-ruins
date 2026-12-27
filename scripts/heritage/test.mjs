@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
-import {mkdtemp, mkdir, readFile, writeFile, rm} from 'node:fs/promises'
+import {mkdtemp, mkdir, readdir, readFile, writeFile, rm} from 'node:fs/promises'
 import {join, extname, dirname} from 'node:path'
 import {tmpdir} from 'node:os'
 import {createRequire} from 'node:module'
@@ -114,11 +114,19 @@ async function browserChecks() {
   const require = createRequire(join(root,'castles/ogmore/threejs/package.json'))
   const {chromium} = require('playwright-core')
   const sharp = require('sharp')
+  // Serve only files emitted by the fixture builds.
+  const fixtures = new Map()
+  for (const id of [...ids, 'glb']) {
+    for (const file of await readdir(join(temp,id), {withFileTypes:true})) {
+      if (file.isFile()) fixtures.set('/'+id+'/'+file.name, join(temp,id,file.name))
+    }
+  }
   const server = createServer(async (req,res) => {
     const path = req.url.split('?')[0]
     if (path === '/assets/gate.png') return res.writeHead(200, {'Content-Type':'image/png'}).end(await readFile(join(root,'assets/gate.png')))
-    if (!/^\/[a-z-]+\/[A-Za-z-]+\.[a-z]+$/.test(path)) return res.writeHead(404).end()
-    const content = await readFile(join(temp,path)).catch(()=>null)
+    const file = fixtures.get(path)
+    if (!file) return res.writeHead(404).end()
+    const content = await readFile(file).catch(()=>null)
     if (!content) return res.writeHead(404).end()
     const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json'}
     res.writeHead(200, {'Content-Type':types[extname(path)] || 'application/octet-stream'}).end(content)

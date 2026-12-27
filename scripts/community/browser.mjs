@@ -68,6 +68,14 @@ async function catalogueChecks(page, mobile) {
   await checkWidth(page)
   await page.goto('/about.html#privacy')
   await page.locator('#privacy').waitFor()
+  await select(page.locator('.site-credits summary'))
+  const credits = page.locator('.site-credits li')
+  assert.equal(await credits.count(), records.length)
+  const authors = (await credits.allTextContents()).join('\n')
+  for (const {image, contributors = []} of records) {
+    for (const name of contributors) assert(authors.includes(name))
+    if (image) assert(authors.includes(image.author))
+  }
   await checkWidth(page)
   return records
 }
