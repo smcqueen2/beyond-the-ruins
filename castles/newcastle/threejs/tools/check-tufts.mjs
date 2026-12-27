@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const root = new URL('../', import.meta.url);
+const require = createRequire(new URL('../../ogmore/threejs/package.json', root));
+const { build } = require('esbuild');
+const T = require('three');
+const { outputFiles } = await build({
+  stdin: {
+    resolveDir: fileURLToPath(new URL('src/', root)),
+    contents: `
+      export { hillside } from './hillside.js';
+      export { gate, gateOffset } from './site.js';
+      export { surface } from './finish.js';
+    `,
+  },
+  loader: { '.bin': 'binary' }, bundle: true, external: ['three'],
+  platform: 'node', format: 'cjs', target: 'es2020', write: false,
+});
+const mod = {};
+new Function('module', 'require', outputFiles[0].text)(mod, require);
+const { hillside, gate, gateOffset, surface } = mod.exports;
+
+for (const compact of [false,true]) {
+  const scene = new T.Scene();
+  for (const name of ['Tapered branches and roots','Alpha-cut foliage sprays','2022 LiDAR terrain with illustrative approach']) {
+    const mesh = new T.Mesh(new T.PlaneGeometry(), new T.MeshStandardMaterial());
+    mesh.name = name;
+    mesh.geometry.setAttribute('cover',new T.Float32BufferAttribute(new Float32Array(16),4));
+    scene.add(mesh);
+  }
+  hillside(scene,compact);
+  const m = new T.Matrix4(), p = new T.Vector3(), camera = new T.PerspectiveCamera();
+  let total = 0, byGate = 0, patches = 0;
+  scene.traverse(mesh => {
+    if (mesh.name !== 'Tufts on the batter and verge') return;
+    patches++;
+    const { index, attributes: { position, color } } = mesh.geometry;
+    assert.ok(mesh.isInstancedMesh && mesh.receiveShadow && !mesh.castShadow);
+    assert.equal(index.count, compact ? 84 : 144);
+    const perBlade = 6;
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i,m);
+      p.setFromMatrixPosition(m);
+      assert.ok(Math.abs(p.y - surface(p.x,p.z)) < .00002);
+      const [u,v] = gateOffset(p.x,p.z);
+      assert.ok(Math.abs(u) >= 1.19 || Math.abs(v) >= 6, 'Keep the threshold and path clear');
+      if (v > 0 && Math.abs(Math.abs(u)-(gate.outerRadius-.025)) < .16) {
+        assert.ok(v > gate.depth/2 + .11, 'Shaft bases stay clear of rooted tufts');
+      }
+      if (Math.abs(u) < 4 && v >= .8 && v < 4) byGate++;
+      for (let j = 0; j < position.count; j += perBlade) {
+        p.fromBufferAttribute(position,j).applyMatrix4(m);
+        assert.ok(p.y < surface(p.x,p.z), 'The blade enters the terrain');
+        if (Math.abs(u) < 2 && Math.abs(v) < 6.5) {
+          for (let k = 0; k < perBlade; k++) {
+            p.fromBufferAttribute(position,j+k).applyMatrix4(m);
+            const [x,z] = gateOffset(p.x,p.z);
+            assert.ok(Math.abs(x) > 1.18 || Math.abs(z) > 1.1, 'Keep the full gateway clear');
+          }
+        }
+        assert.ok(color.getY(j) < color.getY(j+1) && color.getY(j+2) < color.getY(j+4));
+      }
+      total++;
+    }
+    for (const [distance, count] of [[0,index.count],[21,72],[39,36],[0,index.count]]) {
+      mesh.boundingBox.getCenter(camera.position);
+      camera.position.x = mesh.boundingBox.max.x + distance;
+      mesh.onBeforeRender(null,scene,camera);
+      assert.equal(mesh.geometry.drawRange.count,count);
+      assert.equal(count%12,0, 'The draw range ends at a complete blade');
+    }
+  });
+  assert.equal(total,compact ? 1951 : 4201);
+  assert.equal(byGate,compact ? 117 : 301);
+  assert.equal(patches,15);
+  console.log(total + ' hill tufts. Checked the surface, gate clearance and all three draw distances.');
+}

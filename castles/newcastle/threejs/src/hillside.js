@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { gatePoint, gateOffset, groundCover, height } from './site.js';
+import { gate, gatePoint, gateOffset, groundCover, height } from './site.js';
 import { planting, randomStream } from './habitat.js';
 import daylight from './daylight.json';
 import { toWall, yardWear, surface } from './finish.js';
@@ -7,27 +7,35 @@ import { toWall, yardWear, surface } from './finish.js';
 const { cos, sin, PI } = Math;
 const turn = 2*PI;
 
-// A small set of bent blades and low spreading leaves. Each instance is
-// anchored to a triangle of the displayed hill.
+// Each blade grows from a tucked root, folds at the shoulder and
+// leans out at the tip. Keep the index budget at 48 / 28 triangles,
+// including the longer leaning leaves between the upright stems.
 function clump(compact) {
   const random = randomStream(903), positions = [], colours = [], index = [];
-  for (let i=0; i<(compact ? 9 : 16); i++) {
-    const angle = i*2.399, x = cos(angle), z = sin(angle);
-    const wide = i%5 === 0;
-    const h = wide ? .44 : .6 + random()*.52;
-    const spread = wide ? .52 : .17 + random()*.38, width = wide ? .086 : .025 + random()*.029;
+  for (let i=0; i<(compact ? 7 : 12); i++) {
+    const angle = i*2.399 + random()*.64, x = cos(angle), z = sin(angle);
+    const low = i%4===1;
+    const h = (low ? .48 : .64) + random()*(low ? .24 : .51);
+    const spread = (low ? .35 : .19) + random()*.32;
+    const width = (low ? .029 : .019) + random()*.015;
+    const foot = .012 + .037*random(), roll = (random()-.5)*.84;
+    const glow = .84 + random()*.45, dry = random()**4;
     const base = positions.length/3;
     function leaf(t, side, gain) {
-      const radial = .08 + t*t*spread;
-      positions.push(x*radial-z*width*side, -.14 + h*t, z*radial+x*width*side);
-      colours.push(gain*(wide ? .68 : 1),gain,gain*(wide ? 1.08 : .88));
+      const radial = foot + t*t*spread + roll*width*side;
+      const across = width*side + roll*.38*t*t;
+      positions.push(x*radial-z*across, h*t - .125 - .055*(1-t) - (low ? .26 : .10)*t**4, z*radial+x*across);
+      const g = glow*gain;
+      colours.push(g*(.72+.57*dry+.16*t),g*(1.08-.11*dry),g*(1.17-.14*dry));
     }
-    leaf(0,-.46,.23);
-    leaf(0,.46,.32);
-    leaf(.57,-1,.76);
-    leaf(.57,1,.83);
-    leaf(1,0,1.35);
-    index.push(base,base+1,base+2, base+2,base+1,base+3, base+2,base+3,base+4);
+    leaf(0,0,.09);
+    leaf(.31,-1,.24);
+    leaf(.31,1,.39);
+    leaf(.61,-.53,.61);
+    leaf(.61,.53,.86);
+    leaf(1,0,1.13);
+    index.push(base,base+2,base+1, base+1,base+2,base+3,
+      base+3,base+2,base+4, base+3,base+4,base+5);
   }
   const geometry = new T.BufferGeometry();
   geometry.setIndex(index);
@@ -57,15 +65,25 @@ function batch(group, geometry, material, specimens, name, casts = false) {
 
 function grasses(group, compact) {
   const random = randomStream(1842), plants = [];
-  const dark = new T.Color('#60752e'), sun = new T.Color('#bcaf68');
+  const dark = new T.Color('#5a7437'), sun = new T.Color('#a2a858');
   function tuft(x,z,h) {
     const [u,v] = gateOffset(x,z);
     // Keep foundation traces and gravel, thresholds and trail centre clear.
     if (u>2.32 && v<0 || u>-.75 && v<-30) return;
     if (Math.abs(u)<1.19 && Math.abs(v)<6 || yardWear(u,v)>.55) return;
-    const y = surface(x,z), d = toWall(x,y,z);
+    let y = surface(x,z);
+    const d = toWall(x,y,z);
     if (d<.025 || groundCover(x,z)[0]>.73) return;
-    const colour = dark.clone().lerp(sun, random()**1.8);
+    // The post bases project beyond the face of the wall. Move the few
+    // roots inside that apron just clear, preserving the planting sequence.
+    const verge = gate.depth/2 + .123 + .52*h;
+    if (v > 0 && v < verge && Math.abs(Math.abs(u) - (gate.outerRadius-.025)) < .16+.42*h) {
+      ({x,z} = gatePoint(u,0,verge));
+      y = surface(x,z);
+    }
+    const warmth = .31 + .15*sin(1.8*x+.47*z) + .09*sin(z*3.73-2.82*x);
+    const shade = .74 + .26*T.MathUtils.smoothstep(d,.04,.69);
+    const colour = dark.clone().lerp(sun, .54*warmth+.46*random()**1.4).multiplyScalar(shade);
     plants.push([x,y,z,h*(.87+random()*.62),h,turn*random(),colour]);
   }
   // Short staggered drifts break up the contact line. Use world-space
@@ -95,7 +113,7 @@ function grasses(group, compact) {
     patches.get(key).push(plant);
   }
   const tuftMesh = clump(compact);
-  const material = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const material = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:'#181d10'});
   for(const patch of patches.values()){
     const leaves = new T.BufferGeometry();
     leaves.setIndex(tuftMesh.index);
