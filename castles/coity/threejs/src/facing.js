@@ -23,7 +23,7 @@ export function gateStoneFinish(material, grain, strength) {
 }
 
 // Clip the facing to the same opening polygons used to build the underlying wall.
-function gapAt(outline, y) {
+function gapAt(outline, y, margin = .025) {
   const points = [];
   for (let i = 0; i < outline.length; i++) {
     const [x0, y0] = outline[i];
@@ -31,7 +31,7 @@ function gapAt(outline, y) {
     if ((y0 > y) === (y1 > y)) continue;
     points.push(x0 + (x1 - x0) * (y - y0) / (y1 - y0));
   }
-  return points.length ? [Math.min(...points) - .025, Math.max(...points) + .025] : null;
+  return points.length ? [Math.min(...points) - margin, Math.max(...points) + margin] : null;
 }
 
 function solidRuns(left, right, outlines, y) {
@@ -46,10 +46,71 @@ function solidRuns(left, right, outlines, y) {
   return runs;
 }
 
+// Each sampled point on a curved head used to start a course all the
+// way across a wall, sometimes only 2 mm above the last. In the finished
+// facing keep full-sized stones and clip them around the same openings.
+function crownBeds(outlines, bottom, top) {
+  if (!outlines.some(points => points.length > 4)) return outlines;
+  const span = .095;
+  const levels = [bottom, top];
+  const crowns = [];
+  for (const points of outlines) {
+    const heights = points.map(([, y]) => y);
+    levels.push(Math.min(...heights));
+    if (points.length <= 4) levels.push(Math.max(...heights));
+    else crowns.push(Math.max(...heights));
+  }
+
+  // Keep all sills and square holes. Nearby crowns can share the higher
+  // bed. Then keep as many intermediate levels as the bond allows.
+  for (const y of crowns.sort((a, b) => b - a)) {
+    if (!levels.some(z => z >= y && z - y < span)) levels.push(y);
+  }
+  const samples = outlines.flatMap(points => points.map(([, y]) => y));
+  for (const y of samples.sort((a, b) => a - b)) {
+    if (!levels.some(z => Math.abs(z - y) < span)) levels.push(y);
+  }
+  const rows = [...new Set(levels)].sort((a, b) => a - b);
+  return outlines.map(points => {
+    if (points.length <= 4) return points;
+    const xs = points.map(([x]) => x), heights = points.map(([, y]) => y);
+    const jambs = [Math.min(...xs), Math.max(...xs)];
+    const sill = Math.min(...heights), peak = Math.max(...heights);
+    const head = rows.find(y => y >= peak);
+    const ys = rows.filter(y => y >= sill && y <= head);
+    const sides = ys.map(y => gapAt(points, Math.min(y, peak - 1e-8), 0));
+
+    // Each bed clips along straight lines. For a vertex outside the gap
+    // spread the correction over both ends in proportion to its weights.
+    // Stop the lower end at the jamb. Only move outwards, so previously
+    // cleared vertices stay clear. The usual 25 mm margin is added later.
+    for (let i = 1; i < ys.length; i++) {
+      const a = ys[i - 1], b = ys[i], lo = sides[i - 1], hi = sides[i];
+      for (const [x, y] of points) {
+        if (y <= a || y > b) continue;
+        const t = (y - a) / (b - a), s = 1 - t;
+        for (let k = 0; k < 2; k++) {
+          const delta = x - (lo[k] * s + hi[k] * t);
+          if (k ? delta <= 0 : delta >= 0) continue;
+          const nudge = delta * s / (s * s + t * t);
+          const step = (k ? Math.min : Math.max)(nudge, jambs[k] - lo[k]);
+          lo[k] += step;
+          hi[k] += (delta - step * s) / t;
+        }
+      }
+    }
+    const side = k => ys.map((y, i) => [sides[i][k], y]);
+    return side(0).concat(side(1).reverse());
+  });
+}
+
 export function masonryFacing(parent, material, {
   left, right, bottom, top, outlines = [], seed, ironBeds = false, gate = false, surface = () => 0, riseAt,
   kind = "rubble", runs, tone = [1, 1, 1],
 }) {
+  if (material.userData.flush && !runs && (kind === "rubble" || kind === "plinth")) {
+    outlines = crownBeds(outlines, bottom, top);
+  }
   const breaks = Array.from(new Set(outlines.flatMap(outline => outline.map(([,y]) => y))))
     .filter(y => y > bottom && y < top).sort((a, b) => a - b);
   const initial = parent.children.length;
