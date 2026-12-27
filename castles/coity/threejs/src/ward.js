@@ -2,12 +2,15 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { household, delivery } from "../../../ogmore/threejs/src/household.js";
 import { fitResident } from "../../../ogmore/threejs/src/residents.js";
+import { contacts } from "../../../../scripts/wards/footing.js";
 import { surfaceHeight } from "./ground.js";
+import { residentLight } from "./resident-light.js";
 
 // An illustrative delivery just clear of the porch, and a short walk down
 // the outer ward. Both performances query the same triangles as the camera.
-export function ward(scene, camera, refresh) {
-  const stage = new T.Group();
+export function ward(scene, camera, refresh, lights) {
+  // A nested scene lets the sun pass visit just the residents.
+  const stage = new T.Scene();
   stage.name = "Outer ward household";
   stage.visible = false;
   const { perform } = household(stage,[]);
@@ -15,6 +18,8 @@ export function ward(scene, camera, refresh) {
   Object.assign(delivery, { x:-18.72, y:2.16, a:-2.54 });
   const route = { walker:[14.6,2.12,-8.12,1.11,9.8], delivery:true };
   const mode = new URLSearchParams(location.search).get("residents");
+  const contact = mode === "lite" ? null : contacts(stage,surfaceHeight);
+  const cast = contact && lights ? residentLight(stage,camera,lights) : null;
   const actors = new Map(), loader = new GLTFLoader();
   stage.children.forEach(m => m.castShadow = false);
   const state = document.body.dataset;
@@ -45,8 +50,10 @@ export function ward(scene, camera, refresh) {
     try {
       const {scene:model} = await loader.loadAsync(window.RESIDENTS[id]);
       actor.pose = fitResident(model,id);
+      contact.fit(model,actor.pose);
       model.traverse(m => {
         if (!m.isMesh) return;
+        cast?.add(m);
         m.receiveShadow = true;
         m.castShadow = false;
         // The garment file relies on the host to supply a matte finish.
@@ -85,13 +92,23 @@ export function ward(scene, camera, refresh) {
     actor.model.position.copy(root.position);
     actor.model.quaternion.copy(root.quaternion);
     actor.model.scale.copy(root.scale);
+    // The sole coordinates are in the rig's local frame, before the main draw.
+    actor.model.updateMatrix();
     return actor.pose;
   }
   return (time, visible) => {
     stage.visible = visible;
-    if (!visible) return;
+    if (!visible) {
+      cast?.update(null,time);
+      return;
+    }
     camera.updateMatrixWorld();
     clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    contact?.start(camera);
     perform(time,route,place);
+    const carrier = actors.get("carrier");
+    if (carrier.model?.visible) contact.basket(carrier.model,carrier.pose);
+    contact?.finish();
+    cast?.update(actors,time);
   };
 }

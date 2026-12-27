@@ -430,18 +430,20 @@ function addStones(root, maps) {
       }
     }
   }
-  root.add(mesh(batch,material,"Interpreted paving and path gravel"));
+  const gravel = mesh(batch,material,"Interpreted paving and path gravel");
+  root.add(gravel);
+  return gravel;
 }
 
 export function landscapeDetail(maps, ground, compact = false) {
   const group = new THREE.Group();
   group.name = "Landscape planting and path surface details";
   const breeze = { value: 0 };
-  addStones(group,maps);
+  const gravel = addStones(group,maps);
   const shade=rootShade(ground);
   addTrees(group,maps,breeze,compact,shade);
   addUnderstory(group,breeze,compact,shade);
-  return { group, breeze };
+  return { group, breeze, gravel };
 }
 
 export function workingMaterials(layer, m) {

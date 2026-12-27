@@ -263,7 +263,7 @@ async function start() {
   controls.maxPolarAngle = maxPolarAngle;
 
   const draw = compact ? () => renderer.render(scene,camera) : contactPass(renderer, scene, camera);
-  const actors = ward(scene,camera,render);
+  const actors = ward(scene,camera,render,compact ? null : { renderer,sun,ground,gravel:detail.gravel });
   let sentry;
   let ready = false;
   function render() {
