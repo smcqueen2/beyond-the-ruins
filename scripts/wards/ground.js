@@ -15,7 +15,7 @@ function pasture(){
   // Use the remaining channels for bedding on the scarp. Build a periodic
   // set of broken planes, each with its own tilt and mineral colour. The
   // two nearest centres give a shallow split at their common edge.
-  const pixels=new Uint8Array(noise.length*4)
+  const pixels=new Uint8Array(noise.length*4),height=new Float32Array(noise.length)
   for(let i=0;i<noise.length;i++){
     const x=(i%128+.5)/16,y=((i>>7)+.5)/16
     let first=100,next=100,grade=0,stone=0
@@ -32,9 +32,21 @@ function pasture(){
       }
     }
     pixels[i*4]=noise[i]
-    pixels[i*4+1]=255*T.MathUtils.smoothstep(next-first,.0,.21)
-    pixels[i*4+2]=T.MathUtils.clamp(grade,0,255)
-    pixels[i*4+3]=stone
+    const edge=1-T.MathUtils.smoothstep(next-first,.0,.21)
+    const face=(grade-127)/255,vein=(stone-127)/255
+    pixels[i*4+1]=255*T.MathUtils.clamp(.58+.62*face+.32*vein-.235*edge,0,1)
+    height[i]=.215*face+.032*vein-.021*edge
+  }
+  // The two projections repeat every 1/.062 metres along the face and
+  // 1/.31 metres up the bedding plane. Record the slope of each texel
+  // in those units, wrapping at both seams. Mips soften the distant beds.
+  const encode=v=>Math.round(255*T.MathUtils.clamp(.5+v,.04,.96))
+  for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+    const i=x+y*128
+    const left=height[((x-1)&127)+128*y],right=height[((x+1)&127)+128*y]
+    const low=height[x+128*((y-1)&127)],high=height[x+128*((y+1)&127)]
+    pixels[i*4+2]=encode((left-right)*64*.062)
+    pixels[i*4+3]=encode((low-high)*64*.31)
   }
   const map=new T.DataTexture(pixels,128,128,T.RGBAFormat)
   map.wrapS=map.wrapT=T.RepeatWrapping
@@ -140,22 +152,21 @@ export function ground(site,land){
         float spall=smoothstep(.28,.86,ridge);
         vec2 fold=vec2(.076*spur+.031*breakage+.031*outcrop.r,.087*fault+.04*grain.r+.024*blade);
         float dip=landPos.y+.27*landPos.x-.37*landPos.z;
-        vec3 plates=mix(texture2D(sward,vec2(.062*landPos.z,.31*dip)+fold).gba,
-          texture2D(sward,vec2(.062*landPos.x,.31*dip)+fold).gba,
-          smoothstep(-.38,.38,facing.z-facing.x));
+        float axial=smoothstep(-.38,.38,facing.z-facing.x);
+        vec3 cutZ=texture2D(sward,vec2(.062*landPos.z,.31*dip)+fold).gba;
+        vec3 cutX=texture2D(sward,vec2(.062*landPos.x,.31*dip)+fold).gba;
+        vec3 plates=mix(cutZ,cutX,axial);
         float exposed=smoothstep(.15,.48,slope)*smoothstep(.05,.51,spall+.33*grain.g);
-        float fracture=exposed*(1.-plates.x)*smoothstep(.19,.79,.76*breakage+.41*spur-.34*outcrop.g);
+        float fracture=exposed*(1.-smoothstep(.17,.44,plates.x))*smoothstep(.19,.79,.76*breakage+.41*spur-.34*outcrop.g);
         vec3 scree=(outcrop*.62+grain*.21+detail*.17)*vec3(.5,.61,.77);
         scree*=mix(vec3(.45,.54,.61),vec3(1.21,1.09,.97),spall);
         scree*=.94+.46*(breakage-.37)-.23*joint;
-        scree*=mix(vec3(1.),vec3(.67,.79,.94)*(.55+plates.y*.72+plates.z*.39),exposed);
+        scree*=mix(vec3(1.),vec3(.67,.79,.94)*(.56+plates.x*.96),exposed);
         scree*=1.-.56*fracture;
         float bank=smoothstep(.086,.33,slope+.16*grain.r+.13*coarse-.12*chips+.107*(spur-.58));
         float shelf=(1.-smoothstep(.09,.59,slope))*.62*smoothstep(.22,.68,tuft+chips*.16+fault*.44);
         ${dunes?'bank*=1.-.78*rippled;':''}
         vec3 bankRock=mix(scree,lawn*.51,shelf);
-        float shoulder=ridge*.52+.18*outcrop.r+.097*breakage+
-          exposed*(.43*plates.y+.14*plates.z)-.13*fracture;
         diffuseColor.rgb=mix(verge,bankRock,bank)*diffuse;
         #include <color_fragment>
       `)
@@ -165,12 +176,17 @@ export function ground(site,land){
           bedNormal=bedNormal*2.-1.;
           bedNormal.xy*=normalScale;
           ${dunes?duneNormal:''}
-          normal=normalize(tbn*bedNormal);
-          vec3 cliffDx=dFdx(-vViewPosition),cliffDy=dFdy(-vViewPosition);
-          vec3 r1=cross(cliffDy,normal),r2=cross(normal,cliffDx);
-          float det=dot(cliffDx,r1);
-          vec3 bevel=(dFdx(shoulder)*r1+dFdy(shoulder)*r2)*sign(det)/max(.00000001,abs(det));
-          normal=normalize(normal-clamp(bevel*.31,vec3(-.36),vec3(.36))*bank);
+          // The plate normals live in metres, independent of pixel quads.
+          // Project the two cross sections and fine chips onto the hillside.
+          float cliffMix=bank*smoothstep(.035,.21,slope);
+          vec2 chipsXY=texture2D(sward,cliff*vec2(.39,.93)+fold).ba-.5;
+          vec3 tilt=vec3((cutX.y-.5)*axial,0.,(cutZ.y-.5)*(1.-axial));
+          tilt+=vec3(.27,1.,-.37)*(plates.z-.5);
+          tilt+=.40*vec3(chipsXY.x, chipsXY.y,.77*chipsXY.x);
+          vec3 bend=mat3(viewMatrix)*tilt;
+          bend-=normal*dot(normal,bend);
+          vec3 surface=normalize(tbn*bedNormal);
+          normal=normalize(mix(surface,normal,.84*cliffMix)+bend*cliffMix);
         #else
           #include <normal_fragment_maps>
         #endif
