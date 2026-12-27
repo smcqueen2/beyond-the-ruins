@@ -75,6 +75,12 @@ The former Cloudflare trial is a separate Direct Upload project. The
 rule and fallback page. Only upload that folder to `beyond-the-ruins-trial`.
 Putting that rule on the main project would create a redirect loop.
 
+After both forwarding sites are live, run
+`node scripts/cloudflare/verify-redirects.mjs` with the generated
+GitHub files still in place. Use `--github-only` or `--trial-only` to
+check either address independently. Follow a bookmarked tour stop
+in a browser to confirm the final chapter and fragment.
+
 ## Recovery
 
 Use the production project's Deployments tab to roll back to a known
