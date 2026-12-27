@@ -16,6 +16,7 @@ import { detail } from './detail.js';
 import { hillside } from './hillside.js';
 import { courtyard } from './courtyard.js';
 import { attendant } from '../../../../scripts/wards/attendant.js';
+import { fitSentry } from './sentry.js';
 import { walker } from './walker.js';
 import { present } from './present.js';
 import { restoration } from './restoration.js';
@@ -187,6 +188,7 @@ async function start() {
       sentry.group.rotation.y = gate.angle-.28;
       scene.add(sentry.group);
       sentry.ready.then(() => {
+        fitSentry(sentry.group);
         sentry.status = sentry.group.children.length ? 'ready' : 'failed';
         if (sentry.group.visible) document.body.dataset.attendant = sentry.status;
       });

@@ -41,6 +41,8 @@ From the repository root, use Ogmore’s pinned build dependencies.
 ```sh
 npm --prefix castles/ogmore/threejs ci
 node castles/newcastle/threejs/build.mjs
+node castles/newcastle/threejs/tools/check-sentry.mjs
+node castles/newcastle/threejs/tools/check-casks.mjs
 node castles/newcastle/threejs/tools/visitor-test.mjs
 ```
 

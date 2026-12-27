@@ -99,23 +99,49 @@ function equipment(yard, maps) {
   }
   function barrel(x,y,z,r,h) {
     if (y<.1) shade(x,z,r*2.13,.86);
-    // Slightly barrelled staves with a dark line between them, a recessed
-    // head and four hoops. Different rings follow the bulge in the sides.
-    const sides=14;
-    add(new T.CylinderGeometry(r*.865,r*.865,h*.96,sides),x,y+h*.47,z,dark);
-    for(let i=0;i<sides;i++){
-      const angle=i*PI*2/sides;
-      for(const side of [-1,1]){
-        const stave=new T.CylinderGeometry(r*(1-.096*(1+side)),r*(1-.096*(1-side)),
-          h*.5,1,1,true,angle,2*PI*.975/sides);
-        add(stave,x,y+(.5+side*.25)*h,z,oak);
+    // Taper the staves continuously into the two heads. Their shoulders
+    // meet the iron hoops at the same stations, including the wider bilge.
+    const sides=14, arc=2*PI/sides, rim=.81*r;
+    const radius = t => r*(1-.19*(2*t-1)**2);
+    const lathe = (pairs,n=sides,start=0,span=2*PI) =>
+      new T.LatheGeometry(pairs.map(([r,h])=>new T.Vector2(r,h)),n,start,span);
+    // Back the narrow joints just behind the staves at every height.
+    const line=[0,.08,.28,.5,.72,.92,1].map(t=>[radius(t),h*t]);
+    add(lathe([[0,0],...line.map(([w,t])=>[w-.005,t])]),x,y,z,dark);
+    for(let i=0;i<sides;i++) {
+      const start=arc*(i+.011), span=arc*.978;
+      const stave=lathe(line,1,start,span);
+      // Sample one board between the rows of studs in medieval_wood.
+      // Mirror the wood across the existing rings to keep its scale.
+      const {uv}=stave.attributes;
+      const u0=.2*(i%5)+.056+.021*sin(1.48*i), v0=.624+.012*sin(i*2.31);
+      for(let j=0;j<uv.count;j++) {
+        const ring=j%line.length;
+        uv.setXY(j,(u0+uv.getX(j)*.086)/.47,(v0+(ring%2)*.176)/.84);
       }
+      add(stave,x,y,z,oak);
+      // Recess the lid behind the chamfered exposed ends.
+      const lip=lathe([[rim,0],[rim-.004,.004],[rim-.018,.004],
+        [rim-.022,0],[rim-.022,-.028]],1,start,span);
+      const edge=lip.attributes.uv;
+      for(let j=0;j<edge.count;j++) {
+        edge.setXY(j,(u0+edge.getX(j)*.086)/.47,(v0+edge.getY(j)*.046)/.84);
+      }
+      add(lip,x,y+h,z,0xecbd8d);
     }
-    for(const k of [.08,.28,.72,.92]){
-      const w=r*(1.038-.384*Math.abs(k-.5));
-      add(new T.CylinderGeometry(w,w,.049*h,sides,1,true),x,y+k*h,z,band,detail);
+    for(const t of [.08,.28,.72,.92]) {
+      // The band has a returned edge at both ends and follows the taper.
+      const low=radius(t-.021),high=radius(t+.021),half=.021*h;
+      const hoop=lathe([[low-.005,-half],[low+.005,-half],[low+.008,.003-half],
+        [high+.008,half-.003],[high+.005,half],[high-.005,half]]);
+      add(hoop,x,y+t*h,z,0x786d5f,detail);
     }
-    add(new T.CylinderGeometry(r*.79,r*.79,.013,sides),x,y+h-.024,z,oak);
+    const lid=new T.CylinderGeometry(rim-.017,rim-.017,.013,sides);
+    const uv=lid.attributes.uv;
+    for(let j=0;j<uv.count;j++) {
+      uv.setXY(j,.16+uv.getX(j)*1.34,(.621+uv.getY(j)*.184)/.84);
+    }
+    add(lid,x,y+h-.024,z,oak);
   }
   function pot(x,y,z,scale) {
     shade(x,z,.3*scale,.72);
@@ -152,9 +178,10 @@ function equipment(yard, maps) {
     add(new T.CylinderGeometry(.094,.098,.217,10).rotateZ(PI/2),x,.494,0,oak);
     for(let i=0;i<6;i++) add(new T.BoxGeometry(.047,.91,.042).rotateX(i*PI/6),x,.494,0,oak);
   }
-  barrel(0,.68,-.26,.286,.74);
+  barrel(0,.669,-.26,.286,.74);
   for(const [x,z,r,h] of [[-7.18,-5.27,.34,.98],[-8.04,-5.52,.28,.8],[-7.66,-6.06,.247,.69],
-    [-17.7,-30.33,.315,.91],[-16.95,-30.05,.261,.76],[-.62,-17.23,.306,.86]]){
+    // At the west tower keep the larger foot clear of the steep batter.
+    [-17.53,-29.57,.315,.91],[-16.95,-30.05,.261,.76],[-.62,-17.23,.306,.86]]){
     place(x,z,random());
     barrel(0,-.045,0,r,h);
   }
