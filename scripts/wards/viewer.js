@@ -32,6 +32,7 @@ import {sunlight} from './sunlight.mjs'
 import {section} from './section.js'
 import {restoration} from './restoration.js'
 import {courtLight} from './courts.js'
+import {timberBeds} from './timber-beds.js'
 import {stoneContact} from './stone-contact.js'
 import {construct} from './fabric.js'
 import {relief} from './relief.mjs'
@@ -157,6 +158,7 @@ async function main(){
   const era=restoration(site,scene,furnished,request,reduced,modest)
   const contact=stoneContact(land.land,fixed,era.survival,modest,site.id)
   courtLight(fixed,site.courtLight,contact)
+  timberBeds(site,fixed,tex)
   // Autoplay is optional. A visitor stepping through the guide manually
   // can still compare eras. Direct exploration and flight have no switch.
   const direct=['fly','section','explore'].some(name=>params.get(name)==='1')
