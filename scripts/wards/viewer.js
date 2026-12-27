@@ -1,6 +1,8 @@
 import {ground} from './ground.js'
 import {water} from './water.js'
 import {stonework} from './stone.js'
+import {timber} from './timber.js'
+import {countryside,horizon} from './countryside.js'
 import {passage} from './passage.mjs'
 import {doors} from './threshold.js'
 import {daylight as atmosphere} from '@og/daylight.js'
@@ -111,6 +113,7 @@ async function main(){
   stonework(site,model,tex)
   // The sky dome belongs outside the static lightmap receiver list.
   const alignSky=atmosphere(scene,sky)
+  horizon(site)
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
@@ -121,9 +124,10 @@ async function main(){
   else land.land.material.color.setRGB(.49,.72,.96)
   ground(site,land.land)
   treeShade(land.land)
+  if(!lite)countryside(site,scene,land,modest)
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
-  const era=restoration(site,scene,model,request,reduced)
+  const era=restoration(site,scene,model,request,reduced,modest)
   // Autoplay is optional. A visitor stepping through the guide manually
   // can still compare eras. Direct exploration and flight have no switch.
   const direct=['fly','section','explore'].some(name=>params.get(name)==='1')
@@ -174,6 +178,7 @@ async function main(){
   const tide=water(site,scene,land.land,tex,modest,post)
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const route=passage(site),shut=doors(route)
+  timber(site,scene,model,tex,modest)
   const {tick:animate,tracks}=population(site,land,request,route)
   const offset=new T.Vector3()
   let track

@@ -124,14 +124,18 @@ function surface(mesh,uniforms,openSea){
       depthM=mix(depthM,5.,smoothstep(.465,.5,max(abs(uvBed.x-.5),abs(uvBed.y-.5))));
       float seconds=waterClock*${openSea?'.46':'.21'};
       vec2 drift=vec2(.059,-.028)*seconds;
-      vec3 a=texture2D(waveField,plan*vec2(.063,.039)+drift).rgb-.5;
+      // Turn the swell on a much wider scale than a wave. The low-pass
+      // field prevents a repeated diamond lattice at the high viewpoints.
+      vec3 wind=textureLod(waveField,mat2(.0018,-.0005,.0007,.0021)*plan-drift*.018,2.4).rgb-.5;
+      vec2 warp=plan+wind.xy*9.;
+      vec3 a=texture2D(waveField,warp*vec2(.063,.039)+drift).rgb-.5;
       vec3 b=texture2D(waveField,mat2(.18,.09,-.09,.18)*plan-drift.yx).rgb-.5;
-      vec3 c=texture2D(waveField,mat2(.014,.008,-.009,.013)*plan-drift*.37).rgb-.5;
-      vec2 slope=(a.xy+vec2(b.x+b.y,b.y-b.x)*.39+.71*c.xy)*${openSea?'.29':'.153'};
+      vec3 c=texture2D(waveField,mat2(.014,.008,-.009,.013)*warp-drift*.37).rgb-.5;
+      vec2 slope=(a.xy+vec2(b.x+b.y,b.y-b.x)*.39+.66*c.xy+.27*wind.xy)*${openSea?'.245':'.153'};
       float shallows=1.-smoothstep(.02,1.42,depthM+.18*a.z);
       float fringe=1.-smoothstep(.01,.34,depthM+.16*b.z);
       vec3 grit=texture2D(shoreGrit,plan*.39+.31*slope).rgb;
-      diffuseColor.rgb*=.74+.34*c.z+.16*a.z;
+      diffuseColor.rgb*=.74+.26*c.z+.16*a.z+.54*wind.z;
       diffuseColor.rgb=mix(diffuseColor.rgb,grit*vec3(.84,.93,.68),shallows*.69);
       diffuseColor.rgb*=1.-fringe*.45;
     `).replace('#include <normal_fragment_maps>',`

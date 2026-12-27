@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {brokenCrowns} from './broken-crowns.js'
 import {approach} from './approach.js'
 
 // Rasterise the oriented outlines once. Both the camera and shadow pass
@@ -72,7 +73,7 @@ function reveal(material,stone,uniforms){
   }
 }
 
-export function restoration(site,scene,model,request,reduced){
+export function restoration(site,scene,model,request,reduced,modest){
   const {entrance}=site,extent=Math.max(...site.radius)+20
   const bounds=new T.Box3()
   for(const mesh of model)bounds.union(mesh.geometry.boundingBox)
@@ -94,12 +95,14 @@ export function restoration(site,scene,model,request,reduced){
     mesh.customDepthMaterial=depth[+stone]
   }
   const modern=approach(site,scene)
+  const crowns=brokenCrowns(site,scene,model,uniforms,modest)
   const timeline=document.getElementById('timeline'),year=document.getElementById('year')
   const now=new Date().getFullYear()
   let job=0
   function paint(t,era){
     phase.value=t
     modern(t)
+    crowns(t)
     document.body.dataset.era=era
     timeline.style.setProperty('--turn',-4*t+'turn')
     year.textContent=t===1?'c. '+entrance.year:era==='ruin'?'Present day':Math.round(now+(entrance.year-now)*t)

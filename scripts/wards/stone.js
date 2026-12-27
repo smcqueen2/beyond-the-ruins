@@ -20,9 +20,13 @@ function masonry(m){
       .replace('smoothstep(.199,.292,salt*.79+.22*rough)',`
         smoothstep(.336,.407,salt*.32+.1*rough+.29*stain+.18*spreading)`)
       .replace('vec2 stoneUV=vMapUv,patched=stoneUV*vec2(1.071,.954)+vec2(.406,.173);',`
-        vec2 distort=texture2D(grainMap,p*.054+q*.037).rg-vec2(.55,.35);
+        // Shift a run of masonry gently. Single-grain displacements can
+        // double back on themselves, especially along a narrow reveal.
+        vec2 distort=textureLod(grainMap,p*.054+q*.037,4.).rg-vec2(.55,.35);
         vec2 stoneUV=vMapUv+distort*vec2(.078,.051);
-        vec2 patched=stoneUV*vec2(1.137,1.072)+vec2(.406,.173);`)
+        // Keep the horizontal repeat integral at the last tower facet.
+        // A world-space offset varies the second scan across a long wall.
+        vec2 patched=stoneUV+vec2(.406+.046*p.x,.173+.072*stoneUV.y);`)
       .replace('washStrength*.39','washStrength*.30')
       .replace('#include <color_fragment>',`
         // Mineral colour varies over several courses. Dissolved lime runs

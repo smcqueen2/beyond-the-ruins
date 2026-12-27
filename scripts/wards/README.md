@@ -6,6 +6,10 @@ Each of the 25 site studies has a measured or estimated plan, individual cameras
 
 ## A visit starts at the entrance
 
+The exposed tops of cut walls use the same height field as the masonry. They follow simple curtains, tower rings and large convex stone panels. Gate openings, halls, steps and splayed window openings stay clear. Complex fragments can still have gaps at a close viewing distance. The individual rubble, timber joints and wear patterns are illustrative.
+
+Coastal planting respects local water levels and the outlines of standing water. The distant groves leave a corridor around the entrance and tour cameras. The lightest viewer omits these extra trees. Tracks fade into the grass where a road ends beyond the walls. The remains of a road on the ground cannot be inferred from this effect.
+
 Open a viewer directly or choose **Guided 3D tour** to face the surviving entrance. Where a gateway is lost, the camera looks along its estimated approach. **Site photo** opens the credited reference and a link to the site record. **Step beyond the ruins** holds the view while the clock runs back and the walls rise over 4.2 seconds. Reduced motion switches directly to the same completed frame.
 
 **Next stop** starts a smooth camera move. The camera can rise above walls, pan and settle at a vantage point. In enclosed spaces it fades between views. Pause, change speed (1×, 2× or 4×) or skip at any time. Reduced motion goes straight to the destination. The tour waits at each stop until the visitor chooses to continue or enables **Autoplay**. **Enter gate** adds an optional glide into the passage and a description of the view from inside. **Replay entry** repeats it.
@@ -60,6 +64,7 @@ When a stop or the architecture changes, run `node scripts/wards/routes.mjs --wr
 node scripts/wards/relief-test.mjs
 node scripts/wards/tower-test.mjs
 node scripts/wards/coursing-test.mjs
+node scripts/wards/broken-crowns-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs

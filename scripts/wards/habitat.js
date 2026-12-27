@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {brush,Batch} from '@og/habitat.js'
+import {wetMargins} from './margins.mjs'
+import {brush,Batch,thinLeaves} from '@og/habitat.js'
 import {breeze,animatePlants} from '@og/breeze.js'
 import {scene,tex,rand as R,stream,pi,V} from '@og/model.js'
 
@@ -7,6 +8,7 @@ export function habitat(site,grade,modest){
   const [rx,ry]=site.radius
   const dunes=site.terrain==='dunes'
   const [,,,level=-100]=site.water||[]
+  const wet=wetMargins(site)
   stream('vegetation')
   const twigs=new Batch(),leaf=new Batch(),tufts=new Batch()
   const wind=[],flex=[]
@@ -29,7 +31,7 @@ export function habitat(site,grade,modest){
   }
   function tree(x,y,size,shrub){
     const [h,w,shore]=grade(x,y)
-    if(w>.02||shore<1.1||h<level-.1||trees>=720)return
+    if(w>.02||shore<1.1||h<level-.1||trees>=720||wet(x,y,h))return
     if(!shrub){
       q.position.copy(V(x,y,h+1.54*size))
       q.scale.setScalar(size);q.rotation.set(0,R(0,pi),R(-.06,.06));q.updateMatrix()
@@ -78,7 +80,6 @@ export function habitat(site,grade,modest){
     const x=r*Math.cos(a),y=r*Math.sin(a)
     for(let j=0;j<10;j++){
       const u=x+R(-22,22),v=y+R(-15,15)
-      if(site.id==='tenby'&&grade(u,v)[0]<-14.6)continue
       tree(u,v,R(.82,1.79)*(dunes?.55:1),false)
     }
   }
@@ -115,23 +116,33 @@ export function habitat(site,grade,modest){
   twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:brush({fineLeaves:true}),alphaTest:.42,
     side:T.DoubleSide,vertexColors:true,alphaToCoverage:true}),true)
-  if(leaves)animatePlants(leaves,wind)
+  if(leaves){
+    leaves.material.onBeforeCompile=thinLeaves
+    animatePlants(leaves,wind)
+  }
   // Keep the worn ground clear and favour the foot of curtains. Each
   // clump has individual bend weights, a dark base and sunlit seed tips.
   function tuft(x,y,clump=1){
     const [z,w,shore]=grade(x,y)
-    if(w>.14||shore<.31||z<level+.14)return
+    if(w>.14||shore<.31||z<level+.14||wet(x,y,z,.14))return
     const len=clump*R(.08,.24)*(shore<1.67?2.45:1)
-    shade.setHSL(dunes?R(.091,.161):R(.14,.245),R(.32,.64),R(.17,.29)+(clump>1?.065:0))
-    for(let i=0;i<6;i++){
-      const a=i*2.4,s=Math.sin(a),c=Math.cos(a)
-      const width=R(.009,.022),lean=R(.07,.16)
+    shade.setHSL(dunes?R(.091,.161):R(.14,.245),R(.32,.64),R(.116,.246)+(clump>1?.036:0))
+    const angle=R(0,2*pi)
+    // Keep twelve triangles per plant. Give each blade a tapering tip,
+    // a curve and a different wind response from the rooted lower half.
+    for(let i=0;i<4;i++){
+      const a=i*2.4+angle,s=Math.sin(a),c=Math.cos(a)
+      const width=R(.009,.022),lean=R(.06,.16)
       const h=len*R(.61,1.22)
       const v=(d,l,u,k)=>{
-        flex.push(h*.34*l)
+        flex.push(h*.34*l*l)
         return tufts.pt(x+s*d+c*u,y-c*d+s*u,z-.037+l*h,[shade.r*k,shade.g*k,shade.b*k])
       }
-      tufts.quad(v(-width,0,.022,.15),v(width,0,.022,.15),v(.001,1,lean,1.35),v(-.001,1,lean,1.15))
+      const m=.014+.27*lean
+      const left=v(-width,0,.009,.12),right=v(width,0,.009,.12)
+      const p=v(width*.61,.62,m,.69),q=v(-width*.61,.62,m,.82)
+      tufts.quad(left,right,p,q)
+      tufts.indices.push(q,p,v(0,1,lean,1.35))
     }
   }
   for(const [x,y,u,v,,d] of site.walls){
@@ -189,24 +200,27 @@ export function habitat(site,grade,modest){
       const forward=R(.74,Math.min(26,d)),gap=R(-1,1)*Math.min(10,forward*.84)
       const u=x+c*forward-gap*s,v=y+s*forward+gap*c
       const [h,worn,shore]=grade(u,v)
-      if(shore<.9||Math.abs(h-(z-1.6))>1.48)continue
+      if(shore<.9||Math.abs(h-(z-1.6))>1.48||wet(u,v,h,.11))continue
       if(worn<.44&&Math.abs(gap)>1.14){
         const size=R(.84,1.61)
         for(let i=0;i<4;i++)tuft(u+R(-.27,.27),v+R(-.27,.27),size)
       }
       if(worn<.12||chips>=gravel.instanceMatrix.count)continue
-      const size=R(.012,.063)*(worn>.79?.68:1.22)
-      q.position.copy(V(u,v,h+.002))
+      const size=R(.008,.055)*(worn>.79?.6:1.19)
+      q.position.copy(V(u,v,h-.076*size))
       q.scale.set(size,.41*size,size*R(.48,1.05))
       q.rotation.set(R(-.27,.27),R(0,pi),R(-.21,.21));q.updateMatrix()
       gravel.setMatrixAt(chips,q.matrix)
-      gravel.setColorAt(chips++,shade.setHSL(R(.065,.106),R(.08,.25),R(.24,.52)))
+      gravel.setColorAt(chips++,shade.setHSL(R(.065,.106),R(.13,.32),R(.045,.18)))
     }
     gravel.count=chips;gravel.receiveShadow=true
     scene.add(gravel)
   }
   const grass=tufts.draw('Seed grass',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
-  if(grass)animatePlants(grass,flex)
+  if(grass){
+    grass.material.onBeforeCompile=thinLeaves
+    animatePlants(grass,flex)
+  }
   return t=>{breeze.clock.value=t}
 }
 
@@ -214,8 +228,11 @@ export function habitat(site,grade,modest){
 // beneath each canopy using the actual trunk positions and crown sizes.
 export function treeShade(land){
   const trees=scene.getObjectByName('Tree trunks')
-  if(!trees?.count)return
   const p=land.geometry.attributes.position,n=Math.sqrt(p.count)
+  const color=new Uint8Array(p.count*3).fill(255)
+  land.geometry.setAttribute('color',new T.BufferAttribute(color,3,true))
+  land.material.vertexColors=true
+  if(!trees?.count)return
   const axis=Array.from({length:n},(_,i)=>p.getX(i))
   const shadow=new Float32Array(p.count)
   const matrix=new T.Matrix4(),root=new T.Vector3()
@@ -241,13 +258,10 @@ export function treeShade(land){
       shadow[idx]=Math.max(shadow[idx],cover*cover)
     }
   }
-  const color=new Uint8Array(p.count*3)
   for(let i=0;i<p.count;i++){
     const a=shadow[i]
     color[i*3]=255-117*a
     color[i*3+1]=255-102*a
     color[i*3+2]=255-85*a
   }
-  land.geometry.setAttribute('color',new T.BufferAttribute(color,3,true))
-  land.material.vertexColors=true
 }

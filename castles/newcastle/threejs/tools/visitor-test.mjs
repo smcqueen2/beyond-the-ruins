@@ -138,6 +138,9 @@ try {
       }
       await compare(ruins ? 'castle' : 'ruin');
       assert.equal(await lighting(), ruins ? 'baked' : 'live');
+      // With reduced motion the era attribute changes synchronously.
+      // The viewer projects the marker at the next scene draw.
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(done)));
       assert.ok(await get('#marker').isHidden());
       assert.ok(await get('#tour').isVisible());
       if (stop === 'bluff') await capture('bluff-ruins');

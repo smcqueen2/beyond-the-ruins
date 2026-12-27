@@ -2,6 +2,23 @@ import assert from 'node:assert/strict'
 import {readFile,readdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {relief,groundAt} from './relief.mjs'
+import {wetMargins,openEnd} from './margins.mjs'
+
+const wet=wetMargins({water:[0,0,90,-6,20],pool:[[[98,-2],[102,-2],[102,2],[98,2]],1]})
+assert.ok(wet(10,2,-6))
+assert.ok(!wet(10,2,-4))
+assert.ok(wet(100,0,.5))
+assert.ok(wet(100,0,1.52))
+assert.ok(!wet(100,0,1.52,.14))
+assert.ok(!wet(140,0,-15),'low valley beyond a raised moat')
+const road=[-25,0,55,0,3]
+const platform={radius:[30,25],gates:[],paths:[road]}
+assert.ok(openEnd(platform,road,55,0))
+assert.ok(!openEnd(platform,road,5,0))
+platform.gates.push([-25,0,4,6])
+assert.ok(!openEnd(platform,road,-25,0))
+platform.paths.push([55,0,70,0,3,0,0,'bridge'])
+assert.ok(!openEnd(platform,road,55,0))
 
 const grid={size:3,step:4,datum:10,bearing:0,noData:-32768}
 const values=new Int16Array([90,130,100,95,100,120,100,115,120])
@@ -24,6 +41,18 @@ for(const folder of await readdir(root,{withFileTypes:true})){
   if(!folder.isDirectory())continue
   const dir=new URL(folder.name+'/',root)
   if(!(await readdir(dir)).includes('scene.mjs'))continue
+  const {default:site}=await import(new URL('scene.mjs',dir))
+  const covered=wetMargins(site)
+  if(site.water){
+    const [x,y,angle,z]=site.water
+    const t=angle*Math.PI/180
+    assert.ok(covered(x+Math.sin(t),y-Math.cos(t),z-.2),folder.name)
+  }
+  if(folder.name==='tenby'){
+    assert.ok(covered(200,0,-20),'Tenby bay')
+    assert.ok(!covered(-132,-7,-9),'Tenby approach')
+    assert.ok(openEnd(site,site.paths.find(p=>p[0]===-132),-132,-7))
+  }
   const meta=JSON.parse(await readFile(new URL('evidence/terrain/grid.json',dir),'utf8'))
   const data=await readFile(new URL('evidence/terrain/context.bin',dir))
   assert.equal(createHash('sha256').update(data).digest('hex'),meta.sha256)

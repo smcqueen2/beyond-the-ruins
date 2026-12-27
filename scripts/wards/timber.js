@@ -1,0 +1,329 @@
+import * as T from 'three'
+import {steelLight} from '@og/watchman.js'
+
+// All measurements here refer to the parts already cut in props, fabric,
+// approach and threshold. Keep the lightmap, triangles and pivots untouched.
+// uv is a signed distance from the middle of a face, along its two edges.
+function measure({geometry:g,userData,material:m}){
+  const {position:p,uv,normal}=g.attributes,index=g.index.array
+  // Each corner has the same absolute uv. Derive the half extents there
+  // and store only the joinery type and a per-face seed (two bytes).
+  const stock=new T.BufferAttribute(new Uint8Array(2*p.count),2)
+  const a=new T.Vector3(),b=a.clone(),c=a.clone()
+  const grille=userData.option?.startsWith('grille')
+  for(let i=0;i<index.length;){
+    const first=index[i]
+    do{i+=3}while(i<index.length&&index[i]===first)
+    const last=index[i-1]
+    if(last-first!==3)continue
+    a.fromBufferAttribute(p,first)
+    b.fromBufferAttribute(p,first+1).sub(a)
+    c.fromBufferAttribute(p,last).sub(a)
+    const transpose=b.lengthSq()>c.lengthSq()
+    const width=(transpose?c:b).length(),length=(transpose?b:c).length()
+    if(width<.001||width>.56)continue
+    const w=Math.round(width*1000),l=Math.round(length*1000)
+    let kind=1
+    if(m.surfaceId===3){
+      if(l===1620&&(w===154||w===160))kind=2 // post
+      if(l===160&&w===154)kind=3 // cut end
+      // A deck tread is the upper face of a 173 mm thick box. Check the
+      // underside just before this face to exclude tables and lintels.
+      if(l>=1350&&w<=232&&normal.getY(first)>.99&&first>=4&&
+         Math.abs(p.getY(first)-p.getY(first-1)-.173)<.0001)kind=4
+    }else if(m.surfaceId===4){
+      if(w===103&&l>400)kind=5 // rail
+      if(grille&&w===96)kind=6 // grille upright
+    }
+    // Consecutive deck quads used to select the same strip of the photo
+    // every fifth board. Hash the original position, never the moving leaf.
+    const seed=Math.imul(Math.round(431*a.x+839*a.y+573*a.z)+first,0x9e3779b1)
+    const salt=Math.imul(seed^(seed>>>16),0x7fec352d)>>>24
+    const x=width/2,y=length/2
+    uv.setXY(first,-x,-y)
+    uv.setXY(first+1,transpose?-x:x,transpose?y:-y)
+    uv.setXY(first+2,x,y)
+    uv.setXY(last,transpose?x:-x,transpose?-y:y)
+    for(let j=first;j<=last;j++)stock.setXY(j,kind,salt)
+  }
+  g.setAttribute('stock',stock)
+}
+
+// xy are face coordinates in metres, zw the two half extents. They stay
+// attached even while a drawbridge pivots or a grille retracts into a wall.
+const varying='varying vec4 board; varying vec2 detail;\n'
+const measured=`
+  board=vec4(uv,abs(uv));
+  detail=stock*vec2(1.,1./256.);
+`
+const dimensions=`
+  vec3 size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+  vec3 local=position*size;
+  vec3 side=abs(normal);
+  if(side.x>.5)board=vec4(local.zy,size.zy*.5);
+  else if(side.y>.5)board=vec4(local.xz,size.xz*.5);
+  else board=vec4(local.xy,size.xy*.5);
+  if(board.z>board.w)board=board.yxwz;
+  float seed=float(gl_InstanceID)+13.*sign(determinant(mat3(modelMatrix)));
+  detail=vec2(1.,fract(sin(seed*32.74)*1743.73));
+`
+const woodUV=`
+  float seedA=detail.y;
+  float across=board.x/max(.001,board.z);
+  float widthA=.029+.006*fract(seedA*67.);
+  vMapUv=vec2(floor(10.*seedA)*.1+.045+.01*fract(seedA*7.)+across*widthA,
+              fract(seedA*43.)+board.y*(.55+.21*fract(seedA*19.)));
+  vNormalMapUv=vMapUv;
+`
+// Sample only the unfastened length of the photographed oak board.
+const strip='vec2(p.x,.615+.193*abs(fract(p.y)*2.-1.))'
+const instanceWood=`
+  vec3 grainA=texture2D(map,oakUV(vMapUv)).rgb;
+  vec3 grainB=texture2D(map,oakUV(vMapUv*vec2(1.,.68)+vec2(.2,.213))).rgb;
+  vec3 colour=mix(grainA,grainB,.39);
+  float ash=dot(colour,vec3(.32,.60,.08));
+  diffuseColor.rgb*=mix(colour,vec3(ash),.32);
+`
+const wear=(modest,mode)=>`
+  vec2 rim=board.zw-abs(board.xy);
+  float inset=min(rim.x,rim.y);
+  float fade=1.-smoothstep(.003,.021,length(fwidth(board.xy)));
+  float kind=detail.x;
+  float salt=detail.y;
+  float grain=smoothstep(.08,.34,grainA.g+.24*grainB.r);
+  float polish=0.;
+  float foot=0.;
+  float mark=1.;
+  ${mode==='model'?`
+  if(kind==2.) {
+    // Two pegs through each post, at the centres of the actual rails.
+    float dy=min(abs(board.y-.23),abs(board.y-.703));
+    if(board.z<.079){
+      float peg=length(vec2(board.x,dy));
+      mark=1.-.62*fade*(1.-smoothstep(.014,.022,peg));
+      mark+=.36*fade*(1.-smoothstep(.010,.015,peg));
+    }else{
+      mark=.41+.59*smoothstep(.042,.076,max(dy,abs(board.x)));
+    }
+    foot=1.-smoothstep(-.32,-.07,board.y+.047*grain);
+  }
+  if(kind==3.){
+    float rings=length(board.xy+vec2(.023,-.03)*salt);
+    mark=.89+.13*fade*sin(rings*936.+grain*2.3);
+  }
+  if(kind==4.) {
+    // The deck is polished where feet cross it. Damp collects alongside
+    // the rails and around the two square nails already on every tread.
+    polish=1.-smoothstep(.34,.84,abs(board.y/board.w)+.13*grain);
+    foot=1.-smoothstep(.08,.36,rim.y+.061*grain);
+    float nail=length(vec2(board.x,rim.y-.27));
+    mark= .53+.47*smoothstep(.018,.061,nail);
+  }
+  if(kind==5.) {
+    float stepM=2.*board.w/ceil(2.*board.w/1.72);
+    float post=abs(mod(board.y+board.w+.5*stepM,stepM)-.5*stepM);
+    mark=.38+.62*smoothstep(.065,.156,post);
+    polish=.54*grain;
+  }
+  if(kind==6.){
+    float joint=abs(mod(board.y+board.w-.275+.1585,.317)-.1585);
+    mark=.61+.39*smoothstep(.016,.060,joint);
+  }`:mode==='modern'?`
+  if(kind==7.){
+    float screw=length(vec2(abs(board.x)-.047,rim.y-.148));
+    mark=1.-.82*(1.-smoothstep(.006,.013,screw))*fade;
+    foot=1.-smoothstep(.08,.34,rim.y+.066*grain);
+    polish=1.-smoothstep(.35,.78,abs(board.y/board.w));
+  }
+  if(kind==9.&&abs(board.w-.61)<.002){
+    float joint=abs(mod(board.y+.381,.3)-.15);
+    float head=length(vec2(board.x,joint));
+    if(board.y<.45&&board.y>-.36){
+      mark=1.-.63*(1.-smoothstep(.012,.025,head))*fade;
+      mark+=.84*(1.-smoothstep(.006,.011,head))*fade;
+    }
+    foot=1.-smoothstep(-.39,-.20,board.y);
+  }`:`
+  if(kind==8.){
+    float h=board.y+board.w;
+    foot=1.-smoothstep(.04,.46,h+.1*grain);
+    vec3 dy=abs(h-straps);
+    float gap=min(min(dy.x,dy.y),dy.z);
+    mark=(.73+.27*smoothstep(.006,.069,rim.x))*(.31+.69*smoothstep(.03,.106,gap));
+  }`}
+  ${modest?'':`
+    // A finer offset patch gives the close faces some rough fibres. The
+    // split starts at the cut end and tapers out along the grain.
+    vec2 fine=oakUV(vec2(board.x*1.35+salt,board.y*1.74+salt));
+    float fleck=texture2D(map,fine).g;
+    float shake=abs(board.x+board.z*(fract(salt*11.)-.5)+.005*fleck+.002*sin(board.y*40.+salt));
+    float split=1.-smoothstep(.0,.0023,shake+.014*rim.y);
+    mark*=1.+fade*(clamp(fleck-.18,-.12,.22)-.53*split);
+  `}
+  // Roll the lighting over the arris without adding a second silhouette
+  // to the shadow pass. Fade the sub-centimetre details before aliasing.
+  vec2 bevel=sign(board.xy)*(1.-smoothstep(vec2(0.),vec2(.004+.008*grain),rim))*fade;
+  normal=normalize(normal+tbn*vec3(.69*bevel,0.));
+  mark*=.57+.43*smoothstep(.0005,.007,inset);
+  mark+=.33*grain*length(bevel);
+  vec3 aged=mix(vec3(.83,.92,1.06),vec3(1.04,1.,.91),fract(salt*31.));
+  float bleached=grain*.14+polish*.11;
+  float lightness=dot(diffuseColor.rgb,vec3(.30,.60,.10));
+  diffuseColor.rgb=mix(diffuseColor.rgb*aged,vec3(lightness*1.22),bleached);
+  diffuseColor.rgb*=mark*(.99-.29*grain+.12*salt+.09*polish);
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.39,.49,.42),foot);
+  roughnessFactor=clamp(roughnessFactor-.14*polish-.09*grain,.44,1.);
+`
+
+// The modern bridge and the two door leaves use unit instanced boxes.
+// On Dolwyddelan the same batch also contains masonry, after the bridge.
+function finish(m,tex,modest,mode,count,straps){
+  const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
+  const modern=mode==='modern',instance=mode!=='model'
+  const stone=modern?m.map:null
+  if(instance){
+    m.map=tex['medieval_wood-Diffuse']
+    m.normalMap=tex['medieval_wood-nor_gl']
+  }
+  m.normalScale.setScalar(modest?.36:.48)
+  m.customProgramCacheKey=()=>key+'-timber-'+mode+(stone?'-mixed':'')
+  m.onBeforeCompile=function(s,r){
+    prior.call(this,s,r)
+    if(stone)s.uniforms.keepMap={value:stone}
+    if(straps)s.uniforms.straps={value:straps}
+    s.vertexShader=varying+(instance?'':'attribute vec2 stock;\n')+s.vertexShader
+      .replace('#include <uv_vertex>',`
+        #include <uv_vertex>
+        ${instance?dimensions:measured}
+        ${modern?`
+          if(abs(size.y-.098)<.001&&normal.y>.5)detail.x=7.;
+          if(size.y<.04||size.y>1.2)detail.x=9.;
+          ${stone?'if(gl_InstanceID>='+count+')detail.x=0.;':''}
+        `:instance?'if(size.y>1.)detail.x=8.;':''}
+        if(detail.x>0.){ ${woodUV} }
+      `)
+    if(instance){
+      s.fragmentShader='vec2 oakUV(vec2 p){return '+strip+';}\n'+s.fragmentShader
+        .replace('#include <map_fragment>',instanceWood)
+        .replace('#include <normal_fragment_maps>',
+          T.ShaderChunk.normal_fragment_maps.replaceAll('vNormalMapUv','oakUV(vNormalMapUv)'))
+    }else{
+      // Keep the shared oak, sky, reveal and bounce hooks. Avoid sampling
+      // the next photographed seam in the fine fibre layer.
+      s.fragmentShader=s.fragmentShader
+        .replace('vec2(p.x,.455+.31*abs(fract(p.y)*2.-1.))',strip)
+        .replace('vMapUv*vec2(2.65,.43)+.317','vMapUv*vec2(1.,1.57)+vec2(.40,.31)')
+    }
+    s.fragmentShader=varying+(stone?'uniform sampler2D keepMap;\n':'')+(straps?'uniform vec3 straps;\n':'')+s.fragmentShader
+      .replace('#include <clearcoat_normal_fragment_begin>',`
+        ${stone?`
+          if(detail.x==0.){
+            diffuseColor.rgb=texture2D(keepMap,vMapUv).rgb*vColor.rgb;
+            normal=nonPerturbedNormal;
+          }else`:''}
+        if(detail.x>0.){
+          ${modern?`
+            float lumin=dot(diffuseColor.rgb,vec3(.28,.64,.08));
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lumin),.46)*vec3(3.42,3.77,4.10);
+            if(detail.x==9.) {
+              diffuseColor.rgb=mix(diffuseColor.rgb,vColor.rgb,.68);
+              normal=normalize(mix(nonPerturbedNormal,normal,.19));
+              roughnessFactor=.57;
+              metalnessFactor=.27;
+            }
+          `:''}
+          ${wear(modest,mode)}
+        }
+        #include <clearcoat_normal_fragment_begin>
+      `)
+  }
+}
+
+// Read the edges in the existing fittings. No extra bolt meshes or passes.
+function iron(m,tex,door=false){
+  const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
+  m.map=tex['rock_pitted_mossy-Diffuse']
+  m.normalMap=tex['stony_dirt_path-nor_gl']
+  m.normalScale.setScalar(.35)
+  m.customProgramCacheKey=()=>key+'-forged-'+door
+  m.onBeforeCompile=function(s,r){
+    prior.call(this,s,r)
+    s.uniforms.steelProbe={value:tex['ward-steel']}
+    s.uniforms.steelLight=steelLight
+    s.vertexShader=varying+(door?'':'attribute vec2 stock;\n')+s.vertexShader
+      .replace('#include <uv_vertex>',`
+        #include <uv_vertex>
+        ${door?`
+          #ifdef USE_INSTANCING
+            ${dimensions}
+          #else
+            board=vec4(uv*vec2(.58,.094),2.,2.);
+            detail=vec2(1.,0.);
+          #endif
+        `:measured}
+        vMapUv=board.xy*1.89+detail.y;
+        vNormalMapUv=vMapUv;
+      `)
+    s.fragmentShader=varying+'uniform sampler2D steelProbe; uniform float steelLight;\n'+s.fragmentShader
+      .replace('#include <map_fragment>',`
+        vec3 pits=texture2D(map,vMapUv).rgb;
+        float oxide=smoothstep(.48,.92,pits.r+.21*pits.g);
+        vec2 inset=board.zw-abs(board.xy);
+        float fade=1.-smoothstep(.003,.022,length(fwidth(board.xy)));
+        vec2 lip=sign(board.xy)*(1.-smoothstep(vec2(0.),vec2(.005+.006*pits.r),inset))*fade*detail.x;
+        // The square rivet heads pick up a facet toward each edge.
+        if(detail.x>0.&&board.w<.028&&board.z>.0)lip+=board.xy/board.zw*.55;
+        float edge=length(lip);
+        diffuseColor.rgb*=mix(vec3(.37,.49,.63),vec3(.89,.68,.55),oxide)+.45*edge;
+        diffuseColor.rgb+=.032*vec3(1.,.47,.18)*oxide*oxide;
+      `).replace('#include <clearcoat_normal_fragment_begin>',`
+        normal=normalize(normal+tbn*vec3(lip*.91,0.));
+        roughnessFactor=clamp(.48+.28*oxide-.21*edge,.26,.85);
+        metalnessFactor=.31+.16*edge;
+        #include <clearcoat_normal_fragment_begin>
+      `).replace('#include <opaque_fragment>',`
+        // Use the same prefiltered daylight as the guard's mail. These
+        // fittings are below the parapet, so sample only the lower ward.
+        vec3 reflected=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
+        float u=atan(reflected.z,reflected.x)/6.2831853+.5;
+        float v=clamp(.5-asin(clamp(reflected.y,-1.,1.))/3.1415926,.053,.947);
+        vec3 light=textureLod(steelProbe,vec2(u,1.-(steelLight+v)/8.),2.2).rgb;
+        outgoingLight+=light*(.045+.20*edge)*(1.-.72*oxide);
+        #include <opaque_fragment>
+      `)
+  }
+}
+
+export function timber(site,scene,model,tex,modest){
+  const done=new Set()
+  for(const mesh of model){
+    const m=mesh.material
+    if(![3,4,5,17].includes(m.surfaceId))continue
+    measure(mesh)
+    if(done.has(m))continue
+    if(m.surfaceId<=4)finish(m,tex,modest,'model')
+    else iron(m,tex)
+    done.add(m)
+  }
+  const gate=scene.getObjectByName('Gate doors')
+  if(gate?.children[0]?.children[0]?.isInstancedMesh){
+    const [wood,metal]=gate.children[0].children
+    const brace=i=>wood.instanceMatrix.array[16*(wood.count-3+i)+13]-.025-.062
+    finish(wood.material,tex,modest,'door',0,new T.Vector3(brace(0),brace(1),brace(2)))
+    iron(metal.material,tex,true)
+  }
+  let count=0
+  for(const [x,y,,u,v] of site.entrance.bridge){
+    const length=Math.hypot(u-x,v-y)
+    count+=Math.ceil(length/.204)+2*(6+Math.ceil(length/1.57))
+  }
+  if(!count)return
+  for(const group of scene.children){
+    const first=group.children[0]
+    if(first?.isInstancedMesh&&first.geometry.type==='BoxGeometry'&&first.instanceColor&&
+       first.material.roughness===.86&&first.count>=count){
+      finish(first.material,tex,modest,'modern',count)
+      break
+    }
+  }
+}
