@@ -115,11 +115,11 @@ function crown(compact, far = false) {
   const random = randomStream(1514);
   const p=[], uv=[], colour=[], indices=[];
   for (let i=0;i<(far ? 9 : compact ? 19 : 28);i++) {
-    const a=i*2.399, radius=(far ? .21 : .31)*Math.sqrt(random()), tilt=.32+random()*1.2;
-    const x=cos(a)*radius,z=sin(a)*radius,y=.54+random()*.34-.36*radius;
-    const scale=(far ? .265 : .16)+random()*.118, axis=turn*random();
-    const center=p.length/3, light=.52+1.52*(y-.35);
-    p.push(x,y+.086,z);
+    const a=i*2.399, radius=(far ? .19 : .271)*Math.sqrt(random()), tilt=.39+random()*.91;
+    const x=cos(a)*radius,z=sin(a)*radius,y=.578+random()*.284-2.09*radius*radius;
+    const scale=(far ? .244 : .168)+random()*.105, axis=a+PI*.5+(random()-.5)*1.66;
+    const center=p.length/3, light=.47+1.65*(y-.35);
+    p.push(x,y+.079,z);
     uv.push(.5,.5);
     colour.push(light,light,light);
     for(let k=0;k<6;k++){
@@ -136,6 +136,42 @@ function crown(compact, far = false) {
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   g.setAttribute('color',new T.Float32BufferAttribute(colour,3));
   g.setIndex(indices);
+
+  // Light the crown as a volume. The same patch of translucent
+  // leaves should keep its lighting from the other side.
+  const normal=new T.Vector3(), normals=[];
+  for(let i=0;i<p.length;i+=3){
+    normal.set(p[i],(p[i+1]-.49)*.85,p[i+2]).normalize();
+    normals.push(normal.x,normal.y,normal.z);
+  }
+  g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+  return g;
+}
+
+// A low fork reaches the outer sprays on either side. All three limbs
+// share one mesh, rotated independently with each of the existing trees.
+function fork() {
+  const p=[],uv=[],indices=[];
+  function limb(x,y,z,x1,y1,z1,r,w,count) {
+    const start=p.length/3;
+    for(let i=0;i<=count;i++){
+      const a=i*turn/count, u=cos(a),v=sin(a);
+      p.push(x+r*u,y,z+r*v,x1+w*u,y1,z1+w*v);
+      uv.push(i/count,0,i/count,(y1-y)*3.3);
+      if(i){
+        const j=start+2*i;
+        indices.push(j-2,j-1,j,j-1,j+1,j);
+      }
+    }
+  }
+  // The instance origin sits .19 heights above the ground.
+  limb(0,-.36,0,.018,.158,-.03,.028,.016,5);
+  limb(.018,.136,-.03,-.098,.456,.041,.017,.006,4);
+  limb(.018,.137,-.03,.143,.443,.068,.015,.004,4);
+  const g=new T.BufferGeometry();
+  g.setIndex(indices);
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   g.computeVertexNormals();
   return g;
 }
@@ -186,13 +222,18 @@ function groves(group,leaves,bark,compact,terrain) {
   }
   const spray=crown(compact);
   const crownMaterial = leaves.clone();
-  crownMaterial.emissive.set('#132014');
+  crownMaterial.emissive.set('#162414');
+  crownMaterial.onBeforeCompile=s=>{
+    const n='#include <normal_fragment_begin>';
+    s.fragmentShader=s.fragmentShader.replace(n,n+'\nnormal*=faceDirection;');
+  };
   batch(group,spray,crownMaterial,trees,'Woodland beyond the hill');
   batch(group,spray,crownMaterial,bushes,'Scrub below the curtain',true);
   batch(group,crown(compact,true),crownMaterial,distant,'Far valley trees');
   const wood=bark.clone();
   wood.vertexColors=false;
-  batch(group,new T.CylinderGeometry(.014,.026,.72,5,1,true),wood,trunks,'Distant trunks');
+  wood.color.set('#c7bfaf');
+  batch(group,fork(),wood,trunks,'Distant trunks');
   // Root shade beyond the directional light's near shadow map. Only
   // inspect terrain samples inside each crown's footprint.
   const {position,cover}=terrain.geometry.attributes;
@@ -235,8 +276,9 @@ function groves(group,leaves,bark,compact,terrain) {
 export function hillside(scene, compact) {
   const leaves=scene.getObjectByName('Alpha-cut foliage sprays').material;
   const bark=scene.getObjectByName('Tapered branches and roots').material;
-  leaves.alphaToCoverage=false;
-  leaves.alphaTest=.30;
+  leaves.alphaToCoverage=!compact;
+  leaves.alphaTest=compact ? .30 : .19;
+  leaves.emissive.set('#121e0f');
   leaves.color.set('#ced9cc');
   bark.color.set('#9f856e');
   const group=new T.Group();

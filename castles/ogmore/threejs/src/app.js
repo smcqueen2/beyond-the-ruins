@@ -37,6 +37,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {load,flush,scene,tex,V,pi} from './model.js'
 import {castle} from './castle.js'
 import {landscape,height} from './land.js'
+import {riverRange} from './river-range.js'
 const $=q=>document.querySelector(q)
 const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1),days,studies)
 const bridgeView=views.length
@@ -114,6 +115,7 @@ async function start(){
  performance.mark('ogmore-landscape')
  await paint()
  let water=landscape(dir);flush()
+ riverRange(water)
  lodging.levelEntrance(scene)
  dressYard(scene)
  const turnBridge=drawbridge(scene)
