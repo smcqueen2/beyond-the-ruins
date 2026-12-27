@@ -38,6 +38,8 @@ For a single file to copy to a phone, run `node tools/build-guide.mjs --portable
 
 ### Checks
 
+For the lightweight household, run `node tools/retinue-test.mjs` in this directory. It checks foot contact through the motion cycle and all 512 combinations of detailed and lightweight figures. Watch the guard signal and the pair practising in the courtyard while the detailed residents load. Each figure should keep the same gesture when its model changes.
+
 Run `node tools/build-guide.mjs --check`, `node tools/recording-script.mjs --check` and `node tools/reading-test.mjs`. The browser test checks the guide with scripting switched off, the links from the castle page, and the illustrated stops on small and large screens. Pass the portable HTML filename to the reading test to check that copy too. After `node ../../../scripts/stage-viewers.mjs`, run `node tools/touch-reading-test.mjs` to follow a chapter into 3D and scroll both reading sizes using emulated touch input.
 
 After [rebuilding](../../../README.md#publishing-the-site), run `node tools/walk-path-test.mjs` for clearance. With Edge installed, run `node tools/walk-tour-test.mjs`, `node tools/listening-test.mjs`, `node tools/tour-test.mjs` and `node tools/visitor-test.mjs`. These cover the fixed path, timing, recording and fallback controls, mobile layouts, restoration, navigation and return from flight.

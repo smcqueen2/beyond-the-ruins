@@ -1,3 +1,4 @@
+import {retinue} from './retinue.js'
 import {liveRenderer} from './live.js'
 import {meter} from './meter.js'
 import {clusterFacing} from './facing.js'
@@ -142,7 +143,7 @@ async function start(){
  }
  $('#light').onclick=()=>{lightAt((mode+1)%modes.length);pose(elapsed);request()}
  const pass=finish(renderer,scene,camera,sun)
- const activity=household(scene)
+ const activity=retinue(scene,household(scene))
  activity(0)
  const modern=footbridge(scene)
  const live=liveRenderer(renderer,scene,camera,sun,water,pass)
