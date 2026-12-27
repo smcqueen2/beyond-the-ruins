@@ -99,8 +99,17 @@ export function approach(site,scene,modest){
     const {position:p,uv}=g.attributes,colours=[]
     for(let i=0;i<p.count;i++){
       const a=p.getX(i),b=p.getY(i),k=Math.hypot(a/r,b/d)
-      const h=z+(id==='kenfig'?.46:.055)*(Math.sin(a*.44+b*.23)+.63*Math.cos(.63*b))-
-        4*T.MathUtils.smoothstep(k,.8,1.06)
+      // Let the cover settle down both arms of the Pennard ditch.
+      // The central crossing is unchanged for four metres either side.
+      let fall=4*T.MathUtils.smoothstep(k,.8,1.06)
+      if(id==='pennard'){
+        const s=Math.abs(b)
+        const turn=T.MathUtils.smoothstep(s,4,9)
+        const drift=.46*Math.sin(.72*a-.22*b)+.29*Math.cos(.26*a+.43*b)
+        const along=s+turn*(drift-.49*a)
+        fall=Math.max(fall,2.57*T.MathUtils.smoothstep(along,4,16.5))
+      }
+      const h=z+(id==='kenfig'?.46:.055)*(Math.sin(a*.44+b*.23)+.63*Math.cos(.63*b))-fall
       p.setXYZ(i,x+a,h,-y-b)
       uv.setXY(i,a*.24,b*.24)
       const tufts=.24*Math.sin(.75*a+.34*b)+.24*Math.sin(.59*b-.26*a)+.52

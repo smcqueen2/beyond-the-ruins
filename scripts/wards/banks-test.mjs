@@ -95,6 +95,23 @@ for(const id of ['pennard','skenfrith','kenfig']){
         newRise=Math.max(newRise,rise(q))
       }
     }
+    if(id==='pennard'){
+      // At each end of the cover, check the actual face slope. The
+      // inherited field normals on the last strip can disguise a cliff.
+      const sides=[0,0],face=new T.Triangle(),centre=new T.Vector3(),up=new T.Vector3()
+      const ix=bank.geometry.index
+      for(let i=0;i<ix.count;i+=3){
+        face.a.fromBufferAttribute(q,ix.getX(i))
+        face.b.fromBufferAttribute(q,ix.getX(i+1))
+        face.c.fromBufferAttribute(q,ix.getX(i+2))
+        face.getMidpoint(centre)
+        const {x,y:h,z}=centre
+        if(Math.abs(z)<4||h-read(x,-z)[0]<.04)continue
+        assert.ok(face.getNormal(up).y>Math.SQRT1_2,'steep cut on Pennard ditch')
+        sides[z<0?0:1]++
+      }
+      assert.ok(sides.every(n=>n>0))
+    }
     assert.ok(contacts>0)
     if(id==='pennard')assert.ok(oldRise>.04&&newRise<.35*oldRise,'steep lip at Pennard')
     console.log(id,modest?'compact':'desktop',contacts,'matching ground contacts',
