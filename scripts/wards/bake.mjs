@@ -28,7 +28,7 @@ for(const id of slugs){
   const terrain=await readFile(join(dir,'evidence/terrain/context.bin'))
   assert.equal(grid.sha256,hash(terrain))
   const {meta,model,packing}=charts(generate(site,grid,terrain),2.85)
-  meta.samples=8
+  meta.samples=32
   console.log('Tracing',id,meta.width,meta.height,meta.faces,meta.charts,meta.coverage)
   await writeFile(base+'.json',JSON.stringify(meta))
   await writeFile(base+'.mesh',model)
@@ -48,7 +48,7 @@ for(const id of slugs){
     assert.ok(stats.channels.every(c=>c.max>0&&c.stdev>1))
     // The first row in memory is the bottom row of Blender's UV space.
     // PNG and the lookup shader both preserve that order.
-    files[pass+'.png']=await pixels.png({compressionLevel:6}).toBuffer()
+    files[pass+'.png']=await pixels.png({compressionLevel:9}).toBuffer()
   }
   files['charts.gz']=gzipSync(packing,{level:6})
   assert.equal(await key(id),source,'Source changed during bake')

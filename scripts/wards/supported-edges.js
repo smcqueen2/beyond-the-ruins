@@ -20,6 +20,19 @@ function course([x,y,u,v,h,d,z=0]){
   }
 }
 
+// Match all faces of a single detached stone slab, including its ends.
+function slab([loop,base,top]){
+  const pts=loop.map(([x,y])=>[Math.fround(x),Math.fround(y)])
+  const low=Math.fround(base),high=Math.fround(top)
+  return (p,start,last)=>{
+    for(let j=start;j<=last;j++){
+      if(p.getY(j)!==low&&p.getY(j)!==high)return false
+      if(!pts.some(([x,y])=>x===p.getX(j)&&y===-p.getZ(j)))return false
+    }
+    return true
+  }
+}
+
 // The two solid() courses above a tower shaft have vertical rims plus
 // horizontal decks. Look for the exact profile and level of each tier.
 function ring([kind,x,y,w,d,height,angle=0,z=0],drip){
@@ -113,10 +126,11 @@ function patch(m,limit,bay){
       .replace('crest=texture2D(skyline,',`
         if(vEdge>1.5&&vEdge<2.5)p.x-=bayOffset;
         crest=texture2D(skyline,`)
-      .replace('crest+=floor','if(vEdge<2.5)crest+=floor')
+      .replace('crest+=floor','if(vEdge<2.5||vEdge>3.5)crest+=floor')
       .replace('vec2 course=',`
         if(vEdge>.5&&vEdge<1.5)crest=min(crest,wallLimit);
-        if(vEdge>2.5)crest=lowerLimit;
+        if(vEdge>3.5)crest=min(crest,(vEdge-4.)/6.);
+        else if(vEdge>2.5)crest=lowerLimit;
         vec2 course=`)
   }
 }
@@ -128,12 +142,15 @@ export function supportedEdges(site,model){
     if(!rules.has(surface))rules.set(surface,[])
     rules.get(surface).push({code,test})
   }
-  const walls=[],open=[]
+  const walls=new Map(),open=[]
   let bay=0,crest=0
   function guard(wall,height){
-    walls.push(wall)
-    crest=Math.round(height*6)/6
-    for(const m of [0,12,13])mark(m,LOW,course(wall))
+    // Secondary curtain heights share the byte at the skyline's 1/6 m precision.
+    const level=Math.round(height*6)
+    if(!walls.size)crest=level/6
+    const code=level/6===crest?LOW:4+level
+    walls.set(wall,{code,crest:level/6})
+    for(const m of [0,12,13])mark(m,code,course(wall))
   }
   // When a lost solid deck intersects the cut, its horizontal faces would
   // leave suspended patches across the chamber. Reveal both tiers with
@@ -145,9 +162,22 @@ export function supportedEdges(site,model){
   }
   if(id==='dinefwr'){
     guard(site.walls[6],entrance.areas[4][5])
+  }else if(id==='harlech'){
+    // Only the outer curtain's returns cross into the four high corner drum cuts.
+    for(const i of [9,12,19,26,31,32,35,36])guard(site.walls[i],entrance.rim)
+  }else if(id==='laugharne'){
+    // The high sill loses its frame. Do not leave isolated lime chips in the sky.
+    const sill=site.solids.find(([,z,h,m])=>m==='lime'&&z===8.73&&Math.abs(h-8.93)<.001)
+    if(sill)mark(1,REBUILD,slab(sill))
   }else if(id==='chepstow'){
     for(const i of [0,3])guard(site.walls[i],entrance.areas[0][5])
     for(const i of [0,1])drum(site.towers[i])
+    // The high Great Tower cut overlaps the two approach curtains.
+    guard(site.walls[20],entrance.areas[12][5])
+    guard(site.walls[29],entrance.areas[13][5])
+    // The narrow gallery deck returns with its roof and supports.
+    const deck=site.solids.find(([,base,top])=>base===13&&top===13.57)
+    if(deck)mark(0,REBUILD,slab(deck))
   }else if(id==='kidwelly'){
     drum(site.towers[11])
     bay=site.gates[0][2]/2
@@ -184,7 +214,7 @@ export function supportedEdges(site,model){
     if(!codes)continue
     g.setAttribute('edgeCode',new T.BufferAttribute(codes,1))
     changed.add(mesh.material)
-    changed.add(mesh.customDepthMaterial)
+    if(mesh.customDepthMaterial)changed.add(mesh.customDepthMaterial)
   }
   changed.forEach(m=>patch(m,crest,bay))
   return {walls,crest,open}

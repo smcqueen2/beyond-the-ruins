@@ -1,6 +1,6 @@
 {
   "id": "castell-y-bere",
-  "source": "87cc383796e45bf24319cc60f63a8cbcc1bf9cb3efa3a1f37e4bd4d6935d57cc",
+  "source": "1a75248f0e69915f927f7b64cae54c500eb5b6bb00c62ded4daaf697220768b1",
   "width": 1280,
   "height": 1760,
   "charts": 8163,
@@ -100,21 +100,21 @@
   },
   "vertices": 380441,
   "faces": 308140,
-  "samples": 8,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 210082,
   "engine": "Cycles",
-  "seconds": 24.25,
+  "seconds": 64.78,
   "geometry": "511da2f90fb4ce03736ebfecf2740dcde100c5db4fc200e34695e4f186bf2171",
   "resources": {
     "sky.png": {
-      "sha256": "7997e4ffe167c13717688e310df881d4f2a5233b12c5dfafb94a527772a2de6e",
-      "bytes": 1390535
+      "sha256": "0efda94ebce6d37a3104887626d6ccb3de2cd1cf7c21b4dc7889666019c4be03",
+      "bytes": 1354276
     },
     "sun.png": {
-      "sha256": "30ca4bebd032f9916796c4cbdd698b97462c573357f5c2f3c3924d6405e28046",
-      "bytes": 394345
+      "sha256": "885de647fd04b44a6846ff6f1f4fe4c9253919108fa1c03b80d9b518b1c3e6d9",
+      "bytes": 477833
     },
     "charts.gz": {
       "sha256": "08fd2116583250fdef65165a6808ccfd74d2ef7f2c59ef92bee78f94fd360787",

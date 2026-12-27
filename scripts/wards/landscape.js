@@ -33,6 +33,9 @@ export function landscape(site,modest,survey){
     return [x-dx,y-dy,x+dx,y+dy,w,z,z,'pad']
   })
   const routes=roads.concat(pads)
+  // A freestanding stair carries its own masonry under the treads.
+  // Keep the road grading from rising through the lower court.
+  const flights=site.paths.filter(p=>p[7]==='staircase')
   const bridges=site.paths.filter(p=>p[7]==='bridge').map(p=>[p,Math.hypot(p[2]-p[0],p[3]-p[1])])
   const grade=(x,y)=>{
     const r=hypot(x/rx,y/ry),edge=(r-1)*min(rx,ry)
@@ -98,6 +101,10 @@ export function landscape(site,modest,survey){
       const end=Math.min(t,1-t)*length
       const bed=lerp(path[5]??0,path[6]??0,t)-.29-min(2.35,end*1.63)
       h=lerp(h,min(h,bed),smoothstep(end,0,.35)*(1-smoothstep(d,0,.85)))
+    }
+    for(const path of flights){
+      const [d]=distance(x,y,path),level=min(path[5],path[6])-.08
+      if(d<7)h=min(h,lerp(level,h,smoothstep(d,4.5,7)))
     }
     return [h,worn,shore]
   }

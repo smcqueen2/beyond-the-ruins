@@ -85,6 +85,12 @@ export function brokenCrowns(site,scene,model,uniforms,modest,limit){
     for(let i=0;i<outer.length;i++){
       const j=(i+1)%outer.length,front=distance(outer[i],outer[j]),back=distance(inner[i],inner[j])
       const at=(edge,t)=>edge[i].map((a,k)=>T.MathUtils.lerp(a,edge[j][k],t))
+      const portal=site.towers[towerIndex][9]
+      if(portal?.face===i){
+        const [low,high,r,backR]=portal.opening
+        voids.push(opening([at(outer,.5-r/front),at(outer,.5+r/front),
+          at(inner,.5+backR/back),at(inner,.5-backR/back)],low,high))
+      }
       for(const light of lightsFor(i,front,w,z+h,levels)){
         const {n,z:mid}=light,r=site.arrowTowers?Math.min(.08,light.r):light.r
         const half=r/front,wide=Math.min((r+.37)/back,.455/n),rise=(site.arrowTowers ? .95 : light.h)/2
@@ -113,7 +119,7 @@ export function brokenCrowns(site,scene,model,uniforms,modest,limit){
   }
   for(const [x,y,w,d,,a=0] of site.halls)voids.push(opening(rectangle(w/2,d/2).map(turn(x,y,a))))
   for(const [x,y,u,v,w,,,kind] of site.paths??[]){
-    if(kind==='steps')voids.push(opening(strip(x,y,u,v,w+.065)))
+    if(kind==='steps'||kind==='staircase')voids.push(opening(strip(x,y,u,v,w+.065)))
   }
   // All source panels are convex in plan. Keep the original ends, the
   // individual vertical ranges and any gaps between separate fragments.
@@ -132,7 +138,7 @@ export function brokenCrowns(site,scene,model,uniforms,modest,limit){
       const u=arch?(1-Math.cos(i*Math.PI/cols))*.5:i/cols,v=j/rows,x=at(u,v,0),y=at(u,v,1)
       const noise=Math.sin(x*174.31+y*257.79)*5137.07
       const grain=noise-Math.floor(noise)
-      const z=height(x,y,lowWall?limit.crest:undefined)
+      const z=height(x,y,lowWall?.crest)
       // Close a roofless drum just below the shaft lip. Only its stone
       // fragments may project into the former deck thickness above.
       const p=[x,y,(open?Math.min(z,top-.03):z)+.055*(grain-.5),grain,-1]
@@ -217,11 +223,11 @@ export function brokenCrowns(site,scene,model,uniforms,modest,limit){
       last=row
     }
     if(points)attached(indices,start,first,points)
-    if(lowWall)marks.push([first,positions.length/3])
+    if(lowWall)marks.push([first,positions.length/3,lowWall.code])
   }
   for(const wall of site.walls){
     const [x,y,u,v,h,d,z=0]=wall
-    panel(strip(x,y,u,v,d),z,z+h,{lowWall:limit?.walls.includes(wall)})
+    panel(strip(x,y,u,v,d),z,z+h,{lowWall:limit?.walls.get(wall)})
   }
   for(const {outer,inner,chamber,z,top,open} of towers){
     for(let i=0;i<outer.length;i++){
@@ -248,7 +254,7 @@ export function brokenCrowns(site,scene,model,uniforms,modest,limit){
   const geometry=new T.BufferGeometry()
   if(marks.length){
     const codes=new Uint8Array(positions.length/3)
-    for(const [first,end] of marks)codes.fill(1,first,end)
+    for(const [first,end,code] of marks)codes.fill(code,first,end)
     geometry.setAttribute('edgeCode',new T.BufferAttribute(codes,1))
   }
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))

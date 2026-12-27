@@ -1,19 +1,19 @@
 {
   "id": "chepstow",
-  "source": "d633115e193be5ef1bc553bb89d31ca68a71c848d7c89936a803b558a435e2dc",
+  "source": "ba1ef2da2f55eeb35178aef682a54bb54213be12c28d56a7aef7aaff3ee4037d",
   "width": 1280,
   "height": 3840,
-  "charts": 17661,
+  "charts": 17655,
   "ranges": [
     [
       0,
-      91250,
-      132630
+      89246,
+      130362
     ],
     [
       1,
-      476,
-      612
+      198,
+      384
     ],
     [
       2,
@@ -47,13 +47,13 @@
     ],
     [
       12,
-      236064,
-      354096
+      244092,
+      366138
     ],
     [
       13,
-      98052,
-      147078
+      97524,
+      146286
     ],
     [
       15,
@@ -67,8 +67,8 @@
     ],
     [
       17,
-      36624,
-      54936
+      36736,
+      55080
     ],
     [
       18,
@@ -82,8 +82,8 @@
     ],
     [
       20,
-      2168,
-      2664
+      2056,
+      2520
     ],
     [
       21,
@@ -91,34 +91,34 @@
       258
     ]
   ],
-  "coverage": 0.9144,
+  "coverage": 0.9138,
   "ground": {
     "x": 3.5,
     "y": 3.5,
     "width": 620,
     "bound": 233.29500000000002
   },
-  "vertices": 729339,
-  "faces": 484306,
-  "samples": 8,
+  "vertices": 734557,
+  "faces": 487224,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
-  "receivers": 230773,
+  "receivers": 230895,
   "engine": "Cycles",
-  "seconds": 68.97,
-  "geometry": "a7eab55557795f4daf45b86ee2c16f20365b9af8b3289a7ed04c8ee75528a142",
+  "seconds": 177.45,
+  "geometry": "29deb27f33ceeb13426a59f6a75fe25e2571ca7532b0a51ae142edfafd38bb9c",
   "resources": {
     "sky.png": {
-      "sha256": "bb30642d9deac4f650e0a6e430ce61bae7fc83da1f1bafb7ff4eaf49c6923804",
-      "bytes": 2564235
+      "sha256": "bb225fad7a7c084584063ca40eeae842941f2dc6382df6ee3c646e0d39a14745",
+      "bytes": 2564179
     },
     "sun.png": {
-      "sha256": "4f4d2f504f9537076f3bedbcbb60de36be7d50f132217eda8f99420a90d0e76b",
-      "bytes": 767900
+      "sha256": "dc72bd9b5a29e096db653f30a32d605ff43a1f7509ac5497a41f6622faa99026",
+      "bytes": 929454
     },
     "charts.gz": {
-      "sha256": "82b45a521eeef0508d601e63e88d951cdf5ce7ad40c8e29da87c9e51ea704f20",
-      "bytes": 181392
+      "sha256": "0957f57950ac305b5d69f2944bec5b054788be05b690700564b3802a9ad274d1",
+      "bytes": 182403
     }
   }
 }

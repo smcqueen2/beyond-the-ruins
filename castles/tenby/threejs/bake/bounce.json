@@ -1,6 +1,6 @@
 {
   "id": "tenby",
-  "source": "5e1d16c0f25997a1abef0db3b342f98ee6c431f2daeac99f7f5dcf058d83aa67",
+  "source": "92e42e189ca4d249b9dee218f1e03d9e082f48229d23d6e1f5a853fe93f06642",
   "width": 1280,
   "height": 1376,
   "charts": 5864,
@@ -95,21 +95,21 @@
   },
   "vertices": 396093,
   "faces": 315968,
-  "samples": 8,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 205423,
   "engine": "Cycles",
-  "seconds": 21,
+  "seconds": 50.23,
   "geometry": "e78c1ea2f0bb4cc86d3992f4d3fe61d6eca81ac56c28587a93eda2c9b6990373",
   "resources": {
     "sky.png": {
-      "sha256": "1f194e1be18485f9d14100025da854a4b7b4742229c26df41fb11574d42da587",
-      "bytes": 931851
+      "sha256": "b4dfbabce696e4f75bc94e8938ad0b982ff04b4e7593edb6090307e1658bb1a3",
+      "bytes": 962386
     },
     "sun.png": {
-      "sha256": "bf0173b2f95df380c5c0c5d1fa8da2d742e2c229dc04eda2648164c915314237",
-      "bytes": 296338
+      "sha256": "5922955150c26f97d27ebae69149572509a9f2eba5ce4ad9907980b8f8685b0c",
+      "bytes": 374337
     },
     "charts.gz": {
       "sha256": "bfe426507fc749d7ba76b242c650ba8d50330ae03188332714c97166f1c71cbf",

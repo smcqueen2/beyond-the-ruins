@@ -12,7 +12,7 @@ let towers=0,openings=0,facets=0
 for(const {id,preview} of ruins){
   if(!preview?.endsWith('/Explore.html'))continue
   const site=(await import(new URL('castles/'+id+'/scene.mjs',root))).default
-  for(const [kind,,,w,d,h,,z=0] of site.towers){
+  for(const [kind,,,w,d,h,,z=0,,portal] of site.towers){
     const p=profile(kind,w,d),top=z+h
     const {ratio,levels}=storeys(w,d,z,top)
     const inset=p.map(([x,y])=>[x*ratio,y*ratio])
@@ -26,7 +26,7 @@ for(const {id,preview} of ruins){
       towerFace(a,b,inset[i],inset[j],Math.min(z+1.32,top-.33),top-.31,lights,points=>{
         const [A,B,C,D]=points.map(q=>new V(...q))
         triangles.push([A,B,C],[A,C,D])
-      })
+      },portal?.face===i?portal.opening:undefined)
       facets++
       function clear(t,height){
         const mid=new V(a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),height)

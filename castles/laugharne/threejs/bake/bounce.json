@@ -1,6 +1,6 @@
 {
   "id": "laugharne",
-  "source": "4d369eea5d86b0a8205c77b13ff4d42c5e33d43f471bff8a0fb5cc416c5db730",
+  "source": "d93c3fd5d92a224fd7b4a2ce171eeab959bc6dcc6623014d323a3611df1524d2",
   "width": 1280,
   "height": 2240,
   "charts": 11632,
@@ -100,21 +100,21 @@
   },
   "vertices": 589296,
   "faces": 411585,
-  "samples": 8,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 216060,
   "engine": "Cycles",
-  "seconds": 31.81,
+  "seconds": 117.21,
   "geometry": "6046be2cad925bdabffc4a3c3775e4682b0594c9127478f9dbba6faaff5e05c5",
   "resources": {
     "sky.png": {
-      "sha256": "04edb43345618be3c1429f2836b233c4483fc3fe0c0ff53252995235fcab3c15",
-      "bytes": 1431032
+      "sha256": "88f23233f445596dd548092c21f2322fc129ab99b55d2e7c62d6774e307255b4",
+      "bytes": 1412619
     },
     "sun.png": {
-      "sha256": "c2ccd051c11997034ee472e542081143604216a5c76f87083161341057423cf4",
-      "bytes": 415037
+      "sha256": "6919051b54cfd30d87103ce0cf4fa3862a6212fa7afc9bdf73abc84d3418b528",
+      "bytes": 508794
     },
     "charts.gz": {
       "sha256": "51b1217dbec6cd844d86974371f385af49bc3b555ff185bc65e1055113b8ba33",

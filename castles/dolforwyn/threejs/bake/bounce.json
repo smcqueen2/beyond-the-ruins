@@ -1,6 +1,6 @@
 {
   "id": "dolforwyn",
-  "source": "835f02d52c57aa87b2236d6dedd87647979543f1b5db8fbdae6506ec7324a56d",
+  "source": "283f3f799a82255e37380447cf13ae6c5f6c814456b933b6a7bf058d97f80a93",
   "width": 1280,
   "height": 992,
   "charts": 4483,
@@ -100,21 +100,21 @@
   },
   "vertices": 302793,
   "faces": 269806,
-  "samples": 8,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 203168,
   "engine": "Cycles",
-  "seconds": 17.29,
+  "seconds": 36.61,
   "geometry": "5600ac88ec58e37faafd810e8fa1ad5ea5ad716c34aebf74ccaba9a1d74ce85a",
   "resources": {
     "sky.png": {
-      "sha256": "275cc8c45d32083a6de2fdd16db71daa49354adc9bf7835adc86ed53128759be",
-      "bytes": 736706
+      "sha256": "7cc0894a7cef3e166a29f349efcafce1829fc059cfe48518b7c4227a5af48829",
+      "bytes": 727022
     },
     "sun.png": {
-      "sha256": "3b485ff4d27eef0913689bc201e38f81a865de4b02aa723d0ae50364f3a6bfc4",
-      "bytes": 219596
+      "sha256": "1570ae40df06bae57bcc28ff97fda76396121ecae3b5c7add53bbbeae5534291",
+      "bytes": 267870
     },
     "charts.gz": {
       "sha256": "8ad6c578da27222d12ca5d071eaf4693118a9cfd6d3823c25c296a1b70967f57",

@@ -273,7 +273,7 @@ try{
           if(box.checked!==flag)box.click()
           await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true))))
         },on)
-        return p.screenshot({style:'header,footer,#caption,#points{display:none!important}'})
+        return p.screenshot({style:'body:after,body *{visibility:hidden!important}body canvas{visibility:visible!important}'})
       }
       const off=await capture(false),on=await capture(true)
       const pixels=await Promise.all([off,on].map(data=>sharp(data).removeAlpha().raw().toBuffer()))

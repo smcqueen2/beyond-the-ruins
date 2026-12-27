@@ -10,7 +10,7 @@ function heights(p){
     return (1-Math.max(a,b))*data[k]+Math.abs(a-b)*data[k+3*(a>b?1:n)]+Math.min(a,b)*data[k+3*(n+1)]
   }
 }
-function standing({map,extent}){
+export function standing({map,extent}){
   const {data,width:n}=map.image,s=n/(2*extent)
   const axis=x=>Math.max(0,Math.min(n-1.00001,x*s+(n-1)*.5))
   return (x,y)=>{
@@ -65,11 +65,12 @@ export function stoneContact(land,model,survival,modest){
   // Faces are batched as consecutive triangle fans. Match only upright
   // boxes and solid() sides, from the two lower to the two upper ends.
   // Code 1 is a low curtain, 2 an upper corbel, 3 a lost deck or trim.
+  // Higher codes carry individual curtain heights at 1/6 m precision.
   const index=rock.index.array,q=p.array,flags=edgeCode?.array,offset=shaft?.array
   for(let i=0;i<index.length;){
     const start=i,a=index[i],d=a+3
     do{i+=3}while(i<index.length&&index[i]===a)
-    if(i-start!==6||index[i-1]!==d||flags?.[a]>=2)continue
+    if(i-start!==6||index[i-1]!==d||flags?.[a]===2||flags?.[a]===3)continue
     const A=a*3,low=q[A+1],top=q[A+7]
     if(top-low<.08||low!==q[A+4]||top!==q[A+10])continue
     const x=q[A],y=-q[A+2],xx=q[A+3],yy=-q[A+5]
@@ -88,6 +89,7 @@ export function stoneContact(land,model,survival,modest){
         if(support>=offset[A+2]/256)cut=Math.max(cut,support)
       }
       if(flags?.[a]===1)cut=Math.min(cut,survival.limit)
+      if(flags?.[a]>=4)cut=Math.min(cut,(flags[a]-4)/6)
       const above=Math.min(cut,top)-z
       if(above>.004)stamp(u,v,above)
     }

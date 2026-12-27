@@ -1,6 +1,6 @@
 {
   "id": "swansea",
-  "source": "2d85804fbd5598b446435c708f3876d1d41af056d13cdd19f6e99cc97ec39f44",
+  "source": "866c31a34b0eeaea0116a62ba75f921c710ee4aaad10893ea3a0640ce4a33088",
   "width": 1280,
   "height": 1088,
   "charts": 4499,
@@ -100,21 +100,21 @@
   },
   "vertices": 342561,
   "faces": 286650,
-  "samples": 8,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 202434,
   "engine": "Cycles",
-  "seconds": 17.18,
+  "seconds": 62.66,
   "geometry": "856e58d11d38cf4598a5909313ebfd9f628f1deddb6d725ddbd3cc8fed152b59",
   "resources": {
     "sky.png": {
-      "sha256": "7761859df6748b85bb8ee28f0969f7bbc438194069e159908649b4781dafba78",
-      "bytes": 688833
+      "sha256": "6ebd279d400e29510dd5310bec02e0891d0da7a08de1828fb4a8e20c791ecfcd",
+      "bytes": 680988
     },
     "sun.png": {
-      "sha256": "564ada92d0e388a469ae2cd01d333e7bff4fb27e993976aea4dfc1c337e0abbc",
-      "bytes": 196190
+      "sha256": "c7a4016be5d8ea67f4f592efcb3cbc352fe108e5bdab8ef51f43f9650050887e",
+      "bytes": 239089
     },
     "charts.gz": {
       "sha256": "72f998ef5aedc62a2e05255c54d47dab91f60dd1c87738c7a035312c4f23d689",

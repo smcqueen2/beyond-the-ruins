@@ -23,12 +23,14 @@ const bundle=await require('esbuild').build({
 })
 const sourcesAllowed={
   dinefwr:/^walls6$/,
-  chepstow:/^(walls[0-3]|towers[01])$/,
+  chepstow:/^(walls[0-3]|walls20|walls29|towers[01]|solids32)$/,
   kidwelly:/^(towers11|solids18[5-8]|solids23[4-7]|solids240)$/,
   criccieth:/^(towers0|walls8)$/,
   cilgerran:/^(walls8|gates0)$/,
   rhuddlan:/^halls4$/,
+  harlech:/^walls(9|12|19|26|31|32|35|36)$/,
   grosmont:/^none$/,
+  laugharne:/^solids23$/,
   pennard:/^none$/
 }
 const opened={chepstow:[0,1],criccieth:[0],kidwelly:[11]}
@@ -62,7 +64,7 @@ for(const [id,allowed] of Object.entries(sourcesAllowed)){
     assert.deepEqual(m.geometry.index.array,original[i][1])
   }
   const ownerCounts={},actions={}
-  let bytes=0
+  let bytes=0,skyline
   for(const m of model){
     const {edgeCode:codes,position}=m.geometry.attributes
     if(!codes)continue
@@ -80,26 +82,67 @@ for(const [id,allowed] of Object.entries(sourcesAllowed)){
       const key=sources.get(m.material)?.get(start)
       ownerCounts[key]=(ownerCounts[key]||0)+1
       actions[code]=(actions[code]||0)+1
+      if(id==='chepstow'){
+        const curtain=key==='walls20'?12:key==='walls29'?13:0
+        if(curtain)assert.equal(code,4+Math.round(site.entrance.areas[curtain][5]*6))
+        else if(key==='solids32')assert.equal(code,3)
+        else assert.ok(code<=3)
+      }
       assert.match(key,allowed,id+' unexpected ownership '+key)
     }
     for(const [material,shader] of [[m.material,T.ShaderLib.standard],[m.customDepthMaterial,T.ShaderLib.depth]]){
       const pass={...shader,uniforms:{}}
       material.onBeforeCompile(pass)
       assert.ok(pass.vertexShader.includes('vEdge=edgeCode'))
+      for(const stage of [pass.vertexShader,pass.fragmentShader]){
+        assert.ok(stage.includes('centroid varying vec3 ruinPoint;'),'edge-on silhouettes need an in-face sample')
+      }
       assert.ok(pass.fragmentShader.includes('crest=min(crest,wallLimit)'))
       assert.ok(pass.fragmentShader.includes('if(vEdge>2.5)crest=lowerLimit'))
       assert.equal(pass.uniforms.restored.value,0)
+      assert.ok(pass.fragmentShader.includes('crest=min(crest,(vEdge-4.)/6.)'))
+      skyline=pass.uniforms.skyline.value
     }
   }
   if(id==='pennard'||id==='grosmont')assert.equal(bytes,0)
   else assert.ok(bytes>0&&bytes<450000)
+  if(id==='harlech'){
+    for(const i of [9,12,19,26,31,32,35,36])assert.ok(ownerCounts['walls'+i])
+    assert.deepEqual(Object.keys(actions),['1'])
+    assert.equal(era.survival.limit,Math.round(site.entrance.rim*6)/6)
+  }
+  if(id==='laugharne')assert.equal(ownerCounts.solids23,8)
   if(id==='dinefwr')assert.ok(ownerCounts.walls6)
-  if(id==='chepstow')assert.ok(ownerCounts.walls0&&ownerCounts.walls3)
+  if(id==='chepstow'){
+    assert.ok(ownerCounts.walls0&&ownerCounts.walls3&&ownerCounts.walls20&&ownerCounts.walls29)
+    assert.equal(ownerCounts.solids32,8,'all four gallery edges and both deck surfaces')
+    // Sample each end's two flanks on both sides of the Great Tower.
+    const [,x,y,w,d,,a]=site.towers[12],c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180)
+    const {data,width:n}=skyline.image
+    const extent=Math.max(...site.radius)+20
+    for(const side of [-1,1])for(const u of [side*(w/2-.4),side*(w/2-3)])
+      for(const v of [-d/2-.65,d/2+.31]){
+        const i=Math.floor(n*(.5+(x+c*u-s*v)/(2*extent)))
+        const j=Math.floor(n*(.5+(y+s*u+c*v)/(2*extent)))
+        assert.equal(data[i+j*n],Math.round((10+(side===1?21.3:25.9))*6))
+      }
+  }
   if(id==='criccieth')assert.ok(ownerCounts.walls8)
   if(id==='kidwelly')assert.ok(actions[2])
   if(id==='rhuddlan')assert.equal(actions[3],ownerCounts.halls4)
   const cap=scene.children.find(m=>m.name.includes('Exposed rubble'))
   const probe=(x,y)=>new T.Raycaster(new T.Vector3(x,32,-y),new T.Vector3(0,-1,0)).intersectObject(cap)
+  if(id==='chepstow'){
+    // A continuous exposed stone surface remains below the ceiling on
+    // each approach curtain, even under the Great Tower's higher cut.
+    const {edgeCode}=cap.geometry.attributes
+    for(const [wall,area,t] of [[20,12,.01],[29,13,.99]]){
+      const [x,y,u,v]=site.walls[wall],height=site.entrance.areas[area][5]
+      const hits=probe(x+t*(u-x),y+t*(v-y))
+      assert.ok(hits.some(({point,face})=>Math.abs(point.y-height)<.5&&
+        edgeCode.getX(face.a)===4+Math.round(height*6)))
+    }
+  }
   for(const i of opened[id]??[]){
     assert.ok(ownerCounts['towers'+i])
     const [,x,y]=site.towers[i]

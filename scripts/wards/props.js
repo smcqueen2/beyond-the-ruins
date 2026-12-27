@@ -1,5 +1,5 @@
 import {Frame,span,rand as R,pi,option} from '@og/model.js'
-import {grey,dress,strap} from '@og/masonry.js'
+import {grey,dress,strap,relief} from '@og/masonry.js'
 
 export function dressCourt(site,{stone,tile,oak,dark,red,brass,iron,wool,gravel,shadow}){
   const hinges=[]
@@ -22,7 +22,25 @@ export function dressCourt(site,{stone,tile,oak,dark,red,brass,iron,wool,gravel,
     const [f,l]=span([x,y],[X,Y])
     if(type==='road')return // Ground material follows the worn line.
     const height=t=>z+t*(Z-z)
-    const bridge=type==='bridge'
+    const bridge=type==='bridge',flight=type==='staircase'
+    if(flight){
+      const n=Math.max(1,Math.round(Math.abs(Z-z)/.171)-1),pitch=l/n
+      // Slightly staggered joints continue around the overhanging nose.
+      // Butt the masonry under each slab and carry it down to the paving.
+      const count=Math.max(1,Math.round(w/.76))
+      for(let i=0;i<n;i++){
+        const x=pitch*(i+.5)-l/2,top=height((i+1)/(n+1)),base=Math.min(z,Z)-.1
+        f.box(stone,x,0,(base+top)/2-.014,pitch,w,top-base-.028,.86)
+        const d=.5*pitch+.014,r=w/2+.024
+        const joint=j=>j===0?-r:j===count?r:r*(2*(j+.19*Math.cos(i*3.13+j))/count-1)
+        for(let j=0;j<count;j++){
+          const a=joint(j)+.003,b=joint(j+1)-.003
+          const face=[[x-d,a,top],[x+d,a,top],[x+d,b,top],[x-d,b,top]]
+          relief(f,dress,face,.106,.011,.67+.098*Math.sin(1.52*i+2.47*j))
+        }
+      }
+      return
+    }
     const n=type==='steps'?Math.max(1,Math.round(Math.abs(Z-z)/.18)):Math.ceil(l/(bridge?.238:.52))
     for(let i=0;i<n;i++){
       const k=(i+.5)/n,u=l*(k-.5),h=height(k)

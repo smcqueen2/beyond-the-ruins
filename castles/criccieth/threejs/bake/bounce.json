@@ -1,6 +1,6 @@
 {
   "id": "criccieth",
-  "source": "c36861877219ec7c57d6ef3733bacea17c47333500e65b575761287930fc75db",
+  "source": "b0a0f0c729573e2dcaa64da6b26a6d04a427119f7d26fb0a3481b2ee9379b85f",
   "width": 1280,
   "height": 1248,
   "charts": 5470,
@@ -100,21 +100,21 @@
   },
   "vertices": 334079,
   "faces": 285602,
-  "samples": 8,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 205072,
   "engine": "Cycles",
-  "seconds": 22.29,
+  "seconds": 58.16,
   "geometry": "b94c302443dc917b6153fc5b0031e646c834b4ac5d3ee3a0436033a98ddb6522",
   "resources": {
     "sky.png": {
-      "sha256": "87f2bebe71600a427ec60576d4bbbdaa71f4f1a14efab6f1f9442406596ac56f",
-      "bytes": 937242
+      "sha256": "f73b24dd2534b151c4a9a9d99d0b1e20f09d477b02b9f90ac6b1322bb8c7a689",
+      "bytes": 910281
     },
     "sun.png": {
-      "sha256": "7bc1f3c3bdfdb8c897ecc8b8da35c8cbfb1dc37ecc1bb5f0a78aed4ffa079ac3",
-      "bytes": 221604
+      "sha256": "8dbb8601479ead8f4c1afb7a2440da72e84848df7fa863267861a860f4547945",
+      "bytes": 272354
     },
     "charts.gz": {
       "sha256": "282b963285c62821f78175b094a97a22e88548ae6de38824da67472df991203a",

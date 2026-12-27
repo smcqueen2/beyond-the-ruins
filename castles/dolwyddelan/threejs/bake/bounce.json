@@ -1,6 +1,6 @@
 {
   "id": "dolwyddelan",
-  "source": "84e5439126e93db71da4dd3f7fefd74153d1c200e92058c1c310791e24c1ba56",
+  "source": "30c2aa7c904e808c215b3ebf55d47543e4257d045b67c5855bb0394e584c0982",
   "width": 1280,
   "height": 704,
   "charts": 2271,
@@ -85,25 +85,25 @@
   },
   "vertices": 198829,
   "faces": 217702,
-  "samples": 8,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 198271,
   "engine": "Cycles",
-  "seconds": 7.86,
+  "seconds": 27.9,
+  "geometry": "e80db8e5ac1503288da74d43bf80e222f656a7daeb81489c1e935f0ae2078247",
   "resources": {
     "sky.png": {
-      "sha256": "ac825d9cc9a8952ec926d5f6c057a1fc96823b36cddb2cb48f1d1353e4ba94da",
-      "bytes": 360482
+      "sha256": "9725bee7d28142a67ac4472bae53b399cd44d8febc98cdff954dd93962fa2b41",
+      "bytes": 368623
     },
     "sun.png": {
-      "sha256": "86b9635d12357cf0328e62f4f0cd0c0202071e1d97fa70f9bfe777359b7d1897",
-      "bytes": 102055
+      "sha256": "306dfb1d10e5fcb82d8cfe5149b12ddc91c8adaaa275f00fb82d0ff1c7d2c095",
+      "bytes": 135194
     },
     "charts.gz": {
       "sha256": "6036c0132e72517a23c27426dc7cdd9123c5046800e0b9bd82c800c4a0257784",
       "bytes": 23375
     }
-  },
-  "geometry": "e80db8e5ac1503288da74d43bf80e222f656a7daeb81489c1e935f0ae2078247"
+  }
 }

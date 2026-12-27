@@ -25,7 +25,7 @@ export function construct(site){
   prepare()
   start({stone,oak,dark,shadow,tile,plaster})
   const gravel=surface('stony_dirt_path',3.8,0xc2ada0,1)
-  const palette={stone,lime,tile,wood:oak,rock,gravel}
+  const palette={stone,lime,tile,wood:oak,rock,gravel,strap}
   const layers=[]
   function solid(poly,z,top,mat='stone',cap=mat){
     const points=poly.map(([x,y])=>new T.Vector2(x,y))
@@ -83,7 +83,30 @@ export function construct(site){
     parapet(f.sub(0,-d/2+.27),l,top)
     if(d>1.45)f.box(grey,0,d/2-.09,top+.095,l,.23,.21)
   }
-  for(const [shape,x,y,w,d,h,a=0,z=0,cap='flat'] of site.towers){
+  // A lintel below a plain tympanum, within two concentric orders.
+  // The mortar remains behind the visible joints between voussoirs.
+  function roundOrders(g,[foot,spring,r]){
+    const point=(a,r)=>[r*Math.cos(a),spring+r*Math.sin(a)]
+    g.prism(lime,Array.from({length:33},(_,i)=>point(pi*i/32,r+.04)),-.24,.012)
+    block(g,dress,0,-.38,spring+.12,2*r+.04,.24,.41,.9,.008)
+    for(const [ri,ro,d,n] of [[r,r+.26,.42,17],[r+.26,r+.56,.69,21]]){
+      for(const s of [-1,1]){
+        const x=s*(ri+ro)*.5,h=(spring-foot)/8
+        g.box(stone,x,-d*.5,(spring+foot)/2,ro-ri,d-.06,spring-foot)
+        for(let j=0;j<8;j++){
+          const end=j===0||j===7
+          block(g,dress,x,-d-(end?.046:0),foot+(j+.5)*h,ro-ri+(end?.043:0),
+            h-.005,d+.065,.89+.08*Math.sin(j*13+s),.009)
+        }
+      }
+      for(let j=0;j<n;j++){
+        const a=pi*j/n,b=pi*(j+1)/n
+        g.prism(stone,[point(a,ri+.016),point(a,ro-.01),point(b,ro-.01),point(b,ri+.016)],-d+.036,.01)
+        ring(g,ri,spring,a+.002,b-.002,0,ro-ri,-d+.004*Math.sin(j*8),d+.02,dress,.88+.09*Math.cos(j*5),.009)
+      }
+    }
+  }
+  for(const [shape,x,y,w,d,h,a=0,z=0,cap='flat',portal] of site.towers){
     const f=frame(x,y,a),top=z+h,base=Math.min(z-1,-3)
     const p=profile(shape,w,d)
     const poly=(k=1)=>p.map(([u,v])=>point(f,[u*k,v*k]))
@@ -118,8 +141,10 @@ export function construct(site){
         light.r=Math.min(.08,light.r)
         light.h=.95
       }
+      const door=portal?.face===i?portal.opening:null
       towerFace(outline[i],outline[next],inside[i],inside[next],toe,top-.31,
-        lights,(points,tone,uv)=>world.face(stone,points,tone,uv))
+        lights,(points,tone,uv)=>world.face(stone,points,tone,uv),door)
+      if(door)roundOrders(g,door)
       for(const {n,z:high,r:half,h:height,home} of lights){
         for(let j=0;j<n;j++){
           const loc=g.sub(l*((j+.5)/n-.5),0)

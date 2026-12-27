@@ -3,32 +3,7 @@ import {brokenCrowns} from './broken-crowns.js'
 import {plinths} from './plinths.js'
 import {supportedEdges} from './supported-edges.js'
 import {approach} from './approach.js'
-
-// Rasterise the oriented outlines once. Both the camera and shadow pass
-// sample this one map in plan metres, including while the eye is moving.
-function skyline({areas,rim},extent){
-  const n=Math.min(1024,Math.ceil(extent*6)),step=2*extent/n
-  // Linear interpolation keeps isolated corners from sticking up at a
-  // diagonal cut. One byte spans the full range of the surviving heights.
-  const encode=z=>Math.max(0,Math.min(255,Math.round((z+10)*6)))
-  const field=new Uint8Array(n*n).fill(encode(rim))
-  for(const [x,y,w,d,degrees,height] of areas){
-    const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a),r=Math.hypot(w,d)
-    const first=u=>Math.max(0,Math.floor((extent+u-r)/step))
-    const end=u=>Math.min(n,Math.ceil((extent+u+r)/step))
-    for(let j=first(y);j<end(y);j++){
-      const dy=(j+.5)*step-extent-y
-      for(let i=first(x);i<end(x);i++){
-        const dx=(i+.5)*step-extent-x
-        if(Math.abs(dx*c+dy*s)<=w&&Math.abs(dy*c-dx*s)<=d)field[j*n+i]=encode(height)
-      }
-    }
-  }
-  const map=new T.DataTexture(field,n,n,T.RedFormat)
-  map.minFilter=map.magFilter=T.LinearFilter
-  map.needsUpdate=true
-  return map
-}
+import {skyline} from './skyline.js'
 
 // Use the original geometry, including openings and moving parts. Only
 // masonry survives. Timber, fittings and roofs rise separately from below.
@@ -38,14 +13,17 @@ function reveal(material,stone,uniforms){
   material.onBeforeCompile=function(shader,renderer){
     prior.call(this,shader,renderer)
     Object.assign(shader.uniforms,uniforms)
-    shader.vertexShader='varying vec3 ruinPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+    // On a nearly edge-on arch, a covered MSAA sample can fall in a
+    // pixel whose centre lies several metres outside the prism in plan.
+    // Read the cut at a covered point in the same face in both passes.
+    shader.vertexShader='centroid varying vec3 ruinPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
       ruinPoint=(modelMatrix*vec4(transformed,1.)).xyz;
     `)
     shader.fragmentShader=`
       uniform float restored,ruinExtent,upperLimit,lowerLimit;
       uniform highp sampler2D skyline;
-      varying vec3 ruinPoint;
+      centroid varying vec3 ruinPoint;
     `+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
       #include <clipping_planes_fragment>
       if(restored<1.){

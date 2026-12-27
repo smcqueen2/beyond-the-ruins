@@ -23,7 +23,7 @@ for(const {id,preview,status,destination} of ruins){
   assert.equal(b.id,id)
   assert.equal(b.engine,'Cycles')
   assert.equal(b.source,await key(id),id+' stale bake')
-  assert.ok(b.bounces>=2&&b.samples>=8&&b.receivers>0&&b.charts>0,id)
+  assert.ok(b.bounces>=2&&b.samples>=32&&b.receivers>0&&b.charts>0,id)
   assert.ok(b.coverage>0&&b.coverage<=1&&b.ground.bound>0,id)
   const vertices=b.ranges.reduce((n,[,v])=>n+v,0)
   for(const name of ['charts.gz','sky.png','sun.png']){

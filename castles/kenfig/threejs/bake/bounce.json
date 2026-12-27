@@ -1,6 +1,6 @@
 {
   "id": "kenfig",
-  "source": "3177da9c6aed89777441680c71fddc186f2634b6bf31f091ab37072432973c6a",
+  "source": "b8f0133d0f06fdc11c3d0fe55cb4a52f71cdcda568ef758b8b2a3857a6923d9c",
   "width": 1280,
   "height": 3040,
   "charts": 13320,
@@ -110,25 +110,25 @@
   },
   "vertices": 794483,
   "faces": 517914,
-  "samples": 8,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 222544,
   "engine": "Cycles",
-  "seconds": 42.97,
+  "seconds": 167.43,
+  "geometry": "f95f217f8eb1ace5cfbcb0168bf7c3e550079f7c95ffdd50c919743ca2b3a768",
   "resources": {
     "sky.png": {
-      "sha256": "75d9fa9d8a7c4c989ee86df8e063a0e736146a6547c1244b6fd41d0a0cf1597f",
-      "bytes": 2163744
+      "sha256": "16b564b7d486352e09f6cffb32afd86b938ee94df11cc06305c1cd4253e92a28",
+      "bytes": 2107725
     },
     "sun.png": {
-      "sha256": "65e9dd487acd0018ac55cc2ed463fe51695d50eec5c27efa44ac7e4d74e0b382",
-      "bytes": 697055
+      "sha256": "17836013589bcdded7d99f52bb6c52c8d3e04e1b9ced52b89553e740154e96b2",
+      "bytes": 844182
     },
     "charts.gz": {
       "sha256": "637d12d596d5fea7b43d42e0fcfdf1a73c3dc4ddb48c46d657bc24947b70b445",
       "bytes": 154395
     }
-  },
-  "geometry": "f95f217f8eb1ace5cfbcb0168bf7c3e550079f7c95ffdd50c919743ca2b3a768"
+  }
 }

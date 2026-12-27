@@ -31,6 +31,8 @@ function wall(){
       shaft.push(4096*offset,0,offset?256:0)
     }
   }
+  face(-8,-1,3,4)
+  face(-4,-1,3,4+6*2)
   face(0)
   face(4,-1,3,3)
   face(8,-1,3,1)
@@ -102,8 +104,8 @@ for(const modest of [false,true]){
   }
   const bounds=footprint.value
   const sample=(x,y=0)=>data[Math.floor((x-bounds.x)*bounds.z*w)+w*Math.floor((y-bounds.y)*bounds.w*h)]
-  for(const x of [4,8,12,16,24,32])assert.equal(sample(x),0,'unexpected shadow at '+x)
-  for(const x of [0,28,36])assert.ok(sample(x)>90,'missing contact at '+x)
+  for(const x of [-8,4,8,12,16,24,32])assert.equal(sample(x),0,'unexpected shadow at '+x)
+  for(const x of [-4,0,28,36])assert.ok(sample(x)>90,'missing contact at '+x)
   assert.ok(sample(20)>0&&sample(20)<sample(0),'thin stone lip')
   assert.ok(sample(.35)<sample(0))
   assert.equal(sample(1),0)

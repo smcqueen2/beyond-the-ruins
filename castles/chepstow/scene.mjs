@@ -63,7 +63,10 @@ curtain([[-1,8.6],[7,7.1],[14,8.8]],5.7,1.5,5.5);
 const tilt=-16, c=Math.cos(tilt*Math.PI/180), s=Math.sin(tilt*Math.PI/180);
 const at=(u,v)=>[-21+c*u-s*v,2.2+s*u+c*v];
 const keep=(u,v,w,d,z,h,m)=>rectangle(...at(u,v),w,d,z,h,m,tilt);
-towers.push(['square',-21,2.2,36,14,21.4,tilt,5.5]);
+// East opening and two concentric orders (listing 2475). Keep the
+// interior jambs clear of the slits on either side of the doorway.
+towers.push(['square',-21,2.2,36,14,21.4,tilt,5.5,'flat',
+  {face:1,opening:[8.4,10.8,1,.9]}]);
 roofs.push([-21,2.2,33.6,11.5,26.9,4.6,tilt]);
 keep(0,-7.09,35.9,.23,0,26.49);
 for (let b=0;b<=5;b++) {
@@ -74,29 +77,11 @@ for (let b=0;b<=5;b++) {
 }
 for (const u of [-17.1,17.1]) for (const v of [-6.13,6.13])
   towers.push(['square',...at(u,v),2.23,2.23,3.05,tilt,26.45]);
-// Square lintel, tympanum and two receding round orders (listing 2475).
-// Horizontal courses approximate curved profiles in the prism renderer.
 const chord=(r,h)=>Math.sqrt(Math.max(0,r*r-h*h));
 keep(18.06,0,.18,2.02,8.4,10.8,'wood');
-for (const side of [-1,1]) {
-  for (const h of [8.82,10.37]) keep(18.165,side*.62,.055,.81,h,h+.083,'rock');
-  for (const [v,depth] of [[1.13,.42],[1.39,.69]]) {
-    keep(18+depth/2,side*v,depth,.26,8.4,10.8);
-    keep(18+depth/2,side*v,depth+.11,.32,8.4,8.61);
-    keep(18+depth/2,side*v,depth+.09,.33,10.68,10.87);
-  }
-}
-keep(18.18,0,.4,2.05,10.8,11.04);
-for (let i=0;i<26;i++) {
-  const z=10.8+.06*i, h=.06*(i+.5);
-  if (h<1) keep(18.1,0,.28,2*chord(1,h),z,z+.06,'lime');
-  for (const [inner,outer,depth] of [[1,1.26,.42],[1.26,1.56,.69]]) {
-    const a=chord(inner,h), b=chord(outer,h);
-    if (b>0) for (const side of [-1,1]) keep(18+depth/2,side*(a+b)/2,depth,b-a,z,z+.06);
-  }
-}
+for (const side of [-1,1]) for (const h of [8.82,10.37])
+  keep(18.165,side*.62,.055,.81,h,h+.083,'strap');
 keep(19.1,.3,2.2,3.65,5.5,8.4);
-for (let i=0;i<16;i++) keep(20.36+i*.32,.3,.32,3.2,5.35,8.22-.18*i);
 curtain([at(18,11.25),at(-18,11.25)],5.6,1.35,8);
 keep(0,8.92,36,4.1,13,13.57);
 // Recesses in the river wall, with a timber soffit below the walk.
@@ -149,7 +134,9 @@ export default {
     [68,-6,57,-1,3.2],[57,-1,52.7,6.6,3,0,1.6,'steps'],[52.7,6.6,46,6.6,2.95,1.6,1.6],
     [62,-3.27,65.8,5.1,2.2,0,2.5,'steps'],
     [46,6.6,35,-3,3,1.6,1.6],[35,-3,24,-6,3,1.6,1.6],
-    [24,-6,14,-5,3,1.6,5.5,'steps'],[14,-5,4,-4.6,2.9,5.5,5.5],
+    // These two flights stand on separate paved courts.
+    [24,-6,14,-5,3,1.6,5.5,'staircase'],[14,-5,4,-4.6,2.9,5.5,5.5],
+    [...at(25.32,.3),...at(20.2,.3),3.2,5.5,8.4,'staircase'],
     [12,-4.8,...at(18,8.9),2.5,5.5,8,'steps'],
     [...at(18,8.9),...at(-18,8.9),2.5,8,8],
     [...at(-18,8.9),-66,16.5,2.7,8,8],[-66,16.5,-77,20.6,2.7,8,8],

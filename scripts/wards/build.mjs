@@ -115,6 +115,11 @@ for(const {id,name,preview,summary,image,confidence,status,destination} of ruins
   }
   const notes=status==='ready'?await evidence(id,site.views):null
   const record={notes,bounce,id,name,summary,image,confidence,grid,landmarks:site.views.length,...site,entrance:entranceFor(id)}
+  if(site.courts?.length&&id!=='skenfrith'){
+    // Skenfrith's concentric earth levels are already covered by a turf bank.
+    const {courtMap}=await import('./court-map.mjs')
+    record.courtLight=courtMap(record,heights)
+  }
   if(notes)record.chapters=chapters(record)
   record.shots=profiles[id]
   assert.deepEqual(Object.keys(record.shots),site.views.map(view=>view[0]),id+' camera itinerary')

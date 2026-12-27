@@ -27,6 +27,7 @@ import {lightField} from './daylight.js'
 import {sunlight} from './sunlight.mjs'
 import {section} from './section.js'
 import {restoration} from './restoration.js'
+import {courtLight} from './courts.js'
 import {stoneContact} from './stone-contact.js'
 import {construct} from './fabric.js'
 import {relief} from './relief.mjs'
@@ -62,7 +63,7 @@ async function main(){
   let site=archive?.site
   if(!site){
     try{
-      const response=await fetch(base+id+'.json?entrance=4')
+      const response=await fetch(base+id+'.json?entrance=5')
       if(!response.ok)throw Error('Scene unavailable ('+response.status+')')
       site=await response.json()
     }catch(error){return journey.fail(error,'assets')}
@@ -146,6 +147,7 @@ async function main(){
   const cycles=bindBounce(maps,fixed,land.land)
   const era=restoration(site,scene,model,request,reduced,modest)
   const contact=stoneContact(land.land,fixed,era.survival,modest)
+  courtLight(fixed,site.courtLight,contact)
   // Autoplay is optional. A visitor stepping through the guide manually
   // can still compare eras. Direct exploration and flight have no switch.
   const direct=['fly','section','explore'].some(name=>params.get(name)==='1')

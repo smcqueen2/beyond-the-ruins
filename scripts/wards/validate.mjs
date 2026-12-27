@@ -15,6 +15,10 @@ export function validate(id,site){
       numbers(row,n,key)
       check(row[4]>0,key+' dimension')
       if(['walls','paths','ditches'].includes(key))check(row[0]!==row[2]||row[1]!==row[3],key+' length')
+      if(key==='paths'&&row[7]==='staircase'){
+        numbers(row,7,'staircase')
+        check(Math.abs(row[6]-row[5])>.2,'staircase rise')
+      }
       if(key==='paths'&&row[8]!==undefined){
         const length=Math.hypot(row[2]-row[0],row[3]-row[1])
         check(row[7]==='bridge'&&Number.isFinite(row[8])&&Math.abs(row[8])<=length+.02&&Math.abs(row[8])>.5,'drawbridge span')
@@ -25,6 +29,15 @@ export function validate(id,site){
   for(const [type,...row] of site.towers){
     check(['round','polygon','D','square','apse'].includes(type),type)
     numbers(row,5,'tower')
+    const portal=row[8]
+    if(portal!==undefined){
+      const {face,opening}=portal
+      check(type==='square'&&Number.isInteger(face)&&face>=0&&face<4,'portal face')
+      numbers(opening,4,'portal dimensions')
+      const [foot,spring,outer,inner]=opening,base=row[6]??0
+      check(foot>base+1.32&&foot<spring&&spring+outer+.56<base+row[4]-.31,'portal height')
+      check(outer>0&&inner>0&&2*(outer+.56)<row[2+face%2],'portal width')
+    }
   }
   for(const [poly,z] of [...site.solids||[],...site.courts||[]]){
     check(poly.length>=3&&Number.isFinite(z),'prism')

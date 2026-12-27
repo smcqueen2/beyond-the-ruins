@@ -14,7 +14,7 @@ for(const {id,preview} of ruins){
   if(!preview?.endsWith('/Explore.html'))continue
   const site=(await import(new URL('castles/'+id+'/scene.mjs',root))).default
   for(const tower of site.towers){
-    const [shape,x,y,w,d,h,degrees=0,z=0]=tower
+    const [shape,x,y,w,d,h,degrees=0,z=0,,portal]=tower
     const poly=profile(shape,w,d),top=z+h
     const {ratio,levels}=storeys(w,d,z,top)
     const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
@@ -33,7 +33,7 @@ for(const {id,preview} of ruins){
         for(const [x,y,z] of points)positions.push(x,z,-y)
         for(const [u,v] of coords)uv.push(u/scale,v/scale)
         index.push(j,j+1,j+2,j,j+2,j+3)
-      })
+      },portal?.face===i?portal.opening:undefined)
     }
     const g=new BufferGeometry()
     g.setAttribute('position',new Float32BufferAttribute(positions,3))

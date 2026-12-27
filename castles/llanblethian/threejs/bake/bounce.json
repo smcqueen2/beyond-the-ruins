@@ -1,6 +1,6 @@
 {
   "id": "llanblethian",
-  "source": "fe76e9bdaa4ce195c64ef2dfd43c844c25e1c9514cf613c46878b3275a63bb1f",
+  "source": "fa9131f2610920d85b68fb89af6c21569594206d5a7fba9211584928c0b9b750",
   "width": 1280,
   "height": 800,
   "charts": 2455,
@@ -70,21 +70,21 @@
   },
   "vertices": 210985,
   "faces": 223470,
-  "samples": 8,
+  "samples": 32,
   "blender": "5.3.1",
   "bounces": 2,
   "receivers": 198589,
   "engine": "Cycles",
-  "seconds": 9.74,
+  "seconds": 20.41,
   "geometry": "b376964e729f949766d762339e034ac99707d3724db90bea6407a73a97805540",
   "resources": {
     "sky.png": {
-      "sha256": "0a40c1cc225553983f53e42f87b6f5124acef11719ece4bc1737ab36aacf51d5",
-      "bytes": 360278
+      "sha256": "81be3ab827d55f3fd14b9e5773358a55a2e79edc96af4532f488af2dbefc18b1",
+      "bytes": 383854
     },
     "sun.png": {
-      "sha256": "e451ffad9973e2cdd16553a445e56a55aa890c81ec158d8d0e6cec6f0b136e87",
-      "bytes": 98556
+      "sha256": "8193394f3d3b4fc5db66d5c1157e31db8c90f7d92bbe21600789978b460d83a1",
+      "bytes": 124679
     },
     "charts.gz": {
       "sha256": "1fad2fc150d4cf3c6545687d5513c5b59f10a120b8510c74c1ed9e17e3eddd50",

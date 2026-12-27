@@ -1,19 +1,46 @@
 // One facet of a hollow tower. Both shells use the same edge fractions.
 // A reveal splays towards the chamber, including on curved and angled faces.
 // Never run an uncut backing wall, string course or floor through a light.
-export function towerFace(a,b,insideA,insideB,base,top,lights,emit){
+export function towerFace(a,b,insideA,insideB,base,top,lights,emit,door){
   const length=Math.hypot(a[0]-b[0],a[1]-b[1])
   const back=Math.hypot(insideA[0]-insideB[0],insideA[1]-insideB[1])
   function at(edge,start,end){
     return (x,z)=>[start[0]+(end[0]-start[0])*x/edge,start[1]+(end[1]-start[1])*x/edge,z]
   }
   const outer=at(length,a,b),inner=at(back,insideA,insideB)
+  // A square-headed doorway can pass between two lights within a row.
+  // Clip both wall skins against the opening before adding its returns.
   function face(pt,x,y,lo,hi){
+    if(!door)return panel(pt,x,y,lo,hi)
+    const mid=(pt===outer?length:back)/2
+    const [low,high,r,innerR]=door,half=pt===outer?r:innerR
+    if(hi<=low||lo>=high||y<=mid-half||x>=mid+half)return panel(pt,x,y,lo,hi)
+    panel(pt,x,y,lo,low)
+    panel(pt,x,y,high,hi)
+    panel(pt,x,mid-half,Math.max(lo,low),Math.min(hi,high))
+    panel(pt,mid+half,y,Math.max(lo,low),Math.min(hi,high))
+  }
+  function panel(pt,x,y,lo,hi){
     if(hi-lo<.00001||y-x<.00001)return
     const pts=[pt(x,lo),pt(y,lo),pt(y,hi),pt(x,hi)]
     const uv=[[x,lo],[y,lo],[y,hi],[x,hi]]
     if(pt===inner){pts.reverse();uv.reverse()}
     emit(pts,pt===inner?.73:1,uv)
+  }
+  if(door){
+    const [low,high,r,innerR]=door
+    if(!(low>base&&high>low&&high<top&&r>0&&innerR>0&&2*r<length&&2*innerR<back))
+      throw Error('Door outside tower wall')
+    const jamb=(s,z)=>outer(length/2+s*r,z)
+    const throat=(s,z)=>inner(back/2+s*innerR,z)
+    for(const s of [-1,1]){
+      const points=[jamb(s,low),throat(s,low),throat(s,high),jamb(s,high)]
+      emit(s>0?points.reverse():points,.82)
+    }
+    for(const z of [low,high]){
+      const slab=[jamb(-1,z),jamb(1,z),throat(1,z),throat(-1,z)]
+      emit(z===low?slab:slab.reverse(),z===low?.9:.62)
+    }
   }
   let end=base
   for(const {z,h,n,r} of lights){
@@ -24,6 +51,9 @@ export function towerFace(a,b,insideA,insideB,base,top,lights,emit){
     for(let j=0;j<n;j++){
       const u=(j+.5)*length/n,v=(j+.5)*back/n
       const wide=Math.min(r+.37,back*.455/n)
+      if(door&&low<door[1]&&high>door[0]&&
+        (Math.abs(u-length/2)<door[2]+r||Math.abs(v-back/2)<door[3]+wide))
+        throw Error('Tower light enters doorway')
       face(outer,j*length/n,u-r,low,high)
       face(inner,j*back/n,v-wide,low,high)
       face(outer,u+r,(j+1)*length/n,low,high)
