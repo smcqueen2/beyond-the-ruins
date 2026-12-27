@@ -4,7 +4,7 @@ Help document what survives of a ruined castle or explore how it might have look
 
 ## Propose a ruin
 
-Check the [live catalogue](https://smcqueen2.github.io/beyond-the-ruins/#explore) and [open issues](https://github.com/smcqueen2/beyond-the-ruins/issues) for the site. [Open a ruin proposal](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=propose-a-ruin.md) with the name, location, a heritage record or other reliable source, and any photographs or research you can contribute. For a small correction to an existing entry, you can open a pull request directly.
+Check the [live catalogue](https://beyond-the-ruins.pages.dev/#explore) and [open issues](https://github.com/smcqueen2/beyond-the-ruins/issues) for the site. [Open a ruin proposal](https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=propose-a-ruin.md) with the name, location, a heritage record or other reliable source, and any photographs or research you can contribute. For a small correction to an existing entry, you can open a pull request directly.
 
 ## Add a catalogue entry
 
@@ -67,7 +67,7 @@ Start with the [Ogmore reconstruction guide](docs/realism/README.md). It covers 
 
 Use `castles/<id>/` for the reconstruction and a short README covering the period shown, evidence, credits, how to open the scene and any rebuild steps. Follow Ogmore’s layout and put the browser viewer under `castles/<id>/threejs/`. Keep large Blender archives and finished masters for versioned releases. Source scripts, evidence notes, manageable previews and checksums belong with the reconstruction. [Ogmore source and rebuild notes](castles/ogmore/README.md)
 
-When the viewer is ready, point the catalogue entry to its HTML page and set the status to `ready`. Use paths relative to the site or viewer so the files work under the `/beyond-the-ruins/` GitHub Pages path. Keep Three.js on the viewer page. Update the **Prepare static site** step to include the viewer, its runtime assets and licence notices at their intended relative paths. [Pages workflow](.github/workflows/pages.yml)
+When the viewer is ready, point the catalogue entry to its HTML page and set the status to `ready`. Keep the `.html` suffix in the catalogue so links work locally. Cloudflare Pages redirects visitors to the extensionless URL. Use relative paths for links and assets, and keep Three.js on the viewer page. Update the [site build](scripts/build-pages.sh) to include the viewer, its runtime assets and licence notices.
 
 ## Guided experiences
 
@@ -81,6 +81,6 @@ Keep animation optional, respect reduced motion, and test both baked and fallbac
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1` from the checkout and visit [the local homepage](http://127.0.0.1:8000/). For a catalogue change, check that the card and its destination work at desktop and phone widths and that you can reach and activate the card with Tab and Enter. Open the ruin’s **Historical confidence** notes and check the explanations and source links. If you added an area, try selecting it and switching back to **All areas**. Check that the photo and credit appear, or that the labelled placeholder appears.
 
-For a viewer contribution, run all commands from **Prepare static site**, including the viewer staging script, in Bash from the checkout. Then run `python3 -m http.server 8001 --bind 127.0.0.1 --directory _build` and open [the staged site](http://127.0.0.1:8001/pages/) in a WebGL 2 browser. This checks both the packaged files and a project subpath. Follow the catalogue link and try the flight controls. [Pages workflow](.github/workflows/pages.yml)
+For a viewer contribution, build the site from a clean checkout using the [Cloudflare Pages instructions](scripts/cloudflare/README.md). Run `python3 -m http.server 8001 --bind 127.0.0.1 --directory _build/pages` and open [the staged site](http://127.0.0.1:8001/) in a WebGL 2 browser. Follow the catalogue link, open the illustrated guide and try the flight controls.
 
-Open a pull request against `main`. Summarise the ruin and status, link any related issue and sources, and include relevant asset credits and the checks you ran. A screenshot or short capture helps reviewers check visible changes. Maintainers handle publication through the Pages workflow.
+Open a pull request against `main`. Summarise the ruin and status, link any related issue and sources, and include relevant asset credits and the checks you ran. A screenshot or short capture helps reviewers check visible changes. Maintainers handle publication on Cloudflare Pages.

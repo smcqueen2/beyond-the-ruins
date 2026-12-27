@@ -6,7 +6,7 @@ import {basename,join} from 'node:path'
 export async function offline({root,pages,media,site,heights,template,code}){
   const inline=async (path,mime)=>'data:'+mime+';base64,'+(await readFile(path)).toString('base64')
   const dir=join(root,'_build/offline')
-  const home='https://smcqueen2.github.io/beyond-the-ruins/'
+  const home='https://beyond-the-ruins.pages.dev/'
   await mkdir(dir,{recursive:true})
   const resources={},notices={}
   const og=join(pages,'castles/ogmore/threejs/scene')

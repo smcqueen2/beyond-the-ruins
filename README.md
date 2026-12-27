@@ -4,7 +4,7 @@ A field guide to Britain’s ruined castles and how they might have looked in us
 
 Each ruin page has **Historical confidence** notes that explain which features are documented, which are inferred and which are speculative.
 
-[Explore the live site](https://smcqueen2.github.io/beyond-the-ruins/) · [Fly through Ogmore Castle](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?fly=1#entrance)
+[Explore the live site](https://beyond-the-ruins.pages.dev/) · [Fly through Ogmore Castle](https://beyond-the-ruins.pages.dev/castles/ogmore/threejs/Ogmore.html?fly=1#entrance)
 
 On a touch screen, choose **Free flight** at any ruin. Drag one finger to pan across the site. Spread two fingers to move closer or pinch them together to pull back. Drag two fingers in the same direction to look around. Use the on-screen buttons to change height.
 
@@ -29,7 +29,7 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 | [assets/photos/](assets/photos/) | Photographs used on the site |
 | [assets/video/](assets/video/) | Ogmore’s three-shot homepage loop and matching still |
 | [castles/](castles/) | Per-castle evidence, reconstruction sources and viewers |
-| [Pages workflow](.github/workflows/pages.yml) | The files published to GitHub Pages |
+| [Site build](scripts/build-pages.sh) | Checks and files for the Cloudflare Pages deployment |
 
 ## Reconstruction research packs
 
@@ -75,7 +75,7 @@ Choose a castle for its modelling brief or follow the study topic to the evidenc
 
 ## Publishing the site
 
-Maintainers run **Deploy Beyond the Ruins** from `main` in [GitHub Actions](https://github.com/smcqueen2/beyond-the-ruins/actions/workflows/pages.yml) when site changes are ready to publish. The workflow packages the homepage, About page, detail page, site assets and the explicitly listed viewer files. [Viewer staging](scripts/stage-viewers.mjs) creates a small loading page and cacheable resources for each model under the existing URLs. The workflow builds Ogmore from source before staging so changes to the tour reach Pages without committing a new 42 MB file for every edit.
+Cloudflare Pages serves [Beyond the Ruins](https://beyond-the-ruins.pages.dev/). Follow the [deployment guide](scripts/cloudflare/README.md) to publish and verify a release. The [build script](scripts/build-pages.sh) checks the catalogue, builds Ogmore from source and packages the site in `_build/pages`. [Viewer staging](scripts/stage-viewers.mjs) separates the large offline files into small HTML pages and cacheable resources. The build then creates the 25 shared tours and their illustrated guides, along with guides for Coity and Newcastle.
 
 The tracked Ogmore, Coity and Newcastle viewer files are self-contained offline snapshots. The other 25 tours use a shared browser bundle and need the build below before local HTTP preview. For the latest Ogmore tour, run the following commands from the repository root with Node.js 24. This refreshes the local `Ogmore.html` snapshot using the existing lighting data. To serve the guided studies from the repository root, also run `node scripts/stage-viewers.mjs` then `node scripts/wards/build.mjs`, `node scripts/wards/build.mjs --local` and `node scripts/readers/build.mjs --local` from the root after this build.
 
@@ -88,7 +88,7 @@ npm run build
 
 The [flight controller](castles/ogmore/threejs/src/flight.js) is shared by all 28 sites. After changing it, rebuild the Coity and Newcastle snapshots as well as Ogmore before staging. Run `node scripts/mobile-flight-test.mjs` from the repository root to check touch gestures in Edge across all four viewer builds. Pass ruin IDs to check specific sites or set `SITE_URL` to test a deployed build.
 
-To measure a cold visit in Edge, run `node tools/profile-start.mjs https://smcqueen2.github.io/beyond-the-ruins/ 10 ogmore` from `castles/ogmore/threejs`. Use 0 for unthrottled network or a download speed in Mbps. The script opens a fresh browser, clicks the detail page link and records milliseconds from the click to navigation, first content, loading stages and two animation frames after readiness. Compare the same device and network settings. The frame measurement is a proxy for the first usable view.
+To measure a cold visit in Edge, run `node tools/profile-start.mjs https://beyond-the-ruins.pages.dev/ 10 ogmore` from `castles/ogmore/threejs`. Use 0 for unthrottled network or a download speed in Mbps. The script opens a fresh browser, clicks the detail page link and records milliseconds from the click to navigation, first content, loading stages and two animation frames after readiness. Compare the same device and network settings. The frame measurement is a proxy for the first usable view.
 
 ![Ogmore Castle seen from the Ewenny, with the keep, gate and bridge](castles/ogmore/review/Ogmore.jpg)
 

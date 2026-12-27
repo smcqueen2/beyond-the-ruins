@@ -1,68 +1,83 @@
-# Cloudflare Pages trial
+# Publishing Beyond the Ruins
 
-GitHub Pages remains the public reference during the trial. The default
-GitHub workflow still runs manually. Both deployments build the catalogue,
-run the geometry and lighting checks, split the viewer bundles and stage
-the same public files. Use a fresh checkout because the Ogmore build
-regenerates its offline HTML and the staging tools retain old bundles.
+[Cloudflare Pages](https://beyond-the-ruins.pages.dev/) builds the site
+from [the GitHub repository](https://github.com/smcqueen2/beyond-the-ruins).
+A push or merge to `main` triggers a production build. Review changes
+on a branch before merging. Check the commit and build result in the
+Cloudflare dashboard after each release. If the build fails, the previous
+deployment stays live.
 
-## Publishing the trial
-
-The [trial site](https://beyond-the-ruins-trial.pages.dev/) uses Pages
-Direct Upload. No Git push publishes it. Run the build command below
-on the test branch and upload the contents of `_build/pages` as a folder
-or ZIP to that project. The ZIP must contain `index.html`, `404.html`
-and `_headers` at its root. Do not upload the source checkout.
-
-A [Direct Upload project](https://developers.cloudflare.com/pages/get-started/direct-upload/)
-cannot switch to Git integration. If a separate Git-connected project
-is approved later, use the following settings for a parallel trial.
-
-| Setting | Value |
+| Cloudflare Pages setting | Value |
 | --- | --- |
-| Product | Pages |
-| Production branch for the test site | `codex/cloudflare-pages` |
+| Project | `beyond-the-ruins` |
+| Production branch | `main` |
+| Automatic production deployments | Enabled |
+| Preview branches | None |
 | Framework | None |
 | Root directory | Repository root |
-| Build command | `bash scripts/build-pages.sh cloudflare-trial` |
+| Build command | `bash scripts/build-pages.sh` |
 | Output directory | `_build/pages` |
-| Node | As specified in `.node-version` |
-| Preview branches | None |
+| Node.js | Pinned in [`.node-version`](../../.node-version) |
 
-The trial adds `X-Robots-Tag: noindex` and a root `404.html`. The URL is
-public. The header asks search engines to skip it. The 404 page prevents
-missing models and terrain files from returning the catalogue as HTML.
-Leave the compressed UV payloads untouched. The viewer decompresses them.
+## Build and check a release
 
-## Check a deployment
+Use a fresh checkout of the commit under test. The build regenerates the
+local Ogmore offline file. Keep that generated snapshot out of commits
+unless deliberately updating the offline release. Local preview assets
+and old bundles must stay out of the production files.
 
-From a clean checkout of the deployed commit, run the build command above.
-Run `node scripts/cloudflare/verify.mjs --local` for a local check, then
-`node scripts/cloudflare/verify.mjs https://PROJECT.pages.dev/` with the
-actual hostname. The live check downloads the visitor files, about 140 MiB
-before HTTP compression. It checks the guide and scene links, viewer hashes,
-query strings across HTML redirects, response types, noindex and missing
-routes. The Windows and Linux gzip headers can differ on court lighting
-maps, so the check compares the decompressed pixels in those cases.
+```bash
+bash scripts/build-pages.sh
+node scripts/cloudflare/verify.mjs https://beyond-the-ruins.pages.dev/
+```
 
-For the touch controls, set `SITE_URL` to the deployed URL and run
-`node scripts/mobile-flight-test.mjs` with Edge installed. Also open an
-illustrated chapter, follow its camera link and return to the guide.
-Check video playback and Ogmore narration on the target devices.
-Run `node castles/ogmore/threejs/tools/hosted-seek-test.mjs https://beyond-the-ruins-trial.pages.dev/`
-to test play, seek, pause, resume and replay in Edge. When hosted audio
-has no usable seek range, the player buffers a single MP3 on the first
-seek. Starting a new chapter releases its temporary playback URL.
+The build checks the catalogue, geometry, lighting, links, asset sizes and
+viewer bundles. It stages the website with a root 404 page so a missing
+model or terrain file returns a genuine error. The browser decompresses
+the UV data itself. Do not add a gzip header to those files.
 
-## Before changing the public address
+The live check downloads about 140 MiB before HTTP compression. It checks
+guide links, scene resources, response types, redirects, indexing headers
+and missing routes. Some Linux and Windows gzip headers differ, so the
+comparison checks the actual pixels in compressed court lighting maps.
+To test a preview URL with indexing disabled, add `--preview`.
 
-Confirm the permanent hostname and release branch. Update the canonical
-and sharing metadata, documentation, offline links, profiling defaults
-and lighting report generator together. Regenerate the lighting report.
-Keep the 404 page and remove the trial noindex rule on the public host.
-Use `--allow-indexing` for the live check and confirm the final response
-headers explicitly. Provide a path, query and fragment preserving handover
-for existing github.io bookmarks. GitHub owns that hostname.
+With Edge installed, run the following from the same checkout.
 
-To abandon the trial, remove the test project when no longer needed.
-No DNS change or GitHub Pages redeploy is needed during the trial.
+```bash
+SITE_URL=https://beyond-the-ruins.pages.dev/ node scripts/mobile-flight-test.mjs
+node castles/ogmore/threejs/tools/hosted-seek-test.mjs https://beyond-the-ruins.pages.dev/
+```
+
+Follow a chapter link into a 3D tour and back. Check playback and seeking
+on a phone. When a recording has no usable seek range, Ogmore buffers that
+track on the first seek. A chapter change releases the temporary audio URL.
+
+## Previous addresses
+
+The old [GitHub Pages address](https://smcqueen2.github.io/beyond-the-ruins/)
+must stay enabled for bookmarks. Its [manual workflow](../../.github/workflows/pages.yml)
+only publishes forwarding pages. Run it from `main` if the set of old
+routes or the destination changes. Test the mapping locally with
+
+```bash
+node scripts/cloudflare/github-redirects.mjs
+node scripts/cloudflare/github-redirects-test.mjs
+```
+
+GitHub serves small HTML pages. JavaScript replaces the old URL in browser
+history and retains the query string and fragment. With scripting off,
+the static fallback links to the corresponding page without those details.
+A 404 handler forwards unlisted paths under the original project prefix.
+
+The former Cloudflare trial is a separate Direct Upload project. The
+[trial-redirect](trial-redirect/) folder contains its permanent redirect
+rule and fallback page. Only upload that folder to `beyond-the-ruins-trial`.
+Putting that rule on the main project would create a redirect loop.
+
+## Recovery
+
+Use the production project's Deployments tab to roll back to a known
+working deployment if needed. Correct or revert the source in GitHub
+before the next push to `main`. Keep the permanent address and both
+forwarding sites in place when rolling back a content release.

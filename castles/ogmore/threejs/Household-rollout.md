@@ -23,7 +23,7 @@ The original face credits remain in WATCHMAN-LICENSE.txt.
    walking figures and handling of props. Assess capture sources for licensing and fit.
    Test the actual viewer for pause, model failures, tour transitions and timing.
 
-Publish each tested change separately on main via the manual Pages workflow.
+Publish each tested change separately from `main` using the [Cloudflare Pages guide](../../../scripts/cloudflare/README.md).
 Verify the production bundle and models against the staged files. Inspect the live
 viewer at `?residents=full#carrier`, `#walker`, `#shepherd` and `#tour-entrance`.
 For a regression revert the affected change and its dependent changes in reverse order,
@@ -38,7 +38,7 @@ waist and an elliptical gown collider, baked once during export. The kerchief,
 collar and sleeves are shaped directly. The skirt weights gather the panel
 during the bend. No per-frame cloth simulation or texture download is needed.
 Use `node tools/household-test.mjs`, `npm run build` and `node ../../../scripts/stage-viewers.mjs`.
-The Pages workflow builds the viewer from source and the checked-in GLBs.
+The site build uses the viewer source and the checked-in GLBs.
 
 Rebuild the guard with the same Blender options and `tools/guard.py`.
 Each garment exports a per-vertex surface class (wool, linen, hide, brass or

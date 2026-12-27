@@ -13,7 +13,7 @@ for(const {name,id,preview,destination} of ruins){
   const notes=await evidence(id,views)
   const data=JSON.parse(await readFile(new URL(path+'/threejs/bake/bounce.json',import.meta.url)))
   const refs=new Set(Object.values(notes).flatMap(note=>Object.values(note.links)))
-  const url='https://smcqueen2.github.io/beyond-the-ruins/'+destination
+  const url='https://beyond-the-ruins.pages.dev/'+destination
   const sources='['+views.length+' stops, '+refs.size+' sources]('+path+'/evidence/README.md)'
   const pair='['+views[1][1]+']('+path+'/threejs/review/daylight.webp)'
   const size=Object.values(data.resources).reduce((sum,v)=>sum+v.bytes,0)

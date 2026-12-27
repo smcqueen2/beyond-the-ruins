@@ -2,7 +2,7 @@
 
 26 December 2026 · Ogmore Castle · Three.js r180
 
-[Open the reconstruction](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?shot=0#stronghold) or jump to [the river](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?shot=25#wakes), [the watchman](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?shot=66&residents=full#watchman) or [the flock](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?shot=65&residents=full#shepherd). Tap **Play scene motion** to animate a paused view. Opening the offline file without `?residents=full` retains its lightweight defaults.
+[Open the reconstruction](https://beyond-the-ruins.pages.dev/castles/ogmore/threejs/Ogmore.html?shot=0#stronghold) or jump to [the river](https://beyond-the-ruins.pages.dev/castles/ogmore/threejs/Ogmore.html?shot=25#wakes), [the watchman](https://beyond-the-ruins.pages.dev/castles/ogmore/threejs/Ogmore.html?shot=66&residents=full#watchman) or [the flock](https://beyond-the-ruins.pages.dev/castles/ogmore/threejs/Ogmore.html?shot=65&residents=full#shepherd). Tap **Play scene motion** to animate a paused view. Opening the offline file without `?residents=full` retains its lightweight defaults.
 
 ## Before and after
 

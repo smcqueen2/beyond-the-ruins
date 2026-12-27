@@ -1,6 +1,6 @@
 # Ogmore, the crossing and household · 24 December 2026
 
-[Compare 35 pairs](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/review/household/) · [Camera record](cameras.json) · [Evidence and photographic limits](../../../evidence/README.md) · [Asset notices](../../WATCHMAN-LICENSE.txt)
+[Compare 35 pairs](https://beyond-the-ruins.pages.dev/castles/ogmore/threejs/review/household/) · [Camera record](cameras.json) · [Evidence and photographic limits](../../../evidence/README.md) · [Asset notices](../../WATCHMAN-LICENSE.txt)
 
 ## Three more residents · local review
 

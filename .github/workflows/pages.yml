@@ -1,10 +1,11 @@
-name: Deploy Beyond the Ruins
+name: Redirect old GitHub Pages links
 
 on:
   workflow_dispatch:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -15,15 +16,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets/ruins.js
+            /scripts/cloudflare/github-*.mjs
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Validate and build the static site
-        run: bash scripts/build-pages.sh
+      - name: Generate and test the redirects
+        run: |
+          node scripts/cloudflare/github-redirects.mjs
+          node scripts/cloudflare/github-redirects-test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: _build/pages
+          path: _build/github-redirects
       # A completed upload can take time to appear in the deploy action's artifact listing.
       # https://github.com/actions/deploy-pages/issues/451
       - name: Allow Pages artifact registration

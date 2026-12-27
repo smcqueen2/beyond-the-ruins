@@ -1,4 +1,4 @@
-// node scripts/cloudflare/verify.mjs https://PROJECT.pages.dev/ [--allow-indexing]
+// node scripts/cloudflare/verify.mjs https://beyond-the-ruins.pages.dev/
 // node scripts/cloudflare/verify.mjs --local
 // Read-only. Test the curated visitor files, not the large review archive.
 import assert from 'node:assert/strict'
@@ -12,18 +12,18 @@ import { gunzipSync } from 'node:zlib'
 
 const args = process.argv.slice(2)
 const dry = args.includes('--local')
-const noindex = !args.includes('--allow-indexing')
+const noindex = args.includes('--preview')
 const site = resolve(process.env.PAGES_DIR || fileURLToPath(new URL('../../_build/pages/', import.meta.url)))
 const root = new URL(dry ? 'https://local.invalid/' : args.find(a => !a.startsWith('--')) || 'about:blank')
 assert(['http:', 'https:'].includes(root.protocol) && root.href === root.origin + '/',
-  'Usage: node scripts/cloudflare/verify.mjs https://PROJECT.pages.dev/ [--allow-indexing] or --local')
+  'Usage: node scripts/cloudflare/verify.mjs https://PROJECT.pages.dev/ [--preview] or --local')
 const sha = data => createHash('sha256').update(data).digest('hex')
 const read = file => readFileSync(join(site, file))
 const files = new Set(readdirSync(site, { recursive: true }).map(f => f.replaceAll('\\', '/'))
   .filter(f => statSync(join(site, f)).isFile()))
 const { ruins } = runInNewContext(read('assets/ruins.js') + '\n;catalogue', {}, {timeout: 2000})
-assert.equal(ruins.length, 28)
-assert.equal(new Set(ruins.map(r => r.id)).size, 28)
+assert(ruins.length > 0)
+assert.equal(new Set(ruins.map(r => r.id)).size, ruins.length)
 const bundles = new Map(), routes = new Map(), assets = new Map(), pages = new Set()
 let refs = 0, sceneLinks = 0, wards = 0
 
@@ -94,15 +94,15 @@ for (const { id, destination, image } of ruins) {
     }
   }
 }
-assert.equal(wards, 25)
+assert.equal(wards + 3, ruins.length)
 assert.equal(bundles.size, 4)
-assert.equal(pages.size, 59)
+assert.equal(pages.size, 3 + 2 * ruins.length)
 for (const file of files) {
   if (file.startsWith('assets/') || /^castles\/[^/]+\/threejs\/(scene|guide)\//.test(file)) asset(file)
 }
 for (const file of bundles.keys()) assert(assets.has(file))
 const uv = [...assets.keys()].filter(f => f.endsWith('.uv'))
-assert.equal(uv.length, 25)
+assert.equal(uv.length, wards)
 const total = [...pages, ...assets.keys()].reduce((sum, f) => sum + statSync(join(site, f)).size, 0)
 console.log('Local manifest', { pairs: ruins.length, pages: pages.size, htmlRefs: refs, sceneLinks, assets: assets.size,
   uv: uv.length, MiB: +(total / 1048576).toFixed(2), bundles: Object.fromEntries(bundles) })
@@ -149,8 +149,9 @@ function same(file, actual) {
 }
 function htmlResponse(res) {
   assert.match(res.headers.get('content-type') || '', /^text\/html\b/i)
-  if (/\bnoindex\b/i.test(res.headers.get('x-robots-tag') || '')) stats.noindex++
-  else if (noindex) throw Error('Missing X-Robots-Tag: noindex')
+  const blocked = /\bnoindex\b/i.test(res.headers.get('x-robots-tag') || '')
+  if (blocked) stats.noindex++
+  assert.equal(blocked, noindex, noindex ? 'Missing noindex on preview' : 'Unexpected noindex on production')
 }
 async function verifyPage([request, file]) {
   const start = new URL(request, root)
@@ -208,6 +209,7 @@ console.log('Checking', root.href, noindex ? '(noindex required)' : '(indexing a
 // Fail quickly on an unavailable deployment instead of timing out on every file.
 const home = await get(root)
 assert.equal(home.res.status, 200, 'Homepage HTTP ' + home.res.status)
+htmlResponse(home.res)
 same('index.html', home.data)
 await batch([['missing-ruins-check'], ['assets/ward-runtime/missing-ruins-check.uv']], verify404)
 await batch(routes, verifyPage)

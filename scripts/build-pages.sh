@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Run from a clean checkout. Both hosts serve the same curated output.
+# Cloudflare Pages production build. Run from a clean checkout.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-case "${1:-github}" in
-  github|cloudflare-trial) ;;
-  *) echo "Expected github or cloudflare-trial" >&2; exit 1 ;;
-esac
+if (( $# )); then
+  echo "Usage: bash scripts/build-pages.sh" >&2
+  exit 1
+fi
 
 if [[ -e assets/ward-runtime ]]; then
   echo "Use a clean checkout without assets/ward-runtime from local previews." >&2
@@ -66,7 +66,6 @@ node scripts/stage-viewers.mjs
 node scripts/wards/build.mjs
 node scripts/readers/build.mjs
 
-if [[ ${1:-github} == cloudflare-trial ]]; then
-  cp scripts/cloudflare/{404.html,_headers} _build/pages/
-  node scripts/cloudflare/check.mjs
-fi
+cp scripts/cloudflare/404.html _build/pages/
+node scripts/cloudflare/check.mjs
+node scripts/cloudflare/verify.mjs --local

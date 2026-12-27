@@ -3,7 +3,7 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 
-const [base='https://smcqueen2.github.io/beyond-the-ruins/', speed='0', castle='ogmore'] = process.argv.slice(2)
+const [base='https://beyond-the-ruins.pages.dev/', speed='0', castle='ogmore'] = process.argv.slice(2)
 const browser = await chromium.launch({channel:'msedge',args:['--enable-gpu']})
 try {
   const page = await browser.newPage({viewport:{width:1366,height:768}})
