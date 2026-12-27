@@ -240,13 +240,31 @@ async function main(){
   }
   // Widen the lens on phones instead of moving the camera backwards
   // through the wall. Interpolate the lens and reading offset with the shot.
-  function optics(i){
+  function optics(i,inside=entrance&&arrived){
     const r=camera.aspect
     if(fly)return [1,0,0]
     if(i<0){
-      const zoom=site.entrance.zoom??.84
-      return r<1?[Math.min(zoom,Math.max(.47,r*1.28)),0,.134]:
-        [zoom,innerHeight<=540?-.18:-.105,.045]
+      const zoom=site.entrance.zoom??.84,h=innerHeight
+      if(r>=1)return [zoom,h<=540?-.18:-.105,.045]
+      let scale=Math.min(zoom,Math.max(.47,r*1.28)),y=.134
+      // Leave the gate walk's interior endpoint alone. Use the same
+      // exterior framing for both dates, including throughout the reveal.
+      const compact=innerWidth<=480&&h<=680
+      if(!inside&&innerWidth<=900&&h>540&&(compact||h>680)){
+        // Bottom of the era switch and top of the collapsed reading panel.
+        const top=compact?166:189,bottom=h-(compact?147+.18*h:175+Math.min(.25*h,219))
+        if(id==='kenfig'){
+          // At unit zoom the gate spans .53 frame heights. Its midpoint
+          // is .087 above the sight line. Fit it with a small margin.
+          scale=Math.min(scale,(bottom-top-14)/(.535*h))
+          y=(h-bottom-top)/(2*h)-.087*scale
+        }else if(id==='criccieth'||id==='rhuddlan'){
+          // Keep the threshold visible between the flanking towers.
+          const drop=id==='criccieth' ? .39 : .335
+          y=Math.max(y,Math.min(compact ? .236 : .267,.5+drop*scale-(bottom-24)/h))
+        }
+      }
+      return [scale,0,y]
     }
     const [key,,eye,look]=views[i],people=i>=site.landmarks
     const phone=innerWidth<=900&&innerHeight>540
@@ -264,7 +282,8 @@ async function main(){
     const [zoom,x,y]=optics(entrance?-1:index)
     let values=[zoom,x,y]
     if(walking){
-      const t=walkTime/walkSeconds,end=optics(move.to)
+      // A walk from the entrance to itself ends inside the gate.
+      const t=walkTime/walkSeconds,end=optics(move.to,entrance&&move.to===-1)
       const weight=1-.8*Math.sin(Math.PI*t)**2
       values=values.map((v,k)=>T.MathUtils.lerp(v,end[k],ease(t))*(k?weight:1))
     }
