@@ -112,5 +112,46 @@ for(const modest of [false,true]){
   assert.ok(sample(32,2)>90)
   for(let i=0;i<w;i++)assert.equal(data[i]+data[i+(h-1)*w],0)
   for(let j=0;j<h;j++)assert.equal(data[j*w]+data[j*w+w-1],0)
+
+  // Probe both bridge piers and the arch over a sloping cut. For the two
+  // river sites try submerged footings, exposed banks, steps, a gate with
+  // its own floor and nearby masonry outside the affected area.
+  function crossing(id){
+    const sheet=actor(-1),stone=actor(0),g=stone.geometry
+    const samples=positions.slice()
+    const bed=(x,y)=>-5+.055*x+.11*y
+    for(let i=0;i<samples.length;i+=3)samples[i+1]=bed(samples[i],-samples[i+2])
+    sheet.geometry.setAttribute('position',new T.BufferAttribute(samples,3))
+    const points=[
+      [39.31,-2.59,'harlech'],[39.4,2.5,'harlech'],[45,2.25,'harlech'],
+      [48.5,-3.2,'harlech'],[53.79,3.29,'harlech'],[35.8,0],[58,0],[46,3.6],
+      [-61.7,-12,'rhuddlan',-5.6],[-48.5,-66.55,'rhuddlan',-5.6],
+      [-57,13,'rhuddlan',-1.4],[-35,-63,'rhuddlan',-.5],
+      [-57,13,'rhuddlan',-5.6,-5.6],[-39,-20],[-56,-76],[-52,18],
+      [22.19,-8.88,'swansea',-4.35],[24,0,'swansea'],[25,5,'swansea'],
+      [12,-18],[24,12],[21,-28]
+    ]
+    const vertices=[],exposure=[]
+    for(const [x,y,,,prior=0] of points)for(const z of [-12,0,1.62]){
+      vertices.push(x,z,-y)
+      exposure.push(10,z-prior)
+    }
+    g.setIndex([])
+    g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+    g.setAttribute('exposureM',new T.Float32BufferAttribute(exposure,2))
+    g.computeBoundingBox()
+    const before=g.attributes.position.array.slice()
+    stoneContact(sheet,[stone],survival,modest,id)
+    assert.deepEqual(g.attributes.position.array,before)
+    for(let i=0;i<points.length;i++){
+      const [x,y,site,target=bed(x,y),prior=0]=points[i]
+      const foot=id===site?target:prior
+      for(let j=3*i;j<3*i+3;j++){
+        assert.equal(g.attributes.exposureM.getX(j),10)
+        assert.ok(Math.abs(g.attributes.exposureM.getY(j)-before[3*j+1]+foot)<1e-5,id+' at '+x+','+y)
+      }
+    }
+  }
+  for(const id of ['harlech','rhuddlan','swansea','chepstow'])crossing(id)
   console.log(modest?'Compact':'Full',data.byteLength+rows.byteLength,'bytes at maximum footprint')
 }

@@ -148,7 +148,7 @@ async function main(){
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   const era=restoration(site,scene,model,request,reduced,modest)
-  const contact=stoneContact(land.land,fixed,era.survival,modest)
+  const contact=stoneContact(land.land,fixed,era.survival,modest,site.id)
   courtLight(fixed,site.courtLight,contact)
   // Autoplay is optional. A visitor stepping through the guide manually
   // can still compare eras. Direct exploration and flight have no switch.

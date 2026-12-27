@@ -23,7 +23,7 @@ export function standing({map,extent}){
 
 // Work only on vertical quads reaching the earth. Ignore timber, props,
 // gates in motion and any high tiers unsupported in the current era.
-export function stoneContact(land,model,survival,modest){
+export function stoneContact(land,model,survival,modest,id){
   const stone=model.find(m=>!m.userData.option&&m.material.surfaceId===0)
   const rock=stone?.geometry
   const gain={value:0}
@@ -35,6 +35,33 @@ export function stoneContact(land,model,survival,modest){
   const w=Math.min(cap,Math.ceil(dx/pitch)),h=Math.min(cap,Math.ceil(dy/pitch))
   const data=new Uint8Array(w*h)
   const grade=heights(land.geometry.attributes.position),crest=standing(survival)
+  // At Harlech the two bridge piers and their arch cross an eight-metre
+  // dry cut. Measure the damp band from the slope beneath each vertex.
+  // Include the string course and keep clear of the two timber spans.
+  if(id==='harlech'){
+    const exposure=rock.attributes.exposureM
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=-p.getZ(i)
+      if(x>39.3&&x<53.8&&Math.abs(y)<3.3)exposure.setY(i,p.getY(i)-grade(x,y))
+    }
+  }
+  // The Clwyd river curtain has two gates at -5.6 m. Swansea's solar
+  // has an extra cellar floor at -4.35 m. Use the higher of the bank
+  // and the doorway, easing back up the two stepped walls at Rhuddlan.
+  if(id==='rhuddlan'||id==='swansea'){
+    const clwyd=id==='rhuddlan',exposure=rock.attributes.exposureM
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=-p.getZ(i)
+      const bank=clwyd
+        ? x> -68&&y> -73&&y<14&&(x< -49||y< -58&&x< -34)
+        : x>16&&x<28&&y> -20&&y<7
+      if(!bank)continue
+      const sill=clwyd?Math.max(-5.6,.5*(x+34),1.4*(y-14)):-4.35
+      const floor=Math.min(0,Math.max(sill,grade(x,y)))
+      // Tower facets and arch linings already know their floor.
+      exposure.setY(i,Math.max(exposure.getY(i),p.getY(i)-floor))
+    }
+  }
   // A vertical half-plane blocks half the diffuse sky at its base. The
   // fraction falls with elevation angle and fades to zero within 74 cm.
   // Cache quarter-texel kernels. Taking the largest share at a corner
