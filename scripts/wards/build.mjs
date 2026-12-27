@@ -34,7 +34,8 @@ for(const file of await readdir(staged)){
   // Supply only the selected resolution to a phone. Decoding the desktop
   // texture first and resizing it in the browser still costs peak memory.
   if(match[2]==='jpg'){
-    const width=/^kloppenheim|^old_stone/.test(file)?1536:1024
+    // Preserve the padded two-band soil atlas and its linear channels.
+    const width=match[1]==='ground-nor_gl'?768:/^kloppenheim|^old_stone/.test(file)?1536:1024
     const data=await sharp(join(staged,file)).resize({width,withoutEnlargement:true})
       .jpeg({quality:88,chromaSubsampling:'4:4:4'}).toBuffer()
     const path=match[1]+'-'+hash(data).slice(0,16)+'.jpg'
@@ -42,7 +43,7 @@ for(const file of await readdir(staged)){
     compact[match[1]]='../../../assets/ward-runtime/'+path
   }
 }
-for(const key of ['old_stone_wall-Diffuse','relief-nor_gl','watchman','walker','carrier'])assert.ok(media[key],key)
+for(const key of ['old_stone_wall-Diffuse','relief-nor_gl','ground-nor_gl','watchman','walker','carrier'])assert.ok(media[key],key)
 const source=join(og,'src')
 const input=join(root,'scripts/wards')
 const bundle=await build({

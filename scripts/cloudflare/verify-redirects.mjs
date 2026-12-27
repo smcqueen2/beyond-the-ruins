@@ -15,9 +15,10 @@ const files = readdirSync(dir, {recursive: true})
   .map(f => f.replaceAll('\\', '/'))
 const { ruins } = runInNewContext(readFileSync(new URL('../../assets/ruins.js', import.meta.url), 'utf8') +
   '\n;catalogue', {}, {timeout: 2000})
-assert.equal(files.length, 8 + 2 * ruins.length)
+assert.equal(files.length, 9 + 2 * ruins.length)
 const links = files.map(f => [f, f])
 links.push(['', 'index.html'], ['castles/ogmore/threejs/review/household/', 'castles/ogmore/threejs/review/household/index.html'])
+links.push(['castles/ogmore/threejs/review/realism/ground/', 'castles/ogmore/threejs/review/realism/ground/index.html'], ['?view=map', 'index.html'])
 for (const {id, destination: viewer} of ruins) {
   links.push(['ruin.html?castle=' + id, 'ruin.html'])
   if (viewer.includes('?')) links.push([viewer.split('#')[0], viewer.split('?')[0]])

@@ -26,6 +26,7 @@ const imageFiles = {
   grassNormal: ['leafy_grass-nor_gl.jpg', 640],
   path: ['stony_dirt_path-Diffuse.jpg', 768],
   pathNormal: ['stony_dirt_path-nor_gl.jpg', 640],
+  soilAtlas: ['ground-nor_gl.jpg', 640],
   bark: ['medieval_wood-Diffuse.jpg', 512],
   sky: ['kloppenheim_03_puresky-tonemapped.jpg', 2048],
 };
@@ -34,13 +35,14 @@ const images = Object.fromEntries(await Promise.all(
     const asset = fileURLToPath(new URL('assets/' + file, ogmore));
     const image = sharp(asset).resize({ width, withoutEnlargement: true });
     if (name === 'gateStone' || name === 'pores') image.greyscale();
-    if (['sky','bark','path','grass'].includes(name)) {
+    if (['sky','bark'].includes(name)) {
       const bytes = await image.webp({quality:80, effort:5}).toBuffer();
       return [name, 'data:image/webp;base64,' + bytes.toString('base64')];
     }
-    // Preserve the stone detail. The broad ground normal maps need less
-    // precision and leave room for the yard and hillside in the offline file.
-    const bytes = await image.jpeg({ quality: name.endsWith('Normal') ? 78 : 82 }).toBuffer();
+    // Use the denser JPEG encoding on the terrain only. Keep the distant
+    // grass and path normals at their original resolution behind the wet bed.
+    const ground = ['grass','grassNormal','path','pathNormal','soilAtlas'].includes(name);
+    const bytes = await image.jpeg(ground ? { quality: 74, mozjpeg: true } : { quality: 82 }).toBuffer();
     return [name, 'data:image/jpeg;base64,' + bytes.toString('base64')];
   })
 ));

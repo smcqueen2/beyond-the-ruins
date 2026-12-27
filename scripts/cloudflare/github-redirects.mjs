@@ -16,7 +16,8 @@ const routes = [
   'castles/coity/threejs/src/view.html',
   'castles/ogmore/threejs/Motion.html',
   'castles/ogmore/threejs/Review.html',
-  'castles/ogmore/threejs/review/household/index.html'
+  'castles/ogmore/threejs/review/household/index.html',
+  'castles/ogmore/threejs/review/realism/ground/index.html'
 ]
 for (const { id, destination } of ruins) {
   const viewer = destination.split(/[?#]/)[0]

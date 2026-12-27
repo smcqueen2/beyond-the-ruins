@@ -64,6 +64,12 @@ views.push(
  ['Sword lesson up close',[5.69,3.34,10.01],[7.49,2.84,10.16],46,'lesson'],
  ['Through the helm',[7.55,3.51,10.31],[7.42,1.68,9.84],68,'helm']
 )
+const firstGround=views.length
+views.push(
+ ['Across the yard',[4.8,12,10.42],[6.5,4,8.95],59,'yard'],
+ ['Wheel tracks',[-26.7,-38,10.22],[-21,-28,8.85],58,'tracks'],
+ ['Facing the palisade',[-21,-28,10.21],[-30,-43,8.79],55,'palisade']
+)
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
 // The checked offline model keeps its original data-URL loader. Online,
@@ -160,7 +166,10 @@ async function start(){
  function actors(){
   pass.helm.value=tracking==='helm'&&!session?.active?1:0
   pass.focus.value=portrait&&!session?.active&&activity.layer.visible&&document.body.dataset.era==='castle'?camera.position.distanceTo(control.target):0
-  const detailed=people.begin(camera,renderer.domElement.height,featured,pass.focus.value>0)
+  // The yard frames both fighters at ground level. Keep the foreground
+  // sharp, while requesting the same pair as the practice view.
+  const subject=current===firstGround?'drill':featured
+  const detailed=people.begin(camera,renderer.domElement.height,subject,pass.focus.value>0)
   shade.start()
   if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze,shade.stamp)
   shade.finish()
@@ -422,7 +431,7 @@ async function start(){
   tour.enterEra()
   live.invalidate()
   current=(i+views.length)%views.length
-  featured=current>=firstResident?views[current][4]:undefined
+  featured=current>=firstResident&&current<firstGround?views[current][4]:undefined
   const practice=practiceViews.includes(featured)
   $('#practice').hidden=!practice
   if(!practice&&speed!==1)setSpeed(1)
@@ -443,7 +452,7 @@ async function start(){
   comparison()
  }
  const viewpoint=$('#viewpoint')
- for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Household',firstResident,views.length],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
+ for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Household',firstResident,firstGround],['Paths and courtyard',firstGround,views.length],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
   const group=document.createElement('optgroup')
   group.label=name
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))

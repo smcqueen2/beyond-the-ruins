@@ -10,8 +10,9 @@ Check the [live catalogue](https://beyond-the-ruins.pages.dev/#explore) and [ope
 
 1. Fork the repository and create a branch from `main`. A focused pull request for one ruin is easiest to review.
 2. Add an object to `catalogue.ruins` in [assets/ruins.js](assets/ruins.js). Give it a unique, stable `id` using lower-case letters, numbers and hyphens. Match an existing `area` label exactly if the ruin belongs to that collection. The site builds the area selector when the catalogue has more than one distinct area.
-3. Write a short, sourced `summary` about the surviving ruin. You can also set `visit` to an official visitor or heritage-record URL. Until there is a working viewer, use `ruin.html?castle=<id>` as the destination so the shared detail page opens for that ruin.
-4. Add at least one feature-level note to `confidence` using the requirements below. This applies at every catalogue stage, including `planned`.
+3. Set `location` to the ruin’s latitude and longitude in decimal degrees. Record the source in [the location register](docs/ruin-locations.md). The map reads this entry directly and expands to include sites beyond the current overview.
+4. Write a short, sourced `summary` about the surviving ruin. You can also set `visit` to an official visitor or heritage-record URL. Until there is a working viewer, use `ruin.html?castle=<id>` as the destination so the shared detail page opens for that ruin.
+5. Add at least one feature-level note to `confidence` using the requirements below. This applies at every catalogue stage, including `planned`.
 
 This abbreviated Coity entry shows the required confidence record and uses the photo placeholder for illustration.
 
@@ -20,6 +21,7 @@ This abbreviated Coity entry shows the required confidence record and uses the p
   id: "coity",
   name: "Coity Castle",
   area: "Bridgend area, South Wales",
+  location: { lat: 51.52214, lng: -3.55360 },
   image: null,
   status: "in-progress",
   destination: "ruin.html?castle=coity",

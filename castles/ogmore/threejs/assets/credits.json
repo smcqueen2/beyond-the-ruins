@@ -1,5 +1,19 @@
 [
   {
+    "name": "rocks_ground_08",
+    "authors": ["Rob Tuytel"],
+    "source": "https://polyhaven.com/a/rocks_ground_08",
+    "license": "CC0",
+    "files": {
+      "ground-nor_gl.jpg": {
+        "url": "https://polyhaven.com/a/rocks_ground_08",
+        "md5": "18b6f537e4c737dc843e1276e2158701",
+        "size": 2414772,
+        "derived": "tools/pack-ground.mjs combines the 2k diff, ao, disp and nor_gl JPEGs."
+      }
+    }
+  },
+  {
     "name": "old_stone_wall",
     "authors": [
       "Charlotte Baglioni"

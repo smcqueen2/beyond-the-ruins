@@ -17,7 +17,7 @@ const redirects = files(output)
 const catalogue = readFileSync(new URL('../../assets/ruins.js', import.meta.url), 'utf8')
 const { ruins } = runInNewContext(catalogue + '\n;catalogue', {}, { timeout: 2000 })
 assert.equal(redirects.filter(file => file.endsWith('/Guide.html')).length, ruins.length)
-assert.equal(redirects.length, 9 + 2 * ruins.length)
+assert.equal(redirects.length, 10 + 2 * ruins.length)
 // Also check parity when testing alongside a full production build locally.
 const pages = join(build, 'pages')
 if (existsSync(pages)) {
@@ -46,6 +46,7 @@ for (const file of redirects) {
   check(file, file + suffix, clean + suffix)
 }
 check('index.html', '#explore', '#explore')
+check('index.html', '?view=map&area=Bridgend+area%2C+South+Wales#explore', '?view=map&area=Bridgend+area%2C+South+Wales#explore')
 check('ruin.html', 'ruin.html?castle=ogmore', 'ruin?castle=ogmore')
 const viewer = 'castles/ogmore/threejs/Ogmore'
 check(viewer + '.html', viewer + '.html#tour-hall', viewer + '#tour-hall')

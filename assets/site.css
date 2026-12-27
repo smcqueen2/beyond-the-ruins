@@ -264,7 +264,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 
 .catalogue-heading {
   display: flex;
-  align-items: end;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: clamp(1.3rem, 2.35vw, 2rem);
@@ -281,6 +282,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 
 .catalogue h2, .detail h1 { font-size: clamp(2.45rem, 4.2vw, 3.75rem); }
 #explore, #about { scroll-margin-block-start: 1.2rem; }
+#explore:focus { outline: none; }
 
 .area-filter {
   display: flex;
@@ -304,6 +306,103 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 }
 
 .area-filter select:hover { border-color: var(--focus); }
+
+.catalogue-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.1rem;
+  max-width: 100%;
+}
+
+.view-switch {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.view-switch button, .map-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.15rem;
+  border: 0;
+  background: var(--card);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 600 0.94rem/1 var(--sans);
+  cursor: pointer;
+}
+
+.view-switch button:hover, .map-tools button:hover { background: var(--surface-hover); }
+.view-switch button[aria-pressed="true"] { background: var(--button-fill); color: var(--button-text); }
+.view-switch svg, .map-tools svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-frame {
+  position: relative;
+  isolation: isolate;
+  height: clamp(25rem, 74vh, 47rem);
+  height: clamp(25rem, 74svh, 47rem);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  background: var(--surface-hover);
+}
+
+#map-canvas { position: absolute; inset: 0; z-index: 0; }
+.map-tools {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  display: grid;
+  gap: 1px;
+  background: var(--card-border);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 9px #142f2a24;
+}
+
+.map-tools button { border-radius: 0; padding: 0; width: 2.75rem; font: 1.5rem/1 var(--sans); }
+.map-tools button:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+.map-tools button:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.map-tools button:disabled { color: var(--muted); cursor: default; }
+.map-tools button:focus-visible { z-index: 1; }
+.map-message {
+  position: absolute;
+  inset: auto 50% 1rem auto;
+  transform: translateX(50%);
+  width: max-content;
+  max-width: 90%;
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 0.5rem 0.85rem;
+  font-size: 0.875rem;
+  box-shadow: var(--card-shadow);
+}
+.map-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.map-credits { font-size: 0.75rem; line-height: 1.9; }
+.map-credits a { white-space: nowrap; }
 
 .ruin-grid {
   display: grid;
@@ -526,6 +625,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 .confidence-sources a { color: var(--water-accent); }
 
 @media (max-width: 57rem) {
+  .catalogue-tools { width: 100%; justify-content: space-between; }
   .ruin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -566,9 +666,28 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 }
 
 @media (max-width: 36rem) {
+  .catalogue h2 { font-size: clamp(2rem, 9vw, 2.45rem); }
+  .catalogue-tools { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .area-filter select, .view-switch button { flex: 1; }
+  .catalogue-heading { margin-bottom: 1rem; }
+  .map-frame {
+    height: clamp(25rem, 66vh, 43rem);
+    height: clamp(25rem, 100svh - 16.5rem, 43rem);
+    margin-inline: -0.65rem;
+  }
+  .map-tools { top: 0.5rem; left: 0.5rem; }
   .site-header nav { font-size: 0.75rem; }
   .catalogue-heading { align-items: start; flex-direction: column; }
   .ruin-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-height: 32rem) and (orientation: landscape) {
+  .catalogue-tools { width: auto; gap: 0.5rem; }
+  .catalogue-heading { gap: 0.5rem; margin-bottom: 0.85rem; }
+  .catalogue-heading h2 { font-size: 1.65rem; }
+  .view-switch button { padding-inline: 0.75rem; }
+  #explore { scroll-margin-block-start: 1.5rem; }
+  .map-frame { height: max(19rem, 78svh); }
 }
 
 @media (max-width: 22rem) {

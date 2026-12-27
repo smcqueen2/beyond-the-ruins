@@ -184,7 +184,7 @@ function showCatalogue(grid) {
     document.querySelector("#area-filter").hidden = false;
   }
 
-  const cards = ruins.map(ruin => {
+  function createCard(ruin) {
     const card = template.content.firstElementChild.cloneNode(true);
     card.querySelector(".castle-history").href = `ruin.html?castle=${encodeURIComponent(ruin.id)}`;
     card.querySelector(".castle-history").textContent = ruin.name;
@@ -222,24 +222,64 @@ function showCatalogue(grid) {
       status.textContent = hasPhoto(ruin.image) ? "History and photograph" : "History";
     }
     return card;
-  });
+  }
+
+  const cards = ruins.map(createCard);
   grid.replaceChildren(...cards);
+  const panel = document.querySelector("#ruin-map");
+  const listButton = document.querySelector("#view-list");
+  const mapButton = document.querySelector("#view-map");
+  const params = new URLSearchParams(location.search);
+  if (areas.includes(params.get("area"))) filter.value = params.get("area");
+  let mapping = params.get("view") === "map";
+  let map;
+  let pending;
 
-  const applyArea = () => {
-    let count = 0;
-    cards.forEach((card, index) => {
-      card.hidden = filter.value !== "" && ruins[index].area !== filter.value;
-      count += Number(!card.hidden);
+  function render() {
+    const matches = ruins.filter((ruin, i) => {
+      cards[i].hidden = Boolean(filter.value && filter.value !== ruin.area);
+      return !cards[i].hidden;
     });
-    return count;
-  };
+    grid.hidden = mapping;
+    panel.hidden = !mapping;
+    listButton.setAttribute("aria-pressed", String(!mapping));
+    mapButton.setAttribute("aria-pressed", String(mapping));
+    result.textContent = `${matches.length} ${matches.length === 1 ? "ruin" : "ruins"} shown in ${mapping ? "map" : "list"} view`;
+    if (!mapping) return;
+    if (map) {
+      map.show(matches, filter.value, catalogue.overview);
+    } else if (!pending) {
+      pending = import("./map/catalogue.js").then(async module => {
+        map = await module.createMap(panel, ruin => createCard(ruin).firstElementChild);
+        render();
+      }).catch(() => {
+        panel.querySelector(".map-message").textContent = "The map couldn’t load. Switch to List to see the ruins.";
+      });
+    }
+  }
 
-  applyArea();
-  filter.addEventListener("change", () => {
-    const count = applyArea();
-    result.textContent = `${count} ${count === 1 ? "ruin" : "ruins"} shown`;
-  });
-  window.addEventListener("pageshow", applyArea);
+  function update(showMap) {
+    const switched = mapping !== showMap;
+    mapping = showMap;
+    const url = new URL(location.href);
+    if (mapping) url.searchParams.set("view", "map");
+    else url.searchParams.delete("view");
+    if (filter.value) url.searchParams.set("area", filter.value);
+    else url.searchParams.delete("area");
+    url.hash = "explore";
+    history.replaceState(history.state, "", url);
+    render();
+    if (switched) {
+      document.querySelector("#explore").scrollIntoView({ block: "start" });
+      if (mapping) panel.querySelector(".map-frame").scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  render();
+  listButton.addEventListener("click", () => update(false));
+  mapButton.addEventListener("click", () => update(true));
+  filter.addEventListener("change", () => update(mapping));
+  window.addEventListener("pageshow", render);
 
 }
 
@@ -289,6 +329,7 @@ function indicateDeparture(link) {
   let timer;
   function reset() {
     clearTimeout(timer);
+    window.removeEventListener("pageshow", reset);
     label.textContent = original;
     link.removeAttribute("aria-busy");
   }
@@ -298,8 +339,8 @@ function indicateDeparture(link) {
     link.setAttribute("aria-busy", "true");
     clearTimeout(timer);
     timer = setTimeout(reset, 15000);
+    window.addEventListener("pageshow", reset, { once: true });
   });
-  window.addEventListener("pageshow", reset);
 }
 
 function showDetail(detail) {

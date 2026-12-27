@@ -4,7 +4,7 @@ import plan from "./Layout.json";
 import daylight from "./daylight.json";
 import { castle } from "./architecture.js";
 import { groundHeight, surfaceHeight, landscape } from "./ground.js";
-import { landscapeDetail, workingMaterials } from "./landscape-detail.js";
+import { landscapeDetail, workingMaterials, wornGround } from "./landscape-detail.js";
 import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
 import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
@@ -138,7 +138,7 @@ async function start() {
         texture.image = small;
       }
     }
-    if (id !== "stoneNormal") texture.colorSpace = THREE.SRGBColorSpace;
+    if (id !== "stoneNormal" && id !== "soilAtlas") texture.colorSpace = THREE.SRGBColorSpace;
     if (id !== "sky") {
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
       texture.anisotropy = Math.min(compact ? 2 : 8,renderer.capabilities.getMaxAnisotropy());
@@ -229,6 +229,7 @@ async function start() {
   await milestone(.66,"Shaping the two wards");
   const ground = landscape(maps);
   const detail = landscapeDetail(maps,ground,compact);
+  wornGround(scene,ground,maps,compact,lite);
   const mappedDaylight = gateCoordinates.ready() ? bakedSiteMaterials(layers, ground, gateBake) : new Map();
   await milestone(.80,"Setting the light and viewpoint");
   scene.add(ground, detail.group, ...layers.values());
@@ -634,7 +635,7 @@ async function start() {
     }
   });
   if (matchMedia("(pointer: coarse)").matches) {
-    document.querySelector("#pad p").textContent = "Drag to pan · Pinch to zoom · Drag two fingers together to look around";
+    document.querySelector("#pad p").textContent = "Drag to look · Spread to fly forward · Pinch to fly back";
   }
   const leaveFlight = flight({
     camera, control:controls, canvas, height:surfaceHeight, floor:-10,

@@ -40,8 +40,14 @@ async function pose(page){
   const eye=[0,4,8].map(i=>-v.slice(i,i+3).reduce((sum,x,j)=>sum+x*v[12+j],0))
   return {eye,forward:[-v[2],-v[6],-v[10]],right:[v[0],v[4],v[8]]}
 }
-const travel=(from,to,axis)=>axis.reduce((sum,x,i)=>sum+x*(to.eye[i]-from.eye[i]),0)
-const turn=(from,to)=>Math.hypot(...from.forward.map((x,i)=>x-to.forward[i]))
+const difference=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))
+function straight(from,to,sign,gesture){
+  const distance=from.forward.reduce((sum,x,i)=>sum+x*(to.eye[i]-from.eye[i]),0)
+  assert.ok(sign*distance>.01,gesture+' moved in the wrong direction or did not move')
+  const expected=from.eye.map((x,i)=>x+distance*from.forward[i])
+  assert.ok(difference(expected,to.eye)<.001,gesture+' drifted off the sightline')
+  assert.ok(difference(from.forward,to.forward)<.001,gesture+' turned the camera')
+}
 
 async function check(page,id){
   const site=ruins.find(r=>r.id===id)
@@ -69,28 +75,48 @@ async function check(page,id){
     return pose(page)
   }
   const initial=await pose(page)
-  const left=await drag([165],[225])
-  assert.ok(travel(initial,left,initial.right)<-.01,'Dragging right must move the camera left')
-  const panned=await drag([195],[195],38)
-  const [x,,z]=left.forward
-  assert.ok(travel(left,panned,[x,0,z])>.01,'Dragging down must move forward over the ground')
-  assert.ok(turn(initial,left)<.001&&turn(left,panned)<.001,'A one-finger drag changed the heading')
-  const near=[147,243],far=[115,275]
+  // On this 390 px viewport each 260 px swipe should turn a quarter
+  // circle. Check intermediate headings as well as the return to start.
+  for(let n=1;n<=4;n++){
+    const view=await drag([65],[325])
+    const cosine=initial.right.reduce((sum,v,i)=>sum+v*view.right[i],0)
+    assert.ok(Math.abs(cosine-Math.cos(n*Math.PI/2))<.012,'Stopped short of quarter turn '+n)
+    assert.ok(difference(initial.eye,view.eye)<.001,'Turning moved the camera')
+  }
+  const turned=await drag([165],[225])
+  assert.ok(difference(initial.right,turned.right)>.01,'A horizontal drag must change the heading')
+  const tilted=await drag([195],[195],-42)
+  assert.ok(Math.abs(turned.forward[1]-tilted.forward[1])>.005,'A vertical drag must change the pitch')
+  const reset=await drag([225],[165],42)
+  for(const view of [turned,tilted,reset]){
+    assert.ok(difference(initial.eye,view.eye)<.001,'Looking around moved the camera')
+  }
+  assert.ok(difference(initial.forward,reset.forward)<.03,'Reversing the drag must restore the view')
+
+  // Deliberately pinch off-centre and shift the midpoint. Only the
+  // distance between the fingers should affect the camera.
+  const near=[88,184],far=[64,224]
+  const parallel=await drag(near,[148,244])
+  assert.ok(difference(reset.eye,parallel.eye)<.001&&difference(reset.forward,parallel.forward)<.001,
+    'A parallel two-finger drag changed the view')
   const closer=await drag(near,far)
-  assert.ok(travel(panned,closer,panned.forward)>.01,'Spreading must move forward')
+  straight(parallel,closer,1,'Spreading')
   const farther=await drag(far,near)
-  assert.ok(travel(closer,farther,closer.forward)<-.01,'Pinching must move back')
-  assert.ok(turn(panned,closer)<.01&&turn(closer,farther)<.01,'A centred pinch changed the heading')
-  const turned=await drag(near,[207,303])
-  assert.ok(turn(farther,turned)>.01,'A parallel two-finger drag must turn the camera')
+  straight(closer,farther,-1,'Pinching')
   assert.equal(await page.evaluate(()=>visualViewport.scale),1,'The page zoomed')
   // Let the viewer finish its 300 ms transition back to still quality
   // and Chromium finish suppressing taps immediately after a swipe.
   await page.waitForTimeout(350)
+  const pad=page.locator('#pad')
+  for(const name of [/forward/i,/back/i,/left/i,/right/i]){
+    assert.ok(await pad.getByRole('button',{name}).isVisible(),'Missing navigation button '+name)
+  }
+  await pad.getByRole('button',{name:/forward/i}).tap()
+  straight(farther,await pose(page),1,'Forward button')
   await fly.tap()
   assert.equal(await fly.getAttribute('aria-pressed'),'false')
   assert.deepEqual(errors,[])
-  console.log(id,'passed drag, spread, pinch, turn and exit')
+  console.log(id,'passed 360° look in place, parallel drag, spread, pinch, arrow controls and exit')
 }
 
 const browser=await chromium.launch({channel:process.env.CHANNEL||'msedge',

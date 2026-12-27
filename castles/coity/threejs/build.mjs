@@ -17,11 +17,16 @@ const textures = {
   wood: ["medieval_wood-Diffuse.jpg", 512],
   grass: ["leafy_grass-Diffuse.jpg", 768],
   dirt: ["stony_dirt_path-Diffuse.jpg", 768],
+  soilAtlas: ["ground-nor_gl.jpg", 768],
   sky: ["kloppenheim_03_puresky-tonemapped.jpg", 2048],
 };
 
 const maps = Object.fromEntries(await Promise.all(Object.entries(textures).map(async ([id, [file, width]]) => {
   const image = sharp(await readFile(ogmore(file))).resize({ width, withoutEnlargement: true });
+  if (id === "soilAtlas") {
+    const bytes = await image.jpeg({ quality: 83, mozjpeg: true }).toBuffer();
+    return [id, "data:image/jpeg;base64," + bytes.toString("base64")];
+  }
   if (id === "grain") image.greyscale().linear(.35, 158);
   if (id === "mineral") image.greyscale();
   const normal = id === "stoneNormal";

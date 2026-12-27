@@ -108,7 +108,7 @@ async function mapsFor(renderer) {
       texture.wrapS = texture.wrapT = T.RepeatWrapping;
       texture.anisotropy = Math.min(compact ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
     }
-    if (!name.endsWith('Normal')) texture.colorSpace = T.SRGBColorSpace;
+    if (!name.endsWith('Normal') && name !== 'soilAtlas') texture.colorSpace = T.SRGBColorSpace;
     return [name, texture];
   })));
   return maps;
@@ -171,7 +171,7 @@ async function start() {
   if (compact) packFacingNormals(scene);
   journey.progress(.73, 'Lighting the south gateway');
   await journey.paint();
-  if (!CLAY_REVIEW) finish(scene, maps, today, layers, compact, yard.userData.contacts);
+  if (!CLAY_REVIEW) finish(scene, maps, today, layers, compact, yard.userData.contacts, lite, yard);
   const gateLight = installGateLight(scene, bake);
   if (!CLAY_REVIEW) detail(scene, maps.gateStone, compact);
   const verge = track(scene);
@@ -474,7 +474,7 @@ async function start() {
       }
       caption.textContent = on ? 'Free flight' : 'Free orbit';
       const hint = matchMedia('(pointer: coarse)').matches
-        ? 'Drag to pan · Pinch to zoom · Drag two fingers to look'
+        ? 'Drag to look · Spread to fly forward · Pinch to fly back'
         : 'Drag to look · WASD to fly · Q / E for height · Esc to orbit';
       instructions.textContent = on ? hint : orbitHint;
     },

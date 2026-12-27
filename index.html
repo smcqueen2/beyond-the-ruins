@@ -19,9 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/gate.png" type="image/png">
   <script src="assets/theme.js"></script>
-  <link rel="stylesheet" href="assets/site.css?v=tours1">
-  <script src="assets/ruins.js" defer></script>
-  <script src="assets/site.js?v=tours1" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=map1">
+  <script src="assets/ruins.js?v=map1" defer></script>
+  <script src="assets/site.js?v=map1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,15 +73,49 @@
           <p class="area-label" id="collection-area" hidden></p>
           <h2 id="explore" tabindex="-1">Explore the ruins</h2>
         </div>
-        <div class="area-filter" id="area-filter" hidden>
-          <label for="area">Area</label>
-          <select id="area" aria-controls="ruin-grid">
-            <option value="">All areas</option>
-          </select>
+        <div class="catalogue-tools">
+          <div class="area-filter" id="area-filter" hidden>
+            <label for="area">Area</label>
+            <select id="area" aria-controls="ruin-grid ruin-map">
+              <option value="">All areas</option>
+            </select>
+          </div>
+          <div class="view-switch" role="group" aria-label="Catalogue view">
+            <button id="view-list" type="button" aria-controls="ruin-grid" aria-pressed="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></svg>
+              List
+            </button>
+            <button id="view-map" type="button" aria-controls="ruin-map" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>
+              Map
+            </button>
+          </div>
         </div>
       </div>
       <p class="visually-hidden" id="filter-result" role="status"></p>
       <ul class="ruin-grid" id="ruin-grid" role="list"></ul>
+      <div id="ruin-map" hidden>
+        <div class="map-frame">
+          <div id="map-canvas" role="region" aria-label="Ruin locations" aria-describedby="map-help"></div>
+          <div class="map-tools">
+            <button type="button" id="map-reset" aria-label="Fit all matching ruins" title="Fit all matching ruins">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H4v5m11-5h5v5M9 21H4v-5m11 5h5v-5"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button type="button" id="map-plus" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="map-minus" aria-label="Zoom out" title="Zoom out">−</button>
+          </div>
+          <p class="map-message" role="status">Loading map…</p>
+        </div>
+        <div class="map-caption">
+          <span id="map-help">Select a number to zoom in or a pin to see a ruin.</span>
+          <span class="map-credits">
+            <a href="https://github.com/smcqueen2/beyond-the-ruins/blob/main/docs/ruin-locations.md">Site locations</a> ·
+            <a href="https://github.com/smcqueen2/beyond-the-ruins/blob/main/docs/map-relief.md">Relief</a> ·
+            <a href="https://versatiles.org/">VersaTiles</a> ·
+            <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+          </span>
+        </div>
+      </div>
       <noscript><p>Enable JavaScript to browse the ruin catalogue.</p></noscript>
     </section>
 

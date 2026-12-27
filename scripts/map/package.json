@@ -1,0 +1,12 @@
+{
+  "name": "ruins-map-vendor",
+  "private": true,
+  "scripts": { "build": "node vendor.mjs" },
+  "dependencies": {
+    "@mapbox/vector-tile": "2.0.5",
+    "leaflet": "1.9.4",
+    "pbf": "4.0.2",
+    "supercluster": "8.0.1"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
