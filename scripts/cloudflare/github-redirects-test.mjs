@@ -1,3 +1,4 @@
+import {records,routesFor} from '../community/content.mjs'
 // Run after github-redirects.mjs. No network or browser is required.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -16,8 +17,9 @@ const files = dir => readdirSync(dir, {recursive: true, withFileTypes: true})
 const redirects = files(output)
 const catalogue = readFileSync(new URL('../../assets/ruins.js', import.meta.url), 'utf8')
 const { ruins } = runInNewContext(catalogue + '\n;catalogue', {}, { timeout: 2000 })
-assert.equal(redirects.filter(file => file.endsWith('/Guide.html')).length, ruins.length)
-assert.equal(redirects.length, 10 + 2 * ruins.length)
+const expected=routesFor([...ruins, ...records().map(r=>r.entry)])
+assert.equal(redirects.length, 10+expected.length)
+for (const page of expected) assert(redirects.includes(page),page)
 // Also check parity when testing alongside a full production build locally.
 const pages = join(build, 'pages')
 if (existsSync(pages)) {
@@ -26,7 +28,7 @@ if (existsSync(pages)) {
 
 function check(file, path, expected) {
   const html = readFileSync(join(output, file), 'utf8')
-  const [ , script ] = html.match(/<script>([\s\S]+?)<\/script>/)
+  const [ , script ] = html.match(/<script>([\s\S]+?)<\/script>/i)
   const location = new URL(path, old)
   const visits = []
   location.replace = href => visits.push(href)
@@ -47,6 +49,7 @@ for (const file of redirects) {
 }
 check('index.html', '#explore', '#explore')
 check('index.html', '?view=map&area=Bridgend+area%2C+South+Wales#explore', '?view=map&area=Bridgend+area%2C+South+Wales#explore')
+check('ruin.html', 'ruin.html?site=ogmore', 'ruin?site=ogmore')
 check('ruin.html', 'ruin.html?castle=ogmore', 'ruin?castle=ogmore')
 const viewer = 'castles/ogmore/threejs/Ogmore'
 check(viewer + '.html', viewer + '.html#tour-hall', viewer + '#tour-hall')

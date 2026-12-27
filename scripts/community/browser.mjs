@@ -1,0 +1,176 @@
+// node scripts/community/browser.mjs [_build/pages | _build/samples]
+// Exercise the shipped HTML and response headers. No live network access or account needed.
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { basename, resolve } from 'node:path'
+import { serve } from './server.mjs'
+
+const { chromium } = createRequire(new URL('../../castles/ogmore/threejs/package.json', import.meta.url))('playwright-core')
+const target = resolve(process.argv[2] || '_build/pages')
+const samples = basename(target) === 'samples'
+const server = await serve(target, 0)
+const origin = 'http://127.0.0.1:' + server.address().port
+const errors = []
+let browser
+
+async function newPage(mobile, javaScriptEnabled = true) {
+  const viewport = mobile ? { width: 390, height: 844 } : { width: 1280, height: 820 }
+  const page = await browser.newPage({ viewport, baseURL: origin, isMobile: mobile, hasTouch: mobile,
+    reducedMotion: 'reduce', javaScriptEnabled, serviceWorkers: 'block' })
+  page.setDefaultTimeout(12000)
+  page.on('pageerror', error => errors.push(page.url() + ' ' + error.message))
+  page.on('response', response => {
+    if (response.status() >= 400) errors.push(response.status() + ' ' + response.url())
+  })
+  page.on('console', line => {
+    if (/Content Security Policy|^CSP violation/i.test(line.text())) errors.push(line.text())
+  })
+  await page.addInitScript(() => {
+    addEventListener('securitypolicyviolation', event => console.error('CSP violation', event.effectiveDirective, event.blockedURI))
+  })
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    if (url.origin === origin) return route.continue()
+    if (url.origin === 'https://tiles.versatiles.org') return route.abort()
+    errors.push('Unexpected network request to ' + url.origin)
+    return route.abort()
+  })
+  return page
+}
+
+async function checkWidth(page) {
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow on ' + page.url())
+}
+
+async function catalogueChecks(page, mobile) {
+  const home = await page.goto('/')
+  assert.match(home.headers()['content-security-policy'], /default-src 'self'/)
+  assert.equal(await page.locator('script:not([src])').count(), 0)
+  const records = await page.evaluate(() => catalogue.ruins)
+  assert.equal(await page.locator('#ruin-grid a.ruin-card').count(), records.length)
+  assert.equal(await page.locator('#hero-video').getAttribute('src'), null)
+  assert.equal(await page.locator('.site-footer a').first().getAttribute('href'), 'https://github.com/smcqueen2/beyond-the-ruins')
+  assert.match(await page.locator('#contribute .button').getAttribute('href'), /template=propose\.yml/)
+  await checkWidth(page)
+  await page.locator('#country').selectOption('United Kingdom')
+  await page.locator('#type').selectOption('Castle')
+  await page.locator('#area').selectOption('Bridgend')
+  await page.locator('#period').selectOption(records.find(record => record.id === 'ogmore').period)
+  await page.locator('#q').fill('ogmore')
+  await page.waitForURL(url => url.searchParams.get('q') === 'ogmore')
+  const select = locator => mobile ? locator.tap() : locator.press('Enter')
+  await select(page.locator('#view-map'))
+  await page.getByText(/Map detail unavailable/).waitFor()
+  await select(page.locator('[data-ruin="ogmore"]'))
+  await select(page.locator('.map-preview a.ruin-card'))
+  await page.locator('#ruin-detail').waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('site'), 'ogmore')
+  await checkWidth(page)
+  await page.goto('/about.html#privacy')
+  await page.locator('#privacy').waitFor()
+  await checkWidth(page)
+  return records
+}
+
+async function visit(page, record, key) {
+  await page.goto('/ruin.html?' + key + '=' + record.id)
+  await page.locator('#ruin-detail').waitFor()
+  assert.equal(await page.locator('#ruin-name').textContent(), record.name)
+  assert.equal(await page.locator('.confidence-note').count(), record.confidence.length)
+  const issue = new URL(await page.locator('#suggest-correction').getAttribute('href'))
+  assert.equal(issue.searchParams.get('template'), 'correction.yml')
+  assert(issue.searchParams.get('site').includes(record.id))
+  await checkWidth(page)
+  return page.locator('#ruin-detail .detail-links a:visible').evaluateAll(links => links.map(link => link.href))
+}
+
+async function communityChecks(page, record) {
+  const links = await visit(page, record, 'site')
+  const viewer = record.destination || record.preview
+  const expected = [record.guide, viewer, record.visit].filter(Boolean).map(path => new URL(path, origin).href)
+  assert.deepEqual(links, expected, record.id + ' should link only to available resources')
+  if (!record.image) assert(await page.locator('#ruin-detail figure').isHidden())
+  if (!record.location) assert.match(await page.locator('.site-facts').innerText(), /withheld or unknown/)
+  if (record.guide) {
+    await page.goto('/' + record.guide)
+    await checkWidth(page)
+    assert.equal(await page.locator('header h1').textContent(), record.name)
+    assert.equal(await page.locator('header a').getAttribute('href'), '../../ruin.html?site=' + record.id)
+    assert.equal(await page.locator('a.scene').count(), viewer ? await page.locator('article').count() : 0)
+  }
+  if (!viewer) return
+  if (record.guide) await page.locator('a.scene').first().click()
+  else await page.goto('/' + viewer)
+  await page.locator('body.active #stage').waitFor()
+  await checkWidth(page)
+  assert.equal(new URL(page.url()).pathname, '/' + viewer)
+  if (record.guide) {
+    if (await page.locator('#next').isVisible()) await page.locator('#next').tap()
+    const key = await page.locator('#reading article:visible').getAttribute('data-key')
+    await page.locator('#reading article:visible a.guide').tap()
+    await page.waitForURL(url => url.pathname === '/' + record.guide && url.hash === '#' + key)
+    assert(await page.locator('article[id="' + key + '"]').isVisible())
+  }
+}
+
+async function fallbacks(record) {
+  const plain = await newPage(true, false)
+  await plain.goto('/' + record.guide)
+  assert(await plain.locator('article').first().isVisible())
+  await plain.goto('/' + record.destination)
+  const count = await plain.locator('#reading article:visible').count()
+  assert(count > 0)
+  await plain.close()
+  const unsupported = await newPage(true)
+  await unsupported.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
+  await unsupported.goto('/' + record.destination)
+  await unsupported.locator('#retry').waitFor()
+  assert.equal(await unsupported.locator('#reading article:visible').count(), count)
+  await unsupported.close()
+}
+
+try {
+  browser = await chromium.launch({ channel: process.env.CHANNEL || 'msedge', args: ['--enable-unsafe-swiftshader'] })
+  const desktop = await newPage(false)
+  const records = await catalogueChecks(desktop, false)
+  const original = records.filter(r => !r.community)
+  const community = records.filter(r => r.community)
+  assert(original.length >= 28)
+  for (const record of original) {
+    const links = await visit(desktop, record, 'castle')
+    assert.deepEqual(await visit(desktop, record, 'site'), links, 'Legacy bookmark mismatch at ' + record.id)
+  }
+  await desktop.goto('/ruin.html?site=invalid_id')
+  await desktop.locator('#missing-ruin').waitFor()
+  await desktop.close()
+
+  const mobile = await newPage(true)
+  await catalogueChecks(mobile, true)
+  if (samples) {
+    for (const id of ['sample-planned','sample-guide','sample-preview','valley-abbey','riverside-mill','desert-court','terrace-house']) {
+      assert(community.some(record => record.id === id), 'Missing test record ' + id)
+    }
+    await mobile.goto('/?view=map&q=sample-planned#explore')
+    await mobile.getByText(/No public map locations/).waitFor()
+    assert(await mobile.locator('#ruin-map').isHidden())
+  } else {
+    assert(!community.some(record => record.draft), 'Draft on the production site')
+    for (const id of ['ogmore', 'harlech', 'coity', 'newcastle']) {
+      await mobile.goto('/castles/' + id + '/threejs/Guide.html')
+      await checkWidth(mobile)
+      assert(await mobile.locator('a.scene').count() > 1)
+      assert.equal(await mobile.locator('a[href*="template=correction.yml"]').count(), 1)
+    }
+  }
+  for (const record of community) await communityChecks(mobile, record)
+  await mobile.close()
+  const ready = community.find(record => record.guide && record.destination)
+  if (ready) await fallbacks(ready)
+  assert.deepEqual(errors, [])
+  console.log('PASS', basename(target), original.length, 'bookmark pairs and', community.length,
+    'community sites, desktop and touch emulation, offline map, headers and links')
+} finally {
+  await browser?.close()
+  server.closeAllConnections()
+  server.close()
+}

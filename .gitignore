@@ -32,3 +32,8 @@ Thumbs.db
 assets/ward-runtime/
 /castles/*/threejs/Guide.html
 !/castles/ogmore/threejs/Guide.html
+
+# Contributor previews and local installations
+node_modules/
+.wrangler/
+.dev.vars*

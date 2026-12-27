@@ -21,10 +21,7 @@ deployment stays live.
 
 ## Build and check a release
 
-Use a fresh checkout of the commit under test. The build regenerates the
-local Ogmore offline file. Keep that generated snapshot out of commits
-unless deliberately updating the offline release. Local preview assets
-and old bundles must stay out of the production files.
+Use a fresh checkout of the commit under test. The build compiles all three dedicated viewers from source under `_build/viewers` and stages only visitor files in `_build/pages`. It keeps previous output in timestamped folders inside `_build`. Review the [maintenance checklist](../../docs/operations.md) before releasing.
 
 ```bash
 bash scripts/build-pages.sh
