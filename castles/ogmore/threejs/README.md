@@ -92,7 +92,7 @@ Start at [The river front](Review.html#riverfront) and choose **Compare**. The a
 | --- | --- |
 | Orbit a subject | Drag and scroll to zoom. |
 | Fly from the current eye position | Choose **Free flight** or press F. Drag with the mouse to turn. Scroll to travel along the sightline. |
-| Move in flight | W and S move forward and back. A and D move sideways. Use ↑ and ↓ for height, or Space and Shift + Space. E and Q still work. Hold Shift to speed up. On a touch screen, drag one finger to pan, pinch or spread to zoom, and drag two fingers together to look around. The arrows and − / + also work. |
+| Move in flight | W and S move forward and back. A and D move sideways. Use ↑ and ↓ for height, or Space and Shift + Space. E and Q still work. Hold Shift to speed up. On a touch screen, drag one finger to look around in place. Spread two fingers to fly forward or pinch them together to fly backwards. Tap or hold the arrows to move. Use + to rise and − to descend. |
 | Leave flight | Press Escape or F to return to your current stop. If you started from a comparison view, these keys return to orbit at the current position. |
 | Start again | Pick a camera from **Settings → Viewpoints**. Click its name to reset or use the arrow keys to browse the 63 views. |
 | Review details | **Pause** restores still quality. **Settings → Advanced settings → High detail in motion** keeps more pixels while navigating at a higher graphics cost. H hides the controls. The camera icon saves a larger PNG. |

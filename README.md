@@ -6,7 +6,7 @@ Each ruin page has **Historical confidence** notes that explain which features a
 
 [Explore the live site](https://smcqueen2.github.io/beyond-the-ruins/) · [Fly through Ogmore Castle](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?fly=1#entrance)
 
-On a touch screen, choose **Free flight** at any ruin. Drag one finger to pan across the site. Spread two fingers to move closer or pinch them together to pull back. Drag two fingers in the same direction to look around. Use the on-screen buttons to change height.
+On a touch screen, choose **Free flight** at any ruin. Drag one finger to look around in place through a full 360°. Spread two fingers to fly straight forward or pinch them together to fly backwards. Tap or hold the arrows to move. Use + to rise and − to descend.
 
 ## Contribute a ruin
 

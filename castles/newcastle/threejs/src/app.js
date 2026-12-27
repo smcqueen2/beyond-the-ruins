@@ -474,7 +474,7 @@ async function start() {
       }
       caption.textContent = on ? 'Free flight' : 'Free orbit';
       const hint = matchMedia('(pointer: coarse)').matches
-        ? 'Drag to pan · Pinch to zoom · Drag two fingers to look'
+        ? 'Drag to look · Spread to fly forward · Pinch to fly back'
         : 'Drag to look · WASD to fly · Q / E for height · Esc to orbit';
       instructions.textContent = on ? hint : orbitHint;
     },

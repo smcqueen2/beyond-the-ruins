@@ -100,7 +100,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 #markers button{position:absolute;width:8.7%;aspect-ratio:1;min-height:0;transform:translate(-50%,-50%);border:1px solid #f7dcad;color:var(--gold);background:var(--ink);box-shadow:0 3px 9px #0004}
 #markers button:hover,#markers [aria-current]{background:var(--gold);color:var(--ink)}
 @media(pointer:coarse) and (min-height:510px){
- #pad::after{content:"Drag to pan · Pinch to zoom · Drag two fingers to look";position:absolute;bottom:calc(100% + 8px);left:0;width:max-content;max-width:calc(100vw - 2 * var(--edge));font-size:12px;color:var(--gold);background:var(--pane);border-radius:14px;padding:7px 12px;pointer-events:none}
+ #pad::after{content:"Drag to look · Spread to fly forward · Pinch to fly back";position:absolute;bottom:calc(100% + 8px);left:0;width:max-content;max-width:calc(100vw - 2 * var(--edge));font-size:12px;color:var(--gold);background:var(--pane);border-radius:14px;padding:7px 12px;pointer-events:none}
 }
 @media(pointer:coarse),(max-width:910px){
  .flying:not(.clean):not(.studio) #pad{display:grid!important;grid-template-columns:repeat(3,45px);position:fixed;left:var(--edge);bottom:20px;border-radius:18px;background:var(--pane);border:1px solid var(--rule);padding:4px}
@@ -417,7 +417,7 @@ body:not([data-era=castle]) :is(#gateBridge,#compare,#points,#tourTide,#bridgeSe
    <strong>Scene settings</strong>
    <label><input type="checkbox" id="continuous"> Continue after each recording</label>
    <label>Viewpoints <select id="viewpoint" aria-label="Viewpoints"></select></label>
-   <p>In free flight, drag one finger to pan, pinch to zoom or drag two fingers together to look around. With a mouse, drag to look. Use WASD to move and ↑ and ↓ or Space and Shift + Space to change height.</p>
+   <p>In free flight, drag one finger to look around. Spread two fingers to fly forward or pinch them together to fly back. Hold an arrow to move, + to rise or − to descend. With a mouse, drag to look. Use WASD to move and ↑ and ↓ or Space and Shift + Space to change height.</p>
    <button data-tide></button>
    <details class="advanced"><summary>Advanced settings</summary>
    <label>Lighting <select aria-label="Scene lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select></label>
@@ -540,7 +540,7 @@ body:not([data-era=castle]) :is(#gateBridge,#compare,#points,#tourTide,#bridgeSe
   <div class="end"><button id="depart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3L3 10l8 3 3 8zM11 13 21 3"/></svg>Free flight</button><button id="readNext" class="primary"></button></div>
  </article>
 </dialog>
-<div id="pad" aria-label="Flight controls"><button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button><button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button></div>
+<div id="pad" data-flight-pad role="group" aria-label="Flight controls"></div>
 <section id="capture"><button id="back">Back</button><select id="shot" aria-label="Fixed camera"></select><select id="illum" aria-label="Lighting"></select><select aria-label="Capture lighting" class="gi"><option value="0">A · Original</option><option value="1">B · Baked</option><option value="3">C · Lifted</option><option value="2">Light only</option></select><label><input id="raw" type="checkbox"> Ungraded</label><label><input id="clay" type="checkbox"> Grey</label><label><input id="probe" type="checkbox"> Probe</label><input id="position" aria-label="Probe path from bridge to hall" hidden value=".130435" type="range" min="0" max="1" step=".01"><input type="range" id="time" min="0" step="1" aria-label="Camera frame"><button hidden id="play">▶ Play</button><span id="tc"></span><button id="still">Save PNG</button></section>
 <div id="stats" hidden><strong></strong><div></div><small></small></div>
 <div id="loading" role="status"><div><span class="building" aria-hidden="true"></span>Building Ogmore Castle…

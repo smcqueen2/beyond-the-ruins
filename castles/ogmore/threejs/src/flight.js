@@ -1,7 +1,6 @@
 import {Euler,Vector3} from 'three'
 
-// Fly from the current eye. Keep the orbit target ahead of the camera,
-// including when a pinch changes the distance to the point in view.
+// Fly from the current eye and keep the orbit target ahead on the new heading.
 export function flight({camera,control,canvas,height,resize,request,busy,mode,resume,floor=4.85}){
  const button=document.querySelector('#fly')
  const pressed=new Set(),pad=new Map()
@@ -35,10 +34,8 @@ export function flight({camera,control,canvas,height,resize,request,busy,mode,re
   if(!on&&restore)resume?.()
  }
  function update(){
-  const p=camera.position.clamp(min,max)
-  p.y=Math.max(height(p.x,-p.z)+.75,floor,p.y)
   camera.quaternion.setFromEuler(angles)
-  control.target.copy(p).addScaledVector(camera.getWorldDirection(forward),Math.max(control.minDistance,distance))
+  control.target.copy(camera.position).addScaledVector(camera.getWorldDirection(forward),distance)
   if(resize){
    resize(true)
    clearTimeout(settle)
@@ -51,7 +48,10 @@ export function flight({camera,control,canvas,height,resize,request,busy,mode,re
   right.set(-forward.z,0,forward.x).normalize()
   motion.copy(forward).multiplyScalar(z).addScaledVector(right,x)
   motion.y+=y
-  camera.position.add(motion)
+  // Enforce clearance only when travelling. Looking around must never
+  // nudge the eye, even at a low preset or just outside the flight area.
+  const p=camera.position.add(motion).clamp(min,max)
+  p.y=Math.max(height(p.x,-p.z)+.75,floor,p.y)
   update()
  }
  function advance(now){
@@ -89,8 +89,7 @@ export function flight({camera,control,canvas,height,resize,request,busy,mode,re
  window.addEventListener('keyup',e=>pressed.delete(e.key.toLowerCase()))
  window.addEventListener('blur',stop)
  document.addEventListener('visibilitychange',stop)
- function look(dx,dy){
-  const scale=camera.fov*Math.PI/180/innerHeight*1.32
+ function look(dx,dy,scale=camera.fov*Math.PI/180/innerHeight*1.32){
   angles.y-=dx*scale
   angles.x=Math.max(-1.52,Math.min(1.52,angles.x-dy*scale))
   update()
@@ -111,9 +110,8 @@ export function flight({camera,control,canvas,height,resize,request,busy,mode,re
  function sample(touches){
   const [a,b]=touches
   if(!a||touches.length>2)return null
-  if(!b)return {x:a.clientX,y:a.clientY,kind:'pan'}
-  return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,
-   span:Math.max(16,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
+  if(!b)return {x:a.clientX,y:a.clientY}
+  return {span:Math.max(16,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
  }
  function rebase(e){
   touch=active&&!busy()?sample(e.targetTouches):null
@@ -125,38 +123,19 @@ export function flight({camera,control,canvas,height,resize,request,busy,mode,re
   if(!active||busy()){touch=null;return}
   const next=sample(e.targetTouches)
   if(!touch||!next)return
-  const dx=next.x-touch.x,dy=next.y-touch.y
-  const p=camera.projectionMatrix.elements
-  if(!touch.kind){
-   // Lock the gesture after a few CSS pixels to reject fingertip jitter.
-   const spread=Math.abs(next.span-touch.span),slide=Math.hypot(dx,dy)
-   if(Math.max(spread,slide)<5)return
-   touch.kind=spread>slide?'zoom':'look'
+  if(!next.span&&!touch.span){
+   // A swipe across two thirds of the short edge turns through 90°.
+   // Yaw is continuous, while pitch stops short of tipping upside down.
+   const scale=.75*Math.PI/Math.min(canvas.clientWidth,canvas.clientHeight)
+   look(next.x-touch.x,next.y-touch.y,scale)
+  }else if(next.span&&touch.span){
+   // Ignore the midpoint entirely. Equal and opposite changes of scale
+   // retrace the same distance, even across several separate pinches.
+   if(!touch.pinching&&Math.abs(next.span-touch.span)<5)return
+   next.pinching=true
+   const gain=Math.max(4,Math.min(40,distance*.6))
+   if(next.span!==touch.span)travel(0,0,gain*Math.log(next.span/touch.span))
   }
-  next.kind=touch.kind
-  if(touch.kind==='pan'){
-   // Drag the ground under the finger. Limit the foreshortening
-   // correction near the horizon and leave altitude to the flight pad.
-   const scale=2*distance/(canvas.clientHeight*p[5])
-   right.set(1,0,0).applyQuaternion(camera.quaternion)
-   forward.set(right.z,0,-right.x)
-   camera.position.addScaledVector(right,-dx*scale)
-    .addScaledVector(forward,dy*scale/Math.max(.5,-Math.sin(angles.x)))
-   update()
-  }else if(touch.kind==='zoom'){
-   // Keep the point under the pinch centre there as the fingers move.
-   // The projection includes the current field of view and lens offset.
-   const rect=canvas.getBoundingClientRect()
-   // Flight can inspect details closer than the orbit camera allows.
-   const depth=Math.max(.5,Math.min(control.maxDistance,distance*touch.span/next.span))
-   const dz=distance-depth
-   const x=2*(touch.x-rect.left)/rect.width-1+p[8]
-   const y=1-2*(touch.y-rect.top)/rect.height+p[9]
-   motion.set((dz*x-2*depth*dx/rect.width)/p[0],(dz*y+2*depth*dy/rect.height)/p[5],-dz)
-   camera.position.add(motion.applyQuaternion(camera.quaternion))
-   distance=depth
-   update()
-  }else look(dx,dy)
   touch=next
  },{passive:true})
  canvas.addEventListener('wheel',e=>{
@@ -164,13 +143,34 @@ export function flight({camera,control,canvas,height,resize,request,busy,mode,re
   e.preventDefault()
   travel(0,0,Math.max(-2,Math.min(2,-e.deltaY*(e.deltaMode ? .22 : .012))))
  },{passive:false})
- for(const b of document.querySelectorAll('[data-fly]')){
+ const buttons=document.querySelector('[data-flight-pad]')
+ const directions=[
+  ['q','−','Lower'],['w','↑','Forward'],['e','+','Rise'],
+  ['a','←','Left'],['s','↓','Back'],['d','→','Right']
+ ]
+ for(const [key,symbol,label] of directions){
+  const b=document.createElement('button')
+  b.type='button'
+  b.dataset.fly=key
+  b.textContent=symbol
+  b.title=label
+  b.setAttribute('aria-label',label)
+  buttons.append(b)
+  const step=size=>travel(
+   size*((key==='d')-(key==='a')),
+   size*((key==='e')-(key==='q')),
+   size*((key==='w')-(key==='s')))
   b.onpointerdown=e=>{
+   if(!active||busy())return
    e.preventDefault();b.setPointerCapture(e.pointerId)
-   pad.set(e.pointerId,b.dataset.fly);run()
+   // Make a brief tap visible as well as supporting continuous flight.
+   if(e.pointerType==='touch')step(.4)
+   pad.set(e.pointerId,key);run()
   }
   b.onlostpointercapture=e=>pad.delete(e.pointerId)
-  b.onclick=e=>{if(e.detail===0){const k=b.dataset.fly;travel(+(k==='d')-(k==='a'),+(k==='e')-(k==='q'),+(k==='w')-(k==='s'))}}
+  b.onclick=e=>{
+   if(e.detail===0&&active&&!busy())step(1)
+  }
  }
  return ()=>toggle(false)
 }

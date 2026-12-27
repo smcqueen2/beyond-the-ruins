@@ -131,7 +131,8 @@
     #marker:focus-visible::before,#marker:hover::before{content:attr(aria-label);position:absolute;bottom:35px;font:600 13px system-ui;padding:6px 9px;background:var(--ink);border-radius:9px;width:134px}
     #pad{display:none;position:absolute;right:var(--edge);bottom:108px;background:var(--glass);border-radius:12px;padding:7px;grid-template-columns:repeat(3,44px)}
     .flying #pad{display:grid}
-    #pad button{touch-action:none;min-height:44px;font-size:20px}
+    #pad button{touch-action:none;min-height:44px;font:20px Georgia;user-select:none}
+    #pad button:active{background:var(--gold);color:var(--ink)}
     dialog{width:min(520px,94vw);max-height:89dvh;overscroll-behavior:contain}
     dialog::backdrop{background:#0008}
     .dialog-head{justify-content:space-between}
@@ -287,7 +288,7 @@
             <p id="gateway-light-note" class="explanation" role="status" hidden></p>
           </div>
         <p class="explanation">Turn off reconstructed masonry to see the lower curtain profile and exposed east wall core. The foundations show remains recorded across different periods.</p>
-          <p>Drag to orbit. Scroll or pinch to zoom. In free flight, drag one finger to pan, pinch to zoom or drag two fingers together to look around. With a mouse, drag to look. Use WASD to move and Q or E to change height.</p>
+          <p>Drag to orbit. Scroll or pinch to zoom. In free flight, drag one finger to look around. Spread two fingers to fly forward or pinch them together to fly back. Hold an arrow to move, + to rise or − to descend. With a mouse, drag to look. Use WASD to move and Q or E to change height.</p>
         </div>
       </details>
       <button id="full" title="Full screen" aria-label="Full screen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
@@ -307,10 +308,7 @@
       <span id="resident" role="status" hidden></span>
       <span id="instructions">Drag to orbit · Scroll or pinch to zoom · Arrow keys to pan</span>
     </div>
-    <div id="pad" role="group" aria-label="Flight controls">
-          <button data-fly="q" aria-label="Lower">−</button><button data-fly="w" aria-label="Forward">↑</button><button data-fly="e" aria-label="Rise">+</button>
-          <button data-fly="a" aria-label="Left">←</button><button data-fly="s" aria-label="Back">↓</button><button data-fly="d" aria-label="Right">→</button>
-        </div>
+    <div id="pad" data-flight-pad role="group" aria-label="Flight controls"></div>
     <article class="card" id="reader">
       <div class="card-head">
         <span id="count">Introduction</span>
