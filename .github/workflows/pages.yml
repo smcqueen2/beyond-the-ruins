@@ -39,6 +39,8 @@ jobs:
           node scripts/wards/broken-crowns-test.mjs
           node scripts/wards/plinths-test.mjs
           node scripts/wards/banks-test.mjs
+          node scripts/wards/roofs-test.mjs
+          node scripts/wards/restoration-test.mjs
           node scripts/wards/daylight-test.mjs
           node scripts/wards/bake-test.mjs
           node scripts/wards/lighting-report.mjs --check

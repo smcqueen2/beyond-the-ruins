@@ -88,7 +88,7 @@ export function restoration(site,scene,model,request,reduced,modest){
     reveal(m,stone,uniforms)
     return m
   })
-  const assigned=new Set()
+  const assigned=new Set(),fittings=[]
   for(const mesh of model){
     const m=mesh.material
     // Surface numbers are assigned in construct() and masonry.prepare().
@@ -96,6 +96,7 @@ export function restoration(site,scene,model,request,reduced,modest){
     // the hill to the ruin height removes the ground under the lookout.
     if(site.id==='tenby'&&m.surfaceId===20)continue
     const stone=[0,1,11,12,13,14,19,20,21].includes(m.surfaceId)
+    if(!stone&&mesh.visible)fittings.push(mesh)
     if(!assigned.has(m)){reveal(m,stone,uniforms);assigned.add(m)}
     mesh.customDepthMaterial=depth[+stone]
   }
@@ -106,6 +107,10 @@ export function restoration(site,scene,model,request,reduced,modest){
   const now=new Date().getFullYear()
   let job=0
   function paint(t,era){
+    // At exactly zero, the reveal clips every non-masonry fragment
+    // below the model. Skip those draws in all passes. Restore them
+    // before the first rising course, including a reversed comparison.
+    if((phase.value===0)!==(t===0))for(const mesh of fittings)mesh.visible=t!==0
     phase.value=t
     modern(t)
     crowns(t)

@@ -6,7 +6,7 @@ import {timber} from './timber.js'
 import {roofs} from './roofs.js'
 import {countryside,horizon} from './countryside.js'
 import {headland,stacks,summitCover} from './tenby.js'
-import {wye} from './chepstow.js'
+import {riverBanks} from './river-banks.js'
 import {passageLight,meter} from './passage-light.js'
 import {passage} from './passage.mjs'
 import {doors} from './threshold.js'
@@ -122,7 +122,7 @@ async function main(){
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
-  const land=landscape(site,modest,wye(site,sample))
+  const land=landscape(site,modest,riverBanks(site,sample))
   // Balance the pasture against the same warm sun used on the masonry.
   // Keep a lighter straw colour around the dune sites.
   if(site.terrain==='dunes')land.land.material.color.setRGB(.74,.83,.98)
@@ -215,12 +215,21 @@ async function main(){
     light.intensity=skyPower*1.13
     request()
   }
-  function size(move=false){
+  // Only lower the camera-motion budget on known slow adapters. An
+  // unidentified GPU keeps the normal settings, as does a stationary
+  // visitor playing the scene. Allocate once at draw time so a wheel
+  // step or repeated flight inputs cannot reset an unchanged buffer.
+  const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info')
+  const slow=/Intel.*HD Graphics [45]\d{3}|SwiftShader|llvmpipe/i.test(
+    gl.getParameter(info?.UNMASKED_RENDERER_WEBGL||gl.RENDERER))
+  const viewport=new T.Vector2()
+  function resolution(travelling){
     const width=innerWidth,height=innerHeight
-    const ratio=Math.min(devicePixelRatio,Math.sqrt((lite?440000:move?690000:modest?1150000:2350000)/(width*height)))
-    renderer.setPixelRatio(ratio);renderer.setSize(width,height,false)
-    camera.aspect=width/height
-    lens()
+    const pixels=lite?440000:slow&&travelling?430000:travelling||!paused?690000:modest?1150000:2350000
+    const ratio=Math.min(devicePixelRatio,Math.sqrt(pixels/(width*height)))
+    renderer.getSize(viewport)
+    if(viewport.x!==width||viewport.y!==height||renderer.getPixelRatio()!==ratio)
+      renderer.setDrawingBufferSize(width,height,ratio)
   }
   // Widen the lens on phones instead of moving the camera backwards
   // through the wall. Interpolate the lens and reading offset with the shot.
@@ -242,6 +251,7 @@ async function main(){
     return [zoom,phone?0:people?-.184:-.134,phone?.12:people?.012:.036]
   }
   function lens(){
+    camera.aspect=innerWidth/innerHeight
     const [zoom,x,y]=optics(entrance?-1:index)
     let values=[zoom,x,y]
     if(walking){
@@ -252,9 +262,16 @@ async function main(){
     camera.zoom=values[0]
     camera.setViewOffset(innerWidth,innerHeight,values[1]*innerWidth,values[2]*innerHeight,innerWidth,innerHeight)
   }
+  let steering=false
+  const busy=()=>walking||(document.body.dataset.era==='building'&&!comparison.moving)
   const leave=flight({camera,canvas,control,height,floor:(site.water?.[3]??-100)+.3,
-    request,resize:size,busy:()=>walking||(document.body.dataset.era==='building'&&!comparison.moving),mode:on=>{
-      fly=on;track=null;lens();stop()
+    request,busy,resize:on=>{
+      steering=!!on
+      // Flight requests its own moving frames, but its settle timer
+      // only calls resize. Present the full-quality view on that frame.
+      if(!steering)request()
+    },mode:on=>{
+      fly=on;steering=false;track=null;lens();stop()
       const intro=entrance&&document.body.dataset.view==='ruins'
       if(!era.whole||comparison.moving||intro)era.reset(!on&&intro)
       compareStop(intro)
@@ -299,15 +316,18 @@ async function main(){
     const {here,inside}=shade?meter(camera,skyAccess.cover):{here:0,inside:0}
     air.set(shade*inside)
     renderer.toneMappingExposure=1+shade*(1.85*here+.6*(inside-here))
-    const fast=(walking&&!hold)||!paused||moving||open!==desired||document.body.dataset.era==='building'
+    if(steering&&busy())steering=false
+    const travelling=(walking&&!hold)||moving
+    resolution(travelling||steering)
+    const fast=travelling||!paused||open!==desired||document.body.dataset.era==='building'
     tide(time,fast)
     if(post){
       post.focus.value=!fly&&['practice-yard','provisions','watch','household-walk'].includes(views[index][0])&&camera.position.distanceTo(control.target)<6?camera.position.distanceTo(control.target):0
-      post(null,fast,{moving:fast})
+      const preview=fast||slow&&steering
+      post(null,preview,{moving:preview})
     }else renderer.render(scene,camera)
     if(!paused&&era.whole||open!==desired||walking&&!hold)request()
     if(!document.body.dataset.ready){
-      const gl=renderer.getContext()
       if(gl.isContextLost()||!gl.drawingBufferWidth||!gl.drawingBufferHeight||gl.getError()!==gl.NO_ERROR)
         return journey.fail(Error('Could not render the first frame'),'graphics')
       document.body.dataset.ready='yes'
@@ -389,11 +409,11 @@ async function main(){
     button.setAttribute('aria-label',on?'Pause scene motion':'Play scene motion')
     button.querySelector('span').textContent=on?'Pause scene':'Play scene'
     button.querySelector('path').setAttribute('d',on?'M8 4v16M16 4v16':'M6 3l14 9L6 21z')
-    last=performance.now();size(on);request()
+    last=performance.now();lens();request()
   }
   control.addEventListener('change',request)
-  control.addEventListener('start',()=>{stop();track=null;moving=true;size(true)})
-  control.addEventListener('end',()=>{moving=false;size(!paused);request()})
+  control.addEventListener('start',()=>{stop();track=null;moving=true})
+  control.addEventListener('end',()=>{moving=false;request()})
   $('#tour').onclick=()=>startTour()
   function startTour(){
     if(touring){stop();return}
@@ -621,7 +641,7 @@ async function main(){
     if(e.key==='ArrowLeft')previous()
     if(e.key.toLowerCase()==='b'&&(site.gates.length||bridge))$('#gate').click()
   })
-  addEventListener('resize',()=>{size(!paused);if(!walking&&!entrance&&!fly&&!moving)frameStop();request()})
+  addEventListener('resize',()=>{if(!walking&&!entrance&&!fly&&!moving)frameStop();else lens();request()})
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();request()}})
   const opening=key=>['entrance','ruins','tour-ruins'].includes(key)||(!key&&!direct)
   const hash=()=>{
@@ -639,7 +659,7 @@ async function main(){
   }
   journey.progress(.94,'Lighting the first view')
   $('.kicker small').dataset.period='c. '+site.entrance.year
-  size();daylight();hash()
+  lens();daylight();hash()
   if(!entrance&&params.get('section')==='1')$('#section').click()
   if(!entrance&&params.get('fly')==='1')$('#fly').click()
 }

@@ -32,7 +32,9 @@ Gate attendants and iron-bound timber leaves are interpretations. The doors fold
 
 At Tenby the terrain grid uses a hilltop datum. The model's sea would submerge the low saddle into town if both were drawn at the same offset. A separate surface follows the contours of the mainland, aligned locally with the western end of the road. Its height blends back to the surrounding grid away from the approach. It leaves the gate, the travelled road, the castle and the original lightmap receivers in place. This connection is an interpretation of the neck between the two beaches. It does not locate a historical shoreline.
 
-At Chepstow the illustrative Wye channel cuts across a high return in the modern elevation grid. Outside the castle's baked area the upper banks taper towards the channel. The navigation surface, original survey data and protected elevations around the monument remain unchanged.
+At Candleston, Chepstow, Cilgerran, Kidwelly, Llanblethian and Skenfrith the illustrative rivers cross hills in the modern elevation grids. The distant banks taper into the surrounding slopes beyond the river bend and the castle's baked area. The navigation surface follows the displayed valley. Water coverage, original survey data and protected elevations around each monument stay unchanged. The test in `chepstow-test.mjs` covers all six sites at both terrain resolutions.
+
+The distant woodland uses the existing tree texture. On higher ridges the atmospheric haze thins above the valley floor. These groupings suggest scale and distance. They cannot identify where a particular tree or wood stood.
 
 On steep slopes a thin, fractured rock surface follows the terrain. The camera checks the upper rock face when flying. Tenby's summit ledges and sea stacks stay in place through both eras. These small rock formations, the plinths under exposed tower bases, the weathering of slate and the individual courses of each roof are illustrative. The lighter viewer omits the additional cliff faces.
 
@@ -43,6 +45,8 @@ Compare White Castle at the moat, the approach to Raglan and the overhead view a
 ## Loading and recovery
 
 The hosted pages share an inline loading screen with Coity and Newcastle. It appears while the viewer downloads, reports progress during construction and stays in place until the first frame. Phones request smaller surface maps. **Try lighter 3D** preserves the requested stop and reduces resolution further, omitting the shared viewer’s shadow map and finishing pass.
+
+On Intel HD 4000 and 5000 series adapters and the recognised software renderers, the full viewer caps a travelling camera at 430,000 pixels. When the camera settles, the normal animation or still frame budget resumes. Check a glide, orbit, and flight followed by a stop with the scene paused. The resting view should recover its original size. At the exact present-day endpoint the renderer skips the hidden fittings in all passes and restores them as soon as the era changes.
 
 If the viewer cannot start or loses its graphics context, the visitor can retry, read the site history or switch between two labelled images rendered from the entrance camera. Only the recovery screen requests these images. To refresh them after changing a model, serve `_build/pages` on a local HTTP port and run `node scripts/wards/entrance-stills.mjs http://127.0.0.1:8080/ swansea`, substituting the port and site ID. Omit the ID to render all 27 pairs. Check both views in `assets/entrances` before publishing.
 
@@ -80,6 +84,8 @@ node scripts/wards/arch-courses-test.mjs
 node scripts/wards/broken-crowns-test.mjs
 node scripts/wards/plinths-test.mjs
 node scripts/wards/banks-test.mjs
+node scripts/wards/roofs-test.mjs
+node scripts/wards/restoration-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs

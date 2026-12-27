@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {readFile} from 'node:fs/promises'
+import {createRequire} from 'node:module'
+import {join} from 'node:path'
+import {runInNewContext} from 'node:vm'
+import {fileURLToPath} from 'node:url'
+import {profile} from './tower.mjs'
+
+// Construct the same indexed faces used in the viewer. Use the real
+// surface slots and reveal hooks without a canvas or texture downloads.
+const dir=fileURLToPath(new URL('./',import.meta.url)),root=join(dir,'../..')
+const og=join(root,'castles/ogmore/threejs')
+const require=createRequire(join(og,'package.json')),T=require('three')
+const bundle=await require('esbuild').build({
+  stdin:{resolveDir:dir,contents:`
+    export {construct} from './fabric.js'
+    export {scene,tex} from '@og/model.js'
+    export {roofs} from './roofs.js'
+    export {reveal} from './restoration.js'`},
+  alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
+  plugins:[{name:'roofs',setup(api){
+    api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(dir,'level.js')}))
+    api.onLoad({filter:/[\\/]architecture\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {wall,quoins,course}'}))
+    api.onLoad({filter:/[\\/]restoration\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {reveal}'}))
+  }}]
+})
+
+function fingerprint(model){
+  const hash=createHash('sha256')
+  for(const {geometry:g,material:m} of model){
+    hash.update(m.uuid)
+    hash.update(g.index.array)
+    for(const [key,attr] of Object.entries(g.attributes)){
+      if(['roofPart','flueCorner','gableFit'].includes(key))continue
+      if(m.surfaceId===2&&key==='uv'||m.surfaceId===16&&key==='color')continue
+      hash.update(attr.array)
+    }
+  }
+  return hash.digest('hex')
+}
+
+// Compare the changed corners against the design planes, independently
+// of the detector which uses neighbouring faces in the timber batches.
+const close=(a,b)=>Math.abs(a-b)<.0001
+function profileCheck([x,y,w,d,z,h,degrees=0]){
+  const angle=degrees*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),D=d/2+.32
+  const pitch=Math.hypot(D,h),cos=D/pitch
+  let studs=0
+  for(let i=-Math.floor(d/2);i<=d/2;i++)if(h*(1-Math.abs(i)/D)>.13)studs+=2
+  return {
+    rows:Math.ceil(pitch/.262),ridge:Math.ceil((w+.64)/.51),
+    studs,boards:.075-.067*cos<.032?4:0,
+    matches(p,i,fit,slot){
+      const dx=p.getX(i)-x,dy=-p.getZ(i)-y,level=p.getY(i)-z
+      const u=Math.abs(dx*c+dy*s)-w/2,v=Math.abs(dy*c-dx*s)
+      const clearance=level+fit.getX(i)/32768-h*(1-v/D)
+      if(slot===16)return close(Math.abs(u-.055),.066)&&close(Math.abs(v-Math.round(v)),.063)&&close(clearance,-.004)
+      if(slot===4)return close(Math.abs(u-.32),.071)&&close(clearance*cos,.032)
+      const edge=Math.abs((dy-fit.getZ(i)/32768)*c-(dx+fit.getX(i)/32768)*s)
+      return slot===0&&close(Math.abs(u-.145),.325)&&close(edge,Math.min(d/2,Math.max(.007,D*(1-level/h)-.008)))
+    }
+  }
+}
+
+const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue',{})
+let sites=0,pitched=0,studs=0,boards=0,stones=0
+for(const {id,preview} of ruins){
+  if(!preview?.endsWith('/Explore.html'))continue
+  const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id}
+  const lib={}
+  new Function('module','require',bundle.outputFiles[0].text)(lib,require)
+  const {construct,scene,tex,roofs,reveal}=lib.exports
+  tex['roof_slates_03-Diffuse']=new T.Texture()
+  construct(site)
+  const model=scene.children.filter(o=>o.isMesh)
+  const slate=model.find(m=>m.material.surfaceId===2)
+  const previous=slate?.geometry.attributes.uv.array.slice()
+  const restored={value:1},depth=[new T.MeshDepthMaterial(),new T.MeshDepthMaterial()]
+  depth.forEach((m,i)=>reveal(m,!!i,{restored}))
+  for(const m of model){
+    const masonry=m.material.surfaceId===0
+    m.customDepthMaterial=depth[+masonry]
+    if(!m.userData.option)reveal(m.material,masonry,{restored})
+  }
+  const original=fingerprint(model)
+  roofs(site,model,tex,false)
+  assert.equal(fingerprint(model),original,id+' changed a baked face or unrelated attribute')
+  const halls=site.halls.map(([x,y,w,d,z,a,b=0,k])=>[x,y,w,d,z+b,Math.min(w*.74,d*(k==='chapel'?.72:.51)),a])
+  const shapes=[...halls,...site.roofs||[]].map(profileCheck)
+  const count=key=>shapes.reduce((n,r)=>n+r[key],0)
+
+  // Tile infill, steps and windows retain their original display UVs.
+  const plain=(site.solids||[]).filter(o=>o[3]==='tile').reduce((n,[p])=>n+4*p.length+6*(p.length-2),0)
+  const caps=site.towers.filter(t=>t[8]==='cap').reduce((n,[k,,,w,d])=>n+3*profile(k,w,d).length,0)
+  const wells=(site.details||[]).filter(d=>d[0]==='well').length
+  const classes=[0,0,0,0,0]
+  if(slate){
+    const {uv,roofPart}=slate.geometry.attributes
+    for(let i=0;i<uv.count;i++){
+      const type=roofPart?.getX(i)||0
+      classes[type]++
+      if(!type)assert.ok(uv.getX(i)===previous[2*i]&&uv.getY(i)===previous[2*i+1],id+' infill')
+      else assert.ok(Number.isFinite(uv.getX(i))&&Number.isFinite(uv.getY(i)),id+' invalid UV')
+    }
+  }
+  assert.deepEqual(classes,[plain,8*count('rows'),8*count('rows'),30*count('ridge'),caps+8*wells],id+' roof classes')
+  const matched={0:0,4:0,16:0}
+  for(const mesh of model){
+    const {position:p,gableFit:fit}=mesh.geometry.attributes,slot=mesh.material.surfaceId
+    if(!fit)continue
+    assert.ok(slot===4||slot===16||slot===0&&id==='dolwyddelan',id+' unexpected gable')
+    for(let i=0;i<p.count;i++){
+      if(!fit.getX(i)&&(slot!==0||!fit.getZ(i)))continue
+      assert.ok(shapes.some(r=>r.matches(p,i,fit,slot)),id+' pitch at '+slot+'/'+i)
+      matched[slot]++
+    }
+    for(const m of [mesh.material,mesh.customDepthMaterial]){
+      const shader={...T.ShaderLib[m.isMeshDepthMaterial?'depth':'standard'],uniforms:{}}
+      m.onBeforeCompile(shader)
+      assert.equal(shader.vertexShader.match(/attribute \w+ gableFit;/g)?.length,1)
+      assert.match(shader.vertexShader,/transformed\.(?:xz|y)\+=gableFit[\s\S]+ruinPoint=/)
+      assert.ok(m.defaultAttributeValues.gableFit.every(q=>q===0))
+      if(slot===0)assert.equal(shader.uniforms.gablePhase,restored)
+    }
+  }
+  // Each of a post's four head corners also belongs to two side faces.
+  assert.equal(matched[16],12*count('studs'),id+' posts')
+  assert.equal(matched[4],12*count('boards'),id+' bargeboards')
+  if(id==='dolwyddelan')assert.equal(matched[0],28*2*(37+27),'both ends of both stone chambers')
+  sites++;pitched+=shapes.length;studs+=count('studs');boards+=count('boards');stones+=matched[0]
+}
+console.log({sites,pitched,studs,boards,stones})

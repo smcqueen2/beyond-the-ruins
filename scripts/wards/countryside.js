@@ -14,6 +14,12 @@ export function horizon(site){
     float distanceAir=min(max(0.,outside),max(0.,length(pathToEye)-60.));
     float scatter=.0041*distanceAir;
     fogFactor=max(fogFactor,1.-exp(-scatter*(.18+.62*scatter)));
+    // Let higher hills rise out of the low haze. Otherwise the Monnow
+    // valley wall becomes a featureless white triangle against the clouds.
+    float ridge=smoothstep(12.,85.,cameraPosition.y+pathToEye.y)*smoothstep(-.28,.08,line.y);
+    float valley=smoothstep(96.,280.,outside)*(1.-smoothstep(675.,860.,outside));
+    fogFactor*=1.-valley*mix(.052,.39,ridge);
+    hazeColour*=mix(vec3(1.),vec3(.62,.76,.92),ridge*valley);
     hazeColour*=mix`)
 }
 
@@ -143,6 +149,25 @@ export function countryside(site,scene,land,modest){
     for(let j=0;j<(modest?22:35);j++){
       const b=(r()+r()-1)*length,c=(r()+r()-1)*width
       tree(x+u*b+v*c,y+v*b-u*c,size*(.57+.7*r()),hue)
+    }
+  }
+  // Sparse woodland on the high ridges beyond the nearby groves. At
+  // these distances each group is only a few pixels tall. Root the low
+  // branches on the terrain and keep them in the existing canopy batch.
+  // A low or sea horizon has no trees here.
+  for(let i=0;i<(modest?68:108);i++){
+    const a=6.283*r(),d=360+r()*405,c=Math.cos(a),s=Math.sin(a)
+    const x=d*c,y=d*s,z=land.height(x,y)
+    if(z<d*.067||wet(x,y,z))continue
+    const length=19+56*r(),hue=.184+.071*r(),size=6+4*r()
+    for(let j=0;j<(modest?13:24);j++){
+      const across=(r()+r()-1)*length,along=(r()+r()-1)*25
+      const u=x+c*along-s*across,v=y+s*along+c*across,h=land.height(u,v)
+      if(h<d*.05||wet(u,v,h))continue
+      const crown=size*(.72+.52*r())
+      tone.setHSL(hue+r()*.021,.29+r()*.21,.067+r()*.047)
+      light(u,v,h+.46*crown,a+1.57+r()*.32,crown*.72,crown*.63,.27)
+      light(u,v,h+.52*crown,a+.087,crown*.53,crown*.56,.61)
     }
   }
   field.apply()

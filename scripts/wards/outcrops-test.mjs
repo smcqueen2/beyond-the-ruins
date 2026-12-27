@@ -16,7 +16,7 @@ const bundle=await require('esbuild').build({
   stdin:{resolveDir:here,contents:[
     "export {landscape} from './landscape.js'",
     "export {outcrops,flightGround} from './outcrops.js'",
-    "export {wye} from './chepstow.js'",
+    "export {riverBanks} from './river-banks.js'",
     "export {tex,scene} from '@og/model.js'"
   ].join('\n')},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',bundle:true,write:false,external:['three'],
@@ -26,7 +26,7 @@ const bundle=await require('esbuild').build({
 })
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
-const {landscape,outcrops,flightGround,scene,tex,wye}=lib.exports
+const {landscape,outcrops,flightGround,scene,tex,riverBanks}=lib.exports
 for(const id of ['leafy_grass-Diffuse','leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[id]=new T.Texture()
 
 let active=0,peak=0,samples=0,flight=0
@@ -52,7 +52,7 @@ for(const [id,shots] of Object.entries(profiles)){
   }
   for(const modest of [false,true]){
     scene.clear()
-    const terrain=landscape(site,modest,wye(site,sample)),g=terrain.land.geometry
+    const terrain=landscape(site,modest,riverBanks(site,sample)),g=terrain.land.geometry
     const p=g.attributes.position
     g.setAttribute('color',new T.BufferAttribute(new Uint8Array(p.count*3).fill(255),3,true))
     const positions=p.array.slice(),faces=g.index.array.slice()

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {gables} from './gables.js'
 
 // The slate slot also stands in for dark windows, steps and solid infill.
 // Recognise architecture.roof's paired strips and pentagonal ridge pieces
@@ -245,6 +246,7 @@ export function roofs(site,model,tex,modest){
   const fascia=model.find(o=>o.material.surfaceId===16)
   const shadow=model.find(o=>o.material.surfaceId===8)
   if(fascia)eaves(fascia)
+  gables(site,model,fascia)
   if(shadow&&site.halls.length)flues(shadow,tex)
   const m=mesh.material,prior=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+'-pitched-'+modest
