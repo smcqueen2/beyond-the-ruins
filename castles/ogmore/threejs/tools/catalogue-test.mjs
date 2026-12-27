@@ -20,6 +20,19 @@ try{
  assert.deepEqual(films,[],'Opening the catalogue should not download a movie')
  await p.evaluate(()=>window.scrollTo(0,0))
  await p.waitForSelector('#hero-video[src$="mobile.mp4"]',{state:'attached'})
+ await p.waitForFunction(()=>document.querySelector('#hero-video').readyState>=2)
+ const video=p.locator('#hero-video')
+ const credit=p.locator('.hero-media-info a')
+ assert.equal(await credit.getAttribute('href'),'about.html#film')
+ assert.ok(await video.evaluate(v=>v.loop&&v.muted&&v.playsInline&&v.duration===32))
+ await video.evaluate(v=>v.pause())
+ for(const [second,castle] of [[6,'Ogmore'],[18,'Harlech'],[24,'Raglan'],[29,'Criccieth'],[31.9,'Ogmore']]){
+  await video.evaluate((v,t)=>new Promise(resolve=>{
+   v.addEventListener('seeked',()=>resolve(),{once:true})
+   v.currentTime=t
+  }),second)
+  assert.equal(await credit.textContent(),castle+' Castle · film credits')
+ }
  await p.emulateMedia({reducedMotion:'reduce'})
  await open(base)
  assert.equal(await p.locator('.hero-actions .button').getAttribute('href'),'#explore')
@@ -62,6 +75,10 @@ try{
   }
  }
  await open('about.html')
+ assert.ok(await p.locator('#film').isVisible())
+ for(const id of ['ogmore','harlech','raglan','criccieth']){
+  assert.ok(await p.locator(`#film ~ p a[href$="=${id}#credits"]`).isVisible(),id)
+ }
  await p.locator('.theme-toggle').click()
  await p.screenshot({path:'work/about.jpg'})
  for(const name of ['Coity','Newcastle']){

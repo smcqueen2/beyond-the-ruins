@@ -43,7 +43,7 @@ Eligible original software uses [MIT](LICENSE). Original writing, documentation 
 | [assets/ruins.js](assets/ruins.js) | Original Welsh catalogue entries, [locations and sources](docs/ruin-locations.md), areas, statuses and destinations |
 | [assets/map/](assets/map/) | Interactive map, [terrain credits](docs/map-relief.md) and [maintenance notes](scripts/map/README.md) |
 | [assets/photos/](assets/photos/) | Photographs used on the site |
-| [assets/video/](assets/video/) | Ogmore’s three-shot homepage loop and matching still |
+| [assets/video/](assets/video/) | Desktop and phone editions of the homepage film, its poster and the About page still |
 | [castles/](castles/) | Per-castle evidence, reconstruction sources and viewers |
 | [Site build](scripts/build-pages.sh) | Checks and files for the Cloudflare Pages deployment |
 
@@ -116,18 +116,27 @@ To use the timeline controls and inspect individual frames, clone or download th
 
 The [south range study](castles/ogmore/threejs/South-range.md) adds the three-room building inside the south curtain. Its date is uncertain, so the viewer lets you compare two interpretations of the castle around 1280. Open the [north-up plan](castles/ogmore/threejs/Review.html#castle-plan-base) or press **R** in 3D to cycle between the complete building, the rooms with the roof removed, the foundations and the empty site.
 
-The earlier [40-second Three.js film](castles/ogmore/threejs/review/into-the-ward-threejs.mp4) uses the camera keyframes from the Blender original. The 32-second homepage loop opens with the same flyover, walks across the bridge and through the gate, then climbs above the south range to show the ward and the River Ewenny.
+The earlier [40-second Three.js film](castles/ogmore/threejs/review/into-the-ward-threejs.mp4) uses the camera keyframes from the Blender original.
 
 Clone or extract the repository and open [Review.html](castles/ogmore/threejs/Review.html) locally. Choose **Castle and river** to compare the west wall study and the expanded castle from 18 viewpoints, or switch between four daylight conditions at six locations. Choose **Explore in 3D** to orbit the castle or **Fly from here** to move freely from the selected view. [Ogmore.html](castles/ogmore/threejs/Ogmore.html) also works as a single offline file in a WebGL 2 browser.
 
 The [motion comparison](castles/ogmore/threejs/Motion.html) shows how the viewer keeps the camera projection centred and the animated resolution steady during travel. Use **Details → Motion size** to set the resolution limit. Press **P** to check the frame rate, resolution and active graphics adapter. On Windows, [Launch-Ogmore.cmd](castles/ogmore/threejs/Launch-Ogmore.cmd) requests the faster GPU in a dedicated Edge profile. See the [performance results](castles/ogmore/threejs/Performance.md), [production notes](castles/ogmore/threejs/Rollout.md), [controls and credits](castles/ogmore/threejs/README.md) and [earlier Phase 5 film](https://github.com/smcqueen2/beyond-the-ruins/blob/6849a996029e7f29ada52930c219706e69a27144/castles/ogmore/threejs/review/breeze.mp4).
 
-To render the homepage loop and poster again, install the dependencies in `castles/ogmore/threejs` with `npm ci`. Run `node castles/ogmore/threejs/tools/capture-film.mjs --banner` from the repository root with Chrome, WebGL 2 and FFmpeg with `libx264` available. The files are written to `_build/ogmore-hero/` for review. Set `FFMPEG` to use a specific FFmpeg executable and add `--preview` to sample the three homepage shots. Omit `--banner` to render the full film as well.
+## Homepage film
 
-After replacing the homepage loop, regenerate the smaller copy for screens up to 44rem wide. The page chooses a single file when playback starts. The poster remains available if playback fails.
+The [32-second loop](assets/video/ogmore-hero-tour.mp4) opens on Ogmore’s ruins. The keep rises, the tide fills the moat at 7.5 seconds and the drawbridge lowers over the water in a close view from 12 seconds. Harlech rebuilds above the sea at 16.5 seconds. The camera circles Raglan’s Great Tower at 22.5 seconds and flies over Criccieth at 26.5 seconds. The [film credits](about.html#film) link to each reconstruction.
+
+To make a new cut, use a fresh checkout with WebGL 2, Edge (or set `OGMORE_BROWSER=chrome`) and FFmpeg with libx264 and libwebp. The build supplies the same textures, terrain, residents and baked daylight as the live viewers. Capture runs locally and needs about 4 GB for the original frames. The regular Pages build serves the finished files without running the renderer.
 
 ```sh
-ffmpeg -i assets/video/ogmore-hero-tour.mp4 -an -vf scale=768:384:flags=lanczos -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart assets/video/ogmore-hero-mobile.mp4
+bash scripts/build-pages.sh
+node castles/ogmore/threejs/tools/homepage.mjs --preview
+node castles/ogmore/threejs/tools/homepage.mjs
+node castles/ogmore/threejs/tools/encode-homepage.mjs
 ```
+
+Review the samples in `_build/homepage/preview/` before the full render. The encoder reads 768 frames at 24 fps plus a one-second lead-in for the loop. It grades the frames and makes both silent MP4s and `ogmore-ruins.webp` in `_build/homepage/`. Copy just these three outputs to `assets/video/` after review. The About page keeps its separate restored still. Check the scene times in `assets/site.js` after editing the shots.
+
+The homepage selects one file at playback, using the smaller video up to 44rem wide. Check the poster with reduced motion, the transition at the end of the loop, the credit link and the title crop on both layouts. Each file must fit the [Pages asset limit](https://developers.cloudflare.com/pages/platform/limits/#file-size).
 
 See the [contribution guide](CONTRIBUTING.md) for asset credits and [handover notes](docs/handover.md) for ownership and release history.

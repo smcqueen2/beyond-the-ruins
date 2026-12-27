@@ -1,3 +1,4 @@
+import {bundleViewer} from './bundle.mjs'
 import {evidence} from './evidence.mjs'
 import {chapters} from './chapters.mjs'
 import {entranceFor} from './entrances.mjs'
@@ -16,7 +17,6 @@ import {validate} from './validate.mjs'
 import {loader} from '../journey-loader.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const og=join(root,'castles/ogmore/threejs')
-const {build}=createRequire(join(og,'package.json'))('esbuild')
 const sharp=createRequire(join(og,'package.json'))('sharp')
 const local=process.argv.includes('--local')
 const pages=join(root,'_build/pages')
@@ -44,25 +44,8 @@ for(const file of await readdir(staged)){
   }
 }
 for(const key of ['old_stone_wall-Diffuse','relief-nor_gl','ground-nor_gl','watchman','walker','carrier'])assert.ok(media[key],key)
-const source=join(og,'src')
 const input=join(root,'scripts/wards')
-const bundle=await build({
-  entryPoints:[join(input,'viewer.js')],bundle:true,write:false,minify:true,legalComments:'inline',
-  alias:{'@og':source},nodePaths:[join(og,'node_modules')],loader:{'.html':'text'},
-  define:{WARD_MEDIA:JSON.stringify(media),WARD_COMPACT:JSON.stringify(compact),WARD_LOCAL:String(local)},plugins:[{
-    // Expose the measured construction routines to these views without
-    // changing files whose digests authenticate the original light bake.
-    name:'castle-library',setup(api){
-      api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(input,'level.js')}))
-      api.onLoad({filter:/[\\/]habitat\.js$/},async ({path})=>{
-        if(path===join(source,'habitat.js'))return {contents:await readFile(path,'utf8')+'\nexport {Batch,brush,thinLeaves}'}
-      })
-      api.onLoad({filter:/[\\/]architecture\.js$/},async ({path})=>({
-        contents:await readFile(path,'utf8')+'\nexport {wall,quoins,course}'
-      }))
-    }
-  }]
-})
+const bundle=await bundleViewer(media,compact,local)
 const code=bundle.outputFiles[0].contents
 const script='ward-'+createHash('sha256').update(code).digest('hex').slice(0,16)+'.js'
 await writeFile(join(runtime,script),code)
