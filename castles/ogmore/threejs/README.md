@@ -38,6 +38,8 @@ For a single file to copy to a phone, run `node tools/build-guide.mjs --portable
 
 ### Checks
 
+For the three sheep, run `node tools/pasture-test.mjs` from this directory. It checks the lightweight flock against the detailed animals through the switch. At the shepherd, check that all twelve hooves stay planted and the ewe raises her forehead to meet the hand. The short curl pattern softens with distance.
+
 For the lightweight household, run `node tools/retinue-test.mjs` in this directory. It checks foot contact through the motion cycle and all 512 combinations of detailed and lightweight figures. Watch the guard signal and the pair practising in the courtyard while the detailed residents load. Each figure should keep the same gesture when its model changes.
 
 Run `node tools/build-guide.mjs --check`, `node tools/recording-script.mjs --check` and `node tools/reading-test.mjs`. The browser test checks the guide with scripting switched off, the links from the castle page, and the illustrated stops on small and large screens. Pass the portable HTML filename to the reading test to check that copy too. After `node ../../../scripts/stage-viewers.mjs`, run `node tools/touch-reading-test.mjs` to follow a chapter into 3D and scroll both reading sizes using emulated touch input.

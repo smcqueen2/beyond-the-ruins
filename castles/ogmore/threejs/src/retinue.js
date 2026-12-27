@@ -7,7 +7,7 @@ import {cue} from './gestures.js'
 // The gate and practice can fill the screen before their detailed models
 // arrive. Reuse the exact same pose callbacks, including wrists and weapons.
 // All nine small figures share one skinned draw and one shadow pass.
-export function retinue(scene,activity){
+export function retinue(scene,activity,pasture){
  const pos=[],indices=[],colours=[],weights=[],joints=[],bones=[],actors=new Map()
  const ink=new T.Color(),up=new T.Vector3(0,1,0)
  const mail=0x696561,steel=0x919492,leather=0x472d21,brass=0xc09a58,skin=0xb47b57
@@ -235,6 +235,10 @@ export function retinue(scene,activity){
  const forward=new T.Vector3(0,0,1)
  for(const role of [sentry,...ramparts,practice,partner,
    {id:'walker',coat:0x854534,hood:0x435563},{id:'shepherd',coat:0x906a3b,hood:0x4e4a3c}])costume(role)
+ // Give the three grazing animals one optional range in this draw.
+ const first=indices.length,flock=1<<actors.size
+ const grazing=pasture?.({bone,profile,oval,pos,colours})
+ if(grazing)actors.set('flock',{bit:flock,start:first,offset:indices.length})
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Uint8BufferAttribute(colours,3,true))
@@ -244,6 +248,7 @@ export function retinue(scene,activity){
  g.computeVertexNormals()
  g.setAttribute('normal',new T.Int8BufferAttribute(g.attributes.normal.array.map(x=>Math.round(x*127)),3,true))
  const mesh=new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.69}))
+ grazing?.coat(mesh)
  mesh.name='Household'
  mesh.userData.option='household'
  mesh.castShadow=mesh.receiveShadow=true
@@ -266,6 +271,7 @@ export function retinue(scene,activity){
  }
  function update(time,angle,guard,resident,graze,stamp){
   used=0
+  if(!graze&&grazing){used|=flock;graze=grazing.pose}
   activity(time,angle,replace(guard),replace(resident),graze,stamp)
   if(used===submitted)return
   submitted=used

@@ -160,20 +160,35 @@ export function flock(){
  }
  const bodies=batch('Fleece',torso,3),legs=batch('Hooves',limb,12)
  const heads=batch('Muzzles',skull,3),necks=batch('Ruffs',ruff,3)
+ const move=flockMotion(bodies,legs,heads,necks,(mesh,i,matrix)=>mesh.setMatrixAt(i,matrix))
+ function pose(i,root,t,dip,attention){
+  const tone=[1,.83,.93][i]
+  bodies.setColorAt(i,colour.setScalar(tone))
+  move(i,root,t,dip,attention)
+  if(i===2){
+   for(const mesh of meshes)mesh.instanceMatrix.needsUpdate=true
+   bodies.instanceColor.needsUpdate=true
+  }
+ }
+ const colour=new T.Color()
+ return {group,pose}
+}
+
+// Drive both sets of silhouettes from the same head, hoof and neck
+// transforms so the ewe keeps contact during an in-flight model swap.
+export function flockMotion(bodies,legs,heads,necks,write){
  const local=new T.Object3D(),world=new T.Matrix4(),point=new T.Vector3()
  const start=new T.Vector3(0,.55,.29),end=new T.Vector3(),axis=new T.Vector3(0,0,1)
  const dir=new T.Vector3()
  const put=(mesh,i,root)=>{
   local.updateMatrix()
-  mesh.setMatrixAt(i,world.multiplyMatrices(root.matrix,local.matrix))
+  write(mesh,i,world.multiplyMatrices(root.matrix,local.matrix))
  }
- function pose(i,root,t,dip,attention){
-  const tone=[1,.83,.93][i]
+ return function pose(i,root,t,dip,attention){
   const y=.54+.005*sin(1.65*t)
   local.position.set(0,y,0)
   local.rotation.set(0,0,0)
   local.scale.set(1+.009*sin(t*1.65),1,1)
-  bodies.setColorAt(i,colour.setScalar(tone))
   put(bodies,i,root)
   for(let j=0;j<4;j++){
    const x=j%2?.146:-.146,z=(j<2?.292:-.305)+.026*sin(i*5+j*9)
@@ -200,11 +215,5 @@ export function flock(){
   local.scale.set(1,1,(dir.length()+.116)/.534)
   local.quaternion.setFromUnitVectors(axis,dir.normalize())
   put(necks,i,root)
-  if(i===2){
-   for(const mesh of meshes)mesh.instanceMatrix.needsUpdate=true
-   bodies.instanceColor.needsUpdate=true
-  }
  }
- const colour=new T.Color()
- return {group,pose}
 }
