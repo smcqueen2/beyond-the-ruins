@@ -27,7 +27,7 @@ const sourcesAllowed={
   kidwelly:/^(towers11|solids18[5-8]|solids23[4-7]|solids240)$/,
   criccieth:/^(towers0|walls8)$/,
   cilgerran:/^(walls8|gates0)$/,
-  rhuddlan:/^halls4$/,
+  rhuddlan:/^(halls[0-7]|solids\d+)$/,
   harlech:/^walls(9|12|19|26|31|32|35|36)$/,
   grosmont:/^none$/,
   laugharne:/^solids23$/,
@@ -129,7 +129,15 @@ for(const [id,allowed] of Object.entries(sourcesAllowed)){
   }
   if(id==='criccieth')assert.ok(ownerCounts.walls8)
   if(id==='kidwelly')assert.ok(actions[2])
-  if(id==='rhuddlan')assert.equal(actions[3],ownerCounts.halls4)
+  if(id==='rhuddlan'){
+    // Only the detached opening trim, three chimney boxes per hall and
+    // the bucket's 28 narrow band segments should return with the timber.
+    const expected={}
+    for(const [i,n] of [5760,2700,1680,1680,2292,2292,2496,1680].entries())expected['halls'+i]=n+18
+    for(let i=0;i<14;i++)for(const k of [238,239])expected['solids'+(k+3*i)]=8
+    assert.deepEqual(ownerCounts,expected)
+    assert.deepEqual(Object.keys(actions),['3'])
+  }
   const cap=scene.children.find(m=>m.name.includes('Exposed rubble'))
   const probe=(x,y)=>new T.Raycaster(new T.Vector3(x,32,-y),new T.Vector3(0,-1,0)).intersectObject(cap)
   if(id==='chepstow'){

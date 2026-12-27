@@ -90,17 +90,27 @@ function gatePartitions(site){
   }
 }
 
-// Rhuddlan. The north-west range loses its timber walls. Remove
-// their unsupported window and door trim, keeping the stone slab.
-function timberRange(site){
-  const [x,y,w,d,h,angle=0,z=0,kind]=site.halls[4]
+// The timber ranges at Rhuddlan lose their walls and roofs. Limit the
+// surviving slab to the stone footings. The opening trim extends from
+// the sill up to the lintel, with a plaster lining 1.52 m inside. Stay
+// clear of the nearby tower and curtain at the corners of each range.
+function timberRange([x,y,w,d,h,angle=0,z=0],flue=false){
   const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+  const top=z+h+Math.min(w*.74,d*.51)
   return (p,start,last)=>{
-    if(kind!=='timber')return false
     for(let j=start;j<=last;j++){
       const dx=p.getX(j)-x,dy=-p.getZ(j)-y
-      if(Math.abs(dx*c+dy*s)>w/2+.32||Math.abs(dy*c-dx*s)>d/2+.32||
-        p.getY(j)<z-.19||p.getY(j)>z+h+.01)return false
+      const along=dx*c+dy*s,across=Math.abs(dy*c-dx*s)
+      const u=w/2-Math.abs(along),v=d/2-across
+      if(flue){
+        // Square chimney shaft and two projecting caps in fabric.js.
+        const r=Math.abs(along-.32*w),level=p.getY(j)-top
+        if(Math.abs(r-across-.04)>.001||
+          Math.min(Math.abs(r-.44),Math.abs(r-.50))>.001||level<-.666||level>1.312)return false
+        continue
+      }
+      if(Math.min(u,v)<-.32||Math.min(u,v)>1.56||Math.max(u,v)<.85||
+        p.getY(j)<z-.19||p.getY(j)>z+h-.26)return false
     }
     return true
   }
@@ -193,7 +203,21 @@ export function supportedEdges(site,model){
     guard(site.walls[8],entrance.areas.at(-1)[5])
     mark(0,LOW,gatePartitions(site))
   }else if(id==='rhuddlan'){
-    for(const m of [12,13,19])mark(m,REBUILD,timberRange(site))
+    for(const hall of site.halls){
+      if(hall[7]!=='timber')continue
+      const match=timberRange(hall),flue=timberRange(hall,true)
+      for(const m of [12,13,19])mark(m,REBUILD,match)
+      for(const m of [0,12])mark(m,REBUILD,flue)
+    }
+    // The reconstructed bucket uses the rock finish for its two 42 mm
+    // hoops. Reveal their 14 segments with the wooden staves.
+    for(const [type,x,y] of site.details||[])if(type==='well')mark(20,REBUILD,(p,i,j)=>{
+      for(;i<=j;i++){
+        const h=p.getY(i)
+        if(h<.949||h>1.233||Math.hypot(p.getX(i)-x,p.getZ(i)+y)>.25)return false
+      }
+      return true
+    })
   }else return
   const changed=new Set()
   for(const mesh of model){

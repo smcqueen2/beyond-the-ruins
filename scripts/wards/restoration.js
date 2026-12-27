@@ -4,6 +4,7 @@ import {plinths} from './plinths.js'
 import {supportedEdges} from './supported-edges.js'
 import {approach} from './approach.js'
 import {skyline} from './skyline.js'
+import {wellFrames} from './wells.js'
 
 // Use the original geometry, including openings and moving parts. Only
 // masonry survives. Timber, fittings and roofs rise separately from below.
@@ -68,7 +69,7 @@ export function restoration(site,scene,model,request,reduced,modest){
     return m
   })
   const assigned=new Set(),fittings=[]
-  for(const mesh of model){
+  for(const mesh of model.concat(wellFrames(site,scene,model))){
     const m=mesh.material
     // Surface numbers are assigned in construct() and masonry.prepare().
     // At Tenby every rock face belongs to the hill or sea stacks. Clipping
