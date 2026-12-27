@@ -257,7 +257,9 @@ async function main(){
     if(people&&!phone)zoom*=.88
     return [zoom,phone?0:people?-.184:-.134,phone?.12:people?.012:.036]
   }
+  let wheel=0
   function lens(){
+    clearTimeout(wheel);wheel=0
     camera.aspect=innerWidth/innerHeight
     const [zoom,x,y]=optics(entrance?-1:index)
     let values=[zoom,x,y]
@@ -325,7 +327,7 @@ async function main(){
     air.set(shade*inside)
     renderer.toneMappingExposure=1+shade*(1.85*here+.6*(inside-here))
     if(steering&&busy())steering=false
-    const travelling=(walking&&!hold)||moving
+    const travelling=(walking&&!hold)||moving||!!wheel
     resolution(travelling||steering)
     const fast=travelling||!paused||open!==desired||document.body.dataset.era==='building'
     if(!lite)reuseSun(time,look.value,open,build.whole?document.body.dataset.era:'section')
@@ -423,6 +425,14 @@ async function main(){
   control.addEventListener('change',request)
   control.addEventListener('start',()=>{stop();track=null;moving=true})
   control.addEventListener('end',()=>{moving=false;request()})
+  // OrbitControls emits both start and end before the next animation
+  // frame for each wheel step. Group trackpad momentum into one gesture
+  // and restore the full still once it settles. Flight owns its own timer.
+  canvas.addEventListener('wheel',event=>{
+    if(lite||!control.enabled||!event.defaultPrevented)return
+    clearTimeout(wheel)
+    wheel=setTimeout(()=>{wheel=0;request()},240)
+  },{passive:true})
   $('#tour').onclick=()=>startTour()
   function startTour(){
     if(touring){stop();return}
