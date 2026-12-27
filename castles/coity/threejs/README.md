@@ -58,7 +58,7 @@ The scene follows Ogmore’s metric local grid, sampled LiDAR terrain, procedura
 | --- | --- |
 | [Layout.json](src/Layout.json) | Curtain centrelines, footprints, working wall heights and approach |
 | [architecture.js](src/architecture.js) | Ward walls and evidence-group assembly |
-| [restoration.js](src/restoration.js) | Surviving west pier, broken wall outlines and rising masonry |
+| [restoration.js](src/restoration.js) | West pier, broken outlines, exposed masonry inside the keep and northern curtain, and rising walls |
 | [surveyed-buildings.js](src/surveyed-buildings.js) | Keep and vaults, gate façades and passages, chapel east end |
 | [north-east-gate.js](src/north-east-gate.js) | Portal profiles, passage, sill and timber crossing |
 | [gate-light.js](src/gate-light.js) | Local gate charts, contiguous ground chart and exterior light probes |
@@ -93,5 +93,7 @@ The shared [Ogmore household](../../ogmore/threejs/Household-rollout.md) supplie
 - Three.js and OrbitControls are covered by the [MIT licence](THREE-LICENSE.txt).
 
 ## Visitor checks
+
+Run `node tools/ruin-edges-test.mjs` to check the exposed ends of the north curtain and west keep wall against the model. The rubble profiles are illustrative. Look down through the keep window and along the northern wall while winding the clock in both directions. The space under the coping should stay closed and the window should stay open.
 
 With the Ogmore and Coity dependencies installed and Edge available, run `node tools/visitor-test.mjs`. This checks the compact tour with Playwright’s Pixel 7 emulation and captures the introduction, west gate and three figures in `node_modules/visitor-review/`. It exercises the reading panel, controls, light presets, roof and evidence states and substitutes a speech test double to verify narration sequencing independently of installed voices. A separate trial blocks WebGL, checks the two stills and lets the lighter retry start with graphics enabled. Supply a hosted viewer URL as the first argument to test that version. Set `SOFTWARE=1` for SwiftShader. A simulated viewport does not measure physical phone performance.

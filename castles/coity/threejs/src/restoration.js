@@ -1,4 +1,4 @@
-import { Group, MeshDepthMaterial, RGBADepthPacking } from "three";
+import { Matrix4, Mesh, PlaneGeometry, Raycaster, Vector3, Group, MeshDepthMaterial, RGBADepthPacking } from "three";
 import plan from "./Layout.json";
 import { groundHeight } from "./ground.js";
 import { batch } from "./architecture.js";
@@ -63,6 +63,118 @@ function westRemains(m, finishJoints) {
   });
 }
 
+// The present-day cut at easting 18 runs obliquely across the last
+// northern curtain. Close its exposed end inside the surviving fabric.
+// Read the high bed on the actual mortar, which follows the slope.
+function curtainReturn(layers, m, finishJoints) {
+  const {line, thickness} = plan.curtains[0];
+  const [[x, n], [u, v]] = line.slice(-2);
+  const slope = (v - n) / (u - x);
+  const width = thickness * Math.hypot(1, slope);
+  const east = 18.038;
+  const north = n + (east - x) * slope;
+  const core = layers.get("C01")?.children.find(mesh => mesh.material === m.gate.mortar);
+  const ray = new Raycaster(new Vector3(east, 16, -north), new Vector3(0, -1, 0));
+  const hit = core && ray.intersectObject(core, false)[0];
+  if (!hit) return new Group();
+  const top = hit.point.y - .003;
+  const bottom = 5.89;
+  const frame = groupAt([east, north], 0, -Math.PI / 2);
+  frame.name = "North curtain return";
+  // The relief stays inside both faces of the surveyed wall. Draw the
+  // back of the joints behind the stone, below the lowest broken edge.
+  frame.updateMatrix();
+  frame.matrix.multiply(new Matrix4().makeShear(0, 0, 0, 0, slope, 0));
+  frame.matrixAutoUpdate = false;
+  const backing = new Mesh(new PlaneGeometry(width, top - bottom), m.gate.mortar);
+  backing.position.y = (top + bottom) / 2;
+  frame.add(backing);
+  // The other exposed surface in this bay follows the lower curtain.
+  // Meet the mitred join with the neighbouring length of wall.
+  const [prevX, prevN] = line.at(-3);
+  const bisector = (Math.atan(slope) + Math.atan2(n - prevN, x - prevX)) / 2;
+  const cap = new PlaneGeometry(width - .002, 1, 7, 14);
+  cap.rotateX(-Math.PI / 2);
+  const p = cap.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const dx = p.getX(i);
+    const start = x + dx * Math.tan(bisector) / (1 + slope * Math.tan(bisector));
+    const z = (p.getZ(i) + .5) * (east - start);
+    const e = east - z;
+    const northing = north - dx - slope * z;
+    p.setZ(i, z);
+    p.setY(i, 5.558 + .65 * Math.sin(northing * .29 + e * .16));
+  }
+  cap.computeVertexNormals();
+  frame.add(new Mesh(cap, m.gate.mortar));
+  const course = new Group();
+  course.rotation.x = -Math.PI / 2;
+  frame.add(course);
+  masonryFacing(course, m.gate.rubble, {
+    left: -width / 2, right: width / 2, bottom: x + .38 - east, top: -.012, seed: 892,
+    gate: true, kind: "rubbleCrown", tone: [.91, .89, .87],
+    surface: (dx, t) => 5.56 + .65 * Math.sin((north - dx + slope * t) * .29 + (east + t) * .16),
+  });
+  masonryFacing(frame, m.gate.rubble, {
+    left: -width / 2, right: width / 2, bottom, top, seed: 891, gate: true, kind: "exposedCore",
+  });
+  return batch(frame, (_, mesh, geometry) => {
+    if (finishJoints && mesh.material === m.gate.rubble) finishJoints(geometry);
+  });
+}
+
+// Open cuts seen along the high west wall can expose the underside of
+// a coping through the shell. Show the stone ends inside that wall and
+// its narrower parapet. Stay above the vault and clear of the window.
+function keepReturn(m) {
+  const {center, size: [width, depth], height, angle, wall} = plan.buildings.keep;
+  const frame = groupAt(center, groundHeight(...center) - .28, angle * Math.PI / 180);
+  frame.name = "Keep parapet core";
+  function skin(x, y, h) {
+    const face = new Mesh(new PlaneGeometry(run, h), m.gate.mortar);
+    face.position.set(x, y, 0);
+    face.rotation.y = Math.PI / 2;
+    frame.add(face);
+  }
+  const west = -width / 2;
+  const run = depth - .04;
+  // The .53 m parapet sits 45 mm proud of the main wall.
+  skin(west - .039, height + .35, .694);
+  skin(west + .005, height - .62, 1.24);
+  // Follow the broken wall's upper profile. Put the bed below the
+  // lowest stone noise. Leave an extra .22 m each side of the splayed
+  // west window at z = .8 and clear the 10.14 m head there.
+  const offsets = [.005, .24, .473, .481, .75, 1.08, 1.37, 1.61, wall - .012];
+  const cap = new PlaneGeometry(1, run, offsets.length - 1, Math.ceil(run / .137));
+  cap.rotateX(-Math.PI / 2);
+  const p = cap.attributes.position;
+  const smooth = a => (a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a));
+  for (let i = 0; i < p.count; i++) {
+    const column = i % offsets.length;
+    const x = west + offsets[column], z = p.getZ(i);
+    const peak = 13.85 - 2.14 * smooth((z - 1) / 3) - 1.15 * Math.sin(z * 1.8) - .255;
+    const inset = Math.min(1.1, Math.max(0, 1.25 * (x + 5.975)));
+    const sill = Math.abs(z - .8) < .72 ? 10.29 : 7.48;
+    // A higher bed gets a deeper rake in the shader. Search this
+    // monotone profile to 2.5 mm, stepping in at the parapet.
+    let low = frame.position.y + sill;
+    let high = frame.position.y + height + (column < 3 ? .693 : -.004);
+    for (let j = 0; j < 11; j++) {
+      const mid = (low + high) / 2;
+      if (mid <= peak - inset * smooth((mid - 13.65) / .45) - .49 * smooth((mid - 14.06) / .54)) low = mid;
+      else high = mid;
+    }
+    const wear = .081 * (1 + Math.sin(i * i * 23.81 + 41 * column));
+    p.setY(i, Math.max(sill, low - frame.position.y - wear));
+    p.setX(i, x);
+    cap.attributes.uv.setXY(i, x, z);
+  }
+  const rubble = cap.toNonIndexed();
+  rubble.computeVertexNormals();
+  frame.add(new Mesh(rubble, m.gate.mortar));
+  return batch(frame);
+}
+
 // Heights in metres above the site's common datum. The uneven crests are
 // illustrative. Keep the outline, aligned openings and shadows in register
 // by evaluating the same profile in the colour and directional depth passes.
@@ -71,13 +183,23 @@ const profile = `
   float height = 0.;
   if (part == 1) { // inner and outer curtains
     height = p.x < 18. ? 5.8 + .65*sin(p.y*.29+p.x*.16) : 9.1;
+    // Keep the internal ends of the overlapping bays below the new bed.
+    // Its 1.35 m width projects to 1.849 m along the northing.
+    // Its high bed is below 8.1 m. Restore all hidden faces once closed.
+    if (progress < .42 && p.x > 15.7 && p.x < 17.99 && abs(p.y - 22. + .93578*(p.x-14.2)) < .923
+        && point.y > height - .245 && point.y < 7.72) discard;
     if (p.x < -35.) height = p.y > 7. ? 6.4+.33*sin(p.y) : 5.2+.14*p.y;
-  } else if (part == 2) { // two tall keep faces, annexe and central pier
+  } else if (part == 2 || part == 10) { // two tall keep faces, annexe and central pier
     vec2 d = p-vec2(26.7,5.6);
     vec2 k = vec2(dot(d,vec2(.6293,.7771)),dot(d,vec2(.7771,-.6293)));
     height = 4.2;
     if (k.y < -3.2) height = 13.5-.36*k.x-2.1*sin(1.1*k.x);
     if (k.x < -4.) height = 13.85-2.14*smoothstep(1.,4.,k.y)-1.15*sin(k.y*1.8);
+    // Rake the parapet inwards. Set the west coping back to its
+    // bearing so isolated caps cannot survive above the broken bed.
+    float inset = k.x < -4. ? 1.25*(k.x + 5.975) : 2.*(k.y + 5.295);
+    if (k.x < -4. || k.y < -3.2) height -= clamp(inset,0.,1.1)*smoothstep(13.65,14.10,point.y);
+    if (k.x < -4.) height -= .49*smoothstep(14.06,14.60,point.y);
     if (k.x > 9.7) height = 12.1+.38*sin(k.y*3.);
     if (length(k)<.85) height = 9.7;
   } else if (part == 3) { // middle gate, low guardroom
@@ -94,7 +216,15 @@ const profile = `
   height += .36*(fract(sin(dot(stone,vec2(41.,53.)))*785.)-.5);
   float build = mix(.4,19.,progress);
   if (part == 7 || part == 8) build = mix(2.28,11.75,progress);
-  if (part == 8 ? point.y < build : point.y > max(build,height)) discard;
+  // The return and lower bed both lie inside the full northern wall.
+  // Keep them together until the rising curtain eclipses the entire
+  // bay. A per-fragment withdrawal would expose the inside mid-build.
+  if (part == 9) {
+    if (build >= 9.1) discard;
+  } else {
+    if (part == 10 && point.y < build) discard;
+    if (part == 8 ? point.y < build : point.y > max(build,height)) discard;
+  }
 `;
 
 function reveal(material, part, progress) {
@@ -114,8 +244,10 @@ function reveal(material, part, progress) {
 
 export function restoration(scene,layers,palette,finishJoints) {
   const gate = westRemains(palette,finishJoints);
-  gate.visible = false;
-  scene.add(gate);
+  const end = curtainReturn(layers, palette, finishJoints);
+  const core = keepReturn(palette);
+  gate.visible = end.visible = core.visible = false;
+  scene.add(gate, end, core);
   const parts = {
     C01:1, C02:2, "C02-rebuilt":2, C04:3, C05:4, C06:5, "C06-rebuilt":5,
     C08:6, "C08-barn-rebuilt":6, "C08-south":6,
@@ -143,8 +275,10 @@ export function restoration(scene,layers,palette,finishJoints) {
     mesh.castShadow = mesh.receiveShadow = true;
     prepare(mesh,8);
   });
+  for (const mesh of end.children) prepare(mesh, 9);
+  for (const mesh of core.children) prepare(mesh, 10);
   function show(variant,roofs) {
-    gate.visible = true;
+    gate.visible = end.visible = core.visible = true;
     progress.value = 0;
     for (const [id,layer] of layers) {
       if (layer.userData.activity || id === "C10" || id === "C11") continue;
@@ -169,7 +303,7 @@ export function restoration(scene,layers,palette,finishJoints) {
   }
   function reset() {
     start();
-    gate.visible = false;
+    gate.visible = end.visible = core.visible = false;
     for (const [mesh,material] of original) {
       mesh.material = material;
       mesh.customDepthMaterial = undefined;
