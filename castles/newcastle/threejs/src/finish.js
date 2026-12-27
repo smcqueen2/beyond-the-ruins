@@ -135,7 +135,7 @@ export function finish(scene, maps, today, layers, compact, contacts) {
   });
   for (const [m, rough] of materials) {
     const previous = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.customProgramCacheKey = () => key + '|limestone-v3';
+    m.customProgramCacheKey = () => key + '|limestone-v4';
     m.onBeforeCompile = (shader, renderer) => {
       previous.call(m, shader, renderer);
       shader.uniforms.hillGrade = { value: grade };
@@ -183,7 +183,18 @@ export function finish(scene, maps, today, layers, compact, contacts) {
           roughnessFactor = clamp(roughnessFactor + .16*(.5-chalk)*weathering - .19*wet, .55, 1.);
           #include <normal_fragment_begin>
         `).replace('#include <normal_fragment_maps>', `
-          #include <normal_fragment_maps>
+          #ifdef USE_NORMALMAP_TANGENTSPACE
+            // Normal and crevice response share the registered stone sample.
+            vec4 relief = texture2D(normalMap, vNormalMapUv);
+            vec3 facets = relief.xyz*2.-1.;
+            facets.xy *= normalScale * mix(.51,.84,weathering);
+            normal = normalize(tbn * facets);
+            float recess = (relief.a-.50196) * weathering * .69;
+            diffuseColor.rgb *= 1.+clamp(1.16*recess,-.37,.21);
+            roughnessFactor = clamp(roughnessFactor-.18*recess, .54, 1.);
+          #else
+            #include <normal_fragment_maps>
+          #endif
           // A shallow flaked surface on top of the photo normal. Compute
           // slope in metres so distant stone stays quiet in motion.
           float chip = (.0024*grain + .0012*shell + .001*pores) * weathering;

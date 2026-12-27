@@ -11,6 +11,7 @@ import { flight } from './flight.js';
 import { guide } from './guide.js';
 import { panel, applyLens } from './panel.js';
 import { finish, track, surface } from './finish.js';
+import { relief } from './limestone.js';
 import { detail } from './detail.js';
 import { hillside } from './hillside.js';
 import { courtyard } from './courtyard.js';
@@ -87,32 +88,6 @@ function addSky(scene, map) {
   sky.renderOrder = 5;
   scene.add(sky);
   return sky;
-}
-
-// Reuse the displayed stone image for the 512 px normal map. Wrapping
-// central differences avoids a seam and keeps the offline file compact.
-function relief(stone) {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext('2d');
-  context.drawImage(stone.image, 0, 0, size, size);
-  const pixels = context.getImageData(0, 0, size, size);
-  const gray = pixels.data.slice();
-  const sample = (x,y) => gray[4*((y & 511)*size+(x & 511))];
-  for (let y=0; y<size; y++) for (let x=0; x<size; x++) {
-    const dx = (sample(x-1,y)-sample(x+1,y))*.009;
-    const dy = (sample(x,y+1)-sample(x,y-1))*.009;
-    const s = 127.5/Math.sqrt(dx*dx+dy*dy+1), i = (y*size+x)*4;
-    pixels.data[i] = 127.5 + dx*s;
-    pixels.data[i+1] = 127.5 + dy*s;
-    pixels.data[i+2] = 127.5 + s;
-  }
-  context.putImageData(pixels,0,0);
-  const map = new T.CanvasTexture(canvas);
-  map.wrapS = map.wrapT = T.RepeatWrapping;
-  map.anisotropy = stone.anisotropy;
-  return map;
 }
 
 async function mapsFor(renderer) {

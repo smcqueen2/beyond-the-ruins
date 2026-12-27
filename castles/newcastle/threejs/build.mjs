@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { hillPayload } from './tools/hill-payload.mjs';
 import { readGateBake } from './tools/gate-bake-files.mjs';
 import { loader } from '../../../scripts/journey-loader.mjs';
 
@@ -48,9 +49,8 @@ const bundle = await build({
   absWorkingDir: fileURLToPath(root),
   entryPoints: ['src/app.js'],
   nodePaths: [fileURLToPath(new URL('node_modules/', ogmore))],
-  // Decode the embedded hill on WebGL 2 browsers without Uint8Array.fromBase64.
   target: 'es2020',
-  loader: { '.bin': 'binary' },
+  plugins: [hillPayload],
   bundle: true,
   minify: true,
   write: false,
