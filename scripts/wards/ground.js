@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {duneSurface,duneNormal} from './dunes.js'
+import {tussocks,cover,relief} from './heath.js'
 import {openEnd} from './margins.mjs'
 import {tex} from '@og/model.js'
 
@@ -104,10 +105,15 @@ function tracks(site){
 export function ground(site,land){
   const dunes=site.terrain==='dunes'
   const {map,area}=tracks(site),m=land.material,sward=pasture()
+  const heath=dunes?null:tussocks()
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')
   m.onBeforeCompile=function(s,r){
     compile.call(this,s,r)
+    if(heath){
+      s.uniforms.heath={value:heath}
+      s.fragmentShader='uniform sampler2D heath;\n'+s.fragmentShader
+    }
     Object.assign(s.uniforms,{lanes:{value:map},sward:{value:sward},boundsXY:{value:area},grit:{value:tex['stony_dirt_path-nor_gl']}})
     s.fragmentShader='uniform sampler2D lanes,grit,sward;uniform vec3 boundsXY;\n'+s.fragmentShader
       .replace('#include <color_fragment>',`
@@ -134,6 +140,7 @@ export function ground(site,land){
         lawn*=mix(vec3(.43,.66,.71),vec3(1.36,1.11,.88),dampness);
         lawn*=mix(vec3(1.),vec3(.82,.97,1.15),rangeFade);
         ${dunes?duneSurface(site):`
+        ${cover}
         vec3 verge=mix(lawn,earth,trodden);
         verge=mix(verge,mix(path,earth,.37),trace.y*(1.-trodden));
         `}
@@ -175,7 +182,7 @@ export function ground(site,land){
           vec3 bedNormal=mix(texture2D(normalMap,vNormalMapUv).xyz,texture2D(grit,p*.36).xyz,trodden);
           bedNormal=bedNormal*2.-1.;
           bedNormal.xy*=normalScale;
-          ${dunes?duneNormal:''}
+          ${dunes?duneNormal:relief}
           // The plate normals live in metres, independent of pixel quads.
           // Project the two cross sections and fine chips onto the hillside.
           float cliffMix=bank*smoothstep(.035,.21,slope);

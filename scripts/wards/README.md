@@ -38,6 +38,8 @@ At Montgomery and Grosmont, fly beneath the restored bridges and follow the legs
 
 At Harlech the damp band on the bridge piers follows the sides of the dry moat. At Rhuddlan and Swansea, compare the river walls with their door sills. The floor at the bottom of the slope gives a better guide to staining than the upper courtyard.
 
+Look down on Raglan or Dolforwyn for the longer streaks of grass following the wind. This surface fades into the existing near-field vegetation, reaching zero within 24 metres. Dunes keep their own treatment.
+
 At Carreg Cennen and Rhuddlan, look just off the entrance path for folded leaves, seed heads and small flowers. They share the wind direction with the grass. Check that stems meet the ground when motion resumes. Placement uses the rendered terrain, path wear and wet margins. The plants illustrate a possible verge. They do not represent a species survey. The dune sites and Swansea omit this planting.
 
 The stone shader blends two offsets of the existing wall scan, using their relief to keep mortar and projecting blocks aligned. On the steepest banks the ground shader reads a pair of slopes stored alongside the pasture variation. For a motion check, pan slowly across the riverbank below the solar at Swansea under high sun. The rock should hold still against the doorway.
@@ -121,6 +123,7 @@ node scripts/wards/clouds-test.mjs
 node scripts/wards/teifi-test.mjs
 node scripts/wards/verge-test.mjs
 node scripts/wards/ground-relief-test.mjs
+node scripts/wards/heath-test.mjs
 node scripts/wards/stone-test.mjs
 node scripts/wards/wells-test.mjs
 node scripts/wards/wind-test.mjs
