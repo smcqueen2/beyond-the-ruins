@@ -297,7 +297,10 @@ async function main(){
   }
   let steering=false
   const busy=()=>walking||(document.body.dataset.era==='building'&&!comparison.moving)
-  const leave=flight({camera,canvas,control,height,floor:(site.water?.[3]??-100)+.3,
+  // Castle Hill's sea is a polygon around the headland. Give it the
+  // same camera clearance as the open coastal water planes.
+  const seaLevel=site.id==='tenby'?site.pool[1]:site.water?.[3]??-100
+  const leave=flight({camera,canvas,control,height,floor:seaLevel+.3,
     request,busy,resize:on=>{
       steering=!!on
       // Flight requests its own moving frames, but its settle timer

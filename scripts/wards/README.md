@@ -30,6 +30,8 @@ Gate attendants and iron-bound timber leaves are interpretations. The doors fold
 
 ## Daylight and surface detail
 
+On the five coastal sites the water texture stores the distance to the nearest dry bank alongside the terrain height. At Tenby the wave fronts also follow the bases of the sea stacks. Inspect the water from the headland and fly down to the rocks north-east of the castle. The white water should form in patches and pull back when time advances. Flight stops 30 cm above open water. Expect gentler foam at Flint and Laugharne. These are illustrative waves at a fixed water level.
+
 The sky, the lighter water reflection and the windows around Swansea Castle Square use one panorama projection. It retains the sun bearing and lets the clouds near the horizon occupy more of the image. In lighter 3D, check that the sky and the masonry have the same display conversion. At Swansea the street frontages are illustrative. Review the hall and riverbank in the present-day view whenever the blocks move.
 
 At Harlech the damp band on the bridge piers follows the sides of the dry moat. At Rhuddlan and Swansea, compare the river walls with their door sills. The floor at the bottom of the slope gives a better guide to staining than the upper courtyard.
@@ -111,6 +113,7 @@ node scripts/wards/outcrops-test.mjs
 node scripts/wards/chepstow-test.mjs
 node scripts/wards/reflection-view-test.mjs
 node scripts/wards/water-test.mjs
+node scripts/wards/breakers-test.mjs
 node scripts/wards/city-test.mjs
 node scripts/wards/clouds-test.mjs
 node scripts/wards/teifi-test.mjs

@@ -13,7 +13,7 @@ new Function('module','require',outputFiles[0].text)(lib,require)
 const {water}=lib.exports
 const V=T.Vector3,P=T.Vector4
 const level=-1.8
-function channel(modest,post){
+function channel(modest,post,terrain='valley',id=''){
   const scene=new T.Scene()
   const mesh=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial())
   mesh.rotation.x=-Math.PI/2
@@ -24,15 +24,28 @@ function channel(modest,post){
   scene.add(mesh,sky)
   scene.updateMatrixWorld()
   const land=new T.Mesh(new T.PlaneGeometry(2,2,100,100).rotateX(-Math.PI/2))
-  const step=water({water:[0,0,0,level,14]},scene,land,{},modest,post)
+  const step=water({terrain,id,water:[0,0,0,level,14]},scene,land,{},modest,post)
   const pass={...T.ShaderLib.standard,uniforms:{}}
   mesh.material.onBeforeCompile(pass)
   return {scene,mesh,step,pass}
 }
 for(const flags of [[true,true],[false,false],[true,false]]){
   const {pass}=channel(...flags)
+  assert.equal(pass.uniforms.bedHeight.value.format,T.RedFormat)
+  assert(!pass.fragmentShader.includes('float spume='))
   assert.equal(pass.uniforms.lakeDepth,undefined)
   assert(!pass.fragmentShader.includes('lakeDepth'))
+}
+for(const id of ['tenby','criccieth','harlech','flint','laugharne']){
+  for(const modest of [true,false]){
+    const {pass}=channel(modest,true,'coast',id)
+    const bed=pass.uniforms.bedHeight.value
+    assert.equal(bed.format,T.RGFormat)
+    assert.equal(pass.uniforms.coastForce.value,['flint','laugharne'].includes(id) ? .32:1)
+    assert(pass.fragmentShader.includes('float spume='))
+    assert(pass.fragmentShader.includes('mix(bottomProfile.g,64.,offshore)'))
+    assert.equal(bed.image.data.length,101*101*2)
+  }
 }
 const {scene,mesh,step,pass}=channel(false,true)
 assert(pass.uniforms.lakeDepth.value.isDepthTexture)

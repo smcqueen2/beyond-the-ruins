@@ -1,3 +1,4 @@
+import {breakers} from './breakers.mjs'
 import {cloudProjection} from './clouds.js'
 import * as T from 'three'
 import {reflectionView} from './reflection-view.js'
@@ -5,11 +6,15 @@ import {reflectionView} from './reflection-view.js'
 // Preserve the original water planes and their elevations. Sample the ground
 // under them, including the curved ditch banks. Use the actual mesh grid so
 // phone and desktop shallows stay registered with their respective banks.
-function bed(geometry){
+function bed(geometry,level,openSea,rocks){
   const p=geometry.attributes.position,n=Math.sqrt(p.count),mid=(n-1)/2
-  const data=new Uint16Array(p.count)
-  for(let i=0;i<p.count;i++)data[i]=T.DataUtils.toHalfFloat(p.getY(i))
-  const map=new T.DataTexture(data,n,n,T.RedFormat,T.HalfFloatType)
+  const across=openSea&&breakers(p,n,level,rocks),stride=openSea?2:1
+  const data=new Uint16Array(p.count*stride)
+  for(let i=0;i<p.count;i++){
+    data[stride*i]=T.DataUtils.toHalfFloat(p.getY(i))
+    if(openSea)data[2*i+1]=T.DataUtils.toHalfFloat(across[i])
+  }
+  const map=new T.DataTexture(data,n,n,openSea?T.RGFormat:T.RedFormat,T.HalfFloatType)
   map.magFilter=map.minFilter=T.LinearFilter
   map.unpackAlignment=1
   map.needsUpdate=true
@@ -129,21 +134,27 @@ function surface(mesh,uniforms,openSea,mirrored){
       uniform sampler2D lakeMirror,waveField,bedHeight,shoreGrit,skyMap;
       uniform vec3 bedGrid,skyKey,skyAir,skyTint;
       ${cloudProjection}
-      uniform float lakeWeight,waterClock,skySoft,skyGain;
+      uniform float coastForce,lakeWeight,waterClock,skySoft,skyGain;
     `+s.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 plan=vec2(lakePoint.x,-lakePoint.z);
       vec2 dist=abs(plan);
       vec2 ix=min(dist/bedGrid.x,1.)*bedGrid.y+sqrt(max(dist-bedGrid.x,0.)/.53);
       vec2 uvBed=.5+sign(plan)*ix/bedGrid.z;
-      float depthM=max(.0,lakePoint.y-texture2D(bedHeight,uvBed).r);
-      depthM=mix(depthM,5.,smoothstep(.465,.5,max(abs(uvBed.x-.5),abs(uvBed.y-.5))));
+      vec2 bottomProfile=texture2D(bedHeight,uvBed).rg;
+      float depthM=max(.0,lakePoint.y-bottomProfile.r);
+      float offshore=smoothstep(.465,.5,max(abs(uvBed.x-.5),abs(uvBed.y-.5)));
+      depthM=mix(depthM,5.,offshore);
       float seconds=waterClock*${openSea?'.46':'.21'};
       vec2 drift=vec2(.059,-.028)*seconds;
       // Turn the swell on a much wider scale than a wave. The low-pass
       // field prevents a repeated diamond lattice at the high viewpoints.
       vec3 wind=textureLod(waveField,mat2(.0018,-.0005,.0007,.0021)*plan-drift*.018,2.4).rgb-.5;
       vec2 warp=plan+wind.xy*9.;
+      ${openSea?`
+        vec3 swell=textureLod(waveField,mat2(.00068,.00014,-.00043,.00076)*plan-drift*.003,1.2).rgb-.5;
+        warp+=vec2(swell.x+swell.y,swell.x-swell.y)*32.;
+      `:''}
       vec3 a=texture2D(waveField,warp*vec2(.063,.039)+drift).rgb-.5;
       vec3 b=texture2D(waveField,mat2(.18,.09,-.09,.18)*plan-drift.yx).rgb-.5;
       vec3 c=texture2D(waveField,mat2(.014,.008,-.009,.013)*warp-drift*.37).rgb-.5;
@@ -159,6 +170,23 @@ function surface(mesh,uniforms,openSea,mirrored){
       diffuseColor.rgb*=1.-fringe*.45;
       diffuseColor.rgb*=mix(vec3(1.17,1.04,.93),vec3(.73,.91,.98),smoothstep(.08,2.2,depthM+.55*wind.z));
       float pebbles=clamp(dot(grit,vec3(1.,.61,.31)),.12,1.);
+      ${openSea?`
+        // Distance along the breaking front changes with the local
+        // shallows. Long swells bunch as they approach the foreshore.
+        float coastM=mix(bottomProfile.g,64.,offshore);
+        float lip=coastM+.63*a.z+.37*b.z+.77*c.y;
+        float washing=1.-smoothstep(1.1,11.6,lip);
+        float shoal=1.-smoothstep(2.,33.,lip+3.8*c.z+5.*wind.y);
+        float wash=smoothstep(-.29,.18,c.z+.5*wind.z+.93*swell.x+.25*swell.y);
+        float curl=lip*(1.22-.036*min(13.,coastM))+.72*c.x+wind.x*1.5+waterClock*1.28;
+        float phase=sin(curl)+.33*sin(.55*curl+4.6*c.y+.42*waterClock);
+        float bubbles=.43*a.y+.52*b.y+.47*shortWave.z+.17*wind.y;
+        float tongues=smoothstep(.43,1.27,phase+.8*bubbles)*washing;
+        float strand=1.-smoothstep(.22,1.16,lip+.34*phase+1.66*bubbles);
+        float lace=smoothstep(.016,.5,bubbles+.31*tongues+.22*strand+.05);
+        float spume=clamp((strand*.46+tongues*.64+washing*.18)*(.23+.77*lace),0.,1.)*coastForce*(.16+.84*wash);
+        diffuseColor.rgb*=mix(vec3(.74,.88,.91),vec3(.98,1.48,1.21),shoal)*(.97+.17*phase*washing+.56*swell.z);
+        slope*=1.-.48*spume;`:''}
       slope*=mix(.72,1.,smoothstep(.03,.47,depthM));
       diffuseColor.rgb*=1.-.38*(1.-pebbles)*smoothstep(.03,.17,depthM)*(1.-smoothstep(.11,.59,depthM));
     `).replace('#include <normal_fragment_maps>',`
@@ -199,8 +227,9 @@ function surface(mesh,uniforms,openSea,mirrored){
       }
       float amount=(.116+.76*fresnel)*(1.-.45*fringe);
       outgoingLight=mix(totalDiffuse,reflected*vec3(.86,.93,.98),amount)+min(totalSpecular,vec3(3.));
-      ${openSea?`float breakWater=(1.-smoothstep(.04,.66,depthM))*smoothstep(.05,.5,.9*a.z+.75*b.z+.5*c.z);
-      outgoingLight=mix(outgoingLight,vec3(.49,.56,.58),breakWater*.78);`:''}
+      ${openSea?`// Aerated water has a broad diffuse response under the same sun and sky.
+      vec3 white=vec3(.69,.79,.81)*clamp(.38+totalDiffuse.g*2.2,.46,1.35);
+      outgoingLight=mix(outgoingLight,white,spume*.91);`:''}
       #include <opaque_fragment>
     `)
   }
@@ -211,10 +240,12 @@ export function water(site,scene,land,tex,modest,post){
   const planes=scene.children.filter(o=>o.isMesh&&(o.material.userData.clock||
     (site.pool&&o.geometry.type==='ShapeGeometry'&&o.position.y===site.pool[1])))
   const sky=scene.getObjectByName('Sky').material.uniforms
-  const common={...bed(land.geometry),waveField:{value:ripples()},shoreGrit:{value:tex['stony_dirt_path-Diffuse']},
+  const level=site.water?.[3]??site.pool[1]
+  const common={...bed(land.geometry,level,site.terrain==='coast',site.id==='tenby'&&site.solids),
+    coastForce:{value:site.id==='flint'||site.id==='laugharne' ? .32:1},
+    waveField:{value:ripples()},shoreGrit:{value:tex['stony_dirt_path-Diffuse']},
     skyMap:sky.panorama,skyKey:sky.keyDir,skyAir:sky.air,skyTint:sky.tint,skySoft:sky.soft,skyGain:sky.gain,
     waterClock:{value:0},lakeWeight:{value:0},lakeMirror:{value:null},lakeProjection:{value:new T.Matrix4()}}
-  const level=site.water?.[3]??site.pool[1]
   const reflect=!modest&&post&&mirror(level,planes,common)
   let rendered=false,travelling=false
   for(const mesh of planes){
