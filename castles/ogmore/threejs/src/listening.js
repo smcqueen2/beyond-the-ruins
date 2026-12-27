@@ -18,6 +18,11 @@ export function listening(advance){
  const note=document.querySelector('.recordingNote')
  let stop,track,enabled=false,state='idle',section=-1,token=0,auto,fade
  let sentences,line,utterance
+ let pendingSeek,localTrack
+ function releaseTrack(){
+  if(localTrack)URL.revokeObjectURL(localTrack)
+  localTrack=null
+ }
  function highlight(){
   const rows=$('story').children
   for(let i=0;i<rows.length;i++)rows[i].classList.toggle('spoken',section===i&&!$('readListen').hidden)
@@ -25,7 +30,7 @@ export function listening(advance){
  function paint(){
   if(!stop)return
   const playing=state==='playing'
-  const at=track&&state!=='idle'?state==='ended'?duration(stop):clip.currentTime:0
+  const at=track&&state!=='idle'?state==='ended'?duration(stop):pendingSeek?.at??clip.currentTime:0
   const total=duration(stop)
   const label={idle:'Listen',playing:'Pause',ended:'Replay',paused:'Resume',failed:'Try audio'}[state]
   for(const b of buttons){
@@ -56,6 +61,9 @@ export function listening(advance){
   clearTimeout(auto)
   cancelAnimationFrame(fade)
   ++token
+  pendingSeek?.controller.abort()
+  pendingSeek=null
+  clip.onloadedmetadata=null
   clip.onended=clip.ontimeupdate=clip.ondurationchange=clip.onplaying=clip.onerror=null
   clip.pause()
   clip.loop=false
@@ -64,6 +72,7 @@ export function listening(advance){
  function stopAudio(){
   enabled=false
   cancel()
+  releaseTrack()
   state='idle'
   paint()
  }
@@ -128,6 +137,7 @@ export function listening(advance){
   }
   const session=token
   if(!resume){
+   releaseTrack()
    clip.volume=1
    clip.src=track.url
    clip.currentTime=0
@@ -159,17 +169,52 @@ export function listening(advance){
  }
  for(const b of buttons)b.onclick=toggle
  $('muteGuide').onclick=$('walkMute').onclick=stopAudio
- seek.oninput=()=>{
+ // Some static hosts send the full MP3 for a byte-range request. Chromium
+ // then reports a seekable range of 0..0 and every seek restarts the track.
+ // Keep the original play gesture and buffer only a track the visitor seeks.
+ seek.oninput=async()=>{
   if(!track)return
   if(state==='ended'){clearTimeout(auto);state='paused';enabled=false}
-  clip.currentTime=+seek.value
-  paint()
+  const at=+seek.value
+  if(pendingSeek){pendingSeek.at=at;return}
+  if(localTrack||!track.url.startsWith('scene/')||
+     (clip.seekable.length&&clip.seekable.end(clip.seekable.length-1)>=at)){
+   clip.currentTime=at
+   paint()
+   return
+  }
+  const request=pendingSeek={at,controller:new AbortController()}
+  const session=token
+  try{
+   const response=await fetch(track.url,{signal:request.controller.signal,cache:'force-cache'})
+   if(!response.ok)throw Error('Recording unavailable')
+   const audio=await response.blob()
+   if(session!==token)return
+   localTrack=URL.createObjectURL(audio)
+   clip.onloadedmetadata=()=>{
+    clip.onloadedmetadata=null
+    pendingSeek=null
+    clip.currentTime=Math.min(request.at,clip.duration)
+    paint()
+    if(state==='playing')clip.play().catch(()=>{
+     if(session===token){enabled=false;state='paused';paint()}
+    })
+   }
+   clip.src=localTrack
+   clip.load()
+  }catch{
+   if(session!==token)return
+   pendingSeek=null
+   paint()
+   $('audioStatus').textContent='Could not skip ahead. Try again.'
+  }
  }
  window.addEventListener('pagehide',stopAudio)
  return {
   highlight,stop:stopAudio,
   visit(next){
    cancel()
+   releaseTrack()
    stop=next
    track=recordings[stop.key]
    state='idle'
@@ -178,6 +223,7 @@ export function listening(advance){
   },
   depart(walking){
    cancel()
+   releaseTrack()
    state='idle'
    paint()
    if(enabled&&walking&&recordings.riverbank){
