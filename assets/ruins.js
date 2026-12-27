@@ -197,11 +197,13 @@ const flintCadw = {
 };
 
 const catalogue = {
+  overview: [[51.36, -5.35], [53.45, -2.62]],
   ruins: [
     {
       id: "coity",
       name: "Coity Castle",
       area: "Bridgend area, South Wales",
+      location: { lat: 51.52214, lng: -3.55360 },
       image: {
         path: "assets/photos/coity.webp",
         alt: "The grass-covered ward and ruined walls of Coity Castle, seen from the west gate",
@@ -265,6 +267,7 @@ const catalogue = {
       id: "newcastle",
       name: "Newcastle Castle",
       area: "Bridgend area, South Wales",
+      location: { lat: 51.50893, lng: -3.58321 },
       image: {
         path: "assets/photos/newcastle.webp",
         alt: "The Norman doorway in the stone curtain wall of Newcastle Castle",
@@ -328,6 +331,7 @@ const catalogue = {
       id: "ogmore",
       name: "Ogmore Castle",
       area: "Bridgend area, South Wales",
+      location: { lat: 51.48059, lng: -3.61151 },
       image: {
         path: "assets/photos/ogmore.webp",
         alt: "Ogmore Castle’s ruins across the River Ewenny beside the stepping stones",
@@ -427,6 +431,7 @@ const catalogue = {
       id: "kenfig",
       name: "Kenfig Castle",
       area: "Bridgend area, South Wales",
+      location: { lat: 51.53035, lng: -3.73006 },
       image: {
         path: "assets/photos/kenfig.webp",
         alt: "A low stone wall of Kenfig Castle’s keep among brambles and dune scrub",
@@ -460,6 +465,7 @@ const catalogue = {
       id: "candleston",
       name: "Candleston Castle",
       area: "Bridgend area, South Wales",
+      location: { lat: 51.48293, lng: -3.62679 },
       image: {
         path: "assets/photos/candleston.webp",
         alt: "The square stone tower of Candleston Castle among bare trees, with a doorway in the adjoining wall",
@@ -492,6 +498,7 @@ const catalogue = {
       id: "llanblethian",
       name: "Llanblethian Castle",
       area: "Vale of Glamorgan",
+      location: { lat: 51.45751, lng: -3.45640 },
       image: {
         path: "assets/photos/llanblethian.webp",
         alt: "The ruined stone gatehouse of Llanblethian Castle above a grassy bank",
@@ -525,6 +532,7 @@ const catalogue = {
       id: "pennard",
       name: "Pennard Castle",
       area: "Swansea and Gower",
+      location: { lat: 51.57656, lng: -4.10254 },
       image: {
         path: "assets/photos/pennard.webp",
         alt: "A sandy path beside Pennard Castle’s ruined gatehouse above Three Cliffs Bay",
@@ -558,6 +566,7 @@ const catalogue = {
       id: "swansea",
       name: "Swansea Castle",
       area: "Swansea and Gower",
+      location: { lat: 51.62036, lng: -3.94113 },
       image: {
         path: "assets/photos/swansea.webp",
         alt: "Swansea Castle’s arcaded stone parapet and tower beside a modern high-rise",
@@ -591,6 +600,7 @@ const catalogue = {
       id: "carreg-cennen",
       name: "Carreg Cennen Castle",
       area: "Carmarthenshire",
+      location: { lat: 51.85450, lng: -3.93525 },
       image: {
         path: "assets/photos/carreg-cennen.webp",
         alt: "Carreg Cennen Castle on a limestone crag above wooded slopes, seen from the south-east",
@@ -624,6 +634,7 @@ const catalogue = {
       id: "dinefwr",
       name: "Dinefwr Castle",
       area: "Carmarthenshire",
+      location: { lat: 51.87681, lng: -4.01851 },
       image: {
         path: "assets/photos/dinefwr.webp",
         alt: "Dinefwr Castle’s stone curtain wall and round keep on a wooded hilltop",
@@ -657,6 +668,7 @@ const catalogue = {
       id: "kidwelly",
       name: "Kidwelly Castle",
       area: "Carmarthenshire",
+      location: { lat: 51.73951, lng: -4.30573 },
       image: {
         path: "assets/photos/kidwelly.webp",
         alt: "The walls and towers of Kidwelly Castle with fields stretching behind them",
@@ -690,6 +702,7 @@ const catalogue = {
       id: "laugharne",
       name: "Laugharne Castle",
       area: "Carmarthenshire",
+      location: { lat: 51.76964, lng: -4.46207 },
       image: {
         path: "assets/photos/laugharne.webp",
         alt: "Laugharne Castle’s stone towers and large windows overlooking the estuary and lawns",
@@ -723,6 +736,7 @@ const catalogue = {
       id: "chepstow",
       name: "Chepstow Castle",
       area: "Monmouthshire",
+      location: { lat: 51.64387, lng: -2.67587 },
       image: {
         path: "assets/photos/chepstow.webp",
         alt: "Chepstow Castle extending along a rocky cliff above the River Wye",
@@ -756,6 +770,7 @@ const catalogue = {
       id: "white-castle",
       name: "White Castle",
       area: "Monmouthshire",
+      location: { lat: 51.84593, lng: -2.90207 },
       image: {
         path: "assets/photos/white-castle.webp",
         alt: "The rounded stone gate towers of White Castle seen across the grassy outer ward",
@@ -789,6 +804,7 @@ const catalogue = {
       id: "grosmont",
       name: "Grosmont Castle",
       area: "Monmouthshire",
+      location: { lat: 51.91543, lng: -2.86601 },
       image: {
         path: "assets/photos/grosmont.webp",
         alt: "The roofless walls and arched windows of Grosmont Castle above a grassy slope",
@@ -822,6 +838,7 @@ const catalogue = {
       id: "skenfrith",
       name: "Skenfrith Castle",
       area: "Monmouthshire",
+      location: { lat: 51.87827, lng: -2.79022 },
       image: {
         path: "assets/photos/skenfrith.webp",
         alt: "A breach in Skenfrith’s round keep above a grassy mound inside the castle walls",
@@ -855,6 +872,7 @@ const catalogue = {
       id: "raglan",
       name: "Raglan Castle",
       area: "Monmouthshire",
+      location: { lat: 51.77051, lng: -2.85017 },
       image: {
         path: "assets/photos/raglan.webp",
         alt: "A path leads to Raglan Castle’s entrance between two tall towers with projecting parapets",
@@ -888,6 +906,7 @@ const catalogue = {
       id: "cilgerran",
       name: "Cilgerran Castle",
       area: "Pembrokeshire",
+      location: { lat: 52.05713, lng: -4.63422 },
       image: {
         path: "assets/photos/cilgerran.webp",
         alt: "Two round towers joined by a stone wall at Cilgerran Castle",
@@ -921,6 +940,7 @@ const catalogue = {
       id: "tenby",
       name: "Tenby Castle",
       area: "Pembrokeshire",
+      location: { lat: 51.67257, lng: -4.69460 },
       image: {
         path: "assets/photos/tenby.webp",
         alt: "A path climbs through the stone arch of Tenby Castle’s ruined gateway",
@@ -954,6 +974,7 @@ const catalogue = {
       id: "dolforwyn",
       name: "Dolforwyn Castle",
       area: "Powys",
+      location: { lat: 52.54650, lng: -3.25204 },
       image: {
         path: "assets/photos/dolforwyn.webp",
         alt: "Low walls and a grassy enclosure at Dolforwyn Castle on a misty hillside",
@@ -987,6 +1008,7 @@ const catalogue = {
       id: "montgomery",
       name: "Montgomery Castle",
       area: "Powys",
+      location: { lat: 52.56345, lng: -3.14987 },
       image: {
         path: "assets/photos/montgomery.webp",
         alt: "A path along the ridge approaches the broken stone towers of Montgomery Castle",
@@ -1020,6 +1042,7 @@ const catalogue = {
       id: "castell-y-bere",
       name: "Castell y Bere",
       area: "Gwynedd",
+      location: { lat: 52.65827, lng: -3.97108 },
       image: {
         path: "assets/photos/castell-y-bere.webp",
         alt: "Grass and exposed rock between the low walls of Castell y Bere in the Dysynni valley",
@@ -1053,6 +1076,7 @@ const catalogue = {
       id: "criccieth",
       name: "Criccieth Castle",
       area: "Gwynedd",
+      location: { lat: 52.91601, lng: -4.23252 },
       image: {
         path: "assets/photos/criccieth.webp",
         alt: "Two flags above the ruined stone entrance to Criccieth Castle",
@@ -1086,6 +1110,7 @@ const catalogue = {
       id: "harlech",
       name: "Harlech Castle",
       area: "Gwynedd",
+      location: { lat: 52.85991, lng: -4.10898 },
       image: {
         path: "assets/photos/harlech.webp",
         alt: "Harlech Castle’s towers and outer wall on a rocky rise above the trees",
@@ -1119,6 +1144,7 @@ const catalogue = {
       id: "dolwyddelan",
       name: "Dolwyddelan Castle",
       area: "Conwy",
+      location: { lat: 53.05291, lng: -3.90824 },
       image: {
         path: "assets/photos/dolwyddelan.webp",
         alt: "Dolwyddelan’s square keep with battlements beside a broken wall on a rocky hillside",
@@ -1152,6 +1178,7 @@ const catalogue = {
       id: "denbigh",
       name: "Denbigh Castle",
       area: "Denbighshire",
+      location: { lat: 53.18093, lng: -3.42055 },
       image: {
         path: "assets/photos/denbigh.webp",
         alt: "The high arch and upper window of Denbigh Castle’s ruined gatehouse",
@@ -1185,6 +1212,7 @@ const catalogue = {
       id: "rhuddlan",
       name: "Rhuddlan Castle",
       area: "Denbighshire",
+      location: { lat: 53.28920, lng: -3.46425 },
       image: {
         path: "assets/photos/rhuddlan.webp",
         alt: "Round towers flank the entrance to Rhuddlan Castle across the River Clwyd",
@@ -1218,6 +1246,7 @@ const catalogue = {
       id: "flint",
       name: "Flint Castle",
       area: "Flintshire",
+      location: { lat: 53.25176, lng: -3.12993 },
       image: {
         path: "assets/photos/flint.webp",
         alt: "An aerial view of Flint Castle’s round towers and stone walls beside the Dee estuary",

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const data = readFileSync(new URL("../assets/ruins.js", import.meta.url), "utf8");
-const { ruins } = runInNewContext(`${data}\n;catalogue`, {}, {
+const { ruins, overview } = runInNewContext(`${data}\n;catalogue`, {}, {
   filename: "assets/ruins.js",
   contextCodeGeneration: { strings: false, wasm: false },
   timeout: 1000,
@@ -48,6 +48,17 @@ function checkPhoto(name, image) {
   }
 }
 
+function validPosition(lat, lng) {
+  return Number.isFinite(lat) && Math.abs(lat) <= 85.051129
+    && Number.isFinite(lng) && Math.abs(lng) <= 180;
+}
+
+if (overview !== undefined && !(Array.isArray(overview) && overview.length === 2
+  && overview.every(pair => Array.isArray(pair) && pair.length === 2 && validPosition(...pair))
+  && overview[0][0] < overview[1][0] && overview[0][1] < overview[1][1])) {
+  errors.push("Use [[south, west], [north, east]] for the optional map overview.");
+}
+
 for (const [index, ruin] of ruins.entries()) {
   const name = ruin?.id || ruin?.name || `Ruin ${index + 1}`;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ruin?.id ?? "") || ids.has(ruin.id)) {
@@ -55,6 +66,9 @@ for (const [index, ruin] of ruins.entries()) {
   }
   ids.add(ruin?.id);
   if (!hasText(ruin?.area)) errors.push(`${name} needs an area.`);
+  if (!validPosition(ruin?.location?.lat, ruin?.location?.lng)) {
+    errors.push(`${name} needs a numeric latitude and longitude within the Web Mercator map.`);
+  }
   if (ruin?.visit !== undefined && !isHttpUrl(ruin.visit)) {
     errors.push(`${name} needs an HTTP(S) visitor URL or no visit field.`);
   }

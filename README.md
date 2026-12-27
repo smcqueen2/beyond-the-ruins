@@ -4,7 +4,9 @@ A field guide to Britain’s ruined castles and how they might have looked in us
 
 Each ruin page has **Historical confidence** notes that explain which features are documented, which are inferred and which are speculative.
 
-[Explore the live site](https://smcqueen2.github.io/beyond-the-ruins/) · [Fly through Ogmore Castle](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?fly=1#entrance)
+[Explore the live site](https://smcqueen2.github.io/beyond-the-ruins/) · [Map of the ruins](https://smcqueen2.github.io/beyond-the-ruins/?view=map#explore) · [Fly through Ogmore Castle](https://smcqueen2.github.io/beyond-the-ruins/castles/ogmore/threejs/Ogmore.html?fly=1#entrance)
+
+Choose **List** or **Map** to browse the same collection by area. On the map, select a number to separate nearby sites, then choose a castle pin for its photograph, history, tour and illustrated guide. The top map button brings all matching sites back into view.
 
 On a touch screen, choose **Free flight** at any ruin. Drag one finger to look around in place through a full 360°. Spread two fingers to fly straight forward or pinch them together to fly backwards. Tap or hold the arrows to move. Use + to rise and − to descend.
 
@@ -25,7 +27,8 @@ From the checkout, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [
 | Path | Contents |
 | --- | --- |
 | [index.html](index.html), [ruin.html](ruin.html) and [about.html](about.html) | Homepage, castle details and project story |
-| [assets/ruins.js](assets/ruins.js) | Catalogue entries, areas, statuses and destinations |
+| [assets/ruins.js](assets/ruins.js) | Catalogue entries, [locations and sources](docs/ruin-locations.md), areas, statuses and destinations |
+| [assets/map/](assets/map/) | Interactive map, [terrain credits](docs/map-relief.md) and [maintenance notes](scripts/map/README.md) |
 | [assets/photos/](assets/photos/) | Photographs used on the site |
 | [assets/video/](assets/video/) | Ogmore’s three-shot homepage loop and matching still |
 | [castles/](castles/) | Per-castle evidence, reconstruction sources and viewers |
