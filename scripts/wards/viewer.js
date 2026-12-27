@@ -3,6 +3,7 @@ import {water} from './water.js'
 import {stonework} from './stone.js'
 import {timber} from './timber.js'
 import {countryside,horizon} from './countryside.js'
+import {headland} from './tenby.js'
 import {passage} from './passage.mjs'
 import {doors} from './threshold.js'
 import {daylight as atmosphere} from '@og/daylight.js'
@@ -125,6 +126,7 @@ async function main(){
   ground(site,land.land)
   treeShade(land.land)
   if(!lite)countryside(site,scene,land,modest)
+  const saddle=headland(site,scene,land,sample)
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   const era=restoration(site,scene,model,request,reduced,modest)
@@ -175,7 +177,7 @@ async function main(){
   $('#lighting').textContent=cycles?'This castle has its own baked sky and reflected sunlight. Cutting away the walls switches off the bake.':'Using live daylight and estimated sky visibility.'
   const post=!lite&&renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
   if(post)post.mist.value=0
-  const tide=water(site,scene,land.land,tex,modest,post)
+  const tide=water(site,scene,saddle||land.land,tex,modest,post)
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const route=passage(site),shut=doors(route)
   timber(site,scene,model,tex,modest)

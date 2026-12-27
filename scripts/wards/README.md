@@ -28,6 +28,8 @@ Gate attendants and iron-bound timber leaves are interpretations. The doors fold
 
 ## Water and reflections
 
+At Tenby the terrain grid uses a hilltop datum. The model's sea would submerge the low saddle into town if both were drawn at the same offset. A separate surface follows the contours of the mainland, aligned locally with the western end of the road. Its height blends back to the surrounding grid away from the approach. It leaves the gate, the travelled road, the castle and the original lightmap receivers in place. This connection is an interpretation of the neck between the two beaches. It does not locate a historical shoreline.
+
 Nineteen sites have water. The viewer uses the existing surface outlines and levels, and estimates shallow water from the terrain mesh. Wind ripples move with the scene clock. The sky follows the lighting preset. On larger displays with floating-point rendering, a single 576 × 352 reflected view adds masonry, bridges and banks. It uses the live shadow map, updates at most ten times a second in motion and redraws on arrival. High aerial views, compact devices and lighter 3D use the sky alone for reflections. Neither the optical depth nor the wave pattern is a historical measurement.
 
 Compare White Castle at the moat, the approach to Raglan and the overhead view at Harlech in both eras. Check the bank contact, bridge reflection, free-flight camera, return from motion, and the view after changing the light. At Criccieth the pool and sea lie at different heights and must not share the same reflected castle.
@@ -62,8 +64,10 @@ When a stop or the architecture changes, run `node scripts/wards/routes.mjs --wr
 
 ```sh
 node scripts/wards/relief-test.mjs
+node scripts/wards/tenby-test.mjs
 node scripts/wards/tower-test.mjs
 node scripts/wards/coursing-test.mjs
+node scripts/wards/arch-courses-test.mjs
 node scripts/wards/broken-crowns-test.mjs
 node scripts/wards/daylight-test.mjs
 node scripts/wards/bake-test.mjs

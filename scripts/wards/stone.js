@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {coursing} from './coursing.mjs'
+import {archCourses} from './arch-courses.mjs'
 
 // Keep Ogmore's scanned stone, relief, normal and wash layers together,
 // but put the rain marks under the coping on each of these buildings.
@@ -81,6 +82,7 @@ export function stonework(site,model,tex){
   for(const {geometry:g,material:m} of model){
     if(m.surfaceId===0){
       const {weather}=coursing(site,g,m.scaleM)
+      archCourses(site,g,m.scaleM,weather)
       g.setAttribute('exposureM',new T.BufferAttribute(weather,2))
       if(!done.has(m))masonry(m)
     }
