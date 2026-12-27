@@ -17,6 +17,7 @@ function paintTile(canvas, layers, coords) {
   const palette = document.documentElement.dataset.theme === "dark" ? dark : light;
   const ctx = canvas.getContext("2d");
   const z = coords.z;
+  ctx.resetTransform();
   ctx.fillStyle = palette.land;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -91,7 +92,8 @@ const Geography = L.GridLayer.extend({
     fetch(url, { signal: request.signal }).then(async response => {
       if (!response.ok) throw new Error("Map tile unavailable");
       const { layers } = new VectorTile(new Pbf(await response.arrayBuffer()));
-      canvas.places = paintTile(canvas, layers, coords);
+      canvas.repaint = () => paintTile(canvas, layers, coords);
+      canvas.places = canvas.repaint();
       done(null, canvas);
     }).catch(error => {
       if (canvas.isConnected) done(error, canvas);
@@ -191,5 +193,9 @@ export function addGeography(map, message) {
   });
   layer.addTo(map);
   map.on("moveend popupopen popupclose", updateNames);
-  new MutationObserver(() => layer.redraw()).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  // Reuse the loaded vectors. Leaflet 1.9 redraw() requests fractional tile
+  // coordinates when the overview fits between two integer zoom levels.
+  new MutationObserver(() => {
+    for (const tile of layer.getContainer().querySelectorAll("canvas.leaflet-tile-loaded")) tile.repaint();
+  }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 }

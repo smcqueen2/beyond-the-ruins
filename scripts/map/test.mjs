@@ -109,6 +109,15 @@ async function check(page, touch) {
   await page.waitForSelector("#map-canvas canvas.leaflet-tile-loaded", { state: "attached" });
   await page.waitForSelector(".map-message", { state: "hidden" });
   await page.locator(".map-relief").evaluate(img => img.decode());
+  const tile = page.locator("#map-canvas canvas.leaflet-tile-loaded").first();
+  const sample = () => tile.evaluate(el => Array.from(el.getContext("2d").getImageData(10, 10, 1, 1).data));
+  const original = await sample();
+  const fetched = requests.length;
+  await activate(page.locator(".theme-toggle"));
+  assert.notDeepEqual(await sample(), original);
+  await activate(page.locator(".theme-toggle"));
+  assert.deepEqual(await sample(), original);
+  assert.equal(requests.length, fetched, "Theme switch fetched fresh map tiles");
   assert.deepEqual(errors, []);
   console.log(touch ? "Touch" : "Keyboard", "passed for", ruins.length, "ruins at", base);
 }
