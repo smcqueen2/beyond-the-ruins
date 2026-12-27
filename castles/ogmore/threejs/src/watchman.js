@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fitResident} from './residents.js'
+import {fitCarrier} from './carrier.js'
 import {expression} from './expression.mjs'
 import {residentLook} from './resident-look.mjs'
 import {attention} from './attention.js'
@@ -566,6 +567,7 @@ export function detailedHousehold(scene,live,layer,refresh){
     }else root=(await loader.loadAsync(url)).scene
     if(closed){dispose(root);return}
     rig=fit(root,route||id,residentLook)
+    if(id==='carrier')fitCarrier(root,rig)
     root.visible=false
     root.traverse(o=>{
      if(!o.isMesh)return

@@ -510,11 +510,14 @@ export function household(scene,posts=ramparts){
     hand.lerp(v(fruit.x+.029,base+fruit.y+.016,reach+fruit.z-.014),pick)
     hand.y+=.098*Math.sin(Math.PI*pick)
    }
-   // Measured Female_Adult_03 segments plus 58 mm from wrist to rim.
-   const elbow=hinge(shoulder,hand,.252676,.240157+.058,v(s*.64,-.45,-1))
+   // For the detailed grip solve to the wrist. The small figure
+   // reaches an additional 58 mm to the centre of its hand.
+   const grip=rig?.grasp?.(s,hand,s>0?pick:0,examine)
+   const elbow=grip?hinge(shoulder,hand,.252676,.240157,v(s*.65,-.45,-.73)):
+     hinge(shoulder,hand,.252676,.240157+.058,v(s*.64,-.45,-1))
    if(rig){
     stamp?.(root,ankle,0)
-    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,0,0,lift,0,sole(ankle))
+    rig.side(s,hip,knee,ankle,shoulder,elbow,hand,0,0,lift,0,sole(ankle),grip)
     continue
    }
    limb(0x554434,knee,ankle,.152)
@@ -527,6 +530,7 @@ export function household(scene,posts=ramparts){
   if(!rig)figure(0x596454,0xb5a182,lift,lean,turn)
   if(rig?.basket){
    rig.basket.position.set(side,base,reach)
+   rig.fold?.(t)
    const apple=rig.basket.getObjectByName('Apple')
    apple.position.copy(fruit)
    apple.rotation.set(.28*wrist,.73*examine,-.39*wrist)

@@ -76,7 +76,7 @@ export function fitResident(group,id,look){
    head.quaternion.copy(face.quaternion)
    head.position.copy(neck).applyQuaternion(head.quaternion).add(face.position)
   },
-  side(sign,hip,knee,ankle,shoulder,elbow,hand,pivot=0,arc=0,lift=0,pitch=0,sole){
+  side(sign,hip,knee,ankle,shoulder,elbow,hand,pivot=0,arc=0,lift=0,pitch=0,sole,grip){
    const [thigh,calf,boot,upper,lower,palm]=leg[sign>0?1:0]
    const x=sign*.108,a=sign*.207
    if(basket)hem.scale.z=Math.max(hem.scale.z,Math.min(1.44,.84+2.9*knee.z))
@@ -92,11 +92,12 @@ export function fitResident(group,id,look){
    segment(calf,x,.43,.35,knee,ankle)
    boot.rotation.set(pitch+(sole?.pitch||0),pivot,sole?.bank||0,'YXZ')
    boot.position.copy(ankle).sub(offset.set(x,.08,0).applyQuaternion(boot.quaternion))
-   wrist.subVectors(elbow,hand).setLength(.058).add(hand)
+   if(basket&&grip)wrist.copy(hand)
+   else wrist.subVectors(elbow,hand).setLength(.058).add(hand)
    const plane=basket?null:axis.crossVectors(offset.subVectors(wrist,elbow),delta.subVectors(elbow,shoulder)).normalize()
    segment(upper,a,1.39,.3,shoulder,elbow,plane)
    segment(lower,a,1.09,.28,elbow,wrist,plane)
-   palm.quaternion.copy(lower.quaternion)
+   palm.quaternion.copy((basket&&grip)||lower.quaternion)
    if(!basket){
     // Rest beside the thigh, turn the fingers over the fleece, or
     // bring them to the wool brim. Keep the wrist seated in the cuff.
