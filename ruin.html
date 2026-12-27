@@ -2,13 +2,14 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ruin details | Beyond the Ruins</title>
+  <title>Site details | Beyond the Ruins</title>
   <link rel="icon" href="assets/gate.png" type="image/png">
   <script src="assets/theme.js"></script>
-  <link rel="stylesheet" href="assets/site.css?v=landing1">
-  <script src="assets/ruins.js?v=landing1" defer></script>
-  <script src="assets/site.js?v=landing1" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=world1">
+  <script src="assets/ruins.js?v=world1" defer></script>
+  <script src="assets/site.js?v=world1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,7 +20,8 @@
         <span class="brand-kicker">the Ruins</span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="./#explore">Explore ruins</a>
+        <a href="./#explore">Explore</a>
+        <a href="./#contribute">Contribute</a>
         <a href="about.html">About</a>
         <button class="theme-toggle" type="button" hidden>
           <span class="theme-toggle-icon" aria-hidden="true"></span>
@@ -30,19 +32,21 @@
   </header>
 
   <main class="wrap detail" id="main" tabindex="-1">
-    <a class="back-link" href="./#explore"><span aria-hidden="true">←</span> All ruins</a>
+    <a class="back-link" href="./#explore"><span aria-hidden="true">←</span> All sites</a>
     <article id="ruin-detail" hidden>
       <div class="detail-copy">
         <p class="area-label" id="ruin-area"></p>
         <h1 id="ruin-name"></h1>
         <p class="status" id="ruin-status"></p>
         <p id="ruin-summary"></p>
+        <p id="ruin-significance" hidden></p>
         <div class="detail-links">
           <a class="button" id="ruin-viewer" hidden><span class="viewer-label">Fly through in 3D</span> <span aria-hidden="true">→</span></a>
           <a class="button" id="ruin-preview" hidden><span>Preview the 3D reconstruction</span> <span aria-hidden="true">→</span></a>
           <a id="ruin-visit" hidden>Visitor information <span aria-hidden="true">↗</span></a>
         </div>
         <p id="crossing" hidden>Visiting today? <a href="https://ogmore-stepping-stones.github.io/">Check conditions at Ogmore Stepping Stones ↗</a></p>
+        <dl class="site-facts" hidden></dl>
       </div>
       <figure>
         <div class="ruin-media" id="ruin-photo"></div>
@@ -61,11 +65,24 @@
       <p>Contains public sector information from the Welsh Government and Natural Resources Wales licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Materials and sky by <a href="https://polyhaven.com/license">Poly Haven (CC0)</a>. Viewer built with <a id="three-license">Three.js (MIT)</a>.</p>
     </section>
     <section id="missing-ruin" hidden>
-      <h1>Ruin not found</h1>
-      <p>Choose a castle from the <a href="./#explore">ruin catalogue</a>.</p>
+      <h1>Site not found</h1>
+      <p>Choose a place from the <a href="./#explore">collection</a>.</p>
+    </section>
+    <section id="improve" class="improve" hidden>
+      <h2>Know this place?</h2>
+      <p>A photograph, a plan or a detail in a local archive could change this story.</p>
+      <div class="detail-links">
+        <a id="suggest-correction">Suggest a correction on GitHub ↗</a>
+        <a id="site-research">Browse the research ↗</a>
+      </div>
     </section>
     <noscript><p>Enable JavaScript to view this ruin.</p></noscript>
   </main>
+  <footer class="wrap site-footer">
+    <a href="https://github.com/smcqueen2/beyond-the-ruins">Beyond the Ruins on GitHub ↗</a>
+    <a href="about.html#credits">Credits</a>
+    <a href="about.html#privacy">Privacy</a>
+  </footer>
 
   <template id="confidence-note">
     <li>

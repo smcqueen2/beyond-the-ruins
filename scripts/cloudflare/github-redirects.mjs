@@ -1,3 +1,4 @@
+import {records,routesFor} from '../community/content.mjs'
 // The old project URL belongs to GitHub. Publish only small redirect pages there.
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -19,13 +20,7 @@ const routes = [
   'castles/ogmore/threejs/review/household/index.html',
   'castles/ogmore/threejs/review/realism/ground/index.html'
 ]
-for (const { id, destination } of ruins) {
-  const viewer = destination.split(/[?#]/)[0]
-  assert.match(id, /^[a-z0-9-]+$/)
-  assert(viewer.startsWith('castles/' + id + '/threejs/'))
-  assert.match(viewer, /^castles\/[a-z0-9-]+\/threejs\/[a-zA-Z]+\.html$/)
-  routes.push(viewer, 'castles/' + id + '/threejs/Guide.html')
-}
+routes.push(...routesFor([...ruins, ...records().map(r=>r.entry)]))
 assert.equal(new Set(routes).size, routes.length)
 
 // Use Cloudflare's final, extensionless URL to avoid a second redirect.

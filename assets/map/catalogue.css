@@ -64,6 +64,7 @@
 }
 
 .ruin-pin .drop { fill: #18483c; stroke: #fffdf4; stroke-width: 2; }
+.ruin-pin.approximate .drop { fill: #704626; stroke-dasharray: 5 3; }
 .ruin-cluster span {
   display: grid;
   place-items: center;

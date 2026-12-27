@@ -1,0 +1,15 @@
+name: "Request a private contact route"
+description: "Ask the project owner how to contact them privately without sharing details here."
+title: "Private contact requested"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Your GitHub username will be visible. Leave the title unchanged. Do not share any details, links or files. For a vulnerability use [private reporting](https://github.com/smcqueen2/beyond-the-ruins/security/advisories/new) first.
+  - type: checkboxes
+    id: request
+    attributes:
+      label: Contact request
+      options:
+        - label: Please let me know how to contact the owner privately.
+          required: true

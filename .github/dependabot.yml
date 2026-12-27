@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 2
+  - package-ecosystem: "npm"
+    directories:
+      - "/"
+      - "/castles/ogmore/threejs"
+      - "/castles/coity/threejs"
+      - "/scripts/map"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    groups:
+      routine-updates:
+        update-types:
+          - "minor"
+          - "patch"

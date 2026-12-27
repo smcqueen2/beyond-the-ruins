@@ -3,38 +3,52 @@ name: Redirect old GitHub Pages links
 on:
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
-  deploy:
-    if: github.ref == 'refs/heads/main'
+  generate:
+    if: github.ref == 'refs/heads/main' && github.repository == 'smcqueen2/beyond-the-ruins'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.node-version
+            /assets/ruins.js
+            /sites/
+            /scripts/community/content.mjs
+            /scripts/cloudflare/github-*.mjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Generate and test the redirects
+        run: |
+          node scripts/cloudflare/github-redirects.mjs
+          node scripts/cloudflare/github-redirects-test.mjs
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: _build/github-redirects
+          retention-days: 1
+
+  deploy:
+    needs: generate
+    if: github.ref == 'refs/heads/main' && github.repository == 'smcqueen2/beyond-the-ruins'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /assets/ruins.js
-            /scripts/cloudflare/github-*.mjs
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - name: Generate and test the redirects
-        run: |
-          node scripts/cloudflare/github-redirects.mjs
-          node scripts/cloudflare/github-redirects-test.mjs
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: _build/github-redirects
-      # A completed upload can take time to appear in the deploy action's artifact listing.
-      # https://github.com/actions/deploy-pages/issues/451
       - name: Allow Pages artifact registration
         run: sleep 60
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         id: deployment

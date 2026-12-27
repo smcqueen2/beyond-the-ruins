@@ -1,18 +1,22 @@
 // Serve the repository or staged site, then run node scripts/map/test.mjs.
 // SITE_URL can also point to a published project subdirectory.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { runInNewContext } from "node:vm";
 
 const root = new URL("../../", import.meta.url);
 const { chromium } = createRequire(new URL("castles/ogmore/threejs/package.json", root))("playwright-core");
-const { ruins } = runInNewContext(await readFile(new URL("assets/ruins.js", root), "utf8") + "\n;catalogue");
+// Staged builds can include community records beyond the original Welsh collection.
+let ruins;
 const base = process.env.SITE_URL?.replace(/\/?$/, "/") || "http://127.0.0.1:8783/";
 
 // A fit is complete when every result is represented and every marker fits inside the map.
-async function checkFit(page, area = "") {
-  const ids = ruins.filter(r => !area || r.area === area).map(r => r.id);
+async function checkFit(page, area = "", country = "") {
+  const ids = ruins.filter(r => r.location && (!area || r.area === area) && (!country || r.country === country)).map(r => r.id);
+  if (!ids.length) {
+    assert.ok(await page.locator("#ruin-grid").isVisible());
+    assert.ok(await page.locator("#ruin-map").isHidden());
+    return;
+  }
   await page.waitForFunction(ids => {
     const canvas = document.querySelector("#map-canvas").getBoundingClientRect();
     const pins = new Set();
@@ -43,6 +47,8 @@ async function check(page, touch) {
   const area = page.locator("#area");
   const cards = page.locator("#ruin-grid .ruin:visible");
   await page.goto(base + "#explore");
+  ruins = await page.evaluate(() => catalogue.ruins);
+  assert.ok(ruins.length >= 28);
   assert.equal(await page.locator("#view-list").getAttribute("aria-pressed"), "true");
   assert.equal(await cards.count(), ruins.length);
   assert.equal(await cards.locator("a.ruin-card").count(), ruins.length);
@@ -52,6 +58,11 @@ async function check(page, touch) {
 
   await activate(page.locator("#view-map"));
   await checkFit(page);
+  // Keep this traversal deterministic when two new sites share a point abroad.
+  if (ruins.some(site => site.community)) {
+    await page.locator("#country").selectOption("United Kingdom");
+    await checkFit(page, "", "United Kingdom");
+  }
   const oldPins = await page.locator(".ruin-pin").evaluateAll(nodes => nodes.map(n => n.dataset.ruin));
   const clusters = page.locator(".ruin-cluster[data-count]");
   const smallest = await clusters.evaluateAll(nodes => Math.min(...nodes.map(n => +n.dataset.count)));
@@ -76,8 +87,8 @@ async function check(page, touch) {
   await page.waitForFunction(name => ![...document.querySelectorAll(".place-label.castle")]
     .some(label => label.textContent === name), ruin.name);
   assert.equal(await preview.locator(".leaflet-popup-content a").count(), 1);
-  assert.equal(await preview.locator("a.ruin-card").getAttribute("href"), "ruin.html?castle=" + id);
-  await preview.locator(".ruin-media img").evaluate(img => img.decode());
+  assert.equal(await preview.locator("a.ruin-card").getAttribute("href"), "ruin.html?site=" + id);
+  if (ruin.image) await preview.locator(".ruin-media img").evaluate(img => img.decode());
   await page.waitForFunction(() => {
     const card = document.querySelector(".map-preview").getBoundingClientRect();
     const map = document.querySelector("#map-canvas").getBoundingClientRect();
@@ -88,15 +99,17 @@ async function check(page, touch) {
   await activate(pin);
   await activate(touch ? preview.locator(".status") : preview.locator("a.ruin-card"));
   await page.locator("#ruin-detail").waitFor();
-  assert.equal(new URL(page.url()).searchParams.get("castle"), id);
+  assert.equal(new URL(page.url()).searchParams.get("site"), id);
   assert.equal(await page.locator("#ruin-name").textContent(), ruin.name);
   if (ruin.status === "ready") {
     const tour = new URL(ruin.destination, base);
     assert.equal(await page.locator("#ruin-viewer").evaluate(link => link.href), tour.href);
-    assert.equal(await page.locator('.detail-links a[href$="Guide.html"]').getAttribute("href"),
+    assert.equal(await page.locator('.detail-links a[href$="Guide.html"]').evaluate(link => link.href),
       new URL("Guide.html", tour).href);
   }
   await page.goBack();
+  if (ruins.some(site => site.community)) await page.locator("#country").selectOption("");
+  await area.selectOption("");
   await activate(page.locator("#map-reset"));
   await checkFit(page);
 
@@ -108,7 +121,7 @@ async function check(page, touch) {
   await activate(page.locator("#view-list"));
   assert.ok(await page.locator("#ruin-map").isHidden());
   assert.equal(await cards.count(), ruins.filter(r => r.area === selected).length);
-  const other = ruins.find(r => r.area !== selected).area;
+  const other = ruins.find(r => r.location && r.area !== selected).area;
   await area.selectOption(other);
   await activate(page.locator("#view-map"));
   await checkFit(page, other);
@@ -122,6 +135,9 @@ async function check(page, touch) {
   await activate(touch ? cards.first().locator("img") : cards.first().locator(".ruin-card"));
   await page.locator("#ruin-detail").waitFor();
   assert.equal(await page.locator("#ruin-area").textContent(), "Bridgend");
+  assert.equal(await page.locator("#ruin-name").textContent(), "Ogmore Castle");
+  await page.goto(base + "ruin.html?castle=ogmore#credits");
+  await page.locator("#credits").waitFor();
   assert.equal(await page.locator("#ruin-name").textContent(), "Ogmore Castle");
   await page.goto("about:blank");
   await page.goto(base + "?view=map#explore");
@@ -148,9 +164,18 @@ async function checkExpansion(page) {
   await page.route("**/assets/ruins.js*", async route => {
     const response = await route.fetch();
     const body = await response.text() + `
+      const sampleSite = {
+        community: true, area: "Test", country: "Sample", type: "Mill", period: "19th century",
+        status: "planned", image: null, summary: "A former mill", significance: "An early steam engine",
+        condition: "Lost", purpose: "Spinning", contributors: ["A. Author"],
+        confidence: [{feature:"Roof",level:"speculative",basis:"No records",sources:[]}]
+      };
       for (const [id, lat, lng] of [["east",37,139],["west",32,-119],["south",-35,150],["near",-35,150]]) {
-        catalogue.ruins.push({ id, name: id, area: "Test", location: { lat, lng }, status: "planned", image: null });
-      }`;
+        catalogue.ruins.push({ ...sampleSite, id, name:id, location:{lat, lng}, approximate:id==="east",
+          preview: id==="east" ? "sites/east/Explore.html" : undefined });
+      }
+      catalogue.ruins.push({...sampleSite, id:"lost", name:"Lost mill", aliases:["Moulin à vent"],
+        location:null, guide:"sites/lost/Guide.html"});`;
     await route.fulfill({ response, body });
   });
   await page.goto(base + "?view=map#explore");
@@ -166,17 +191,68 @@ async function checkExpansion(page) {
   await page.locator('.ruin-cluster[data-count="2"]').click();
   await page.locator(".map-choices").waitFor();
   assert.equal(await page.locator(".map-choices a.ruin-card").count(), 2);
+  await page.locator("#country").selectOption("Sample");
+  await page.locator("#type").selectOption("Mill");
+  await page.locator("#period").selectOption("19th century");
+  assert.match(await page.locator("#filter-result").textContent(), /5 sites · 4 mapped/);
+  await page.locator("#q").fill("moulin a vent");
+  await page.getByText(/No public map locations/).waitFor();
+  assert.ok(await page.locator("#ruin-map").isHidden());
+  assert.equal(await page.locator("#ruin-grid .ruin:visible").count(), 1);
+  await page.reload();
+  await page.locator("#ruin-grid .ruin:visible a").click();
+  assert.equal(await page.locator(".detail-links a:visible").first().getAttribute("href"), "sites/lost/Guide.html");
+  assert.ok(await page.locator("#ruin-viewer").isHidden());
+  assert.ok(await page.locator("#credits").isHidden());
+  assert.match(await page.locator(".site-facts").textContent(), /A\. Author/);
+  assert.match(await page.locator("#suggest-correction").getAttribute("href"), /template=correction.yml/);
+  assert.match(await page.locator("#site-research").getAttribute("href"), /sites\/lost$/);
+  await page.goBack();
+  await page.locator("#q").fill("no such building");
+  await page.locator("#empty-results").waitFor();
+  await page.locator("#clear-filters").click();
+  await page.locator("#q").fill("east");
+  await page.waitForURL(url => url.searchParams.get("q") === "east");
+  await page.locator('[data-ruin="east"].approximate').click();
+  await page.locator(".map-preview").getByText(/Approximate location/).click();
+  await page.locator("#ruin-preview").waitFor();
+  assert.equal(await page.locator("#ruin-preview").getAttribute("href"), "sites/east/Explore.html");
+  assert.equal(await page.locator("#guided-preview").count(), 0);
   await page.unrouteAll();
   await page.goto("about:blank");
   await page.route("https://tiles.versatiles.org/**", route => route.abort());
-  await page.goto(base + "?view=map#explore");
+  await page.goto(base + "?view=map&area=Bridgend#explore");
   await page.getByText(/Map detail unavailable/).waitFor();
   await page.locator(".ruin-pin").first().click();
   await page.locator(".map-preview").waitFor();
   await page.locator(".leaflet-popup-close-button").click();
   await page.locator("#view-list").click();
+  await page.locator("#clear-filters").click();
   assert.equal(await page.locator("#ruin-grid .ruin:visible").count(), ruins.length);
-  console.log("Worldwide fit, coincident pins and unavailable map tiles passed");
+  console.log("Worldwide fit, filters, missing and approximate locations, guides, previews and outages passed");
+}
+
+async function checkRateLimit(page) {
+  await page.goto("about:blank");
+  await page.unrouteAll();
+  let requests = 0;
+  await page.route("https://tiles.versatiles.org/**", route => {
+    requests++;
+    return route.fulfill({ status: 429, headers: {
+      "Access-Control-Allow-Origin": "*", "Access-Control-Expose-Headers": "Retry-After", "Retry-After": "120",
+    } });
+  });
+  await page.goto(base + "?view=map#explore");
+  await page.getByText(/Map detail unavailable/).waitFor();
+  await page.waitForLoadState("networkidle");
+  const before = requests;
+  assert.ok(before);
+  await page.locator("#area").selectOption("Bridgend");
+  await checkFit(page, "Bridgend");
+  await page.locator("#map-plus").click();
+  await page.waitForFunction(() => document.querySelector(".leaflet-tile")?.zoom > 8);
+  assert.equal(requests, before, "Tile fetch during Retry-After");
+  console.log("Tile rate limit respected");
 }
 
 const browser = await chromium.launch({ channel: process.env.CHANNEL || "msedge" });
@@ -184,9 +260,19 @@ try {
   for (const touch of [false, true]) {
     const viewport = touch ? { width: 390, height: 844 } : { width: 1280, height: 850 };
     const page = await browser.newPage({ viewport, isMobile: touch, hasTouch: touch, reducedMotion: "reduce" });
+    // An empty vector tile is valid. Keep routine CI independent of the public tile service.
+    if (process.env.LIVE_TILES !== "1") {
+      await page.route("https://tiles.versatiles.org/**", route => route.fulfill({
+        contentType: "application/vnd.mapbox-vector-tile", body: Buffer.alloc(0),
+        headers: { "Access-Control-Allow-Origin": "*" },
+      }));
+    }
     try {
       await check(page, touch);
-      if (touch) await checkExpansion(page);
+      if (touch) {
+        await checkExpansion(page);
+        await checkRateLimit(page);
+      }
     }
     finally { await page.close(); }
   }

@@ -60,9 +60,29 @@ function page(file, query = '') {
 page('index.html')
 page('index.html', '?view=map')
 page('about.html')
-for (const { id, destination, image } of ruins) {
+let legacyPairs = 0, extraPages = 0
+for (const { id, destination, image, community, guide:reader, preview, status } of ruins) {
+  page('ruin.html', '?site=' + id)
   page('ruin.html', '?castle=' + id)
-  asset(image.path)
+  if(image) asset(image.path)
+  if(community) {
+    if(reader) {
+      const body = page(reader)
+      assert(body.includes('<article id="'), 'Missing chapters '+id)
+      if(!preview) assert(!body.includes('class="scene"'), 'Unpublished viewer linked '+id)
+      extraPages++
+    }
+    if(preview) {
+      const body = page(preview)
+      assert(body.includes('viewer.js'), 'Missing model viewer '+id)
+      if(reader) for(const [,key] of read(reader).toString().matchAll(/<article id="([^"]+)"/g))
+        assert(body.includes('data-key="'+key+'"'), 'Missing viewer chapter '+key)
+      extraPages++
+    }
+    continue
+  }
+  if(status!=='ready') continue
+  legacyPairs++
   const viewer = new URL(destination, root)
   const file = relative(viewer)
   const html = page(file, viewer.search)
@@ -97,17 +117,17 @@ for (const { id, destination, image } of ruins) {
     }
   }
 }
-assert.equal(wards + 3, ruins.length)
-assert.equal(bundles.size, 4)
-assert.equal(pages.size, 3 + 2 * ruins.length)
+const dedicated=legacyPairs-wards
+assert.equal(bundles.size, dedicated + Number(wards>0))
+assert.equal(pages.size, 3 + 2 * legacyPairs + extraPages)
 for (const file of files) {
-  if (file.startsWith('assets/') || /^castles\/[^/]+\/threejs\/(scene|guide)\//.test(file)) asset(file)
+  if ((file.startsWith('sites/') && !file.endsWith('.html')) || file.startsWith('assets/') || /^castles\/[^/]+\/threejs\/(scene|guide)\//.test(file)) asset(file)
 }
 for (const file of bundles.keys()) assert(assets.has(file))
 const uv = [...assets.keys()].filter(f => f.endsWith('.uv'))
 assert.equal(uv.length, wards)
 const total = [...pages, ...assets.keys()].reduce((sum, f) => sum + statSync(join(site, f)).size, 0)
-console.log('Local manifest', { pairs: ruins.length, pages: pages.size, htmlRefs: refs, sceneLinks, assets: assets.size,
+console.log('Local manifest', { sites: ruins.length, pages: pages.size, htmlRefs: refs, sceneLinks, assets: assets.size,
   uv: uv.length, MiB: +(total / 1048576).toFixed(2), bundles: Object.fromEntries(bundles) })
 if (dry) process.exit(0)
 
@@ -224,8 +244,8 @@ await batch(requests, verifyAsset)
 console.log('Live results', { ...stats, bundles: Object.fromEntries(matchedBundles), failed: failures.length })
 if (failures.length) process.exitCode = 1
 else {
-  assert.equal(matchedBundles.length, 4)
+  assert.equal(matchedBundles.length, bundles.size)
   assert.equal(stats.uv, wards)
-  console.log('PASS', ruins.length, 'viewer/guide pairs,', stats.queriesPreserved, 'redirects with query strings,',
+  console.log('PASS', ruins.length, 'sites,', stats.queriesPreserved, 'redirects with query strings,',
     stats.assets, 'assets and two genuine 404s')
 }

@@ -122,7 +122,7 @@ function setUpHeroVideo(video, button) {
 }
 
 function showStatus(container, stage) {
-  container.textContent = stages[stage].label;
+  container.textContent = stages[stage]?.label || "Historical record";
   container.dataset.stage = stage;
   if (stage === "in-progress") {
     const hammer = new Image(17, 17);
@@ -142,7 +142,13 @@ function showPhoto(container, ruin, loading = "eager") {
   const showPlaceholder = () => {
     const placeholder = document.createElement("p");
     placeholder.className = "photo-placeholder";
-    placeholder.textContent = `Photo unavailable for ${ruin.name}`;
+    if (!ruin.image && ruin.period) {
+      const period = document.createElement("span");
+      period.textContent = ruin.period;
+      placeholder.append("Historical record", period);
+    } else {
+      placeholder.textContent = `Photo unavailable for ${ruin.name}`;
+    }
     container.replaceChildren(placeholder);
   };
 
@@ -168,53 +174,67 @@ function photoCredit(photo) {
   license.href = photo.license.url;
   license.textContent = photo.license.label;
   const credit = document.createDocumentFragment();
-  credit.append(source, ` · ${photo.author} · `, license, " (resized and displayed cropped)");
+  credit.append(source, ` · ${photo.author} · `, license, photo.changes
+    ? ` · ${photo.changes} (shown cropped)` : " (resized and displayed cropped)");
   return credit;
 }
 
+// Match accents and punctuation variants while keeping the displayed local spelling.
+function searchText(value) {
+  return value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function locationLabel(ruin) {
+  if (!ruin.location) return "Location withheld or unknown";
+  return ruin.approximate ? "Approximate location" : "";
+}
+
 function showCatalogue(grid) {
-  // Keep the editorial order within each group, including when filtering by area.
   const priority = ruin => {
     if (ruin.id === "ogmore") return -1;
     if (ruin.status === "ready") return 0;
     return ruin.preview ? 1 : 2;
   };
   const ruins = [...catalogue.ruins].sort((a, b) => priority(a) - priority(b));
-  const areas = [...new Set(ruins.map(ruin => ruin.area))]
-    .sort((a, b) => a.localeCompare(b, "en-GB"));
-  const areaLabel = document.querySelector("#collection-area");
-  const filter = document.querySelector("#area");
+  const searchable = ruins.map(ruin => searchText([
+    ruin.name, ...(ruin.aliases || []), ruin.country, ruin.area, ruin.type, ruin.period,
+  ].join(" ")));
+  const params = new URLSearchParams(location.search);
+  // Preserve shared links from before the Bridgend label was shortened.
+  if (params.get("area") === "Bridgend area, South Wales") params.set("area", "Bridgend");
+  const search = document.querySelector("#q");
+  search.value = (params.get("q") || "").slice(0, search.maxLength);
+  const filters = [...document.querySelectorAll(".catalogue-filters select")];
+  const clear = document.querySelector("#clear-filters");
   const result = document.querySelector("#filter-result");
   const template = document.querySelector("#ruin-card");
-
-
-  if (areas.length === 1) {
-    areaLabel.textContent = areas[0];
-    areaLabel.hidden = false;
+  for (const filter of filters) {
+    const choices = [...new Set(ruins.map(ruin => ruin[filter.id]).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "en-GB", { numeric: true }));
+    for (const value of choices) filter.add(new Option(value, value));
+    if (choices.includes(params.get(filter.id))) filter.value = params.get(filter.id);
+    filter.parentElement.hidden = choices.length === 0;
   }
-
-  if (areas.length > 1) {
-    for (const area of areas) {
-      filter.add(new Option(area, area));
-    }
-    document.querySelector("#area-filter").hidden = false;
-  }
+  document.querySelector(".catalogue-filters").hidden = false;
 
   function createCard(ruin) {
     const card = template.content.firstElementChild.cloneNode(true);
     const link = card.querySelector(".ruin-card");
-    link.href = `ruin.html?castle=${encodeURIComponent(ruin.id)}`;
-    link.setAttribute("aria-label", ruin.name);
+    link.href = `ruin.html?site=${encodeURIComponent(ruin.id)}`;
     link.querySelector("h3").textContent = ruin.name;
-    if (areas.length > 1) {
-      const cardArea = card.querySelector(".card-area");
-      cardArea.textContent = ruin.area;
-      cardArea.hidden = false;
-    }
-
+    if (ruin.language) link.querySelector("h3").lang = ruin.language;
+    const cardArea = link.querySelector(".card-area");
+    cardArea.textContent = [ruin.area, ruin.community && ruin.country, locationLabel(ruin)].filter(Boolean).join(" · ");
+    cardArea.hidden = false;
+    if (!ruin.community) link.querySelector(".card-action span").textContent = "Discover the castle";
     showPhoto(card.querySelector(".ruin-media"), ruin, "lazy");
     const status = card.querySelector(".status");
-    if (ruin.status === "ready") {
+    if (ruin.community) {
+      status.textContent = [
+        ruin.type, ruin.guide && "Guide", ruin.destination ? "3D tour" : ruin.preview && "3D preview",
+      ].filter(Boolean).join(" · ");
+    } else if (ruin.status === "ready") {
       status.textContent = "3D tour and illustrated guide available";
     } else if (ruin.preview) {
       status.textContent = "3D preview available";
@@ -231,34 +251,39 @@ function showCatalogue(grid) {
   const panel = document.querySelector("#ruin-map");
   const listButton = document.querySelector("#view-list");
   const mapButton = document.querySelector("#view-map");
-  const params = new URLSearchParams(location.search);
-  // Preserve shared links from before the Bridgend label was shortened.
-  const requestedArea = params.get("area");
-  const area = requestedArea === "Bridgend area, South Wales" ? "Bridgend" : requestedArea;
-  if (areas.includes(area)) filter.value = area;
   let mapping = params.get("view") === "map";
   let map;
   let pending;
 
   function render() {
+    const words = searchText(search.value).split(" ").filter(Boolean);
+    const selected = filters.filter(filter => filter.value);
+    clear.hidden = !search.value && !selected.length;
     const matches = ruins.filter((ruin, i) => {
-      cards[i].hidden = Boolean(filter.value && filter.value !== ruin.area);
+      cards[i].hidden = !selected.every(filter => ruin[filter.id] === filter.value)
+        || !words.every(word => searchable[i].includes(word));
       return !cards[i].hidden;
     });
-    grid.hidden = mapping;
-    panel.hidden = !mapping;
+    const mapped = matches.filter(ruin => ruin.location);
+    grid.hidden = mapping && mapped.length > 0;
+    panel.hidden = !mapping || !mapped.length;
     listButton.setAttribute("aria-pressed", String(!mapping));
     mapButton.setAttribute("aria-pressed", String(mapping));
-    result.textContent = `${matches.length} ${matches.length === 1 ? "ruin" : "ruins"} shown in ${mapping ? "map" : "list"} view`;
-    if (!mapping) return;
+    result.textContent = `${matches.length} ${matches.length === 1 ? "site" : "sites"}`;
+    if (mapping && mapped.length < matches.length) {
+      result.textContent += mapped.length ? ` · ${mapped.length} mapped. Switch to List for all results.`
+        : " · No public map locations. Showing the list.";
+    }
+    document.querySelector("#empty-results").hidden = matches.length > 0;
+    if (panel.hidden) return;
     if (map) {
-      map.show(matches, filter.value, catalogue.overview);
+      map.show(mapped, clear.hidden ? "" : mapped.map(ruin => ruin.id).join(","), catalogue.overview);
     } else if (!pending) {
-      pending = import("./map/catalogue.js").then(async module => {
+      pending = import("./map/catalogue.js?v=world1").then(async module => {
         map = await module.createMap(panel, ruin => createCard(ruin).firstElementChild);
         render();
       }).catch(() => {
-        panel.querySelector(".map-message").textContent = "The map couldn’t load. Switch to List to see the ruins.";
+        panel.querySelector(".map-message").textContent = "The map couldn’t load. Switch to List to see the sites.";
       });
     }
   }
@@ -269,23 +294,34 @@ function showCatalogue(grid) {
     const url = new URL(location.href);
     if (mapping) url.searchParams.set("view", "map");
     else url.searchParams.delete("view");
-    if (filter.value) url.searchParams.set("area", filter.value);
-    else url.searchParams.delete("area");
+    for (const filter of [search, ...filters]) {
+      if (filter.value) url.searchParams.set(filter.id, filter.value);
+      else url.searchParams.delete(filter.id);
+    }
     url.hash = "explore";
     history.replaceState(history.state, "", url);
     render();
     if (switched) {
       document.querySelector("#explore").scrollIntoView({ block: "start" });
-      if (mapping) panel.querySelector(".map-frame").scrollIntoView({ block: "nearest" });
+      if (!panel.hidden) panel.querySelector(".map-frame").scrollIntoView({ block: "nearest" });
     }
   }
 
   render();
   listButton.addEventListener("click", () => update(false));
   mapButton.addEventListener("click", () => update(true));
-  filter.addEventListener("change", () => update(mapping));
+  for (const filter of filters) filter.addEventListener("change", () => update(mapping));
+  let typing;
+  search.addEventListener("input", () => {
+    clearTimeout(typing);
+    typing = setTimeout(() => update(mapping), 220);
+  });
+  clear.addEventListener("click", () => {
+    for (const filter of [search, ...filters]) filter.value = "";
+    update(mapping);
+    search.focus({ preventScroll: true });
+  });
   window.addEventListener("pageshow", render);
-
 }
 
 function showConfidence(ruin) {
@@ -348,8 +384,44 @@ function indicateDeparture(link) {
   });
 }
 
+function showBackground(ruin) {
+  const significance = document.querySelector("#ruin-significance");
+  if (ruin.significance) {
+    significance.textContent = ruin.significance;
+    significance.hidden = false;
+  }
+  const facts = document.querySelector(".site-facts");
+  for (const [label, value] of [
+    ["Also known as", ruin.aliases?.join(", ")],
+    ["Building", ruin.type], ["Period", ruin.period], ["Phases", ruin.phases?.join(" · ")], ["Use", ruin.purpose],
+    ["Condition", ruin.condition], ["Map", locationLabel(ruin)],
+    ["Contributors", ruin.contributors?.join(", ")],
+  ]) {
+    if (!value) continue;
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const description = document.createElement("dd");
+    description.textContent = value;
+    facts.append(term, description);
+  }
+  facts.hidden = !facts.childElementCount;
+}
+
+function showResearch(ruin) {
+  const repo = "https://github.com/smcqueen2/beyond-the-ruins";
+  const issue = new URL(repo + "/issues/new");
+  issue.searchParams.set("template", "correction.yml");
+  issue.searchParams.set("title", "[Correction] " + ruin.name);
+  issue.searchParams.set("site", ruin.name + " (" + ruin.id + ")");
+  document.querySelector("#suggest-correction").href = issue.href;
+  const research = ruin.community ? `sites/${ruin.id}` : `castles/${ruin.id}/evidence`;
+  document.querySelector("#site-research").href = repo + "/tree/main/" + research;
+  document.querySelector("#improve").hidden = false;
+}
+
 function showDetail(detail) {
-  const id = new URLSearchParams(window.location.search).get("castle");
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("site") || params.get("castle");
   const ruin = catalogue.ruins.find(entry => entry.id === id);
 
   if (!ruin) {
@@ -359,25 +431,34 @@ function showDetail(detail) {
 
   document.title = `${ruin.name} | Beyond the Ruins`;
   document.querySelector("#ruin-name").textContent = ruin.name;
-  document.querySelector("#ruin-area").textContent = ruin.area;
+  document.querySelector("#ruin-area").textContent = ruin.community
+    ? [ruin.area, ruin.country].filter(Boolean).join(" · ") : ruin.area;
   document.querySelector("#ruin-summary").textContent = ruin.summary;
   document.querySelector("#crossing").hidden = id !== "ogmore";
   const visit = document.querySelector("#ruin-visit");
   visit.hidden = !ruin.visit;
   if (ruin.visit) visit.href = ruin.visit;
-  if (ruin.status === "ready") {
-    const viewer = document.querySelector("#ruin-viewer");
+  const viewer = document.querySelector("#ruin-viewer");
+  if (ruin.destination && (ruin.community || ruin.status === "ready")) {
     viewer.href = ruin.destination;
-    viewer.querySelector(".viewer-label").textContent = ruin.viewerAction || stages[ruin.status].action;
+    viewer.querySelector(".viewer-label").textContent = ruin.viewerAction ||
+      (ruin.community ? "Explore in 3D" : stages[ruin.status].action);
     viewer.hidden = false;
     indicateDeparture(viewer);
+  }
+  if (ruin.guide || (!ruin.community && ruin.status === "ready")) {
     const guide = document.createElement("a");
-    guide.href = new URL("Guide.html", viewer.href);
+    guide.href = ruin.guide || new URL("Guide.html", viewer.href);
     guide.className = "button";
-    guide.textContent = "Read the illustrated guide";
+    guide.textContent = ruin.community ? "Read the guide" : "Read the illustrated guide";
     viewer.before(guide);
   }
-  if (ruin.preview) {
+  if (ruin.community && ruin.preview && ruin.preview !== ruin.destination) {
+    const preview = document.querySelector("#ruin-preview");
+    preview.href = ruin.preview;
+    preview.hidden = false;
+    indicateDeparture(preview);
+  } else if (!ruin.community && ruin.preview) {
     const preview = document.querySelector("#ruin-preview");
     if (ruin.status !== "ready") {
       const tour = document.createElement("a");
@@ -385,7 +466,9 @@ function showDetail(detail) {
       tour.href = ruin.preview + route;
       tour.className = "button";
       tour.id = "guided-preview";
-      tour.innerHTML = '<span>Take the 3D tour</span> <span aria-hidden="true">→</span>';
+      const label = document.createElement("span");
+      label.textContent = "Take the 3D tour";
+      tour.append(label, " →");
       preview.before(tour);
       indicateDeparture(tour);
     }
@@ -403,13 +486,26 @@ function showDetail(detail) {
     credit.append(photoCredit(ruin.image));
     credit.hidden = false;
   }
-  if (ruin.status === "ready" || ruin.preview) {
+  if (!ruin.community && (ruin.status === "ready" || ruin.preview)) {
     document.querySelector("#credits").hidden = false;
     document.querySelector("#three-license").href = new URL("THREE-LICENSE.txt", document.querySelector(ruin.preview ? "#ruin-preview" : "#ruin-viewer").href);
     document.querySelector("#film").hidden = id !== "ogmore";
   }
-  detail.hidden = false;
   showConfidence(ruin);
+  if (ruin.community) {
+    showBackground(ruin);
+    if (ruin.language) {
+      for (const element of document.querySelectorAll("#ruin-name, #ruin-summary, #ruin-significance, .site-facts dd, #confidence-notes .confidence-feature, .confidence-basis")) {
+        element.lang = ruin.language;
+      }
+    }
+    if (!hasPhoto(ruin.image)) {
+      detail.querySelector("figure").hidden = true;
+      detail.classList.add("text-only");
+    }
+  }
+  detail.hidden = false;
+  showResearch(ruin);
   if (["#historical-confidence", "#credits"].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
 }
 

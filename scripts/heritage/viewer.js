@@ -1,0 +1,254 @@
+import * as T from 'three'
+import {architecture, position} from './architecture.js'
+
+const $ = id => document.getElementById(id)
+const stage = $('stage'), canvas = stage.querySelector('canvas')
+const articles = [...document.querySelectorAll('article')]
+const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 730
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+let stopped = false
+$('retry').onclick = () => location.reload()
+
+function fallback() {
+  stopped = true
+  document.body.classList.remove('active')
+  stage.hidden = true
+  $('navigation').hidden = true
+  $('fallback').hidden = $('retry').hidden = false
+  $('message').textContent = 'This browser could not show the 3D model. The text is available below.'
+  articles.forEach(a => a.hidden = false)
+}
+
+async function start() {
+  $('message').textContent = 'Preparing the reconstruction…'
+  const context = canvas.getContext('webgl2',{alpha:true, antialias:true, powerPreference:'low-power'})
+  if (!context) return fallback()
+  canvas.addEventListener('webglcontextlost', fallback)
+  const renderer = new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.1
+  const scene = new T.Scene()
+  const model = await architecture(scene, mobile)
+  if (stopped) return
+  const {center, radius, views} = model
+  const camera = new T.PerspectiveCamera(48,1,Math.max(.01, radius/3000),radius*140)
+  const target = new T.Vector3()
+  const keys = new Map(), pointers = new Map()
+  let flight = false, index = 0, drag = null, dirty = true, frame = 0
+  let previous = 0, era = 'past', moved = false
+
+  function invalidate() {
+    if (!frame && !stopped) frame = requestAnimationFrame(draw)
+  }
+  function draw(now) {
+    frame = 0
+    if (stopped) return
+    if (keys.size) {
+      const amount = Math.min(.05, (now-previous)/1000 || .016)
+      for (const action of new Set(keys.values())) act(action, amount)
+    }
+    previous = now
+    try {
+      renderer.render(scene,camera)
+    } catch (error) {
+      console.error(error)
+      fallback()
+    }
+  }
+
+  function size() {
+    const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight)
+    renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2, Math.sqrt(3500000/(w*h))))
+    renderer.setSize(w,h,false)
+    camera.aspect = w/h
+    camera.updateProjectionMatrix()
+    if (!moved) restore()
+    invalidate()
+  }
+  function restore() {
+    const key = articles[index].dataset.key
+    const view = views.find(v => v.key === key) || views.filter(v => !v.key)[index]
+    const bias = Math.max(1,1/camera.aspect)
+    if (view) {
+      target.copy(position(view.look))
+      camera.position.copy(position(view.eye)).sub(target).multiplyScalar(bias).add(target)
+    } else {
+      target.copy(center)
+      const angle = .62 + index * 2.4
+      const eye = new T.Vector3(Math.sin(angle),.55,Math.cos(angle)).normalize()
+      camera.position.copy(center).addScaledVector(eye,2.8*radius*bias)
+    }
+    camera.lookAt(target)
+    moved = false
+    invalidate()
+  }
+  function compare(value) {
+    era = value
+    model.era(era)
+    renderer.shadowMap.needsUpdate = true
+    if ($('eras')) for (const id of ['present','past']) $(id).setAttribute('aria-pressed',id === era)
+    invalidate()
+  }
+  function mode(value) {
+    keys.clear()
+    pointers.clear()
+    flight = value
+    $('pad').hidden = !flight
+    $('flight').textContent = flight ? 'Back to tour' : 'Free flight'
+    $('flight').setAttribute('aria-pressed',flight)
+    if ($('eras')) $('eras').hidden = flight || !model.compare
+    $('help').textContent = flight ? 'Drag to look · Pinch to travel' : 'Drag to orbit · Pinch or scroll to zoom'
+    if (!flight) restore()
+    else compare('past')
+  }
+  function navigate(number, write = true) {
+    index = number
+    mode(false)
+    articles.forEach((a,i) => a.hidden = i !== index)
+    $('position').textContent = (index+1) + ' / ' + articles.length
+    $('jump').value = String(index)
+    $('prev').disabled = index === 0
+    $('next').textContent = index+1 < articles.length ? 'Next →' : 'Restart'
+    $('tour').scrollTop = 0
+    if (write) history.replaceState(null,'','#'+encodeURIComponent(articles[index].dataset.key))
+    if (!reduced.matches && canvas.animate && !dirty) {
+      canvas.animate([{opacity:.5},{opacity:1}], {duration:250, easing:'ease-out'})
+    }
+    dirty = false
+  }
+  function bookmark() {
+    const found = articles.findIndex(a => '#' + encodeURIComponent(a.dataset.key) === location.hash)
+    navigate(Math.max(0,found),false)
+  }
+
+  function turn(dx,dy) {
+    const offset = flight ? target.clone().sub(camera.position) : camera.position.clone().sub(target)
+    const sphere = new T.Spherical().setFromVector3(offset)
+    sphere.theta -= dx
+    sphere.phi = T.MathUtils.clamp(sphere.phi + (flight ? dy : -dy),.025,Math.PI-.025)
+    offset.setFromSpherical(sphere)
+    if (flight) target.copy(camera.position).add(offset)
+    else camera.position.copy(target).add(offset)
+    camera.lookAt(target)
+    moved = true
+    invalidate()
+  }
+  function move(x,y,z) {
+    const forward = camera.getWorldDirection(new T.Vector3())
+    const right = new T.Vector3().crossVectors(forward,camera.up).normalize()
+    const delta = forward.multiplyScalar(z).addScaledVector(right,x)
+    delta.y += y
+    if (camera.position.clone().add(delta).distanceTo(center) > radius*64) return
+    camera.position.add(delta)
+    target.add(delta)
+    moved = true
+    invalidate()
+  }
+  function zoom(amount) {
+    if (flight) return move(0,0,amount*radius*.75)
+    const offset = camera.position.clone().sub(target)
+    offset.setLength(T.MathUtils.clamp(offset.length()*Math.exp(-amount), .15, radius*48))
+    camera.position.copy(target).add(offset)
+    moved = true
+    invalidate()
+  }
+  function act(action, dt) {
+    const step = Math.max(radius*.42,2)*dt
+    switch (action) {
+      case 'ArrowLeft': turn(-dt*1.65,0); break
+      case 'ArrowRight': turn(dt*1.65,0); break
+      case 'ArrowUp': turn(0,-dt*1.65); break
+      case 'ArrowDown': turn(0,dt*1.65); break
+      case 'forward': move(0,0,step); break
+      case 'back': move(0,0,-step); break
+      case 'up': move(0,step,0); break
+      case 'down': move(0,-step,0); break
+      case 'left': move(-step,0,0); break
+      case 'right': move(step,0,0); break
+      case 'in': zoom(dt); break
+      case 'out': zoom(-dt); break
+    }
+  }
+  function measure() {
+    const [a,b] = pointers.values()
+    return a && (b ? {distance:Math.hypot(a.x-b.x,a.y-b.y)} : a)
+  }
+  canvas.onpointerdown = e => {
+    if (!e.button && pointers.size < 2) {
+      canvas.setPointerCapture(e.pointerId)
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+      drag = measure()
+    }
+  }
+  canvas.onpointermove = e => {
+    if (!pointers.has(e.pointerId)) return
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    const point = measure()
+    if (pointers.size === 1) {
+      const scale = 3.4/Math.max(260,Math.min(stage.clientWidth,stage.clientHeight))
+      turn((point.x-drag.x)*scale,(point.y-drag.y)*scale)
+    } else if (drag.distance > 5 && point.distance > 5) zoom(Math.log(point.distance/drag.distance))
+    drag = point
+  }
+  canvas.onlostpointercapture = e => {
+    pointers.delete(e.pointerId)
+    drag = measure()
+  }
+  canvas.addEventListener('wheel', e => {
+    if (e.ctrlKey || e.metaKey) return
+    e.preventDefault()
+    zoom(T.MathUtils.clamp(-e.deltaY*.002,-.6,.6))
+  },{passive:false})
+
+  const controls = {KeyW:'forward', KeyS:'back', KeyA:'left', KeyD:'right', KeyE:'up', KeyQ:'down'}
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return
+    if (e.key === 'Escape' && flight) return mode(false)
+    const action = flight && controls[e.code] || (e.target === canvas &&
+      (e.key.startsWith('Arrow') ? e.key : {'+':'in','=':'in','-':'out'}[e.key]))
+    if (!action) return
+    e.preventDefault()
+    keys.set(e.code,action)
+    invalidate()
+  })
+  addEventListener('keyup', e => keys.delete(e.code))
+  addEventListener('blur', () => keys.clear())
+  for (const b of $('pad').querySelectorAll('button')) {
+    b.onpointerdown = e => {
+      b.setPointerCapture(e.pointerId)
+      keys.set(e.pointerId,b.dataset.move)
+      invalidate()
+    }
+    b.onlostpointercapture = e => keys.delete(e.pointerId)
+    b.onclick = () => act(b.dataset.move,.06)
+  }
+
+  $('flight').onclick = () => mode(!flight)
+  $('home').onclick = restore
+  $('jump').onchange = e => navigate(Number(e.target.value))
+  $('prev').onclick = () => navigate(Math.max(0,index-1))
+  $('next').onclick = () => navigate((index+1)%articles.length)
+  if ($('eras')) {
+    $('present').onclick = () => compare('present')
+    $('past').onclick = () => compare('past')
+  }
+  $('fallback').hidden = true
+  $('navigation').hidden = articles.length < 2
+  stage.hidden = false
+  document.body.classList.add('active')
+  size()
+  bookmark()
+  compare(era)
+  if (new URLSearchParams(location.search).has('explore')) mode(true)
+  addEventListener('hashchange',bookmark)
+  new ResizeObserver(size).observe(stage)
+}
+
+start().catch(error => {
+  console.error(error)
+  fallback()
+})

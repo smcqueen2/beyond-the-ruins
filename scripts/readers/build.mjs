@@ -104,7 +104,7 @@ async function guide(entry) {
   return chapters.length
 }
 
-const entries = ruins.filter(entry=>entry.id!=='ogmore')
+const entries = ruins.filter(entry=>entry.status==='ready' && entry.id!=='ogmore')
 let count=0
 for (const entry of entries) count+=await guide(entry)
 console.log('Built',entries.length,'illustrated guides with',count,'chapters including introductions')

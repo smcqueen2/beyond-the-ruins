@@ -1,0 +1,31 @@
+{
+  "id": "terrace-house",
+  "draft": true,
+  "name": "Terrace House · teaching model",
+  "country": "Argentina",
+  "area": "Buenos Aires",
+  "type": "Residential",
+  "period": "Around 1920",
+  "summary": "Fictional example. A small house retains parts of its upper walls. The view from the street hides changes that are easier to see from behind.",
+  "significance": "A training exercise in reading a building.",
+  "condition": "Partially surviving",
+  "purpose": "Residential",
+  "status": "ready",
+  "location": {
+    "lat": -34.55,
+    "lng": -58.5
+  },
+  "approximate": true,
+  "image": null,
+  "contributors": [
+    "Beyond the Ruins"
+  ],
+  "confidence": [
+    {
+      "feature": "Reconstruction",
+      "level": "speculative",
+      "basis": "All details and locations are invented for this teaching model.",
+      "sources": []
+    }
+  ]
+}
