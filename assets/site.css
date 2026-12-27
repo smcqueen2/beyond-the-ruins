@@ -170,7 +170,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   isolation: isolate;
   display: grid;
   align-items: end;
-  /* Keep the battlements and people in frame even on wide monitors. */
+  /* Keep the battlements and moat in frame even on wide monitors. */
   min-height: clamp(28rem, 39vw, 46rem);
   margin-inline: max(clamp(0.5rem, 0.85vw, 1rem), 50% - 60rem);
 }
@@ -612,7 +612,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   .ruin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Move the title below the film before it covers the courtyard action. */
+/* Move the title below the film before it covers the drawbridge. */
 @media (max-width: 66rem) {
   .hero {
     min-height: 0;

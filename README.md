@@ -120,7 +120,7 @@ The [motion comparison](castles/ogmore/threejs/Motion.html) shows how the viewer
 
 ## Homepage film
 
-The [32-second loop](assets/video/ogmore-hero-tour.mp4) opens on Ogmore’s ruins. Its keep rises, the camera crosses the bridge and two soldiers practise in the yard. Harlech rebuilds above the sea at 16.5 seconds. The camera circles Raglan’s Great Tower at 22.5 seconds and flies over Criccieth at 26.5 seconds. The [film credits](about.html#film) link to each reconstruction. The soldiers and the sequence of rebuilding are illustrative.
+The [32-second loop](assets/video/ogmore-hero-tour.mp4) opens on Ogmore’s ruins. The keep rises, the tide fills the moat at 7.5 seconds and the drawbridge lowers over the water in a close view from 12 seconds. Harlech rebuilds above the sea at 16.5 seconds. The camera circles Raglan’s Great Tower at 22.5 seconds and flies over Criccieth at 26.5 seconds. The [film credits](about.html#film) link to each reconstruction.
 
 To make a new cut, use a fresh checkout with WebGL 2, Edge (or set `OGMORE_BROWSER=chrome`) and FFmpeg with libx264 and libwebp. The build supplies the same textures, terrain, residents and baked daylight as the live viewers. Capture runs locally and needs about 4 GB for the original frames. The regular Pages build serves the finished files without running the renderer.
 

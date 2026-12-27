@@ -44,7 +44,7 @@ async function wardSource(){
     if(name)media[name[1]]='../../../'+ogmore+'/scene/'+file
   }
   const hook=inject('lens();daylight();hash()',`
-    window.takeFrame=({eye,aim,fov,pan,progress,seconds,light,focus})=>{
+    window.takeFrame=({eye,aim,fov,pan,progress,seconds,light})=>{
       paused=true
       track=null
       time=seconds
@@ -61,24 +61,37 @@ async function wardSource(){
 
 async function ogmoreSource(){
   const hook=inject('window.lab={choose,ball,clay,current:giMode,fallback}',`
-    window.takeFrame=({eye,aim,fov,pan,progress,seconds,light,focus})=>{
+    const lowWater=water.position.y
+    window.takeFrame=({eye,aim,fov,pan,progress,seconds,light,bridge,tideLevel})=>{
       if(!session.active)session.take(6,light,0,[innerWidth,innerHeight])
       if(fallback()||giMode()!==1)throw Error('Missing baked lighting')
-      featured=focus
       if(mode!==light)lightAt(light)
       ${lens}
+      // Keep the chains, sentry signals and shadows in step with the leaf.
+      if(bridge!==positionOnArc){
+        positionOnArc=bridge
+        turnBridge(bridge)
+        live.invalidate()
+        renderer.shadowMap.needsUpdate=true
+      }
+      // Use the tour's illustrative high water and its reflective plane.
+      water.position.y=lowWater+(6.12-lowWater)*tideLevel
       pose(seconds)
-      if(focus){
-        actors()
-        pass.focus.value=camera.position.distanceTo(control.target)
-        pass.expose(seconds,1)
-        live.reset()
-        pass()
-      }else render()
+      render()
       session.sync()
     }
   `)
-  const bundle=await build({entryPoints:[join(root,ogmore,'src/app.js')],bundle:true,write:false,minify:true,plugins:[hook]})
+  // Keep the household and gate watch, even in distant views through the arch.
+  // Omit sword practice in this film only. The interactive tour is unchanged.
+  const household={name:'film-household',setup(api){
+    api.onLoad({filter:/[\\/]household\.js$/},async({path})=>{
+      const text=await readFile(path,'utf8')
+      const drill='if(posts.length)drill(detail,t)'
+      assert.equal(text.split(drill).length,2,'Household schedule changed')
+      return {contents:text.replace(drill,'')}
+    })
+  }}
+  const bundle=await build({entryPoints:[join(root,ogmore,'src/app.js')],bundle:true,write:false,minify:true,plugins:[hook,household]})
   const file=(await readdir(scene)).find(f=>/^viewer-.*\.js$/.test(f))
   const staged=await readFile(join(scene,file),'utf8')
   const manifest=staged.indexOf('window.GUIDE_RECORDINGS=')
@@ -122,10 +135,8 @@ export async function openViewer(browser,id,width){
         return warm?null:canvas.toDataURL('image/png').split(',')[1]
       },{shot,warm})
       assert.deepEqual(errors,[])
-      if(warm){
-        if(shot.focus)await page.waitForFunction(()=>['drill','partner'].every(id=>document.body.dataset[id]==='full'))
-        await page.waitForLoadState('networkidle')
-      }else return Buffer.from(data,'base64')
+      if(warm)await page.waitForLoadState('networkidle')
+      else return Buffer.from(data,'base64')
     },
     close:()=>page.close()
   }

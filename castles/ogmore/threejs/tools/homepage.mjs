@@ -24,15 +24,15 @@ const shots=[
     [7.5,-32,-45,28, -4,2,16.6, 35,.12]
   ],.8,.9)},
   {id:'ogmore',start:7.5,camera:spline([
-    [7.5,-17.2,-19.32,10.66, -3,-7,12.65, 42,.096],
-    [10,-11.3,-14.18,10.82, -2.8,-7.1,11.78, 45,.11],
-    [12,-6.72,-10.17,10.88, -2.6,-6.92,11.12, 49,.12]
-  ],.93,.78)},
-  {id:'ogmore',start:12,focus:'drill',offset:-8.88,camera:spline([
-    [12,3.45,1.44,9.57, 7.49,2.69,9.49, 48,.092],
-    [14.25,3.52,2.48,9.68, 7.49,2.69,9.48, 47,.095],
-    [16.5,3.86,3.75,9.78, 7.49,2.69,9.48, 47,.1]
-  ],.7,.78)},
+    [7.5,24,-58,36, 3,-6,11.5, 43,.1],
+    [9.75,10,-57,42, 1,-6,11, 43,.1],
+    [12,-5,-54,47, -1,-5,10, 42,.1]
+  ],.8,.86)},
+  {id:'ogmore',start:12,camera:spline([
+    [12,-3.3,-23.5,12.6, -8.3,-11.7,11.25, 42,.1],
+    [14.25,-7.85,-23.4,12.1, -8.1,-11.7,10.93, 41,.105],
+    [16.5,-12.8,-21.8,11.6, -7.7,-11.4,10.64, 40,.11]
+  ],.8,.8)},
   {id:'harlech',start:16.5,rebuild:[17.25,20.45],camera:spline([
     [16.5,76,-125,28, -3,2,3, 30,.11],
     [19.5,98,-108,45, -3,2,3, 30,.11],
@@ -50,13 +50,18 @@ const shots=[
   ],.82,.85)}
 ]
 
+function ease(t,start,end){
+  const u=Math.min(1,Math.max(0,(t-start)/(end-start)))
+  return u*u*(3-2*u)
+}
+
 function sample(shot,frame){
   const t=frame/fps
   const [x,y,z,a,b,c,fov,pan]=shot.camera(t)
-  const [start,end]=shot.rebuild||[-3,-2]
-  const u=Math.min(1,Math.max(0,(t-start)/(end-start)))
-  return {eye:[x,y,z],aim:[a,b,c],fov,pan,focus:shot.focus,seconds:t+(shot.offset??4),
-    progress:u*u*(3-2*u),light:0}
+  // Hold high water through the cut. Match the tour's tide and bridge durations.
+  return {eye:[x,y,z],aim:[a,b,c],fov,pan,seconds:t+4,light:0,
+    progress:shot.rebuild?ease(t,...shot.rebuild):1,
+    tideLevel:ease(t,7.92,11.207),bridge:1-ease(t,12.32,16.02)}
 }
 
 await mkdir(frames,{recursive:true})
