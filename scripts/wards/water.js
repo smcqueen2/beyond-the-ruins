@@ -53,6 +53,10 @@ function ripples(){
 // off-axis lens used to frame the stop alongside the reading panel.
 function mirror(level,planes,uniforms){
   const target=new T.WebGLRenderTarget(576,352,{type:T.HalfFloatType})
+  target.depthTexture=new T.DepthTexture(target.width,target.height,T.UnsignedIntType)
+  const depthRow=new T.Vector4()
+  uniforms.lakeDepth={value:target.depthTexture}
+  uniforms.lakeRow={value:depthRow}
   const lens=new T.PerspectiveCamera(),clip=new T.Plane(),corner=new T.Vector4()
   const flip=new T.Matrix4().makeScale(1,-1,1).setPosition(0,2*level,0)
   const right=new T.Matrix4().makeScale(-1,1,1)
@@ -87,6 +91,8 @@ function mirror(level,planes,uniforms){
     const scale=2/divisor
     p[2]=normal.x*scale;p[6]=normal.y*scale;p[10]=normal.z*scale+1;p[14]=clip.constant*scale
     lens.projectionMatrixInverse.copy(matrix).invert()
+    const inv=lens.projectionMatrixInverse.elements
+    depthRow.set(inv[3],inv[7],inv[11],inv[15])
     const previous=renderer.getRenderTarget(),auto=renderer.shadowMap.autoUpdate
     try{
       for(const mesh of planes)mesh.visible=false
@@ -103,12 +109,12 @@ function mirror(level,planes,uniforms){
   }
 }
 
-function surface(mesh,uniforms,openSea){
+function surface(mesh,uniforms,openSea,mirrored){
   const m=mesh.material
   m.metalness=0
-  m.roughness=.24
-  m.color.setHex(openSea?0x366572:0x405649)
-  m.customProgramCacheKey=()=> 'shore-'+openSea
+  m.roughness=openSea ? .24 : .221
+  m.color.setHex(openSea?0x366572:0x3b4d46)
+  m.customProgramCacheKey=()=> 'shore-'+openSea+'-'+mirrored
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,uniforms)
     s.vertexShader='varying vec3 lakePoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
@@ -118,6 +124,7 @@ function surface(mesh,uniforms,openSea){
     s.fragmentShader=`
       varying vec3 lakePoint;
       uniform mat4 lakeProjection;
+      ${mirrored?'uniform highp sampler2D lakeDepth; uniform vec4 lakeRow;':''}
       uniform sampler2D lakeMirror,waveField,bedHeight,shoreGrit,skyMap;
       uniform vec3 bedGrid,skyKey,skyAir,skyTint;
       uniform float lakeWeight,waterClock,skySoft,skyGain;
@@ -139,12 +146,19 @@ function surface(mesh,uniforms,openSea){
       vec3 b=texture2D(waveField,mat2(.18,.09,-.09,.18)*plan-drift.yx).rgb-.5;
       vec3 c=texture2D(waveField,mat2(.014,.008,-.009,.013)*warp-drift*.37).rgb-.5;
       vec2 slope=(a.xy+vec2(b.x+b.y,b.y-b.x)*.39+.66*c.xy+.27*wind.xy)*${openSea?'.245':'.153'};
+      vec3 shortWave=texture2D(waveField,mat2(.35,-.27,.26,.46)*plan+drift*1.6+.026*c.xy).rgb-.5;
+      float gust=smoothstep(-.29,.27,wind.z+.6*c.z+.22*a.z);
+      slope=(slope+vec2(shortWave.x-.54*shortWave.y,.72*shortWave.x+shortWave.y)*.044)*mix(.78,1.12,gust);
       float shallows=1.-smoothstep(.02,1.42,depthM+.18*a.z);
       float fringe=1.-smoothstep(.01,.34,depthM+.16*b.z);
       vec3 grit=texture2D(shoreGrit,plan*.39+.31*slope).rgb;
       diffuseColor.rgb*=.74+.26*c.z+.16*a.z+.54*wind.z;
       diffuseColor.rgb=mix(diffuseColor.rgb,grit*vec3(.84,.93,.68),shallows*.69);
       diffuseColor.rgb*=1.-fringe*.45;
+      diffuseColor.rgb*=mix(vec3(1.17,1.04,.93),vec3(.73,.91,.98),smoothstep(.08,2.2,depthM+.55*wind.z));
+      float pebbles=clamp(dot(grit,vec3(1.,.61,.31)),.12,1.);
+      slope*=mix(.72,1.,smoothstep(.03,.47,depthM));
+      diffuseColor.rgb*=1.-.38*(1.-pebbles)*smoothstep(.03,.17,depthM)*(1.-smoothstep(.11,.59,depthM));
     `).replace('#include <normal_fragment_maps>',`
       vec3 waveNormal=normalize(vec3(slope.x,1.,slope.y));
       normal=mat3(viewMatrix)*waveNormal;
@@ -163,13 +177,28 @@ function surface(mesh,uniforms,openSea){
       vec4 pos=lakeProjection*vec4(lakePoint,1.);
       if(lakeWeight>0.&&pos.w>.001){
         vec2 uv=.5+.5*pos.xy/pos.w;
-        vec2 offset=slope*vec2(.19,.32)*smoothstep(.015,.81,depthM);
-        vec2 at=uv+offset;
+        vec2 at=uv;
+        ${mirrored?`
+          // The inverse projection recovers reciprocal eye depth, including
+          // the oblique near plane. A reflection at the wall foot cannot
+          // move as far as one high on the battlements.
+          float z=texture2D(lakeDepth,uv).x;
+          float inverseW=dot(lakeRow,vec4(uv*2.-1.,z*2.-1.,1.));
+          float reach=clamp(1.-pos.w*inverseW,0.,1.);
+          vec3 flatRay=vec3(-sight.x,sight.y,-sight.z);
+          vec3 turnRay=(ray-flatRay)*length(lakePoint-cameraPosition);
+          vec4 aim=pos+lakeProjection*vec4(turnRay*reach*.34,0.);
+          at=.5+.5*aim.xy/max(aim.w,.01);
+        `:''}
         float border=max(abs(at.x-.5),abs(at.y-.5));
-        reflected=mix(reflected,texture2D(lakeMirror,at).rgb,
-          lakeWeight*(1.-smoothstep(.454,.51,border)));
+        vec3 sampleLight=texture2D(lakeMirror,at).rgb;
+        // At the edge of a bank the mirror's lower-resolution pixels can
+        // catch the sky just behind the near clip. Shade the shallow bed.
+        float edgeVisibility=smoothstep(.012,.29,depthM);
+        reflected=mix(reflected,sampleLight,lakeWeight*(1.-smoothstep(.454,.51,border)));
+        reflected=mix(min(reflected,totalDiffuse*1.34),reflected,edgeVisibility);
       }
-      float amount=(.114+.71*fresnel)*(1.-.45*fringe);
+      float amount=(.116+.76*fresnel)*(1.-.45*fringe);
       outgoingLight=mix(totalDiffuse,reflected*vec3(.86,.93,.98),amount)+min(totalSpecular,vec3(3.));
       ${openSea?`float breakWater=(1.-smoothstep(.04,.66,depthM))*smoothstep(.05,.5,.9*a.z+.75*b.z+.5*c.z);
       outgoingLight=mix(outgoingLight,vec3(.49,.56,.58),breakWater*.78);`:''}
@@ -191,7 +220,7 @@ export function water(site,scene,land,tex,modest,post){
   let rendered=false,travelling=false
   for(const mesh of planes){
     const linked=Math.abs(mesh.position.y-level)<.01
-    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked)
+    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked,!!reflect&&linked)
     if(!reflect||!linked)continue
     mesh.onBeforeRender=(renderer,scene,camera)=>{
       if(rendered)return
