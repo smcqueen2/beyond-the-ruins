@@ -115,12 +115,13 @@ function mirror(level,planes,uniforms){
   }
 }
 
-function surface(mesh,uniforms,openSea,mirrored){
+function surface(mesh,uniforms,openSea,mirrored,enclosed){
+  const surf=openSea&&!enclosed
   const m=mesh.material
   m.metalness=0
   m.roughness=openSea ? .24 : .221
   m.color.setHex(openSea?0x366572:0x3b4d46)
-  m.customProgramCacheKey=()=> 'shore-'+openSea+'-'+mirrored
+  m.customProgramCacheKey=()=> 'shore-'+openSea+'-'+mirrored+'-'+surf
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,uniforms)
     s.vertexShader='varying vec3 lakePoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
@@ -151,7 +152,7 @@ function surface(mesh,uniforms,openSea,mirrored){
       // field prevents a repeated diamond lattice at the high viewpoints.
       vec3 wind=textureLod(waveField,mat2(.0018,-.0005,.0007,.0021)*plan-drift*.018,2.4).rgb-.5;
       vec2 warp=plan+wind.xy*9.;
-      ${openSea?`
+      ${surf?`
         vec3 swell=textureLod(waveField,mat2(.00068,.00014,-.00043,.00076)*plan-drift*.003,1.2).rgb-.5;
         warp+=vec2(swell.x+swell.y,swell.x-swell.y)*32.;
       `:''}
@@ -170,7 +171,7 @@ function surface(mesh,uniforms,openSea,mirrored){
       diffuseColor.rgb*=1.-fringe*.45;
       diffuseColor.rgb*=mix(vec3(1.17,1.04,.93),vec3(.73,.91,.98),smoothstep(.08,2.2,depthM+.55*wind.z));
       float pebbles=clamp(dot(grit,vec3(1.,.61,.31)),.12,1.);
-      ${openSea?`
+      ${surf?`
         // Distance along the breaking front changes with the local
         // shallows. Long swells bunch as they approach the foreshore.
         float coastM=mix(bottomProfile.g,64.,offshore);
@@ -227,9 +228,10 @@ function surface(mesh,uniforms,openSea,mirrored){
       }
       float amount=(.116+.76*fresnel)*(1.-.45*fringe);
       outgoingLight=mix(totalDiffuse,reflected*vec3(.86,.93,.98),amount)+min(totalSpecular,vec3(3.));
-      ${openSea?`// Aerated water has a broad diffuse response under the same sun and sky.
+      ${surf?`// Aerated water has a broad diffuse response under the same sun and sky.
       vec3 white=vec3(.69,.79,.81)*clamp(.38+totalDiffuse.g*2.2,.46,1.35);
-      outgoingLight=mix(outgoingLight,white,spume*.91);`:''}
+      outgoingLight=mix(outgoingLight,white,spume*.91);`:openSea?`float breakWater=(1.-smoothstep(.04,.66,depthM))*smoothstep(.05,.5,.9*a.z+.75*b.z+.5*c.z);
+      outgoingLight=mix(outgoingLight,vec3(.49,.56,.58),breakWater*.78);`:''}
       #include <opaque_fragment>
     `)
   }
@@ -250,7 +252,10 @@ export function water(site,scene,land,tex,modest,post){
   let rendered=false,travelling=false
   for(const mesh of planes){
     const linked=Math.abs(mesh.position.y-level)<.01
-    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked,!!reflect&&linked)
+    // The flooded cuts at Flint share the tidal datum and mirror.
+    // They remain sheltered. At Tenby the polygon *is* the sea.
+    const sheltered=!!site.water&&mesh.geometry.type==='ShapeGeometry'
+    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked,!!reflect&&linked,sheltered)
     if(!reflect||!linked)continue
     mesh.onBeforeRender=(renderer,scene,camera)=>{
       if(rendered)return

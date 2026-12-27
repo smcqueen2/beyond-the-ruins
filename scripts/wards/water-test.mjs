@@ -13,9 +13,10 @@ new Function('module','require',outputFiles[0].text)(lib,require)
 const {water}=lib.exports
 const V=T.Vector3,P=T.Vector4
 const level=-1.8
-function channel(modest,post,terrain='valley',id=''){
+function channel(modest,post,terrain='valley',id='',cut=false){
   const scene=new T.Scene()
   const mesh=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial())
+  if(cut)mesh.geometry.type='ShapeGeometry'
   mesh.rotation.x=-Math.PI/2
   mesh.material.userData.clock={value:0}
   mesh.position.y=level
@@ -47,6 +48,12 @@ for(const id of ['tenby','criccieth','harlech','flint','laugharne']){
     assert.equal(bed.image.data.length,101*101*2)
   }
 }
+// The shared datum allows one reflection across both bodies of water,
+// but only the Dee should break against the open coast.
+const ditch=channel(false,true,'coast','flint',true)
+assert(ditch.pass.uniforms.lakeDepth.value.isDepthTexture)
+assert(!ditch.pass.fragmentShader.includes('float spume='))
+assert(ditch.pass.fragmentShader.includes('float breakWater='))
 const {scene,mesh,step,pass}=channel(false,true)
 assert(pass.uniforms.lakeDepth.value.isDepthTexture)
 assert(pass.fragmentShader.includes('lakeDepth'))
