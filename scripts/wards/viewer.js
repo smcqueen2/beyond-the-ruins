@@ -24,12 +24,15 @@ import {caption,write,guideURL} from './reading.js'
 import {marks,shot,ease} from './shots.mjs'
 import {lighting,bindBounce} from './bounce.js'
 import {lightField} from './daylight.js'
+import {sunlight} from './sunlight.mjs'
 import {section} from './section.js'
 import {restoration} from './restoration.js'
+import {stoneContact} from './stone-contact.js'
 import {construct} from './fabric.js'
 import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
 import {landing} from './landing.js'
+import {keepBank,keepStair} from './skenfrith.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
 import template from './view.html'
@@ -100,6 +103,7 @@ async function main(){
   const sky=tex['kloppenheim_03_puresky-tonemapped']
   const light=new T.HemisphereLight(rig.skyColor,rig.groundColor,1.6)
   const sun=new T.DirectionalLight()
+  const reuseSun=sunlight(scene,sun,canvas)
   const length=Math.max(44,Math.min(155,Math.max(...site.radius)*1.17))
   sun.castShadow=true
   Object.assign(sun.shadow.camera,{left:-length,right:length,bottom:-length,top:length,near:1,far:length*5})
@@ -110,6 +114,7 @@ async function main(){
   const [sample,maps]=await Promise.all([heights,baked])
   await journey.paint()
   const slider=construct(site)
+  keepStair(site,scene)
   journey.progress(.76,'Building the walls and surroundings')
   await journey.paint()
   const build=section(scene,renderer,requestSection,reduced)
@@ -136,10 +141,11 @@ async function main(){
   const ledges=!lite&&stacks(site,scene,land,modest)
   const summit=site.id==='tenby'&&fixed.find(m=>m.material.surfaceId===20)
   if(summit)summitCover(summit.material,tex)
-  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land))
+  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),keepBank(site,land))
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   const era=restoration(site,scene,model,request,reduced,modest)
+  const contact=stoneContact(land.land,fixed,era.survival,modest)
   // Autoplay is optional. A visitor stepping through the guide manually
   // can still compare eras. Direct exploration and flight have no switch.
   const direct=['fly','section','explore'].some(name=>params.get(name)==='1')
@@ -292,6 +298,7 @@ async function main(){
     const complete=build.whole&&era.whole
     const shade=build.whole?era.shade:0
     skyAccess.strength.value=$('#shade').checked?shade:0
+    contact.value=build.whole&&$('#shade').checked?1-shade:0
     cycles?.set($('#baked').checked?shade:0,+look.value)
     washStrength.value=$('#wash').checked?era.shade:0
     slider(open)
@@ -321,6 +328,7 @@ async function main(){
     const travelling=(walking&&!hold)||moving
     resolution(travelling||steering)
     const fast=travelling||!paused||open!==desired||document.body.dataset.era==='building'
+    if(!lite)reuseSun(time,look.value,open,build.whole?document.body.dataset.era:'section')
     tide(time,fast)
     if(post){
       post.focus.value=!fly&&['practice-yard','provisions','watch','household-walk'].includes(views[index][0])&&camera.position.distanceTo(control.target)<6?camera.position.distanceTo(control.target):0

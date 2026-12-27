@@ -40,6 +40,14 @@ At White Castle the coping steps down under the fixed end of the inner bridge. I
 
 At Castell y Bere the two approaches reach the same bank on slightly different lines. A short patch of packed earth fills the space under the first plank of each bridge. It follows the terrain at the edges and the free-flight camera checks its surface. This is an interpretation of the crossing.
 
+At Skenfrith a continuous turf slope covers the eight stepped fills around the keep. The tread spacing, stair angle and post tops determine two sloping oak handrails and the supporting stringers. The four long pieces are lit at runtime and return with the other timber in the reconstruction. The treads, posts and landing are in the static bake. The shape and fittings are illustrative.
+
+Dolwyddelan's present-day battlements share the temporary bridge batch. Their stone uses physical dimensions and relief from the keep. The timber instances retain their own grain. The rebuilt castle omits the later battlements.
+
+In the ruin, an approximation to ground contact reduces indirect light on standing masonry and the ground immediately beside it. The mask uses vertical stone faces and the terrain triangles. Its influence fades as the reconstruction and its baked light return. The terrain height check keeps the effect off raised banks. Compare the arch at Chepstow and the low wall at Rhuddlan with sky shading on and off.
+
+The sun's shadow map can be reused when only the camera moves. A change in the light, simulation time, gates, surviving fabric or visible shadow casters requires a fresh depth pass. The viewer also renders fresh shadows throughout a rebuild or cutaway and on restoration of the WebGL context. When adding an animation or changing the geometry of a shadow caster independently of the clock, include its state in the check in `sunlight.mjs`.
+
 On steep slopes a thin, fractured rock surface follows the terrain. The camera checks the upper rock face when flying. Tenby's summit ledges and sea stacks stay in place through both eras. These small rock formations, the plinths under exposed tower bases, the weathering of slate and the individual courses of each roof are illustrative. The lighter viewer omits the additional cliff faces.
 
 Deep dry cuts can expose rock on the inside of the original hill as well. Compare Harlech's bridge from the entrance and the side of the ditch. Check that the grass is continuous at the lip, that the bridge sills stay clear and that the faces blend into the bank in all lighting presets. The rock shares the terrain's ground lighting and the small texture used for pasture variation. The pattern of seams and colour changes is illustrative.
@@ -94,9 +102,13 @@ node scripts/wards/supported-edges-test.mjs
 node scripts/wards/plinths-test.mjs
 node scripts/wards/banks-test.mjs
 node scripts/wards/landing-test.mjs
+node scripts/wards/skenfrith-test.mjs
+node scripts/wards/timber-test.mjs
 node scripts/wards/roofs-test.mjs
 node scripts/wards/restoration-test.mjs
 node scripts/wards/daylight-test.mjs
+node scripts/wards/sunlight-test.mjs
+node scripts/wards/stone-contact-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs
 node scripts/wards/routes.mjs

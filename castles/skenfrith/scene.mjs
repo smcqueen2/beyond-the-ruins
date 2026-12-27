@@ -72,14 +72,11 @@ function oak(x,y,w,d,b,t,material='wood') {
   box(u,v-12.5,w,d,b,t,material,-32);
 }
 oak(0,6.05,2,1.62,4.02,4.32);
-for(let i=0;i<22;i++){
-  const h=4.32-i*.196, y=7.01+i*.3;
+const stair={run:.3,rise:.196,count:22,start:7.01,top:4.32};
+for(let i=0;i<stair.count;i++){
+  const h=stair.top-i*stair.rise, y=stair.start+i*stair.run;
   oak(0,y,1.86,.298,h-.14,h);
-  for(const s of [-1,1]){
-    oak(s*.76,y,.16,.302,h-.53,h-.14);
-    if(i%4===0) oak(s*.83,y,.14,.14,-.04,h+.88);
-    oak(s*.83,y,.13,.33,h+.83,h+.97);
-  }
+  if(i%4===0||i===stair.count-1)for(const s of [-1,1])oak(s*.83,y,.14,.14,-.04,h+.88);
 }
 for(const side of [-1,1]){
   oak(side*.83,5.76,.15,.15,.7,5.27);
@@ -180,7 +177,7 @@ export default {
   pool:[[[ -60,-62],[32.8,-62],[32.8,63],[-60,63]].map(pair),-1.803],
   walls:walls.map(segment),towers:towers.map(([kind,...args])=>[kind,...building(args)]),
   halls:halls.map(building),gates:gates.map(building),ditches:ditches.map(segment),
-  solids:solids.map(rotatePoly),courts:courts.map(rotatePoly),paths:paths.map(segment),
+  solids:solids.map(rotatePoly),courts:courts.map(rotatePoly),paths:paths.map(segment),stair,
   details:details.map(([kind,x,y,a=0,...rest])=>[kind,...turn(x,y),a+32,...rest]),
   views:views.map(([id,title,eye,look,note])=>[id,title,...(id==='plan'?[eye,look]:[pair(eye),pair(look)]),note]),
 };
