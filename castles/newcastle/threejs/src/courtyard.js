@@ -13,6 +13,18 @@ const [south, west] = layout.plan.towers;
 // Only the c. 1190 interpretation adds the short flights beyond the sills.
 function chamberAccess(scene, yard, maps) {
   const stone = gateMaterials(maps);
+  // The existing shaft bases start at threshold level. The displayed
+  // grade falls away by up to 15 cm at their projecting front corners.
+  // Bed both slightly inside the bevels in both eras, as for the sills.
+  const footing = new T.BoxGeometry(.286,.22,.268);
+  for (const side of [-1,1]) {
+    const bed = new T.Mesh(footing,stone.mortar);
+    bed.name = 'Bedding under south portal shaft';
+    bed.position.copy(gatePoint(side*(gate.outerRadius-.025),gate.threshold-.106,gate.depth/2-.034));
+    bed.rotation.y = gate.angle;
+    bed.castShadow = bed.receiveShadow = true;
+    scene.add(bed);
+  }
   for (const t of [south,west]) {
     const isWest = t===west;
     const threshold = isWest ? t.wardDoor.threshold : Math.max(.07,height(...point(t.centre))+.19);

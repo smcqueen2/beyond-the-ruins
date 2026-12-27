@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { gate, gateOffset, gatePoint, groundCover, height, point, towerAngle } from './site.js';
 import layout from './Layout.json';
+import { portalBeds, portalContact } from './mortar.js';
 import { shade, shelter } from './shelter.js';
 import { randomStream } from './habitat.js';
 
@@ -126,6 +127,7 @@ export function finish(scene, maps, today, layers, compact, contacts) {
   const drift = mottling();
   const contact = contactMap(contacts);
   const treads = new Set(today.stairs.children.map(stone=>stone.material));
+  const receivers = portalBeds(scene);
   const materials = new Map();
   scene.traverse(mesh => {
     if (!mesh.isMesh || mesh.material.map !== maps.gateStone || mesh.isInstancedMesh) return;
@@ -135,7 +137,7 @@ export function finish(scene, maps, today, layers, compact, contacts) {
   });
   for (const [m, rough] of materials) {
     const previous = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.customProgramCacheKey = () => key + '|limestone-v4';
+    m.customProgramCacheKey = () => key + '|limestone-v5';
     m.onBeforeCompile = (shader, renderer) => {
       previous.call(m, shader, renderer);
       shader.uniforms.hillGrade = { value: grade };
@@ -205,6 +207,7 @@ export function finish(scene, maps, today, layers, compact, contacts) {
           #include <lights_fragment_end>
           reflectedLight.indirectDiffuse *= vec3(.81,.91,1.12);
         `);
+      portalContact(shader, receivers.has(m));
       shade(shader, volume, 'stonePosition');
     };
   }

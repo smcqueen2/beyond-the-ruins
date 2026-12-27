@@ -1,3 +1,4 @@
+import { bedCoordinates } from './mortar.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -71,6 +72,9 @@ export function detail(scene, map, compact) {
     fittings(scene.getObjectByName(name), map);
   }
   scene.traverse(mesh => {
+    // Keep each battered bed's UV projection in its local frame. Assign
+    // only after grouping so the lightmap fallback has identical batches.
+    if (mesh.isMesh && mesh.material.map === map && !mesh.isInstancedMesh) bedCoordinates(mesh.geometry);
     if (!mesh.isMesh || !mesh.name.includes(' facing (')) return;
     // Let the expensive bedding material shade just the open joints.
     mesh.renderOrder = -1;
