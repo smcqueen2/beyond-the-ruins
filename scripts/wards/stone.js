@@ -1,3 +1,4 @@
+import {gunzipSync} from 'three/addons/libs/fflate.module.js'
 import * as T from 'three'
 import {coursing} from './coursing.mjs'
 import {archCourses} from './arch-courses.mjs'
@@ -92,14 +93,53 @@ function gravel(m,tex){
   }
 }
 
-export function stonework(site,model,tex){
+// Each component measures the distance to one edge of a stone face.
+// Decode once. The mesh and its charts remain exactly as baked.
+function roundCorners(material,g,packed){
+  if(!packed||packed.count!==g.attributes.position.count)return
+  const coded=atob(packed.data),bytes=new Uint8Array(coded.length)
+  for(let i=0;i<coded.length;i++)bytes[i]=coded.charCodeAt(i)
+  const raw=gunzipSync(bytes)
+  if(raw.byteLength!==packed.count*8)throw Error('Invalid masonry edge map')
+  g.setAttribute('edgeUnits',new T.BufferAttribute(new Uint16Array(raw.buffer,raw.byteOffset,4*packed.count),4))
+  const prior=material.onBeforeCompile,key=material.customProgramCacheKey()
+  material.defaultAttributeValues={...material.defaultAttributeValues,edgeUnits:[65535,65535,65535,65535]}
+  material.customProgramCacheKey=()=>key+'-edge-light'
+  material.onBeforeCompile=function(shader,renderer){
+    prior.call(this,shader,renderer)
+    shader.vertexShader='attribute vec4 edgeUnits; varying vec4 cornerMetres;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\ncornerMetres=edgeUnits/512.;')
+    shader.fragmentShader='varying vec4 cornerMetres;\n'+shader.fragmentShader
+      .replace('#include <emissivemap_fragment>',`
+        // Use the true distance to an exposed edge as a shallow bevel.
+        // Face-space gradients keep the highlights on that edge at any
+        // camera angle. Do not sharpen a subpixel edge in the distance.
+        vec2 nearestPair=min(cornerMetres.xy,cornerMetres.zw);
+        float ridge=min(nearestPair.x,nearestPair.y);
+        float width=.037+.036*flake;
+        float cover=1.-smoothstep(.004,width,ridge);
+        float visible=1.-smoothstep(.018,.068,fwidth(ridge));
+        vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+        vec3 grad=cross(dy,nonPerturbedNormal)*dFdx(ridge)+cross(nonPerturbedNormal,dx)*dFdy(ridge);
+        float bend=cover*visible*.79;
+        normal=normalize(normal-bend*grad*inversesqrt(max(1.e-22,dot(grad,grad))));
+        diffuseColor.rgb*=1.+.25*bend;
+        #include <emissivemap_fragment>
+      `)
+  }
+}
+
+export function stonework(site,model,tex,lite=false){
   const done=new Set()
   for(const {geometry:g,material:m} of model){
     if(m.surfaceId===0){
       const {weather}=coursing(site,g,m.scaleM)
       archCourses(site,g,m.scaleM,weather)
       g.setAttribute('exposureM',new T.BufferAttribute(weather,2))
-      if(!done.has(m))masonry(m)
+      if(!done.has(m)){
+        masonry(m)
+        if(!lite)roundCorners(m,g,site.arrises)
+      }
     }
     if(m.surfaceId===21&&!done.has(m))gravel(m,tex)
     done.add(m)

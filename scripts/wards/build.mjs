@@ -10,6 +10,8 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {hash,key} from './bake-key.mjs'
 import {offline} from './offline.mjs'
+import {generate} from './bake-geometry.mjs'
+import {edgeMap} from './edge-map.mjs'
 import {validate} from './validate.mjs'
 import {loader} from '../journey-loader.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
@@ -115,10 +117,12 @@ for(const {id,name,preview,summary,image,confidence,status,destination} of ruins
   }
   const notes=status==='ready'?await evidence(id,site.views):null
   const record={notes,bounce,id,name,summary,image,confidence,grid,landmarks:site.views.length,...site,entrance:entranceFor(id)}
+  const {objects}=generate(record,grid,heights)
+  record.arrises=edgeMap(objects)
   if(site.courts?.length&&id!=='skenfrith'){
     // Skenfrith's concentric earth levels are already covered by a turf bank.
     const {courtMap}=await import('./court-map.mjs')
-    record.courtLight=courtMap(record,heights)
+    record.courtLight=courtMap(record,heights,objects)
   }
   if(notes)record.chapters=chapters(record)
   record.shots=profiles[id]

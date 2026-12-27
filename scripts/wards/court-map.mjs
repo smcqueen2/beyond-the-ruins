@@ -19,8 +19,7 @@ const {skyline,standing,supportedEdges}=lib.exports
 // The paved courts are separate flat surfaces, sometimes several metres
 // above the ground. Give each level a strip of a single-channel light map
 // so a wall at the edge of a terrace shades only the yard at its foot.
-export function courtMap(site,bytes){
-  const {objects:model}=generate(site,site.grid,bytes)
+export function courtMap(site,bytes,model=generate(site,site.grid,bytes).objects){
   const extent=Math.max(...site.radius)+20,limit=supportedEdges(site,model)?.crest
   const survival={map:skyline(site.entrance,extent),extent,limit}
   const floor=model.find(m=>m.material.surfaceId===21)

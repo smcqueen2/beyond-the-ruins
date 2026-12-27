@@ -125,7 +125,7 @@ async function main(){
   function requestSection(){queueMicrotask(request)}
   const model=scene.children.filter(m=>m.isMesh)
   const fixed=model.filter(m=>!m.userData.option)
-  stonework(site,model,tex)
+  stonework(site,model,tex,lite)
   // The sky dome belongs outside the static lightmap receiver list.
   const alignSky=atmosphere(scene,sky)
   clouds(scene)
