@@ -30,6 +30,8 @@ Gate attendants and iron-bound timber leaves are interpretations. The doors fold
 
 At Tenby the terrain grid uses a hilltop datum. The model's sea would submerge the low saddle into town if both were drawn at the same offset. A separate surface follows the contours of the mainland, aligned locally with the western end of the road. Its height blends back to the surrounding grid away from the approach. It leaves the gate, the travelled road, the castle and the original lightmap receivers in place. This connection is an interpretation of the neck between the two beaches. It does not locate a historical shoreline.
 
+At Chepstow the illustrative Wye channel cuts across a high return in the modern elevation grid. Outside the castle's baked area the upper banks taper towards the channel. The navigation surface, original survey data and protected elevations around the monument remain unchanged.
+
 Nineteen sites have water. The viewer uses the existing surface outlines and levels, and estimates shallow water from the terrain mesh. Wind ripples move with the scene clock. The sky follows the lighting preset. On larger displays with floating-point rendering, a single 576 × 352 reflected view adds masonry, bridges and banks. It uses the live shadow map, updates at most ten times a second in motion and redraws on arrival. High aerial views, compact devices and lighter 3D use the sky alone for reflections. Neither the optical depth nor the wave pattern is a historical measurement.
 
 Compare White Castle at the moat, the approach to Raglan and the overhead view at Harlech in both eras. Check the bank contact, bridge reflection, free-flight camera, return from motion, and the view after changing the light. At Criccieth the pool and sea lie at different heights and must not share the same reflected castle.
@@ -65,6 +67,8 @@ When a stop or the architecture changes, run `node scripts/wards/routes.mjs --wr
 ```sh
 node scripts/wards/relief-test.mjs
 node scripts/wards/tenby-test.mjs
+node scripts/wards/chepstow-test.mjs
+node scripts/wards/reflection-view-test.mjs
 node scripts/wards/tower-test.mjs
 node scripts/wards/coursing-test.mjs
 node scripts/wards/arch-courses-test.mjs
@@ -96,6 +100,10 @@ Each scene records the eye, target, title and caption for every historical view.
 The tower test casts rays through the individual wall facets and checks masonry above, below and on both sides of every opening. It excludes independent custom solids, shutters and neighbouring structures. The light test checks open sky against enclosed space. The viewer keeps a geometric sky visibility estimate for missing or unsupported lighting files. Open Settings to check the current mode.
 
 The coursing test checks that the stone texture wraps around the inner and outer shells, including the closing joint. Each ring uses a whole number of scans at close to the original scale. Only display UVs change. Glass, stone splays, gate openings and the lightmap coordinates retain their own geometry. Inspect the curving towers at Chepstow, the storeys of the gate at Raglan and the threshold at Tenby in both eras after changing these materials.
+
+Each complete gate strip runs from one jamb around the vault to the other jamb. The camera adapts to overhead cover along its line of sight. The full renderer samples sunlit air up to the nearest visible surface, using the same shadow map as the doors and walls. Overcast lighting disables the sun contribution. Compare Harlech’s tunnel, the open doors at White Castle and Tenby’s inner arch in both periods.
+
+The reflection test clips each linked water triangle against the current camera frustum, including the shifted lens used by the tour panel. When every triangle is outside, the desktop renderer skips that mirror pass. Re-entry immediately refreshes the mirror. Hidden water behind a wall can still trigger a pass.
 
 ## Bake each castle
 

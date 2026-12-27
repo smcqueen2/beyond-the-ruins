@@ -30,6 +30,8 @@ jobs:
         run: |
           node scripts/wards/relief-test.mjs
           node scripts/wards/tenby-test.mjs
+          node scripts/wards/chepstow-test.mjs
+          node scripts/wards/reflection-view-test.mjs
           node scripts/wards/tower-test.mjs
           node scripts/wards/coursing-test.mjs
           node scripts/wards/arch-courses-test.mjs

@@ -5,7 +5,7 @@ import {pass,indoor} from './hybrid.js'
 import * as T from 'three'
 // Depth-based obscurance. Use the nearer slope to avoid outlining the silhouette.
 // Everything is lit in linear space. Apply the camera response only at the end.
-export function finish(renderer,scene,camera,sun){
+export function finish(renderer,scene,camera,sun,interior=null){
  const focus={value:0},helm={value:0},sunward={value:new T.Vector3()}
  const close=portraitLight(renderer,scene,sun)
  const shutter=exposure(camera)
@@ -15,7 +15,7 @@ export function finish(renderer,scene,camera,sun){
  const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),size=new T.Vector2()
  const cheap=new URLSearchParams(location.search).get('lighting')!=='full'
  const material=(travel=false,lower=travel&&cheap)=>new T.ShaderMaterial({
-  uniforms:{...shutter.uniforms,...close.uniforms,focus,helm,sunward,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
+  uniforms:{...interior?.uniforms,...shutter.uniforms,...close.uniforms,focus,helm,sunward,grade,mist,shadow,beam,edgeFilter:{value:0},fromView:{value:camera.matrixWorld},toSun:{value:sun.shadow.matrix},technique:pass,image:{value:rt.texture},depth:{value:rt.depthTexture},res:{value:size},projectionInv:{value:camera.projectionMatrixInverse}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 v;
@@ -28,6 +28,7 @@ export function finish(renderer,scene,camera,sun){
   uniform sampler2D shadow;
   ${castShader}
   #include <packing>
+  ${interior?interior.shader(lower):''}
   float passage(vec3 p){
    vec3 eye=fromView[3].xyz;
    vec3 gate=vec3(-2.7,10.73,6.95);
@@ -140,6 +141,7 @@ export function finish(renderer,scene,camera,sun){
    }
    vec2 xy=(v-.5);
    if(mist>.5&&beam>0.)rgb+=vec3(1.,.87,.63)*beam*passage(p);
+   ${interior?'rgb=interior(rgb,p,seed);':''}
    if(grade>.5)rgb*=1.075-.64*dot(xy,xy);
    gl_FragColor=vec4(rgb,1.);
    #include <tonemapping_fragment>

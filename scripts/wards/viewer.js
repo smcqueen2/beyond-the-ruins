@@ -4,6 +4,8 @@ import {stonework} from './stone.js'
 import {timber} from './timber.js'
 import {countryside,horizon} from './countryside.js'
 import {headland} from './tenby.js'
+import {wye} from './chepstow.js'
+import {passageLight,meter} from './passage-light.js'
 import {passage} from './passage.mjs'
 import {doors} from './threshold.js'
 import {daylight as atmosphere} from '@og/daylight.js'
@@ -118,7 +120,7 @@ async function main(){
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
-  const land=landscape(site,modest,sample)
+  const land=landscape(site,modest,wye(site,sample))
   // Balance the pasture against the same warm sun used on the masonry.
   // Keep a lighter straw colour around the dune sites.
   if(site.terrain==='dunes')land.land.material.color.setRGB(.74,.83,.98)
@@ -175,7 +177,8 @@ async function main(){
   $('#baked').parentElement.hidden=!cycles
   $('#baked').onchange=request
   $('#lighting').textContent=cycles?'This castle has its own baked sky and reflected sunlight. Cutting away the walls switches off the bake.':'Using live daylight and estimated sky visibility.'
-  const post=!lite&&renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun):null
+  const air=passageLight(modest)
+  const post=!lite&&renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun,air):null
   if(post)post.mist.value=0
   const tide=water(site,scene,saddle||land.land,tex,modest,post)
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
@@ -285,7 +288,9 @@ async function main(){
     // plan. Cap optical depth there while retaining haze on distant hills.
     scene.fog.density=fly?haze:Math.min(haze,.38/Math.max(1,camera.position.distanceTo(control.target)))
     // Match the exposure latitude used in Ogmore's enclosed rooms.
-    renderer.toneMappingExposure=1+(shade?shade*1.85*skyAccess.cover(camera.position):0)
+    const {here,inside}=shade?meter(camera,skyAccess.cover):{here:0,inside:0}
+    air.set(shade*inside)
+    renderer.toneMappingExposure=1+shade*(1.85*here+.6*(inside-here))
     const fast=(walking&&!hold)||!paused||moving||open!==desired||document.body.dataset.era==='building'
     tide(time,fast)
     if(post){

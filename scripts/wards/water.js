@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {reflectionView} from './reflection-view.js'
 
 // Preserve the original water planes and their elevations. Sample the ground
 // under them, including the curved ditch banks. Use the actual mesh grid so
@@ -56,9 +57,15 @@ function mirror(level,planes,uniforms){
   const flip=new T.Matrix4().makeScale(1,-1,1).setPosition(0,2*level,0)
   const right=new T.Matrix4().makeScale(-1,1,1)
   const projection=uniforms.lakeProjection.value
+  const visible=reflectionView(planes,level)
   let updated=-Infinity
   uniforms.lakeMirror.value=target.texture
   return (renderer,scene,camera,moving)=>{
+    if(!visible(camera)){
+      updated=-Infinity
+      uniforms.lakeWeight.value=0
+      return
+    }
     // Reproject the previous view between updates while moving. Always
     // refresh immediately on arrival, including reduced-motion changes.
     const now=performance.now()

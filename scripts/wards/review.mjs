@@ -309,8 +309,13 @@ try{
     }
     if(full)await sharp({create:{width:1152,height:Math.ceil(shots.length/3)*240,channels:3,background:'#14221f'}}).composite(shots).jpeg().toFile(join(out,id+'.jpg'))
     await p.click('#section')
+    // With motion enabled the section moves for up to 4.26 seconds.
+    // Check the completed cut and the completed return, including the
+    // section flag, instead of sampling the state on the click frame.
+    if(motion)await p.waitForSelector('body[data-section][data-era=section]',{state:'attached'})
     assert.equal(await p.getAttribute('body','data-era'),'section')
     await p.click('#section')
+    if(motion)await p.waitForSelector('body[data-era=castle]:not([data-section])',{state:'attached'})
     assert.equal(await p.getAttribute('body','data-era'),'castle')
     await p.click('#fly')
     assert.equal(await p.getAttribute('#fly','aria-pressed'),'true')
