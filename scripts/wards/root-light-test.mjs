@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {fileURLToPath} from 'node:url'
+import {readFile} from 'node:fs/promises'
+import {join} from 'node:path'
+import {entranceFor} from './entrances.mjs'
+import {relief} from './relief.mjs'
+
+const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
+const require=createRequire(join(og,'package.json')),T=require('three')
+const bundle=await require('esbuild').build({
+  stdin:{resolveDir:dir,contents:"export {tracks} from './ground.js';export {rootField,lowShade} from './root-light.js';export {habitat} from './habitat.js';export {scene,tex} from '@og/model.js';export {landscape} from './landscape.js';export {riverBanks} from './river-banks.js'"},
+  alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
+  plugins:[{name:'growth',setup(api){
+    api.onLoad({filter:/[\\/]ground\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {tracks}'}))
+    api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(dir,'level.js')}))
+    api.onLoad({filter:/landscape\.js$/},async({path})=>({contents:
+      (await readFile(path,'utf8')).split('  const land=new T.Mesh(g,mat)')[0]+
+      '  return groundAt(axis,g.attributes.position.array,g.attributes.wear.array,grade)\n}'}))
+    api.onLoad({filter:/habitat\.js$/},async({path})=>({contents:path===join(og,'src/habitat.js')?
+      (await readFile(path,'utf8'))+'\nconst texture=()=>new T.Texture();export {texture as brush,Batch,thinLeaves}':await readFile(path,'utf8')}))
+  }}]
+})
+const lib={}
+new Function('module','require',bundle.outputFiles[0].text)(lib,require)
+const {scene,tex,tracks,landscape,habitat,rootField,lowShade,riverBanks}=lib.exports
+for(const key of ['medieval_wood-Diffuse','leafy_grass-Diffuse','leafy_grass-nor_gl'])tex[key]=new T.Texture()
+const ids=Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
+let total=0,inside=0,peak=0,flowers=0
+for(const id of ids){
+  const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
+  site.bounce=JSON.parse(await readFile(join(dir,'../../castles',id,'threejs/bake/bounce.json')))
+  const base=join(dir,'../../castles',id,'evidence/terrain')
+  const grid=JSON.parse(await readFile(join(base,'grid.json')))
+  const bytes=await readFile(join(base,'context.bin'))
+  const heights=riverBanks(site,relief(grid,Uint8Array.from(bytes).buffer))
+  for(const modest of [true,false]){
+    scene.clear()
+    const grade=landscape(site,modest,heights)
+    habitat(site,grade,modest)
+    const grass=scene.getObjectByName('Seed grass'),plants=scene.getObjectByName('Wayside plants')
+    const {map}=tracks(site),previous=map.image.data
+    const scale=rootField(grass,plants,map)
+    const {data,width,height}=map.image
+    peak=Math.max(peak,data.length)
+    assert.equal(map.format,T.RGBAFormat)
+    assert.equal(data.length,width*height*4)
+    assert.ok(width<=1024&&height<=1024)
+    for(let i=0;i<width*height;i++){
+      if(data[4*i]!==previous[2*i]||data[4*i+1]!==previous[2*i+1])assert.fail('Worn road changed')
+      if(data[4*i+3]>data[4*i+2])assert.fail('Upper cover exceeds roots')
+    }
+    const pos=grass.geometry.attributes.position
+    let hits=0
+    const check=(x,z)=>{
+      const ix=Math.floor((x*scale.x+.5)*width),iz=Math.floor((z*scale.y+.5)*height)
+      assert.ok(ix>=1&&ix<width-1&&iz>=1&&iz<height-1,'grid boundary')
+      assert.ok(data[4*(ix+iz*width)+2]>0,'Missing contact at '+id)
+    }
+    for(let i=0;i<pos.count;i+=20){
+      check(.5*(pos.getX(i)+pos.getX(i+1)),.5*(pos.getZ(i)+pos.getZ(i+1)))
+      hits++
+    }
+    assert.ok(hits>10)
+    inside+=hits
+    total+=pos.count/20
+    if(plants){
+      const {position:p,uv}=plants.geometry.attributes
+      for(let i=0;i<p.count;i++)if(Math.abs(uv.getY(i)-.005)<.0001){
+        check(p.getX(i),p.getZ(i))
+        flowers++
+      }
+    }
+    for(const side of [0,(height-1)*width]){
+      for(let i=0;i<width;i++)assert.equal(data[(side+i)*4+2],0)
+    }
+    if(id==='raglan'){
+      const mesh=new T.Mesh(new T.PlaneGeometry(),new T.MeshStandardMaterial())
+      const sun=new T.DirectionalLight()
+      const road=tracks(site).map
+      lowShade(scene,mesh,sun,road)
+      const shader={...T.ShaderLib.standard,uniforms:{}}
+      mesh.material.onBeforeCompile(shader)
+      assert.equal(shader.uniforms.grassSun.value,sun.position)
+      assert.deepEqual(road.image.data,data)
+      assert.ok(shader.fragmentShader.includes('reflectedLight.directDiffuse*=1.-lowShadow'))
+      assert.equal(shader.fragmentShader.match(/texture2D\(lanes,/g).length,3)
+    }
+    for(let i=0;i<width*height;i+=width)assert.equal(data[i*4+2]+data[(i+width-1)*4+2],0)
+  }
+}
+assert.ok(flowers>0)
+assert.equal(inside,total)
+console.log(ids.length,'sites,',total,'grass clumps,',flowers,'basal leaves, peak bytes',peak)

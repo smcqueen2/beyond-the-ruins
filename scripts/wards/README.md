@@ -42,6 +42,8 @@ Look down on Raglan or Dolforwyn for the longer streaks of grass following the w
 
 At Carreg Cennen and Rhuddlan, look just off the entrance path for folded leaves, seed heads and small flowers. They share the wind direction with the grass. Check that stems meet the ground when motion resumes. Placement uses the rendered terrain, path wear and wet margins. The plants illustrate a possible verge. They do not represent a species survey. The dune sites and Swansea omit this planting.
 
+The ground retains two layers of plant cover beside the worn-track data. A short shadow falls away from the sun as the light changes, and a diffuse shadow stays near the roots. Check the edge of the path at Rhuddlan with low and high sun. The lightest viewer skips this effect.
+
 At Swansea, look up from the eastern cellar, then compare the south windows and the parapet in both eras. Each cellar has a continuous lighting chart from one spring to the other. Check the angled return above the river and the point where the wall meets the slope. The upper hall is a shell with open windows. The doors and glazing return with the roof.
 
 Across 14 sites, window surrounds and chimneys built as part of a timber range now follow that range through the reconstruction. The footings and neighbouring walls remain in the ruin. At Montgomery, check the kitchen from the courtyard and from above.
@@ -135,6 +137,7 @@ node scripts/wards/edge-map-test.mjs
 node scripts/wards/frame-test.mjs
 node scripts/wards/wells-test.mjs
 node scripts/wards/wind-test.mjs
+node scripts/wards/root-light-test.mjs
 node scripts/wards/wheel-test.mjs
 node scripts/wards/entrance-optics-test.mjs
 node scripts/wards/portal-test.mjs
