@@ -28,7 +28,17 @@ At Pennard, Kenfig and Skenfrith the temporary present-day banks follow the colo
 
 Gate attendants and iron-bound timber leaves are interpretations. The doors fold back only where the depth behind the grille can accommodate them. The manor at Candleston uses its own opening. Working parts and people are rendered with live lighting. Fixed receivers retain the individual Cycles maps. The foreground uses the existing terrain triangles for foot and plant contact. Track marks follow the modelled roads.
 
+## Daylight and surface detail
+
+The sky, the lighter water reflection and the windows around Swansea Castle Square use one panorama projection. It retains the sun bearing and lets the clouds near the horizon occupy more of the image. In lighter 3D, check that the sky and the masonry have the same display conversion. At Swansea the street frontages are illustrative. Review the hall and riverbank in the present-day view whenever the blocks move.
+
+The stone shader blends two offsets of the existing wall scan, using their relief to keep mortar and projecting blocks aligned. On the steepest banks the ground shader reads a pair of slopes stored alongside the pasture variation. For a motion check, pan slowly across the riverbank below the solar at Swansea under high sun. The rock should hold still against the doorway.
+
+At the 13 covered wells the rafters, boards and ridge support meet the underside of the slate. The joints in the circular stone lining have a recessed backing. The extra details receive live light and shadows. At Rhuddlan, check the winding drum from below, then switch eras and check that the two hoops disappear with the bucket.
+
 ## Water and reflections
+
+On higher settings the planar reflection stores depth alongside colour. The off-axis reflected camera has an oblique near plane. Its inverse projection gives the distance from the surface to each reflected feature. Ripples at the foot of a wall displace its reflection less than ripples reflecting the parapet. Test the waterline beside Skenfrith and at the White Castle bridge, then compare the moving camera with the settled frame.
 
 At Tenby the terrain grid uses a hilltop datum. The model's sea would submerge the low saddle into town if both were drawn at the same offset. A separate surface follows the contours of the mainland, aligned locally with the western end of the road. Its height blends back to the surrounding grid away from the approach. It leaves the gate, the travelled road, the castle and the original lightmap receivers in place. This connection is an interpretation of the neck between the two beaches. It does not locate a historical shoreline.
 
@@ -94,6 +104,18 @@ node scripts/wards/tenby-test.mjs
 node scripts/wards/outcrops-test.mjs
 node scripts/wards/chepstow-test.mjs
 node scripts/wards/reflection-view-test.mjs
+node scripts/wards/water-test.mjs
+node scripts/wards/city-test.mjs
+node scripts/wards/clouds-test.mjs
+node scripts/wards/ground-relief-test.mjs
+node scripts/wards/stone-test.mjs
+node scripts/wards/wells-test.mjs
+node scripts/wards/wind-test.mjs
+node scripts/wards/wheel-test.mjs
+node scripts/wards/entrance-optics-test.mjs
+node scripts/wards/portal-test.mjs
+node scripts/wards/court-map-test.mjs
+node castles/coity/threejs/tools/relief-test.mjs
 node scripts/wards/tower-test.mjs
 node scripts/wards/coursing-test.mjs
 node scripts/wards/arch-courses-test.mjs
