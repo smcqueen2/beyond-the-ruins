@@ -75,6 +75,11 @@ for(const modest of [false,true]){
       shrubs++
       assert.equal(stem.getW(i),0)
       assert.equal(stem.getW(i+1),0)
+      // Each shrub shoot's middle spray should reach through the flat
+      // ground even 15% in from the sparse edge of its cutout.
+      if(shrubs%3===2)for(const [low,high] of [[i,i+3],[i+1,i+2]]){
+        assert.ok(leaf.getY(low)<0&&.85*leaf.getY(low)+.15*leaf.getY(high)<0,'floating shrub spray')
+      }
       continue
     }
     const j=Math.floor(sprays++/5)*4
@@ -88,7 +93,7 @@ for(const modest of [false,true]){
     close(stem.getW(i),-stem.getW(i+2))
     close(stem.getW(i+1),-stem.getW(i+3))
   }
-  assert.ok(shrubs>0&&sprays>0)
+  assert.ok(shrubs>=3&&sprays>0)
   assert.equal(sprays,b.count/4*5)
   const depth=wood.customDepthMaterial
   assert.equal(depth.map,wood.material.map)

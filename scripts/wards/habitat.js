@@ -21,11 +21,18 @@ export function habitat(site,grade,modest){
   const leafColor=new T.Color()
   // Keep branch and canopy phase identical after byte conversion.
   const angleByte=a=>Math.round((((a/pi+1)%2+2)%2-1)*127)
-  function spray(batch,p,a,r,tilt,colour,swing,phase,shrub){
+  function spray(batch,p,a,r,tilt,colour,swing,phase,shrub,root,size){
     wind.push(phase,swing,angleByte(a+.59*p.y),Math.min(127,Math.round(r*(shrub?-63:31))))
     const s=Math.sin(a)*r,c=Math.cos(a)*r
     const points=[]
     for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+      // One low spray fans from the foot of each shrub to the existing
+      // shoot tip. Its lower corners stay fixed under the wind shader.
+      if(root&&v<0){
+        points.push(batch.pt(root.x+u*c*.36,-root.z+u*s*.36,root.y-size*.46,
+          [colour.r*.31,colour.g*.26,colour.b*.24],(u+1)*.5,0))
+        continue
+      }
       const h=v>0?1.18:.53
       points.push(batch.pt(p.x+u*c-v*s*tilt,-p.z+u*s+v*c*tilt,p.y+v*r*(1-.41*tilt),
         [colour.r*h,colour.g*h,colour.b*h],(u+1)*.5,(v+1)*.5))
@@ -57,7 +64,7 @@ export function habitat(site,grade,modest){
       leafColor.setHSL(hue,R(.38,.63),green*R(.69,1.23))
       for(let k=0;k<(shrub?3:5);k++){
         const r=(shrub?R(.38,.99):R(1.16,2.22))*size
-        spray(leaf,tip,k*1.34+angle,r,R(.14,1.46),leafColor,swing,gust,shrub)
+        spray(leaf,tip,k*1.34+angle,r,R(.14,1.46),leafColor,swing,gust,shrub,shrub&&k===1?centre:null,size)
       }
     }
   }

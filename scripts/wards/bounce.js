@@ -68,6 +68,12 @@ export function bindBounce(data,meshes,land){
       compile.call(this,s,r)
       Object.assign(s.uniforms,{wardSky:{value:sky},wardBounce:{value:sun},wardMix:state,wardSun:direction,wardGround:{value:dims}})
       const read=terrain?'vec2 atlas=wardGround.xy+vec2(position.x,-position.z)*wardGround.zw; float valid=step(max(abs(position.x),abs(position.z)),'+Number(g.bound*.955).toFixed(4)+');':'vec2 atlas=energyUV; float valid=step(.00001,energyUV.x);'
+      // The bake already contains the broad wall orientation. Only the
+      // extra slope from the stone normal, softened by limewash, changes
+      // how much sky a facet sees. Leave the traced solar bounce alone.
+      const skyRelief=m.surfaceId===0?`
+        float skyFace=((normal-nonPerturbedNormal)*mat3(viewMatrix)).y;
+        energy*=1.+.83*clamp(skyFace,-.55,.55);`:''
       s.vertexShader='attribute vec2 energyUV; uniform vec4 wardGround; varying vec3 wardCoord;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{'+read+' wardCoord=vec3(atlas,valid);}')
       s.fragmentShader=`varying vec3 wardCoord;
         uniform sampler2D wardSky,wardBounce;
@@ -78,6 +84,7 @@ export function bindBounce(data,meshes,land){
           vec3 sky=texture2D(wardSky,wardCoord.xy).rgb;
           vec3 solar=texture2D(wardBounce,wardCoord.xy).rgb;
           vec3 energy=sky*sky*.78;
+          ${skyRelief}
           float bounce=dot(solar*solar,wardSun)*1.5;
           vec3 value=energy*vec3(1.11,1.,.89)+bounce*vec3(1.05,.9,.69);
           vec3 lit=diffuseColor.rgb*value;

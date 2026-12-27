@@ -2,8 +2,9 @@ import * as T from 'three'
 import {coursing} from './coursing.mjs'
 import {archCourses} from './arch-courses.mjs'
 
-// Keep Ogmore's scanned stone, relief, normal and wash layers together,
-// but put the rain marks under the coping on each of these buildings.
+// Reuse Ogmore's scan and its parallax correction. Weather each wall from
+// its own coping and foot, then carry one blend through relief, colour and
+// tangent normals so a recessed joint never cuts across a different stone.
 function masonry(m){
   const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+'-courses'
@@ -14,20 +15,31 @@ function masonry(m){
     shader.fragmentShader='varying vec2 masonryHeight;\n'+shader.fragmentShader
       .replace('float edge=min(abs(P.y-17.48),abs(P.y-13.37));',`
         float edge=masonryHeight.x;
-        float spreading=texture2D(grainMap,vec2(.041*P.x-.054*P.z+.42,p.y*.048)).g;
+        float grainMip=textureSize(grainMap,0).x>1024?6.:5.;
+        float spreading=textureLod(grainMap,vec2(.041*P.x-.054*P.z+.42,p.y*.048),grainMip).g;
         float runnel=texture2D(grainMap,vec2(p.x*.29+stain*.082,q.y*.037)).g;
         base=1.-smoothstep(-.67,1.84,masonryHeight.y+2.37*(stain-.31)+.61*(rough-.31)-.96*(run-.34));
       `)
-      .replace('smoothstep(.199,.292,salt*.79+.22*rough)',`
-        smoothstep(.336,.407,salt*.32+.1*rough+.29*stain+.18*spreading)`)
+      // Use a 32-texel level of the existing grain scan. Shift entire runs
+      // gently with the course height, even where it turns over a vault.
+      // At the last tower facet both U coordinates still differ from the
+      // first by exactly the original integer number of repeats.
+      .replace('float areaMix=smoothstep(.199,.292,salt*.79+.22*rough);',`
+        float courseHeight=2.98*vMapUv.y;
+        vec2 sweep=vec2(.058*P.x+.026*P.z-.021*courseHeight,.054*P.z-.022*P.x+.071*courseHeight);
+        vec2 grain=textureLod(grainMap,sweep,grainMip).rg;`)
       .replace('vec2 stoneUV=vMapUv,patched=stoneUV*vec2(1.071,.954)+vec2(.406,.173);',`
-        // Shift a run of masonry gently. Single-grain displacements can
-        // double back on themselves, especially along a narrow reveal.
-        vec2 distort=textureLod(grainMap,p*.054+q*.037,4.).rg-vec2(.55,.35);
-        vec2 stoneUV=vMapUv+distort*vec2(.078,.051);
-        // Keep the horizontal repeat integral at the last tower facet.
-        // A world-space offset varies the second scan across a long wall.
-        vec2 patched=stoneUV+vec2(.406+.046*p.x,.173+.072*stoneUV.y);`)
+        vec2 runShift=(grain-vec2(.56,.342))*vec2(.20,.12);
+        vec2 stoneUV=vMapUv+runShift;
+        vec2 patched=vMapUv+vec2(.406+.046*p.x,.173+.072*vMapUv.y)-runShift;`)
+      // Let protruding stones win at the transition. The two broad grain
+      // fields have the same mean. Centre finer grain on its linear mean
+      // too, so it stops biasing the blend as the camera pulls away.
+      .replace('vec3 relief=mix(texture2D(reliefMap,stoneUV).rgb,texture2D(reliefMap,patched).rgb,areaMix);',`
+        vec3 leftBed=texture2D(reliefMap,stoneUV).rgb;
+        vec3 rightBed=texture2D(reliefMap,patched).rgb;
+        float areaMix=smoothstep(-.023,.023,spreading-grain.g+.125*(rightBed.r-leftBed.r)+.17*(salt-.56)+.05*(rough-.342));
+        vec3 relief=mix(leftBed,rightBed,areaMix);`)
       .replace('washStrength*.39','washStrength*.30')
       .replace('#include <color_fragment>',`
         // Mineral colour varies over several courses. Dissolved lime runs
@@ -42,6 +54,9 @@ function masonry(m){
         diffuseColor.rgb*=1.+vec3(.093,.106,.13)*crust*(1.-.53*seam);
         diffuseColor.rgb*=mix(.88,1.09,smoothstep(.08,.31,laid.g));
         diffuseColor.rgb*=mix(vec3(.83,.99,1.18),vec3(1.),.42+.57*flake);
+        float nearStone=1.-smoothstep(13.,42.,length(vViewPosition));
+        float cavities=.88*(ledge.g-.86)+.18*(flake-.5);
+        diffuseColor.rgb*=1.+clamp(cavities,-.25,.17)*nearStone*(1.-wash);
         #include <color_fragment>
       `)
       .replace('#include <metalnessmap_fragment>',`
