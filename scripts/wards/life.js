@@ -3,6 +3,8 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {household,delivery} from '@og/household.js'
+import {standIns} from '@og/stand-ins.js'
+import {portraitLayer} from '@og/portrait-light.js'
 import {fitGuard,dress,skin} from '@og/watchman.js'
 import {fitCarrier} from '@og/carrier.js'
 import {fitResident} from '@og/residents.js'
@@ -11,6 +13,7 @@ import {practice} from '@og/drill.js'
 import {partner} from '@og/partner.js'
 import {scene,V} from '@og/model.js'
 import {contacts,deck,yardLevel} from './footing.js'
+import {walkEye,watchEye} from './resident-views.mjs'
 
 // Choose open, level ground in the yard. Exclude paths used by the walker,
 // building envelopes, cisterns and standing props from the rehearsal area.
@@ -47,17 +50,50 @@ function locate(site,height,distance,avoid){
 }
 export function population(site,terrain,redraw,passage){
   const loader=new GLTFLoader(),cache=new Map(),companies=[]
-  const lite=new URLSearchParams(location.search).get('residents')==='lite'
+  const mode=new URLSearchParams(location.search).get('residents')
+  const lite=mode==='lite'
   const shade=lite?null:contacts(scene,terrain.height)
-  function company(plan,position,focus,route={},floor){
+  const roles=[],centre=new T.Vector3()
+  let doubles,rehearsal
+  function company(plan,position,route,floor){
     const group=new T.Group()
     group.position.copy(position)
     scene.add(group)
-    const update=household(group,[]),rigs=new Map()
+    for(const [id,role] of Object.entries(route))roles.push(role||id)
+    // Boots and basket follow the actual triangles, in the local frame
+    // of the performance. Keep the paired sword contacts on one plane.
+    const ground=plan.walker||plan.delivery?
+      (x,y)=>terrain.height(x+position.x,y-position.z)-position.y:undefined
+    const update=household(group,[],ground),rigs=new Map()
+    const stamp=shade?.route(position,floor)
+    let close=false,requested=false,eye,pixels,subject
     function place(id,frame){
+      // Use the moving location, not the midpoint of a long patrol.
+      // Keep the gate detail on the approach, and avoid alternating
+      // models each time the view moves across a single distance limit.
+      if(id!=='partner'){
+        centre.copy(frame.position).add(position)
+        centre.y+=.93*frame.scale.y
+        if(plan.practice)centre.set(7.47,1,-2.69).add(position)
+        const limit=route.guard?Math.max(34,passage.distance+2):19
+        const range=eye.distanceTo(centre)
+        close=!lite&&(mode==='full'||range<limit+(close?2:0)||pixels*frame.scale.y>range*(close?46:64))
+        if(close&&!requested){requested=true;load()}
+      }
       const part=rigs.get(id)
       if(!part)return null
       const {mesh,pose}=part
+      if(mesh.visible!==close){
+        mesh.visible=close
+        document.body.dataset[id]=close?'full':'ready'
+      }
+      if(!close)return null
+      // The close portrait pass replaces the coarse sun silhouette.
+      const local=subject===id||subject==='drill'&&id==='partner'
+      if(mesh.userData.localLight!==local){
+        mesh.userData.localLight=local
+        mesh.traverse(o=>{if(o.isMesh)o.castShadow=!local})
+      }
       mesh.position.copy(frame.position)
       mesh.quaternion.copy(frame.quaternion)
       mesh.scale.copy(frame.scale)
@@ -72,16 +108,15 @@ export function population(site,terrain,redraw,passage){
           const mesh=clone((await cache.get(model)).scene)
           const pose=role?fitGuard(mesh,role,residentLook):fitResident(mesh,id,residentLook)
           if(id==='carrier')fitCarrier(mesh,pose)
-          shade.fit(mesh,pose,floor)
+          mesh.visible=false
           mesh.traverse(o=>{
-            if(o.isMesh){o.castShadow=o.receiveShadow=true;o.layers.enable(3)
+            if(o.isMesh){o.castShadow=o.receiveShadow=true;o.layers.enable(portraitLayer)
               if(o.name==='Face')skin(o,!!role,residentLook)
               else dress(o,residentLook)
             }
           })
           group.add(mesh)
           rigs.set(id,{mesh,pose})
-          document.body.dataset[id]='full'
           redraw()
         }catch(error){
           document.body.dataset[id]='lite'
@@ -89,17 +124,16 @@ export function population(site,terrain,redraw,passage){
         }
       }
     }
-    let requested=false
-    companies.push((camera,t,visible,open)=>{
+    let resolve
+    companies.push((camera,t,visible,open,featured)=>{
       group.visible=visible&&(!route.guard||open===1)
       if(!group.visible)return
-      const close=camera.position.distanceTo(focus)<(route.guard?Math.max(34,passage.distance+2):19)
-      if(close&&!lite&&!requested){requested=true;load()}
-      for(const {mesh} of rigs.values())mesh.visible=close
+      subject=featured
+      eye=camera.position
+      pixels=.92*innerHeight*camera.projectionMatrix.elements[5]
       plan.signal=(1-open)*Math.PI*.5
-      update.perform(t,plan,close?place:null)
-      const carrier=rigs.get('carrier')
-      if(carrier?.mesh.visible)shade.basket(carrier.mesh,carrier.pose)
+      resolve??=doubles.replace(place,position)
+      update.perform(t,plan,resolve,stamp)
     })
   }
   const [x,y,u,v,,base=0,end=0]=site.paths[0]
@@ -108,25 +142,26 @@ export function population(site,terrain,redraw,passage){
   const tracks=new Map()
   const add=(id,name,eye,look,note)=>site.views.push([id,name,eye,look,note])
   if(length>2&&Math.abs(base-end)<.04){
-    company({walker:[-dx/2,-dy/2,dx,dy,Math.hypot(dx,dy)*1.27]},V(X,Y,base),V(X,Y,base),{walker:null})
+    company({walker:[-dx/2,-dy/2,dx,dy,Math.hypot(dx,dy)*1.27]},V(X,Y,base),{walker:null})
     tracks.set('household-walk',t=>{
       const p=progress(t,Math.hypot(dx,dy)*1.27,2.9)-.5
       return V(dx*p,dy*p,0)
     })
-    add('household-walk','Crossing the ward',[X+(v-y)*3.3/length,Y-(u-x)*3.3/length,base+1.5],[X,Y,base+1.04],
+    add('household-walk','Crossing the ward',walkEye(site.id,site.paths[0]),[X,Y,base+1.04],
       'Play the scene to follow a member of the household. The figures give a sense of scale. Their routes and clothing are illustrative.')
   }
   const yard=locate(site,terrain.height,3.12)
   if(yard){
     const [x,y]=yard
-    company({practice:true},V(x-7.47,y-2.69,yardLevel(terrain.height,x,y)),V(x,y,1),{drill:practice,partner})
+    rehearsal=V(x-7.47,y-2.69,yardLevel(terrain.height,x,y))
+    company({practice:true},rehearsal,{drill:practice,partner})
     add('practice-yard','Sword practice',[x+3.96,y-.62,1.53],[x,y,1.05],
       'Two soldiers rehearse a sequence of attacks and parries. Watch how each one turns the shield to cover the sword arm. The exchange is illustrative.')
   }
   const stall=locate(site,terrain.height,1.61,yard)
   if(stall){
     const [x,y]=stall
-    company({delivery:true},V(x-delivery.x,y-delivery.y,terrain.height(x,y)),V(x,y,1),{carrier:null})
+    company({delivery:true},V(x-delivery.x,y-delivery.y,terrain.height(x,y)),{carrier:null})
     add('provisions','Bringing provisions',[x+1.84,y-2.49,1.36],[x,y,1.01],
       'Fresh produce arrives in a woven basket. This small scene imagines the everyday work of provisioning the household.')
   }
@@ -141,7 +176,7 @@ export function population(site,terrain,redraw,passage){
     }
     const route={id:'guard',frame:point(Math.min(1.19,d-.32)),end:point(.39),
       floor:z+.024,seconds:1.46,rest:16,offset:2.6,scale:.98,coat:side===1?0x873d32:0x425962}
-    company({posts:[route]},V(0,0,0),V(route.end.x,route.end.y,z+1),{guard:route},deck(passage.gate,true))
+    company({posts:[route]},V(0,0,0),{guard:route},deck(passage.gate,true))
   }
   const g=site.watch??site.gates.find(([x,y,w,d,h])=>w>3.8&&d>3.5&&h>=6)
   if(g){
@@ -149,18 +184,20 @@ export function population(site,terrain,redraw,passage){
     const at=s=>({x:x+ux*s,y:y+uy*s})
     const route={id:'lookout',frame:at(-w*.28),end:at(w*.28),floor:h+z,
       scale:.985,coat:0x435f74,offset:3.4,seconds:w*.86,rest:4.8,outward:-1}
-    company({posts:[route]},V(0,0,0),V(x,y,h+z+1),{lookout:route},deck(g))
+    company({posts:[route]},V(0,0,0),{lookout:route},deck(g))
     tracks.set('watch',t=>{
       const along=w*.56*(progress(t+route.offset,route.seconds,route.rest)-.5)
       return V(ux*along,uy*along,0)
     })
-    const distance=d<3.5?.68:3.3,along=d<3.5?2.65:0
-    add('watch','On watch',[x+uy*distance+ux*along,y-ux*distance+uy*along,h+z+(d<3.5?3.18:3.42)],[x,y,h+z+1.15],
+    add('watch','On watch',watchEye(site.id,g),[x,y,h+z+1.15],
       'A sentry paces above the entrance. Look past the parapet to see how much of the approach the watch could command.')
   }
-  return {tick:(camera,...args)=>{
+  doubles=standIns(scene,roles)
+  return {rehearsal,tick:(camera,...args)=>{
+    doubles.begin()
     shade?.start(camera)
     for(const tick of companies)tick(camera,...args)
+    doubles.finish()
     shade?.finish()
   },tracks}
 }

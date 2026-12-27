@@ -28,6 +28,9 @@ const maps = Object.fromEntries(await Promise.all(Object.entries(textures).map(a
   const resized = await image.webp({ quality: normal ? 92 : id === "mineral" ? 78 : 84 }).toBuffer();
   return [id, "data:image/webp;base64," + resized.toString("base64")];
 })));
+// The portrait shaders sample an eight-strip reflection atlas at explicit
+// mip levels. Keep Ogmore's original resolution, layout and colour space.
+maps["ward-steel"] = "data:image/jpeg;base64," + (await readFile(ogmore("ward-steel.jpg"))).toString("base64");
 const land = (await readFile(here("assets/ground.bin"))).toString("base64");
 async function pilotBake() {
   try {

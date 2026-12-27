@@ -53,10 +53,9 @@ export function contacts(scene,height){
   scene.add(mesh)
   const point=new T.Vector3()
   let used=0,eye
-  function stamp(actor,sole,pivot,floor,basket=false){
+  function stamp(actor,sole,pivot,floor,basket=false,origin=actor.parent.position){
     if(!eye||used>=count)return
     // A company adds only a translation to the actor's local frame.
-    const origin=actor.parent.position
     point.copy(sole).applyMatrix4(actor.matrix).add(origin)
     const distance=point.distanceToSquared(eye)
     if(distance>=169)return
@@ -78,6 +77,9 @@ export function contacts(scene,height){
   }
   return {
     start(camera){used=0;eye=camera.position;mesh.visible=false},
+    // The shared route supplies the animated frame before it is assigned
+    // to a particular model. Both levels of detail use the same contacts.
+    route:(origin,floor)=>(frame,sole,pivot,_,basket)=>stamp(frame,sole,pivot,floor,basket,origin),
     fit(actor,pose,floor){
       const side=pose.side
       pose.side=function(sign,hip,knee,ankle,shoulder,elbow,hand,pivot=0){

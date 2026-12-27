@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fitResident } from '../../../ogmore/threejs/src/residents.js';
+import { dress, skin } from '../../../ogmore/threejs/src/resident-materials.js';
+import { residentLook } from '../../../ogmore/threejs/src/resident-look.mjs';
 import { hinge } from '../../../ogmore/threejs/src/joints.js';
 import { cue } from '../../../ogmore/threejs/src/gestures.js';
 import motion from '../../../ogmore/threejs/src/household-motion.json';
@@ -102,7 +104,7 @@ function pose(root, rig, time, contact) {
   }
 }
 
-export function walker(scene, request, reduced, follow) {
+export function walker(register, request, reduced, follow) {
   const toggle = document.querySelector('#motion'), label = document.querySelector('#resident');
   const contact = [-1,1].map(() => new T.Mesh(
     new T.PlaneGeometry(.78,.86).rotateX(-Math.PI/2),
@@ -171,42 +173,15 @@ export function walker(scene, request, reduced, follow) {
             z*(hose ? .59 : y<.1 && z>0 ? 1.14 : .88));
         }
         g.computeVertexNormals();
-        rig = fitResident(root, 'walker');
+        rig = fitResident(root, 'walker', residentLook);
         root.traverse(mesh => {
           if (!mesh.isMesh) return;
           mesh.receiveShadow = true;
-          if (mesh.name === 'Garment') {
-            // The walker carries rest coordinates and the original surface
-            // tags. Keep the wool, leather and brass in the same draw.
-            const m = mesh.material;
-            m.side = T.DoubleSide;
-            m.metalness = 0;
-            m.roughness = .94;
-            m.onBeforeCompile = shader => {
-              shader.vertexShader = 'attribute vec3 cutPattern;attribute float _surface;varying vec4 cut;\n' +
-                shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncut=vec4(cutPattern,_surface);');
-              shader.fragmentShader = 'varying vec4 cut;\n' +
-                shader.fragmentShader.replace('#include <color_fragment>', `
-#include <color_fragment>
-vec2 t=vec2(cut.x+cut.z*.6,cut.y)*794.;
-vec2 w=sin(t)*(1.-smoothstep(vec2(.6),vec2(3.),fwidth(t)));
-vec3 n=normalize(vNormal);
-float edge=max(0.,1.-abs(dot(n,normalize(vViewPosition))));
-float hide=float(abs(cut.w-2.)<.5),brass=float(abs(cut.w-3.)<.5);
-diffuseColor.rgb*=1.+(.054*(w.x+w.y)+.21*edge*edge)*float(cut.w<1.5);
-diffuseColor.rgb*=1.+hide*(.24+.57*edge);
-diffuseColor.rgb+=hide*vec3(.034,.028,.02)*pow(edge,3.);
-if(!gl_FrontFacing)diffuseColor.rgb*=.3;
-diffuseColor.rgb*=1.+brass*(.27+2.63*pow(abs(dot(n,vec3(.2,.8,.56))),8.)+.82*edge);
-`).replace('#include <roughnessmap_fragment>', `
-#include <roughnessmap_fragment>
-roughnessFactor-=.16*hide+.52*brass;
-`);
-            };
-          }
+          if (mesh.name === 'Face') skin(mesh, false, residentLook);
+          else dress(mesh, residentLook);
         });
         root.add(...contact);
-        scene.add(root);
+        register(root);
         label.textContent = 'Imagined resident';
         refresh();
       }).catch(error => {

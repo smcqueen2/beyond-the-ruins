@@ -12,9 +12,7 @@ import {detailedHousehold,fitGuard,dress} from './src/watchman.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 export {T,detailedHousehold,GLTFLoader,fitGuard,dress}
 export {sentry} from './src/patrols.js'
-`},format:'cjs',platform:'node',bundle:true,write:false,plugins:[{name:'override',setup(b){
- b.onLoad({filter:/watchman\.js$/},async()=>({contents:await readFile(new URL('src/watchman.js',source),'utf8')+'\nexport {dress}'}))
-}}]})
+`},format:'cjs',platform:'node',bundle:true,write:false})
 globalThis.ASSETS={land:(await readFile(new URL('assets/land.bin',source))).toString('base64')}
 globalThis.location={search:'',protocol:'https:'}
 const runtime={exports:{}}

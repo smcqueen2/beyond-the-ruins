@@ -45,7 +45,7 @@ export function contactPass(renderer, scene, camera) {
   const material = new T.ShaderMaterial({
     uniforms:{
       image:{value:rt.texture}, depth:{value:rt.depthTexture}, res:{value:size},
-      inverseProjection:{value:camera.projectionMatrixInverse}
+      inverseProjection:{value:camera.projectionMatrixInverse}, focus:{value:0}
     },
     vertexShader:"varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
     fragmentShader:`
@@ -53,6 +53,7 @@ export function contactPass(renderer, scene, camera) {
       uniform sampler2D image,depth;
       uniform vec2 res;
       uniform mat4 inverseProjection;
+      uniform float focus;
       vec3 pointAt(vec2 q){
         vec4 h=inverseProjection*vec4(q*2.-1.,texture2D(depth,q).r*2.-1.,1.);
         return h.xyz/h.w;
@@ -75,9 +76,25 @@ export function contactPass(renderer, scene, camera) {
         }
         return mix(max(.35,1.-sum*.152),1.,smoothstep(64.,140.,-p.z));
       }
+      // Ogmore's depth-aware portrait filter. Reject any foreground
+      // samples to keep the head covering and basket rim in sharp relief.
+      vec3 background(vec3 rgb,float blur){
+        vec2 radius=min(6.2,.0078*res.y)*blur/res,dir=vec2(1.,0.);
+        float total=1.;
+        for(int j=0;j<12;j++){
+          dir=mat2(-.737,.676,-.676,-.737)*dir;
+          vec2 uv=v+dir*radius*sqrt((float(j)+.5)/12.);
+          float weight=smoothstep(focus+.63,focus+1.45,-pointAt(uv).z);
+          rgb+=texture2D(image,uv).rgb*weight;
+          total+=weight;
+        }
+        return rgb/total;
+      }
       void main(){
         vec3 p=pointAt(v),rgb=texture2D(image,v).rgb;
-        if(p.z> -140.)rgb*=contact(p);
+        float blur=focus>0.?smoothstep(focus+.92,focus+4.1,-p.z):0.;
+        if(blur>.005)rgb=background(rgb,blur);
+        if(p.z> -140.&&blur<.999)rgb*=mix(contact(p),1.,blur);
         rgb*=1.044-.46*dot(v-.5,v-.5);
         gl_FragColor=vec4(rgb,1.);
         #include <tonemapping_fragment>
@@ -90,7 +107,8 @@ export function contactPass(renderer, scene, camera) {
       }`
   });
   final.add(new T.Mesh(new T.PlaneGeometry(2,2),material));
-  return () => {
+  return (focus=0) => {
+    material.uniforms.focus.value = focus;
     renderer.getDrawingBufferSize(size);
     rt.setSize(size.x,size.y);
     renderer.setRenderTarget(rt);

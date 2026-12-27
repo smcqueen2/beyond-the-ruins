@@ -30,6 +30,14 @@ At Pennard, Kenfig and Skenfrith the temporary present-day banks follow the colo
 
 Gate attendants and iron-bound timber leaves are interpretations. The doors fold back only where the depth behind the grille can accommodate them. The manor at Candleston uses its own opening. Working parts and people are rendered with live lighting. Fixed receivers retain the individual Cycles maps. The foreground uses the existing terrain triangles for foot and plant contact. Track marks follow the modelled roads.
 
+## Life at the castle
+
+Choose **All stops** and scroll to the **Life** entries. **Crossing the ward** follows the walker at every shared site. **Sword practice**, **Bringing provisions** and **On watch** appear where the plan has enough clear space. Turn on scene motion to follow the walk, parries or delivery. Try the end of the walk at Harlech, the wall at Pennard and the basket at Kenfig. Check that the controls leave room for the cap, feet and basket on a narrow screen.
+
+The ward tours use Ogmore’s detailed figures, including the eyes, layered cloth, linked mail and moving equipment. The reflection texture is an approximation shared across the sites. A second set of simpler figures follows the same animation during loading, at distance or if a model fails. For a direct comparison use `?tour=1&residents=lite#household-walk` and `?tour=1&residents=full#household-walk`. Check that the people disappear when you switch to the ruins.
+
+Coity and Newcastle keep their own routes, clothing and manual viewpoint menus. Both offer `#attendant` and `#walker` views. Coity also has `#carrier`. Rebuild both standalone HTML files after changes to shared materials or the gate attendant, and rebuild Coity after a change to the lighter figures.
+
 ## Daylight and surface detail
 
 At Kenfig, fly under the bridge. At White Castle, follow the western bend of the moat. At Rhuddlan, follow the water into the ditch south of the castle. The water should meet the bank all the way around, with no exposed straight edge. The water levels are unchanged. Patches of rushes along the moat and river edges at twelve sites are illustrative. On each terrain layout the plants take root in the displayed triangles and leave paths and masonry clear.
@@ -145,6 +153,7 @@ node scripts/wards/heath-test.mjs
 node scripts/wards/stone-test.mjs
 node scripts/wards/edge-map-test.mjs
 node scripts/wards/frame-test.mjs
+node scripts/wards/resident-sightlines-test.mjs
 node scripts/wards/wells-test.mjs
 node scripts/wards/wind-test.mjs
 node scripts/wards/root-light-test.mjs

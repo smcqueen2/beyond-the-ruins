@@ -1,6 +1,7 @@
 import { CubicBezierCurve3, MathUtils, Vector3 } from 'three';
 import layout from './Layout.json';
 import { gate, gatePoint, height, towerPoint } from './site.js';
+import { surface } from './finish.js';
 import { chapters } from './chapters.mjs';
 
 function eye(x, z, overGround = 1.62) {
@@ -10,6 +11,10 @@ function eye(x, z, overGround = 1.62) {
 }
 
 const west = layout.plan.towers[1];
+// The guard stands below the threshold. Aim at his actual footing rather
+// than the raised visitor path, with space above the spear and below the boots.
+export const post = gatePoint(1.06,0,-4.47);
+post.y = surface(post.x,post.z);
 const approach = gatePoint(.35, 0, 14.4);
 approach.y = height(approach.x, approach.z) + 1.7;
 export const views = {
@@ -21,6 +26,7 @@ export const views = {
   'west-ward': [towerPoint(west, 18.9, 4.1, 2.0), towerPoint(west, 1.25, 5.1, -0.55)],
   ward: [eye(-3.3, -16.8), gatePoint(-2.5, 2.6, -0.5)],
   walker: [eye(-3.15, -14.1, 1.4), eye(-3.58, -10.4, 1)],
+  attendant: [gatePoint(.84, post.y+1.38, -1.32), gatePoint(.98, post.y+1.04, -4.47)],
   north: [[8, 12.5, -49], [0.5, 2.2, -18.8]],
   bluff: [[61, 14, -15.5], [17, 0.1, -4.0]],
   foundations: [[-10, 30, 11], [11.5, -0.6, -1.1]],
@@ -42,6 +48,14 @@ export function lens(view, width, height, reading) {
     x = view === 'overview' ? -.067 : -.112;
     y = .037;
     if (view === 'overview') fov = 55;
+  } else if (view === 'attendant') {
+    // Keep the spearhead below the mode switch and the soles above the
+    // portrait caption. The point is closer to the eye than the heels.
+    const top = portrait ? (height < 711 ? 170 : 185) : Math.min(104,.24*height);
+    const bottom = portrait ? 165 : Math.min(85,.13*height);
+    const span = Math.min(.77, 1-(top+bottom)/height);
+    fov = 360/Math.PI*Math.atan(.37/span);
+    y = (bottom-top)/(2*height)-.03*span;
   } else if (view === 'walker' && portrait) {
     fov = 66;
     y = .047;

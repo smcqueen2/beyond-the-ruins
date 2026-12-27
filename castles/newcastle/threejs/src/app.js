@@ -4,18 +4,20 @@ import { architecture } from './architecture.js';
 import { compactFacing, packFacingNormals } from './facing.js';
 import daylight from './daylight.json';
 import { installGateLight, readGateLight } from './gate-light.js';
-import { gate, gatePoint, height, landscape } from './site.js';
-import { lens, viewpoint, views, wideViews } from './routes.js';
+import { gate, height, landscape } from './site.js';
+import { lens, post, viewpoint, views, wideViews } from './routes.js';
 import { passage } from './passage.js';
 import { flight } from '../../../ogmore/threejs/src/flight.js';
 import { guide } from './guide.js';
 import { panel, applyLens } from './panel.js';
-import { finish, track, surface } from './finish.js';
+import { finish, track } from './finish.js';
 import { relief } from './limestone.js';
 import { detail } from './detail.js';
 import { hillside } from './hillside.js';
 import { courtyard } from './courtyard.js';
 import { attendant } from '../../../../scripts/wards/attendant.js';
+import { tex, steelLight } from '../../../ogmore/threejs/src/resident-materials.js';
+import { residentLight } from '../../../coity/threejs/src/resident-light.js';
 import { fitSentry } from './sentry.js';
 import { walker } from './walker.js';
 import { present } from './present.js';
@@ -143,6 +145,7 @@ async function start() {
   journey.progress(.39, 'Preparing Newcastle Hill');
   await journey.paint();
   maps.gateNormal = relief(maps.gateStone);
+  tex['ward-steel'] = maps.steel;
   scene.fog = new T.FogExp2('#cad9df', 0.0053);
   const sky = addSky(scene, maps.sky);
   const fill = new T.HemisphereLight();
@@ -164,8 +167,6 @@ async function start() {
   const layers = architecture(scene, maps);
   const today = present(scene, maps);
   const yard = courtyard(scene, maps);
-  const post = gatePoint(1.06,0,-4.47);
-  post.y = surface(post.x,post.z);
   yard.userData.contacts.push([post.x,post.z,.52,.61]);
   if (compact) packFacingNormals(scene);
   journey.progress(.73, 'Lighting the south gateway');
@@ -175,7 +176,21 @@ async function start() {
   if (!CLAY_REVIEW) detail(scene, maps.gateStone, compact);
   const verge = track(scene);
   if (!CLAY_REVIEW) hillside(scene, compact);
-  let sentry;
+  const camera = new T.PerspectiveCamera(47, 1, 0.08, 720);
+  // Only the two dressed figures enter the close shadow pass. The wider
+  // castle lighting stays cached while the resident crosses the ward.
+  const household = new T.Scene(), actors = new Map();
+  scene.add(household);
+  const cast = compact || CLAY_REVIEW ? null : residentLight(household, camera, {
+    renderer, sun, ground: scene.getObjectByName('2022 LiDAR terrain with illustrative approach'), gravel: verge,
+  });
+  let sentry, actorTime = 0;
+  function register(model) {
+    household.add(model);
+    actors.set(model, {model});
+    if (cast) model.traverse(mesh => { if (mesh.isMesh && mesh.material.isMeshStandardMaterial) cast.add(mesh); });
+    requestRender();
+  }
   function showCourt(visible) {
     yard.visible = verge.visible = visible;
     if (CLAY_REVIEW) return;
@@ -186,9 +201,9 @@ async function start() {
       });
       sentry.group.position.copy(post);
       sentry.group.rotation.y = gate.angle-.28;
-      scene.add(sentry.group);
       sentry.ready.then(() => {
         fitSentry(sentry.group);
+        if (sentry.group.children.length) register(sentry.group);
         sentry.status = sentry.group.children.length ? 'ready' : 'failed';
         if (sentry.group.visible) document.body.dataset.attendant = sentry.status;
       });
@@ -205,7 +220,6 @@ async function start() {
     reflectedLight.closest('.gateway-light').hidden = true;
   }
 
-  const camera = new T.PerspectiveCamera(47, 1, 0.08, 720);
   const restore = restoration(scene, layers, today, reducedMotion, () => {
     const t = 1 - today.weathering.value;
     layers.strippedEast.visible = layers.exposedWest.visible = layers.footings.visible = t < .41;
@@ -254,6 +268,10 @@ async function start() {
     const ratio = modest && travel.active ? Math.min(stillRatio,1024/lastWidth,810/lastHeight) : stillRatio;
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     sky.position.copy(camera.position);
+    if (cast) {
+      camera.updateMatrixWorld();
+      cast.update(actors, actorTime);
+    }
     renderer.render(scene, camera);
     tour.project(camera);
   }
@@ -276,7 +294,8 @@ async function start() {
     requestRender();
   }
 
-  const showWalker = walker(scene, requestRender, reducedMotion, (position, time) => {
+  const showWalker = walker(register, requestRender, reducedMotion, (position, time) => {
+    actorTime = time;
     sentry?.update(time);
     if (active !== 'walker') return;
     const offset = position.clone().sub(controls.target);
@@ -285,7 +304,7 @@ async function start() {
     camera.position.add(offset);
   });
   function updateWalker() {
-    showWalker(!CLAY_REVIEW && completion.checked && !footings.checked && ['ward','walker'].includes(active));
+    showWalker(!CLAY_REVIEW && completion.checked && !footings.checked && ['ward','walker','attendant'].includes(active));
   }
   function updateLayers() {
     restore.set(completion.checked, completion.checked === footings.checked);
@@ -323,6 +342,7 @@ async function start() {
 
   function updateDaylight() {
     const preset = daylight[light.value];
+    steelLight.value = light.value === 'overcast' ? 3 : 1;
     fill.color.set(preset.sky);
     fill.groundColor.set(preset.ground);
     fill.intensity = preset.fill;
@@ -369,7 +389,7 @@ async function start() {
     const guided = !opening.hidden || !tourChapter.hidden;
     opening.hidden = true;
     tour.close();
-    if (guided || view === 'walker') showEra(true);
+    if (guided || view === 'walker' || view === 'attendant') showEra(true);
     if (view === 'foundations' && !footings.checked) {
       footings.checked = true;
       updateLayers();

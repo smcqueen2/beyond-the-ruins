@@ -108,6 +108,10 @@ try {
   await page.locator("#view").selectOption("walker");
   await page.waitForFunction(()=>document.body.dataset.walker==="full");
   await shot("walker");
+  await page.locator("#view").selectOption("attendant");
+  assert.equal(new URL(page.url()).hash,"#attendant");
+  assert.equal(await state("attendant"),"ready");
+  await shot("attendant");
   await click("household");
   await page.locator("#settings summary").evaluate(b=>b.click());
   await page.locator("#chapel-roof").selectOption("earlier");
@@ -231,6 +235,10 @@ try {
   await fallback.locator('body[data-era="castle"]').waitFor();
   assert.equal(await fallback.locator("body").getAttribute("data-attendant"),null);
   assert.equal(new URL(fallback.url()).hash,"#tour-west");
+  assert.ok(await fallback.locator('#view option[value="attendant"]').isDisabled());
+  await fallback.evaluate(()=>location.hash="carrier");
+  await fallback.waitForFunction(()=>document.querySelector("#view").value==="carrier");
+  assert.equal(await fallback.locator("body").getAttribute("data-carrier"),"lite");
   console.log("Coity visitor checks passed");
 } finally {
   await browser.close();

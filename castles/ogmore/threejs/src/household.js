@@ -4,7 +4,7 @@ import {partner,receive} from './partner.js'
 import {hinge} from './joints.js'
 import {ewe,crown,nuzzle} from './flock.js'
 import {glance,breath} from './watchman.js'
-import {surfaceHeight} from './land.js'
+import {surfaceHeight as localGround} from './land.js'
 import motion from './household-motion.json'
 import {axis,plan} from './model.js'
 import {sentry,ramparts,distanceFraction,walkerPath} from './patrols.js'
@@ -47,7 +47,7 @@ function gaitSample(track,u){
 
 // Each shape uses a single instanced draw for the entire household. The
 // figures share the scene's sun, shadows, water reflections and pause clock.
-export function household(scene,posts=ramparts){
+export function household(scene,posts=ramparts,surfaceHeight=localGround){
  const waving=armPose()
  let stamp
  const wool=new T.MeshStandardMaterial({roughness:1,flatShading:true})
@@ -528,6 +528,11 @@ export function household(scene,posts=ramparts){
    part(round,skin,hand.x,hand.y,hand.z,.107,.133,.104)
   }
   if(!rig)figure(0x596454,0xb5a182,lift,lean,turn)
+  if(rig?.wicker){
+   const basePoint=rig.wicker(side,base,reach,fruit)
+   stamp?.(root,basePoint,0,undefined,true)
+   return
+  }
   if(rig?.basket){
    rig.basket.position.set(side,base,reach)
    rig.fold?.(t)
@@ -582,7 +587,8 @@ export function household(scene,posts=ramparts){
  }
  // Other sites can schedule the same performances in a local, level
  // coordinate frame without importing Ogmore's fixed routes or livestock.
- update.perform=(t,plan,actor)=>{
+ update.perform=(t,plan,actor,contact)=>{
+  stamp=contact
   round.count=cloth.count=0
   if(plan.practice)drill(actor,t)
   if(plan.delivery)provision(actor,t)

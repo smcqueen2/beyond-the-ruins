@@ -12,14 +12,14 @@ const ground = await readFile(new URL("../assets/ground.bin",import.meta.url),"b
 const bundle = await build({
   stdin:{resolveDir:fileURLToPath(new URL("../",import.meta.url)), contents:`
     export {route} from "./src/route.js";
-    export {viewpoint} from "./src/views.js";
+    export {viewpoint,walkerOffset} from "./src/views.js";
     export {surfaceHeight} from "./src/ground.js";`},
   nodePaths:[fileURLToPath(new URL("../node_modules/",import.meta.url))],
   bundle:true, platform:"node", write:false, define:{GROUND:JSON.stringify(ground)}
 });
 const api = {};
 new Function("module",bundle.outputFiles[0].text)(api);
-const {route,viewpoint,surfaceHeight} = api.exports;
+const {route,viewpoint,surfaceHeight,walkerOffset} = api.exports;
 const cells = new Map();
 const cell = (east,north) => east*1024+north;
 const hz = 60;
@@ -60,6 +60,21 @@ for (let i=1;i<stops.length-1;i++) {
   assert.ok(topSpeed<18 && maxTurn<40);
 }
 
+// The two independent household viewpoints share no part of the guided
+// camera path. Check the new tracking shot through both turns as well.
+for (const id of ["walker","attendant"]) {
+  const mark = viewpoint(id,16/9,false);
+  for (let frame = 0; frame <= (id === "walker" ? 25.4*hz : 0); frame++) {
+    const t = frame / hz;
+    const offset = walkerOffset(t);
+    const eye = mark.eye.clone().add(offset), target = mark.target.clone().add(offset);
+    assert.ok(eye.y-surfaceHeight(eye.x,-eye.z)>1);
+    assert.ok(Math.abs(target.y-surfaceHeight(target.x,-target.z)-.95)<.02);
+    const key = cell(Math.floor(eye.x),Math.floor(-eye.z));
+    if (!cells.has(key)) cells.set(key,[]);
+    cells.get(key).push({id,t,p:new Vector3(eye.x,-eye.z,eye.y)});
+  }
+}
 const {context,surfaces} = await exportGateScene();
 const tri = new Triangle(), nearest = new Vector3();
 const radius = .5; // Padded near plane and travel between samples.
@@ -84,4 +99,4 @@ for (const {charts} of Object.values(surfaces)) for (const {positions} of charts
   test(positions.slice(0,3));
   test(positions.slice(3));
 }
-console.log("All 11 reversible transitions clear the model in portrait, square and landscape.");
+console.log("All 11 reversible transitions and both household cameras clear the model.");

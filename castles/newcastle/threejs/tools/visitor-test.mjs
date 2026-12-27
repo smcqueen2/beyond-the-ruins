@@ -174,6 +174,10 @@ try {
     assert.ok(await get('#tour').isHidden());
     assert.ok(await get('#tour-era').isHidden());
     assert.equal(await lighting(), 'baked');
+    await choose('[data-view=attendant]');
+    await page.waitForURL('**#attendant');
+    await page.waitForSelector('body[data-attendant=ready][data-walker=paused]');
+    await capture('attendant');
     await choose('[data-view=walker]');
     await get('#motion').waitFor({state:'visible'});
     await page.evaluate(() => window.scrollTo(0, 0));

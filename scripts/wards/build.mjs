@@ -56,9 +56,6 @@ const bundle=await build({
       api.onLoad({filter:/[\\/]habitat\.js$/},async ({path})=>{
         if(path===join(source,'habitat.js'))return {contents:await readFile(path,'utf8')+'\nexport {Batch,brush,thinLeaves}'}
       })
-      api.onLoad({filter:/[\\/]watchman\.js$/},async ({path})=>({
-        contents:await readFile(path,'utf8')+'\nexport {dress,skin}'
-      }))
       api.onLoad({filter:/[\\/]architecture\.js$/},async ({path})=>({
         contents:await readFile(path,'utf8')+'\nexport {wall,quoins,course}'
       }))

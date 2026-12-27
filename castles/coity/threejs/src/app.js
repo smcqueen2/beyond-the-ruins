@@ -15,10 +15,10 @@ import { flight } from "../../../ogmore/threejs/src/flight.js";
 import { guide } from "./tour.js";
 import { restoration } from "./restoration.js";
 import { ward } from "./ward.js";
-import { attendant } from "../../../../scripts/wards/attendant.js";
+import { tex, steelLight } from "../../../ogmore/threejs/src/resident-materials.js";
 import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
-import { views, viewpoint, vector, maxPolarAngle } from "./views.js";
+import { views, viewpoint, vector, maxPolarAngle, walkerOffset } from "./views.js";
 import { passages } from "./passage.js";
 
 const viewer = document.querySelector("#coity");
@@ -100,6 +100,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   // A retry must still reduce GPU work on phones already using compact walls.
   const lite = params.get("lite") === "1";
+  const residents = lite ? "lite" : params.get("residents");
   const compact = lite || navigator.userAgentData?.mobile ||
     /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || matchMedia("(pointer: coarse)").matches ||
     navigator.deviceMemory <= 4;
@@ -119,7 +120,8 @@ async function start() {
   const gateLightRequest = lite ? null : readGateLight(loader, GATE_BAKE);
   const maxWidth = lite ? 512 : 1024;
   const maps = Object.fromEntries(await Promise.all(Object.entries(TEXTURES).map(async ([id, source]) => {
-    if ((compact && id === "stoneNormal") || (lite && id === "mineral")) return [id,null];
+    if ((compact && id === "stoneNormal") || (lite && id === "mineral") ||
+        (residents === "lite" && id === "ward-steel")) return [id,null];
     let texture;
     try {
       texture = await loader.loadAsync(source);
@@ -143,6 +145,7 @@ async function start() {
     }
     return [id, texture];
   })));
+  tex["ward-steel"] = maps["ward-steel"];
   maps.stone.repeat.setScalar(1 / 3.2);
   maps.stoneNormal?.repeat.copy(maps.stone.repeat);
   maps.slate.repeat.set(.48, .49);
@@ -263,34 +266,29 @@ async function start() {
   controls.maxPolarAngle = maxPolarAngle;
 
   const draw = compact ? () => renderer.render(scene,camera) : contactPass(renderer, scene, camera);
-  const actors = ward(scene,camera,render,compact ? null : { renderer,sun,ground,gravel:detail.gravel });
-  let sentry;
+  const actors = ward(scene,camera,render,{ renderer,sun,ground,gravel:detail.gravel,compact,mode:residents });
+  const previousWalk = new THREE.Vector3(), walk = new THREE.Vector3();
+  let following = false;
+  const postView = picker.querySelector('[value="attendant"]');
+  postView.disabled = residents === "lite";
   let ready = false;
   function render() {
     if (!ready) return;
     const occupied = complete && !rebuilding && household.checked;
-    actors(elapsed, occupied);
-    if (occupied && !lite && !sentry) {
-      document.body.dataset.attendant = "loading";
-      sentry = attendant("coity", compact, () => {
-        renderer.shadowMap.needsUpdate = true;
-        render();
-        document.body.dataset.attendant = "ready";
-      });
-      sentry.ready.then(() => {
-        if (document.body.dataset.attendant === "loading") document.body.dataset.attendant = "failed";
-      });
-      sentry.group.position.set(-41.05,surfaceHeight(-41.05,5.52),-5.52);
-      sentry.group.rotation.y = -1.92;
-      scene.add(sentry.group);
+    const portrait = !travel.active && !document.body.classList.contains("flying") && picker.value;
+    if (following && occupied && portrait === "walker") {
+      walkerOffset(elapsed,walk);
+      camera.position.sub(previousWalk).add(walk);
+      controls.target.sub(previousWalk).add(walk);
+      previousWalk.copy(walk);
     }
-    if (sentry) {
-      if (sentry.group.visible !== occupied) renderer.shadowMap.needsUpdate = true;
-      sentry.group.visible = occupied;
-      if (occupied) sentry.update(elapsed);
+    const focus = actors(elapsed, occupied, portrait);
+    if (!postView.disabled && document.body.dataset.attendant === "failed") {
+      postView.disabled = true;
+      if (picker.value === "attendant") note.textContent = "The attendant could not load. Choose another viewpoint to continue.";
     }
     skyDome.dome.position.copy(camera.position);
-    draw();
+    draw(focus);
   }
 
   function resize() {
@@ -361,6 +359,9 @@ async function start() {
   }
 
   function select(id, updateHash = true) {
+    if (postView.disabled && id === "attendant") id = "west";
+    following = id === "walker";
+    previousWalk.setScalar(0);
     stopTour();
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     const guided = document.body.classList.contains("guided");
@@ -490,6 +491,9 @@ async function start() {
   };
   function updateLighting() {
     const { position, sun: direct, ambient, colour, sky } = lightPresets[illumination.value];
+    // Match Coity's high daylight, low warm sun and diffuse fill to the
+    // closest lighting rows of the shared reflection probe.
+    steelLight.value = { daylight:2, raking:0, diffuse:3 }[illumination.value];
     sun.position.set(...position);
     sun.intensity = direct;
     sun.color.setHex(colour);
@@ -637,7 +641,7 @@ async function start() {
     resize:() => {}, request:render,
     busy:() => running || travel.active || !!rebuilding || !!document.querySelector("dialog[open]"),
     mode:on => {
-      if (on) { guidebook.suspend(); render(); }
+      if (on) { following = false; guidebook.suspend(); render(); }
       document.querySelector("#fly span").textContent = on ? "Exit flight" : "Free flight";
     },
     resume:() => guidebook.resume()

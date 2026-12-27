@@ -10,7 +10,7 @@ export function exposure(camera){
  const points=Array.from({length:8},()=>new T.Vector3())
  const uniforms={shutterOpen:{value:false},blades:{value:points}}
  const clip=new T.Matrix4()
- function record(t,i){
+ function record(t,i,origin){
   const beat=practiceTime((t+practiceDuration)%practiceDuration)
   const a=exercise(beat,root,hinge).sides
   points[i].copy(a[1].hand).applyMatrix4(root.matrix)
@@ -20,19 +20,22 @@ export function exposure(camera){
   points[i+2].copy(b[1].hand).applyMatrix4(root.matrix)
   points[i+3].copy(b[1].tip).applyMatrix4(root.matrix)
   for(let j=i;j<i+4;j++){
-   const p=points[j].applyMatrix4(clip)
+   const p=points[j]
+   if(origin)p.add(origin)
+   p.applyMatrix4(clip)
    const w=p.z<0?-1/p.z:0
-   p.set(.5+.5*p.x*w*camera.projectionMatrix.elements[0],
-         .5+.5*p.y*w*camera.projectionMatrix.elements[5],w)
+   const lens=camera.projectionMatrix.elements
+   p.set(.5+.5*(p.x*w*lens[0]-lens[8]),
+         .5+.5*(p.y*w*lens[5]-lens[9]),w)
   }
  }
- function update(time,rate){
+ function update(time,rate,origin){
   uniforms.shutterOpen.value=rate>0
   if(!rate)return
   camera.updateMatrixWorld()
   clip.copy(camera.matrixWorldInverse)
-  record(time-rate/120,0)
-  record(time+rate/120,4)
+  record(time-rate/120,0,origin)
+  record(time+rate/120,4,origin)
  }
  return {uniforms,update}
 }

@@ -218,7 +218,8 @@ async function main(){
   const route=passage(site),shut=doors(route)
   timber(site,scene,furnished,tex,modest)
   roofs(site,model,tex,modest)
-  const {tick:animate,tracks}=population(site,land,request,route)
+  const {tick:animate,tracks,rehearsal}=population(site,land,request,route)
+  const portraits=new Map([['household-walk','walker'],['provisions','carrier'],['practice-yard','drill'],['watch','lookout']])
   const offset=new T.Vector3()
   let track
   const flags=scene.children.filter(o=>o.userData.option==='streamer').map(o=>[o.geometry.attributes.position,o.geometry.attributes.position.array.slice()])
@@ -290,16 +291,18 @@ async function main(){
     let zoom=key==='practice-yard'?Math.min(1,r*.815):
       people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
-    if(document.body.classList.contains('muted'))return [zoom,0,0]
+    if(document.body.classList.contains('muted')||people&&document.body.classList.contains('clean'))return [zoom,0,0]
     if(people&&!phone)zoom*=.88
-    if(key==='provisions'&&!sheet.classList.contains('expanded')){
-      // Across the delivery the coif reaches .28 frame heights above
-      // the sight line and the basket .47 below it at unit zoom.
+    if(people&&!sheet.classList.contains('expanded')){
+      // Extents above and below the target at unit zoom. Allow for the
+      // swinging foot, upraised weapons and the basket on the ground.
+      const [above,below]=key==='provisions'?[.29,.48]:key==='household-walk'?[.32,.45]:
+        key==='watch'?[.42,.35]:[.33,.36]
       const h=innerHeight,top=$('#timeline').getBoundingClientRect().bottom
       const bottom=(phone?sheet:$('footer')).getBoundingClientRect().top
       if(bottom>top+50){
-        const fit=Math.min(zoom,(bottom-top-18)/(.77*h))
-        const low=.5+.48*fit-(bottom-8)/h,high=.5-.29*fit-(top+8)/h
+        const fit=Math.min(zoom,(bottom-top-18)/((above+below)*h))
+        const low=.5+below*fit-(bottom-8)/h,high=.5-above*fit-(top+8)/h
         return [fit,phone?0:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
       }
     }
@@ -370,7 +373,10 @@ async function main(){
       offset.copy(next)
     }
     story.project(!entrance&&!fly&&!walking&&(index===0||views[index][0]==='plan'))
-    animate(camera,time,complete&&$('#people').checked,open)
+    const showPeople=complete&&$('#people').checked
+    const distance=camera.position.distanceTo(control.target)
+    const subject=post&&showPeople&&!fly&&!entrance&&!walking&&distance<6&&portraits.get(views[index][0])
+    animate(camera,time,showPeople,open,subject)
     // A distant overhead stop can sit several hundred metres from the
     // plan. Cap optical depth there while retaining haze on distant hills.
     scene.fog.density=fly?haze:Math.min(haze,.38/Math.max(1,camera.position.distanceTo(control.target)))
@@ -385,7 +391,10 @@ async function main(){
     if(!lite)reuseSun(time,look.value,open,build.whole?document.body.dataset.era:'section')
     tide(time,fast)
     if(post){
-      post.focus.value=!fly&&['practice-yard','provisions','watch','household-walk'].includes(views[index][0])&&camera.position.distanceTo(control.target)<6?camera.position.distanceTo(control.target):0
+      post.focus.value=subject?distance:0
+      const cast=document.body.dataset
+      const blades=subject==='drill'&&!paused&&cast.drill==='full'&&cast.partner==='full'
+      post.expose(time,blades?1:0,rehearsal)
       const preview=fast||slow&&steering
       post(null,preview,{moving:preview})
     }else renderer.render(scene,camera)
@@ -536,6 +545,7 @@ async function main(){
   }
   const clean=on=>{
     $('details').open=false;document.body.classList.toggle('clean',on);$('#return').hidden=!on
+    if(!entrance&&index>=site.landmarks){lens();request()}
   }
   $('#hide').onclick=()=>clean(true)
   $('#return').onclick=()=>clean(false)

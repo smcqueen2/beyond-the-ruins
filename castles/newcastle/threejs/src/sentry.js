@@ -10,18 +10,18 @@ const ease = T.MathUtils.smoothstep;
 function forelock(body) {
   const source = body.geometry;
   const xyz=[], rgb=[], ids=[], weights=[], woven=[], indices=[];
-  const n=source.attributes.position.count<6000 ? 11 : 15;
+  const n=source.attributes.position.count<7500 ? 24 : 44;
   const brown=new T.Color('#4a3528');
   for(let i=0;i<n;i++) {
     const at=(i/(n-1)-.5)*2.22+.037*sin(5*i), base=xyz.length/3;
-    const fall=.048+.003*cos(i*1.84)+.004*sin(i*2.36)+.013*abs(at);
+    const fall=.051+.005*cos(i*1.84)+.004*sin(i*2.36)+.014*abs(at);
     for (let j=0;j<=6;j++) {
       const t=j/6, arch=sin(Math.PI*t);
-      const a=at+.35*t+.066*arch-.24;
-      const w=.069+.011*arch+.012*t, d=.085+.013*arch+.012*t;
+      const a=at+.28*t+.078*arch-.23+.033*sin(i*13+3*t);
+      const w=.069+.012*arch+.014*t, d=.085+.015*arch+.015*t;
       for(let k=0;k<5;k++) {
         const b=k*Math.PI*.4;
-        const across=(.008+.002*cos(i*1.38))*cos(b)*Math.sqrt(arch);
+        const across=(.0045+.002*cos(i*1.38))*cos(b)*Math.sqrt(arch);
         const depth=.0028*arch*sin(b);
         xyz.push((w+depth)*sin(a)+across*cos(a),1.727-fall*t,
           .008+(d+depth)*cos(a)-across*sin(a));
@@ -43,6 +43,7 @@ function forelock(body) {
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));
   g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
   g.setAttribute('woven',new T.Uint8BufferAttribute(woven,1));
+  g.setAttribute('_surface',new T.Uint8BufferAttribute(new Uint8Array(woven.length).fill(8),1));
   g.setIndex(indices);
   g.computeVertexNormals();
   body.geometry=mergeGeometries([source,g]);
@@ -215,11 +216,6 @@ export function fitSentry(group) {
         x+=.008*wrist;
         y-=.007*wrist;
         light=1-.4*wrist;
-      } else if (joint===0 && rows===8 && x0<-.29 && y0>1.15) {
-        // Round the knuckles and darken the joins of the fingers.
-        const curl=cos(2*Math.PI*j/width);
-        light=.72+.37*(1-curl*curl)+.1*ease(y,1.18,1.24);
-        y+=.004*sin(.54*ring);
       } else if (joint===0 && rows===7 && x0>.03 && y0>.985 && y0<1.025) {
         if (x0>.1) {
           // Continue the back of the hand inside the cuff.
@@ -235,13 +231,6 @@ export function fitSentry(group) {
           y-=.006*thumb;
           light=.97;
         }
-      } else if (joint===0 && !cloth && rows===7 && x0>.03 && y0>.94 && y0<.985) {
-        // The belt fingers bend over the leather rather than hanging free.
-        const flex=1-ease(y,.962,1.002);
-        z-=(.024+.012*ease(x,.06,.12))*flex;
-        x+=.004*flex;
-        y+=.006*flex;
-        light=(1-.54*flex)*(.96+.13*cos(2*Math.PI*j/width));
       }
       // Carry a slight belt slope through the pouch, resting hand
       // and lower sleeve, then ease it into the shirt and skirt.

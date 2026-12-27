@@ -1,6 +1,14 @@
 # Newcastle visitor review
 
-[Guided tour](../../Newcastle.html#tour-overview) · [Ruins](../../Newcastle.html#ruins) · [Ward walker](../../Newcastle.html#walker) · [Historical evidence](../../../evidence/README.md)
+[Guided tour](../../Newcastle.html#tour-overview) · [Ruins](../../Newcastle.html#ruins) · [Ward walker](../../Newcastle.html#walker) · [Gate guard](../../Newcastle.html#attendant) · [Historical evidence](../../../evidence/README.md)
+
+## Household close views
+
+Use **All stops** to meet the gate guard or follow the ward walker. Both use the Ogmore household's facial expressions, skin, woven wool and metal shaders. The guard keeps his belted tunic and hood. The position of each boot and the foot of the spear follow the slope. Neither figure represents a documented resident.
+
+The reflection map comes from Ogmore and approximates the light on eyes and metal. A separate shadow projection follows the nearer figure on desktop. Compact devices retain the ground contact patches and cached castle shadows. The two figures use the same licensed walker file, requested when the reconstructed ward is shown and embedded in the offline viewer.
+
+Run `node tools/check-sentry.mjs` to check both mesh resolutions, the grip and footing geometry, the cornea mask and six expression poses. The visitor test opens the guard and walker views with the motion controls.
 
 ## West tower and gateway
 
@@ -16,7 +24,7 @@ The geometry used by Cycles, survey alignment, terrain heights, mapped receiver 
 
 Seven stops contrast the two faces of the south gateway, explain the west slit and its splay, and close on the mixed-period foundations. The ruins view is a cutback. The modern door, steps, later Tudor changes and possible earlier keep have not been reconstructed. Listen uses device speech and is hidden when the browser has no speech API.
 
-The walker, his clothing, his gestures and his route are AI-assisted interpretations for scale. They carry no claim of a documented inhabitant or occupation. His route stays inside the ward, with shoe heights and soft contact shadows fitted to the terrain triangles. The figure receives the castle shadow. He does not cast a full moving shadow into the cached castle map. The offline file embeds the licensed character. Pages loads the model only in the ward and walker views.
+The walker, his clothing, his gestures and his route are AI-assisted interpretations for scale. His route stays inside the ward, with shoe heights and soft contact shadows fitted to the terrain triangles.
 
 ![The imagined walker in a red tunic and blue cape on the track inside the gateway.](walker.webp)
 

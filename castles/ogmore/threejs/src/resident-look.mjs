@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-// Only detailedHousehold opts in. Other viewers also consume the base rig.
+// Shared by the four viewer builds. The lightweight cast has no face maps.
 // Time, horizontal target and vertical target within a pair of blink
 // intervals. Hold a point of interest, make a brief corrective glance,
 // then move on. The duplicate last point closes the loop without a jump.

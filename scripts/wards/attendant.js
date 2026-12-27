@@ -1,68 +1,71 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {hinge} from '../../castles/ogmore/threejs/src/joints.js'
+import {expression} from '../../castles/ogmore/threejs/src/expression.mjs'
+import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
+import {dress,portrait,skin as complexion} from '../../castles/ogmore/threejs/src/resident-materials.js'
 
 const v=(x,y,z)=>new T.Vector3(x,y,z)
 const {sin,cos,PI}=Math
 const {smoothstep:ease}=T.MathUtils
 
 // Both standalone viewers already embed the ward walker's Rocketbox head
-// and the MIT notices in WATCHMAN-LICENSE.txt. Ask the loader for just that
-// surface, one expression and the colour map, without a second dressed rig.
-async function portrait(late,compact){
+// and the MIT notices in WATCHMAN-LICENSE.txt. Keep the eight expressions
+// and the full albedo, roughness and normal maps, but skip the second body.
+async function headMesh(late){
   const loader=new GLTFLoader().register(({json})=>({
     name:'GatePortrait',
     beforeRoot(){
       const i=json.nodes.findIndex(n=>n.name==='Face')
       json.scenes=[{nodes:[i]}]
       json.scene=0
-      const model=json.meshes[json.nodes[i].mesh],part=model.primitives[0]
-      const blink=model.extras.targetNames.indexOf('Blink')
-      part.targets=[part.targets[blink]]
-      model.extras.targetNames=['Blink']
-      model.weights=[0]
-      const m=json.materials[part.material]
-      delete m.normalTexture
-      delete m.pbrMetallicRoughness.metallicRoughnessTexture
     }
   }))
   const gltf=await loader.loadAsync(window.RESIDENTS.walker)
   const face=gltf.scene.getObjectByName('Face')
-  const {geometry,material}=face, image=material.map.image
-  const map=document.createElement('canvas')
-  map.width=map.height=compact?128:256
-  map.getContext('2d').drawImage(image,0,0,map.width,map.height)
-  image.close?.()
-  material.map.image=map
-  material.map.needsUpdate=true
-  material.roughness=.81
-  // Give the men different jawlines and beard growth. Work in the rest
-  // mesh, so the eyebrows, cheeks and shadow under the cap turn together.
-  const p=geometry.attributes.position,colour=[]
+  // Preserve the local jawlines. The shared portrait shades individual
+  // whiskers and the cap, cheeks, skin and corneas in the same draw.
+  const p=face.geometry.attributes.position
   for(let i=0;i<p.count;i++){
-    const x=Math.abs(p.getX(i)),y=p.getY(i),z=p.getZ(i)
-    const jaw=1-ease(y,.076,.164),side=ease(x,.024,.070)
-    const beard=(1-ease(y,.09+.84*x,.11+.89*x))*ease(z,.013,.086)*
-      Math.max(side,1-ease(y,.076,.098))*(late?.46:.9)
-    const shade=(1-.29*ease(y,.177,.238))*(.65+.35*ease(y,.03,.09))
-    colour.push(shade*(1-beard),shade*(1-1.03*beard),shade*(1-1.06*beard))
+    const jaw=1-ease(p.getY(i),.076,.164)
     p.setX(i,p.getX(i)*(1+jaw*(late?.08:-.044)))
-    p.setZ(i,z+(late?.005:-.004)*jaw)
+    p.setZ(i,p.getZ(i)+(late?.005:-.004)*jaw)
   }
-  geometry.setAttribute('color',new T.Float32BufferAttribute(colour,3))
-  material.vertexColors=true
+  portrait(face,late?'porter':'guard',residentLook)
+  complexion(face,late,residentLook)
   face.scale.set(late?.84:.81,.84,.84)
   face.castShadow=face.receiveShadow=true
   return face
 }
 
+// The garment shader already recognises wool, linen, hide, brass, skin
+// and steel. Give the wooden shaft and the loose locks separate grain.
+const uniformLook={...residentLook,roughness:residentLook.roughness+`
+    if(kind>6.5){
+      bool hair=kind>7.5;
+      vec2 axis=tailoring.xz-(hair?vec2(0.,.008):vec2(-.342,.283));
+      float a=atan(axis.x,axis.y);
+      float along=tailoring.y;
+      float strand=hair?a*52.+along*108.+2.8*sin(a*3.+along*28.):a*13.+along*1.3;
+      vec2 local=vec2(strand,along*(hair?22.:5.));
+      float grain=fibre(local)+.67*fibre(local*vec2(3.8,2.5))*grainFade;
+      float coverage=1.-smoothstep(.6,2.,fwidth(strand));
+      diffuseColor.rgb*=1.+(hair?.91:.57)*grain*coverage;
+      relief=.00043*grain*coverage;
+      roughnessFactor=hair?.51:.73;
+    }`}
+
 // A single indexed cut for all the wool, leather, hair, hands and staff.
 // Sections rise from hem to neck. Their radii and offsets are in metres.
 function tailor(compact,wool,trim){
-  const xyz=[],rgb=[],ids=[],weights=[],triangles=[],woven=[],tint=new T.Color()
+  const xyz=[],rgb=[],ids=[],weights=[],triangles=[],woven=[],surfaces=[],tint=new T.Color()
   const wide=compact?28:48
   function strip(bone,dye,n,rows,sample,open=false){
     tint.setHex(dye)
+    const cloth=dye===wool||dye===trim||dye===linen||dye===0x31373a
+    const kind=cloth?(dye===linen?1:0):bone===head?8:dye===0x694025?7:
+      dye===0x646762||dye===0x514945?6:dye===skin||dye===0x93614a?4:
+      dye===brass||dye===0x91653f?3:dye===0x49443e||dye===0x665644?0:2
     for(let j=0;j<rows;j++)for(let i=0;i<n;i++){
       const u=i/(n-Number(open)),a=2*PI*u
       const [x,y,z,tone=1,other=bone,w=0]=sample(a,j,u,i)
@@ -71,7 +74,8 @@ function tailor(compact,wool,trim){
       rgb.push(tint.r*tone,tint.g*tone,tint.b*tone)
       ids.push(bone,other,0,0)
       weights.push(1-w,w,0,0)
-      woven.push(Number(dye===wool||dye===trim||dye===linen||dye===0x31373a))
+      woven.push(Number(cloth))
+      surfaces.push(kind)
       if(j&&(!open||i<n-1))triangles.push(k-n,l-n,l,k-n,l,k)
     }
   }
@@ -96,24 +100,13 @@ function tailor(compact,wool,trim){
     g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4))
     g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
     g.setAttribute('woven',new T.Uint8BufferAttribute(woven,1))
+    g.setAttribute('_surface',new T.Uint8BufferAttribute(surfaces,1))
     g.setIndex(triangles)
     g.computeVertexNormals()
     const cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.91,side:T.DoubleSide})
-    // Use the cut in the rest pose for both the coarse dye variation and
-    // fine nap. Fade the weave before it can alias on a distant figure.
-    cloth.onBeforeCompile=shader=>{
-      shader.vertexShader='attribute float woven; varying vec4 cut;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\ncut=vec4(position,woven);')
-      shader.fragmentShader='varying vec4 cut;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-        #include <color_fragment>
-        vec2 warp=vec2(cut.x+.65*cut.z,cut.y+.25*cut.z);
-        vec2 yarn=warp*2050.;
-        vec2 weave=sin(yarn)*(1.-smoothstep(vec2(.5),vec2(2.),fwidth(yarn)));
-        float dye=sin(warp.x*69.+.8*cos(warp.y*41.))*cos(warp.y*82.);
-        diffuseColor.rgb*=.94+cut.w*(.04*dye+.058*(weave.x+weave.y));
-      `)
-    }
     const body=new T.SkinnedMesh(g,cloth)
+    dress(body,uniformLook)
+    cloth.customProgramCacheKey=()=>'gate-attendant'
     body.name='Gate attendant · dress and staff'
     body.castShadow=body.receiveShadow=true
     body.add(...bones)
@@ -127,7 +120,7 @@ function tailor(compact,wool,trim){
 // The ground, waist, neck and four arm segments have independent transforms.
 // Both shoes and the hand curled round the upright shaft stay planted.
 const fixed=0,chest=1,head=2
-const leather=0x513323,brass=0xbd8b48,skin=0xb77c59,linen=0xdecbaa
+const leather=0x513323,brass=0xbd8b48,skin=0xc18366,linen=0xdecbaa
 const waist=v(0,1.005,0),neck=v(0,1.492,0)
 const shaftX=-.342,shaftZ=.283
 // Illustrative dress only. General comparanda for the earlier belted tunic
@@ -260,17 +253,33 @@ function equipment({layers,oval,strip}){
     [2.027,.035,.008,z,x],[2.077,.022,.006,z,x],[2.16,0,0,z,x]],0,8)
   layers(fixed,0x514945,[[0,.021,.021,z,x],[.076,.02,.02,z,x]],0,12)
   // Palm, four curled fingers with separate knuckles, and the opposed thumb.
-  oval(fixed,skin,x-.014,1.223,z-.045,.036,.049,.058)
+  oval(fixed,skin,x-.014,1.223,z-.045,.036,.049,.058,16)
+  const arcs=[-2.41,-2.17,-1.75,-1.43,-1.16,-.81,-.48,-.21,.22,.48,.74,1.11,1.45,1.72,1.87,1.93]
+  // The small finger rests below the others. Roll the tips around the
+  // shaft, taper beyond the second knuckle and close the ends of each pad.
   for(let j=0;j<4;j++){
-    const y=1.191+j*.021
-    strip(fixed,skin,8,8,(a,k)=>{
-      const b=-2.14+.51*k,r=.031+.0105*sin(a)
-      return [x+r*sin(b),y+.011*cos(a),z+r*cos(b)-.004,.92+.09*cos(a)]
+    const y=1.193+j*.0205, size=[.84,.97,1,.96][j]
+    strip(fixed,skin,12,arcs.length,(a,k)=>{
+      const b=arcs[k]-[.47,.09,0,.18][j]*ease(k,8,15)
+      const joint=1+.11*cos((k-3)*1.49)
+      const width=.0107*size*joint*(1-.17*ease(k,4,12))*(1-ease(k,13,15))
+      const r=.019+width*(1.1+sin(a))+.006*(1-ease(k,0,5))+.0018*ease(k,11,15)
+      const arch=sin((b+1.57)*.91+.13*j)
+      const tone=(.89+.12*sin(a)-.31*cos(a)**4)*joint
+      return [x+r*sin(b),y+width*cos(a)+.005*arch+.002*(j-1.5)*ease(k,5,13),z+r*cos(b),tone]
     })
   }
-  oval(fixed,skin,x+.021,1.241,z-.016,.013,.019,.036)
-  oval(fixed,skin,.115,1.016,.119,.056,.026,.038)
-  for(let i=0;i<4;i++)oval(fixed,skin,.062+.017*i,.998,.147-i*.003,.010,.032-i*.001,.013)
+  oval(fixed,skin,x+.012,1.245,z-.033,.022,.021,.037,16)
+  oval(fixed,skin,x+.023,1.253,z-.007,.013,.014,.026,16)
+  oval(fixed,skin,.115,1.016,.119,.056,.026,.038,16)
+  // Curve each knuckle down and in around the belt, following its taper.
+  for(let i=0;i<4;i++)strip(fixed,skin,12,12,(a,k)=>{
+    const t=k/11, curl=ease(t,.52,.93), joint=1+.12*cos(1.58*k)
+    const width=(.0106-.00055*i)*joint*(1-ease(t,.84,1))
+    return [.059+.017*i+.029*(1-ease(t,.03,.43))+.009*curl+width*sin(a),
+      1.032-.064*t+.002*i,.143+.016*sin(t*PI)-.006*i-.027*curl+width*cos(a),
+      (.94-.26*sin(a)**4-.38*curl)*joint]
+  })
   oval(fixed,skin,.084,1.03,.121,.031,.014,.014)
 }
 
@@ -349,11 +358,7 @@ export function attendant(site,compact=false,redraw=()=>{}){
   const arms=[-1,1].map(s=>sleeve(kit,s,wool,trim,late))
   const body=kit.finish(bones)
   const torso=bones[chest],skull=bones[head]
-  let face,lastTime
-  function blink(t){
-    const p=t%4.63
-    face.morphTargetInfluences[0]=ease(p,1.66,1.73)-ease(p,1.73,1.86)
-  }
+  let animate,lastTime
   function update(t){
     if(t===lastTime)return
     lastTime=t
@@ -367,15 +372,15 @@ export function attendant(site,compact=false,redraw=()=>{}){
     for(const pose of arms)pose(bones)
     skull.rotation.set(.026+.025*sin(.89*t)+.13*Math.abs(glance),turn,.019*sin(.59*t))
     skull.position.copy(neck).applyQuaternion(skull.quaternion).negate().add(neck.clone().applyMatrix4(torso.matrix))
-    if(face)blink(t)
+    animate?.(t,0,turn)
   }
   update(0)
-  const ready=portrait(late,compact).then(model=>{
-    face=model
+  const ready=headMesh(late).then(face=>{
     face.position.copy(neck)
     skull.add(face)
     group.add(body,contact())
-    blink(lastTime)
+    animate=expression(face,late?'lookout':'guard',residentLook.focus)
+    animate(lastTime,0,skull.rotation.y)
     redraw()
   }).catch(error=>console.warn('Gate attendant unavailable',error))
   return {group,update,ready}

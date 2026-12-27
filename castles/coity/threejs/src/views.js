@@ -1,6 +1,18 @@
 import * as THREE from "three";
 import plan from "./Layout.json";
 import { groundHeight, surfaceHeight } from "./ground.js";
+import { progress } from "../../../ogmore/threejs/src/patrols.js";
+
+export const post = [-41.05,5.52];
+export const crossing = [14.6,2.12,-8.12,1.11,9.8];
+
+// Translate the eye and orbit target by exactly the distance walked.
+// Match the ground below the walker without inheriting the gait's bob.
+export function walkerOffset(time, out = new THREE.Vector3()) {
+  const [x,n,dx,dn,seconds] = crossing;
+  const t = progress(time,seconds,2.9);
+  return out.set(dx*t,surfaceHeight(x+dx*t,n+dn*t)-surfaceHeight(x,n),-dn*t);
+}
 
 // Keep the features discussed in the guide clear of the caption on tall screens.
 // From the west, the long axis of both wards fits without retreating into fog.
@@ -29,7 +41,8 @@ export const views = {
   "hall-south": { eye: [52, -51.2, 12.7], target: [43.8, -29.6, 6.1], note: "The hall rises above the southern curtain beside the curved garderobe. The completed upper walls, roof and chimney are inferred." },
   barn: { eye: [-25.2, 9.5, 6.1], target: [-16.7, -7.1, 4.6], note: "The barn follows the recorded outer-ward footprint, bay divisions and porch. Its upper walls and roof are inferred." },
   carrier: { eye: [-21.32, 6.05, 1.57], ground:true, target: [-18.72, 2.16, .67], relative:true, note:"A delivery by the barn porch. The carrier, dress, basket and fruit are illustrative." },
-  walker: { eye: [3.28, 4.1, 1.59], ground:true, target:[10,2.7,1.17], relative:true, note:"A figure crosses the outer ward. The route and clothing are illustrative." },
+  walker: { eye: [11.85, 4.07, 1.54], ground:true, target:[crossing[0],crossing[1],.94], relative:true, note:"Turn on motion to follow the walk across the outer ward. The route and clothing are illustrative." },
+  attendant: { eye: [-44.16,6.76,1.48], ground:true, target:[...post,.96], relative:true, note:"An attendant watches the approach to the west gate. His clothes, staff and duties are illustrative." },
   northeast: { eye: [80, 15.5, 9.8], target: [61, 1.8, 8.0], note: "The two-centred arch, square recess, paired lights and corbels follow the surviving north-east gate. The crown and crossing are inferred." },
   portal: { eye: [70.8, 9.8, 5.1], target: [63.7, 4.0, 4.95], note: "A square recess frames the pointed outer arch. The dressed stones turn into the reveal, and the deck meets the working sill. The sill level and timberwork are inferred." },
   "gate-passage": { eye: [61.86, 2.56, 3.92], target: [57.60, -.14, 4.10], note: "The passage widens behind the outer arch and narrows again towards the inner ward. The raised portcullis and completed floor are inferred." },

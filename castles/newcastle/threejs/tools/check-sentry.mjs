@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -7,43 +8,31 @@ const require = createRequire(new URL('../../ogmore/threejs/package.json', root)
 const { build } = require('esbuild');
 const T = require('three');
 
-// Exercise the actual shared rig without a DOM or an image decoder. The
-// visitor test verifies the textured face in the standalone HTML.
-const portrait = {
-  name: 'sentry-portrait',
-  setup(api) {
-    api.onResolve({filter:/GLTFLoader[.]js$/},()=>({path:'portrait',namespace:'test'}));
-    api.onLoad({filter:/.*/,namespace:'test'},()=>({contents:`
-      import * as T from 'three';
-      export class GLTFLoader {
-        register(){ return this; }
-        async loadAsync(){
-          const material = new T.MeshStandardMaterial({ map:new T.Texture({}) });
-          const face = new T.Mesh(new T.PlaneGeometry(.1,.1),material);
-          face.name = 'Face';
-          face.morphTargetInfluences = [0];
-          return { scene:new T.Group().add(face) };
-        }
-      }
-    `}));
-  },
-};
+// Parse the same licensed face geometry and expression keys offline. Skip
+// only image decoding here. The browser test compiles the textured materials.
+const walker = await readFile(new URL('../../ogmore/threejs/assets/walker.glb', root));
 const { outputFiles } = await build({
   stdin: {
     resolveDir: fileURLToPath(new URL('src/', root)),
     contents: `
+      import * as T from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      GLTFLoader.prototype.loadAsync = function (data) {
+        this.register(() => ({ name:'OfflinePortrait', loadTexture:async () => new T.Texture() }));
+        return this.parseAsync(data,'');
+      };
       export { attendant } from '../../../../scripts/wards/attendant.js';
       export { fitSentry } from './sentry.js';
       export { gate, gatePoint } from './site.js';
       export { surface } from './finish.js';
     `,
   },
-  plugins: [portrait], loader: { '.bin': 'binary' }, bundle: true,
+  nodePaths: [fileURLToPath(new URL('../../ogmore/threejs/node_modules/', root))], loader: { '.bin': 'binary' }, bundle: true,
   external: ['three'], platform: 'node', format: 'cjs', target: 'es2020', write: false,
 });
 const mod = {};
-new Function('module','require','window','document',outputFiles[0].text)(mod,require,
-  { RESIDENTS:{ walker:'' } }, { createElement:()=>({ getContext:()=>({ drawImage(){} }) }) });
+new Function('module','require','window',outputFiles[0].text)(mod,require,
+  { RESIDENTS:{ walker:walker.buffer.slice(walker.byteOffset, walker.byteOffset + walker.length) } });
 const { attendant, fitSentry, gate, gatePoint, surface } = mod.exports;
 for (const compact of [false,true]) {
   const { group, ready, update } = attendant('newcastle',compact);
@@ -89,7 +78,23 @@ for (const compact of [false,true]) {
     }
   }
   const face = group.getObjectByName('Face');
-  for (const t of [0,1.73,2.83,4.72,10.68,16.4]) {
+  const cornea = face.geometry.attributes.cornea.array;
+  assert.ok(cornea.includes(1) && cornea.includes(0),'Separate eye and skin highlights');
+  const tags = body.geometry.attributes._surface.array;
+  assert.deepEqual([...new Set(tags)].sort(), [0,1,2,3,4,6,7,8]);
+  // Each pad must reach the viewer-facing half of the shaft. The pole
+  // has a 19 mm radius. Check the nearest vertex at each knuckle height.
+  const pads = [Infinity,Infinity,Infinity,Infinity];
+  for (let i=0; i<p.count; i++) {
+    if (tags[i] !== 4 || p.getZ(i) < .300) continue;
+    const finger = Math.round((p.getY(i)-1.198)/.0205);
+    if (finger < 0 || finger > 3) continue;
+    const radius = Math.hypot(p.getX(i)+.342,p.getZ(i)-.283);
+    pads[finger] = Math.min(pads[finger],radius);
+  }
+  assert.ok(pads.every(r => r >= .019 && r < .0204), 'Four fingers within 1.4 mm of the shaft');
+  const gaze = new Set();
+  for (const t of [0,2.95,2.83,4.72,10.68,16.4]) {
     update(t);
     group.updateMatrixWorld(true);
     body.skeleton.update();
@@ -97,7 +102,11 @@ for (const compact of [false,true]) {
       body.getVertexPosition(i,v);
       assert.ok(body.boundingSphere.containsPoint(v),'Glancing and breathing stay inside the culling sphere');
     }
-    assert.equal(face.morphTargetInfluences[0],t===1.73 ? 1 : 0);
+    const key = name => face.morphTargetInfluences[face.morphTargetDictionary[name]];
+    assert.ok(face.morphTargetInfluences.every(w => w >= 0 && w <= 1));
+    assert.equal(key('Blink'),t===2.95 ? 1 : 0);
+    gaze.add(key('Left')-key('Right'));
   }
+  assert.ok(gaze.size > 3, 'Moving gaze');
   console.log((compact ? 'Compact' : 'Desktop')+' verified planted soles, staff, contact shadow and six poses.');
 }

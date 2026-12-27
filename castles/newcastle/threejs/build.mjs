@@ -44,13 +44,26 @@ const images = Object.fromEntries(await Promise.all(
     return [name, 'data:image/jpeg;base64,' + bytes.toString('base64')];
   })
 ));
+// Leave the filtered strips of the household reflection probe at their
+// original spacing and resolution. It adds no new network request.
+const probe = await readFile(new URL('assets/ward-steel.jpg', ogmore));
+images.steel = 'data:image/jpeg;base64,' + probe.toString('base64');
 
 const bundle = await build({
   absWorkingDir: fileURLToPath(root),
   entryPoints: ['src/app.js'],
   nodePaths: [fileURLToPath(new URL('node_modules/', ogmore))],
   target: 'es2020',
-  plugins: [hillPayload],
+  plugins: [hillPayload, {
+    // Coity's close shadow pass must use the host's copy of Three, even
+    // when both standalone workspaces have installed their dependencies.
+    name: 'resident-light',
+    setup(api) {
+      api.onResolve({ filter: /^three$/ }, () => ({
+        path: fileURLToPath(new URL('node_modules/three/build/three.module.js', ogmore)),
+      }));
+    },
+  }],
   bundle: true,
   minify: true,
   write: false,

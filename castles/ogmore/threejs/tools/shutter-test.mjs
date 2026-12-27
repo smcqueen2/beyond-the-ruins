@@ -47,5 +47,14 @@ for(let i=0;i<practiceDuration*60;i++){
  assert.ok(p.every((q,j)=>q.distanceTo(same[j])<1e-6))
 }
 field(1.43,0)
+// Shared wards move the entire performance to another courtyard and
+// shift the framing around the reading panel. Compare with a world point.
+const yard=new T.Vector3(-14,-8,25)
+camera.position.add(yard)
+camera.setViewOffset(1200,700,-204,22,1200,700)
+shutter.update(1.43,1,yard)
+const projected=tip(1.43-1/120).add(yard).project(camera)
+assert.ok(Math.abs(blades.value[1].x-(.5+.5*projected.x))<1e-6)
+assert.ok(Math.abs(blades.value[1].y-(.5+.5*projected.y))<1e-6)
 console.log({peak,worst})
 assert.ok(peak>.02&&worst<.025)

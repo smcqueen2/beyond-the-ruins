@@ -9,6 +9,7 @@ globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
  export {household} from './src/household.js'
  export {retinue} from './src/retinue.js'
+ export {standIns} from './src/stand-ins.js'
  export {surfaceHeight} from './src/land.js'
 `,resolveDir:process.cwd()},platform:'node',bundle:true,packages:'external',write:false})
 const mod={}
@@ -77,3 +78,46 @@ for(let mask=0;mask<counts.length;mask++)
 pose(0)
 assert.deepEqual(g.index.array,all)
 console.log('Stand-ins, all load combinations and planted boots passed. Maximum gap',worst)
+
+// The other wards share a skinned draw across independently translated
+// companies. Check one complete delivery on a slight slope, including
+// the handoff to the full model and the cast disappearing during rebuild.
+const {standIns}=mod.exports
+const ward=new T.Scene(),stage=new T.Group(),origin=new T.Vector3(24,3,-8)
+const ground=(x,y)=>.003*x-.006*y
+const {perform}=household(stage,[],ground)
+const cast=standIns(ward,['walker','carrier'])
+const low=cast.replace(null,origin),plan={delivery:true}
+const {geometry,skeleton}=cast.mesh
+const fruit=skeleton.bones.at(-1),wicker=skeleton.bones.at(-2)
+let count,high=0
+for(let i=0;i<=420;i++){
+ cast.begin()
+ let contact
+ perform(i/30,plan,low,(frame,point,yaw,floor,basket)=>{
+  if(basket)contact=point.clone().applyMatrix4(frame.matrix)
+ })
+ cast.finish()
+ assert.ok(contact)
+ const actual=point.setFromMatrixPosition(wicker.matrixWorld).sub(origin)
+ assert.ok(actual.distanceTo(contact)<1e-6)
+ if(i>=135&&i<=222)assert.ok(Math.abs(actual.y-ground(actual.x,-actual.z))<.001)
+ const apple=new T.Vector3().setFromMatrixPosition(fruit.matrixWorld).sub(origin)
+ high=Math.max(high,apple.y-actual.y)
+ assert.ok(skeleton.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite)))
+ count??=geometry.drawRange.count
+ assert.equal(geometry.drawRange.count,count)
+}
+assert.ok(high>.64&&count>0)
+cast.begin()
+perform(0,plan,cast.replace(()=>loaded,origin))
+cast.finish()
+assert.equal(geometry.drawRange.count,0)
+cast.begin()
+perform(0,plan,low)
+cast.finish()
+assert.equal(geometry.drawRange.count,count)
+cast.begin()
+cast.finish()
+assert.equal(geometry.drawRange.count,0)
+console.log('Translated carrier, basket, lifted apple and replacement passed.')

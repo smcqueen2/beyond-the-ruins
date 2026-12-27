@@ -1,7 +1,7 @@
 import * as T from "three";
 
 // Keep actor detail out of the 148 m cached sun map. This small second
-// projection sees just the two residents, on a dedicated camera layer.
+// projection sees just the nearby residents, on a dedicated camera layer.
 export function residentLight(stage, camera, {renderer, sun, ground, gravel}) {
   const eye = new T.OrthographicCamera(-1.34,1.34,1.34,-1.34,.1,12.1);
   eye.layers.set(3);
