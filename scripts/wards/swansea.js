@@ -1,3 +1,4 @@
+import {cloudProjection} from './clouds.js'
 import * as T from 'three'
 
 // One modern batch. Material coordinates stay fixed to the boxes as the
@@ -11,6 +12,7 @@ const surface=`
   uniform sampler2D citySky;
   uniform vec3 skyKey,skyTint;
   uniform float skyGain,skySoft;
+  ${cloudProjection}
   float blockNoise(vec2 p){
     vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
     q+=dot(q,q.yzx+33.33);
@@ -22,10 +24,7 @@ const surface=`
   vec3 cloud(vec3 ray){
     // Mirror the bearing and altitude of the daylight panorama. The same
     // cloud fronts move across the glass when the visitor changes light.
-    float turn=atan(ray.z,ray.x)-atan(skyKey.z,skyKey.x);
-    float tilt=1.59*length(skyKey.xz)/max(.15,skyKey.y);
-    float altitude=atan(max(.001,ray.y)*tilt,length(ray.xz));
-    vec2 at=vec2(.596+turn/6.2831853,.5+altitude/3.1415926);
+    vec2 at=cloudUV(ray,skyKey);
     vec3 sky=textureLod(citySky,at,2.25).rgb*skyGain*skyTint;
     return mix(sky,vec3(dot(sky,vec3(.21,.72,.07))),skySoft*.73);
   }

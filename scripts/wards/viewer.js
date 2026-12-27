@@ -10,6 +10,7 @@ import {riverBanks} from './river-banks.js'
 import {passageLight,meter} from './passage-light.js'
 import {passage} from './passage.mjs'
 import {doors} from './threshold.js'
+import {clouds} from './clouds.js'
 import {daylight as atmosphere} from '@og/daylight.js'
 import {steelLight} from '@og/watchman.js'
 import * as T from 'three'
@@ -125,6 +126,7 @@ async function main(){
   stonework(site,model,tex)
   // The sky dome belongs outside the static lightmap receiver list.
   const alignSky=atmosphere(scene,sky)
+  clouds(scene)
   horizon(site)
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'

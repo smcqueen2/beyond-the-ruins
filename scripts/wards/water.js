@@ -1,3 +1,4 @@
+import {cloudProjection} from './clouds.js'
 import * as T from 'three'
 import {reflectionView} from './reflection-view.js'
 
@@ -127,6 +128,7 @@ function surface(mesh,uniforms,openSea,mirrored){
       ${mirrored?'uniform highp sampler2D lakeDepth; uniform vec4 lakeRow;':''}
       uniform sampler2D lakeMirror,waveField,bedHeight,shoreGrit,skyMap;
       uniform vec3 bedGrid,skyKey,skyAir,skyTint;
+      ${cloudProjection}
       uniform float lakeWeight,waterClock,skySoft,skyGain;
     `+s.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
@@ -166,10 +168,7 @@ function surface(mesh,uniforms,openSea,mirrored){
       vec3 sight=normalize(cameraPosition-lakePoint);
       vec3 ray=reflect(-sight,waveNormal);
       float fresnel=pow(1.-clamp(dot(sight,waveNormal),0.,1.),4.);
-      float turn=atan(ray.z,ray.x)-atan(skyKey.z,skyKey.x);
-      float tilt=1.59*length(skyKey.xz)/max(.15,skyKey.y);
-      float height=atan(max(.001,ray.y)*tilt,length(ray.xz));
-      vec2 skyUV=vec2(.596+turn/6.2831853,.5+height/3.1415926);
+      vec2 skyUV=cloudUV(ray,skyKey);
       // Keep the panorama's longitude seam out of the reflected sky.
       vec3 sky=textureLod(skyMap,skyUV,3.5).rgb*skyGain*skyTint;
       sky=mix(sky,skyAir,.52*skySoft);
