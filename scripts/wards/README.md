@@ -38,6 +38,8 @@ The distant woodland uses the existing tree texture. On higher ridges the atmosp
 
 At White Castle the coping steps down under the fixed end of the inner bridge. Its top meets the underside of the planks. The drawbridge hinge, deck levels and original plan stay fixed. This seating detail is illustrative.
 
+At Castell y Bere the two approaches reach the same bank on slightly different lines. A short patch of packed earth fills the space under the first plank of each bridge. It follows the terrain at the edges and the free-flight camera checks its surface. This is an interpretation of the crossing.
+
 On steep slopes a thin, fractured rock surface follows the terrain. The camera checks the upper rock face when flying. Tenby's summit ledges and sea stacks stay in place through both eras. These small rock formations, the plinths under exposed tower bases, the weathering of slate and the individual courses of each roof are illustrative. The lighter viewer omits the additional cliff faces.
 
 Nineteen sites have water. The viewer uses the existing surface outlines and levels, and estimates shallow water from the terrain mesh. Wind ripples move with the scene clock. The sky follows the lighting preset. On larger displays with floating-point rendering, a single 576 × 352 reflected view adds masonry, bridges and banks. It uses the live shadow map, updates at most ten times a second in motion and redraws on arrival. High aerial views, compact devices and lighter 3D use the sky alone for reflections. Neither the optical depth nor the wave pattern is a historical measurement.
@@ -86,6 +88,7 @@ node scripts/wards/arch-courses-test.mjs
 node scripts/wards/broken-crowns-test.mjs
 node scripts/wards/plinths-test.mjs
 node scripts/wards/banks-test.mjs
+node scripts/wards/landing-test.mjs
 node scripts/wards/roofs-test.mjs
 node scripts/wards/restoration-test.mjs
 node scripts/wards/daylight-test.mjs

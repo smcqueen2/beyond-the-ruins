@@ -29,6 +29,7 @@ import {restoration} from './restoration.js'
 import {construct} from './fabric.js'
 import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
+import {landing} from './landing.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
 import template from './view.html'
@@ -135,7 +136,7 @@ async function main(){
   const ledges=!lite&&stacks(site,scene,land,modest)
   const summit=site.id==='tenby'&&fixed.find(m=>m.material.surfaceId===20)
   if(summit)summitCover(summit.material,tex)
-  const height=flightGround(land.height,cliffs,ledges,summit)
+  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land))
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   const era=restoration(site,scene,model,request,reduced,modest)
