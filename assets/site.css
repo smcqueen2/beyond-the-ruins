@@ -431,12 +431,6 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   text-decoration: none;
 }
 
-.castle-history { color: inherit; text-decoration: none; }
-.castle-history::after { content: ""; position: absolute; inset: 0; }
-.castle-history:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -4px; border-radius: var(--radius); }
-.tour-link { position: relative; z-index: 1; align-self: flex-start; min-height: 42px; padding-inline: 0.9rem; border-radius: 30px; border: 1px solid currentColor; text-decoration: none; }
-.tour-link::before { content: ""; border: 5px solid transparent; border-right: 0; border-left: 8px solid currentColor; }
-.tour-link:hover, .tour-link:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .ruin-card:hover { border-color: var(--focus); background: var(--surface-hover); }
 
 .ruin-media {
@@ -469,19 +463,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   font-size: 0.95rem;
 }
 
-.tour-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .95rem; margin-block: .7rem 1.05rem; }
-.tour-actions .tour-link { margin: 0; font-size: .9rem; padding-inline: .8rem; }
-.read-link {
-  display: inline-flex;
-  position: relative;
-  z-index: 1;
-  min-height: 42px;
-  align-items: center;
-  color: var(--water-accent);
-  text-underline-offset: .25em;
-  font-size: .9rem;
-  font-weight: 600;
-}
+.ruin-card .status { font-size: 0.875rem; }
 .status img { flex: none; }
 .status[data-stage="ready"] { color: var(--good); font-weight: 650; }
 

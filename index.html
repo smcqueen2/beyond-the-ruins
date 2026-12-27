@@ -19,9 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/gate.png" type="image/png">
   <script src="assets/theme.js"></script>
-  <link rel="stylesheet" href="assets/site.css?v=map1">
-  <script src="assets/ruins.js?v=map1" defer></script>
-  <script src="assets/site.js?v=map1" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=landing1">
+  <script src="assets/ruins.js?v=landing1" defer></script>
+  <script src="assets/site.js?v=landing1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,7 +57,7 @@
           <p id="hero-intro">What lay beyond the castle gates? Explore ruins across Wales and see how clues in the stonework shape our 3D reconstructions.</p>
           <div class="hero-actions">
             <a class="button" href="#explore">Explore all ruins <span aria-hidden="true">→</span></a>
-            <a href="ruin.html?castle=ogmore">Ogmore in 3D</a>
+            <a href="ruin.html?castle=ogmore">Ogmore Castle</a>
           </div>
         </div>
         <div class="hero-media-info">
@@ -123,15 +123,15 @@
 
   <template id="ruin-card">
     <li class="ruin">
-      <div class="ruin-card">
+      <a class="ruin-card">
         <div class="ruin-media"></div>
         <div class="ruin-body">
           <p class="card-area" hidden></p>
-          <h3><a class="castle-history"></a></h3>
+          <h3></h3>
           <p class="status"></p>
-          <p class="card-action"><span></span><span aria-hidden="true">→</span></p>
+          <p class="card-action"><span>Discover the castle</span><span aria-hidden="true">→</span></p>
         </div>
-      </div>
+      </a>
     </li>
   </template>
 </body>

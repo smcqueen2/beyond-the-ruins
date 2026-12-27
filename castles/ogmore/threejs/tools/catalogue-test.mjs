@@ -24,47 +24,37 @@ try{
  await open(base)
  assert.equal(await p.locator('.hero-actions .button').getAttribute('href'),'#explore')
  assert.ok(await p.locator('#explore').isVisible())
- const results=await p.locator('.ruin-card').evaluateAll(cards=>cards.map(card=>{
-   const slug=card.querySelector('.castle-history').getAttribute('href').split('=')[1]
-   const entry=catalogue.ruins.find(item=>item.id===slug)
-   const link=card.querySelector('.tour-link')
-   return [slug,entry.status,entry.destination,link?.textContent,link?.getAttribute('href')]
- }))
- for(const [slug,status,url,label,href] of results){
-   if(status==='ready'){
-     assert.equal(label,'Guided 3D tour',slug)
-     assert.equal(url,href,slug)
-   }else assert.ok(!href,slug)
- }
- // A stretched card link must leave the independent tour action clickable.
- for(const link of await p.locator('.tour-link').all()){
-   await link.scrollIntoViewIfNeeded()
-   assert.ok(await link.evaluate(a=>{
-     const {left,top,width,height}=a.getBoundingClientRect()
-     return document.elementFromPoint(left+width/2,top+height/2)?.closest('a')===a
-   }),await link.getAttribute('href'))
- }
- const links=await p.locator('.castle-history').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
+ const results=await p.evaluate(()=>catalogue.ruins.map(({id,name,area,status,destination,preview})=>({id,name,area,status,destination,preview})))
+ const links=await p.locator('#ruin-grid a.ruin-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
+ assert.equal(await p.locator('#ruin-grid a, #ruin-grid button').count(),results.length)
+ assert.equal(await p.locator('a[href^="castles/"]').count(),0)
  assert.equal(links[0],'ruin.html?castle=ogmore')
- assert.equal(links.length,28)
+ assert.equal(links.length,results.length)
  assert.equal(new Set(links).size,links.length)
- const models=await p.evaluate(()=>catalogue.ruins.filter(r=>r.preview||r.status==='ready').map(r=>r.id))
+ const models=results.filter(r=>r.preview||r.status==='ready').map(r=>r.id)
  assert.equal(models.length,links.length,'Every current castle has a working viewer')
  assert.equal(await p.locator('.ruin-card .status').filter({hasText:'3D'}).count(),models.length)
  for(const href of links){
-  assert.match(href,/^ruin\.html\?castle=[a-z-]+$/)
+  assert.match(href,/^ruin\.html\?castle=[a-z0-9-]+$/)
   await open(href)
   assert.ok(await p.locator('#historical-confidence').isVisible())
   assert.ok(await p.locator('#ruin-credit').isVisible())
   const slug=href.split('=')[1]
+  const entry=results.find(r=>r.id===slug)
+  assert.equal(await p.locator('#ruin-name').textContent(),entry.name)
+  assert.equal(await p.locator('#ruin-area').textContent(),entry.area)
   assert.equal(await p.locator('#credits').isVisible(),models.includes(slug))
-  if(models.includes(slug)&&slug!=='ogmore'){
+  if(models.includes(slug)){
    const preview=p.locator('#ruin-preview')
-   assert.ok(await preview.isVisible(),slug)
-   const tour=p.locator(results.find(row=>row[0]===slug)[1]==='ready'?'#ruin-viewer':'#guided-preview')
+   assert.equal(await preview.isVisible(),Boolean(entry.preview),slug)
+   const tour=p.locator(entry.status==='ready'?'#ruin-viewer':'#guided-preview')
    assert.ok(await tour.isVisible(),slug)
-   assert.match(await tour.getAttribute('href'),/\?tour=1$|#tour-(fabric|overview)$/)
-   assert.match(await preview.getAttribute('href'),new RegExp('^castles/'+slug+'/threejs/'))
+   if(entry.status==='ready'){
+    assert.equal(await tour.getAttribute('href'),entry.destination)
+    assert.equal(await p.locator('.detail-links a[href$="Guide.html"]').getAttribute('href'),
+      new URL('Guide.html',new URL(entry.destination,base)).href)
+   }else assert.match(await tour.getAttribute('href'),/\?tour=1$|#entrance$/)
+   if(entry.preview)assert.match(await preview.getAttribute('href'),new RegExp('^castles/'+slug+'/threejs/'))
   }
   if(href.endsWith('=ogmore')){
    assert.equal(await p.locator('#crossing a').last().getAttribute('href'),'https://ogmore-stepping-stones.github.io/')
@@ -79,15 +69,15 @@ try{
   const coity=name==='Coity'
   await p.waitForSelector(coity?'#status':'#loading',{state:'hidden',timeout:60000})
   assert.ok(await p.locator(coity?'#gate-bounce':'#reflected-light').isChecked(),name+' bake')
-  if(coity){
-   assert.equal(await p.getAttribute('body','data-era'),'fabric')
-   await p.click('#later')
-   assert.equal(await p.getAttribute('#gate-light-state','data-mode'),'baked')
-   await p.click('#explore')
-  }
-  if(!coity)assert.equal(await p.locator('.stage').getAttribute('data-gateway-light'),'baked')
+  const lighting=()=>coity?p.getAttribute('#gate-light-state','data-mode'):p.getAttribute('.stage','data-gateway-light')
+  assert.equal(await p.getAttribute('body','data-era'),'ruin')
+  assert.equal(await lighting(),'live')
+  await p.click(coity?'#later':'#step')
+  await p.waitForSelector('body[data-era="castle"]')
+  assert.equal(await lighting(),'baked')
+  if(coity)await p.click('#explore')
   assert.ok(!await p.locator(coity?'#light':'#daylight').isVisible())
-  await p.getByText(coity?'Settings':'Advanced settings',{exact:true}).click()
+  await p.locator(coity?'#settings > summary':'#layers > summary').click()
   assert.ok(await p.locator(coity?'#light':'#daylight').isVisible())
   assert.ok(await p.getByText('← All ruins').isVisible())
   await p.screenshot({path:'work/'+name+'.jpg'})

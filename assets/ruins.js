@@ -202,7 +202,7 @@ const catalogue = {
     {
       id: "coity",
       name: "Coity Castle",
-      area: "Bridgend area, South Wales",
+      area: "Bridgend",
       location: { lat: 51.52214, lng: -3.55360 },
       image: {
         path: "assets/photos/coity.webp",
@@ -266,7 +266,7 @@ const catalogue = {
     {
       id: "newcastle",
       name: "Newcastle Castle",
-      area: "Bridgend area, South Wales",
+      area: "Bridgend",
       location: { lat: 51.50893, lng: -3.58321 },
       image: {
         path: "assets/photos/newcastle.webp",
@@ -330,7 +330,7 @@ const catalogue = {
     {
       id: "ogmore",
       name: "Ogmore Castle",
-      area: "Bridgend area, South Wales",
+      area: "Bridgend",
       location: { lat: 51.48059, lng: -3.61151 },
       image: {
         path: "assets/photos/ogmore.webp",
@@ -430,7 +430,7 @@ const catalogue = {
     {
       id: "kenfig",
       name: "Kenfig Castle",
-      area: "Bridgend area, South Wales",
+      area: "Bridgend",
       location: { lat: 51.53035, lng: -3.73006 },
       image: {
         path: "assets/photos/kenfig.webp",
@@ -464,7 +464,7 @@ const catalogue = {
     {
       id: "candleston",
       name: "Candleston Castle",
-      area: "Bridgend area, South Wales",
+      area: "Bridgend",
       location: { lat: 51.48293, lng: -3.62679 },
       image: {
         path: "assets/photos/candleston.webp",

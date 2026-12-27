@@ -104,11 +104,9 @@
 .map-preview .ruin-body { padding: 0.88rem 1rem 0.7rem; }
 .map-preview .ruin-media { aspect-ratio: 2.15; }
 .map-preview .ruin-body h3 { font-size: 1.53rem; margin-block: 0.15rem; }
-.map-preview .castle-history::before { content: "→"; float: right; font: 1.25rem var(--sans); color: var(--good); }
+.map-preview h3::before { content: "→"; float: right; font: 1.25rem var(--sans); color: var(--good); }
 .map-preview .card-action { display: none; }
-.map-preview .tour-actions { gap: 0.15rem 0.75rem; margin: 0.5rem 0 0; }
-.map-preview .tour-actions .tour-link { font-size: 0.82rem; padding-inline: 0.66rem; }
-.map-preview .tour-actions .read-link { color: var(--water-accent); font-size: 0.82rem; }
+.map-preview .ruin-card .status { font-size: 0.8rem; margin-top: 0.4rem; }
 #map-canvas .map-preview a.leaflet-popup-close-button {
   top: 7px;
   right: 7px;
@@ -121,7 +119,7 @@
   font: 26px/36px var(--sans);
 }
 #map-canvas .map-preview a:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
-#map-canvas .map-preview .castle-history:focus-visible { outline: 0; }
+#map-canvas .map-preview .ruin-card:focus-visible { outline-offset: -4px; }
 #map-canvas .map-preview a.leaflet-popup-close-button:hover { background: #102a24; }
 .map-choices { display: grid; gap: 0.5rem; background: var(--card-border); }
 

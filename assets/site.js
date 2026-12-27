@@ -186,9 +186,10 @@ function showCatalogue(grid) {
 
   function createCard(ruin) {
     const card = template.content.firstElementChild.cloneNode(true);
-    card.querySelector(".castle-history").href = `ruin.html?castle=${encodeURIComponent(ruin.id)}`;
-    card.querySelector(".castle-history").textContent = ruin.name;
-    card.querySelector(".card-action span").textContent = "Discover the castle";
+    const link = card.querySelector(".ruin-card");
+    link.href = `ruin.html?castle=${encodeURIComponent(ruin.id)}`;
+    link.setAttribute("aria-label", ruin.name);
+    link.querySelector("h3").textContent = ruin.name;
     if (areas.length > 1) {
       const cardArea = card.querySelector(".card-area");
       cardArea.textContent = ruin.area;
@@ -198,22 +199,7 @@ function showCatalogue(grid) {
     showPhoto(card.querySelector(".ruin-media"), ruin, "lazy");
     const status = card.querySelector(".status");
     if (ruin.status === "ready") {
-      const tour = document.createElement("a");
-      tour.className = "status tour-link";
-      tour.textContent = "Guided 3D tour";
-      tour.dataset.stage = "ready";
-      tour.setAttribute("aria-label", "Guided 3D tour of " + ruin.name);
-      tour.href = ruin.destination;
-      const read = document.createElement("a");
-      read.className = "read-link";
-      read.textContent = "Read guide";
-      read.setAttribute("aria-label", "Read the illustrated guide to " + ruin.name);
-      read.href = new URL("Guide.html", tour.href);
-      const actions = document.createElement("div");
-      actions.className = "tour-actions";
-      actions.append(tour, read);
-      status.replaceWith(actions);
-      indicateDeparture(tour);
+      status.textContent = "3D tour and illustrated guide available";
     } else if (ruin.preview) {
       status.textContent = "3D preview available";
     } else if (ruin.status === "researching") {
@@ -230,7 +216,10 @@ function showCatalogue(grid) {
   const listButton = document.querySelector("#view-list");
   const mapButton = document.querySelector("#view-map");
   const params = new URLSearchParams(location.search);
-  if (areas.includes(params.get("area"))) filter.value = params.get("area");
+  // Preserve shared links from before the Bridgend label was shortened.
+  const requestedArea = params.get("area");
+  const area = requestedArea === "Bridgend area, South Wales" ? "Bridgend" : requestedArea;
+  if (areas.includes(area)) filter.value = area;
   let mapping = params.get("view") === "map";
   let map;
   let pending;

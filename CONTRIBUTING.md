@@ -20,7 +20,7 @@ This abbreviated Coity entry shows the required confidence record and uses the p
 {
   id: "coity",
   name: "Coity Castle",
-  area: "Bridgend area, South Wales",
+  area: "Bridgend",
   location: { lat: 51.52214, lng: -3.55360 },
   image: null,
   status: "in-progress",

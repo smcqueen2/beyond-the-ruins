@@ -45,6 +45,8 @@ async function check(page, touch) {
   await page.goto(base + "#explore");
   assert.equal(await page.locator("#view-list").getAttribute("aria-pressed"), "true");
   assert.equal(await cards.count(), ruins.length);
+  assert.equal(await cards.locator("a.ruin-card").count(), ruins.length);
+  assert.equal(await page.locator('#ruin-grid a:not(.ruin-card), #ruin-grid button, a[href^="castles/"]').count(), 0);
   assert.ok(await page.locator("#ruin-map").isHidden());
   assert.deepEqual(requests, [], "List view fetched map assets");
 
@@ -70,16 +72,11 @@ async function check(page, touch) {
   await activate(pin);
   const preview = page.locator(".map-preview");
   await preview.waitFor();
-  assert.equal(await preview.locator(".castle-history").textContent(), ruin.name);
+  assert.equal(await preview.locator("h3").textContent(), ruin.name);
   await page.waitForFunction(name => ![...document.querySelectorAll(".place-label.castle")]
     .some(label => label.textContent === name), ruin.name);
-  const href = selector => preview.locator(selector).evaluate(link => link.href);
-  assert.equal(await href(".castle-history"), new URL("ruin.html?castle=" + id, base).href);
-  if (ruin.status === "ready") {
-    const tour = new URL(ruin.destination, base);
-    assert.equal(await href(".tour-link"), tour.href);
-    assert.equal(await href(".read-link"), new URL("Guide.html", tour).href);
-  }
+  assert.equal(await preview.locator(".leaflet-popup-content a").count(), 1);
+  assert.equal(await preview.locator("a.ruin-card").getAttribute("href"), "ruin.html?castle=" + id);
   await preview.locator(".ruin-media img").evaluate(img => img.decode());
   await page.waitForFunction(() => {
     const card = document.querySelector(".map-preview").getBoundingClientRect();
@@ -88,6 +85,18 @@ async function check(page, touch) {
   });
   await page.keyboard.press("Escape");
   await preview.waitFor({ state: "hidden" });
+  await activate(pin);
+  await activate(touch ? preview.locator(".status") : preview.locator("a.ruin-card"));
+  await page.locator("#ruin-detail").waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("castle"), id);
+  assert.equal(await page.locator("#ruin-name").textContent(), ruin.name);
+  if (ruin.status === "ready") {
+    const tour = new URL(ruin.destination, base);
+    assert.equal(await page.locator("#ruin-viewer").evaluate(link => link.href), tour.href);
+    assert.equal(await page.locator('.detail-links a[href$="Guide.html"]').getAttribute("href"),
+      new URL("Guide.html", tour).href);
+  }
+  await page.goBack();
   await activate(page.locator("#map-reset"));
   await checkFit(page);
 
@@ -103,6 +112,17 @@ async function check(page, touch) {
   await area.selectOption(other);
   await activate(page.locator("#view-map"));
   await checkFit(page, other);
+  await page.goto(base + "?view=map&area=Bridgend+area%2C+South+Wales#explore");
+  await checkFit(page, "Bridgend");
+  assert.equal(await area.inputValue(), "Bridgend");
+  await activate(page.locator("#view-list"));
+  assert.equal(new URL(page.url()).searchParams.get("area"), "Bridgend");
+  assert.equal(await cards.count(), ruins.filter(r => r.area === "Bridgend").length);
+  assert.equal(await cards.first().locator(".card-area").textContent(), "Bridgend");
+  await activate(touch ? cards.first().locator("img") : cards.first().locator(".ruin-card"));
+  await page.locator("#ruin-detail").waitFor();
+  assert.equal(await page.locator("#ruin-area").textContent(), "Bridgend");
+  assert.equal(await page.locator("#ruin-name").textContent(), "Ogmore Castle");
   await page.goto("about:blank");
   await page.goto(base + "?view=map#explore");
   await checkFit(page);
@@ -145,7 +165,7 @@ async function checkExpansion(page) {
   await page.locator('.ruin-cluster[data-count="2"]').click();
   await page.locator('.ruin-cluster[data-count="2"]').click();
   await page.locator(".map-choices").waitFor();
-  assert.equal(await page.locator(".map-choices .castle-history").count(), 2);
+  assert.equal(await page.locator(".map-choices a.ruin-card").count(), 2);
   await page.unrouteAll();
   await page.goto("about:blank");
   await page.route("https://tiles.versatiles.org/**", route => route.abort());
