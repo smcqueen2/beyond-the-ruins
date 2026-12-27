@@ -175,6 +175,43 @@ const wear=(modest,mode)=>`
   roughnessFactor=clamp(roughnessFactor-.14*polish-.09*grain,.44,1.);
 `
 
+// Dolwyddelan's present-day parapet shares the bridge draw. Use the same
+// 2.98 m wall scan and horizontal courses as the chamber below. Project
+// before the group moves so the material descends with the upper work.
+const copingUV=first=>`
+  if(gl_InstanceID>=${first}){
+    detail.x=0.;
+    vec3 pt=(instanceMatrix*vec4(position,1.)).xyz;
+    vec3 n=normalize(mat3(instanceMatrix)*normal);
+    vec2 course=side.y>.5?pt.xz:vec2(dot(pt.xz,vec2(n.z,-n.x)),pt.y);
+    vMapUv=course/2.98;
+    // Vary only the separated merlons. Keep the sill continuous and
+    // the two overlapping corner tops on the same sample.
+    if(abs(size.y-1.)<.001&&side.y<.5)vMapUv.x+=detail.y;
+    vNormalMapUv=vMapUv;
+    board=vec4(.5*size.y-local.y,.5*size.y+local.y,size.y,side.y);
+  }
+`
+const coping=`
+  vec3 stone=texture2D(keepMap,vMapUv).rgb;
+  vec3 relief=texture2D(keepRelief,vMapUv).rgb;
+  vec3 facet=texture2D(keepNormal,vMapUv).xyz*2.-1.;
+  normal=normalize(tbn*facet);
+  float grey=dot(stone,vec3(.29,.56,.15));
+  float joint=smoothstep(.27,.89,relief.g);
+  vec3 laid=mix(stone,vec3(grey),.52)*vec3(.98,1.09,1.23);
+  // Weather the upper edges, including the thin course below the gaps.
+  float top=1.-smoothstep(.07,.125,board.x+.08*(relief.r-.46));
+  if(board.z<.2)top=1.;
+  float foot=1.-smoothstep(.01,.13,board.y);
+  float stain=texture2D(keepRelief,vMapUv*vec2(.21,.4)+.18).r;
+  float dry=smoothstep(.36,.64,stain);
+  vec3 tint=mix(vec3(.67,.72,.73),vec3(.89,.91,.85),dry);
+  diffuseColor.rgb=laid*vColor.g*mix(.52,1.19,joint);
+  diffuseColor.rgb*=mix(vec3(1.),tint,top)*(.91+.2*dry-.32*foot);
+  roughnessFactor=.97-.13*joint;
+`
+
 // The modern bridge and the two door leaves use unit instanced boxes.
 // On Dolwyddelan the same batch also contains masonry, after the bridge.
 function finish(m,tex,modest,mode,count,straps){
@@ -189,7 +226,11 @@ function finish(m,tex,modest,mode,count,straps){
   m.customProgramCacheKey=()=>key+'-timber-'+mode+(stone?'-mixed':'')
   m.onBeforeCompile=function(s,r){
     prior.call(this,s,r)
-    if(stone)s.uniforms.keepMap={value:stone}
+    if(stone){
+      s.uniforms.keepMap={value:stone}
+      s.uniforms.keepNormal={value:tex['old_stone_wall-nor_gl']}
+      s.uniforms.keepRelief={value:tex['relief-nor_gl']}
+    }
     if(straps)s.uniforms.straps={value:straps}
     s.vertexShader=varying+(instance?'':'attribute vec2 stock;\n')+s.vertexShader
       .replace('#include <uv_vertex>',`
@@ -198,7 +239,7 @@ function finish(m,tex,modest,mode,count,straps){
         ${modern?`
           if(abs(size.y-.098)<.001&&normal.y>.5)detail.x=7.;
           if(size.y<.04||size.y>1.2)detail.x=9.;
-          ${stone?'if(gl_InstanceID>='+count+')detail.x=0.;':''}
+          ${stone?copingUV(count):''}
         `:instance?'if(size.y>1.)detail.x=8.;':''}
         if(detail.x>0.){ ${woodUV} }
       `)
@@ -214,12 +255,11 @@ function finish(m,tex,modest,mode,count,straps){
         .replace('vec2(p.x,.455+.31*abs(fract(p.y)*2.-1.))',strip)
         .replace('vMapUv*vec2(2.65,.43)+.317','vMapUv*vec2(1.,1.57)+vec2(.40,.31)')
     }
-    s.fragmentShader=varying+(stone?'uniform sampler2D keepMap;\n':'')+(straps?'uniform vec3 straps;\n':'')+s.fragmentShader
+    s.fragmentShader=varying+(stone?'uniform sampler2D keepMap,keepNormal,keepRelief;\n':'')+(straps?'uniform vec3 straps;\n':'')+s.fragmentShader
       .replace('#include <clearcoat_normal_fragment_begin>',`
         ${stone?`
           if(detail.x==0.){
-            diffuseColor.rgb=texture2D(keepMap,vMapUv).rgb*vColor.rgb;
-            normal=nonPerturbedNormal;
+            ${coping}
           }else`:''}
         if(detail.x>0.){
           ${modern?`
