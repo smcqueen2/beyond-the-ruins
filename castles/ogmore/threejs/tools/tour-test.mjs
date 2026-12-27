@@ -39,7 +39,9 @@ await launch(async({page:p,get})=>{
  }
  await opening()
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'false')
- assert.equal(await $('#viewpoint option').count(),77)
+ assert.equal(await $('#viewpoint option').count(),80)
+ assert.deepEqual(await $('#viewpoint optgroup[label="Paths and courtyard"] option').allTextContents(),
+  ['Across the yard','Wheel tracks','Facing the palisade'])
  assert.deepEqual(await $('#viewpoint optgroup[label="Household"] option').allTextContents(),[
   'Ward walker','Basket delivery','Shepherd and flock','Gate watchman',
   'Gatehouse lookout','Wall archer','South wall bowman','Curtain watch','At pasture','Sword practice','Shield practice','Follow the exchange','Sword lesson up close','Through the helm'])

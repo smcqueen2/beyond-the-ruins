@@ -1,5 +1,7 @@
 import {shingle} from './shingle.js'
 import {footprints} from './footprints.js'
+import {rainGround} from './rain-ground.js'
+import {ogmoreScatter} from './ogmore-scatter.js'
 
 // Extend only Ogmore's own materials. The base surface library is shared
 // with other castles whose ground datum and plan are different.
@@ -95,4 +97,9 @@ export function groundFinish(scene,images,reconstruction){
    compacted=max(compacted,max(cut*.61,trackWear*.68));
    vec3 earth=mix(grass,soil,blend)`)
  }
+ rainGround(m,images['ground-nor_gl'],{
+  soil:'blend',rut:'max(compacted,walked*.51)',
+  cover:'smoothstep(.08,.81,vColor.g)',sky:'contactLight*relief',screen:true
+ })
+ ogmoreScatter(scene,images)
 }

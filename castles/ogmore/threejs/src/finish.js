@@ -51,6 +51,50 @@ export function finish(renderer,scene,camera,sun,interior=null){
     vec4 a=projectionInv*vec4(q*2.-1.,texture2D(depth,q).x*2.-1.,1.);
     return a.xyz/a.w;
   }
+  // Only filled hollows carry alpha above one in the linear half-float
+  // scene. Follow a reflected ray through the existing depth image. A miss,
+  // silhouette gap or off-screen ray leaves the material's sky intact.
+  vec3 puddle(vec3 rgb,vec3 p,float water){
+   vec3 eye=normalize(p),up=vec3(fromView[0].y,fromView[1].y,fromView[2].y);
+   float fall=-dot(eye,up);
+   if(fall<.04||fall>.88||-p.z>25.)return rgb;
+   // Small wind ripples break up the reflected edge at grazing angles.
+   // Anchor the phase to the ground so it stays put while walking.
+   vec2 xz=(fromView*vec4(p,1.)).xz;
+   vec2 ripple=sin(vec2(28.,46.)*xz.x+vec2(53.,-35.)*xz.y+sin(xz.yx*11.));
+   up=normalize(up+vec3(.004*ripple.x,0.,.006*ripple.y)*mat3(fromView));
+   vec3 dir=reflect(eye,up);
+   vec2 scale=.5/vec2(projectionInv[0].x,projectionInv[1].y);
+   float lo=.055,hi=.138;
+   for(int i=0;i<${lower?9:14};i++){
+    vec3 q=p+dir*hi;
+    vec2 st=.5+scale*q.xy/max(.01,-q.z);
+    if(max(abs(st.x-.5),abs(st.y-.5))>.498||q.z>=-.08)break;
+    if(pointAt(st).z>q.z){
+     for(int j=0;j<4;j++){
+      float mid=(lo+hi)*.5;
+      q=p+dir*mid;
+      st=.5+scale*q.xy/-q.z;
+      if(pointAt(st).z>q.z)hi=mid;
+      else lo=mid;
+     }
+     q=p+dir*hi;
+     st=.5+scale*q.xy/-q.z;
+     float dz=pointAt(st).z-q.z;
+     float hit=1.-smoothstep(.095,.38,dz/(1.+hi*.12));
+     hit*=1.-smoothstep(.39,.49,max(abs(st.x-.5),abs(st.y-.5)));
+     hit*=smoothstep(.045,.18,hi*fall)*(1.-smoothstep(13.,25.,-p.z));
+     vec3 object=texture2D(image,st).rgb;
+     float f=.026+.88*pow(1.-fall,5.);
+     // A soft, silt-coloured return keeps a little of the bed visible.
+     vec3 result=.30*rgb+vec3(.018,.012,.008)+min(object,vec3(1.55))*f;
+     return mix(rgb,result,hit*water*.86);
+    }
+    lo=hi;
+    hi=hi*${lower?1.93:1.53}+.038;
+   }
+   return rgb;
+  }
   ${exposureShader}
   float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
   float occlusion(vec3 p,float seed){
@@ -110,12 +154,14 @@ export function finish(renderer,scene,camera,sun,interior=null){
    vec3 p=pointAt(v);
    float seed=rand(gl_FragCoord.xy);
    vec3 rgb=texture2D(image,v).rgb;
-   float coverage=clamp((1.-texture2D(${travel?'source':'image'},v).a)*2.,0.,1.);
+   float mask=texture2D(${travel?'source':'image'},v).a;
+   float coverage=clamp((1.-mask)*2.,0.,1.);
    if(technique==2){
     gl_FragColor=vec4(mix(vec3(.009,.012,.014),rgb,coverage),1.);
     #include <colorspace_fragment>
     return;
    }
+   if(mask>1.005)rgb=puddle(rgb,p,min(1.,mask-1.));
    // A centred spatial filter for the single-sample GPU path. Only smooth
    // contrasting edges, with limited influence from bright neighbours.
    ${travel?`if(edgeFilter>.5){

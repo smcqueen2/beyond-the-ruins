@@ -4,6 +4,8 @@ import layout from './Layout.json';
 import { portalBeds, portalContact } from './mortar.js';
 import { shade, shelter } from './shelter.js';
 import { randomStream } from './habitat.js';
+import { rainGround } from '../../../ogmore/threejs/src/rain-ground.js';
+import { groundScatter } from '../../../ogmore/threejs/src/ground-scatter.js';
 
 const { smoothstep, clamp } = T.MathUtils;
 const towers = layout.plan.towers.map(t => ({
@@ -120,7 +122,7 @@ function contactMap(contacts) {
 
 // Wrap the material callbacks before the light charts clone them. The two
 // world-space projections meet across separate lower and upper wall meshes.
-export function finish(scene, maps, today, layers, compact, contacts) {
+export function finish(scene, maps, today, layers, compact, contacts, lite = false, yardLayer) {
   const age = today.weathering;
   const volume = shelter(scene, layers, today, compact);
   const grade = gradeTexture();
@@ -271,6 +273,31 @@ export function finish(scene, maps, today, layers, compact, contacts) {
     `);
     shade(shader, volume, 'hill');
   };
+  // Keep the recorded floor areas, threshold flags and tree cover distinct.
+  // The current path/yard blend already responds to the reconstruction date.
+  rainGround(turf,maps.soilAtlas,{
+    soil:'wear', rut:'track*wear', moisture:'.45*(1.-dry)',
+    cover:'(1.-vCover.w*showComparison)*smoothstep(1.,1.65,abs(lane.y)+max(abs(lane.x)-1.3,0.))',
+    // Only a sliver of open sky is reflected near the tall gate reveals.
+    sky:'(.28+.72*smoothstep(1.2,8.6,length(lane)))*(1.-vYard.x*.78)*(1.-vCanopy*.63)*(1.-vCover.y*.67)', lite,
+  });
+  function cover(x,n,y) {
+    const z=-n, [u,v]=gateOffset(x,z);
+    if (u>2.3 && v<0 || Math.abs(v)<1.4 || toWall(x,y,z)<.16) return 0;
+    const wear=Math.max(groundCover(x,z)[0],yardWear(u,v));
+    if (wear<.06) return 0;
+    // Follow the walker from the ward to the gate. Keep clear of the
+    // guard's foot, the wheel rims, vessels and stepladders in the same frame.
+    if (v> -14.7 && v< -6.1 && Math.abs(u+5.45-(v+14.2)*3.75/7.6)<.51) return 0;
+    if (contacts.some(([e,s,r])=>Math.hypot(x-e,z-s)<r*.87)) return 0;
+    return wear<.31 ? -.46 : wear>.87 ? .48 : .82;
+  }
+  // Sample directional light from the scene, then group the chips and
+  // their contacts with the yard so they leave with the medieval traffic.
+  const firstChip = scene.children.length;
+  groundScatter(scene,ground.geometry,{bounds:[-23,-49,26,21],cover,grain:maps.gateStone,
+    seed:1190, density:compact?5:9, lite});
+  if (yardLayer) for (const mesh of scene.children.slice(firstChip)) yardLayer.add(mesh);
 }
 
 // Match the displayed terrain triangles near the gate, not just their DTM.
@@ -286,7 +313,7 @@ export function track(scene) {
   const positions = [], colours = [];
   let seed = 1190;
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
-  const dirt = new T.Color('#675342'), pale = new T.Color('#afa188');
+  const dirt = new T.Color('#584733'), pale = new T.Color('#918573');
   const shadow = new T.Color('#4a5630'), straw = new T.Color('#afb16b');
   const shade = new T.Color();
   function vertex(x, y, z, gain) {

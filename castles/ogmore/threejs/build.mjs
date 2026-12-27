@@ -28,7 +28,8 @@ const data={'relief-nor_gl':'data:image/jpeg;base64,'+relief.toString('base64'),
 for (let file of await fs.readdir('assets')) {
  if(!file.endsWith('.jpg'))continue
  const sky=file.includes('puresky'), big=file.includes('old_stone_wall')
- const bytes=await sharp('assets/'+file).resize({width:sky?4096:big?3072:file.startsWith('medieval_wood')||file.startsWith('roof_')||file.startsWith('rock_')?2048:1024,withoutEnlargement:true}).jpeg({quality:91,chromaSubsampling:'4:4:4'}).toBuffer()
+ const quality=file==='ground-nor_gl.jpg'?86:91
+ const bytes=await sharp('assets/'+file).resize({width:sky?4096:big?3072:file.startsWith('medieval_wood')||file.startsWith('roof_')||file.startsWith('rock_')?2048:1024,withoutEnlargement:true}).jpeg({quality,chromaSubsampling:'4:4:4'}).toBuffer()
  data[file.slice(0,-4)]='data:image/jpeg;base64,'+bytes.toString('base64')
 }
 data.land=(await fs.readFile('assets/land.bin')).toString('base64')

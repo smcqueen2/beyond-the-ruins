@@ -1,5 +1,6 @@
 import {outcrops,flightGround} from './outcrops.js'
 import {ground} from './ground.js'
+import {rainOnTracks} from './rain-on-tracks.js'
 import {water} from './water.js'
 import {moatBoundary} from './margins.mjs'
 import {rushes} from './rushes.js'
@@ -163,7 +164,7 @@ async function main(){
   const furnished=model.concat(trestles(site,scene,fixed,land.height))
   const era=restoration(site,scene,furnished,request,reduced,modest)
   const contact=stoneContact(land.land,fixed,era.survival,modest,site.id)
-  courtLight(fixed,site.courtLight,contact)
+  const shadedCourt=courtLight(fixed,site.courtLight,contact)
   timberBeds(site,fixed,tex)
   // Autoplay is optional. A visitor stepping through the guide manually
   // can still compare eras. Direct exploration and flight have no switch.
@@ -213,6 +214,7 @@ async function main(){
   const air=passageLight(modest)
   const post=!lite&&renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun,air):null
   if(post)post.mist.value=0
+  rainOnTracks(site,scene,land.land,fixed,tex,{shadedCourt,modest,lite,screen:!!post})
   const tide=water(site,scene,saddle||land.land,tex,modest,post)
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const route=passage(site),shut=doors(route)

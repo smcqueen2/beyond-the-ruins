@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Underfoot at Ogmore Castle · Beyond the Ruins</title>
+<style>
+:root{color-scheme:dark;--cream:#f8f0df;--gold:#eec989;--line:#40504a;--green:#111c19}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(16px,3vw,38px) 0 30px;width:min(1200px,94%);background:var(--green);color:var(--cream);font:16px/1.5 system-ui,sans-serif}
+header,nav,.tools,.step{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:17px;border-bottom:1px solid var(--line)}
+a{color:var(--gold);text-underline-offset:.2em}
+header a{text-decoration:none;font:21px Georgia,serif}
+header a:last-child{font:14px system-ui,sans-serif}
+h1{font:normal clamp(31px,4.4vw,57px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:.53em 0 .45em}
+p{margin:0}
+nav{justify-content:start;gap:6px;margin-bottom:16px}
+button,.action{background:transparent;color:var(--cream);padding:9px 15px;border-radius:30px;border:1px solid var(--line);font:500 14px system-ui,sans-serif;cursor:pointer;min-height:42px}
+button:hover,button:focus-visible,.action:hover{border-color:var(--gold)}
+button[aria-pressed=true],.action{background:var(--gold);color:#17201b;border-color:var(--gold)}
+.action{display:inline-flex;align-items:center;gap:12px;font-weight:650;text-decoration:none;white-space:nowrap}
+figure{margin:0}
+#pair{--split:34%;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#26332e}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{position:absolute;left:var(--split);height:100%;border-left:2px solid white;transform:translateX(-1px);filter:drop-shadow(0 1px 3px #111a)}
+#bar::after{content:'‹ ›';position:absolute;left:-1px;top:50%;transform:translate(-50%,-50%);font:700 22px system-ui;display:grid;place-items:center;color:#192920;background:var(--cream);width:41px;height:41px;border-radius:50%}
+input{cursor:ew-resize;opacity:0;touch-action:pan-y}
+#pair:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.tools{margin:15px 0 21px}
+.step{gap:7px}
+.step button{border-radius:7px}
+.hint{font-size:14px;color:#c5cfc6}
+figcaption{padding-top:17px;border-top:1px solid var(--line);max-width:79ch}
+footer{color:#acbcb4;margin-top:12px;font-size:14px}
+@media(max-width:780px){.hint{width:100%;order:3}body{width:94%}button,.action{padding:7px 12px;font-size:13px}#bar::after{width:32px;height:32px}header a{font-size:18px}header a:last-child{font-size:13px}nav{gap:5px}}
+@media(max-width:480px){.step{width:100%}.step button{flex:1}.tools{gap:10px}.action{order:4}header{gap:4px}h1{max-width:16ch}#pair{border-radius:5px}}
+</style>
+</head>
+<body>
+<header><a href="../../../../../../index.html">Beyond the Ruins</a><a href="../../../Guide.html">Ogmore guide ↗</a></header>
+<h1>Underfoot at Ogmore Castle</h1>
+<nav aria-label="Choose a view"></nav>
+<figure>
+ <div id="pair">
+  <img id="latest" src="yard-after.webp" alt="Two soldiers practising in the yard on stony earth after rain">
+  <img id="old" src="yard-before.webp" alt="The same courtyard with the original gravel">
+  <div id="bar" aria-hidden="true"></div>
+  <input type="range" min="0" max="100" value="34" aria-label="Amount of the original view visible on the left">
+ </div>
+ <div class="tools">
+  <div class="step">
+   <button data-set="100">Before</button><button data-set="50">Split</button><button data-set="0">After</button>
+  </div>
+  <p class="hint">Drag across the image. The new ground is on the right.</p>
+  <a class="action" id="open" href="../../../Ogmore.html#yard">Explore in 3D <span aria-hidden="true">↗</span></a>
+ </div>
+ <figcaption aria-live="polite"></figcaption>
+</figure>
+<footer>Each pair uses the same camera, light and moment in the scene. The ruts, stones and standing water illustrate how the ground might have looked after rain. <a href="https://polyhaven.com/a/rocks_ground_08">Ground scan by Rob Tuytel</a>.</footer>
+<script>
+const views=[
+ ['yard','Courtyard','The low afternoon sun catches damp soil between the cart and the soldiers. Look for the shadows under the stones.'],
+ ['tracks','Wheel tracks','Water collects in two worn tracks on the climb to the bridge. Clumps of stubble break up the strip between the wheels.'],
+ ['palisade','Palisade','Looking back down the road, sunlight glances off the left rut while the ridge stays rough and dry.'],
+ ['grit','At boot height','Small stones sit at different depths in the mud. The raised edges catch the light while the earth stays dark underneath.'],
+ ['cloud','Overcast','Under cloud, the sunlight disappears. Water in the shallow hollows still reflects the sky.']
+]
+const $=id=>document.getElementById(id),range=document.querySelector('input')
+const buttons=[...document.querySelectorAll('[data-set]')]
+function show(value){
+ range.value=value
+ $('pair').style.setProperty('--split',value+'%')
+ $('bar').hidden=+value===0||+value===100
+ $('old').hidden=+value===0
+ $('latest').hidden=+value===100
+ for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.set===String(value))
+}
+for(const b of buttons)b.onclick=()=>show(b.dataset.set)
+range.oninput=()=>show(range.value)
+const choices=views.map(([key,title,note])=>{
+ const b=document.createElement('button')
+ b.textContent=title
+ b.onclick=()=>{
+  for(const item of choices)item.setAttribute('aria-pressed',item===b)
+  $('old').src=key+'-before.webp'
+  $('latest').src=key+'-after.webp'
+  $('old').alt=title+' with the original ground'
+  $('latest').alt=title+' with the revised ground'
+  document.querySelector('figcaption').textContent=note
+  $('open').href='../../../Ogmore.html'+(key==='cloud'?'?light=3':'')+'#'+(['cloud','grit'].includes(key)?'yard':key)
+  $('open').firstChild.textContent=key==='grit'?'Explore the yard ':'Explore in 3D '
+ }
+ document.querySelector('nav').append(b)
+ return b
+})
+choices[0].click()
+show(range.value)
+</script>
+</body>
+</html>

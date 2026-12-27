@@ -1,0 +1,102 @@
+import {groundScatter} from '@og/ground-scatter.js'
+import {rainGround} from '@og/rain-ground.js'
+import {openEnd,wetMargins} from './margins.mjs'
+
+// Some approach cameras stand just beyond the end of a graded lane.
+// Let its last few metres break up into a scuffed strip, with no new
+// wheel tracks or change to the underlying slope, bridges or water.
+function approachWear(site){
+  if(site.terrain==='dunes'||site.id==='swansea')return
+  const [east,north]=site.entrance.eye
+  for(const path of site.paths){
+    const [a,b,c,d,w,z=0,Z=0,type='road']=path
+    if(type!=='road')continue
+    const length=Math.hypot(c-a,d-b)
+    if(length<1)continue
+    for(const [x,y,end] of [[a,b,z],[c,d,Z]]){
+      const u=(2*x-a-c)/length,v=(2*y-b-d)/length
+      const reach=(east-x)*u+(north-y)*v
+      if(reach< -5||reach>8||Math.abs((east-x)*v-(north-y)*u)>w||!openEnd(site,path,x,y))continue
+      const vec=(p,q)=>'vec2('+p.toFixed(4)+','+q.toFixed(4)+')'
+      const offset='(landPos.xz-'+vec(x,-y)+')',half=(w*.5).toFixed(3)
+      return {
+        outer:[x,y,x+9*u,y+9*v,w,end,end],
+        soil:`max(trodden,
+          (1.-smoothstep(5.,11.,abs(dot(${offset},${vec(u,-v)}))))*
+          (1.-smoothstep(${half}-.72,${half}+.32,
+            abs(dot(${offset},${vec(v,u)})+.36*(swale-.5))+.62*(blade-.5)+.29*(chips-.2)))*
+          (.69+.25*swale+.27*(blade-.5)))`
+      }
+    }
+  }
+}
+
+// The hill and its slopes use one wear field. Gravel courts and thresholds
+// can sit metres above it, so shade those floors with their own contacts.
+// The rain shader limits both treatments to upward-facing ground.
+export function rainOnTracks(site,scene,land,fixed,tex,{shadedCourt,modest,lite,screen}){
+  const atlas=tex['ground-nor_gl'],dunes=site.terrain==='dunes'
+  const moisture=dunes?'-.93':site.terrain==='valley'?'.31':'0.'
+  const approach=approachWear(site)
+  // On dune sites trace.y starts at .61, including on worn roads. Use
+  // the exposed sand mask and the signed depth of buried paths instead.
+  rainGround(land.material,atlas,{
+    soil:approach?.soil??'trodden',rut:'track*endWear',sky:'1.-.85*occluded-.56*loss',
+    cover:dunes?'(1.-bank)*(1.-rippled)*smoothstep(-.96,.0,trace.x)*(1.-smoothstep(.7,.99,trace.y))':
+      '(1.-bank)*(1.-smoothstep(.17,.91,trace.y))',
+    moisture,lite,screen
+  })
+  const floor=fixed.find(m=>m.material.surfaceId===21)
+  if(floor)rainGround(floor.material,atlas,{
+    soil:'1.-.36*occluded',moisture:'-.27-occluded',
+    sky:shadedCourt?'1.-.89*occluded-.56*shelter':'1.-.89*occluded',
+    cover:'1.-.6*crownDamp',lite,screen
+  })
+  // Tenby's permanent hill is a separate rock receiver. Restrict its
+  // finish to the existing narrow footpath between the doors.
+  const summit=site.id==='tenby'&&fixed.find(m=>m.material.surfaceId===20)
+  if(summit)rainGround(summit.material,atlas,{soil:'tread',cover:'tread',moisture:'-.74',lite,screen})
+  return roadside(site,scene,land.geometry,tex['rock_pitted_mossy-Diffuse'],modest,approach)
+}
+
+// The existing close gravel at the entrance extends out to 26 m. Follow
+// the graded roads farther into the ward, leaving the largest chips on
+// the shoulders and gathering short stalks just beyond them.
+function roadside(site,scene,geometry,grain,modest,approach){
+  const wet=wetMargins(site),roads=[]
+  let west=Infinity,south=Infinity,east=-Infinity,north=-Infinity,area=0,seed=3279
+  for(const letter of site.id)seed=Math.imul(seed,31)+letter.charCodeAt(0)
+  const paths=approach?[...site.paths,approach.outer]:site.paths
+  for(const [x,y,X,Y,w,z=0,Z=0,kind='road'] of paths){
+    if(kind!=='road')continue
+    const length=Math.hypot(X-x,Y-y)
+    if(length<.1)continue
+    const half=w*.5,pad=half+1
+    roads.push({x,y,z,dz:Z-z,half,length,c:(X-x)/length,s:(Y-y)/length})
+    west=Math.min(west,x-pad,X-pad);south=Math.min(south,y-pad,Y-pad)
+    east=Math.max(east,x+pad,X+pad);north=Math.max(north,y+pad,Y+pad)
+    area+=length*w
+  }
+  if(!roads.length)return
+  function cover(x,y,z){
+    // The modern square has its own paving. Keep the edge of every
+    // threshold clear of stalks that could stick up through the deck.
+    if(site.id==='swansea'&&Math.abs(x+26.675)<15.5&&Math.abs(y-4)<22.5)return 0
+    let nearest=1,gauge,offset
+    for(const road of roads){
+      const a=x-road.x,b=y-road.y,t=a*road.c+b*road.s
+      if(t<0||t>road.length)continue
+      const d=Math.abs(a*road.s-b*road.c)
+      if(d-road.half>=nearest||Math.abs(z-road.z-road.dz*t/road.length)>.19)continue
+      nearest=d-road.half;gauge=Math.min(road.half*.48,.73);offset=d
+    }
+    if(nearest>=.82||wet(x,y,z,.26))return 0
+    for(const [u,v,w,d] of site.gates){
+      if((u-x)**2+(v-y)**2<.25*(w*w+d*d)+.5)return 0
+    }
+    if(nearest>0)return site.terrain==='dunes'?0:-.68*(.82-nearest)
+    return Math.abs(offset-gauge)<.22?.24:nearest>-.46?.94:.51
+  }
+  return groundScatter(scene,geometry,{cover,bounds:[west,south,east,north],grain,
+    density:Math.min(8,2900/area),lite:modest,seed})
+}

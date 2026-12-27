@@ -115,13 +115,17 @@ export function lightField(objects,modest){
         uniform highp sampler3D access;
         uniform vec3 skySpan,skyOrigin;
         uniform float skyFill;
-      `+shader.fragmentShader.replace('#include <aomap_fragment>',`
-        #include <aomap_fragment>
+      `+shader.fragmentShader.replace('#include <lights_physical_fragment>',`
+        // Read once before lighting so wet ground can use the same sky
+        // visibility for its reflection and its indirect illumination.
         vec3 atSurface=cameraPosition-vViewPosition*mat3(viewMatrix);
         vec3 beyond=normalize(vNormal)*mat3(viewMatrix)*(gl_FrontFacing?1.:-1.);
         vec3 cell=((atSurface+beyond*.74).xzy-skyOrigin)/skySpan;
         float within=step(0.,min(cell.x,cell.y))*step(max(cell.x,cell.y),1.);
         float occluded=(1.-texture(access,cell).r)*within*skyFill;
+        #include <lights_physical_fragment>
+      `).replace('#include <aomap_fragment>',`
+        #include <aomap_fragment>
         reflectedLight.indirectDiffuse*=vec3(1.)-occluded*vec3(.43,.47,.51);
         reflectedLight.indirectSpecular*=1.-.26*occluded;
       `)

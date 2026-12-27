@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { insideFabric, surfaceHeight, terrainStyle } from "./ground.js";
 import { block, drum } from "./masonry.js";
+import { rainGround } from "../../../ogmore/threejs/src/rain-ground.js";
+import { groundScatter } from "../../../ogmore/threejs/src/ground-scatter.js";
+import { crossing, post } from "./views.js";
 
 function seeded(seed) {
   return () => {
@@ -433,6 +436,45 @@ function addStones(root, maps) {
   const gravel = mesh(batch,material,"Interpreted paving and path gravel");
   root.add(gravel);
   return gravel;
+}
+
+// The gate interiors and the short interpreted patch of paving do not
+// collect the open ward's standing water. Keep this mask on the viewer's
+// existing triangles, outside the geometry used by the daylight export.
+export function wornGround(scene, ground, maps, compact, lite) {
+  const { material, geometry } = ground;
+  const positions = geometry.attributes.position;
+  const exposed = new Uint8Array(positions.count);
+  const paving = (e,n) => e>40.5 && e<47.4 && n>-19.32 && n< -16.03;
+  for (let i=0; i<positions.count; i++) {
+    const e=positions.getX(i), n=-positions.getZ(i);
+    const distant = e< -45 || e>70 || n< -36 || n>30;
+    if (distant || (!insideFabric(e,n,.05) && !paving(e,n))) exposed[i]=255;
+  }
+  geometry.setAttribute("openWard",new THREE.BufferAttribute(exposed,1,true));
+  const base = material.onBeforeCompile;
+  material.onBeforeCompile = (shader,renderer) => {
+    base.call(material,shader,renderer);
+    shader.vertexShader = "attribute float openWard; varying float exposureToRain;\n" +
+      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nexposureToRain = openWard;");
+    shader.fragmentShader = "varying float exposureToRain;\n" + shader.fragmentShader;
+  };
+  rainGround(material,maps.soilAtlas,{
+    soil:"path", rut:"max(rut,.29*silt)", moisture:"style.y", cover:"exposureToRain",
+    sky:"contact*vColor.g", lite,
+  });
+  // Keep the working timber, sentry, delivery and moving feet clear.
+  const [x,y,dx,dy]=crossing;
+  function cover(e,n,h) {
+    const wear=terrainStyle(e,n,h)[0];
+    if (wear<.025 || insideFabric(e,n,.2) || paving(e,n)) return 0;
+    if (e>x+dx-.45 && e<x+.45 && Math.abs(n-y-(e-x)*dy/dx)<.47) return 0;
+    if (Math.hypot(e-post[0],n-post[1])<.58 || Math.hypot(e+18.72,n-2.16)<.6 ||
+        Math.abs(e+13.1)<1.36 && Math.abs(n-.72)<.53) return 0;
+    return wear<.37 ? -.52 : wear>.86 ? .48 : .86;
+  }
+  groundScatter(scene,geometry,{ bounds:[-65,-28,74,15], seed:1500, density:compact?4:7,
+    grain:maps.mineral ?? maps.grain, cover, lite });
 }
 
 export function landscapeDetail(maps, ground, compact = false) {
