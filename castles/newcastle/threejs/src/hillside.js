@@ -183,8 +183,8 @@ function groves(group,leaves,bark,compact,terrain) {
     if (toWall(x,height(x,z),z)<size*.5 || groundCover(x,z)[0]>.055) return;
     // Keep a corridor clear for both sides of the slit study and the
     // longer portrait camera. The south approach also needs headroom.
-    if (!shrub && x< -30 && Math.abs(z-8)<13) return;
-    if (!shrub && Math.abs(gateOffset(x,z)[0])<6 && z>12) return;
+    if (!shrub && (!far || x> -76) && x< -30 && Math.abs(z-8)<13) return;
+    if (!shrub && (!far || z<68) && Math.abs(gateOffset(x,z)[0])<6 && z>12) return;
     const y=height(x,z), a=turn*random();
     const colour=colours[Math.floor(random()*colours.length)];
     (shrub ? bushes : far ? distant : trees).push([x,y-(shrub ? .32*size : 0),z,size*(.83+.41*random()),size,a,colour]);
@@ -204,19 +204,20 @@ function groves(group,leaves,bark,compact,terrain) {
     const {x,z}=gatePoint(u+(random()-.5)*w,0,v+(random()-.5)*d);
     plant(x,z,size*(.46+.75*random()),true);
   }
-  // Broken woodland along the far slope. Keep it inside the terrain crop
-  // and let gaps expose the strong eastward fall of the actual hill.
+  // The trees and the hazy skirt outside the DTM are illustrative.
+  // Continue groves across that seam using the same clamped ground
+  // elevation. Keep the gate and slit corridors clear nearer the ward.
   for (const [x,z,w,d] of [
-    [-93,-9,52,93],[-67,46,65,35],[-97,-79,72,66],[-35,-116,112,46],
-    [56,-118,118,63],[105,-58,53,79],[144,2,61,124],[78,51,71,24],
+    [-111,4,50,55],[-99,62,41,43],[-108,-87,68,70],[-41,-126,116,55],
+    [48,-135,100,72],[122,-61,61,78],[137,5,87,117],[79,53,56,32],
+    [-22,143,54,52],[-85,114,48,38],[-112,158,84,50],[29,125,71,45],
+    [88,-155,52,54],[-153,-21,38,62],
   ]) {
-    for (let j=0;j<(compact ? 7 : 12);j++) {
-      const u=x+(random()-.5)*w, v=z+(random()-.5)*d;
-      for (let i=0;i<10;i++) {
-        const angle=i*2.39, r=14*Math.sqrt(random());
-        const px=u+r*cos(angle), pz=v+r*sin(angle);
-        const size=6+random()*8;
-        if (px>=-149.5 && pz<=72.5) plant(px,pz,size,false,true);
+    for (let j=0;j<(compact ? 4 : 7);j++) {
+      const u=x+(random()-.5)*w, v=z+(random()-.5)*d, h=6+random()*11;
+      for (let i=0;i<9;i++) {
+        const angle=v+i*2.39, r=16*Math.sqrt(random());
+        plant(u+r*cos(angle),v+r*sin(angle),(h+random()*7)*(1-r*.034),false,true);
       }
     }
   }
