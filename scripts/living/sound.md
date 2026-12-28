@@ -6,8 +6,6 @@ and adjust its volume. The speaker restores that mix when you unmute. Clearing
 both choices in Settings lets the speaker start both again. Narration keeps
 its own Listen control.
 
-The first time you play music from the toolbar, a brief credit names RandomMind.
-The permanent link in Settings opens the full track and sound credits.
 Each visit starts silent. Nothing is requested until you enable sound.
 The audio comes from the same site as the tour. No player library,
 account or subscription is needed. The standalone HTML downloads and reading
@@ -23,9 +21,9 @@ or historical performance is represented. Ogmore’s guide and river audio have
 ## Source review, 28 December 2026
 
 The following items were individually listed under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
-The links identify the specific releases used. The original recordings retain
-their own terms. [Visitor credits](../../credits.html#castle-audio) list the
-creators and changes. Codex assisted with sourcing, audio editing, code and
+The [acknowledgements](../../README.md#acknowledgements) credit the creators.
+The table below lists the original releases and our changes.
+Codex assisted with sourcing, audio editing, code and
 tests. No new recordings were generated. Human review remains necessary.
 
 | File in [assets/audio](../../assets/audio) | Creator and recording | Edits |
@@ -59,7 +57,7 @@ Repeat with `--phone` for touch emulation and lighter graphics. Add
 Use `npm run dev` to listen locally.
 
 The Llanblethian examples use the same camera in Edge with reduced motion.
-The second image in each pair shows the speaker enabled and the music credit.
+The second image in each pair shows the speaker enabled.
 
 | View | Before | With the speaker on |
 | --- | --- | --- |

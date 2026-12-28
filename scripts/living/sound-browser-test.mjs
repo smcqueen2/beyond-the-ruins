@@ -112,8 +112,8 @@ async function check(page,host,id,viewer,stop){
   }
   assert(await get('button#sound-toggle[type="button"][aria-label="Background sound"]').isVisible(),id+' sound button')
   await settings()
-  assert.equal(await get('#castle-sound a').getAttribute('href'),'../../../credits.html#castle-audio')
-  assert.equal(await get('#castle-sound a').innerText(),'Music by RandomMind · Sound credits')
+  assert.equal(await get('#castle-sound [role=status]').isVisible(),true)
+  assert.equal(await get('#castle-sound a[href*="castle-audio"]').count(),0)
   await states(false,false)
   assert.deepEqual([...files],[],id+' requested audio before opt-in')
   await toggle('music')
@@ -178,10 +178,9 @@ async function check(page,host,id,viewer,stop){
   // Clearing both layers in Settings resets the toolbar to the full mix.
   await settings()
   await sound()
-  await get('#music-credit').waitFor({state:'visible'})
-  assert.equal(await get('#music-credit').innerText(),'Music by RandomMind')
   await states(true,true)
   await audible()
+  assert.equal(await get('#music-credit').count(),0,id+' playback should leave the scene clear')
   await sound()
   await states(false,false)
   await page.waitForFunction(()=>window.mix().ambience<.0001&&document.querySelector('#castle-score').paused)
@@ -190,7 +189,7 @@ async function check(page,host,id,viewer,stop){
   assert(files.has('/assets/audio/horse.mp3'))
   assert.equal(files.has('/assets/audio/anvil.mp3'),smith,id+' smith audio')
   assert.deepEqual(errors,[])
-  console.log(id,phone?'touch lite':'keyboard','opt-in, playback, volume, era, toolbar and credits passed',files.size,'audio files')
+  console.log(id,phone?'touch lite':'keyboard','opt-in, playback, volume, era and toolbar passed',files.size,'audio files')
 }
 
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true,
