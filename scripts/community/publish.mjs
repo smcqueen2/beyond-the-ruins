@@ -47,10 +47,10 @@ export async function verifyRecords(records) {
 // Generate the credits from the same validated records as the catalogue.
 // The list remains accessible without scripts and includes non-GitHub contributors.
 async function listCredits(records,output,isolated) {
-  const path=join(output,'about.html')
-  const about=await readFile(path,'utf8').catch(e=>{if(e.code!=='ENOENT') throw e})
-  if (about===undefined) return // standalone publishing test without the page shell
-  assert(about.includes('<!-- site-credits -->'),'Missing contributor list in About')
+  const path=join(output,'credits.html')
+  const credits=await readFile(path,'utf8').catch(e=>{if(e.code!=='ENOENT') throw e})
+  if (credits===undefined) return // standalone publishing test without the page shell
+  assert(credits.includes('<!-- site-credits -->'),'Missing contributor list in credits.html')
   const sites=[...(isolated?[]:legacy), ...records.map(r=>r.site)]
   const items=sites.sort((a,b)=>a.name.localeCompare(b.name,'en')).map(site=>{
     const people=(site.contributors||[]).map(esc)
@@ -60,7 +60,7 @@ async function listCredits(records,output,isolated) {
     return '<li><strong>'+name+'</strong><br>'+people.join('<br>')+'</li>'
   })
   const list='<details class="site-credits"><summary>Credits by site ('+items.length+')</summary><ul>'+items.join('\n')+'</ul></details>'
-  await writeFile(path,about.replace('<!-- site-credits -->',()=>list))
+  await writeFile(path,credits.replace('<!-- site-credits -->',()=>list))
 }
 export async function publish(records,output,{isolated=false}={}) {
   await verifyRecords(records)

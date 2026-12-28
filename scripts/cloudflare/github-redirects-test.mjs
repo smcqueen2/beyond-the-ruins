@@ -18,7 +18,7 @@ const redirects = files(output)
 const catalogue = readFileSync(new URL('../../assets/ruins.js', import.meta.url), 'utf8')
 const { ruins } = runInNewContext(catalogue + '\n;catalogue', {}, { timeout: 2000 })
 const expected=routesFor([...ruins, ...records().map(r=>r.entry)])
-assert.equal(redirects.length, 10+expected.length)
+assert.equal(redirects.length, 11+expected.length)
 for (const page of expected) assert(redirects.includes(page),page)
 // Also check parity when testing alongside a full production build locally.
 const pages = join(build, 'pages')

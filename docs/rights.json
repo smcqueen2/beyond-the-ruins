@@ -555,6 +555,32 @@
         "assets/entrances/harlech-castle.webp",
         "castles/ogmore/threejs/Guide.html"
       ]
+    },
+    {
+      "id": "github-link",
+      "use": "included",
+      "author": "GitHub, Inc.",
+      "scope": "GitHub Invertocat (GitHub_Invertocat_Black.png) linking to the project repository",
+      "terms": "GitHub Brand Toolkit, permitted social button use only. The mark remains the property of GitHub, Inc.",
+      "source": "https://brand.github.com/foundations/logo",
+      "changes": "Unmodified PNG from GitHub_Logos.zip, renamed for local use.",
+      "records": [
+        "assets/icons/github.png",
+        "about.html"
+      ]
+    },
+    {
+      "id": "linkedin-link",
+      "use": "included",
+      "author": "LinkedIn Corporation",
+      "scope": "LinkedIn [in] Logo (LI-In-Bug.png) linking to Steve’s profile",
+      "terms": "LinkedIn Brand Guidelines for member profile links. The mark remains the property of LinkedIn Corporation.",
+      "source": "https://brand.linkedin.com/in-logo",
+      "changes": "Unmodified PNG from in-logo.zip, renamed for local use.",
+      "records": [
+        "assets/icons/linkedin.png",
+        "about.html"
+      ]
     }
   ]
 }

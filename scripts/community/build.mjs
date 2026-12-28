@@ -46,7 +46,7 @@ export function copy(target,file,source=file) {
   }})
 }
 export function shell(out) {
-  for(const f of ['index.html','about.html','ruin.html','assets']) copy(out,f)
+  for(const f of ['index.html','about.html','credits.html','ruin.html','assets']) copy(out,f)
   copy(out,'404.html','scripts/cloudflare/404.html')
   copy(out,'_headers','scripts/cloudflare/headers.txt')
 }

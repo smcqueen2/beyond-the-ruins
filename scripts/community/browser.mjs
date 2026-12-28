@@ -79,8 +79,26 @@ async function catalogueChecks(page, mobile) {
   await page.locator('#ruin-detail').waitFor()
   assert.equal(new URL(page.url()).searchParams.get('site'), 'ogmore')
   await checkWidth(page)
-  await page.goto('/about.html#privacy')
+  await select(page.getByRole('link', { name: 'About', exact: true }))
+  await page.locator('.about-links').waitFor()
+  assert.equal(await page.locator('main h2').count(), 1)
+  for (const [name, href] of [
+    ['Beyond the Ruins on GitHub', 'https://github.com/smcqueen2/beyond-the-ruins'],
+    ['Steve on LinkedIn', 'https://www.linkedin.com/in/stephenmcqueen']
+  ]) {
+    const link = page.getByRole('link', { name, exact: true })
+    assert.equal(await link.getAttribute('href'), href)
+    await link.locator('img').evaluate(img => img.decode())
+  }
+  await checkWidth(page)
+  await select(page.getByRole('link', { name: 'Privacy', exact: true }))
+  await page.waitForURL('/credits.html#privacy')
   await page.locator('#privacy').waitFor()
+  for (const section of ['credits', 'privacy']) {
+    await page.goto('/about.html#' + section)
+    await page.waitForURL('/credits.html#' + section)
+    assert(await page.locator('#' + section).isVisible())
+  }
   await select(page.locator('.site-credits summary'))
   const credits = page.locator('.site-credits li')
   assert.equal(await credits.count(), records.length)
