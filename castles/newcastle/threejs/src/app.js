@@ -340,7 +340,9 @@ async function start() {
     const restored = !CLAY_REVIEW && completion.checked && !footings.checked;
     // The walker has a short route of its own. The wider household
     // should still move when a visitor leaves that route for free flight.
-    const ambient = inhabited && restored && active !== 'entrance';
+    // The carrier's point of view still needs the walker's clock when
+    // the new household is hidden. It starts part way along the route.
+    const ambient = (inhabited || active === porter.key) && restored && active !== 'entrance';
     showWalker(restored && ['ward','walker','attendant'].includes(active), ambient);
   }
   function updateLayers() {

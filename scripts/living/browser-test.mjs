@@ -179,6 +179,13 @@ try{
       assert.equal(await motion.getAttribute('aria-pressed'),'false')
       await page.keyboard.press('Escape')
       await page.locator('#pad').waitFor({state:'hidden'})
+      const empty=new URL(errand)
+      empty.searchParams.set('life','off')
+      await page.goto(empty.href)
+      await check('castle','off')
+      await page.locator('#loading').waitFor({state:'hidden'})
+      assert(await motion.isVisible(),'The comparison view needs the same clock')
+      assert.equal(await motion.getAttribute('aria-pressed'),'false')
     }
     console.log(id,'restoration, reversal, baseline, portrait, working close-up and delivery passed')
   }
