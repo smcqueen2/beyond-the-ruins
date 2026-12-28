@@ -30,6 +30,14 @@ young plants. These planting plans, stages of growth, tools and crops
 are artistic choices. They imply no evidence for a particular cultivar
 or harvest at any of the castles.
 
+The goods at each stall illustrate the conversations in
+[work.mjs](work.mjs). At Kenfig a pair of green jugs share a pale
+zigzag pattern. Two baskets with handles stand ready at Montgomery.
+The pilgrim at Denbigh is looking at a smaller loaf. At Kidwelly the
+weaver has folded the table linen, while at Laugharne only a few fish
+remain on the boards. The displays, colours, stock and shelter designs
+are all imagined for these scenes.
+
 ## Design and rights
 
 Codex assisted with the mesh designs, material treatment, animation,
@@ -50,6 +58,14 @@ and [Tomáš Svojša's buildings and props](https://svojto.artstation.com/projec
 No game files, images or geometry are included. These portfolios inform
 art direction only. They provide no evidence for the Welsh sites.
 
+The hearth and iron share a single batch with the sparks. A dark
+crust over a broken bed of embers leaves the hotter edges visible.
+The short flames and smoke share one transparent mesh. At full detail,
+[local firelight](forge-light.js) warms the smith, the anvil and the
+fittings. It falls off with distance from the coals and the iron.
+The flash on impact follows the same clock as the hammer and sparks.
+There are no additional scene lights or shadow passes.
+
 ## Reviewing the scenes
 
 Run `node scripts/living/trade-test.mjs` from the project root after setup.
@@ -59,6 +75,13 @@ spark timing. The cloth and leaves move only with the supplied scene
 clock. The smith hits the work at 1, 2.25 and 3.5 seconds of a seven-second
 cycle. The lighter version keeps the main silhouettes and omits small
 moving effects.
+
+For each of the 35 stalls, the test builds the display in both modes
+using its site seed. It checks that the seller has room behind the
+counter and that a ray down through the point shared by the two
+speakers touches stock within 25 mm of the intended height. It also
+checks that each display fits into four draws, including the shadows
+under the furniture.
 
 The same test builds the six planted plots with their site seeds in
 both modes. It checks the bounds of the crop meshes and tests the tool

@@ -107,11 +107,18 @@ function anvil(w){
   beam([-.25,.808,z],[.179,.808,z],.183,.064,1,0x635f5a)
   rod([.16,.785,z],[.281,.792,z],.063,iron,.051,12)
   rod([.281,.792,z],[.418,.808,z],.051,iron,.006,12)
-  // Warm heart with cooler ends, set 20 mm proud of the face.
-  for(const s of sides){
-    rod([0,.85,z],[s*.103,.85,z],.011,0xffb142,.011,7,fire)
-    rod([s*.103,.85,z],[s*.173,.85,z],.011,0x96341c,.011,7,fire)
-  }
+  // Cool scale along the ends of the bar, hot yellow where the
+  // hammer lands. Keep the top 21 mm above the face for the strike.
+  const palette=[0x301f1c,0x691f0e,0xc73006,0xff5d09,0xff8b15,0xffac39,0xffc85a]
+  const n=w.lite?6:9,segments=w.lite?12:32
+  fire.grid(n,segments,(u,v,j,i)=>{
+    const t=v*2-1,a=tau*u,cap=i===0||i===segments
+    const r=cap?0:.0103+.0007*cos(5*a+t*34)
+    const hot=Math.min(1,Math.max(0,1-Math.abs(t+.033)*1.19))
+    const tint=palette[Math.round(hot*6)]
+    const fleck=.83+.19*cos(8*a+2.74*i)+.11*sin(4*a-7*i)
+    fire.vertex([.173*t,.85+r*sin(a),z+r*cos(a)],tint,fleck*(.79+2.67*hot))
+  },true)
 }
 
 function furnace({rand,rod,beam,oval,fire,lite}){
@@ -126,12 +133,28 @@ function furnace({rand,rod,beam,oval,fire,lite}){
       beam(pt(-.348),pt(.348),.161,.153,stone*(1-.09*i),j%2?0x7e7161:0x8c7f70)
     }
   }
-  oval(x,.752,z,.294,.08,.278,0x331d12)
-  for(let i=0;i<(lite?26:89);i++){
-    const a=rand(0,tau),r=rand(0,.239),rr=rand(.031,.056)
-    const hot=rand()>.55&&r<.211
-    oval(x+r*cos(a),.862-.2*r+rand(-.012,.016),z+r*sin(a),rr,rr,rr,
-      hot?(i%2?0xd2390c:0xf39817):0x2d211d,5,1,hot?fire:undefined)
+  // Light comes through the cracks between the clinker. Fracture
+  // every piece separately, with a dark crust over the burning edges.
+  oval(x,.754,z,.292,.084,.277,0x611808)
+  oval(x,.816,z,.222,.046,.211,0xf44306,10,1.46,fire)
+  const count=lite?43:152
+  for(let i=0;i<count;i++){
+    const a=i*2.39996,r=.248*Math.sqrt((i+.35)/count)
+    const u=x+r*cos(a),v=z+r*sin(a)
+    const b=rand(.022,.049)*(lite?1.43:1)
+    const top=.874-r*.23+rand(-.011,.017)
+    const centre=Math.max(0,1-r*4)
+    const ember=rand(.36,1.43)*(.34+centre*1.2)
+    const crust=i%4===0?0x403532:0x211c1b
+    const tint=i%3?0xfe4a05:0xff9409
+    const width=rand(.86,1.37),skew=rand(-.31,.31)
+    fire.grid(lite?4:6,3,(s,t,j,k)=>{
+      const yaw=a+s*tau,rad=b*(k===3?.13:k===0?.68:1)*rand(.74,1.2)
+      const h=b*(t-.46)*1.44
+      const pt=[u+rad*cos(yaw)*width+h*skew,top+h*rand(.73,1.17),v+rad*sin(yaw)]
+      const burning=k===1&&i%5||k===2&&j===i%5
+      fire.vertex(pt,burning?tint:crust,burning?ember*rand(.81,2.47):rand(.52,1.28))
+    },true)
   }
   // A leather bellows joined to the back of the hearth.
   rod([x,.79,-.062],[x,.88,-.643],.036,iron,.062)
@@ -169,7 +192,7 @@ export function smith(w){
     p.setUsage(dynamic)
     let active=false
     return seconds=>{
-      const glow=.87+.09*sin(seconds*5.4)+.081*sin(seconds*13.8)
+      const glow=.95+.09*sin(w.phase+seconds*5.4)+.081*sin(seconds*13.8)
       fire.mesh.material.color.setRGB(glow,glow*glow,.8*glow)
       const t=seconds%7
       const elapsed=t-(t>=3.5?3.5:t>=2.25?2.25:1)
@@ -195,7 +218,9 @@ export function smith(w){
 // tile as the nearby stone and anchor the rise to the shared scene clock.
 export function smoke(T,root,{phase,stock}){
   const age={value:0},p=[],indices=[]
-  for(let j=0;j<18;j++){
+  // Negative indices share this transparent draw with five small
+  // tongues of fire. Anchor the lower edge at the top of the fuel.
+  for(let j=-5;j<18;j++){
     const base=p.length/3
     for(const [x,y] of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])p.push(x,y,j/18)
     indices.push(base,base+1,base+2,base,base+2,base+3)
@@ -211,8 +236,23 @@ export function smoke(T,root,{phase,stock}){
     vertexShader:`
       uniform float elapsed,phase;
       varying vec2 offset,st;
-      varying float opacity;
+      varying float opacity,flame;
       void main(){
+        flame=-18.*position.z;
+        st=position.xy;
+        if(flame>.5){
+          float beat=elapsed*5.4+phase+flame*2.14;
+          float rise=.16+.048*sin(beat)+.023*cos(beat*2.23);
+          float x=(flame-3.)*.053;
+          float z=.058*sin(4.1*flame);
+          vec4 centre=modelViewMatrix*vec4(-.752+x,.84+rise*(st.y+.5),.049+z,1.);
+          float drift=.023*sin(beat*1.5+st.y)*(st.y+.5);
+          centre.x+=st.x*.134+drift;
+          offset=vec2(.274*flame+elapsed*.11,phase-elapsed*.72);
+          opacity=1.-smoothstep(12.,28.,-centre.z);
+          gl_Position=projectionMatrix*centre;
+          return;
+        }
         float life=fract(position.z+elapsed*.47);
         float launch=elapsed-life/.47;
         float cycle=phase+launch*3.4;
@@ -221,18 +261,26 @@ export function smoke(T,root,{phase,stock}){
         vec4 centre=modelViewMatrix*vec4(-.752+dx,.886+1.14*life,.049+dz,1.);
         centre.xy+=position.xy*(.268+life*.72);
         gl_Position=projectionMatrix*centre;
-        st=position.xy;
         offset=vec2(position.z*7.6,-life*.345);
         opacity=.205*smoothstep(.0,.074,life)*pow(1.-life,1.82)*(1.-smoothstep(16.,31.,-centre.z));
       }`,
     fragmentShader:`
       uniform sampler2D grain;
       varying vec2 offset,st;
-      varying float opacity;
+      varying float opacity,flame;
       void main(){
         float cloud=texture2D(grain,st*.35+offset).r;
-        float shape=1.-smoothstep(.055,.456,length(st)+.279*(cloud-.69));
-        gl_FragColor=vec4(vec3(.332,.314,.288),shape*opacity);
+        if(flame>.5){
+          vec2 trail=st*vec2(.42,.75)+offset*1.34;
+          float drift=(texture2D(grain,trail).r-.80)*.26;
+          float h=st.y+.5;
+          float fuel=max(0.,1.-h-2.4*abs(st.x+drift)+.53*(cloud-.8));
+          vec3 heat=mix(vec3(1.35,.12,.006),vec3(4.6,1.65,.139),smoothstep(.17,.86,fuel));
+          gl_FragColor=vec4(heat,opacity*(1.-smoothstep(.72,1.,h))*smoothstep(.015,.72,fuel));
+        }else{
+          float shape=1.-smoothstep(.055,.456,length(st)+.279*(cloud-.69));
+          gl_FragColor=vec4(vec3(.332,.314,.288),shape*opacity);
+        }
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`

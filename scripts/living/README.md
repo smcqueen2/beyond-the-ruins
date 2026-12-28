@@ -27,8 +27,11 @@ node scripts/living/preview.mjs
 ```
 
 With `--activities` the camera follows the selected activity as you
-filter the gallery. Try the four gardens and the portrait of each
-household. Omit that option for a quicker preview with one pair of
+filter the gallery. Try **At work** for a close view of one craft at
+each castle. There are 146 matched views including the 28 portraits,
+six garden plots and eleven rides from the saddle. The remaining
+stops have direct links on the cards, for 199 camera positions in all.
+Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
 
@@ -37,6 +40,10 @@ Ogmore Playwright Core and Sharp dependencies. The gallery and stills
 are written only to `_build/pages/life/` on demand. Neither is part of the
 standard build. The server binds to this machine's loopback interface.
 
+- From **At work**, choose **At the anvil** or **At the counter** to
+  stand beside the customer. Watch the smith at Carreg Cennen, the
+  baker at Denbigh, the pot seller at Kenfig or the weaver at Ogmore.
+  The wider scene shows the same exchange from across the yard.
 - Choose **Portrait** to see one member of a household at conversation distance.
   **Follow a rider** tracks a mounted patrol from a stationary position.
   **From the saddle** looks over the horse's ears along the same route,
@@ -63,7 +70,10 @@ site model. [Errands](errands.mjs) defines straight journeys between
 two positions or a walking circle around a centre. The camera sits inside
 the circle. [Work](work.mjs) connects smaller incidents in the yard to each
 household’s story. [Portraits](portraits.mjs) selects one of the two speakers
-already in the court. Its labels and story cues are fictional.
+already in the court. [Craft](craft.mjs) gives each household one
+close working view (`#daily-craft`). Its camera coordinates follow the
+local X and Z axes of the selected stall or forge. The labels and
+story cues are fictional.
 
 [Company](company.js) places the groups and supplies the viewer's absolute
 scene clock. Progressive detail uses the four existing portrait sources,

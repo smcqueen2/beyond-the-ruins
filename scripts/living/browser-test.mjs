@@ -5,6 +5,7 @@ import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {serve} from '../community/server.mjs'
 import {cast} from './cast.mjs'
+import {craft} from './craft.mjs'
 import {errands} from './errands.mjs'
 import {subjects} from './plates.mjs'
 
@@ -26,6 +27,9 @@ try{
   await context.route('**/*',route=>new URL(route.request().url()).origin===host?route.continue():route.abort())
   const page=await context.newPage()
   page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{
+    if(/Shader Error|VALIDATE_STATUS false|distance costume/.test(m.text()))errors.push(m.text().slice(0,450))
+  })
   page.on('response',r=>{if(r.status()>=400)errors.push(new URL(r.url()).pathname)})
   async function press(button){
     // A first render can set the era while the loading panel still owns
@@ -49,7 +53,7 @@ try{
   const links=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
   for(const id of Object.keys(cast)){
     const urls=links.filter(l=>l.includes('/castles/'+id+'/')).map(l=>new URL(l))
-    assert.equal(urls.length,cast[id].length-4+1+2*Number(errands[id].some(([role])=>role==='rider')))
+    assert.equal(urls.length,cast[id].length-4+2+2*Number(errands[id].some(([role])=>role==='rider')))
     assert.deepEqual(urls.map(u=>u.hash).sort(),subjects(id).map(s=>'#'+s.key).sort())
     assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
   }
@@ -116,6 +120,17 @@ try{
     await page.goto(url.href)
     await check('castle','castle')
     assert.equal(new URL(page.url()).hash,'#daily-portrait')
+    const craftURL=links.find(link=>link.includes('/castles/'+id+'/')&&link.endsWith('#daily-craft'))
+    await page.goto(craftURL)
+    await check('castle','castle')
+    await page.locator('#loading').waitFor({state:'hidden'})
+    await page.waitForFunction(([id,title])=>{
+      if(id==='ogmore')return document.querySelector('#viewpoint option:checked')?.textContent.includes(title)
+      if(id==='coity')return document.querySelector('#view')?.value==='daily-craft'
+      if(id==='newcastle')return document.querySelector('[aria-pressed=true][data-view]')?.dataset.view==='daily-craft'
+      return document.body.dataset.view==='daily-craft'
+    },[id,craft[id][3]])
+    assert.equal(new URL(page.url()).hash,'#daily-craft')
     if(errands[id].some(([role])=>role==='rider')){
       await page.locator('#loading').waitFor({state:'hidden'})
       const stops=page.locator(id==='coity'?'#view':'#stops')
@@ -150,7 +165,7 @@ try{
       await page.keyboard.press('Escape')
       await page.locator('#pad').waitFor({state:'hidden'})
     }
-    console.log(id,'restoration, reversal, baseline and close-up passed')
+    console.log(id,'restoration, reversal, baseline, portrait and working close-up passed')
   }
   assert.deepEqual(errors,[])
 }finally{

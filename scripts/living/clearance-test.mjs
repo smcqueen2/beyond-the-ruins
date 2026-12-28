@@ -141,7 +141,7 @@ function reviewGuide(site,targets,warn){
    sweep('approach '+key,shot(from,to,profile),profile?Math.ceil(span*16)+2:32)
  }
 }
-const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,fixedViews:0,transitions:0,guideSamples:0}
+const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,fixedViews:0,transitions:0,guideSamples:0}
 const requested=process.argv.slice(2)
 for(const id of requested)assert.ok(ids.includes(id),'Unknown shared site '+id)
 let issues=0
@@ -317,15 +317,19 @@ for(const id of ids){
    }
  }
  reviewGuide(site,targets,warn)
- // The camera is between the pair and the scene's usual eye. Include it
- // independently of either speaker's proxy, on both terrain profiles.
+ // The two close cameras are independent of the body proxies. Include
+ // both camera volumes and sightlines on both terrain profiles.
  for(const [mode,{height}] of lands.entries()){
-   const portrait=viewpoints(scenes(id,height)).find(p=>p.key==='daily-portrait')
-   assert.ok(portrait,id+' portrait')
-   const key='portrait '+(mode?'compact':'desktop')
-   add('portrait',key,V(...portrait.eye),0,.22,.22,-.16,.16,'camera')
-   ray(key,portrait.eye,portrait.look)
-   totals.portraits++
+   const close=viewpoints(scenes(id,height))
+   for(const tag of ['portrait','craft']){
+     const view=close.find(p=>p.key==='daily-'+tag)
+     assert.ok(view,id+' '+tag)
+     const key=tag+' '+(mode?'compact':'desktop')
+     add(tag,key,V(...view.eye),0,.22,.22,-.16,.16,'camera')
+     ray(key,view.eye,view.look)
+     if(tag==='portrait')totals.portraits++
+     else totals.benches++
+   }
  }
  const [ex,en,eh]=walk.eye
  const hiddenForWalk=exclusions(walk)

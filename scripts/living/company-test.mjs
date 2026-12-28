@@ -6,21 +6,26 @@ import {readFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {runInNewContext} from 'node:vm'
 import {cast} from './cast.mjs'
+import {craft} from './craft.mjs'
+import {subjects} from './plates.mjs'
 import {errands,journey} from './errands.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
 const here=fileURLToPath(new URL('./',import.meta.url))
 const built=require('esbuild').buildSync({
-  stdin:{resolveDir:here,contents:"export * from './company.js';export {occupations} from './people.js'"},
+  stdin:{resolveDir:here,contents:"export * from './company.js';export {occupations,eyeLevel} from './people.js';export {marketSubject} from './trade-market.js'"},
   platform:'node',bundle:true,write:false,format:'cjs',external:['three']
 })
 const lib={}
 new Function('module','require',built.outputFiles[0].text)(lib,require)
-const {scenes,viewpoints,settlement,riding,occupations}=lib.exports
+const {scenes,viewpoints,settlement,riding,occupations,eyeLevel,marketFor,marketSubject}=lib.exports
 const {ruins}=runInNewContext(await readFile(new URL('../../assets/ruins.js',import.meta.url),'utf8')+';catalogue')
 const ids=Array.from(ruins,r=>r.id).sort()
 assert.deepEqual(Object.keys(cast).sort(),ids)
+assert.deepEqual(Object.keys(craft).sort(),ids)
+assert.equal(new Set(ids.map(id=>craft[id][3])).size,ids.length)
+assert.equal(new Set(ids.map(id=>craft[id][4])).size,ids.length)
 assert.deepEqual(Object.keys(errands).sort(),ids)
 assert.equal(new Set(ids.map(id=>cast[id][0])).size,ids.length)
 assert.equal(new Set(ids.map(id=>cast[id][1])).size,ids.length)
@@ -31,12 +36,19 @@ const height=(x,n)=>.009*x+.013*n
 const v=([x,n,h])=>new T.Vector3(x,h,-n)
 const camera=new T.PerspectiveCamera(50,1.61,.08,800)
 const seeds=new Set(),roles=new Set(),notes=new Set()
-let flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
+let counters=0,flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
 for(const id of ids){
   const plans=scenes(id,height),ride=riding(id,height)
   const views=viewpoints(plans)
-  assert.equal(views.length,plans.length+1)
-  const portrait=views.at(-1)
+  const keys=views.map(v=>v.key)
+  if(ride)keys.push('daily-ride',ride.seat.key)
+  assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
+  assert.equal(views.length,plans.length+2)
+  const bench=views.at(-1)
+  assert.equal(bench.key,'daily-craft')
+  const trader=plans.find(p=>p.kind===craft[id][0])
+  assert(bench.note&&bench.eye.every(Number.isFinite)&&bench.look.every(Number.isFinite))
+  const portrait=views.at(-2)
   assert.equal(portrait.key,'daily-portrait')
   assert(portrait.note&&portrait.eye.every(Number.isFinite)&&portrait.look.every(Number.isFinite))
   tables+=plans.length
@@ -52,6 +64,21 @@ for(const id of ids){
     if(plan.role)roles.add(plan.role)
     if(plan.birds)flocks++
     if(plan.guest)roles.add(plan.guest)
+    if(['produce','bread','cloth','pottery','fish'].includes(plan.kind)){
+      const targets=[[0,-.47,0],[.86,1.31,-2.23]].map(([x,z,yaw])=>{
+        const {site,kind,subject}=marketFor(plan,x,z,yaw)
+        assert.equal(site,id)
+        assert.equal(kind,plan.kind)
+        const point=new T.Vector3(...subject)
+        assert(point.z>0)
+        point.applyAxisAngle(new T.Vector3(0,1,0),yaw)
+        return point.add(new T.Vector3(x,plan.ground(x,z),z))
+      })
+      assert(targets[0].distanceTo(targets[1])<1e-7,id+' customers disagree about the counter')
+      const {x,y,z}=targets[0]
+      assert(Math.abs(x)<1&&y>.83&&y<1.42&&z>0&&z<.66,id+' missing stock')
+      counters++
+    }
   }
   for(const [i,route] of errands[id].entries()){
     roles.add(route[0])
@@ -92,6 +119,50 @@ for(const id of ids){
       }
       assert.equal(!!group.getObjectByName('Poultry'),plan.birds)
       assert.equal(!!group.getObjectByName('Horse and tack'),plan.horse)
+      if(plan.kind==='smith'){
+        const m=group.getObjectByName('Wares').material
+        assert.equal(m.customProgramCacheKey().endsWith('-forge-v1'),!lite)
+        if(!lite){
+          const shader={fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}}
+          m.onBeforeCompile(shader)
+          const {forgeBed,forgeIron,forgeHeat}=shader.uniforms
+          assert(forgeBed.value.distanceTo(v(plan.at(-.752,.049,.934)))<1e-7)
+          assert(forgeIron.value.distanceTo(v(plan.at(0,.32,.879)))<1e-7)
+          for(const strike of [1,2.25,3.5]){
+            frame(plan.eye,plan.look,strike)
+            const peak=forgeHeat.value.clone()
+            frame(plan.eye,plan.look,strike+.3)
+            assert(peak.y>forgeHeat.value.y+.4)
+            frame(plan.eye,plan.look,strike)
+            assert(peak.equals(forgeHeat.value))
+          }
+        }
+      }
+    }
+    for(const t of [0,1.3,5.6,8.2]){
+      frame(bench.eye,bench.look,t)
+      assert(root.getObjectByName(trader.label).visible,id+' missing worker')
+    }
+    // A new roof or goods rack should never come between the visitor
+    // and the speaker. Also check both eyes and the work surface fit
+    // in the vertical crop of the local comparison pictures.
+    const smith=trader.kind==='smith'
+    const z=smith?-.44:-.47
+    const h=eyeLevel(trader.role,(trader.seed+7919)>>>0)+trader.ground(0,z)
+    const fittings=root.getObjectByName(trader.label).children[0]
+    const stock=fittings.children.filter(o=>o.isMesh&&!o.material.transparent)
+    assert(stock.length>0)
+    const [a,b,c]=smith?[0,.86,.32]:marketSubject(id,trader.kind)
+    camera.updateMatrixWorld()
+    for(const [x,y,d] of [[-.04,h,z],[.04,h,z],[a,b,c]]){
+      const point=v(trader.at(x,d,y)),screen=point.clone().project(camera)
+      assert(Math.abs(screen.y)<.74&&Math.abs(screen.x)<.5&&Math.abs(screen.z)<1,
+        id+' craft crop '+screen.toArray())
+      if(d===z){
+        const dir=point.clone().sub(camera.position)
+        const ray=new T.Raycaster(camera.position,dir.clone().normalize(),.08,dir.length()-.08)
+        assert(!ray.intersectObjects(stock,false).length,id+' worker obscured by stock')
+      }
     }
     frame(portrait.eye,portrait.look,8.5)
     assert(root.getObjectByName(plans.find(p=>p.kind==='talk').label).visible)
@@ -137,4 +208,4 @@ for(const id of ids){
   location.search=''
 }
 assert.deepEqual([...roles].sort(),occupations.slice().sort())
-console.log({castles:ids.length,tables,travellers,people,horses,rides,flocks,roles:roles.size})
+console.log({castles:ids.length,counters,tables,travellers,people,horses,rides,flocks,roles:roles.size})

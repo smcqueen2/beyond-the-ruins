@@ -24,14 +24,14 @@ export const filters=[
   ['All castles',''],['Knights','mount rider'],['Stables','stable'],
   ['Riding','rider'],['Carts and carriages','cart carriage'],
   ['Trades','bread pottery fish cloth produce smith'],['Gardens','garden glasshouse'],
-  ['Farmyard birds','poultry'],['Portraits','portrait']
+  ['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft']
 ]
 
 export function subjects(id){
   const scenes=cast[id].slice(4).map(([line],i)=>({
     key:'daily-life'+(i?'-'+(i+1):''),kind:line.split(':')[0]
   }))
-  scenes.push({key:'daily-portrait',kind:'portrait'})
+  scenes.push({key:'daily-portrait',kind:'portrait'},{key:'daily-craft',kind:'craft'})
   if(errands[id].some(([role])=>role==='rider')){
     scenes.push({key:'daily-ride',kind:'rider'},{key:'daily-saddle',kind:'rider'})
   }
@@ -59,6 +59,7 @@ export function subjects(id){
 // the full figure where a customer stands in front of a stall.
 function framing(id,{kind,key}){
   if(key==='daily-saddle')return [.82,.5,1]
+  if(kind==='craft')return [.75,.5,.48]
   if(kind==='portrait')return [.78,.5,.07]
   if(id==='coity')return [.82,.5,.5]
   if(id==='dinefwr'&&kind==='stable')return [.78,.5,.93]
@@ -78,7 +79,7 @@ async function capture(browser,sharp,id,output,before,activities){
   const faults=[]
   page.on('pageerror',e=>faults.push(e.message))
   page.on('response',r=>{if(r.status()>=400)faults.push(r.status()+' '+new URL(r.url()).pathname)})
-  page.on('console',m=>{if(/distance costume/.test(m.text()))faults.push(m.text())})
+  page.on('console',m=>{if(/distance costume|Shader Error|VALIDATE_STATUS false/.test(m.text()))faults.push(m.text().slice(0,450))})
   try{
     await page.route('**/*',route=>new URL(route.request().url()).origin===host?
       route.continue():route.abort('blockedbyclient'))

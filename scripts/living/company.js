@@ -1,6 +1,9 @@
 import {saddle} from './saddle.mjs'
 import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
+import {craft} from './craft.mjs'
+import {forgeLight} from './forge-light.js'
+import {marketSubject} from './trade-market.js'
 import {work} from './work.mjs'
 import {errands,journey} from './errands.mjs'
 import {person,eyeLevel} from './people.js'
@@ -74,6 +77,19 @@ export function scenes(id,height){
   })
 }
 
+// Beside the buyer, just outside the awning. Keep the hands and the
+// worker's face in frame without introducing a second copy of the cast.
+function atWork(plans){
+  const [kind,x,z,title,story]=craft[plans[0].id]
+  const {at,ground,role,seed}=plans.find(p=>p.kind===kind)
+  const smith=kind==='smith'
+  const height=eyeLevel(role,actorSeed(seed,1))+ground(0,smith?-.44:-.47)
+  const eye=at(x,z,ground(x,z)+(smith?1.49:1.59))
+  const look=at(0,-.21,(height+(smith?.78:.98))/2)
+  return {key:'daily-craft',label:title,eye,look,
+    note:story+' This scene is imagined.'}
+}
+
 // A shoulder-height camera shares one of the existing scenes. Keep the
 // speaking partner just beside the lens and aim slightly below the eyes.
 export function viewpoints(plans){
@@ -85,10 +101,19 @@ export function viewpoints(plans){
   const look=pair.at(u,v,pair.ground(u,v)+eyeLevel(role,actorSeed(pair.seed,right?2:1))-.21)
   const eye=pair.at(-.48*sign,.96,1.58)
   const note=story+' The scene, clothes and features are imagined.'
-  return [...plans,{key:'daily-portrait',eye,look,label:'Portrait · '+label,note}]
+  return [...plans,{key:'daily-portrait',eye,look,label:'Portrait · '+label,note},atWork(plans)]
 }
 
 const actorSeed=(seed,number)=>(seed+number*7919)>>>0
+// A single point on the real counter in each participant's own frame.
+// Their feet can be at different heights even under the same awning.
+export function marketFor({id:site,kind,ground},x,z,yaw){
+  const target=marketSubject(site,kind)
+  if(!target)return
+  const [u,h,v]=target,c=Math.cos(yaw),s=Math.sin(yaw)
+  return {site,kind,subject:[(u-x)*c-(v-z)*s,h-ground(x,z),(u-x)*s+(v-z)*c]}
+}
+
 function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const {kind,role,guest,colour,trim,seed,horse,carriage,bed,ground}=plan
   if(plan.birds){
@@ -98,12 +123,18 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     return t=>flock.update(t+offset)
   }
   const actions=[]
+  const forge=kind==='smith'&&!lite?forgeLight(T,plan):null
+  if(forge)actions.push(forge.update)
   let index=0
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
     const y=parent===group?ground(x,z):0
     const garden=bed?{site:plan.id,kind,tall:plan.tall,dy:-y}:undefined
-    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,coat,trim,urls,redraw,lite,register})
+    const smith=role==='smith'&&forge
+    const detail=smith?body=>{forge.receive(body);register?.(body)}:register
+    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,coat,trim,urls,redraw,lite,
+      forgeDy:role==='smith'?-y:undefined,register:detail})
+    if(smith)forge.receive(item.group)
     parent.add(item.group)
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
@@ -118,7 +149,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
       const dy=ground(u,v)-ground(x,z)+eyeLevel(mate,actorSeed(seed,side===1?2:1))
       actor(role,x,z,yaw,coat,group,{
         x:(u-x)*c-(v-z)*s,z:(u-x)*s+(v-z)*c,dy,beat:(seed%131)*.1,
-        side,wares:kind!=='talk',mate
+        side,wares:kind!=='talk',mate,market:kind!=='talk'?marketFor(plan,x,z,yaw):undefined
       })
     }
     cast(first,second,1)
@@ -129,6 +160,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   }else if(kind==='stable'||!horse){
     const wares=trade(T,{site:plan.id,kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})
     group.add(wares.root)
+    forge?.receive(wares.root)
     actions.push(wares.update)
     if(bed){
       // The two neighbours at Chepstow start on opposite beats and
