@@ -1,8 +1,15 @@
 # Sound in the Welsh 3D tours
 
-Open Settings in a web viewer. Folk music and Ambience start off on each visit.
-Each has its own volume control. Nothing is requested until a visitor chooses a
-layer. The audio comes from the same site as the tour. No player library,
+Select the speaker beside Settings to start the music and ambience together.
+Select it again to mute them. In Settings you can enable each layer separately
+and adjust its volume. The speaker restores that mix when you unmute. Clearing
+both choices in Settings lets the speaker start both again. Narration keeps
+its own Listen control.
+
+The first time you play music from the toolbar, a brief credit names RandomMind.
+The permanent link in Settings opens the full track and sound credits.
+Each visit starts silent. Nothing is requested until you enable sound.
+The audio comes from the same site as the tour. No player library,
 account or subscription is needed. The standalone HTML downloads and reading
 guides keep their existing behaviour.
 
@@ -52,16 +59,15 @@ Repeat with `--phone` for touch emulation and lighter graphics. Add
 Use `npm run dev` to listen locally.
 
 The Llanblethian examples use the same camera in Edge with reduced motion.
-The second image in each pair shows both layers enabled and scene motion
-started manually, so the figures can move between shots.
+The second image in each pair shows the speaker enabled and the music credit.
 
-| Settings | Before | With sound controls |
+| View | Before | With the speaker on |
 | --- | --- | --- |
-| Keyboard, 1280 × 800 | [Desktop](../../docs/review/Sound-desktop-before.webp) | [Desktop](../../docs/review/Sound-desktop-after.webp) |
-| Emulated touch, 390 × 844 | [Phone](../../docs/review/Sound-phone-before.webp) | [Phone](../../docs/review/Sound-phone-after.webp) |
+| Keyboard, 1280 × 800 | [Desktop](../../docs/review/Speaker-desktop-before.webp) | [Desktop](../../docs/review/Speaker-desktop-after.webp) |
+| Emulated touch, 390 × 844 | [Phone](../../docs/review/Speaker-phone-before.webp) | [Phone](../../docs/review/Speaker-phone-after.webp) |
 
 - Open `/castles/llanblethian/threejs/Explore.html?tour=1#daily-life`.
-  Enable both layers and play scene motion. Listen for the three blows
+  Use the speaker and play scene motion. Listen for the three blows
   as the hammer drops. The nearest horse can call after nine seconds of
   nearby motion. The next call waits 48 to 93 seconds.
 - Fly away from the courtyard and turn back. Chatter falls away with

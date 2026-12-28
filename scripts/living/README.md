@@ -6,9 +6,9 @@ Each study has a cast, a palette, a set of working positions and routes.
 These are fictional people. No names, family arms, historic portraits or
 documented conversations are implied.
 
-The hosted tours offer [optional folk music and courtyard sounds](sound.md)
-in Settings. Each layer starts off. The anvil follows the smith’s hammer
-and horses call occasionally while the scene moves.
+The speaker beside Settings turns on [folk music and courtyard sounds](sound.md)
+in any of the 28 hosted tours. Use Settings to balance the layers. The anvil
+follows the smith’s hammer and horses call occasionally while the scene moves.
 
 ## Review images
 

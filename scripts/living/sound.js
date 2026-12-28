@@ -7,11 +7,40 @@ const base='../../../assets/audio/'
 export function castleSound(groups,enabled){
   const panel=document.getElementById?.('castle-sound')
   if(!panel||!window.AudioContext||window.WARD_ARCHIVE||!/^https?:$/.test(location.protocol))return
+  const settings=panel.closest('details')
+  const button=document.createElement('button')
+  button.type='button'
+  button.id='sound-toggle'
+  button.setAttribute('aria-label','Background sound')
+  button.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 4L5.5 9H2v6h3.5l5.5 5z"/>
+    <path class="muted-icon" d="M16 9.5l5 5m0-5l-5 5"/>
+    <path class="playing-icon" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/>
+  </svg>`
+  settings.before(button)
+  const credit=document.createElement('small')
+  credit.id='music-credit'
+  credit.hidden=true
+  credit.textContent='Music by RandomMind'
+  document.body.append(credit)
   const row=(id,label,volume)=>`
     <label><input type="checkbox" id="castle-${id}" autocomplete="off">${label}</label>
     <input id="${id}-volume" type="range" min="0" max="100" value="${volume}" aria-label="${label} volume" disabled>`
   panel.innerHTML=`
     <style>
+      #sound-toggle{color:var(--gold);border-radius:50%}
+      #sound-toggle[aria-pressed=true]{background:var(--gold);color:#102522}
+      #sound-toggle[aria-pressed=true] .muted-icon,#sound-toggle[aria-pressed=false] .playing-icon{display:none}
+      #sound-toggle:focus-visible{outline:2px solid white;outline-offset:1px}
+      #music-credit{position:fixed;inset-inline:0;top:108px;margin:auto;width:max-content;pointer-events:none;
+        z-index:2;padding:6px 13px;border-radius:24px;background:#0b1c1bd9;color:#fff6e1;font:13px/1.4 system-ui}
+      #music-credit::before{content:'♫';margin-right:7px;color:#f6d398}
+      body:has(.tools details[open]) #music-credit,.clean #music-credit,.quiet #music-credit{display:none}
+      @media(max-width:900px) and (min-height:511px){#music-credit{top:max(196px,calc(env(safe-area-inset-top) + 180px))}}
+      @media(prefers-reduced-motion:no-preference){
+        #music-credit{animation:music-byline 4s ease both}
+        @keyframes music-byline{0%,100%{opacity:0}10%,82%{opacity:1}}
+      }
       #castle-sound{display:grid;grid-template-columns:auto minmax(68px,1fr);align-items:center;
         gap:0 14px;flex:none;padding:8px 0 12px;border-block:1px solid #ffffff38;color:#fff6e1}
       #castle-sound label{display:flex;align-items:center;gap:8px;min-height:40px;font:14px/1.25 system-ui;cursor:pointer}
@@ -21,15 +50,16 @@ export function castleSound(groups,enabled){
       #castle-sound input:disabled{opacity:.55;cursor:default}
       #castle-sound input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
       #castle-sound small{grid-column:1/-1;margin-top:6px;font:13px/1.45 system-ui;color:#d4dbd5}
-      #castle-sound a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+      #castle-sound a{display:block;width:fit-content;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
     </style>
     ${row('music','Folk music',35)}
     ${enabled?row('ambience','Ambience',45):''}
-    <small><span role="status"></span> <a href="../../../credits.html#castle-audio" target="_blank" rel="noopener">Sound credits</a></small>
+    <small><span role="status"></span><a href="../../../credits.html#castle-audio" target="_blank" rel="noopener">${credit.textContent} · Sound credits</a></small>
     <audio id="castle-score" preload="none" loop hidden></audio>`
   panel.hidden=false
   const get=id=>panel.querySelector('#'+id)
   const music=get('castle-music'),ambience=get('castle-ambience')
+  const layers=[music,ambience].filter(Boolean)
   const volume=get('music-volume'),level=get('ambience-volume')
   const score=get('castle-score'),notice=panel.querySelector('[role=status]')
   const narration=document.getElementById('narration')
@@ -103,6 +133,10 @@ export function castleSound(groups,enabled){
     })
   }
   function mix(){
+    const active=layers.some(box=>box.checked)
+    button.setAttribute('aria-pressed',String(active))
+    button.title=active?'Mute background sound':'Play background sound'
+    if(!music.checked)credit.hidden=true
     volume.disabled=!music.checked
     if(level)level.disabled=!ambience.checked
     if(!ctx)return
@@ -124,7 +158,7 @@ export function castleSound(groups,enabled){
         if(!music.checked&&!ambience?.checked)ctx.suspend().catch(()=>{})
       },350)
     }
-    if(!document.hidden&&(music.checked||ambience?.checked)){
+    if(!document.hidden&&active){
       duck()
       watch??=setInterval(duck,150)
     }else{
@@ -132,8 +166,7 @@ export function castleSound(groups,enabled){
       watch=null
     }
   }
-  async function toggle(event){
-    const box=event.target
+  async function toggle(box){
     notice.textContent=hint
     if(!box.checked){
       if(box===music)score.pause()
@@ -159,12 +192,33 @@ export function castleSound(groups,enabled){
       notice.textContent='Sound unavailable. Select it again to retry.'
     }
   }
-  music.onchange=toggle
-  volume.oninput=mix
-  if(ambience){
-    ambience.onchange=toggle
-    level.oninput=mix
+  // The shortcut remembers a custom mix for this visit. Clearing both
+  // checkboxes in Settings makes the next press start both layers again.
+  let restore=layers,credited=false
+  button.onclick=()=>{
+    const playing=layers.filter(box=>box.checked)
+    if(playing.length)restore=playing
+    for(const box of restore){
+      box.checked=!playing.length
+      toggle(box)
+    }
+    if(music.checked&&!credited){
+      score.onplaying=()=>{
+        score.onplaying=null
+        if(!music.checked)return
+        credited=true
+        credit.hidden=false
+        setTimeout(()=>{credit.hidden=true},4000)
+      }
+    }
   }
+  for(const box of layers)box.onchange=()=>{
+    restore=layers
+    toggle(box)
+  }
+  mix()
+  volume.oninput=mix
+  if(level)level.oninput=mix
   document.addEventListener('visibilitychange',()=>{
     if(!ctx)return
     if(document.hidden){
