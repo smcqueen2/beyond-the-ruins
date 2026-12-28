@@ -6,6 +6,17 @@ Each study has a cast, a palette, a set of working positions and routes.
 These are fictional people. No names, family arms, historic portraits or
 documented conversations are implied.
 
+## Review images
+
+Both pairs show the same restored camera with the original cast on the
+left (`life=off`) and the additional household on the right. The captures
+use Microsoft Edge with reduced motion. They are review files only.
+
+- [Ogmore gate and falconer](../../docs/realism/Ogmore-household-desktop-pair.webp)
+  at `#daily-life` uses the gallery crop from a 1400 × 880 desktop viewport.
+- [Flint rider and groom](../../docs/realism/Flint-household-phone-pair.webp)
+  at `#daily-meeting` shows the full 390 × 844 touch viewport in emulation.
+
 ## Local review
 
 Use a clean checkout with Node 24. After `npm run setup`, `npm run check`
