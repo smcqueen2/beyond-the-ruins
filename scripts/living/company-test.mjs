@@ -9,6 +9,7 @@ import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {subjects} from './plates.mjs'
 import {careFrame,careView} from './horse-care.mjs'
+import {roadView,roadFrame} from './road.mjs'
 import {meeting,meetingFrame,patrols,watchPoint,attention} from './riding-party.mjs'
 import {guilds,blows,cuttingEdge} from './guilds.mjs'
 import {arrival} from './arrival.mjs'
@@ -57,7 +58,12 @@ assert.deepEqual(Object.keys(patrols).sort(),ids.filter(id=>errands[id].some(([r
 const mountedEvents=ids.flatMap(id=>subjects(id).filter(s=>s.kind==='meeting'||s.kind==='patrol'))
 assert.equal(new Set(mountedEvents.map(s=>s.label)).size,22)
 assert.equal(new Set(mountedEvents.map(s=>s.note)).size,22)
-let meetingPoses=0,carePoses=0,wagonPoses=0,counters=0,flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
+const stops=ids.flatMap(id=>subjects(id).filter(s=>s.kind==='carter'||s.kind==='welcome'))
+assert.equal(stops.filter(s=>s.kind==='carter').length,7)
+assert.equal(stops.filter(s=>s.kind==='welcome').length,5)
+assert.equal(new Set(stops.map(s=>s.label)).size,12)
+assert.equal(new Set(stops.map(s=>s.note)).size,12)
+let windowRays=0,roadPoses=0,meetingPoses=0,carePoses=0,wagonPoses=0,counters=0,flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
 // Sample the actual skinned silhouette while the team is at rest.
 // The other three viewers have separate lens and layout controls.
 function checkWagon(plan,group){
@@ -82,6 +88,77 @@ function checkWagon(plan,group){
   assert(left>-.95&&right<.95&&right-left>1.48,plan.id+' team outside mobile frame '+[left,right])
   wagonPoses++
 }
+// Close, wide and interior viewpoints use the same group and absolute
+// time. Measure the two heads and the working hands in a portrait crop
+// with a second terrain profile exercised in clearance-test.mjs.
+function checkRoad(plan,group,views,frame){
+  const {id,role}=plan
+  const shot=views.find(v=>v.source===plan.key)
+  assert.equal(shot.label,roadView(id).label)
+  assert(shot.note.includes(roadView(id).note))
+  const seat=group.getObjectByName('Passenger bench')
+  const host=group.getObjectByName(role+' · distance').skeleton.bones
+  const guest=seat?.getObjectByName('passenger · distance').skeleton.bones
+  const horse=group.getObjectByName('Horse and tack')
+  const {scale,offset}=roadFrame(id)
+  const lens=new T.PerspectiveCamera(48,1,.06,800)
+  lens.position.copy(v(shot.eye))
+  lens.lookAt(v(shot.look))
+  lens.zoom=scale*390/844
+  lens.setViewOffset(390,844,offset*scale*390,0,390,844)
+  lens.updateMatrixWorld()
+  const point=new T.Vector3()
+  const marks=[]
+  for(const s of [-1,1]){
+    for(const bones of guest?[host,guest]:[host]){
+      marks.push([bones[2],.118*s,.143,.053],[bones[s<0?5:8],0,0,.052])
+    }
+    if(['kenfig','rhuddlan','tenby','coity'].includes(id)){
+      marks.push([horse.getObjectByName('Nostril '+s),.04*s,-.061,.043],
+        [horse.getObjectByName('Ear '+s),0,.18,.01])
+    }
+  }
+  const pose=()=>[host[2],host[5],host[8],horse.getObjectByName('Poll'),
+    ...(guest?[guest[2],guest[5],guest[8]]:[])].flatMap(b=>b.matrixWorld.toArray())
+  let initial
+  for(const t of [0,.29,.8,1.5,2.6,3.8,5.5,6.9,8.1,10,11.7,13,14.6,19,28.41,0]){
+    frame(shot.eye,shot.look,t)
+    assert(group.visible,id+' road')
+    for(const [bone,x,y,z] of marks){
+      point.set(x,y,z).applyMatrix4(bone.matrixWorld).project(lens)
+      assert(Math.abs(point.x)<1&&Math.abs(point.y)<1&&Math.abs(point.z)<1,
+        id+' road '+bone.name+' '+t+' '+point.toArray())
+    }
+    if(guest){
+      // Look into the actual opening. A bow or a sagging valance can
+      // hide a face even with an unobstructed view of the yard.
+      horse.skeleton.update()
+      const nearEye=new T.Vector3(0,.144,.093).applyMatrix4(host[2].matrixWorld)
+      for(const x of [-.031,.031]){
+        const face=new T.Vector3(x,.144,.093).applyMatrix4(guest[2].matrixWorld)
+        for(const eye of [lens.position,nearEye]){
+          const dir=face.clone().sub(eye),distance=dir.length()
+          const ray=new T.Raycaster(eye,dir.normalize(),.03,distance)
+          const obstruction=ray.intersectObject(horse,false)[0]
+          assert(!obstruction,id+' passenger behind frame '+t+' '+x+' '+(eye===nearEye?'from door':'from camera'))
+          windowRays++
+        }
+      }
+    }
+    const actual=pose()
+    if(!initial)initial=actual
+    if(!t)assert.deepEqual(actual,initial,id+' road rewind')
+    frame(plan.eye,plan.look,t)
+    assert.deepEqual(pose(),actual,id+' road changed in the wide view')
+    if(guest){
+      const cabin=views.find(v=>v.key==='daily-passenger')
+      frame(cabin.eye,cabin.look,t)
+      assert.deepEqual(pose(),actual,id+' road changed inside the canopy')
+    }
+    roadPoses++
+  }
+}
+
 // Check two people and the horse through a complete exchange in the
 // combined viewer. The attendant's angle and the rider's hands must
 // agree between the close and wide camera, including a rewind.
@@ -181,7 +258,7 @@ for(const id of ids){
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
   const care=plans.filter(p=>p.kind==='stable'||p.kind==='pack')
-  assert.equal(views.length,plans.length+3+care.length+Number(plans.some(p=>p.kind==='mount'))+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id]))
+  assert.equal(views.length,plans.length+3+care.length+Number(plans.some(p=>p.kind==='mount'))+Number(plans.some(p=>p.carriage))+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id]))
   if(kitchens[id]){
     const pot=views.at(-4)
     assert.equal(pot.key,'daily-pot')
@@ -338,6 +415,7 @@ for(const id of ids){
           }
         }
       }
+      if(plan.carriage)checkRoad(plan,group,views,frame)
       if(plan.kind==='mount')checkMounted(plan,group,views,frame)
       if(plan.kind==='stable'||plan.kind==='pack')checkHandler(plan,group,views,frame)
       if(plan.kind==='workshop'){
@@ -507,4 +585,6 @@ for(const id of ids){
 assert.deepEqual([...roles].sort(),occupations.slice().sort())
 assert.equal(carePoses,19*2*13)
 assert.equal(meetingPoses,11*2*16)
-console.log({castles:ids.length,meetingPoses,carePoses,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,kitchens:Object.keys(kitchens).length,hounds:Object.keys(hounds).length,roles:roles.size})
+assert.equal(roadPoses,12*2*16)
+assert.equal(windowRays,5*2*16*4)
+console.log({castles:ids.length,windowRays,roadPoses,meetingPoses,carePoses,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,kitchens:Object.keys(kitchens).length,hounds:Object.keys(hounds).length,roles:roles.size})

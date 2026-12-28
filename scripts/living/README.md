@@ -43,12 +43,13 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 276 matched views including ten workshops from two angles,
-five carriage interiors, seven stable attendants, ten pack handlers,
+each castle. There are 288 matched views including ten workshops from two angles,
+five carriage interiors, five greetings at the door, seven carters,
+seven stable attendants, ten pack handlers,
 seven cooking scenes from two angles, twelve hounds, nine falconers, 28 deliveries,
 28 portraits, six garden plots, eleven meetings with riders and eleven
 patrols seen both from the side and from the saddle. The remaining
-stops have direct links on the cards, for 317 camera positions in all.
+stops have direct links on the cards, for 329 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -86,6 +87,14 @@ standard build. The server binds to this machine's loopback interface.
   [Stable hands](http://127.0.0.1:8795/life/?activity=stable-hands).
   Dinefwr has two stalls indoors and a third out on the terrace.
   Their cameras share the same clock.
+- Try [Carters](http://127.0.0.1:8795/life/?activity=carters) for
+  the workers beside seven carts. At Coity, look for the three onions.
+  At Flint a small handled jug echoes the pitchers in the straw.
+  At Skenfrith watch the grip move as the horse shifts its head.
+- [At the door](http://127.0.0.1:8795/life/?activity=at-the-door)
+  shows five visitors and their hosts together. At Kidwelly watch both
+  hands go up. At Laugharne look for the cutting beside the steward’s
+  apple. Keep motion on and switch to the cabin to see the reply.
 - Choose [Passengers](http://127.0.0.1:8795/life/?activity=passengers)
   to sit across from a visitor. Watch the lady at Kidwelly wave, or look
   at the Chepstow letter and the packet on the seat. Choose **Carriage**
@@ -168,7 +177,8 @@ the original meshes and light bakes. These are decorative treatments of
 existing scenery, so they stay on when hiding the new households. The
 ruin comparison removes them with the other restored fittings.
 
-Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [horse care](horse-care.md), [carriages](arrival.md), [riding parties](riding-party.md), [saddlecloths](trappings.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md),
+Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [horse care](horse-care.md), [carriages](arrival.md), [carters and hosts](people-road.md),
+[goods](road-goods.md), [draught teams](draught.md), [riding parties](riding-party.md), [saddlecloths](trappings.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md),
 [workshops](workshops.md) and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
 in Three.js and reuse the local Ogmore material, motion and geometry
@@ -186,6 +196,9 @@ node scripts/living/handler-test.mjs
 node scripts/living/yard-test.mjs
 node scripts/living/wagon-seat-test.mjs
 node scripts/living/passenger-test.mjs
+node scripts/living/people-road-test.mjs
+node scripts/living/road-goods-test.mjs
+node scripts/living/draught-test.mjs
 node scripts/living/travelling-test.mjs
 node scripts/living/falcon-test.mjs
 node scripts/living/ward-cloth-test.mjs
@@ -223,7 +236,7 @@ The cast check builds all 28 studies in both detail modes. The clearance
 sweep uses body and prop bounds and terrain samples from the 25 shared
 studies. The kitchen site check additionally tests the two hearth views
 and kitchen footprint against the architecture at Coity and Newcastle.
-It checks the rider's view across the eastern enclosure at Coity as well.
+It checks views of the carter and the rider across Coity’s eastern enclosure as well.
 These checks cannot prove freedom from contact at every point of a
 moving sleeve, wheel or rein. Review Ogmore, Coity and Newcastle in their
 individual viewers. A real handset check and human review of dress, location,

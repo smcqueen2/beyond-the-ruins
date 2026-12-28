@@ -2,7 +2,8 @@
 // independent of the order of the head, expression and movement draws.
 const {sin,cos,max,min,PI}=Math
 const chest=1,linen=0xdcc7a8,brass=0xaf7841
-export function neckline({role,hat,lady,seed,seat}){
+export function neckline({role,hat,lady,seed,seat,road}){
+  if(road)return road.neck
   if(seat)return seat.cut
   const pattern=Math.imul(seed,0x85ebca6b)>>>0
   const roll=(pattern>>>5)%4

@@ -477,6 +477,11 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   }
   let dip=0
   function feeding(){return dip}
+  function keeper(out){
+    root.updateMatrix()
+    return out.copy(bones.keeper.position).applyQuaternion(frame.quaternion)
+      .add(frame.position).applyMatrix4(root.matrix)
+  }
   const phase=random()*tau
   const settle=resting(bones,mode,seed,side)
   const build=wheels.length?1.046:1
@@ -529,7 +534,10 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
       for(const {axle,r} of wheels)axle.rotation.x=distance/r
       planted=speed===0;lastDistance=distance
     }
+    // The loose rein uses the axle tilt applied by marks.start().
+    bones.draught?.(time,1-walk)
   }
   update(0)
-  return {root,saddle,bench,update,hold,cheek,feeding,grip:bones.reins?.grip}
+  return {root,saddle,bench,update,hold,cheek,feeding,grip:bones.reins?.grip,
+    keeper:bones.keeper&&site==='skenfrith'?keeper:undefined}
 }

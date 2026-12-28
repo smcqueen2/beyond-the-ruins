@@ -15,6 +15,7 @@ import {passage} from '../wards/passage.mjs'
 import {marks,shot} from '../wards/shots.mjs'
 import {errands} from './errands.mjs'
 import {cast} from './cast.mjs'
+import {roadTargets} from './road-sightlines.mjs'
 import {attention,watchPoint} from './riding-party.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const here=join(root,'scripts/wards')
@@ -145,7 +146,7 @@ function reviewGuide(site,targets,warn){
    sweep('approach '+key,shot(from,to,profile),profile?Math.ceil(span*16)+2:32)
  }
 }
-const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,passengers:0,workshops:0,meetings:0,glances:0,care:0,fixedViews:0,transitions:0,guideSamples:0}
+const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,passengers:0,workshops:0,meetings:0,road:0,glances:0,care:0,fixedViews:0,transitions:0,guideSamples:0}
 const requested=process.argv.slice(2)
 for(const id of requested)assert.ok(ids.includes(id),'Unknown shared site '+id)
 let issues=0
@@ -367,6 +368,11 @@ for(const id of ids){
      const owner=plan.kind+(index+1)
      add(owner,name,V(...eye),0,.19,.19,-.14,.14,'camera')
      ray(name,eye,look)
+     if(plan.carriage){
+       for(const target of roadTargets(close[index]))ray(name,eye,target)
+       totals.road++
+       continue
+     }
      if(plan.kind==='mount'){
        const {at}=close[index]
        const guide=plan.role==='groom'?[-1.47,.06]:[-1.69,-.12]

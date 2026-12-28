@@ -402,7 +402,11 @@ async function start() {
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     const guided = document.body.classList.contains("guided");
     const mark = viewpoint(id, camera.aspect, guided);
-    camera.fov = id === porter.key && camera.aspect < .55 ? 100 :
+    // Keep both the horse's muzzle and the onion plait in the inset
+    // canvas. Its aspect changes with the space below the controls.
+    camera.fov = id === "daily-carter" ?
+      Math.max(mark.fov, THREE.MathUtils.radToDeg(2 * Math.atan(.656 / camera.aspect))) :
+      id === porter.key && camera.aspect < .55 ? 100 :
       (id === porter.key || id === ride.seat.key) && camera.aspect < 1 ? 94 :
       id.startsWith('daily-') && camera.aspect < 1 ? Math.min(90,mark.fov/camera.aspect) : mark.fov;
     camera.updateProjectionMatrix();

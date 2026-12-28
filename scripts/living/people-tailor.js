@@ -1,4 +1,5 @@
 import {burden} from './burden.js'
+import {roadGoods} from './road-goods.js'
 import {shoulders} from './people-collar.js'
 import {rolledSleeve,spoon,tiltSpoon} from './people-kitchen.js'
 import {headwear} from './headwear.js'
@@ -305,7 +306,7 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
 function bodice(kit,look){
   const {strip,oval,layers,rod,attach,wide,medium,close}=kit
   const {coat,trim,role,lady,rich,armour,mounted,skin,broad}=look
-  const padded=rich&&!look.seat||armour
+  const padded=rich&&!look.seat&&!look.road||armour
   const plain=!padded&&role!=='smith'
   const rows=[
     [-.023,.144,.109],[.022,.16,.126],[.043,.166,.129],[.055,.171,.135],
@@ -341,7 +342,7 @@ function bodice(kit,look){
       [.484,.078,.071],[.486,.072,.068],[.491,.066,.063],[.494,.054,.056]]
   const shirt=plain&&look.collar<.54?0xb09a7c:linen
   layers(chest,armour?mail:shirt,armour?5:1,neck,.0015)
-  if(lady&&look.seat){
+  if(lady&&(look.seat||look.road)){
     // Turn the narrow linen facing up behind the jaw. The collar on
     // the standing mantle would hide too much neck in a seated pose.
     layers(skull,linen,1,[[-.022,.056,.052],[-.012,.065,.062],
@@ -726,7 +727,7 @@ function ridingGlove(strip,hand,s,rider,compact=false){
 // clear, a cupped hand takes the sample's weight across all four.
 function bareHand(strip,look,hand,s,grip,compact=false){
   const {role,skin,partner}=look
-  const greet=look.seat?.kind==='greeting'&&s<0
+  const greet=look.seat?.kind==='greeting'&&s<0||look.road?.id==='kidwelly'&&s>0
   const side=partner?.side,kind=partner?.market?.kind
   const point=side>0&&!grip&&kind!=='bread'&&(s<0?role==='merchant':role!=='merchant')
   const cup=side>0&&!grip&&!point||s>0&&look.seat?.kind==='apple'
@@ -797,7 +798,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     [.555,.039],[.567,.029]
   ]
   const cuff=armour?leather:trim
-  const plain=!armour&&(!rich||look.seat)&&look.role!=='smith'
+  const plain=!armour&&(!rich||look.seat||look.road)&&look.role!=='smith'
   if(plain)rows.splice(0,3,[-.058,0],[-.052,.029],[-.039,.052],[-.019,.069])
   function ring(a,j,extra=0){
     const [d,w]=rows[j]
@@ -808,11 +809,11 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     return [r*sin(a),-d+.002*cap*fold,r*cos(a),(.91+.12*fold)*(j<2&&!plain?.77:1),upper+1,weight]
   }
   const cloth=look.seat?.kind==='guest'?.08+.14*look.cut:plain?-.1:0
-  const rolled=look.cook||look.artisan
+  const rolled=look.cook||look.artisan||look.road?.rolled
   strip(upper,armour?mail:coat,armour?5:cloth,medium,rolled?15:rows.length,(a,j)=>ring(a,j))
   if(rolled)rolledSleeve({strip,medium,close},look,upper+1)
   else strip(upper,cuff,armour?2:0,medium,armour?6:look.seat?4:3,(a,j)=>ring(a,j+(armour?13:plain?17:16),.004))
-  if(close&&(rich||armour))for(const k of [15,17]){
+  if(close&&!rolled&&(rich||armour))for(const k of [15,17]){
     strip(upper,gold,3,medium,2,(a,j)=>{
       const p=ring(a,k,.005)
       p[1]+=.004*j
@@ -853,6 +854,10 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     const palm=s>0&&look.role==='groom'?strokingPalm(strip,look.handler.kind==='stable'):
       look.role==='porter'&&!grip?carryingPalm(strip,s):strip
     return bareHand(palm,look,hand,s,grip,!close)
+  }
+  if(look.road){
+    const flat=!grip&&(s<0||look.road.id!=='kidwelly'&&look.road.id!=='laugharne')
+    return bareHand(flat?carryingPalm(strip,s):strip,look,hand,s,grip,!close)
   }
   if(look.artisan||look.seat||close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
   const glove=armour||look.role==='smith'||look.role==='falconer'
@@ -946,6 +951,10 @@ export const tongs={pitch:.42,length:.382}
 
 function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
   const {role}=look
+  if(look.road){
+    roadGoods({strip,layers,rod,oval,close,medium,wide},look)
+    if(role!=='archer')return
+  }
   if(look.artisan)return handTools({strip,rod,oval,close,medium},look)
   if(look.seat)return look.seat.kind==='apple'?
     sample({strip,rod,oval,medium,close},'produce',.36,true):
@@ -1060,7 +1069,7 @@ export function costume(T,look,close){
   sleeve(kit,look,-1,3)
   sleeve(kit,look,1,6)
   tools(kit,look)
-  const bones=Array.from({length:look.walking||look.garden||look.artisan?16:10},()=>new T.Bone())
+  const bones=Array.from({length:look.walking||look.garden||look.artisan?16:look.road?11:10},()=>new T.Bone())
   const body=kit.finish(look.role+(close?' · portrait':' · distance'),bones)
   return {body,bones}
 }

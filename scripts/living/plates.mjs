@@ -5,6 +5,7 @@ import {createRequire} from 'node:module'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 import {careView} from './horse-care.mjs'
+import {roadView} from './road.mjs'
 import {meeting,patrols} from './riding-party.mjs'
 import {cast} from './cast.mjs'
 import {errands} from './errands.mjs'
@@ -25,7 +26,7 @@ export function plateKey(id){
 export const filters=[
   ['All castles',''],['Knights','mount patrol'],['Riders at rest','meeting'],['On patrol','patrol'],
   ['Stables','stable'],['Stable hands','rail'],['Packhorses','pack'],['Pack handlers','bridle'],
-  ['Riding','rider'],['Carts and carriages','cart carriage'],['Passengers','passenger'],
+  ['Riding','rider'],['Carts and carriages','cart carriage'],['Carters','carter'],['At the door','welcome'],['Passengers','passenger'],
   ['Trades','bread pottery fish cloth produce smith'],['Workshops','workshop'],['Under the mallet','mallet'],
   ['Gardens','garden glasshouse'],
   ['Cooking','kitchen'],['Over the pot','pot'],['Falconry','falcon'],['Hounds','hound'],['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery']
@@ -43,6 +44,7 @@ export function subjects(id){
   }
   if(scenes.some(s=>s.kind==='mount'))scenes.push(meeting(id))
   if(scenes.some(s=>s.kind==='workshop'))scenes.push({key:'daily-mallet',kind:'mallet'})
+  if(scenes.some(s=>s.kind==='cart'||s.kind==='carriage'))scenes.push(roadView(id))
   if(scenes.some(s=>s.kind==='carriage'))scenes.push({key:'daily-passenger',kind:'passenger'})
   if(scenes.some(s=>s.kind==='kitchen'))scenes.push({key:'daily-pot',kind:'pot'})
   scenes.push({key:'daily-portrait',kind:'portrait'},{key:'daily-craft',kind:'craft'},
@@ -73,6 +75,8 @@ export function subjects(id){
 // room for the groom and gardener in front of their work, and show
 // the full figure where a customer stands in front of a stall.
 function framing(id,{kind,key}){
+  if(kind==='carter')return [.79,.5,['kenfig','rhuddlan','tenby','coity'].includes(id)?.104:.466]
+  if(kind==='welcome')return [.79,.5,.578]
   if(kind==='meeting')return [.79,.5,id==='llanblethian'?.58:.77]
   // Leave ground beneath the front hoof, especially on the tight turns.
   if(kind==='patrol')return [.80,.5,.59]

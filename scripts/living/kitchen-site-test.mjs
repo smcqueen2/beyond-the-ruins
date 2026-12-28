@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {createRequire} from 'node:module'
 import {join} from 'node:path'
 import {journey,errands} from './errands.mjs'
+import {roadTargets} from './road-sightlines.mjs'
 import {attention,watchPoint} from './riding-party.mjs'
 
 // Coity and Newcastle use separate architecture and terrain modules.
@@ -74,6 +75,9 @@ for(const id of ['newcastle','coity']){
      const target=world(to)
      shots.push({ray:new T.Ray(eye,target.clone().sub(eye).normalize()),length:eye.distanceTo(target)})
    }
+   const cart=plans.find(p=>p.kind==='cart')
+   const carter=viewpoints(plans).find(v=>v.key==='daily-carter')
+   for(const target of roadTargets(cart))line(world(carter.eye),target)
    const plan=plans.find(p=>p.kind==='mount')
    for(const mark of [[0,0,2.36],[-1.08,.77,1.47],[-1.69,-.12,1.58]])line(world(view.eye),plan.at(...mark))
    const where=watchPoint(plans)

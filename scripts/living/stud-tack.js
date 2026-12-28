@@ -3,6 +3,8 @@ import {packDetail} from './stud-packs.js'
 import {packLead} from './stud-feed.js'
 import {trappings} from './trappings.js'
 import {reins} from './ridden-tack.js'
+import {draught,teamFor} from './draught.js'
+import {roadFittings} from './road-fittings.js'
 
 import {benchFor,axleOffset,coachAxles} from './wagon-seat.mjs'
 import {cabin} from './wagon-interior.js'
@@ -38,12 +40,11 @@ function bridle(m,{body,poll,neck},riding,drawing,halter){
       strap([[.132,1.74,1.064],[.146,1.647,1.037],[.099,1.554,1.014],[0,1.524,1.019]],.009)
       for(let i=0;i<4;i++)oval(poll,brass,.026*i*s,1.867-i*.002,1.175-.004*i*i,.004,.005,.006,metal,0,6)
     }
-    if(!halter&&!riding){
+    if(!halter&&!riding&&!drawing){
       const bit=[.11*s,1.414,1.215,1,poll]
       const path=[bit,[.222*s,1.251,.991,1,poll,body,.6],
-        [.296*s,1.222,.754],[.323*s,1.27,.434],[.311*s,1.316,.181]]
-      if(drawing)path.push([.391*s,1.165,-.186],[.445*s,1.115,-.36])
-      else path.push([.229*s,1.427,.131],[0,1.504,.12])
+        [.296*s,1.222,.754],[.323*s,1.27,.434],[.311*s,1.316,.181],
+        [.229*s,1.427,.131],[0,1.504,.12]]
       cord(body,leather,path,.007,.009,hide)
     }
   }
@@ -221,15 +222,17 @@ export function equipment(m,bones,mode,cloth,random,site,turn){
 
 // Collar and traces take the two shafts outside both flanks. The body
 // end of a strap breathes with the horse, the other rides on the frame.
-function harness(m,{body,frame},deck){
+function harness(m,{body,frame},deck,site){
+  const [skin,facing,alloy]=teamFor(site)
   const {cord,plank,oval}=m
   girth(m,{body},.072)
-  const loop=Array.from({length:29},(_,i)=>{
-    const a=tau*i/28
+  const spans=m.lite?20:28
+  const loop=Array.from({length:spans+1},(_,i)=>{
+    const a=tau*i/spans
     return [.273*sin(a)*(1-.092*cos(a)),1.264+.332*cos(a),.637-.14*cos(a)]
   })
   cord(body,weather,loop,.057,.061,.26)
-  cord(body,leather,loop.map(([x,y,z])=>[x*1.092,y,z+.045]),.027,.029,hide)
+  cord(body,facing,loop.map(([x,y,z])=>[x*1.092,y,z+.045]),.027,.029,hide)
   for(const s of sides){
     const x=s*.438
     plank(frame,oak,[x,.711,deck],[x,1.045,.42],.072,.08)
@@ -237,7 +240,7 @@ function harness(m,{body,frame},deck){
     oval(frame,brass,x+s*.043,1.025,.311,.013,.018,.019,metal,0,6)
     cord(body,leather,[[s*.285,1.196,.688],[s*.363,1.138,.527],
       [x,1.045,.374,1,frame],[x,.988,.314,1,frame]],.02,.04,hide)
-    ring(m,frame,x+s*.047,1.018,.353,.056,.009,brass)
+    ring(m,frame,x+s*.047,1.018,.353,.056,.009,alloy)
     const path=[[0,1.43,.073],[s*.235,1.343,.084],[s*.346,1.219,.091],
       [x+s*.052,1.038,.074,1,frame],[x+s*.049,.949,.065,1,frame],
       [x-s*.054,.94,.056,1,frame],[s*.335,1.086,.088]]
@@ -249,12 +252,11 @@ function harness(m,{body,frame},deck){
     cord(body,dark,[[s*.439,.968,-.137],[s*.364,.975,-.29],[s*.342,.984,-.55],
       [s*.29,.997,-.773],[s*.216,1.013,-.859],[s*.112,1.031,-.912],[0,1.043,-.933]],.014,.029,hide)
     cord(body,leather,[[0,1.457,-.526],[s*.157,1.414,-.536],[s*.289,1.29,-.543],[s*.34,1.123,-.555],[s*.344,.968,-.55]],.011,.024,hide)
-    cord(body,leather,[[s*.437,1.108,-.354],[s*.442,.935,-.36,1,frame],
-      [s*.462,.902,-.4,1,frame]],.01,.016,hide)
+    cord(frame,skin,[[s*.455,1.124,-.356],[s*.442,.935,-.36],[s*.462,.902,-.4]],.01,.016,hide)
   }
 }
 
-function wheelPair(m,{frame},z,r,coach=false){
+function wheelPair(m,{frame},z,r){
   const {grid,vertex,cord,plank,bone,lite}=m
   // Seat the entire axle on the crossfall while only the wheels roll.
   const seat=bone('Axle seat',0,0,0,frame)
@@ -263,14 +265,13 @@ function wheelPair(m,{frame},z,r,coach=false){
   for(const s of sides){
     const centre=x*s
     // The iron tyre wraps six wooden felloes around the spoke ends.
-    const section=[[-.047,r-.089,oak],[-.053,r-.074,oak],[-.053,r-.021,sap],
+    // Keep the iron tyre profile and merge the inner lip of the
+    // wooden felloes to leave room for straps and loading details.
+    const section=[[-.047,r-.089,oak],[-.053,r-.021,sap],
       [-.055,r-.019,iron],[-.055,r-.003,iron],[-.047,r,iron],[.047,r,iron],
-      [.055,r-.003,iron],[.055,r-.019,iron],[.053,r-.021,sap],[.053,r-.074,oak],
+      [.055,r-.003,iron],[.055,r-.019,iron],[.053,r-.021,sap],
       [.047,r-.089,oak],[-.047,r-.089,oak]]
-    // Merge the inner lip of each felloe on the four-wheel wagon.
-    // Spend those triangles on visible fabric rather than the tyre bed.
-    if(coach){section.splice(10,1);section.splice(1,1)}
-    grid(lite?24:48,section.length-1,(_,t,u)=>{
+    grid(lite?24:44,section.length-1,(_,t,u)=>{
       const [dx,rad,colour]=section[Math.round(u*(section.length-1))]
       const a=t*tau
       const light=.88+.095*sin(t*31)+.056*cos(a*3)
@@ -279,11 +280,11 @@ function wheelPair(m,{frame},z,r,coach=false){
     for(let i=0;i<12;i++){
       const a=tau*i/12
       const p=(d,k)=>[centre,r+d*cos(a),z+d*sin(a),k]
-      cord(axle,i%2?oak:sap,[p(.047,1.13),p(.172,.96),p(r-.08,.67)],.026,.033,.17,lite?4:coach?6:7)
+      cord(axle,i%2?oak:sap,[p(.047,1.13),p(.172,.96),p(r-.08,.67)],.026,.033,.17,lite?4:6)
     }
     const hub=(start,end,w,colour)=>cord(axle,colour,[[centre+s*start,r,z,.01],
       [centre+s*start,r,z],[centre+s*end,r,z],[centre+s*end,r,z,.01]],w,w,
-      colour===iron?metal:.1,coach?(lite?6:12):(lite?8:14),[0,1,0])
+      colour===iron?metal:.1,lite?6:12,[0,1,0])
     hub(-.142,.135,.106,weather)
     hub(.069,.112,.112,iron)
     hub(.135,.172,.039,iron)
@@ -292,7 +293,7 @@ function wheelPair(m,{frame},z,r,coach=false){
       const a=i*tau/6
       const p=d=>[centre,r+d*cos(a),z+d*sin(a)]
       cord(axle,weather,[p(r-.088),p(r-.018)],.054,.004,.05)
-      m.oval(axle,iron,centre+.052*s,r+(r-.051)*cos(a+.08),z+(r-.051)*sin(a+.08),.007,.012,.012,metal,0,coach?4:6)
+      m.oval(axle,iron,centre+.052*s,r+(r-.051)*cos(a+.08),z+(r-.051)*sin(a+.08),.007,.012,.012,metal,0,4)
     }
   }
   return {z,r,x,axle,seat}
@@ -444,8 +445,9 @@ function vehicle(m,bones,covered,cloth,random,site){
   const party=parties[site],trimDye=party?.[3]??brass
   const {frame}=bones,{plank,oval,lite}=m
   const front=-1.588,rear=covered?-4.269:-3.742
-  const wheels=covered?coachAxles.map(([z,r])=>wheelPair(m,bones,z,r,!!party)):[wheelPair(m,bones,-2.73,.607)]
-  harness(m,bones,front)
+  const wheels=covered?coachAxles.map(([z,r])=>wheelPair(m,bones,z,r)):[wheelPair(m,bones,-2.73,.607)]
+  harness(m,bones,front,site)
+  bones.draught=draught(m,bones,site)
   for(const {z,r} of wheels){
     plank(frame,weather,[-.634,.694,z],[.634,.694,z],.169,.112)
     for(const s of sides){
@@ -492,5 +494,6 @@ function vehicle(m,bones,covered,cloth,random,site){
       cartLoad(m,frame,cloth,bays[1],true,sack,barrel)
     }else cargo(m,bones,cloth,rolls)
   }
+  roadFittings(m,frame,site,cloth)
   return wheels
 }

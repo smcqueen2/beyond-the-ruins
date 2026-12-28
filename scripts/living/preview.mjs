@@ -19,7 +19,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue')
 const pages=join(root,'_build/pages')
 const out=join(pages,'life')
-const labels={meeting:'Beside the rider',rail:'By the manger',bridle:'Beside the pack',workshop:'Workshop',mallet:'Under the mallet',passenger:'Inside the carriage',pot:'Over the pot',kitchen:'Cooking fire',hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
+const labels={carter:'With the carter',welcome:'At the door',meeting:'Beside the rider',rail:'By the manger',bridle:'Beside the pack',workshop:'Workshop',mallet:'Under the mallet',passenger:'Inside the carriage',pot:'Over the pot',kitchen:'Cooking fire',hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
   smith:'Forge',fish:'Fish seller',bread:'Baker',cloth:'Cloth merchant',pottery:'Potter',produce:'Greengrocer',
   garden:'Kitchen garden',glasshouse:'Growing frame',talk:'Conversation'}
 const text=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -53,7 +53,7 @@ for(const id of ids){
     }
     let title='',story=''
     if(filters.length){
-      if(['rail','bridle','meeting','patrol'].includes(kind)){
+      if(['rail','bridle','meeting','patrol','carter','welcome'].includes(kind)){
         title=views[i].label
         story=views[i].note
       }else if(kind==='portrait'){

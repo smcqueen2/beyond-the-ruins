@@ -13,6 +13,7 @@ import {passenger,travelling} from './passenger-motion.mjs'
 import {equip,making,gripTurn} from './artisan-motion.mjs'
 import {prepareHandler,handling} from './handler-motion.js'
 import {mounting,watch,answer} from './rider-motion.js'
+import {outfit,roadside} from './people-road.js'
 import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -137,7 +138,7 @@ function fitFace(source,look){
   const face=source.clone()
   face.geometry=source.geometry.clone()
   const f=features(look)
-  if(look.partner||look.cook||look.seat||look.artisan||look.rider)speakingJaw(face,f.lip)
+  if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road)speakingJaw(face,f.lip)
   shape(face,look,f)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
@@ -379,6 +380,7 @@ function actions(look,time,near,route){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.road)return {t,breath,...roadside(look,time,t,breath)}
   if(look.rider&&look.mounted)return {t,breath,...watch(look,time,t,route)}
   if(look.handler)return {t,breath,...handling(look,t,breath)}
   if(look.artisan)return {t,breath,...making(look,time,t)}
@@ -509,6 +511,10 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
     pose.dip-=.022*riding*cos(2*hoof-.51)
   }
   const {t,breath,turn,left,right}=pose
+  if(pose.goods){
+    bones[10].position.copy(pose.goods.position)
+    bones[10].quaternion.copy(pose.goods.rotation)
+  }
   const dip=pose.dip+(walk?.nod||0)
   const twist=pose.twist+(walk?.twist||0)
   const roll=pose.roll+(walk?.roll||0)
@@ -571,11 +577,12 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, saddle or passenger cushion. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan,handler,rider}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan,handler,rider,road}={}){
   const look=identity(role,seed,coat,trim)
   if(craft(role))equip(look,artisan)
   if(handler)prepareHandler(T,look,handler,ground)
   if(rider)mounting(T,look,rider)
+  if(road)outfit(T,look,road)
   if(role==='passenger')passenger(look,seat,trim)
   if(role==='smith')look.forgeDy=forgeDy
   if(role==='cook'){

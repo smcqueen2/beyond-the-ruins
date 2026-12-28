@@ -59,7 +59,7 @@ try{
   const links=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
   for(const id of Object.keys(cast)){
     const urls=links.filter(l=>l.includes('/castles/'+id+'/')).map(l=>new URL(l))
-    assert.equal(urls.length,cast[id].length-4+3+cast[id].slice(4).filter(([line])=>/^(stable|pack|mount):/.test(line)).length+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+2*Number(errands[id].some(([role])=>role==='rider')))
+    assert.equal(urls.length,cast[id].length-4+3+cast[id].slice(4).filter(([line])=>/^(stable|pack|mount|cart|carriage):/.test(line)).length+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+2*Number(errands[id].some(([role])=>role==='rider')))
     assert.deepEqual(urls.map(u=>u.hash).sort(),subjects(id).map(s=>'#'+s.key).sort())
     assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
   }
@@ -261,14 +261,14 @@ try{
       console.log(id,kind,'gallery link passed')
     }
     for(const {kind,key,label} of subjects(id)){
-      if(!['rail','bridle','meeting'].includes(kind))continue
+      if(!['rail','bridle','meeting','carter','welcome'].includes(kind))continue
       const href=links.find(link=>link.includes('/castles/'+id+'/')&&link.endsWith('#'+key))
       await page.goto(href)
       await check('castle','castle')
       await page.locator('#loading').waitFor({state:'hidden'})
       assert((await page.locator(current).textContent()).includes(label),id+' '+key+' '+label)
       assert.equal(new URL(page.url()).hash,'#'+key)
-      console.log(id,key,'horse and rider link passed')
+      console.log(id,key,'close view link passed')
     }
     console.log(id,'restoration, reversal, baseline, portrait, working close-up and delivery passed')
   }

@@ -46,6 +46,7 @@ import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
 import {craft} from '../living/craft.mjs'
 import {careFrame,careView} from '../living/horse-care.mjs'
+import {roadView,roadFrame} from '../living/road.mjs'
 import {meetingFrame} from '../living/riding-party.mjs'
 import {scenes,delivery,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
 import {population} from './life.js'
@@ -234,6 +235,7 @@ async function main(){
     const care=careView(plan)
     if(care)handlers.set(care.key,careFrame(plan))
     if(plan.kind==='mount')handlers.set('daily-meeting',meetingFrame(plan.id))
+    if(plan.carriage)handlers.set(roadView(plan.id).key,roadFrame(plan.id))
   }
   const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))

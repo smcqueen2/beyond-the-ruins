@@ -7,6 +7,7 @@ import {portraits} from './portraits.mjs'
 import {careCamera,careStart} from './horse-care.mjs'
 import {guilds} from './guilds.mjs'
 import {workstation} from './guild-work.js'
+import {draughtOrigin,roadCamera,roadPosition,railPoint} from './road.mjs'
 import {arrival,acrossBench} from './arrival.mjs'
 import {travelling} from './travelling.js'
 import {cast} from './cast.mjs'
@@ -152,8 +153,11 @@ export function viewpoints(plans){
       eye:at(...near),look:at(-.022,-.087,1.196),
       note:task+' This work is imagined.'})
   }
-  const carriage=plans.find(p=>p.kind==='carriage')
-  if(carriage)views.push(acrossBench(carriage,horsePosition(carriage)))
+  const vehicle=plans.find(p=>p.carriage)
+  if(vehicle){
+    views.push(roadCamera(vehicle))
+    if(vehicle.kind==='carriage')views.push(acrossBench(vehicle,horsePosition(vehicle)))
+  }
   const kitchen=plans.find(p=>p.kind==='kitchen')
   if(kitchen){
     const {at,id}=kitchen
@@ -197,9 +201,8 @@ export function marketFor({id:site,kind,ground},x,z,yaw){
 }
 
 function horsePosition({kind,carriage}){
-  const yaw=kind==='stable'?0:carriage?-1.11:-.95
-  const lead=carriage?1.49:0
-  return {yaw,x:lead*Math.sin(yaw),z:lead*Math.cos(yaw)}
+  if(carriage)return draughtOrigin()
+  return {yaw:kind==='stable'?0:-.95,x:0,z:0}
 }
 
 function company(T,group,plan,{urls,tex,lite,redraw,register}){
@@ -219,7 +222,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const kitchen=kind==='kitchen'
   const forge=(kind==='smith'||kitchen)&&!lite?forgeLight(T,plan):null
   if(forge)actions.push(forge.update)
-  let index=0,care,mount
+  let index=0,care,mount,team
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
     const y=parent===group?ground(x,z):0
@@ -235,13 +238,14 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const floor=parent===group?(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-y:undefined
     const handler=care?{...care,x,y,z,yaw}:undefined
     const rider=mount&&(role==='rider'?mount:{id:plan.id,attendant:true,role})
-    const item=person(T,{role,seed:actorSeed(seed,number),rider,handler,partner,garden,cook,seat,artisan,coat,trim,urls,redraw,lite,ground:floor,
+    const road=team&&!seat?{...team,x,y,z,yaw}:undefined
+    const item=person(T,{role,seed:actorSeed(seed,number),rider,handler,road,partner,garden,cook,seat,artisan,coat,trim,urls,redraw,lite,ground:floor,
       forgeDy:role==='smith'?-y:undefined,register:detail})
     parent.add(item.group)
     if(lighting)lighting.receive(cabin?parent:item.group)
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
-    const offset=rider||handler||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
+    const offset=rider||handler||road||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
     actions.push((t,near)=>item.update(t+offset,near))
     if(cabin)actions.push(()=>cabin.update(item))
     return item
@@ -294,7 +298,8 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   }
   if(horse){
     const stable=kind==='stable'
-    const {yaw,x,z}=horsePosition(plan)
+    const location=horsePosition(plan)
+    const {yaw,x,z}=location
     const s=Math.sin(yaw),c=Math.cos(yaw),H=ground(x,z)
     const {indoors}=plan
     const side=indoors&&plan.key!=='daily-life'?-1:1
@@ -315,8 +320,10 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
       mount={id:plan.id,patrol:false,role,turn:0,grip:animal.grip}
       actor('rider',0,0,0,colour,animal.saddle)
     }
+    if(carriage)team={id:plan.id,kind,keeper:animal.keeper,
+      rail:plan.id==='kidwelly'?railPoint(animal):undefined}
     const attendant=stable?actor(role,side*1.51,indoors?.03:.86,-side*(indoors?1.14:1.61),accent):
-      carriage?actor(role,-.46,1.37,-1.39,accent):
+      carriage?actor(role,...roadPosition(plan.id,location),accent):
       leadSide?actor(role,-1.47,.06,1.03,accent):actor(role,-1.69,-.12,1.04,accent)
     if(kind==='carriage'){
       const kit=travelling(T,{site:plan.id,colour,trim,seed,tex,lite})
