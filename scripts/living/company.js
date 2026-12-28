@@ -57,7 +57,14 @@ export function scenes(id,height){
     if(kind==='falcon')eye=at(-.17,1.255,1.6)
     else if(birds)eye=at(0,3.6,1.13)
     else if(enclosed)eye=at(i===0?4.82:-4.82,.86,1.55)
-    else if(tall)eye=at(-2.1,4.51,1.87)
+    // See the length of the stall and the bend of the neck at the crib.
+    // Step inside the turn of the second porter's route at Rhuddlan.
+    else if(kind==='stable'&&id!=='dinefwr'){
+      if(id==='rhuddlan')eye=at(-1.94,4.04,1.73)
+      else if(id==='carreg-cennen')eye=at(1.88,5.12,1.77)
+      else if(id==='kidwelly')eye=at(-1.68,5.19,1.78)
+      else eye=at(-2.2,4.98,1.77)
+    }else if(tall)eye=at(-2.1,4.51,1.87)
     else if(kind==='glasshouse')eye=at(-2.62,3.17,1.92)
     // At Candleston look along the bed so the nearby cloth customer
     // stays out of the foreground.
