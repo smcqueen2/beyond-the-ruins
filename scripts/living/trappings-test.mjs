@@ -61,6 +61,7 @@ for(const lite of [false,true]){
       assert.deepEqual(a.array.subarray(0,base.length),base,label+' changed '+name)
       assert.ok(a.array.subarray(base.length).every(Number.isFinite),label+' invalid '+name)
     }
+    assert.ok(original.index.array.every((v,i)=>mesh.index.array[i]===v),label+' changed triangle')
     assert.ok(mesh.index.array.subarray(original.index.count).every(i=>i>=start&&i<position.count))
     signatures.add(position.array.subarray(start*3).join(','))
     const chest=[],rein=[],sides=new Set()
@@ -84,14 +85,13 @@ for(const lite of [false,true]){
     assert.equal(chest.length>0,front,label+' breast strap')
     assert.ok(rein.length>12)
     const samples=rein.map(()=>new T.Vector3())
-    const rest=horse.skeleton.bones.map(b=>b.matrix.clone())
     function pose(t){
       const {speed,distance}=route?journey(route,t,args.seed):{}
       model.update(t,speed,distance)
       model.root.updateMatrixWorld(true)
     }
     pose(0)
-    rest.forEach((a,i)=>a.copy(horse.skeleton.bones[i].matrix))
+    const rest=horse.skeleton.bones.map(b=>b.matrixWorld.clone())
     for(let frame=0;frame<18;frame++){
       pose(1.87*frame)
       if(front){
@@ -105,7 +105,7 @@ for(const lite of [false,true]){
       poses++
     }
     pose(0)
-    rest.forEach((a,i)=>assert.ok(a.equals(horse.skeleton.bones[i].matrix),label+' reset'))
+    rest.forEach((a,i)=>assert.ok(a.equals(horse.skeleton.bones[i].matrixWorld),label+' reset'))
     checked++
   }
   assert.equal(signatures.size,22,'distinct designs')
