@@ -13,7 +13,7 @@ export const craft={
   dinefwr:['bread',.07,1.61,'Before the horses leave','The archer needs bread that will fit in a saddlebag. There is time to pack it while the last horse is brought round.'],
   dolforwyn:['smith',-.61,1.79,'A fitting for the store','The porter has brought a split fitting up the hill. A store chest stands open until the smith can mend it.'],
   dolwyddelan:['bread',-.36,1.49,'The warmest loaf','The porter asks for a loaf still warm from the oven. The baker suggests eating that one here and packing the others.'],
-  flint:['pottery',.17,1.78,'A vessel for the crossing','A customer wants a pot for the journey across the Dee. The trader asks how it will be packed.'],
+  flint:['pottery',-.50,1.78,'A vessel for the crossing','A customer wants a pot for the journey across the Dee. The trader asks how it will be packed.'],
   grosmont:['cloth',.16,1.69,'The second chamber','A guest has asked for a room of her own. The lady needs another length of cloth from the same bolt.'],
   harlech:['fish',-.12,1.51,'The cost of the climb','The porter has been paid for the catch. What about the work of carrying it all the way up to the gate?'],
   kenfig:['pottery',-.44,1.69,'A matching pair','The cart is holding up the street again. A lady takes the opportunity to compare the pots before the carter moves on.'],
