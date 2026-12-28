@@ -1,0 +1,156 @@
+// Model the eye and nostril as open contours in a tilted frame.
+// Several rings of hair and soft tissue sink back into the skull.
+// Only the inner rings follow the moving lids and nostril wings.
+const {PI,cos,sin,exp,max,min,abs}=Math
+const sq=x=>x*x
+const clamp=x=>max(0,min(1,x))
+const smooth=x=>clamp(x)**2*(3-2*clamp(x))
+const tau=PI*2
+
+function eye(m,poll,lid,s,hair,point,blend){
+  const {grid,vertex,cord,oval,lite}=m
+  const profile=[
+    // Width, height, depth, dye, wetness and closure weight.
+    [0,0,.016,0x0c0908,-.99,1],
+    [.012,.0038,.015,0x100e0c,-.99,1],
+    [.014,.0052,.0146,0x4a2917,-.93,1],
+    [.018,.0097,.013,0x362417,-.93,1],
+    [.021,.0116,.011,0x1b1512,-.94,1],
+    [.024,.0123,.0101,0x15100f,-.78,1],
+    [.025,.014,.012,0x211917,-.45,.97],
+    [.029,.016,.0127,point,.16,.74],
+    [.032,.019,.009,point,.32,.43],
+    [.037,.025,.009,hair,.68,.11],
+    [.042,.032,.004,hair,.78,0],
+    [.051,.039,-.016,hair,.78,0]
+  ]
+  const light=lite?[0,2,4,6,8,10,11]:null
+  grid((light||profile).length-1,lite?8:16,(j,t,u,a,b)=>{
+    const i=light?light[j]:j
+    const [w,h,d,col,nap,k]=profile[i]
+    const outer=i>6
+    const along=w*a,up=h*b*(b<0?.83:1)*(1-.24*a*a)
+    const high=max(0,b)
+    const depth=d+(outer?.002*high:0)-.002-.008*smooth((i-8)/3)
+    const shade=outer?.86+.21*b:1.09-.35*b
+    vertex(s*(.111+.875*depth-.485*along),1.754+up+.167*along,
+      1.139+.485*depth+.875*along,col,shade,nap,u,t,poll,lid,k)
+    if(i>7)blend(smooth((i-7)/3))
+  },s>0)
+  oval(lid,0x9faaad,.1217*s,1.759,1.148,.0014,.00144,.0023,-.91,.14,6)
+  if(lite)return
+  // Short tapering lashes and their reflected edge.
+  for(let i=0;i<5;i++){
+    const a=-.84+.33*i
+    const x=s*(.1195-.012*a),y=1.754+.014*Math.sqrt(1-a*a)+.004*a,z=1.145+.022*a
+    cord(lid,0x261b19,[[x,y,z,1],[x+s*.004,y+.001,z-.001,.77],
+      [x+s*(.005-.004*a),y+.003,z-.004,.025]],.00084,.0007,.15,3,[0,1,0])
+  }
+}
+
+function nostril(m,poll,wing,s,muzzle,blend){
+  const {grid,vertex,lite}=m
+  const rim=[
+    [0,0,.001,0x100c0c,1],
+    [.011,.017,.003,0x160e0c,1],
+    [.014,.022,.008,0x201716,1],
+    [.016,.025,.013,0x352622,.89],
+    [.019,.029,.014,muzzle,.68],
+    [.023,.034,.009,muzzle,.34],
+    [.03,.042,-.009,muzzle,0]
+  ]
+  grid(rim.length-1,lite?8:16,(i,t,u,a,b)=>{
+    const [w,h,d,c,k]=rim[i]
+    const across=w*a*(.94-.34*b)+.004*b*b
+    const up=h*b-.32*w*a
+    const depth=d+.003*b*t-.004*smooth((i-3)/3)
+    vertex(s*(.067+.707*depth-.638*across-.31*up),1.452+.919*up+.395*depth,
+      1.325+.59*depth+.77*across-.26*up,c,.78+.21*b,t<.5?-.26:.16,u,t,poll,wing,k)
+    if(i>3)blend(smooth((i-3)/2.7))
+  },s>0)
+}
+
+// Width of the irregular white marking in angular coordinates.
+// A forehead star can be separate from a lower snip on the muzzle.
+function marking(index,seed){
+  const kind=seed&3
+  const star=exp(-sq((index-12.66-.14*((seed>>>8)&7))/1.68))
+  const snip=exp(-sq((index-4.39)/1.52))
+  const narrow=(seed>>>5)&1
+  const width=((seed>>>19)&15)*.011
+  if(kind===0)return ((seed>>>13)&1)?.35*snip-.08:-1
+  if(kind===1)return (.426+width)*star-.069+(narrow?.35*snip:0)
+  if(kind===2)return .158+width+.28*star-.19*narrow*exp(-sq((index-8)/1.64))
+  return .317+width+.19*star-.109*snip
+}
+
+export function face(T,m,bones,palette,seed,coatLight){
+  const {grid,vertex,cord,oval,lite}=m
+  const {poll,eyes,ears,nostrils,jaw}=bones
+  const [hair,,point,muzzle]=palette
+  const dye=new T.Color(hair),dark=new T.Color(point),skin=new T.Color(muzzle)
+  const ink=new T.Color(),white=new T.Color(0xdfd1b8),pink=new T.Color(0xac7f72)
+  const angle=(seed%251)*tau/251
+  const offset=(((seed>>>12)&31)-15.5)*.008
+  const skull=[
+    [1.321,1.298,0,0],[1.339,1.301,.066,.047],[1.365,1.294,.076,.083],
+    [1.381,1.288,.079,.084],[1.406,1.281,.086,.093],[1.43,1.274,.088,.095],
+    [1.464,1.254,.079,.092],[1.508,1.232,.076,.09],[1.57,1.194,.081,.097],
+    [1.612,1.151,.091,.119],[1.653,1.107,.108,.146],[1.705,1.087,.121,.151],
+    [1.748,1.078,.124,.137],[1.785,1.068,.116,.128],[1.828,1.043,.109,.112],
+    [1.862,1.024,.095,.087],[1.888,1.011,.067,.064],[1.902,1.004,.036,.031],[1.907,1,0,0]
+  ]
+  // Denser sampling at the nose and forehead gives both levels the
+  // same markings without loading a texture for each animal.
+  const rings=lite?skull.length-1:2*(skull.length-1)
+  const start=m.count()
+  grid(rings,lite?16:32,(row,t,u,a)=>{
+    const b=u*tau-.5*a,s=sin(b),c=cos(b)
+    const i=lite?row:.5*row
+    const j=Math.floor(i),ratio=i-j
+    const [y,z,w,d]=ratio?skull[j].map((q,h)=>(q+skull[j+1][h])*.5):skull[j]
+    const x=w*s,py=y+.506*c*d,pz=z+.863*c*d
+    const hollow=exp(-sq((abs(x)-.067)/.02)-sq((py-1.452)/.028)-sq((pz-1.325)/.027))
+    const line=offset+.079*sin(i*.59+angle)+.025*cos(i*1.8+angle)
+    const width=marking(i,seed)+.045*sin(i*3.74+12*s+angle)
+    const mask=c>.45?smooth((width-abs(s-line)+.105)/.21)*smooth((width+.04)/.15):0
+    const lips=1-smooth((i-4)/4)
+    const pinkNose=(seed&128)?.72:.17
+    ink.copy(dye).lerp(skin,lips).lerp(white,mask*smooth((i-1.4)/2))
+      .lerp(pink,pinkNose*mask*lips).multiplyScalar(1-.53*hollow)
+    const shade=(.89+.11*c-.14*exp(-sq((i-9)/2)))*coatLight(x,py,pz)
+    const chin=(1-smooth((i-1.1)/1.6))*smooth((c+.88)/1.37)
+    vertex(x*(1-.087*hollow),py,pz-.006*hollow,ink,shade,.71-.49*lips,u*3,t*2,poll,jaw,chin)
+  })
+  const end=m.count(),blend=k=>m.soften(k,start,end,.00193,2911)
+  for(let j=0;j<2;j++){
+    const s=j?1:-1
+    oval(poll,hair,.064*s,1.671,1.045,.056,.108,.104,.69,.17)
+    eye(m,poll,eyes[j],s,hair,point,blend)
+    nostril(m,poll,nostrils[j],s,muzzle,blend)
+    // A lip crease tapers towards the corner of the mouth. Its forward
+    // edge follows the chin as the horse works its jaw.
+    cord(poll,0x211817,[[.072*s,1.392,1.245,.16],[.077*s,1.37,1.294,.71],
+      [.068*s,1.376,1.328,.92],[.054*s,1.386,1.349,1,poll,jaw,.25],
+      [.029*s,1.397,1.362,1,poll,jaw,.48],[0,1.399,1.368,.84,poll,jaw,.52]],.0039,.0035,-.24)
+    if(!lite){
+      for(let k=0;k<6;k++){
+        const a=.21+.21*k
+        const x=s*.079*sin(a),y=1.381+.043*cos(a),z=1.288+.074*cos(a)
+        cord(poll,0x604d40,[[x,y,z],[1.11*x,y-.004,z+.007,.58],
+          [1.17*x,y-.013-.005*sin(31*k+angle),z+.012,.02]],.00081,.00074,.16,3)
+      }
+    }
+    // Cupped ear with an inner fold and dark, tapered margin.
+    grid(lite?5:10,lite?8:14,(_,t,u,a,b)=>{
+      const w=max(0,sin(PI*t))**.72
+      const inside=smooth((b-.19)*2)*smooth((t-.08)*9)
+      const x=s*(.06+.042*t)+.042*w*a,y=1.834+.184*t
+      const z=.986+.036*t+.026*w*a*a+.019*w*b
+      ink.copy(dye).lerp(dark,.19+smooth((t-.55)/.45)*.81)
+      ink.lerp(skin,.56*inside)
+      const shade=.87+.19*t+inside*(.29*abs(a)-.39+.13*sin(19*t+6*a))
+      vertex(x,y,z,ink,shade,.8,u,t,ears[j])
+    })
+  }
+}

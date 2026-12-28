@@ -14,13 +14,58 @@ const v=new T.Vector3(),hand=new T.Vector3()
 const modes=['idle','graze','pack','mount','cart','carriage']
 const coats=['seal','dun','black','grey','bay','chestnut','flaxen','roan']
 const near=(a,b,t=1e-6)=>assert.ok(Math.abs(a-b)<=t,`${a} versus ${b}`)
-let cases=0,frames=0,clearance=1
+let cases=0,frames=0,clearance=1,restFrames=0
+const blinkStarts=new Set()
+function checkRest(model,mode,lite){
+  const {root,update}=model
+  const [horse,marks]=root.children
+  const chin=root.getObjectByName('Jaw'),nose=root.getObjectByName('Nostril 1')
+  const eye=root.getObjectByName('Eye 1'),tail=root.getObjectByName('Tail')
+  const ear=root.getObjectByName('Ear 1'),other=root.getObjectByName('Ear -1')
+  const neck=root.getObjectByName('Neck')
+  const toes=horse.skeleton.bones.filter(b=>b.name.endsWith(' hoof'))
+  update(0)
+  root.updateMatrixWorld(true)
+  const version=marks.geometry.attributes.position.version
+  const stance=toes.map(b=>b.matrixWorld.clone())
+  let firstBlink,flare=1,chew=0,ears=0,swish=0,left=0,right=0,lowest=5
+  for(let j=0;j<720;j++){
+    const t=j/20
+    update(t)
+    root.updateMatrixWorld(true)
+    for(let i=0;i<4;i++)assert.ok(toes[i].matrixWorld.equals(stance[i]))
+    if(eye.scale.y<.31)firstBlink??=j
+    ears=Math.max(ears,Math.abs(ear.rotation.x-other.rotation.x))
+    flare=Math.max(flare,nose.scale.z)
+    chew=Math.max(chew,chin.rotation.x)
+    swish=Math.max(swish,Math.abs(tail.rotation.z))
+    left=Math.min(left,neck.rotation.y)
+    right=Math.max(right,neck.rotation.y)
+    lowest=Math.min(lowest,v.set(0,-.326,.223).applyMatrix4(chin.matrixWorld).y)
+    restFrames++
+  }
+  assert.equal(marks.geometry.attributes.position.version,version)
+  assert.ok(firstBlink!==undefined&&flare>1.13&&chew>.009&&ears>.19)
+  assert.ok(swish>.15&&left<-.023&&right>.023&&lowest>0)
+  if(!lite)blinkStarts.add(firstBlink)
+  // The idle gestures must leave no residual movement on the full
+  // walking pose, irrespective of which timestamp preceded it.
+  update(4.2,1.2,5.04)
+  root.updateMatrixWorld(true)
+  const gait=horse.skeleton.bones.map(b=>b.matrixWorld.clone())
+  update(23.7)
+  update(4.2,1.2,5.04)
+  root.updateMatrixWorld(true)
+  horse.skeleton.bones.forEach((b,i)=>assert.ok(gait[i].equals(b.matrixWorld)))
+}
 
 for(const lite of [false,true]){
   let bareCount=0
   for(const [id,mode] of modes.entries()){
     const coat=coats[(id+(lite?4:0))%coats.length]
-    const {root,update,saddle}=makeHorse(T,{lite,mode,coat,seed:id*601+11})
+    const model=makeHorse(T,{lite,mode,coat,seed:id*601+11})
+    const {root,update,saddle}=model
+    checkRest(model,mode,lite)
     const [mesh,shadow]=root.children
     assert.equal(root.children.length,2)
     assert.ok(mesh.isSkinnedMesh&&mesh.castShadow&&mesh.receiveShadow)
@@ -88,6 +133,7 @@ for(const lite of [false,true]){
   }
 }
 assert.ok(clearance>.015,'The horse must clear both shafts')
+assert.ok(blinkStarts.size>4,'Resting horses should blink independently')
 
 // On a circle, the planted hoof should remain at the same world
 // point, including the toe. Check both turn directions and all radii.
@@ -226,5 +272,6 @@ for(const leadSide of [-1,1]){
     near(v.y,ground(v.x,v.z)+.008*root.scale.y)
   }
 }
+console.log(`Checked ${restFrames} resting poses, eye, ear, tail, jaw and nostril motion and the switch back to walking.`)
 console.log(`Checked ${contacts} planted soles on a slope and ${tyres} wheel contacts. Largest tyre gap ${(gap*1000).toFixed(2)} mm.`)
 console.log(`Passed ${cases} horse builds, ${frames} walking poses, ${routes} exercise circuits, planted feet, wheel travel, saddle, both lead hands and terrain. Minimum shaft clearance ${(clearance*1000).toFixed(1)} mm.`)

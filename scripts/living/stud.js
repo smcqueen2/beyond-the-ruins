@@ -1,4 +1,6 @@
 import {sculpt} from './stud-mesh.js'
+import {face} from './stud-face.js'
+import {resting} from './stud-rest.js'
 import {equipment} from './stud-tack.js'
 
 const {PI,sin,cos,abs,exp,hypot,atan2,sqrt,max,min}=Math
@@ -6,7 +8,7 @@ const tau=PI*2
 const clamp=x=>min(1,max(0,x))
 const soft=t=>clamp(t)**2*(3-2*clamp(t))
 const sq=x=>x*x
-const ivory=0xe2d6bf,black=0x211b1a,hoof=0x483f39
+const ivory=0xe2d6bf,hoof=0x483f39
 
 // Hair, mane, points, muzzle. Placement of the blaze and socks varies
 // independently, so two working bays in one yard needn't look identical.
@@ -20,13 +22,27 @@ const coats={
   dun:[0x98794e,0x332a23,0x412e23,0x493931],
   roan:[0x876854,0x352722,0x4b3229,0x382c2b]
 }
-function bodywork(T,m,bones,coat,seed,random,grazing){
-  const {grid,vertex,cord,oval,lite}=m
-  const {body,neck,poll,ears,tail,tip,eyes}=bones
-  const [hair,mane,point,muzzle]=coats[coat]||coats.bay
-  const dye=new T.Color(hair),dark=new T.Color(point),skin=new T.Color(muzzle),white=new T.Color(ivory)
+// Keep the regional coat palette while varying the depth and warmth
+// of the hair independently from the location of white markings.
+function colours(T,coat,seed){
+  const warm=(((seed>>>14)&255)-127)/127
+  const tone=.88+.24*((seed>>>24)&255)/255
+  const palette=coats[coat]||coats.bay
+  const ink=new T.Color()
+  return palette.map((colour,i)=>{
+    const w=i?.04:.09
+    ink.setHex(colour).multiplyScalar(i?.55+.45*tone:tone)
+    ink.r*=1+w*warm
+    ink.b*=1-w*warm
+    return ink.getHex()
+  })
+}
+function bodywork(T,m,bones,coat,palette,seed,random,grazing){
+  const {grid,vertex,cord,lite}=m
+  const {body,neck,poll,tail,tip}=bones
+  const [hair,mane]=palette
   const ink=new T.Color(),pale=coat==='grey'||coat==='roan'
-  const blaze=seed%4,angle=random()*tau
+  const angle=random()*tau
   function coatLight(x,y,z){
     const d=sin(38*y+4*sin(33*z)+angle)*cos(42*z+41*x+2*sin(24*y))*sin(29*x+7*z)
     const spots=pale?.63*d:.17*d
@@ -86,45 +102,7 @@ function bodywork(T,m,bones,coat,seed,random,grazing){
 
   m.endTorso()
 
-  // Skull in a tilted frame. The chin and nostrils widen after the finer
-  // bridge of the nose. Only the front face can carry the white marking.
-  const skull=[
-    [1.321,1.298,0,0],[1.339,1.301,.066,.047],[1.365,1.294,.076,.083],
-    [1.381,1.288,.079,.084],[1.406,1.281,.086,.093],[1.43,1.274,.088,.095],
-    [1.464,1.254,.079,.092],[1.508,1.232,.076,.09],[1.57,1.194,.081,.097],
-    [1.612,1.151,.091,.119],[1.653,1.107,.108,.146],[1.705,1.087,.121,.151],
-    [1.748,1.078,.124,.137],[1.785,1.068,.116,.128],[1.828,1.043,.109,.112],
-    [1.862,1.024,.095,.087],[1.888,1.011,.067,.064],[1.902,1.004,.036,.031],[1.907,1,0,0]
-  ]
-  grid(skull.length-1,lite?14:32,(i,t,u,s,c)=>{
-    const [y,z,w,d]=skull[i],x=w*s,py=y+.506*c*d,pz=z+.863*c*d
-    const bridge=exp(-sq((i-13)/2.1)),line=.04+.09*sin(i*.59+seed)
-    const width=blaze===0?-.5:blaze===1?.5*bridge-.08:blaze===2?.18+.29*bridge:.39+.19*bridge
-    const mask=c>.45?soft((width-abs(s-line))/.1):0
-    ink.copy(dye).lerp(skin,1-soft((i-4)/5)).lerp(white,mask*soft(i/3))
-    vertex(x,py,pz,ink,(.89+.11*c-.14*exp(-sq((i-9)/2)))*coatLight(x,py,pz),.76,u*3,t*2,poll)
-  })
-  for(const [j,sign] of [-1,1].entries()){
-    oval(poll,hair,.064*sign,1.671,1.045,.056,.108,.104,.69,.17)
-    // Orbit, dark eyeball, reflected pin of sky and a lifted outer lid.
-    oval(poll,point,.104*sign,1.752,1.132,.022,.023,.04,.38,-.11)
-    oval(eyes[j],0x1b1412,.114*sign,1.754,1.14,.016,.016,.024,-1,-.23)
-    if(!lite){
-      oval(eyes[j],0xdcd1b9,.129*sign,1.76,1.145,.0022,.0028,.003,-.8,0,6)
-      cord(poll,point,[[.122*sign,1.751,1.109,.25],[.126*sign,1.769,1.132],[.121*sign,1.768,1.15],[.107*sign,1.758,1.171,.28]],.004,.005,.43)
-    }
-    oval(poll,muzzle,.063*sign,1.456,1.324,.019,.03,.032,.17,-.68)
-    oval(poll,0x201919,.071*sign,1.452,1.334,.012,.021,.026,-.45,-.69)
-    cord(poll,black,[[.071*sign,1.391,1.244,.17],[.076*sign,1.37,1.294],[.064*sign,1.381,1.336],[.044*sign,1.394,1.355],[0,1.399,1.368,.85]],.0039,.0039,0)
-    // Cupped ears with dark tips that can turn independently towards a sound.
-    grid(lite?5:9,lite?8:12,(_,t,u,s,c)=>{
-      const w=max(0,sin(PI*t))**.72,inside=c>.2&&abs(s)<.79&&t>.15&&t<.94
-      const x=sign*(.06+.042*t)+.042*w*s,y=1.834+.184*t
-      const z=.986+.036*t+.025*w*s*s+.019*w*c
-      ink.copy(dye).lerp(dark,.19+soft((t-.55)/.45)*.81)
-      vertex(x,y,z,inside?0x53362c:ink,.85+.12*t,.68,u,t,ears[j])
-    })
-  }
+  face(T,m,bones,palette,seed,coatLight)
   // A continuous fall of hair covers the crest. Sweep the parting
   // towards the withers and follow the neck weights all the way down.
   const count=lite?22:69
@@ -170,7 +148,7 @@ function bodywork(T,m,bones,coat,seed,random,grazing){
   }
   for(let i=0;i<(lite?4:9);i++){
     const x=(random()-.5)*.093
-    cord(poll,mane,[[x,1.872,.995],[x,1.913,1.038],[x*.61,1.9,1.101],[x+.022,1.842,1.167],[x+.041,1.793+random()*.038,1.196,.01]],.017,.012,.79)
+    cord(poll,mane,[[x,1.872,.995],[x,1.913,1.038],[x*.61,1.9,1.101],[x+.022,1.838,1.182],[x+.041,1.781+random()*.038,1.211,.01]],.017,.012,.79)
   }
   const strands=lite?6:19
   for(let i=0;i<strands;i++){
@@ -184,9 +162,9 @@ function bodywork(T,m,bones,coat,seed,random,grazing){
 
 // A continuous profile through each cannon, joint, tendon, pastern and
 // hoof. The visible knees of the front and back limbs flex in opposition.
-function legs(T,m,body,coat,seed,turn){
+function legs(T,m,body,palette,seed,turn){
   const {grid,vertex,lite,bone}=m
-  const [hair,,point]=coats[coat]||coats.bay
+  const [hair,,point]=palette
   const colour=new T.Color(),tip=new T.Color(point)
   const drives=[]
   for(const fore of [true,false])for(const sign of [-1,1]){
@@ -197,8 +175,9 @@ function legs(T,m,body,coat,seed,turn){
     const fz=fore?.479:-.661,fy=.161
     const upperLink=bone(name+' shoulder',x,ey,ez)
     const a=bone(name+' upper',x,ey,ez),b=bone(name+' cannon',x,ky,kz),foot=bone(name+' hoof',x,fy,fz)
-    const sock=(seed+(fore?2:0)+(sign>0?1:0))%5
-    const length=sock===0?.38:sock===1?.21:0
+    const marking=(seed>>>((fore?0:10)+(sign>0?5:0)))&31
+    const length=marking<13?.146+.021*marking:0
+    const horn=length&&marking%3===0?0x766251:hoof
     const rows=[
       [0,fz+.07,.061,.078],[.015,fz+.07,.063,.078],[.069,fz+.058,.056,.059],
       [.083,fz+.055,.053,.052],[.098,fz+.043,.041,.045],[.131,fz+.017,.034,.044],
@@ -230,7 +209,7 @@ function legs(T,m,body,coat,seed,turn){
       else{base=upperLink;second=body;k=soft((y-ey+.041)/.229)}
       colour.setHex(hair).lerp(tip,1-soft((y-.45)/.36))
       const shade=.72+.08*c+.09*s*sign-.16*(i===3)+.099*sin(8*c+3*t)
-      vertex(xx,y,zz,toe?hoof:stocking?ivory:colour,shade,toe?-.26:.78,u*2,t*6,base,second,k)
+      vertex(xx,y,zz,toe?horn:stocking?ivory:colour,shade,toe?-.26:.78,u*2,t*6,base,second,k)
       m.soften(.976*soft((y-(fore?.669:.715))/.224))
     })
     const l1=hypot(ky-ey,kz-ez),l2=hypot(fy-ky,fz-kz)
@@ -386,16 +365,19 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',cloth=0x762e26,lite=f
   const neck=bone('Neck',0,.218,.514,body)
   const poll=bone('Poll',0,.491,.484,neck)
   const ears=[-1,1].map(s=>bone('Ear '+s,s*.06,.083,-.012,poll))
-  const eyes=[-1,1].map(s=>bone('Eye '+s,s*.114,-.017,.142,poll))
+  const eyes=[-1,1].map(s=>bone('Eye '+s,s*.111,-.017,.141,poll))
+  const nostrils=[-1,1].map(s=>bone('Nostril '+s,s*.067,-.319,.327,poll))
+  const jaw=bone('Jaw',0,-.124,.077,poll)
   const tail=bone('Dock',0,.242,-.799,body),tip=bone('Tail',0,-.482,-.24,tail)
   const frame=bone('Frame')
   const side=Math.sign(leadSide)
   const grip=side?bone('Lead knot',side*(mode==='idle'?1.45:.738),1.022,1.08):null
-  const bones={body,neck,poll,ears,tail,tip,eyes,frame,grip}
+  const bones={body,neck,poll,ears,tail,tip,eyes,frame,grip,nostrils,jaw}
   let state=seed|0
   const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
-  bodywork(T,m,bones,coat,seed,random,mode==='graze')
-  const drives=legs(T,m,body,coat,seed,turn)
+  const palette=colours(T,coat,seed)
+  bodywork(T,m,bones,coat,palette,seed,random,mode==='graze')
+  const drives=legs(T,m,body,palette,seed,turn)
   const wheels=equipment(m,bones,mode,cloth,random)
   const horse=m.finish()
   root.name=coat+' • '+mode
@@ -419,6 +401,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',cloth=0x762e26,lite=f
     grip.position.copy(point).applyMatrix4(inverse.copy(root.matrix).invert())
   }
   const phase=random()*tau
+  const settle=resting(bones,mode,seed,side)
   const build=wheels.length?1.046:1
   const swish=wheels.length?.49:.752
   let planted=false,lastDistance
@@ -443,7 +426,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',cloth=0x762e26,lite=f
     poll.rotation.y=.095*look
     const blink=soft((cos(1.38*t+.51*sin(.68*t))-.988)/.012)
     for(let i=0;i<ears.length;i++){
-      eyes[i].scale.set(1-.42*blink,1-.96*blink,1)
+      eyes[i].scale.y=1-.974*blink
       const q=t*(i?2.21:1.82)+i
       ears[i].rotation.x=-.53*soft((sin(q)-.72)/.27)+.111*sin(q*.741)
       ears[i].rotation.y=.22*sin(q)+.44*soft((cos(q*.79)-.55)/.45)
@@ -452,6 +435,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',cloth=0x762e26,lite=f
     tail.rotation.z=swish*(.29*flick+.085*sin(1.2*t)+.06*sway*walk)
     tip.rotation.z=swish*(.29*sin(4*t-.83)*soft((cos(t*.877-.14)-.33)/.67)+.081*sin(1.22*t))
     tail.rotation.x=.096*walk+.08*abs(flick)
+    settle(time,1-walk)
     // A resting animal keeps its feet and wheel contacts on their
     // original terrain samples as it shifts weight, blinks and breathes.
     if(!planted||speed!==0||distance!==lastDistance){

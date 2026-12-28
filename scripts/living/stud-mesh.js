@@ -72,7 +72,10 @@ export function sculpt(T,lite){
   const joins=[]
   let torsoCount=0
   function endTorso(){torsoCount=pos.length/3}
-  function soften(strength){if(strength>0)joins.push([pos.length/3-1,strength])}
+  function count(){return pos.length/3}
+  function soften(strength,start=0,end=torsoCount,range=.035,falloff=221){
+    if(strength>0)joins.push([count()-1,strength,start,end,range,falloff])
+  }
   const tint=new T.Color(),point=new T.Vector3(),axis=new T.Vector3()
   function bone(name,x=0,y=0,z=0,parent){
     const b=new T.Bone()
@@ -172,18 +175,18 @@ export function sculpt(T,lite){
       normals.setXYZ(i,axis.x,axis.y,axis.z)
       normals.setXYZ(j,axis.x,axis.y,axis.z)
     }
-    // Average neighbouring hide normals at the top of each moving
-    // quarter. Only the root of the limb inherits the barrel's shading.
+    // Blend each moving shoulder into the barrel and the rims of the
+    // eyelids and nose into the surrounding skin, in the bind pose.
     const col=g.attributes.color
-    for(const [i,strength] of joins){
+    for(const [i,strength,start,end,range,falloff] of joins){
       const x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2]
       let r=0,green=0,b=0,w=0
       axis.set(0,0,0)
-      for(let j=0;j<torsoCount;j++){
+      for(let j=start;j<end;j++){
         const dx=pos[3*j]-x,dy=pos[3*j+1]-y,dz=pos[3*j+2]-z
         const d=dx*dx+dy*dy+dz*dz
-        if(d>.035)continue
-        const a=exp(-d*221)
+        if(d>range)continue
+        const a=exp(-d*falloff)
         w+=a
         axis.addScaledVector(point.fromBufferAttribute(normals,j),a)
         r+=a*colours[3*j];green+=a*colours[3*j+1];b+=a*colours[3*j+2]
@@ -201,5 +204,5 @@ export function sculpt(T,lite){
     mesh.castShadow=mesh.receiveShadow=true
     return mesh
   }
-  return {bone,grid,vertex,oval,cord,plank,endTorso,soften,finish,lite}
+  return {bone,grid,vertex,oval,cord,plank,endTorso,count,soften,finish,lite}
 }
