@@ -1,0 +1,217 @@
+{
+  "id": "conwy",
+  "name": "Conwy Castle",
+  "aliases": [
+    "Castell Conwy",
+    "Conway Castle"
+  ],
+  "country": "United Kingdom",
+  "area": "Conwy",
+  "type": "Castle",
+  "period": "Around 1350",
+  "phases": [
+    "Edward I’s building campaign, 1283–87",
+    "New lead roofs, 1346–47",
+    "Damage after the Civil War",
+    "Railway and later repairs"
+  ],
+  "language": "en-GB",
+  "summary": "The great hall at Conwy bends with the rock. Follow its line to the well and the narrow crossing that once guarded a royal household.",
+  "significance": "Edward I built a castle and walled town here after his conquest of Gwynedd. A separate court preserves an unusually complete group of royal rooms.",
+  "condition": "The eight towers and curtain walls stand, with later repairs. Most roofs and floors have gone.",
+  "purpose": "To hold the river crossing, protect the new town and lodge the English royal court.",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted research and reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 53.2801,
+    "lng": -3.8256
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Conwy Castle Full.jpg",
+    "author": "Raintheone",
+    "source": "https://commons.wikimedia.org/wiki/File:Conwy_Castle_Full.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Round towers above the exposed foreshore and retaining wall at Conwy, photographed in 2018."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/castell-conwy",
+  "confidence": [
+    {
+      "feature": "Two courts above the crossing",
+      "level": "documented",
+      "basis": "The rocky site, two wards, eight round towers, paired barbicans and four higher inner turrets survive. The south wall changes direction beneath the hall range.",
+      "sources": [
+        {
+          "label": "Cadw · CN004, construction, defences and royal chambers",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3411&lang=en"
+        },
+        {
+          "label": "Cadw · listed building 3250, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        },
+        {
+          "label": "Cadw · Conwy Castle teachers’ notes, p. 2, measured scale, plan and west entrance",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=2"
+        }
+      ]
+    },
+    {
+      "feature": "The new town and the abbey",
+      "level": "documented",
+      "basis": "Edward I’s conquest displaced the community of Aberconwy Abbey to Maenan. The former abbey church became the town’s parish church.",
+      "sources": [
+        {
+          "label": "Cadw · Castles of the Princes of Wales, Aberconwy Abbey",
+          "url": "https://cadw.gov.wales/visit/best-history/castles-princes-wales"
+        },
+        {
+          "label": "Cadw · listed building 3250, History",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        }
+      ]
+    },
+    {
+      "feature": "Plan, height and proportions",
+      "level": "inferred",
+      "basis": "The plan scale suggests tower diameters near 12 m and a line of about 85 m between the north-west and north-east tower centres. The schedule gives a 3 m curtain thickness. The heights here use a common estimated court level above the river. No survey fit has been made.",
+      "sources": [
+        {
+          "label": "Cadw · Conwy Castle teachers’ notes, p. 2, measured scale, plan and west entrance",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=2"
+        },
+        {
+          "label": "Cadw · CN004, construction, defences and royal chambers",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3411&lang=en"
+        },
+        {
+          "label": "Castellogy · Conwy Castle, Architecture",
+          "url": "https://castellogy.com/sites/sites-wales/conwy-castle"
+        }
+      ]
+    },
+    {
+      "feature": "Re-roofing in 1346–47",
+      "level": "documented",
+      "basis": "Henry de Snelleston’s work introduced masonry arches. They carried lead roofs over the hall range and royal lodgings. A single complete transverse arch survives in each of these ranges.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 3250, History",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        },
+        {
+          "label": "Cadw · listed building 3250, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        },
+        {
+          "label": "Cadw · CN004, construction, defences and royal chambers",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3411&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Roofs and glazing",
+      "level": "inferred",
+      "basis": "Surviving springers and window dressings suggest how to span the rooms and divide the lights. The shallow grey roof pitches and restored window divisions are approximate.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 3250, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        },
+        {
+          "label": "Cadw · Conwy Castle teachers’ notes, p. 1, history and exterior",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=1"
+        },
+        {
+          "label": "Cadw · Conwy Castle teachers’ notes, p. 2, measured scale, plan and west entrance",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=2"
+        }
+      ]
+    },
+    {
+      "feature": "Paint and masonry",
+      "level": "inferred",
+      "basis": "Surviving render supports an originally pale exterior. This view assumes much of it still covered the rubble after the repairs. Cadw identifies pink sandstone dressings.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 3250, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        },
+        {
+          "label": "Cadw · More about Castell Conwy, lime render and the royal household",
+          "url": "https://cadw.gov.wales/more-about-castell-conwy"
+        }
+      ]
+    },
+    {
+      "feature": "The household at work",
+      "level": "inferred",
+      "basis": "Footings and corbels support a timber service range on the north side. Open bays, supporting posts and roof heights are interpretations.",
+      "sources": [
+        {
+          "label": "Cadw · Conwy Castle teachers’ notes, p. 2, measured scale, plan and west entrance",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=2"
+        },
+        {
+          "label": "Cadw · listed building 3250, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        }
+      ]
+    },
+    {
+      "feature": "Two ways into the inner ward",
+      "level": "documented",
+      "basis": "A bridge once crossed the rock ditch near the well. The other approach came up from the water. Only part of the stair on that side survives.",
+      "sources": [
+        {
+          "label": "Cadw · CN004, construction, defences and royal chambers",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3411&lang=en"
+        },
+        {
+          "label": "Cadw · listed building 3250, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        },
+        {
+          "label": "Cadw · Conwy Castle teachers’ notes, p. 2, measured scale, plan and west entrance",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=2"
+        }
+      ]
+    },
+    {
+      "feature": "Damage, removal and rebuilding",
+      "level": "documented",
+      "basis": "The Bakehouse Tower was breached in 1655 and partly rebuilt in the nineteenth century. The slate roof on the Chapel Tower is a restoration.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 3250, History",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        },
+        {
+          "label": "Cadw · listed building 3250, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        }
+      ]
+    },
+    {
+      "feature": "An impression of the headland",
+      "level": "speculative",
+      "basis": "A simplified spur, bank and water level suggest the river setting in both views. The modern bridges, town and railway are outside this study. Distant relief, colours, timber fittings, roof profiles over individual towers and the exact pattern of damage are artistic choices.",
+      "sources": [
+        {
+          "label": "Cadw · CN004, construction, defences and royal chambers",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3411&lang=en"
+        },
+        {
+          "label": "Cadw · Conwy Castle teachers’ notes, p. 1, history and exterior",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=1"
+        }
+      ]
+    }
+  ]
+}
