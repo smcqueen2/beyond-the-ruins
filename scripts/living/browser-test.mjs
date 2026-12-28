@@ -115,8 +115,18 @@ try{
     assert.equal(await slider.inputValue(),'0')
     await page.keyboard.press('End')
     assert.equal(await slider.inputValue(),'100')
+    if(phone){
+      await page.setViewportSize({width:viewport.height,height:viewport.width})
+      await page.waitForFunction(()=>matchMedia('(orientation:landscape)').matches)
+      assert(await page.locator('dialog').evaluate(d=>d.scrollWidth===d.clientWidth&&d.scrollHeight===d.clientHeight),
+        'Both the comparison and controls should fit in landscape')
+      const box=await slider.boundingBox()
+      await page.touchscreen.tap(box.x+box.width*.37,box.y+box.height*.5)
+      assert(Math.abs(Number(await slider.inputValue())-37)<2)
+    }
     await press(page.locator('#forward'))
     assert.notEqual(await visit.getAttribute('href'),origin)
+    if(phone)await page.setViewportSize(viewport)
     await press(page.locator('#backward'))
     assert.equal(await visit.getAttribute('href'),origin)
     await press(page.locator('#dismiss'))

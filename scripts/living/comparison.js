@@ -10,7 +10,7 @@
   function split(){
     pair.style.setProperty('--split',slider.value+'%')
     slider.setAttribute('aria-valuetext',slider.value+' percent original')
-    pair.querySelector('.left').hidden=Number(slider.value)<34
+    pair.querySelector('.left').hidden=Number(slider.value)<26
     pair.querySelector('.right').hidden=Number(slider.value)>66
   }
   function show(i){
@@ -38,7 +38,7 @@
     if(!trigger)continue
     trigger.onclick=()=>{
       selection=catalogue.filter(c=>c.lead.empty&&!c.article.hidden)
-      slider.value=50
+      slider.value=slider.defaultValue
       show(selection.indexOf(item))
       dialog.showModal()
     }

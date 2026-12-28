@@ -112,7 +112,7 @@ dialog footer{justify-content:space-between;flex-wrap:wrap}dialog a{padding:10px
 #pair{position:relative;aspect-ratio:2;background:#0a1b17;isolation:isolate}
 #pair img{position:absolute;inset:0;object-fit:contain}#pair img+img{clip-path:inset(0 0 0 var(--split))}
 #pair span{position:absolute;top:10px;padding:5px 10px;border-radius:16px;background:#071c1aea;font-size:13px;pointer-events:none}
-#pair .left{left:10px}#pair .right{right:10px}
+#pair .left{left:8px;max-width:22%;text-align:center}#pair .right{right:8px}
 #pair::after{content:"↔";position:absolute;left:var(--split);top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;width:34px;height:34px;background:#f4da9f;color:#081916;font-size:23px;pointer-events:none;box-shadow:0 2px 7px #05151477}
 #pair::before{content:"";position:absolute;z-index:1;left:var(--split);height:100%;width:2px;background:#f4da9f;pointer-events:none}
 #pair::after{z-index:2}
@@ -121,7 +121,20 @@ dialog footer{justify-content:space-between;flex-wrap:wrap}dialog a{padding:10px
 #split::-moz-range-thumb{width:1px;height:38px;background:transparent;border:0}
 #split::-moz-range-track{background:transparent}
 #instructions{font-size:14px;margin:10px auto 0;padding:0 14px;text-align:center}
+@media(max-width:370px){dialog footer small{letter-spacing:0;font-size:11px}dialog footer button,dialog footer a{font-size:13px;padding:9px 7px}}
 @media(max-width:550px){dialog header,dialog footer{padding:12px;gap:6px}dialog button,dialog a{font:500 14px system-ui;padding:10px}#pair span{font-size:11px;padding:4px 8px}#instructions{font-size:13px}}
+/* Keep the controls beside the stills on a phone held sideways.
+   Both images and the range control occupy the same 2:1 rectangle. */
+@media (orientation:landscape) and (max-height:663px) and (min-width:540px){
+  dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) 204px;grid-template-rows:auto 1fr auto;width:min(96vw,calc(182dvh + 206px),1106px)}
+  #pair{grid-column:1;grid-row:1/-1;align-self:center;width:100%}
+  dialog header,dialog footer{padding:10px;gap:6px}
+  dialog header{flex-direction:column-reverse;align-items:flex-start}
+  dialog h2{font-size:20px;line-height:1.1}
+  dialog button,dialog a{padding:9px 12px;font:500 14px system-ui}
+  #instructions{align-self:center;padding:0 10px;margin:6px 0;font:13px/1.35 system-ui;text-align:left}
+  #position{order:1}#visit{order:2}#pair span{font-size:12px;padding:5px 8px}
+}
 </style></head><body>
 <header><a href="../">Beyond the Ruins</a><span>Local preview</span></header>
 <div class="intro"><h1>Daily life at the castles</h1>
@@ -135,10 +148,10 @@ ${filters.map(([label,match])=>'<button type="button" aria-pressed="'+(!match)+'
 <main>${cards.join('')}</main>
 <dialog aria-labelledby="comparison-title" aria-describedby="instructions">
 <header><h2 id="comparison-title"></h2><button id="dismiss" type="button">Close</button></header>
-<div id="pair" style="--split:50%">
+<div id="pair" style="--split:26%">
   <div id="sheets"></div>
   <span class="left">Original cast</span><span class="right">Expanded cast</span>
-  <input type="range" min="0" max="100" value="50" id="split" aria-label="Width of the original view" autofocus>
+  <input type="range" min="0" max="100" value="26" id="split" aria-label="Width of the original view" autofocus>
 </div>
 <p id="instructions">Drag the divider or use the arrow keys. Both views show the restored castle.</p>
 <footer><button id="backward" type="button">Previous</button><small id="position"></small>
