@@ -7,6 +7,7 @@ import {filters,plateKey,subjects} from './plates.mjs'
 import {work} from './work.mjs'
 import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
+import {arrival} from './arrival.mjs'
 import {kitchens} from './kitchens.mjs'
 import {hounds} from './hounds.mjs'
 import {falconry} from './falconry.mjs'
@@ -17,7 +18,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue')
 const pages=join(root,'_build/pages')
 const out=join(pages,'life')
-const labels={pot:'Over the pot',kitchen:'Cooking fire',hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
+const labels={passenger:'Inside the carriage',pot:'Over the pot',kitchen:'Cooking fire',hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
   smith:'Forge',fish:'Fish seller',bread:'Baker',cloth:'Cloth merchant',pottery:'Potter',produce:'Greengrocer',
   garden:'Kitchen garden',glasshouse:'Growing frame',talk:'Conversation'}
 const text=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -54,6 +55,9 @@ for(const id of ids){
       if(kind==='portrait'){
         title=portraits[id][1]
         story=portraits[id][2]
+      }else if(kind==='passenger'){
+        title=arrival[id].title
+        story=arrival[id].note
       }else if(kind==='pot'){
         title=kitchens[id].detail
         story=kitchens[id].description

@@ -95,7 +95,8 @@ the distribution.
 ## Animation and review
 
 The actor faces local +Z, with Y up and dimensions in metres. A rider's
-origin lies on the seat. Other origins lie at the ground. Pass scene
+origin lies on the saddle and a passenger's on the cushion. Other
+origins lie at the ground. Pass scene
 seconds to `update(t, near, route)`. The host controls visibility, pause
 and camera range. Close portraits load on demand. A compact costume
 with an integral head remains visible during loading, on failure and
@@ -117,6 +118,17 @@ half-turn angle in radians. The stride is measured in distance and the
 feet alternate while turning. Moving riders use distance and speed to
 counter the saddle roll. The hand coordinates follow the same rein and
 lead attachment points as the horse.
+
+The five [passengers](passenger-motion.mjs) take the carriage's second
+casting seed and `seat.site`. Their [seated clothes](people-passenger.js)
+follow the bent knees, flatten over the bench and fall just ahead of the
+edge. Both soles stay on the deck. The waist, boots and lap have a fixed
+shape in the wagon frame while the upper body shifts weight. The hand
+poses hold the seal and folded letter at Chepstow, the clerk's roll at
+Denbigh and the apple at Laugharne. The Kidwelly traveller opens her
+hand to greet someone. A guest at Raglan wears an embroidered coat, a
+ring and a jewelled clasp. All five visits and their belongings are
+imagined. No identification of a traveller or seal is intended.
 
 `company.js` gives each pair the same scene time and a shared offset
 in seconds. Its `partner` option gives the other actor's local X and Z
@@ -187,6 +199,11 @@ offsets. These checks cover selected contacts and positions.
 
 Run `node scripts/living/headwear-test.mjs` to check the fit of all six
 styles over the eyes and hair at both levels of detail.
+`node scripts/living/passenger-test.mjs` checks both wagon meshes and
+their passengers. It measures the seat, deck and canopy in bench
+coordinates, tests both wrists through a gesture cycle and samples
+clearance against the walls and the allowance for luggage. The samples
+do not establish continuous clearance of every garment or finger.
 `node scripts/living/coif-test.mjs` measures the linen opening against
 the forehead on both heads of each coif wearer, including walkers and
 cooks. It checks that both stitched edges meet above the brows on the

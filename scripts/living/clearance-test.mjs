@@ -43,13 +43,14 @@ const code=await require('esbuild').build({
    })
    api.onLoad({filter:/[\\/]living[\\/]company\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {hash,company,crossing,crossesRoute}'}))
    api.onLoad({filter:/[\\/]living[\\/]hearth\.js$/},()=>({contents:'export function hearth(){}'}))
-   api.onLoad({filter:/[\\/]living[\\/](people|stud|trade|poultry)\.js$/},()=>({contents:[
-   "function make(T,key){const group=new T.Group();group.name=key;return {group,root:group,saddle:new T.Group(),update(){}}}",
+   api.onLoad({filter:/[\\/]living[\\/](people|stud|travelling|trade|poultry)\.js$/},()=>({contents:[
+   "function make(T,key){const group=new T.Group();group.name=key;return {group,root:group,saddle:new T.Group(),bench:new T.Group(),update(){}}}",
    "export function person(T,opts){return make(T,'person:'+opts.role)}",
    "export function eyeLevel(){return 1.63}",
    "export function makeHorse(T,opts){return make(T,'horse:'+opts.mode)}",
    "export function poultry(T){return make(T,'Poultry')}",
    "export function stableRoom(T){return new T.Group()}",
+   "export function travelling(T){return make(T,'items')}",
    "export function trade(T,opts){return make(T,'trade:'+opts.kind)}"
    ].join('\n')}))
  }}]
@@ -142,7 +143,7 @@ function reviewGuide(site,targets,warn){
    sweep('approach '+key,shot(from,to,profile),profile?Math.ceil(span*16)+2:32)
  }
 }
-const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,fixedViews:0,transitions:0,guideSamples:0}
+const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,passengers:0,fixedViews:0,transitions:0,guideSamples:0}
 const requested=process.argv.slice(2)
 for(const id of requested)assert.ok(ids.includes(id),'Unknown shared site '+id)
 let issues=0
@@ -335,19 +336,24 @@ for(const id of ids){
    }
  }
  reviewGuide(site,targets,warn)
- // The two close cameras are independent of the body proxies. Include
+ // The close cameras are independent of the body proxies. Include
  // both camera volumes and sightlines on both terrain profiles.
  for(const [mode,{height}] of lands.entries()){
    const close=viewpoints(scenes(id,height))
    const tags=['portrait','craft']
+   const wagon=plans.findIndex(p=>p.kind==='carriage')
+   if(wagon>=0)tags.push('passenger')
    if(plans.some(p=>p.kind==='kitchen'))tags.push('pot')
    for(const tag of tags){
      const view=close.find(p=>p.key==='daily-'+tag)
      assert.ok(view,id+' '+tag)
      const key=tag+' '+(mode?'compact':'desktop')
-     add(tag,key,V(...view.eye),0,.22,.22,-.16,.16,'camera')
+     // The carriage contains its own camera, like the saddle view.
+     const owner=tag==='passenger'?'carriage'+(wagon+1):tag
+     add(owner,key,V(...view.eye),0,.22,.22,-.16,.16,'camera')
      ray(key,view.eye,view.look)
-     if(tag==='pot')totals.pots++
+     if(tag==='passenger')totals.passengers++
+     else if(tag==='pot')totals.pots++
      else if(tag==='portrait')totals.portraits++
      else totals.benches++
    }

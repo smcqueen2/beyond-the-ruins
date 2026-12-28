@@ -23,9 +23,17 @@ The `site` option selects a load in [stud-loads.js](stud-loads.js). The choices 
 | Pack animals | At Candleston a linen case balances an empty basket. Dolwyddelan has bread and room for another load. At Dinefwr the traveller carries rolls and bread. Carreg Cennen pairs iron fittings with grain, Dolforwyn with a chest. |
 | Market panniers | Cilgerran has fish hampers, Montgomery apples, Newcastle onions and leeks, Pennard straw-packed pots, Swansea wool and a pitcher. The pitcher uses the [workshop's jug profile](trade-workshop.js). |
 | Two-wheeled carts | Coity has produce and sacks, Flint pottery and casks, Kenfig a partly unloaded cart and a pair of jugs. Ogmore's rolls lie high above a chest alongside provisions. Rhuddlan carries ironwork and timber. At Skenfrith the fish basket rides behind grain sacks. Tenby has bread, casks and a coil of rope on each side. |
-| Covered wagons | Chepstow has a trunk and blue trim, Denbigh bread and roundels, Kidwelly linen and a gold canopy, Laugharne apples and green curtains, Raglan dyed rolls and burgundy panels. The longer curtains gather at the rear, leaving the front bench visible. |
+| Covered wagons | Chepstow has a trunk and blue trim, Denbigh bread and roundels, Kidwelly linen and a gold canopy, Laugharne apples and green curtains, Raglan dyed rolls and burgundy panels. The curtains part behind a seated guest. The high side opening lets the guest see the street. |
 
 All loads share the original horse skin and vehicle frame. The site selection leaves the gait and animation seed unchanged. Omitting `site` keeps the generic equipment for stand-alone use.
+
+## Passenger benches
+
+[The interior](wagon-interior.js) includes supports, a backrest, stitched upholstery and contact shading for the guest and two sets of belongings. The five covered wagons already had a load on one bench. Chepstow, Denbigh and Kidwelly now seat a passenger facing backwards on the front bench. Laugharne and Raglan seat one facing forwards at the rear. These journeys and seating plans are invented. The fabrics and fittings carry no heraldic or historical attribution.
+
+[The bench position](wagon-seat.mjs) and direction set a local origin on the cushion. The guest and belongings attach to the same rigid frame as the coachwork. The frame and cabin camera use the same samples of ground height at the wheels. The local +Z axis of the bench points out over the guest's knees. Its top is 0.3965 m above the deck in model units.
+
+Run `node scripts/living/wagon-seat-test.mjs` with Node 24 to check both detail levels. It probes the assembled skinned geometry, guest and parcel space, floor and cushion contact, overhead clearance, frame tilt on sloping ground, and sightlines from inside the wagon and from the five street approaches on level ground. The test uses clearance boxes for the guest and parcels. For review, check the actual animated hands, clothes, belongings and eye line in each scene.
 
 ## Feeding at the rails
 

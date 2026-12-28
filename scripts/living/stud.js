@@ -3,6 +3,7 @@ import {face} from './stud-face.js'
 import {stallFeeding} from './stud-feed.js'
 import {resting} from './stud-rest.js'
 import {equipment} from './stud-tack.js'
+import {benchFor,benchHeight,levelAxles} from './wagon-seat.mjs'
 
 const {PI,sin,cos,abs,exp,hypot,atan2,sqrt,max,min}=Math
 const tau=PI*2
@@ -357,23 +358,14 @@ function shadows(T,root,wheels,frame,ground,lite){
   }
 
   const point=new T.Vector3()
+  const tilt={}
   function vehicle(){
     const covered=wheels.length===2
     mark(bridge,0,-1.29,.91,1.16,.108)
     mark(bed,0,covered?-2.93:-2.67,1.54,covered?2.32:2.04,.41)
     // Keep the shafts pivoting at the harness. The axle seats can take
     // up a few centimetres of uneven ground beneath a rigid wagon bed.
-    let pitch=0,roll=0
-    for(const pair of wheels){
-      const {x,z}=pair
-      const left=height(-x,z),right=height(x,z)
-      pair.mean=(left+right)*.5
-      pair.slope=(right-left)/(2*x)
-      pitch+=atan2(pair.mean,-z)
-      roll+=pair.slope
-    }
-    pitch/=wheels.length
-    roll=atan2(roll*cos(pitch),wheels.length)
+    const {pitch,roll}=levelAxles(height,wheels,tilt)
     frame.rotation.set(pitch,0,roll)
     for(const {x,z,seat,mean,slope,marks} of wheels){
       seat.rotation.z=max(-.046,min(.046,atan2(slope*cos(pitch),1)-roll))
@@ -445,6 +437,15 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   root.add(horse)
   const saddle=new T.Group()
   saddle.name='Rider seat';saddle.position.y=1.49-1.062;body.add(saddle)
+  const seat=mode==='carriage'&&benchFor(site)
+  let bench
+  if(seat){
+    bench=new T.Group()
+    bench.name='Passenger bench'
+    bench.position.set(0,benchHeight,seat.z)
+    bench.rotation.y=seat.dir===1?0:PI
+    frame.add(bench)
+  }
   const level=ground?(x,z)=>ground(x*root.scale.x,z*root.scale.z)/root.scale.y:undefined
   const marks=shadows(T,root,wheels,frame,level,lite)
   const inverse=grip?new T.Matrix4():null
@@ -502,5 +503,5 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     }
   }
   update(0)
-  return {root,saddle,update,hold}
+  return {root,saddle,bench,update,hold}
 }

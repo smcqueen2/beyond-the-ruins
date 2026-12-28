@@ -3,10 +3,13 @@ import {peregrine} from './falcon.js'
 import {duties,loadFor} from './duties.mjs'
 import {saddle} from './saddle.mjs'
 import {portraits} from './portraits.mjs'
+import {arrival,acrossBench} from './arrival.mjs'
+import {travelling} from './travelling.js'
 import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {kitchens} from './kitchens.mjs'
 import {hearth} from './hearth.js'
+import {cabinLight} from './cabin-light.js'
 import {forgeLight} from './forge-light.js'
 import {marketSubject} from './trade-market.js'
 import {work} from './work.mjs'
@@ -126,6 +129,8 @@ export function viewpoints(plans){
   const eye=pair.at(-.48*sign,.96,1.58)
   const note=story+' The scene, clothes and features are imagined.'
   const views=plans.slice()
+  const carriage=plans.find(p=>p.kind==='carriage')
+  if(carriage)views.push(acrossBench(carriage,horsePosition(carriage)))
   const kitchen=plans.find(p=>p.kind==='kitchen')
   if(kitchen){
     const {at,id}=kitchen
@@ -168,6 +173,12 @@ export function marketFor({id:site,kind,ground},x,z,yaw){
   return {site,kind,subject:[(u-x)*c-(v-z)*s,h-ground(x,z),(u-x)*s+(v-z)*c]}
 }
 
+function horsePosition({kind,carriage}){
+  const yaw=kind==='stable'?0:carriage?-1.11:-.95
+  const lead=carriage?1.49:0
+  return {yaw,x:lead*Math.sin(yaw),z:lead*Math.cos(yaw)}
+}
+
 function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const {kind,role,guest,colour,trim,seed,horse,carriage,bed,ground}=plan
   if(kind==='hound'){
@@ -191,19 +202,22 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const y=parent===group?ground(x,z):0
     const garden=bed?{site:plan.id,kind,tall:plan.tall,dy:-y}:undefined
     const cook=role==='cook'?{site:plan.id,dy:-y}:undefined
-    const heated=(cook||role==='smith')&&forge
-    const detail=heated?body=>{forge.receive(body);register?.(body)}:register
+    const seat=role==='passenger'?{site:plan.id}:undefined
+    const cabin=seat&&!lite?cabinLight(T,parent,arrival[plan.id].light):null
+    const lighting=cabin||((cook||role==='smith')&&forge)
+    const detail=lighting?body=>{lighting.receive(body);register?.(body)}:register
     // Ground in the actor's own right/forward frame, in world metres.
     const c=Math.cos(yaw),s=Math.sin(yaw)
     const floor=parent===group?(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-y:undefined
-    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,cook,coat,trim,urls,redraw,lite,ground:floor,
+    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,cook,seat,coat,trim,urls,redraw,lite,ground:floor,
       forgeDy:role==='smith'?-y:undefined,register:detail})
-    if(heated)forge.receive(item.group)
     parent.add(item.group)
+    if(lighting)lighting.receive(cabin?parent:item.group)
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
-    const offset=partner||cook||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
+    const offset=partner||cook||seat||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
     actions.push((t,near)=>item.update(t+offset,near))
+    if(cabin)actions.push(()=>cabin.update(item))
     return item
   }
   const accent=hues[(seed>>>4)%hues.length]
@@ -251,10 +265,8 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   }
   if(horse){
     const stable=kind==='stable'
-    const yaw=stable?0:carriage?-1.11:-.95
-    const s=Math.sin(yaw),c=Math.cos(yaw)
-    const lead=carriage?1.49:0
-    const x=lead*s,z=lead*c,H=ground(x,z)
+    const {yaw,x,z}=horsePosition(plan)
+    const s=Math.sin(yaw),c=Math.cos(yaw),H=ground(x,z)
     const {indoors}=plan
     const side=indoors&&plan.key!=='daily-life'?-1:1
     const leadSide=role==='groom'?(stable?side:-1):0
@@ -267,6 +279,11 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const attendant=stable?actor(role,side*1.51,indoors?.03:.86,-side*(indoors?1.14:1.61),accent):
       carriage?actor(role,-.46,1.37,-1.39,accent):
       leadSide?actor(role,-1.47,.06,1.03,accent):actor(role,-1.69,-.12,1.04,accent)
+    if(kind==='carriage'){
+      const kit=travelling(T,{site:plan.id,colour,trim,seed,tex,lite})
+      animal.bench.add(kit.root)
+      actor('passenger',0,0,0,arrival[plan.id].coat,animal.bench)
+    }
     actions.push(t=>animal.update(t))
     if(leadSide){
       const palm=new T.Vector3()

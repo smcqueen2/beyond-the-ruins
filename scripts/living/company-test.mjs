@@ -8,6 +8,7 @@ import {runInNewContext} from 'node:vm'
 import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {subjects} from './plates.mjs'
+import {arrival} from './arrival.mjs'
 import {kitchens} from './kitchens.mjs'
 import {hounds} from './hounds.mjs'
 import {falconry} from './falconry.mjs'
@@ -30,6 +31,8 @@ assert.deepEqual(Object.keys(craft).sort(),ids)
 assert.equal(new Set(ids.map(id=>craft[id][3])).size,ids.length)
 assert.equal(new Set(ids.map(id=>craft[id][4])).size,ids.length)
 assert.deepEqual(Object.keys(errands).sort(),ids)
+assert.deepEqual(Object.keys(arrival).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='carriage')))
+assert.equal(new Set(Object.values(arrival).map(p=>p.title)).size,5)
 assert.deepEqual(Object.keys(kitchens).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='kitchen')))
 assert.deepEqual(Object.keys(hounds).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='hound')))
 assert.deepEqual(Object.keys(falconry).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='falcon')))
@@ -73,7 +76,7 @@ for(const id of ids){
   const keys=views.map(v=>v.key)
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
-  assert.equal(views.length,plans.length+3+Number(!!kitchens[id]))
+  assert.equal(views.length,plans.length+3+Number(!!kitchens[id])+Number(!!arrival[id]))
   if(kitchens[id]){
     const pot=views.at(-4)
     assert.equal(pot.key,'daily-pot')
@@ -105,6 +108,7 @@ for(const id of ids){
     if(plan.role)roles.add(plan.role)
     if(plan.birds)flocks++
     if(plan.guest)roles.add(plan.guest)
+    if(plan.kind==='carriage')roles.add('passenger')
     if(['produce','bread','cloth','pottery','fish'].includes(plan.kind)){
       const targets=[[0,-.47,0],[.86,1.31,-2.23]].map(([x,z,yaw])=>{
         const {site,kind,subject}=marketFor(plan,x,z,yaw)
@@ -163,6 +167,54 @@ for(const id of ids){
       assert.equal(!!group.getObjectByName('Hound'),plan.kind==='hound',id+' '+plan.label)
       assert.equal(!!group.getObjectByName('Poultry'),plan.birds)
       assert.equal(!!group.getObjectByName('Horse and tack'),plan.horse)
+      const berth=group.getObjectByName('Passenger bench')
+      assert.equal(!!berth,plan.kind==='carriage',id+' '+plan.kind)
+      if(berth){
+        const view=views.find(v=>v.key==='daily-passenger')
+        const passenger=berth.getObjectByName('Household · passenger')
+        const effects=berth.getObjectByName('Travelling effects')
+        assert.equal(passenger.parent,berth)
+        assert.equal(effects.parent,berth)
+        assert.equal(berth.parent.name,'Frame')
+        assert.equal(view.label,arrival[id].title)
+        assert(view.note.includes(arrival[id].note))
+        const stock=[group.getObjectByName('Horse and tack'),...effects.children.filter(o=>o.isMesh)]
+        const material=passenger.getObjectByProperty('isSkinnedMesh',true).material
+        assert.equal(material.customProgramCacheKey().endsWith('-cabin-1'),!lite)
+        const shader={fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}}
+        material.onBeforeCompile(shader)
+        const {cabinLeft,cabinRight,cabinFrame,cabinSide}=shader.uniforms
+        let hands
+        for(const time of [0,2.93,10.47,0]){
+          frame(view.eye,view.look,time)
+          assert(group.visible&&passenger.visible)
+          camera.updateMatrixWorld()
+          const localEye=berth.worldToLocal(camera.position.clone())
+          assert(localEye.distanceTo(new T.Vector3(...arrival[id].eye))<1e-6,id+' camera off bench '+localEye.toArray())
+          if(!lite){
+            assert.equal(cabinFrame.value,berth.matrixWorld)
+            assert.equal(cabinSide.value,arrival[id].light)
+            const palms=[...cabinLeft.value.toArray(),...cabinRight.value.toArray()]
+            assert(palms.every(Number.isFinite))
+            if(!hands)hands=palms
+            else if(time===0)assert.deepEqual(palms,hands)
+            else assert.notDeepEqual(palms,hands)
+          }
+          stock[0].skeleton.update()
+          // Trace through the real wagon skin, baggage and household goods.
+          // The hood hoops must never hide either eye or the visitor's lap.
+          for(const [x,y,z] of [[-.04,.805,.1],[.04,.805,.1],[0,.23,.31]]){
+            const point=berth.localToWorld(new T.Vector3(x,y,z))
+            const screen=point.clone().project(camera)
+            assert(Math.abs(screen.y)<.74&&Math.abs(screen.x)<.42&&Math.abs(screen.z)<1,
+              id+' passenger crop '+screen.toArray())
+            const line=point.sub(camera.position)
+            const ray=new T.Raycaster(camera.position,line.clone().normalize(),.06,line.length())
+            const hit=ray.intersectObjects(stock,false)[0]
+            assert(!hit,id+' passenger obscured by '+hit?.object.name)
+          }
+        }
+      }
       if(plan.kind==='kitchen'){
         assert(group.getObjectByName('Household · cook'))
         assert(group.getObjectByName('Cookfire'))
@@ -274,7 +326,7 @@ for(const id of ids){
       if(o.name==='Horse and tack')animals++
     })
     const routes=errands[id]
-    assert.equal(heads,routes.length+plans.reduce((n,p)=>n+Number(!!p.role)+Number(!!p.guest||p.kind==='mount'),0))
+    assert.equal(heads,routes.length+plans.reduce((n,p)=>n+Number(!!p.role)+Number(!!p.guest||p.kind==='mount'||p.kind==='carriage'),0))
     assert.equal(animals,plans.filter(p=>p.horse).length+Number(!!ride))
     if(lite){people+=heads;horses+=animals}
     frame(plans[0].eye,plans[0].look,0,false)

@@ -477,7 +477,7 @@ function checkPatch(contact,scale,slope){
   assert(peak>.4)
 }
 let plantedBoots=0
-for(const role of occupations.filter(role=>role!=='rider')){
+for(const role of occupations.filter(role=>role!=='rider'&&role!=='passenger')){
   const slope=(x,z)=>.133*x-.087*z+.0015*Math.sin(13*x+4*z)
   let calls=0
   const ground=(x,z)=>{calls++;return slope(x,z)}

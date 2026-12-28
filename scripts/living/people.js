@@ -8,6 +8,7 @@ import {costume,tongs} from './people-tailor.js'
 import {stride} from './people-walk.js'
 import {contact} from './people-contact.js'
 import {cooking} from './cook-motion.mjs'
+import {passenger,travelling} from './passenger-motion.mjs'
 import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -62,7 +63,7 @@ function wardrobe(look,seed){
   return look
 }
 export const occupations=['rider','knight','noble','lady','merchant','fishmonger','baker',
-  'porter','groom','gardener','scribe','pilgrim','smith','archer','weaver','villager','falconer','cook']
+  'porter','groom','gardener','scribe','pilgrim','smith','archer','weaver','villager','falconer','cook','passenger']
 
 function identity(role,seed,coat,trim){
   let state=2166136261
@@ -99,6 +100,7 @@ function identity(role,seed,coat,trim){
 // neck origin before fitting. This neutral height is also a camera target.
 const eyes=1.64
 export function eyeLevel(role,seed){
+  if(role==='passenger')return .805
   return eyes*identity(role,seed).size-(role==='rider'?.767:0)
 }
 
@@ -124,7 +126,7 @@ function fitFace(source,look){
   const face=source.clone()
   face.geometry=source.geometry.clone()
   const f=features(look)
-  if(look.partner||look.cook)speakingJaw(face,f.lip)
+  if(look.partner||look.cook||look.seat)speakingJaw(face,f.lip)
   shape(face,look,f)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
@@ -366,6 +368,7 @@ function actions(look,time,near){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.seat)return {t,breath,...travelling(look,time,t,breath)}
   if(look.cook)return {t,breath,...cooking(look,time,t)}
   if(look.partner?.market)return bargain(look,pair,t,breath)
   if(look.garden)return {t,breath,...cultivate(look.garden,time,t)}
@@ -503,12 +506,13 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
   const lower=look.garden?crouch(T,bones,pose,look.lady):null
   chest.position.set(-.013*sin(.73*t)+(walk?.sway||0),1+.003*breath+(walk?.lift||0)
     -(lower?lower.drop+.058*lean:0),lower?-lower.sit:0)
+  if(look.seat)chest.position.set(-.004*sin(.73*t),.166+.002*breath,0)
   chest.rotation.set(lean,twist,roll)
   chest.updateMatrix()
   skull.position.set(0,.49,0).applyMatrix4(chest.matrix)
   skull.rotation.set(dip,turn,.46*roll,'YXZ')
   animate?.(t,min(1,dip),turn,pose.gaze)
-  if(near){
+  if(near&&!look.seat){
     const cloth=drape(t,d=>({angle:twist,spin:.18*cos(.73*(t-d)),
       stride:walk?walk.weight*sin(2*PI*(walk.phase-d*(route?.speed||0))):
         riding*sin(hoof-d*2*PI*(route?.speed||0)/1.23)}),.71)
@@ -539,7 +543,7 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
       end.copy(start).add(reach.setLength(.561))
       hand.position.copy(end).sub(wrist)
     }
-    const elbow=hinge(start,end,.303,.259,new T.Vector3(.43*sign,-1,-.61))
+    const elbow=hinge(start,end,.303,.259,new T.Vector3((look.seat?.353:.43)*sign,-1,-.61))
     const upper=bones[i],lower=bones[i+1]
     upper.position.copy(start)
     upper.quaternion.setFromUnitVectors(down,elbow.clone().sub(start).normalize())
@@ -549,16 +553,17 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
 }
 
 /** The host supplies the shared scene clock, visibility and near threshold.
- * +Z faces forward. Origin at the soles, or on the saddle for a rider. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook}={}){
+ * +Z faces forward. Origin at the soles, saddle or passenger cushion. */
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat}={}){
   const look=identity(role,seed,coat,trim)
+  if(role==='passenger')passenger(look,seat,trim)
   if(role==='smith')look.forgeDy=forgeDy
   if(role==='cook'){
     look.cook={dy:0,...cook}
     // Stand with the left foot back, clear of the near hearth stones.
     look.step=.062+.01*look.cut
   }
-  look.walking=walking&&!look.mounted
+  look.walking=walking&&!look.mounted&&!look.seat
   if(look.walking&&role==='porter')look.duty=duty
   if(partner&&!look.walking&&!look.mounted&&role!=='smith')look.partner=partner
   if(garden&&role==='gardener'&&!look.walking&&!partner){
@@ -573,9 +578,9 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   group.name='Household · '+role
   group.add(root)
   root.scale.setScalar(look.size)
-  const shade=look.mounted?null:contact(T,look,ground)
+  const shade=look.mounted||look.seat?null:contact(T,look,ground)
   if(look.mounted)root.position.y=-.767
-  else root.add(shade.mesh)
+  else if(shade)root.add(shade.mesh)
   const far=costume(T,look,false)
   shade?.fit(far.body)
   root.add(far.body)

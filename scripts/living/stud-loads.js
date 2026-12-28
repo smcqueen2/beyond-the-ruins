@@ -382,23 +382,24 @@ export function baggage(m,b,party,front,rear,cloth){
 
 // Gather the folds of the rear curtain into a pair of braided ties.
 // The lower edge drops towards the bench behind the side boards.
-export function curtains(m,b,party,front,rear){
+export function curtains(m,b,party,front,rear,arch){
   const {grid,vertex,cord,lite}=m
   const wide=party[5]==='swept',short=party[5]==='short'
   const edge=party[3],fabric=party[2]
   for(const s of sides){
     for(const end of sides){
-      if(short&&end>0)continue
+      if(!wide&&end>0)continue
       const p=end>0?front:rear
-      const span=short?.229:end>0?.351:wide?.791:.603
+      const span=short?.229:end>0?.316:wide?.224:.603
       function fold(t,u){
         const tuck=sin(PI*t)
         const width=span*(1-.69*tuck*tuck-.39*t)
         const crease=cos(tau*(3*u+.122*t))
         // Tuck the upper edge behind the valance before the cloth flares.
         const flare=Math.min(1,Math.max(0,(t-.35)*5))
-        return [s*(.634+.052*flare+.016*crease+.013*u),1.801-.452*t+.019*sin(PI*u),
-          p-end*(width*u+.07*tuck+.006*crease)]
+        const z=p-end*(width*u+.07*tuck+.006*crease)
+        const y=1.801-.452*t+.019*sin(PI*u)+arch(z)*(1-t)
+        return [s*(.634+.052*flare+.016*crease+.013*u),y,z]
       }
       for(const outer of [true,false])grid(lite?4:6,lite?6:12,(i,t,u)=>{
         const [x,y,z]=fold(t,u)
