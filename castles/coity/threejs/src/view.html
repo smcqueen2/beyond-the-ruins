@@ -193,8 +193,8 @@
       #guide .extras button{font-size:12px}
     }
     @media(max-height:640px){
-      :is(.guided,.flying) .modes{top:66px}
-      #timeline,#era-slot{top:120px}
+      :is(.guided,.flying) .modes{top:76px}
+      #timeline,#era-slot{top:130px}
       #timeline{font-size:13px;padding-block:4px}
       #guide h2{font-size:24px;margin-bottom:6px}
       #guide #expand,#guide .extras button{min-height:31px}
@@ -202,6 +202,7 @@
     }
     @media(max-height:530px) and (min-width:531px){
       :root{--top:9px;--inset:12px}
+      .tools button,#settings summary,.motion{width:clamp(26px,5vw,31px)}
       :is(.guided,.flying) .modes{top:var(--top)}
       .modes button{padding-inline:9px;font-size:13px}
       #timeline,#era-slot{top:65px;right:var(--inset);transform:none}

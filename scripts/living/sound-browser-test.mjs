@@ -77,7 +77,9 @@ async function check(page,host,id,viewer,stop){
   }
   const settings=()=>press('summary[aria-label="Settings"],summary[aria-label="Scene settings"]')
   const toggle=layer=>press('#castle-'+layer,'Space')
+  const sound=()=>press('#sound-toggle')
   const states=async(music,ambience)=>{
+    assert.equal(await get('#sound-toggle').getAttribute('aria-pressed'),String(music||ambience),id+' sound')
     for(const [layer,on] of Object.entries({music,ambience})){
       assert.equal(await get('#castle-'+layer).isChecked(),on,id+' '+layer)
       const slider=get('#'+layer+'-volume')
@@ -97,7 +99,8 @@ async function check(page,host,id,viewer,stop){
     assert.notEqual(await slider.inputValue(),before,id+' '+layer+' volume did not change')
   }
   const restored=()=>page.waitForFunction(()=>document.body.dataset.dailyLife==='castle')
-  const audible=()=>page.waitForFunction(()=>window.mix().ambience>0&&window.mix().music>0)
+  const audible=()=>page.waitForFunction(()=>window.mix().ambience>0&&window.mix().music>0&&
+    !document.querySelector('#castle-score').paused)
   const quiet=()=>page.waitForFunction(()=>document.body.dataset.dailyLife==='off'&&window.mix().ambience<.0001)
   await page.goto(host+'/castles/'+id+'/threejs/'+viewer+'.html?tour=1'+(phone?'&lite=1&residents=lite':'')+'#'+stop)
   await restored()
@@ -107,8 +110,10 @@ async function check(page,host,id,viewer,stop){
     if(await get('#motion').getAttribute('aria-pressed')!=='true')await press('#motion')
     assert.equal(await get('#motion').getAttribute('aria-pressed'),'true')
   }
+  assert(await get('button#sound-toggle[type="button"][aria-label="Background sound"]').isVisible(),id+' sound button')
   await settings()
-  assert.equal(await get('#castle-sound a').getAttribute('href'),'../../../credits.html#castle-audio')
+  assert.equal(await get('#castle-sound [role=status]').isVisible(),true)
+  assert.equal(await get('#castle-sound a[href*="castle-audio"]').count(),0)
   await states(false,false)
   assert.deepEqual([...files],[],id+' requested audio before opt-in')
   await toggle('music')
@@ -158,15 +163,33 @@ async function check(page,host,id,viewer,stop){
   await states(false,true)
   await page.waitForFunction(()=>window.mix().ambience>0&&
     (document.querySelector('#castle-score').paused||window.mix().music<.0001))
+  const level=await get('#ambience-volume').inputValue()
+  await settings()
+  await sound()
+  await states(false,false)
+  await sound()
+  await states(false,true)
+  assert.equal(await get('#ambience-volume').inputValue(),level)
+  await page.waitForFunction(()=>window.mix().ambience>0&&document.querySelector('#castle-score').paused)
+  await settings()
   await toggle('ambience')
   await states(false,false)
   await page.waitForFunction(()=>window.mix().ambience<.0001)
+  // Clearing both layers in Settings resets the toolbar to the full mix.
+  await settings()
+  await sound()
+  await states(true,true)
+  await audible()
+  assert.equal(await get('#music-credit').count(),0,id+' playback should leave the scene clear')
+  await sound()
+  await states(false,false)
+  await page.waitForFunction(()=>window.mix().ambience<.0001&&document.querySelector('#castle-score').paused)
   assert.equal(await get('#castle-score').evaluate(s=>s.error?.message??''),'')
   assert(files.has('/assets/audio/court.mp3'))
   assert(files.has('/assets/audio/horse.mp3'))
   assert.equal(files.has('/assets/audio/anvil.mp3'),smith,id+' smith audio')
   assert.deepEqual(errors,[])
-  console.log(id,phone?'touch lite':'keyboard','opt-in, playback, volume, era and mute passed',files.size,'audio files')
+  console.log(id,phone?'touch lite':'keyboard','opt-in, playback, volume, era and toolbar passed',files.size,'audio files')
 }
 
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true,

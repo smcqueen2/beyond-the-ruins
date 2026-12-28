@@ -549,6 +549,7 @@
       "source": "https://creativecommons.org/publicdomain/zero/1.0/",
       "changes": "Level matching, joining, filtering, layering, trimming and MP3 conversion. See the per-file records for sources, hashes and playback treatment.",
       "records": [
+        "README.md",
         "scripts/living/sound.md",
         "credits.html",
         "assets/audio/folk.mp3",

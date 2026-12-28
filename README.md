@@ -30,6 +30,18 @@ npm run dev
 
 Open the address printed by the server. Run `npm run check` for automated checks and `npm run build` for the full staged site. No hosting account or API key is needed.
 
+## Acknowledgements
+
+Thank you to the [contributors](https://github.com/smcqueen2/beyond-the-ruins/graphs/contributors), photographers and local historians who help us tell the stories of these buildings. Each ruin’s page credits its photograph and links to the evidence behind its reconstruction.
+
+The Welsh castle tours use music and courtyard sounds shared under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+- **RandomMind** composed [The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn) and [Exploration](https://opengameart.org/content/medieval-exploration).
+- **brunoboselli** performed the crowd voices in [Pirate Tavern](https://freesound.org/people/brunoboselli/sounds/695295/), which includes the clink of glasses by **EpicWizard**.
+- **Pablo Bergel** recorded the hammer strike in [Anvil #1](https://bigsoundbank.com/anvil-1-s3589.html). **Joseph Sardin** recorded [Neighing Horse #2](https://bigsoundbank.com/neighing-horse-2-s0859.html).
+
+The [sound notes](scripts/living/sound.md) describe how we edited and mixed these recordings. The [source register](docs/rights.json) lists other contributors and materials, including Ogmore’s spoken guide and river sounds.
+
 ## Reuse and credit
 
 Eligible original software uses [MIT](LICENSE). Original writing, documentation and creative work we can license use [CC BY-SA 4.0](LICENSE-CONTENT.md). Photographs, third-party data, models, libraries and other inputs have individual terms. Check the [rights guide and outstanding reviews](docs/rights.md) and [source register](docs/rights.json) before reuse.

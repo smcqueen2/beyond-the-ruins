@@ -23,6 +23,7 @@ header>*:not(.brand),footer button{pointer-events:auto}
 .brand svg{width:43px;height:51px;color:var(--gold);filter:drop-shadow(0 1px 3px #0008)}
 h1,h2,h3{font:normal 30px/1.1 Georgia,serif;margin:0;letter-spacing:-.024em}
 small,#kicker,#stop{display:block;letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:600}
+#castle-sound small{letter-spacing:normal;text-transform:none}
 .brand small{margin-top:5px}
 nav,.tools,.switch,aside,#reveal{background:var(--pane);border:1px solid var(--rule);border-radius:40px;align-items:center;padding:5px;box-shadow:0 3px 15px #0001;backdrop-filter:blur(12px)}
 nav,.tools{display:flex}
@@ -213,7 +214,7 @@ a{text-underline-offset:4px;font-size:14px;margin-right:12px;display:inline-bloc
 #loading progress{display:block;margin:22px auto;width:min(80vw,320px);height:5px;accent-color:var(--gold)}
 @media(max-width:960px){.brand{padding:4px 9px}.brand svg{display:none}.home{font-size:12px}}
 @media(max-height:510px) and (max-width:660px){.brand{display:block}.brand h1{display:none}}
-@media(max-width:360px){.brand h1{font-size:17px}header{gap:3px}}
+@media(max-width:360px){.brand h1{font-size:16px}header{gap:3px}.brand{padding-inline:6px}}
 #points{position:fixed;inset:0;pointer-events:none}
 #points button{position:absolute;top:0;left:0;width:40px;pointer-events:auto}
 #points button:before{content:"+";display:grid;place-items:center;background:#11221feb;border:2px solid #ffe1ad;border-radius:50%;box-shadow:0 2px 9px #0009;color:#ffe1ad;width:22px;height:22px;font:20px/1 system-ui}
