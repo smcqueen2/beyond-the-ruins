@@ -28,7 +28,7 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 174 matched views including 28 deliveries, 28 portraits,
+each castle. There are 182 matched views including 28 deliveries, 28 portraits,
 six garden plots and eleven rides from the saddle. The remaining
 stops have direct links on the cards, for 227 camera positions in all.
 Omit that option for a quicker preview with one pair of
@@ -40,6 +40,9 @@ Ogmore Playwright Core and Sharp dependencies. The gallery and stills
 are written only to `_build/pages/life/` on demand. Neither is part of the
 standard build. The server binds to this machine's loopback interface.
 
+- Choose **Packhorses** to compare the ten working animals. Inspect
+  Cilgerran's fresh catch, the loaves at Dolwyddelan and the pottery
+  packed in straw at Pennard.
 - From **Deliveries**, choose **Carry a load** to walk in the porter's
   shoes. Look down at the tray of fish at Harlech, carry vegetables at
   Coity or take a stack of linen through Ogmore. Use the motion control

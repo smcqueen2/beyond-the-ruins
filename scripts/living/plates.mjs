@@ -21,7 +21,7 @@ export function plateKey(id){
 // One photograph per filter. In the gardens with two plots, show the
 // other bed when filtering. Riding takes the visitor aboard the horse.
 export const filters=[
-  ['All castles',''],['Knights','mount rider'],['Stables','stable'],
+  ['All castles',''],['Knights','mount rider'],['Stables','stable'],['Packhorses','pack'],
   ['Riding','rider'],['Carts and carriages','cart carriage'],
   ['Trades','bread pottery fish cloth produce smith'],['Gardens','garden glasshouse'],
   ['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery']
