@@ -1,4 +1,4 @@
-import {sides,tau} from './trade-workshop.js'
+import {sides,tau,jug} from './trade-workshop.js'
 import {cabbage} from './trade-garden.js'
 
 const {sin,cos}=Math
@@ -311,25 +311,18 @@ function draper({linen,beam,lite,rod,rand}){
   }
 }
 
-function potter({turn,cord,rand,lite}){
+function potter(w){
+  const {turn,cord,rand,lite}=w
   const glazes=[0x8a512b,0x5c6845,0xa6744c,0x754027,0x4d5f56]
   for(let i=0;i<7;i++){
     const x=(i-3)*.303,tint=glazes[i%5]
     const h=rand(.248,.373),r=rand(.11,.135)
-    turn(x,.83,.177,[[0,r*.62],[h*.08,r*.72],[h*.37,r],[h*.594,r*.937],
-      [h*.74,r*.55],[h*.88,r*.48],[h*.93,r*.57],[h,r*.56,0xc08a4d],
-      [h,r*.415],[h*.927,r*.415,tint,.37],[h*.85,0,tint,.13]],tint,lite?7:17)
-    cord(lite?5:10,t=>[x+r*(.441+.493*t+.615*sin(Math.PI*t)),.83+h*(.872-.43*t),.184],
-      .013,tint)
-    if(!lite)for(const t of [.557,.592])wreath(x,.83+h*t,.177,r*.95)
+    jug(w,x,.83,.177,r,h,tint)
     const bowl=glazes[(i+2)%5]
     for(let j=0;j<(i%3)+1;j++){
       turn(x,.83+.041*j,.475,[[0,.074],[.033,.093],[.068,.12],[.085,.131,0xdac284],
         [.09,.121],[.066,.106],[.018,.06,bowl,.61],[.016,0,bowl,.45]],bowl,lite?8:16)
     }
-  }
-  function wreath(x,y,z,r){
-    cord(19,t=>[x+r*cos(tau*t),y,z+r*sin(tau*t)],.003,0xc09a66)
   }
   for(const x of [-.68,-.193,.45]){
     const h=rand(.41,.623)

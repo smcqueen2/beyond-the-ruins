@@ -55,6 +55,18 @@ function grain(T){
   return surface(T,new Uint8Array(data.buffer),n,grains)
 }
 
+// The garden water jug and the potter's stock use the same profile.
+export function jug({turn,cord,lite},x,y,z,r,h,tint){
+  turn(x,y,z,[[0,r*.62],[h*.08,r*.72],[h*.37,r],[h*.594,r*.937],
+    [h*.74,r*.55],[h*.88,r*.48],[h*.93,r*.57],[h,r*.56,0xc08a4d],
+    [h,r*.415],[h*.927,r*.415,tint,.37],[h*.85,0,tint,.13]],tint,lite?7:17)
+  cord(lite?5:10,t=>[x+r*(.441+.493*t+.615*sin(Math.PI*t)),y+h*(.872-.43*t),z+.007],
+    .013,tint)
+  if(!lite)for(const t of [.557,.592]){
+    cord(19,u=>[x+r*.95*cos(tau*u),y+h*t,z+r*.95*sin(tau*u)],.003,0xc09a66)
+  }
+}
+
 export function workshop(T,kind,seed,lite,tex){
   const root=new T.Group()
   root.name='Household · '+kind

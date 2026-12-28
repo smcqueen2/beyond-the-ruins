@@ -92,6 +92,15 @@ controls are supplemented with a small jaw motion fitted to each of the
 four lip lines. This suggests speech without attributing words or
 dialogue to anyone. The movement is independent of tour narration.
 
+Only gardeners beside planted beds receive the `garden` option, with
+the site, kind of bed, tall frame flag and the difference in height
+between bed and worker (`dy`). A short hoe runs through an open strip
+in the kitchen beds and the walk-up greenhouse. At the lower glazed
+frame the worker rests a hand on the front timber and tends the
+seedlings through the open sash with a slender trowel. The hands
+follow each tool's cutting edge. The pelvis lowers as both knees bend
+over planted feet. These actions leave the customers at stalls unchanged.
+
 After project setup run `node scripts/living/people-test.mjs`. The test
 loads the actual local model files, substitutes a bitmap decoder stub
 and checks mesh attributes, joints, late portrait registration, level
@@ -99,7 +108,10 @@ changes, hammer strikes, rein grips, planted feet on a sloping test
 plane, signed turns and repeatable poses. Fifteen portrait seeds check
 headwear size, eye clearance and variety in cut and dye. Seven pairs exercise
 turn taking, gaze direction, listening nods, arm reach, held props,
-mouth motion and exact replay on changing levels of detail. Inspect the restored scene
+mouth motion and exact replay on changing levels of detail. The garden
+checks sample each planting scene on two grades, with both levels of
+detail, for three strokes, a fixed grip, steady boots and sash clearance.
+Inspect the restored scene
 in a browser as well. Check the stirrups and reins at Harlech, the
 three forge strikes at Llanblethian, the two sides of a trade at
 Kenfig, and the moving porters from side and front. Repeat with

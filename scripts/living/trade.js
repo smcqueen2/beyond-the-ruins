@@ -111,8 +111,9 @@ function contacts(T,root,kind,ground,lite,indoors){
 
 // Local metres, Y up. Customers approach along +Z. Use the same absolute
 // scene clock as the smith, including pauses, scrubbing and reduced motion.
-export function trade(T,{kind='produce',seed=1,lite=false,tex,colour,ground=()=>0,indoors=false,tall=false}={}){
+export function trade(T,{site,kind='produce',seed=1,lite=false,tex,colour,ground=()=>0,indoors=false,tall=false}={}){
   const w=workshop(T,kind,seed,lite,tex)
+  w.site=site
   w.ground=ground
   w.indoors=indoors
   w.tall=tall

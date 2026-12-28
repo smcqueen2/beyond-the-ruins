@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {trade,stableRoom} from './trade.js'
+import {cast} from './cast.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
@@ -78,7 +79,51 @@ for(const kind of kinds)for(const lite of [false,true]){
   const a=trade(T,{kind,lite,seed:1}),b=trade(T,{kind,lite,seed:1})
   assert.deepEqual(sample(a,1.25),sample(b,1.25))
 }
-assert.ok(full<24000&&lighter<7000,'Unexpected triangle count')
+// Probe the same planted plots used by the viewers. The open beds and
+// tall greenhouse need room to swing a hoe. A short trowel works between
+// two seedlings under the propped sash.
+let plots=0
+const triangle=new T.Triangle()
+for(const [site,entries] of Object.entries(cast)){
+  for(const [i,[line]] of entries.slice(4).entries()){
+    const kind=line.split(':')[0]
+    if(kind!=='garden'&&kind!=='glasshouse')continue
+    const tall=site==='chepstow'&&kind==='glasshouse',sash=kind==='glasshouse'&&!tall
+    const x=sash?.34:tall?.27:-.49,half=sash?.04:.128
+    const area=new T.Box3(new T.Vector3(x-half,.238,sash?.489:.381),
+      new T.Vector3(x+half,.77,sash?.568:.653))
+    let seed=2166136261
+    for(const c of site+'/'+line+'/'+i)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0
+    for(const lite of [false,true]){
+      const {root,update}=trade(T,{site,kind,lite,tall,tex,seed,ground})
+      const solid=root.children.filter(o=>!o.material.transparent)
+      const box=new T.Box3().setFromObject(root.getObjectByName('Wares'))
+      assert.ok(box.min.x>=-1.252&&box.max.x<=1.252&&box.min.z>=-.816&&box.max.z<=.816,site+' garden footprint')
+      assert.ok(box.max.y<=(tall?1.83:1.38),site+' crop clearance')
+      for(const seconds of [0,2.817]){
+        update(seconds)
+        for(const {geometry} of solid){
+          const p=geometry.attributes.position,ix=geometry.index.array
+          for(let j=0;j<ix.length;j+=3){
+            triangle.setFromAttributeAndIndices(p,ix[j],ix[j+1],ix[j+2])
+            assert.ok(!area.intersectsTriangle(triangle),site+' tool path')
+          }
+        }
+      }
+      const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.8)
+      for(const dx of [-half,0,half])for(const z of sash?[.499,.525]:[.41,.5,.61]){
+        ray.ray.origin.set(x+dx,.76,z)
+        const hit=ray.intersectObjects(solid,false)[0]
+        assert.ok(hit&&Math.abs(hit.point.y-.224)<.006,site+' soil under blade')
+      }
+      const triangles=root.children.reduce((n,o)=>n+o.geometry.index.count/3,0)
+      if(lite)lighter=Math.max(lighter,triangles)
+      else full=Math.max(full,triangles)
+      plots++
+    }
+  }
+}
+assert.ok(plots>=12&&full<24000&&lighter<7000,'Missing plot or unexpected triangle count')
 for(const lite of [true,false]){
   const room=stableRoom(T,{tex,lite})
   room.updateMatrixWorld()
@@ -96,4 +141,4 @@ for(const lite of [true,false]){
     }
   }
 }
-console.log(count+' fitting variants passed. Maximum triangles '+full+' detailed, '+lighter+' lighter.')
+console.log(count+' fitting variants and '+plots+' planted plots passed. Maximum triangles '+full+' detailed, '+lighter+' lighter.')

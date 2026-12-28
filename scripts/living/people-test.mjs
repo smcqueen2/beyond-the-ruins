@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
+import {cast} from './cast.mjs'
 
 // Exercise the exact viewer geometry and poses. As in Ogmore's outfit
 // test, stub bitmap decoding only. Use a browser to inspect the shaders.
@@ -203,6 +204,75 @@ for(const [k,roles] of pairs.entries()){
   }
 }
 
+// Sample each planted bed on both sides of a small grade. Use the
+// actual cutting edge in hand space and the authored bed coordinates.
+let gardenFrames=0,strokes=0
+for(const [site,[title,coat,trim,note,...plan]] of Object.entries(cast))for(const [i,[line]] of plan.entries()){
+  const [kind,role]=line.split(':')
+  if(role!=='gardener'||!['garden','glasshouse'].includes(kind))continue
+  let seed=2166136261
+  for(const ch of site+'/'+line+'/'+i)seed=Math.imul(seed^ch.charCodeAt(0),16777619)
+  seed=(seed+7919)>>>0
+  const glass=kind==='glasshouse',tall=glass&&site==='chepstow',sash=glass&&!tall
+  const up=v(0,1,0)
+  for(const dy of [-.044,.044]){
+    const item=person(T,{role,seed,coat,trim,urls,garden:{site,kind,tall,dy}})
+    item.update(0)
+    assert(await item.ready)
+    const offset=v(glass?.7:-.63,-dy,1.23)
+    const bed=p=>p.applyAxisAngle(up,glass?-2.83:2.7).add(offset)
+    for(const close of [false,true]){
+      const model=mesh(item,role,close)
+      const bones=model.skeleton.bones,hand=bones[8]
+      const blade=v(0,-.735,sash?0:.046)
+      const {position,skinIndex}=model.geometry.attributes
+      let found=false
+      for(let j=0;j<position.count;j++){
+        if(skinIndex.getX(j)===8&&v().fromBufferAttribute(position,j).distanceTo(blade)<1e-6)found=true
+      }
+      assert(found,site+' missing cutting edge')
+      let held,previous=false,count=0
+      for(let j=0;j<=348;j++){
+        const t=j/30
+        item.update(t,close)
+        const tip=bed(placed(hand,...blade.toArray()))
+        assert(tip.y>=.218&&tip.y<.41)
+        if(tip.y<.222){
+          if(!previous)count++
+          assert(Math.abs(tip.x-(sash?.34:tall?.27:-.49))<(sash?.023:.06))
+          assert(tip.z>.405&&tip.z<.61)
+          if(sash)assert(Math.abs(bed(bones[5].position.clone()).y-.8105)<1e-5)
+        }
+        previous=tip.y<.222
+        if(!sash)assert(placed(hand,0,.17,0).distanceTo(bones[5].position)<1e-5)
+        if(sash&&j%24===0){
+          item.group.updateMatrixWorld()
+          for(let k=0;k<position.count;k++){
+            const joint=skinIndex.getX(k)
+            if(joint<1||joint>8)continue
+            const p=bed(model.getVertexPosition(k,v()))
+            if(p.z<.74&&p.z>.67)assert(p.y>.754,site+' front glass')
+            if(p.z<.74&&p.x>0)assert(p.y<1.066+.281*(p.z+.718)/1.425-.03,site+' raised sash')
+          }
+        }
+        for(const [sign,leg] of [[-1,10],[1,13]]){
+          const x=sign*.103
+          const ankle=placed(bones[leg+1],x,.08,0)
+          assert(ankle.distanceTo(placed(bones[leg+2],x,.08,0))<1e-6)
+          assert(ankle.distanceTo(v(x,.08,0))<1e-6)
+        }
+        if(j===52)held=matrix(model)
+        frames++
+        gardenFrames++
+      }
+      assert.equal(count,3)
+      strokes+=count
+      item.update(52/30,close)
+      assert.deepEqual(matrix(model),held)
+    }
+  }
+}
+
 for(const role of ['porter','pilgrim','archer','groom','villager']){
   const actor=person(T,{role,seed:7,walking:true,urls})
   actor.update(0)
@@ -259,4 +329,4 @@ for(const role of ['porter','pilgrim','archer','groom','villager']){
 }
 assert(footfalls>3000)
 assert(lowest>-.006,'boot penetration in metres '+lowest)
-console.log({roles:occupations.length,fittings:fittings.length,frames,pairedFrames,plantedSamples:footfalls,lowest,maxTriangles})
+console.log({roles:occupations.length,fittings:fittings.length,frames,pairedFrames,gardenFrames,strokes,plantedSamples:footfalls,lowest,maxTriangles})

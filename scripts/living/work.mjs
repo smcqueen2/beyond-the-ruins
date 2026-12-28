@@ -14,8 +14,9 @@ export const work={
     bread:'The porter wants enough bread for the new arrivals. The baker asks how many more are coming up the ridge.'
   },
   chepstow:{
+    glasshouse:'The western crossing led towards gardens and a farm. This greenhouse with peas, leeks and cabbages is an imagined addition. There is no evidence of one at the medieval castle.',
     produce:'More guests have arrived by the Wye. A lady of the household asks what the merchant can supply before supper.',
-    garden:'The gardener can see the river from the kitchen plot. The first basket of greens has a long journey back to the guests.',
+    garden:'Two gardeners work beside the Wye. One tends the open bed while the other works under glass. The first basket of greens has a long way to travel.',
     poultry:'A little grain has fallen beside the vegetable beds. Watch the hens break off their search to look around.'
   },
   cilgerran:{
@@ -25,7 +26,7 @@ export const work={
     stable:'The carter has brought news of more guests. The groom is saving a place by the barn for a tired horse.',
     mount:'A rider asks where to leave the baggage. The knight sends the party towards the barn.',
     produce:'The gardener needs more for supper than the little plot can supply. The merchant still has a few baskets left.',
-    garden:'The gardener is counting the plants that can be cut today. Another party is expected at the hall.',
+    garden:'The gardener has put aside a bowl of onions. Another party is expected at the hall and the kitchen needs more greens.',
     poultry:'A little grain from the delivery has brought the hens out. The cockerel keeps watch near the barn.'
   },
   criccieth:{
@@ -73,7 +74,7 @@ export const work={
     cloth:'The merchant has come for table linen. The weaver hears that two extra places are needed at supper.'
   },
   laugharne:{
-    garden:'The gardener has a row to finish before the household shows its guests around. The beds and crops are imagined.',
+    garden:'The gardener has set down a green jug to work between the turnips. The first visitors are already here.',
     carriage:'The visitors have arrived early. A lady waits by the carriage while the gardener finishes the beds.',
     fish:'A porter asks how much of the catch is left. There will be more people than expected at the table.'
   },

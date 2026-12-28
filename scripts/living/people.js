@@ -231,12 +231,59 @@ function forge(t){
   return {swing,force}
 }
 
+// The garden tools are authored from the palm down to their cutting
+// edges. Start each stroke at the soil and solve back to both hands.
+function cultivate(garden,time,t){
+  const {sash,tall,dy=0,length,hook}=garden
+  const p=time%11.6
+  const reach=cue(p,.38,1.32,1.63,2.46)+cue(p,3.23,4.21,4.58,5.35)+cue(p,7.21,8.03,8.37,9.19)
+  const press=cue(p,.96,1.55,2.46,3.04)+cue(p,3.94,4.46,5.36,6.05)+cue(p,7.81,8.32,9.2,9.95)
+  const bend=cue(p,.04,1.27,5.59,6.89)+cue(p,7.02,7.96,9.68,10.98)
+  const inspect=cue(p,5.41,6.18,6.63,7.44)+cue(p,9.28,10.1,10.57,11.37)
+  const angle=sash?.205+.041*reach:.311+.153*reach+(tall?.084:0)
+  const s=sin(angle),c=cos(angle)
+  const x=sash?.12+.004*sin(t):.184+.008*sin(1.3*t)
+  const z=sash?.783+.019*reach:(tall?.741:.654)+.125*reach
+  const y=dy+.219+(1-press)*(sash?.123:.163)
+  const right=[x,y+c*length-s*hook,z-s*length-c*hook,-angle]
+  const brace=cue(p,.42,1.35,5.63,6.44)+cue(p,7.31,8.02,9.43,10.39)
+  // At the low frame the free hand rests on the front timber. On the
+  // open beds it grasps the handle 17 cm above the lower hand.
+  const left=sash?[-.172,1.033+brace*(dy-.2225),.237+.245*brace,.32-.27*brace,.41*(1-brace),-1.49*brace]:
+    [x,right[1]+.17*c,right[2]-.17*s,-angle]
+  return {left,right,bend,lean:.213+(sash?.291:.414)*bend+.036*press,
+    dip:.39+.456*bend+.242*inspect,turn:.148+.059*reach-.31*inspect,
+    twist:-.103+.081*reach,roll:(sash?.021:-.042)*bend+.012*sin(t*.9)}
+}
+
+// Both boots stay planted. Move the pelvis back as the knees come
+// forward, using the same two link lengths as a walking actor.
+function crouch(T,bones,pose,lady){
+  const drop=.016+.096*pose.bend,sit=.022+.063*pose.bend
+  const v=(...p)=>new T.Vector3(...p)
+  bones[0].position.set(0,-drop,-sit)
+  for(const sign of [-1,1]){
+    const x=sign*.103,i=sign<0?10:13
+    const hip=v(x,.84-drop,-sit),ankle=v(x,.08,0)
+    const knee=hinge(hip,ankle,.406,.366,v(.062*sign,0,1))
+    const thigh=bones[i],calf=bones[i+1]
+    thigh.quaternion.setFromUnitVectors(v(0,-.4,.019).normalize(),knee.clone().sub(hip).normalize())
+    calf.quaternion.setFromUnitVectors(v(0,-.36,-.019).normalize(),ankle.clone().sub(knee).normalize())
+    thigh.position.copy(hip).sub(v(x,.84,0).applyQuaternion(thigh.quaternion))
+    calf.position.copy(ankle).sub(v(x,.08,0).applyQuaternion(calf.quaternion))
+  }
+  const hem=bones[9]
+  hem.position.set(0,lady?-.014:-.38*drop,.034+(lady?.056:.037)*pose.bend)
+  return {drop,sit}
+}
+
 // Hand frames in metres, X then Y then Z rotation. Actor-local +Z is
 // forwards. Aim the eyes before the head and transfer weight before reach.
 function actions(look,time,near){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.garden)return {t,breath,...cultivate(look.garden,time,t)}
   const a=pair?.gesture??cue(p,1.41,2.32,3.49,4.63)
   const b=pair?(role==='merchant'||role==='noble' ? .53*pair.study : pair.gesture):
     cue(p,7.08,7.91,10.86,11.74)
@@ -356,23 +403,26 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
   const roll=pose.roll+(walk?.roll||0)
   const lean=pose.lean+(walk?.lean||0)
   const [,chest,skull]=bones
-  chest.position.set(-.013*sin(.73*t)+(walk?.sway||0),1+.003*breath+(walk?.lift||0),0)
+  const hem=bones[9]
+  if(!near&&(walk||look.garden)){
+    hem.rotation.set(0,0,0)
+    hem.position.set(0,0,0)
+  }
+  const lower=look.garden?crouch(T,bones,pose,look.lady):null
+  chest.position.set(-.013*sin(.73*t)+(walk?.sway||0),1+.003*breath+(walk?.lift||0)
+    -(lower?lower.drop+.058*lean:0),lower?-lower.sit:0)
   chest.rotation.set(lean,twist,roll)
   chest.updateMatrix()
   skull.position.set(0,.49,0).applyMatrix4(chest.matrix)
   skull.rotation.set(dip,turn,.46*roll,'YXZ')
   animate?.(t,min(1,dip),turn,pose.gaze)
-  const hem=bones[9]
   if(near){
     const cloth=drape(t,d=>({angle:twist,spin:.18*cos(.73*(t-d)),
       stride:walk?walk.weight*sin(2*PI*(walk.phase-d*(route?.speed||0))):
         riding*sin(hoof-d*2*PI*(route?.speed||0)/1.23)}),.71)
     hem.rotation.set(.033*cloth.left,-.12*twist,.009*cloth.right)
-    hem.position.set(cloth.drag,0,.012*cloth.right)
+    hem.position.set(cloth.drag,lower?hem.position.y:0,.012*cloth.right+(lower?hem.position.z:0))
     if(look.mounted)hem.position.z-=riding*(.081+.019*sin(2*hoof-.81))
-  }else if(walk){
-    hem.rotation.set(0,0,0)
-    hem.position.set(0,0,0)
   }
   if(walk){
     const [a,b]=walk.feet
@@ -388,6 +438,7 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
     const [x,y,z,pitch=0,yaw=0,bank=0]=sign<0?left:right
     hand.position.set(x,y,z)
     hand.rotation.set(pitch,yaw,bank,'YXZ')
+    if(sign<0&&look.garden&&!look.garden.sash)hand.rotateY(.975)
     const start=new T.Vector3(.18*look.broad*sign,.381,0).applyMatrix4(chest.matrix)
     const wrist=new T.Vector3(.013*sign,0,-.064).applyQuaternion(hand.quaternion)
     const end=wrist.clone().add(hand.position)
@@ -440,10 +491,18 @@ function contact(T,step){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, or on the saddle for a rider. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden}={}){
   const look=identity(role,seed,coat,trim)
   look.walking=walking&&!look.mounted
   if(partner&&!look.walking&&!look.mounted&&role!=='smith')look.partner=partner
+  if(garden&&role==='gardener'&&!look.walking&&!partner){
+    const sash=garden.kind==='glasshouse'&&!garden.tall
+    look.garden={...garden,sash,length:.735,hook:sash?0:.046}
+    if(garden.tall)look.hat='coif'
+    else if(sash)look.hat='turned'
+    look.grips[0]=!sash
+    look.step=0
+  }
   const group=new T.Group(),root=new T.Group()
   group.name='Household · '+role
   group.add(root)

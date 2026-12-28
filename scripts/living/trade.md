@@ -19,7 +19,16 @@ metres. They do not describe archaeological measurements.
 All placements elsewhere are imagined too. Chepstow has a tall, open-front
 greenhouse over peas, leeks and cabbages. Laugharne has a low timber
 growing frame with an open sash. Both are creative additions. Neither is
-documented for the place or period. The open plot uses a woven boundary and a trellis.
+documented for the place or period.
+
+The four open plots have woven boundaries and pea trellises. Candleston
+has kale and turnips beside a reel of twine. At Coity a bowl of onions
+sits beside the cabbages and beets. Chepstow has a water bucket among
+the leeks and a second bed under glass. At Laugharne the chard and
+turnips grow beside a green jug and a separate glazed bed shelters
+young plants. These planting plans, stages of growth, tools and crops
+are artistic choices. They imply no evidence for a particular cultivar
+or harvest at any of the castles.
 
 ## Design and rights
 
@@ -51,6 +60,12 @@ clock. The smith hits the work at 1, 2.25 and 3.5 seconds of a seven-second
 cycle. The lighter version keeps the main silhouettes and omits small
 moving effects.
 
+The same test builds the six planted plots with their site seeds in
+both modes. It checks the bounds of the crop meshes and tests the tool
+paths against triangles in two poses. Downward rays check that the blade
+can reach soil at the expected height. Review the gardener in motion
+to judge the grip and the distance to the edge of the bed.
+
 Run `node scripts/living/clearance-test.mjs` for the 25 shared viewers.
 Append one or more site IDs to check a smaller area. This builds the
 architectural triangles and both terrain profiles locally. It samples
@@ -58,7 +73,9 @@ the new paths at intervals of up to 14 cm, compares oriented boxes for
 travellers and work areas with other occupants and walls, and checks
 the central sightlines for the new viewpoints. It checks the original
 walker, provisions and practice cameras with the same visibility rules
-as the viewer. The indoor stall test also checks that the upper boards
+as the viewer. The original stop and transition checks compare both
+terrain profiles with the new performers and equipment. The indoor
+stall test also checks that the upper boards
 clear the speculative shutters and the central doorway remains open.
 The tests approximate body and prop sizes. They cannot catch every turn,
 moving hand, sword, cloth fold or obstruction at the edge of a frame.

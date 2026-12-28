@@ -50,17 +50,18 @@ export function scenes(id,height){
     let eye=at(0,r,horse?1.68:1.55)
     if(birds)eye=at(0,3.6,1.13)
     else if(enclosed)eye=at(i===0?4.82:-4.82,.86,1.55)
-    else if(tall)eye=at(2.3,4.62,1.87)
-    else if(kind==='glasshouse')eye=at(-2.86,3.34,2.28)
-    else if(bed)eye=at(2.45,3.65,2.41)
+    else if(tall)eye=at(-2.1,4.51,1.87)
+    else if(kind==='glasshouse')eye=at(-2.62,3.17,1.92)
+    else if(bed)eye=at(2.89,2.96,1.91)
     else if(carriage&&['coity','skenfrith','kidwelly'].includes(id))eye=at(-2.12,7.07,1.82)
     else if(carriage&&id==='raglan')eye=at(1.46,6.16,1.96)
     else if(id==='rhuddlan'&&kind==='talk')eye=at(1.59,3.14,1.55)
     else if(id==='harlech'&&kind==='mount')eye=at(.93,5.37,1.68)
-    const look=at(0,0,birds?.31:kind==='mount'?1.34:tall?1.09:bed?.74:kind==='talk'||kind==='smith'?.99:1.12)
+    const look=bed?at(kind==='garden'?-.16:.19,.24,tall?1.09:.81):
+      at(0,0,birds?.31:kind==='mount'?1.34:kind==='talk'||kind==='smith'?.99:1.12)
     const note=i===0?lead+' The people and their activities are imagined.':
       kind==='talk'?portraits[id][2]+' This encounter is imagined.':
-      tall?'The route led towards gardens and a farm. This greenhouse with peas, leeks and cabbages is a modern fantasy. There is no evidence of one at the medieval castle.':
+      tall?work[id].glasshouse:
       kind==='glasshouse'?'This glazed growing frame is a creative addition. It is not documented here or intended as a period reconstruction.':
       work[id][enclosed?'indoor':kind]+' This scene is imagined.'
     const key=i?'daily-life-'+(i+1):'daily-life'
@@ -97,11 +98,13 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   let index=0
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
-    const item=person(T,{role,seed:actorSeed(seed,number),partner,coat,trim,urls,redraw,lite,register})
+    const y=parent===group?ground(x,z):0
+    const garden=bed?{site:plan.id,kind,tall:plan.tall,dy:-y}:undefined
+    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,coat,trim,urls,redraw,lite,register})
     parent.add(item.group)
-    item.group.position.set(x,parent===group?ground(x,z):0,z)
+    item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
-    const offset=partner||role==='smith'?0:number*.521+(seed%173)*.103
+    const offset=partner||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
     actions.push((t,near)=>item.update(t+offset,near))
     return item
   }
@@ -121,10 +124,15 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   if(kind==='talk'){
     pair([role,-.73,-.08,1.11,colour],[guest,.72,.05,-1.26,accent])
   }else if(kind==='stable'||!horse){
-    const wares=trade(T,{kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})
+    const wares=trade(T,{site:plan.id,kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})
     group.add(wares.root)
     actions.push(wares.update)
-    if(bed)actor(role,kind==='glasshouse'?.7:-.63,1.23,kind==='glasshouse'?-2.83:2.7,accent)
+    if(bed){
+      // The two neighbours at Chepstow start on opposite beats and
+      // wear different outer wool, even from the farmyard camera.
+      const glass=kind==='glasshouse'
+      actor(role,glass?.7:-.63,1.23,glass?-2.83:2.7,plan.tall?hues[3]:accent)
+    }
     else if(kind==='smith'){
       actor(role,0,-.44,0,colour)
       actor(guest,1.32,.73,-2.23,accent)

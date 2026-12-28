@@ -145,11 +145,12 @@ function tailor(T,close){
   return {strip,layers,oval,rod,attach,finish,wide,medium,fine,close}
 }
 
-function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking}){
+function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking,garden}){
+  const articulated=walking||garden
   const hose=armour?mail:role==='groom'?0x3f4338:0x685744
   for(const s of [-1,1]){
-    const x=s*(mounted?.33:walking?.103:.131),z=mounted?.08:walking?0:step*s,h=mounted?.087:0
-    const thigh=s>0?13:10,calf=thigh+1,boot=walking?thigh+2:fixed
+    const x=s*(mounted?.33:articulated?.103:.131),z=mounted?.08:articulated?0:step*s,h=mounted?.087:0
+    const thigh=s>0?13:10,calf=thigh+1,boot=articulated?thigh+2:fixed
     const toe=mounted?.091:.18
     for(const sole of [true,false]){
       const rows=sole?[[0,.052,.14,.057],[.012,.055,.142,.057],[.018,.052,.14,.057]]:
@@ -189,7 +190,7 @@ function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking
       [.53,.063,.067,z+.021,x*.89],[.62,.073,.079,z*.6+.012,x*.85],
       [.725,.08,.081,z*.47+.008,x*.79],[.837,.087,.091,0,x*.71]
     ]
-    if(walking){
+    if(articulated){
       strip(thigh,hose,0,medium,hoseRows.length,(a,j)=>{
         const [y,w,d,v]=hoseRows[j]
         const crease=.0016*(sin(7*a+j*.42)+.41*sin(3*a+j*.83))
@@ -201,7 +202,7 @@ function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking
   }
 }
 
-function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking}){
+function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking,garden}){
   if(mounted){
     // A split surcoat lies on each thigh. Keep the centre clear of
     // the pommel so the saddle and both hands read separately.
@@ -226,11 +227,15 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
       // broader pleats so its coarser folds stay beneath the apron.
       const bias=close?sin(7*a-.53*f)+.47*cos(12*a+.38*f)+.22*sin(19*a-1.7*f)
         :.76*sin(4*a-.53*f)+.23*cos(5*a+.38*f)
-      const ripple=(.005+.011*f)*bias+extra,flare=lady||bottom<.35?.09:.031
+      const ripple=(.005+.011*f)*bias+extra+(garden?.018*Math.min(f*5,1):0)
+      const flare=garden&&lady?.054:lady||bottom<.35?.09:.031
       const r=.162+.048*Math.min(f*3,1)+flare*f*f+ripple
       const z=.122+.051*Math.min(f*3,1)+flare*f*f+ripple+(walking?.034*f*f:0)
+      // A long skirt bears against the bent knees and falls from there.
+      const u=Math.max(0,Math.min(1,(f-.125)/.486))
+      const weight=garden&&lady?u*u*(3-2*u):f*f
       return [r*sin(a),1-f*(1-bottom)+f*(.01*sin(4*a)+.01*sin(a+f)),
-        z*cos(a)+.023*f,(.89+.137*bias)*(f>.99?.77:1),hem,f*f]
+        z*cos(a)+.023*f,(.89+.137*bias)*(f>.99?.77:1),hem,weight]
     }
     strip(fixed,coat,rich?.08+.14*cut:0,wide,n,(a,j)=>pleat(a,1-j/(n-1)))
     strip(fixed,trim,1,wide,2,(a,j)=>pleat(a,.991-j*.043,.002))
@@ -815,6 +820,16 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
       rod(left,0x595552,6,[0,-s*.012,.314],[0,-s*.016,.365],.011,.007)
     }
     oval(left,iron,6,0,0,.236,.019,.014,.019)
+  }else if(role==='gardener'&&look.garden){
+    const {sash,length,hook}=look.garden
+    rod(right,wood,7,[0,-length+.098,0],[0,sash?.095:.263,0],.014,.016)
+    rod(right,0x4c4741,6,[0,-length+.145,0],[0,-length+.085,0],.017,.014)
+    const width=sash?[.008,.029,.031,.024,.015,.002]:[.013,.014,.021,.036,.044,.045]
+    strip(right,0x66615b,6,7,6,(a,j,u)=>{
+      const x=2*u-1,f=j/5
+      return [x*width[j],-length+.108*(1-f),hook*f*f+.008*x*x*sin(f*PI),j===5?1.42:.88+.19*x]
+    },true)
+    if(close)rod(right,0x82603d,7,[0,.045,0],[0,.052,0],.0165)
   }else if(role==='gardener'){
     rod(right,wood,7,[0,-1.03,0],[0,.25,0],.018)
     rod(right,0x55544a,6,[0,-1.02,0],[0,-1.111,.12],.022,.045)
@@ -864,7 +879,7 @@ export function costume(T,look,close){
   sleeve(kit,look,-1,3)
   sleeve(kit,look,1,6)
   tools(kit,look)
-  const bones=Array.from({length:look.walking?16:10},()=>new T.Bone())
+  const bones=Array.from({length:look.walking||look.garden?16:10},()=>new T.Bone())
   const body=kit.finish(look.role+(close?' · portrait':' · distance'),bones)
   return {body,bones}
 }

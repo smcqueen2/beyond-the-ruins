@@ -3,7 +3,7 @@ import {tau,sides} from './trade-workshop.js'
 const {sin,cos}=Math
 const iron=0x45413d,strap=0x393431,leather=0x673f26
 
-function staves({oak,lite,rand},x,z,r,h,base){
+function staves({oak,lite,rand},x,z,r,h,base,y=0){
   const n=lite?10:17
   for(let i=0;i<n;i++){
     const angle=t=>tau*(i+t*.98)/n
@@ -11,19 +11,20 @@ function staves({oak,lite,rand},x,z,r,h,base){
     const a=rand(.618,.65),u=.05+.1*Math.floor(rand(0,10))
     oak.grid(lite?1:3,2,(t,v)=>{
       const d=r*(base+v*(1-base))
-      oak.vertex([x+cos(angle(t))*d,h*v-.041*(1-v),z+sin(angle(t))*d],
+      oak.vertex([x+cos(angle(t))*d,y+h*v-.041*(1-v),z+sin(angle(t))*d],
         oak.options.map?0xf2d3aa:0x896842,k*(v?.93:.55),u+.048*(t-.5),a+v*.139)
     })
   }
 }
 
-function bucket(w,x,z,r,h){
+export function bucket(w,x,z,r,h,y=0){
   const {turn,hoop,cord}=w
-  staves(w,x,z,r,h,.815)
-  turn(x,0,z,[[-.063,.721*r],[h*.24,.79*r],[h,r*.995],[h,.88*r],[h*.86,.84*r,0x4e6e70],
-    [h*.86,.51*r,0x516868],[h*.86,0,0x35464b]],0x876442,17)
-  for(const t of [.22,.83])hoop(x,h*t,z,r*(.811+.201*t),r*(.811+.201*t),.019,strap,17)
-  cord(12,t=>[x+r*cos(t*Math.PI),h*(.748+.12*sin(t*Math.PI)),z+r*sin(t*Math.PI)],.012,iron)
+  const small=r<.16,n=small&&w.lite?8:17
+  staves(w,x,z,r,h,.815,y)
+  turn(x,y,z,[[-.063,.721*r],[h*.24,.79*r],[h,r*.995],[h,.88*r],[h*.86,.84*r,0x4e6e70],
+    [h*.86,.51*r,0x516868],[h*.86,0,0x35464b]],0x876442,n)
+  for(const t of [.22,.83])hoop(x,y+h*t,z,r*(.811+.201*t),r*(.811+.201*t),small?.011:.019,strap,n)
+  cord(small&&w.lite?6:12,t=>[x+r*cos(t*Math.PI),y+h*(.748+.12*sin(t*Math.PI)),z+r*sin(t*Math.PI)],small?.007:.012,iron)
 }
 
 export function stable(w){
