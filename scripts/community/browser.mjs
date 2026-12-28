@@ -123,6 +123,25 @@ async function visit(page, record, key) {
   return page.locator('#ruin-detail .detail-links a:visible').evaluateAll(links => links.map(link => link.href))
 }
 
+async function checkRuinActions(page) {
+  await page.goto('/ruin.html?site=chepstow')
+  const viewport = page.viewportSize()
+  for (const width of [320, 360, viewport.width]) {
+    await page.setViewportSize({ ...viewport, width })
+    await checkWidth(page)
+    const actions = page.locator('#ruin-detail .detail-links a:visible')
+    const boxes = await actions.evaluateAll(links => links.map(a => a.getBoundingClientRect().toJSON()))
+    const [guide, tour, explore, visit] = boxes
+    assert.equal(boxes.length, 4)
+    assert(boxes.every(box => box.height >= 44), 'Small tap target at ' + width)
+    assert(guide.bottom < tour.top && explore.bottom < visit.top, 'Guide and visitor link need their own rows')
+    assert.equal(tour.width, explore.width)
+    assert.equal(tour.height, explore.height)
+    if (width === 320) assert(tour.bottom < explore.top, 'Stack 3D choices on narrow screens')
+    else assert.equal(tour.top, explore.top, 'Keep 3D choices together at ' + width)
+  }
+}
+
 async function communityChecks(page, record) {
   const links = await visit(page, record, 'site')
   const viewer = record.destination || record.preview
@@ -185,6 +204,7 @@ try {
 
   const mobile = await newPage(true)
   await catalogueChecks(mobile, true)
+  await checkRuinActions(mobile)
   if (samples) {
     for (const id of ['sample-planned','sample-guide','sample-preview','valley-abbey','riverside-mill','desert-court','terrace-house']) {
       assert(community.some(record => record.id === id), 'Missing test record ' + id)

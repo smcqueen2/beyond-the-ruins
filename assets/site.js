@@ -383,11 +383,10 @@ function showDetail(detail) {
     indicateDeparture(viewer);
   }
   if (ruin.guide || (!ruin.community && ruin.status === "ready")) {
-    const guide = document.createElement("a");
+    const guide = document.querySelector("#ruin-guide");
     guide.href = ruin.guide || new URL("Guide.html", viewer.href);
-    guide.className = "button";
-    guide.textContent = ruin.community ? "Read the guide" : "Read the illustrated guide";
-    viewer.before(guide);
+    guide.append(ruin.community ? "Read the guide" : "Read the illustrated guide");
+    guide.hidden = false;
   }
   if (ruin.community && ruin.preview && ruin.preview !== ruin.destination) {
     const preview = document.querySelector("#ruin-preview");
@@ -397,18 +396,15 @@ function showDetail(detail) {
   } else if (!ruin.community && ruin.preview) {
     const preview = document.querySelector("#ruin-preview");
     if (ruin.status !== "ready") {
-      const tour = document.createElement("a");
+      const tour = viewer.cloneNode(true);
       const route = ruin.preview.endsWith("/Explore.html") ? "?tour=1" : "#entrance";
       tour.href = ruin.preview + route;
-      tour.className = "button";
       tour.id = "guided-preview";
-      const label = document.createElement("span");
-      label.textContent = "Take the 3D tour";
-      tour.append(label, " →");
+      tour.querySelector(".viewer-label").textContent = "Take the 3D tour";
+      tour.hidden = false;
       preview.before(tour);
       indicateDeparture(tour);
     }
-    preview.classList.remove("button");
     preview.querySelector("span").textContent = "Explore freely";
     preview.href = ruin.preview + (ruin.preview.endsWith("/Explore.html") ? "?explore=1" : "#overview");
     preview.hidden = false;
