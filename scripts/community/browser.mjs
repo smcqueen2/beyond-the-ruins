@@ -125,27 +125,33 @@ async function visit(page, record, key) {
 
 async function checkRuinActions(page) {
   await page.goto('/ruin.html?site=chepstow')
+  const actions = page.locator('#ruin-detail .detail-links a:visible')
+  assert.deepEqual(await actions.evaluateAll(links => links.map(a => a.id)),
+    ['ruin-viewer', 'ruin-guide', 'ruin-preview', 'ruin-visit'])
+  await page.locator('.back-link').focus()
+  await page.keyboard.press('Tab')
+  assert(await page.locator('#ruin-viewer:focus-visible').isVisible())
   const viewport = page.viewportSize()
   for (const width of [320, 360, viewport.width]) {
     await page.setViewportSize({ ...viewport, width })
     await checkWidth(page)
-    const actions = page.locator('#ruin-detail .detail-links a:visible')
     const boxes = await actions.evaluateAll(links => links.map(a => a.getBoundingClientRect().toJSON()))
-    const [guide, tour, explore, visit] = boxes
-    assert.equal(boxes.length, 4)
+    const [tour, guide, explore, visit] = boxes
     assert(boxes.every(box => box.height >= 44), 'Small tap target at ' + width)
-    assert(guide.bottom < tour.top && explore.bottom < visit.top, 'Guide and visitor link need their own rows')
-    assert.equal(tour.width, explore.width)
-    assert.equal(tour.height, explore.height)
-    if (width === 320) assert(tour.bottom < explore.top, 'Stack 3D choices on narrow screens')
-    else assert.equal(tour.top, explore.top, 'Keep 3D choices together at ' + width)
+    assert(tour.bottom < guide.top && explore.bottom < visit.top, 'Tour and visitor link need their own rows')
+    assert.equal(tour.width, visit.width)
+    assert.equal(guide.width, explore.width)
+    assert.equal(guide.height, explore.height)
+    if (width === 320) assert(guide.bottom < explore.top, 'Stack choices on narrow screens')
+    else assert.equal(guide.top, explore.top, 'Keep the guide and free exploration together at ' + width)
   }
 }
 
 async function communityChecks(page, record) {
   const links = await visit(page, record, 'site')
   const viewer = record.destination || record.preview
-  const expected = [record.guide, viewer, record.visit].filter(Boolean).map(path => new URL(path, origin).href)
+  const expected = [record.destination, record.guide, !record.destination && record.preview, record.visit]
+    .filter(Boolean).map(path => new URL(path, origin).href)
   assert.deepEqual(links, expected, record.id + ' should link only to available resources')
   if (!record.image) assert(await page.locator('#ruin-detail figure').isHidden())
   if (!record.location) assert.match(await page.locator('.site-facts').innerText(), /withheld or unknown/)

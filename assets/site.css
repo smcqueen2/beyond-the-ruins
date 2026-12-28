@@ -597,13 +597,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   stroke-width: 1.75;
   stroke-linejoin: round;
 }
-#ruin-guide {
+.ruin-action.primary {
   flex-basis: 100%;
   background: var(--button-fill);
   color: var(--button-text);
   border-color: transparent;
 }
-#ruin-guide:hover { background: var(--button-hover); }
+.ruin-action.primary:hover { background: var(--button-hover); }
 #ruin-visit { flex-basis: 100%; color: var(--water-accent); }
 #crossing { margin-top: 1.3rem; line-height: 1.9; }
 .detail .ruin-media { border-radius: var(--radius); }

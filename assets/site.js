@@ -385,7 +385,7 @@ function showDetail(detail) {
   if (ruin.guide || (!ruin.community && ruin.status === "ready")) {
     const guide = document.querySelector("#ruin-guide");
     guide.href = ruin.guide || new URL("Guide.html", viewer.href);
-    guide.append(ruin.community ? "Read the guide" : "Read the illustrated guide");
+    guide.append(ruin.community ? "Read the guide" : "Illustrated guide");
     guide.hidden = false;
   }
   if (ruin.community && ruin.preview && ruin.preview !== ruin.destination) {
@@ -402,7 +402,7 @@ function showDetail(detail) {
       tour.id = "guided-preview";
       tour.querySelector(".viewer-label").textContent = "Take the 3D tour";
       tour.hidden = false;
-      preview.before(tour);
+      viewer.after(tour);
       indicateDeparture(tour);
     }
     preview.querySelector("span").textContent = "Explore freely";
@@ -410,6 +410,8 @@ function showDetail(detail) {
     preview.hidden = false;
     indicateDeparture(preview);
   }
+
+  detail.querySelector(".ruin-action:not([hidden])")?.classList.add("primary");
 
   showStatus(document.querySelector("#ruin-status"), ruin.status);
   showPhoto(document.querySelector("#ruin-photo"), ruin);
