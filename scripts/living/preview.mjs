@@ -3,9 +3,10 @@ import {readFile,mkdir,writeFile,readdir} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {plateKey} from './plates.mjs'
+import {filters,plateKey,subjects} from './plates.mjs'
+import {work} from './work.mjs'
+import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
-import {errands} from './errands.mjs'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue')
@@ -20,25 +21,48 @@ const ids=[...order,...Object.keys(cast).filter(id=>!order.includes(id)).sort()]
 await mkdir(out,{recursive:true})
 const stills=new Set(await readdir(out))
 const cards=[]
+let count=0
 for(const id of ids){
-  const [title,, ,note,...plan]=cast[id]
+  const [leadTitle,,,note]=cast[id]
   const {name,preview}=ruins.find(r=>r.id===id)
   const viewer='../'+(preview||'castles/ogmore/threejs/Ogmore.html')+'?explore=1'
-  const anchor=(i,label,cls='')=>'<a class="'+cls+'" href="'+viewer+'#daily-life'+(i?'-'+(i+1):'')+'">'+text(label)+'</a>'
-  const kinds=plan.map(([line])=>line.split(':')[0])
-  const tags=[...kinds,...errands[id].map(([role])=>role)]
-  const ride=tags.includes('rider')?'<a href="'+viewer+'#daily-ride">Follow a rider</a><a href="'+viewer+'#daily-saddle">From the saddle</a>':''
+  const views=subjects(id)
+  count+=views.length
+  const target=stills.has(id+'.webp')?plateKey(id):'daily-life'
   const image=stills.has(id+'.webp')?id+'.webp':id==='ogmore'?
     '../castles/ogmore/threejs/guide/ward.webp':'../assets/entrances/'+id+'-castle.webp'
   const before=stills.has(id+'.webp')&&stills.has(id+'-before.webp')?' data-before="'+id+'-before.webp"':''
-  const target=stills.has(id+'.webp')?plateKey(id):'daily-life'
-  const subject=target==='daily-ride'?'Follow a rider':labels[kinds[Number(target.split('-')[2]||1)-1]]
-  cards.push(`<article id="${id}" data-tags="${tags.join(' ')}">
+  let subject
+  const links=views.map(({key,kind,file,filters},i)=>{
+    const number=views.slice(0,i).filter(v=>v.kind===kind).length
+    const caption=key==='daily-portrait'?'Portrait':key==='daily-saddle'?'From the saddle':
+      key==='daily-ride'?'Follow a rider':kind==='glasshouse'&&id==='chepstow'?'Greenhouse':
+      labels[kind]+(number?' '+(number+1):'')
+    if(key===target)subject=caption
+    let plate=''
+    if(file&&file!==id&&stills.has(file+'.webp')&&stills.has(file+'-before.webp')){
+      plate=' data-still="'+file+'.webp" data-empty="'+file+'-before.webp"'
+    }
+    let title='',story=''
+    if(filters.length){
+      if(kind==='portrait'){
+        title=portraits[id][1]
+        story=portraits[id][2]
+      }else if(key==='daily-saddle'){
+        story='See the yard over the horse’s ears as you ride. Drag to leave the saddle or pause to look around.'
+      }else if(key==='daily-ride'){
+        story='Watch a mounted rider make a circuit of the yard, slow to a halt and set off again.'
+      }else if(i)story=work[id][kind]||''
+      if(!i||!story){title=leadTitle;story=note}
+      plate+=' data-feature="'+text(filters.join('|'))+'" data-title="'+text(title||caption)+'" data-note="'+text(story)+'"'
+    }
+    return '<a data-kind="'+kind+'"'+plate+' href="'+viewer+'#'+key+'">'+text(caption)+'</a>'
+  })
+  cards.push(`<article id="${id}">
     <a class="photo" aria-label="${text(name)} · ${text(subject)}" href="${viewer}#${target}"><img loading="lazy" src="${image}"${before} alt=""></a>
-    <div><small>${text(name)}</small><h2>${anchor(0,title)}</h2>
-    <p>${text(note)}</p><nav aria-label="${text(name)} scenes">${kinds.map((k,i)=>anchor(i,(id==='chepstow'&&k==='glasshouse'?'Greenhouse':labels[k])+(kinds.indexOf(k)===i?'':' '+(1+kinds.slice(0,i).filter(x=>x===k).length)))).join('')}<a href="${viewer}#daily-portrait">Portrait</a>${ride}</nav></div></article>`)
+    <div><small>${text(name)}</small><h2><a href="${viewer}#daily-life">${text(leadTitle)}</a></h2>
+    <p>${text(note)}</p><nav aria-label="${text(name)} scenes">${links.join('')}</nav></div></article>`)
 }
-const count=ids.reduce((n,id)=>n+cast[id].length-4+1+2*Number(errands[id].some(([role])=>role==='rider')),0)
 await writeFile(join(out,'index.html'),`<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Daily life · Beyond the Ruins</title><link rel="icon" href="../assets/gate.png">
@@ -65,16 +89,9 @@ h1{margin:0}#find{border:1px solid #61746b;color:#f5ecd4;background:#172e29;bord
 <header><a href="../">Beyond the Ruins</a><span>Local preview</span></header>
 <div class="intro"><h1>Daily life at the castles</h1>
 <input type="search" id="find" placeholder="Find a castle" aria-label="Find a castle" autocomplete="off"></div>
-<p>Visit ${count} scenes across ${ids.length} castles. Choose a scene to start at ground level, then use free flight to explore. The cast, costumes, work and equipment are imagined. The greenhouse at Chepstow and growing frame at Laugharne are creative additions.</p>
+<p>Visit ${count} scenes across ${ids.length} castles. Choose a scene to start at ground level, then use free flight to explore. Use the activity filters to see each household at work. The cast, costumes, work and equipment are imagined. The greenhouse at Chepstow and growing frame at Laugharne are creative additions.</p>
 <form aria-label="Find an activity">
-<button type="button" aria-pressed="true" data-match="">All castles</button>
-<button type="button" aria-pressed="false" data-match="mount rider">Knights</button>
-<button type="button" aria-pressed="false" data-match="stable">Stables</button>
-<button type="button" aria-pressed="false" data-match="rider">Riding</button>
-<button type="button" aria-pressed="false" data-match="cart carriage">Carts and carriages</button>
-<button type="button" aria-pressed="false" data-match="bread pottery fish cloth produce smith">Trades</button>
-<button type="button" aria-pressed="false" data-match="garden glasshouse">Gardens</button>
-<button type="button" aria-pressed="false" data-match="poultry">Farmyard birds</button>
+${filters.map(([label,match])=>'<button type="button" aria-pressed="'+(!match)+'" data-match="'+match+'">'+text(label)+'</button>').join('')}
 <label><input id="lite" type="checkbox">Lightweight</label>
 <label><input id="off" type="checkbox">Hide new scenes</label></form>
 <p id="results" aria-live="polite"></p>
@@ -82,20 +99,37 @@ h1{margin:0}#find{border:1px solid #61746b;color:#f5ecd4;background:#172e29;bord
 <script>
 const find=document.querySelector('#find'),buttons=document.querySelectorAll('button')
 const simple=text=>text.toLowerCase().replaceAll('-',' ').trim()
+const catalogue=[...document.querySelectorAll('article')].map(article=>{
+  const photo=article.querySelector('.photo'),img=photo.firstElementChild
+  const name=article.querySelector('small').textContent
+  const title=article.querySelector('h2 a'),note=article.querySelector('p')
+  const lead={still:img.src,empty:img.dataset.before,hash:photo.hash,
+    title:title.textContent,note:note.textContent,label:photo.getAttribute('aria-label')}
+  const links=[...article.querySelectorAll('nav a')]
+  return {article,photo,img,name,title,note,lead,links}
+})
 function filter(){
   const query=simple(find.value)
-  const tags=document.querySelector('button[aria-pressed=true]').dataset.match.split(' ').filter(Boolean)
+  const button=document.querySelector('button[aria-pressed=true]')
+  const tags=button.dataset.match.split(' ').filter(Boolean)
+  const before=document.querySelector('#off').checked
   let count=0
-  for(const a of document.querySelectorAll('article')){
-    const name=simple(a.querySelector('small').textContent+' '+a.id)
-    const kinds=a.dataset.tags.split(' ')
-    a.hidden=!name.includes(query)||!!tags.length&&!tags.some(t=>kinds.includes(t))
-    if(a.hidden)continue
-    count++
-    for(const [i,link] of [...a.querySelectorAll('nav a')].entries()){
-      const kind=['#daily-ride','#daily-saddle'].includes(link.hash)?'rider':link.hash==='#daily-portrait'?'portrait':kinds[i]
-      link.classList.toggle('match',tags.includes(kind))
-    }
+  for(const {article,photo,img,name,title,note,lead,links} of catalogue){
+    const active=tags.length?links.find(a=>a.dataset.feature?.split('|').includes(button.dataset.match)):null
+    article.hidden=!simple(name+' '+article.id).includes(query)||!!tags.length&&!active
+    if(!article.hidden)count++
+    for(const link of links)link.classList.toggle('match',tags.includes(link.dataset.kind))
+    // A partial capture keeps the original photograph and its link paired.
+    // The heading always takes the reader straight to the selected scene.
+    const shown=active?.dataset.still?active:null
+    const source=shown?.dataset||lead
+    const next=before&&source.empty?source.empty:source.still
+    if(img.getAttribute('src')!==next)img.src=next
+    photo.hash=shown?.hash||lead.hash
+    photo.setAttribute('aria-label',shown?name+' · '+shown.textContent:lead.label)
+    title.hash=active?.hash||'#daily-life'
+    title.textContent=active?.dataset.title||lead.title
+    note.textContent=active?.dataset.note||lead.note
   }
   document.querySelector('#results').textContent=!query&&!tags.length?'':count?count+(count===1?' castle':' castles'):'No matching castles. Choose All castles or try a shorter name.'
 }
@@ -106,10 +140,8 @@ for(const button of buttons)button.onclick=()=>{
 }
 find.oninput=filter
 window.addEventListener('pageshow',filter)
-const pairs=[...document.querySelectorAll('img[data-before]')].map(img=>[img,img.src])
 function update(){
-  const before=document.querySelector('#off').checked
-  for(const [img,original] of pairs)img.src=before?img.dataset.before:original
+  filter()
   for(const a of document.querySelectorAll('article a')){
     const u=new URL(a.href)
     for(const [key,value] of [['life','off'],['residents','lite'],['lite','1']]){

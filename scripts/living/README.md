@@ -21,10 +21,16 @@ existing entrances until you generate new stills. For optional matching
 stills run these in another terminal while the local server is running.
 
 ```sh
-node scripts/living/plates.mjs
-node scripts/living/plates.mjs --before
+node scripts/living/plates.mjs --activities
+node scripts/living/plates.mjs --activities --before
 node scripts/living/preview.mjs
 ```
+
+With `--activities` the camera follows the selected activity as you
+filter the gallery. Try the four gardens and the portrait of each
+household. Omit that option for a quicker preview with one pair of
+pictures per castle. When the extra pair is absent, the heading opens
+the activity and the image opens the scene it depicts.
 
 The capture script needs local Microsoft Edge with WebGL and the existing
 Ogmore Playwright Core and Sharp dependencies. The gallery and stills

@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {serve} from '../community/server.mjs'
 import {cast} from './cast.mjs'
 import {errands} from './errands.mjs'
+import {subjects} from './plates.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const {chromium}=require('playwright-core')
@@ -49,7 +50,7 @@ try{
   for(const id of Object.keys(cast)){
     const urls=links.filter(l=>l.includes('/castles/'+id+'/')).map(l=>new URL(l))
     assert.equal(urls.length,cast[id].length-4+1+2*Number(errands[id].some(([role])=>role==='rider')))
-    assert(urls.some(u=>u.hash==='#daily-portrait'))
+    assert.deepEqual(urls.map(u=>u.hash).sort(),subjects(id).map(s=>'#'+s.key).sort())
     assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
   }
   await page.locator('#find').fill('carreg-cen')
@@ -61,8 +62,30 @@ try{
     await press(button)
     assert.equal(await button.getAttribute('aria-pressed'),'true')
     assert(await page.locator('article:visible').count()>0)
-    if(await button.getAttribute('data-match'))assert(await page.locator('article:visible nav a.match').count()>0)
+    const tags=(await button.getAttribute('data-match')).split(' ').filter(Boolean)
+    if(!tags.length)continue
+    const visible=await page.evaluate(()=>[...document.querySelectorAll('article:not([hidden])')].map(a=>{
+      const title=a.querySelector('h2 a'),photo=a.querySelector('.photo'),img=photo.firstElementChild
+      const link=[...a.querySelectorAll('nav a.match')].find(item=>item.hash===title.hash)
+      return {id:a.id,hash:title.hash,photo:photo.hash,kind:link?.dataset.kind,
+        still:link?.dataset.still,src:img.src,story:a.querySelector('p').textContent}
+    }))
+    const ids=Object.keys(cast).filter(id=>subjects(id).some(s=>tags.includes(s.kind)))
+    assert.deepEqual(visible.map(a=>a.id).sort(),ids.sort())
+    for(const {id,hash,photo,kind,still,src,story} of visible){
+      assert(tags.includes(kind),id+' activity heading must lead to a matching view')
+      assert(story&&!story.includes('undefined'))
+      if(still){
+        assert.equal(photo,hash)
+        assert(src.endsWith('/'+still))
+      }
+    }
+    await page.evaluate(()=>Promise.all([...document.querySelectorAll('article:not([hidden]) img')].map(img=>img.decode())))
   }
+  // Returning from the last activity restores the original camera and title.
+  await press(page.locator('button[data-match=""]'))
+  const restored=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
+  assert.deepEqual(restored,links)
   await page.locator('#lite').check()
   await page.locator('#off').check()
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('img[data-before]')].map(async img=>{
