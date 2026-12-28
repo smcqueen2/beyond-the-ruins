@@ -129,6 +129,83 @@ for(const [id,paths] of Object.entries(errands)){
   routes++
 }
 
+// Locate the centre vertex of a projected patch. A stance test must
+// measure the sole in world space, not just the leg bone above it.
+function centre({position,stamp},x,z){
+  for(let i=0;i<position.count;i++){
+    if(stamp.getX(i)||stamp.getY(i))continue
+    if(Math.hypot(position.getX(i)-x,position.getZ(i)-z)<1e-6)return i
+  }
+  assert.fail('Missing contact at '+x+', '+z)
+}
+
+let contacts=0,tyres=0,gap=0
+for(const lite of [true,false]){
+  const turn=1/3.3
+  const ground=(x,z)=>.072*x-.046*z
+  let c=1,s=0
+  const local=(x,z)=>ground(x*c+z*s,z*c-x*s)
+  const horse=makeHorse(T,{mode:'mount',turn,lite,ground:local})
+  const [mesh,shadow]=horse.root.children
+  const marks=shadow.geometry.attributes
+  const feet=mesh.skeleton.bones.filter(b=>b.name.endsWith(' hoof'))
+  const last=new Map()
+  for(let j=0;j<=84;j++){
+    const d=j*1.23/84
+    c=Math.cos(d*turn);s=Math.sin(d*turn)
+    const x=(1-c)/turn,z=s/turn
+    horse.root.position.set(x,ground(x,z),z)
+    horse.root.rotation.y=d*turn
+    horse.update(d,1,d)
+    horse.root.updateMatrixWorld(true)
+    for(const foot of feet){
+      v.set(0,-.161,.07).applyMatrix4(foot.matrix)
+      const i=centre(marks,v.x,v.z)
+      const lift=v.y-local(v.x,v.z)
+      near(marks.position.getY(i),local(v.x,v.z)+.008)
+      const soft=marks.stamp.getZ(i),core=marks.stamp.getW(i)
+      assert.ok(soft>0&&soft+core<1)
+      if(lift>.071){near(core,0);assert.ok(soft<.21)}
+      if(lift>1e-6){last.delete(foot);continue}
+      near(soft+core,.95)
+      for(const [u,w] of [[-.06,.07],[.06,.07],[0,0],[0,.145]]){
+        v.set(u,-.161,w).applyMatrix4(foot.matrixWorld)
+        near(v.y,ground(v.x,v.z))
+      }
+      if(last.has(foot))near(v.distanceTo(last.get(foot)),0)
+      last.set(foot,v.clone())
+      contacts++
+    }
+    assert.ok(last.size>=2)
+  }
+  for(const mode of ['cart','carriage']){
+    let samples=0
+    const track=(x,z)=>.042*x-.035*z+.011*Math.sin(2.2*z)*(1+.82*x)
+    const {root,update}=makeHorse(T,{mode,lite,ground:(x,z)=>{samples++;return track(x,z)}})
+    const [model,shade]=root.children
+    const marks=shade.geometry.attributes
+    assert.equal(root.children.length,2)
+    assert.ok(samples<=140)
+    samples=0
+    update(4)
+    assert.equal(samples,0,'A resting vehicle should reuse the terrain samples')
+    root.updateMatrixWorld(true)
+    for(let i=0;i<marks.position.count;i++){
+      v.fromBufferAttribute(marks.position,i)
+      near(v.y,track(v.x,v.z)+.008)
+    }
+    const axles=model.skeleton.bones.filter(b=>b.name==='Rolling axle')
+    for(const axle of axles)for(const side of [-1,1]){
+      v.set(.813*side,-axle.position.y,0).applyMatrix4(axle.matrixWorld)
+      gap=Math.max(gap,Math.abs(v.y-track(v.x,v.z)))
+      const i=centre(marks,v.x,v.z)
+      assert.ok(marks.stamp.getW(i)>.51)
+      tyres++
+    }
+  }
+}
+assert.ok(gap<.001,'Wheel too far from the road '+gap)
+
 // Test a moving lead hand over a rotated, scaled pony, with a sloping
 // yard. The groom remains a sibling, never a child of the horse's rig.
 for(const leadSide of [-1,1]){
@@ -149,4 +226,5 @@ for(const leadSide of [-1,1]){
     near(v.y,ground(v.x,v.z)+.008*root.scale.y)
   }
 }
+console.log(`Checked ${contacts} planted soles on a slope and ${tyres} wheel contacts. Largest tyre gap ${(gap*1000).toFixed(2)} mm.`)
 console.log(`Passed ${cases} horse builds, ${frames} walking poses, ${routes} exercise circuits, planted feet, wheel travel, saddle, both lead hands and terrain. Minimum shaft clearance ${(clearance*1000).toFixed(1)} mm.`)

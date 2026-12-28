@@ -221,8 +221,10 @@ function harness(m,{body,frame},deck){
 
 function wheelPair(m,{frame},z,r){
   const {grid,vertex,cord,plank,bone,lite}=m
-  const x=.813,axle=bone('Rolling axle',0,r,z,frame)
-  plank(frame,weather,[-.87,r,z],[.87,r,z],.107,.108)
+  // Seat the entire axle on the crossfall while only the wheels roll.
+  const seat=bone('Axle seat',0,0,0,frame)
+  const x=.813,axle=bone('Rolling axle',0,r,z,seat)
+  plank(seat,weather,[-.87,r,z],[.87,r,z],.107,.108)
   for(const s of sides){
     const centre=x*s
     // The iron tyre wraps six wooden felloes around the spoke ends.
@@ -255,7 +257,7 @@ function wheelPair(m,{frame},z,r){
       m.oval(axle,iron,centre+.052*s,r+(r-.051)*cos(a+.08),z+(r-.051)*sin(a+.08),.007,.012,.012,metal,0,6)
     }
   }
-  return {z,r,x,axle}
+  return {z,r,x,axle,seat}
 }
 
 function barrel(m,b,x,y,z,r,h){

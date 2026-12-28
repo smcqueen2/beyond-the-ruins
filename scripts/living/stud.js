@@ -251,11 +251,15 @@ function legs(T,m,body,coat,seed,turn){
       // For a turn, rotate the entire planted hoof about the centre
       // of the circle. The outside pair covers a slightly longer arc.
       const angle=step*turn,ca=cos(angle),sa=sin(angle)
-      const ankleX=turn?x*ca+fz*sa+(1-ca)/turn:x
-      const ankleZ=turn?fz*ca-x*sa+sa/turn:fz+step
-      const ankleY=fy+rise+liftGround(ankleX+.07*sa,ankleZ+.07*ca,rise)
-      foot.position.set(ankleX,ankleY,ankleZ)
-      foot.rotation.set(kick,angle,0,'YXZ')
+      // Project the moving sole, including the forward roll off the toe.
+      // Its centre remains planted even when the ankle pitches on a slope.
+      const ahead=.07*cos(kick)-fy*sin(kick)
+      const soleX=(turn?x*ca+fz*sa+(1-ca)/turn:x)+ahead*sa
+      const soleZ=(turn?fz*ca-x*sa+sa/turn:fz+step)+ahead*ca
+      const lift=rise+fy*(1-cos(kick))-.07*sin(kick)
+      const y=liftGround(soleX,soleZ,lift,ca,sa,foot,angle,kick)
+      foot.position.set(soleX,y+lift,soleZ).sub(link.set(0,-fy,.07).applyQuaternion(foot.quaternion))
+      const {x:ankleX,y:ankleY,z:ankleZ}=foot.position
       const elbowX=x+.32*(ankleX-x)
       const elbowZ=ez+(ankleZ-fz)*(fore?.512:.565)+rise*(fore?.226:.348)
       const dz=ankleZ-elbowZ,dx=ankleX-elbowX
@@ -275,57 +279,101 @@ function legs(T,m,body,coat,seed,turn){
   return drives
 }
 
-// One transparent draw for the soft body, hoof and wheel contacts.
-// A local ground callback is optional on uneven terrain.
-function shadows(T,root,wheels,frame,ground){
+// Each contact samples the ground underneath its centre and around
+// its edges. The soft falloff and tighter contact core share one draw.
+function shadows(T,root,wheels,frame,ground,lite){
+  const height=ground||(()=>0)
   const g=new T.BufferGeometry(),indices=[]
-  const count=5+(wheels.length?1+wheels.length*2:0)
-  const xyz=new T.BufferAttribute(new Float32Array(count*12),3).setUsage(T.DynamicDrawUsage)
-  const mask=new T.BufferAttribute(new Float32Array(count*12),3).setUsage(T.DynamicDrawUsage)
-  for(let i=0;i<count*4;i+=4)indices.push(i,i+1,i+2,i+1,i+3,i+2)
+  let count=0
+  function patch(nx,nz){
+    const start=count
+    for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
+      const k=count++
+      if(i&&j)indices.push(k-nx-2,k-1,k,k-nx-2,k,k-nx-1)
+    }
+    return {start,nx,nz}
+  }
+  const body=patch(2,lite?2:4)
+  const feet=Array.from({length:4},()=>patch(2,2))
+  const bridge=wheels.length&&patch(2,2)
+  const bed=wheels.length&&patch(lite?2:4,lite?4:6)
+  for(const pair of wheels)pair.marks=[patch(2,2),patch(2,2)]
+  const xyz=new T.BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage)
+  const mask=new T.BufferAttribute(new Float32Array(count*4),4).setUsage(T.DynamicDrawUsage)
   g.setAttribute('position',xyz);g.setAttribute('stamp',mask);g.setIndex(indices)
   const shade=new T.Mesh(g,new T.ShaderMaterial({
-    transparent:true,depthWrite:false,
-    vertexShader:`attribute vec3 stamp; varying vec3 spot;
+    transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,
+    vertexShader:`attribute vec4 stamp; varying vec4 spot;
       void main(){spot=stamp;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec3 spot; void main(){
+    fragmentShader:`varying vec4 spot; void main(){
       float r=dot(spot.xy,spot.xy);
-      gl_FragColor=vec4(.004,.002,.001,spot.z*exp(-3.3*r)*(1.-smoothstep(.48,1.,r)));
+      float penumbra=spot.z*exp(-2.6*r)*(1.-smoothstep(.55,1.,r));
+      float tight=max(0.,1.-3.*r);
+      float core=spot.w*tight*tight*tight*tight;
+      gl_FragColor=vec4(.005,.003,.002,penumbra+core);
       #include <colorspace_fragment>
     }`
   }))
   shade.name='Hoof and wheel contact'
   shade.frustumCulled=false;root.add(shade)
-  let i=0
-  function mark(x,z,w,d,opacity){
-    const y=ground?ground(x,z):0
-    for(let j=0;j<4;j++){
-      const a=j&1?1:-1,b=j&2?-1:1
-      const u=x+w*a,v=z+d*b
-      xyz.setXYZ(i,u,(ground?ground(u,v):0)+.008,v)
-      mask.setXYZ(i++,a,b,opacity)
+  function mark({start,nx,nz},x,z,w,d,softness,core=0,c=1,s=0){
+    let i=start
+    for(let j=0;j<=nz;j++)for(let k=0;k<=nx;k++){
+      const a=2*k/nx-1,b=2*j/nz-1
+      const u=x+w*a*c+d*b*s,v=z-w*a*s+d*b*c
+      xyz.setXYZ(i,u,height(u,v)+.008,v)
+      mask.setXYZW(i++,a,b,softness,core)
     }
-    return y
   }
+
+  const point=new T.Vector3()
+  function vehicle(){
+    const covered=wheels.length===2
+    mark(bridge,0,-1.29,.91,1.16,.108)
+    mark(bed,0,covered?-2.93:-2.67,1.54,covered?2.32:2.04,.41)
+    // Keep the shafts pivoting at the harness. The axle seats can take
+    // up a few centimetres of uneven ground beneath a rigid wagon bed.
+    let pitch=0,roll=0
+    for(const pair of wheels){
+      const {x,z}=pair
+      const left=height(-x,z),right=height(x,z)
+      pair.mean=(left+right)*.5
+      pair.slope=(right-left)/(2*x)
+      pitch+=atan2(pair.mean,-z)
+      roll+=pair.slope
+    }
+    pitch/=wheels.length
+    roll=atan2(roll*cos(pitch),wheels.length)
+    frame.rotation.set(pitch,0,roll)
+    for(const {x,z,seat,mean,slope,marks} of wheels){
+      seat.rotation.z=max(-.046,min(.046,atan2(slope*cos(pitch),1)-roll))
+      seat.position.y=max(-.037,min(.037,(mean+z*Math.tan(pitch))*cos(roll)))
+      for(let j=0;j<2;j++){
+        point.set(j?x:-x,0,z).applyQuaternion(seat.quaternion).add(seat.position).applyQuaternion(frame.quaternion)
+        const gap=point.y-height(point.x,point.z)
+        mark(marks[j],point.x,point.z,.314,.492,.4,.54*(1-soft(gap/.054)))
+      }
+    }
+  }
+
+  let footIndex=0
   return {
     start(){
-      i=0
-      mark(0,0,.89,1.53,.29)
-      if(wheels.length){
-        mark(0,-2.87,1.34,1.91,.35)
-        // Measure the crossfall at each wheel and pitch the shafts
-        // around the harness, keeping the loaded frame rigid.
-        let pitch=0,roll=0
-        for(const {z,x} of wheels){
-          const left=mark(-x,z,.215,.42,.68),right=mark(x,z,.215,.42,.68)
-          pitch+=atan2((right+left)*.5,-z)
-          roll+=atan2(right-left,x*2)
-        }
-        frame.rotation.x=pitch/wheels.length
-        frame.rotation.z=roll/wheels.length
-      }
+      footIndex=0
+      mark(body,0,-.028,1.01,1.62,.342)
+      if(wheels.length)vehicle()
     },
-    hoof:(x,z,rise)=>mark(x,z,.148,.209,.78*(1-soft(rise/.1))),
+    hoof(x,z,lift,c,s,foot,angle,kick){
+      const pad=feet[footIndex++],middle=pad.start+4
+      const w=.237+.51*lift,d=.292+.49*lift
+      // The small, dark stamp vanishes as the toe lifts. The broader
+      // occlusion follows the swinging hoof but grows softer with height.
+      mark(pad,x,z,w,d,.43/(1+16*lift),.52*(1-soft(lift/.071)),c,s)
+      const across=(xyz.getY(middle+1)-xyz.getY(middle-1))/(2*w)
+      const along=(xyz.getY(middle+3)-xyz.getY(middle-3))/(2*d)
+      foot.rotation.set(kick-atan2(along,1),angle,atan2(across,hypot(1,along)),'YXZ')
+      return xyz.getY(middle)-.008
+    },
     finish(){xyz.needsUpdate=mask.needsUpdate=true}
   }
 }
@@ -363,7 +411,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',cloth=0x762e26,lite=f
     root.scale.set(.965+.045*((seed>>>14)%251)/250,height,.45+.55*height)
   }
   const level=ground?(x,z)=>ground(x*root.scale.x,z*root.scale.z)/root.scale.y:undefined
-  const marks=shadows(T,root,wheels,frame,level)
+  const marks=shadows(T,root,wheels,frame,level,lite)
   const inverse=grip?new T.Matrix4():null
   function hold(point){
     if(!grip)return
