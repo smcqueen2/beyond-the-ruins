@@ -33,7 +33,9 @@ standard build. The server binds to this machine's loopback interface.
 
 - Choose **Portrait** to see one member of a household at conversation distance.
   **Follow a rider** tracks a mounted patrol from a stationary position.
-  Drag to leave the tracking view. Motion follows the viewer's existing controls.
+  **From the saddle** looks over the horse's ears along the same route,
+  with a level horizon. Drag to leave either tracking view. Motion uses
+  the viewer's existing controls and respects reduced motion.
 - **Hide new scenes** adds `life=off` to the viewer link. Use the same
   camera with the original residents still in place. With both sets of
   stills present this also switches the pictures directly on the index.
@@ -65,7 +67,7 @@ immediately and remains during a failed portrait request. Existing
 tracking and practice views reserve space for their subject, including
 the path of a moving camera.
 
-Read the [people](people.md), [horses](stud.md), [poultry](poultry.md)
+Read the [people](people.md), [horses](stud.md), [saddle camera](saddle.md), [poultry](poultry.md)
 and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
 in Three.js and reuse the local Ogmore material, motion and geometry
@@ -78,6 +80,7 @@ node scripts/living/company-test.mjs
 node scripts/living/people-test.mjs
 node scripts/living/stud-test.mjs
 node scripts/living/poultry-test.mjs
+node scripts/living/saddle-test.mjs
 node scripts/living/trade-test.mjs
 node scripts/living/clearance-test.mjs
 node scripts/wards/resident-sightlines-test.mjs

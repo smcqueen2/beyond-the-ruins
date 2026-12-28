@@ -231,6 +231,10 @@ async function main(){
   const ride=riding(site.id,land.height)
   if(ride)site.views.push(['daily-ride','Exercise in the ward',ride.eye,ride.look(0),
     'Follow the rider as the horse walks a circuit and comes to rest. Drag to look away. The route and the clothing are imagined.'])
+  if(ride){
+    const {key,label,eye,look,note}=ride.seat
+    site.views.push([key,label,eye,look,note])
+  }
   const portraits=new Map([['household-walk','walker'],['provisions','carrier'],['practice-yard','drill'],['watch','lookout']])
   const offset=new T.Vector3()
   let track
@@ -302,6 +306,13 @@ async function main(){
     const phone=innerWidth<=900&&innerHeight>540
     let zoom=key==='practice-yard'?Math.min(1,r*.815):
       people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
+    if(key==='daily-saddle'){
+      const clean=document.body.classList.contains('clean')||document.body.classList.contains('muted')
+      if(clean)return [.435,0,0]
+      if(!phone)return [.46,-.145,.115]
+      const bottom=sheet.getBoundingClientRect().top/innerHeight
+      return [.375,0,T.MathUtils.clamp(.90-bottom,.095,.16)]
+    }
     const radius=key==='daily-ride'?Math.hypot(eye[0]-look[0],eye[1]-look[1]):0
     if(radius)zoom*=Math.min(1,radius/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
@@ -380,7 +391,15 @@ async function main(){
       for(let i=0;i<p.count;i++)p.setZ(i,original[3*i+2]+.113*Math.sin(3.5*time+original[3*i]*3.78+original[i*3+1]*.74))
       p.needsUpdate=true
     }
-    if(track===ride&&ride){
+    // Clip the near edge of the rider's own helmet only while aboard.
+    const near=ride&&track===ride.aboard ? .36 : .08
+    if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
+    if(ride&&track===ride.aboard){
+      const {eye,look}=track(time)
+      camera.position.copy(V(...eye))
+      control.target.copy(V(...look))
+      camera.lookAt(control.target)
+    }else if(track===ride&&ride){
       control.target.copy(V(...ride.look(time)))
       camera.lookAt(control.target)
     }else if(track){
@@ -456,7 +475,7 @@ async function main(){
   function frameStop(){
     const [key,,eye,look]=views[index]
     lens()
-    track=key==='daily-ride'?ride:tracks.get(key)
+    track=key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     control.update()

@@ -282,6 +282,8 @@ async function start() {
   views['daily-ride'] = {eye:ride.eye,target:ride.look(0),fov:59,
     note:"A rider exercises in the yard. Use the motion control to pause, or drag to look away. The route and clothing are imagined."};
   dailyViews.append(new Option("Exercise in the ward","daily-ride"));
+  views[ride.seat.key] = {eye:ride.seat.eye,target:ride.seat.look,fov:91,note:ride.seat.note};
+  dailyViews.append(new Option(ride.seat.label,ride.seat.key));
   picker.append(dailyViews);
   const previousWalk = new THREE.Vector3(), walk = new THREE.Vector3();
   let following = false;
@@ -300,6 +302,18 @@ async function start() {
     }
     if (following && occupied && portrait === "daily-ride") {
       controls.target.copy(vector(ride.look(elapsed)));
+      camera.lookAt(controls.target);
+    }
+    const aboard = following && occupied && portrait === ride.seat.key;
+    const near = aboard ? .36 : .12;
+    if (camera.near !== near) {
+      camera.near = near;
+      camera.updateProjectionMatrix();
+    }
+    if (aboard) {
+      const {eye,look} = ride.aboard(elapsed);
+      camera.position.copy(vector(eye));
+      controls.target.copy(vector(look));
       camera.lookAt(controls.target);
     }
     daily(camera,elapsed,occupied);
@@ -381,13 +395,14 @@ async function start() {
 
   function select(id, updateHash = true) {
     if (postView.disabled && id === "attendant") id = "west";
-    following = id === "walker" || id === "daily-ride";
+    following = id === "walker" || id === "daily-ride" || id === ride.seat.key;
     previousWalk.setScalar(0);
     stopTour();
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     const guided = document.body.classList.contains("guided");
     const mark = viewpoint(id, camera.aspect, guided);
-    camera.fov = id.startsWith('daily-') && camera.aspect < 1 ? Math.min(90,mark.fov/camera.aspect) : mark.fov;
+    camera.fov = id === ride.seat.key && camera.aspect < 1 ? 94 :
+      id.startsWith('daily-') && camera.aspect < 1 ? Math.min(90,mark.fov/camera.aspect) : mark.fov;
     camera.updateProjectionMatrix();
     picker.value = id;
     note.textContent = views[id].note;
@@ -451,7 +466,7 @@ async function start() {
     playback = requestAnimationFrame(step);
   }
 
-  controls.addEventListener("start", () => { if (picker.value === "daily-ride") following = false; });
+  controls.addEventListener("start", () => { if (picker.value === "daily-ride" || picker.value === ride.seat.key) following = false; });
   controls.addEventListener("change", render);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   else window.addEventListener("resize",resize);

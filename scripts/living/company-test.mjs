@@ -99,6 +99,10 @@ for(const id of ids){
       if(role==='rider'){
         if(lite)rides++
         for(const t of [0,9.1,23.45,65]){
+          const mounted=ride.aboard(t)
+          frame(mounted.eye,mounted.look,t)
+          assert(group.visible&&group.getObjectByName('Rider seat'))
+          assert(mounted.eye.every(Number.isFinite)&&mounted.look.every(Number.isFinite))
           const aim=ride.look(t)
           frame(ride.eye,aim,t)
           assert(group.visible&&group.getObjectByName('Rider seat'))

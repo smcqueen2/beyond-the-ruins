@@ -1,3 +1,4 @@
+import {saddle} from './saddle.mjs'
 import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
 import {errands,journey} from './errands.mjs'
@@ -155,7 +156,11 @@ export function riding(id,height){
   if(index<0)return
   const route=errands[id][index],seed=hash(id+'/route/'+index)
   const [,x,n]=route
-  return {eye:[x,n,height(x,n)+1.54],look(time){
+  const aboard=time=>saddle(route,time,seed,height)
+  const {eye,look}=aboard(0)
+  const seat={key:'daily-saddle',label:'From the saddle',eye,look,
+    note:'Look over the ears of a walking horse. Use the motion control to pause. Drag to leave the saddle view. This ride is imagined.'}
+  return {seat,aboard,eye:[x,n,height(x,n)+1.54],look(time){
     const rider=journey(route,time,seed)
     return [rider.x,rider.n,height(rider.x,rider.n)+1.32]
   }}

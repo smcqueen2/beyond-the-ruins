@@ -48,7 +48,7 @@ try{
   const links=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
   for(const id of Object.keys(cast)){
     const urls=links.filter(l=>l.includes('/castles/'+id+'/')).map(l=>new URL(l))
-    assert.equal(urls.length,cast[id].length-4+1+Number(errands[id].some(([role])=>role==='rider')))
+    assert.equal(urls.length,cast[id].length-4+1+2*Number(errands[id].some(([role])=>role==='rider')))
     assert(urls.some(u=>u.hash==='#daily-portrait'))
     assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
   }
@@ -93,6 +93,25 @@ try{
     await page.goto(url.href)
     await check('castle','castle')
     assert.equal(new URL(page.url()).hash,'#daily-portrait')
+    if(errands[id].some(([role])=>role==='rider')){
+      await page.locator('#loading').waitFor({state:'hidden'})
+      const stops=page.locator(id==='coity'?'#view':'#stops')
+      for(const key of ['daily-ride','daily-saddle','daily-life','daily-portrait']){
+        await stops.selectOption(key)
+        await page.waitForFunction(key=>location.hash==='#'+key,key)
+        await check('castle','castle')
+        assert.equal(await stops.inputValue(),key)
+        if(phone&&id!=='coity'&&key==='daily-saddle'){
+          const panel=page.locator('#sheet')
+          assert((await panel.boundingBox()).y>viewport.height*.75)
+          await press(page.locator('#expand'))
+          assert(await page.locator('#caption p').isVisible())
+          await press(page.locator('#expand'))
+          assert(!(await page.locator('#caption p').isVisible()))
+        }
+      }
+      console.log(id,'rider, saddle and return to the household passed')
+    }
     if(id==='newcastle'){
       const motion=page.locator('#motion')
       await page.locator('#loading').waitFor({state:'hidden'})

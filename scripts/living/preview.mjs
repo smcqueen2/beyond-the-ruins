@@ -27,7 +27,7 @@ for(const id of ids){
   const anchor=(i,label,cls='')=>'<a class="'+cls+'" href="'+viewer+'#daily-life'+(i?'-'+(i+1):'')+'">'+text(label)+'</a>'
   const kinds=plan.map(([line])=>line.split(':')[0])
   const tags=[...kinds,...errands[id].map(([role])=>role)]
-  const ride=tags.includes('rider')?'<a href="'+viewer+'#daily-ride">Follow a rider</a>':''
+  const ride=tags.includes('rider')?'<a href="'+viewer+'#daily-ride">Follow a rider</a><a href="'+viewer+'#daily-saddle">From the saddle</a>':''
   const image=stills.has(id+'.webp')?id+'.webp':id==='ogmore'?
     '../castles/ogmore/threejs/guide/ward.webp':'../assets/entrances/'+id+'-castle.webp'
   const before=stills.has(id+'.webp')&&stills.has(id+'-before.webp')?' data-before="'+id+'-before.webp"':''
@@ -38,7 +38,7 @@ for(const id of ids){
     <div><small>${text(name)}</small><h2>${anchor(0,title)}</h2>
     <p>${text(note)}</p><nav aria-label="${text(name)} scenes">${kinds.map((k,i)=>anchor(i,(id==='chepstow'&&k==='glasshouse'?'Greenhouse':labels[k])+(kinds.indexOf(k)===i?'':' '+(1+kinds.slice(0,i).filter(x=>x===k).length)))).join('')}<a href="${viewer}#daily-portrait">Portrait</a>${ride}</nav></div></article>`)
 }
-const count=ids.reduce((n,id)=>n+cast[id].length-4+1+Number(errands[id].some(([role])=>role==='rider')),0)
+const count=ids.reduce((n,id)=>n+cast[id].length-4+1+2*Number(errands[id].some(([role])=>role==='rider')),0)
 await writeFile(join(out,'index.html'),`<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Daily life · Beyond the Ruins</title><link rel="icon" href="../assets/gate.png">
@@ -93,7 +93,7 @@ function filter(){
     if(a.hidden)continue
     count++
     for(const [i,link] of [...a.querySelectorAll('nav a')].entries()){
-      const kind=link.hash==='#daily-ride'?'rider':link.hash==='#daily-portrait'?'portrait':kinds[i]
+      const kind=['#daily-ride','#daily-saddle'].includes(link.hash)?'rider':link.hash==='#daily-portrait'?'portrait':kinds[i]
       link.classList.toggle('match',tags.includes(kind))
     }
   }
