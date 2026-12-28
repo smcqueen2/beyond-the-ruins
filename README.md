@@ -124,9 +124,11 @@ The [motion comparison](castles/ogmore/threejs/Motion.html) shows how the viewer
 
 ## Homepage film
 
-The [32-second loop](assets/video/ogmore-hero-tour.mp4) opens on Ogmore’s ruins. The keep rises, the tide fills the moat at 7.5 seconds and the drawbridge lowers over the water in a close view from 12 seconds. Harlech rebuilds above the sea at 16.5 seconds. The camera circles Raglan’s Great Tower at 22.5 seconds and flies over Criccieth at 26.5 seconds. The [film credits](about.html#film) link to each reconstruction.
+The [56-second loop](assets/video/ogmore-hero-tour.mp4) opens on [Ogmore](castles/ogmore/evidence/README.md). The keep rises, water fills the moat at 7.5 seconds and the drawbridge lowers at 12 seconds. Follow the camera through the timber doors and into the market. At 22.5 seconds, [Swansea’s](castles/swansea/evidence/README.md) ruined arcade stays in view as the city centre gives way to the medieval castle. [Harlech](castles/harlech/evidence/README.md) rebuilds above the sea at 30.5 seconds. At 36.5 seconds the camera dives under the descending portcullis. The flight ends at [Raglan](castles/raglan/evidence/README.md) and [Criccieth](castles/criccieth/evidence/README.md).
 
-To make a new cut, use a fresh checkout with WebGL 2, Edge (or set `OGMORE_BROWSER=chrome`) and FFmpeg with libx264 and libwebp. The build supplies the same textures, terrain, residents and baked daylight as the live viewers. Capture runs locally and needs about 4 GB for the original frames. The regular Pages build serves the finished files without running the renderer.
+The [account of Ogmore’s gate](https://medievalheritage.eu/en/main-page/heritage/wales/ogmore-castle/) describes timber doors without a portcullis. [Cadw records portcullises at Harlech](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=25500&lang=en). The moving mechanisms, water level, simplified modern skyline and [household activity](scripts/living/README.md) are illustrative.
+
+To make a new cut, use a fresh checkout with WebGL 2, Edge (or set `OGMORE_BROWSER=chrome`) and FFmpeg with libx264 and libwebp. The build supplies the same textures, terrain, residents and baked daylight as the live viewers. Capture runs locally and needs about 7 GB for the original frames. The regular Pages build serves the finished files without running the renderer.
 
 ```sh
 bash scripts/build-pages.sh
@@ -135,8 +137,10 @@ node castles/ogmore/threejs/tools/homepage.mjs
 node castles/ogmore/threejs/tools/encode-homepage.mjs
 ```
 
-Review the samples in `_build/homepage/preview/` before the full render. The encoder reads 768 frames at 24 fps plus a one-second lead-in for the loop. It grades the frames and makes both silent MP4s and `ogmore-ruins.webp` in `_build/homepage/`. Copy just these three outputs to `assets/video/` after review. The About page keeps its separate restored still. Check the scene times in `assets/site.js` after editing the shots.
+Review the samples in `_build/homepage/preview/` before the full render. The encoder reads 1,344 frames at 24 fps plus a one-second lead-in for the loop. It grades the frames and makes both silent MP4s and `ogmore-ruins.webp` in `_build/homepage/`. Copy just these three outputs to `assets/video/` after review. The About page keeps its separate restored still.
 
-The homepage selects one file at playback, using the smaller video up to 44rem wide. Check the poster with reduced motion, the transition at the end of the loop, the credit link and the title crop on both layouts. Each file must fit the [Pages asset limit](https://developers.cloudflare.com/pages/platform/limits/#file-size).
+The homepage loads one file when the banner first enters view, using the [smaller video](assets/video/ogmore-hero-mobile.mp4) up to 44rem wide. It requests muted playback whenever the banner is visible, including with reduced motion or data saving enabled. Check that scrolling away or hiding the tab pauses playback, returning resumes it and a blocked video leaves the poster visible. Review the loop and title crop on both layouts. Keep each file under 25 MB to stay within the [Pages asset limit](https://developers.cloudflare.com/pages/platform/limits/#file-size).
+
+For a framing comparison, see [Harlech on desktop](docs/realism/Homepage-Harlech-desktop.jpg) and [Swansea on an emulated phone](docs/realism/Homepage-Swansea-phone.jpg). Both screenshots were captured in Edge.
 
 See the [contribution guide](CONTRIBUTING.md) for asset credits and [handover notes](docs/handover.md) for ownership and release history.

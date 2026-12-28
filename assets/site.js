@@ -5,120 +5,56 @@ const stages = {
   ready: { label: "Ready to explore", action: "Fly through in 3D" },
 };
 
-/**
- * Load the decorative film only when visible, respecting explicit playback choices.
- * @param {HTMLVideoElement} video Muted, inline video with data-src and a poster.
- * @param {HTMLButtonElement} button Existing play/pause control.
- */
-function setUpHeroVideo(video, button) {
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let wantsPlayback = !motion.matches && !navigator.connection?.saveData;
-  let visible = false;
-  let timer;
+// Keep the source unset until the banner is visible, including on a direct
+// visit to #explore. Pausing retains the playhead for the return journey.
+function setUpHeroVideo(video) {
+  let active = false;
 
-  // Match the edit in tools/homepage.mjs. Keep one stable destination for
-  // keyboard and pointer users even as the name beside the controls changes.
-  const credits = button.parentElement.querySelector("a");
-  credits.href = "about.html#film";
-  const updateCaption = () => {
-    const t = video.hidden ? 0 : video.currentTime;
-    const place = t < 16.5 || t >= 31.5 ? "Ogmore" :
-      t < 22.5 ? "Harlech" : t < 26.5 ? "Raglan" : "Criccieth";
-    const label = place + " Castle · film credits";
-    if (credits.textContent !== label) credits.textContent = label;
-  };
-  updateCaption();
-  video.addEventListener("timeupdate", updateCaption);
-  video.addEventListener("emptied", updateCaption);
-
-  const updateButton = () => {
-    button.textContent = video.paused ? "Play video" : "Pause video";
-  };
-
-  const play = () => {
-    if (!visible || document.hidden || !wantsPlayback || video.hidden) return;
-    // An observer entry can predate the browser restoring a deep link.
+  function sync() {
     const rect = video.getBoundingClientRect();
-    if (rect.bottom <= 0 || rect.top >= innerHeight) return;
+    if (!active || document.hidden || rect.bottom <= 0 || rect.top >= innerHeight) {
+      video.pause();
+      return;
+    }
+    if (!video.paused || video.hidden) return;
     if (!video.hasAttribute("src")) {
       const mobile = window.matchMedia("(max-width: 44rem)").matches;
       video.src = mobile ? video.dataset.mobileSrc : video.dataset.src;
     }
-    video.play().catch(updateButton);
-  };
+    video.play().catch(error => {
+      // Scrolling out during loading interrupts play. A browser that blocks
+      // autoplay can try again on the visitor's first interaction.
+      if (error.name === "NotAllowedError") {
+        document.addEventListener("click", sync, { once: true });
+      } else if (error.name !== "AbortError") {
+        video.hidden = true;
+      }
+    });
+  }
 
-  const stop = () => {
-    window.clearTimeout(timer);
-    video.pause();
-    // Pausing alone can leave the browser filling its buffer off screen.
-    // Retain a completed loop, but release an incomplete one.
-    const { buffered, duration } = video;
-    const complete = buffered.length === 1 && buffered.start(0) < 0.1
-      && buffered.end(0) >= duration - 0.1;
-    if (!complete && video.hasAttribute("src")) {
-      video.removeAttribute("src");
-      video.load();
-    }
-    updateButton();
-  };
-
-  const sync = () => {
-    window.clearTimeout(timer);
-    if (!visible || document.hidden || !wantsPlayback) {
-      stop();
-    } else if (video.paused) {
-      // Avoid starting a download during a quick scroll past the hero.
-      timer = window.setTimeout(play, 300);
-    }
-  };
-
-  video.addEventListener("play", updateButton);
-  video.addEventListener("pause", updateButton);
-  video.addEventListener("error", () => {
-    if (!video.hasAttribute("src")) return;
-    video.hidden = true;
-    updateCaption();
-    button.hidden = true;
-  });
-
-  button.addEventListener("click", () => {
-    wantsPlayback = video.paused;
-    if (!wantsPlayback) {
-      video.pause();
-      return;
-    }
-    if (!visible) video.scrollIntoView({ block: "center", behavior: "instant" });
-    const bounds = video.getBoundingClientRect();
-    visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
-    play();
-  });
-
-  motion.addEventListener("change", () => {
-    if (motion.matches) {
-      wantsPlayback = false;
-      stop();
-    }
-  });
+  video.addEventListener("error", () => { video.hidden = true; });
   document.addEventListener("visibilitychange", sync);
-  window.addEventListener("pagehide", stop);
-  button.hidden = false;
+  window.addEventListener("pagehide", () => {
+    active = false;
+    video.pause();
+  });
 
-  // Browsers without the observer retain the manual play button.
-  if (!("IntersectionObserver" in window)) return;
-  const observer = new IntersectionObserver((entries) => {
-    const latest = entries[entries.length - 1];
-    visible = latest.isIntersecting && latest.intersectionRatio >= 0.25;
-    sync();
-  }, { threshold: 0.25 });
+  // A small positive threshold distinguishes a visible sliver from a
+  // zero-area intersection at the edge of the viewport.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(sync, { threshold: 0.0001 }).observe(video);
+  } else {
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+  }
 
-  // Wait for the browser to position deep links and restore history scroll.
-  const observe = () => {
-    visible = false;
-    observer.disconnect();
-    observer.observe(video);
-  };
-  window.addEventListener("pageshow", observe);
-  if (document.readyState === "complete") observe();
+  // Allow fragment navigation and history restoration to position the page.
+  function start() {
+    active = true;
+    requestAnimationFrame(sync);
+  }
+  window.addEventListener("pageshow", start);
+  if (document.readyState === "complete") start();
 }
 
 function showStatus(container, stage) {
@@ -489,7 +425,7 @@ function showDetail(detail) {
   if (!ruin.community && (ruin.status === "ready" || ruin.preview)) {
     document.querySelector("#credits").hidden = false;
     document.querySelector("#three-license").href = new URL("THREE-LICENSE.txt", document.querySelector(ruin.preview ? "#ruin-preview" : "#ruin-viewer").href);
-    document.querySelector("#film").hidden = id !== "ogmore";
+    document.querySelector("#ogmore-data").hidden = id !== "ogmore";
   }
   showConfidence(ruin);
   if (ruin.community) {
@@ -510,7 +446,7 @@ function showDetail(detail) {
 }
 
 const heroVideo = document.querySelector("#hero-video");
-if (heroVideo) setUpHeroVideo(heroVideo, document.querySelector(".hero-video-control"));
+if (heroVideo) setUpHeroVideo(heroVideo);
 
 const grid = document.querySelector("#ruin-grid");
 if (grid) showCatalogue(grid);

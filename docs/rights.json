@@ -550,6 +550,7 @@
       "changes": "Derived outputs may include third-party textures, data or models. Check release archives individually.",
       "records": [
         "assets/video/ogmore-hero-tour.mp4",
+        "assets/video/ogmore-hero-mobile.mp4",
         "assets/social/ogmore-castle-preview.jpg",
         "assets/entrances/harlech-castle.webp",
         "castles/ogmore/threejs/Guide.html"

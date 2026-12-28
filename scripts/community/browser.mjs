@@ -48,7 +48,20 @@ async function catalogueChecks(page, mobile) {
   assert.equal(await page.locator('script:not([src])').count(), 0)
   const records = await page.evaluate(() => catalogue.ruins)
   assert.equal(await page.locator('#ruin-grid a.ruin-card').count(), records.length)
-  assert.equal(await page.locator('#hero-video').getAttribute('src'), null)
+  const video = page.locator('#hero-video')
+  await page.waitForFunction(() => {
+    const film = document.querySelector('#hero-video')
+    return !film.paused && film.currentTime > 0
+  })
+  assert(await video.evaluate((film, small) => film.loop && film.muted && film.playsInline && !film.controls
+    && film.getAttribute('src') === (small ? film.dataset.mobileSrc : film.dataset.src), mobile))
+  assert.equal(await page.locator('.hero a, .hero button').count(), 1)
+  assert.equal(await page.locator('.hero a').getAttribute('href'), '#explore')
+  await page.locator('#explore').evaluate(heading => heading.scrollIntoView())
+  await page.waitForFunction(() => document.querySelector('#hero-video').paused)
+  const pausedAt = await video.evaluate(film => film.currentTime)
+  await page.evaluate(() => scrollTo(0, 0))
+  await page.waitForFunction(t => document.querySelector('#hero-video').currentTime > t, pausedAt)
   assert.equal(await page.locator('.site-footer a').first().getAttribute('href'), 'https://github.com/smcqueen2/beyond-the-ruins')
   assert.match(await page.locator('#contribute .button').getAttribute('href'), /template=propose\.yml/)
   await checkWidth(page)

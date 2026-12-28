@@ -1,5 +1,6 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
+import {duration,fps} from './homepage-timing.mjs'
 
 const base=new URL(process.argv[2]||'../../../../index.html',import.meta.url)
 const browser=await chromium.launch({channel:'msedge'})
@@ -20,35 +21,28 @@ try{
  assert.deepEqual(films,[],'Opening the catalogue should not download a movie')
  await p.evaluate(()=>window.scrollTo(0,0))
  await p.waitForSelector('#hero-video[src$="mobile.mp4"]',{state:'attached'})
- await p.waitForFunction(()=>document.querySelector('#hero-video').readyState>=2)
  const video=p.locator('#hero-video')
- const credit=p.locator('.hero-media-info a')
- assert.equal(await credit.getAttribute('href'),'about.html#film')
- assert.ok(await video.evaluate(v=>v.loop&&v.muted&&v.playsInline&&v.duration===32))
- await video.evaluate(v=>v.pause())
- for(const [second,castle] of [[6,'Ogmore'],[18,'Harlech'],[24,'Raglan'],[29,'Criccieth'],[31.9,'Ogmore']]){
-  await video.evaluate((v,t)=>new Promise(resolve=>{
-   v.addEventListener('seeked',()=>resolve(),{once:true})
-   v.currentTime=t
-  }),second)
-  assert.equal(await credit.textContent(),castle+' Castle · film credits')
- }
+ await p.waitForFunction(()=>document.querySelector('#hero-video').currentTime>0)
+ assert.ok(await video.evaluate(v=>v.loop&&v.muted&&v.playsInline&&!v.controls))
+ assert.equal(await video.evaluate(v=>v.duration),duration/fps)
+ await p.locator('.hero .button').click()
+ await p.waitForFunction(()=>document.querySelector('#hero-video').paused)
  await p.emulateMedia({reducedMotion:'reduce'})
  await open(base)
- assert.equal(await p.locator('.hero-actions .button').getAttribute('href'),'#explore')
+ assert.equal(await p.locator('.hero .button').getAttribute('href'),'#explore')
  assert.ok(await p.locator('#explore').isVisible())
  const results=await p.evaluate(()=>catalogue.ruins.map(({id,name,area,status,destination,preview})=>({id,name,area,status,destination,preview})))
  const links=await p.locator('#ruin-grid a.ruin-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
  assert.equal(await p.locator('#ruin-grid a, #ruin-grid button').count(),results.length)
  assert.equal(await p.locator('a[href^="castles/"]').count(),0)
- assert.equal(links[0],'ruin.html?castle=ogmore')
+ assert.equal(links[0],'ruin.html?site=ogmore')
  assert.equal(links.length,results.length)
  assert.equal(new Set(links).size,links.length)
  const models=results.filter(r=>r.preview||r.status==='ready').map(r=>r.id)
  assert.equal(models.length,links.length,'Every current castle has a working viewer')
  assert.equal(await p.locator('.ruin-card .status').filter({hasText:'3D'}).count(),models.length)
  for(const href of links){
-  assert.match(href,/^ruin\.html\?castle=[a-z0-9-]+$/)
+  assert.match(href,/^ruin\.html\?site=[a-z0-9-]+$/)
   await open(href)
   assert.ok(await p.locator('#historical-confidence').isVisible())
   assert.ok(await p.locator('#ruin-credit').isVisible())
@@ -75,10 +69,8 @@ try{
   }
  }
  await open('about.html')
- assert.ok(await p.locator('#film').isVisible())
- for(const id of ['ogmore','harlech','raglan','criccieth']){
-  assert.ok(await p.locator(`#film ~ p a[href$="=${id}#credits"]`).isVisible(),id)
- }
+ assert.ok(await p.locator('#credits').isVisible())
+ assert.ok(await p.locator('figcaption a[href$="=ogmore#credits"]').isVisible())
  await p.locator('.theme-toggle').click()
  await p.screenshot({path:'work/about.jpg'})
  for(const name of ['Coity','Newcastle']){
