@@ -5,6 +5,7 @@ const chest=1,linen=0xdcc7a8,brass=0xaf7841
 export function neckline({role,hat,lady,seed}){
   const pattern=Math.imul(seed,0x85ebca6b)>>>0
   const roll=(pattern>>>5)%4
+  if(role==='cook')return lady?['facing','lace','kerchief','kerchief'][roll]:roll<2?'lace':'facing'
   // A loose hood would trap the seller's sleeve when presenting a
   // bowl or reaching across the fish tray. Leave both shoulders free.
   if((role==='merchant'||role==='fishmonger')&&(hat==='hood'||roll===3)){

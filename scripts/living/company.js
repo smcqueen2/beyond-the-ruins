@@ -5,6 +5,8 @@ import {saddle} from './saddle.mjs'
 import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
+import {kitchens} from './kitchens.mjs'
+import {hearth} from './hearth.js'
 import {forgeLight} from './forge-light.js'
 import {marketSubject} from './trade-market.js'
 import {work} from './work.mjs'
@@ -37,7 +39,8 @@ export function scenes(id,height){
   const [title,colour,trim,lead,...plan]=cast[id]
   return plan.map(([line,x,n,a,floor],i)=>{
     const [kind,role,guest]=line.split(':')
-    const seed=hash(id+'/'+line+'/'+i)
+    // One cook per study. Keep that portrait if other work moves in the list.
+    const seed=hash(id+'/'+(kind==='kitchen'?kind:line+'/'+i))
     const angle=a*rad,c=Math.cos(angle),s=Math.sin(angle)
     const h=floor??height(x,n)
     const at=(u,v,w)=>[x+c*u+s*v,n+s*u-c*v,h+w]
@@ -56,7 +59,8 @@ export function scenes(id,height){
     // Off-axis views separate the horse's front legs and keep the
     // attendant, spears and open growing frame legible in silhouette.
     let eye=at(0,r,horse?1.68:1.55)
-    if(kind==='falcon')eye=at(-.17,1.255,1.6)
+    if(kind==='kitchen')eye=at(...kitchens[id].eye)
+    else if(kind==='falcon')eye=at(-.17,1.255,1.6)
     else if(kind==='hound')eye=at(hounds[id][10]?1.72:-1.78,1.31,.82)
     else if(birds)eye=at(0,3.6,1.13)
     else if(enclosed)eye=at(i===0?4.82:-4.82,.86,1.55)
@@ -77,9 +81,11 @@ export function scenes(id,height){
     else if(carriage&&id==='raglan')eye=at(1.46,6.16,1.96)
     else if(id==='rhuddlan'&&kind==='talk')eye=at(1.59,3.14,1.55)
     else if(id==='harlech'&&kind==='mount')eye=at(.93,5.37,1.68)
-    const look=kind==='hound'?at(0,.085,.477*hounds[id][6]):kind==='falcon'?at(-.14,.2,1.46):bed?at(kind==='garden'?-.16:.19,.24,tall?1.09:.81):
+    const look=kind==='kitchen'?at(.085,-.05,.925):
+      kind==='hound'?at(0,.085,.477*hounds[id][6]):kind==='falcon'?at(-.14,.2,1.46):bed?at(kind==='garden'?-.16:.19,.24,tall?1.09:.81):
       at(0,0,birds?.31:kind==='mount'?1.34:kind==='talk'||kind==='smith'?.99:1.12)
     const note=i===0?lead+' The people and their activities are imagined.':
+      kind==='kitchen'?kitchens[id].note+' This scene is imagined.':
       kind==='hound'?hounds[id][1]+' This scene is imagined.':
       kind==='falcon'?falconry[id][1]+' This meeting is imagined.':
       kind==='talk'?portraits[id][2]+' This encounter is imagined.':
@@ -87,8 +93,10 @@ export function scenes(id,height){
       kind==='glasshouse'?'This glazed growing frame is a creative addition. It is not documented here or intended as a period reconstruction.':
       work[id][enclosed?'indoor':kind]+' This scene is imagined.'
     const key=i?'daily-life-'+(i+1):'daily-life'
-    const label=kind==='hound'?hounds[id][0]:kind==='falcon'?falconry[id][0]:kind==='talk'?portraits[id][1]:tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
-    return {id,key,label,note,eye,look,kind,role,guest,colour,trim,carriage,horse,bed,
+    const label=kind==='kitchen'?kitchens[id].title:
+      kind==='hound'?hounds[id][0]:kind==='falcon'?falconry[id][0]:kind==='talk'?portraits[id][1]:tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
+    return {id,key,label,note,eye,look,kind,role,guest,
+      colour:kind==='kitchen'?kitchens[id].coat:colour,trim,carriage,horse,bed,
       seed,angle,height,ground,at,tall,birds,indoors:enclosed,origin:at(0,0,0)}
   })
 }
@@ -117,7 +125,17 @@ export function viewpoints(plans){
   const look=pair.at(u,v,pair.ground(u,v)+eyeLevel(role,actorSeed(pair.seed,right?2:1))-.21)
   const eye=pair.at(-.48*sign,.96,1.58)
   const note=story+' The scene, clothes and features are imagined.'
-  return [...plans,{key:'daily-portrait',eye,look,label:'Portrait · '+label,note},atWork(plans),delivery(plans)]
+  const views=plans.slice()
+  const kitchen=plans.find(p=>p.kind==='kitchen')
+  if(kitchen){
+    const {at,id}=kitchen
+    // Look down past the cook's face just ahead of the shoulder. Both
+    // angles use the same spoon, preparation table and simulation time.
+    views.push({key:'daily-pot',label:kitchens[id].detail,
+      eye:at(.639,-.394,1.55),look:at(-.084,.015,.748),
+      note:kitchens[id].description+' This meal is imagined.'})
+  }
+  return [...views,{key:'daily-portrait',eye,look,label:'Portrait · '+label,note},atWork(plans),delivery(plans)]
 }
 
 // Ride the same gait as the carrier. The eyes follow only a fraction
@@ -164,25 +182,27 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     return t=>flock.update(t+offset)
   }
   const actions=[]
-  const forge=kind==='smith'&&!lite?forgeLight(T,plan):null
+  const kitchen=kind==='kitchen'
+  const forge=(kind==='smith'||kitchen)&&!lite?forgeLight(T,plan):null
   if(forge)actions.push(forge.update)
   let index=0
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
     const y=parent===group?ground(x,z):0
     const garden=bed?{site:plan.id,kind,tall:plan.tall,dy:-y}:undefined
-    const smith=role==='smith'&&forge
-    const detail=smith?body=>{forge.receive(body);register?.(body)}:register
+    const cook=role==='cook'?{site:plan.id,dy:-y}:undefined
+    const heated=(cook||role==='smith')&&forge
+    const detail=heated?body=>{forge.receive(body);register?.(body)}:register
     // Ground in the actor's own right/forward frame, in world metres.
     const c=Math.cos(yaw),s=Math.sin(yaw)
     const floor=parent===group?(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-y:undefined
-    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,coat,trim,urls,redraw,lite,ground:floor,
+    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,cook,coat,trim,urls,redraw,lite,ground:floor,
       forgeDy:role==='smith'?-y:undefined,register:detail})
-    if(smith)forge.receive(item.group)
+    if(heated)forge.receive(item.group)
     parent.add(item.group)
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
-    const offset=partner||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
+    const offset=partner||cook||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
     actions.push((t,near)=>item.update(t+offset,near))
     return item
   }
@@ -199,7 +219,10 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     cast(first,second,1)
     cast(second,first,-1)
   }
-  if(kind==='falcon'){
+  if(kitchen){
+    actions.push(hearth(T,group,plan,lite,tex,forge))
+    actor(role,0,-.56,0,colour)
+  }else if(kind==='falcon'){
     const keeper=actor(role,0,0,0,colour)
     const bird=peregrine(T,{seed,site:plan.id,lite})
     group.add(bird.root)
@@ -250,7 +273,8 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
       actions.push(()=>animal.hold(attendant.palm(palm)))
     }
   }
-  return (t,near)=>{for(const action of actions)action(t,near)}
+  const start=kitchen?kitchens[plan.id].start:0
+  return (t,near)=>{for(const action of actions)action(t+start,near)}
 }
 
 // Horizontal limits from the horse's muzzle to the back of the wagon,

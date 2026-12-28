@@ -7,6 +7,7 @@ import {drape} from '../../castles/ogmore/threejs/src/drape.mjs'
 import {costume,tongs} from './people-tailor.js'
 import {stride} from './people-walk.js'
 import {contact} from './people-contact.js'
+import {cooking} from './cook-motion.mjs'
 import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -35,6 +36,7 @@ const hair=[0x422c21,0x79492d,0x543928,0x6a5239,0x9b7450]
 const profiles=['guard','lookout','archer','bowman','sentry']
 const dyes=[0x6b3145,0x385652,0x853425,0x614331,0x405472,0x955022,0x454050,0x675e36]
 const headwear={
+  cook:['coif','felt','turned','cap'],
   falconer:['cap','hood','felt','turned'],
   archer:['hood','felt','turned','coif','bare'],
   scribe:['coif','turned','bare','hood','felt'],
@@ -60,7 +62,7 @@ function wardrobe(look,seed){
   return look
 }
 export const occupations=['rider','knight','noble','lady','merchant','fishmonger','baker',
-  'porter','groom','gardener','scribe','pilgrim','smith','archer','weaver','villager','falconer']
+  'porter','groom','gardener','scribe','pilgrim','smith','archer','weaver','villager','falconer','cook']
 
 function identity(role,seed,coat,trim){
   let state=2166136261
@@ -73,15 +75,15 @@ function identity(role,seed,coat,trim){
   const mounted=role==='rider',armour=mounted||role==='knight'
   const rich=['lady','noble'].includes(role)
   const lady=['lady','weaver','baker'].includes(role)
-    ||['villager','merchant','gardener','fishmonger'].includes(role)&&rand()>.56
+    ||['villager','merchant','gardener','fishmonger','cook'].includes(role)&&rand()>.56
   const source=lady?'carrier':armour||role==='archer'||role==='noble'?'watchman':
     ['smith','pilgrim','fishmonger','scribe'].includes(role)?'shepherd':pick(['walker','walker','shepherd'])
   const hat=['gardener','pilgrim'].includes(role)?'brim':
     ['noble','merchant','scribe','archer'].includes(role)||rand()>.6?'cap':'bare'
-  const apron=['smith','baker','fishmonger','merchant','weaver'].includes(role)
-  const grips=[['rider','knight','pilgrim','archer','groom','smith','weaver','scribe','fishmonger','falconer'].includes(role),
+  const apron=['smith','baker','fishmonger','merchant','weaver','cook'].includes(role)
+  const grips=[['rider','knight','pilgrim','archer','groom','smith','weaver','scribe','fishmonger','falconer','cook'].includes(role),
     ['rider','smith','gardener','scribe','falconer'].includes(role)]
-  const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'||role==='falconer'?1:
+  const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'||role==='falconer'||role==='cook'?1:
     (lady?.904:.949)+rand()*.067
   const visor=mounted
   return wardrobe({role,seed,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
@@ -122,7 +124,7 @@ function fitFace(source,look){
   const face=source.clone()
   face.geometry=source.geometry.clone()
   const f=features(look)
-  if(look.partner)speakingJaw(face,f.lip)
+  if(look.partner||look.cook)speakingJaw(face,f.lip)
   shape(face,look,f)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
@@ -364,6 +366,7 @@ function actions(look,time,near){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.cook)return {t,breath,...cooking(look,time,t)}
   if(look.partner?.market)return bargain(look,pair,t,breath)
   if(look.garden)return {t,breath,...cultivate(look.garden,time,t)}
   const a=pair?.gesture??cue(p,1.41,2.32,3.49,4.63)
@@ -547,9 +550,14 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, or on the saddle for a rider. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook}={}){
   const look=identity(role,seed,coat,trim)
   if(role==='smith')look.forgeDy=forgeDy
+  if(role==='cook'){
+    look.cook={dy:0,...cook}
+    // Stand with the left foot back, clear of the near hearth stones.
+    look.step=.062+.01*look.cut
+  }
   look.walking=walking&&!look.mounted
   if(look.walking&&role==='porter')look.duty=duty
   if(partner&&!look.walking&&!look.mounted&&role!=='smith')look.partner=partner

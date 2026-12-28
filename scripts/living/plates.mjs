@@ -24,13 +24,14 @@ export const filters=[
   ['All castles',''],['Knights','mount rider'],['Stables','stable'],['Packhorses','pack'],
   ['Riding','rider'],['Carts and carriages','cart carriage'],
   ['Trades','bread pottery fish cloth produce smith'],['Gardens','garden glasshouse'],
-  ['Falconry','falcon'],['Hounds','hound'],['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery']
+  ['Cooking','kitchen'],['Over the pot','pot'],['Falconry','falcon'],['Hounds','hound'],['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery']
 ]
 
 export function subjects(id){
   const scenes=cast[id].slice(4).map(([line],i)=>({
     key:'daily-life'+(i?'-'+(i+1):''),kind:line.split(':')[0]
   }))
+  if(scenes.some(s=>s.kind==='kitchen'))scenes.push({key:'daily-pot',kind:'pot'})
   scenes.push({key:'daily-portrait',kind:'portrait'},{key:'daily-craft',kind:'craft'},
     {key:'daily-errand',kind:'delivery'})
   if(errands[id].some(([role])=>role==='rider')){
@@ -59,6 +60,8 @@ export function subjects(id){
 // room for the groom and gardener in front of their work, and show
 // the full figure where a customer stands in front of a stall.
 function framing(id,{kind,key}){
+  if(kind==='pot')return [.782,.5,.52]
+  if(kind==='kitchen')return [.782,.5,.53]
   if(kind==='hound')return [.646,.5,.50]
   if(kind==='falcon')return [.78,.5,.47]
   if(kind==='delivery')return [.955,.5,.64]

@@ -1,5 +1,6 @@
 import {burden} from './burden.js'
 import {shoulders} from './people-collar.js'
+import {rolledSleeve,spoon,tiltSpoon} from './people-kitchen.js'
 import {headwear} from './headwear.js'
 import {dress} from '../../castles/ogmore/threejs/src/resident-materials.js'
 import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
@@ -226,7 +227,9 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
       strip(fixed,trim,1,wide,2,(a,j,u)=>flap(a,6.76+.24*j,u,.003),true)
     }
   }else{
-    const bottom=walking?.594+cut*.049:lady?.084:role==='scribe'||role==='pilgrim'?.184:rich?.331:armour?.512:.532+cut*.097
+    const kitchen=role==='cook'
+    const bottom=walking?.594+cut*.049:kitchen?(lady?.195+.054*cut:.429):
+      lady?.084:role==='scribe'||role==='pilgrim'?.184:rich?.331:armour?.512:.532+cut*.097
     const n=close?15:7
     const pleat=(a,f,extra=0)=>{
       // The compact cut has fourteen samples around the skirt. Use
@@ -240,8 +243,10 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
       // A long skirt bears against the bent knees and falls from there.
       const u=Math.max(0,Math.min(1,(f-.125)/.486))
       const weight=garden&&lady?u*u*(3-2*u):f*f
-      return [r*sin(a),1-f*(1-bottom)+f*(.01*sin(4*a)+.01*sin(a+f)),
-        z*cos(a)+.023*f,(.89+.137*bias)*(f>.99?.77:1),hem,weight]
+      // Draw the front hem back from the coals and hitch it up a little.
+      const gather=kitchen?f*f*Math.max(0,cos(a)):0
+      return [r*sin(a),1-f*(1-bottom)+f*(.01*sin(4*a)+.01*sin(a+f))+.042*gather,
+        z*cos(a)+.023*f-.058*gather,(.89+.137*bias)*(f>.99?.77:1),hem,weight]
     }
     strip(fixed,coat,rich?.08+.14*cut:0,wide,n,(a,j)=>pleat(a,1-j/(n-1)))
     strip(fixed,trim,1,wide,2,(a,j)=>pleat(a,.991-j*.043,.002))
@@ -261,9 +266,10 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
         return [x-tuck*sin(b),y-.025*drape,z+.006+.008*drape-tuck*cos(b),
           tone*(.84+.1*cos(39*u)),other,w]
       }
-      strip(fixed,leatherWork?0x653d29:linen,leatherWork?2:1,wide,n,(a,j,u)=>apronPoint(a,(1-j/(n-1))*length,u),true)
-      if(close&&!leatherWork)strip(fixed,trim,1,wide,2,(a,j,u)=>{
-        const p=apronPoint(a,length-.027-.009*j,u)
+      const cloth=role==='cook'&&cut<.47?0xc7b595:linen
+      strip(fixed,leatherWork?0x653d29:cloth,leatherWork?2:1,wide,n,(a,j,u)=>apronPoint(a,(1-j/(n-1))*length,u),true)
+      if(close&&!leatherWork)for(const hem of role==='cook'?[.027,.053]:[.027])strip(fixed,trim,1,wide,2,(a,j,u)=>{
+        const p=apronPoint(a,length-hem-.009*j,u)
         p[2]+=.002
         return p
       },true)
@@ -418,15 +424,22 @@ function coif({strip,rod,oval,close,wide,medium},look){
   const seam=0x9a8062
   const rows=[[.044,.072,.082,1.21],[.057,.077,.088,1.14],
     [.092,.088,.1,1.21],[.135,.091,.106,1.21],[.159,.092,.107,1.13],
-    [.174,.091,.109,.92],[.184,.091,.112,.6],[.186,.09,.113,0],
+    [.172,.091,.109,.92],[.18,.09,.11,.6],[.185,.089,.11,.35],
+    [.189,.089,.11,.16],[.191,.088,.11,0],
     [.202,.088,.11,0],[.224,.079,.103,0],[.241,.067,.088,0],
     [.255,.048,.071,0],[.264,.026,.042,0],[.267,0,0,0]]
+  // Round the opening over the moving brow. The compact head and the
+  // shepherd have fuller foreheads than the two other portrait meshes.
+  const inset=!close||look.source==='shepherd'?.0135:look.source==='walker'?.021:.0175
+  const closure=rows.findIndex(row=>row[3]===0)
   function cut(u,j,extra=0){
     const [y,w,d,gap]=rows[j],a=gap+u*(2*PI-2*gap)
-    const fold=sin(13*a+j*.39)+.4*cos(21*a-j*.17)
+    const front=Math.max(0,cos(a))
+    const tuck=inset*front**3*Math.min(1,Math.max(0,(.25-y)/.035))
+    const fold=w?(sin(13*a+j*.39)+.4*cos(21*a-j*.17))*(1-.74*front):0
     const r=.0017*fold+extra
     return [(w+r)*sin(a),y+.0018*fold+.019*Math.max(0,1-j/3)*sin(3*PI*u),
-      (d+r)*cos(a)+.012,.87+.062*fold]
+      (d+r)*cos(a)+.012-tuck,.87+.062*fold]
   }
   strip(skull,dye,1,wide+1,rows.length,(a,j,u)=>cut(u,j),true)
   for(const sign of [-1,1]){
@@ -436,13 +449,13 @@ function coif({strip,rod,oval,close,wide,medium},look){
     rod(skull,dye,1,tail,jaw,.006,.005)
     rod(skull,dye,1,jaw,knot,.005)
     if(close){
-      strip(skull,seam,1,2,8,(a,j,u)=>cut(edge+u*.008*sign,j,.001),true)
+      strip(skull,seam,1,2,closure+1,(a,j,u)=>cut(edge+u*.008*sign,j,.001),true)
       rod(skull,dye,1,knot,[sign*.016,.004,.09],.005,.003)
     }
   }
   if(close){
     oval(skull,dye,1,0,.023,.083,.012,.009,.008,medium)
-    strip(skull,seam,1,3,11,(a,j,u)=>cut(.495+.01*u,j,.001),true)
+    strip(skull,seam,1,3,closure+4,(a,j,u)=>cut(.495+.01*u,j,.001),true)
   }
 }
 
@@ -686,8 +699,9 @@ function ridingGlove(strip,hand,s){
 // Bare hands at the counter. Start inside the cuff and carry a single
 // taper through to the knuckles. A pointing hand keeps the index finger
 // clear, a cupped hand takes the sample's weight across all four.
-function marketHand(strip,look,hand,s,grip){
-  const {role,skin,partner:{side,market:{kind}}}=look
+function bareHand(strip,look,hand,s,grip){
+  const {role,skin,partner}=look
+  const side=partner?.side,kind=partner?.market?.kind
   const point=side>0&&!grip&&kind!=='bread'&&(s<0?role==='merchant':role!=='merchant')
   const cup=side>0&&!grip&&!point
   const palm=grip?[
@@ -755,8 +769,9 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     const weight=Math.min(1,Math.max(0,(d-.247)/.111))
     return [r*sin(a),-d+.002*cap*fold,r*cos(a),(.91+.12*fold)*(j<2&&!plain?.77:1),upper+1,weight]
   }
-  strip(upper,armour?mail:coat,armour?5:plain?-.1:0,medium,rows.length,(a,j)=>ring(a,j))
-  strip(upper,cuff,armour?2:0,medium,armour?6:3,(a,j)=>ring(a,j+(armour?13:plain?17:16),.004))
+  strip(upper,armour?mail:coat,armour?5:plain?-.1:0,medium,look.cook?15:rows.length,(a,j)=>ring(a,j))
+  if(look.cook)rolledSleeve({strip,medium,close},look,upper+1)
+  else strip(upper,cuff,armour?2:0,medium,armour?6:3,(a,j)=>ring(a,j+(armour?13:plain?17:16),.004))
   if(close&&(rich||armour))for(const k of [15,17]){
     strip(upper,gold,3,medium,2,(a,j)=>{
       const p=ring(a,k,.005)
@@ -776,7 +791,16 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
       [-.016+.049*sin(a),.055*cos(a),z+.004*j])
   }
   if(close&&(look.mounted||look.role==='falconer'))return ridingGlove(strip,hand,s)
-  if(close&&look.partner?.market)return marketHand(strip,look,hand,s,grip)
+  if(close&&look.cook&&grip){
+    function curled(joint,dye,kind,n,rows,sample){
+      strip(joint,dye,kind,n,rows,(a,j)=>{
+        const p=sample(a,j)
+        return tiltSpoon(p,Math.min(1,Math.max(0,(p[2]+.066)/.046)))
+      })
+    }
+    return bareHand(curled,look,hand,s,grip)
+  }
+  if(close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip)
   const glove=armour||look.role==='smith'||look.role==='falconer'
   const colour=glove?leather:skin,kind=glove?2:4
   // The grip is centred on the object, knuckles outwards. A second
@@ -786,7 +810,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   oval(hand,colour,kind,s*.012,0,-.067,.028,.032,.03)
   if(!close){
     oval(hand,colour,kind,s*side,0,.024,.023,.042,grip?.022:.055)
-    if(look.role==='falconer'){
+    if(look.role==='falconer'||look.cook&&grip){
       // Keep a curled thumb and closing fingers round the leathers
       // even when the other digits merge into the distant glove.
       oval(hand,colour,kind,s*.002,0,.006,.019,.036,.019)
@@ -868,6 +892,7 @@ export const tongs={pitch:.42,length:.382}
 
 function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
   const {role}=look
+  if(look.cook)return spoon({strip,medium,close},look)
   if(look.duty)return burden({strip,layers,rod,oval,close,medium,wide},look)
   const left=5,right=8,wood=0x895326
   if(role==='archer'){

@@ -1,24 +1,29 @@
-// Local radiance for the iron and hearth. A PointLight per forge
-// would affect unrelated rooms and require a second shader for the
-// entire castle. Only the smith and the fittings receive this light.
-export function forgeLight(T,{at,seed}){
+// Local radiance on the worker and equipment. A PointLight per fire
+// would affect unrelated rooms and alter the shaders of the whole castle.
+// Cookfires reuse both sources for the coals and the front of the grate.
+export function forgeLight(T,{at,seed,kind}){
   function point(...local){
     const [x,n,y]=at(...local)
     return {value:new T.Vector3(x,y,-n)}
   }
-  const bed=point(-.752,.049,.934),iron=point(0,.32,.879)
+  const hearth=kind==='kitchen'
+  const bed=hearth?point(-.16,0,.225):point(-.752,.049,.934)
+  const iron=hearth?point(-.16,.224,.272):point(0,.32,.879)
+  const prepared=new WeakSet()
   const heat={value:new T.Vector2()},phase=(seed%173)*.103
   function update(seconds){
     const t=seconds%7
     const age=t-(t>=3.5?3.5:t>=2.25?2.25:t>=1?1:-3.5)
     const blow=Math.max(0,1-age/.23)
     const fire=1+.086*Math.sin(phase+seconds*5.4)+.048*Math.sin(seconds*13.8)+.04*Math.cos(seconds*17)
-    heat.value.set(fire,.86+.55*blow*blow+.14*Math.cos(t*.8976))
+    if(hearth)heat.value.set(1.37*fire,1.04+.22*Math.sin(phase+8.72*seconds))
+    else heat.value.set(fire,.86+.55*blow*blow+.14*Math.cos(t*.8976))
   }
   function receive(group){
     group.traverse(mesh=>{
       const m=mesh.material
-      if(!m?.isMeshStandardMaterial||m.transparent)return
+      if(!m?.isMeshStandardMaterial||m.transparent||prepared.has(m))return
+      prepared.add(m)
       const prepare=m.onBeforeCompile,key=m.customProgramCacheKey()
       m.customProgramCacheKey=()=>key+'-forge-v1'
       m.onBeforeCompile=(shader,renderer)=>{

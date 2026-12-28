@@ -44,6 +44,7 @@ import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
+import {craft} from '../living/craft.mjs'
 import {scenes,delivery,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
@@ -224,6 +225,7 @@ async function main(){
   roofs(site,model,tex,modest)
   const {tick:animate,tracks,rehearsal}=population(site,land,request,route)
   const life=scenes(site.id,land.height),porter=delivery(life)
+  const falconer=life.find(plan=>plan.kind==='falcon')
   const wagons=new Map(life.filter(p=>p.carriage).map(p=>[p.key,wagonFrame(p)]))
   const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
@@ -335,7 +337,11 @@ async function main(){
     if(people&&!sheet.classList.contains('expanded')){
       // Extents above and below the target at unit zoom. Allow for the
       // swinging foot, upraised weapons and the basket on the ground.
-      const [above,below]=key==='provisions'?[.29,.48]:key==='household-walk'?[.32,.45]:
+      // On phones keep the wing tips inside the view and leave room
+      // below the fish seller for the two inclined trays.
+      const [above,below]=phone&&key===falconer?.key?[.37,.40]:
+        phone&&key==='daily-craft'&&craft[site.id][0]==='fish'?[.33,.515]:
+        key==='provisions'?[.29,.48]:key==='household-walk'?[.32,.45]:
         key==='watch'?[.42,.35]:radius?[1.55/radius,1.65/radius]:[.33,.36]
       const h=innerHeight,top=$('#timeline').getBoundingClientRect().bottom
       const bottom=(phone?sheet:$('footer')).getBoundingClientRect().top

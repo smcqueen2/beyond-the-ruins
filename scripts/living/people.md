@@ -61,7 +61,9 @@ details use the existing face material, with no extra meshes or maps.
 
 The same seed chooses a colour for the wool facing and another for the
 cap. A scribe might have an undyed linen coif tied beneath the chin or
-a narrow felt cap. Archers may wear a turned brim, or carry a hood down
+a narrow felt cap. The coif curves around the temples and follows the
+forehead of each portrait base and the compact head. Its edging and
+ties move with the head. Archers may wear a turned brim, or carry a hood down
 their back. A courtier may wear a fine band over longer hair. The hair
 fits under the crown, with shorter cuts and curls among the workers.
 [Six more headdresses](headwear.js) fit the Ogmore carrier. Two arrange
@@ -144,6 +146,17 @@ smith's feet. The tongs hold the cooler end of the bar from both sides,
 leaving the hot centre clear for the hammer. The height correction moves
 both tools while the boots remain planted.
 
+At a [cooking fire](cookfire.js), `cook.dy` measures the hearth base
+above the cook's feet. The [spoon path](cook-motion.mjs) is in metres
+relative to the centre of the cauldron and the height of its base plane.
+The broth and the spoon use the same scene time. Four strokes lead into
+a pause to inspect the spoon and draw the aroma closer with a free hand.
+The arm solver works back from the hollow of the spoon to the hand.
+An oblique grip keeps the wrist straighter on the far side of the pot.
+The [turned sleeves and spoon](people-kitchen.js) share the clothing draw.
+The cook stands with one foot back and gathers the front hem clear of
+the stones. The actions, clothes and seven meals are imagined.
+
 Only gardeners beside planted beds receive the `garden` option, with
 the site, kind of bed, tall frame flag and the difference in height
 between bed and worker (`dy`). A short hoe runs through an open strip
@@ -174,12 +187,22 @@ offsets. These checks cover selected contacts and positions.
 
 Run `node scripts/living/headwear-test.mjs` to check the fit of all six
 styles over the eyes and hair at both levels of detail.
+`node scripts/living/coif-test.mjs` measures the linen opening against
+the forehead on both heads of each coif wearer, including walkers and
+cooks. It checks that both stitched edges meet above the brows on the
+portrait mesh. The measurements sample the opening in head coordinates.
 `node scripts/living/shoulder-test.mjs` checks both working costumes
 for each casting seed. It follows the seams to the hidden neck edge,
 checks the raised shoulders against the hood or mantle at fourteen
 moments, and reports the free edge separately. A sleeve may extend
 past the narrow binding as an arm swings. This test samples the upper
 arm and does not establish continuous collision clearance.
+`node scripts/living/cook-test.mjs` checks the seven cooks at both
+levels of detail on three ground offsets. It samples the fingers around
+the handle, wrist bends, spoon position, rim and bowl clearances, free
+hand, hem and shoe clearances, and continuity over a fourteen-second
+cycle. The tests use the kettle profile and hearth dimensions in metres.
+Recheck those measurements when changing the pot or table.
 `node scripts/living/delivery-test.mjs` checks the positions of the hands
 and handle loops, triangle counts and the continuity of 30 porter routes.
 It projects each of the 28 delivery views at desktop and two phone sizes

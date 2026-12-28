@@ -8,6 +8,7 @@ import {runInNewContext} from 'node:vm'
 import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {subjects} from './plates.mjs'
+import {kitchens} from './kitchens.mjs'
 import {hounds} from './hounds.mjs'
 import {falconry} from './falconry.mjs'
 import {errands,journey} from './errands.mjs'
@@ -29,6 +30,7 @@ assert.deepEqual(Object.keys(craft).sort(),ids)
 assert.equal(new Set(ids.map(id=>craft[id][3])).size,ids.length)
 assert.equal(new Set(ids.map(id=>craft[id][4])).size,ids.length)
 assert.deepEqual(Object.keys(errands).sort(),ids)
+assert.deepEqual(Object.keys(kitchens).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='kitchen')))
 assert.deepEqual(Object.keys(hounds).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='hound')))
 assert.deepEqual(Object.keys(falconry).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='falcon')))
 assert.equal(new Set(ids.map(id=>cast[id][0])).size,ids.length)
@@ -71,7 +73,13 @@ for(const id of ids){
   const keys=views.map(v=>v.key)
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
-  assert.equal(views.length,plans.length+3)
+  assert.equal(views.length,plans.length+3+Number(!!kitchens[id]))
+  if(kitchens[id]){
+    const pot=views.at(-4)
+    assert.equal(pot.key,'daily-pot')
+    assert.equal(pot.label,kitchens[id].detail)
+    assert(pot.eye.every(Number.isFinite)&&pot.look.every(Number.isFinite))
+  }
   const falcon=plans.find(p=>p.kind==='falcon')
   if(falcon)assert.equal(views.filter(v=>v.label===falcon.label).length,1,id+' ambiguous falconry stop')
   const delivery=views.at(-1)
@@ -155,6 +163,24 @@ for(const id of ids){
       assert.equal(!!group.getObjectByName('Hound'),plan.kind==='hound',id+' '+plan.label)
       assert.equal(!!group.getObjectByName('Poultry'),plan.birds)
       assert.equal(!!group.getObjectByName('Horse and tack'),plan.horse)
+      if(plan.kind==='kitchen'){
+        assert(group.getObjectByName('Household · cook'))
+        assert(group.getObjectByName('Cookfire'))
+        const bench=group.getObjectByName('Scullery')
+        const material=bench.getObjectByProperty('isMesh',true).material
+        assert.equal(material.customProgramCacheKey().endsWith('-forge-v1'),!lite)
+        if(!lite){
+          const shader={fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}}
+          material.onBeforeCompile(shader)
+          const {forgeBed,forgeHeat}=shader.uniforms
+          assert(forgeBed.value.distanceTo(v(plan.at(-.16,0,.225)))<1e-7)
+          const start=forgeHeat.value.clone()
+          frame(plan.eye,plan.look,.42)
+          assert(!start.equals(forgeHeat.value))
+          frame(plan.eye,plan.look,0)
+          assert(start.equals(forgeHeat.value))
+        }
+      }
       if(plan.kind==='smith'){
         const m=group.getObjectByName('Wares').material
         assert.equal(m.customProgramCacheKey().endsWith('-forge-v1'),!lite)
@@ -173,6 +199,14 @@ for(const id of ids){
             assert(peak.equals(forgeHeat.value))
           }
         }
+      }
+    }
+    if(kitchens[id]){
+      const pot=views.at(-4)
+      for(const time of [0,3.41,11.07]){
+        frame(pot.eye,pot.look,time)
+        const group=root.getObjectByName(kitchens[id].title)
+        assert(group.visible&&group.getObjectByName('Cookfire'))
       }
     }
     for(const t of [0,1.3,5.6,8.2]){
@@ -253,4 +287,4 @@ for(const id of ids){
   location.search=''
 }
 assert.deepEqual([...roles].sort(),occupations.slice().sort())
-console.log({castles:ids.length,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,hounds:Object.keys(hounds).length,roles:roles.size})
+console.log({castles:ids.length,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,kitchens:Object.keys(kitchens).length,hounds:Object.keys(hounds).length,roles:roles.size})

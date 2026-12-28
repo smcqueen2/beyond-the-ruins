@@ -28,9 +28,10 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 203 matched views including twelve hounds, nine falconers, 28 deliveries,
+each castle. There are 217 matched views including seven cooking scenes
+from two angles, twelve hounds, nine falconers, 28 deliveries,
 28 portraits, six garden plots and eleven rides from the saddle. The remaining
-stops have direct links on the cards, for 248 camera positions in all.
+stops have direct links on the cards, for 262 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -44,6 +45,12 @@ standard build. The server binds to this machine's loopback interface.
   the expanded cast in the same restored view. Drag the divider or use
   the arrow keys. Previous and Next stay within the filtered castles.
   **Explore in 3D** opens that scene with everyone present.
+- Start with [Cooking](http://127.0.0.1:8795/life/?activity=cooking) for
+  seven households making different meals. At Kidwelly a cook lifts the
+  spoon as the carriage arrives. At Coity, look past the fire to the barn
+  yard and the chickens. Choose [Over the pot](http://127.0.0.1:8795/life/?activity=over-the-pot)
+  for the cook's view of the spoon, bubbles and steam. Each angle uses
+  the same people, food and clock. Motion starts paused with reduced motion.
 - Try [Hounds](http://127.0.0.1:8795/life/?activity=hounds) for twelve
   individual dogs. See the alert ear and raised paw at Dolforwyn,
   the dog by the packhorse at Dolwyddelan or the hound on the ridge at
@@ -121,7 +128,7 @@ the original meshes and light bakes. These are decorative treatments of
 existing scenery, so they stay on when hiding the new households. The
 ruin comparison removes them with the other restored fittings.
 
-Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md)
+Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md)
 and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
 in Three.js and reuse the local Ogmore material, motion and geometry
@@ -138,6 +145,11 @@ node scripts/living/falcon-test.mjs
 node scripts/living/ward-cloth-test.mjs
 node scripts/living/poultry-test.mjs
 node scripts/living/hound-test.mjs
+node scripts/living/cook-test.mjs
+node scripts/living/cookfire-test.mjs
+node scripts/living/kitchen-site-test.mjs
+node scripts/living/coif-test.mjs
+node scripts/living/scullery-test.mjs
 node scripts/living/shoulder-test.mjs
 node scripts/living/fish-test.mjs
 node scripts/living/saddle-test.mjs
@@ -156,7 +168,9 @@ necessary. Use `--gallery` to check the index alone.
 
 The cast check builds all 28 studies in both detail modes. The clearance
 sweep uses body and prop bounds and terrain samples from the 25 shared
-studies. It cannot prove freedom from contact at every point of a
+studies. The kitchen site check additionally tests the two hearth views
+and kitchen footprint against the architecture at Coity and Newcastle.
+These checks cannot prove freedom from contact at every point of a
 moving sleeve, wheel or rein. Review Ogmore, Coity and Newcastle in their
 individual viewers. A real handset check and human review of dress, location,
 performance, attribution and historical interpretation remain important.
