@@ -1,6 +1,7 @@
 import {saddle} from './saddle.mjs'
 import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
+import {work} from './work.mjs'
 import {errands,journey} from './errands.mjs'
 import {person,eyeLevel} from './people.js'
 import {trade,stableRoom} from './trade.js'
@@ -44,14 +45,23 @@ export function scenes(id,height){
     const birds=kind==='poultry'
     const tall=id==='chepstow'&&kind==='glasshouse'
     const r=carriage?7.4:horse?5.45:kind==='talk'?3.52:bed?4.45:4.82
-    const eye=birds?at(0,3.6,1.13):enclosed?at(i===0?4.82:-4.82,.86,1.55):tall?at(2.3,4.62,1.87):bed?at(2.45,3.65,2.41):at(0,r,horse?1.68:1.55)
+    // Off-axis views separate the horse's front legs and keep the
+    // attendant, spears and open growing frame legible in silhouette.
+    let eye=at(0,r,horse?1.68:1.55)
+    if(birds)eye=at(0,3.6,1.13)
+    else if(enclosed)eye=at(i===0?4.82:-4.82,.86,1.55)
+    else if(tall)eye=at(2.3,4.62,1.87)
+    else if(kind==='glasshouse')eye=at(-2.86,3.34,2.28)
+    else if(bed)eye=at(2.45,3.65,2.41)
+    else if(carriage&&['coity','skenfrith','kidwelly','raglan'].includes(id))eye=at(-2.12,7.07,1.82)
+    else if(id==='rhuddlan'&&kind==='talk')eye=at(1.59,3.14,1.55)
+    else if(id==='harlech'&&kind==='mount')eye=at(.93,5.37,1.68)
     const look=at(0,0,birds?.31:kind==='mount'?1.34:tall?1.09:bed?.74:kind==='talk'||kind==='smith'?.99:1.12)
     const note=i===0?lead+' The people and their activities are imagined.':
       kind==='talk'?portraits[id][2]+' This encounter is imagined.':
-      birds?'A cockerel keeps watch while the hens pick grain from the yard. The flock is imagined.':
       tall?'The route led towards gardens and a farm. This greenhouse with peas, leeks and cabbages is a modern fantasy. There is no evidence of one at the medieval castle.':
       kind==='glasshouse'?'This glazed growing frame is a creative addition. It is not documented here or intended as a period reconstruction.':
-      'An imagined moment in the life of the household. The people, dress, equipment and precise locations are illustrative.'
+      work[id][enclosed?'indoor':kind]+' This scene is imagined.'
     const key=i?'daily-life-'+(i+1):'daily-life'
     const label=kind==='talk'?portraits[id][1]:tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
     return {id,key,label,note,eye,look,kind,role,guest,colour,trim,carriage,horse,bed,

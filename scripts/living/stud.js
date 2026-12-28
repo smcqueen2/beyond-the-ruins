@@ -125,23 +125,48 @@ function bodywork(T,m,bones,coat,seed,random,grazing){
       vertex(x,y,z,inside?0x53362c:ink,.85+.12*t,.68,u,t,ears[j])
     })
   }
-  // Offset tapering locks break the silhouette under oblique light.
+  // A continuous fall of hair covers the crest. Sweep the parting
+  // towards the withers and follow the neck weights all the way down.
   const count=lite?22:69
-  for(let j=0;j<count;j++){
-    const t=(j+random())/count,f=1+10.6*t,i=Math.floor(f),q=f-i
+  function lock(t,f,lift){
+    const edge=abs(f),u=clamp(t-edge*(.083+.022*sin(12*t+angle)))
+    const at=.14+12.59*u,i=Math.floor(at),q=at-i
     const [pz,py,bz,by,w,k]=reach[i].map((v,l)=>v*(1-q)+reach[i+1][l]*q)
-    const x=.018*(random()-.5),s=j%6===3?-1:1
-    const p=(u,v,r)=>{
-      const [y,z]=bind(py+v*(by-py),pz+v*(bz-pz)-(.14+.042*sin(t*41))*v,k)
-      return [x+u*s*w,y,z,r,body,neck,k]
+    const side=f<0?.57+.085*sin(13*t+angle):1.16+.08*sin(19*t)
+    const a=side*f+.045*sin(15*u+angle)
+    const c=cos(a),v=.5-.5*c
+    const taper=soft(t*14)*soft((1-t)*12)
+    const depth=(.031-.019*edge+.004*sin(35*t+4*f)+lift)*taper-.012*(1-taper)
+    const x=(w*(1-(.065+.12*k)*c)+depth)*sin(a)
+    const [y,z]=bind(py+v*(by-py)+depth*c,pz+v*(bz-pz)-.48*depth,k)
+    return [x,y,z,k]
+  }
+  grid(lite?21:51,lite?8:12,(_,t,u)=>{
+    const f=2*u-1
+    const [x,y,z,k]=lock(t,f,-.022*soft((abs(f)-.64)/.36))
+    const shade=.81+.084*cos(93*t+2*f)+.105*sin(39*t+f)-.12*abs(f)
+    vertex(x,y,z,mane,shade,.92,t*2.68,u*.67,body,neck,k)
+  },true,false)
+  // Retain three random samples per root so forelocks, tail, breathing
+  // and later fittings keep their original phase for every site.
+  for(let j=0;j<count;j++){
+    const t=.026+.942*(j+random())/count,part=random(),length=random()
+    const sign=part<.35?-1:1
+    const sweep=.75+.46*length+.089*sin(29*t)
+    const p=(u,r,fly=0)=>{
+      const ripple=.017*sin(7*u+part*22)*u
+      const curve=t-u*(.052*part+.037*fly)+ripple
+      const [x,y,z,k]=lock(curve,sign*(u*sweep+.033*fly),
+        .002+.008*part+.008*fly-.012*u*u)
+      return [x,y,z,r,body,neck,k]
     }
-    const a=lite?1.51:1,droop=(.254+.133*random()+.043*sin(26*t))*(s<0?.81:1)
-    cord(body,mane,[p(.02,.069,.92),p(.061,-.029,1.15),
-      p(.33,.018,.97),p(.56,.068,.89),p(.798,.163,.71),
-      p(.951,droop*.86,.4),p(1.019,droop,.015)],.032*a,.016*a,.84,lite?4:5,[0,.67,.74])
-    if(!lite&&j%2){
-      cord(body,mane,[p(.17,.004,.9),p(.67,.079,.77),p(.93,.214,.51),p(1.034,droop+.088,.01)],.009,.006,.91,4,[0,.67,.74])
-    }
+    const tint=ink.setHex(mane).multiplyScalar(.71+.49*length+.14*sin(67*t))
+    const width=(lite?.013:.008)*(.72+.5*part)
+    const lockPath=[p(-.035,.21),p(.146,1.07),p(.416,.94),p(.663,.81),p(.839,.51),p(1,.011)]
+    if(lite)lockPath.splice(4,1)
+    cord(body,tint,lockPath,width,.64*width,.83,4,[0,.67,.74])
+    if(!lite&&j%2)cord(body,tint,[p(.096,.18,1),p(.38,.92,1),
+      p(.79,.66,1),p(1.084,.01,1)],.0038,.0028,.93,4,[0,.67,.74])
   }
   for(let i=0;i<(lite?4:9);i++){
     const x=(random()-.5)*.093

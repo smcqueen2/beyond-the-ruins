@@ -55,7 +55,8 @@ worker and optional guest followed by east, north and heading in metres
 and degrees, with an optional raised floor. Coordinates follow the local
 site model. [Errands](errands.mjs) defines straight journeys between
 two positions or a walking circle around a centre. The camera sits inside
-the circle. [Portraits](portraits.mjs) selects one of the two speakers
+the circle. [Work](work.mjs) connects smaller incidents in the yard to each
+household’s story. [Portraits](portraits.mjs) selects one of the two speakers
 already in the court. Its labels and story cues are fictional.
 
 [Company](company.js) places the groups and supplies the viewer's absolute

@@ -681,6 +681,53 @@ function millinery(kit,look){
   }else if(!loose)softCap(kit,look)
 }
 
+// Fold a leather glove around the narrow rein. In the rider's hand
+// frame +Z runs from cuff to knuckles and +Y is the thumb edge. Cut
+// the profiles in millimetres so both grips keep the same attachment.
+function ridingGlove(strip,hand,s){
+  const hide=0x69412d
+  const palm=[[-91,12,16,19],[-77,13,29,34],[-59,13,31,36],
+    [-46,14,32,38],[-33,15,31,41],[-19,15,30,43],[-7,18,26,42],
+    [4,21,20,39],[12,23,12,32],[16,23,0,0]]
+  function band(a,k,r=0){
+    const [z,x,w,h]=palm[k]
+    const crease=.6*cos(a*4+k*.78)
+    return [s*(x+(w+r+crease)*cos(a))*.001,(h+r+crease)*sin(a)*.001,z*.001,
+      .84+.08*sin(a)+.08*crease]
+  }
+  strip(hand,hide,2,12,palm.length,(a,j)=>band(a,j))
+  strip(hand,0x9d6a41,2,12,2,(a,j)=>{
+    const p=band(a,2,1.2)
+    p[2]+=.002*j
+    return p
+  })
+  // Unequal finger lengths and staggered knuckles. The tips tuck into
+  // the palm. Only a small channel remains for the leather between them.
+  for(let i=0;i<4;i++){
+    const y=[-29,-10,9,28][i],r=[9.3,10.3,10.5,10.3][i]
+    const reach=[-5,0,3,1][i],radius=[17,19,20,19][i]
+    strip(hand,hide,2,9,12,(a,j)=>{
+      const b=-.61+j*.381
+      const d=r*(j===11?.12:j===10?.78:1+.11*cos(4*b))
+      const x=7+(radius+d*cos(a))*cos(b)
+      const z=reach+(23+d*cos(a))*sin(b)
+      const shade=.86+.11*cos(a)-.14*(j===3||j===7)
+      return [s*x*.001,(y+d*sin(a)-.21*i*j)*.001,z*.001,shade]
+    })
+  }
+  // Oppose the thumb over the index finger, closing the top of the fist.
+  const thumb=[[4,14,-61,19],[-3,18,-48,20],[-10,24,-35,19],[-13,29,-23,17],
+    [-12,33,-13,15],[-8,37,-4,14],[-3,39,4,13],[3,40,11,13.5],
+    [9,39,18,12.4],[13,37,23,11],[15,35,26,8],[16,34,28,.5]]
+  strip(hand,hide,2,12,thumb.length,(a,j)=>{
+    const [x,y,z,r]=thumb[j]
+    const p=thumb[Math.max(0,j-1)],q=thumb[Math.min(thumb.length-1,j+1)]
+    const b=Math.atan2(q[0]-p[0],q[2]-p[2])
+    return [s*(x+r*cos(a)*cos(b))*.001,(y+r*sin(a))*.001,(z-r*cos(a)*sin(b))*.001,
+      .93+.09*sin(a)-(j===5||j===8?.12:0)]
+  })
+}
+
 function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   const {armour,rich,coat,trim,skin,grips,lady}=look
   const grip=grips[s>0?1:0],hand=upper+2
@@ -709,6 +756,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
       return p
     })
   }
+  if(close&&look.mounted)return ridingGlove(strip,hand,s)
   const glove=armour||look.role==='smith'
   const colour=glove?leather:skin,kind=glove?2:4
   // The grip is centred on the object, knuckles outwards. A second

@@ -30,7 +30,7 @@ globalThis.location={search:''}
 const height=(x,n)=>.009*x+.013*n
 const v=([x,n,h])=>new T.Vector3(x,h,-n)
 const camera=new T.PerspectiveCamera(50,1.61,.08,800)
-const seeds=new Set(),roles=new Set()
+const seeds=new Set(),roles=new Set(),notes=new Set()
 let flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
 for(const id of ids){
   const plans=scenes(id,height),ride=riding(id,height)
@@ -45,6 +45,8 @@ for(const id of ids){
   for(const plan of plans){
     assert(!seeds.has(plan.seed))
     seeds.add(plan.seed)
+    assert(!notes.has(plan.note)&&!plan.note.includes('undefined'),id+' '+plan.key+' needs its own incident')
+    notes.add(plan.note)
     assert(plan.label&&plan.note&&plan.eye.every(Number.isFinite)&&plan.look.every(Number.isFinite))
     assert(Math.abs(plan.ground(0,0))<1e-8)
     if(plan.role)roles.add(plan.role)
