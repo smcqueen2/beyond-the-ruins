@@ -6,6 +6,7 @@ import {moatBoundary} from './margins.mjs'
 import {rushes} from './rushes.js'
 import {stonework} from './stone.js'
 import {glazing} from './glazing.js'
+import {wardCloth} from '../living/ward-cloth.js'
 import {trestles} from './trestles.js'
 import {timber} from './timber.js'
 import {roofs} from './roofs.js'
@@ -43,6 +44,10 @@ import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
+import {craft} from '../living/craft.mjs'
+import {careFrame,careView} from '../living/horse-care.mjs'
+import {meetingFrame} from '../living/riding-party.mjs'
+import {scenes,delivery,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
 import {lowShade} from './root-light.js'
@@ -161,7 +166,7 @@ async function main(){
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   glazing(site,scene,model)
-  const furnished=model.concat(trestles(site,scene,fixed,land.height))
+  const furnished=model.concat(trestles(site,scene,fixed,land.height),wardCloth(T,site,scene,fixed,land.height,tex,modest))
   const era=restoration(site,scene,furnished,request,reduced,modest)
   const contact=stoneContact(land.land,fixed,era.survival,modest,site.id)
   const shadedCourt=courtLight(fixed,site.courtLight,contact)
@@ -221,6 +226,26 @@ async function main(){
   timber(site,scene,furnished,tex,modest)
   roofs(site,model,tex,modest)
   const {tick:animate,tracks,rehearsal}=population(site,land,request,route)
+  const life=scenes(site.id,land.height),porter=delivery(life)
+  const falconer=life.find(plan=>plan.kind==='falcon')
+  const wagons=new Map(life.filter(p=>p.carriage).map(p=>[p.key,wagonFrame(p)]))
+  const handlers=new Map()
+  for(const plan of life){
+    const care=careView(plan)
+    if(care)handlers.set(care.key,careFrame(plan))
+    if(plan.kind==='mount')handlers.set('daily-meeting',meetingFrame(plan.id))
+  }
+  const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
+    .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
+  const daily=settlement(T,scene,life,{
+    shots,urls:archive?.media||WARD_MEDIA,tex,lite,compact:modest,redraw:request})
+  for(const {key,label,eye,look,note} of viewpoints(life))site.views.push([key,label,eye,look,note])
+  const ride=riding(site.id,land.height)
+  if(ride){
+    site.views.push(['daily-ride',ride.label,ride.eye,ride.look(0),ride.note])
+    const {key,label,eye,look,note}=ride.seat
+    site.views.push([key,label,eye,look,note])
+  }
   const portraits=new Map([['household-walk','walker'],['provisions','carrier'],['practice-yard','drill'],['watch','lookout']])
   const offset=new T.Vector3()
   let track
@@ -292,23 +317,51 @@ async function main(){
     const phone=innerWidth<=900&&innerHeight>540
     let zoom=key==='practice-yard'?Math.min(1,r*.815):
       people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
+    if(key===porter.key){
+      // Keep both hands inside even narrow portrait viewports.
+      const scale=Math.min(phone?.395:.49,.79*r)
+      if(document.body.classList.contains('clean')||document.body.classList.contains('muted'))return [scale,0,0]
+      if(!phone)return [.49,-.12,.085]
+      return [scale,0,sheet.classList.contains('expanded')?.15:.052]
+    }
+    if(key==='daily-saddle'){
+      const clean=document.body.classList.contains('clean')||document.body.classList.contains('muted')
+      if(clean)return [.435,0,0]
+      if(!phone)return [.46,-.145,.115]
+      const bottom=sheet.getBoundingClientRect().top/innerHeight
+      return [.375,0,T.MathUtils.clamp(.90-bottom,.095,.16)]
+    }
+    // Leave room for the horse to toss its head, including when the
+    // visitor hides the controls. Keep the camera clear of the walls.
+    const handler=handlers.get(key)
+    const pair=phone&&r<1&&(wagons.get(key)||handler)
+    const shift=pair?pair.offset/r:0
+    if(pair)zoom=Math.min(zoom,r*pair.scale)
+    const radius=key==='daily-ride'?Math.hypot(eye[0]-look[0],eye[1]-look[1]):0
+    if(radius)zoom*=Math.min(1,radius/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
-    if(document.body.classList.contains('muted')||people&&document.body.classList.contains('clean'))return [zoom,0,0]
+    if(document.body.classList.contains('muted')||people&&document.body.classList.contains('clean'))return [zoom,shift*zoom,0]
     if(people&&!phone)zoom*=.88
     if(people&&!sheet.classList.contains('expanded')){
       // Extents above and below the target at unit zoom. Allow for the
       // swinging foot, upraised weapons and the basket on the ground.
-      const [above,below]=key==='provisions'?[.29,.48]:key==='household-walk'?[.32,.45]:
-        key==='watch'?[.42,.35]:[.33,.36]
+      // On phones keep the wing tips inside the view and leave room
+      // below the fish seller for the two inclined trays. The crown
+      // of the visiting clerk's hat needs space below the date.
+      const [above,below]=phone&&key==='daily-passenger'?[.361,.345]:
+        phone&&key===falconer?.key?[.37,.40]:
+        phone&&key==='daily-craft'&&craft[site.id][0]==='fish'?[.33,.515]:
+        key==='provisions'?[.29,.48]:key==='household-walk'?[.32,.45]:
+        key==='watch'?[.42,.35]:radius?[1.55/radius,1.65/radius]:[.33,.36]
       const h=innerHeight,top=$('#timeline').getBoundingClientRect().bottom
       const bottom=(phone?sheet:$('footer')).getBoundingClientRect().top
       if(bottom>top+50){
         const fit=Math.min(zoom,(bottom-top-18)/((above+below)*h))
         const low=.5+below*fit-(bottom-8)/h,high=.5-above*fit-(top+8)/h
-        return [fit,phone?0:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
+        return [fit,phone?shift*fit:handler?-.087:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
       }
     }
-    return [zoom,phone?0:people?-.184:-.134,phone?.12:people?.012:.036]
+    return [zoom,phone?shift*zoom:handler?-.087:people?-.184:-.134,phone?.12:people?.012:.036]
   }
   let wheel=0
   function lens(){
@@ -368,7 +421,18 @@ async function main(){
       for(let i=0;i<p.count;i++)p.setZ(i,original[3*i+2]+.113*Math.sin(3.5*time+original[3*i]*3.78+original[i*3+1]*.74))
       p.needsUpdate=true
     }
-    if(track){
+    // Exclude the wearer's headgear only in first-person views.
+    const near=track===porter.carry ? .29 : ride&&track===ride.aboard ? .36 : .08
+    if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
+    if(track===porter.carry||ride&&track===ride.aboard){
+      const {eye,look}=track(time)
+      camera.position.copy(V(...eye))
+      control.target.copy(V(...look))
+      camera.lookAt(control.target)
+    }else if(track===ride&&ride){
+      control.target.copy(V(...ride.look(time)))
+      camera.lookAt(control.target)
+    }else if(track){
       const next=track(time)
       camera.position.sub(offset).add(next)
       control.target.sub(offset).add(next)
@@ -379,6 +443,7 @@ async function main(){
     const distance=camera.position.distanceTo(control.target)
     const subject=post&&showPeople&&!fly&&!entrance&&!walking&&distance<6&&portraits.get(views[index][0])
     animate(camera,time,showPeople,open,subject)
+    daily(camera,time,showPeople,!entrance&&!walking&&!fly&&views[index][0])
     // A distant overhead stop can sit several hundred metres from the
     // plan. Cap optical depth there while retaining haze on distant hills.
     scene.fog.density=fly?haze:Math.min(haze,.38/Math.max(1,camera.position.distanceTo(control.target)))
@@ -440,7 +505,7 @@ async function main(){
   function frameStop(){
     const [key,,eye,look]=views[index]
     lens()
-    track=tracks.get(key)
+    track=key===porter.key?porter.carry:key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     control.update()
@@ -466,7 +531,7 @@ async function main(){
     $('#listen').hidden=!window.speechSynthesis
     document.body.dataset.view=key
     if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)
-    if(tracks.has(key)||['practice-yard','provisions'].includes(key))build.reset()
+    if(tracks.has(key)||key.startsWith('daily-')||['practice-yard','provisions'].includes(key))build.reset()
     frameStop()
     narrate()
     advance();request()
@@ -522,7 +587,13 @@ async function main(){
     }else if(entrance)step()
     else $('#map').click()
   }
-  $('#motion').onclick=()=>motion(paused)
+  // Start the occupied scene when the restoration completes. A visitor's
+  // explicit pause survives view changes and repeat visits to the gate.
+  let intent
+  function playLife(){
+    if(!preference.matches&&!lite&&(intent??(params.get('play')!=='0')))motion(true)
+  }
+  $('#motion').onclick=()=>{intent=paused;motion(intent)}
   select.onchange=()=>manual(select.selectedIndex)
   look.onchange=daylight
   $('#people').onchange=request
@@ -593,6 +664,7 @@ async function main(){
     control.enabled=true
     control.update()
     arrival(restored)
+    if(restored)playLife()
   }
   function showRuins(){atGate(false)}
   function step(){
@@ -604,6 +676,7 @@ async function main(){
     era.restore(()=>{
       control.enabled=true
       arrival(true)
+      playLife()
       $('#step').focus({preventScroll:true})
     })
   }
@@ -699,7 +772,12 @@ async function main(){
   }
   for(const b of document.querySelectorAll('[data-speed]'))b.onclick=()=>pace(+b.dataset.speed)
   $('#skip').onclick=()=>advanceWalk(walkSeconds)
-  preference.addEventListener('change',()=>{if(preference.matches&&walking)$('#skip').click()})
+  preference.addEventListener('change',()=>{
+    if(preference.matches){
+      if(walking)$('#skip').click()
+      motion(false)
+    }
+  })
   $('#step').onclick=step
   $('#today').onclick=showRuins
   $('#fullscreen').hidden=!document.fullscreenEnabled
@@ -743,6 +821,7 @@ async function main(){
   journey.progress(.94,'Lighting the first view')
   $('.kicker small').dataset.period='c. '+site.entrance.year
   lens();daylight();hash()
+  if(!entrance&&location.hash.startsWith('#daily-'))playLife()
   if(!entrance&&params.get('section')==='1')$('#section').click()
   if(!entrance&&params.get('fly')==='1')$('#fly').click()
 }

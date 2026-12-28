@@ -68,7 +68,7 @@ for(const stop of [opening,...stops,{key:'riverbank'}]){
  else console.warn('Ignoring mismatched paragraph timing for '+id)
 }
 const guide='window.GUIDE_RECORDINGS='+JSON.stringify(recordings)+';\n'
-let bundle=await build({entryPoints:['src/app.js'],bundle:true,minify:true,write:false,legalComments:'inline'})
+let bundle=await build({entryPoints:['src/app.js'],nodePaths:['node_modules'],bundle:true,minify:true,write:false,legalComments:'inline'})
 const template=await fs.readFile('src/view.html','utf8')
 const html=template.replace('/*BUNDLE*/',()=> extra+'const ASSETS='+JSON.stringify(data)+';\n'+guard+guide+'/*! '+notice+' */\n'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script'))
 // The no-bake document lives one folder deeper, including its error links.

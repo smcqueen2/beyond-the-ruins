@@ -113,14 +113,14 @@ export function walker(register, request, reduced, follow) {
       vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'varying vec2 p;uniform float opacity;void main(){float d=length(p*vec2(1.9,1.23));gl_FragColor=vec4(.012,.008,.006,.19*(1.-smoothstep(.1,.5,length(p)))+opacity*(1.-smoothstep(.12,.37,d))); }',
     })));
-  let visible = false, root, rig, loading, frame, previous, time = 17.2, playing = !reduced.matches;
+  let ambient = false, visible = false, root, rig, loading, frame, previous, time = 17.2, playing = !reduced.matches;
   function render(now) {
     frame = 0;
-    if (!visible || !root || document.hidden) return;
+    if (!(ambient || visible && root) || document.hidden) return;
     if (playing && previous) time += Math.min(.1,(now-previous)*.001);
     previous = now;
-    pose(root,rig,time,contact);
-    follow(root.position,time);
+    if (visible && root) pose(root,rig,time,contact);
+    follow(visible && root ? root.position : null,time);
     request();
     if (playing) frame = requestAnimationFrame(render);
   }
@@ -128,9 +128,10 @@ export function walker(register, request, reduced, follow) {
     cancelAnimationFrame(frame);
     previous = 0;
     label.hidden = !visible;
-    toggle.hidden = !visible || !root;
+    toggle.hidden = !(ambient || visible && root);
     toggle.textContent = playing ? 'Pause motion' : 'Play motion';
     toggle.title = toggle.textContent;
+    toggle.setAttribute('aria-pressed', String(playing));
     if (root) root.visible = visible;
     document.body.dataset.walker = !visible ? 'off' : root ? (playing ? 'moving' : 'paused') : 'loading';
     render(performance.now());
@@ -139,7 +140,10 @@ export function walker(register, request, reduced, follow) {
   toggle.onclick = () => { playing = !playing; refresh(); };
   reduced.addEventListener('change', () => { playing = !reduced.matches; refresh(); });
   document.addEventListener('visibilitychange', refresh);
-  return show => {
+  // The daily scenes use the same clock. Keep it running while a
+  // portrait loads, when offline, and in the lightweight viewer.
+  return (show, daily = false) => {
+    ambient = daily;
     visible = show;
     if (show && !loading) {
       label.textContent = 'Loading the ward walker…';

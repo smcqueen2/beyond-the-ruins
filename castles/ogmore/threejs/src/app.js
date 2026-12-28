@@ -38,7 +38,8 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {load,flush,scene,tex,V,pi} from './model.js'
 import {castle} from './castle.js'
-import {landscape,height} from './land.js'
+import {scenes,delivery,viewpoints,settlement} from '../../../../scripts/living/company.js'
+import {landscape,height,surfaceHeight} from './land.js'
 import {riverRange} from './river-range.js'
 const $=q=>document.querySelector(q)
 const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1),days,studies)
@@ -70,6 +71,8 @@ views.push(
  ['Wheel tracks',[-26.7,-38,10.22],[-21,-28,8.85],58,'tracks'],
  ['Facing the palisade',[-21,-28,10.21],[-30,-43,8.79],55,'palisade']
 )
+const firstLife=views.length,life=scenes('ogmore',surfaceHeight),porter=delivery(life)
+for(const {key,label,eye,look} of viewpoints(life))views.push([label,eye,look,key===porter.key?84:50,key])
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
 // The checked offline model keeps its original data-URL loader. Online,
@@ -154,6 +157,8 @@ async function start(){
  activity(0)
  const modern=footbridge(scene)
  const live=liveRenderer(renderer,scene,camera,sun,water,pass)
+ const daily=settlement(T,scene,life,{urls:window.RESIDENTS,tex,compact:live.modest,
+  lite:new URLSearchParams(location.search).has('lite'),register:live.register,redraw:()=>{live.invalidate();request()}})
  const status=meter(renderer,live)
  const people=detailedHousehold(scene,live,activity.layer,loaded=>{
   renderer.shadowMap.needsUpdate=true
@@ -172,6 +177,7 @@ async function start(){
   const detailed=people.begin(camera,renderer.domElement.height,subject,pass.focus.value>0)
   shade.start()
   if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze,shade.stamp)
+  daily(camera,sceneTime,activity.layer.visible&&document.body.dataset.era==='castle')
   shade.finish()
   dust.pose(sceneTime,document.body.dataset)
   const pair=playing&&pass.focus.value&&pass.grade.value&&practiceViews.includes(featured)
@@ -285,7 +291,14 @@ async function start(){
   // Leave the feet above the practice strip in landscape on a phone.
   const safe=1+.14*(1-T.MathUtils.smoothstep(innerHeight,390,595))*T.MathUtils.smoothstep(camera.aspect,1.,1.55)
   const room=safe+.18*(1-T.MathUtils.smoothstep(camera.aspect,.4,.72))
-  if(tracking==='helm'){
+  const near=tracking===porter.carry?.29:rig.clips[0]
+  if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
+  if(tracking===porter.carry){
+   const {eye,look}=tracking(sceneTime)
+   p.copy(V(...eye))
+   control.target.copy(V(...look))
+   panning=true
+  }else if(tracking==='helm'){
    bank=helmView(sceneTime,p,control.target)
    panning=true
   }else if(tracking==='exchange'){
@@ -328,7 +341,17 @@ async function start(){
  // Keep a consistent lens through the shot. Ease just the vertical offset
  // as the reading pane gives way to the smaller travel controls.
  function frameTour(width,height,weight=1){
-  if(width<=780&&height>510&&tour.active&&!document.body.classList.contains('flying')){
+  // The groom stands at the far side of the feeding horse. The guard
+  // and rider need more room on the opposite side for their exchange.
+  const meeting=views[current][4]==='daily-meeting'
+  if((meeting||views[current][4]==='daily-rail')&&width/height<.63){
+   const extra=Math.max(0,(meeting?.546:.503)*height/width-1)
+   const shift=meeting?.065:-.033
+   camera.setViewOffset(width,height,width*(shift-extra/2),-height*extra/2,width*(1+extra),height*(1+extra))
+  }else if(width<=780&&height>510&&tracking===porter.carry){
+   const extra=T.MathUtils.clamp(.583*height/width-1,.08,.46)
+   camera.setViewOffset(width,height,-width*extra/2,height*(.105*(1+extra)-extra/2),width*(1+extra),height*(1+extra))
+  }else if(width<=780&&height>510&&tour.active&&!document.body.classList.contains('flying')){
    const extra=.38*(1-T.MathUtils.smoothstep(width/height,.55,1.15))
    const shift=.13*weight*(1+extra)
    camera.setViewOffset(width,height,-width*extra/2,height*(shift-extra/2),width*(1+extra),height*(1+extra))
@@ -438,7 +461,7 @@ async function start(){
   if(practice&&featured!=='helm')outside=featured
   portrait=!!featured&&featured!=='shepherd'&&featured!=='flock'
   const [title,p,t]=views[current]
-  tracking=featured==='helm'||featured==='exchange'?featured:featured==='walker'?walkerPath:ramparts.find(route=>route.bow&&route.id===views[current][4])
+  tracking=views[current][4]===porter.key?porter.carry:featured==='helm'||featured==='exchange'?featured:featured==='walker'?walkerPath:ramparts.find(route=>route.bow&&route.id===views[current][4])
   const mark=walkStop(tour.framing?.key,height,innerWidth/innerHeight)
   if(mark)resetTide()
   walkLens=mark?.fov
@@ -447,12 +470,16 @@ async function start(){
   $('#name').textContent=title
   $('#count').textContent=String(current+1).padStart(2,'0')+' / '+views.length
   $('#viewpoint').value=current
+  if(current>=firstLife){
+   const hash='#'+views[current][4]
+   if(location.hash!==hash)history.replaceState(null,'',hash)
+  }
   document.body.dataset.view=current
   $('#sideBridge').hidden=current!==bridgeView
   comparison()
  }
  const viewpoint=$('#viewpoint')
- for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Household',firstResident,firstGround],['Paths and courtyard',firstGround,views.length],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
+ for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Household',firstResident,firstGround],['Daily life',firstLife,views.length],['Paths and courtyard',firstGround,firstLife],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
   const group=document.createElement('optgroup')
   group.label=name
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
@@ -506,6 +533,12 @@ async function start(){
  studies.forEach((v,i)=>preview['#'+v[4]]=42+i)
  preview['#drawbridge']=bridgeView
  for(let i=firstResident;i<views.length;i++)preview['#'+views[i][4]]=i
+ // A second local scene link can change only the fragment while the
+ // first view is still open. Leave guided passages and the studio alone.
+ window.addEventListener('hashchange',()=>{
+  const i=preview[location.hash]
+  if(i>=firstLife&&!walk.active&&!session?.active)tour.custom(i)
+ })
  const initialBridge=new URLSearchParams(location.search).get('bridge')
  setBridge(initialBridge?initialBridge==='raised':location.hash==='#drawbridge',false)
  tour.start(preview[location.hash])
@@ -613,7 +646,7 @@ async function start(){
  days.forEach((v,i)=>detail['#fixed-'+v[4]]=47+i)
  studies.forEach((v,i)=>detail['#fixed-'+v[4]]=53+i)
  if(detail[location.hash])session.take(detail[location.hash])
- if((tour.active||['','#offices','#offices-gate','#offices-doors','#south-aerial','#breeze','#edge','#waterline','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+ if((tour.active||current>=firstLife&&params.get('play')!=='0'||['','#offices','#offices-gate','#offices-doors','#south-aerial','#breeze','#edge','#waterline','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
  if(location.hash==='#gate')session.take()
  if(location.hash==='#threshold')session.take(7)
  if(!session.active&&!location.hash.startsWith('#tour-')&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()

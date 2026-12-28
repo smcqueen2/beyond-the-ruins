@@ -1,3 +1,4 @@
+import {scenes,delivery,viewpoints,settlement} from '../../../../scripts/living/company.js'
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { architecture } from './architecture.js';
@@ -10,7 +11,7 @@ import { passage } from './passage.js';
 import { flight } from '../../../ogmore/threejs/src/flight.js';
 import { guide } from './guide.js';
 import { panel, applyLens } from './panel.js';
-import { finish, track } from './finish.js';
+import { finish, surface, track } from './finish.js';
 import { relief } from './limestone.js';
 import { detail } from './detail.js';
 import { hillside } from './hillside.js';
@@ -184,6 +185,24 @@ async function start() {
   const cast = compact || CLAY_REVIEW ? null : residentLight(household, camera, {
     renderer, sun, ground: scene.getObjectByName('2022 LiDAR terrain with illustrative approach'), gravel: verge,
   });
+  const life = scenes('newcastle',(x,n) => surface(x,-n));
+  const porter = delivery(life);
+  const inhabited = new URLSearchParams(location.search).get('life') !== 'off';
+  const daily = settlement(T,scene,life,{tex:{...tex,'medieval_wood-Diffuse':maps.bark},
+    urls:window.RESIDENTS,lite,compact,redraw:requestRender});
+  const position = ([x,n,h]) => [x,h,-n];
+  for (const {key,label,eye,look,note} of viewpoints(life)) {
+    views[key] = [position(eye),position(look)];
+    wideViews.set(key,key === porter.key ? 0 : 1.02);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.view = key;
+    button.textContent = label;
+    button.title = note;
+    button.disabled = true;
+    buttons.at(-1).after(button);
+    buttons.push(button);
+  }
   let sentry, actorTime = 0;
   function register(model) {
     household.add(model);
@@ -267,6 +286,20 @@ async function start() {
     // travel. Arrival and skip restore every pixel before the next draw.
     const ratio = modest && travel.active ? Math.min(stillRatio,1024/lastWidth,810/lastHeight) : stillRatio;
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    const occupied = !CLAY_REVIEW && completion.checked && !footings.checked && !comparison.moving && today.weathering.value < .001;
+    const carrying = active === porter.key && occupied && !travel.active;
+    const near = carrying ? .29 : .08;
+    if (camera.near !== near) {
+      camera.near = near;
+      camera.updateProjectionMatrix();
+    }
+    if (carrying) {
+      const {eye,look} = porter.carry(actorTime);
+      camera.position.set(...position(eye));
+      controls.target.set(...position(look));
+      camera.lookAt(controls.target);
+    }
+    daily(camera,actorTime,occupied);
     sky.position.copy(camera.position);
     if (cast) {
       camera.updateMatrixWorld();
@@ -297,14 +330,20 @@ async function start() {
   const showWalker = walker(register, requestRender, reducedMotion, (position, time) => {
     actorTime = time;
     sentry?.update(time);
-    if (active !== 'walker') return;
+    if (active !== 'walker' || !position) return;
     const offset = position.clone().sub(controls.target);
     offset.y += 1;
     controls.target.add(offset);
     camera.position.add(offset);
   });
   function updateWalker() {
-    showWalker(!CLAY_REVIEW && completion.checked && !footings.checked && ['ward','walker','attendant'].includes(active));
+    const restored = !CLAY_REVIEW && completion.checked && !footings.checked;
+    // The walker has a short route of its own. The wider household
+    // should still move when a visitor leaves that route for free flight.
+    // The carrier's point of view still needs the walker's clock when
+    // the new household is hidden. It starts part way along the route.
+    const ambient = (inhabited || active === porter.key) && restored && active !== 'entrance';
+    showWalker(restored && ['ward','walker','attendant'].includes(active), ambient);
   }
   function updateLayers() {
     restore.set(completion.checked, completion.checked === footings.checked);
@@ -389,7 +428,7 @@ async function start() {
     const guided = !opening.hidden || !tourChapter.hidden;
     opening.hidden = true;
     tour.close();
-    if (guided || view === 'walker' || view === 'attendant') showEra(true);
+    if (guided || view.startsWith('daily-') || view === 'walker' || view === 'attendant') showEra(true);
     if (view === 'foundations' && !footings.checked) {
       footings.checked = true;
       updateLayers();
@@ -466,6 +505,7 @@ async function start() {
     busy: () => travel.active || step.disabled || !!document.querySelector('dialog[open]'),
     mode(on) {
       if (on) {
+        if (active === porter.key) active = '';
         canvas.focus({ preventScroll: true });
         leaveTour();
         select('');

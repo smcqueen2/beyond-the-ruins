@@ -48,6 +48,9 @@ export function lens(view, width, height, reading) {
     x = view === 'overview' ? -.067 : -.112;
     y = .037;
     if (view === 'overview') fov = 55;
+  } else if (view === 'daily-errand') {
+    fov = portrait ? 101 : 84;
+    if (portrait) y = .095;
   } else if (view === 'attendant') {
     // Keep the spearhead below the mode switch and the soles above the
     // portrait caption. The point is closer to the eye than the heels.
