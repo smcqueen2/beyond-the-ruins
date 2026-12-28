@@ -35,6 +35,7 @@ async function start() {
   const model = await architecture(scene, mobile)
   if (stopped) return
   const {center, radius, views} = model
+  if (model.detailed) document.body.dataset.finish = model.textured ? 'castle' : 'lite'
   const camera = new T.PerspectiveCamera(48,1,Math.max(.01, radius/3000),radius*140)
   const target = new T.Vector3()
   const keys = new Map(), pointers = new Map()
@@ -53,6 +54,7 @@ async function start() {
     }
     previous = now
     try {
+      model.reflect?.(renderer,scene,camera,era)
       renderer.render(scene,camera)
     } catch (error) {
       console.error(error)
@@ -157,7 +159,7 @@ async function start() {
     invalidate()
   }
   function act(action, dt) {
-    const step = Math.max(radius*.42,2)*dt
+    const step = (model.detailed ? Math.min(radius*.42,8) : Math.max(radius*.42,2))*dt
     switch (action) {
       case 'ArrowLeft': turn(-dt*1.65,0); break
       case 'ArrowRight': turn(dt*1.65,0); break

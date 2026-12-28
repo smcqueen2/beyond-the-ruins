@@ -50,6 +50,20 @@ The following `scene.json` represents one surviving wall and a possible roof. It
 - `views` is optional. Match `key` to a stable chapter id in `guide.md` for links such as `Explore.html#overview`. A view uses local east, north, elevation for both `eye` and `look`. Alternatively omit all keys and supply views in chapter order. Unspecified views get an orbit position. The angled overview and each ground-level view need separate checks in both eras.
 - Keep scenes below 2 MiB, with at most 1,500 parts and 200 authored camera views. Choose fewer components for mobile performance. Preview a model without a guide by omitting `guide.md` during drafting. Add a sourced guide before marking the site ready.
 
+## Castle studies
+
+Set `"finish": "castle"` to use the [Ogmore collection](../../castles/ogmore/threejs/assets/credits.json) of stone, slate, wood, rock, plaster, ground and sky images. [The packer](surfaces.mjs) checks the local files against the register, resizes them and makes two sets of JPEGs. All are [Poly Haven CC0](https://polyhaven.com/license). The viewer includes the names and credits under Controls and credits. Each hosted castle references the same set. Phones fetch smaller maps. Use `Explore.html?lite` for a geometry review without those downloads. Saving data or losing a map also selects this lighter mode. Without WebGL, read the guide.
+
+The renderer uses real-time sun shadows and estimates the amount of open sky from the geometry of each era. Desktop browsers with floating point render targets also draw a reflected view of the largest water surface. The ground shader changes from turf to rock on steep gradients. The maps, colour variation, sky, inferred stone joints around arches and ripples are visual interpretations. Do not use them to identify local geology, season, building campaigns or historic water levels.
+
+- A `ring` is a hollow tower. Give `thickness` in metres, measured radially inwards along both semi-axes. A `cone` uses slate by default. For a polygonal `column`, `ring` or `cone`, give `sides` from 5 to 32. The first vertex points east before rotation. Width and depth give the diameters of the enclosing ellipse. Split walls into segments where visitors should see through an opening.
+- For a `box`, `pitch` tilts the long axis about its base centre, from −90 to 90 degrees. The east end rises at positive angles before plan rotation. Shared parts can have a `pastColour` alongside `colour` for a finish that has changed between eras.
+- Use `water`, `grass` and `rock` materials for landscape parts. With a local terrain grid, optional `groves` contains up to 48 illustrative groups as `[east, north, spread, height]` in metres. The renderer samples the triangle below each trunk and skips wet ground and camera sightlines. Record inferred terrain, plantings and structures in the evidence notes.
+
+The first studies are [Conwy](../../sites/conwy/README.md), [Caernarfon](../../sites/caernarfon/README.md) and [Beaumaris](../../sites/beaumaris/README.md). Their input files in [scripts/reconstructions](../reconstructions) are offline authoring tools. The viewer only reads validated data. Regenerate using the corresponding script and use its `--check` option to compare both JSON files. Do not edit those files manually.
+
+After building, run `node scripts/reconstructions/review.mjs` to capture paired frames and check keyboard, emulated touch, reduced motion, camera links, free flight and the lighter mode. Inspect `_build/castle-review/index.html` and compare each frame with the evidence and a real device. A matching chapter key or a nonblank image cannot establish the quality of a view.
+
 ## Bring a Blender model
 
 Export a static **glTF 2.0 binary** file named `model.glb`. Use metres, apply transforms, place the origin at local ground level, and export with the usual glTF Y-up convention. The viewer maps glTF +X to east and −Z to north. Remove unnecessary metadata. Add a `model.glb` credit under `media` in `site.json` with author, title, source, licence and changes.

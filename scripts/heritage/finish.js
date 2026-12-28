@@ -1,0 +1,270 @@
+import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { Reflector } from 'three/addons/objects/Reflector.js'
+import { envelope, skylight } from '../wards/daylight.js'
+import { reflectionView } from '../wards/reflection-view.js'
+
+// Keep a single draw per finish and phase. Do not merge GLB nodes or lose their hierarchy.
+export function batchParts(parts) {
+  const batches = new Map()
+  parts.updateMatrixWorld(true)
+  for (const group of parts.children) {
+    const phase = group.userData.phase
+    for (const mesh of group.children) {
+      const key = phase + mesh.material.uuid
+      if (!batches.has(key)) batches.set(key, {phase, material:mesh.material, geometry:[]})
+      const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry
+      batches.get(key).geometry.push(geometry.applyMatrix4(mesh.matrixWorld))
+    }
+  }
+  const result = new T.Group()
+  for (const {phase,material,geometry} of batches.values()) {
+    const mesh = new T.Mesh(mergeGeometries(geometry), material)
+    mesh.userData.phase = phase
+    result.add(mesh)
+  }
+  return result
+}
+
+// Build one sky-visibility field per era, so missing roofs let light into the ruins.
+export function daylight(parts, mobile) {
+  const n = mobile ? 112 : 188, depth = 16
+  const fields = {}
+  for (const phase of ['past','present']) {
+    const objects = parts.filter(o => o.userData.phase === phase || o.userData.phase === 'both')
+      .filter(o => !['water','grass','earth','rock'].includes(o.material.name))
+    if (!objects.length) return null
+    const grid = envelope(objects,n)
+    const {dx,dz,x0,z0,minY,maxY} = grid
+    const map = new T.Data3DTexture(skylight(grid,depth),n,n,depth)
+    map.format = T.RedFormat
+    map.minFilter = map.magFilter = T.LinearFilter
+    map.unpackAlignment = 1
+    map.needsUpdate = true
+    const span = new T.Vector3(n*dx,n*dz,(maxY-minY)*depth/(depth-1))
+    const origin = new T.Vector3(x0,z0,minY-span.z/(2*depth))
+    fields[phase] = {map,span,origin}
+  }
+  const access = {value:null}, skySpan = {value:null}, skyOrigin = {value:null}
+  const seen = new Set()
+  function shade(material) {
+    if (seen.has(material)) return
+    seen.add(material)
+    const previous = material.onBeforeCompile
+    const key = material.customProgramCacheKey()
+    material.customProgramCacheKey = () => key + '-heritage-sky'
+    material.onBeforeCompile = function(shader, renderer) {
+      previous.call(this,shader,renderer)
+      Object.assign(shader.uniforms,{access,skySpan,skyOrigin})
+      shader.fragmentShader = `
+        uniform highp sampler3D access;
+        uniform vec3 skySpan,skyOrigin;
+      ` + shader.fragmentShader.replace('#include <aomap_fragment>',`
+        #include <aomap_fragment>
+        vec3 facade = cameraPosition - vViewPosition * mat3(viewMatrix);
+        vec3 offset = normalize(vNormal) * mat3(viewMatrix);
+        vec3 cell = ((facade + offset * .82).xzy - skyOrigin)/skySpan;
+        float edge = min(min(cell.x,cell.y),min(1.-cell.x,1.-cell.y));
+        float shade = (1.-texture(access,cell).r) * smoothstep(0.,.03,edge);
+        reflectedLight.indirectDiffuse *= 1.-shade*vec3(.65,.68,.72);
+        reflectedLight.indirectSpecular *= 1.-.46*shade;
+      `)
+    }
+  }
+  return {shade, era(phase) {
+    const {map,span,origin} = fields[phase]
+    access.value = map
+    skySpan.value = span
+    skyOrigin.value = origin
+  }}
+}
+
+// Use continuous world positions to break up repetition across aligned stretches of masonry.
+// The local palettes describe the desired base colour, not a multiplier over a dark scan.
+const means = {stone:0x877763, slate:0x716f68, timber:0x74685d, grass:0x98845a,
+  earth:0x483524, rock:0xc49d77, plaster:0x7d7258}
+const variation = `
+  float grainHash(vec2 p) {
+    vec3 h = fract(vec3(p.xyx)*.1031);
+    h += dot(h,h.yzx+33.33);
+    return fract((h.x+h.y)*h.z);
+  }
+  float grainNoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f*f*(3.-2.*f);
+    return mix(mix(grainHash(i),grainHash(i+vec2(1.,0.)),f.x),
+               mix(grainHash(i+vec2(0.,1.)),grainHash(i+1.),f.x),f.y);
+  }
+`
+
+function surface(name, colour, maps) {
+  const map = maps[name]
+  const normalMap = maps[name+'-n'] || null
+  const colourScale = new T.Color(colour)
+  const reference = new T.Color(means[name])
+  for (const c of ['r','g','b']) colourScale[c] *= .76/reference[c]
+  const mat = new T.MeshStandardMaterial({color:colourScale, map, normalMap,
+    roughness:name === 'slate' ? .63 : .93})
+  mat.name = name
+  mat.normalScale.setScalar(name === 'stone' ? 1.25 : .85)
+  const terrain = name === 'earth' || name === 'grass' || name === 'rock'
+  mat.customProgramCacheKey = () => 'castle-' + name
+  mat.onBeforeCompile = shader => {
+    if (name === 'grass') {
+      shader.uniforms.scarp = {value:maps.rock}
+      shader.fragmentShader = 'uniform sampler2D scarp;\n' + shader.fragmentShader
+    }
+    shader.fragmentShader = variation + shader.fragmentShader.replace('#include <map_fragment>',`
+      vec3 worldPos = cameraPosition - vViewPosition * mat3(viewMatrix);
+      vec2 bed = vec2(worldPos.x + .53*worldPos.z,worldPos.y + .31*worldPos.z);
+      vec4 layer = texture2D(map, vMapUv);
+      ${terrain ? `
+        vec2 patchPos = worldPos.xz;
+        float sweep = grainNoise(patchPos*.28);
+        float mottling = grainNoise(patchPos*.058) + .44*sweep;
+        vec4 crossLayer = texture2D(map, (vMapUv.yx*vec2(-1.,1.))*1.61+.29);
+        layer = mix(layer,crossLayer,smoothstep(.1,.86,sweep)*.76);
+        layer.rgb *= mix(vec3(.44,.53,.58),vec3(1.29,1.21,1.),mottling);
+        ${name === 'grass' ? `
+          // Avoid pulling lawn textures up an escarpment. Project along both axes
+          // and use the geometric gradient, independent of normal-map detail.
+          vec3 slope = abs(normalize(vNormal) * mat3(viewMatrix));
+          float rockCover = smoothstep(.13,.49,1.-slope.y + .21*(sweep-.5));
+          vec3 yz = texture2D(scarp,worldPos.zy*.21).rgb;
+          vec3 xy = texture2D(scarp,worldPos.xy*.21).rgb;
+          vec3 face = mix(xy,yz,smoothstep(.25,.78,slope.x));
+          face = mix(vec3(dot(face,vec3(.25,.63,.12))),face,.48);
+          // Preserve rock colour independently of the ground tint.
+          vec3 ledge = face * vec3(.76,.77,.78) * (.27+.53*sweep+.14*mottling);
+          layer.rgb = mix(layer.rgb,ledge/max(diffuseColor.rgb,vec3(.01)),rockCover);
+        ` : ''}
+      ` : `
+        float wash = grainNoise(bed*vec2(.20,.11));
+        float streak = grainNoise(bed*vec2(2.8,.25));
+        float patchiness = grainNoise(bed*1.1);
+        layer.rgb *= .68+.39*wash+.14*streak+.15*patchiness;
+        ${name === 'stone' ? `
+          float damp = 1.-smoothstep(.08,1.8,worldPos.y+.58*patchiness);
+          layer.rgb *= mix(vec3(1.),vec3(.49,.55,.44),damp);
+        ` : ''}
+      `}
+      diffuseColor *= layer;
+    `)
+  }
+  return mat
+}
+
+// One reflection for the largest open reach of water. High cisterns and small pools
+// keep their own sky reflection. No extra render on phones or on the light path.
+export function waterReflection(parts, meshes, mobile) {
+  const water = meshes.filter(m => m.material.name === 'water')
+  if (mobile || !water.length) return
+  const reaches = parts.filter(p => p.material === 'water')
+    .sort((a,b) => b.size[0]*b.size[1] - a.size[0]*a.size[1])
+  const mirror = new Reflector(new T.PlaneGeometry(),{textureWidth:640,textureHeight:448,multisample:0})
+  mirror.rotation.x = -Math.PI/2
+  const {textureMatrix,tDiffuse} = mirror.material.uniforms
+  const reflection = {
+    basinMap:tDiffuse, basinMatrix:textureMatrix, basinLevel:{value:0}, basinWeight:{value:0}
+  }
+  for (const mesh of water) mesh.material.userData.reflection = reflection
+  // Batched vertices already contain the world elevation. Their mesh origins
+  // are at zero. Clip actual water triangles, not a bay-sized bounding sphere.
+  const visible = {}
+  for (const phase of ['past','present']) {
+    visible[phase] = reflectionView(water.filter(o =>
+      o.userData.phase === phase || o.userData.phase === 'both'),0)
+  }
+  return (renderer,scene,camera,phase) => {
+    reflection.basinWeight.value = 0
+    const surface = reaches.find(p => !p.phase || p.phase === 'both' || p.phase === phase)
+    if (!surface || !renderer.extensions.has('EXT_color_buffer_float')) return
+    const level = surface.at[2] + surface.size[2]
+    if (camera.position.y < level + .08) return
+    camera.updateMatrixWorld()
+    if (!visible[phase](camera)) return
+    mirror.position.y = level
+    mirror.updateMatrixWorld()
+    const shown = water.filter(obj => obj.visible)
+    try {
+      for (const mesh of shown) mesh.visible = false
+      mirror.onBeforeRender(renderer,scene,camera)
+      reflection.basinLevel.value = level
+      reflection.basinWeight.value = 1
+    } finally {
+      for (const mesh of shown) mesh.visible = true
+    }
+  }
+}
+
+function water(colour, sky) {
+  const mat = new T.MeshStandardMaterial({color:colour, roughness:.31, metalness:.03})
+  mat.name = 'water'
+  mat.onBeforeCompile = shader => {
+    if (mat.userData.reflection) {
+      Object.assign(shader.uniforms,mat.userData.reflection)
+      shader.fragmentShader = `
+        uniform sampler2D basinMap;
+        uniform mat4 basinMatrix;
+        uniform float basinLevel, basinWeight;
+      ` + shader.fragmentShader
+    }
+    shader.uniforms.castleSky = {value:sky}
+    shader.fragmentShader = 'uniform sampler2D castleSky;\n' + variation + shader.fragmentShader
+      .replace('#include <normal_fragment_maps>',`
+        #include <normal_fragment_maps>
+        vec3 point = cameraPosition - vViewPosition * mat3(viewMatrix);
+        vec2 q = point.xz*vec2(2.1,9.);
+        float ripple = grainNoise(q)+.55*grainNoise(q.yx*vec2(1.84,1.3));
+        float rim = grainNoise(q*.12);
+        vec3 n = normalize(vec3((rim-.5)*.11,1.,(ripple-.77)*.19));
+        normal = mat3(viewMatrix)*n;
+        vec3 sight = normalize(point-cameraPosition);
+        vec3 mirror = reflect(sight,n);
+        vec2 st = vec2(.5+atan(mirror.z,mirror.x)*.15915494,.5+asin(clamp(mirror.y,-1.,1.))*.31831);
+        vec3 reflectedSky = texture2D(castleSky,st).rgb;
+        ${mat.userData.reflection ? `
+          vec4 reflected = basinMatrix * vec4(point.x,-point.z,0.,1.);
+          vec2 sampleAt = reflected.xy/max(.001,reflected.w) + n.xz*.1;
+          vec2 margin = min(sampleAt,1.-sampleAt);
+          float mask = smoothstep(0.,.03,min(margin.x,margin.y)) *
+                       (1.-smoothstep(.05,.3,abs(point.y-basinLevel)));
+          reflectedSky = mix(reflectedSky,texture2D(basinMap,sampleAt).rgb,mask*basinWeight);
+        ` : ''}
+        float fresnel = pow(1.-clamp(-dot(sight,n),0.,1.),3.);
+        diffuseColor.rgb *= .42+.29*rim;
+      `).replace('#include <opaque_fragment>',`
+        outgoingLight = mix(outgoingLight,reflectedSky,.29+.55*fresnel);
+        #include <opaque_fragment>
+      `)
+  }
+  return mat
+}
+
+export async function castleFinish(parts,mobile) {
+  const names = new Set(['sky','grass','rock'])
+  for (const p of parts) {
+    const name = p.material || (['roof','cone'].includes(p.type) ? 'slate' : 'stone')
+    if (name in means) names.add(name)
+    if (['door','window'].includes(p.type)) {
+      names.add('timber')
+      names.add('stone')
+    }
+  }
+  for (const name of ['grass','stone','earth','slate','timber']) if (names.has(name)) names.add(name+'-n')
+  const base = document.body.hasAttribute('data-shared-surfaces') ? '../../assets/castle-surfaces/' : 'surfaces/'
+  const maps = {}, loader = new T.TextureLoader()
+  await Promise.all([...names].map(async name => {
+    const t = await loader.loadAsync(base+name+(mobile ? '-small' : '')+'.jpg')
+    if (!name.endsWith('-n')) t.colorSpace = T.SRGBColorSpace
+    t.wrapS = t.wrapT = T.RepeatWrapping
+    t.anisotropy = mobile ? 2 : 4
+    maps[name] = t
+  }))
+  const sky = maps.sky
+  sky.wrapT = T.ClampToEdgeWrapping
+  return {sky, make(name,colour) {
+    if (name === 'water') return water(colour,sky)
+    if (maps[name]) return surface(name,colour,maps)
+  }}
+}

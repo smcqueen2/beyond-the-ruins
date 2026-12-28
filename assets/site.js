@@ -375,9 +375,11 @@ function showDetail(detail) {
   visit.hidden = !ruin.visit;
   if (ruin.visit) visit.href = ruin.visit;
   const viewer = document.querySelector("#ruin-viewer");
-  if (ruin.destination && (ruin.community || ruin.status === "ready")) {
-    viewer.href = ruin.destination;
-    viewer.querySelector(".viewer-label").textContent = ruin.viewerAction ||
+  const guidedModel = ruin.community && ruin.guide && ruin.preview;
+  if (guidedModel || (ruin.destination && (ruin.community || ruin.status === "ready"))) {
+    viewer.href = guidedModel ? ruin.preview : ruin.destination;
+    viewer.querySelector(".viewer-label").textContent = guidedModel
+      ? (ruin.destination ? "Take the 3D tour" : "Preview the 3D tour") : ruin.viewerAction ||
       (ruin.community ? "Explore in 3D" : stages[ruin.status].action);
     viewer.hidden = false;
     indicateDeparture(viewer);
@@ -388,7 +390,13 @@ function showDetail(detail) {
     guide.append(ruin.community ? "Read the guide" : "Illustrated guide");
     guide.hidden = false;
   }
-  if (ruin.community && ruin.preview && ruin.preview !== ruin.destination) {
+  if (guidedModel) {
+    const preview = document.querySelector("#ruin-preview");
+    preview.href = ruin.preview + "?explore=1";
+    preview.querySelector("span").textContent = "Explore freely";
+    preview.hidden = false;
+    indicateDeparture(preview);
+  } else if (ruin.community && ruin.preview && ruin.preview !== ruin.destination) {
     const preview = document.querySelector("#ruin-preview");
     preview.href = ruin.preview;
     preview.hidden = false;

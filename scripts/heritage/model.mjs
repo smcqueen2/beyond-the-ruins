@@ -4,8 +4,8 @@ import { join } from 'node:path'
 
 const MiB = 1024 * 1024
 const phases = ['both', 'present', 'past']
-const kinds = ['box', 'floor', 'wall', 'roof', 'window', 'door', 'column', 'arch']
-const materials = ['stone', 'brick', 'slate', 'plaster', 'timber', 'glass', 'metal', 'earth']
+const kinds = ['box', 'floor', 'wall', 'roof', 'window', 'door', 'column', 'arch', 'ring', 'cone']
+const materials = ['stone', 'brick', 'slate', 'plaster', 'timber', 'glass', 'metal', 'earth', 'water', 'grass', 'rock']
 
 function fields(value, names, label) {
   assert(value && typeof value === 'object' && !Array.isArray(value), label + ' must be an object')
@@ -25,9 +25,17 @@ function placement(p, label) {
 }
 
 export function checkScene(scene, chapters = []) {
-  fields(scene, ['parts', 'views', 'model', 'terrain', 'ground'], 'scene.json')
+  fields(scene, ['parts', 'views', 'model', 'terrain', 'ground', 'finish', 'groves'], 'scene.json')
+  if (scene.finish !== undefined) assert.equal(scene.finish, 'castle', 'Unknown surface finish')
   colour(scene.ground, 'ground')
   if (scene.terrain !== undefined) assert.equal(typeof scene.terrain, 'boolean', 'Use terrain: true for terrain.json')
+  if (scene.groves !== undefined) {
+    assert(scene.terrain && scene.finish === 'castle' && Array.isArray(scene.groves) && scene.groves.length <= 48,
+      'Use up to 48 illustrative groves with castle finish and a terrain grid')
+    for (const g of scene.groves) assert(Array.isArray(g) && g.length === 4 && g.every(Number.isFinite) &&
+      Math.abs(g[0]) <= 100000 && Math.abs(g[1]) <= 100000 &&
+      g[2]>0 && g[2]<=100 && g[3]>0 && g[3]<=30, 'Supply east, north, spread and height for each grove')
+  }
   if (scene.model !== undefined) {
     fields(scene.model, ['at', 'rotate', 'phase'], 'model')
     placement(scene.model, 'model')
@@ -36,13 +44,25 @@ export function checkScene(scene, chapters = []) {
   assert(Array.isArray(parts) && parts.length <= 1500 && (parts.length || scene.model), 'Supply 1–1500 building parts or a model object for model.glb')
   for (const [i, p] of parts.entries()) {
     const label = 'parts[' + i + ']'
-    fields(p, ['type', 'at', 'size', 'rotate', 'phase', 'colour', 'material'], label)
+    fields(p, ['type', 'at', 'size', 'rotate', 'pitch', 'phase', 'colour', 'pastColour', 'material', 'thickness', 'sides'], label)
     assert(kinds.includes(p.type), label + ' type must be one of ' + kinds.join(', '))
     vector(p.at, label + '.at')
     vector(p.size, label + '.size', true)
     placement(p, label)
     if (p.material !== undefined) assert(materials.includes(p.material), label + ' material must be one of ' + materials.join(', '))
     colour(p.colour, label)
+    if (p.pitch !== undefined) assert(p.type === 'box' && Number.isFinite(p.pitch) &&
+      Math.abs(p.pitch) <= 90, label + ' pitch requires a box and an angle from -90 to 90')
+    if (p.sides !== undefined) assert(['ring','column','cone'].includes(p.type) &&
+      Number.isInteger(p.sides) && p.sides >= 5 && p.sides <= 32, label + ' needs 5–32 sides on a ring, column or cone')
+    if (p.type === 'ring') {
+      assert(Number.isFinite(p.thickness) && p.thickness > 0 && p.thickness * 2 < Math.min(p.size[0], p.size[1]),
+        label + ' needs a ring thickness smaller than both radii')
+    } else assert(p.thickness === undefined, 'Only rings have a thickness')
+    if (p.pastColour !== undefined) {
+      colour(p.pastColour, label + '.pastColour')
+      assert(!p.phase || p.phase === 'both', 'Use pastColour only on a shared part')
+    }
   }
   if (scene.views !== undefined) {
     assert(Array.isArray(scene.views) && scene.views.length <= 200, 'Use up to 200 views')

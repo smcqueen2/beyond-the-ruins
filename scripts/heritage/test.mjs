@@ -37,6 +37,22 @@ assert.throws(() => checkScene({...model,views:[{...model.views[0],key:'wrong'}]
 assert.throws(() => checkScene({...model,parts:[{...model.parts[0],phase:'uncertain'}]}),/phase/)
 assert.throws(() => checkScene({...model,parts:[{...model.parts[0],size:[-1,1,1]}]}),/positive/)
 assert.throws(() => checkScene({...model,script:'unsafe'}),/unknown field/)
+const drum = {type:'ring', at:[0,0,0], size:[7,7,6], thickness:1, sides:8, pastColour:'#ead7b6'}
+const castle = {finish:'castle',parts:[
+  drum, {type:'cone',at:[0,0,6],size:[7.6,7.6,3],sides:8,phase:'past'},
+  {type:'floor',material:'water',at:[0,-6,0],size:[15,4,.15]}
+],views:[{eye:[10,-17,9],look:[0,0,3]}]}
+checkScene(castle)
+checkScene({...castle,terrain:true,groves:[[20,30,12,6]]})
+assert.throws(() => checkScene({...castle,groves:[[20,30,12,6]]}),/groves/)
+assert.throws(() => checkScene({...castle,terrain:true,groves:[[20,30,12,-1]]}),/height/)
+for (const bad of [{thickness:3.5},{thickness:0},{sides:4},{sides:9.5},{sides:33},
+  {type:'box'},{phase:'past'},{pastColour:'red'}]) {
+  assert.throws(() => checkScene({parts:[{...drum,...bad}]}))
+}
+assert.throws(() => checkScene({...castle,finish:'unknown'}),/surface finish/)
+checkScene({parts:[{...model.parts[0],type:'box',pitch:12}]})
+assert.throws(() => checkScene({parts:[{...drum,pitch:12}]}),/pitch/)
 
 function triangle(override = {}, texture) {
   const xyz = Buffer.from(new Float32Array([-1,0,0,1,0,0,0,2,0]).buffer)
@@ -105,7 +121,13 @@ try {
   assert(!html.includes('Guide.html') && !html.includes('<script>doNotRun'))
   assert(html.includes('Test raster'))
   console.log('PASS four original models, chapter links, escaped text, GLB validation and local raster import')
-  if (process.argv.includes('--browser')) await browserChecks()
+  if (process.argv.includes('--browser')) {
+    const src = join(temp,'castle-input')
+    await mkdir(src)
+    await writeFile(join(src,'scene.json'),JSON.stringify(castle))
+    await buildViewer({site:{id:'castle',name:'Test court'},dir:src,out:join(temp,'castle')})
+    await browserChecks()
+  }
 } finally {
   await rm(temp,{recursive:true,force:true})
 }
@@ -116,9 +138,12 @@ async function browserChecks() {
   const sharp = require('sharp')
   // Serve only files emitted by the fixture builds.
   const fixtures = new Map()
-  for (const id of [...ids, 'glb']) {
-    for (const file of await readdir(join(temp,id), {withFileTypes:true})) {
-      if (file.isFile()) fixtures.set('/'+id+'/'+file.name, join(temp,id,file.name))
+  for (const id of [...ids, 'glb','castle']) {
+    for (const file of await readdir(join(temp,id), {withFileTypes:true,recursive:true})) {
+      if (file.isFile()) {
+        const path = join(file.parentPath,file.name)
+        fixtures.set(path.slice(temp.length).replaceAll('\\','/'),path)
+      }
     }
   }
   const server = createServer(async (req,res) => {
@@ -128,7 +153,7 @@ async function browserChecks() {
     if (!file) return res.writeHead(404).end()
     const content = await readFile(file).catch(()=>null)
     if (!content) return res.writeHead(404).end()
-    const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json'}
+    const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.jpg':'image/jpeg'}
     res.writeHead(200, {'Content-Type':types[extname(path)] || 'application/octet-stream'}).end(content)
   })
   server.listen(0,'127.0.0.1')
@@ -173,6 +198,16 @@ async function browserChecks() {
       await page.tap('#prev')
       assert(page.url().endsWith('#detail'))
       await page.setViewportSize({width:1280,height:800})
+    }
+    for (const mode of ['','?lite']) {
+      await page.goto(base+'castle/Explore.html'+mode)
+      await page.locator('body.active, #retry:visible').first().waitFor({timeout:30000})
+      assert.deepEqual(errors,[])
+      assert.equal(await page.locator('body').getAttribute('data-finish'),mode ? 'lite' : 'castle')
+      const canvas = page.locator('canvas'), before = await canvas.screenshot()
+      assert((await sharp(before).stats()).channels[0].stdev>12)
+      await page.click('#present')
+      assert.notDeepEqual(await canvas.screenshot(),before)
     }
     await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext = () => null})
     await page.goto(base+'valley-abbey/Explore.html')

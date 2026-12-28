@@ -1,11 +1,14 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { batchParts, castleFinish, daylight, waterReflection } from './finish.js'
+import { banks } from './banks.js'
 
 // JSON uses local east, north, elevation. Three.js has Y up.
 export const position = ([x, y, z]) => new T.Vector3(x, z, -y)
 const defaults = {
   stone:'#b4aa95', brick:'#a45b40', timber:'#654534', plaster:'#ead8b8',
-  slate:'#5b6970', glass:'#344e58', metal:'#50565a', earth:'#ceab77'
+  slate:'#5b6970', glass:'#344e58', metal:'#50565a', earth:'#ceab77',
+  water:'#3e6867', grass:'#879664', rock:'#878476'
 }
 
 function texture(name) {
@@ -54,15 +57,21 @@ function texture(name) {
   return map
 }
 
-function materials() {
+function materials(finish) {
   const textures = new Map(), cache = new Map()
-  return (name, colour = defaults[name]) => {
-    const key = name + colour
+  return (name, colour = defaults[name], variant = '') => {
+    const key = name + colour + variant
     if (!cache.has(key)) {
-      const patterned = name !== 'glass' && name !== 'metal'
+      const scan = finish?.make(name,colour)
+      if (scan) {
+        cache.set(key,scan)
+        return scan
+      }
+      const patterned = !['glass','metal','grass','water','rock'].includes(name)
       if (patterned && !textures.has(name)) textures.set(name, texture(name))
       const map = textures.get(name)
       cache.set(key, new T.MeshStandardMaterial({
+        name,
         color: colour, map: map || null, bumpMap: map || null,
         bumpScale: name === 'soil' ? .05 : .026, roughness:name === 'glass' ? .14 : .87,
         metalness: name === 'metal' ? .45 : .035
@@ -83,13 +92,92 @@ function projectUV(g, scale = 3) {
   return g
 }
 
-function part(p, material) {
+// Radial profiles have their first vertex to the east. Unwrap the faces by arc
+// length so the stone courses follow a tower without mirroring at the diagonals.
+function tower(p) {
+  const [w,d,h] = p.size, sides = p.sides || 32
+  const profile = offset => Array.from({length:sides},(_,i) => {
+    const a = 2*Math.PI*i/sides
+    return new T.Vector2((w/2-offset)*Math.cos(a),(d/2-offset)*Math.sin(a))
+  })
+  let g
+  if (p.type === 'cone') {
+    g = new T.ConeGeometry(.5,h,sides,1,false,Math.PI/2).scale(w,1,d).translate(0,h/2,0).toNonIndexed()
+    if (sides <= 16) g.computeVertexNormals()
+  } else {
+    const outline = new T.Shape(profile(0))
+    if (p.type === 'ring') outline.holes.push(new T.Path(profile(p.thickness).reverse()))
+    g = new T.ExtrudeGeometry(outline,{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2)
+  }
+  const {position:v, normal:n, uv} = projectUV(g).attributes
+  const turns = Math.max(1,Math.round(Math.PI*(w+d)/6))
+  for (let i=0; i<v.count; i+=3) {
+    if (Math.abs(n.getY(i)) > .999) continue
+    const a = [i,i+1,i+2].map(k => Math.atan2(-v.getZ(k)/d,v.getX(k)/w)/(2*Math.PI))
+    const mid = a.filter((_,j) => p.type !== 'cone' || v.getY(i+j)<h/2)
+    if (Math.max(...mid)-Math.min(...mid) > .5) {
+      for (let j=0;j<3;j++) if (a[j]<0) a[j]++
+    }
+    for (let j=0;j<3;j++) {
+      const apex = p.type === 'cone' && v.getY(i+j)>h/2
+      const u = apex ? (a[(j+1)%3]+a[(j+2)%3])/2 : a[j]
+      uv.setXY(i+j,turns*u,(p.at[2]+v.getY(i+j))/3)
+    }
+  }
+  return g
+}
+
+// A shallow ring of individual facing stones follows the actual intrados.
+// The joints are illustrative. Keep them clear of the opening in both eras.
+function archFace(rx,ry,bed,d) {
+  const width = bed*.88
+  const count = 2*Math.min(24,Math.max(3,Math.round(Math.PI*(rx+ry)/1.44)))+1
+  const pos = []
+  const quad = (a,b,c,d) => pos.push(...a,...b,...c,...a,...c,...d)
+  for (let i=0; i<count; i++) {
+    const start = (i+.021)*Math.PI/count, end = (i+.979)*Math.PI/count
+    const depth = Math.min(.052,width*.2)*(.84+.13*Math.cos(i*4.1))
+    for (const side of [1,-1]) {
+      const point = (angle,offset,z) => [side*Math.cos(angle)*(rx+offset),
+        Math.sin(angle)*(ry+offset),side*(d*.5+z)]
+      const inner = (a,z) => point(a,.003,z)
+      const outer = (a,z) => point(a,width,z)
+      const a = inner(start,depth), b = outer(start,depth)
+      const c = outer(end,depth), e = inner(end,depth)
+      quad(a,b,c,e)
+      quad(inner(start,0),outer(start,0),b,a)
+      quad(outer(start,0),outer(end,0),c,b)
+      quad(outer(end,0),inner(end,0),e,c)
+      quad(inner(end,0),inner(start,0),a,e)
+    }
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2))
+  g.computeVertexNormals()
+  return g
+}
+
+function part(p, material, detailed) {
   const [w,d,h] = p.size
   const group = new T.Group()
-  const type = p.material || ({roof:'slate', window:'glass', door:'timber'}[p.type] || 'stone')
+  const type = p.material || ({roof:'slate', cone:'slate', window:'glass', door:'timber'}[p.type] || 'stone')
   const surface = material(type, p.colour)
   function add(geometry, mat = surface, x=0, y=0, z=0) {
-    const mesh = new T.Mesh(projectUV(geometry, type === 'brick' ? 1.85 : 3), mat)
+    const scale = type === 'brick' ? 1.85 : 3
+    projectUV(geometry,scale)
+    if (detailed) {
+      const {uv,normal} = geometry.attributes
+      const a = T.MathUtils.degToRad(p.rotate || 0)
+      const along = p.at[0]*Math.cos(a)+p.at[1]*Math.sin(a)+x
+      const across = p.at[0]*Math.sin(a)-p.at[1]*Math.cos(a)+z
+      for (let i=0;i<uv.count;i++) {
+        const u = Math.abs(normal.getX(i))>.9 ? across : along
+        const v = Math.abs(normal.getY(i))>.9 ? across : p.at[2]+y
+        uv.setXY(i,uv.getX(i)+u/scale,uv.getY(i)+v/scale)
+      }
+    }
+    const mesh = new T.Mesh(geometry, mat)
     mesh.position.set(x,y,z)
     group.add(mesh)
   }
@@ -102,6 +190,8 @@ function part(p, material) {
     const g = new T.ExtrudeGeometry(shape,{depth:w,bevelEnabled:false})
     g.translate(0,0,-w/2).rotateY(Math.PI/2)
     add(g)
+  } else if (p.type === 'ring' || p.type === 'cone' || (p.type === 'column' && (p.sides || detailed))) {
+    group.add(new T.Mesh(tower(p),surface))
   } else if (p.type === 'column') {
     add(new T.CylinderGeometry(.5,.5,h,32).scale(w,1,d),surface,0,h/2)
   } else if (p.type === 'arch') {
@@ -115,6 +205,9 @@ function part(p, material) {
     shape.absellipse(0,0,w/2-edge,h-edge,0,Math.PI,false)
     shape.closePath()
     add(new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:16}).translate(0,0,-d/2))
+    if (detailed && type === 'stone' && edge>.075) {
+      add(archFace(w/2-edge,h-edge,edge,d),material('rock',p.colour || defaults.stone))
+    }
   } else {
     add(new T.BoxGeometry(w,h,d),surface,0,h/2)
     if (p.type === 'window' || p.type === 'door') {
@@ -130,6 +223,7 @@ function part(p, material) {
       }
     }
   }
+  if (p.pitch) group.rotation.z = T.MathUtils.degToRad(p.pitch)
   return place(group,p)
 }
 
@@ -165,7 +259,7 @@ async function importedModel(model) {
   return place(group, model)
 }
 
-function ground(grid, colour, radius, material, center) {
+function ground(grid, colour, radius, material, center, detailed) {
   const size = grid?.size || 2
   const width = grid ? (size-1)*grid.step : radius*180
   const geometry = new T.PlaneGeometry(width,width,size-1,size-1).rotateX(-Math.PI/2)
@@ -174,16 +268,26 @@ function ground(grid, colour, radius, material, center) {
     grid.heights.forEach((height, i) => p.setY(i, height))
     geometry.computeVertexNormals()
   } else geometry.translate(center.x,0,center.z)
-  const base = new T.Mesh(projectUV(geometry, 26), material('soil', colour || '#879664'))
+  const base = new T.Mesh(projectUV(geometry, detailed ? 3 : 26), material(detailed ? 'grass' : 'soil', colour || '#879664','base'))
   base.receiveShadow = true
+  if (grid && detailed) {
+    // Extend the edge at datum without inserting a plate through low terrain.
+    const outer = new T.Shape()
+    const square = (path,s) => path.moveTo(-s,-s).lineTo(s,-s).lineTo(s,s).lineTo(-s,s).closePath()
+    square(outer,Math.max(width,radius*90))
+    outer.holes.push(square(new T.Path(),width/2))
+    const g = new T.ShapeGeometry(outer).rotateX(-Math.PI/2)
+    base.add(new T.Mesh(projectUV(g,3),base.material))
+  }
   return base
 }
 
-function sky(center, radius, horizon) {
+function sky(center, radius, horizon, panorama) {
   // Match the fog colour at the horizon. This backdrop is illustrative.
   const material = new T.ShaderMaterial({
     side:T.BackSide, depthWrite:false, toneMapped:false,
-    uniforms:{horizon:{value:horizon}},
+    uniforms:{horizon:{value:horizon},panorama:{value:panorama}},
+    defines:panorama ? {CLOUDS:1} : {},
     vertexShader:[
       'varying vec3 ray;',
       'void main() {',
@@ -194,12 +298,21 @@ function sky(center, radius, horizon) {
     fragmentShader:[
       'varying vec3 ray;',
       'uniform vec3 horizon;',
+      '#ifdef CLOUDS',
+      'uniform sampler2D panorama;',
+      '#endif',
       'void main() {',
       '  vec3 d = normalize(ray);',
+      '#ifdef CLOUDS',
+      '  vec2 uv = vec2(.5+atan(d.z,d.x)*.15915494,.5+asin(clamp(d.y,-1.,1.))*.31831);',
+      '  vec3 clouds = texture2D(panorama,uv).rgb;',
+      '  vec3 c = mix(horizon, clouds, smoothstep(0.,.174,d.y));',
+      '#else',
       '  vec3 blue = mix(vec3(.15, .43, .66), vec3(.05, .16, .34), max(d.y, 0.));',
       '  float sun = max(0., dot(d, normalize(vec3(-1.15, 1.7, 1.1))));',
       '  vec3 c = mix(horizon, blue, smoothstep(0., .36, d.y));',
       '  c += vec3(1., .91, .71) * (.42*pow(sun, 16.) + .87*pow(sun, 650.));',
+      '#endif',
       '  gl_FragColor = vec4(c, 1.);',
       '  #include <colorspace_fragment>',
       '}'
@@ -213,37 +326,62 @@ function sky(center, radius, horizon) {
 
 export async function architecture(scene, mobile) {
   const data = await localFile('scene.json','json')
-  const material = materials()
-  const building = new T.Group()
-  for (const p of data.parts || []) building.add(part(p, material))
+  const detailed = data.finish === 'castle'
+  const parts = data.parts || []
+  const finish = detailed && !navigator.connection?.saveData && !new URLSearchParams(location.search).has('lite')
+    ? await castleFinish(parts,mobile).catch(() => null) : null
+  const material = materials(finish)
+  const raw = new T.Group()
+  for (const p of parts) {
+    if (p.pastColour) {
+      raw.add(part({...p,phase:'past',colour:p.pastColour},material,detailed))
+      raw.add(part({...p,phase:'present'},material,detailed))
+    } else raw.add(part(p,material,detailed))
+  }
+  const building = detailed ? batchParts(raw) : raw
+  const meshes = building.children.slice()
+  const fill = finish && daylight(meshes,mobile)
+  if (fill) for (const mesh of meshes) fill.shade(mesh.material)
   if (data.model) building.add(await importedModel(data.model))
   const grid = data.terrain ? await localFile('terrain.json','json') : null
   const layers = []
   building.traverse(o => {
-    if (o.isMesh) o.castShadow = o.receiveShadow = true
+    if (o.isMesh) {
+      o.castShadow = o.material.name !== 'water'
+      o.receiveShadow = true
+    }
     if (o.userData.phase && o.userData.phase !== 'both') layers.push(o)
   })
-  const bounds = new T.Box3().setFromObject(building)
+  const bounds = new T.Box3()
+  for (const obj of building.children) {
+    if (!detailed || !['water','earth','grass','rock'].includes(obj.material?.name)) bounds.expandByObject(obj)
+  }
+  if (bounds.isEmpty()) bounds.setFromObject(building)
   const {radius, center} = bounds.getBoundingSphere(new T.Sphere())
   if (!Number.isFinite(radius) || radius <= 0) throw new Error('The model has no finite bounds')
   const light = new T.DirectionalLight(0xffedd0,2.45)
   light.position.copy(center).addScaledVector(new T.Vector3(-1.15,1.7,1.1),radius*2)
   light.target.position.copy(center)
   light.castShadow = true
-  const res = mobile ? 1024 : 2048
+  const res = finish ? (mobile ? 1536 : 3072) : (mobile ? 1024 : 2048)
   light.shadow.mapSize.set(res,res)
-  const r = radius*1.5
+  const r = radius*(detailed ? 1.06 : 1.5)
   Object.assign(light.shadow.camera, {left:-r, right:r, top:r, bottom:-r, near:radius, far:radius*9})
   light.shadow.camera.updateProjectionMatrix()
   light.shadow.normalBias = radius/res*1.5
   light.shadow.bias = -.00015
-  scene.add(ground(grid,data.ground,radius,material,center), building,
+  const base = ground(grid,data.ground,radius,material,center,detailed)
+  if (finish && grid && data.groves) banks(scene,base,grid,data.groves,data.views || [],parts,mobile)
+  fill?.shade(base.material)
+  scene.add(base, building,
     new T.HemisphereLight(0xddecff,0xe4c89c,1.7),light,light.target)
-  scene.fog = new T.FogExp2(0xe5e7d9,.115/radius)
-  scene.add(sky(center,radius,scene.fog.color))
+  scene.fog = new T.FogExp2(finish ? 0xc6d3d5 : 0xe5e7d9,(finish ? .175 : .115)/radius)
+  scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {
-    center,radius,views:data.views || [],compare:layers.length > 0,
+    reflect:finish ? waterReflection(parts,meshes,mobile) : null,
+    center,radius,views:data.views || [],compare:layers.length > 0, detailed, textured:!!finish,
     era(phase) {
+      fill?.era(phase)
       for (const layer of layers) layer.visible = layer.userData.phase === phase
     }
   }
