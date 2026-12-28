@@ -28,11 +28,12 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 259 matched views including ten workshops from two angles,
+each castle. There are 276 matched views including ten workshops from two angles,
 five carriage interiors, seven stable attendants, ten pack handlers,
 seven cooking scenes from two angles, twelve hounds, nine falconers, 28 deliveries,
-28 portraits, six garden plots and eleven rides from the saddle. The remaining
-stops have direct links on the cards, for 306 camera positions in all.
+28 portraits, six garden plots, eleven meetings with riders and eleven
+patrols seen both from the side and from the saddle. The remaining
+stops have direct links on the cards, for 317 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -89,6 +90,13 @@ standard build. The server binds to this machine's loopback interface.
   stand beside the customer. Watch the smith at Carreg Cennen, the
   baker at Denbigh, the pot seller at Kenfig or the weaver at Ogmore.
   The wider scene shows the same exchange from across the yard.
+- Try [Riders at rest](http://127.0.0.1:8795/life/?activity=riders-at-rest)
+  to stand with the guard at Ogmore or listen in on the conversation
+  about linen at Grosmont. Turn on motion to see a rider respond with a
+  nod or a glance. Choose [On patrol](http://127.0.0.1:8795/life/?activity=on-patrol)
+  for the moving horses. At Flint look for the flask beside the rider’s
+  leg and the glance towards the cart. At White Castle look for a loaf
+  tied up for the watch. Six castles have both a meeting and a patrol.
 - Choose **Portrait** to see one member of a household at conversation distance.
   **Follow a rider** tracks a mounted patrol from a stationary position.
   **From the saddle** looks over the horse's ears along the same route,
@@ -145,7 +153,7 @@ the original meshes and light bakes. These are decorative treatments of
 existing scenery, so they stay on when hiding the new households. The
 ruin comparison removes them with the other restored fittings.
 
-Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [horse care](horse-care.md), [carriages](arrival.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md),
+Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [horse care](horse-care.md), [carriages](arrival.md), [riding parties](riding-party.md), [saddlecloths](trappings.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md),
 [workshops](workshops.md) and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
 in Three.js and reuse the local Ogmore material, motion and geometry
@@ -175,6 +183,9 @@ node scripts/living/coif-test.mjs
 node scripts/living/scullery-test.mjs
 node scripts/living/shoulder-test.mjs
 node scripts/living/fish-test.mjs
+node scripts/living/rider-test.mjs
+node scripts/living/ridden-tack-test.mjs
+node scripts/living/trappings-test.mjs
 node scripts/living/saddle-test.mjs
 node scripts/living/delivery-test.mjs
 node scripts/living/headwear-test.mjs
@@ -197,6 +208,7 @@ The cast check builds all 28 studies in both detail modes. The clearance
 sweep uses body and prop bounds and terrain samples from the 25 shared
 studies. The kitchen site check additionally tests the two hearth views
 and kitchen footprint against the architecture at Coity and Newcastle.
+It checks the rider's view across the eastern enclosure at Coity as well.
 These checks cannot prove freedom from contact at every point of a
 moving sleeve, wheel or rein. Review Ogmore, Coity and Newcastle in their
 individual viewers. A real handset check and human review of dress, location,

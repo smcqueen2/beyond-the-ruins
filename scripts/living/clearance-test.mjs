@@ -15,6 +15,7 @@ import {passage} from '../wards/passage.mjs'
 import {marks,shot} from '../wards/shots.mjs'
 import {errands} from './errands.mjs'
 import {cast} from './cast.mjs'
+import {attention,watchPoint} from './riding-party.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const here=join(root,'scripts/wards')
 const og=join(root,'castles/ogmore/threejs'),require=createRequire(join(og,'package.json'))
@@ -144,7 +145,7 @@ function reviewGuide(site,targets,warn){
    sweep('approach '+key,shot(from,to,profile),profile?Math.ceil(span*16)+2:32)
  }
 }
-const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,passengers:0,workshops:0,care:0,fixedViews:0,transitions:0,guideSamples:0}
+const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,passengers:0,workshops:0,meetings:0,glances:0,care:0,fixedViews:0,transitions:0,guideSamples:0}
 const requested=process.argv.slice(2)
 for(const id of requested)assert.ok(ids.includes(id),'Unknown shared site '+id)
 let issues=0
@@ -227,6 +228,7 @@ for(const id of ids){
    return set
  }
  const ride=riding(id,lands[0].height)
+ const watch=ride&&lands.map(({height})=>watchPoint(scenes(id,height)))
  if(ride)add('exercise','exercise camera',V(...ride.eye),0,.13,.13,-.105,.105,'camera')
  totals.sites++
  for(const [i,plan] of plans.entries()){
@@ -328,6 +330,11 @@ for(const id of ids){
      add(name,name,mid.clone().addScaledVector(front,.256),yaw,.45,1.231,.107,2.056+diff,'route')
      add(name,name+'/rider',mid,yaw,.432,.424,1.247,2.734+diff,'route')
      ray('exercise',ride.eye,[u,v,lo+1.32])
+     for(const [mode,h] of [lo,hi].entries()){
+       if(!attention(watch[mode],{x:u,n:v,yaw},h))continue
+       ray('patrol '+id+' '+mode,[u,v,h+2.34],watch[mode])
+       totals.glances++
+     }
     }else{
      target(name,mid,yaw,.405,role==='porter'?.51:.475,1.96,[lo,hi])
      add(name,name,mid,yaw,.311,role==='porter'?.49:.362,.085,1.77+diff,'route')
@@ -360,6 +367,17 @@ for(const id of ids){
      const owner=plan.kind+(index+1)
      add(owner,name,V(...eye),0,.19,.19,-.14,.14,'camera')
      ray(name,eye,look)
+     if(plan.kind==='mount'){
+       const {at}=close[index]
+       const guide=plan.role==='groom'?[-1.47,.06]:[-1.69,-.12]
+       // The helmet, between the reins, and both sides of the meeting
+       // must remain clear of the walls at both terrain resolutions.
+       for(const [x,z,h] of [[0,0,2.36],[-.3,.2,1.94],[-1.08,.77,1.47],[...guide,1.58]]){
+         for(const rise of [-.18,0,.15])ray(name,eye,at(x,z,h+rise))
+       }
+       totals.meetings++
+       continue
+     }
      const stable=plan.kind==='stable'
      const side=plan.indoors&&index!==0?-1:1
      const targets=stable?[[0,1.36],[-.82,.87],[side*1.51,plan.indoors?.03:.86],[side*1.159,plan.indoors?.32:.793]]:

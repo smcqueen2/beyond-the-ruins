@@ -9,6 +9,7 @@ import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {subjects} from './plates.mjs'
 import {careFrame,careView} from './horse-care.mjs'
+import {meeting,meetingFrame,patrols,watchPoint,attention} from './riding-party.mjs'
 import {guilds,blows,cuttingEdge} from './guilds.mjs'
 import {arrival} from './arrival.mjs'
 import {kitchens} from './kitchens.mjs'
@@ -52,7 +53,11 @@ const height=(x,n)=>.009*x+.013*n
 const v=([x,n,h])=>new T.Vector3(x,h,-n)
 const camera=new T.PerspectiveCamera(50,1.61,.08,800)
 const seeds=new Set(),roles=new Set(),notes=new Set()
-let carePoses=0,wagonPoses=0,counters=0,flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
+assert.deepEqual(Object.keys(patrols).sort(),ids.filter(id=>errands[id].some(([role])=>role==='rider')))
+const mountedEvents=ids.flatMap(id=>subjects(id).filter(s=>s.kind==='meeting'||s.kind==='patrol'))
+assert.equal(new Set(mountedEvents.map(s=>s.label)).size,22)
+assert.equal(new Set(mountedEvents.map(s=>s.note)).size,22)
+let meetingPoses=0,carePoses=0,wagonPoses=0,counters=0,flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
 // Sample the actual skinned silhouette while the team is at rest.
 // The other three viewers have separate lens and layout controls.
 function checkWagon(plan,group){
@@ -77,6 +82,50 @@ function checkWagon(plan,group){
   assert(left>-.95&&right<.95&&right-left>1.48,plan.id+' team outside mobile frame '+[left,right])
   wagonPoses++
 }
+// Check two people and the horse through a complete exchange in the
+// combined viewer. The attendant's angle and the rider's hands must
+// agree between the close and wide camera, including a rewind.
+function checkMounted(plan,group,views,frame){
+  const {id,role}=plan
+  const shot=views.find(view=>view.source===plan.key)
+  assert.equal(shot.label,meeting(id).label)
+  assert(shot.note.includes(meeting(id).note))
+  const {scale,offset}=meetingFrame(id)
+  const lens=new T.PerspectiveCamera(48,1,.06,800)
+  lens.position.copy(v(shot.eye))
+  lens.lookAt(v(shot.look))
+  lens.zoom=scale*390/844
+  lens.setViewOffset(390,844,offset*scale*390,0,390,844)
+  lens.updateMatrixWorld()
+  const horse=group.getObjectByName('Horse and tack')
+  const seated=group.getObjectByName('rider · distance').skeleton.bones
+  const attendant=group.getObjectByName(role+' · distance').skeleton.bones
+  const marks=[]
+  for(const side of [-1,1]){
+    marks.push([seated[2],.14*side,.20,.045],[attendant[2],.134*side,.15,.045],
+      [horse.getObjectByName('Nostril '+side),.04*side,-.061,.043],
+      [horse.getObjectByName('Ear '+side),0,.18,.01])
+  }
+  const point=new T.Vector3()
+  const pose=()=>[seated[2],attendant[2],seated[5],seated[8],horse.getObjectByName('Poll')]
+    .flatMap(o=>o.matrixWorld.toArray())
+  let initial
+  for(const t of [0,.24,.6,1.2,2,2.54,3.2,4.38,5.82,7.15,9.43,12,16,23.5,41,0]){
+    frame(shot.eye,shot.look,t)
+    assert(group.visible,id+' meeting')
+    for(const [bone,x,y,z] of marks){
+      point.set(x,y,z).applyMatrix4(bone.matrixWorld).project(lens)
+      assert(Math.abs(point.x)<.997&&Math.abs(point.y)<1&&Math.abs(point.z)<1,id+' meeting '+t+' '+point.toArray())
+    }
+    const atRest=pose()
+    if(!initial)initial=atRest
+    if(!t)assert.deepEqual(atRest,initial,id+' rewind')
+    frame(plan.eye,plan.look,t)
+    assert.deepEqual(pose(),atRest,id+' different action when changing cameras')
+    meetingPoses++
+  }
+}
+
 // Check actual lead and hand attachments after the settlement's own
 // actor ordering, with a tilted yard and both close and wide cameras.
 function checkHandler(plan,group,views,frame){
@@ -132,7 +181,7 @@ for(const id of ids){
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
   const care=plans.filter(p=>p.kind==='stable'||p.kind==='pack')
-  assert.equal(views.length,plans.length+3+care.length+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id]))
+  assert.equal(views.length,plans.length+3+care.length+Number(plans.some(p=>p.kind==='mount'))+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id]))
   if(kitchens[id]){
     const pot=views.at(-4)
     assert.equal(pot.key,'daily-pot')
@@ -183,11 +232,28 @@ for(const id of ids){
   }
   for(const [i,route] of errands[id].entries()){
     roles.add(route[0])
-    let last
+    const target=route[0]==='rider'&&watchPoint(plans)
+    let last,weight=0,near=0,away=0
     for(let frame=0;frame<=1800;frame++){
       const pose=journey(route,frame/24,i*701+131)
       assert(Object.values(pose).every(Number.isFinite))
       assert(pose.speed>=0&&pose.speed<1.5)
+      if(target){
+        const gaze=attention(target,pose,height(pose.x,pose.n))
+        const strength=gaze?.weight??0
+        assert(strength>=0&&strength<=1)
+        if(gaze){
+          assert(Math.abs(gaze.dip)<.66&&Math.abs(gaze.turn)<.785)
+          const angle=pose.yaw+gaze.turn
+          const x=target[0]-pose.x,n=target[1]-pose.n
+          assert(Math.abs(x*Math.cos(angle)+n*Math.sin(angle))<1e-7)
+          assert(x*Math.sin(angle)-n*Math.cos(angle)>0)
+        }
+        if(last)assert(Math.abs(strength-weight)<.21,id+' sudden glance')
+        if(strength>.96)near++
+        if(strength<.05)away++
+        weight=strength
+      }
       if(last){
         const step=Math.hypot(pose.x-last.x,pose.n-last.n)
         assert(step<1.5/24,id+' discontinuous travel')
@@ -195,6 +261,7 @@ for(const id of ids){
       }
       last=pose
     }
+    if(target)assert(near>24&&away>24,id+' never looks up or away')
   }
   for(const lite of [true,false]){
     const scene=new T.Scene()
@@ -271,6 +338,7 @@ for(const id of ids){
           }
         }
       }
+      if(plan.kind==='mount')checkMounted(plan,group,views,frame)
       if(plan.kind==='stable'||plan.kind==='pack')checkHandler(plan,group,views,frame)
       if(plan.kind==='workshop'){
         const {role,rate,start,detail}=guilds[id]
@@ -398,6 +466,8 @@ for(const id of ids){
       const group=root.getObjectByName(role+' · '+id+' · '+i)
       if(role==='rider'){
         if(lite)rides++
+        assert.equal(ride.label,patrols[id][0])
+        assert(ride.note.includes(patrols[id][1]))
         for(const t of [0,9.1,23.45,65]){
           const mounted=ride.aboard(t)
           frame(mounted.eye,mounted.look,t)
@@ -436,4 +506,5 @@ for(const id of ids){
 }
 assert.deepEqual([...roles].sort(),occupations.slice().sort())
 assert.equal(carePoses,19*2*13)
-console.log({castles:ids.length,carePoses,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,kitchens:Object.keys(kitchens).length,hounds:Object.keys(hounds).length,roles:roles.size})
+assert.equal(meetingPoses,11*2*16)
+console.log({castles:ids.length,meetingPoses,carePoses,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,kitchens:Object.keys(kitchens).length,hounds:Object.keys(hounds).length,roles:roles.size})

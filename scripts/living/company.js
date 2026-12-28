@@ -2,6 +2,7 @@ import {falconry} from './falconry.mjs'
 import {peregrine} from './falcon.js'
 import {duties,loadFor} from './duties.mjs'
 import {saddle} from './saddle.mjs'
+import {meetingCamera,patrols,attention,watchPoint} from './riding-party.mjs'
 import {portraits} from './portraits.mjs'
 import {careCamera,careStart} from './horse-care.mjs'
 import {guilds} from './guilds.mjs'
@@ -138,6 +139,8 @@ export function viewpoints(plans){
     const care=careCamera(plan)
     if(care)views.push(care)
   }
+  const mounted=plans.find(p=>p.kind==='mount')
+  if(mounted)views.push(meetingCamera(mounted))
   const station=plans.find(p=>p.kind==='workshop')
   if(station){
     // Stand beside the bench and look down at the working edge.
@@ -215,7 +218,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const kitchen=kind==='kitchen'
   const forge=(kind==='smith'||kitchen)&&!lite?forgeLight(T,plan):null
   if(forge)actions.push(forge.update)
-  let index=0,care
+  let index=0,care,mount
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
     const y=parent===group?ground(x,z):0
@@ -230,13 +233,14 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const c=Math.cos(yaw),s=Math.sin(yaw)
     const floor=parent===group?(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-y:undefined
     const handler=care?{...care,x,y,z,yaw}:undefined
-    const item=person(T,{role,seed:actorSeed(seed,number),handler,partner,garden,cook,seat,artisan,coat,trim,urls,redraw,lite,ground:floor,
+    const rider=mount&&(role==='rider'?mount:{id:plan.id,attendant:true,role})
+    const item=person(T,{role,seed:actorSeed(seed,number),rider,handler,partner,garden,cook,seat,artisan,coat,trim,urls,redraw,lite,ground:floor,
       forgeDy:role==='smith'?-y:undefined,register:detail})
     parent.add(item.group)
     if(lighting)lighting.receive(cabin?parent:item.group)
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
-    const offset=handler||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
+    const offset=rider||handler||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
     actions.push((t,near)=>item.update(t+offset,near))
     if(cabin)actions.push(()=>cabin.update(item))
     return item
@@ -306,7 +310,10 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
         cheek:animal.cheek,feeding:animal.feeding}
     }
     actions.push(t=>animal.update(t))
-    if(kind==='mount')actor('rider',0,0,0,colour,animal.saddle)
+    if(kind==='mount'){
+      mount={id:plan.id,patrol:false,role,turn:0,grip:animal.grip}
+      actor('rider',0,0,0,colour,animal.saddle)
+    }
     const attendant=stable?actor(role,side*1.51,indoors?.03:.86,-side*(indoors?1.14:1.61),accent):
       carriage?actor(role,-.46,1.37,-1.39,accent):
       leadSide?actor(role,-1.47,.06,1.03,accent):actor(role,-1.69,-.12,1.04,accent)
@@ -349,7 +356,9 @@ export function riding(id,height){
   const {eye,look}=aboard(0)
   const seat={key:'daily-saddle',label:'From the saddle',eye,look,
     note:'Look over the ears of a walking horse. Use the motion control to pause. Drag to leave the saddle view. This ride is imagined.'}
-  return {seat,aboard,eye:[x,n,height(x,n)+1.54],look(time){
+  const [label,story]=patrols[id]
+  const note=story+' Drag to look away. This ride is imagined.'
+  return {seat,aboard,label,note,eye:[x,n,height(x,n)+1.54],look(time){
     const rider=journey(route,time,seed)
     return [rider.x,rider.n,height(rider.x,rider.n)+1.32]
   }}
@@ -382,11 +391,13 @@ function crossesRoute(shot,[role,x,n,u,v]){
   return false
 }
 
-function passing(T,root,plan,route,index,options){
+function passing(T,root,plans,route,index,options){
+  const plan=plans[0]
   const {height,trim,colour}=plan
   const {urls,redraw,lite,register}=options
   const seed=hash(plan.id+'/route/'+index)
   const role=route[0],mounted=role==='rider'
+  const target=mounted&&watchPoint(plans)
   const group=new T.Group()
   group.name=role+' · '+plan.id+' · '+index
   root.add(group)
@@ -408,11 +419,17 @@ function passing(T,root,plan,route,index,options){
     c=Math.cos(pose.yaw);s=Math.sin(pose.yaw)
     const near=full||range<(compact?10:15)+(close?2:0)
     if(!personAtWork){
-      personAtWork=person(T,{role,seed,coat:mounted?colour:hues[(seed>>>7)%hues.length],
+      let rider
+      if(mounted){
+        const turn=(seed%2?1:-1)/route[3]
+        const coat=plan.id==='kidwelly'?'grey':plan.id==='harlech'?'seal':coats[seed%coats.length]
+        horse=makeHorse(T,{site:plan.id,seed,mode:'mount',turn,cloth:colour,coat,lite,ground})
+        rider={id:plan.id,patrol:true,turn,grip:horse.grip}
+      }
+      personAtWork=person(T,{role,seed,rider,coat:mounted?colour:hues[(seed>>>7)%hues.length],
         duty:role==='porter'?loadFor(plan.id,index,errands[plan.id]):undefined,
         trim,urls,redraw,lite,register,walking:!mounted})
       if(mounted){
-        horse=makeHorse(T,{site:plan.id,seed,mode:'mount',turn:(seed%2?1:-1)/route[3],cloth:colour,coat:plan.id==='kidwelly'?'grey':coats[seed%coats.length],lite,ground})
         horse.saddle.add(personAtWork.group)
         group.add(horse.root)
       }else group.add(personAtWork.group)
@@ -422,6 +439,7 @@ function passing(T,root,plan,route,index,options){
     previous=t;close=near
     group.rotation.y=pose.yaw
     horse?.update(t,pose.speed,pose.distance)
+    if(mounted)pose.attention=attention(target,pose,base)
     pose.ground=ground
     personAtWork.update(t,near,pose)
   }
@@ -447,7 +465,7 @@ export function settlement(T,scene,plans,options){
   }
   const shots=options.shots||[]
   const routes=errands[plans[0].id]
-    .map((route,index)=>passing(T,root,plans[0],route,index,{...options,lite,shots}))
+    .map((route,index)=>passing(T,root,plans,route,index,{...options,lite,shots}))
   const groups=plans.map(plan=>{
     const group=new T.Group(),[x,n,h]=plan.origin
     group.name=plan.label

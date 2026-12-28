@@ -1,6 +1,8 @@
 import {packs,carts,parties,packLoad,cartLoad,baggage,curtains} from './stud-loads.js'
 import {packDetail} from './stud-packs.js'
 import {packLead} from './stud-feed.js'
+import {trappings} from './trappings.js'
+import {reins} from './ridden-tack.js'
 
 import {benchFor,axleOffset,coachAxles} from './wagon-seat.mjs'
 import {cabin} from './wagon-interior.js'
@@ -36,14 +38,8 @@ function bridle(m,{body,poll,neck},riding,drawing,halter){
       strap([[.132,1.74,1.064],[.146,1.647,1.037],[.099,1.554,1.014],[0,1.524,1.019]],.009)
       for(let i=0;i<4;i++)oval(poll,brass,.026*i*s,1.867-i*.002,1.175-.004*i*i,.004,.005,.006,metal,0,6)
     }
-    if(halter)continue
-    const bit=[.11*s,1.414,1.215,1,poll]
-    if(riding){
-      // The seat origin is 1.49 m up. Hands hold both reins at +.33 m.
-      cord(body,dark,[bit,[.174*s,1.418,1.056,1,poll,neck,.5],
-        [.207*s,1.488,.847,1,neck],[.196*s,1.586,.686,1,neck,body,.54],
-        [.146*s,1.682,.534],[.062*s,1.82,.34],[.047*s,1.785,.31,.8]],.006,.009,hide)
-    }else{
+    if(!halter&&!riding){
+      const bit=[.11*s,1.414,1.215,1,poll]
       const path=[bit,[.222*s,1.251,.991,1,poll,body,.6],
         [.296*s,1.222,.754],[.323*s,1.27,.434],[.311*s,1.316,.181]]
       if(drawing)path.push([.391*s,1.165,-.186],[.445*s,1.115,-.36])
@@ -73,7 +69,7 @@ function girth(m,{body},z){
   },false,false)
 }
 
-function saddlecloth(m,{body},cloth,riding){
+function saddlecloth(m,{body},cloth,riding,site,turn){
   const {grid,vertex,cord,lite,oval,plank}=m
   // The cloth hugs the back and hangs clear beneath the knee. Pleats
   // deepen at the hem. A pair of narrow braid rows follow its real edge.
@@ -127,14 +123,22 @@ function saddlecloth(m,{body},cloth,riding){
     const flank=seat.map(([z,y,w])=>[s*w*.936,1.357+(y-1.357)*.69,z])
     cord(body,buff,flank,.008,.008,hide)
     if(!riding)continue
-    const a=s*.33
+    // Follow the boot's slight toe-out at the ball of the foot.
+    const a=s*.336
     cord(body,dark,[[s*.122,1.462,.06],[s*.229,1.354,.096],
       [s*.328,1.196,.143],[s*.366,1.024,.179],[s*.36,.96,.181]],.012,.023,hide)
     cord(body,iron,[[a-.069,.812,.18],[a-.065,.919,.18],[a-.032,.964,.18],
       [a+.032,.964,.18],[a+.065,.919,.18],[a+.069,.812,.18]],.008,.009,metal)
     plank(body,iron,[a-.074,.808,.18],[a+.074,.808,.18],.061,.014,metal)
+    plank(body,0x68655c,[a-.074,.811,.209],[a+.074,.811,.209],.006,.008,metal)
+    plank(body,buff,[a+.023*s,.971,.18],[a+.023*s,1.012,.177],.028,.025,hide)
+    if(!lite){
+      oval(body,brass,a+.037*s,.99,.177,.004,.006,.006,metal,0,6)
+      for(const f of sides)plank(body,0x918977,[a+.038*f,.811,.211],[a+.059*f,.811,.211],.004,.004,metal)
+    }
     for(let j=0;j<3;j++)oval(body,brass,.209*s,1.387,.074+j*.021,.009,.011,.011,metal,0,6)
   }
+  if(riding&&site)trappings(m,body,cut,site,turn,cloth)
 }
 
 function sack(m,b,x,y,z,r,h,colour){
@@ -203,13 +207,14 @@ function lead(m,{poll,grip}){
   m.oval(grip,0x997346,x,y,z,.013,.018,.019,.21)
 }
 
-export function equipment(m,bones,mode,cloth,random,site){
+export function equipment(m,bones,mode,cloth,random,site,turn){
   const riding=mode==='mount',drawing=mode==='cart'||mode==='carriage'
   const led=mode==='pack'&&bones.grip
   if(riding||drawing||mode==='pack'||bones.grip)bridle(m,bones,riding,drawing,mode==='idle'||led)
+  if(riding)bones.reins=reins(m,bones,turn)
   if(led)packLead(m,bones)
   else if(bones.grip&&!bones.feed)lead(m,bones)
-  if(riding||mode==='pack')saddlecloth(m,bones,cloth,riding)
+  if(riding||mode==='pack')saddlecloth(m,bones,cloth,riding,site,turn)
   if(mode==='pack')panniers(m,bones,site,cloth)
   return drawing?vehicle(m,bones,mode==='carriage',cloth,random,site):[]
 }

@@ -280,9 +280,8 @@ async function start() {
     dailyViews.append(new Option(label,key));
   }
   const ride = riding('coity',surfaceHeight);
-  views['daily-ride'] = {eye:ride.eye,target:ride.look(0),fov:59,
-    note:"A rider exercises in the yard. Use the motion control to pause, or drag to look away. The route and clothing are imagined."};
-  dailyViews.append(new Option("Exercise in the ward","daily-ride"));
+  views['daily-ride'] = {eye:ride.eye,target:ride.look(0),fov:59,note:ride.note};
+  dailyViews.append(new Option(ride.label,"daily-ride"));
   views[ride.seat.key] = {eye:ride.seat.eye,target:ride.seat.look,fov:91,note:ride.seat.note};
   dailyViews.append(new Option(ride.seat.label,ride.seat.key));
   picker.append(dailyViews);

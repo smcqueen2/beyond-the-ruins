@@ -46,6 +46,7 @@ import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
 import {craft} from '../living/craft.mjs'
 import {careFrame,careView} from '../living/horse-care.mjs'
+import {meetingFrame} from '../living/riding-party.mjs'
 import {scenes,delivery,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
@@ -232,6 +233,7 @@ async function main(){
   for(const plan of life){
     const care=careView(plan)
     if(care)handlers.set(care.key,careFrame(plan))
+    if(plan.kind==='mount')handlers.set('daily-meeting',meetingFrame(plan.id))
   }
   const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
@@ -239,9 +241,8 @@ async function main(){
     shots,urls:archive?.media||WARD_MEDIA,tex,lite,compact:modest,redraw:request})
   for(const {key,label,eye,look,note} of viewpoints(life))site.views.push([key,label,eye,look,note])
   const ride=riding(site.id,land.height)
-  if(ride)site.views.push(['daily-ride','Exercise in the ward',ride.eye,ride.look(0),
-    'Follow the rider as the horse walks a circuit and comes to rest. Drag to look away. The route and the clothing are imagined.'])
   if(ride){
+    site.views.push(['daily-ride',ride.label,ride.eye,ride.look(0),ride.note])
     const {key,label,eye,look,note}=ride.seat
     site.views.push([key,label,eye,look,note])
   }

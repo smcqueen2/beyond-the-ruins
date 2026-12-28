@@ -74,13 +74,14 @@ for(const [id,routes] of Object.entries(errands)){
   const turn=(seed%2?1:-1)/route[3]
   const [,coat,trim]=cast[id]
   for(const lite of [false,true]){
-    const horse=makeHorse(T,{seed,mode:'mount',turn,lite})
-    const rider=person(T,{role:'rider',seed,coat,trim,urls,lite})
+    const horse=makeHorse(T,{seed,site:id,mode:'mount',turn,lite,cloth:coat})
+    const rider=person(T,{role:'rider',rider:{id,patrol:true,turn,grip:horse.grip},seed,coat,trim,urls,lite})
     horse.saddle.add(rider.group)
     rider.update(0,true)
     if(!lite)assert.ok(await rider.ready)
     const body=rider.group.getObjectByName(lite?'rider · distance':'rider · portrait')
     assert.ok(body.visible)
+    assert.ok(body.geometry.index.count/3<(lite?6500:27000),id+' riding outfit '+body.geometry.index.count/3)
     const block=obstruction(body)
     const mount=horse.root
     const step=.1
@@ -115,6 +116,9 @@ for(const [id,routes] of Object.entries(errands)){
       mount.position.set(q.x,ground(q.x,q.n),-q.n)
       mount.rotation.y=q.yaw
       horse.update(t,q.speed,q.distance)
+      // Also exercise the full allowed glance, in both directions,
+      // so a new patrol target cannot put steel in front of the lens.
+      if(j%5)q.attention={turn:j%2?.68:-.68,dip:j%5>2?.3:-.22,weight:1}
       rider.update(t,true,q)
       mount.updateMatrixWorld(true)
       obstacle=Math.max(obstacle,block())
@@ -122,6 +126,9 @@ for(const [id,routes] of Object.entries(errands)){
       // centred view and lateral ear travel on a narrow phone.
       for(const side of [-1,1]){
         const hand=body.skeleton.bones[side<0?5:8]
+        horse.grip(side,target)
+        target.applyMatrix4(horse.saddle.matrixWorld)
+        assert.ok(hand.getWorldPosition(v).distanceTo(target)<1e-6,id+' grip drift')
         v.setFromMatrixPosition(hand.matrixWorld).applyMatrix4(camera.matrixWorldInverse)
         palm=Math.min(palm,-v.z)
         handEdge=Math.max(handEdge,Math.abs(v.y/v.z)/tangent)

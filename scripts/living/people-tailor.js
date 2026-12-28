@@ -5,6 +5,7 @@ import {headwear} from './headwear.js'
 import {seatedHose,lap,fastening,handLuggage} from './people-passenger.js'
 import {handTools} from './people-tools.js'
 import {packWares,strokingPalm,carryingPalm} from './handler-props.js'
+import {saddleSeat,riderShoulders,ridingHood,gloveEdge} from './rider-clothes.js'
 import {dress} from '../../castles/ogmore/threejs/src/resident-materials.js'
 import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
 import {arrows,bow,greatHelm,sidearm} from '../../castles/ogmore/threejs/src/equipment.js'
@@ -155,7 +156,7 @@ function tailor(T,close){
   return {strip,layers,oval,rod,attach,finish,wide,medium,fine,close}
 }
 
-function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking,garden,seat,lady,artisan}){
+function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking,garden,seat,lady,artisan,rider}){
   const articulated=walking||garden||artisan
   const hose=armour?mail:role==='groom'?0x3f4338:0x685744
   for(const s of [-1,1]){
@@ -168,10 +169,11 @@ function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking
       const rows=sole?[[0,.052,.14,.057],[.012,.055,.142,.057],[.018,.052,.14,.057]]:
         [[.013,.052,.14,.057],[.059,.051,.136,.054],[.098,.049,.094,.019],
          [.124,.049,.064,0],[.149,.052,.065,0],[.165,.055,.069,0],[.17,.049,.063,0],[.159,.036,.039,0]]
+      if(sole&&mounted&&rider)rows.unshift([0,0,0,.057])
       strip(boot,sole?0x34251e:leather,2,medium,rows.length,(a,j)=>{
         const [y,w,d,o]=rows[j],u=cos(a),lift=Math.max(0,(u-.55)/.45)
         const dx=sin(a)*w*(1+.12*u-.18*lift),dz=d*u+o
-        return [x+dx+toe*s*dz,h+y+lift*(sole||j===0?.013:j<3?-.019:0),
+        return [x+dx+toe*s*dz,h+y+lift*(sole||j===0?.013:j<3?-.019:0)*(w?1:0),
           z+dz-toe*s*dx,.72+.24*j/rows.length+.08*sin(5*a)]
       })
     }
@@ -218,11 +220,12 @@ function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking
   }
 }
 
-function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking,garden,artisan}){
+function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking,garden,artisan,rider}){
   if(mounted){
     // A split surcoat lies on each thigh. Keep the centre clear of
     // the pommel so the saddle and both hands read separately.
-    layers(fixed,coat,0,[[.77,.092,.114,-.03],[.789,.136,.16,-.023],
+    if(rider)saddleSeat(strip,wide,coat)
+    else layers(fixed,coat,0,[[.77,.092,.114,-.03],[.789,.136,.16,-.023],
       [.826,.178,.165,-.01],[.898,.188,.167],[.956,.178,.139],[1.006,.158,.125]],.006)
     for(const sign of [-1,1]){
       function flap(a,j,u,extra=0){
@@ -310,7 +313,8 @@ function bodice(kit,look){
     [.293,.184,.131],[.342,.195,.126],[.393,.208,.107],[.424,.191,.089],
     [.452,.129,.079],[.462,.084,.071],[.466,.068,.06]
   ]
-  const motif=look.seat?.kind==='greeting'?0:rich?.08+.14*look.cut:armour?(look.cut<.5?.28:.38):0
+  const motif=look.seat?.kind==='greeting'||mounted&&look.rider?.cut==='strap'?0:
+    rich||mounted&&look.rider?.cut==='mantle'?.08+.14*look.cut:armour?(look.cut<.5?.28:.38):0
   function seam(a,j){
     const [y,w,d]=rows[j],t=j/(rows.length-1)
     const gather=Math.exp(-((y-.048)**2)*199)
@@ -346,7 +350,8 @@ function bodice(kit,look){
     layers(skull,armour?mail:linen,armour?5:1,[[-.015,.081,.08],[-.004,.084,.08],
       [.009,.083,.086],[.018,.08,.086],[.023,.074,.075],[.031,.058,.063]],.0019)
   }
-  if(padded){
+  if(mounted&&look.rider)riderShoulders(kit,look,seam)
+  else if(padded){
     // The mantle flares across the shoulder heads and dips at the brooch.
     const cape=[[.277,.304,.181],[.296,.301,.18],[.352,.287,.169],
       [.394,.271,.149],[.414,.245,.137],[.448,.162,.109],[.467,.106,.097],[.472,.078,.076]]
@@ -587,6 +592,7 @@ function millinery(kit,look){
     }
     return
   }
+  if(look.mounted&&look.rider)return ridingHood(kit,look)
   if(lady)return headwear(kit,look)
   if(hat==='coif')return coif(kit,look)
   // Hair and linen follow the cropped Rocketbox heads. Leave room for
@@ -668,8 +674,8 @@ function millinery(kit,look){
 // Fold a leather glove around the narrow rein. In the rider's hand
 // frame +Z runs from cuff to knuckles and +Y is the thumb edge. Cut
 // the profiles in millimetres so both grips keep the same attachment.
-function ridingGlove(strip,hand,s){
-  const hide=0x69412d
+function ridingGlove(strip,hand,s,rider,compact=false){
+  const hide=rider?.hide??0x69412d
   const palm=[[-91,12,16,19],[-77,13,29,34],[-59,13,31,36],
     [-46,14,32,38],[-33,15,31,41],[-19,15,30,43],[-7,18,26,42],
     [4,21,20,39],[12,23,12,32],[16,23,0,0]]
@@ -679,8 +685,9 @@ function ridingGlove(strip,hand,s){
     return [s*(x+(w+r+crease)*cos(a))*.001,(h+r+crease)*sin(a)*.001,z*.001,
       .84+.08*sin(a)+.08*crease]
   }
-  strip(hand,hide,2,12,palm.length,(a,j)=>band(a,j))
-  strip(hand,0x9d6a41,2,12,2,(a,j)=>{
+  strip(hand,hide,2,compact?7:12,palm.length,(a,j)=>band(a,j))
+  if(rider)gloveEdge(strip,hand,band,rider,compact)
+  else strip(hand,0x9d6a41,2,12,2,(a,j)=>{
     const p=band(a,2,1.2)
     p[2]+=.002*j
     return p
@@ -690,7 +697,8 @@ function ridingGlove(strip,hand,s){
   for(let i=0;i<4;i++){
     const y=[-29,-10,9,28][i],r=[9.3,10.3,10.5,10.3][i]
     const reach=[-5,0,3,1][i],radius=[17,19,20,19][i]
-    strip(hand,hide,2,9,12,(a,j)=>{
+    strip(hand,hide,2,compact?5:9,compact?7:12,(a,j)=>{
+      if(compact)j=Math.min(11,j*2)
       const b=-.61+j*.381
       const d=r*(j===11?.12:j===10?.78:1+.11*cos(4*b))
       const x=7+(radius+d*cos(a))*cos(b)
@@ -703,7 +711,8 @@ function ridingGlove(strip,hand,s){
   const thumb=[[4,14,-61,19],[-3,18,-48,20],[-10,24,-35,19],[-13,29,-23,17],
     [-12,33,-13,15],[-8,37,-4,14],[-3,39,4,13],[3,40,11,13.5],
     [9,39,18,12.4],[13,37,23,11],[15,35,26,8],[16,34,28,.5]]
-  strip(hand,hide,2,12,thumb.length,(a,j)=>{
+  strip(hand,hide,2,compact?6:12,compact?7:thumb.length,(a,j)=>{
+    if(compact)j=Math.min(thumb.length-1,j*2)
     const [x,y,z,r]=thumb[j]
     const p=thumb[Math.max(0,j-1)],q=thumb[Math.min(thumb.length-1,j+1)]
     const b=Math.atan2(q[0]-p[0],q[2]-p[2])
@@ -821,6 +830,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     if(close)for(const z of [-.151,-.138])strip(hand,0xb68950,2,medium,2,(a,j)=>
       [-.016+.049*sin(a),.055*cos(a),z+.004*j])
   }
+  if(look.mounted&&look.rider)return ridingGlove(strip,hand,s,look.rider,!close)
   if(close&&(look.mounted||look.role==='falconer'))return ridingGlove(strip,hand,s)
   if(look.seat){
     // A close linen wrist inside the hanging outer cuff, turned with

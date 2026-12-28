@@ -93,6 +93,7 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
   // Capture the actual rib sections for the girth at this detail
   // level. They take the same breath as the leather fitted over them.
   const ribs=m.ribs
+  if(m.chest)m.chest.neck=neck
   grid(form.length-1,lite?16:36,(i,t,u,s,c)=>{
     const [topZ,top,baseZ,base,w,k]=form[i]
     const z=baseZ+(topZ-baseZ)*(.5+.5*c),y=base+(top-base)*(.5+.5*c)
@@ -112,6 +113,10 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     if(ribs&&z>=-.02&&z<=.25){
       if(!u)ribs.push([])
       ribs[ribs.length-1].push([x,y,z])
+    }
+    if(m.chest&&i>=barrel.length&&i<barrel.length+9){
+      if(!u)m.chest.push([])
+      m.chest[i-barrel.length].push([x,y,z,k])
     }
     const [py,pz]=bind(y,z,k)
     vertex(x,py,pz,hair,shade,.89,u*7,t*8,body,neck,k)
@@ -420,6 +425,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
   const palette=colours(T,coat,seed)
   if(mode!=='idle'&&mode!=='graze')m.ribs=[]
+  if(mode==='mount'&&site&&!turn)m.chest=[]
   bodywork(T,m,bones,coat,palette,seed,random,mode==='graze')
   const drives=legs(T,m,body,palette,seed,turn)
   // Slight changes in overall stature are restricted to unmounted
@@ -429,7 +435,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     root.scale.set(.965+.045*((seed>>>14)%251)/250,height,.45+.55*height)
   }
   if(mode==='idle'&&site&&grip)bones.feed=stallFeeding(T,m,bones,root.scale,side,seed)
-  const wheels=equipment(m,bones,mode,cloth,random,site)
+  const wheels=equipment(m,bones,mode,cloth,random,site,turn)
   const horse=m.finish()
   root.name=coat+' • '+mode
   horse.name='Horse and tack'
@@ -508,6 +514,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     tip.rotation.z=swish*(.29*sin(4*t-.83)*soft((cos(t*.877-.14)-.33)/.67)+.081*sin(1.22*t))
     tail.rotation.x=.096*walk+.08*abs(flick)
     settle(time,1-walk)
+    bones.reins?.update(walk)
     if(bones.feed)dip=bones.feed(time,1-walk)
     if(bones.follow){
       bones.follow()
@@ -524,5 +531,5 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     }
   }
   update(0)
-  return {root,saddle,bench,update,hold,cheek,feeding}
+  return {root,saddle,bench,update,hold,cheek,feeding,grip:bones.reins?.grip}
 }

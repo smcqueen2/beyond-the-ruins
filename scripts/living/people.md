@@ -119,6 +119,26 @@ feet alternate while turning. Moving riders use distance and speed to
 counter the saddle roll. The hand coordinates follow the same rein and
 lead attachment points as the horse.
 
+The eleven mounted meetings and eleven exercise circuits cast separate
+riders across sixteen castles. Six castles have both. The [mounted
+cast](rider-motion.js) selects a head covering, shoulder cut, colours
+and an acting cue by site and task. The [riding clothes](rider-clothes.js)
+reuse the Watchman portrait, Ogmore great helm, mail and leather shaders.
+Open head coverings expose the existing face in portrait mode and a
+shaped face in the compact mesh. The split surcoat rises over the front
+and back of the saddle. The coat colours, embroidery, fittings, duties
+and exchanges are artistic choices without heraldic attribution.
+
+At a meeting both actors get the same scene time. `rider.id` identifies
+the site and `rider.role` identifies the person on foot. That person
+gets `attendant: true` and looks up while the rider turns and listens.
+On a circuit set `rider.patrol` and supply the signed curvature as
+`rider.turn`. The rider may follow an optional `route.attention` target
+with relative turn and downward pitch in radians and a weight between
+zero and one. Update the animal first. The horse's `grip(side,out)`
+callback supplies each moving hand position in metres relative to the
+saddle, with −1 on the left. The wrist rotates around this point.
+
 At the nine stalls and ten packhorses, the host updates the horse
 before its [attendant](handler-motion.js). The `handler` option gives
 the actor's position and yaw in the yard. At a rail, `feeding()` returns
@@ -273,6 +293,18 @@ each approach and allows a few millimetres for the softness of the
 hand and coat. Inspect the approaching arm, thumb and muzzle from the
 side as well. Run `node scripts/living/stud-feed-test.mjs` to check
 the other end of the lead, the crib and the horse's feet.
+
+`node scripts/living/rider-test.mjs` checks the eleven mounted meetings
+at both levels of detail. The 8,382 paired poses cover a turn, gaze,
+listening, alternating facial cues and a return to the opening frame.
+The test probes the sight openings, wrists, saddle contact, boot
+soles and sleeve clearance beneath the mantle.
+`node scripts/living/saddle-test.mjs` checks a further 8,382
+moving poses across the eleven circuits. It tests the maximum head turns
+against the near plane, the two hand centres against the live grips and
+the placement of palms and ears in the saddle view. These checks sample
+particular contact points. Inspect the moving cuffs, leather and cloak
+in both the wide view and the close view.
 
 Inspect the restored scene in a browser as well. Check the stirrups and reins at Harlech, the
 three forge strikes at Llanblethian, the two sides of a trade at

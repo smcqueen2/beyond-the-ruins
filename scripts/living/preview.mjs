@@ -19,7 +19,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue')
 const pages=join(root,'_build/pages')
 const out=join(pages,'life')
-const labels={rail:'By the manger',bridle:'Beside the pack',workshop:'Workshop',mallet:'Under the mallet',passenger:'Inside the carriage',pot:'Over the pot',kitchen:'Cooking fire',hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
+const labels={meeting:'Beside the rider',rail:'By the manger',bridle:'Beside the pack',workshop:'Workshop',mallet:'Under the mallet',passenger:'Inside the carriage',pot:'Over the pot',kitchen:'Cooking fire',hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
   smith:'Forge',fish:'Fish seller',bread:'Baker',cloth:'Cloth merchant',pottery:'Potter',produce:'Greengrocer',
   garden:'Kitchen garden',glasshouse:'Growing frame',talk:'Conversation'}
 const text=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -53,7 +53,7 @@ for(const id of ids){
     }
     let title='',story=''
     if(filters.length){
-      if(kind==='rail'||kind==='bridle'){
+      if(['rail','bridle','meeting','patrol'].includes(kind)){
         title=views[i].label
         story=views[i].note
       }else if(kind==='portrait'){
@@ -88,8 +88,6 @@ for(const id of ids){
         story=craft[id][4]
       }else if(key==='daily-saddle'){
         story='See the yard over the horse’s ears as you ride. Drag to leave the saddle or pause to look around.'
-      }else if(key==='daily-ride'){
-        story='Watch a mounted rider make a circuit of the yard, slow to a halt and set off again.'
       }else if(i)story=work[id][kind]||''
       if(!i||!story){title=leadTitle;story=note}
       plate+=' data-feature="'+text(filters.join('|'))+'" data-title="'+text(title||caption)+'" data-note="'+text(story)+'"'

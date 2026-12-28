@@ -59,7 +59,7 @@ try{
   const links=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
   for(const id of Object.keys(cast)){
     const urls=links.filter(l=>l.includes('/castles/'+id+'/')).map(l=>new URL(l))
-    assert.equal(urls.length,cast[id].length-4+3+cast[id].slice(4).filter(([line])=>/^(stable|pack):/.test(line)).length+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+2*Number(errands[id].some(([role])=>role==='rider')))
+    assert.equal(urls.length,cast[id].length-4+3+cast[id].slice(4).filter(([line])=>/^(stable|pack|mount):/.test(line)).length+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+2*Number(errands[id].some(([role])=>role==='rider')))
     assert.deepEqual(urls.map(u=>u.hash).sort(),subjects(id).map(s=>'#'+s.key).sort())
     assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
   }
@@ -211,6 +211,10 @@ try{
         await page.waitForFunction(key=>location.hash==='#'+key,key)
         await check('castle','castle')
         assert.equal(await stops.inputValue(),key)
+        if(key==='daily-ride'){
+          const ride=subjects(id).find(s=>s.key===key)
+          assert((await page.locator(current).textContent()).includes(ride.label))
+        }
         if(phone&&id!=='coity'&&['daily-errand','daily-saddle'].includes(key)){
           const panel=page.locator('#sheet')
           assert((await panel.boundingBox()).y>viewport.height*.75)
@@ -257,14 +261,14 @@ try{
       console.log(id,kind,'gallery link passed')
     }
     for(const {kind,key,label} of subjects(id)){
-      if(kind!=='rail'&&kind!=='bridle')continue
+      if(!['rail','bridle','meeting'].includes(kind))continue
       const href=links.find(link=>link.includes('/castles/'+id+'/')&&link.endsWith('#'+key))
       await page.goto(href)
       await check('castle','castle')
       await page.locator('#loading').waitFor({state:'hidden'})
       assert((await page.locator(current).textContent()).includes(label),id+' '+key+' '+label)
       assert.equal(new URL(page.url()).hash,'#'+key)
-      console.log(id,key,'horse care link passed')
+      console.log(id,key,'horse and rider link passed')
     }
     console.log(id,'restoration, reversal, baseline, portrait, working close-up and delivery passed')
   }

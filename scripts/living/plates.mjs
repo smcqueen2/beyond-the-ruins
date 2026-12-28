@@ -5,6 +5,7 @@ import {createRequire} from 'node:module'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 import {careView} from './horse-care.mjs'
+import {meeting,patrols} from './riding-party.mjs'
 import {cast} from './cast.mjs'
 import {errands} from './errands.mjs'
 
@@ -22,7 +23,8 @@ export function plateKey(id){
 // One photograph per filter. In the gardens with two plots, show the
 // other bed when filtering. Riding takes the visitor aboard the horse.
 export const filters=[
-  ['All castles',''],['Knights','mount rider'],['Stables','stable'],['Stable hands','rail'],['Packhorses','pack'],['Pack handlers','bridle'],
+  ['All castles',''],['Knights','mount patrol'],['Riders at rest','meeting'],['On patrol','patrol'],
+  ['Stables','stable'],['Stable hands','rail'],['Packhorses','pack'],['Pack handlers','bridle'],
   ['Riding','rider'],['Carts and carriages','cart carriage'],['Passengers','passenger'],
   ['Trades','bread pottery fish cloth produce smith'],['Workshops','workshop'],['Under the mallet','mallet'],
   ['Gardens','garden glasshouse'],
@@ -39,13 +41,15 @@ export function subjects(id){
     const view=careView({id,kind,key})
     if(view)scenes.push(view)
   }
+  if(scenes.some(s=>s.kind==='mount'))scenes.push(meeting(id))
   if(scenes.some(s=>s.kind==='workshop'))scenes.push({key:'daily-mallet',kind:'mallet'})
   if(scenes.some(s=>s.kind==='carriage'))scenes.push({key:'daily-passenger',kind:'passenger'})
   if(scenes.some(s=>s.kind==='kitchen'))scenes.push({key:'daily-pot',kind:'pot'})
   scenes.push({key:'daily-portrait',kind:'portrait'},{key:'daily-craft',kind:'craft'},
     {key:'daily-errand',kind:'delivery'})
   if(errands[id].some(([role])=>role==='rider')){
-    scenes.push({key:'daily-ride',kind:'rider'},{key:'daily-saddle',kind:'rider'})
+    const [label,note]=patrols[id]
+    scenes.push({key:'daily-ride',kind:'patrol',label,note},{key:'daily-saddle',kind:'rider'})
   }
   const front=plateKey(id)
   const selected=new Set([front])
@@ -54,8 +58,7 @@ export function subjects(id){
     const kinds=match.split(' ')
     const available=scenes.filter(s=>kinds.includes(s.kind))
     if(!available.length)continue
-    const pick=available.find(s=>match==='rider'?s.key==='daily-saddle':
-      kinds.includes('garden')?s.key!==front:s.key===front)??available[0]
+    const pick=available.find(s=>kinds.includes('garden')?s.key!==front:s.key===front)??available[0]
     pick.filters.push(match)
     selected.add(pick.key)
   }
@@ -70,6 +73,9 @@ export function subjects(id){
 // room for the groom and gardener in front of their work, and show
 // the full figure where a customer stands in front of a stall.
 function framing(id,{kind,key}){
+  if(kind==='meeting')return [.79,.5,id==='llanblethian'?.58:.77]
+  // Leave ground beneath the front hoof, especially on the tight turns.
+  if(kind==='patrol')return [.80,.5,.59]
   if(kind==='rail')return [.79,.5,id==='dinefwr'?.65:id==='kidwelly'?.715:.57]
   if(kind==='bridle')return [.79,.5,.38]
   if(kind==='workshop')return [.79,.5,.49]

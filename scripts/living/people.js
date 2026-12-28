@@ -11,6 +11,7 @@ import {cooking} from './cook-motion.mjs'
 import {passenger,travelling} from './passenger-motion.mjs'
 import {equip,making,gripTurn} from './artisan-motion.mjs'
 import {prepareHandler,handling} from './handler-motion.js'
+import {mounting,watch,answer} from './rider-motion.js'
 import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -135,7 +136,7 @@ function fitFace(source,look){
   const face=source.clone()
   face.geometry=source.geometry.clone()
   const f=features(look)
-  if(look.partner||look.cook||look.seat||look.artisan)speakingJaw(face,f.lip)
+  if(look.partner||look.cook||look.seat||look.artisan||look.rider)speakingJaw(face,f.lip)
   shape(face,look,f)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
@@ -145,7 +146,7 @@ function fitFace(source,look){
     if(keys[look.second]!==undefined)shape[keys[look.second]]=look.blend
   }
   skin(face,look.armour||look.hat==='brim',residentLook)
-  complexion(face,look,f)
+  complexion(face,look.rider&&look.mounted&&!look.visor?{...look,armour:false}:look,f)
   face.position.set(0,0,0)
   face.scale.setScalar(.84)
   face.castShadow=face.receiveShadow=true
@@ -373,10 +374,11 @@ function crouch(T,bones,pose,lady){
 
 // Hand frames in metres, X then Y then Z rotation. Actor-local +Z is
 // forwards. Aim the eyes before the head and transfer weight before reach.
-function actions(look,time,near){
+function actions(look,time,near,route){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.rider&&look.mounted)return {t,breath,...watch(look,time,t,route)}
   if(look.handler)return {t,breath,...handling(look,t,breath)}
   if(look.artisan)return {t,breath,...making(look,time,t)}
   if(look.seat)return {t,breath,...travelling(look,time,t,breath)}
@@ -487,11 +489,13 @@ function actions(look,time,near){
     twist=.31*turn+.037*pair.gesture*look.partner.side
     roll+=.036*look.partner.side*pair.nod
   }
-  return {t,breath,turn,dip,lean,twist,roll,left,right,gaze:pair?.gaze}
+  const pose={t,breath,turn,dip,lean,twist,roll,left,right,gaze:pair?.gaze}
+  if(look.rider?.attendant)answer(look,pose,time)
+  return pose
 }
 
 function articulate(T,look,{bones},time,animate,near,route,shade){
-  const pose=actions(look,time,near)
+  const pose=actions(look,time,near,route)
   const walk=look.walking?stride(T,look,bones,pose,route):null
   const riding=look.mounted?ease(Math.abs(route?.speed||0)/.46):0
   const hoof=2*PI*(route?.distance||0)/1.23
@@ -529,7 +533,7 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
         riding*sin(hoof-d*2*PI*(route?.speed||0)/1.23)}),.71)
     hem.rotation.set(.033*cloth.left,-.12*twist,.009*cloth.right)
     hem.position.set(cloth.drag,lower?hem.position.y:0,.012*cloth.right+(lower?hem.position.z:0))
-    if(look.mounted)hem.position.z-=riding*(.081+.019*sin(2*hoof-.81))
+    if(look.mounted)hem.position.z-=riding*(look.rider?.019+.008*sin(2*hoof-.81):.081+.019*sin(2*hoof-.81))
   }
   if(walk){
     const [a,b]=walk.feet
@@ -566,10 +570,11 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, saddle or passenger cushion. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan,handler}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan,handler,rider}={}){
   const look=identity(role,seed,coat,trim)
   if(craft(role))equip(look,artisan)
   if(handler)prepareHandler(T,look,handler,ground)
+  if(rider)mounting(T,look,rider)
   if(role==='passenger')passenger(look,seat,trim)
   if(role==='smith')look.forgeDy=forgeDy
   if(role==='cook'){

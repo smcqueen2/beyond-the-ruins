@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {createRequire} from 'node:module'
 import {join} from 'node:path'
 import {journey,errands} from './errands.mjs'
+import {attention,watchPoint} from './riding-party.mjs'
 
 // Coity and Newcastle use separate architecture and terrain modules.
 // Build the masonry as in each viewer and skip texture and light bakes.
@@ -65,6 +66,26 @@ for(const id of ['newcastle','coity']){
    const eye=world(view.eye),target=world(view.look)
    return {ray:new T.Ray(eye,target.clone().sub(eye).normalize()),length:eye.distanceTo(target)}
  })
+ // Coity also has a separate exercise route and a mounted party by
+ // the barn. Check the rider's view of the guests in both directions.
+ if(id==='coity'){
+   const view=viewpoints(plans).find(v=>v.key==='daily-meeting')
+   const line=(eye,to)=>{
+     const target=world(to)
+     shots.push({ray:new T.Ray(eye,target.clone().sub(eye).normalize()),length:eye.distanceTo(target)})
+   }
+   const plan=plans.find(p=>p.kind==='mount')
+   for(const mark of [[0,0,2.36],[-1.08,.77,1.47],[-1.69,-.12,1.58]])line(world(view.eye),plan.at(...mark))
+   const where=watchPoint(plans)
+   const [,cx,cn,r]=errands[id].find(row=>row[0]==='rider')
+   for(let j=0;j<120;j++){
+     const a=j*Math.PI/60,u=cx+r*Math.cos(a),v=cn+r*Math.sin(a),h=height(u,v)
+     for(const yaw of [a,a+Math.PI]){
+       if(attention(where,{x:u,n:v,yaw},h))line(world([u,v,h+2.34]),where)
+     }
+   }
+   assert(shots.length>20)
+ }
  const tmp=new T.Vector3()
  const test=new T.Box3(new T.Vector3(-1.08,.06,-.93),new T.Vector3(1.08,1.93,.94))
  const local=new T.Matrix4().makeRotationY(angle).setPosition(point(0,0,0)).invert()
@@ -86,6 +107,6 @@ for(const id of ['newcastle','coity']){
   }
  })
  assert(worst<.068&&nearest>1.85,id+' slope or nearby route')
- assert(counts.triangles>0&&!counts.intrusions&&!counts.blocked,id+' kitchen clearance '+JSON.stringify(counts))
- console.log(id,counts.triangles,'triangles, two unobstructed views, maximum grade change',Math.round(1000*worst),'mm')
+ assert(counts.triangles>0&&!counts.intrusions&&!counts.blocked,id+' working scene clearance '+JSON.stringify(counts))
+ console.log(id,counts.triangles,'triangles,',shots.length,'unobstructed sightlines, maximum kitchen grade change',Math.round(1000*worst),'mm')
 }
