@@ -3,6 +3,7 @@ import {shoulders} from './people-collar.js'
 import {rolledSleeve,spoon,tiltSpoon} from './people-kitchen.js'
 import {headwear} from './headwear.js'
 import {seatedHose,lap,fastening,handLuggage} from './people-passenger.js'
+import {handTools} from './people-tools.js'
 import {dress} from '../../castles/ogmore/threejs/src/resident-materials.js'
 import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
 import {arrows,bow,greatHelm,sidearm} from '../../castles/ogmore/threejs/src/equipment.js'
@@ -153,8 +154,8 @@ function tailor(T,close){
   return {strip,layers,oval,rod,attach,finish,wide,medium,fine,close}
 }
 
-function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking,garden,seat,lady}){
-  const articulated=walking||garden
+function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking,garden,seat,lady,artisan}){
+  const articulated=walking||garden||artisan
   const hose=armour?mail:role==='groom'?0x3f4338:0x685744
   for(const s of [-1,1]){
     const x=s*(seat?lady?.079:.117:mounted?.33:articulated?.103:.131)
@@ -216,7 +217,7 @@ function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking
   }
 }
 
-function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking,garden}){
+function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking,garden,artisan}){
   if(mounted){
     // A split surcoat lies on each thigh. Keep the centre clear of
     // the pommel so the saddle and both hands read separately.
@@ -249,7 +250,7 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
       const z=.122+.051*Math.min(f*3,1)+flare*f*f+ripple+(walking?.034*f*f:0)
       // A long skirt bears against the bent knees and falls from there.
       const u=Math.max(0,Math.min(1,(f-.125)/.486))
-      const weight=garden&&lady?u*u*(3-2*u):f*f
+      const weight=garden&&lady||artisan?u*u*(3-2*u):f*f
       // Draw the front hem back from the coals and hitch it up a little.
       const gather=kitchen?f*f*Math.max(0,cos(a)):0
       return [r*sin(a),1-f*(1-bottom)+f*(.01*sin(4*a)+.01*sin(a+f))+.042*gather,
@@ -263,7 +264,7 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
       strip(fixed,linen,1,wide*4,2,(a,j)=>pleat(a,.962+.014*sin(24*a)-.004*j,.004))
     }
     if(apron){
-      const leatherWork=role==='smith'
+      const leatherWork=role==='smith'||role==='cooper'
       const length=leatherWork?.85:lady?.89:.97
       const apronPoint=(a,f,u)=>{
         const b=(u-.5)*(1.57-.36*f),[x,y,z,tone,other,w]=pleat(b,f,.008)
@@ -273,7 +274,8 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
         return [x-tuck*sin(b),y-.025*drape,z+.006+.008*drape-tuck*cos(b),
           tone*(.84+.1*cos(39*u)),other,w]
       }
-      const cloth=role==='cook'&&cut<.47?0xc7b595:linen
+      const cloth=artisan?(artisan.fine?0xd5c5a6:cut<.87?0x968775:0xb9a588):
+        role==='cook'&&cut<.47?0xc7b595:linen
       strip(fixed,leatherWork?0x653d29:cloth,leatherWork?2:1,wide,n,(a,j,u)=>apronPoint(a,(1-j/(n-1))*length,u),true)
       if(close&&!leatherWork)for(const hem of role==='cook'?[.027,.053]:[.027])strip(fixed,trim,1,wide,2,(a,j,u)=>{
         const p=apronPoint(a,length-hem-.009*j,u)
@@ -796,8 +798,9 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     return [r*sin(a),-d+.002*cap*fold,r*cos(a),(.91+.12*fold)*(j<2&&!plain?.77:1),upper+1,weight]
   }
   const cloth=look.seat?.kind==='guest'?.08+.14*look.cut:plain?-.1:0
-  strip(upper,armour?mail:coat,armour?5:cloth,medium,look.cook?15:rows.length,(a,j)=>ring(a,j))
-  if(look.cook)rolledSleeve({strip,medium,close},look,upper+1)
+  const rolled=look.cook||look.artisan
+  strip(upper,armour?mail:coat,armour?5:cloth,medium,rolled?15:rows.length,(a,j)=>ring(a,j))
+  if(rolled)rolledSleeve({strip,medium,close},look,upper+1)
   else strip(upper,cuff,armour?2:0,medium,armour?6:look.seat?4:3,(a,j)=>ring(a,j+(armour?13:plain?17:16),.004))
   if(close&&(rich||armour))for(const k of [15,17]){
     strip(upper,gold,3,medium,2,(a,j)=>{
@@ -835,7 +838,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     }
     return bareHand(curled,look,hand,s,grip)
   }
-  if(look.seat||close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
+  if(look.artisan||look.seat||close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
   const glove=armour||look.role==='smith'||look.role==='falconer'
   const colour=glove?leather:skin,kind=glove?2:4
   // The grip is centred on the object, knuckles outwards. A second
@@ -927,6 +930,7 @@ export const tongs={pitch:.42,length:.382}
 
 function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
   const {role}=look
+  if(look.artisan)return handTools({strip,rod,oval,close,medium},look)
   if(look.seat)return look.seat.kind==='apple'?
     sample({strip,rod,oval,medium,close},'produce',.36,true):
     handLuggage({strip,rod,oval,medium,close},look)
@@ -1038,7 +1042,7 @@ export function costume(T,look,close){
   sleeve(kit,look,-1,3)
   sleeve(kit,look,1,6)
   tools(kit,look)
-  const bones=Array.from({length:look.walking||look.garden?16:10},()=>new T.Bone())
+  const bones=Array.from({length:look.walking||look.garden||look.artisan?16:10},()=>new T.Bone())
   const body=kit.finish(look.role+(close?' · portrait':' · distance'),bones)
   return {body,bones}
 }

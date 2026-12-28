@@ -28,10 +28,11 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 222 matched views including five carriage interiors,
+each castle. There are 242 matched views including ten workshops from two angles,
+five carriage interiors,
 seven cooking scenes from two angles, twelve hounds, nine falconers, 28 deliveries,
 28 portraits, six garden plots and eleven rides from the saddle. The remaining
-stops have direct links on the cards, for 267 camera positions in all.
+stops have direct links on the cards, for 287 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -45,6 +46,11 @@ standard build. The server binds to this machine's loopback interface.
   the expanded cast in the same restored view. Drag the divider or use
   the arrow keys. Previous and Next stay within the filtered castles.
   **Explore in 3D** opens that scene with everyone present.
+- Visit [Workshops](http://127.0.0.1:8795/life/?activity=workshops) to
+  see four masons, three carpenters and three coopers at their benches.
+  [Under the mallet](http://127.0.0.1:8795/life/?activity=under-the-mallet)
+  brings you closer. Watch flakes lift from the stone at Llanblethian,
+  find the spare pegs at Skenfrith or look inside the pail at Castell y Bere.
 - Start with [Cooking](http://127.0.0.1:8795/life/?activity=cooking) for
   seven households making different meals. At Kidwelly a cook lifts the
   spoon as the carriage arrives. At Coity, look past the fire to the barn
@@ -133,7 +139,7 @@ existing scenery, so they stay on when hiding the new households. The
 ruin comparison removes them with the other restored fittings.
 
 Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [carriages](arrival.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md)
-and [trade](trade.md) notes for anatomy, technical and artistic references,
+[workshops](workshops.md) and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
 in Three.js and reuse the local Ogmore material, motion and geometry
 libraries. No external game assets or Blender steps were added.
@@ -163,6 +169,10 @@ node scripts/living/saddle-test.mjs
 node scripts/living/delivery-test.mjs
 node scripts/living/headwear-test.mjs
 node scripts/living/trade-test.mjs
+node scripts/living/artisan-test.mjs
+node scripts/living/bench-test.mjs
+node scripts/living/cooper-test.mjs
+node scripts/living/cuttings-test.mjs
 node scripts/living/clearance-test.mjs
 node scripts/wards/resident-sightlines-test.mjs
 node scripts/living/browser-test.mjs

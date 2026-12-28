@@ -5,7 +5,8 @@ const {sin,cos,min,max,atan}=Math
 const yaw=atan(.18)
 const fade=t=>t<=0?1:t>=1?0:1-t*t*(3-2*t)
 
-export function contact(T,{size,step,walking,garden},ground){
+export function contact(T,{size,step,walking,garden,artisan},ground){
+  const crouching=garden||artisan
   const height=ground?(x,z)=>ground(x*size,z*size)/size:()=>0
   const g=new T.BufferGeometry(),index=[]
   let count=0
@@ -70,7 +71,7 @@ export function contact(T,{size,step,walking,garden},ground){
     const gap=foot?.swing||0
     const angle=(foot?.bearing||0)+yaw*sign
     const length=.058-.08*sin(foot?.pitch||0)
-    const x=(foot?foot.ankle.x:sign*(garden?.103:.131))+length*sin(angle)
+    const x=(foot?foot.ankle.x:sign*(crouching?.103:.131))+length*sin(angle)
     const z=(foot?foot.ankle.z:sign*step)+length*cos(angle)
     mark(shoes[sign<0?0:1],x,z,angle,.171+.42*gap,.283+.26*gap,.54/(1+18*gap),.435,foot)
   }
@@ -105,11 +106,11 @@ export function contact(T,{size,step,walking,garden},ground){
       const y=position.getY(i)
       if(y>.35)continue
       const joint=skinIndex.getX(i)
-      if(walking?joint!==12&&joint!==15:garden?joint<10:joint!==0)continue
+      if(walking?joint!==12&&joint!==15:crouching?joint<10:joint!==0)continue
       const x=position.getX(i),z=position.getZ(i)
       const terrain=walking?0:under(shoes[Number(x>0)],x,z)*fade((y-.145)/.205)
       const sole=fade(y/.044)
-      const toe=max(0,min(1,(z-(walking||garden?0:Math.sign(x)*step)-.128)/.07))
+      const toe=max(0,min(1,(z-(walking||crouching?0:Math.sign(x)*step)-.128)/.07))
       position.setY(i,y+terrain-sole*((walking?.0028:.0014)+.005*toe))
     }
     g.computeVertexNormals()

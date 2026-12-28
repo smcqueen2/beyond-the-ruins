@@ -482,6 +482,7 @@ for(const role of occupations.filter(role=>role!=='rider'&&role!=='passenger')){
   let calls=0
   const ground=(x,z)=>{calls++;return slope(x,z)}
   const garden=role==='gardener'?{kind:'garden'}:undefined
+  const crouched=garden||['mason','carpenter','cooper'].includes(role)
   const actor=person(T,{role,seed:729,urls,garden,ground})
   const contact=actor.group.getObjectByName('Sole contact')
   actor.update(0)
@@ -495,7 +496,7 @@ for(const role of occupations.filter(role=>role!=='rider'&&role!=='passenger')){
     for(let i=0;i<position.count;i++){
       if(position.getY(i)>.09)continue
       const joint=skinIndex.getX(i)
-      if(garden?![12,15].includes(joint):joint!==0)continue
+      if(crouched?![12,15].includes(joint):joint!==0)continue
       const p=v().fromBufferAttribute(position,i)
       const side=Number(p.x>0),bone=model.skeleton.bones[joint]
       p.applyQuaternion(bone.quaternion).add(bone.position).multiplyScalar(scale)

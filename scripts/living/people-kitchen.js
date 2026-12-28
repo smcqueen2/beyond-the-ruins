@@ -2,8 +2,8 @@ import {spoonLength,gripAngle} from './cook-motion.mjs'
 
 // A turn of linen over the gathered sleeve. The turned edge belongs to
 // the forearm, past the elbow blend. Keep both wrists clear of the pot.
-export function rolledSleeve({strip,medium,close},{trim,skin,cut},forearm){
-  const linen=cut>.53?0xd9c9a5:0xc3b49a
+export function rolledSleeve({strip,medium,close},{trim,skin,cut,role,coat,artisan},forearm){
+  const linen=artisan&&role==='cooper'?trim:artisan&&role==='carpenter'&&cut<.56?coat:cut>.53?0xd9c9a5:0xc3b49a
   const rolls=[[-.391,.033],[-.398,.048],[-.392,.063],[-.384,.067],[-.378,.064],
     [-.373,.068],[-.359,.066],[-.354,.062],[-.347,.06],[-.345,.053]]
   function fold(a,j){

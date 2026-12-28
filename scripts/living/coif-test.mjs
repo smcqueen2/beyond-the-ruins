@@ -123,6 +123,7 @@ for(const site of Object.keys(cast)){
     const options={coat:plan.colour,trim:plan.trim}
     if(plan.bed)options.garden={site,kind:plan.kind,tall:plan.tall,dy:0}
     if(plan.kind==='kitchen')options.cook={site,dy:0}
+    if(plan.kind==='workshop')options.artisan={site,dy:0}
     const first=plan.kind==='mount'?2:1
     await fit(site,plan.role,actorSeed(plan.seed,first),options)
     await fit(site,plan.guest,actorSeed(plan.seed,first+1),options)

@@ -158,6 +158,17 @@ smith's feet. The tongs hold the cooler end of the bar from both sides,
 leaving the hot centre clear for the hammer. The height correction moves
 both tools while the boots remain planted.
 
+At the ten [workshops](guilds.mjs), `artisan.site` selects the task and
+`artisan.dy` gives the bench base height relative to the boots. Each
+[mallet, chisel or drift](people-tools.js) is cut in the palm frame.
+The [workshop motion](artisan-motion.mjs) keeps the left tool on the
+workpiece through the blows. It solves the right grip backwards from the
+centre and normal of the striking face. The worker bends both knees,
+looks at the cut, shifts the mallet aside and lifts the tool to reset.
+The chips and arms use the same eight-second clock. `tip(out)` and
+`striker(out)` return the edge and face centres in the workshop frame.
+Tool dimensions, activities and the workers' appearances are imagined.
+
 At a [cooking fire](cookfire.js), `cook.dy` measures the hearth base
 above the cook's feet. The [spoon path](cook-motion.mjs) is in metres
 relative to the centre of the cauldron and the height of its base plane.
@@ -220,6 +231,13 @@ the handle, wrist bends, spoon position, rim and bowl clearances, free
 hand, hem and shoe clearances, and continuity over a fourteen-second
 cycle. The tests use the kettle profile and hearth dimensions in metres.
 Recheck those measurements when changing the pot or table.
+`node scripts/living/artisan-test.mjs` samples the ten workshop casts
+at both detail levels on three terrain offsets. It checks 180 strikes
+against vertices on the actual working faces, along with 120 grips,
+wrist angles, head separation, the cutting point and pose replay.
+The 48,060 poses sample an eight-second cycle at hundredths of a
+workshop second, including both endpoints. Head separation measures
+the centres of the mallet and head. It is not a surface collision test.
 `node scripts/living/delivery-test.mjs` checks the positions of the hands
 and handle loops, triangle counts and the continuity of 30 porter routes.
 It projects each of the 28 delivery views at desktop and two phone sizes

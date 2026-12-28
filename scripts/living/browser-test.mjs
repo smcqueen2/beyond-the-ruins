@@ -10,6 +10,7 @@ import {craft} from './craft.mjs'
 import {errands} from './errands.mjs'
 import {subjects} from './plates.mjs'
 import {falconry} from './falconry.mjs'
+import {guilds} from './guilds.mjs'
 import {arrival} from './arrival.mjs'
 import {kitchens} from './kitchens.mjs'
 import {hounds} from './hounds.mjs'
@@ -58,7 +59,7 @@ try{
   const links=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
   for(const id of Object.keys(cast)){
     const urls=links.filter(l=>l.includes('/castles/'+id+'/')).map(l=>new URL(l))
-    assert.equal(urls.length,cast[id].length-4+3+Number(!!kitchens[id])+Number(!!arrival[id])+2*Number(errands[id].some(([role])=>role==='rider')))
+    assert.equal(urls.length,cast[id].length-4+3+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+2*Number(errands[id].some(([role])=>role==='rider')))
     assert.deepEqual(urls.map(u=>u.hash).sort(),subjects(id).map(s=>'#'+s.key).sort())
     assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
   }
@@ -235,14 +236,14 @@ try{
       assert(await motion.isVisible(),'The comparison view needs the same clock')
       assert.equal(await motion.getAttribute('aria-pressed'),'false')
     }
-    for(const [kind,records] of [['falcon',falconry],['hound',hounds],['kitchen',kitchens],['pot',kitchens],['passenger',arrival]]){
+    for(const [kind,records] of [['falcon',falconry],['hound',hounds],['kitchen',kitchens],['pot',kitchens],['passenger',arrival],['workshop',guilds],['mallet',guilds]]){
       if(!records[id])continue
       const {key}=subjects(id).find(s=>s.kind===kind)
       const visit=links.find(link=>link.includes('/castles/'+id+'/')&&link.endsWith('#'+key))
       await page.goto(visit)
       await check('castle','castle')
       await page.locator('#loading').waitFor({state:'hidden'})
-      const name=kind==='pot'?records[id].detail:kind==='kitchen'||kind==='passenger'?records[id].title:records[id][0]
+      const name=kind==='pot'||kind==='mallet'?records[id].detail:records[id].title??records[id][0]
       assert((await page.locator(current).textContent()).includes(name))
       assert.equal(new URL(page.url()).hash,'#'+key)
       console.log(id,kind,'gallery link passed')

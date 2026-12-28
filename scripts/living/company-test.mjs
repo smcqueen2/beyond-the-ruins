@@ -8,6 +8,7 @@ import {runInNewContext} from 'node:vm'
 import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {subjects} from './plates.mjs'
+import {guilds,blows,cuttingEdge} from './guilds.mjs'
 import {arrival} from './arrival.mjs'
 import {kitchens} from './kitchens.mjs'
 import {hounds} from './hounds.mjs'
@@ -34,6 +35,11 @@ assert.deepEqual(Object.keys(errands).sort(),ids)
 assert.deepEqual(Object.keys(arrival).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='carriage')))
 assert.equal(new Set(Object.values(arrival).map(p=>p.title)).size,5)
 assert.deepEqual(Object.keys(kitchens).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='kitchen')))
+assert.deepEqual(Object.keys(guilds).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='workshop')))
+assert.deepEqual(Object.keys(guilds).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='mallet')))
+for(const field of ['title','detail','note','task','coat']){
+  assert.equal(new Set(Object.values(guilds).map(p=>p[field])).size,10,field)
+}
 assert.deepEqual(Object.keys(hounds).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='hound')))
 assert.deepEqual(Object.keys(falconry).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='falcon')))
 assert.equal(new Set(ids.map(id=>cast[id][0])).size,ids.length)
@@ -76,7 +82,7 @@ for(const id of ids){
   const keys=views.map(v=>v.key)
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
-  assert.equal(views.length,plans.length+3+Number(!!kitchens[id])+Number(!!arrival[id]))
+  assert.equal(views.length,plans.length+3+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id]))
   if(kitchens[id]){
     const pot=views.at(-4)
     assert.equal(pot.key,'daily-pot')
@@ -212,6 +218,45 @@ for(const id of ids){
             const ray=new T.Raycaster(camera.position,line.clone().normalize(),.06,line.length())
             const hit=ray.intersectObjects(stock,false)[0]
             assert(!hit,id+' passenger obscured by '+hit?.object.name)
+          }
+        }
+      }
+      if(plan.kind==='workshop'){
+        const {role,rate,start,detail}=guilds[id]
+        const view=views.find(v=>v.key==='daily-mallet')
+        assert.equal(view.label,detail)
+        assert.equal(role,plan.role)
+        const station=group.getObjectByName('Workshop · '+id)
+        const worker=group.getObjectByName('Household · '+role)
+        const dust=station.getObjectByName('Dust at the cut')
+        assert.equal(!!dust,!lite)
+        const material=station.getObjectByProperty('isMesh',true).material
+        assert.equal(material.customProgramCacheKey().endsWith('-contact-1'),!lite)
+        const shader={fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}}
+        material.onBeforeCompile(shader)
+        const {workFrame,workTip,workPalm,workFace}=shader.uniforms
+        const point=new T.Vector3(...cuttingEdge)
+        for(const shot of [plan,view]){
+          for(const blow of blows){
+            const t=(8+blow-start)/rate
+            frame(shot.eye,shot.look,t)
+            assert(group.visible&&worker.visible&&station.visible)
+            camera.updateMatrixWorld()
+            const crop=station.localToWorld(point.clone()).project(camera)
+            assert(Math.abs(crop.x)<.33&&Math.abs(crop.y)<.64&&Math.abs(crop.z)<1,id+' cutting edge crop '+crop.toArray())
+            if(lite)continue
+            assert.equal(workFrame.value,station.matrixWorld)
+            assert(point.distanceTo(workTip.value)<1e-5,id+' workshop drift '+workTip.value.toArray())
+            assert(workPalm.value.distanceTo(point)<.125)
+            const height=workFace.value.y
+            assert(height>point.y+.16&&height<point.y+.23)
+            frame(shot.eye,shot.look,t+.07)
+            assert(dust.visible&&workFace.value.y>height)
+            const rest=workFace.value.clone()
+            frame(shot.eye,shot.look,t+.61)
+            assert(!dust.visible)
+            frame(shot.eye,shot.look,t+.07)
+            assert(dust.visible&&rest.equals(workFace.value))
           }
         }
       }

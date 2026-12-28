@@ -9,6 +9,7 @@ import {stride} from './people-walk.js'
 import {contact} from './people-contact.js'
 import {cooking} from './cook-motion.mjs'
 import {passenger,travelling} from './passenger-motion.mjs'
+import {equip,making,gripTurn} from './artisan-motion.mjs'
 import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -37,6 +38,9 @@ const hair=[0x422c21,0x79492d,0x543928,0x6a5239,0x9b7450]
 const profiles=['guard','lookout','archer','bowman','sentry']
 const dyes=[0x6b3145,0x385652,0x853425,0x614331,0x405472,0x955022,0x454050,0x675e36]
 const headwear={
+  mason:['coif','turned','bare','coif','felt','cap','bare','turned'],
+  carpenter:['coif','bare','turned','felt'],
+  cooper:['cap','turned','coif','felt','bare'],
   cook:['coif','felt','turned','cap'],
   falconer:['cap','hood','felt','turned'],
   archer:['hood','felt','turned','coif','bare'],
@@ -53,6 +57,7 @@ function wardrobe(look,seed){
   if(look.armour||look.lady)return look
   const cloth=Math.imul(seed,0x9e3779b9)>>>0
   const hats=headwear[look.role]||headwear.worker
+  if(look.role==='cooper'&&look.frill<.3)look.source='shepherd'
   if(look.role!=='gardener')look.hat=hats[(cloth>>>15)%hats.length]
   look.trim=dyes[(cloth>>>6)%dyes.length]
   look.felt=dyes[(cloth>>>9)%dyes.length]
@@ -63,7 +68,10 @@ function wardrobe(look,seed){
   return look
 }
 export const occupations=['rider','knight','noble','lady','merchant','fishmonger','baker',
-  'porter','groom','gardener','scribe','pilgrim','smith','archer','weaver','villager','falconer','cook','passenger']
+  'porter','groom','gardener','scribe','pilgrim','smith','archer','weaver','villager','falconer','cook','passenger',
+  'mason','carpenter','cooper']
+
+const craft=role=>role==='mason'||role==='carpenter'||role==='cooper'
 
 function identity(role,seed,coat,trim){
   let state=2166136261
@@ -84,7 +92,7 @@ function identity(role,seed,coat,trim){
   const apron=['smith','baker','fishmonger','merchant','weaver','cook'].includes(role)
   const grips=[['rider','knight','pilgrim','archer','groom','smith','weaver','scribe','fishmonger','falconer','cook'].includes(role),
     ['rider','smith','gardener','scribe','falconer'].includes(role)]
-  const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'||role==='falconer'||role==='cook'?1:
+  const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'||role==='falconer'||role==='cook'||craft(role)?1:
     (lady?.904:.949)+rand()*.067
   const visor=mounted
   return wardrobe({role,seed,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
@@ -126,7 +134,7 @@ function fitFace(source,look){
   const face=source.clone()
   face.geometry=source.geometry.clone()
   const f=features(look)
-  if(look.partner||look.cook||look.seat)speakingJaw(face,f.lip)
+  if(look.partner||look.cook||look.seat||look.artisan)speakingJaw(face,f.lip)
   shape(face,look,f)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
@@ -368,6 +376,7 @@ function actions(look,time,near){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.artisan)return {t,breath,...making(look,time,t)}
   if(look.seat)return {t,breath,...travelling(look,time,t,breath)}
   if(look.cook)return {t,breath,...cooking(look,time,t)}
   if(look.partner?.market)return bargain(look,pair,t,breath)
@@ -499,11 +508,11 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
   const lean=pose.lean+(walk?.lean||0)
   const [,chest,skull]=bones
   const hem=bones[9]
-  if(!near&&(walk||look.garden)){
+  if(!near&&(walk||look.garden||look.artisan)){
     hem.rotation.set(0,0,0)
     hem.position.set(0,0,0)
   }
-  const lower=look.garden?crouch(T,bones,pose,look.lady):null
+  const lower=look.garden||look.artisan?crouch(T,bones,pose,look.lady):null
   chest.position.set(-.013*sin(.73*t)+(walk?.sway||0),1+.003*breath+(walk?.lift||0)
     -(lower?lower.drop+.058*lean:0),lower?-lower.sit:0)
   if(look.seat)chest.position.set(-.004*sin(.73*t),.166+.002*breath,0)
@@ -535,6 +544,7 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
     hand.position.set(x,y,z)
     hand.rotation.set(pitch,yaw,bank,'YXZ')
     if(sign<0&&look.garden&&!look.garden.sash)hand.rotateY(.975)
+    if(sign>0&&look.artisan)hand.rotateY(gripTurn)
     const start=new T.Vector3(.18*look.broad*sign,.381,0).applyMatrix4(chest.matrix)
     const wrist=new T.Vector3(.013*sign,0,-.064).applyQuaternion(hand.quaternion)
     const end=wrist.clone().add(hand.position)
@@ -554,8 +564,9 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, saddle or passenger cushion. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan}={}){
   const look=identity(role,seed,coat,trim)
+  if(craft(role))equip(look,artisan)
   if(role==='passenger')passenger(look,seat,trim)
   if(role==='smith')look.forgeDy=forgeDy
   if(role==='cook'){
@@ -563,7 +574,7 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
     // Stand with the left foot back, clear of the near hearth stones.
     look.step=.062+.01*look.cut
   }
-  look.walking=walking&&!look.mounted&&!look.seat
+  look.walking=walking&&!look.mounted&&!look.seat&&!look.artisan
   if(look.walking&&role==='porter')look.duty=duty
   if(partner&&!look.walking&&!look.mounted&&role!=='smith')look.partner=partner
   if(garden&&role==='gardener'&&!look.walking&&!partner){
@@ -624,5 +635,17 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
     return out.copy(lastRig.bones[right?8:5].position).multiplyScalar(look.size)
       .add(root.position).applyMatrix4(group.matrix)
   }
-  return {group,update,palm,get ready(){return ready}}
+  function toolPoint(out,right){
+    const hand=lastRig.bones[right?8:5]
+    group.updateMatrix()
+    if(right)out.set(-look.artisan.face*cos(gripTurn),look.artisan.reach,-look.artisan.face*sin(gripTurn))
+    else out.set(0,-look.artisan.grip,0)
+    return out.applyQuaternion(hand.quaternion).add(hand.position).applyMatrix4(group.matrix)
+  }
+  const item={group,update,palm,get ready(){return ready}}
+  if(look.artisan){
+    item.striker=out=>toolPoint(out,true)
+    item.tip=out=>toolPoint(out,false)
+  }
+  return item
 }

@@ -42,6 +42,7 @@ const code=await require('esbuild').build({
      return {contents:'export '+source.slice(source.indexOf('function locate('),source.indexOf('export function population('))}
    })
    api.onLoad({filter:/[\\/]living[\\/]company\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {hash,company,crossing,crossesRoute}'}))
+   api.onLoad({filter:/[\\/]living[\\/]guild-work\.js$/},()=>({contents:'export function workstation(){}'}))
    api.onLoad({filter:/[\\/]living[\\/]hearth\.js$/},()=>({contents:'export function hearth(){}'}))
    api.onLoad({filter:/[\\/]living[\\/](people|stud|travelling|trade|poultry)\.js$/},()=>({contents:[
    "function make(T,key){const group=new T.Group();group.name=key;return {group,root:group,saddle:new T.Group(),bench:new T.Group(),update(){}}}",
@@ -143,7 +144,7 @@ function reviewGuide(site,targets,warn){
    sweep('approach '+key,shot(from,to,profile),profile?Math.ceil(span*16)+2:32)
  }
 }
-const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,passengers:0,fixedViews:0,transitions:0,guideSamples:0}
+const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,passengers:0,workshops:0,fixedViews:0,transitions:0,guideSamples:0}
 const requested=process.argv.slice(2)
 for(const id of requested)assert.ok(ids.includes(id),'Unknown shared site '+id)
 let issues=0
@@ -233,6 +234,17 @@ for(const id of ids){
    const name=plan.kind+(i+1),group=new T.Group()
    const floor=cast[id][i+4][4]
    group.position.copy(V(...plan.origin));group.rotation.y=plan.angle
+   if(plan.kind==='workshop'){
+     // Reserve the sides for shavings, spare timbers, mallet and hoop.
+     // The test includes the whole bench and standing worker in one box.
+     add(name,name+'/bench',group.position,plan.angle,1,1,.056,2.01)
+     const levels=lands.map(l=>l.height(group.position.x,-group.position.z))
+     target(name,group.position,plan.angle,1,1,2.01,levels,.056,'structure')
+     checkLand(name,group.position,plan.angle,1,1,.055,floor)
+     for(const x of [-.5,0,.5]){
+       for(const [z,y] of [[.26,.76],[-.4,1.2],[-.4,1.68]])ray(name,plan.eye,plan.at(x,z,y))
+     }
+   }
    if(plan.kind==='kitchen'){
      // The cook is checked by the normal actor path. Include both
      // sides of the equipment and keep the visitor out of the steam.
@@ -341,6 +353,8 @@ for(const id of ids){
  for(const [mode,{height}] of lands.entries()){
    const close=viewpoints(scenes(id,height))
    const tags=['portrait','craft']
+   const station=plans.findIndex(p=>p.kind==='workshop')
+   if(station>=0)tags.push('mallet')
    const wagon=plans.findIndex(p=>p.kind==='carriage')
    if(wagon>=0)tags.push('passenger')
    if(plans.some(p=>p.kind==='kitchen'))tags.push('pot')
@@ -349,10 +363,11 @@ for(const id of ids){
      assert.ok(view,id+' '+tag)
      const key=tag+' '+(mode?'compact':'desktop')
      // The carriage contains its own camera, like the saddle view.
-     const owner=tag==='passenger'?'carriage'+(wagon+1):tag
+     const owner=tag==='mallet'?'workshop'+(station+1):tag==='passenger'?'carriage'+(wagon+1):tag
      add(owner,key,V(...view.eye),0,.22,.22,-.16,.16,'camera')
      ray(key,view.eye,view.look)
-     if(tag==='passenger')totals.passengers++
+     if(tag==='mallet')totals.workshops++
+     else if(tag==='passenger')totals.passengers++
      else if(tag==='pot')totals.pots++
      else if(tag==='portrait')totals.portraits++
      else totals.benches++

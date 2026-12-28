@@ -166,7 +166,8 @@ for(const site of Object.keys(cast))for(const plan of scenes(site,()=>0)){
       assert(['strap','facing','kerchief','lace'].includes(shape),site+' overhang on reaching arm')
       sellers++
     }
-    const item=person(T,{role,seed,urls,coat:plan.colour,trim:plan.trim,garden,partner:partner(plan,i)})
+    const artisan=plan.kind==='workshop'?{site,dy:0}:undefined
+    const item=person(T,{role,seed,urls,coat:plan.colour,trim:plan.trim,garden,artisan,partner:partner(plan,i)})
     item.update(0)
     assert(await item.ready)
     for(const mode of ['distance','portrait']){

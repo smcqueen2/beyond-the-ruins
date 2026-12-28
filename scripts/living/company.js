@@ -3,6 +3,8 @@ import {peregrine} from './falcon.js'
 import {duties,loadFor} from './duties.mjs'
 import {saddle} from './saddle.mjs'
 import {portraits} from './portraits.mjs'
+import {guilds} from './guilds.mjs'
+import {workstation} from './guild-work.js'
 import {arrival,acrossBench} from './arrival.mjs'
 import {travelling} from './travelling.js'
 import {cast} from './cast.mjs'
@@ -62,7 +64,8 @@ export function scenes(id,height){
     // Off-axis views separate the horse's front legs and keep the
     // attendant, spears and open growing frame legible in silhouette.
     let eye=at(0,r,horse?1.68:1.55)
-    if(kind==='kitchen')eye=at(...kitchens[id].eye)
+    if(kind==='workshop')eye=at(...guilds[id].eye)
+    else if(kind==='kitchen')eye=at(...kitchens[id].eye)
     else if(kind==='falcon')eye=at(-.17,1.255,1.6)
     else if(kind==='hound')eye=at(hounds[id][10]?1.72:-1.78,1.31,.82)
     else if(birds)eye=at(0,3.6,1.13)
@@ -84,10 +87,11 @@ export function scenes(id,height){
     else if(carriage&&id==='raglan')eye=at(1.46,6.16,1.96)
     else if(id==='rhuddlan'&&kind==='talk')eye=at(1.59,3.14,1.55)
     else if(id==='harlech'&&kind==='mount')eye=at(.93,5.37,1.68)
-    const look=kind==='kitchen'?at(.085,-.05,.925):
+    const look=kind==='workshop'?at(0,0,.914):kind==='kitchen'?at(.085,-.05,.925):
       kind==='hound'?at(0,.085,.477*hounds[id][6]):kind==='falcon'?at(-.14,.2,1.46):bed?at(kind==='garden'?-.16:.19,.24,tall?1.09:.81):
       at(0,0,birds?.31:kind==='mount'?1.34:kind==='talk'||kind==='smith'?.99:1.12)
     const note=i===0?lead+' The people and their activities are imagined.':
+      kind==='workshop'?guilds[id].note+' This work is imagined.':
       kind==='kitchen'?kitchens[id].note+' This scene is imagined.':
       kind==='hound'?hounds[id][1]+' This scene is imagined.':
       kind==='falcon'?falconry[id][1]+' This meeting is imagined.':
@@ -96,10 +100,10 @@ export function scenes(id,height){
       kind==='glasshouse'?'This glazed growing frame is a creative addition. It is not documented here or intended as a period reconstruction.':
       work[id][enclosed?'indoor':kind]+' This scene is imagined.'
     const key=i?'daily-life-'+(i+1):'daily-life'
-    const label=kind==='kitchen'?kitchens[id].title:
+    const label=kind==='workshop'?guilds[id].title:kind==='kitchen'?kitchens[id].title:
       kind==='hound'?hounds[id][0]:kind==='falcon'?falconry[id][0]:kind==='talk'?portraits[id][1]:tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
     return {id,key,label,note,eye,look,kind,role,guest,
-      colour:kind==='kitchen'?kitchens[id].coat:colour,trim,carriage,horse,bed,
+      colour:kind==='workshop'?guilds[id].coat:kind==='kitchen'?kitchens[id].coat:colour,trim,carriage,horse,bed,
       seed,angle,height,ground,at,tall,birds,indoors:enclosed,origin:at(0,0,0)}
   })
 }
@@ -129,6 +133,16 @@ export function viewpoints(plans){
   const eye=pair.at(-.48*sign,.96,1.58)
   const note=story+' The scene, clothes and features are imagined.'
   const views=plans.slice()
+  const station=plans.find(p=>p.kind==='workshop')
+  if(station){
+    // Stand beside the bench and look down at the working edge.
+    // Both viewpoints use the same bench and the same absolute clock.
+    const {at,id}=station
+    const {detail,task,near}=guilds[id]
+    views.push({key:'daily-mallet',label:detail,
+      eye:at(...near),look:at(-.022,-.087,1.196),
+      note:task+' This work is imagined.'})
+  }
   const carriage=plans.find(p=>p.kind==='carriage')
   if(carriage)views.push(acrossBench(carriage,horsePosition(carriage)))
   const kitchen=plans.find(p=>p.kind==='kitchen')
@@ -201,6 +215,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const number=++index
     const y=parent===group?ground(x,z):0
     const garden=bed?{site:plan.id,kind,tall:plan.tall,dy:-y}:undefined
+    const artisan=kind==='workshop'?{site:plan.id,dy:-y}:undefined
     const cook=role==='cook'?{site:plan.id,dy:-y}:undefined
     const seat=role==='passenger'?{site:plan.id}:undefined
     const cabin=seat&&!lite?cabinLight(T,parent,arrival[plan.id].light):null
@@ -209,13 +224,13 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     // Ground in the actor's own right/forward frame, in world metres.
     const c=Math.cos(yaw),s=Math.sin(yaw)
     const floor=parent===group?(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-y:undefined
-    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,cook,seat,coat,trim,urls,redraw,lite,ground:floor,
+    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,cook,seat,artisan,coat,trim,urls,redraw,lite,ground:floor,
       forgeDy:role==='smith'?-y:undefined,register:detail})
     parent.add(item.group)
     if(lighting)lighting.receive(cabin?parent:item.group)
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
-    const offset=partner||cook||seat||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
+    const offset=partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
     actions.push((t,near)=>item.update(t+offset,near))
     if(cabin)actions.push(()=>cabin.update(item))
     return item
@@ -233,7 +248,10 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     cast(first,second,1)
     cast(second,first,-1)
   }
-  if(kitchen){
+  if(kind==='workshop'){
+    const worker=actor(role,0,-.478,0,colour)
+    actions.push(workstation(T,group,plan,worker,lite,tex))
+  }else if(kitchen){
     actions.push(hearth(T,group,plan,lite,tex,forge))
     actor(role,0,-.56,0,colour)
   }else if(kind==='falcon'){
