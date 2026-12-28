@@ -1,4 +1,4 @@
-import {scenes,viewpoints,settlement,riding} from '../../../../scripts/living/company.js'
+import {scenes,delivery,viewpoints,settlement,riding} from '../../../../scripts/living/company.js'
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import plan from "./Layout.json";
@@ -270,12 +270,13 @@ async function start() {
   const draw = compact ? () => renderer.render(scene,camera) : contactPass(renderer, scene, camera);
   const actors = ward(scene,camera,render,{ renderer,sun,ground,gravel:detail.gravel,compact,mode:residents });
   const life = scenes('coity', surfaceHeight);
+  const porter = delivery(life);
   const daily = settlement(THREE,scene,life,{tex:{...tex,'medieval_wood-Diffuse':maps.wood},
     urls:window.RESIDENTS,lite,compact,redraw:render});
   const dailyViews = document.createElement('optgroup');
   dailyViews.label = 'Daily life';
   for (const {key,label,eye,look,note} of viewpoints(life)) {
-    views[key] = {eye,target:look,note,fov:50};
+    views[key] = {eye,target:look,note,fov:key === porter.key ? 84 : 50};
     dailyViews.append(new Option(label,key));
   }
   const ride = riding('coity',surfaceHeight);
@@ -305,13 +306,14 @@ async function start() {
       camera.lookAt(controls.target);
     }
     const aboard = following && occupied && portrait === ride.seat.key;
-    const near = aboard ? .36 : .12;
+    const carrying = following && occupied && portrait === porter.key;
+    const near = carrying ? .29 : aboard ? .36 : .12;
     if (camera.near !== near) {
       camera.near = near;
       camera.updateProjectionMatrix();
     }
-    if (aboard) {
-      const {eye,look} = ride.aboard(elapsed);
+    if (aboard || carrying) {
+      const {eye,look} = (carrying ? porter.carry : ride.aboard)(elapsed);
       camera.position.copy(vector(eye));
       controls.target.copy(vector(look));
       camera.lookAt(controls.target);
@@ -395,13 +397,14 @@ async function start() {
 
   function select(id, updateHash = true) {
     if (postView.disabled && id === "attendant") id = "west";
-    following = id === "walker" || id === "daily-ride" || id === ride.seat.key;
+    following = id === porter.key || id === "walker" || id === "daily-ride" || id === ride.seat.key;
     previousWalk.setScalar(0);
     stopTour();
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     const guided = document.body.classList.contains("guided");
     const mark = viewpoint(id, camera.aspect, guided);
-    camera.fov = id === ride.seat.key && camera.aspect < 1 ? 94 :
+    camera.fov = id === porter.key && camera.aspect < .55 ? 100 :
+      (id === porter.key || id === ride.seat.key) && camera.aspect < 1 ? 94 :
       id.startsWith('daily-') && camera.aspect < 1 ? Math.min(90,mark.fov/camera.aspect) : mark.fov;
     camera.updateProjectionMatrix();
     picker.value = id;
@@ -466,7 +469,7 @@ async function start() {
     playback = requestAnimationFrame(step);
   }
 
-  controls.addEventListener("start", () => { if (picker.value === "daily-ride" || picker.value === ride.seat.key) following = false; });
+  controls.addEventListener("start", () => { if (picker.value === porter.key || picker.value === "daily-ride" || picker.value === ride.seat.key) following = false; });
   controls.addEventListener("change", render);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   else window.addEventListener("resize",resize);

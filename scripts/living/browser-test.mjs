@@ -5,6 +5,7 @@ import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {serve} from '../community/server.mjs'
 import {cast} from './cast.mjs'
+import {duties} from './duties.mjs'
 import {craft} from './craft.mjs'
 import {errands} from './errands.mjs'
 import {subjects} from './plates.mjs'
@@ -53,7 +54,7 @@ try{
   const links=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
   for(const id of Object.keys(cast)){
     const urls=links.filter(l=>l.includes('/castles/'+id+'/')).map(l=>new URL(l))
-    assert.equal(urls.length,cast[id].length-4+2+2*Number(errands[id].some(([role])=>role==='rider')))
+    assert.equal(urls.length,cast[id].length-4+3+2*Number(errands[id].some(([role])=>role==='rider')))
     assert.deepEqual(urls.map(u=>u.hash).sort(),subjects(id).map(s=>'#'+s.key).sort())
     assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
   }
@@ -137,15 +138,23 @@ try{
       await press(page.locator('#next'))
       assert.equal(new URL(page.url()).hash,'#daily-craft')
     }
+    const errand=links.find(link=>link.includes('/castles/'+id+'/')&&link.endsWith('#daily-errand'))
+    await page.goto(errand)
+    await check('castle','castle')
+    await page.locator('#loading').waitFor({state:'hidden'})
+    const current=id==='ogmore'?'#viewpoint option:checked':id==='coity'?'#view option:checked':
+      id==='newcastle'?'[aria-pressed=true][data-view]':'#stops option:checked'
+    assert((await page.locator(current).textContent()).includes(duties[id][1]))
+    assert.equal(new URL(page.url()).hash,'#daily-errand')
     if(errands[id].some(([role])=>role==='rider')){
       await page.locator('#loading').waitFor({state:'hidden'})
       const stops=page.locator(id==='coity'?'#view':'#stops')
-      for(const key of ['daily-ride','daily-saddle','daily-life','daily-portrait']){
+      for(const key of ['daily-errand','daily-ride','daily-saddle','daily-life','daily-portrait']){
         await stops.selectOption(key)
         await page.waitForFunction(key=>location.hash==='#'+key,key)
         await check('castle','castle')
         assert.equal(await stops.inputValue(),key)
-        if(phone&&id!=='coity'&&key==='daily-saddle'){
+        if(phone&&id!=='coity'&&['daily-errand','daily-saddle'].includes(key)){
           const panel=page.locator('#sheet')
           assert((await panel.boundingBox()).y>viewport.height*.75)
           await press(page.locator('#expand'))
@@ -171,7 +180,7 @@ try{
       await page.keyboard.press('Escape')
       await page.locator('#pad').waitFor({state:'hidden'})
     }
-    console.log(id,'restoration, reversal, baseline, portrait and working close-up passed')
+    console.log(id,'restoration, reversal, baseline, portrait, working close-up and delivery passed')
   }
   assert.deepEqual(errors,[])
 }finally{

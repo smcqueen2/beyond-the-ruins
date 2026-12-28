@@ -160,9 +160,9 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
   #drawer{top:71px;max-height:calc(100dvh - 88px)}
   #sheet{width:100%;left:0;bottom:0;padding:10px 14px calc(65px + var(--safe));border-radius:20px 20px 0 0}
   #text{max-height:min(25dvh,219px);font-size:16px}
-  /* Keep the reins visible. Expand restores the full text and actions. */
-  body[data-view="daily-saddle"] #sheet:not(.expanded) :is(#caption p,#book,.reading){display:none}
-  body[data-view="daily-saddle"] #sheet:not(.expanded) h1{font-size:23px;margin:0 0 6px}
+  /* Keep the reins or basket visible. Expand restores the full text and actions. */
+  body:is([data-view="daily-saddle"],[data-view="daily-errand"]) #sheet:not(.expanded) :is(#caption p,#book,.reading){display:none}
+  body:is([data-view="daily-saddle"],[data-view="daily-errand"]) #sheet:not(.expanded) h1{font-size:23px;margin:0 0 6px}
   .expanded #text{max-height:calc(100dvh - 275px - var(--safe))}
   h1{font-size:30px}.ticks{max-width:136px;gap:3px}
   .reading{gap:5px}.reading button{padding:0 4px;min-height:42px}

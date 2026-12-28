@@ -6,6 +6,7 @@ import {hinge} from '../../castles/ogmore/threejs/src/joints.js'
 import {drape} from '../../castles/ogmore/threejs/src/drape.mjs'
 import {costume,tongs} from './people-tailor.js'
 import {stride} from './people-walk.js'
+import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
 const sources=new Map()
@@ -81,7 +82,7 @@ function identity(role,seed,coat,trim){
   const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'?1:
     (lady?.904:.949)+rand()*.067
   const visor=mounted
-  return wardrobe({role,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
+  return wardrobe({role,seed,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
     coat:coat??pick(wool),trim:trim??pick(braid),hair:pick(hair),skin:pick([0xb77d5b,0xc88d68,0xbc8062]),
     profile:pick(profiles),broad:lady?.94:role==='smith'?1.076:.965+.082*rand(),
     cut:rand(),step:(rand()-.5)*.117,phase:17*rand(),pace:.911+.161*rand(),
@@ -100,8 +101,7 @@ export function eyeLevel(role,seed){
 // These portraits have smile and cheek controls but no speaking jaw.
 // Fit a small lower-lip and chin movement to the fitted portrait only.
 // The four lip seams sit at different heights in the local GLB meshes.
-function speakingJaw(face,source){
-  const line={watchman:.102,walker:.105,shepherd:.110,carrier:.118}[source]
+function speakingJaw(face,line){
   const p=face.geometry.attributes.position,delta=p.clone()
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
@@ -119,54 +119,24 @@ function speakingJaw(face,source){
 function fitFace(source,look){
   const face=source.clone()
   face.geometry=source.geometry.clone()
-  const p=face.geometry.attributes.position
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-    const jaw=min(1,max(0,(.156-y)/.082))
-    // The source neck is cut at the original shoulder seam. Draw those
-    // flared edges inside the new linen collar even when turning to work.
-    const taper=1-.55*ease((.043-y)/.046)
-    const nose=ease((z-.107)/.028)*Math.exp(-((x/.026)**2)-(((y-.133)/.026)**2))
-    const cheek=ease((z-.036)/.048)*Math.exp(-(((Math.abs(x)-.053)/.032)**2)-(((y-.128)/.027)**2))
-    p.setX(i,x*(1+jaw*look.jaw+.144*cheek*look.cheeks+.22*nose*look.nose)*taper)
-    p.setZ(i,(z+look.depth*jaw+.014*nose*look.nose+.009*cheek*look.cheeks)*taper)
-  }
-  face.geometry.computeVertexNormals()
+  const f=features(look)
+  if(look.partner)speakingJaw(face,f.lip)
+  shape(face,look,f)
   if(look.lady)face.material=source.material.clone()
-  else{
-    portrait(face,look.profile,residentLook)
-    if(!look.armour){
-      // Use the existing beard mask on the deforming lips and jaw. The
-      // tint and silvering here belong to this material instance alone.
-      const prepare=face.material.onBeforeCompile
-      face.material.onBeforeCompile=shader=>{
-        prepare(shader)
-        shader.uniforms.hairTint.value.setHex(look.hair).multiplyScalar(.59)
-        shader.uniforms.beard.value.set([.06,.48,.98,.89][look.beard],look.beard===3?.95:.045)
-      }
-    }
-  }
+  else portrait(face,look.profile,portraitLook)
   if(look.source==='watchman'&&look.profile!==look.second){
     const keys=face.morphTargetDictionary,shape=face.morphTargetInfluences
     if(keys[look.profile]!==undefined)shape[keys[look.profile]]=1-look.blend
     if(keys[look.second]!==undefined)shape[keys[look.second]]=look.blend
   }
-  face.material.color.multiplyScalar(look.tone)
-  face.material.color.b*=.88+.18*look.skinWarmth
   skin(face,look.armour||look.hat==='brim',residentLook)
+  complexion(face,look,f)
   face.position.set(0,0,0)
   face.scale.setScalar(.84)
   face.castShadow=face.receiveShadow=true
   const id=look.source==='watchman'?look.profile:look.source
   const motion=expression(face,id,residentLook.focus)
-  if(!look.partner)return {face,animate:motion}
-  speakingJaw(face,look.source)
-  const keys=face.morphTargetDictionary,weights=face.morphTargetInfluences
-  return {face,animate(t,dip,turn,gaze){
-    motion(t,dip,turn,0,gaze)
-    weights[keys.Smile]=gaze.smile
-    weights[keys.Speak]=gaze.speak
-  }}
+  return {face,animate:reactions(face,f,motion)}
 }
 
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
@@ -602,10 +572,11 @@ function contact(T,step){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, or on the saddle for a rider. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty}={}){
   const look=identity(role,seed,coat,trim)
   if(role==='smith')look.forgeDy=forgeDy
   look.walking=walking&&!look.mounted
+  if(look.walking&&role==='porter')look.duty=duty
   if(partner&&!look.walking&&!look.mounted&&role!=='smith')look.partner=partner
   if(garden&&role==='gardener'&&!look.walking&&!partner){
     const sash=garden.kind==='glasshouse'&&!garden.tall

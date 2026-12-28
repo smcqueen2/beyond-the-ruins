@@ -44,15 +44,35 @@ Microsoft Rocketbox faces and maps, with GNM displacement profiles on
 the watchman. Each new actor has its own fitted head geometry, material
 and expression weights. The jaw, cheek and nose adjustments, proportions,
 hair, clothing cuts, dyes and movement timing derive from the local
-casting seed.
+casting seed. [Face fitting](face-detail.js) varies the chin, lip width,
+nose bridge, cheeks, brow arch and eye spacing together. It shifts
+each eye and its lids as a unit and fades the fit out beneath the
+headdress. Small differences in the two sides of the smile and brow
+lift accompany individual resting expressions. The speaker's lip line
+comes from the source mesh before fitting.
+
+Eye colours use the motion of the original eye spheres. The two sets
+of 73 vertices move more than 0.8 mm in the left glance in these four
+sources. The upper lids move much less, so they keep a matte finish
+when closed. If a source changes, verify this threshold before reuse.
+The painted fringe on the carrier follows the colour of the fitted hair.
+Some faces have a dusting of freckles across the cheeks and nose. These
+details use the existing face material, with no extra meshes or maps.
 
 The same seed chooses a colour for the wool facing and another for the
 cap. A scribe might have an undyed linen coif tied beneath the chin or
 a narrow felt cap. Archers may wear a turned brim, or carry a hood down
 their back. A courtier may wear a fine band over longer hair. The hair
 fits under the crown, with shorter cuts and curls among the workers.
-Ogmore's beard shader follows the fitted face as the jaw moves, with
-individual amounts of stubble and grey. The compact face has shaded lids
+[Six more headdresses](headwear.js) fit the Ogmore carrier. Two arrange
+plaits around the head, one with a mantle. The other four use a longer
+pinned veil, a plain tied kerchief, a linen cap or a narrow fillet over
+a coil of hair. These invented styles share the costume draw and use
+the existing dressing shader.
+
+Ogmore's beard shader follows the fitted face as the jaw moves. Six
+cuts vary the cheek line, breadth of the beard and moustache coverage,
+with individual amounts of stubble and grey. The compact face has shaded lids
 and irises fitted to its own cheek and brow contours. These clothes
 and colours are artistic choices. Related faces may still be recognisable, particularly where
 multiple workers use the single female source. The walkers retarget the
@@ -121,7 +141,10 @@ loads the actual local model files, substitutes a bitmap decoder stub
 and checks mesh attributes, joints, late portrait registration, level
 changes, hammer strikes, rein grips, planted feet on a sloping test
 plane, signed turns and repeatable poses. Fifteen portrait seeds check
-headwear size, eye clearance and variety in cut and dye. Seven pairs exercise
+headwear size, eye clearance and variety in cut and dye. The first
+speaker in every court and market scene is checked for eye selection,
+independent expression shapes, consistent cap clearance and variation
+in hair, eyes, beard and smile. Seven pairs exercise
 turn taking, gaze direction, listening nods, arm reach, held props,
 mouth motion and exact replay on changing levels of detail. The garden
 checks sample each planting scene on two grades, with both levels of
@@ -130,6 +153,16 @@ Every market pair is checked for wrist angles, hand placement, sightlines,
 clearance above the table and replay. Forge checks sample the hammer
 sweep, the positions of both jaws and the three strikes at three ground
 offsets. These checks cover selected contacts and positions.
+
+Run `node scripts/living/headwear-test.mjs` to check the fit of all six
+styles over the eyes and hair at both levels of detail.
+`node scripts/living/delivery-test.mjs` checks the positions of the hands
+and handle loops, triangle counts and the continuity of 30 porter routes.
+It projects each of the 28 delivery views at desktop and two phone sizes
+on a test slope. The other two porters at Kenfig and Rhuddlan are seen
+from outside. Check the lens settings in the test when changing any
+of the four viewers.
+
 Inspect the restored scene in a browser as well. Check the stirrups and reins at Harlech, the
 three forge strikes at Llanblethian, the two sides of a trade at
 Kenfig, and the moving porters from side and front. Repeat with

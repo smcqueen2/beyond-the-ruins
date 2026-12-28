@@ -7,6 +7,7 @@ import {filters,plateKey,subjects} from './plates.mjs'
 import {work} from './work.mjs'
 import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
+import {duties} from './duties.mjs'
 import {craft} from './craft.mjs'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
@@ -36,7 +37,7 @@ for(const id of ids){
   let subject
   const links=views.map(({key,kind,file,filters},i)=>{
     const number=views.slice(0,i).filter(v=>v.kind===kind).length
-    const caption=kind==='craft'?(craft[id][0]==='smith'?'At the anvil':'At the counter'):
+    const caption=kind==='delivery'?'Carry a load':kind==='craft'?(craft[id][0]==='smith'?'At the anvil':'At the counter'):
       key==='daily-portrait'?'Portrait':key==='daily-saddle'?'From the saddle':
       key==='daily-ride'?'Follow a rider':kind==='glasshouse'&&id==='chepstow'?'Greenhouse':
       labels[kind]+(number?' '+(number+1):'')
@@ -50,6 +51,9 @@ for(const id of ids){
       if(kind==='portrait'){
         title=portraits[id][1]
         story=portraits[id][2]
+      }else if(kind==='delivery'){
+        title=duties[id][1]
+        story=duties[id][2]
       }else if(kind==='craft'){
         title=craft[id][3]
         story=craft[id][4]

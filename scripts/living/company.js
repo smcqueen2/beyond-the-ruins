@@ -1,3 +1,4 @@
+import {duties,loadFor} from './duties.mjs'
 import {saddle} from './saddle.mjs'
 import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
@@ -101,7 +102,27 @@ export function viewpoints(plans){
   const look=pair.at(u,v,pair.ground(u,v)+eyeLevel(role,actorSeed(pair.seed,right?2:1))-.21)
   const eye=pair.at(-.48*sign,.96,1.58)
   const note=story+' The scene, clothes and features are imagined.'
-  return [...plans,{key:'daily-portrait',eye,look,label:'Portrait · '+label,note},atWork(plans)]
+  return [...plans,{key:'daily-portrait',eye,look,label:'Portrait · '+label,note},atWork(plans),delivery(plans)]
+}
+
+// Ride the same gait as the carrier. The eyes follow only a fraction
+// of each step, with a level horizon even during a turn in place.
+export function delivery(plans){
+  const {id,height}=plans[0]
+  const index=errands[id].findIndex(([role])=>role==='porter')
+  const route=errands[id][index],seed=hash(id+'/route/'+index)
+  const [,label,story]=duties[id],level=eyeLevel('porter',seed)
+  function carry(time){
+    const {x,n,yaw,length,distance,speed}=journey(route,time,seed)
+    const steps=Math.max(1,Math.round(length/(1.024*level/1.64)))
+    const beat=2*Math.PI*steps*distance/length
+    const sway=.014*speed*Math.cos(beat)
+    const s=Math.sin(yaw),c=Math.cos(yaw)
+    const h=height(x,n)+level-.025+.009*speed*Math.sin(2*beat)
+    const eye=[x+c*sway,n+s*sway,h]
+    return {eye,look:[eye[0]+4*s,eye[1]-4*c,h-2.19]}
+  }
+  return {key:'daily-errand',label,note:story+' This errand is imagined. Drag to look away.',carry,...carry(0)}
 }
 
 const actorSeed=(seed,number)=>(seed+number*7919)>>>0
@@ -185,7 +206,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const {indoors}=plan
     const side=indoors&&plan.key!=='daily-life'?-1:1
     const leadSide=role==='groom'?(stable?side:-1):0
-    const animal=makeHorse(T,{leadSide,mode:stable?'idle':kind,coat:coats[(seed>>>9)%coats.length],
+    const animal=makeHorse(T,{site:plan.id,leadSide,mode:stable?'idle':kind,coat:coats[(seed>>>9)%coats.length],
       seed,cloth:colour,lite,ground:(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-H})
     group.add(animal.root)
     animal.root.position.set(x,H,z)
@@ -288,9 +309,10 @@ function passing(T,root,plan,route,index,options){
     const near=full||range<(compact?10:15)+(close?2:0)
     if(!personAtWork){
       personAtWork=person(T,{role,seed,coat:mounted?colour:hues[(seed>>>7)%hues.length],
+        duty:role==='porter'?loadFor(plan.id,index,errands[plan.id]):undefined,
         trim,urls,redraw,lite,register,walking:!mounted})
       if(mounted){
-        horse=makeHorse(T,{seed,mode:'mount',turn:(seed%2?1:-1)/route[3],cloth:colour,coat:plan.id==='kidwelly'?'grey':coats[seed%coats.length],lite,ground})
+        horse=makeHorse(T,{site:plan.id,seed,mode:'mount',turn:(seed%2?1:-1)/route[3],cloth:colour,coat:plan.id==='kidwelly'?'grey':coats[seed%coats.length],lite,ground})
         horse.saddle.add(personAtWork.group)
         group.add(horse.root)
       }else group.add(personAtWork.group)

@@ -38,7 +38,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {load,flush,scene,tex,V,pi} from './model.js'
 import {castle} from './castle.js'
-import {scenes,viewpoints,settlement} from '../../../../scripts/living/company.js'
+import {scenes,delivery,viewpoints,settlement} from '../../../../scripts/living/company.js'
 import {landscape,height,surfaceHeight} from './land.js'
 import {riverRange} from './river-range.js'
 const $=q=>document.querySelector(q)
@@ -71,8 +71,8 @@ views.push(
  ['Wheel tracks',[-26.7,-38,10.22],[-21,-28,8.85],58,'tracks'],
  ['Facing the palisade',[-21,-28,10.21],[-30,-43,8.79],55,'palisade']
 )
-const firstLife=views.length,life=scenes('ogmore',surfaceHeight)
-for(const {key,label,eye,look} of viewpoints(life))views.push([label,eye,look,50,key])
+const firstLife=views.length,life=scenes('ogmore',surfaceHeight),porter=delivery(life)
+for(const {key,label,eye,look} of viewpoints(life))views.push([label,eye,look,key===porter.key?84:50,key])
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
 // The checked offline model keeps its original data-URL loader. Online,
@@ -291,7 +291,14 @@ async function start(){
   // Leave the feet above the practice strip in landscape on a phone.
   const safe=1+.14*(1-T.MathUtils.smoothstep(innerHeight,390,595))*T.MathUtils.smoothstep(camera.aspect,1.,1.55)
   const room=safe+.18*(1-T.MathUtils.smoothstep(camera.aspect,.4,.72))
-  if(tracking==='helm'){
+  const near=tracking===porter.carry?.29:rig.clips[0]
+  if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
+  if(tracking===porter.carry){
+   const {eye,look}=tracking(sceneTime)
+   p.copy(V(...eye))
+   control.target.copy(V(...look))
+   panning=true
+  }else if(tracking==='helm'){
    bank=helmView(sceneTime,p,control.target)
    panning=true
   }else if(tracking==='exchange'){
@@ -334,7 +341,10 @@ async function start(){
  // Keep a consistent lens through the shot. Ease just the vertical offset
  // as the reading pane gives way to the smaller travel controls.
  function frameTour(width,height,weight=1){
-  if(width<=780&&height>510&&tour.active&&!document.body.classList.contains('flying')){
+  if(width<=780&&height>510&&tracking===porter.carry){
+   const extra=T.MathUtils.clamp(.583*height/width-1,.08,.46)
+   camera.setViewOffset(width,height,-width*extra/2,height*(.105*(1+extra)-extra/2),width*(1+extra),height*(1+extra))
+  }else if(width<=780&&height>510&&tour.active&&!document.body.classList.contains('flying')){
    const extra=.38*(1-T.MathUtils.smoothstep(width/height,.55,1.15))
    const shift=.13*weight*(1+extra)
    camera.setViewOffset(width,height,-width*extra/2,height*(shift-extra/2),width*(1+extra),height*(1+extra))
@@ -444,7 +454,7 @@ async function start(){
   if(practice&&featured!=='helm')outside=featured
   portrait=!!featured&&featured!=='shepherd'&&featured!=='flock'
   const [title,p,t]=views[current]
-  tracking=featured==='helm'||featured==='exchange'?featured:featured==='walker'?walkerPath:ramparts.find(route=>route.bow&&route.id===views[current][4])
+  tracking=views[current][4]===porter.key?porter.carry:featured==='helm'||featured==='exchange'?featured:featured==='walker'?walkerPath:ramparts.find(route=>route.bow&&route.id===views[current][4])
   const mark=walkStop(tour.framing?.key,height,innerWidth/innerHeight)
   if(mark)resetTide()
   walkLens=mark?.fov

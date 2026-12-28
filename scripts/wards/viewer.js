@@ -43,7 +43,7 @@ import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
-import {scenes,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
+import {scenes,delivery,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
 import {lowShade} from './root-light.js'
@@ -222,7 +222,7 @@ async function main(){
   timber(site,scene,furnished,tex,modest)
   roofs(site,model,tex,modest)
   const {tick:animate,tracks,rehearsal}=population(site,land,request,route)
-  const life=scenes(site.id,land.height)
+  const life=scenes(site.id,land.height),porter=delivery(life)
   const wagons=new Map(life.filter(p=>p.carriage).map(p=>[p.key,wagonFrame(p)]))
   const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
@@ -307,6 +307,13 @@ async function main(){
     const phone=innerWidth<=900&&innerHeight>540
     let zoom=key==='practice-yard'?Math.min(1,r*.815):
       people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
+    if(key===porter.key){
+      // Keep both hands inside even narrow portrait viewports.
+      const scale=Math.min(phone?.395:.49,.79*r)
+      if(document.body.classList.contains('clean')||document.body.classList.contains('muted'))return [scale,0,0]
+      if(!phone)return [.49,-.12,.085]
+      return [scale,0,sheet.classList.contains('expanded')?.15:.052]
+    }
     if(key==='daily-saddle'){
       const clean=document.body.classList.contains('clean')||document.body.classList.contains('muted')
       if(clean)return [.435,0,0]
@@ -397,10 +404,10 @@ async function main(){
       for(let i=0;i<p.count;i++)p.setZ(i,original[3*i+2]+.113*Math.sin(3.5*time+original[3*i]*3.78+original[i*3+1]*.74))
       p.needsUpdate=true
     }
-    // Clip the near edge of the rider's own helmet only while aboard.
-    const near=ride&&track===ride.aboard ? .36 : .08
+    // Exclude the wearer's headgear only in first-person views.
+    const near=track===porter.carry ? .29 : ride&&track===ride.aboard ? .36 : .08
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
-    if(ride&&track===ride.aboard){
+    if(track===porter.carry||ride&&track===ride.aboard){
       const {eye,look}=track(time)
       camera.position.copy(V(...eye))
       control.target.copy(V(...look))
@@ -481,7 +488,7 @@ async function main(){
   function frameStop(){
     const [key,,eye,look]=views[index]
     lens()
-    track=key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:tracks.get(key)
+    track=key===porter.key?porter.carry:key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     control.update()

@@ -298,8 +298,8 @@ for(const id of ids){
      add(name,name+'/rider',mid,yaw,.432,.424,1.247,2.734+diff,'route')
      ray('exercise',ride.eye,[u,v,lo+1.32])
     }else{
-     target(name,mid,yaw,.405,.475,1.96,[lo,hi])
-     add(name,name,mid,yaw,.311,.362,.085,1.77+diff,'route')
+     target(name,mid,yaw,.405,role==='porter'?.51:.475,1.96,[lo,hi])
+     add(name,name,mid,yaw,.311,role==='porter'?.49:.362,.085,1.77+diff,'route')
     }
     checkLand(name,mid,yaw,horse?.23:.147,horse?.751:.293,horse?.097:.085)
     totals.poses++

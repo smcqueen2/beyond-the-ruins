@@ -67,12 +67,15 @@ for(const id of ids){
   const keys=views.map(v=>v.key)
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
-  assert.equal(views.length,plans.length+2)
-  const bench=views.at(-1)
+  assert.equal(views.length,plans.length+3)
+  const delivery=views.at(-1)
+  assert.equal(delivery.key,'daily-errand')
+  assert.deepEqual(delivery.carry(0),{eye:delivery.eye,look:delivery.look})
+  const bench=views.at(-2)
   assert.equal(bench.key,'daily-craft')
   const trader=plans.find(p=>p.kind===craft[id][0])
   assert(bench.note&&bench.eye.every(Number.isFinite)&&bench.look.every(Number.isFinite))
-  const portrait=views.at(-2)
+  const portrait=views.at(-3)
   assert.equal(portrait.key,'daily-portrait')
   assert(portrait.note&&portrait.eye.every(Number.isFinite)&&portrait.look.every(Number.isFinite))
   tables+=plans.length
@@ -188,6 +191,15 @@ for(const id of ids){
         const ray=new T.Raycaster(camera.position,dir.clone().normalize(),.08,dir.length()-.08)
         assert(!ray.intersectObjects(stock,false).length,id+' worker obscured by stock')
       }
+    }
+    const carrier=errands[id].findIndex(([role])=>role==='porter')
+    for(const t of [0,2.7,11.7,24,32.1,43]){
+      const {eye,look}=delivery.carry(t)
+      frame(eye,look,t)
+      const group=root.getObjectByName('porter · '+id+' · '+carrier)
+      assert(group.visible&&group.getObjectByName('Household · porter'))
+      const delta=v(eye).sub(group.position)
+      assert(delta.y>1.5&&delta.y<1.72&&Math.hypot(delta.x,delta.z)<.02)
     }
     frame(portrait.eye,portrait.look,8.5)
     assert(root.getObjectByName(plans.find(p=>p.kind==='talk').label).visible)

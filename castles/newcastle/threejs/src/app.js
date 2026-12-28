@@ -1,4 +1,4 @@
-import {scenes,viewpoints,settlement} from '../../../../scripts/living/company.js'
+import {scenes,delivery,viewpoints,settlement} from '../../../../scripts/living/company.js'
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { architecture } from './architecture.js';
@@ -186,13 +186,14 @@ async function start() {
     renderer, sun, ground: scene.getObjectByName('2022 LiDAR terrain with illustrative approach'), gravel: verge,
   });
   const life = scenes('newcastle',(x,n) => surface(x,-n));
+  const porter = delivery(life);
   const inhabited = new URLSearchParams(location.search).get('life') !== 'off';
   const daily = settlement(T,scene,life,{tex:{...tex,'medieval_wood-Diffuse':maps.bark},
     urls:window.RESIDENTS,lite,compact,redraw:requestRender});
   const position = ([x,n,h]) => [x,h,-n];
   for (const {key,label,eye,look,note} of viewpoints(life)) {
     views[key] = [position(eye),position(look)];
-    wideViews.set(key,1.02);
+    wideViews.set(key,key === porter.key ? 0 : 1.02);
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.view = key;
@@ -285,7 +286,20 @@ async function start() {
     // travel. Arrival and skip restore every pixel before the next draw.
     const ratio = modest && travel.active ? Math.min(stillRatio,1024/lastWidth,810/lastHeight) : stillRatio;
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-    daily(camera,actorTime,!CLAY_REVIEW && completion.checked && !footings.checked && !comparison.moving && today.weathering.value < .001);
+    const occupied = !CLAY_REVIEW && completion.checked && !footings.checked && !comparison.moving && today.weathering.value < .001;
+    const carrying = active === porter.key && occupied && !travel.active;
+    const near = carrying ? .29 : .08;
+    if (camera.near !== near) {
+      camera.near = near;
+      camera.updateProjectionMatrix();
+    }
+    if (carrying) {
+      const {eye,look} = porter.carry(actorTime);
+      camera.position.set(...position(eye));
+      controls.target.set(...position(look));
+      camera.lookAt(controls.target);
+    }
+    daily(camera,actorTime,occupied);
     sky.position.copy(camera.position);
     if (cast) {
       camera.updateMatrixWorld();
@@ -489,6 +503,7 @@ async function start() {
     busy: () => travel.active || step.disabled || !!document.querySelector('dialog[open]'),
     mode(on) {
       if (on) {
+        if (active === porter.key) active = '';
         canvas.focus({ preventScroll: true });
         leaveTour();
         select('');

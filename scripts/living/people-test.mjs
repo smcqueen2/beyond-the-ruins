@@ -133,6 +133,63 @@ for(const [role,seed] of fittings){
 }
 assert(outlines.size>=4&&facings.size>=4)
 
+// Check each stallholder and the first person in every court pair.
+// Four cropped sources share maps. The fitted shape and local expression
+// deltas must be private, and the outline under the cap must stay fixed.
+const sources=new Map(),cuts=new Set(),tints=new Set(),spacing=new Set(),smiles=new Set()
+let portraits=0
+for(const [site,[title,coat,trim,note,...plan]] of Object.entries(cast))for(const [i,[line]] of plan.entries()){
+  const [kind,role]=line.split(':')
+  if(kind!=='talk'&&!marketSubject(site,kind))continue
+  let seed=2166136261
+  for(const ch of site+'/'+line+'/'+i)seed=Math.imul(seed^ch.charCodeAt(0),16777619)
+  const item=person(T,{role,seed:(seed+7919)>>>0,coat,trim,urls})
+  item.update(0)
+  assert(await item.ready)
+  const face=mesh(item,role,true).getObjectByName('Face')
+  const {geometry,material,morphTargetDictionary:keys}=face
+  const {position,cornea}=geometry.attributes
+  const shape=geometry.morphAttributes.position[keys.Smile]
+  let left=0,right=0,span=0
+  for(let k=0;k<position.count;k++){
+    if(!cornea.getX(k))continue
+    const x=position.getX(k),y=position.getY(k)
+    if(x<0)left++
+    else right++
+    assert(Math.abs(x)<.056&&y>.15&&y<.205)
+    span+=Math.abs(x)/73
+  }
+  assert.equal(left,73)
+  assert.equal(right,73)
+  const first=sources.get(material.map)
+  if(first){
+    assert.notEqual(shape,first.shape)
+    assert.deepEqual(first.shape.array,first.original)
+    assert.notEqual(position,first.position)
+    for(let k=0;k<position.count;k++)if(first.position.getY(k)>.225){
+      assert(v().fromBufferAttribute(position,k).distanceTo(v().fromBufferAttribute(first.position,k))<1e-6)
+    }
+  }else sources.set(material.map,{shape,original:shape.array.slice(),position})
+  // Exercise the same material hooks the renderer compiles. The browser
+  // rendering check also covers GLSL compilation and filtered spot detail.
+  const {vertexShader,fragmentShader}=T.ShaderLib.standard
+  const shader={uniforms:{},vertexShader,fragmentShader}
+  material.onBeforeCompile(shader)
+  const {uniforms}=shader
+  assert(uniforms.faceTone.value.every(Number.isFinite))
+  if(uniforms.beardCut){
+    assert(shader.fragmentShader.includes('beardCut.z+15.'))
+    cuts.add(uniforms.beardCut.value.slice(1).join('/'))
+  }else{
+    tints.add(uniforms.fringeTone.value.getHex())
+    spacing.add(Math.round(span*1000))
+    smiles.add(Math.round(face.morphTargetInfluences[keys.Smile]*100))
+  }
+  portraits++
+}
+assert.equal(sources.size,4)
+assert(cuts.size>=5&&tints.size>=4&&spacing.size>=7&&smiles.size>=7)
+
 // Check the actor-local eye line and clock from both sides of the
 // conversation, including a difference in floor level at a counter.
 const pairs=[['knight','scribe'],['lady','noble'],['porter','archer'],
@@ -458,5 +515,5 @@ for(const role of ['porter','pilgrim','archer','groom','villager']){
 }
 assert(footfalls>3000)
 assert(lowest>-.006,'boot penetration in metres '+lowest)
-console.log({roles:occupations.length,fittings:fittings.length,frames,pairedFrames,marketFrames,smithFrames,
+console.log({roles:occupations.length,fittings:fittings.length,portraits,frames,pairedFrames,marketFrames,smithFrames,
   gardenFrames,strokes,plantedSamples:footfalls,lowest,maxTriangles})

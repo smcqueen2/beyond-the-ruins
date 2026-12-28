@@ -28,9 +28,9 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 146 matched views including the 28 portraits,
+each castle. There are 174 matched views including 28 deliveries, 28 portraits,
 six garden plots and eleven rides from the saddle. The remaining
-stops have direct links on the cards, for 199 camera positions in all.
+stops have direct links on the cards, for 227 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -40,6 +40,10 @@ Ogmore Playwright Core and Sharp dependencies. The gallery and stills
 are written only to `_build/pages/life/` on demand. Neither is part of the
 standard build. The server binds to this machine's loopback interface.
 
+- From **Deliveries**, choose **Carry a load** to walk in the porter's
+  shoes. Look down at the tray of fish at Harlech, carry vegetables at
+  Coity or take a stack of linen through Ogmore. Use the motion control
+  to pause and drag to leave the walk.
 - From **At work**, choose **At the anvil** or **At the counter** to
   stand beside the customer. Watch the smith at Carreg Cennen, the
   baker at Denbigh, the pot seller at Kenfig or the weaver at Ogmore.
@@ -75,6 +79,13 @@ close working view (`#daily-craft`). Its camera coordinates follow the
 local X and Z axes of the selected stall or forge. The labels and
 story cues are fictional.
 
+[Duties](duties.mjs) assigns seven kinds of goods to thirty porters.
+The two routes at both Kenfig and Rhuddlan have different loads.
+[Carried goods](burden.js) share the hands' wrist pitch, lift and costume
+draw call. The `#daily-errand` camera follows the first porter's actual
+path with a small fraction of the step motion and no roll. It shares
+the viewer clock and still frames the same yard when life is hidden.
+
 [Company](company.js) places the groups and supplies the viewer's absolute
 scene clock. Progressive detail uses the four existing portrait sources,
 with individual fits, proportions, outfits, hair, colouring and timing.
@@ -98,6 +109,8 @@ node scripts/living/people-test.mjs
 node scripts/living/stud-test.mjs
 node scripts/living/poultry-test.mjs
 node scripts/living/saddle-test.mjs
+node scripts/living/delivery-test.mjs
+node scripts/living/headwear-test.mjs
 node scripts/living/trade-test.mjs
 node scripts/living/clearance-test.mjs
 node scripts/wards/resident-sightlines-test.mjs

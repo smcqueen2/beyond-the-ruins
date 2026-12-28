@@ -6,7 +6,7 @@ export const errands={
   'carreg-cennen':[['archer',17,14,27,14],['groom',24,16,32,20],['porter',25,11,32,4]],
   'castell-y-bere':[['archer',-1,16,-1,29],['porter',12,17,16,25],['groom',4,25,4,38]],
   chepstow:[['rider',87,-7,4.8],['pilgrim',73,-2,73,7],['porter',83,2,83,14],['groom',65,-8,72,-15]],
-  cilgerran:[['groom',5,19,5,29],['pilgrim',-3,14,-3,25],['archer',16,16,16,26]],
+  cilgerran:[['porter',5,19,5,29],['pilgrim',-3,14,-3,25],['archer',16,16,16,26]],
   coity:[['porter',-24,7,-11,7],['groom',-4,4,5,4],['pilgrim',-11,15,5,15],['rider',7,10,3.5]],
   criccieth:[['archer',-1,-6,-1,6],['groom',12,-10,12,3],['porter',2,1,10,5]],
   denbigh:[['rider',-4,-10,4.8],['porter',0,-4,5,1],['archer',-5,8,1,20],['pilgrim',2,16,8,4]],

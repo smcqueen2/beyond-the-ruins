@@ -1,3 +1,5 @@
+import {burden} from './burden.js'
+import {headwear} from './headwear.js'
 import {dress} from '../../castles/ogmore/threejs/src/resident-materials.js'
 import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
 import {arrows,bow,greatHelm,sidearm} from '../../castles/ogmore/threejs/src/equipment.js'
@@ -569,6 +571,7 @@ function millinery(kit,look){
     }
     return
   }
+  if(lady)return headwear(kit,look)
   if(hat==='coif')return coif(kit,look)
   // Hair and linen follow the cropped Rocketbox heads. Leave room for
   // the cheeks, eyebrows and upper eyelids at their full expression.
@@ -577,19 +580,19 @@ function millinery(kit,look){
     [.184,.09,.102,.73],[.198,.088,.104,0],[.219,.082,.098,0],
     [.24,.067,.086,0],[.254,.042,.062,0],[.263,0,0,0]]
   const locks=armour?mail:hair
-  const cropped=!armour&&!lady&&look.crop===0
-  const curled=!armour&&!lady&&look.crop===2
+  const cropped=!armour&&look.crop===0
+  const curled=!armour&&look.crop===2
   const loose=hat==='bare'||hat==='hood'
   strip(skull,locks,armour?5:8,wide+1,rows.length,(a,j,u)=>{
     const [y,w,d,gap]=rows[j],b=gap+(2*PI-2*gap)*u
     const wave=sin(b*15+.76*j)*.55+sin(23*b-.49*j)*.3+.15*cos(9*b)
     const r=.004*wave,lower=(1-j/11)**4
     const cut=cropped?.083*lower*(1-Math.max(0,-cos(b))**2*.74):0
-    const tuck=!armour&&!lady&&!loose&&hat!=='band'?Math.max(0,y-.16)*.32:0
+    const tuck=!armour&&!loose&&hat!=='band'?Math.max(0,y-.16)*.32:0
     return [(w+r-tuck*.49)*sin(b),y+cut-tuck+.006*wave+.013*wave*lower,
       (d+r-tuck*.47)*cos(b)+.011-.012*lower,.87+.32*wave-.29*lower]
   },true)
-  if(close&&!armour&&!lady)for(let i=0;i<23;i++){
+  if(close&&!armour)for(let i=0;i<23;i++){
     const t=1.19+3.9*i/22,drop=cropped?.088:curled?.028:rich?-.027:.006+.062*look.fringe
     const sections=curled?10:6
     strip(skull,hair,8,6,sections+1,(a,j)=>{
@@ -600,7 +603,7 @@ function millinery(kit,look){
         d*cos(b)-1.45*r*sin(a)*sin(b)-.006+.014*u,.76+.25*cos(3*a+i)]
     })
   }
-  if(close&&!armour&&!lady&&loose){
+  if(close&&!armour&&loose){
     for(let i=0;i<21;i++){
       const x=(i-10)*.0076,dip=(cropped?.184:.177)+.007*sin(i*8)+.013*look.fringe
       strip(skull,hair,8,6,8,(a,j)=>{
@@ -613,51 +616,7 @@ function millinery(kit,look){
       })
     }
   }
-  if(lady){
-    const seller=look.partner?.market&&look.partner.side>0
-    const wrap=role==='baker'&&(!seller||look.frill>.28)||(!rich&&look.frill>.67)
-    const veil=seller?[0xc8b49a,0xbab8ad,0xdfd1ab,0xc4ad98][Math.floor(4*look.collar)]:
-      rich?0xeedbb4:role==='weaver'?0xd9c2a8:linen
-    const panels=[[-.073,.167,.145,1.28],[-.059,.161,.146,1.3],[.024,.111,.121,1.19],
-      [.084,.102,.119,1.03],[.136,.101,.124,1.01],[.182,.1,.12,.9],
-      [.196,.098,.119,.64],[.204,.096,.117,0],[.238,.086,.104,0],
-      [.261,.065,.082,0],[.272,.041,.061,0],[.274,0,0,0]]
-    strip(skull,veil,1,wide+1,panels.length,(a,j,u)=>{
-      const [y,w,d,gap]=panels[j],b=gap+(2*PI-2*gap)*u
-      const wave=sin(12*b+j*.33)+.6*cos(7*b-j*.31),r=.003*wave*(j<3?3:1)
-      const drop=j>1?0:rich?.081:wrap?-.061:.064*look.frill
-      const tuck=wrap&&j<2?.59:1
-      return [(w+r)*sin(b)*tuck,y+.45*r-drop,(d+r)*cos(b)*tuck+.008,.9+.117*wave]
-    },true)
-    if(wrap){
-        const band=seller?veil:linen
-        layers(skull,band,1,[[.184,.099,.124,.006],[.191,.105,.127,.006],[.204,.109,.133,.006],
-        [.213,.106,.128,.007],[.225,.105,.128,.006],[.239,.095,.125,.006],[.25,.077,.107,.005]],.0021)
-        oval(skull,band,1,seller&&look.cut<.5?.087:-.087,.206,-.069,.042,.037,.038)
-    }else{
-        const ribbon=seller&&look.cut<.5?coat:trim
-        layers(skull,rich?gold:ribbon,rich?3:0,[[.201,.1,.121,.01],[.205,.102,.124,.01],
-        [.222,.1,.122,.01],[.225,.096,.115,.01]],.0003)
-    }
-    if(close&&(rich||wrap)){
-      // Two overlapping locks run along each side of the face, under
-      // the front edge of the veil. Stagger the turns of the plait.
-      for(const s of [-1,1])for(const sign of [-1,1]){
-        strip(skull,hair,8,6,30,(a,j)=>{
-          const t=j/29,phase=8*PI*t+sign*PI/2
-          const x=.075-.016*t*t+.006*sin(phase)
-          const y=.011+.178*t
-          const z=.059+.025*t+.008*cos(phase)
-          const w=.009*sin(PI*t)**.24
-          return [s*x+w*sin(a),y,z+w*cos(a),.84+.19*sin(a+phase)]
-        })
-      }
-    }
-    if(rich&&close)for(let i=0;i<17;i++){
-      const a=i*2*PI/17
-      oval(skull,i%2?0x83311c:0xf5e2ae,3,.103*sin(a),.214,.126*cos(a)+.01,.006,.006,.006)
-    }
-  }else if(armour){
+  if(armour){
     // A flared, rolled brim, riveted band and deep crown. Continue the
     // mail from behind the jaw to the throat to cover the neck in profile.
     strip(skull,mail,5,wide+1,8,(a,j,u)=>{
@@ -841,10 +800,12 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
         .86+.13*cos(a)-(j===2||j===5?.17:0)]
     })
   }
-  const thumb=[-s*.025,.042,-.012]
+  // Keep the tips clear of the open trays, with the base of the
+  // thumb on the leather loop and the fingers round the far side.
+  const thumb=look.duty?[-s*.009,.042,-.012]:[-s*.025,.042,-.012]
   rod(hand,colour,kind,[.01*s,.024,-.045],thumb,.019,.014)
   oval(hand,colour,kind,...thumb,.014,.014,.014)
-  const tip=[-s*(grip?.021:.048),.034,.016]
+  const tip=look.duty?[-s*.012,.049,.016]:[-s*(grip?.021:.048),.034,.016]
   rod(hand,colour,kind,thumb,tip,.014,.01)
   oval(hand,colour,kind,...tip,.01,.01,.01)
 }
@@ -900,6 +861,7 @@ export const tongs={pitch:.42,length:.382}
 
 function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
   const {role}=look
+  if(look.duty)return burden({strip,layers,rod,oval,close,medium,wide},look)
   const left=5,right=8,wood=0x895326
   if(role==='archer'){
     if(close)attach(left,bow(),0,0,0,0,PI,0)
