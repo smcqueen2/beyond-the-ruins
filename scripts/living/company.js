@@ -257,6 +257,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
       const dy=ground(u,v)-ground(x,z)+eyeLevel(mate,actorSeed(seed,side===1?2:1))
       actor(role,x,z,yaw,coat,group,{
         x:(u-x)*c-(v-z)*s,z:(u-x)*s+(v-z)*c,dy,beat:(seed%131)*.1,
+        portrait:kind==='talk'?plan.id:undefined,
         side,wares:kind!=='talk',mate,market:kind!=='talk'?marketFor(plan,x,z,yaw):undefined
       })
     }

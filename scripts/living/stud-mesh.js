@@ -44,21 +44,27 @@ function surface(T,lite){
   material.onBeforeCompile=shader=>{
     shader.vertexShader='attribute float fibre; varying float nap;\n'+shader.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\nnap=fibre;')
+    // The horse barrel stores its own roughness above the plank range.
+    // Dulling the shine mustn't also remove the fine direction of the hair.
     shader.fragmentShader='varying float nap;\n'+shader.fragmentShader
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-        roughnessFactor=nap>1.5?.84:nap<0.?mix(.72,.19,min(1.,-nap)):mix(.88,.41,nap);`)
+        bool horseCoat=nap>3.;
+        bool boardGrain=!horseCoat&&nap>1.5;
+        roughnessFactor=horseCoat?nap-3.:boardGrain?.84:nap<0.?mix(.72,.19,min(1.,-nap)):mix(.88,.41,nap);`)
       .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
         metalnessFactor=nap < -1.1?.36:0.;`)
       .replace('#include <normal_fragment_maps>',`
         vec4 locks=texture2D(normalMap,vNormalMapUv);
-        float amount=nap>1.5?.24:max(0.,nap);
+        float amount=horseCoat?.81:boardGrain?.24:max(0.,nap);
         vec3 hairs=vec3((locks.xy-.5)*.77,locks.z*2.-1.);
         normal=normalize(mix(normal,tbn*hairs,amount*.48));
-        vec2 grainUv=nap>1.5?vNormalMapUv*vec2(1.,.27):vNormalMapUv*.281;
+        // Seven fine tiles and two broad ones meet at the back seam.
+        vec2 grainUv=vNormalMapUv*(boardGrain?vec2(1.,.27):vec2(horseCoat?2./7.:.281,.281));
         float whorl=texture2D(normalMap,grainUv).a-.5;
+        if(horseCoat)roughnessFactor+=.13*whorl;
         diffuseColor.rgb*=1.+(locks.a-.50)*(.33*amount+.09)+
-          whorl*(nap>1.5?.74:.14+amount*.53);
-        if(nap>1.5)diffuseColor.rgb*=.96+.079*sin(116.*vNormalMapUv.x+7.*whorl);`)
+          whorl*(boardGrain?.74:.14+amount*.53);
+        if(boardGrain)diffuseColor.rgb*=.96+.079*sin(116.*vNormalMapUv.x+7.*whorl);`)
       .replace('#include <opaque_fragment>',`
         float rim=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
         outgoingLight+=diffuseColor.rgb*(.12*amount*rim*rim);

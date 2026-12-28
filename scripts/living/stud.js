@@ -2,6 +2,7 @@ import {sculpt} from './stud-mesh.js'
 import {face} from './stud-face.js'
 import {stallFeeding} from './stud-feed.js'
 import {resting} from './stud-rest.js'
+import {circuit,stance,strideLength} from './gait.mjs'
 import {equipment} from './stud-tack.js'
 import {benchFor,benchHeight,levelAxles} from './wagon-seat.mjs'
 
@@ -119,7 +120,20 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
       m.chest[i-barrel.length].push([x,y,z,k])
     }
     const [py,pz]=bind(y,z,k)
-    vertex(x,py,pz,hair,shade,.89,u*7,t*8,body,neck,k)
+    // Short brushed hair catches a softer light up the spine. Around
+    // the ribs it turns towards the flank, then back over the stifle.
+    // Both offsets vanish at the crest and the belly of each ring.
+    const crest=max(0,c)**2
+    if(lite){
+      const sheen=1-.051*crest+.046*shoulder-.036*flank-.034*haunch
+      vertex(x,py,pz,hair,shade*sheen,0,0,0,body,neck,k)
+    }else{
+      const rough=.593+.069*crest+.056*flank+.036*haunch+.038*withers
+        -.038*shoulder-.021*condition+.018*sin(17*z+angle+4*c)
+      const across=u*7+s*(.123*shoulder-.127*flank-.103*haunch+.058*withers)
+      const along=t*8+s*s*(.076*haunch-.063*shoulder+.046*flank)
+      vertex(x,py,pz,hair,shade,3+rough,across,along,body,neck,k)
+    }
   },true)
 
   m.endTorso()
@@ -131,6 +145,9 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
   const trim=(seed>>>6&31)/31
   const fall=(seed>>>15&15)/15
   const shine=.83+.17*fall,neckColour=new T.Color(hair)
+  // Neighbouring locks share a bend. The underlayer ends first, leaving
+  // the lighter and darker tufts to break the outline against the neck.
+  const wave=t=>sin(48*t+angle+1.38*sin(15*t+angle))
   function lock(t,f,lift){
     const edge=abs(f),u=clamp(t-edge*(.067+.025*sin(12*t+angle)+.022*fall))
     const at=.14+12.59*u,i=Math.floor(at),q=at-i
@@ -144,34 +161,42 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     const [y,z]=bind(py+v*(by-py)+depth*c,pz+v*(bz-pz)-.48*depth,k)
     return [x,y,z,k]
   }
+  const parting=[]
   grid(lite?21:51,lite?8:12,(_,t,u)=>{
     const f=2*u-1
     const outer=soft((abs(f)-.64)/.36)
-    const [x,y,z,k]=lock(t,f,-.013*outer)
+    const [x,y,z,k]=lock(t,f*(1-outer*(.138-.073*wave(t))),-.014*outer)
+    if(u===.5)parting.push([x,y,z,k])
     const shade=shine*(.92+.055*cos(64*t+4*f+angle)+.096*sin(31*t+2*f)-.14*abs(f))
-    const base=ink.setHex(mane).lerp(neckColour,outer*(.32+.17*sin(73*t+angle)))
-    vertex(x,y,z,base,shade,.92,t*2.68,u*.67,body,neck,k)
+    const base=ink.setHex(mane).lerp(neckColour,outer*(.48+.13*sin(73*t+angle)))
+    vertex(x,y,z,base,shade,.49+.092*wave(t),t*2.68,u*.67,body,neck,k)
   },true,false)
   // Retain three random samples per root so forelocks, tail, breathing
   // and later fittings keep their original phase for every site.
   for(let j=0;j<count;j++){
     const t=.026+.942*(j+random())/count,part=random(),length=random()
     const sign=part<.26+.18*fall?-1:1
-    const sweep=.704+.531*length+.129*sin(29*t+angle)
+    const tuft=wave(t)
+    const sweep=.791+.414*length+.134*tuft+.068*sin(29*t+angle)
+    // Both strands grow out of the rendered edge, including its neck
+    // weight. The analytic curve alone can float above coarse sections.
+    const at=t*(parting.length-1),i=Math.floor(at)
+    const [x,y,z,k]=parting[i].map((a,j)=>a+(parting[i+1][j]-a)*(at-i))
+    const root=[x,y,z,.21,body,neck,k]
     const p=(u,r,fly=0)=>{
-      const ripple=.019*sin(7*u+part*22)*u+.008*sin(18*u+angle)*u*length
-      const curve=t-u*(.077*part+.048*fly)+ripple
+      const ripple=.016*sin(7*u+part*22)*u+.009*sin(18*u+angle)*u*length
+      const curve=t-u*(.081*part+.037*fly)+ripple+.036*tuft*u*u
       const [x,y,z,k]=lock(curve,sign*(u*sweep+.033*fly),
-        .003+.006*part+.007*fly-.013*u*u)
+        .002+.005*part+.006*fly-(.008-.004*length)*u*u)
       return [x,y,z,r,body,neck,k]
     }
-    const tint=ink.setHex(mane).multiplyScalar(.79+.39*length+.127*sin(53*t+angle))
-    const width=(lite?.012:.0068)*(.69+.59*part)
-    const lockPath=[p(-.035,.21),p(.146,1.07),p(.416,.94),p(.663,.74),p(.839,.39),p(1,.011)]
+    const tint=ink.setHex(mane).multiplyScalar(.81+.38*length+.13*tuft)
+    const width=(lite?.012:.0068)*(.7+.54*part)
+    const lockPath=[root,p(.146,1.07),p(.416,.94),p(.663,.68),p(.839,.33),p(1,.011)]
     if(lite)lockPath.splice(4,1)
-    cord(body,tint,lockPath,width,.64*width,.83,4,[0,.67,.74])
-    if(!lite&&j%2)cord(body,tint,[p(.096,.18,1),p(.38,.92,1),
-      p(.79,.59,1),p(1.064+.126*part,.01,1)],.0031,.0023,.93,4,[0,.67,.74])
+    cord(body,tint,lockPath,width,.64*width,.49+.147*length,4,[0,.67,.74])
+    if(!lite&&j%2)cord(body,tint,[root,p(.38,.92,1),
+      p(.79,.59,1),p(1.026+.129*part,.01,1)],.0031,.0023,.54,4,[0,.67,.74])
   }
   for(let i=0;i<(lite?4:9);i++){
     const x=(random()-.5)*.093
@@ -181,8 +206,8 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     const dye=ink.setHex(mane).multiplyScalar(.97+.18*cos(2.71*i+angle))
     cord(poll,dye,[[x,1.872,.995],[x,1.928-side*.45,1.038],
       [x*.83,1.907-side*.33,1.111],[x*.73,1.871,1.156-side*.49,.95],
-      [x+lean*.48,1.836,1.193-side*.38,.83],[x+lean*.72,end+.033,1.216-side,.51],
-      [x+lean,end,1.22-side,.013]],.013,.009,.79,4)
+      [x+lean*.48,1.836,1.193-side*.38,.79],[x+lean*.72,end+.033,1.216-side,.43],
+      [x+lean+.007*sin(i*3.6+angle),end,1.22-side,.013]],.012,.009,.56,4)
   }
   // Build a thick dock with finer, uneven ends. Offsetting the fall
   // and tip weight of each lock breaks up the silhouette mid-swish.
@@ -219,7 +244,7 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
 
 // A continuous profile through each cannon, joint, tendon, pastern and
 // hoof. The visible knees of the front and back limbs flex in opposition.
-function legs(T,m,body,palette,seed,turn){
+function legs(T,m,body,palette,seed,turn,patrol){
   const {grid,vertex,lite,bone}=m
   const [hair,,point]=palette
   const colour=new T.Color(),tip=new T.Color(point)
@@ -275,15 +300,24 @@ function legs(T,m,body,palette,seed,turn){
     const link=new T.Vector3()
     const offset=(fore?.25:0)+(sign>0?.5:0)
     const spread=sign*(fore?.047:-.081)
+    const footfall=patrol?.foot(offset,spread)
     // A walking cycle uses alternating lateral pairs with a quarter
     // stride between footfalls. The stance interval cancels root travel.
-    drives.push((stride,travel,liftGround)=>{
-      const p=(stride+offset)%1,stance=.618
-      const r=clamp((p-stance)/(1-stance))
-      const swing=sin(PI*r)**2
-      const step=(.5*stance-p+soft(r))*1.23*travel+spread*(1-travel)
-      const rise=travel*swing*(fore?.155:.13)
-      const kick=travel*swing*(.5-r)*1.62
+    drives.push((stride,travel,liftGround,clock)=>{
+      let step,liftArc,kick
+      if(footfall){
+        const pose=footfall(clock)
+        step=pose.step
+        liftArc=pose.lift
+        kick=pose.kick
+      }else{
+        const p=(stride+offset)%1
+        const r=clamp((p-stance)/(1-stance))
+        step=(.5*stance-p+soft(r))*strideLength*travel+spread*(1-travel)
+        liftArc=travel*sin(PI*r)**2
+        kick=liftArc*(.5-r)*1.62
+      }
+      const rise=liftArc*(fore?.155:.13)
       // For a turn, rotate the entire planted hoof about the centre
       // of the circle. The outside pair covers a slightly longer arc.
       const angle=step*turn,ca=cos(angle),sa=sin(angle)
@@ -427,7 +461,8 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   if(mode!=='idle'&&mode!=='graze')m.ribs=[]
   if(mode==='mount'&&site&&!turn)m.chest=[]
   bodywork(T,m,bones,coat,palette,seed,random,mode==='graze')
-  const drives=legs(T,m,body,palette,seed,turn)
+  const patrol=mode==='mount'&&turn?circuit(turn,seed):null
+  const drives=legs(T,m,body,palette,seed,turn,patrol)
   // Slight changes in overall stature are restricted to unmounted
   // ponies. Keep the rider, seat and wheel diameter in their own frame.
   if(mode==='idle'||mode==='graze'||mode==='pack'){
@@ -482,13 +517,15 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     return out.copy(bones.keeper.position).applyQuaternion(frame.quaternion)
       .add(frame.position).applyMatrix4(root.matrix)
   }
-  const phase=random()*tau
+  // Keep breathing, head movement and blinks in phase at both detail
+  // levels, regardless of the number of random hair and tack samples.
+  const phase=(Math.imul(seed^(seed>>>16),0x9e3779b1)>>>0)/4294967296*tau
   const settle=resting(bones,mode,seed,side)
   const build=wheels.length?1.046:1
   const swish=wheels.length?.49:.752
   let planted=false,lastDistance
   function update(time,speed=0,distance=time*speed){
-    const stride=(distance/1.23%1+1)%1,walk=soft(abs(speed)/.46)
+    const stride=(distance/strideLength%1+1)%1,walk=soft(abs(speed)/.46)
     const beat=4*PI*stride,sway=sin(stride*tau)
     const t=time+phase+seed%13
     const breath=sin(1.62*t+.28*sin(.6*t))
@@ -529,7 +566,8 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     // original terrain samples as it shifts weight, blinks and breathes.
     if(!planted||speed!==0||distance!==lastDistance){
       marks.start()
-      for(const drive of drives)drive(stride,walk,marks.hoof)
+      const clock=patrol?.sample(distance)
+      for(const drive of drives)drive(stride,walk,marks.hoof,clock)
       marks.finish()
       for(const {axle,r} of wheels)axle.rotation.x=distance/r
       planted=speed===0;lastDistance=distance

@@ -177,7 +177,7 @@ the original meshes and light bakes. These are decorative treatments of
 existing scenery, so they stay on when hiding the new households. The
 ruin comparison removes them with the other restored fittings.
 
-Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [horse care](horse-care.md), [carriages](arrival.md), [carters and hosts](people-road.md),
+Read the [people](people.md), [portraits](portraits.md), [falconry](falconry.md), [horses](stud.md), [hoof placement](gait.md), [horse care](horse-care.md), [carriages](arrival.md), [carters and hosts](people-road.md),
 [goods](road-goods.md), [draught teams](draught.md), [riding parties](riding-party.md), [saddlecloths](trappings.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md),
 [workshops](workshops.md) and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
@@ -189,7 +189,10 @@ libraries. No external game assets or Blender steps were added.
 ```sh
 node scripts/living/company-test.mjs
 node scripts/living/people-test.mjs
+node scripts/living/portrait-test.mjs
 node scripts/living/stud-test.mjs
+node scripts/living/gait-test.mjs
+node scripts/living/coat-test.mjs
 node scripts/living/stud-feed-test.mjs
 node scripts/living/stud-care-test.mjs
 node scripts/living/handler-test.mjs

@@ -60,7 +60,20 @@ export function shape(face,look,f){
     smile.setY(i,smile.getY(i)*(1+.17*sign(x)*f.sides))
     lift.setY(i,lift.getY(i)*(1-.19*sign(x)*f.sides))
   }
+  // The watchman's static profiles displace vertices without normals.
+  // Before animating, sample the final profile once for the lighting.
+  // Restore the private rest positions so the GPU applies the blend once.
+  const profile=look.partner?.portrait&&look.source==='watchman'
+  if(profile){
+    const fitted=p.clone(),point=face.position.clone()
+    for(let i=0;i<p.count;i++){
+      face.getVertexPosition(i,point)
+      fitted.setXYZ(i,point.x,point.y,point.z)
+    }
+    g.setAttribute('position',fitted)
+  }
   g.computeVertexNormals()
+  if(profile)g.setAttribute('position',p)
 }
 
 // Keep Ogmore's filtered whisker and clump functions. Fit the moustache

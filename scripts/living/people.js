@@ -14,6 +14,7 @@ import {equip,making,gripTurn} from './artisan-motion.mjs'
 import {prepareHandler,handling} from './handler-motion.js'
 import {mounting,watch,answer} from './rider-motion.js'
 import {outfit,roadside} from './people-road.js'
+import {portraitSources} from './portraits.mjs'
 import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -137,9 +138,12 @@ function speakingJaw(face,line){
 function fitFace(source,look){
   const face=source.clone()
   face.geometry=source.geometry.clone()
+  // The cropped GLB carries unit weights on every target, including
+  // blinks and the four mutually exclusive watchman identities. Start
+  // this dialogue fit at rest before applying its two chosen profiles.
+  if(look.partner?.portrait)face.morphTargetInfluences.fill(0)
   const f=features(look)
   if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road)speakingJaw(face,f.lip)
-  shape(face,look,f)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
   if(look.source==='watchman'&&look.profile!==look.second){
@@ -147,6 +151,7 @@ function fitFace(source,look){
     if(keys[look.profile]!==undefined)shape[keys[look.profile]]=1-look.blend
     if(keys[look.second]!==undefined)shape[keys[look.second]]=look.blend
   }
+  shape(face,look,f)
   skin(face,look.armour||look.hat==='brim',residentLook)
   complexion(face,look.rider&&look.mounted&&!look.visor?{...look,armour:false}:look,f)
   face.position.set(0,0,0)
@@ -592,7 +597,18 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   }
   look.walking=walking&&!look.mounted&&!look.seat&&!look.artisan
   if(look.walking&&role==='porter')look.duty=duty
-  if(partner&&!look.walking&&!look.mounted&&role!=='smith')look.partner=partner
+  if(partner&&!look.walking&&!look.mounted&&role!=='smith'){
+    look.partner=partner
+    if(partner.portrait){
+      look.source=portraitSources[partner.portrait]?.[role]??look.source
+      if(look.source==='watchman'&&look.profile===look.second){
+        // Preserve the primary profile and blend. The offset skips
+        // the primary without consuming another costume seed draw.
+        const offset=1+seed%(profiles.length-1)
+        look.second=profiles[(profiles.indexOf(look.profile)+offset)%profiles.length]
+      }
+    }
+  }
   if(garden&&role==='gardener'&&!look.walking&&!partner){
     const sash=garden.kind==='glasshouse'&&!garden.tall
     look.garden={...garden,sash,length:.735,hook:sash?0:.046}

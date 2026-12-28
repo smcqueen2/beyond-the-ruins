@@ -30,3 +30,14 @@ export const portraits={
   tenby:[0,'Down to the harbour','A traveller wants to reach the boats before they leave. The archer explains how to get down from Castle Hill.'],
   'white-castle':[0,'Bread for the outer ward','The porter wants another basket of bread sent out. The scribe checks how many people are still waiting at the gate.']
 }
+
+// These six pairs would share a base head. Cast the unarmoured
+// speaker separately in the conversation and its close view.
+export const portraitSources={
+  flint:{archer:'walker'},
+  montgomery:{archer:'shepherd'},
+  newcastle:{archer:'walker'},
+  llanblethian:{porter:'walker'},
+  skenfrith:{merchant:'walker'},
+  'white-castle':{porter:'walker'}
+}
