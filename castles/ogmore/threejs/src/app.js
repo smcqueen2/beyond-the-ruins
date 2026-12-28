@@ -453,6 +453,10 @@ async function start(){
   $('#name').textContent=title
   $('#count').textContent=String(current+1).padStart(2,'0')+' / '+views.length
   $('#viewpoint').value=current
+  if(current>=firstLife){
+   const hash='#'+views[current][4]
+   if(location.hash!==hash)history.replaceState(null,'',hash)
+  }
   document.body.dataset.view=current
   $('#sideBridge').hidden=current!==bridgeView
   comparison()
@@ -512,6 +516,12 @@ async function start(){
  studies.forEach((v,i)=>preview['#'+v[4]]=42+i)
  preview['#drawbridge']=bridgeView
  for(let i=firstResident;i<views.length;i++)preview['#'+views[i][4]]=i
+ // A second local scene link can change only the fragment while the
+ // first view is still open. Leave guided passages and the studio alone.
+ window.addEventListener('hashchange',()=>{
+  const i=preview[location.hash]
+  if(i>=firstLife&&!walk.active&&!session?.active)tour.custom(i)
+ })
  const initialBridge=new URLSearchParams(location.search).get('bridge')
  setBridge(initialBridge?initialBridge==='raised':location.hash==='#drawbridge',false)
  tour.start(preview[location.hash])

@@ -131,6 +131,12 @@ try{
       return document.body.dataset.view==='daily-craft'
     },[id,craft[id][3]])
     assert.equal(new URL(page.url()).hash,'#daily-craft')
+    if(id==='ogmore'){
+      await press(page.locator('#prev'))
+      assert.equal(new URL(page.url()).hash,'#daily-portrait')
+      await press(page.locator('#next'))
+      assert.equal(new URL(page.url()).hash,'#daily-craft')
+    }
     if(errands[id].some(([role])=>role==='rider')){
       await page.locator('#loading').waitFor({state:'hidden'})
       const stops=page.locator(id==='coity'?'#view':'#stops')
