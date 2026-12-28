@@ -38,7 +38,8 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {load,flush,scene,tex,V,pi} from './model.js'
 import {castle} from './castle.js'
-import {landscape,height} from './land.js'
+import {scenes,settlement} from '../../../../scripts/living/company.js'
+import {landscape,height,surfaceHeight} from './land.js'
 import {riverRange} from './river-range.js'
 const $=q=>document.querySelector(q)
 const views=rig.cameras.concat(additions.slice(0,3),siteViews,detailViews.slice(0,-1),waters.slice(0,-1),days,studies)
@@ -70,6 +71,8 @@ views.push(
  ['Wheel tracks',[-26.7,-38,10.22],[-21,-28,8.85],58,'tracks'],
  ['Facing the palisade',[-21,-28,10.21],[-30,-43,8.79],55,'palisade']
 )
+const firstLife=views.length,life=scenes('ogmore',surfaceHeight)
+for(const {key,label,eye,look} of life)views.push([label,eye,look,50,key])
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
 // The checked offline model keeps its original data-URL loader. Online,
@@ -154,6 +157,8 @@ async function start(){
  activity(0)
  const modern=footbridge(scene)
  const live=liveRenderer(renderer,scene,camera,sun,water,pass)
+ const daily=settlement(T,scene,life,{urls:window.RESIDENTS,tex,compact:live.modest,
+  lite:new URLSearchParams(location.search).has('lite'),register:live.register,redraw:()=>{live.invalidate();request()}})
  const status=meter(renderer,live)
  const people=detailedHousehold(scene,live,activity.layer,loaded=>{
   renderer.shadowMap.needsUpdate=true
@@ -172,6 +177,7 @@ async function start(){
   const detailed=people.begin(camera,renderer.domElement.height,subject,pass.focus.value>0)
   shade.start()
   if(activity.layer.visible)activity(sceneTime,positionOnArc,detailed,people.resident,people.graze,shade.stamp)
+  daily(camera,sceneTime,activity.layer.visible&&document.body.dataset.era==='castle')
   shade.finish()
   dust.pose(sceneTime,document.body.dataset)
   const pair=playing&&pass.focus.value&&pass.grade.value&&practiceViews.includes(featured)
@@ -452,7 +458,7 @@ async function start(){
   comparison()
  }
  const viewpoint=$('#viewpoint')
- for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Household',firstResident,firstGround],['Paths and courtyard',firstGround,views.length],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
+ for(let [name,start,end] of [['River and banks',23,34],['Gate mechanism',bridgeView,bridgeView+1],['South range',55,bridgeView],['Masonry and riverbanks',42,55],['Life at Ogmore',36,42],['Household',firstResident,firstGround],['Daily life',firstLife,views.length],['Paths and courtyard',firstGround,firstLife],['Palisade',34,36],['Castle',0,9],['Outer ward',9,15],['Architectural details',15,23]]){
   const group=document.createElement('optgroup')
   group.label=name
   for(let i=start;i<end;i++)group.append(new Option(views[i][0],i))
@@ -613,7 +619,7 @@ async function start(){
  days.forEach((v,i)=>detail['#fixed-'+v[4]]=47+i)
  studies.forEach((v,i)=>detail['#fixed-'+v[4]]=53+i)
  if(detail[location.hash])session.take(detail[location.hash])
- if((tour.active||['','#offices','#offices-gate','#offices-doors','#south-aerial','#breeze','#edge','#waterline','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+ if((tour.active||current>=firstLife&&params.get('play')!=='0'||['','#offices','#offices-gate','#offices-doors','#south-aerial','#breeze','#edge','#waterline','#reeds','#hearth','#ewenny','#wakes','#downstream','#flow','#river','#flags','#banners'].includes(location.hash))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
  if(location.hash==='#gate')session.take()
  if(location.hash==='#threshold')session.take(7)
  if(!session.active&&!location.hash.startsWith('#tour-')&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()

@@ -66,7 +66,7 @@ async function pilotBake() {
 }
 const bake = await pilotBake();
 const actors = {};
-for (const id of ["walker", "carrier"]) {
+for (const id of ["walker", "carrier", "watchman", "shepherd"]) {
   const bytes = await readFile(ogmore(id+".glb"));
   actors[id] = "data:model/gltf-binary;base64,"+bytes.toString("base64");
 }

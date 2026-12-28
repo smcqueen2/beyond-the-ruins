@@ -1,0 +1,83 @@
+# People at work
+
+## Reading the scene
+
+The people, activities, colours, clothes and equipment are **speculative**.
+Each site casts its own companies in [cast.mjs](cast.mjs) and chooses
+routes in [errands.mjs](errands.mjs). A drawing of a market or an armed
+escort cannot establish that the depicted individuals, occupations or
+journeys were present at that location. The geometric embroidery and
+surcoat devices are invented. They carry no family attribution.
+
+The belted surcoat, mail hood, leggings and distinction between a war hat
+and an enclosed helm draw on Dirk H. Breiding's account of earlier
+European equipment in [Fashion in European Armor, 1000–1300](https://www.metmuseum.org/essays/fashion-in-european-armor-1000-1300),
+particularly the paragraph on the mail shirt and outer tunic.
+[London Museum's wool cap, object 5011](https://www.londonmuseum.org.uk/collections/v/object-440380/cap/)
+is a later, sixteenth-century comparison for heavy knitted wool and a
+turned brim. These general comparisons do not document any castle's
+household. The shared costume library spans different dates and regions.
+A period-specific dress review remains necessary.
+
+## Design and reuse
+
+The public description of [SkillBay's Through the Slits](https://skillbay.dev/skills/medieval-knight-pov-battle)
+and the [Ogmore household study](../../castles/ogmore/threejs/Household-detail.md)
+provided reference points for faces, cloth motion and steel in close views.
+Warhorse's [GDC presentation on the character system in Kingdom Come Deliverance II](https://www.gdcvault.com/play/1035519/Dressed-to-Quest-Achieving-Dynamic)
+informed the use of material classes, costume layers and levels of detail.
+No code, scenes or game assets from these external examples are included.
+
+Codex assisted with the character designs, geometry, shader, pose
+controls and tests. The new equipment and clothes are generated in
+Three.js. The actor uses the project's existing browser-side
+[portrait materials](../../castles/ogmore/threejs/src/resident-materials.js),
+[expression curves](../../castles/ogmore/threejs/src/expression.mjs),
+[cloth response](../../castles/ogmore/threejs/src/drape.mjs),
+[hinge solver](../../castles/ogmore/threejs/src/joints.js) and
+[garrison equipment](../../castles/ogmore/threejs/src/equipment.js).
+No modelling application, external service or extra model download is
+needed to author a new cast.
+
+The close actors reuse the four local Ogmore GLBs. These contain the fitted
+Microsoft Rocketbox faces and maps, with GNM displacement profiles on
+the watchman. Each new actor has its own fitted head geometry, material
+and expression weights. The jaw, cheek and nose adjustments, proportions,
+hair, clothing cuts, dyes and movement timing derive from the local
+casting seed. Related faces may still be recognisable, particularly where
+multiple workers use the single female source. The walkers retarget the
+existing CMU motion curves. Preserve the
+[household credits and licences](../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt)
+and [Three.js licence](../../castles/ogmore/threejs/THREE-LICENSE.txt) with
+the distribution.
+
+## Animation and review
+
+The actor faces local +Z, with Y up and dimensions in metres. A rider's
+origin lies on the seat. Other origins lie at the ground. Pass scene
+seconds to `update(t, near, route)`. The host controls visibility, pause
+and camera range. Close portraits load on demand. A compact costume
+with an integral head remains visible during loading, on failure and
+in lightweight mode. The detailed outfit and tools use one skinned
+draw, with a separate face and a contact shadow for standing figures.
+
+For a walker set `walking: true` and provide the length and distance of
+the current straight section in metres, speed in metres per second, a
+ground-height offset function in local coordinates and a signed
+half-turn angle in radians. The stride is measured in distance and the
+feet alternate while turning. Moving riders use distance and speed to
+counter the saddle roll. The hand coordinates follow the same rein and
+lead attachment points as the horse.
+
+After project setup run `node scripts/living/people-test.mjs`. The test
+loads the actual local model files, substitutes a bitmap decoder stub
+and checks mesh attributes, joints, late portrait registration, level
+changes, hammer strikes, rein grips, planted feet on a sloping test
+plane, signed turns and repeatable poses. Inspect the restored scene
+in a browser as well. Check the stirrups and reins at Harlech, the
+three forge strikes at Llanblethian, the two sides of a trade at
+Kenfig, and the moving porters from side and front. Repeat with
+`?residents=lite`, reduced motion and an interrupted download.
+The fitted garments can still intersect at extreme angles and the
+tests do not establish obstacle clearance at an individual site or
+performance on a physical handset.

@@ -1,0 +1,256 @@
+import {cast} from './cast.mjs'
+import {errands,journey} from './errands.mjs'
+import {person} from './people.js'
+import {trade,stableRoom} from './trade.js'
+import {makeHorse} from './stud.js'
+
+const rad=Math.PI/180
+const names={
+  pack:'Unloading the packhorse',mount:'A knight in the saddle',carriage:'The travelling household',
+  cart:'A carter and draught horse',stable:'At the horse rails',smith:'The smith at work',
+  fish:'A delivery of fish',bread:'The day’s bread',cloth:'Wool and linen',pottery:'Earthenware for the kitchen',
+  produce:'At the vegetable stall',garden:'The kitchen plot',glasshouse:'A growing frame',talk:'A word in the court'
+}
+const coats=['bay','chestnut','grey','black','dun','roan','flaxen','seal']
+const hues=[0x755034,0x455846,0x984e33,0x4c6171,0xa47741,0x753943,0x6a6353,0x53645e]
+function hash(text){
+  let h=2166136261
+  for(const ch of text)h=Math.imul(h^ch.charCodeAt(0),16777619)
+  return h>>>0
+}
+
+// Scene layout, camera and feet share a single local coordinate frame.
+// Local +Z is the counter front, +X points to the viewer's right.
+export function scenes(id,height){
+  const [title,colour,trim,lead,...plan]=cast[id]
+  return plan.map(([line,x,n,a,floor],i)=>{
+    const [kind,role,guest]=line.split(':')
+    const seed=hash(id+'/'+line+'/'+i)
+    const angle=a*rad,c=Math.cos(angle),s=Math.sin(angle)
+    const h=floor??height(x,n)
+    const at=(u,v,w)=>[x+c*u+s*v,n+s*u-c*v,h+w]
+    function ground(u,v){
+      if(floor!==undefined)return 0
+      const [east,north]=at(u,v,0)
+      return height(east,north)-h
+    }
+    const enclosed=id==='dinefwr'&&kind==='stable'&&h>1.89
+    const carriage=kind==='carriage'||kind==='cart'
+    const horse=carriage||kind==='mount'||kind==='pack'||kind==='stable'
+    const bed=kind==='garden'||kind==='glasshouse'
+    const tall=id==='chepstow'&&kind==='glasshouse'
+    const r=carriage?7.4:horse?5.45:kind==='talk'?3.52:bed?4.45:4.82
+    const eye=enclosed?at(i===0?4.82:-4.82,.86,1.55):tall?at(2.3,4.62,1.87):bed?at(2.45,3.65,2.41):at(0,r,horse?1.68:1.55)
+    const look=at(0,0,kind==='mount'?1.34:tall?1.09:bed?.74:kind==='talk'||kind==='smith'?.99:1.12)
+    const note=i===0?lead+' The people and their activities are imagined.':
+      tall?'The route led towards gardens and a farm. This greenhouse with peas, leeks and cabbages is a modern fantasy. There is no evidence of one at the medieval castle.':
+      kind==='glasshouse'?'This glazed growing frame is a creative addition. It is not documented here or intended as a period reconstruction.':
+      'An imagined moment in the life of the household. The people, dress, equipment and precise locations are illustrative.'
+    const key=i?'daily-life-'+(i+1):'daily-life'
+    const label=tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
+    return {id,key,label,note,eye,look,kind,role,guest,colour,trim,carriage,horse,bed,
+      seed,angle,height,ground,tall,indoors:enclosed,origin:at(0,0,0)}
+  })
+}
+
+function company(T,group,plan,{urls,tex,lite,redraw,register}){
+  const {kind,role,guest,colour,trim,seed,horse,carriage,bed,ground}=plan
+  const actions=[]
+  let index=0
+  function actor(role,x,z,yaw,coat,parent=group){
+    const number=++index
+    const item=person(T,{role,seed:(seed+number*7919)>>>0,coat,trim,urls,redraw,lite,register})
+    parent.add(item.group)
+    item.group.position.set(x,parent===group?ground(x,z):0,z)
+    item.group.rotation.y=yaw
+    const offset=role==='smith'?0:number*.521+(seed%173)*.103
+    actions.push((t,near)=>item.update(t+offset,near))
+    return item
+  }
+  const accent=hues[(seed>>>4)%hues.length]
+  if(kind==='talk'){
+    actor(role,-.73,-.08,1.11,colour)
+    actor(guest,.72,.05,-1.26,accent)
+  }else if(kind==='stable'||!horse){
+    const wares=trade(T,{kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})
+    group.add(wares.root)
+    actions.push(wares.update)
+    if(bed)actor(role,kind==='glasshouse'?.7:-.63,1.23,kind==='glasshouse'?-2.83:2.7,accent)
+    else if(kind!=='stable'){
+      actor(role,0,kind==='smith'?-.44:-.47,0,colour)
+      // Leave a clear view of the customer's hands and the seller's face.
+      actor(guest,kind==='smith'?1.32:.86,kind==='smith'?.73:1.31,-2.23,accent)
+    }
+  }
+  if(horse){
+    const stable=kind==='stable'
+    const yaw=stable?0:carriage?-1.11:-.95
+    const s=Math.sin(yaw),c=Math.cos(yaw)
+    const lead=carriage?1.49:0
+    const x=lead*s,z=lead*c,H=ground(x,z)
+    const {indoors}=plan
+    const side=indoors&&plan.key!=='daily-life'?-1:1
+    const leadSide=role==='groom'?(stable?side:-1):0
+    const animal=makeHorse(T,{leadSide,mode:stable?'idle':kind,coat:coats[(seed>>>9)%coats.length],
+      seed,cloth:colour,lite,ground:(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-H})
+    group.add(animal.root)
+    animal.root.position.set(x,H,z)
+    animal.root.rotation.y=yaw
+    if(kind==='mount')actor('rider',0,0,0,colour,animal.saddle)
+    const attendant=stable?actor(role,side*1.51,indoors?.03:.86,-side*(indoors?1.14:1.61),accent):
+      carriage?actor(role,-.46,1.37,-1.39,accent):
+      leadSide?actor(role,-1.47,.06,1.03,accent):actor(role,-1.69,-.12,1.04,accent)
+    actions.push(t=>animal.update(t))
+    if(leadSide){
+      const palm=new T.Vector3()
+      actions.push(()=>animal.hold(attendant.palm(palm)))
+    }
+  }
+  return (t,near)=>{for(const action of actions)action(t,near)}
+}
+
+// Watch the moving rider from inside the exercise space. A fixed station
+// avoids dragging a camera through walls on the outside of each turn.
+export function riding(id,height){
+  const index=errands[id].findIndex(([role])=>role==='rider')
+  if(index<0)return
+  const route=errands[id][index],seed=hash(id+'/route/'+index)
+  const [,x,n]=route
+  return {eye:[x,n,height(x,n)+1.54],look(time){
+    const rider=journey(route,time,seed)
+    return [rider.x,rider.n,height(rider.x,rider.n)+1.32]
+  }}
+}
+
+// Reserve the strip swept by the original tracking camera and walker.
+// Test the entire errand once so people never blink out mid-stride.
+function crossing({eye,look,path},x,n,radius){
+  const [a,b,u,v]=path||[look[0],look[1],eye[0],eye[1]]
+  const length=Math.hypot(u-a,v-b)
+  const dx=(u-a)/length,dn=(v-b)/length
+  const half=path?length*(.5-Math.min(.22,1/length)):0
+  const e=eye[0]-look[0],f=eye[1]-look[1]
+  x-=look[0]+e*.5
+  n-=look[1]+f*.5
+  const across=Math.abs(x*dn-n*dx)-Math.abs(e*dn-f*dx)*.5
+  const along=Math.abs(x*dx+n*dn)-half-Math.abs(e*dx+f*dn)*.5
+  return Math.hypot(Math.max(0,across),Math.max(0,along))<radius+.32
+}
+function crossesRoute(shot,[role,x,n,u,v]){
+  if(!shot)return false
+  const rider=role==='rider'
+  const samples=Math.ceil((rider?2*Math.PI*u:Math.hypot(u-x,v-n))*3)
+  for(let i=0;i<=samples;i++){
+    const f=i/samples
+    const east=rider?x+u*Math.cos(f*2*Math.PI):x+f*(u-x)
+    const north=rider?n+u*Math.sin(f*2*Math.PI):n+f*(v-n)
+    if(crossing(shot,east,north,rider?2.1:.59))return true
+  }
+  return false
+}
+
+function passing(T,root,plan,route,index,options){
+  const {height,trim,colour}=plan
+  const {urls,redraw,lite,register}=options
+  const seed=hash(plan.id+'/route/'+index)
+  const role=route[0],mounted=role==='rider'
+  const group=new T.Group()
+  group.name=role+' · '+plan.id+' · '+index
+  root.add(group)
+  const bounds=new T.Sphere(new T.Vector3(),mounted?2.6:1.28)
+  let personAtWork,horse,previous,close=false
+  let mx,mn,base,c,s
+  const ground=(u,v)=>height(mx+c*u+s*v,mn+s*u-c*v)-base
+  const blocked=options.shots.filter(shot=>crossesRoute(shot,route)).map(shot=>shot.key)
+  return (camera,frustum,t,compact,full,tracking)=>{
+    if(tracking&&blocked.includes(tracking)){group.visible=false;return}
+    const pose=journey(route,t,seed)
+    mx=pose.x;mn=pose.n;base=height(mx,mn)
+    group.position.set(mx,base,-mn)
+    bounds.center.copy(group.position)
+    bounds.center.y+=mounted?1.4:.98
+    const range=camera.position.distanceTo(bounds.center)
+    group.visible=frustum.intersectsSphere(bounds)&&(full||range<(compact?54:105))
+    if(!group.visible)return
+    c=Math.cos(pose.yaw);s=Math.sin(pose.yaw)
+    const near=full||range<(compact?10:15)+(close?2:0)
+    if(!personAtWork){
+      personAtWork=person(T,{role,seed,coat:mounted?colour:hues[(seed>>>7)%hues.length],
+        trim,urls,redraw,lite,register,walking:!mounted})
+      if(mounted){
+        horse=makeHorse(T,{seed,mode:'mount',turn:(seed%2?1:-1)/route[3],cloth:colour,coat:plan.id==='kidwelly'?'grey':coats[seed%coats.length],lite,ground})
+        horse.saddle.add(personAtWork.group)
+        group.add(horse.root)
+      }else group.add(personAtWork.group)
+      register?.(group)
+    }
+    if(previous===t&&near===close)return
+    previous=t;close=near
+    group.rotation.y=pose.yaw
+    horse?.update(t,pose.speed,pose.distance)
+    pose.ground=ground
+    personAtWork.update(t,near,pose)
+  }
+}
+
+// Leave the original terrain, light atlas, scene clock and restoration
+// layers in control. Build a group on its first on-screen appearance.
+export function settlement(T,scene,plans,options){
+  const params=new URLSearchParams(location.search)
+  const lite=options.lite||params.get('residents')==='lite'
+  const compact=lite||options.compact
+  const full=params.get('residents')==='full'
+  const enabled=params.get('life')!=='off'
+  const root=new T.Group()
+  root.name='Daily life · '+plans[0].id
+  scene.add(root)
+  if(enabled&&plans.some(p=>p.indoors)){
+    const room=stableRoom(T,{tex:options.tex,lite})
+    room.position.set(29.3,1.896,-9.9)
+    room.rotation.y=-Math.PI/18
+    root.add(room)
+    options.register?.(room)
+  }
+  const shots=options.shots||[]
+  const routes=errands[plans[0].id]
+    .map((route,index)=>passing(T,root,plans[0],route,index,{...options,lite,shots}))
+  const groups=plans.map(plan=>{
+    const group=new T.Group(),[x,n,h]=plan.origin
+    group.name=plan.label
+    group.position.set(x,h,-n)
+    group.rotation.y=plan.angle
+    root.add(group)
+    const bounds=new T.Sphere(new T.Vector3(x,h+1.2,-n),plan.carriage?4.2:2.85)
+    const reach=plan.carriage?3.65:plan.kind==='talk'?1.1:2.05
+    const blocked=shots.filter(shot=>crossing(shot,x,n,reach)).map(shot=>shot.key)
+    return {plan,group,bounds,blocked}
+  })
+  const frustum=new T.Frustum(),vp=new T.Matrix4()
+  return function update(camera,time,visible,tracking=false){
+    root.visible=enabled&&!!visible
+    const state=root.visible?'castle':'off'
+    if(document.body.dataset.dailyLife!==state)document.body.dataset.dailyLife=state
+    if(!root.visible)return
+    camera.updateMatrixWorld()
+    frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    for(const pass of routes)pass(camera,frustum,time,compact,full,tracking)
+    for(const slot of groups){
+      const {group,bounds,plan}=slot
+      const range=camera.position.distanceTo(bounds.center)
+      group.visible=!(tracking&&slot.blocked.includes(tracking))&&frustum.intersectsSphere(bounds)&&(full||range<(compact?85:155))
+      if(!group.visible)continue
+      if(!slot.perform){
+        slot.perform=company(T,group,plan,{...options,lite})
+        options.register?.(group)
+      }
+      const near=full||range<(compact?10:15)+(slot.near?2:0)
+      // Deterministic stepping for small, distant silhouettes only.
+      const t=near?time:Math.floor(time*12)/12
+      if(t!==slot.time||near!==slot.near){
+        slot.perform(t,near)
+        slot.near=near
+        slot.time=t
+      }
+    }
+  }
+}

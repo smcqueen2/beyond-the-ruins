@@ -1,0 +1,125 @@
+// Exercise the cast as one company, including camera and era changes.
+// people-test.mjs checks the asynchronous portraits against real GLBs.
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {readFile} from 'node:fs/promises'
+import {fileURLToPath} from 'node:url'
+import {runInNewContext} from 'node:vm'
+import {cast} from './cast.mjs'
+import {errands,journey} from './errands.mjs'
+
+const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
+const T=require('three')
+const here=fileURLToPath(new URL('./',import.meta.url))
+const built=require('esbuild').buildSync({
+  stdin:{resolveDir:here,contents:"export * from './company.js';export {occupations} from './people.js'"},
+  platform:'node',bundle:true,write:false,format:'cjs',external:['three']
+})
+const lib={}
+new Function('module','require',built.outputFiles[0].text)(lib,require)
+const {scenes,settlement,riding,occupations}=lib.exports
+const {ruins}=runInNewContext(await readFile(new URL('../../assets/ruins.js',import.meta.url),'utf8')+';catalogue')
+const ids=Array.from(ruins,r=>r.id).sort()
+assert.deepEqual(Object.keys(cast).sort(),ids)
+assert.deepEqual(Object.keys(errands).sort(),ids)
+assert.equal(new Set(ids.map(id=>cast[id][0])).size,ids.length)
+assert.equal(new Set(ids.map(id=>cast[id][1])).size,ids.length)
+
+globalThis.document={body:{dataset:{}}}
+globalThis.location={search:''}
+const height=(x,n)=>.009*x+.013*n
+const v=([x,n,h])=>new T.Vector3(x,h,-n)
+const camera=new T.PerspectiveCamera(50,1.61,.08,800)
+const seeds=new Set(),roles=new Set()
+let tables=0,travellers=0,people=0,horses=0,rides=0
+for(const id of ids){
+  const plans=scenes(id,height),ride=riding(id,height)
+  tables+=plans.length
+  travellers+=errands[id].length
+  assert.equal(new Set(plans.map(p=>p.key)).size,plans.length)
+  for(const plan of plans){
+    assert(!seeds.has(plan.seed))
+    seeds.add(plan.seed)
+    assert(plan.label&&plan.note&&plan.eye.every(Number.isFinite)&&plan.look.every(Number.isFinite))
+    assert(Math.abs(plan.ground(0,0))<1e-8)
+    roles.add(plan.role)
+    if(plan.guest)roles.add(plan.guest)
+  }
+  for(const [i,route] of errands[id].entries()){
+    roles.add(route[0])
+    let last
+    for(let frame=0;frame<=1800;frame++){
+      const pose=journey(route,frame/24,i*701+131)
+      assert(Object.values(pose).every(Number.isFinite))
+      assert(pose.speed>=0&&pose.speed<1.5)
+      if(last){
+        const step=Math.hypot(pose.x-last.x,pose.n-last.n)
+        assert(step<1.5/24,id+' discontinuous travel')
+        assert(Math.cos(pose.yaw-last.yaw)>.99,id+' discontinuous turn')
+      }
+      last=pose
+    }
+  }
+  for(const lite of [true,false]){
+    const scene=new T.Scene()
+    const update=settlement(T,scene,plans,{lite})
+    const root=scene.children[0]
+    function frame(eye,look,t,visible=true){
+      camera.position.copy(v(eye))
+      camera.lookAt(v(look))
+      update(camera,t,visible)
+      assert.equal(document.body.dataset.dailyLife,visible?'castle':'off')
+      assert.equal(root.visible,visible)
+      if(visible){
+        scene.updateMatrixWorld(true)
+        root.traverseVisible(o=>assert(o.matrixWorld.elements.every(Number.isFinite),id+' '+o.name))
+      }
+    }
+    frame(plans[0].eye,plans[0].look,0,false)
+    for(const plan of plans){
+      const group=root.getObjectByName(plan.label)
+      for(const t of [0,2.6,2.6,19.7,0]){
+        frame(plan.eye,plan.look,t)
+        assert(group.visible&&group.children.length,id+' '+plan.label)
+      }
+      assert.equal(!!group.getObjectByName('Horse and tack'),plan.horse)
+    }
+    for(const [i,route] of errands[id].entries()){
+      const [role,x,n]=route
+      const group=root.getObjectByName(role+' · '+id+' · '+i)
+      if(role==='rider'){
+        if(lite)rides++
+        for(const t of [0,9.1,23.45,65]){
+          const aim=ride.look(t)
+          frame(ride.eye,aim,t)
+          assert(group.visible&&group.getObjectByName('Rider seat'))
+          assert(group.position.distanceTo(v(aim).add(new T.Vector3(0,-1.32,0)))<1e-7)
+        }
+      }else{
+        const aim=[x,n,height(x,n)+1]
+        frame([x,n-38,6],aim,0)
+        const {x:a,y:b,z:c}=group.position
+        frame([a,-c-4,b+1.6],[a,-c,b+1],0)
+        assert(group.visible&&group.getObjectByName('Household · '+role))
+      }
+    }
+    let heads=0,animals=0
+    root.traverse(o=>{
+      if(o.isSkinnedMesh&&o.name.endsWith(' · distance'))heads++
+      if(o.name==='Horse and tack')animals++
+    })
+    const routes=errands[id]
+    assert.equal(heads,routes.length+plans.reduce((n,p)=>n+1+Number(!!p.guest||p.kind==='mount'),0))
+    assert.equal(animals,plans.filter(p=>p.horse).length+Number(!!ride))
+    if(lite){people+=heads;horses+=animals}
+    frame(plans[0].eye,plans[0].look,0,false)
+  }
+  location.search='?life=off'
+  const scene=new T.Scene()
+  settlement(T,scene,plans,{})(camera,0,true)
+  assert.equal(scene.children[0].visible,false)
+  assert.equal(document.body.dataset.dailyLife,'off')
+  location.search=''
+}
+assert.deepEqual([...roles].sort(),occupations.slice().sort())
+console.log({castles:ids.length,tables,travellers,people,horses,rides,roles:roles.size})

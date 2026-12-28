@@ -43,6 +43,7 @@ import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
+import {scenes,settlement,riding} from '../living/company.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
 import {lowShade} from './root-light.js'
@@ -221,6 +222,15 @@ async function main(){
   timber(site,scene,furnished,tex,modest)
   roofs(site,model,tex,modest)
   const {tick:animate,tracks,rehearsal}=population(site,land,request,route)
+  const life=scenes(site.id,land.height)
+  const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
+    .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
+  const daily=settlement(T,scene,life,{
+    shots,urls:archive?.media||WARD_MEDIA,tex,lite,compact:modest,redraw:request})
+  for(const {key,label,eye,look,note} of life)site.views.push([key,label,eye,look,note])
+  const ride=riding(site.id,land.height)
+  if(ride)site.views.push(['daily-ride','Exercise in the ward',ride.eye,ride.look(0),
+    'Follow the rider as the horse walks a circuit and comes to rest. Drag to look away. The route and the clothing are imagined.'])
   const portraits=new Map([['household-walk','walker'],['provisions','carrier'],['practice-yard','drill'],['watch','lookout']])
   const offset=new T.Vector3()
   let track
@@ -292,6 +302,7 @@ async function main(){
     const phone=innerWidth<=900&&innerHeight>540
     let zoom=key==='practice-yard'?Math.min(1,r*.815):
       people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
+    if(key==='daily-ride')zoom*=Math.min(1,Math.hypot(eye[0]-look[0],eye[1]-look[1])/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
     if(document.body.classList.contains('muted')||people&&document.body.classList.contains('clean'))return [zoom,0,0]
     if(people&&!phone)zoom*=.88
@@ -368,7 +379,10 @@ async function main(){
       for(let i=0;i<p.count;i++)p.setZ(i,original[3*i+2]+.113*Math.sin(3.5*time+original[3*i]*3.78+original[i*3+1]*.74))
       p.needsUpdate=true
     }
-    if(track){
+    if(track===ride&&ride){
+      control.target.copy(V(...ride.look(time)))
+      camera.lookAt(control.target)
+    }else if(track){
       const next=track(time)
       camera.position.sub(offset).add(next)
       control.target.sub(offset).add(next)
@@ -379,6 +393,7 @@ async function main(){
     const distance=camera.position.distanceTo(control.target)
     const subject=post&&showPeople&&!fly&&!entrance&&!walking&&distance<6&&portraits.get(views[index][0])
     animate(camera,time,showPeople,open,subject)
+    daily(camera,time,showPeople,!entrance&&!walking&&!fly&&views[index][0])
     // A distant overhead stop can sit several hundred metres from the
     // plan. Cap optical depth there while retaining haze on distant hills.
     scene.fog.density=fly?haze:Math.min(haze,.38/Math.max(1,camera.position.distanceTo(control.target)))
@@ -440,7 +455,7 @@ async function main(){
   function frameStop(){
     const [key,,eye,look]=views[index]
     lens()
-    track=tracks.get(key)
+    track=key==='daily-ride'?ride:tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     control.update()
@@ -466,7 +481,7 @@ async function main(){
     $('#listen').hidden=!window.speechSynthesis
     document.body.dataset.view=key
     if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)
-    if(tracks.has(key)||['practice-yard','provisions'].includes(key))build.reset()
+    if(tracks.has(key)||key.startsWith('daily-')||['practice-yard','provisions'].includes(key))build.reset()
     frameStop()
     narrate()
     advance();request()
@@ -522,7 +537,13 @@ async function main(){
     }else if(entrance)step()
     else $('#map').click()
   }
-  $('#motion').onclick=()=>motion(paused)
+  // Start the occupied scene when the restoration completes. A visitor's
+  // explicit pause survives view changes and repeat visits to the gate.
+  let intent
+  function playLife(){
+    if(!preference.matches&&!lite&&(intent??(params.get('play')!=='0')))motion(true)
+  }
+  $('#motion').onclick=()=>{intent=paused;motion(intent)}
   select.onchange=()=>manual(select.selectedIndex)
   look.onchange=daylight
   $('#people').onchange=request
@@ -593,6 +614,7 @@ async function main(){
     control.enabled=true
     control.update()
     arrival(restored)
+    if(restored)playLife()
   }
   function showRuins(){atGate(false)}
   function step(){
@@ -604,6 +626,7 @@ async function main(){
     era.restore(()=>{
       control.enabled=true
       arrival(true)
+      playLife()
       $('#step').focus({preventScroll:true})
     })
   }
@@ -699,7 +722,12 @@ async function main(){
   }
   for(const b of document.querySelectorAll('[data-speed]'))b.onclick=()=>pace(+b.dataset.speed)
   $('#skip').onclick=()=>advanceWalk(walkSeconds)
-  preference.addEventListener('change',()=>{if(preference.matches&&walking)$('#skip').click()})
+  preference.addEventListener('change',()=>{
+    if(preference.matches){
+      if(walking)$('#skip').click()
+      motion(false)
+    }
+  })
   $('#step').onclick=step
   $('#today').onclick=showRuins
   $('#fullscreen').hidden=!document.fullscreenEnabled
@@ -743,6 +771,7 @@ async function main(){
   journey.progress(.94,'Lighting the first view')
   $('.kicker small').dataset.period='c. '+site.entrance.year
   lens();daylight();hash()
+  if(!entrance&&location.hash.startsWith('#daily-'))playLife()
   if(!entrance&&params.get('section')==='1')$('#section').click()
   if(!entrance&&params.get('fly')==='1')$('#fly').click()
 }

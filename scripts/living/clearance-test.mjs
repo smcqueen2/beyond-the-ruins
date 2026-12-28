@@ -1,0 +1,289 @@
+// Sample working clearances against the actual static triangles and both
+// terrain meshes. Occupants use conservative body boxes, not their clothes
+// or moving fingers. Raised work floors are part of the architecture.
+// Run with one or more ward ids to restrict the sweep, or no arguments
+// for all shared castles. See trade-test.mjs for the indoor stall joints.
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {createRequire} from 'node:module'
+import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {relief} from '../wards/relief.mjs'
+import {walkEye} from '../wards/resident-views.mjs'
+import {errands} from './errands.mjs'
+import {cast} from './cast.mjs'
+const root=fileURLToPath(new URL('../../',import.meta.url))
+const here=join(root,'scripts/wards')
+const og=join(root,'castles/ogmore/threejs'),require=createRequire(join(og,'package.json'))
+const T=require('three')
+const {Box3,Vector3,Triangle,Ray,Texture}=T
+// Use the same esbuild adapters as resident-sightlines-test.mjs. Retain
+// company placement, but replace heavy art assets with named origins.
+const code=await require('esbuild').build({
+ stdin:{resolveDir:here,contents:[
+ "export {construct} from './fabric.js'",
+ "export {landscape} from './landscape.js'",
+ "export {scene,tex,V} from '@og/model.js'",
+ "export {locate} from './life.js'",
+ "export {scenes,hash,company,riding,crossing,crossesRoute} from '../living/company.js'"
+ ].join('\n')},
+ alias:{'@og':join(og,'src')},platform:'node',format:'cjs',bundle:true,write:false,external:['three'],
+ plugins:[{name:'clearance',setup(api){
+   api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(here,'level.js')}))
+   api.onLoad({filter:/[\\/]architecture\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {wall,quoins,course}'}))
+   api.onLoad({filter:/[\\/]surfaces\.js$/},()=>({contents:'export function surfaces(){}'}))
+   api.onLoad({filter:/[\\/]habitat\.js$/},()=>({contents:'export function habitat(){}'}))
+   api.onLoad({filter:/[\\/]wards[\\/]life\.js$/},async({path})=>{
+     // Resolve the existing performers without importing their WebGL rigs.
+     const source=await readFile(path,'utf8')
+     return {contents:'export '+source.slice(source.indexOf('function locate('),source.indexOf('export function population('))}
+   })
+   api.onLoad({filter:/[\\/]living[\\/]company\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {hash,company,crossing,crossesRoute}'}))
+   api.onLoad({filter:/[\\/]living[\\/](people|stud|trade)\.js$/},()=>({contents:[
+   "function make(T,key){const group=new T.Group();group.name=key;return {group,root:group,saddle:new T.Group(),update(){}}}",
+   "export function person(T,opts){return make(T,'person:'+opts.role)}",
+   "export function makeHorse(T,opts){return make(T,'horse:'+opts.mode)}",
+   "export function stableRoom(T){return new T.Group()}",
+   "export function trade(T,opts){return make(T,'trade:'+opts.kind)}"
+   ].join('\n')}))
+ }}]
+})
+const initialize=new Function('module','require',code.outputFiles[0].text)
+const ids=Object.keys(cast).filter(id=>!['ogmore','coity','newcastle'].includes(id))
+const round=x=>Number(x.toFixed(3))
+const box=new Box3(),src=new Triangle(),local=new Triangle()
+const A=(p,a,b)=>(p.x-a.x)*b.cos-(p.z-a.z)*b.sin
+const B=(p,a,b)=>(p.x-a.x)*b.sin+(p.z-a.z)*b.cos
+function clip(p,q,entry){
+ const {mid,cos,sin}=entry
+ const dx=p.x-mid.x,dz=p.z-mid.z
+ q.set(dx*cos-dz*sin,p.y-mid.y,dx*sin+dz*cos)
+}
+// Maximum clearance along the four horizontal separating axes.
+function overlap(a,b){
+ if(Math.abs(a.mid.y-b.mid.y)>=a.high+b.high)return Infinity
+ let gap=-Infinity
+ for(const [p,q] of [[a,b],[b,a]]){
+   const c=Math.abs(p.cos*q.cos+p.sin*q.sin),d=Math.abs(p.sin*q.cos-p.cos*q.sin)
+   gap=Math.max(gap,Math.abs(A(p.mid,q.mid,p))-p.width-q.width*c-q.depth*d,
+     Math.abs(B(p.mid,q.mid,p))-p.depth-q.depth*c-q.width*d)
+ }
+ return gap
+}
+const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0}
+const requested=process.argv.slice(2)
+for(const id of requested)assert.ok(ids.includes(id),'Unknown shared site '+id)
+let issues=0
+for(const id of ids){
+ if(requested.length&&!requested.includes(id))continue
+ const dir=new URL('../../castles/'+id+'/',import.meta.url)
+ const site={...(await import(new URL('scene.mjs',dir))).default,id}
+ const grid=JSON.parse(await readFile(new URL('evidence/terrain/grid.json',dir),'utf8'))
+ const bytes=await readFile(new URL('evidence/terrain/context.bin',dir))
+ const sample=relief(grid,Uint8Array.from(bytes).buffer)
+ const lib={}
+ initialize(lib,require)
+ const {construct,landscape,scene,tex,V,scenes,hash,company,riding,crossing,crossesRoute,locate}=lib.exports
+ for(const key of ['leafy_grass-Diffuse','leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[key]=new Texture()
+ construct(site)
+ const meshes=scene.children.filter(m=>m.isMesh&&!m.userData.option)
+ const lands=[false,true].map(mode=>landscape(site,mode,sample))
+ // Two-metre bins bound the triangle tests even for distant town streets.
+ const all=[],alerts=new Map(),buckets=new Map()
+ const [a,b,c,d,,level=0]=site.paths[0]
+ const length=Math.hypot(c-a,d-b),inset=Math.min(.22,1/length)
+ const walk={eye:walkEye(id,site.paths[0]),look:[(a+c)/2,(b+d)/2,level+1.04],path:site.paths[0]}
+ function warn(key,score,msg){
+  if((alerts.get(key)?.score??-Infinity)<score)alerts.set(key,{score,msg})
+ }
+ function store(item){
+  const {bounds}=item
+  for(let i=Math.floor(bounds.min.x/2);i<=Math.floor(bounds.max.x/2);i++)for(let j=Math.floor(bounds.min.z/2);j<=Math.floor(bounds.max.z/2);j++){
+   const b=8192*i+j
+   if(!buckets.has(b))buckets.set(b,[])
+   buckets.get(b).push(item)
+  }
+ }
+ function add(name,key,mid,yaw,width,depth,low,top,flag='fixed',hidden){
+  const cos=Math.cos(yaw),sin=Math.sin(yaw)
+  const center=mid.clone();center.y+=(low+top)/2
+  const high=(top-low)/2
+  const extent=new Vector3(width,high,depth)
+  const obb=new Box3(extent.clone().negate(),extent)
+  const half=new Vector3(width*Math.abs(cos)+depth*Math.abs(sin),high,width*Math.abs(sin)+depth*Math.abs(cos))
+  const bounds=new Box3(center.clone().sub(half),center.clone().add(half))
+  const item={name,key,mid:center,cos,sin,width,depth,high,bounds,obb,flag,hidden}
+  all.push(item)
+  if(flag!=='legacy')store(item)
+ }
+ function checkLand(name,q,yaw,w,d,tolerance,floor){
+   if(floor!==undefined)return
+   let worst=0
+   for(const {height} of lands){
+    const c=Math.cos(yaw),s=Math.sin(yaw)
+    const base=height(q.x,-q.z)
+    for(const i of [-w,0,w])for(const j of [-d,0,d]){
+     const h=height(q.x+i*c+j*s,-q.z+i*s-j*c)
+     const range=Math.abs(h-base)
+     if(range>worst)worst=range
+    }
+   }
+   if(worst>tolerance)warn('grade '+name,worst,[round(q.x),round(-q.z),round(worst)])
+ }
+ function ray(name,eye,look){
+   const root=V(...eye),target=V(...look)
+   store({name,ray:new Ray(root,target.clone().sub(root).normalize()),length:root.distanceTo(target),bounds:new Box3().setFromPoints([root,target])})
+   totals.sightlines++
+ }
+ const plans=scenes(id,lands[0].height)
+ function exclusions(shot){
+   const set=new Set()
+   for(const [i,plan] of plans.entries()){
+     const reach=plan.carriage?3.65:plan.kind==='talk'?1.1:2.05
+     if(crossing(shot,plan.origin[0],plan.origin[1],reach))set.add(plan.kind+(i+1))
+   }
+   for(const [i,route] of errands[id].entries())if(crossesRoute(shot,route))set.add(route[0]+(i+1))
+   return set
+ }
+ const ride=riding(id,lands[0].height)
+ if(ride)add('exercise','exercise camera',V(...ride.eye),0,.13,.13,-.105,.105,'camera')
+ totals.sites++
+ for(const [i,plan] of plans.entries()){
+   totals.scenes++
+   const name=plan.kind+(i+1),group=new T.Group()
+   const floor=cast[id][i+4][4]
+   group.position.copy(V(...plan.origin));group.rotation.y=plan.angle
+   company(T,group,plan,{lite:false})
+   group.updateMatrixWorld(true)
+   for(const child of group.children){
+    const [type,kind]=child.name.split(':')
+    const mid=child.getWorldPosition(new Vector3()),yaw=plan.angle+child.rotation.y
+    const label=name+'/'+kind
+    if(type==='person'){
+     add(name,label,mid,yaw,.285,.265,.085,1.77)
+     checkLand(label,mid,yaw,.17,.17,.07,floor)
+    }else if(type==='trade'){
+     const [w,d,h]=kind==='stable'?[1.25,1.68,1.32]:kind==='garden'||kind==='glasshouse'?[1.24,.8,plan.tall?2.4:1.38]:kind==='smith'?[1.12,.74,1.12]:[1.28,.91,2.52]
+     if(plan.indoors){
+       // The upper stall rails stop short of the projecting window linings.
+       add(name,label,mid,yaw,w,d,.08,.685)
+       const above=mid.clone().addScaledVector(new Vector3(Math.sin(yaw),0,Math.cos(yaw)),.281)
+       add(name,label,above,yaw,w,1.207,.685,h)
+     }else add(name,label,mid,yaw,w,d,.08,h)
+     checkLand(label,mid,yaw,w,d,.078,floor)
+    }else if(type==='horse'){
+     const dir=new Vector3(Math.sin(yaw),0,Math.cos(yaw))
+     add(name,label,mid.clone().addScaledVector(dir,.237),yaw,kind==='pack'?.56:.405,1.214,.114,2.085)
+     checkLand(label,mid,yaw,.24,.731,.075,floor)
+     if(['carriage','cart'].includes(kind)){
+      const l=kind==='carriage'?4.31:3.76
+      const q=mid.clone().addScaledVector(dir,-(l+1.536)/2)
+      add(name,label+'/wheels',q,yaw,.91,(l-1.536)/2,.12,kind==='cart'?1.59:2.31)
+      checkLand(label+'/wheels',q,yaw,.84,kind==='cart'?.22:.93,.061,floor)
+     }
+    }
+   }
+   const eye=V(...plan.eye)
+   add(name,name+'/eye',eye,0,.132,.132,-.1,.105,'camera')
+   ray(name,plan.eye,plan.look)
+ }
+ for(const [i,route] of errands[id].entries()){
+   totals.routes++
+   const [role,x,n,X,N]=route,horse=role==='rider'
+   const seed=hash(id+'/route/'+i)
+   const name=role+(i+1),size=horse?X*2*Math.PI:Math.hypot(X-x,N-n)
+   const count=Math.ceil(size/.14)
+   const sign=seed%2?1:-1
+   for(let j=0;j<=count;j++){
+    const t=j/count,a=t*2*Math.PI
+    const u=horse?x+X*Math.cos(a):x+t*(X-x),v=horse?n+X*Math.sin(a):n+t*(N-n)
+    const yaw=horse?(sign===1?a+Math.PI:a):Math.atan2(X-x,n-N)
+    const lo=lands[0].height(u,v),hi=lands[1].height(u,v)
+    const mid=V(u,v,Math.min(lo,hi))
+    const diff=Math.abs(lo-hi)
+    const front=new Vector3(Math.sin(yaw),0,Math.cos(yaw))
+    if(horse){
+     add(name,name,mid.clone().addScaledVector(front,.256),yaw,.45,1.231,.107,2.056+diff,'route')
+     add(name,name+'/rider',mid,yaw,.432,.424,1.247,2.734+diff,'route')
+     ray('exercise',ride.eye,[u,v,lo+1.32])
+    }else add(name,name,mid,yaw,.311,.362,.085,1.77+diff,'route')
+    checkLand(name,mid,yaw,horse?.23:.147,horse?.751:.293,horse?.097:.085)
+    totals.poses++
+   }
+ }
+ const [ex,en,eh]=walk.eye
+ const hiddenForWalk=exclusions(walk)
+ for(let j=0;j<=50;j++){
+   const k=inset+(1-2*inset)*j/50
+   const x=a+(c-a)*k,n=b+(d-b)*k
+   add('walker','walker',V(x,n,level),Math.atan2(c-a,b-d),.32,.341,.09,1.76,'legacy')
+   const e=V(ex+x-(a+c)/2,en+n-(b+d)/2,eh)
+   add('walker','walker eye',e,0,.12,.12,-.1,.1,'legacy',hiddenForWalk)
+ }
+ for(const [key,,[x,n,h]] of site.views)if(h<=3.3)add('camera',key,V(x,n,h),0,.131,.131,-.1,.1,'legacy')
+ // Match the order in population(), including the views used to choose
+ // open ground for the original sword lesson and basket delivery.
+ for(const {height} of lands){
+  const s={...site,views:[...site.views,['household-walk',null,walk.eye]]}
+  const yard=locate(s,height,3.12)
+  if(yard){
+    const [x,n]=yard,eye=[x+3.96,n-.62,1.53]
+    s.views.push(['practice-yard',null,eye])
+    add('legacy','lesson',V(x,n,0),0,1.16,2.13,.08,1.81,'legacy')
+    add('legacy','lesson eye',V(...eye),0,.13,.13,-.1,.1,'legacy',exclusions({eye,look:[x,n,1.05]}))
+  }
+  const stall=locate(s,height,1.61,yard)
+  if(stall){
+    const [x,n]=stall,eye=[x+1.84,n-2.49,1.36]
+    add('legacy','carrier',V(x,n,0),0,.47,.51,.08,1.77,'legacy')
+    add('legacy','carrier eye',V(...eye),0,.13,.13,-.1,.1,'legacy',exclusions({eye,look:[x,n,1.01]}))
+  }
+ }
+ for(let i=0;i<all.length;i++){
+  const p=all[i]
+  for(let j=0;j<i;j++){
+    const q=all[j]
+    if(p.name===q.name||!p.bounds.intersectsBox(q.bounds))continue
+    const look=tag=>tag.flag==='camera'||tag.flag==='legacy'
+    if(look(p)&&look(q))continue
+    if(p.hidden?.has(q.name)||q.hidden?.has(p.name))continue
+    const gap=overlap(p,q)
+    if(gap<-.01)warn(p.key+' / '+q.key,-gap,[round(p.mid.x),round(-p.mid.z),round(gap)])
+  }
+ }
+ const hit=new Vector3()
+ for(const mesh of meshes){
+   const p=mesh.geometry.attributes.position,ix=mesh.geometry.index.array
+   for(let i=0;i<ix.length;i+=3){
+    const {a,b,c}=src
+    a.fromBufferAttribute(p,ix[i]);b.fromBufferAttribute(p,ix[i+1]);c.fromBufferAttribute(p,ix[i+2])
+    box.min.copy(a).min(b).min(c);box.max.copy(a).max(b).max(c)
+    if(box.min.y>4.8||box.max.y<-.5)continue
+    for(let i=Math.floor(box.min.x/2);i<=Math.floor(box.max.x/2);i++)for(let j=Math.floor(box.min.z/2);j<=Math.floor(box.max.z/2);j++){
+      const list=buckets.get(8192*i+j)
+      if(!list)continue
+      for(const entry of list){
+       if(!entry.bounds.intersectsBox(box))continue
+       if(entry.ray){
+         const {name,ray,length}=entry
+         if(ray.intersectTriangle(a,b,c,false,hit)){
+           const dist=ray.origin.distanceTo(hit)
+           if(dist>.002&&dist<length-.026)warn('ray '+name,length-dist,[round(hit.x),round(-hit.z),round(hit.y),round(dist)])
+         }
+         continue
+       }
+       clip(a,local.a,entry);clip(b,local.b,entry);clip(c,local.c,entry)
+       totals.boxTests++
+       if(entry.obb.intersectsTriangle(local))warn('fixed '+entry.key,box.max.y,[round(entry.mid.x),round(-entry.mid.z),mesh.material.surfaceId,...box.min.toArray().map(round),...box.max.toArray().map(round)])
+      }
+    }
+   }
+ }
+ for(const [kind,{msg}] of alerts){
+   console.log(id,kind,...msg)
+   issues++
+ }
+}
+console.log(totals)
+assert.ok(totals.routes&&totals.sites&&totals.scenes)
+assert.equal(issues,0,'Unexpected overlap, terrain variation or blocked sightline')

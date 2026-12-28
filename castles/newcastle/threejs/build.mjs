@@ -76,9 +76,12 @@ const icon = await readFile(new URL('../../../assets/gate.png', root));
 const template = (await readFile(new URL('src/view.html', root), 'utf8'))
   .replace('<body>', () => '<body>\n' + loader('Newcastle Castle', 'newcastle'))
   .replace('../../../assets/gate.png', 'data:image/png;base64,' + icon.toString('base64'));
-const walker = await readFile(new URL('assets/walker.glb', ogmore));
+const models = {};
 const licence = await readFile(new URL('WATCHMAN-LICENSE.txt', ogmore), 'utf8');
-const models = { walker: 'data:model/gltf-binary;base64,' + walker.toString('base64') };
+for (const id of ['walker','carrier','watchman','shepherd']) {
+  const bytes = await readFile(new URL('assets/'+id+'.glb', ogmore));
+  models[id] = 'data:model/gltf-binary;base64,' + bytes.toString('base64');
+}
 const output = 'window.RESIDENTS=' + JSON.stringify(models) + ';\n/*! ' + licence + ' */\n' +
   bundle.outputFiles[0].text.replace(/[ \t]+$/gm, '').replaceAll('</script', '<\\/script');
 await writeFile(reviewOutput ? resolve(reviewOutput) : process.env.BTR_STAGING ? resolve(process.env.BTR_STAGING,'Newcastle.html') : new URL('Newcastle.html', root),

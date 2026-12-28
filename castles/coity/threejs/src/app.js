@@ -1,3 +1,4 @@
+import {scenes,settlement,riding} from '../../../../scripts/living/company.js'
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import plan from "./Layout.json";
@@ -268,6 +269,20 @@ async function start() {
 
   const draw = compact ? () => renderer.render(scene,camera) : contactPass(renderer, scene, camera);
   const actors = ward(scene,camera,render,{ renderer,sun,ground,gravel:detail.gravel,compact,mode:residents });
+  const life = scenes('coity', surfaceHeight);
+  const daily = settlement(THREE,scene,life,{tex:{...tex,'medieval_wood-Diffuse':maps.wood},
+    urls:window.RESIDENTS,lite,compact,redraw:render});
+  const dailyViews = document.createElement('optgroup');
+  dailyViews.label = 'Daily life';
+  for (const {key,label,eye,look,note} of life) {
+    views[key] = {eye,target:look,note,fov:50};
+    dailyViews.append(new Option(label,key));
+  }
+  const ride = riding('coity',surfaceHeight);
+  views['daily-ride'] = {eye:ride.eye,target:ride.look(0),fov:59,
+    note:"A rider exercises in the yard. Use the motion control to pause, or drag to look away. The route and clothing are imagined."};
+  dailyViews.append(new Option("Exercise in the ward","daily-ride"));
+  picker.append(dailyViews);
   const previousWalk = new THREE.Vector3(), walk = new THREE.Vector3();
   let following = false;
   const postView = picker.querySelector('[value="attendant"]');
@@ -283,6 +298,11 @@ async function start() {
       controls.target.sub(previousWalk).add(walk);
       previousWalk.copy(walk);
     }
+    if (following && occupied && portrait === "daily-ride") {
+      controls.target.copy(vector(ride.look(elapsed)));
+      camera.lookAt(controls.target);
+    }
+    daily(camera,elapsed,occupied);
     const focus = actors(elapsed, occupied, portrait);
     if (!postView.disabled && document.body.dataset.attendant === "failed") {
       postView.disabled = true;
@@ -361,13 +381,13 @@ async function start() {
 
   function select(id, updateHash = true) {
     if (postView.disabled && id === "attendant") id = "west";
-    following = id === "walker";
+    following = id === "walker" || id === "daily-ride";
     previousWalk.setScalar(0);
     stopTour();
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     const guided = document.body.classList.contains("guided");
     const mark = viewpoint(id, camera.aspect, guided);
-    camera.fov = mark.fov;
+    camera.fov = id.startsWith('daily-') && camera.aspect < 1 ? Math.min(90,mark.fov/camera.aspect) : mark.fov;
     camera.updateProjectionMatrix();
     picker.value = id;
     note.textContent = views[id].note;
@@ -431,6 +451,7 @@ async function start() {
     playback = requestAnimationFrame(step);
   }
 
+  controls.addEventListener("start", () => { if (picker.value === "daily-ride") following = false; });
   controls.addEventListener("change", render);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   else window.addEventListener("resize",resize);

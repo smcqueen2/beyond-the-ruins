@@ -1,0 +1,25 @@
+# Horses, tack and transport
+
+These animals and their equipment are speculative reconstructions of everyday activity. A horse at a particular gate, a passenger arriving in a covered wagon, cargo contents, a coloured saddlecloth or a workshop beside a stall are artistic decisions. None identifies a specific owner, coat of arms, breed, journey or historical event.
+
+## Historical context
+
+- [The Size of a (War)Horse, University of Exeter Warhorse Project](https://medievalwarhorse.exeter.ac.uk/2022/07/09/the-size-of-a-warhorse/) discusses the modest stature of medieval horses. The model uses a compact frame with its shoulder about 1.46 m high. The pack and stall variants can be smaller. These are modelling dimensions.
+- [Reading Museum Service, Coaching Inn, H198/A, p. 1](https://collections.readingmuseum.org.uk/pdfs/H198A.pdf#page=1) compares a fourteenth-century farm wagon with an aristocratic covered vehicle. Passenger travel in these vehicles was unusual. The single horse, axle spacing, harness, loading, trim and fabric canopy are illustrative. Treat earlier scenes with particular caution.
+- [Carreg Cennen, outer gate](../../castles/carreg-cennen/evidence/README.md) distinguishes the possible uses of the enclosure from the imagined packhorse. At [Dinefwr](../../castles/dinefwr/evidence/README.md) the long range has a conjectural use. [Candleston](../../castles/candleston/evidence/README.md) records later stabling outside the pictured phase. A visiting pack animal need not imply that the later building already existed.
+
+## Art direction and rights
+
+[Paweł Kurowski's horse equipment](https://pfpictor.artstation.com/projects/mAL8KE) and [horse market](https://pfpictor.artstation.com/projects/K3vB59) for *Kingdom Come: Deliverance II* guided the review of coat variation, equipment and the silhouette of carts in a working yard. [Tobias Kleanthous's GDC 2021 talk on horses in Red Dead Redemption II](https://media.gdcvault.com/GDC%2B2021/making_horses_gdc2021.pdf) supplied benchmarks for gait, rider synchronisation and variation between animals. The talk's sections 3, 4 and 7 are particularly relevant. These are visual and technical references only. The source contains no game code, artwork, models or recordings from either title.
+
+Codex assisted the modelling, materials, motion, tests and review. All horse, cargo, harness and vehicle geometry, fibres and animation here are generated in Three.js. The approach extends Ogmore's [flock profiles](../../castles/ogmore/threejs/src/flock.js), [procedural fibres](../../castles/ogmore/threejs/src/fleece.js) and [skinned batching](../../castles/ogmore/threejs/src/stand-ins.js). It reuses the project's Three.js installation and notices. No additional files need fetching at runtime. Eligible project code and model designs follow the existing [code](../../LICENSE) and [content](../../LICENSE-CONTENT.md) licences. Rider and other resident assets retain their existing credits.
+
+## Model and checks
+
+- [stud.js](stud.js) builds the horse around a +Z forward axis. The origin is on the hoof plane below the seat. A saddle group carries the rider. While walking, forward distance determines both wheel travel and the four-beat gait. For a circular route, pass the signed inverse radius in `turn` to keep each planted hoof fixed as the body turns. Short strides near a stop blend into a resting stance. A ground function receives local horizontal offsets in metres and returns height relative to the origin.
+- [stud-mesh.js](stud-mesh.js) makes one skinned mesh per animal, including its equipment. The compact version reduces the profile and strand counts and omits the fibre shader. A separate transparent draw supplies the contact patches.
+- [stud-tack.js](stud-tack.js) adds a bridle, double reins, stirrups, saddle, panniers, two-wheel cart or covered wagon. An optional lead runs from the bit to a groom's moving hand. Pass the palm position relative to the horse's parent after updating the actor. A stall lead arches above the rail.
+- Run `node scripts/living/stud-test.mjs` with Node 24 after project setup. The test samples both detail levels, leg lengths and planting at a steady walk, headings and planted toes on each exercise circuit, flat-ground clearance, wheel rotation, saddle height, repeated poses, terrain patches and hand attachment after rotation and scaling. Sampled clearance measures the model only.
+- Review the mounted guard at Harlech, the pack animal at Carreg Cennen, a stall at Dinefwr, the cart at Skenfrith and a covered wagon at Raglan. Compare desktop and phone framing, light and full visuals, still and moving subjects and both eras. Watch the ground at the feet and wheel rims as well as the rider's hands.
+
+The animation is designed for a walk on gentle terrain. The lead and reins use weighted geometry with a fixed amount of slack. Extreme poses can intersect nearby objects. The wheels share one rigid frame, so rough surfaces can leave a small gap beneath one rim. Dense close-ups can reveal individual locks and profile rings. A human reviewer should check the target scenes and period interpretation.

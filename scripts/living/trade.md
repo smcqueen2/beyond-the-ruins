@@ -1,0 +1,72 @@
+# Stalls, kitchen plots and work in the yard
+
+The household scenes are speculative illustrations. A cloth seller, the
+contents of a cart or a horse at a rail cannot establish the trade or use
+of a particular building. Distances in the code are staging dimensions in
+metres. They do not describe archaeological measurements.
+
+## Evidence and limits
+
+| Place | What the record supports | Artistic choices |
+| --- | --- | --- |
+| Carreg Cennen | [Cadw CM001, outer ward](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3300&lang=en) suggests stabling and smithing in the outer enclosure. | The horse stall, anvil, hearth and placement of both trades. |
+| Dinefwr | [Cadw CM029, east approach](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=678&lang=en) suggests several service trades in the terraced ward. [The site study](../../castles/dinefwr/evidence/README.md) explains the limitations of the account of buildings in 1282. | Which buildings housed the horses, the stall partitions, equipment and the work shown. |
+| Criccieth | [Cadw CN015, southern postern](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=294&lang=en) discusses possible evidence for a kitchen. | The fish delivery, stock, net and seller. |
+| Laugharne | [Cadw CM003, late sixteenth-century alterations](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3078&lang=en) records gardens under Perrot and a later formal layout. | The beds, crops, frame and gardener. The glazed cover is an imaginative addition and may be anachronistic. |
+| Rhuddlan | [The outer ward](../../castles/rhuddlan/guide.md#plan) describes accounts of stables and a forge. | The two trades share an open work area beside a reconstructed range. The location, arrangement and staff are conjectural. |
+| Chepstow | The [upper crossing scene](../../castles/chepstow/scene.mjs) interprets the route to the gardens and farm. | The specific plots and equipment beyond the crossing. The same caveat about glass applies here. |
+
+All placements elsewhere are imagined too. Chepstow has a tall, open-front
+greenhouse over peas, leeks and cabbages. Laugharne has a low timber
+growing frame with an open sash. Both are creative additions. Neither is
+documented for the place or period. The open plot uses a woven boundary and a trellis.
+
+## Design and rights
+
+Codex assisted with the mesh designs, material treatment, animation,
+assembly and tests. The fittings use original Three.js geometry in the
+project's existing coordinate conventions. There is no new binary media
+or remote request. The full version reuses Rob Tuytel's
+[Medieval Wood](https://polyhaven.com/a/medieval_wood), supplied by
+[Poly Haven under CC0](https://polyhaven.com/license) and recorded in
+[Ogmore's asset credits](../../castles/ogmore/threejs/assets/credits.json).
+The builder remaps the existing diffuse and normal textures to individual
+boards. A seeded grain and a woven texture are made in memory. The forge
+adapts the camera-facing smoke technique from [Ogmore's breeze module](../../castles/ogmore/threejs/src/breeze.js).
+
+The visual references for portable stalls and bundled produce were the
+artists' descriptions of work for *Kingdom Come Deliverance II* in
+[Luca Eliseo's city shops](https://skav.artstation.com/projects/JrgVkR)
+and [Tomáš Svojša's buildings and props](https://svojto.artstation.com/projects/3EZkZJ).
+No game files, images or geometry are included. These portfolios inform
+art direction only. They provide no evidence for the Welsh sites.
+
+## Reviewing the scenes
+
+Run `node scripts/living/trade-test.mjs` from the project root after setup.
+The checks cover both rendering modes, mesh indices, finite attributes,
+seeded replay, sample floor offsets, space for the horse and seller, and
+spark timing. The cloth and leaves move only with the supplied scene
+clock. The smith hits the work at 1, 2.25 and 3.5 seconds of a seven-second
+cycle. The lighter version keeps the main silhouettes and omits small
+moving effects.
+
+Run `node scripts/living/clearance-test.mjs` for the 25 shared viewers.
+Append one or more site IDs to check a smaller area. This builds the
+architectural triangles and both terrain profiles locally. It samples
+the new paths at intervals of up to 14 cm, compares oriented boxes for
+travellers and work areas with other occupants and walls, and checks
+the central sightlines for the new viewpoints. It checks the original
+walker, provisions and practice cameras with the same visibility rules
+as the viewer. The indoor stall test also checks that the upper boards
+clear the speculative shutters and the central doorway remains open.
+The tests approximate body and prop sizes. They cannot catch every turn,
+moving hand, sword, cloth fold or obstruction at the edge of a frame.
+
+Compare the market at Kenfig, the anvil at Llanblethian, the growing
+frame at Laugharne and the stalls at Dinefwr. Inspect the counter and
+vendor's hands from both sides, the horse's muzzle at the front of the
+stall, the contacts on sloping ground and the view after returning to the
+ruins. Check a narrow phone view, keyboard navigation and reduced motion.
+An isolated mesh test cannot verify those interactions or establish
+historical accuracy. Human review is still required.

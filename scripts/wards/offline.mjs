@@ -11,7 +11,6 @@ export async function offline({root,pages,media,site,heights,template,code}){
   const resources={},notices={}
   const og=join(pages,'castles/ogmore/threejs/scene')
   for(const [key,url] of Object.entries(media)){
-    if(key==='shepherd')continue
     resources[key]=await inline(join(og,basename(url)),url.endsWith('.jpg')?'image/jpeg':'model/gltf-binary')
   }
   for(const file of ['THREE-LICENSE.txt','WATCHMAN-LICENSE.txt','assets/credits.json']){
