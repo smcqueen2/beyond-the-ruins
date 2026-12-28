@@ -52,6 +52,9 @@ export function scenes(id,height){
     else if(enclosed)eye=at(i===0?4.82:-4.82,.86,1.55)
     else if(tall)eye=at(-2.1,4.51,1.87)
     else if(kind==='glasshouse')eye=at(-2.62,3.17,1.92)
+    // At Candleston look along the bed so the nearby cloth customer
+    // stays out of the foreground.
+    else if(bed&&id==='candleston')eye=at(3.6,1.8,1.83)
     else if(bed)eye=at(2.89,2.96,1.91)
     else if(carriage&&['coity','skenfrith','kidwelly'].includes(id))eye=at(-2.12,7.07,1.82)
     else if(carriage&&id==='raglan')eye=at(1.46,6.16,1.96)
