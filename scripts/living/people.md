@@ -69,11 +69,26 @@ feet alternate while turning. Moving riders use distance and speed to
 counter the saddle roll. The hand coordinates follow the same rein and
 lead attachment points as the horse.
 
+`company.js` gives each pair the same scene time and a shared offset
+in seconds. Its `partner` option gives the other actor's local X and Z
+offsets, their eye height above the current actor's ground (`dy`), the
+shared `beat`, speaking `side` (1 or −1), the other role (`mate`) and
+whether the pair are at a counter (`wares`). `eyeLevel(role,seed)`
+uses the fitted model's neutral height. Each pair takes turns to gesture
+and listen. A glance leads a head turn, and a buyer follows the seller's
+gaze to the goods. The scribe looks back to the scroll. These are silent,
+invented exchanges. At portrait distance the eight existing facial
+controls are supplemented with a small jaw motion fitted to each of the
+four lip lines. This suggests speech without attributing words or
+dialogue to anyone. The movement is independent of tour narration.
+
 After project setup run `node scripts/living/people-test.mjs`. The test
 loads the actual local model files, substitutes a bitmap decoder stub
 and checks mesh attributes, joints, late portrait registration, level
 changes, hammer strikes, rein grips, planted feet on a sloping test
-plane, signed turns and repeatable poses. Inspect the restored scene
+plane, signed turns and repeatable poses. Seven pairs also exercise
+turn taking, gaze direction, listening nods, arm reach, held props,
+mouth motion and exact replay on changing levels of detail. Inspect the restored scene
 in a browser as well. Check the stirrups and reins at Harlech, the
 three forge strikes at Llanblethian, the two sides of a trade at
 Kenfig, and the moving porters from side and front. Repeat with

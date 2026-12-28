@@ -11,7 +11,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue')
 const pages=join(root,'_build/pages')
 const out=join(pages,'life')
-const labels={pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
+const labels={poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
   smith:'Forge',fish:'Fish seller',bread:'Baker',cloth:'Cloth merchant',pottery:'Potter',produce:'Greengrocer',
   garden:'Kitchen garden',glasshouse:'Growing frame',talk:'Conversation'}
 const text=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -35,9 +35,9 @@ for(const id of ids){
   cards.push(`<article data-tags="${tags.join(' ')}">
     <a class="photo" aria-label="${text(name)} · ${text(subject)}" href="${viewer}#${target}"><img loading="lazy" src="${image}" alt=""></a>
     <div><small>${text(name)}</small><h2>${anchor(0,title)}</h2>
-    <p>${text(note)}</p><nav aria-label="${text(name)} scenes">${kinds.map((k,i)=>anchor(i,(id==='chepstow'&&k==='glasshouse'?'Greenhouse':labels[k])+(kinds.indexOf(k)===i?'':' '+(1+kinds.slice(0,i).filter(x=>x===k).length)))).join('')}${ride}</nav></div></article>`)
+    <p>${text(note)}</p><nav aria-label="${text(name)} scenes">${kinds.map((k,i)=>anchor(i,(id==='chepstow'&&k==='glasshouse'?'Greenhouse':labels[k])+(kinds.indexOf(k)===i?'':' '+(1+kinds.slice(0,i).filter(x=>x===k).length)))).join('')}<a href="${viewer}#daily-portrait">Portrait</a>${ride}</nav></div></article>`)
 }
-const count=ids.reduce((n,id)=>n+cast[id].length-4+Number(errands[id].some(([role])=>role==='rider')),0)
+const count=ids.reduce((n,id)=>n+cast[id].length-4+1+Number(errands[id].some(([role])=>role==='rider')),0)
 await writeFile(join(out,'index.html'),`<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Daily life · Beyond the Ruins</title><link rel="icon" href="../assets/gate.png">
@@ -68,6 +68,7 @@ button:hover{border-color:#edcf97}label{font-size:14px;display:flex;align-items:
 <button type="button" aria-pressed="false" data-match="cart carriage">Carts and carriages</button>
 <button type="button" aria-pressed="false" data-match="bread pottery fish cloth produce smith">Trades</button>
 <button type="button" aria-pressed="false" data-match="garden glasshouse">Gardens</button>
+<button type="button" aria-pressed="false" data-match="poultry">Farmyard birds</button>
 <label><input id="lite" type="checkbox">Lightweight</label>
 <label><input id="off" type="checkbox">Hide new scenes</label></form>
 <main>${cards.join('')}</main>

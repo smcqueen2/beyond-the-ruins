@@ -43,7 +43,7 @@ import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
-import {scenes,settlement,riding} from '../living/company.js'
+import {scenes,viewpoints,settlement,riding} from '../living/company.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
 import {lowShade} from './root-light.js'
@@ -227,7 +227,7 @@ async function main(){
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
   const daily=settlement(T,scene,life,{
     shots,urls:archive?.media||WARD_MEDIA,tex,lite,compact:modest,redraw:request})
-  for(const {key,label,eye,look,note} of life)site.views.push([key,label,eye,look,note])
+  for(const {key,label,eye,look,note} of viewpoints(life))site.views.push([key,label,eye,look,note])
   const ride=riding(site.id,land.height)
   if(ride)site.views.push(['daily-ride','Exercise in the ward',ride.eye,ride.look(0),
     'Follow the rider as the horse walks a circuit and comes to rest. Drag to look away. The route and the clothing are imagined.'])
@@ -302,7 +302,8 @@ async function main(){
     const phone=innerWidth<=900&&innerHeight>540
     let zoom=key==='practice-yard'?Math.min(1,r*.815):
       people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
-    if(key==='daily-ride')zoom*=Math.min(1,Math.hypot(eye[0]-look[0],eye[1]-look[1])/4.25)
+    const radius=key==='daily-ride'?Math.hypot(eye[0]-look[0],eye[1]-look[1]):0
+    if(radius)zoom*=Math.min(1,radius/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
     if(document.body.classList.contains('muted')||people&&document.body.classList.contains('clean'))return [zoom,0,0]
     if(people&&!phone)zoom*=.88
@@ -310,7 +311,7 @@ async function main(){
       // Extents above and below the target at unit zoom. Allow for the
       // swinging foot, upraised weapons and the basket on the ground.
       const [above,below]=key==='provisions'?[.29,.48]:key==='household-walk'?[.32,.45]:
-        key==='watch'?[.42,.35]:[.33,.36]
+        key==='watch'?[.42,.35]:radius?[1.55/radius,1.65/radius]:[.33,.36]
       const h=innerHeight,top=$('#timeline').getBoundingClientRect().bottom
       const bottom=(phone?sheet:$('footer')).getBoundingClientRect().top
       if(bottom>top+50){

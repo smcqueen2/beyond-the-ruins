@@ -65,6 +65,32 @@ function identity(role,seed,coat,trim){
     cheeks:rand()-.5,nose:rand()-.5,second:pick(profiles),blend:.16+.32*rand()}
 }
 
+// The eye centres of the four local heads are 176–182 mm above their
+// neck origin before fitting. This neutral height is also a camera target.
+const eyes=1.64
+export function eyeLevel(role,seed){
+  return eyes*identity(role,seed).size-(role==='rider'?.767:0)
+}
+
+// These portraits have smile and cheek controls but no speaking jaw.
+// Fit a small lower-lip and chin movement to the fitted portrait only.
+// The four lip seams sit at different heights in the local GLB meshes.
+function speakingJaw(face,source){
+  const line={watchman:.102,walker:.105,shepherd:.110,carrier:.118}[source]
+  const p=face.geometry.attributes.position,delta=p.clone()
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    const weight=ease((line+.002-y)/.005)*ease((y-.031)/.035)
+      *ease((z-.05)/.076)*ease((.065-Math.abs(x))/.044)
+    delta.setXYZ(i,0,-.0061*weight,-.0013*weight)
+  }
+  delta.name='Speak'
+  const index=face.morphTargetInfluences.length
+  face.geometry.morphAttributes.position.push(delta)
+  face.morphTargetDictionary.Speak=index
+  face.morphTargetInfluences.push(0)
+}
+
 function fitFace(source,look){
   const face=source.clone()
   face.geometry=source.geometry.clone()
@@ -95,11 +121,65 @@ function fitFace(source,look){
   face.scale.setScalar(.84)
   face.castShadow=face.receiveShadow=true
   const id=look.source==='watchman'?look.profile:look.source
-  return {face,animate:expression(face,id,residentLook.focus)}
+  const motion=expression(face,id,residentLook.focus)
+  if(!look.partner)return {face,animate:motion}
+  speakingJaw(face,look.source)
+  const keys=face.morphTargetDictionary,weights=face.morphTargetInfluences
+  return {face,animate(t,dip,turn,gaze){
+    motion(t,dip,turn,0,gaze)
+    weights[keys.Smile]=gaze.smile
+    weights[keys.Speak]=gaze.speak
+  }}
 }
 
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 const cue=(t,a,b,c,d)=>ease((t-a)/(b-a))-ease((t-c)/(d-c))
+
+// Both actors hear the same phrases. Their breaths, accents and blinks
+// keep individual timing. No accumulated state, including across LOD swaps.
+function exchange({partner,role,size},time,t,near){
+  const {x,z,dy,beat=0,side,wares=Math.hypot(x,z)>1.72,mate}=partner
+  const first=side>0,p=(time+beat)%18.8
+  // A question and answer, a pause to inspect the goods, then two
+  // shorter replies. A gesture leads each phrase and relaxes before it ends.
+  const speech=first?
+    cue(p,.54,.72,3.19,3.42)+cue(p,8.84,9.03,10.25,10.44)+cue(p,14.32,14.56,16.81,17):
+    cue(p,3.95,4.11,6.76,6.95)+cue(p,11.09,11.28,13.24,13.39)
+  const gesture=first?
+    cue(p,.27,.97,1.88,3.37)+.63*cue(p,8.23,8.95,9.45,10.66)+.81*cue(p,14.13,14.91,16.12,17.4):
+    .83*cue(p,3.61,4.43,5.72,6.64)+cue(p,10.78,11.66,12.91,13.69)
+  const nod=first?
+    cue(p,5.91,6.19,6.23,6.52)+.54*cue(p,6.49,6.67,6.69,6.94)+.76*cue(p,13.13,13.41,13.46,13.88):
+    .72*cue(p,2.61,2.91,2.95,3.27)+cue(p,10.01,10.27,10.32,10.61)+.84*cue(p,16.61,16.9,16.97,17.29)
+  // Look towards the work before motion reaches the shoulders. A buyer
+  // follows the seller's gaze a little later. In the court a scribe may
+  // check a roll, or the listener glance at a lifted hand.
+  const paper=role==='scribe'
+  const inspect=q=>cue(q,6.94,7.44,8.65,9.22)+.71*cue(q,14.65,15.26,15.72,16.49)
+  const q=p-(first?0:.33)
+  const study=inspect(q),glance=inspect(q+.17)
+  const bearing=Math.atan2(x,z)
+  const pitch=Math.atan2(eyes*size-dy,Math.hypot(x,z))
+  const goods=wares?(first?.03:bearing*.49):paper?.01:bearing*.84
+  const down=wares?(first?.71:.49):paper?.72:mate==='scribe'?.32:.216
+  const turn=.83*(bearing+(goods-bearing)*study)+.018*sin(t*1.22)+.014*gesture*side
+  const dip=.81*pitch+(.64*down-.81*pitch)*study+.137*nod+.012*sin(1.64*t)
+    +.023*speech*sin(4.87*t)
+  let gaze
+  if(near){
+    const blink=t%8.73
+    const syllable=.46+.3*sin(21.5*t+.83*sin(7*t))+.18*cos(15*t)+.06*sin(37*t)
+    const smile=first?cue(p,5.42,6.11,6.89,7.54):cue(p,15.63,16.28,17.4,18.19)
+    gaze={
+      yaw:(bearing+(goods-bearing)*glance-turn)/.34+.025*sin(t*6.5),
+      down:(pitch+(down-pitch)*glance-dip+.041*nod)/.35,
+      blink:cue(blink,2.46,2.53,2.55,2.67)+cue(blink,7.25,7.32,7.35,7.48),
+      lift:.085+.23*gesture+.11*nod,focus:.09+.21*glance,
+      smile:.048+.19*smile+.061*gesture,speak:Math.max(0,syllable)*speech
+    }
+  }
+  return {turn,dip,nod,gesture,study,gaze}
+}
 
 // A smith works in sets of three with a longer inspection between them.
 // These contacts share the forge's scene clock, independent of the seed.
@@ -116,12 +196,15 @@ function forge(t){
 
 // Hand frames in metres, X then Y then Z rotation. Actor-local +Z is
 // forwards. Aim the eyes before the head and transfer weight before reach.
-function actions(look,time){
+function actions(look,time,near){
   const {role}=look,t=time*look.pace+look.phase
+  const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
-  const a=cue(p,1.41,2.32,3.49,4.63),b=cue(p,7.08,7.91,10.86,11.74)
+  const a=pair?.gesture??cue(p,1.41,2.32,3.49,4.63)
+  const b=pair?(role==='merchant'||role==='noble' ? .53*pair.study : pair.gesture):
+    cue(p,7.08,7.91,10.86,11.74)
   const nod=cue(p,2.39,2.76,2.84,3.22)+cue(p,8.12,8.53,8.6,8.93)
-  const work=.5-.5*cos(t*1.81),wave=.5-.5*cos(t*1.09)
+  const work=pair?.study??(.5-.5*cos(t*1.81)),wave=.5-.5*cos(t*1.09)
   let turn=.39*a-.31*b+.037*sin(.7*t),dip=.025+.107*nod+.03*sin(1.4*t)
   let lean=.012*breath,twist=.32*turn,roll=.017*sin(.81*t)
   let left=[-.242,.81+.024*wave,.114,1.26,.18],right=[.231,.829+.019*wave,.15,1.19,-.15]
@@ -155,7 +238,8 @@ function actions(look,time){
     }
     case 'gardener':
       right=[.237,1.086,.179+.192*work,-.172]
-      left=[-.164,1.04,.203,.32,.83]
+      left=pair?[-.164-.043*a,1.04+.139*a,.203+.105*a,.32-.39*a,.83-.43*a]:
+        [-.164,1.04,.203,.32,.83]
       lean+=.12+.161*work
       dip+=.246+.182*work
       turn*=.49
@@ -180,8 +264,9 @@ function actions(look,time){
       break
     case 'fishmonger':
     case 'weaver':
-      left=[-.237,1.06+.156*a,.309,.252,.19]
+      left=[-.237,1.06+(pair&&role==='fishmonger'?.023:.156)*a,.309,.252,.19]
       right=[.162-.055*wave,1.12-.063*work,.359+.17*work,.58,-.29]
+      if(pair){right[1]+=.15*a;right[2]+=.083*a;right[3]-=.66*a}
       lean+=.186*work
       dip+=.248*(1-a)
       break
@@ -205,11 +290,18 @@ function actions(look,time){
       right=[.203-.105*b,.889+.431*b,.159+.156*b,.87-1.13*b,-.41-.21*b]
       dip+=.069*wave
   }
-  return {t,breath,turn,dip,lean,twist,roll,left,right}
+  if(pair){
+    turn=pair.turn
+    dip=pair.dip
+    lean=.53*lean+.02*pair.gesture+.036*pair.study+.016*pair.nod
+    twist=.31*turn+.037*pair.gesture*look.partner.side
+    roll+=.036*look.partner.side*pair.nod
+  }
+  return {t,breath,turn,dip,lean,twist,roll,left,right,gaze:pair?.gaze}
 }
 
 function articulate(T,look,{bones},time,animate,near,route,shade){
-  const pose=actions(look,time)
+  const pose=actions(look,time,near)
   const walk=look.walking?stride(T,look,bones,pose,route):null
   const riding=look.mounted?ease(Math.abs(route?.speed||0)/.46):0
   const hoof=2*PI*(route?.distance||0)/1.23
@@ -232,7 +324,7 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
   chest.updateMatrix()
   skull.position.set(0,.49,0).applyMatrix4(chest.matrix)
   skull.rotation.set(dip,turn,.46*roll,'YXZ')
-  animate?.(t,min(1,dip),turn)
+  animate?.(t,min(1,dip),turn,pose.gaze)
   const hem=bones[9]
   if(near){
     const cloth=drape(t,d=>({angle:twist,spin:.18*cos(.73*(t-d)),
@@ -311,9 +403,10 @@ function contact(T,step){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, or on the saddle for a rider. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner}={}){
   const look=identity(role,seed,coat,trim)
   look.walking=walking&&!look.mounted
+  if(partner&&!look.walking&&!look.mounted&&role!=='smith')look.partner=partner
   const group=new T.Group(),root=new T.Group()
   group.name='Household · '+role
   group.add(root)

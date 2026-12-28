@@ -14,7 +14,7 @@ const bundle=require('esbuild').buildSync({
 })
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
-const {person,occupations}=lib.exports
+const {person,occupations,eyeLevel}=lib.exports
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:512,height:512,close(){}})
 globalThis.ProgressEvent??=class extends Event{}
@@ -96,6 +96,78 @@ for(const [i,role] of occupations.entries()){
   assert(mesh(lite,role,false).visible)
 }
 
+// Check the actor-local eye line and clock from both sides of the
+// conversation, including a difference in floor level at a counter.
+const pairs=[['knight','scribe'],['lady','noble'],['porter','archer'],
+  ['merchant','pilgrim'],['fishmonger','gardener'],['baker','porter'],['weaver','villager']]
+let pairedFrames=0
+for(const [k,roles] of pairs.entries()){
+  const wares=k>=3,beat=.1*k,seeds=[221+k,613+k]
+  const positions=wares?[[0,-.47,0],[.86,1.31,-2.23]]:[[-.73,-.08,1.11],[.72,.05,-1.26]]
+  const actors=await Promise.all(roles.map(async(role,i)=>{
+    const [x,z,yaw]=positions[i],[u,vv]=positions[1-i],mate=roles[1-i]
+    const side=i?-1:1,c=Math.cos(yaw),s=Math.sin(yaw),seed=seeds[i]
+    const dy=eyeLevel(mate,seeds[1-i])+.04*side
+    const partner={x:(u-x)*c-(vv-z)*s,z:(u-x)*s+(vv-z)*c,dy,beat,side,wares,mate}
+    const item=person(T,{role,seed,urls,partner})
+    item.update(0)
+    assert(await item.ready)
+    const body=mesh(item,role,true),face=body.getObjectByName('Face')
+    assert(Math.abs(eyeLevel(role,seed)-1.64*body.parent.scale.x)<1e-6)
+    const keys=face.morphTargetDictionary
+    assert(face.geometry.morphTargetsRelative)
+    const jaw=face.geometry.morphAttributes.position[keys.Speak]
+    let opening=0
+    for(let j=0;j<jaw.count;j++){
+      opening=Math.max(opening,-jaw.getY(j))
+      if(face.geometry.attributes.position.getY(j)>.125)assert.equal(Math.abs(jaw.getY(j)),0)
+    }
+    assert(opening>.003&&opening<.007)
+    return {role,seed,item,body,face,partner,bones:body.skeleton.bones,
+      weight:key=>face.morphTargetInfluences[keys[key]],speaking:0}
+  }))
+  for(let j=0;j<600;j++){
+    const t=j/30
+    for(const a of actors){
+      const {item,body,face,role,bones,weight,partner}=a
+      item.update(t)
+      assert(matrix(body).every(Number.isFinite))
+      assert(face.morphTargetInfluences.every(x=>x>=0&&x<=1))
+      if(weight('Speak')>.1)a.speaking++
+      if(t+beat<6.7&&weight('Blink')<.001){
+        const yaw=bones[2].rotation.y+.34*(weight('Left')-weight('Right'))
+        assert(Math.abs(yaw-Math.atan2(partner.x,partner.z))<.011)
+      }
+      if(wares&&t+beat>7.9&&t+beat<8.2)assert(weight('Down')>.26)
+      if(role==='knight'||role==='pilgrim')assert(bones[5].position.distanceTo(v(-.341,1.13,.327))<1e-6)
+      if(role==='porter')assert(bones[8].position.clone().sub(bones[5].position).distanceTo(v(.452,0,0))<1e-6)
+      for(const arm of [3,6]){
+        const elbow=placed(bones[arm],0,-.303,0)
+        assert(elbow.distanceTo(placed(bones[arm+1],0,-.303,0))<1e-6)
+      }
+      if(j===48)a.paused=[...matrix(body),...face.morphTargetInfluences]
+      if(j===48||j===218){
+        const held=matrix(body)
+        item.update(t,false)
+        assert.deepEqual(matrix(mesh(item,role,false)).slice(0,63),held.slice(0,63))
+        item.update(t)
+        assert.deepEqual(matrix(body),held)
+      }
+      frames++
+      pairedFrames++
+    }
+    assert.equal(actors[0].weight('Speak')*actors[1].weight('Speak'),0)
+  }
+  for(const {item,body,bones,face,partner,speaking,paused} of actors){
+    assert(speaking>90)
+    const dip=p=>{item.update(p-beat);return bones[2].rotation.x}
+    const reply=partner.side===1?6.2:2.92
+    assert(dip(reply)>dip(reply-.38)+.07)
+    item.update(48/30)
+    assert.deepEqual([...matrix(body),...face.morphTargetInfluences],paused)
+  }
+}
+
 for(const role of ['porter','pilgrim','archer','groom','villager']){
   const actor=person(T,{role,seed:7,walking:true,urls})
   actor.update(0)
@@ -152,4 +224,4 @@ for(const role of ['porter','pilgrim','archer','groom','villager']){
 }
 assert(footfalls>3000)
 assert(lowest>-.006,'boot penetration in metres '+lowest)
-console.log({roles:occupations.length,frames,plantedSamples:footfalls,lowest,maxTriangles})
+console.log({roles:occupations.length,frames,pairedFrames,plantedSamples:footfalls,lowest,maxTriangles})

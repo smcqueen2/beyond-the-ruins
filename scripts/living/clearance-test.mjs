@@ -10,6 +10,9 @@ import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {relief} from '../wards/relief.mjs'
 import {walkEye} from '../wards/resident-views.mjs'
+import {entranceFor} from '../wards/entrances.mjs'
+import {passage} from '../wards/passage.mjs'
+import {marks,shot} from '../wards/shots.mjs'
 import {errands} from './errands.mjs'
 import {cast} from './cast.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
@@ -25,7 +28,7 @@ const code=await require('esbuild').build({
  "export {landscape} from './landscape.js'",
  "export {scene,tex,V} from '@og/model.js'",
  "export {locate} from './life.js'",
- "export {scenes,hash,company,riding,crossing,crossesRoute} from '../living/company.js'"
+ "export {scenes,hash,company,riding,crossing,crossesRoute,viewpoints} from '../living/company.js'"
  ].join('\n')},
  alias:{'@og':join(og,'src')},platform:'node',format:'cjs',bundle:true,write:false,external:['three'],
  plugins:[{name:'clearance',setup(api){
@@ -39,10 +42,12 @@ const code=await require('esbuild').build({
      return {contents:'export '+source.slice(source.indexOf('function locate('),source.indexOf('export function population('))}
    })
    api.onLoad({filter:/[\\/]living[\\/]company\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {hash,company,crossing,crossesRoute}'}))
-   api.onLoad({filter:/[\\/]living[\\/](people|stud|trade)\.js$/},()=>({contents:[
+   api.onLoad({filter:/[\\/]living[\\/](people|stud|trade|poultry)\.js$/},()=>({contents:[
    "function make(T,key){const group=new T.Group();group.name=key;return {group,root:group,saddle:new T.Group(),update(){}}}",
    "export function person(T,opts){return make(T,'person:'+opts.role)}",
+   "export function eyeLevel(){return 1.63}",
    "export function makeHorse(T,opts){return make(T,'horse:'+opts.mode)}",
+   "export function poultry(T){return make(T,'Poultry')}",
    "export function stableRoom(T){return new T.Group()}",
    "export function trade(T,opts){return make(T,'trade:'+opts.kind)}"
    ].join('\n')}))
@@ -50,6 +55,7 @@ const code=await require('esbuild').build({
 })
 const initialize=new Function('module','require',code.outputFiles[0].text)
 const ids=Object.keys(cast).filter(id=>!['ogmore','coity','newcastle'].includes(id))
+const profiles=JSON.parse(await readFile(join(here,'routes.json'),'utf8'))
 const round=x=>Number(x.toFixed(3))
 const box=new Box3(),src=new Triangle(),local=new Triangle()
 const A=(p,a,b)=>(p.x-a.x)*b.cos-(p.z-a.z)*b.sin
@@ -62,6 +68,11 @@ function clip(p,q,entry){
 // Maximum clearance along the four horizontal separating axes.
 function overlap(a,b){
  if(Math.abs(a.mid.y-b.mid.y)>=a.high+b.high)return Infinity
+ if(a.flag==='flock'||b.flag==='flock'){
+   const [p,q]=a.flag==='flock'?[a,b]:[b,a]
+   return Math.hypot(Math.max(0,Math.abs(A(p.mid,q.mid,q))-q.width),
+     Math.max(0,Math.abs(B(p.mid,q.mid,q))-q.depth))-p.width
+ }
  let gap=-Infinity
  for(const [p,q] of [[a,b],[b,a]]){
    const c=Math.abs(p.cos*q.cos+p.sin*q.sin),d=Math.abs(p.sin*q.cos-p.cos*q.sin)
@@ -70,31 +81,98 @@ function overlap(a,b){
  }
  return gap
 }
-const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0}
+// The guide uses the same camera path in both renderers. Compare its eye
+// with each terrain's occupant heights separately. Include every position
+// on each errand, as the guide and performers have independent clocks.
+function reviewGuide(site,targets,warn){
+ const points=marks(site),gate=passage(site)
+ const objects=targets.filter(p=>p.shape==='structure')
+ const maxHeight=Math.max(...targets.map(p=>Math.max(...p.levels)+p.top))+.3
+ const eye=new Vector3(),ahead=new Vector3()
+ function probe(name,position,radius,items=targets){
+   if(position.y>maxHeight)return
+   for(const p of items){
+     if(Math.abs(position.x-p.mid.x)>p.span+radius||Math.abs(position.z-p.mid.z)>p.span+radius)continue
+     const x=Math.abs(A(position,p.mid,p)),z=Math.abs(B(position,p.mid,p))
+     const horizontal=p.shape==='round'?Math.max(0,Math.hypot(x,z)-p.width):
+       Math.hypot(Math.max(0,x-p.width),Math.max(0,z-p.depth))
+     if(horizontal>=radius)continue
+     for(const [mode,base] of p.levels.entries()){
+       const gap=Math.hypot(horizontal,Math.max(0,base+p.bottom-position.y,position.y-base-p.top))
+       if(gap<radius)warn('guide '+name+' / '+p.key+' '+(mode?'compact':'desktop'),radius-gap,
+         ['eye',round(position.x),round(-position.z),round(position.y),
+          'object',round(p.mid.x),round(-p.mid.z),round(base),'gap',round(gap)])
+     }
+   }
+ }
+ function fixed(name,{eye:[x,n,h],look:[u,v,l]}){
+   totals.fixedViews++
+   eye.set(x,h,-n)
+   probe(name,eye,.22)
+   // The near plane is at .08 m. Check the first metre for all subjects
+   // and the rest of the centre line for structures and loaded vehicles.
+   const length=Math.hypot(x-u,n-v,h-l)
+   for(let d=.2;d<=length;d+=.1){
+     ahead.set(u,l,-v).sub(eye).multiplyScalar(d/length).add(eye)
+     probe(name+' sightline',ahead,.06,d<=1?targets:objects)
+   }
+ }
+ function sweep(name,move,steps){
+   totals.transitions++
+   for(let j=0;j<=steps;j++){
+     const {eye:[x,n,h],opacity=1}=move.sample(j/steps)
+     if(opacity===0)continue
+     totals.guideSamples++
+     probe(name,eye.set(x,h,-n),.28)
+   }
+ }
+ fixed('entrance',points[0])
+ fixed('inside gate',gate.pose(1))
+ sweep('enter gate',{sample:gate.pose},Math.ceil(gate.distance*16))
+ sweep('inside to first stop',shot(gate.pose(1),points[1],null),32)
+ for(const [i,[key]] of site.views.entries()){
+   const from=points[i],to=points[i+1],profile=profiles[site.id][key]
+   fixed(key,to)
+   assert.notEqual(profile,undefined,'Missing guide transition '+site.id+'/'+key)
+   const [x,n,h]=from.eye,[u,v,l]=to.eye,[lift,bow]=profile||[0,0]
+   // Same lengths as wards/routes.mjs, with a smaller sampling interval.
+   // Doorway shots fade between two short pushes, not a path through walls.
+   const span=1.5*Math.hypot(x-u,n-v)+4*Math.abs(bow)+Math.abs(h-l)+4*lift
+   sweep('approach '+key,shot(from,to,profile),profile?Math.ceil(span*16)+2:32)
+ }
+}
+const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,fixedViews:0,transitions:0,guideSamples:0}
 const requested=process.argv.slice(2)
 for(const id of requested)assert.ok(ids.includes(id),'Unknown shared site '+id)
 let issues=0
 for(const id of ids){
  if(requested.length&&!requested.includes(id))continue
  const dir=new URL('../../castles/'+id+'/',import.meta.url)
- const site={...(await import(new URL('scene.mjs',dir))).default,id}
+ const sceneSpec=(await import(new URL('scene.mjs',dir))).default
+ const site={...sceneSpec,id,landmarks:sceneSpec.views.length,entrance:entranceFor(id)}
  const grid=JSON.parse(await readFile(new URL('evidence/terrain/grid.json',dir),'utf8'))
  const bytes=await readFile(new URL('evidence/terrain/context.bin',dir))
  const sample=relief(grid,Uint8Array.from(bytes).buffer)
  const lib={}
  initialize(lib,require)
- const {construct,landscape,scene,tex,V,scenes,hash,company,riding,crossing,crossesRoute,locate}=lib.exports
+ const {construct,landscape,scene,tex,V,scenes,hash,company,riding,crossing,crossesRoute,locate,viewpoints}=lib.exports
  for(const key of ['leafy_grass-Diffuse','leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[key]=new Texture()
  construct(site)
  const meshes=scene.children.filter(m=>m.isMesh&&!m.userData.option)
  const lands=[false,true].map(mode=>landscape(site,mode,sample))
  // Two-metre bins bound the triangle tests even for distant town streets.
- const all=[],alerts=new Map(),buckets=new Map()
+ const all=[],alerts=new Map(),buckets=new Map(),targets=[]
  const [a,b,c,d,,level=0]=site.paths[0]
  const length=Math.hypot(c-a,d-b),inset=Math.min(.22,1/length)
  const walk={eye:walkEye(id,site.paths[0]),look:[(a+c)/2,(b+d)/2,level+1.04],path:site.paths[0]}
  function warn(key,score,msg){
   if((alerts.get(key)?.score??-Infinity)<score)alerts.set(key,{score,msg})
+ }
+ // Visible equipment can project beyond the body used for a walking
+ // clearance. Use wider outlines here, including shafts, cargo and rider.
+ function target(key,mid,yaw,width,depth,top,levels,bottom=0,shape='body'){
+   targets.push({key,mid,cos:Math.cos(yaw),sin:Math.sin(yaw),width,depth,top,levels,bottom,shape,
+     span:Math.hypot(width,depth)})
  }
  function store(item){
   const {bounds}=item
@@ -153,17 +231,24 @@ for(const id of ids){
    const name=plan.kind+(i+1),group=new T.Group()
    const floor=cast[id][i+4][4]
    group.position.copy(V(...plan.origin));group.rotation.y=plan.angle
-   company(T,group,plan,{lite:false})
+   if(plan.kind==='poultry'){
+     add(name,name,group.position,0,1.35,1.35,.04,.7,'flock')
+     checkLand(name,group.position,0,.95,.95,.11,floor)
+     target(name,group.position,0,1.35,1.35,.7,lands.map(l=>floor??l.height(group.position.x,-group.position.z)),0,'round')
+   }else company(T,group,plan,{lite:false})
    group.updateMatrixWorld(true)
    for(const child of group.children){
     const [type,kind]=child.name.split(':')
     const mid=child.getWorldPosition(new Vector3()),yaw=plan.angle+child.rotation.y
     const label=name+'/'+kind
+    const levels=lands.map(l=>floor??l.height(mid.x,-mid.z))
     if(type==='person'){
      add(name,label,mid,yaw,.285,.265,.085,1.77)
+     target(label,mid,yaw,.39,.41,1.96,levels)
      checkLand(label,mid,yaw,.17,.17,.07,floor)
     }else if(type==='trade'){
      const [w,d,h]=kind==='stable'?[1.25,1.68,1.32]:kind==='garden'||kind==='glasshouse'?[1.24,.8,plan.tall?2.4:1.38]:kind==='smith'?[1.12,.74,1.12]:[1.28,.91,2.52]
+     target(label,mid,yaw,w+.08,d+.09,h+.075,levels,0,'structure')
      if(plan.indoors){
        // The upper stall rails stop short of the projecting window linings.
        add(name,label,mid,yaw,w,d,.08,.685)
@@ -173,11 +258,15 @@ for(const id of ids){
      checkLand(label,mid,yaw,w,d,.078,floor)
     }else if(type==='horse'){
      const dir=new Vector3(Math.sin(yaw),0,Math.cos(yaw))
+     target(label,mid.clone().addScaledVector(dir,.16),yaw,kind==='pack'?.68:.51,1.46,2.18,levels)
+     if(kind==='mount')target(label+'/rider',mid,yaw,.52,.54,2.86,levels,1.15)
      add(name,label,mid.clone().addScaledVector(dir,.237),yaw,kind==='pack'?.56:.405,1.214,.114,2.085)
      checkLand(label,mid,yaw,.24,.731,.075,floor)
      if(['carriage','cart'].includes(kind)){
       const l=kind==='carriage'?4.31:3.76
       const q=mid.clone().addScaledVector(dir,-(l+1.536)/2)
+      target(label+'/cargo',q,yaw,.98,(l-1.536)/2+.15,kind==='cart'?1.85:2.42,levels,0,'structure')
+      target(label+'/shafts',mid.clone().addScaledVector(dir,-.64),yaw,.57,1.16,1.23,levels,.48,'structure')
       add(name,label+'/wheels',q,yaw,.91,(l-1.536)/2,.12,kind==='cart'?1.59:2.31)
       checkLand(label+'/wheels',q,yaw,.84,kind==='cart'?.22:.93,.061,floor)
      }
@@ -203,13 +292,40 @@ for(const id of ids){
     const diff=Math.abs(lo-hi)
     const front=new Vector3(Math.sin(yaw),0,Math.cos(yaw))
     if(horse){
+     target(name,mid.clone().addScaledVector(front,.16),yaw,.53,1.47,2.18,[lo,hi])
+     target(name+'/rider',mid,yaw,.52,.54,2.86,[lo,hi],1.15)
      add(name,name,mid.clone().addScaledVector(front,.256),yaw,.45,1.231,.107,2.056+diff,'route')
      add(name,name+'/rider',mid,yaw,.432,.424,1.247,2.734+diff,'route')
      ray('exercise',ride.eye,[u,v,lo+1.32])
-    }else add(name,name,mid,yaw,.311,.362,.085,1.77+diff,'route')
+    }else{
+     target(name,mid,yaw,.405,.475,1.96,[lo,hi])
+     add(name,name,mid,yaw,.311,.362,.085,1.77+diff,'route')
+    }
     checkLand(name,mid,yaw,horse?.23:.147,horse?.751:.293,horse?.097:.085)
     totals.poses++
    }
+ }
+ if(plans.some(p=>p.indoors)){
+   // Conservative outlines around the ten shutter linings in stableRoom.
+   const yaw=-Math.PI/18,centre=V(29.3,9.9,1.896)
+   for(const side of [-1,1]){
+     for(const x of [-6.075,-2.025,2.025,6.075,0]){
+       const delta=x?new Vector3(x,0,1.8*side):new Vector3(7.05*side,0,0)
+       const mid=delta.applyAxisAngle(new Vector3(0,1,0),yaw).add(centre)
+       target('shutter',mid,yaw,x?.86:.61,x?.61:.86,2.59,[centre.y,centre.y],.69,'structure')
+     }
+   }
+ }
+ reviewGuide(site,targets,warn)
+ // The camera is between the pair and the scene's usual eye. Include it
+ // independently of either speaker's proxy, on both terrain profiles.
+ for(const [mode,{height}] of lands.entries()){
+   const portrait=viewpoints(scenes(id,height)).find(p=>p.key==='daily-portrait')
+   assert.ok(portrait,id+' portrait')
+   const key='portrait '+(mode?'compact':'desktop')
+   add('portrait',key,V(...portrait.eye),0,.22,.22,-.16,.16,'camera')
+   ray(key,portrait.eye,portrait.look)
+   totals.portraits++
  }
  const [ex,en,eh]=walk.eye
  const hiddenForWalk=exclusions(walk)
@@ -220,7 +336,6 @@ for(const id of ids){
    const e=V(ex+x-(a+c)/2,en+n-(b+d)/2,eh)
    add('walker','walker eye',e,0,.12,.12,-.1,.1,'legacy',hiddenForWalk)
  }
- for(const [key,,[x,n,h]] of site.views)if(h<=3.3)add('camera',key,V(x,n,h),0,.131,.131,-.1,.1,'legacy')
  // Match the order in population(), including the views used to choose
  // open ground for the original sword lesson and basket delivery.
  for(const {height} of lands){

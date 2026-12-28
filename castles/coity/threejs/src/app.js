@@ -1,4 +1,4 @@
-import {scenes,settlement,riding} from '../../../../scripts/living/company.js'
+import {scenes,viewpoints,settlement,riding} from '../../../../scripts/living/company.js'
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import plan from "./Layout.json";
@@ -274,7 +274,7 @@ async function start() {
     urls:window.RESIDENTS,lite,compact,redraw:render});
   const dailyViews = document.createElement('optgroup');
   dailyViews.label = 'Daily life';
-  for (const {key,label,eye,look,note} of life) {
+  for (const {key,label,eye,look,note} of viewpoints(life)) {
     views[key] = {eye,target:look,note,fov:50};
     dailyViews.append(new Option(label,key));
   }

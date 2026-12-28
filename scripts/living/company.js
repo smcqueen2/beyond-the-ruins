@@ -1,12 +1,14 @@
+import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
 import {errands,journey} from './errands.mjs'
-import {person} from './people.js'
+import {person,eyeLevel} from './people.js'
 import {trade,stableRoom} from './trade.js'
+import {poultry} from './poultry.js'
 import {makeHorse} from './stud.js'
 
 const rad=Math.PI/180
 const names={
-  pack:'Unloading the packhorse',mount:'A knight in the saddle',carriage:'The travelling household',
+  poultry:'Scratching for grain',pack:'Unloading the packhorse',mount:'A knight in the saddle',carriage:'The travelling household',
   cart:'A carter and draught horse',stable:'At the horse rails',smith:'The smith at work',
   fish:'A delivery of fish',bread:'The day’s bread',cloth:'Wool and linen',pottery:'Earthenware for the kitchen',
   produce:'At the vegetable stall',garden:'The kitchen plot',glasshouse:'A growing frame',talk:'A word in the court'
@@ -38,48 +40,85 @@ export function scenes(id,height){
     const carriage=kind==='carriage'||kind==='cart'
     const horse=carriage||kind==='mount'||kind==='pack'||kind==='stable'
     const bed=kind==='garden'||kind==='glasshouse'
+    const birds=kind==='poultry'
     const tall=id==='chepstow'&&kind==='glasshouse'
     const r=carriage?7.4:horse?5.45:kind==='talk'?3.52:bed?4.45:4.82
-    const eye=enclosed?at(i===0?4.82:-4.82,.86,1.55):tall?at(2.3,4.62,1.87):bed?at(2.45,3.65,2.41):at(0,r,horse?1.68:1.55)
-    const look=at(0,0,kind==='mount'?1.34:tall?1.09:bed?.74:kind==='talk'||kind==='smith'?.99:1.12)
+    const eye=birds?at(0,3.6,1.13):enclosed?at(i===0?4.82:-4.82,.86,1.55):tall?at(2.3,4.62,1.87):bed?at(2.45,3.65,2.41):at(0,r,horse?1.68:1.55)
+    const look=at(0,0,birds?.31:kind==='mount'?1.34:tall?1.09:bed?.74:kind==='talk'||kind==='smith'?.99:1.12)
     const note=i===0?lead+' The people and their activities are imagined.':
+      kind==='talk'?portraits[id][2]+' This encounter is imagined.':
+      birds?'A cockerel keeps watch while the hens pick grain from the yard. The flock is imagined.':
       tall?'The route led towards gardens and a farm. This greenhouse with peas, leeks and cabbages is a modern fantasy. There is no evidence of one at the medieval castle.':
       kind==='glasshouse'?'This glazed growing frame is a creative addition. It is not documented here or intended as a period reconstruction.':
       'An imagined moment in the life of the household. The people, dress, equipment and precise locations are illustrative.'
     const key=i?'daily-life-'+(i+1):'daily-life'
-    const label=tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
+    const label=kind==='talk'?portraits[id][1]:tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
     return {id,key,label,note,eye,look,kind,role,guest,colour,trim,carriage,horse,bed,
-      seed,angle,height,ground,tall,indoors:enclosed,origin:at(0,0,0)}
+      seed,angle,height,ground,at,tall,birds,indoors:enclosed,origin:at(0,0,0)}
   })
 }
 
+// A shoulder-height camera shares one of the existing scenes. Keep the
+// speaking partner just beside the lens and aim slightly below the eyes.
+export function viewpoints(plans){
+  const pair=plans.find(p=>p.kind==='talk')
+  const [right,label,story]=portraits[pair.id]
+  const sign=right?1:-1
+  const u=right?.72:-.73,v=right?.05:-.08
+  const role=right?pair.guest:pair.role
+  const look=pair.at(u,v,pair.ground(u,v)+eyeLevel(role,actorSeed(pair.seed,right?2:1))-.21)
+  const eye=pair.at(-.48*sign,.96,1.58)
+  const note=story+' The scene, clothes and features are imagined.'
+  return [...plans,{key:'daily-portrait',eye,look,label:'Portrait · '+label,note}]
+}
+
+const actorSeed=(seed,number)=>(seed+number*7919)>>>0
 function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const {kind,role,guest,colour,trim,seed,horse,carriage,bed,ground}=plan
+  if(plan.birds){
+    const flock=poultry(T,{seed,ground,lite,count:3+seed%3})
+    group.add(flock.root)
+    const offset=({chepstow:1,coity:20.8,dinefwr:6.8,kenfig:3,ogmore:15.6})[plan.id]??0
+    return t=>flock.update(t+offset)
+  }
   const actions=[]
   let index=0
-  function actor(role,x,z,yaw,coat,parent=group){
+  function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
-    const item=person(T,{role,seed:(seed+number*7919)>>>0,coat,trim,urls,redraw,lite,register})
+    const item=person(T,{role,seed:actorSeed(seed,number),partner,coat,trim,urls,redraw,lite,register})
     parent.add(item.group)
     item.group.position.set(x,parent===group?ground(x,z):0,z)
     item.group.rotation.y=yaw
-    const offset=role==='smith'?0:number*.521+(seed%173)*.103
+    const offset=partner||role==='smith'?0:number*.521+(seed%173)*.103
     actions.push((t,near)=>item.update(t+offset,near))
     return item
   }
   const accent=hues[(seed>>>4)%hues.length]
+  function pair(first,second){
+    function cast([role,x,z,yaw,coat],[mate,u,v],side){
+      const c=Math.cos(yaw),s=Math.sin(yaw)
+      const dy=ground(u,v)-ground(x,z)+eyeLevel(mate,actorSeed(seed,side===1?2:1))
+      actor(role,x,z,yaw,coat,group,{
+        x:(u-x)*c-(v-z)*s,z:(u-x)*s+(v-z)*c,dy,beat:(seed%131)*.1,
+        side,wares:kind!=='talk',mate
+      })
+    }
+    cast(first,second,1)
+    cast(second,first,-1)
+  }
   if(kind==='talk'){
-    actor(role,-.73,-.08,1.11,colour)
-    actor(guest,.72,.05,-1.26,accent)
+    pair([role,-.73,-.08,1.11,colour],[guest,.72,.05,-1.26,accent])
   }else if(kind==='stable'||!horse){
     const wares=trade(T,{kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})
     group.add(wares.root)
     actions.push(wares.update)
     if(bed)actor(role,kind==='glasshouse'?.7:-.63,1.23,kind==='glasshouse'?-2.83:2.7,accent)
-    else if(kind!=='stable'){
-      actor(role,0,kind==='smith'?-.44:-.47,0,colour)
+    else if(kind==='smith'){
+      actor(role,0,-.44,0,colour)
+      actor(guest,1.32,.73,-2.23,accent)
+    }else if(kind!=='stable'){
       // Leave a clear view of the customer's hands and the seller's face.
-      actor(guest,kind==='smith'?1.32:.86,kind==='smith'?.73:1.31,-2.23,accent)
+      pair([role,0,-.47,0,colour],[guest,.86,1.31,-2.23,accent])
     }
   }
   if(horse){

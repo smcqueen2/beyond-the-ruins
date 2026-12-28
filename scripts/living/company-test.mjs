@@ -17,7 +17,7 @@ const built=require('esbuild').buildSync({
 })
 const lib={}
 new Function('module','require',built.outputFiles[0].text)(lib,require)
-const {scenes,settlement,riding,occupations}=lib.exports
+const {scenes,viewpoints,settlement,riding,occupations}=lib.exports
 const {ruins}=runInNewContext(await readFile(new URL('../../assets/ruins.js',import.meta.url),'utf8')+';catalogue')
 const ids=Array.from(ruins,r=>r.id).sort()
 assert.deepEqual(Object.keys(cast).sort(),ids)
@@ -31,9 +31,14 @@ const height=(x,n)=>.009*x+.013*n
 const v=([x,n,h])=>new T.Vector3(x,h,-n)
 const camera=new T.PerspectiveCamera(50,1.61,.08,800)
 const seeds=new Set(),roles=new Set()
-let tables=0,travellers=0,people=0,horses=0,rides=0
+let flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
 for(const id of ids){
   const plans=scenes(id,height),ride=riding(id,height)
+  const views=viewpoints(plans)
+  assert.equal(views.length,plans.length+1)
+  const portrait=views.at(-1)
+  assert.equal(portrait.key,'daily-portrait')
+  assert(portrait.note&&portrait.eye.every(Number.isFinite)&&portrait.look.every(Number.isFinite))
   tables+=plans.length
   travellers+=errands[id].length
   assert.equal(new Set(plans.map(p=>p.key)).size,plans.length)
@@ -42,7 +47,8 @@ for(const id of ids){
     seeds.add(plan.seed)
     assert(plan.label&&plan.note&&plan.eye.every(Number.isFinite)&&plan.look.every(Number.isFinite))
     assert(Math.abs(plan.ground(0,0))<1e-8)
-    roles.add(plan.role)
+    if(plan.role)roles.add(plan.role)
+    if(plan.birds)flocks++
     if(plan.guest)roles.add(plan.guest)
   }
   for(const [i,route] of errands[id].entries()){
@@ -82,8 +88,11 @@ for(const id of ids){
         frame(plan.eye,plan.look,t)
         assert(group.visible&&group.children.length,id+' '+plan.label)
       }
+      assert.equal(!!group.getObjectByName('Poultry'),plan.birds)
       assert.equal(!!group.getObjectByName('Horse and tack'),plan.horse)
     }
+    frame(portrait.eye,portrait.look,8.5)
+    assert(root.getObjectByName(plans.find(p=>p.kind==='talk').label).visible)
     for(const [i,route] of errands[id].entries()){
       const [role,x,n]=route
       const group=root.getObjectByName(role+' · '+id+' · '+i)
@@ -109,7 +118,7 @@ for(const id of ids){
       if(o.name==='Horse and tack')animals++
     })
     const routes=errands[id]
-    assert.equal(heads,routes.length+plans.reduce((n,p)=>n+1+Number(!!p.guest||p.kind==='mount'),0))
+    assert.equal(heads,routes.length+plans.reduce((n,p)=>n+Number(!p.birds)+Number(!!p.guest||p.kind==='mount'),0))
     assert.equal(animals,plans.filter(p=>p.horse).length+Number(!!ride))
     if(lite){people+=heads;horses+=animals}
     frame(plans[0].eye,plans[0].look,0,false)
@@ -122,4 +131,4 @@ for(const id of ids){
   location.search=''
 }
 assert.deepEqual([...roles].sort(),occupations.slice().sort())
-console.log({castles:ids.length,tables,travellers,people,horses,rides,roles:roles.size})
+console.log({castles:ids.length,tables,travellers,people,horses,rides,flocks,roles:roles.size})

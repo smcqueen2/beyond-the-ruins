@@ -1,4 +1,4 @@
-import {scenes,settlement} from '../../../../scripts/living/company.js'
+import {scenes,viewpoints,settlement} from '../../../../scripts/living/company.js'
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { architecture } from './architecture.js';
@@ -189,7 +189,7 @@ async function start() {
   const daily = settlement(T,scene,life,{tex:{...tex,'medieval_wood-Diffuse':maps.bark},
     urls:window.RESIDENTS,lite,compact,redraw:requestRender});
   const position = ([x,n,h]) => [x,h,-n];
-  for (const {key,label,eye,look,note} of life) {
+  for (const {key,label,eye,look,note} of viewpoints(life)) {
     views[key] = [position(eye),position(look)];
     wideViews.set(key,1.02);
     const button = document.createElement('button');
@@ -323,7 +323,7 @@ async function start() {
   });
   function updateWalker() {
     const restored = !CLAY_REVIEW && completion.checked && !footings.checked;
-    const dailyView = restored && active.startsWith('daily-life');
+    const dailyView = restored && active.startsWith('daily-');
     showWalker(restored && ['ward','walker','attendant'].includes(active), dailyView);
   }
   function updateLayers() {
@@ -409,7 +409,7 @@ async function start() {
     const guided = !opening.hidden || !tourChapter.hidden;
     opening.hidden = true;
     tour.close();
-    if (guided || view.startsWith('daily-life') || view === 'walker' || view === 'attendant') showEra(true);
+    if (guided || view.startsWith('daily-') || view === 'walker' || view === 'attendant') showEra(true);
     if (view === 'foundations' && !footings.checked) {
       footings.checked = true;
       updateLayers();

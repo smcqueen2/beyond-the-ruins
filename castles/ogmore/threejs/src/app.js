@@ -38,7 +38,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {load,flush,scene,tex,V,pi} from './model.js'
 import {castle} from './castle.js'
-import {scenes,settlement} from '../../../../scripts/living/company.js'
+import {scenes,viewpoints,settlement} from '../../../../scripts/living/company.js'
 import {landscape,height,surfaceHeight} from './land.js'
 import {riverRange} from './river-range.js'
 const $=q=>document.querySelector(q)
@@ -72,7 +72,7 @@ views.push(
  ['Facing the palisade',[-21,-28,10.21],[-30,-43,8.79],55,'palisade']
 )
 const firstLife=views.length,life=scenes('ogmore',surfaceHeight)
-for(const {key,label,eye,look} of life)views.push([label,eye,look,50,key])
+for(const {key,label,eye,look} of viewpoints(life))views.push([label,eye,look,50,key])
 const modes=rig.lights.map(([name,d,...rest])=>[name,V(...d).normalize(),...rest])
 const dir=modes[0][1]
 // The checked offline model keeps its original data-URL loader. Online,

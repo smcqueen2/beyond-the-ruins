@@ -1,0 +1,84 @@
+// Run after the build and preview.mjs. Exercise the real UI in a local
+// browser with no external navigation, keyboard and emulated touch.
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {fileURLToPath} from 'node:url'
+import {serve} from '../community/server.mjs'
+import {cast} from './cast.mjs'
+import {errands} from './errands.mjs'
+
+const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
+const {chromium}=require('playwright-core')
+const args=process.argv.slice(2)
+const phone=args.includes('--phone')
+const galleryOnly=args.includes('--gallery')
+const viewport=phone?{width:390,height:844}:{width:1280,height:800}
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true,
+  args:['--enable-webgl','--ignore-gpu-blocklist']})
+let server
+try{
+  server=await serve(fileURLToPath(new URL('../../_build/pages/',import.meta.url)),0)
+  const host='http://127.0.0.1:'+server.address().port
+  const errors=[]
+  const context=await browser.newContext({viewport,hasTouch:phone,isMobile:phone,reducedMotion:'reduce',serviceWorkers:'block'})
+  context.setDefaultTimeout(60000)
+  await context.route('**/*',route=>new URL(route.request().url()).origin===host?route.continue():route.abort())
+  const page=await context.newPage()
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('response',r=>{if(r.status()>=400)errors.push(new URL(r.url()).pathname)})
+  async function press(button){
+    if(phone)await button.tap()
+    else{await button.focus();await page.keyboard.press('Enter')}
+  }
+  await page.goto(host+'/life/')
+  await page.evaluate(()=>Promise.all([...document.images].map(image=>{
+    image.loading='eager'
+    return image.decode()
+  })))
+  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  const cards=await page.locator('article').count()
+  assert.equal(cards,Object.keys(cast).length)
+  const links=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
+  for(const id of Object.keys(cast)){
+    const urls=links.filter(l=>l.includes('/castles/'+id+'/')).map(l=>new URL(l))
+    assert.equal(urls.length,cast[id].length-4+1+Number(errands[id].some(([role])=>role==='rider')))
+    assert(urls.some(u=>u.hash==='#daily-portrait'))
+    assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
+  }
+  for(const button of await page.locator('form button').all()){
+    await press(button)
+    assert.equal(await button.getAttribute('aria-pressed'),'true')
+    assert(await page.locator('article:visible').count()>0)
+  }
+  await page.locator('#lite').check()
+  await page.locator('#off').check()
+  const toggled=await page.evaluate(()=>[...document.querySelectorAll('article a')].map(a=>a.href))
+  assert(toggled.every(l=>l.includes('life=off')&&l.includes('lite=1')&&l.includes('residents=lite')))
+  console.log(cards,'castles,',links.length,'camera links, pictures, filters and comparison links passed')
+  async function check(era,life){
+    await page.waitForFunction(([era,life])=>document.body.dataset.era===era&&document.body.dataset.dailyLife===life,[era,life])
+  }
+  const ids=args.filter(a=>!a.startsWith('--'))
+  if(!galleryOnly)for(const id of ids.length?ids:['denbigh','coity','newcastle','ogmore']){
+    const find=links=>links.find(url=>url.includes('/castles/'+id+'/')&&url.endsWith('#daily-portrait'))
+    const url=new URL(find(links))
+    await page.goto(url.origin+url.pathname+'?tour=1'+(phone?'&lite=1&residents=lite':''))
+    await check('ruin','off')
+    await press(page.locator(id==='coity'||id==='ogmore'?'#later':'#step'))
+    await check('castle','castle')
+    await press(page.locator('#tour-era [data-era=ruin]'))
+    await check('ruin','off')
+    await press(page.locator('#tour-era [data-era=castle]'))
+    await check('castle','castle')
+    await page.goto(find(toggled))
+    await check('castle','off')
+    await page.goto(url.href)
+    await check('castle','castle')
+    assert.equal(new URL(page.url()).hash,'#daily-portrait')
+    console.log(id,'restoration, reversal, baseline and close-up passed')
+  }
+  assert.deepEqual(errors,[])
+}finally{
+  await browser.close()
+  server?.close()
+}

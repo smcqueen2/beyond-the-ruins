@@ -1,0 +1,94 @@
+# Daily life at the castles
+
+This is an artistic layer for the restored views of all 28 Welsh studies.
+The original guided chapters and present-day remains are unchanged.
+Each study has a cast, a palette, a set of working positions and routes.
+These are fictional people. No names, family arms, historic portraits or
+documented conversations are implied.
+
+## Local review
+
+Use a clean checkout with Node 24. After `npm run setup`, `npm run check`
+and `npm run build`, run the following from the project root.
+
+```sh
+node scripts/living/preview.mjs
+node --input-type=module -e "import {serve} from './scripts/community/server.mjs'; await serve('_build/pages',8795)"
+```
+
+Open [the local index](http://127.0.0.1:8795/life/). The tiles use the
+existing entrances until you generate new stills. For optional matching
+stills run these in another terminal while the local server is running.
+
+```sh
+node scripts/living/plates.mjs
+node scripts/living/preview.mjs
+```
+
+The capture script needs local Microsoft Edge with WebGL and the existing
+Ogmore Playwright Core and Sharp dependencies. The gallery and stills
+are written only to `_build/pages/life/` on demand. Neither is part of the
+standard build. The server binds to this machine's loopback interface.
+
+- Choose **Portrait** to see one member of a household at conversation distance.
+  **Follow a rider** tracks a mounted patrol from a stationary position.
+  Drag to leave the tracking view. Motion follows the viewer's existing controls.
+- **Hide new scenes** adds `life=off` to the viewer link. Use the same
+  camera with the original residents still in place. **Lightweight** uses
+  `lite=1&residents=lite`. Explicitly enable motion to animate a paused scene.
+- In the guided tour, switch back to **Present day** to check that the
+  additions disappear. Test keyboard, touch and reduced motion. Inspect both
+  close-ups and the ordinary approach through the gate.
+- Useful views include Ogmore's mounted party, Kenfig's trading street,
+  Denbigh's exercise circuit, Dinefwr's two indoor stalls, Rhuddlan's
+  outer ward, Chepstow's farm and Coity's yard by the barn.
+
+## How it works
+
+[Cast](cast.mjs) stores each activity as a colon-separated list of scene,
+worker and optional guest followed by east, north and heading in metres
+and degrees, with an optional raised floor. Coordinates follow the local
+site model. [Errands](errands.mjs) defines straight journeys between
+two positions or a walking circle around a centre. The camera sits inside
+the circle. [Portraits](portraits.mjs) selects one of the two speakers
+already in the court. Its labels and story cues are fictional.
+
+[Company](company.js) places the groups and supplies the viewer's absolute
+scene clock. Progressive detail uses the four existing portrait sources,
+with individual fits, proportions, outfits, hair, colouring and timing.
+The cast shares occupation rigs. Individual faces can resemble each other.
+Only nearby residents request portraits. Compact geometry is available
+immediately and remains during a failed portrait request. Existing
+tracking and practice views reserve space for their subject, including
+the path of a moving camera.
+
+Read the [people](people.md), [horses](stud.md), [poultry](poultry.md)
+and [trade](trade.md) notes for anatomy, technical and artistic references,
+rights and limitations. The work is AI-assisted. The models are generated
+in Three.js and reuse the local Ogmore material, motion and geometry
+libraries. No external game assets or Blender steps were added.
+
+## Checks
+
+```sh
+node scripts/living/company-test.mjs
+node scripts/living/people-test.mjs
+node scripts/living/stud-test.mjs
+node scripts/living/poultry-test.mjs
+node scripts/living/trade-test.mjs
+node scripts/living/clearance-test.mjs
+node scripts/wards/resident-sightlines-test.mjs
+node scripts/living/browser-test.mjs
+node scripts/living/browser-test.mjs --phone
+```
+
+Run the browser checks after generating the local index. They use Edge by
+default. Set `BROWSER_CHANNEL` to another installed Chromium channel if
+necessary. Use `--gallery` to check the index alone.
+
+The cast check builds all 28 studies in both detail modes. The clearance
+sweep uses body and prop bounds and terrain samples from the 25 shared
+studies. It cannot prove freedom from contact at every point of a
+moving sleeve, wheel or rein. Review Ogmore, Coity and Newcastle in their
+individual viewers. A real handset check and human review of dress, location,
+performance, attribution and historical interpretation remain important.
