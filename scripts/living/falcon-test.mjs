@@ -174,6 +174,7 @@ function silhouette(body,bird){
 
 const sizes=[[1440,810],[360,840],[390,844]]
 const triangles=[0,0]
+let markings
 let poses=0,contacts=0,silhouettes=0,clearance=1,pixels=Infinity,toeGap=0
 function screen(id,{keeper,hood,gap},label){
   clearance=Math.min(clearance,gap)
@@ -202,6 +203,16 @@ for(const id of Object.keys(falconry)){
     const {tick,body,bird}=await encounter(plan,lite)
     const g=bird.geometry,detail=Number(!lite)
     const {position,skinIndex,skinWeight}=g.attributes
+    if(lite){
+      assert(!bird.material.map&&!g.attributes.uv1)
+    }else{
+      const map=bird.material.map
+      assert.equal(map.channel,1)
+      assert.equal(g.attributes.uv1.count,position.count)
+      assert(g.attributes.uv1.array.every(x=>x>=0&&x<=1))
+      markings??=map
+      assert.equal(map,markings,'Share the feather pattern between birds')
+    }
     for(const a of Object.values(g.attributes))assert(a.array.every(Number.isFinite),label)
     assert(g.index.array.every(i=>i<position.count))
     assert(skinIndex.array.every(i=>i<bird.skeleton.bones.length))

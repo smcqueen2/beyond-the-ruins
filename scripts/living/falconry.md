@@ -29,8 +29,12 @@ these references.
 The [procedural peregrine](falcon.js) reuses the horse sculpting tools,
 including the fibre map and the skinned draw shared with its own straps.
 The breast and cap use coloured cross sections. The folded wings have
-separate overlapping flight feathers and short shoulder feathers. The
-eye, bill, tail and shoulder joints share the viewer clock. The two
+separate overlapping flight feathers and short shoulder feathers.
+A second set of texture coordinates gives the breast its markings and
+the flight feathers a lighter central shaft with fine barbs. All nine
+birds share the same small generated pattern. Compact models keep
+their markings in the geometry and skip this texture.
+The eye, bill, tail and shoulder joints share the viewer clock. The two
 wrists lift together, keeping the end of the leathers in the right hand.
 The bird can look around, blink and ruffle its feathers. It stays on
 the glove throughout the encounter.

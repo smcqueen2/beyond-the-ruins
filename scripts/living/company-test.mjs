@@ -70,6 +70,8 @@ for(const id of ids){
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
   assert.equal(views.length,plans.length+3)
+  const falcon=plans.find(p=>p.kind==='falcon')
+  if(falcon)assert.equal(views.filter(v=>v.label===falcon.label).length,1,id+' ambiguous falconry stop')
   const delivery=views.at(-1)
   assert.equal(delivery.key,'daily-errand')
   assert.deepEqual(delivery.carry(0),{eye:delivery.eye,look:delivery.look})
@@ -147,7 +149,7 @@ for(const id of ids){
         assert(group.visible&&group.children.length,id+' '+plan.label)
         if(plan.carriage&&!['ogmore','coity','newcastle'].includes(id))checkWagon(plan,group)
       }
-      assert.equal(!!group.getObjectByName('Peregrine'),plan.kind==='falcon')
+      assert.equal(!!group.getObjectByName('Peregrine'),plan.kind==='falcon',id+' '+plan.label)
       assert.equal(!!group.getObjectByName('Poultry'),plan.birds)
       assert.equal(!!group.getObjectByName('Horse and tack'),plan.horse)
       if(plan.kind==='smith'){
