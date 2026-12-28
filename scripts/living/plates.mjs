@@ -64,7 +64,11 @@ export function subjects(id){
 // the full figure where a customer stands in front of a stall.
 function framing(id,{kind,key}){
   if(kind==='workshop')return [.79,.5,.49]
-  if(kind==='mallet')return [.79,.5,.51]
+  // Keep the artisan's head in frame as well as the cutting point.
+  if(kind==='mallet'){
+    const high=['pennard','montgomery','grosmont'].includes(id)
+    return [.79,.5,high?.205:id==='dolforwyn'?.51:.335]
+  }
   if(kind==='passenger')return [.79,.5,.47]
   if(kind==='pot')return [.782,.5,.52]
   if(kind==='kitchen')return [.782,.5,.53]
