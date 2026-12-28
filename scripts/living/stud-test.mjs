@@ -19,6 +19,34 @@ const modes=['idle','graze','pack','mount','cart','carriage']
 const coats=['seal','dun','black','grey','bay','chestnut','flaxen','roan']
 const near=(a,b,t=1e-6)=>assert.ok(Math.abs(a-b)<=t,`${a} versus ${b}`)
 let cases=0,frames=0,clearance=1,restFrames=0
+// Probe the bind pose from below. Two distinct intersections give
+// the outer surface of the leather and the coat immediately behind.
+const pick=new T.Raycaster()
+const both=new T.MeshBasicMaterial({side:T.DoubleSide})
+let belts=0,deepest=0
+function checkTack(g,mode){
+  const riding=mode==='mount'||mode==='pack'
+  const model=new T.Mesh(g,both)
+  function sample(x,y,z,dx,dy,far){
+    pick.ray.origin.set(x,y,z)
+    pick.ray.direction.set(dx,dy,0)
+    pick.far=far
+    return pick.intersectObject(model,false).map(p=>p.distance)
+      .filter((d,i,a)=>i===0||d-a[i-1]>.00001)
+  }
+  for(const x of [-.23,-.16,0,.16,.23]){
+    const [leather,belly]=sample(x,.5,riding?.171:.1,0,1,.42)
+    const thickness=belly-leather
+    assert.ok(thickness>.003&&thickness<.011,mode+' girth at '+x+' measured '+thickness)
+    deepest=Math.max(deepest,thickness)
+    belts++
+  }
+  // Both sides of the cloth must clear the rear of the barrel.
+  if(riding)for(const s of [-1,1])for(const z of [-.45,-.423]){
+    const hits=sample(s*.48,1.012,z,-s,0,.209)
+    assert.ok(hits.length>=3&&hits[1]<.163&&hits[2]>.171,mode+' saddlecloth at '+z)
+  }
+}
 const blinkStarts=new Set()
 function checkRest(model,mode,lite){
   const {root,update}=model
@@ -78,6 +106,9 @@ for(const lite of [false,true]){
     const g=mesh.geometry,bones=mesh.skeleton.bones
     const {position,skinIndex,skinWeight}=g.attributes
     if(mode==='idle')bareCount=position.count
+    if(['cart','carriage','pack','mount'].includes(mode))checkTack(g,mode)
+    const tail=bones.findIndex(b=>b.name==='Dock')
+    const tip=bones.findIndex(b=>b.name==='Tail')
     for(const attribute of Object.values(g.attributes)){
       assert.equal(attribute.count,position.count)
       assert.ok(attribute.array.every(Number.isFinite))
@@ -119,6 +150,11 @@ for(const lite of [false,true]){
           mesh.getVertexPosition(i,v)
           assert.ok(Number.isFinite(v.x+v.y+v.z)&&mesh.boundingSphere.containsPoint(v))
           assert.ok(v.y>-.002,`${mode} below ground at ${v.y}`)
+          const joint=skinIndex.getX(i)
+          if(joint===tail||joint===tip){
+            assert.ok(v.y>.023,'Tail intersects the ground')
+            if(wheels.length)assert.ok(v.z> -1.49,'Tail approaches the wagon')
+          }
           if(i>=bareCount||!wheels.length||v.z> .43||v.z< -1.59)continue
           const shaft=.711+.334*(v.z+1.588)/2.008
           if(Math.abs(v.y-shaft)<.061)clearance=Math.min(clearance,.402-Math.abs(v.x))
@@ -323,6 +359,7 @@ for(const leadSide of [-1,1]){
     near(v.y,ground(v.x,v.z)+.008*root.scale.y)
   }
 }
+console.log(`Checked ${belts} girth samples, saddlecloth clearance and tail sweep. Largest vertical leather depth ${(deepest*1000).toFixed(1)} mm.`)
 console.log(`Checked ${restFrames} resting poses, eye, ear, tail, jaw and nostril motion and the switch back to walking.`)
 console.log(`Checked ${contacts} planted soles on a slope and ${tyres} wheel contacts. Largest tyre gap ${(gap*1000).toFixed(2)} mm.`)
 console.log(`Passed ${cases} horse builds, ${frames} walking poses, ${routes} exercise circuits, planted feet, wheel travel, saddle, both lead hands and terrain. Minimum shaft clearance ${(clearance*1000).toFixed(1)} mm.`)

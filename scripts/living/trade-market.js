@@ -1,4 +1,5 @@
 import {sides,tau,jug} from './trade-workshop.js'
+import {catchFish,fishLots,trayCloth} from './trade-fish.js'
 import {cabbage} from './trade-garden.js'
 
 const {sin,cos}=Math
@@ -372,39 +373,9 @@ function loaves(w){
 }
 
 function fishmonger(w){
-  const {stock,beam,rod,oval,rand,lite,site}=w
-  const river=['cilgerran','rhuddlan','skenfrith'].includes(site)
-  const weigh=['skenfrith','flint'].includes(site)
-  const light=site==='laugharne',catchOnRope=site==='tenby'||site==='criccieth'
-  const silver=river?0xe4c890:0xdfe4d9,slate=river?0x575535:0x364856
-  function fish(x,y,z,len,hanging,reverse=false){
-    // Upturned forked tail, contrasting belly, gill stripe, dark eye.
-    const p=(u,v,h)=>{
-      if(hanging)return [x+h*len,y-u*len,z+v*len]
-      const f=reverse?.5-u:u-.5
-      return [x+h*len,y+(v-.32*f)*len,z+len*f]
-    }
-    const radii=[.034,.083,.126,.14,.128,.102,.067,.032,.012]
-    oval(...p(.008,0,0),.036*len,.013*len,.022*len,0x492f27,lite?4:6)
-    stock.grid(lite?6:10,8,(a,v,j,i)=>{
-      const r=radii[i],d=cos(tau*a)
-      const dorsal=sin(tau*a)
-      stock.vertex(p(v*.817,d*r*.58,dorsal*r),
-        i===2?0x906965:dorsal<-.39?slate:dorsal<.58?(river?0x9b955f:0x85b3be):silver,rand(.79,1.06))
-    },true)
-    for(const s of sides){
-      stock.face(p(.767,0,.04*s),p(1,.01,.163*s),p(.914,0,.017*s),p(.801,0,-.017*s),slate)
-      stock.face(p(.23,.022,.08*s),p(.4,.012,.195*s),p(.36,.035,.092*s),p(.25,.04,.055*s),slate)
-      oval(...p(.131,.042*s,-.037),.014,.012,.012,0xd4ab62,lite?4:5)
-      oval(...p(.13,.056*s,-.037),.008,.007,.008,0x201d1b,lite?3:5)
-    }
-    if(!lite)for(let i=0;i<6;i++){
-      const u=.25+i*.06
-      rod(p(u,.055,-.069),p(u+.016,.067,-.021),.002,slate,.001,3)
-    }
-  }
-  // Slatted boards angle the pale bellies towards the customer. The two
-  // sizes at Rhuddlan stand for the separate lots in the merchant's count.
+  const {stock,beam,rod,oval,lite,site}=w
+  const {tray,hanging,weigh,river,liner}=fishLots(site)
+  // Slatted boards angle the pale bellies towards the customer.
   for(const x of [-.51,.51]){
     for(const s of sides){
       beam([x+.459*s,1.039,.04],[x+.459*s,.866,.591],.044,.073)
@@ -415,28 +386,30 @@ function fishmonger(w){
       const a=x+(i-2.5)*.145
       beam([a,1.004,.051],[a,.844,.575],.142,.029,.68)
     }
-    const count=light?3:river&&x<0?4:6
-    for(let j=0;j<count;j++){
-      const a=x+((j+.5)/count-.5)*.886
-      const special=j===0&&x>0
-      const length=special?.489:river&&x>0?rand(.339,.404):rand(.417,.519)
-      fish(special?.14:a,.973,.317,length,false,!special&&j%3!==1)
-    }
   }
-  if(weigh)balance(w,true)
-  const line=weigh?[.812,.962]:light?[-.874]:catchOnRope?[-.943,-.746,-.576,.921]:[-.94,-.747,.928]
-  for(const x of line){
-    const height=rand(1.78,1.921),depth=x>0?.092:.668
-    const hook=x>0?pitchedRail(w,x,depth):[x,2.036,.704]
-    rod(hook,[x,height-.034,depth],.006,0xd9c38a)
-    fish(x,height,depth,rand(.392,.537),true)
+  if(liner)trayCloth(w,liner,tray)
+  for(const fish of tray)catchFish(w,fish)
+  if(weigh){
+    balance(w,true)
+    // A small catch sits in the pan opposite the metal weight.
+    catchFish(w,{x:-.958,y:1.337,z:.624,length:.162,reverse:true,
+      bend:.009,skew:-.004,type:river?'olive':'silver'})
+  }
+  for(const fish of hanging){
+    const {x,y,z}=fish
+    const hook=pitchedRail(w,x,z)
+    rod(hook,[x,y-.014,z],.0036,0xc6a977)
+    catchFish(w,fish)
   }
   // Catch basket or slab-sided timber box for the trip inland.
   if(river||site==='harlech'){
     const base=w.ground(-.684,.406)
     basket(w,-.684,base,.406,.33)
     handle(w,-.684,base,.41,.299,.319)
-    for(let i=-1;i<=1;i++)fish(-.684+i*.132,base+.134,.412,.344,false,i===0)
+    for(let i=-1;i<=1;i++)catchFish(w,{
+      x:-.684+i*.117,y:base+.023,z:.412,length:.315-.043*i*i,
+      bend:.019*i,skew:.017,reverse:i===0,type:river?'olive':'silver'
+    })
   }else{
     const x=site==='kenfig'?.58:-.58,y=w.ground(x,.409)
     for(const s of sides){

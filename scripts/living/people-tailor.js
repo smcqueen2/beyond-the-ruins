@@ -1,4 +1,5 @@
 import {burden} from './burden.js'
+import {shoulders} from './people-collar.js'
 import {headwear} from './headwear.js'
 import {dress} from '../../castles/ogmore/threejs/src/resident-materials.js'
 import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
@@ -14,6 +15,9 @@ const garmentLook={...residentLook,roughness:residentLook.roughness+`
     if(kind<1.5){
       float dust=fibre(uvCloth*46.)+.53*fibre(uvCloth*113.);
       float weather=1.-smoothstep(.05,.26,abs(tailoring.y)+.041*dust);
+      // A sleeve's origin is the shoulder joint. Keep the earth
+      // staining near the elbow, well below the tunic seam.
+      if(kind<0.)weather*=smoothstep(.08,.26,-tailoring.y);
       float bleach=smoothstep(.18,.49,dust+.28*fuzz)*grainFade;
       diffuseColor.rgb*=1.-.15*weather+.23*bleach;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.145,.078,.032),weather*(.11+.32*bleach));
@@ -136,7 +140,7 @@ function tailor(T,close){
     body.name=name
     if(close){
       dress(body,garmentLook)
-      m.customProgramCacheKey=()=>'living-garment-2'
+      m.customProgramCacheKey=()=>'living-garment-3'
     }
     body.add(...bones)
     body.bind(new T.Skeleton(bones))
@@ -279,29 +283,11 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
   }
 }
 
-// Fold the hood down against the back, with two turned folds across
-// the throat. Cut it on the chest so the head turns freely above it.
-function loweredHood({strip,wide,close},{trim,felt}){
-  const front=[[.337,.294,.179],[.354,.294,.177],[.407,.268,.164],
-    [.436,.236,.158],[.456,.18,.121],[.474,.129,.112],
-    [.486,.113,.106],[.483,.12,.116],[.495,.115,.099],[.507,.084,.082],
-    [.502,.075,.072]]
-  function fold(a,j,extra=0){
-    const [y,w,d]=front[j],s=sin(a),c=cos(a)
-    const fold=sin(8*a+j*.31)+.5*sin(13*a-j*.4)
-    const drop=1-j/(front.length-1),back=Math.max(0,-c)**3
-    const r=.007*fold+.005*cos(3.7*j)+extra
-    return [(w+r)*s+.021*back*drop,y+.075*drop*s*s+.014*s*cos(j*.37)
-      -.221*drop*back+.009*fold,(d+r)*c-.128*drop*back,.82+.109*fold+.09*cos(j*2.22)]
-  }
-  strip(chest,trim,0,wide,front.length,(a,j)=>fold(a,j))
-  if(close)strip(chest,felt,0,wide,2,(a,j)=>fold(a,j,.0025))
-}
-
 function bodice(kit,look){
   const {strip,oval,layers,rod,attach,wide,medium,close}=kit
   const {coat,trim,role,lady,rich,armour,mounted,skin,broad}=look
-  const padded=rich||armour||role==='pilgrim'
+  const padded=rich||armour
+  const plain=!padded&&role!=='smith'
   const rows=[
     [-.023,.144,.109],[.022,.16,.126],[.043,.166,.129],[.055,.171,.135],
     [.074,.165,.123],[.101,.156,.116],[.156,.162,.116],[.228,.177,.121],
@@ -315,22 +301,31 @@ function bodice(kit,look){
     const fold=sin(a*9+.77*sin(6*t))+.43*sin(16*a+7*t)
     const puckering=.44*sin(a*22+3*t)*gather
     const diagonal=sin(a*4+49*y+1.3*sin(a*3))*Math.exp(-((y-.21)**2)*53)
-    const r=.0058*fold+.014*puckering+.0041*diagonal
+    const pressed=plain?Math.max(0,Math.min(1,(y-.336)/.099)):0
+    const r=(.0058*fold+.014*puckering+.0041*diagonal)*(1-.8*pressed)
     const front=Math.max(0,cos(a))
     const bust=lady?.028*front*Math.exp(-((y-.29)**2)*148):0
-    return [(broad*w+r)*sin(a),y+.003*sin(a*7+5*t),bust+(d+r)*cos(a),
+    const shoulder=.009*pressed*sin(a)**4*Math.max(0,1-Math.abs(11-j)*.6)
+    return [(broad*w+r)*sin(a),y+.003*sin(a*7+5*t)*(1-.82*pressed)+shoulder,bust+(d+r)*cos(a),
       (.96+.13*fold+.28*puckering+.071*diagonal-.24*gather)*(1-(padded?.38:.17)*Math.max(0,(t-.55)*2.1))]
   }
   strip(chest,coat,motif,wide,rows.length,seam)
-  layers(chest,skin,4,[[.434,.058,.063,0,0,.61],[.502,.055,.052,0,0,.54],
-    [.552,.05,.051,0,0,.4]],0,medium)
-  layers(chest,armour?mail:linen,armour?5:1,[[.442,.089,.08],[.46,.093,.081],[.486,.087,.08],
-    [.496,.08,.075],[.499,.072,.07],[.506,.067,.065],[.51,.055,.056]],.0015)
-  if(lady||armour){
+  const throat=[[.434,.058,.063,0,0,.61],[.502,.055,.052,0,0,.54]]
+  if(plain)throat.push([.521,.053,.05,0,0,.49],[.544,.047,.044,0,0,.42],[.565,.032,.031,0,0,.37])
+  else throat.push([.552,.05,.051,0,0,.4])
+  layers(chest,skin,4,throat,0,medium)
+  const neck=!plain?
+    [[.442,.089,.08],[.46,.093,.081],[.486,.087,.08],
+      [.496,.08,.075],[.499,.072,.07],[.506,.067,.065],[.51,.055,.056]]:
+    [[.446,.065,.057],[.46,.078,.068],[.478,.086,.078],
+      [.484,.078,.071],[.486,.072,.068],[.491,.066,.063],[.494,.054,.056]]
+  const shirt=plain&&look.collar<.54?0xb09a7c:linen
+  layers(chest,armour?mail:shirt,armour?5:1,neck,.0015)
+  if((rich&&lady)||armour){
     layers(skull,armour?mail:linen,armour?5:1,[[-.015,.081,.08],[-.004,.084,.08],
       [.009,.083,.086],[.018,.08,.086],[.023,.074,.075],[.031,.058,.063]],.0019)
   }
-  if(padded&&look.hat!=='hood'){
+  if(padded){
     // The mantle flares across the shoulder heads and dips at the brooch.
     const cape=[[.277,.304,.181],[.296,.301,.18],[.352,.287,.169],
       [.394,.271,.149],[.414,.245,.137],[.448,.162,.109],[.467,.106,.097],[.472,.078,.076]]
@@ -382,32 +377,14 @@ function bodice(kit,look){
       rod(chest,leather,2,[s*.1,.439,.105],[s*.105,.454,.016],.011)
       oval(chest,gold,3,s*.082,.348,.161,.006,.006,.005)
     }
-  }else if(look.hat==='hood'){
-    loweredHood(kit,look)
   }else{
-    const bib=look.collar>.61||role==='groom'
-    const collar=bib?[[.295,.264,.166],[.313,.265,.162],[.367,.243,.149],[.412,.225,.14],
-      [.443,.197,.123],[.46,.154,.113],[.47,.115,.098],[.48,.087,.087]]:
-      [[.383,.232,.146],[.399,.227,.141],[.424,.215,.123],[.443,.168,.107],
-       [.46,.139,.098],[.468,.109,.087],[.476,.087,.085]]
-    const fall=(a,j,extra)=>{
-      const [y,w,d]=collar[j],t=1-j/(collar.length-1)
-      const ripple=sin(11*a+.61*j)+.38*cos(7*a-.39*j)
-      const across=sin(a)**2
-      const lift=lady?0:bib?.007:.005
-      const rise=(bib?.113:.035)*t*across+lift*across*t**.52
-      const r=.006*ripple+extra+(lady?0:.009*t*across)
-      return [(w+r)*sin(a),y+rise+r*.89,(d+r)*cos(a),.86+.18*ripple]
-    }
-    strip(chest,trim,0,wide,collar.length,(a,j)=>fall(a,j,0))
-    if(close)strip(chest,coat,0,wide,2,(a,j)=>fall(a,j,.0016))
-    if(bib)oval(chest,0x946337,3,.003,.395,.146,.015,.015,.013)
+    const buttons=shoulders(kit,look,seam)
     // The old free-standing row was visible above the coat when
     // looking down past the tray. Seat each button on the actual
     // centre seam, including the folds, and stop below the collar.
-    if(close){
+    if(close&&buttons){
       const centre=rows.map((_,i)=>seam(0,i))
-      for(let j=0;j<(bib?3:6);j++){
+      for(let j=0;j<buttons;j++){
         const y=.167+.04*j
         const i=centre.findIndex(p=>p[1]>y)
         const [,a,u]=centre[i-1],[,b,v]=centre[i]
@@ -768,15 +745,18 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     [.555,.039],[.567,.029]
   ]
   const cuff=armour?leather:trim
+  const plain=!armour&&!rich&&look.role!=='smith'
+  if(plain)rows.splice(0,3,[-.058,0],[-.052,.029],[-.039,.052],[-.019,.069])
   function ring(a,j,extra=0){
     const [d,w]=rows[j]
     const fold=.6*sin(6*a-j*.63)+.4*sin(4*a+j*.8)
-    const r=w*(rich?1.03:lady?.924:1)+.0045*fold+extra
+    const cap=plain?Math.min(1,j*.21):1
+    const r=w*(rich?1.03:lady?.924:1)+.0045*fold*cap+extra
     const weight=Math.min(1,Math.max(0,(d-.247)/.111))
-    return [r*sin(a),-d+.002*fold,r*cos(a),(.91+.12*fold)*(j<2?.77:1),upper+1,weight]
+    return [r*sin(a),-d+.002*cap*fold,r*cos(a),(.91+.12*fold)*(j<2&&!plain?.77:1),upper+1,weight]
   }
-  strip(upper,armour?mail:coat,armour?5:0,medium,rows.length,(a,j)=>ring(a,j))
-  strip(upper,cuff,armour?2:0,medium,armour?6:3,(a,j)=>ring(a,j+(armour?13:16),.004))
+  strip(upper,armour?mail:coat,armour?5:plain?-.1:0,medium,rows.length,(a,j)=>ring(a,j))
+  strip(upper,cuff,armour?2:0,medium,armour?6:3,(a,j)=>ring(a,j+(armour?13:plain?17:16),.004))
   if(close&&(rich||armour))for(const k of [15,17]){
     strip(upper,gold,3,medium,2,(a,j)=>{
       const p=ring(a,k,.005)

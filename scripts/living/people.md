@@ -70,6 +70,15 @@ pinned veil, a plain tied kerchief, a linen cap or a narrow fillet over
 a coil of hair. These invented styles share the costume draw and use
 the existing dressing shader.
 
+[Working clothes](people-collar.js) use six invented cuts. A facing
+follows the tunic opening. Other outfits have a laced insert, a pinned
+kerchief, a leather strap with a buckle, a folded hood or a short mantle.
+The strap and facing follow the actual triangular panels of the tunic,
+including the coarser folds in the compact model. Merchants and
+fishmongers keep their shoulders free to reach across the counter.
+The short cloaks have a centred or offset fastening. These details share
+the costume mesh and require no further maps.
+
 Ogmore's beard shader follows the fitted face as the jaw moves. Six
 cuts vary the cheek line, breadth of the beard and moustache coverage,
 with individual amounts of stubble and grey. The compact face has shaded lids
@@ -165,6 +174,12 @@ offsets. These checks cover selected contacts and positions.
 
 Run `node scripts/living/headwear-test.mjs` to check the fit of all six
 styles over the eyes and hair at both levels of detail.
+`node scripts/living/shoulder-test.mjs` checks both working costumes
+for each casting seed. It follows the seams to the hidden neck edge,
+checks the raised shoulders against the hood or mantle at fourteen
+moments, and reports the free edge separately. A sleeve may extend
+past the narrow binding as an arm swings. This test samples the upper
+arm and does not establish continuous collision clearance.
 `node scripts/living/delivery-test.mjs` checks the positions of the hands
 and handle loops, triangle counts and the continuity of 30 porter routes.
 It projects each of the 28 delivery views at desktop and two phone sizes

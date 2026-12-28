@@ -24,7 +24,7 @@ export const filters=[
   ['All castles',''],['Knights','mount rider'],['Stables','stable'],['Packhorses','pack'],
   ['Riding','rider'],['Carts and carriages','cart carriage'],
   ['Trades','bread pottery fish cloth produce smith'],['Gardens','garden glasshouse'],
-  ['Falconry','falcon'],['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery']
+  ['Falconry','falcon'],['Hounds','hound'],['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery']
 ]
 
 export function subjects(id){
@@ -59,6 +59,7 @@ export function subjects(id){
 // room for the groom and gardener in front of their work, and show
 // the full figure where a customer stands in front of a stall.
 function framing(id,{kind,key}){
+  if(kind==='hound')return [.646,.5,.50]
   if(kind==='falcon')return [.78,.5,.47]
   if(kind==='delivery')return [.955,.5,.64]
   if(key==='daily-saddle')return [.82,.5,1]

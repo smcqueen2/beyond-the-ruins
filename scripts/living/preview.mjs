@@ -7,6 +7,7 @@ import {filters,plateKey,subjects} from './plates.mjs'
 import {work} from './work.mjs'
 import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
+import {hounds} from './hounds.mjs'
 import {falconry} from './falconry.mjs'
 import {duties} from './duties.mjs'
 import {craft} from './craft.mjs'
@@ -15,7 +16,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue')
 const pages=join(root,'_build/pages')
 const out=join(pages,'life')
-const labels={falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
+const labels={hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
   smith:'Forge',fish:'Fish seller',bread:'Baker',cloth:'Cloth merchant',pottery:'Potter',produce:'Greengrocer',
   garden:'Kitchen garden',glasshouse:'Growing frame',talk:'Conversation'}
 const text=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -52,6 +53,9 @@ for(const id of ids){
       if(kind==='portrait'){
         title=portraits[id][1]
         story=portraits[id][2]
+      }else if(kind==='hound'){
+        title=hounds[id][0]
+        story=hounds[id][1]
       }else if(kind==='falcon'){
         title=falconry[id][0]
         story=falconry[id][1]
@@ -72,7 +76,8 @@ for(const id of ids){
     return '<a data-kind="'+kind+'"'+plate+' href="'+viewer+'#'+key+'">'+text(caption)+'</a>'
   })
   cards.push(`<article id="${id}">
-    <a class="photo" aria-label="${text(name)} · ${text(subject)}" href="${viewer}#${target}"><img loading="lazy" src="${image}"${before} alt=""></a>
+    <section class="frame"><a class="photo" aria-label="${text(name)} · ${text(subject)}" href="${viewer}#${target}"><img loading="lazy" src="${image}"${before} alt=""></a>
+    ${before?'<button type="button" class="compare" aria-label="Compare casts at '+text(name)+'" aria-haspopup="dialog">Compare</button>':''}</section>
     <div><small>${text(name)}</small><h2><a href="${viewer}#daily-life">${text(leadTitle)}</a></h2>
     <p>${text(note)}</p><nav aria-label="${text(name)} scenes">${links.join('')}</nav></div></article>`)
 }
@@ -98,6 +103,25 @@ button:hover{border-color:#edcf97}label{font-size:14px;display:flex;align-items:
 h1{margin:0}#find{border:1px solid #61746b;color:#f5ecd4;background:#172e29;border-radius:24px;padding:11px 16px;font:16px system-ui;max-width:100%;color-scheme:dark}
 #find::placeholder{color:#c2c9c4}nav a.match{box-shadow:inset 0 0 0 1px #edcf97;border-color:#edcf97}
 #results:empty{display:none}@media(max-width:740px){#find{width:100%}form{margin:15px 0}.intro{margin-top:22px}button{padding:9px 12px}header{padding:17px 0}}
+.frame{position:relative}.compare{position:absolute;right:12px;bottom:12px;background:#071c1aeb;padding:7px 14px;border-color:#d8bb80}
+dialog{color:inherit;background:#172e29;border:1px solid #697e71;border-radius:14px;padding:0;width:min(93vw,900px);max-width:96vw;max-height:94dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#051514e6}body:has(dialog[open]){overflow:hidden}
+dialog header,dialog footer{display:flex;gap:10px;align-items:center;padding:14px 20px}
+dialog h2{font-size:clamp(21px,3.2vw,32px);margin:0}dialog button{flex-shrink:0;padding:10px 13px}
+dialog footer{justify-content:space-between;flex-wrap:wrap}dialog a{padding:10px 16px;border-radius:24px;background:#edcf97;color:#142a26;font-weight:600}
+#pair{position:relative;aspect-ratio:2;background:#0a1b17;isolation:isolate}
+#pair img{position:absolute;inset:0;object-fit:contain}#pair img+img{clip-path:inset(0 0 0 var(--split))}
+#pair span{position:absolute;top:10px;padding:5px 10px;border-radius:16px;background:#071c1aea;font-size:13px;pointer-events:none}
+#pair .left{left:10px}#pair .right{right:10px}
+#pair::after{content:"↔";position:absolute;left:var(--split);top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;width:34px;height:34px;background:#f4da9f;color:#081916;font-size:23px;pointer-events:none;box-shadow:0 2px 7px #05151477}
+#pair::before{content:"";position:absolute;z-index:1;left:var(--split);height:100%;width:2px;background:#f4da9f;pointer-events:none}
+#pair::after{z-index:2}
+#split{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;appearance:none;background:transparent;touch-action:pan-y}
+#split::-webkit-slider-thumb{appearance:none;background:transparent;width:1px;height:38px}
+#split::-moz-range-thumb{width:1px;height:38px;background:transparent;border:0}
+#split::-moz-range-track{background:transparent}
+#instructions{font-size:14px;margin:10px auto 0;padding:0 14px;text-align:center}
+@media(max-width:550px){dialog header,dialog footer{padding:12px;gap:6px}dialog button,dialog a{font:500 14px system-ui;padding:10px}#pair span{font-size:11px;padding:4px 8px}#instructions{font-size:13px}}
 </style></head><body>
 <header><a href="../">Beyond the Ruins</a><span>Local preview</span></header>
 <div class="intro"><h1>Daily life at the castles</h1>
@@ -109,8 +133,19 @@ ${filters.map(([label,match])=>'<button type="button" aria-pressed="'+(!match)+'
 <label><input id="off" type="checkbox">Hide new scenes</label></form>
 <p id="results" aria-live="polite"></p>
 <main>${cards.join('')}</main>
+<dialog aria-labelledby="comparison-title" aria-describedby="instructions">
+<header><h2 id="comparison-title"></h2><button id="dismiss" type="button">Close</button></header>
+<div id="pair" style="--split:50%">
+  <div id="sheets"></div>
+  <span class="left">Original cast</span><span class="right">Expanded cast</span>
+  <input type="range" min="0" max="100" value="50" id="split" aria-label="Width of the original view" autofocus>
+</div>
+<p id="instructions">Drag the divider or use the arrow keys. Both views show the restored castle.</p>
+<footer><button id="backward" type="button">Previous</button><small id="position"></small>
+<button id="forward" type="button">Next</button><a id="visit">Explore in 3D</a></footer>
+</dialog>
 <script>
-const find=document.querySelector('#find'),buttons=document.querySelectorAll('button')
+const find=document.querySelector('#find'),buttons=document.querySelectorAll('form button')
 const simple=text=>text.toLowerCase().replaceAll('-',' ').trim()
 const catalogue=[...document.querySelectorAll('article')].map(article=>{
   const photo=article.querySelector('.photo'),img=photo.firstElementChild
@@ -146,13 +181,26 @@ function filter(){
   }
   document.querySelector('#results').textContent=!query&&!tags.length?'':count?count+(count===1?' castle':' castles'):'No matching castles. Choose All castles or try a shorter name.'
 }
-for(const button of buttons)button.onclick=()=>{
+// Keep a local review link for the selected activity. Offline albums
+// use the same controls without modifying their file addresses.
+const activity=button=>simple(button.textContent).replaceAll(' ','-')
+function choose(button){
   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
   if(!button.dataset.match)find.value=''
   filter()
 }
+for(const button of buttons)button.onclick=()=>{
+  choose(button)
+  if(location.protocol==='file:')return
+  const link=new URL(location.href)
+  if(button.dataset.match)link.searchParams.set('activity',activity(button))
+  else link.searchParams.delete('activity')
+  history.replaceState(null,'',link)
+}
+const initial=[...buttons].find(b=>activity(b)===new URL(location.href).searchParams.get('activity'))
+if(initial)choose(initial)
 find.oninput=filter
-window.addEventListener('pageshow',filter)
+window.addEventListener('pageshow',update)
 function update(){
   filter()
   for(const a of document.querySelectorAll('article a')){
@@ -166,5 +214,6 @@ function update(){
 }
 document.querySelector('form').onchange=update
 update()
+${await readFile(new URL('./comparison.js',import.meta.url),'utf8')}
 </script></body></html>`)
 console.log('Local daily life preview',out,count,'scenes')

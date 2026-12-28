@@ -1,3 +1,4 @@
+import {contacts} from './ground-shadows.js'
 import {sculpt} from './stud-mesh.js'
 
 const {PI,cos,sin,atan2,acos,hypot,abs,max,min,floor}=Math
@@ -197,35 +198,6 @@ function legs(m,{body,feet,hocks},tint,male){
   }
 }
 
-// One contact draw for the group. Five terrain samples at each bird
-// define the local slope for the fading body patch and the two feet.
-function contacts(T,root,count){
-  const g=new T.BufferGeometry(),indices=[]
-  const size=3*count*13
-  const xyz=new T.BufferAttribute(new Float32Array(size*3),3).setUsage(T.DynamicDrawUsage)
-  const rgba=new T.BufferAttribute(new Float32Array(size*4),4).setUsage(T.DynamicDrawUsage)
-  for(let j=0;j<size;j+=13)for(let i=1;i<=12;i++)indices.push(j,j+1+i%12,j+i)
-  g.setAttribute('position',xyz);g.setAttribute('color',rgba);g.setIndex(indices)
-  const material=new T.MeshBasicMaterial({transparent:true,depthWrite:false,vertexColors:true,color:0x090604})
-  const mesh=new T.Mesh(g,material)
-  mesh.name='Flock contacts'
-  mesh.boundingSphere=new T.Sphere(new T.Vector3(),1.55)
-  root.add(mesh)
-  let j=0
-  return {
-    begin(){j=0},
-    add(x,y,z,w,d,c,s,a,b,opacity){
-      for(let i=0;i<=12;i++){
-        const u=i?w*cos(i*PI/6):0,v=i?d*sin(i*PI/6):0
-        const dx=u*c+v*s,dz=v*c-u*s
-        xyz.setXYZ(j,x+dx,y+a*dx+b*dz+.003,z+dz)
-        rgba.setXYZW(j++,1,1,1,i?0:opacity)
-      }
-    },
-    end(){xyz.needsUpdate=rgba.needsUpdate=true}
-  }
-}
-
 function bird(T,m,name,male,palette,barred,seed,ox,oz,radius,ground,patch,grain){
   const {bone}=m
   const origin=bone(name)
@@ -351,7 +323,7 @@ function bird(T,m,name,male,palette,barred,seed,ox,oz,radius,ground,patch,grain)
 
 export function poultry(T,{seed=1,ground=()=>0,lite=false,count=4}={}){
   count=max(1,min(6,floor(count)))
-  const root=new T.Group(),m=sculpt(T,lite),patch=contacts(T,root,count)
+  const root=new T.Group(),m=sculpt(T,lite),patch=contacts(T,root,3*count)
   const grainBone=m.bone('Barley')
   const random=stream(seed),updates=[]
   function grain(x,z,path){

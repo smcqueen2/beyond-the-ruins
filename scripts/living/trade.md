@@ -38,6 +38,14 @@ weaver has folded the table linen, while at Laugharne only a few fish
 remain on the boards. The displays, colours, stock and shelter designs
 are all imagined for these scenes.
 
+The nine fish stalls use [individual lots](trade-fish.js). At Criccieth
+the small fish suggested for broth lie on striped linen. At Skenfrith
+one fish sits in a pan opposite the weight. The porter at Harlech has
+one fish wrapped and tied. These examples illustrate the imagined
+exchanges in [craft.mjs](craft.mjs). The markings, sizes and handling
+of the catch are artistic choices. They do not establish which species
+were sold at any site.
+
 ## Design and rights
 
 Codex assisted with the mesh designs, material treatment, animation,
@@ -82,6 +90,13 @@ counter and that a ray down through the point shared by the two
 speakers touches stock within 25 mm of the intended height. It also
 checks that each display fits into four draws, including the shadows
 under the furniture.
+
+Run `node scripts/living/fish-test.mjs` to check each fish display in
+both modes. This tests the spacing of the fish and their wrappings,
+their contact with the slats or lining, and the geometry budget. A
+level-ground camera approximates the wide illustrations to check that
+the hanging fish keep their heads in view. Check the actual crop on
+sloping ground and inspect the scale pans and baskets separately.
 
 The same test builds the six planted plots with their site seeds in
 both modes. It checks the bounds of the crop meshes and tests the tool

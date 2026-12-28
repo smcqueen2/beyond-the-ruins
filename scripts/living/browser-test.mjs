@@ -10,6 +10,7 @@ import {craft} from './craft.mjs'
 import {errands} from './errands.mjs'
 import {subjects} from './plates.mjs'
 import {falconry} from './falconry.mjs'
+import {hounds} from './hounds.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const {chromium}=require('playwright-core')
@@ -92,6 +93,37 @@ try{
   await press(page.locator('button[data-match=""]'))
   const restored=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
   assert.deepEqual(restored,links)
+  // A direct link should land on a filtered gallery, including after
+  // reopening a scene. Compare the matching pair without leaving it.
+  await page.goto(host+'/life/?activity=hounds')
+  const filtered=page.locator('article:visible')
+  assert.equal(await filtered.count(),Object.keys(hounds).length)
+  const first=filtered.first(),trigger=first.locator('.compare')
+  if(await trigger.count()&&await first.locator('nav a[data-kind=hound][data-empty]').count()){
+    const shot=first.locator('.photo')
+    await press(trigger)
+    await page.locator('dialog').waitFor({state:'visible'})
+    const visit=page.locator('#visit')
+    const href=await shot.getAttribute('href')
+    const origin=new URL(href,page.url()).href
+    assert.equal(await visit.getAttribute('href'),origin)
+    await page.evaluate(()=>Promise.all([...document.querySelectorAll('#sheets img')].map(img=>img.decode())))
+    assert.equal(await page.locator('#sheets img').count(),2)
+    const slider=page.locator('#split')
+    await slider.focus()
+    await page.keyboard.press('Home')
+    assert.equal(await slider.inputValue(),'0')
+    await page.keyboard.press('End')
+    assert.equal(await slider.inputValue(),'100')
+    await press(page.locator('#forward'))
+    assert.notEqual(await visit.getAttribute('href'),origin)
+    await press(page.locator('#backward'))
+    assert.equal(await visit.getAttribute('href'),origin)
+    await press(page.locator('#dismiss'))
+    await page.locator('dialog').waitFor({state:'hidden'})
+  }
+  await press(page.locator('button[data-match=""]'))
+  assert.equal(new URL(page.url()).search,'')
   await page.locator('#lite').check()
   await page.locator('#off').check()
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('img[data-before]')].map(async img=>{
@@ -188,15 +220,16 @@ try{
       assert(await motion.isVisible(),'The comparison view needs the same clock')
       assert.equal(await motion.getAttribute('aria-pressed'),'false')
     }
-    if(falconry[id]){
-      const {key}=subjects(id).find(s=>s.kind==='falcon')
+    for(const [kind,records] of [['falcon',falconry],['hound',hounds]]){
+      if(!records[id])continue
+      const {key}=subjects(id).find(s=>s.kind===kind)
       const visit=links.find(link=>link.includes('/castles/'+id+'/')&&link.endsWith('#'+key))
       await page.goto(visit)
       await check('castle','castle')
       await page.locator('#loading').waitFor({state:'hidden'})
-      assert((await page.locator(current).textContent()).includes(falconry[id][0]))
+      assert((await page.locator(current).textContent()).includes(records[id][0]))
       assert.equal(new URL(page.url()).hash,'#'+key)
-      console.log(id,'falconer gallery link passed')
+      console.log(id,kind,'gallery link passed')
     }
     console.log(id,'restoration, reversal, baseline, portrait, working close-up and delivery passed')
   }

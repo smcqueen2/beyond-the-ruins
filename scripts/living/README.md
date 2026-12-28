@@ -28,9 +28,9 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 191 matched views including nine falconers, 28 deliveries,
+each castle. There are 203 matched views including twelve hounds, nine falconers, 28 deliveries,
 28 portraits, six garden plots and eleven rides from the saddle. The remaining
-stops have direct links on the cards, for 236 camera positions in all.
+stops have direct links on the cards, for 248 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -40,6 +40,14 @@ Ogmore Playwright Core and Sharp dependencies. The gallery and stills
 are written only to `_build/pages/life/` on demand. Neither is part of the
 standard build. The server binds to this machine's loopback interface.
 
+- Choose **Compare** on a picture to slide between the original cast and
+  the expanded cast in the same restored view. Drag the divider or use
+  the arrow keys. Previous and Next stay within the filtered castles.
+  **Explore in 3D** opens that scene with everyone present.
+- Try [Hounds](http://127.0.0.1:8795/life/?activity=hounds) for twelve
+  individual dogs. See the alert ear and raised paw at Dolforwyn,
+  the dog by the packhorse at Dolwyddelan or the hound on the ridge at
+  Castell y Bere. The selected activity is kept in the local gallery URL.
 - Under **Falconry**, watch the bird on a keeper's glove at Ogmore,
   Dinefwr or seven other courts. Turn on motion to see it scan the
   ground, look up and settle its wings.
@@ -113,7 +121,7 @@ the original meshes and light bakes. These are decorative treatments of
 existing scenery, so they stay on when hiding the new households. The
 ruin comparison removes them with the other restored fittings.
 
-Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [saddle camera](saddle.md), [poultry](poultry.md)
+Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md)
 and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
 in Three.js and reuse the local Ogmore material, motion and geometry
@@ -129,6 +137,9 @@ node scripts/living/stud-feed-test.mjs
 node scripts/living/falcon-test.mjs
 node scripts/living/ward-cloth-test.mjs
 node scripts/living/poultry-test.mjs
+node scripts/living/hound-test.mjs
+node scripts/living/shoulder-test.mjs
+node scripts/living/fish-test.mjs
 node scripts/living/saddle-test.mjs
 node scripts/living/delivery-test.mjs
 node scripts/living/headwear-test.mjs

@@ -8,6 +8,7 @@ import {runInNewContext} from 'node:vm'
 import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {subjects} from './plates.mjs'
+import {hounds} from './hounds.mjs'
 import {falconry} from './falconry.mjs'
 import {errands,journey} from './errands.mjs'
 
@@ -28,6 +29,7 @@ assert.deepEqual(Object.keys(craft).sort(),ids)
 assert.equal(new Set(ids.map(id=>craft[id][3])).size,ids.length)
 assert.equal(new Set(ids.map(id=>craft[id][4])).size,ids.length)
 assert.deepEqual(Object.keys(errands).sort(),ids)
+assert.deepEqual(Object.keys(hounds).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='hound')))
 assert.deepEqual(Object.keys(falconry).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='falcon')))
 assert.equal(new Set(ids.map(id=>cast[id][0])).size,ids.length)
 assert.equal(new Set(ids.map(id=>cast[id][1])).size,ids.length)
@@ -150,6 +152,7 @@ for(const id of ids){
         if(plan.carriage&&!['ogmore','coity','newcastle'].includes(id))checkWagon(plan,group)
       }
       assert.equal(!!group.getObjectByName('Peregrine'),plan.kind==='falcon',id+' '+plan.label)
+      assert.equal(!!group.getObjectByName('Hound'),plan.kind==='hound',id+' '+plan.label)
       assert.equal(!!group.getObjectByName('Poultry'),plan.birds)
       assert.equal(!!group.getObjectByName('Horse and tack'),plan.horse)
       if(plan.kind==='smith'){
@@ -237,7 +240,7 @@ for(const id of ids){
       if(o.name==='Horse and tack')animals++
     })
     const routes=errands[id]
-    assert.equal(heads,routes.length+plans.reduce((n,p)=>n+Number(!p.birds)+Number(!!p.guest||p.kind==='mount'),0))
+    assert.equal(heads,routes.length+plans.reduce((n,p)=>n+Number(!!p.role)+Number(!!p.guest||p.kind==='mount'),0))
     assert.equal(animals,plans.filter(p=>p.horse).length+Number(!!ride))
     if(lite){people+=heads;horses+=animals}
     frame(plans[0].eye,plans[0].look,0,false)
@@ -250,4 +253,4 @@ for(const id of ids){
   location.search=''
 }
 assert.deepEqual([...roles].sort(),occupations.slice().sort())
-console.log({castles:ids.length,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,roles:roles.size})
+console.log({castles:ids.length,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,hounds:Object.keys(hounds).length,roles:roles.size})

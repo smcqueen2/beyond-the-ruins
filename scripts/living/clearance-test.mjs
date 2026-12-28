@@ -231,7 +231,11 @@ for(const id of ids){
    const name=plan.kind+(i+1),group=new T.Group()
    const floor=cast[id][i+4][4]
    group.position.copy(V(...plan.origin));group.rotation.y=plan.angle
-   if(plan.kind==='poultry'){
+   if(plan.kind==='hound'){
+     add(name,name,group.position,plan.angle,.475,.885,.036,1.12,'hound')
+     checkLand(name,group.position,plan.angle,.147,.389,.055,floor)
+     target(name,group.position,plan.angle,.49,.91,1.15,lands.map(l=>l.height(group.position.x,-group.position.z)),0)
+   }else if(plan.kind==='poultry'){
      add(name,name,group.position,0,1.35,1.35,.04,.7,'flock')
      checkLand(name,group.position,0,.95,.95,.11,floor)
      target(name,group.position,0,1.35,1.35,.7,lands.map(l=>floor??l.height(group.position.x,-group.position.z)),0,'round')

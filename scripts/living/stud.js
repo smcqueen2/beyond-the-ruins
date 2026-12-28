@@ -44,10 +44,15 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
   const [hair,mane]=palette
   const ink=new T.Color(),pale=coat==='grey'||coat==='roan'
   const angle=random()*tau
+  // Broader, lower-contrast mottling over the neck keeps the pattern
+  // from turning into bands when it stretches towards the manger.
+  const pattern=(seed>>>19&63)/63
+  const condition=((seed>>>11&127)-63)/64
   function coatLight(x,y,z){
-    const d=sin(38*y+4*sin(33*z)+angle)*cos(42*z+41*x+2*sin(24*y))*sin(29*x+7*z)
-    const spots=pale?.63*d:.17*d
-    return 1+spots+.075*sin(12*z+8*x+7*y)+.039*sin(27*y+18*x)
+    const d=sin(29*y+2*sin(26*z)+angle)*cos(31*z+29*x+1.4*sin(23*y))*sin(27*x+7*z)
+    const dapples=pale?.37+.16*pattern:.128+.078*pattern
+    const spots=d*dapples*(1-.62*soft((z-.22)/.54))
+    return 1+spots+.056*sin(12*z+8*x+7*y)+.028*sin(27*y+18*x)
   }
   // Rings run along the spine, from the dock through the croup, flank,
   // ribcage and shoulder. The chest is narrower below the breast strap.
@@ -84,6 +89,9 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     return [1.28+(a*dy+b*dz)/det,.514+(a*dz-b*dy)/det]
   }
   const form=barrel.map(([z,top,base,w])=>[z,top,z,base,w,0]).concat(reach)
+  // Capture the actual rib sections for the girth at this detail
+  // level. They take the same breath as the leather fitted over them.
+  const ribs=m.ribs
   grid(form.length-1,lite?16:36,(i,t,u,s,c)=>{
     const [topZ,top,baseZ,base,w,k]=form[i]
     const z=baseZ+(topZ-baseZ)*(.5+.5*c),y=base+(top-base)*(.5+.5*c)
@@ -93,10 +101,17 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     const tendon=exp(-sq((c+.394-.27*k)/.144))*k
     const withers=exp(-sq((c-.833)/.261))*k
     const haunch=exp(-sq((z+.688+.091*c)/.15))*exp(-sq((c+.12)/.68))
-    const x=w*s*(1-(.065+.12*k)*c-.078*flank+.055*shoulder+.048*rump
+    // Shape the muscle, not the skeleton or its tack anchors. Keep
+    // the ridge of the neck and the saddle seat at their usual height.
+    const muscle=(.019*rump+.014*shoulder+.029*k*(1-k))*condition*(1-c*c)
+    const x=w*s*(1+muscle-(.065+.12*k)*c-.078*flank+.055*shoulder+.048*rump
       -.058*max(0,c)**4-.072*tendon-.028*haunch)
-    const shade=(.73+.32*c-.22*flank+.125*shoulder+.146*rump
+    const shade=(.73+.32*c-(.214-.052*condition)*flank+.125*shoulder+.146*rump
       -.174*tendon-.236*withers-.127*haunch)*coatLight(x,y,z)
+    if(ribs&&z>=-.02&&z<=.25){
+      if(!u)ribs.push([])
+      ribs[ribs.length-1].push([x,y,z])
+    }
     const [py,pz]=bind(y,z,k)
     vertex(x,py,pz,hair,shade,.89,u*7,t*8,body,neck,k)
   },true)
@@ -107,57 +122,92 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
   // A continuous fall of hair covers the crest. Sweep the parting
   // towards the withers and follow the neck weights all the way down.
   const count=lite?22:69
+  const trim=(seed>>>6&31)/31
+  const fall=(seed>>>15&15)/15
+  const shine=.83+.17*fall,neckColour=new T.Color(hair)
   function lock(t,f,lift){
-    const edge=abs(f),u=clamp(t-edge*(.083+.022*sin(12*t+angle)))
+    const edge=abs(f),u=clamp(t-edge*(.067+.025*sin(12*t+angle)+.022*fall))
     const at=.14+12.59*u,i=Math.floor(at),q=at-i
     const [pz,py,bz,by,w,k]=reach[i].map((v,l)=>v*(1-q)+reach[i+1][l]*q)
-    const side=f<0?.57+.085*sin(13*t+angle):1.16+.08*sin(19*t)
-    const a=side*f+.045*sin(15*u+angle)
+    const side=f<0?.46+.22*fall+.105*sin(13*t+angle):1.24-.19*trim+.105*sin(18*t+angle)
+    const a=side*f+.085*sin(14*u+angle)+.023*cos(39*t)
     const c=cos(a),v=.5-.5*c
     const taper=soft(t*14)*soft((1-t)*12)
     const depth=(.031-.019*edge+.004*sin(35*t+4*f)+lift)*taper-.012*(1-taper)
-    const x=(w*(1-(.065+.12*k)*c)+depth)*sin(a)
+    const x=(w*(1-(.065+.12*k)*c-.037*max(0,c)**4)+depth)*sin(a)
     const [y,z]=bind(py+v*(by-py)+depth*c,pz+v*(bz-pz)-.48*depth,k)
     return [x,y,z,k]
   }
   grid(lite?21:51,lite?8:12,(_,t,u)=>{
     const f=2*u-1
-    const [x,y,z,k]=lock(t,f,-.022*soft((abs(f)-.64)/.36))
-    const shade=.81+.084*cos(93*t+2*f)+.105*sin(39*t+f)-.12*abs(f)
-    vertex(x,y,z,mane,shade,.92,t*2.68,u*.67,body,neck,k)
+    const outer=soft((abs(f)-.64)/.36)
+    const [x,y,z,k]=lock(t,f,-.013*outer)
+    const shade=shine*(.92+.055*cos(64*t+4*f+angle)+.096*sin(31*t+2*f)-.14*abs(f))
+    const base=ink.setHex(mane).lerp(neckColour,outer*(.32+.17*sin(73*t+angle)))
+    vertex(x,y,z,base,shade,.92,t*2.68,u*.67,body,neck,k)
   },true,false)
   // Retain three random samples per root so forelocks, tail, breathing
   // and later fittings keep their original phase for every site.
   for(let j=0;j<count;j++){
     const t=.026+.942*(j+random())/count,part=random(),length=random()
-    const sign=part<.35?-1:1
-    const sweep=.75+.46*length+.089*sin(29*t)
+    const sign=part<.26+.18*fall?-1:1
+    const sweep=.704+.531*length+.129*sin(29*t+angle)
     const p=(u,r,fly=0)=>{
-      const ripple=.017*sin(7*u+part*22)*u
-      const curve=t-u*(.052*part+.037*fly)+ripple
+      const ripple=.019*sin(7*u+part*22)*u+.008*sin(18*u+angle)*u*length
+      const curve=t-u*(.077*part+.048*fly)+ripple
       const [x,y,z,k]=lock(curve,sign*(u*sweep+.033*fly),
-        .002+.008*part+.008*fly-.012*u*u)
+        .003+.006*part+.007*fly-.013*u*u)
       return [x,y,z,r,body,neck,k]
     }
-    const tint=ink.setHex(mane).multiplyScalar(.71+.49*length+.14*sin(67*t))
-    const width=(lite?.013:.008)*(.72+.5*part)
-    const lockPath=[p(-.035,.21),p(.146,1.07),p(.416,.94),p(.663,.81),p(.839,.51),p(1,.011)]
+    const tint=ink.setHex(mane).multiplyScalar(.79+.39*length+.127*sin(53*t+angle))
+    const width=(lite?.012:.0068)*(.69+.59*part)
+    const lockPath=[p(-.035,.21),p(.146,1.07),p(.416,.94),p(.663,.74),p(.839,.39),p(1,.011)]
     if(lite)lockPath.splice(4,1)
     cord(body,tint,lockPath,width,.64*width,.83,4,[0,.67,.74])
     if(!lite&&j%2)cord(body,tint,[p(.096,.18,1),p(.38,.92,1),
-      p(.79,.66,1),p(1.084,.01,1)],.0038,.0028,.93,4,[0,.67,.74])
+      p(.79,.59,1),p(1.064+.126*part,.01,1)],.0031,.0023,.93,4,[0,.67,.74])
   }
   for(let i=0;i<(lite?4:9);i++){
     const x=(random()-.5)*.093
-    cord(poll,mane,[[x,1.872,.995],[x,1.913,1.038],[x*.61,1.9,1.101],[x+.022,1.838,1.182],[x+.041,1.781+random()*.038,1.211,.01]],.017,.012,.79)
+    const lean=.056*fall-.014+.015*sin(i*4.7)
+    const end=1.749+random()*.044+.017*trim
+    const side=abs(x)*.49
+    const dye=ink.setHex(mane).multiplyScalar(.97+.18*cos(2.71*i+angle))
+    cord(poll,dye,[[x,1.872,.995],[x,1.928-side*.45,1.038],
+      [x*.83,1.907-side*.33,1.111],[x*.73,1.871,1.156-side*.49,.95],
+      [x+lean*.48,1.836,1.193-side*.38,.83],[x+lean*.72,end+.033,1.216-side,.51],
+      [x+lean,end,1.22-side,.013]],.013,.009,.79,4)
   }
+  // Build a thick dock with finer, uneven ends. Offsetting the fall
+  // and tip weight of each lock breaks up the silhouette mid-swish.
+  // Each lock still consumes one random value, preserving gait timing.
   const strands=lite?6:19
   for(let i=0;i<strands;i++){
-    const a=i*2.4,r=sqrt(i/strands),x=sin(a)*r,z=cos(a)*r
-    const y=.12+.18*random()
-    cord(tail,mane,[[.042*x,1.304,-.787],[.044*x,1.236,-.922],[.062*x,1.075,-.995+.042*z,1.35],
-      [.082*x,.837,-1.046+.065*z,1.28,tail,tip,.28],[.105*x,.565,-1.089+.087*z,.94,tail,tip,.78],
-      [.092*x,y+.091,-1.088+.101*z,.5,tip],[.108*x,y,-1.093+.111*z,.05,tip]],lite?.051:.029,lite?.051:.032,.78,lite?5:7)
+    const a=i*2.4+angle,r=sqrt((i+.2)/strands),x=sin(a)*r,z=cos(a)*r
+    const w=random(),y=.112+.147*w+.072*trim+.042*r*r
+    const curl=.033*sin(angle+3*x)+.013*cos(4*a)
+    const sweep=.031*cos(2*a+angle)
+    const bend=.027*sin(3*a-2*angle)
+    const tint=ink.setHex(mane).multiplyScalar(.66+.52*w+.22*r)
+    const path=[
+      [.037*x,1.304,-.787],
+      [.041*x,1.28,-.866+.009*z],
+      [.047*x,1.226,-.931+.026*z,1.09],
+      [.057*x,1.117,-.989+.039*z,1.23],
+      [.069*x+curl*.23,.963,-1.044+.05*z,1.26,tail,tip,.123+.051*z],
+      [.087*x+curl*.47,.794,-1.084+.067*z,1.14,tail,tip,.324+.091*x],
+      [.104*x+curl*.72,.584,-1.113+.079*z,.94,tail,tip,.616+.142*x],
+      [.106*x+curl,y+.141,-1.112+.086*z+sweep,.69,tail,tip,.823+.137*z],
+      [.118*x+curl+bend,y+.052,-1.097+.097*z+sweep,.302,tip],
+      [.143*x+.86*curl+1.26*bend,y,-1.078+.111*z+sweep,.013,tip]
+    ]
+    const width=(lite?.053:.031)*(1.09-.18*r+.09*w)
+    cord(tail,tint,path,width,width*.94,.81,lite?4:5)
+    if(!lite&&i%2){
+      const fringe=path.slice(4).map(([px,py,pz,,b,c,k],j)=>[
+        px+.029*x-.18*j*bend,py-.009*j,pz+.036*z+.005*sin(j+a),1-j*.196,b,c,k])
+      cord(tail,tint,fringe,.006,.005,.86,3)
+    }
   }
 }
 
@@ -377,6 +427,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   let state=seed|0
   const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
   const palette=colours(T,coat,seed)
+  if(mode!=='idle'&&mode!=='graze')m.ribs=[]
   bodywork(T,m,bones,coat,palette,seed,random,mode==='graze')
   const drives=legs(T,m,body,palette,seed,turn)
   // Slight changes in overall stature are restricted to unmounted

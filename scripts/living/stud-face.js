@@ -7,15 +7,16 @@ const clamp=x=>max(0,min(1,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const tau=PI*2
 
-function eye(m,poll,lid,s,hair,point,blend){
+function eye(m,poll,lid,s,hair,point,blend,seed){
   const {grid,vertex,cord,oval,lite}=m
+  const iris=[0x613719,0x50301e,0x5b3921,0x694323][seed>>>10&3]
   const profile=[
     // Width, height, depth, dye, wetness and closure weight.
-    [0,0,.016,0x0c0908,-.99,1],
-    [.012,.0038,.015,0x100e0c,-.99,1],
-    [.014,.0052,.0146,0x4a2917,-.93,1],
-    [.018,.0097,.013,0x362417,-.93,1],
-    [.021,.0116,.011,0x1b1512,-.94,1],
+    [0,0,.016,0x0c0908,-.88,1],
+    [.012,.0038,.015,0x110f0d,-.86,1],
+    [.014,.0052,.0146,iris,-.83,1],
+    [.018,.0097,.013,0x462e20,-.86,1],
+    [.021,.0116,.011,0x211c16,-.82,1],
     [.024,.0123,.0101,0x15100f,-.78,1],
     [.025,.014,.012,0x211917,-.45,.97],
     [.029,.016,.0127,point,.16,.74],
@@ -24,20 +25,30 @@ function eye(m,poll,lid,s,hair,point,blend){
     [.042,.032,.004,hair,.78,0],
     [.051,.039,-.016,hair,.78,0]
   ]
-  const light=lite?[0,2,4,6,8,10,11]:null
+  const light=lite?[0,1,2,4,6,8,10,11]:null
   grid((light||profile).length-1,lite?8:16,(j,t,u,a,b)=>{
     const i=light?light[j]:j
     const [w,h,d,col,nap,k]=profile[i]
     const outer=i>6
     const along=w*a,up=h*b*(b<0?.83:1)*(1-.24*a*a)
     const high=max(0,b)
-    const depth=d+(outer?.002*high:0)-.002-.008*smooth((i-8)/3)
-    const shade=outer?.86+.21*b:1.09-.35*b
+    const depth=d+(outer?.0044*high:0)-.002-.008*smooth((i-8)/3)
+    const lidRim=i===6&&b<-.12
+    const shade=outer?.91+.19*b:1.11-.42*b
+    const dye=lidRim?0x493632:i===2&&b>.61?0x575551:col
     vertex(s*(.111+.875*depth-.485*along),1.754+up+.167*along,
-      1.139+.485*depth+.875*along,col,shade,nap,u,t,poll,lid,k)
+      1.139+.485*depth+.875*along,dye,shade,nap,u,t,poll,lid,k)
     if(i>7)blend(smooth((i-7)/3))
   },s>0)
-  oval(lid,0x9faaad,.1217*s,1.759,1.148,.0014,.00144,.0023,-.91,.14,6)
+  // A low-contrast strip of sky immediately below the upper lid
+  // carries a small brighter glint. Both close with the moving lid.
+  const sky=[[-.011,.003,.1],[-.006,.0046,.76],[.001,.0051,1],[.008,.0039,.11]]
+  const arc=sky.map(([a,h,r])=>{
+    const d=.0137-.0016*(a/.011)**2
+    return [s*(.111+.875*d-.485*a),1.754+h+.167*a,1.139+.485*d+.875*a,r]
+  })
+  cord(lid,0x708791,arc,.00168,.00114,-.41,4,[0,1,0])
+  oval(lid,0xb0bbc0,.1217*s,1.759,1.148,.0016,.00165,.00235,-.73,.14,6)
   if(lite)return
   // Short tapering lashes and their reflected edge.
   for(let i=0;i<5;i++){
@@ -125,8 +136,18 @@ export function face(T,m,bones,palette,seed,coatLight){
   const end=m.count(),blend=k=>m.soften(k,start,end,.00193,2911)
   for(let j=0;j<2;j++){
     const s=j?1:-1
-    oval(poll,hair,.064*s,1.671,1.045,.056,.108,.104,.69,.17)
-    eye(m,poll,eyes[j],s,hair,point,blend)
+    // Round the cheek into the hair below the eye. Match the
+    // surrounding coat and borrow the nearest skull normals.
+    const rings=lite?3:5
+    grid(rings,rings*2,(_,t,u,a,b)=>{
+      const v=PI*(t-.5),r=cos(v)
+      const x=s*(.063+.055*a*r)
+      const y=1.671+.104*sin(v)-.017*b*r
+      const z=1.057+.017*sin(v)+.096*b*r
+      vertex(x,y,z,hair,(.85+.14*sin(v))*coatLight(x,y,z),.74,u,t,poll)
+      if(a*r>-.08)m.soften(.81,start,end,.0036,1550)
+    },s<0)
+    eye(m,poll,eyes[j],s,hair,point,blend,seed)
     nostril(m,poll,nostrils[j],s,muzzle,blend)
     // A lip crease tapers towards the corner of the mouth. Its forward
     // edge follows the chin as the horse works its jaw.

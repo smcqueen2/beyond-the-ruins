@@ -11,6 +11,8 @@ import {work} from './work.mjs'
 import {errands,journey} from './errands.mjs'
 import {person,eyeLevel} from './people.js'
 import {trade,stableRoom} from './trade.js'
+import {hounds} from './hounds.mjs'
+import {hound} from './hound.js'
 import {poultry} from './poultry.js'
 import {makeHorse} from './stud.js'
 
@@ -55,6 +57,7 @@ export function scenes(id,height){
     // attendant, spears and open growing frame legible in silhouette.
     let eye=at(0,r,horse?1.68:1.55)
     if(kind==='falcon')eye=at(-.17,1.255,1.6)
+    else if(kind==='hound')eye=at(hounds[id][10]?1.72:-1.78,1.31,.82)
     else if(birds)eye=at(0,3.6,1.13)
     else if(enclosed)eye=at(i===0?4.82:-4.82,.86,1.55)
     // See the length of the stall and the bend of the neck at the crib.
@@ -74,16 +77,17 @@ export function scenes(id,height){
     else if(carriage&&id==='raglan')eye=at(1.46,6.16,1.96)
     else if(id==='rhuddlan'&&kind==='talk')eye=at(1.59,3.14,1.55)
     else if(id==='harlech'&&kind==='mount')eye=at(.93,5.37,1.68)
-    const look=kind==='falcon'?at(-.14,.2,1.46):bed?at(kind==='garden'?-.16:.19,.24,tall?1.09:.81):
+    const look=kind==='hound'?at(0,.085,.477*hounds[id][6]):kind==='falcon'?at(-.14,.2,1.46):bed?at(kind==='garden'?-.16:.19,.24,tall?1.09:.81):
       at(0,0,birds?.31:kind==='mount'?1.34:kind==='talk'||kind==='smith'?.99:1.12)
     const note=i===0?lead+' The people and their activities are imagined.':
+      kind==='hound'?hounds[id][1]+' This scene is imagined.':
       kind==='falcon'?falconry[id][1]+' This meeting is imagined.':
       kind==='talk'?portraits[id][2]+' This encounter is imagined.':
       tall?work[id].glasshouse:
       kind==='glasshouse'?'This glazed growing frame is a creative addition. It is not documented here or intended as a period reconstruction.':
       work[id][enclosed?'indoor':kind]+' This scene is imagined.'
     const key=i?'daily-life-'+(i+1):'daily-life'
-    const label=kind==='falcon'?falconry[id][0]:kind==='talk'?portraits[id][1]:tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
+    const label=kind==='hound'?hounds[id][0]:kind==='falcon'?falconry[id][0]:kind==='talk'?portraits[id][1]:tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
     return {id,key,label,note,eye,look,kind,role,guest,colour,trim,carriage,horse,bed,
       seed,angle,height,ground,at,tall,birds,indoors:enclosed,origin:at(0,0,0)}
   })
@@ -148,6 +152,11 @@ export function marketFor({id:site,kind,ground},x,z,yaw){
 
 function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const {kind,role,guest,colour,trim,seed,horse,carriage,bed,ground}=plan
+  if(kind==='hound'){
+    const dog=hound(T,{site:plan.id,seed,ground,lite})
+    group.add(dog.root)
+    return dog.update
+  }
   if(plan.birds){
     const flock=poultry(T,{seed,ground,lite,count:3+seed%3})
     group.add(flock.root)

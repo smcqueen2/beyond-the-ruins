@@ -1,5 +1,6 @@
 import {workshop} from './trade-workshop.js'
 import {garden} from './trade-garden.js'
+import {fishContacts} from './trade-fish.js'
 import {market} from './trade-market.js'
 import {smith,smoke,stable} from './trade-yard.js'
 
@@ -50,14 +51,14 @@ export function stableRoom(T,{tex,lite=false}={}){
 
 // Small soft contacts under the trestles, stall furniture and counter
 // stock share one draw. Ground samples are in the host's rotated frame.
-function contacts(T,root,kind,ground,lite,indoors){
+function contacts(T,root,kind,ground,lite,indoors,site){
   const points=[],tint=[],indices=[]
   function stamp(x,z,rx,rz,density,y){
     const n=lite?4:y===undefined?6:8,base=points.length/3
     for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
       const u=2*i/n-1,v=2*j/n-1
       const a=x+rx*u,b=z+rz*v
-      const h=y??ground(a,b)
+      const h=typeof y==='function'?y(b):y??ground(a,b)
       const weight=Math.max(0,1-u*u-v*v)
       points.push(a,h+(y===undefined?.009:.002),b)
       tint.push(.011,.006,.002,density*weight*weight)
@@ -90,6 +91,7 @@ function contacts(T,root,kind,ground,lite,indoors){
       for(const z of [-.77,.71])stamp(x,z,.211,.228,.67)
       stamp(x,.231,.31,.725,.42)
     }
+    if(kind==='fish')fishContacts(site,stamp)
     if(kind==='produce')for(const x of [-.74,0,.74])stamp(x,.31,.412,.292,.66,.83)
     if(kind==='pottery')for(let i=-3;i<=3;i++){
       for(const z of [.177,.475])stamp(i*.303,z,.154,.149,.71,.83)
@@ -120,7 +122,7 @@ export function trade(T,{site,kind='produce',seed=1,lite=false,tex,colour,ground
   const build={stable,smith,garden,glasshouse:garden}[kind]||market
   const motion=build(w,colour)
   const root=w.finish()
-  contacts(T,root,kind,ground,lite,indoors)
+  contacts(T,root,kind,ground,lite,indoors,site)
   const action=motion?.()
   const plume=kind==='smith'&&!lite?smoke(T,root,w):null
   function update(seconds){

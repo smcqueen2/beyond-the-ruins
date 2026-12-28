@@ -49,11 +49,23 @@ function bridle(m,{body,poll,neck},riding,drawing,halter){
 }
 
 function girth(m,{body},z){
-  const path=Array.from({length:25},(_,i)=>{
-    const a=tau*i/24
-    return [.334*sin(a)*(1-.063*cos(a)),1.045+.378*cos(a),z]
-  })
-  m.cord(body,dark,path,.041,.011,hide,6,[0,0,1])
+  // Fit the strap directly between adjacent rib sections. The lower
+  // edge curves forward just behind the elbow. Its sides turn under
+  // the hide, leaving only a few millimetres above the coat.
+  const {ribs,grid,vertex}=m
+  const lip=[[-.036,-.003],[-.032,.004],[0,.006],[.032,.004],[.036,-.003]]
+  const rows=ribs[0].length-1
+  grid(rows,4,(i,t,u)=>{
+    const a=t*tau,c=cos(a),s=sin(a)
+    const [delta,h]=lip[Math.round(4*u)]
+    const at=z+.038*Math.max(0,-c)**2+delta
+    let j=1
+    while(at>ribs[j][i][2])j++
+    const [x,y,start]=ribs[j-1][i],[endX,endY,end]=ribs[j][i]
+    const f=(at-start)/(end-start)
+    const gain=(.84+.19*c)*(u===.5?.82:1.07)
+    vertex(x+(endX-x)*f+s*h,y+(endY-y)*f+c*h,at,leather,gain,hide,u,5*t,body)
+  },false,false)
 }
 
 function saddlecloth(m,{body},cloth,riding){
@@ -65,7 +77,10 @@ function saddlecloth(m,{body},cloth,riding){
     const h=1.409+.258*z*z+(z>0?.137*z:0)
     const a=(u-.5)*3.58,c=cos(a),s=sin(a)
     const fold=(.0035*sin(38*t)+.004*cos(23*t+2.2*u))*(1-c)
-    const x=(.343-.134*z*z+fold+extra)*s*(1-.096*c)
+    // The rump widens again behind the cantle. Keep the hem
+    // outside the moving thigh at the corners of the cloth.
+    const rear=Math.min(1,Math.max(0,(-z-.222)/.233))
+    const x=(.343-.134*z*z+.026*rear*rear+fold+extra)*s*(1-.096*c)
     const y=1.035+c*(h-1.035+extra)+(.029*cos(2*PI*t)-.013*sin(16*t))*(1-c)
     return [x,y,z]
   }
@@ -107,7 +122,7 @@ function saddlecloth(m,{body},cloth,riding){
     if(!riding)continue
     const a=s*.33
     cord(body,dark,[[s*.122,1.462,.06],[s*.229,1.354,.096],
-      [s*.322,1.196,.143],[s*.348,1.024,.179],[a,.96,.181]],.012,.023,hide)
+      [s*.328,1.196,.143],[s*.366,1.024,.179],[s*.36,.96,.181]],.012,.023,hide)
     cord(body,iron,[[a-.069,.812,.18],[a-.065,.919,.18],[a-.032,.964,.18],
       [a+.032,.964,.18],[a+.065,.919,.18],[a+.069,.812,.18]],.008,.009,metal)
     plank(body,iron,[a-.074,.808,.18],[a+.074,.808,.18],.061,.014,metal)
