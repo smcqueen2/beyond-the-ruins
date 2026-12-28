@@ -1,0 +1,236 @@
+{
+  "id": "caernarfon",
+  "name": "Caernarfon Castle",
+  "aliases": [
+    "Castell Caernarfon",
+    "Carnarvon Castle"
+  ],
+  "type": "Castle",
+  "country": "United Kingdom",
+  "area": "Gwynedd",
+  "period": "Around 1325",
+  "language": "en-GB",
+  "phases": [
+    "Earlier motte and princely residence",
+    "1283–92 river defences",
+    "After the 1294 rising to around 1330",
+    "Nineteenth and twentieth-century restoration"
+  ],
+  "summary": "Dark bands wrap the angular towers above the Seiont. Cross the town ditch, find two cauldron bases and look for the lost mound behind a gateway high above the river.",
+  "significance": "On a site once held by the princes of Gwynedd, Edward I established a new centre of English government for north Wales. Castle and borough formed part of the same building campaign.",
+  "condition": "The curtain and towers stand after extensive restoration. Much of the lower ward’s domestic accommodation survives only as foundations or traces in the walls.",
+  "purpose": "Royal residence, fortress and seat of government",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 53.1395,
+    "lng": -4.2768
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Caernarfon Castle 20160826-4.jpg",
+    "author": "Suicasmo",
+    "source": "https://commons.wikimedia.org/wiki/File:Caernarfon_Castle_20160826-4.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Cropped to exclude visitors. Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "The angular towers and open walls of Caernarfon seen from inside the castle in 2016."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/castell-caernarfon?lang=en",
+  "confidence": [
+    {
+      "feature": "A castle and borough from 1283",
+      "level": "documented",
+      "basis": "Cadw identifies the earlier Welsh occupation, the English conquest, the interruption in 1294 and the second building campaign. The selected date falls after work on the Eagle Tower and the upper King’s Gate. Work was still incomplete when it ceased around 1330.",
+      "sources": [
+        {
+          "label": "Cadw · Scheduled monument CN079, description and phasing",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3417&lang=en"
+        },
+        {
+          "label": "Cadw · Listed building 3814, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Two wards, seven large single towers and two twin gates",
+      "level": "documented",
+      "basis": "The bilingual plan locates the lower ward to the west and upper ward to the east. The Watch and Cistern Towers are smaller than the principal seven. Three high turrets distinguish the Eagle Tower.",
+      "sources": [
+        {
+          "label": "Cadw · Castell Caernarfon, bilingual site plan, p. 2",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Caernarfonsafetyleaflet2012_EN_CY.pdf#page=2"
+        },
+        {
+          "label": "World Heritage Site management plan · CA1.2.3, pp. 19–20, Military Engineering and Architecture",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=192"
+        },
+        {
+          "label": "Cadw · Scheduled monument CN079, description and phasing",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3417&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "River front and colour bands",
+      "level": "documented",
+      "basis": "The listing restricts the dark banding to the early southern and eastern fronts. It records narrow external loops, wall passages, paired windows and the raked base towards the east. The management plan identifies limestone and sandstone in the masonry.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 3814, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
+        },
+        {
+          "label": "World Heritage Site management plan · CA1.2.3, pp. 19–20, Military Engineering and Architecture",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=192"
+        }
+      ]
+    },
+    {
+      "feature": "Scale, height and orientation",
+      "level": "inferred",
+      "basis": "The published site envelope and river wall thickness constrain a schematic layout. Tower sizes and the height of the Eagle Tower use secondary estimates. Bearings follow the north arrow approximately. Dimensions, facet counts, parapet rhythm and openings need survey comparison. The map pin marks the public monument.",
+      "sources": [
+        {
+          "label": "World Heritage Site management plan · CA1.2.3, pp. 19–20, Military Engineering and Architecture",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=192"
+        },
+        {
+          "label": "Cadw · Castell Caernarfon, bilingual site plan, p. 2",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Caernarfonsafetyleaflet2012_EN_CY.pdf#page=2"
+        },
+        {
+          "label": "Medieval Heritage · Caernarfon, Architecture, curtains and Eagle Tower",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/caernarfon-castle/"
+        },
+        {
+          "label": "British Listed Buildings · Caernarfon Castle 3814, coordinates",
+          "url": "https://britishlistedbuildings.co.uk/300003814-caernarfon-castle-caernarfon/maps"
+        }
+      ]
+    },
+    {
+      "feature": "The King’s Gate and the ditch",
+      "level": "documented",
+      "basis": "A drawbridge once crossed the ditch from the town. The modern bridge has a stone arch. A statue of Edward II survives above the entrance, and defensive slots remain inside. The entire projected gate complex was never completed.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 3814, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
+        },
+        {
+          "label": "World Heritage Site management plan · CA1.2.3, pp. 19–20, Military Engineering and Architecture",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=192"
+        }
+      ]
+    },
+    {
+      "feature": "Bridge carpentry, ironwork and carving",
+      "level": "speculative",
+      "basis": "The deck, timbers and raised grille illustrate function. Their details and the small carved silhouettes are artistic approximations. The model leaves out part of the gate interior and modern visitor facilities.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 3814, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Cooking beside the Well Tower",
+      "level": "documented",
+      "basis": "The listing records two round cauldron foundations, kitchen walls and evidence of vaulting. The tank in the Cistern Tower offers a separate example of water storage.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 3814, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
+        },
+        {
+          "label": "World Heritage Site management plan · CA1.2.3, pp. 19–20, Military Engineering and Architecture",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=192"
+        }
+      ]
+    },
+    {
+      "feature": "Possible kitchen and great hall",
+      "level": "speculative",
+      "basis": "The records disagree about how much of the intended accommodation people actually built. A roofed hall explores one reading of the long foundations and windows. The kitchen shelter, vessels, roof forms, finishes and furnishings are conjectural. The present-day view shows approximate footprints.",
+      "sources": [
+        {
+          "label": "Heneb · Historic Environment Record GAT3095, contrasting descriptions of the hall",
+          "url": "https://archwilio.org.uk/her/chi3/report/page.php?watprn=GAT3095"
+        },
+        {
+          "label": "Cadw · Lower Ward excavation with Salford Archaeology, 3 February 2021",
+          "url": "https://cadw.gov.wales/about-us/news/largest-ever-excavation-castell-caernarfon-offers-new-clues-about-sites-history"
+        },
+        {
+          "label": "Cadw · Listed building 3814, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "High approach to the Queen’s Gate",
+      "level": "inferred",
+      "basis": "The surviving gateway sits above a tall basement. The earlier mound survived in the upper ward until nineteenth-century levelling. Its shape and profile here are estimates. No completed external ramp is assumed.",
+      "sources": [
+        {
+          "label": "Cadw · Scheduled monument CN079, description and phasing",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3417&lang=en"
+        },
+        {
+          "label": "World Heritage Site management plan · CA1.2.3, pp. 19–20, Military Engineering and Architecture",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=192"
+        },
+        {
+          "label": "World Heritage Site management plan · CA1.2.1–2, pp. 17–19, Archaeology and History",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=190"
+        }
+      ]
+    },
+    {
+      "feature": "The ridge and waterline",
+      "level": "speculative",
+      "basis": "The outcrop, ditch, river and a quay are documented. Ground levels, rocks, shore, water, the position and form of the landing and its cargo are illustrative. The surrounding town is outside this study.",
+      "sources": [
+        {
+          "label": "Cadw · Scheduled monument CN079, description and phasing",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3417&lang=en"
+        },
+        {
+          "label": "Cadw · Castell Caernarfon, bilingual site plan, p. 2",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Caernarfonsafetyleaflet2012_EN_CY.pdf#page=2"
+        },
+        {
+          "label": "World Heritage Site management plan · CA1.2.3, pp. 19–20, Military Engineering and Architecture",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=192"
+        },
+        {
+          "label": "Cadw · Castell Caernarfon, account of the quay",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/castell-caernarfon?lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Standing masonry and restoration",
+      "level": "documented",
+      "basis": "Restorers rebuilt stairs, floors, battlements and the top of the Well Tower. The two views share a simplified silhouette wherever the earlier form remains uncertain.",
+      "sources": [
+        {
+          "label": "World Heritage Site management plan · CA1.2.1–2, pp. 17–19, Archaeology and History",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=190"
+        },
+        {
+          "label": "Cadw · Listed building 3814, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
+        }
+      ]
+    }
+  ]
+}
