@@ -243,6 +243,11 @@ for(const id of ids){
     const label=name+'/'+kind
     const levels=lands.map(l=>floor??l.height(mid.x,-mid.z))
     if(type==='person'){
+     if(kind==='falconer'){
+       const perch=V(...plan.at(-.285,.298,0))
+       add(name,label+'/glove',perch,yaw,.302,.315,.97,1.82)
+       target(label+'/glove',perch,yaw,.326,.345,1.92,levels,.91)
+     }
      add(name,label,mid,yaw,.285,.265,.085,1.77)
      target(label,mid,yaw,.39,.41,1.96,levels)
      checkLand(label,mid,yaw,.17,.17,.07,floor)

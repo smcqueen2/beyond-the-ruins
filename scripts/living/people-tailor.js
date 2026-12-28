@@ -784,9 +784,20 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
       return p
     })
   }
-  if(close&&look.mounted)return ridingGlove(strip,hand,s)
+  if(look.role==='falconer'&&s<0){
+    // Long cuff, with a second thickness over the back of the fist.
+    const edge=[[-.163,.047,.64],[-.151,.048,.96],[-.092,.041,.87],
+      [-.06,.044,1],[-.038,.043,1],[.007,.042,.91],[.014,.039,.75]]
+    strip(hand,0x643621,2,medium,edge.length,(a,i)=>{
+      const [z,r,t]=edge[i]
+      return [-.016+r*sin(a),r*1.12*cos(a),z,t+.055*sin(8*a)]
+    })
+    if(close)for(const z of [-.151,-.138])strip(hand,0xb68950,2,medium,2,(a,j)=>
+      [-.016+.049*sin(a),.055*cos(a),z+.004*j])
+  }
+  if(close&&(look.mounted||look.role==='falconer'))return ridingGlove(strip,hand,s)
   if(close&&look.partner?.market)return marketHand(strip,look,hand,s,grip)
-  const glove=armour||look.role==='smith'
+  const glove=armour||look.role==='smith'||look.role==='falconer'
   const colour=glove?leather:skin,kind=glove?2:4
   // The grip is centred on the object, knuckles outwards. A second
   // profile extends the fingers when bartering or proffering wares.
@@ -795,6 +806,12 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   oval(hand,colour,kind,s*.012,0,-.067,.028,.032,.03)
   if(!close){
     oval(hand,colour,kind,s*side,0,.024,.023,.042,grip?.022:.055)
+    if(look.role==='falconer'){
+      // Keep a curled thumb and closing fingers round the leathers
+      // even when the other digits merge into the distant glove.
+      oval(hand,colour,kind,s*.002,0,.006,.019,.036,.019)
+      oval(hand,colour,kind,-s*.005,.032,.003,.018,.014,.025)
+    }
     return
   }
   for(let i=0;i<4;i++){

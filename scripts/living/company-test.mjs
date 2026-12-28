@@ -8,6 +8,7 @@ import {runInNewContext} from 'node:vm'
 import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {subjects} from './plates.mjs'
+import {falconry} from './falconry.mjs'
 import {errands,journey} from './errands.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
@@ -27,6 +28,7 @@ assert.deepEqual(Object.keys(craft).sort(),ids)
 assert.equal(new Set(ids.map(id=>craft[id][3])).size,ids.length)
 assert.equal(new Set(ids.map(id=>craft[id][4])).size,ids.length)
 assert.deepEqual(Object.keys(errands).sort(),ids)
+assert.deepEqual(Object.keys(falconry).sort(),ids.filter(id=>subjects(id).some(s=>s.kind==='falcon')))
 assert.equal(new Set(ids.map(id=>cast[id][0])).size,ids.length)
 assert.equal(new Set(ids.map(id=>cast[id][1])).size,ids.length)
 
@@ -145,6 +147,7 @@ for(const id of ids){
         assert(group.visible&&group.children.length,id+' '+plan.label)
         if(plan.carriage&&!['ogmore','coity','newcastle'].includes(id))checkWagon(plan,group)
       }
+      assert.equal(!!group.getObjectByName('Peregrine'),plan.kind==='falcon')
       assert.equal(!!group.getObjectByName('Poultry'),plan.birds)
       assert.equal(!!group.getObjectByName('Horse and tack'),plan.horse)
       if(plan.kind==='smith'){

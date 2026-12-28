@@ -28,9 +28,9 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 182 matched views including 28 deliveries, 28 portraits,
-six garden plots and eleven rides from the saddle. The remaining
-stops have direct links on the cards, for 227 camera positions in all.
+each castle. There are 191 matched views including nine falconers, 28 deliveries,
+28 portraits, six garden plots and eleven rides from the saddle. The remaining
+stops have direct links on the cards, for 236 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -40,6 +40,12 @@ Ogmore Playwright Core and Sharp dependencies. The gallery and stills
 are written only to `_build/pages/life/` on demand. Neither is part of the
 standard build. The server binds to this machine's loopback interface.
 
+- Under **Falconry**, watch the bird on a keeper's glove at Ogmore,
+  Dinefwr or seven other courts. Turn on motion to see it scan the
+  ground, look up and settle its wings.
+- Under **Stables**, watch the horses at Dinefwr. One will lower its
+  head to the crib and come up chewing. Follow the slack in the lead
+  from the rail ring back to the groom’s hand.
 - Choose **Packhorses** to compare the ten working animals. Inspect
   Cilgerran's fresh catch, the loaves at Dolwyddelan and the pottery
   packed in straw at Pennard.
@@ -88,6 +94,9 @@ The two routes at both Kenfig and Rhuddlan have different loads.
 draw call. The `#daily-errand` camera follows the first porter's actual
 path with a small fraction of the step motion and no roll. It shares
 the viewer clock and still frames the same yard when life is hidden.
+The optional last number on a foot route shifts the starting moment in
+seconds. Use this to frame the activity ahead without changing either
+endpoint, the speed or the turn.
 
 [Company](company.js) places the groups and supplies the viewer's absolute
 scene clock. Progressive detail uses the four existing portrait sources,
@@ -98,7 +107,13 @@ immediately and remains during a failed portrait request. Existing
 tracking and practice views reserve space for their subject, including
 the path of a moving camera.
 
-Read the [people](people.md), [horses](stud.md), [saddle camera](saddle.md), [poultry](poultry.md)
+The [tent and stall covers](ward-cloth.js) sit over eight tents and two
+market stalls at six sites. They reuse the workshop materials and keep
+the original meshes and light bakes. These are decorative treatments of
+existing scenery, so they stay on when hiding the new households. The
+ruin comparison removes them with the other restored fittings.
+
+Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [saddle camera](saddle.md), [poultry](poultry.md)
 and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
 in Three.js and reuse the local Ogmore material, motion and geometry
@@ -110,6 +125,9 @@ libraries. No external game assets or Blender steps were added.
 node scripts/living/company-test.mjs
 node scripts/living/people-test.mjs
 node scripts/living/stud-test.mjs
+node scripts/living/stud-feed-test.mjs
+node scripts/living/falcon-test.mjs
+node scripts/living/ward-cloth-test.mjs
 node scripts/living/poultry-test.mjs
 node scripts/living/saddle-test.mjs
 node scripts/living/delivery-test.mjs

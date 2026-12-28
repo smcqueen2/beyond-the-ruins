@@ -6,6 +6,7 @@ import {moatBoundary} from './margins.mjs'
 import {rushes} from './rushes.js'
 import {stonework} from './stone.js'
 import {glazing} from './glazing.js'
+import {wardCloth} from '../living/ward-cloth.js'
 import {trestles} from './trestles.js'
 import {timber} from './timber.js'
 import {roofs} from './roofs.js'
@@ -162,7 +163,7 @@ async function main(){
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   glazing(site,scene,model)
-  const furnished=model.concat(trestles(site,scene,fixed,land.height))
+  const furnished=model.concat(trestles(site,scene,fixed,land.height),wardCloth(T,site,scene,fixed,land.height,tex,modest))
   const era=restoration(site,scene,furnished,request,reduced,modest)
   const contact=stoneContact(land.land,fixed,era.survival,modest,site.id)
   const shadedCourt=courtLight(fixed,site.courtLight,contact)

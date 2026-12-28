@@ -24,7 +24,7 @@ export const filters=[
   ['All castles',''],['Knights','mount rider'],['Stables','stable'],['Packhorses','pack'],
   ['Riding','rider'],['Carts and carriages','cart carriage'],
   ['Trades','bread pottery fish cloth produce smith'],['Gardens','garden glasshouse'],
-  ['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery']
+  ['Falconry','falcon'],['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery']
 ]
 
 export function subjects(id){
@@ -59,7 +59,8 @@ export function subjects(id){
 // room for the groom and gardener in front of their work, and show
 // the full figure where a customer stands in front of a stall.
 function framing(id,{kind,key}){
-  if(kind==='delivery')return [.795,.5,.94]
+  if(kind==='falcon')return [.78,.5,.47]
+  if(kind==='delivery')return [.955,.5,.64]
   if(key==='daily-saddle')return [.82,.5,1]
   if(kind==='craft')return [.75,.5,.48]
   if(kind==='portrait')return [.78,.5,.07]
@@ -75,8 +76,10 @@ async function capture(browser,sharp,id,output,before,activities){
   const views=subjects(id)
   const selected=views.filter(s=>s.file&&(activities||s.file===id))
   const url=host+'/castles/'+id+'/threejs/'+file+'.html?explore=1'+(before?'&life=off':'')
+  // Keep both the load and the people ahead in the wide delivery card.
+  const size=shot=>({width:1400,height:shot.kind==='delivery'?724:880})
   const page=await browser.newPage({
-    viewport:{width:1400,height:880},reducedMotion:'reduce',serviceWorkers:'block'
+    viewport:size(selected[0]),reducedMotion:'reduce',serviceWorkers:'block'
   })
   const faults=[]
   page.on('pageerror',e=>faults.push(e.message))
@@ -89,6 +92,7 @@ async function capture(browser,sharp,id,output,before,activities){
     await page.goto(url+'#'+selected[0].key,{waitUntil:'domcontentloaded',timeout:60000})
     for(const shot of selected){
       const index=views.indexOf(shot),key=shot.key
+      if(page.viewportSize().height!==size(shot).height)await page.setViewportSize(size(shot))
       if(shot!==selected[0]){
         // Ogmore uses numbered options. Coity routes through its picker.
         if(id==='ogmore')await page.evaluate(i=>{

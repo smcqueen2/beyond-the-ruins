@@ -183,7 +183,7 @@ function lead(m,{poll,grip}){
 export function equipment(m,bones,mode,cloth,random,site){
   const riding=mode==='mount',drawing=mode==='cart'||mode==='carriage'
   if(riding||drawing||mode==='pack'||bones.grip)bridle(m,bones,riding,drawing,mode==='idle')
-  if(bones.grip)lead(m,bones)
+  if(bones.grip&&!bones.feed)lead(m,bones)
   if(riding||mode==='pack')saddlecloth(m,bones,cloth,riding)
   if(mode==='pack')panniers(m,bones,site,cloth)
   return drawing?vehicle(m,bones,mode==='carriage',cloth,random,site):[]

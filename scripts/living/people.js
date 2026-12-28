@@ -6,6 +6,7 @@ import {hinge} from '../../castles/ogmore/threejs/src/joints.js'
 import {drape} from '../../castles/ogmore/threejs/src/drape.mjs'
 import {costume,tongs} from './people-tailor.js'
 import {stride} from './people-walk.js'
+import {contact} from './people-contact.js'
 import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -34,6 +35,7 @@ const hair=[0x422c21,0x79492d,0x543928,0x6a5239,0x9b7450]
 const profiles=['guard','lookout','archer','bowman','sentry']
 const dyes=[0x6b3145,0x385652,0x853425,0x614331,0x405472,0x955022,0x454050,0x675e36]
 const headwear={
+  falconer:['cap','hood','felt','turned'],
   archer:['hood','felt','turned','coif','bare'],
   scribe:['coif','turned','bare','hood','felt'],
   porter:['coif','hood','bare','felt','turned'],
@@ -58,7 +60,7 @@ function wardrobe(look,seed){
   return look
 }
 export const occupations=['rider','knight','noble','lady','merchant','fishmonger','baker',
-  'porter','groom','gardener','scribe','pilgrim','smith','archer','weaver','villager']
+  'porter','groom','gardener','scribe','pilgrim','smith','archer','weaver','villager','falconer']
 
 function identity(role,seed,coat,trim){
   let state=2166136261
@@ -77,9 +79,9 @@ function identity(role,seed,coat,trim){
   const hat=['gardener','pilgrim'].includes(role)?'brim':
     ['noble','merchant','scribe','archer'].includes(role)||rand()>.6?'cap':'bare'
   const apron=['smith','baker','fishmonger','merchant','weaver'].includes(role)
-  const grips=[['rider','knight','pilgrim','archer','groom','smith','weaver','scribe','fishmonger'].includes(role),
-    ['rider','smith','gardener','scribe'].includes(role)]
-  const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'?1:
+  const grips=[['rider','knight','pilgrim','archer','groom','smith','weaver','scribe','fishmonger','falconer'].includes(role),
+    ['rider','smith','gardener','scribe','falconer'].includes(role)]
+  const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'||role==='falconer'?1:
     (lady?.904:.949)+rand()*.067
   const visor=mounted
   return wardrobe({role,seed,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
@@ -415,6 +417,12 @@ function actions(look,time,near){
       lean+=.111*work
       dip+=.18*(1-b)
       break
+    case 'falconer':
+      left=[-.302,1.238+.022*wave,.355,0,0,0]
+      right=[.105,1.015+.022*wave,.333,0,0,0]
+      turn=-.56+.13*wave
+      dip=.025+.063*wave
+      break
     case 'porter':
       left=[-.226,.98+.029*wave,.332,-.31,0]
       right=[.226,.98+.029*wave,.332,-.31,0]
@@ -537,42 +545,9 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
   }
 }
 
-function contact(T,step){
-  const g=new T.BufferGeometry(),p=[],c=[],index=[]
-  function pad(x,z,w,d,opacity){
-    const start=p.length/3
-    for(let j=0;j<=3;j++)for(let i=0;i<12;i++){
-      const angle=i*PI/6,f=j/3
-      p.push(x+w*f*sin(angle),0,z+d*f*cos(angle))
-      c.push(.023,.016,.012,opacity*(1-f*f)**2)
-      const a=p.length/3-1,b=i===11?a-11:a+1
-      if(j)index.push(a-12,a,b,b,b-12,a-12)
-    }
-    return start
-  }
-  pad(0,0,.53,.415,.23)
-  const marks=[-1,1].map(s=>pad(s*.131,s*step+.049,.14,.235,.55))
-  const points=new T.Float32BufferAttribute(p,3),inks=new T.Float32BufferAttribute(c,4)
-  g.setAttribute('position',points).setAttribute('color',inks).setIndex(index)
-  g.boundingSphere=new T.Sphere(new T.Vector3(),.77)
-  const m=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})
-  const mesh=new T.Mesh(g,m)
-  mesh.position.y=.009
-  function move(feet){
-    feet.forEach(({ankle,sign,swing,height},j)=>{
-      for(let i=marks[j];i<marks[j]+48;i++){
-        points.setXYZ(i,p[3*i]+ankle.x-sign*.131,height,p[3*i+2]+ankle.z-sign*step)
-        inks.setW(i,c[4*i+3]*max(0,1-9*swing))
-      }
-    })
-    points.needsUpdate=inks.needsUpdate=true
-  }
-  return {mesh,move}
-}
-
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, or on the saddle for a rider. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground}={}){
   const look=identity(role,seed,coat,trim)
   if(role==='smith')look.forgeDy=forgeDy
   look.walking=walking&&!look.mounted
@@ -590,16 +565,18 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   group.name='Household · '+role
   group.add(root)
   root.scale.setScalar(look.size)
-  const shade=look.mounted?null:contact(T,look.step)
+  const shade=look.mounted?null:contact(T,look,ground)
   if(look.mounted)root.position.y=-.767
   else root.add(shade.mesh)
   const far=costume(T,look,false)
+  shade?.fit(far.body)
   root.add(far.body)
   let close,animate,ready,lastTime,lastRig,lastRoute,wanted=false
   async function load(url){
     try{
       const {face,animate:express}=fitFace(await head(url),look)
       close=costume(T,look,true)
+      shade?.fit(close.body)
       close.bones[2].add(face)
       close.body.traverse(o=>{if(o.isMesh)o.layers.enable(3)})
       animate=express

@@ -72,6 +72,10 @@ for(const [i,role] of occupations.entries()){
     if(role==='rider'){
       for(const j of [5,8])assert(bones[j].position.distanceTo(v(j===5?-.062:.062,1.097,.34))<1e-5)
     }
+    if(role==='falconer'){
+      assert(bones[8].position.clone().sub(bones[5].position).distanceTo(v(.407,-.223,-.022))<1e-6)
+      for(const j of [5,8])assert(bones[j].quaternion.angleTo(new T.Quaternion())<1e-6)
+    }
     if(role==='smith'&&[1,3.5].includes(t)){
       assert(placed(bones[8],-.072,0,.326).distanceTo(v(0,.86,.76))<.005)
     }
@@ -459,8 +463,53 @@ for(const [site,[title,coat,trim,note,...plan]] of Object.entries(cast))for(cons
   }
 }
 
+// Check both fitted shoes against the actual ground, including on a
+// slight ripple across the grade. Portrait loading must reuse samples.
+function checkPatch(contact,scale,slope){
+  const {position:p,shadowShape:ink}=contact.geometry.attributes
+  assert(p.count<=60&&contact.material.transparent&&!contact.material.depthWrite)
+  let peak=0
+  for(let i=0;i<p.count;i++){
+    const y=slope(p.getX(i)*scale,p.getZ(i)*scale)
+    assert(Math.abs(y-p.getY(i)*scale)<1e-6)
+    peak=Math.max(peak,ink.getW(i))
+  }
+  assert(peak>.4)
+}
+let plantedBoots=0
+for(const role of occupations.filter(role=>role!=='rider')){
+  const slope=(x,z)=>.133*x-.087*z+.0015*Math.sin(13*x+4*z)
+  let calls=0
+  const ground=(x,z)=>{calls++;return slope(x,z)}
+  const garden=role==='gardener'?{kind:'garden'}:undefined
+  const actor=person(T,{role,seed:729,urls,garden,ground})
+  const contact=actor.group.getObjectByName('Sole contact')
+  actor.update(0)
+  assert(await actor.ready)
+  for(const close of [false,true]){
+    actor.update(3,close)
+    const model=mesh(actor,role,close),scale=model.parent.scale.x
+    checkPatch(contact,scale,slope)
+    const {position,skinIndex}=model.geometry.attributes
+    const lows=[1,1]
+    for(let i=0;i<position.count;i++){
+      if(position.getY(i)>.09)continue
+      const joint=skinIndex.getX(i)
+      if(garden?![12,15].includes(joint):joint!==0)continue
+      const p=v().fromBufferAttribute(position,i)
+      const side=Number(p.x>0),bone=model.skeleton.bones[joint]
+      p.applyQuaternion(bone.quaternion).add(bone.position).multiplyScalar(scale)
+      lows[side]=Math.min(lows[side],p.y-slope(p.x,p.z))
+    }
+    assert(lows.every(d=>d>-.005&&d<.001),role+' sole offsets '+lows)
+    plantedBoots+=2
+  }
+  assert.equal(calls,contact.geometry.attributes.position.count)
+}
+
 for(const role of ['porter','pilgrim','archer','groom','villager']){
   const actor=person(T,{role,seed:7,walking:true,urls})
+  const contact=actor.group.getObjectByName('Sole contact')
   actor.update(0)
   assert(await actor.ready)
   for(const full of [true,false]){
@@ -504,6 +553,7 @@ for(const role of ['porter','pilgrim','archer','groom','villager']){
       for(const sign of [-1,1])for(let i=0;i<=100;i++){
         actor.update(length+i/50,full,{distance:length,length,speed:0,ground,pivot:sign*Math.PI*i/100})
         assert(matrix(model).every(Number.isFinite))
+        checkPatch(contact,scale,ground)
         frames++
       }
       const f=96/720
@@ -516,4 +566,4 @@ for(const role of ['porter','pilgrim','archer','groom','villager']){
 assert(footfalls>3000)
 assert(lowest>-.006,'boot penetration in metres '+lowest)
 console.log({roles:occupations.length,fittings:fittings.length,portraits,frames,pairedFrames,marketFrames,smithFrames,
-  gardenFrames,strokes,plantedSamples:footfalls,lowest,maxTriangles})
+  gardenFrames,strokes,plantedBoots,plantedSamples:footfalls,lowest,maxTriangles})

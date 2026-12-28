@@ -44,7 +44,7 @@ export function stride(T,look,bones,pose,{distance=0,speed=0,length,ground,pivot
     const range=sign>0&&(k===0||k===pairs)&&length>0?.73:1
     let swing=range*(.067*sample(motion.clearance,p)+.027*air)*ease((p-.5)*30)*ease((1-p)*20)
     const toe=cue(p,.437,.532,.537,.675),heel=cue((p+.12)%1,0,.092,.092,.165)
-    const rock=weight*range*(.246*toe-.182*heel),contact=rock>0?.186:-.081
+    const rock=weight*range*(.246*toe-.182*heel),contact=rock>0?.17:-.082
     const pitch=rock+range*.29*air*sin((2*p-1)*PI*2)
     let bearing=0
     if(turning>0&&turning<1){
@@ -65,15 +65,18 @@ export function stride(T,look,bones,pose,{distance=0,speed=0,length,ground,pivot
     const height=surface(ankle.x,ankle.z)
     // Seat the outline on the local grade. At heel strike the front
     // rolls down, at toe-off the heel rises around the front contact.
-    const grade=Math.atan2(surface(ankle.x,ankle.z-.076)-surface(ankle.x,ankle.z+.18),.256)
-    const across=Math.atan2(surface(ankle.x+.049,ankle.z)-surface(ankle.x-.049,ankle.z),.098)
+    const c=cos(bearing),s=sin(bearing)
+    const at=(x,z)=>surface(ankle.x+x*c+z*s,ankle.z+z*c-x*s)
+    const along=(at(0,.18)-at(0,-.076))/.256,side=(at(.049,0)-at(-.049,0))/.098
+    const grade=-Math.atan(along),across=Math.atan(side)
+    const gx=c*side+s*along,gz=c*along-s*side
     ankle.y+=height+.002
     const hip=v(.103*sign,0,0).applyEuler(new T.Euler(0,yaw,bank,'YZX'))
     hip.add(v(sway,.84,0))
     const limit=ankle.y+Math.sqrt(max(0,.769**2-(ankle.z-hip.z)**2-(ankle.x-hip.x)**2))-hip.y
     const blend=max(0,.028-abs(lift-limit))
     lift=min(lift,limit)-blend*blend/.112
-    feet.push({sign,hip,ankle,pitch:pitch+grade,bearing,across,height,swing,arc:weight*sample(motion.swing,p)})
+    feet.push({sign,hip,ankle,pitch:pitch+grade,bearing,across,height,gx,gz,rock,swing,arc:weight*sample(motion.swing,p)})
   }
   const move=(bone,origin,point)=>bone.position.copy(origin).applyQuaternion(bone.quaternion).negate().add(point)
   const pelvis=bones[0]

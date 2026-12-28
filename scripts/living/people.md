@@ -91,6 +91,14 @@ with an integral head remains visible during loading, on failure and
 in lightweight mode. The detailed outfit and tools use one skinned
 draw, with a separate face and a contact shadow for standing figures.
 
+For a stationary actor `ground(x,z)` gives the height relative to the
+actor's origin in local metres. Both boots are fitted to the grade from
+55 samples shared between the close and compact costumes. The body
+shadow and tighter heel and toe shadows [share one draw](people-contact.js).
+Walkers reuse the grade under each foot. The shadow turns with the sole
+and lightens as the foot lifts. The fit assumes a continuous surface
+underfoot and does not model stair edges.
+
 For a walker set `walking: true` and provide the length and distance of
 the current straight section in metres, speed in metres per second, a
 ground-height offset function in local coordinates and a signed
@@ -139,7 +147,8 @@ over planted feet. These actions leave the customers at stalls unchanged.
 After project setup run `node scripts/living/people-test.mjs`. The test
 loads the actual local model files, substitutes a bitmap decoder stub
 and checks mesh attributes, joints, late portrait registration, level
-changes, hammer strikes, rein grips, planted feet on a sloping test
+changes, hammer strikes, rein grips, falconer wrist spacing, standing
+boots on uneven ground, stride and shadow placement on a sloping test
 plane, signed turns and repeatable poses. Fifteen portrait seeds check
 headwear size, eye clearance and variety in cut and dye. The first
 speaker in every court and market scene is checked for eye selection,

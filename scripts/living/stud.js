@@ -1,5 +1,6 @@
 import {sculpt} from './stud-mesh.js'
 import {face} from './stud-face.js'
+import {stallFeeding} from './stud-feed.js'
 import {resting} from './stud-rest.js'
 import {equipment} from './stud-tack.js'
 
@@ -378,6 +379,13 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   const palette=colours(T,coat,seed)
   bodywork(T,m,bones,coat,palette,seed,random,mode==='graze')
   const drives=legs(T,m,body,palette,seed,turn)
+  // Slight changes in overall stature are restricted to unmounted
+  // ponies. Keep the rider, seat and wheel diameter in their own frame.
+  if(mode==='idle'||mode==='graze'||mode==='pack'){
+    const height=.912+.082*((seed>>>7)%257)/256
+    root.scale.set(.965+.045*((seed>>>14)%251)/250,height,.45+.55*height)
+  }
+  if(mode==='idle'&&site&&grip)bones.feed=stallFeeding(T,m,bones,root.scale,side,seed)
   const wheels=equipment(m,bones,mode,cloth,random,site)
   const horse=m.finish()
   root.name=coat+' • '+mode
@@ -386,12 +394,6 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   root.add(horse)
   const saddle=new T.Group()
   saddle.name='Rider seat';saddle.position.y=1.49-1.062;body.add(saddle)
-  // Slight changes in overall stature are restricted to unmounted
-  // ponies. Keep the rider, seat and wheel diameter in their own frame.
-  if(mode==='idle'||mode==='graze'||mode==='pack'){
-    const height=.912+.082*((seed>>>7)%257)/256
-    root.scale.set(.965+.045*((seed>>>14)%251)/250,height,.45+.55*height)
-  }
   const level=ground?(x,z)=>ground(x*root.scale.x,z*root.scale.z)/root.scale.y:undefined
   const marks=shadows(T,root,wheels,frame,level,lite)
   const inverse=grip?new T.Matrix4():null
@@ -420,6 +422,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     neck.position.z=.514+.24*graze
     const glance=soft((cos(.456*t)-.514)/.486)*(1-walk)*(1-graze)
     const look=sin(.68*t)*soft((sin(.363*t)+.62)/.94)
+    if(bones.feed)neck.rotation.z=0
     neck.rotation.y=.158*look+.027*walk*sway+.262*turn*walk
     neck.rotation.x=(1.66+.012*cos(1.24*t))*graze+(1-graze)*(.028*breath+.053*sin(.512*t)-.063*walk*sin(beat+.68))+.146*glance
     poll.rotation.x=-1.266*graze+.041*sin(1.63*t+.71)-.034*walk*sin(beat)
@@ -436,6 +439,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     tip.rotation.z=swish*(.29*sin(4*t-.83)*soft((cos(t*.877-.14)-.33)/.67)+.081*sin(1.22*t))
     tail.rotation.x=.096*walk+.08*abs(flick)
     settle(time,1-walk)
+    bones.feed?.(time,1-walk)
     // A resting animal keeps its feet and wheel contacts on their
     // original terrain samples as it shifts weight, blinks and breathes.
     if(!planted||speed!==0||distance!==lastDistance){

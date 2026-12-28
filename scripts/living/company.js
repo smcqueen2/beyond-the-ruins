@@ -1,3 +1,5 @@
+import {falconry} from './falconry.mjs'
+import {peregrine} from './falcon.js'
 import {duties,loadFor} from './duties.mjs'
 import {saddle} from './saddle.mjs'
 import {portraits} from './portraits.mjs'
@@ -52,7 +54,8 @@ export function scenes(id,height){
     // Off-axis views separate the horse's front legs and keep the
     // attendant, spears and open growing frame legible in silhouette.
     let eye=at(0,r,horse?1.68:1.55)
-    if(birds)eye=at(0,3.6,1.13)
+    if(kind==='falcon')eye=at(-.17,1.255,1.6)
+    else if(birds)eye=at(0,3.6,1.13)
     else if(enclosed)eye=at(i===0?4.82:-4.82,.86,1.55)
     else if(tall)eye=at(-2.1,4.51,1.87)
     else if(kind==='glasshouse')eye=at(-2.62,3.17,1.92)
@@ -64,15 +67,16 @@ export function scenes(id,height){
     else if(carriage&&id==='raglan')eye=at(1.46,6.16,1.96)
     else if(id==='rhuddlan'&&kind==='talk')eye=at(1.59,3.14,1.55)
     else if(id==='harlech'&&kind==='mount')eye=at(.93,5.37,1.68)
-    const look=bed?at(kind==='garden'?-.16:.19,.24,tall?1.09:.81):
+    const look=kind==='falcon'?at(-.14,.2,1.46):bed?at(kind==='garden'?-.16:.19,.24,tall?1.09:.81):
       at(0,0,birds?.31:kind==='mount'?1.34:kind==='talk'||kind==='smith'?.99:1.12)
     const note=i===0?lead+' The people and their activities are imagined.':
+      kind==='falcon'?falconry[id][1]+' This meeting is imagined.':
       kind==='talk'?portraits[id][2]+' This encounter is imagined.':
       tall?work[id].glasshouse:
       kind==='glasshouse'?'This glazed growing frame is a creative addition. It is not documented here or intended as a period reconstruction.':
       work[id][enclosed?'indoor':kind]+' This scene is imagined.'
     const key=i?'daily-life-'+(i+1):'daily-life'
-    const label=kind==='talk'?portraits[id][1]:tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
+    const label=kind==='falcon'?falconry[id][0]:kind==='talk'?portraits[id][1]:tall?'A greenhouse by the farm':i?names[kind]+(enclosed?' indoors':''):title
     return {id,key,label,note,eye,look,kind,role,guest,colour,trim,carriage,horse,bed,
       seed,angle,height,ground,at,tall,birds,indoors:enclosed,origin:at(0,0,0)}
   })
@@ -153,7 +157,10 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const garden=bed?{site:plan.id,kind,tall:plan.tall,dy:-y}:undefined
     const smith=role==='smith'&&forge
     const detail=smith?body=>{forge.receive(body);register?.(body)}:register
-    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,coat,trim,urls,redraw,lite,
+    // Ground in the actor's own right/forward frame, in world metres.
+    const c=Math.cos(yaw),s=Math.sin(yaw)
+    const floor=parent===group?(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-y:undefined
+    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,coat,trim,urls,redraw,lite,ground:floor,
       forgeDy:role==='smith'?-y:undefined,register:detail})
     if(smith)forge.receive(item.group)
     parent.add(item.group)
@@ -176,7 +183,13 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     cast(first,second,1)
     cast(second,first,-1)
   }
-  if(kind==='talk'){
+  if(kind==='falcon'){
+    const keeper=actor(role,0,0,0,colour)
+    const bird=peregrine(T,{seed,site:plan.id,lite})
+    group.add(bird.root)
+    const glove=new T.Vector3()
+    actions.push(t=>bird.update(t,keeper.palm(glove)))
+  }else if(kind==='talk'){
     pair([role,-.73,-.08,1.11,colour],[guest,.72,.05,-1.26,accent])
   }else if(kind==='stable'||!horse){
     const wares=trade(T,{site:plan.id,kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})

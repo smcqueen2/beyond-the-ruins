@@ -7,6 +7,7 @@ import {filters,plateKey,subjects} from './plates.mjs'
 import {work} from './work.mjs'
 import {portraits} from './portraits.mjs'
 import {cast} from './cast.mjs'
+import {falconry} from './falconry.mjs'
 import {duties} from './duties.mjs'
 import {craft} from './craft.mjs'
 
@@ -14,7 +15,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue')
 const pages=join(root,'_build/pages')
 const out=join(pages,'life')
-const labels={poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
+const labels={falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
   smith:'Forge',fish:'Fish seller',bread:'Baker',cloth:'Cloth merchant',pottery:'Potter',produce:'Greengrocer',
   garden:'Kitchen garden',glasshouse:'Growing frame',talk:'Conversation'}
 const text=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -51,6 +52,9 @@ for(const id of ids){
       if(kind==='portrait'){
         title=portraits[id][1]
         story=portraits[id][2]
+      }else if(kind==='falcon'){
+        title=falconry[id][0]
+        story=falconry[id][1]
       }else if(kind==='delivery'){
         title=duties[id][1]
         story=duties[id][2]

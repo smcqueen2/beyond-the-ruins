@@ -9,6 +9,7 @@ import {duties} from './duties.mjs'
 import {craft} from './craft.mjs'
 import {errands} from './errands.mjs'
 import {subjects} from './plates.mjs'
+import {falconry} from './falconry.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const {chromium}=require('playwright-core')
@@ -186,6 +187,16 @@ try{
       await page.locator('#loading').waitFor({state:'hidden'})
       assert(await motion.isVisible(),'The comparison view needs the same clock')
       assert.equal(await motion.getAttribute('aria-pressed'),'false')
+    }
+    if(falconry[id]){
+      const {key}=subjects(id).find(s=>s.kind==='falcon')
+      const visit=links.find(link=>link.includes('/castles/'+id+'/')&&link.endsWith('#'+key))
+      await page.goto(visit)
+      await check('castle','castle')
+      await page.locator('#loading').waitFor({state:'hidden'})
+      assert((await page.locator(current).textContent()).includes(falconry[id][0]))
+      assert.equal(new URL(page.url()).hash,'#'+key)
+      console.log(id,'falconer gallery link passed')
     }
     console.log(id,'restoration, reversal, baseline, portrait, working close-up and delivery passed')
   }
