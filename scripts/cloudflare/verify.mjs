@@ -60,6 +60,7 @@ function page(file, query = '') {
 page('index.html')
 page('index.html', '?view=map')
 page('about.html')
+page('credits.html')
 let legacyPairs = 0, extraPages = 0
 for (const { id, destination, image, community, guide:reader, preview, status } of ruins) {
   page('ruin.html', '?site=' + id)
@@ -119,7 +120,7 @@ for (const { id, destination, image, community, guide:reader, preview, status } 
 }
 const dedicated=legacyPairs-wards
 assert.equal(bundles.size, dedicated + Number(wards>0))
-assert.equal(pages.size, 3 + 2 * legacyPairs + extraPages)
+assert.equal(pages.size, 4 + 2 * legacyPairs + extraPages)
 for (const file of files) {
   if ((file.startsWith('sites/') && !file.endsWith('.html')) || file.startsWith('assets/') || /^castles\/[^/]+\/threejs\/(scene|guide)\//.test(file)) asset(file)
 }

@@ -139,7 +139,7 @@ try {
   const shallow = existsSync(resolve(root,lines(['rev-parse','--git-common-dir'])[0],'shallow'))
   const current = local(root,tracked)
   const pages = existsSync(staged) && lstatSync(join(root,'_build')).isDirectory() && lstatSync(staged).isDirectory()
-    && ['index.html','ruin.html','about.html','404.html'].every(name=>lstatSync(join(staged,name),{throwIfNoEntry:false})?.isFile())
+    && ['index.html','ruin.html','about.html','credits.html','404.html'].every(name=>lstatSync(join(staged,name),{throwIfNoEntry:false})?.isFile())
     ? local(staged,walk(staged)) : 'Unavailable or incomplete. Wait for npm run build to finish.'
   console.log(JSON.stringify({
     commits:Number(lines(['rev-list','--count','--all'])[0]), shallow,

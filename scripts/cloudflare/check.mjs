@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../../_build/pages/', import.meta.url))
 const files = inspect(root,true)
 
-for (const name of ['404.html', 'index.html', 'ruin.html', 'about.html']) {
+for (const name of ['404.html', 'index.html', 'ruin.html', 'about.html', 'credits.html']) {
   assert(files.includes(name), 'Missing ' + name)
 }
 const home = readFileSync(join(root, 'index.html'), 'utf8')

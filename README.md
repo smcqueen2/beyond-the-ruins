@@ -38,7 +38,7 @@ Eligible original software uses [MIT](LICENSE). Original writing, documentation 
 
 | Path | Contents |
 | --- | --- |
-| [index.html](index.html), [ruin.html](ruin.html) and [about.html](about.html) | Homepage, site details and project story |
+| [index.html](index.html), [ruin.html](ruin.html), [about.html](about.html) and [credits.html](credits.html) | Homepage, site details, project story, credits and privacy |
 | `sites/<id>/` and [examples](examples/) | Community records, guides and optional scenes. See [authoring](docs/authoring.md) |
 | [assets/ruins.js](assets/ruins.js) | Original Welsh catalogue entries, [locations and sources](docs/ruin-locations.md), areas, statuses and destinations |
 | [assets/map/](assets/map/) | Interactive map, [terrain credits](docs/map-relief.md) and [maintenance notes](scripts/map/README.md) |

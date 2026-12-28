@@ -69,7 +69,7 @@ try{
   }
  }
  await open('about.html')
- assert.ok(await p.locator('#credits').isVisible())
+ assert.ok(await p.locator('a[href="credits.html#credits"]').isVisible())
  assert.ok(await p.locator('figcaption a[href$="=ogmore#credits"]').isVisible())
  await p.locator('.theme-toggle').click()
  await p.screenshot({path:'work/about.jpg'})

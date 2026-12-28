@@ -517,6 +517,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ruin-card:hover .card-action span:first-child { text-decoration: underline; text-underline-offset: 0.22em; }
 
 .about { max-width: 44rem; }
+.about-intro, .about-links {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.about-intro { flex-wrap: wrap; justify-content: space-between; }
+.about-links a {
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: #fff;
+}
+.about-links a:hover { border-color: var(--focus); }
+.about-links img { height: auto; }
 .site-credits { margin-top: 1.25rem; overflow-wrap: anywhere; }
 .site-credits summary { cursor: pointer; font-weight: 650; padding-block: .65rem; }
 .site-credits ul { padding-inline-start: 1.25rem; }

@@ -12,7 +12,7 @@ const catalogue = readFileSync(new URL('../../assets/ruins.js', import.meta.url)
 const { ruins } = runInNewContext(catalogue + '\n;catalogue', {}, { timeout: 2000 })
 
 const routes = [
-  'index.html', 'about.html', 'ruin.html', '404.html',
+  'index.html', 'about.html', 'credits.html', 'ruin.html', '404.html',
   'castles/coity/threejs/Review.html',
   'castles/coity/threejs/src/view.html',
   'castles/ogmore/threejs/Motion.html',
