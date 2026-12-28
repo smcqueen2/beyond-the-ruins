@@ -1,3 +1,5 @@
+import {packs,carts,parties,packLoad,cartLoad,baggage,curtains} from './stud-loads.js'
+
 // All dimensions in metres. These are illustrative fittings, without a
 // heraldic attribution. The same poll weights hold the bit and moving reins.
 const {sin,cos,PI,abs}=Math
@@ -135,14 +137,17 @@ function sack(m,b,x,y,z,r,h,colour){
   const k=x+.022+.26*r
   cord(b,weather,[[k,y+.934*h,z],[k+.022,y+.911*h,z],[k+.051,y+.845*h,z+.023,.32]],.008,.007,.12,5)
 }
-function panniers(m,{body}){
+function panniers(m,{body},site,cloth){
   const {cord,plank,lite}=m
   for(const s of sides){
     const x=.41*s
     plank(body,weather,[x,1.072,-.227],[x,1.072,.216],.317,.033)
-    sack(m,body,x,1.089,.012,.124,.503,s>0?0xb2946b:linen)
+    const kind=packs[site]?.[s>0?0:1]
+    const woven=kind&&!['linen','wool','grain','fittings','chest','bedroll'].includes(kind)
+    if(kind&&kind!=='grain')packLoad(m,body,x,kind,cloth)
+    else sack(m,body,x,1.089,.012,.124,.503,s>0?0xb2946b:linen)
     for(const f of sides)plank(body,weather,[x+.126*s,1.048,.201*f],[x+.148*s,1.32,.201*f],.039,.036)
-    for(let i=0;i<5;i++){
+    for(let i=0;i<(woven?2:5);i++){
       const y=1.097+i*.05
       plank(body,i%2?oak:sap,[x+.153*s,y,-.24],[x+.153*s,y,.23],.026,.041)
       for(const f of sides)plank(body,oak,[x-.119*s,y,.226*f],[x+.159*s,y,.226*f],.024,.045)
@@ -175,13 +180,13 @@ function lead(m,{poll,grip}){
   m.oval(grip,0x997346,x,y,z,.013,.018,.019,.21)
 }
 
-export function equipment(m,bones,mode,cloth,random){
+export function equipment(m,bones,mode,cloth,random,site){
   const riding=mode==='mount',drawing=mode==='cart'||mode==='carriage'
   if(riding||drawing||mode==='pack'||bones.grip)bridle(m,bones,riding,drawing,mode==='idle')
   if(bones.grip)lead(m,bones)
   if(riding||mode==='pack')saddlecloth(m,bones,cloth,riding)
-  if(mode==='pack')panniers(m,bones)
-  return drawing?vehicle(m,bones,mode==='carriage',cloth,random):[]
+  if(mode==='pack')panniers(m,bones,site,cloth)
+  return drawing?vehicle(m,bones,mode==='carriage',cloth,random,site):[]
 }
 
 // Collar and traces take the two shafts outside both flanks. The body
@@ -331,20 +336,20 @@ function cargo(m,{frame},cloth,rolls){
 
 // A covered travelling wagon, with raised benches and a bowed fabric
 // tilt over an open body. The valance follows the same sag as the roof.
-function canopy(m,{frame},front,rear,cloth){
+function canopy(m,{frame},front,rear,cloth,party){
   const {grid,vertex,cord,plank,lite}=m
-  const count=4
+  const [roof,lining,skirt,edgeDye,count]=party||[cloth,cloth,cloth,brass,4]
   const over=(t,u)=>{
     const a=(u-.5)*PI
     const z=rear-.076+(front-rear+.152)*t
     const drape=.041*sin(PI*count*t)**2
     return [.671*sin(a),1.873+.481*cos(a)-drape+.009*sin(a*29),z]
   }
-  const panels=lite?16:40
-  for(const outside of [true,false])grid(panels,lite?14:32,(_,t,u)=>{
+  const panels=count*(lite?4:8)
+  for(const outside of [true,false])grid(panels,lite?12:24,(_,t,u)=>{
     const [x,y,z]=over(t,u)
     const light=(outside?.89:.43)+.13*cos((u-.5)*PI)+.036*sin(29*PI*u)
-    vertex(x,y,z,cloth,light,.24,u*6,t*7,frame)
+    vertex(x,y,z,outside?roof:lining,light,.24,u*6,t*7,frame)
   },outside,false)
   for(let i=0;i<=count;i++){
     const t=i/count
@@ -365,9 +370,10 @@ function canopy(m,{frame},front,rear,cloth){
       const a=PI*u*count
       const edge=y-.102-.076*sin(a)**2
       if(t===0&&outside)band.push([x,edge,z])
-      vertex(x-.006*s*t,edge+t*(y-edge+.009),z,cloth,(outside?.85:.47)+.1*t,.27,t,u*6,frame)
+      vertex(x-.006*s*t,edge+t*(y-edge+.009),z,skirt,(outside?.85:.47)+.1*t,.27,t,u*6,frame)
     },outside===(s>0),false)
-    cord(frame,brass,band,.013,.012,.16)
+    cord(frame,edgeDye,band,.013,.012,.16)
+    if(party)continue
     for(const f of sides){
       const z=f>0?front+.056:rear-.056
       const a=[x*.92,1.31,z-.046*f],b=[x*.98,1.846,z]
@@ -380,13 +386,18 @@ function canopy(m,{frame},front,rear,cloth){
       cord(frame,brass,[[x*1.052,1.61,z-.17*f],[x*1.052,1.61,z]],.009,.021,.08)
     }
   }
+  if(party){
+    baggage(m,frame,party,front,rear,cloth)
+    curtains(m,frame,party,front,rear)
+  }
   for(const z of [front-.351,rear+.351]){
     plank(frame,weather,[-.585,1.065,z],[.585,1.065,z],.447,.206)
     plank(frame,linen,[-.585,1.194,z],[.585,1.194,z],.43,.06)
   }
 }
 
-function vehicle(m,bones,covered,cloth,random){
+function vehicle(m,bones,covered,cloth,random,site){
+  const party=parties[site],trimDye=party?.[3]??brass
   const {frame}=bones,{plank,oval,lite}=m
   const front=-1.588,rear=covered?-4.269:-3.742
   const wheels=covered?[wheelPair(m,bones,-2.027,.507),wheelPair(m,bones,-3.851,.538)]:[wheelPair(m,bones,-2.73,.607)]
@@ -418,13 +429,24 @@ function vehicle(m,bones,covered,cloth,random){
       if(covered&&i>0){
         for(const y of [.84,1.294])plank(frame,brass,[.635*s,y,p-(front-rear)/4],[.635*s,y,p],.023,.022,metal)
         const centre=p-(front-rear)/8
-        const trim=[[0,.156],[.164,0],[0,-.156],[-.164,0],[0,.156]].map(([a,b])=>[.644*s,1.061+b,centre+a])
-        m.cord(frame,brass,trim,.012,.017,.12)
+        const style=party?.[6]
+        const motif=style==='round'?Array.from({length:13},(_,j)=>[.134*sin(j*tau/12),.134*cos(j*tau/12)]):
+          style==='bar'?[[-.241,0],[-.116,0],[0,.073],[.116,0],[.241,0]]:
+          [[0,.156],[.164,0],[0,-.156],[-.164,0],[0,.156]]
+        const line=motif.map(([a,b])=>[.644*s,1.061+b,centre+a])
+        m.cord(frame,trimDye,line,.012,.017,.12,lite?4:6,[1,0,0])
         oval(frame,brass,.639*s,1.061,centre,.021,.055,.055,metal)
       }
     }
   }
-  if(covered)canopy(m,bones,front,rear,cloth)
-  else cargo(m,bones,cloth,random()>.48)
+  if(covered)canopy(m,bones,front,rear,cloth,party)
+  else{
+    const rolls=random()>.48
+    const bays=carts[site]
+    if(bays){
+      cartLoad(m,frame,cloth,bays[0],false,sack,barrel)
+      cartLoad(m,frame,cloth,bays[1],true,sack,barrel)
+    }else cargo(m,bones,cloth,rolls)
+  }
   return wheels
 }

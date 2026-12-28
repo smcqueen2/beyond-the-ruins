@@ -359,7 +359,7 @@ function shadows(T,root,wheels,frame,ground,lite){
 
 // +Z is the forward direction. Ground is sampled in the parent's
 // metre scale along these local axes relative to the origin at the feet.
-export function makeHorse(T,{coat='bay',seed=1,mode='idle',cloth=0x762e26,lite=false,ground,leadSide=0,turn=0}={}){
+export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,lite=false,ground,leadSide=0,turn=0}={}){
   const root=new T.Group(),m=sculpt(T,lite),{bone}=m
   const body=bone('Barrel',0,1.062,0)
   const neck=bone('Neck',0,.218,.514,body)
@@ -378,7 +378,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',cloth=0x762e26,lite=f
   const palette=colours(T,coat,seed)
   bodywork(T,m,bones,coat,palette,seed,random,mode==='graze')
   const drives=legs(T,m,body,palette,seed,turn)
-  const wheels=equipment(m,bones,mode,cloth,random)
+  const wheels=equipment(m,bones,mode,cloth,random,site)
   const horse=m.finish()
   root.name=coat+' • '+mode
   horse.name='Horse and tack'

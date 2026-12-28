@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {cast} from './cast.mjs'
 import {errands,journey} from './errands.mjs'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
@@ -6,10 +7,13 @@ import {fileURLToPath} from 'node:url'
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
 const built=await require('esbuild').build({
-  entryPoints:[fileURLToPath(new URL('stud.js',import.meta.url))],
+  stdin:{
+    contents:"export {makeHorse} from './stud.js'; export {packs,carts,parties} from './stud-loads.js'",
+    resolveDir:fileURLToPath(new URL('.',import.meta.url))
+  },
   bundle:true,write:false,format:'esm'
 })
-const {makeHorse}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].contents).toString('base64'))
+const {makeHorse,packs,carts,parties}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].contents).toString('base64'))
 const v=new T.Vector3(),hand=new T.Vector3()
 const modes=['idle','graze','pack','mount','cart','carriage']
 const coats=['seal','dun','black','grey','bay','chestnut','flaxen','roan']
@@ -134,6 +138,53 @@ for(const lite of [false,true]){
 }
 assert.ok(clearance>.015,'The horse must clear both shafts')
 assert.ok(blinkStarts.size>4,'Resting horses should blink independently')
+
+// Each working horse has its own load. Compare rigs against the same
+// animal without a site to catch changes to the random sequence, pose
+// or axle spacing. Cargo must stay inside the existing draw and bounds.
+let variants=0
+for(const [mode,loads,full,compact] of [
+  ['pack',packs,28500,10000],['cart',carts,35500,14500],['carriage',parties,41500,17500]
+]){
+  const sites=Object.keys(cast).filter(id=>cast[id].slice(4).some(([key])=>key.startsWith(mode+':')))
+  assert.deepEqual(Object.keys(loads).sort(),sites.sort())
+  for(const lite of [false,true]){
+    const opts={mode,lite,seed:301}
+    const reference=makeHorse(T,opts)
+    reference.update(3.4,1.1,3.74)
+    reference.root.updateMatrixWorld(true)
+    const rig=reference.root.children[0].skeleton.bones
+    const signatures=new Set()
+    for(const site of sites){
+      const {root,update}=makeHorse(T,{...opts,site,cloth:cast[site][1]})
+      update(3.4,1.1,3.74)
+      root.updateMatrixWorld(true)
+      const mesh=root.children[0],g=mesh.geometry
+      assert.equal(root.children.length,2)
+      assert.equal(g.groups.length,0)
+      assert.ok(g.index.count/3<=(lite?compact:full),site)
+      mesh.skeleton.bones.forEach((b,i)=>assert.ok(b.matrixWorld.equals(rig[i].matrixWorld),site+' '+b.name))
+      const {position,skinIndex}=g.attributes
+      let signature=0
+      for(let i=0;i<position.count;i++){
+        v.fromBufferAttribute(position,i)
+        signature+=v.x+3*v.y+7*v.z
+        const bone=mesh.skeleton.bones[skinIndex.getX(i)].name
+        if(mode==='pack'&&bone==='Barrel')assert.ok(Math.abs(v.x)<.63,site)
+        if(bone==='Frame'&&v.z< -1.545){
+          assert.ok(Math.abs(v.x)<.76&&v.z> -4.4,site)
+          assert.ok(v.y<(mode==='cart'?1.83:2.41),site)
+        }
+        mesh.getVertexPosition(i,v)
+        assert.ok(mesh.boundingSphere.containsPoint(v)&&v.y>-.002,site)
+      }
+      signatures.add(signature)
+      variants++
+    }
+    assert.equal(signatures.size,sites.length)
+  }
+}
+console.log(`Checked ${variants} site loads for rig, clearance, variety and triangle budgets.`)
 
 // On a circle, the planted hoof should remain at the same world
 // point, including the toe. Check both turn directions and all radii.

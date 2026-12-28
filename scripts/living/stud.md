@@ -1,6 +1,6 @@
 # Horses, tack and transport
 
-These animals and their equipment are speculative reconstructions of everyday activity. A horse at a particular gate, a passenger arriving in a covered wagon, cargo contents, a coloured saddlecloth or a workshop beside a stall are artistic decisions. None identifies a specific owner, coat of arms, breed, journey or historical event.
+These animals and their equipment are speculative reconstructions of everyday activity. A horse at a particular gate, luggage on the bench of a covered wagon, cargo contents, a coloured saddlecloth or a workshop beside a stall are artistic decisions. None identifies a specific owner, coat of arms, breed, journey or historical event.
 
 ## Historical context
 
@@ -14,6 +14,19 @@ These animals and their equipment are speculative reconstructions of everyday ac
 
 Codex assisted the modelling, materials, motion, tests and review. All horse, cargo, harness and vehicle geometry, fibres and animation here are generated in Three.js. The approach extends Ogmore's [flock profiles](../../castles/ogmore/threejs/src/flock.js), [procedural fibres](../../castles/ogmore/threejs/src/fleece.js) and [skinned batching](../../castles/ogmore/threejs/src/stand-ins.js). It reuses the project's Three.js installation and notices. No additional files need fetching at runtime. Eligible project code and model designs follow the existing [code](../../LICENSE) and [content](../../LICENSE-CONTENT.md) licences. Rider and other resident assets retain their existing credits.
 
+## What each household is carrying
+
+The `site` option selects a load in [stud-loads.js](stud-loads.js). The choices follow the [cast](cast.mjs), [working scenes](work.mjs), [trades](craft.mjs) and [household encounters](portraits.mjs). They are imagined details of those stories. These scripts supply no historical evidence for the goods, the journeys or the colours.
+
+| Transport | Visible details |
+| --- | --- |
+| Pack animals | At Candleston a linen case balances an empty basket. Dolwyddelan has bread and room for another load. At Dinefwr the traveller carries rolls and bread. Carreg Cennen pairs iron fittings with grain, Dolforwyn with a chest. |
+| Market panniers | Cilgerran has fish hampers, Montgomery apples, Newcastle onions and leeks, Pennard straw-packed pots, Swansea wool and a pitcher. The pitcher uses the [workshop's jug profile](trade-workshop.js). |
+| Two-wheeled carts | Coity has produce and sacks, Flint pottery and casks, Kenfig a partly unloaded cart and a pair of jugs. Ogmore's rolls lie high above a chest alongside provisions. Rhuddlan carries ironwork and timber. At Skenfrith the fish basket rides behind grain sacks. Tenby has bread, casks and a coil of rope on each side. |
+| Covered wagons | Chepstow has a trunk and blue trim, Denbigh bread and roundels, Kidwelly linen and a gold canopy, Laugharne apples and green curtains, Raglan dyed rolls and burgundy panels. The longer curtains gather at the rear, leaving the front bench visible. |
+
+All loads share the original horse skin and vehicle frame. The site selection leaves the gait and animation seed unchanged. Omitting `site` keeps the generic equipment for stand-alone use.
+
 ## Model and checks
 
 - [stud.js](stud.js) builds the horse around a +Z forward axis. The origin is on the hoof plane below the seat. A saddle group carries the rider. While walking, forward distance determines both wheel travel and the four-beat gait. For a circular route, pass the signed inverse radius in `turn` to keep each planted hoof fixed as the body turns. Short strides near a stop blend into a resting stance. A ground function receives local horizontal offsets in metres and returns height relative to the origin.
@@ -21,7 +34,7 @@ Codex assisted the modelling, materials, motion, tests and review. All horse, ca
 - [stud-rest.js](stud-rest.js) times each animal's blinking, breathing, chewing and tail movements. A horse can prick an ear and then turn towards a groom. The lead hand remains fixed to the actor while the bridle follows the head. A mounted or harnessed animal has less freedom to reach. These timed gestures are illustrative. They do not simulate reactions to the visitor.
 - [stud-mesh.js](stud-mesh.js) makes one skinned mesh per animal, including its equipment. The compact version reduces the profile and strand counts and omits the fibre shader. One transparent draw covers the body, harness, vehicle, hooves and tyres. Each patch follows a grid of terrain samples. The dark centre fades as each hoof lifts, leaving a broader, softer shadow. The planted sole tilts with the nearby ground. Resting horses reuse these samples.
 - [stud-tack.js](stud-tack.js) adds a bridle, double reins, stirrups, saddle, panniers, two-wheel cart or covered wagon. An optional lead runs from the bit to a groom's moving hand. Pass the palm position relative to the horse's parent after updating the actor. A stall lead arches above the rail.
-- Run `node scripts/living/stud-test.mjs` with Node 24 after project setup. The test samples both detail levels, independent resting gestures, the return to walking, leg lengths and planting at a steady walk, headings and planted toes on each exercise circuit, flat-ground clearance, wheel rotation and tyre placement, stance on a sloping turn, saddle height, repeated poses, terrain patches and hand attachment after rotation and scaling. Sampled clearance measures the model only.
+- Run `node scripts/living/stud-test.mjs` with Node 24 after project setup. The test checks every site load against the cast, compares the rig with the generic animal and checks bounds, geometry variety and triangle budgets at both detail levels. It also samples independent resting gestures, the return to walking, leg lengths and planting at a steady walk, headings and planted toes on each exercise circuit, flat-ground clearance, wheel rotation and tyre placement, stance on a sloping turn, saddle height, repeated poses, terrain patches and hand attachment after rotation and scaling. Sampled clearance measures the model only.
 - Review the mounted guard at Harlech, the pack animal at Carreg Cennen, a stall at Dinefwr, the cart at Skenfrith and a covered wagon at Raglan. Compare desktop and phone framing, light and full visuals, still and moving subjects and both eras. Watch the ground at the feet and wheel rims as well as the rider's hands.
 
 The animation is designed for a walk on gentle terrain. The lead and reins use weighted geometry with a fixed amount of slack. Extreme poses can intersect nearby objects. Each axle seat takes up a small change of crossfall beneath the rigid bed. Sharp changes of level or rocky ground can still leave a rim clear of the road. Dense close-ups can reveal individual locks and profile rings. A human reviewer should check the target scenes and period interpretation.
