@@ -8,6 +8,7 @@ import {runInNewContext} from 'node:vm'
 import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {subjects} from './plates.mjs'
+import {careFrame,careView} from './horse-care.mjs'
 import {guilds,blows,cuttingEdge} from './guilds.mjs'
 import {arrival} from './arrival.mjs'
 import {kitchens} from './kitchens.mjs'
@@ -51,7 +52,7 @@ const height=(x,n)=>.009*x+.013*n
 const v=([x,n,h])=>new T.Vector3(x,h,-n)
 const camera=new T.PerspectiveCamera(50,1.61,.08,800)
 const seeds=new Set(),roles=new Set(),notes=new Set()
-let wagonPoses=0,counters=0,flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
+let carePoses=0,wagonPoses=0,counters=0,flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
 // Sample the actual skinned silhouette while the team is at rest.
 // The other three viewers have separate lens and layout controls.
 function checkWagon(plan,group){
@@ -76,13 +77,62 @@ function checkWagon(plan,group){
   assert(left>-.95&&right<.95&&right-left>1.48,plan.id+' team outside mobile frame '+[left,right])
   wagonPoses++
 }
+// Check actual lead and hand attachments after the settlement's own
+// actor ordering, with a tilted yard and both close and wide cameras.
+function checkHandler(plan,group,views,frame){
+  const {id,role,kind}=plan
+  const shot=views.find(v=>v.source===plan.key)
+  assert.equal(shot.label,careView(plan).label)
+  assert(shot.eye.every(Number.isFinite)&&shot.look.every(Number.isFinite))
+  const title=id+' '+shot.key
+  const horse=group.getObjectByName('Horse and tack')
+  const knot=horse.getObjectByName('Lead knot')
+  assert.equal(!!knot,role==='groom',title)
+  const bones=group.getObjectByName(role+' · distance').skeleton.bones
+  const {scale,offset}=careFrame(plan)
+  const lens=new T.PerspectiveCamera(48,1,.06,800)
+  lens.position.copy(v(shot.eye))
+  lens.lookAt(v(shot.look))
+  lens.zoom=scale*390/844
+  lens.setViewOffset(390,844,offset*scale*390,0,390,844)
+  lens.updateMatrixWorld()
+  const pos=new T.Vector3()
+  const marks=[]
+  for(const sign of [-1,1]){
+    marks.push([bones[2],sign*.143,.145,.06],
+      [horse.getObjectByName('Nostril '+sign),sign*.04,-.063,.04],
+      [horse.getObjectByName('Ear '+sign),0,.178,.01])
+  }
+  const held=bones[5],free=bones[8]
+  let rest
+  for(const t of [0,.52,2.6,5.8,9.47,11.3,15.17,17.94,21.5,26,33,37,0]){
+    frame(shot.eye,shot.look,t)
+    assert(group.visible,title)
+    for(const [bone,x,y,z] of marks){
+      pos.set(x,y,z).applyMatrix4(bone.matrixWorld).project(lens)
+      assert(Math.abs(pos.x)<.999&&Math.abs(pos.z)<1,title+' crop '+pos.toArray())
+    }
+    if(knot)assert(held.getWorldPosition(pos).distanceTo(knot.getWorldPosition(new T.Vector3()))<1e-6,title+' dropped lead')
+    const pose=[held,free,horse.getObjectByName('Poll')].flatMap(o=>o.matrixWorld.toArray())
+    if(!rest)rest=pose
+    else if(t===0)assert.deepEqual(pose,rest,title+' replay')
+    else assert.notDeepEqual(pose,rest,title+' idle')
+    if(kind==='pack'&&['montgomery','dolwyddelan'].includes(id)&&t===0){
+      const poll=horse.getObjectByName('Poll')
+      const cheek=new T.Vector3(-.138,-.236,.193).applyMatrix4(poll.matrixWorld)
+      assert(free.getWorldPosition(pos).distanceTo(cheek)<.036,title+' misses cheek on opening frame')
+    }
+    carePoses++
+  }
+}
 for(const id of ids){
   const plans=scenes(id,height),ride=riding(id,height)
   const views=viewpoints(plans)
   const keys=views.map(v=>v.key)
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
-  assert.equal(views.length,plans.length+3+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id]))
+  const care=plans.filter(p=>p.kind==='stable'||p.kind==='pack')
+  assert.equal(views.length,plans.length+3+care.length+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id]))
   if(kitchens[id]){
     const pot=views.at(-4)
     assert.equal(pot.key,'daily-pot')
@@ -221,6 +271,7 @@ for(const id of ids){
           }
         }
       }
+      if(plan.kind==='stable'||plan.kind==='pack')checkHandler(plan,group,views,frame)
       if(plan.kind==='workshop'){
         const {role,rate,start,detail}=guilds[id]
         const view=views.find(v=>v.key==='daily-mallet')
@@ -384,4 +435,5 @@ for(const id of ids){
   location.search=''
 }
 assert.deepEqual([...roles].sort(),occupations.slice().sort())
-console.log({castles:ids.length,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,kitchens:Object.keys(kitchens).length,hounds:Object.keys(hounds).length,roles:roles.size})
+assert.equal(carePoses,19*2*13)
+console.log({castles:ids.length,carePoses,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,kitchens:Object.keys(kitchens).length,hounds:Object.keys(hounds).length,roles:roles.size})

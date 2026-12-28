@@ -28,11 +28,11 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 242 matched views including ten workshops from two angles,
-five carriage interiors,
+each castle. There are 259 matched views including ten workshops from two angles,
+five carriage interiors, seven stable attendants, ten pack handlers,
 seven cooking scenes from two angles, twelve hounds, nine falconers, 28 deliveries,
 28 portraits, six garden plots and eleven rides from the saddle. The remaining
-stops have direct links on the cards, for 287 camera positions in all.
+stops have direct links on the cards, for 306 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -66,14 +66,21 @@ standard build. The server binds to this machine's loopback interface.
   ground, look up and settle its wings.
 - Under **Stables**, watch the horses at Dinefwr. One will lower its
   head to the crib and come up chewing. Follow the slack in the lead
-  from the rail ring back to the groom’s hand.
+  from the rail ring back to the groom’s hand. For a closer look, choose
+  [Stable hands](http://127.0.0.1:8795/life/?activity=stable-hands).
+  Dinefwr has two stalls indoors and a third out on the terrace.
+  Their cameras share the same clock.
 - Choose [Passengers](http://127.0.0.1:8795/life/?activity=passengers)
   to sit across from a visitor. Watch the lady at Kidwelly wave, or look
   at the Chepstow letter and the packet on the seat. Choose **Carriage**
   to see the same visitor from outside.
 - Choose **Packhorses** to compare the ten working animals. Inspect
   Cilgerran's fresh catch, the loaves at Dolwyddelan and the pottery
-  packed in straw at Pennard.
+  packed in straw at Pennard. Use the side views for the worn horseshoe
+  at Carreg Cennen and the tally at Swansea. Switch to
+  [Pack handlers](http://127.0.0.1:8795/life/?activity=pack-handlers)
+  to see the pilgrim signal at Cilgerran, the porter cradle the jug at
+  Pennard or the groom stroke a horse’s cheek at Montgomery.
 - From **Deliveries**, choose **Carry a load** to walk in the porter's
   shoes. Look down at the tray of fish at Harlech, carry vegetables at
   Coity or take a stack of linen through Ogmore. Use the motion control
@@ -138,7 +145,7 @@ the original meshes and light bakes. These are decorative treatments of
 existing scenery, so they stay on when hiding the new households. The
 ruin comparison removes them with the other restored fittings.
 
-Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [carriages](arrival.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md)
+Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [horse care](horse-care.md), [carriages](arrival.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md),
 [workshops](workshops.md) and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
 in Three.js and reuse the local Ogmore material, motion and geometry
@@ -151,6 +158,9 @@ node scripts/living/company-test.mjs
 node scripts/living/people-test.mjs
 node scripts/living/stud-test.mjs
 node scripts/living/stud-feed-test.mjs
+node scripts/living/stud-care-test.mjs
+node scripts/living/handler-test.mjs
+node scripts/living/yard-test.mjs
 node scripts/living/wagon-seat-test.mjs
 node scripts/living/passenger-test.mjs
 node scripts/living/travelling-test.mjs

@@ -45,6 +45,7 @@ import {landscape} from './landscape.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
 import {craft} from '../living/craft.mjs'
+import {careFrame,careView} from '../living/horse-care.mjs'
 import {scenes,delivery,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
@@ -227,6 +228,11 @@ async function main(){
   const life=scenes(site.id,land.height),porter=delivery(life)
   const falconer=life.find(plan=>plan.kind==='falcon')
   const wagons=new Map(life.filter(p=>p.carriage).map(p=>[p.key,wagonFrame(p)]))
+  const handlers=new Map()
+  for(const plan of life){
+    const care=careView(plan)
+    if(care)handlers.set(care.key,careFrame(plan))
+  }
   const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
   const daily=settlement(T,scene,life,{
@@ -326,9 +332,10 @@ async function main(){
     }
     // Leave room for the horse to toss its head, including when the
     // visitor hides the controls. Keep the camera clear of the walls.
-    const wagon=phone&&r<1&&wagons.get(key)
-    const shift=wagon?wagon.offset/r:0
-    if(wagon)zoom=Math.min(zoom,r*wagon.scale)
+    const handler=handlers.get(key)
+    const pair=phone&&r<1&&(wagons.get(key)||handler)
+    const shift=pair?pair.offset/r:0
+    if(pair)zoom=Math.min(zoom,r*pair.scale)
     const radius=key==='daily-ride'?Math.hypot(eye[0]-look[0],eye[1]-look[1]):0
     if(radius)zoom*=Math.min(1,radius/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
@@ -350,10 +357,10 @@ async function main(){
       if(bottom>top+50){
         const fit=Math.min(zoom,(bottom-top-18)/((above+below)*h))
         const low=.5+below*fit-(bottom-8)/h,high=.5-above*fit-(top+8)/h
-        return [fit,phone?shift*fit:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
+        return [fit,phone?shift*fit:handler?-.087:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
       }
     }
-    return [zoom,phone?shift*zoom:people?-.184:-.134,phone?.12:people?.012:.036]
+    return [zoom,phone?shift*zoom:handler?-.087:people?-.184:-.134,phone?.12:people?.012:.036]
   }
   let wheel=0
   function lens(){

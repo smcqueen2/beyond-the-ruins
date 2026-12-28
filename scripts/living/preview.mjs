@@ -19,7 +19,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue')
 const pages=join(root,'_build/pages')
 const out=join(pages,'life')
-const labels={workshop:'Workshop',mallet:'Under the mallet',passenger:'Inside the carriage',pot:'Over the pot',kitchen:'Cooking fire',hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
+const labels={rail:'By the manger',bridle:'Beside the pack',workshop:'Workshop',mallet:'Under the mallet',passenger:'Inside the carriage',pot:'Over the pot',kitchen:'Cooking fire',hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
   smith:'Forge',fish:'Fish seller',bread:'Baker',cloth:'Cloth merchant',pottery:'Potter',produce:'Greengrocer',
   garden:'Kitchen garden',glasshouse:'Growing frame',talk:'Conversation'}
 const text=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -53,7 +53,10 @@ for(const id of ids){
     }
     let title='',story=''
     if(filters.length){
-      if(kind==='portrait'){
+      if(kind==='rail'||kind==='bridle'){
+        title=views[i].label
+        story=views[i].note
+      }else if(kind==='portrait'){
         title=portraits[id][1]
         story=portraits[id][2]
       }else if(kind==='workshop'){

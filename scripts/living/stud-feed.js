@@ -7,6 +7,46 @@ function visit(t,start,end,inTime,outTime){
   return ease((t-start)/inTime)*ease((end-t)/outTime)
 }
 
+// A translating joint follows the snap below the cheek piece. A line
+// tied to this joint can hang in gravity even when the head turns.
+function track({body,neck,poll},bit){
+  const offset=bit.position.clone().sub(body.position).sub(neck.position).sub(poll.position)
+  return ()=>bit.position.copy(offset).applyQuaternion(poll.quaternion).add(poll.position)
+    .applyQuaternion(neck.quaternion).add(neck.position)
+    .multiply(body.scale).applyQuaternion(body.quaternion).add(body.position)
+}
+
+export function packLead(m,bones){
+  const {grip,poll}=bones
+  const {x,y,z}=grip.position,side=Math.sign(x)
+  const bit=m.bone('Halter end',.113*side,1.407,1.257)
+  const loop=m.bone('Lead bight',0,-.28,0,grip)
+  const start=bit.position
+  const path=[]
+  const n=m.lite?10:16
+  for(let j=0;j<=n;j++){
+    const t=j/n,f=1-t,bow=sin(t*PI)
+    path.push([start.x*f+x*t+side*.036*bow,start.y*f+y*t-.094*bow,
+      start.z*f+z*t+.054*bow,1,bit,grip,t])
+  }
+  // The slack hangs from the opposite side of the palm and is paid
+  // out through the grip as the horse looks away from the handler.
+  const turns=m.lite?9:16
+  for(let i=1;i<=turns;i++){
+    const t=i/turns,a=PI*t,f=sin(a)
+    path.push([x+.033*side*f,y-.28*f,z+.052*sin(2*a),1,grip,loop,f])
+  }
+  m.cord(bit,0xa37e4c,path,.0095,.0095,.21,m.lite?4:6)
+  if(!m.lite){
+    const twist=path.map(([x,y,z,...rest],i)=>[x+.008*cos(i*2),y+.008*sin(i*2),z+.006*cos(i*2),...rest])
+    m.cord(bit,0xc39a60,twist,.003,.003,.15,3)
+  }
+  m.oval(poll,0x8f6a3e,start.x,start.y,start.z,.016,.018,.022,.21,0,m.lite?4:8)
+  m.oval(grip,0x997346,x,y,z,.013,.018,.019,.21,0,m.lite?4:6)
+  bones.follow=track(bones,bit)
+  bones.pay=()=>{loop.position.y=-min(.55,max(.085,(1.55-start.distanceTo(grip.position))*.5))}
+}
+
 // A sliding rope runs through an iron eye above the side rail. The
 // cheek end translates, so the line doesn't wind around the muzzle
 // when turning. The free bight at the palm pays out during the reach.
@@ -44,11 +84,9 @@ function line(m,{body,neck,poll,grip},scale,side){
   }
   oval(poll,rope,start.x,start.y,start.z,.016,.018,.022,.21)
   oval(grip,rope,h.x,h.y,h.z,.014,.019,.019,.21)
-  const offset=start.sub(body.position).sub(neck.position).sub(poll.position)
+  const follow=track({body,neck,poll},bit)
   return ()=>{
-    bit.position.copy(offset).applyQuaternion(poll.quaternion).add(poll.position)
-      .applyQuaternion(neck.quaternion).add(neck.position)
-      .multiply(body.scale).applyQuaternion(body.quaternion).add(body.position)
+    follow()
     const reach=bit.position.distanceTo(ring.position)
     loop.position.y=-min(.645,max(.092,(2.22-reach)*.5))
   }
@@ -109,5 +147,6 @@ export function stallFeeding(T,m,bones,scale,side,seed){
     stems.scale.setScalar(.001+tuft*(.91+.09*bite))
     stems.rotation.x=.21*chew*cos(rhythm+.65)
     rope()
+    return down
   }
 }

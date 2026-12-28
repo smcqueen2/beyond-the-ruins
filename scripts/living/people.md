@@ -119,6 +119,24 @@ feet alternate while turning. Moving riders use distance and speed to
 counter the saddle roll. The hand coordinates follow the same rein and
 lead attachment points as the horse.
 
+At the nine stalls and ten packhorses, the host updates the horse
+before its [attendant](handler-motion.js). The `handler` option gives
+the actor's position and yaw in the yard. At a rail, `feeding()` returns
+the depth of the horse's dip from zero to one. The groom lifts the coil
+and braces a hand on the timber as the animal feeds. At six packhorses,
+`cheek(out,up,normal)` gives a point beside the cheek strap, an upward
+direction along it and an outward direction from the horse. The hand
+turns to follow the strap as the horse comes into reach. The wrist
+distance determines when to draw back. After posing the groom, pass
+the left palm to the horse's `hold` function to place the loose end.
+
+At the four other packhorses the pilgrim signals with his staff planted
+at Cilgerran, the archer examines a broken hasp at Dolforwyn and two
+porters support their loads with both palms. The loaf at Dinefwr, jug
+at Pennard and other [hand props](handler-props.js) are generated in
+the existing costume mesh. The tasks and contents of each load are
+illustrative. No goods change hands or disappear from the baskets.
+
 The five [passengers](passenger-motion.mjs) take the carriage's second
 casting seed and `seat.site`. Their [seated clothes](people-passenger.js)
 follow the bent knees, flatten over the bench and fall just ahead of the
@@ -244,6 +262,17 @@ It projects each of the 28 delivery views at desktop and two phone sizes
 on a test slope. The other two porters at Kenfig and Rhuddlan are seen
 from outside. Check the lens settings in the test when changing any
 of the four viewers.
+
+`node scripts/living/handler-test.mjs` exercises all nineteen attendants
+on a test grade in both detail modes. It checks the posed wrist joints,
+arm and sleeve clearance at the rail, lead attachment, planted staff,
+bow and hasp separation and support under both carried loads. The cheek
+check projects the moving fingers onto the cheek and strap triangles
+along the horse's local X axis. It samples the nearest contact during
+each approach and allows a few millimetres for the softness of the
+hand and coat. Inspect the approaching arm, thumb and muzzle from the
+side as well. Run `node scripts/living/stud-feed-test.mjs` to check
+the other end of the lead, the crib and the horse's feet.
 
 Inspect the restored scene in a browser as well. Check the stirrups and reins at Harlech, the
 three forge strikes at Llanblethian, the two sides of a trade at

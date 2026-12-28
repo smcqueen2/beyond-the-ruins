@@ -4,6 +4,7 @@ import {rolledSleeve,spoon,tiltSpoon} from './people-kitchen.js'
 import {headwear} from './headwear.js'
 import {seatedHose,lap,fastening,handLuggage} from './people-passenger.js'
 import {handTools} from './people-tools.js'
+import {packWares,strokingPalm,carryingPalm} from './handler-props.js'
 import {dress} from '../../castles/ogmore/threejs/src/resident-materials.js'
 import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
 import {arrows,bow,greatHelm,sidearm} from '../../castles/ogmore/threejs/src/equipment.js'
@@ -838,6 +839,11 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     }
     return bareHand(curled,look,hand,s,grip)
   }
+  if(look.handler){
+    const palm=s>0&&look.role==='groom'?strokingPalm(strip,look.handler.kind==='stable'):
+      look.role==='porter'&&!grip?carryingPalm(strip,s):strip
+    return bareHand(palm,look,hand,s,grip,!close)
+  }
   if(look.artisan||look.seat||close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
   const glove=armour||look.role==='smith'||look.role==='falconer'
   const colour=glove?leather:skin,kind=glove?2:4
@@ -936,10 +942,12 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
     handLuggage({strip,rod,oval,medium,close},look)
   if(look.cook)return spoon({strip,medium,close},look)
   if(look.duty)return burden({strip,layers,rod,oval,close,medium,wide},look)
+  if(look.handler&&look.role==='porter')return packWares({strip,layers,rod,oval,close,medium,wide},look)
   const left=5,right=8,wood=0x895326
   if(role==='archer'){
     if(close)attach(left,bow(),0,0,0,0,PI,0)
     else rod(left,wood,7,[0,-.84,0],[0,.84,0],.016)
+    if(look.handler)packWares({strip,layers,rod,oval,close,medium,wide},look)
   }else if(role==='knight'||role==='pilgrim'){
     rod(left,wood,7,[0,-1.13,0],[0,role==='knight'?.957:.556,0],.02,.018)
     if(role==='knight')layers(left,iron,6,[[.918,.024],[.957,.025],[.98,.017],

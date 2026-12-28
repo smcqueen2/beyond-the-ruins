@@ -1,4 +1,5 @@
 import {workshop} from './trade-workshop.js'
+import {strawSurface} from './yard-bed.js'
 import {garden} from './trade-garden.js'
 import {fishContacts} from './trade-fish.js'
 import {market} from './trade-market.js'
@@ -113,12 +114,14 @@ function contacts(T,root,kind,ground,lite,indoors,site){
 
 // Local metres, Y up. Customers approach along +Z. Use the same absolute
 // scene clock as the smith, including pauses, scrubbing and reduced motion.
-export function trade(T,{site,kind='produce',seed=1,lite=false,tex,colour,ground=()=>0,indoors=false,tall=false}={}){
+export function trade(T,{site,key,kind='produce',seed=1,lite=false,tex,colour,ground=()=>0,indoors=false,tall=false}={}){
   const w=workshop(T,kind,seed,lite,tex)
   w.site=site
+  w.key=key
   w.ground=ground
   w.indoors=indoors
   w.tall=tall
+  if(kind==='stable')strawSurface(T,w)
   const build={stable,smith,garden,glasshouse:garden}[kind]||market
   const motion=build(w,colour)
   const root=w.finish()

@@ -341,7 +341,12 @@ async function start(){
  // Keep a consistent lens through the shot. Ease just the vertical offset
  // as the reading pane gives way to the smaller travel controls.
  function frameTour(width,height,weight=1){
-  if(width<=780&&height>510&&tracking===porter.carry){
+  // On a narrow phone the feeding horse and the groom occupy opposite
+  // corners of the stall. Fit both while the muzzle dips to the left.
+  if(views[current][4]==='daily-rail'&&width/height<.63){
+   const extra=Math.max(0,.503*height/width-1)
+   camera.setViewOffset(width,height,-width*(extra/2+.033),-height*extra/2,width*(1+extra),height*(1+extra))
+  }else if(width<=780&&height>510&&tracking===porter.carry){
    const extra=T.MathUtils.clamp(.583*height/width-1,.08,.46)
    camera.setViewOffset(width,height,-width*extra/2,height*(.105*(1+extra)-extra/2),width*(1+extra),height*(1+extra))
   }else if(width<=780&&height>510&&tour.active&&!document.body.classList.contains('flying')){

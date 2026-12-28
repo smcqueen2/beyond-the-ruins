@@ -1,4 +1,6 @@
 import {packs,carts,parties,packLoad,cartLoad,baggage,curtains} from './stud-loads.js'
+import {packDetail} from './stud-packs.js'
+import {packLead} from './stud-feed.js'
 
 import {benchFor,axleOffset,coachAxles} from './wagon-seat.mjs'
 import {cabin} from './wagon-interior.js'
@@ -87,7 +89,9 @@ function saddlecloth(m,{body},cloth,riding){
     const y=1.035+c*(h-1.035+extra)+(.029*cos(2*PI*t)-.013*sin(16*t))*(1-c)
     return [x,y,z]
   }
-  grid(lite?10:25,lite?10:24,(_,t,u)=>{
+  // The panniers hide the middle of the saddlecloth. Reserve its finer
+  // tessellation for a rider, where both draped sides are exposed.
+  grid(lite?10:riding?25:19,lite?10:riding?24:19,(_,t,u)=>{
     const [x,y,z]=cut(t,u)
     vertex(x,y,z,cloth,.81+.18*sin(PI*u)+.054*sin(23*t),.14,u*4,t*3,body)
   },true,false)
@@ -177,6 +181,7 @@ function panniers(m,{body},site,cloth){
       if(!lite)ring(m,body,x+.193*s,1.296,z,.023,.005,brass)
     }
   }
+  if(packs[site])packDetail(m,body,site)
 }
 
 // A two-end skin runs from the moving bit ring to the coil in the
@@ -200,8 +205,10 @@ function lead(m,{poll,grip}){
 
 export function equipment(m,bones,mode,cloth,random,site){
   const riding=mode==='mount',drawing=mode==='cart'||mode==='carriage'
-  if(riding||drawing||mode==='pack'||bones.grip)bridle(m,bones,riding,drawing,mode==='idle')
-  if(bones.grip&&!bones.feed)lead(m,bones)
+  const led=mode==='pack'&&bones.grip
+  if(riding||drawing||mode==='pack'||bones.grip)bridle(m,bones,riding,drawing,mode==='idle'||led)
+  if(led)packLead(m,bones)
+  else if(bones.grip&&!bones.feed)lead(m,bones)
   if(riding||mode==='pack')saddlecloth(m,bones,cloth,riding)
   if(mode==='pack')panniers(m,bones,site,cloth)
   return drawing?vehicle(m,bones,mode==='carriage',cloth,random,site):[]

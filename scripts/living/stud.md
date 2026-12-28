@@ -27,6 +27,29 @@ The `site` option selects a load in [stud-loads.js](stud-loads.js). The choices 
 
 All loads share the original horse skin and vehicle frame. The site selection leaves the gait and animation seed unchanged. Omitting `site` keeps the generic equipment for stand-alone use.
 
+## Working with the packhorse
+
+[The pannier fittings](stud-packs.js) illustrate small incidents along the way. They hang on the outer slat between the straps. Walk around the animal to see the outside of its load. The close view at the head favours the handler and bridle.
+
+| Site | Detail on the pack |
+| --- | --- |
+| Candleston | Three cut linen ties hang through the slats. |
+| Carreg Cennen | A worn horseshoe hangs from two cords on a leather flap. |
+| Cilgerran | A shuttle wound with twine rests against a piece of net. |
+| Dinefwr | A spoon and narrow case sit under a patched strap. |
+| Dolforwyn | The broken faces of a hasp catch the light above an empty staple. |
+| Dolwyddelan | A pierced wicker lid hangs open beneath the bread. |
+| Montgomery | One apple has slipped from the near basket into the sling below. |
+| Newcastle | A split wooden clip holds herbs for the cook. |
+| Pennard | Two stitches hold torn padding together around loose straw. |
+| Swansea | Matching cuts on a split tally line up if the lower half slides back up. |
+
+The six pack grooms hold the lead in their left hands. When the horse turns towards a groom, the right hand follows its cheek piece. The pilgrim at Cilgerran, archer at Dolforwyn and porters at Dinefwr and Pennard stay with their own belongings. The figures and their possessions are imagined. For example, the [oven at Dolwyddelan](../../castles/dolwyddelan/evidence/README.md) is of uncertain date, and the [west entrance at Dolforwyn](../../castles/dolforwyn/evidence/README.md) supplies the setting for the packhorse. Neither record establishes a particular cargo.
+
+Update the animal first. The unbound function `cheek(out,up,normal)` returns `out` at the centre of the stroke in the yard, in metres. The two optional vectors receive unit directions along the strap and away from the cheek. It uses the current pose directly, before the next renderer traversal, and returns `null` outside a pack with a negative lead side. The stall function `feeding()` gives the current neck dip from zero to one. It returns zero away from the stall. After posing the groom, pass the left palm in yard coordinates to `hold`. The loose loop pays out as the bit moves away. This is an approximation of the hanging line.
+
+Run `node scripts/living/stud-care-test.mjs` with Node 24. It checks the callback frame, independent feeding phases, contact with the lower slat, geometry bounds and both triangle budgets. It also samples the working end of the lead, its attachment to the halter and hand, foot placement and the palm's approach to the cheek in the six scenes. Use the actual viewer to inspect the fingers, cloth and fittings under different lighting and at both camera distances.
+
 ## Passenger benches
 
 [The interior](wagon-interior.js) includes supports, a backrest, stitched upholstery and contact shading for the guest and two sets of belongings. The five covered wagons already had a load on one bench. Chepstow, Denbigh and Kidwelly now seat a passenger facing backwards on the front bench. Laugharne and Raglan seat one facing forwards at the rear. These journeys and seating plans are invented. The fabrics and fittings carry no heraldic or historical attribution.
@@ -41,7 +64,7 @@ At Carreg Cennen, Coity, Dinefwr, Kidwelly, Ogmore, Rhuddlan and White Castle th
 
 [stud-feed.js](stud-feed.js) uses the idle horse with a site and a groom's lead. Each animal takes a few seconds to reach over the crib, crop hay and chew. Its ears turn first. A few stems follow the lower lip as it lifts its head. The pitch adjusts for the height of the pony. A loop in the groom's hand shortens as the halter draws the rope through an iron eye. This approximates the slack in the line without a rope simulation. The hay in the crib stays in place.
 
-All extra geometry is part of the existing horse draw. There is no independent clock. Freezing the viewer time fixes the pose, including the lip, stems and lead. The mounted, pack and draught animals keep their original bridles and movement.
+All extra geometry is part of the existing horse draw. There is no independent clock. Freezing the viewer time fixes the pose, including the lip, stems and lead. The mounted and draught animals keep their original bridles and movement.
 
 Run `node scripts/living/stud-feed-test.mjs` with Node 24. It builds the nine stalls through the viewer's placement code in both detail modes, using the local distance costume and a gentle test slope outside the level stalls. It checks the palm, halter, planted feet, muzzle, hay contact and lead against samples of the skinned horse and the stall dimensions. These checks do not cover every point on the skin or the surrounding buildings. For visual review, compare Dinefwr's first stall at 0, 6.7 and 10 seconds, then check the opposite lead at 3 seconds. Inspect the actual castle walls, the groom and the whole stall in both orientations.
 

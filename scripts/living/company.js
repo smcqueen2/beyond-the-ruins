@@ -3,6 +3,7 @@ import {peregrine} from './falcon.js'
 import {duties,loadFor} from './duties.mjs'
 import {saddle} from './saddle.mjs'
 import {portraits} from './portraits.mjs'
+import {careCamera,careStart} from './horse-care.mjs'
 import {guilds} from './guilds.mjs'
 import {workstation} from './guild-work.js'
 import {arrival,acrossBench} from './arrival.mjs'
@@ -133,6 +134,10 @@ export function viewpoints(plans){
   const eye=pair.at(-.48*sign,.96,1.58)
   const note=story+' The scene, clothes and features are imagined.'
   const views=plans.slice()
+  for(const plan of plans){
+    const care=careCamera(plan)
+    if(care)views.push(care)
+  }
   const station=plans.find(p=>p.kind==='workshop')
   if(station){
     // Stand beside the bench and look down at the working edge.
@@ -210,7 +215,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const kitchen=kind==='kitchen'
   const forge=(kind==='smith'||kitchen)&&!lite?forgeLight(T,plan):null
   if(forge)actions.push(forge.update)
-  let index=0
+  let index=0,care
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
     const y=parent===group?ground(x,z):0
@@ -224,13 +229,14 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     // Ground in the actor's own right/forward frame, in world metres.
     const c=Math.cos(yaw),s=Math.sin(yaw)
     const floor=parent===group?(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-y:undefined
-    const item=person(T,{role,seed:actorSeed(seed,number),partner,garden,cook,seat,artisan,coat,trim,urls,redraw,lite,ground:floor,
+    const handler=care?{...care,x,y,z,yaw}:undefined
+    const item=person(T,{role,seed:actorSeed(seed,number),handler,partner,garden,cook,seat,artisan,coat,trim,urls,redraw,lite,ground:floor,
       forgeDy:role==='smith'?-y:undefined,register:detail})
     parent.add(item.group)
     if(lighting)lighting.receive(cabin?parent:item.group)
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
-    const offset=partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
+    const offset=handler||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
     actions.push((t,near)=>item.update(t+offset,near))
     if(cabin)actions.push(()=>cabin.update(item))
     return item
@@ -263,7 +269,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   }else if(kind==='talk'){
     pair([role,-.73,-.08,1.11,colour],[guest,.72,.05,-1.26,accent])
   }else if(kind==='stable'||!horse){
-    const wares=trade(T,{site:plan.id,kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})
+    const wares=trade(T,{site:plan.id,key:plan.key,kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})
     group.add(wares.root)
     forge?.receive(wares.root)
     actions.push(wares.update)
@@ -293,6 +299,13 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     group.add(animal.root)
     animal.root.position.set(x,H,z)
     animal.root.rotation.y=yaw
+    if(stable||kind==='pack'){
+      // The groom follows the current head position, even after seeking
+      // straight to a still. Set the loose end only after posing the hand.
+      care={id:plan.id,key:plan.key,kind,side:stable?side:-1,indoors,
+        cheek:animal.cheek,feeding:animal.feeding}
+    }
+    actions.push(t=>animal.update(t))
     if(kind==='mount')actor('rider',0,0,0,colour,animal.saddle)
     const attendant=stable?actor(role,side*1.51,indoors?.03:.86,-side*(indoors?1.14:1.61),accent):
       carriage?actor(role,-.46,1.37,-1.39,accent):
@@ -302,13 +315,12 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
       animal.bench.add(kit.root)
       actor('passenger',0,0,0,arrival[plan.id].coat,animal.bench)
     }
-    actions.push(t=>animal.update(t))
     if(leadSide){
       const palm=new T.Vector3()
       actions.push(()=>animal.hold(attendant.palm(palm)))
     }
   }
-  const start=kitchen?kitchens[plan.id].start:0
+  const start=kitchen?kitchens[plan.id].start:careStart(plan)
   return (t,near)=>{for(const action of actions)action(t+start,near)}
 }
 

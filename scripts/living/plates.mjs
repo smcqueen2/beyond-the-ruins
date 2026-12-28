@@ -4,6 +4,7 @@
 import {createRequire} from 'node:module'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
+import {careView} from './horse-care.mjs'
 import {cast} from './cast.mjs'
 import {errands} from './errands.mjs'
 
@@ -21,7 +22,7 @@ export function plateKey(id){
 // One photograph per filter. In the gardens with two plots, show the
 // other bed when filtering. Riding takes the visitor aboard the horse.
 export const filters=[
-  ['All castles',''],['Knights','mount rider'],['Stables','stable'],['Packhorses','pack'],
+  ['All castles',''],['Knights','mount rider'],['Stables','stable'],['Stable hands','rail'],['Packhorses','pack'],['Pack handlers','bridle'],
   ['Riding','rider'],['Carts and carriages','cart carriage'],['Passengers','passenger'],
   ['Trades','bread pottery fish cloth produce smith'],['Workshops','workshop'],['Under the mallet','mallet'],
   ['Gardens','garden glasshouse'],
@@ -32,6 +33,12 @@ export function subjects(id){
   const scenes=cast[id].slice(4).map(([line],i)=>({
     key:'daily-life'+(i?'-'+(i+1):''),kind:line.split(':')[0]
   }))
+  // Derive the care views from the same order as the viewer, even
+  // when a castle has several stalls or both kinds of horse.
+  for(const {kind,key} of scenes.slice()){
+    const view=careView({id,kind,key})
+    if(view)scenes.push(view)
+  }
   if(scenes.some(s=>s.kind==='workshop'))scenes.push({key:'daily-mallet',kind:'mallet'})
   if(scenes.some(s=>s.kind==='carriage'))scenes.push({key:'daily-passenger',kind:'passenger'})
   if(scenes.some(s=>s.kind==='kitchen'))scenes.push({key:'daily-pot',kind:'pot'})
@@ -63,6 +70,8 @@ export function subjects(id){
 // room for the groom and gardener in front of their work, and show
 // the full figure where a customer stands in front of a stall.
 function framing(id,{kind,key}){
+  if(kind==='rail')return [.79,.5,id==='dinefwr'?.65:id==='kidwelly'?.715:.57]
+  if(kind==='bridle')return [.79,.5,.38]
   if(kind==='workshop')return [.79,.5,.49]
   // Keep the artisan's head in frame as well as the cutting point.
   if(kind==='mallet'){

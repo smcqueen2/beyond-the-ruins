@@ -453,7 +453,24 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     if(!grip)return
     root.updateMatrix()
     grip.position.copy(point).applyMatrix4(inverse.copy(root.matrix).invert())
+    bones.pay?.()
   }
+  // Work in the attendant's yard frame before Three has traversed the
+  // scene. The parent of this group may already have its own world pose.
+  const contact=mode==='pack'&&side<0?new T.Matrix4():null
+  function cheek(out,up,normal){
+    if(!contact)return null
+    root.updateMatrix()
+    body.updateMatrix()
+    neck.updateMatrix()
+    poll.updateMatrix()
+    contact.copy(root.matrix).multiply(body.matrix).multiply(neck.matrix).multiply(poll.matrix)
+    if(up)up.set(0,.92,-.39).transformDirection(contact)
+    if(normal)normal.set(-1,0,0).transformDirection(contact)
+    return out.set(-.138,-.236,.193).applyMatrix4(contact)
+  }
+  let dip=0
+  function feeding(){return dip}
   const phase=random()*tau
   const settle=resting(bones,mode,seed,side)
   const build=wheels.length?1.046:1
@@ -491,7 +508,11 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     tip.rotation.z=swish*(.29*sin(4*t-.83)*soft((cos(t*.877-.14)-.33)/.67)+.081*sin(1.22*t))
     tail.rotation.x=.096*walk+.08*abs(flick)
     settle(time,1-walk)
-    bones.feed?.(time,1-walk)
+    if(bones.feed)dip=bones.feed(time,1-walk)
+    if(bones.follow){
+      bones.follow()
+      bones.pay()
+    }
     // A resting animal keeps its feet and wheel contacts on their
     // original terrain samples as it shifts weight, blinks and breathes.
     if(!planted||speed!==0||distance!==lastDistance){
@@ -503,5 +524,5 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     }
   }
   update(0)
-  return {root,saddle,bench,update,hold}
+  return {root,saddle,bench,update,hold,cheek,feeding}
 }

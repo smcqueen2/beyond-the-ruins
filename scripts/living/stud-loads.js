@@ -194,6 +194,9 @@ function wares(m,b){
       const n=small?kind==='bread'?1:2:kind==='bread'?3:4
       const rows=small?kind==='bread'?2:3:kind==='bread'?2:3
       for(let j=0;j<n;j++)for(let i=0;i<rows;i++){
+        // One of the six apples has slipped into the sling on the
+        // outer slat. Cart baskets and the far pannier stay full.
+        if(small&&kind==='apples'&&x>0&&j===1&&i===1)continue
         const a=(2*j+1)/n-1,d=(2*i+1)/rows-1
         const gain=1-a*a-d*d
         crop(x+rx*.829*a,top-.008+.018*gain,z+rz*.843*d,.917*Math.min(rx/n,rz/rows),kind,j+7*i)

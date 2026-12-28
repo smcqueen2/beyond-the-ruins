@@ -1,4 +1,6 @@
 import {tau,sides} from './trade-workshop.js'
+import {bedding,drinkingWater} from './yard-bed.js'
+import {furnish} from './yard-kit.js'
 
 const {sin,cos}=Math
 const iron=0x45413d,strap=0x393431,leather=0x673f26
@@ -21,14 +23,15 @@ export function bucket(w,x,z,r,h,y=0){
   const {turn,hoop,cord}=w
   const small=r<.16,n=small&&w.lite?8:17
   staves(w,x,z,r,h,.815,y)
-  turn(x,y,z,[[-.063,.721*r],[h*.24,.79*r],[h,r*.995],[h,.88*r],[h*.86,.84*r,0x4e6e70],
+  if(w.kind==='stable')drinkingWater(w,x,y,z,r,h,n)
+  else turn(x,y,z,[[-.063,.721*r],[h*.24,.79*r],[h,r*.995],[h,.88*r],[h*.86,.84*r,0x4e6e70],
     [h*.86,.51*r,0x516868],[h*.86,0,0x35464b]],0x876442,n)
   for(const t of [.22,.83])hoop(x,y+h*t,z,r*(.811+.201*t),r*(.811+.201*t),small?.011:.019,strap,n)
   cord(small&&w.lite?6:12,t=>[x+r*cos(t*Math.PI),y+h*(.748+.12*sin(t*Math.PI)),z+r*sin(t*Math.PI)],small?.007:.012,iron)
 }
 
 export function stable(w){
-  const {beam,cord,rod,oval,stock,rand,lite,ground,indoors}=w
+  const {beam,cord,rod,rand,lite,indoors}=w
   // At Dinefwr the shutter boxes start above a low panel. Extend the
   // lower boards to the rear, keeping the upper rails between jambs.
   const front=indoors?1.39:1.536
@@ -63,28 +66,14 @@ export function stable(w){
   beam([-.667,.964,.345],[-.667,.964,1.46],.073,.082)
   beam([-1.067,.45,.345],[-1.067,.45,1.46],.083,.101)
   for(const z of [.373,1.403])beam([-1.129,.972,z],[-.66,.972,z],.091,.085)
-  oval(-.899,.89,.871,.206,.228,.524,0xbd9149,12)
-  for(let i=0;i<(lite?50:215);i++){
-    const x=rand(-1.051,-.756),z=rand(.445,1.324),h=rand(.972,1.223)
-    const a=rand(-.194,.118),b=rand(-.244,indoors?.136:.221)
-    const straw=rand()<.45?0xe2bf76:0xb88a46
-    stock.face([-.908,.712,z], [x+.011,h,z], [x+a,h-.086,z+b], [x,h-.006,z],straw,rand(.78,1.13))
-    if(!lite)stock.face([x,h-.005,z],[x+.013,h,z],[x+a,h-.086,z+b],[x+a-.006,h-.088,z+b],straw,.87)
-  }
-  // A few handfuls caught beside the posts break up the edge of the litter.
-  for(let i=0;i<(lite?67:330);i++){
-    const x=rand(-1.041,1.045),z=rand(-1.369,1.36),y=rand(.006,.026)
-    const dx=rand(-.14,.14),dz=rand(.034,.221)
-    const a=y+ground(x,z),b=y+ground(x+dx,z+dz)
-    stock.face([x,a,z],[x+.019,a,z],[x+dx+.011,b+.017,z+dz],[x+dx,b,z+dz],
-      i%2?0xc69747:0xd7b978,rand(.63,.94))
-  }
+  bedding(w)
   const x=1.074
   for(let i=0;i<4;i++){
     cord(lite?9:23,t=>[x-.013*i+.017*sin(t*tau),.842+.27*cos(t*tau),.031+.138*sin(t*tau)],
       .011,i===3?0xaa7843:0x8d5c35)
   }
   bucket(w,.79,.931,.24,.438)
+  furnish(w)
 }
 
 function anvil(w){

@@ -46,6 +46,22 @@ exchanges in [craft.mjs](craft.mjs). The markings, sizes and handling
 of the catch are artistic choices. They do not establish which species
 were sold at any site.
 
+### At the horse rails
+
+The nine [rail fittings](yard-kit.js) illustrate the imagined visits in
+[horse care](horse-care.mjs). Each reference below concerns the setting.
+The objects, owners, journeys and use of each rail are speculative.
+
+| Study and evidence | What the visitor sees |
+| --- | --- |
+| [Carreg Cennen, CM001, outer gate](../../castles/carreg-cennen/evidence/README.md#L31) suggests stabling and smithing. | Hair catches in the teeth of an iron currycomb. |
+| [Coity, listing 11254, C08](../../castles/coity/evidence/README.md#L83) records a seven-bay barn. Its contents are unknown. | Some husks remain in a hanging grain scoop. |
+| [Dinefwr, CM029, two working terraces](../../castles/dinefwr/evidence/README.md#L30) suggests service trades. The purposes of individual buildings remain uncertain. | One saddle pad is buckled, a second hangs loose, and a punched strap remains on the outside rail. |
+| [Kidwelly, plan and listing 11876](../../castles/kidwelly/evidence/README.md#L38) place the possible great stable later than this scene. | A pair of guest browbands hang on temporary rails. |
+| [Ogmore, GM184](../../castles/ogmore/evidence/README.md#L11) records the crossing. Its medieval use is uncertain. | A damp rubbing cloth and twisted wisp suggest a muddy journey. |
+| [Rhuddlan, FL004, two circuits](../../castles/rhuddlan/evidence/README.md#L33) identifies workshops and stores. | A messenger leaves a capped leather case behind. |
+| [White Castle, MM006, water crossing](../../castles/white-castle/evidence/README.md#L31) identifies a drawbridge. | A rider leaves a wool hood on a peg before crossing on foot. |
+
 ## Design and rights
 
 Codex assisted with the mesh designs, material treatment, animation,
@@ -74,6 +90,12 @@ fittings. It falls off with distance from the coals and the iron.
 The flash on impact follows the same clock as the hammer and sparks.
 There are no additional scene lights or shadow passes.
 
+The [bedding and manger](yard-bed.js) share one small texture generated
+in memory. Cut straw builds up against the rails and lies flat under
+the horse's feet. The manger follows the slope of the spindles. Water
+in the pail has a dark wet edge and fixed arcs of reflected light.
+The lighter version keeps these shapes with fewer stems and folds.
+
 ## Reviewing the scenes
 
 Run `node scripts/living/trade-test.mjs` from the project root after setup.
@@ -90,6 +112,16 @@ counter and that a ray down through the point shared by the two
 speakers touches stock within 25 mm of the intended height. It also
 checks that each display fits into four draws, including the shadows
 under the furniture.
+
+Run `node scripts/living/yard-test.mjs` to check all nine stable layouts
+at both detail levels. The test checks accessory placement, the hay
+and water heights, room for shadows under the hooves and four draws
+per stall. It also samples the distance from the horse, lead and
+groom's distance mesh to the fittings over 24 poses. Run
+`node scripts/living/stud-feed-test.mjs` to check the moving horse
+and lead against the rails. Inspect both sides of the aisle at Dinefwr.
+Watch the horse reach into the manger and check that the groom's hand
+rests on the timber clear of each buckle.
 
 Run `node scripts/living/fish-test.mjs` to check each fish display in
 both modes. This tests the spacing of the fish and their wrappings,

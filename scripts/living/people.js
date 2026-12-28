@@ -10,6 +10,7 @@ import {contact} from './people-contact.js'
 import {cooking} from './cook-motion.mjs'
 import {passenger,travelling} from './passenger-motion.mjs'
 import {equip,making,gripTurn} from './artisan-motion.mjs'
+import {prepareHandler,handling} from './handler-motion.js'
 import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -376,6 +377,7 @@ function actions(look,time,near){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.handler)return {t,breath,...handling(look,t,breath)}
   if(look.artisan)return {t,breath,...making(look,time,t)}
   if(look.seat)return {t,breath,...travelling(look,time,t,breath)}
   if(look.cook)return {t,breath,...cooking(look,time,t)}
@@ -564,9 +566,10 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, saddle or passenger cushion. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan,handler}={}){
   const look=identity(role,seed,coat,trim)
   if(craft(role))equip(look,artisan)
+  if(handler)prepareHandler(T,look,handler,ground)
   if(role==='passenger')passenger(look,seat,trim)
   if(role==='smith')look.forgeDy=forgeDy
   if(role==='cook'){
