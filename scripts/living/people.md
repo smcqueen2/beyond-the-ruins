@@ -92,6 +92,21 @@ controls are supplemented with a small jaw motion fitted to each of the
 four lip lines. This suggests speech without attributing words or
 dialogue to anyone. The movement is independent of tour narration.
 
+At a market, `partner.market` adds the site, stall kind and the featured
+stock position in the actor's local frame (`subject`, in metres). The
+seller lifts a small loaf, a piece of fruit or a bowl. The weaver measures
+from a bobbin and the fishmonger indicates the catch. The samples stay
+in hand throughout. No objects are taken from the counter. The customer
+looks down at the same stock and hesitates before a second offer. A
+porter hitches up the load instead of letting go. The stallholders'
+linen colours, gestures, hand shapes and samples are artistic choices,
+generated with the existing costume tools and cast seeds.
+
+At the forge, `forgeDy` gives the anvil base height relative to the
+smith's feet. The tongs hold the cooler end of the bar from both sides,
+leaving the hot centre clear for the hammer. The height correction moves
+both tools while the boots remain planted.
+
 Only gardeners beside planted beds receive the `garden` option, with
 the site, kind of bed, tall frame flag and the difference in height
 between bed and worker (`dy`). A short hoe runs through an open strip
@@ -111,8 +126,11 @@ turn taking, gaze direction, listening nods, arm reach, held props,
 mouth motion and exact replay on changing levels of detail. The garden
 checks sample each planting scene on two grades, with both levels of
 detail, for three strokes, a fixed grip, steady boots and sash clearance.
-Inspect the restored scene
-in a browser as well. Check the stirrups and reins at Harlech, the
+Every market pair is checked for wrist angles, hand placement, sightlines,
+clearance above the table and replay. Forge checks sample the hammer
+sweep, the positions of both jaws and the three strikes at three ground
+offsets. These checks cover selected contacts and positions.
+Inspect the restored scene in a browser as well. Check the stirrups and reins at Harlech, the
 three forge strikes at Llanblethian, the two sides of a trade at
 Kenfig, and the moving porters from side and front. Repeat with
 `?residents=lite`, reduced motion and an interrupted download.

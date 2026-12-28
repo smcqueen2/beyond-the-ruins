@@ -4,7 +4,7 @@ import {portrait,skin} from '../../castles/ogmore/threejs/src/resident-materials
 import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
 import {hinge} from '../../castles/ogmore/threejs/src/joints.js'
 import {drape} from '../../castles/ogmore/threejs/src/drape.mjs'
-import {costume} from './people-tailor.js'
+import {costume,tongs} from './people-tailor.js'
 import {stride} from './people-walk.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -175,7 +175,7 @@ const cue=(t,a,b,c,d)=>ease((t-a)/(b-a))-ease((t-c)/(d-c))
 // Both actors hear the same phrases. Their breaths, accents and blinks
 // keep individual timing. No accumulated state, including across LOD swaps.
 function exchange({partner,role,size},time,t,near){
-  const {x,z,dy,beat=0,side,wares=Math.hypot(x,z)>1.72,mate}=partner
+  const {x,z,dy,beat=0,side,wares=Math.hypot(x,z)>1.72,mate,market}=partner
   const first=side>0,p=(time+beat)%18.8
   // A question and answer, a pause to inspect the goods, then two
   // shorter replies. A gesture leads each phrase and relaxes before it ends.
@@ -194,11 +194,27 @@ function exchange({partner,role,size},time,t,near){
   const paper=role==='scribe'
   const inspect=q=>cue(q,6.94,7.44,8.65,9.22)+.71*cue(q,14.65,15.26,15.72,16.49)
   const q=p-(first?0:.33)
-  const study=inspect(q),glance=inspect(q+.17)
+  let study=inspect(q),glance=inspect(q+.17)
   const bearing=Math.atan2(x,z)
   const pitch=Math.atan2(eyes*size-dy,Math.hypot(x,z))
-  const goods=wares?(first?.03:bearing*.49):paper?.01:bearing*.84
-  const down=wares?(first?.71:.49):paper?.72:mate==='scribe'?.32:.216
+  let goods=wares?(first?.03:bearing*.49):paper?.01:bearing*.84
+  let down=wares?(first?.71:.49):paper?.72:mate==='scribe'?.32:.216
+  if(market){
+    const [u,h,v]=market.subject
+    // First see the sample the seller lifts, then follow the pointing
+    // hand towards the actual stock. Eyes arrive before the chin.
+    const show=t=>cue(t,.47,.96,first?1.26:1.87,first?1.79:2.41)
+    study+=show(q)
+    glance+=show(q+.17)
+    const lifted=p<3.2&&market.kind!=='fish'
+    if(lifted){
+      goods=first?({cloth:-.23,bread:.11}[market.kind]??.36):Math.atan2(u-.09,v+.129)
+      down=first?.46:Math.atan2(eyes*size-dy*.834,Math.hypot(u-.09,v+.129))
+    }else{
+      goods=Math.atan2(u,v)
+      down=Math.atan2(eyes*size-h,Math.hypot(u,v))
+    }
+  }
   const turn=.83*(bearing+(goods-bearing)*study)+.018*sin(t*1.22)+.014*gesture*side
   const dip=.81*pitch+(.64*down-.81*pitch)*study+.137*nod+.012*sin(1.64*t)
     +.023*speech*sin(4.87*t)
@@ -215,7 +231,100 @@ function exchange({partner,role,size},time,t,near){
       smile:.048+.19*smile+.061*gesture,speak:Math.max(0,syllable)*speech
     }
   }
-  return {turn,dip,nod,gesture,study,gaze}
+  return {turn,dip,nod,gesture,study,gaze,p}
+}
+
+// A stall uses the same dialogue clock as a conversation in the court.
+// The seller's first offer, the shared look at the stock and the buyer's
+// second proposal have separate arcs. No goods change hands.
+function bargain({role,cut,size,partner},pair,t,breath){
+  const {side,market:{kind,subject}}=partner
+  const {turn,dip,nod,gesture,study,gaze,p}=pair
+  const [x,y,z]=subject
+  const seller=side>0,delay=.22*cut
+  const q=p-delay
+  const present=cue(q,.19,.94,2.07,3.27)+.78*cue(q,13.96,14.81,16.07,17.47)
+  const reach=cue(q,6.88,7.86,8.62,9.87)
+  const ask=cue(q,3.37,4.33,5.09,6.37)
+  const price=cue(q,10.51,11.63,12.58,13.69)
+  const accent=cue(q,1.21,1.57,1.62,1.97)+cue(q,9.17,9.48,9.54,9.91)
+  const reconsider=cue(q,4.77,5.48,5.88,6.55)+cue(q,11.39,11.83,12.09,12.67)
+  const wave=sin(t*1.7)
+  let lean=.01*breath+.034*study+.014*nod
+  let roll=.015*sin(.81*t)+.022*side*nod
+  let twist=.27*turn
+  let left,right
+  if(seller){
+    const baker=kind==='bread',pot=kind==='pottery',weaver=kind==='cloth'
+    // Tip forward before the hand opens, then ease back to listen.
+    lean+=.084*present+(.166+.028*cut)*reach-.041*reconsider
+    roll+=.036*reach-.042*present
+    twist+=.065*present-.153*reach
+    const lift=.19*present+.055*accent+.052*reach
+    const forward=.192*present+.142*reach+.025*accent
+    if(baker){
+      // Both palms follow the underside of the same small loaf.
+      const mid=.023+.082*present+.034*reach+.012*wave
+      const h=1.074+lift+.032*reach+.01*breath
+      const d=.277+forward+.064*reach
+      left=[mid-.064,h,d,0,0,PI/2]
+      right=[mid+.064,h,d,0,0,-PI/2]
+    }else if(pot||kind==='produce'){
+      // Roll the open bowl just enough to catch the light. Use the free
+      // hand to single out a similar item in the basket or on the shelf.
+      const yaw=-.54+.72*present+.37*reach+.061*wave
+      right=[.149+.064*present+.044*reach,1.122+lift+.014*wave,.273+forward,
+        (pot?.163:.084)*present-.041,yaw,-1.51+.069*wave]
+      const h=Math.max(y+.162,pot?1.293:1.183)/size
+      left=[-.168+(.098+.26*x)*reach-.142*gesture,1.028+(h-1.028)*reach+.174*gesture,
+        .229+(Math.min(.579,z-.068)-.229)*reach+.122*gesture,
+        .29-.207*reach-.43*gesture,.56-.198*reach-.42*gesture,.18+.81*gesture-.72*reach]
+    }else{
+      // Sweep a length from the bobbin. Keep the fish knife close to
+      // the apron while the other hand points out the day's catch.
+      left=weaver?[-.179+.073*present-.108*reach,1.083+lift+.036*present,.27+forward,
+        .061-.334*present,.105+.15*present,-.282-.68*present+.336*reach]:
+        [-.259-.024*present,1.001+.019*wave,.186+.022*reach,.12,-.17,.25]
+      const spread=weaver?.22*present:.034*present
+      const h=Math.max(y+(weaver?.135:.168),1.107)/size
+      right=[.189+(x-.189)*reach+spread,1.015+(h-1.015)*reach+.172*present+.056*accent,
+        .233+.346*reach+(weaver?.112:.203)*present+.077*accent,
+        .33-.178*reach-.31*present,-.608+.327*reach+.49*present,.19+.633*reach-.92*present]
+    }
+  }else{
+    // Pause over the goods before making a counteroffer. The hand
+    // retracts a little, then comes out again to stress the reply.
+    lean+=.124*reach+.069*ask+.082*price-.085*reconsider
+    twist-=.173*ask+.106*price
+    roll+=.052*reconsider-.034*ask+.031*reach
+    const lift=.178*ask+.237*price+.041*reconsider+.011*wave
+    const d=.228*ask+.187*price-.088*reconsider+.03*reach
+    const coin=role==='merchant'||role==='noble'
+    const lady=role==='lady'
+    if(role==='porter'){
+      // Keep the parcel in both hands and hitch it higher to answer.
+      const h=.985+.016*wave+.056*ask+.093*price
+      const u=.031*ask-.039*price
+      const depth=.324+.052*reach-.031*price
+      left=[u-.226,h,depth,-.31]
+      right=[u+.226,h,depth,-.31]
+      lean-=.071
+    }else if(role==='gardener'){
+      right=[.263,1.111,.198]
+      left=[-.162+.134*ask-.097*price,1.015+lift,.24+d,
+        .26-.23*ask-.37*price,.746-.386*price,.125-.39*ask+1.03*price]
+      twist+=.253*ask+.174*price
+    }else{
+      if(role==='pilgrim')left=[-.341,1.13,.327]
+      else if(role==='archer')left=[-.281,1.095+.017*wave,.229,.017*breath]
+      else left=[-.171+.047*reconsider-.119*price,1.027+.111*price+.012*wave,
+        .192+.143*price,.233-.274*price,.634-.436*price,.132+.95*price]
+      right=[(lady?.088:.179)+(.089+.065*cut)*ask+.063*price-.035*reach,
+        (coin?1.112:1.036)+lift,.251+d,coin?.044-.076*price:.26-.293*ask-.467*price,
+        -.58+.747*ask+.509*price-.16*reconsider,coin?-1.41:.122+.384*ask-1.426*price]
+    }
+  }
+  return {t,breath,turn,dip,lean,twist,roll,left,right,gaze}
 }
 
 // A smith works in sets of three with a longer inspection between them.
@@ -283,6 +392,7 @@ function actions(look,time,near){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.partner?.market)return bargain(look,pair,t,breath)
   if(look.garden)return {t,breath,...cultivate(look.garden,time,t)}
   const a=pair?.gesture??cue(p,1.41,2.32,3.49,4.63)
   const b=pair?(role==='merchant'||role==='noble' ? .53*pair.study : pair.gesture):
@@ -312,8 +422,9 @@ function actions(look,time,near){
       break
     case 'smith':{
       const {swing,force}=forge(time)
-      left=[-.143,.999,.437,.33,.4,1.53]
-      right=[.033+.191*swing,.932+.568*swing,.436-.163*swing,-1.06*swing,-.102,1.56]
+      const {pitch,length}=tongs
+      left=[-.135,.85+look.forgeDy+length*sin(pitch),.76-length*cos(pitch),pitch,0,PI/2]
+      right=[.033+.191*swing,.932+look.forgeDy+.568*swing,.436-.163*swing,-1.06*swing,-.102,1.56]
       lean=.153+.173*force-.164*swing
       twist=.105*swing-.16*force
       turn=.058*work
@@ -491,8 +602,9 @@ function contact(T,step){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, or on the saddle for a rider. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0}={}){
   const look=identity(role,seed,coat,trim)
+  if(role==='smith')look.forgeDy=forgeDy
   look.walking=walking&&!look.mounted
   if(partner&&!look.walking&&!look.mounted&&role!=='smith')look.partner=partner
   if(garden&&role==='gardener'&&!look.walking&&!partner){

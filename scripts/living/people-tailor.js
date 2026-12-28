@@ -614,8 +614,10 @@ function millinery(kit,look){
     }
   }
   if(lady){
-    const wrap=role==='baker'||(!rich&&look.frill>.67)
-    const veil=rich?0xeedbb4:role==='weaver'?0xd9c2a8:linen
+    const seller=look.partner?.market&&look.partner.side>0
+    const wrap=role==='baker'&&(!seller||look.frill>.28)||(!rich&&look.frill>.67)
+    const veil=seller?[0xc8b49a,0xbab8ad,0xdfd1ab,0xc4ad98][Math.floor(4*look.collar)]:
+      rich?0xeedbb4:role==='weaver'?0xd9c2a8:linen
     const panels=[[-.073,.167,.145,1.28],[-.059,.161,.146,1.3],[.024,.111,.121,1.19],
       [.084,.102,.119,1.03],[.136,.101,.124,1.01],[.182,.1,.12,.9],
       [.196,.098,.119,.64],[.204,.096,.117,0],[.238,.086,.104,0],
@@ -628,11 +630,13 @@ function millinery(kit,look){
       return [(w+r)*sin(b)*tuck,y+.45*r-drop,(d+r)*cos(b)*tuck+.008,.9+.117*wave]
     },true)
     if(wrap){
-      layers(skull,linen,1,[[.184,.099,.124,.006],[.191,.105,.127,.006],[.204,.109,.133,.006],
+        const band=seller?veil:linen
+        layers(skull,band,1,[[.184,.099,.124,.006],[.191,.105,.127,.006],[.204,.109,.133,.006],
         [.213,.106,.128,.007],[.225,.105,.128,.006],[.239,.095,.125,.006],[.25,.077,.107,.005]],.0021)
-      oval(skull,linen,1,-.087,.206,-.069,.042,.037,.038)
+        oval(skull,band,1,seller&&look.cut<.5?.087:-.087,.206,-.069,.042,.037,.038)
     }else{
-      layers(skull,rich?gold:trim,rich?3:0,[[.201,.1,.121,.01],[.205,.102,.124,.01],
+        const ribbon=seller&&look.cut<.5?coat:trim
+        layers(skull,rich?gold:ribbon,rich?3:0,[[.201,.1,.121,.01],[.205,.102,.124,.01],
         [.222,.1,.122,.01],[.225,.096,.115,.01]],.0003)
     }
     if(close&&(rich||wrap)){
@@ -733,6 +737,56 @@ function ridingGlove(strip,hand,s){
   })
 }
 
+// Bare hands at the counter. Start inside the cuff and carry a single
+// taper through to the knuckles. A pointing hand keeps the index finger
+// clear, a cupped hand takes the sample's weight across all four.
+function marketHand(strip,look,hand,s,grip){
+  const {role,skin,partner:{side,market:{kind}}}=look
+  const point=side>0&&!grip&&kind!=='bread'&&(s<0?role==='merchant':role!=='merchant')
+  const cup=side>0&&!grip&&!point
+  const palm=grip?[
+    [-94,12,18,22],[-76,13,26,31],[-55,15,25,34],[-36,18,25,37],
+    [-24,23,23,38],[-11,30,17,39],[0,33,14,38],[9,32,10,35],[15,32,0,0]
+  ]:[
+    [-94,12,18,22],[-76,13,25,31],[-56,11,23,33],[-39,8,23,36],
+    [-22,6,23,39],[-7,4,21,39],[4,3,17,38],[13,3,12,34],[18,2,0,0]
+  ]
+  strip(hand,skin,4,14,palm.length,(a,j)=>{
+    const [z,x,w,h]=palm[j]
+    const d=1+.045*cos(4*a)+.031*sin(a*7)
+    return [s*(x+w*d*cos(a))*.001,h*d*sin(a)*.001,(z+1.6*sin(a))*.001,.9+.075*sin(a)]
+  })
+  function digit(path){
+    strip(hand,skin,4,9,path.length,(a,j)=>{
+      const [x,y,z,r]=path[j]
+      const p=path[Math.max(0,j-1)],q=path[Math.min(path.length-1,j+1)]
+      const b=Math.atan2(q[0]-p[0],q[2]-p[2]),h=r*(1-.052*cos(4*a))
+      const shade=.932+.085*cos(a)-(j===4||j===7?.097:0)
+      return [s*(x+h*cos(a)*cos(b))*.001,(y+h*sin(a))*.001,(z-h*cos(a)*sin(b))*.001,shade]
+    })
+  }
+  for(let i=0;i<4;i++){
+    const y=[-27,-10,8.5,26][i],r=[8.2,9.1,9.6,9.2][i]
+    const length=[60,74,80,76][i]
+    const arc=grip?[[32,-11],[35,-1],[33,12],[28,21],[21,26],[10,29],[0,29],[-10,25],[-18,20],[-22,14],[-24,7],[-25,3]]:
+      point&&i<3?[[6,-3],[7,9],[5,20],[0,29],[-8,35],[-18,38],[-28,37],[-37,32],[-42,24],[-43,18],[-42,13],[-41,10]]:
+      [[6,-3],[6,10],[5,19],[4,26],[2,34],[0,42],[-3,52],[-6,60],[-9,67],[-12,73],[-14,78],[-15,80]]
+    digit(arc.map(([x,z],j)=>{
+      const f=j/11
+      const scale=grip?1:length/80
+      const bend=grip?0:point?(i===3?-4:0):cup?22:13
+      const spread=grip?-i*f*.71:(i-1.5)*(point?1.5:2.83)*f
+      const radius=r*[1.2,1.14,1.06,.98,1.025,.95,.91,.94,.83,.78,.57,.06][j]
+      return [x-bend*f*f,y+spread,z*scale+(grip?i-1:0),radius]
+    }))
+  }
+  const base=[[1,16,-57,15.5],[-5,24,-44,15.3],[-12,29,-35,14.2],[-18,32,-26,13.4]]
+  digit(base.concat(grip?[[-24,34,-16,13],[-27,32,-6,12],[-28,29,4,11],[-25,25,14,10],
+    [-19,22,21,10],[-13,20,25,8],[-9,19,27,.7]]:
+    [[-24,37,-17,12],[-29,40,-10,11],[-34,42,-4,10.6],[-39,42,3,10.3],
+      [-43,41,9,9.4],[-46,39,13,8],[-48,38,16,5.7],[-49,37,18,.8]]))
+}
+
 function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   const {armour,rich,coat,trim,skin,grips,lady}=look
   const grip=grips[s>0?1:0],hand=upper+2
@@ -762,6 +816,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     })
   }
   if(close&&look.mounted)return ridingGlove(strip,hand,s)
+  if(close&&look.partner?.market)return marketHand(strip,look,hand,s,grip)
   const glove=armour||look.role==='smith'
   const colour=glove?leather:skin,kind=glove?2:4
   // The grip is centred on the object, knuckles outwards. A second
@@ -794,6 +849,55 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   oval(hand,colour,kind,...tip,.01,.01,.01)
 }
 
+// Small wares in the hand frame. The open right palm faces local -X.
+// The baker's two palms remain 128 mm apart underneath the same loaf.
+function sample({strip,rod,oval,medium,close},kind,cut){
+  const hand=8
+  if(kind==='produce'){
+    const r=.047+.009*cut
+    strip(hand,cut<.31?0xb69237:0xb02c16,4,medium,9,(a,j)=>{
+      const b=PI*j/8,w=r*sin(b)*(1+.096*cos(b)+.044*cos(5*a))
+      return [-.018-r*(.83-.89*cos(b)-.209*(j===8)),-.012+w*sin(a),.003+w*cos(a),
+        .83-.221*cos(b)+.143*sin(3*a+b)]
+    })
+    rod(hand,0x5b3c1f,7,[-.017-1.44*r,-.012,.003],[-.034-1.65*r,-.003,.007],.004,.0025,6)
+    if(close)strip(hand,0x637231,4,6,6,(a,j)=>{
+      const w=sin(PI*j/5)
+      return [-.032-1.65*r-.003*w*cos(a)+.003*w,-.004-.011*j,.008+.012*w*sin(a)+.002*j]
+    })
+    return
+  }
+  const bread=kind==='bread',tint=bread?0xc57836:cut>.5?0x54716b:0x9c552d
+  // Flat foot then a rolled slip rim. Continue down the inner wall
+  // to show the seated hollow when the merchant tips it forward.
+  const rings=bread?[[0,0],[0,.073],[.019,.093],[.042,.098],[.069,.091],[.092,.07],
+    [.107,.039],[.109,0]]:[[0,0],[0,.031],[.008,.033],[.012,.03],[.025,.044],[.049,.062],
+    [.058,.067],[.063,.066],[.063,.061],[.054,.059],[.032,.044],[.012,.022],[.011,0]]
+  const y=bread?-.064:-.014
+  strip(hand,tint,4,medium,rings.length,(a,j)=>{
+    const [h,r]=rings[j],w=r*(bread?1+.028*sin(5*a):1)
+    const light=bread?.54+.107*j+.09*cos(6*a):j>=9?.72:j>=5?1.24:.93
+    return [-.019-h,y+w*sin(a),-.005+w*cos(a)*(bread?.89:1),light]
+  })
+  if(!bread){
+    strip(hand,0xe1c391,4,medium,2,(a,j)=>[-.07-.008*j,y+(.064+.004*j)*sin(a),-.005+(.064+.004*j)*cos(a)])
+    if(close)strip(hand,0xe0ba72,4,48,2,(a,j)=>{
+      const h=.037+.004*sin(8*a)+.003*j,r=.045+.75*(h-.025)
+      return [-.019-h,y+r*sin(a),-.005+r*cos(a)]
+    })
+  }else for(const s of [-1,1]){
+    const line=t=>[-.127+.023*t*t,y+s*.027+.011*t,-.005+.064*t]
+    rod(hand,0xeac386,4,line(-1),line(0),.006,.009,6)
+    rod(hand,0xe3ab5a,4,line(0),line(1),.009,.005,6)
+    if(close)for(let j=0;j<5;j++){
+      const d=j-2
+      oval(hand,0xe3c580,4,-.118+d*d*.0019,y+.05*s+.005*d,-.01+.013*d,.002,.004,.002,4)
+    }
+  }
+}
+
+export const tongs={pitch:.42,length:.382}
+
 function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
   const {role}=look
   const left=5,right=8,wood=0x895326
@@ -815,11 +919,20 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
       const [h,w,d]=head[j]
       return [h,-w*sin(a),.326+d*cos(a)]
     })
-    for(const s of [-1,1]){
-      rod(left,0x504840,6,[0,s*.019,-.11],[0,-s*.012,.314],.008,.01)
-      rod(left,0x595552,6,[0,-s*.012,.314],[0,-s*.016,.365],.011,.007)
+    // The bar is laid across a flat anvil. Fork down from above and
+    // grip its two exposed sides without passing through the face.
+    const {pitch,length}=tongs,c=cos(pitch),s=sin(pitch)
+    const jaw=(y,z)=>[c*y+s*z,0,length-s*y+c*z]
+    const pin=[0,0,.237]
+    for(const sign of [-1,1]){
+      rod(left,0x514d47,6,[sign*.021,0,-.11],pin,.008,.01)
+      const shoulder=jaw(.056,-.051+.032*sign)
+      const bend=jaw(.029,.023*sign)
+      rod(left,0x595552,6,pin,shoulder,.01,.009)
+      rod(left,0x68645e,6,shoulder,bend,.009,.0075)
+      rod(left,0x71695f,6,bend,jaw(0,.0157*sign),.0075,.006,8)
     }
-    oval(left,iron,6,0,0,.236,.019,.014,.019)
+    rod(left,iron,6,[0,-.017,.237],[0,.017,.237],.013)
   }else if(role==='gardener'&&look.garden){
     const {sash,length,hook}=look.garden
     rod(right,wood,7,[0,-length+.098,0],[0,sash?.095:.263,0],.014,.016)
@@ -843,8 +956,11 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
       const f=(x+.014*j+.026)/.505,r=.03+.122*sin(PI*f)**.7+.006*sin(11*a+f)
       return [x+.014*j,r*sin(a)+.066,r*cos(a)]
     })
+  }else if(look.partner?.market&&look.partner.side>0&&(role==='merchant'||role==='baker')){
+    sample({strip,rod,oval,medium,close},look.partner.market.kind,look.cut)
   }else if(role==='merchant'||role==='noble'){
-    oval(right,gold,3,-.02,.013,.026,.006,.018,.018,medium)
+    if(look.partner?.market)oval(right,gold,3,-.02,.004,-.012,.004,.018,.018,medium)
+    else oval(right,gold,3,-.02,.013,.026,.006,.018,.018,medium)
   }else if(role==='fishmonger'){
     rod(left,wood,7,[0,-.071,0],[0,.082,0],.017)
     rod(left,iron,6,[0,.068,0],[0,.205,0],.025,.002,8)
@@ -860,6 +976,16 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
     for(let i=0;i<(close?5:2);i++)strip(left,i%2?0x927041:0xb9945e,1,close?36:14,7,(a,j)=>{
       const t=j*PI/3,r=.006*cos(t)
       return [.01*i+(.117+r)*sin(a),-.17+(.18+r)*cos(a),.006*sin(t)+.017*sin(2*a+i*.3)]
+    })
+  }else if(role==='weaver'&&look.partner?.market){
+    // Leave a slim turned grip below the wrapped yarn.
+    const wool=look.cut<.35?0x8d3042:look.cut<.68?0x304f6b:0x45654a
+    rod(left,wood,7,[0,-.097,0],[0,.174,0],.017,.012)
+    for(const h of [.044,.142])rod(left,wood,7,[0,h,0],[0,h+.008,0],.037)
+    const n=close?29:7
+    strip(left,wool,0,medium,n,(a,j)=>{
+      const f=j/(n-1),w=.028+.006*sin(f*PI)+.001*(j%2)
+      return [w*sin(a),.05+.094*f,w*cos(a),j%2?.75:1.09]
     })
   }else if(role==='weaver'){
     rod(left,wood,7,[0,-.12,0],[0,.12,0],.009)

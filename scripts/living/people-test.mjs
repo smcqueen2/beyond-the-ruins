@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {cast} from './cast.mjs'
+import {marketSubject} from './trade-market.js'
 
 // Exercise the exact viewer geometry and poses. As in Ogmore's outfit
 // test, stub bitmap decoding only. Use a browser to inspect the shaders.
@@ -204,6 +205,134 @@ for(const [k,roles] of pairs.entries()){
   }
 }
 
+
+// The jaws flank the 21 mm bar and keep the hot central stroke clear.
+// Sample the whole hammer sweep above and below the actor's ground.
+let smithFrames=0
+for(const forgeDy of [-.028,0,.028]){
+  const item=person(T,{role:'smith',seed:57,urls,forgeDy})
+  item.update(0)
+  assert(await item.ready)
+  for(const close of [false,true]){
+    const body=mesh(item,'smith',close),bones=body.skeleton.bones
+    const {skinIndex,position,_surface:surface}=body.geometry.attributes
+    const metal=[[],[]]
+    for(let k=0;k<position.count;k++){
+      const joint=skinIndex.getX(k)
+      if((joint===5||joint===8)&&surface.getX(k)===6){
+        metal[joint===5?0:1].push(v().fromBufferAttribute(position,k))
+      }
+    }
+    assert(metal.every(mesh=>mesh.length>20))
+    const [left,right]=[bones[5],bones[8]]
+    for(let f=0;f<=420;f++){
+      item.update(f/60,close)
+      const toBar=p=>p.clone().applyQuaternion(left.quaternion).add(left.position)
+      const gap=metal[0].map(toBar)
+      for(const sign of [-1,1]){
+        const contact=v(-.135,.85+forgeDy,.76+sign*.0103)
+        assert(gap.some(p=>p.distanceTo(contact)<.003))
+      }
+      assert(gap.every(p=>p.y>.84+forgeDy&&p.x<-.106))
+      for(const p of metal[1]){
+        const q=p.clone().applyQuaternion(right.quaternion).add(right.position)
+        assert(q.x>-.056&&q.y>.858+forgeDy)
+      }
+      if([60,135,210].includes(f)){
+        assert(placed(right,-.072,0,.326).distanceTo(v(0,.86+forgeDy,.76))<.005)
+      }
+      frames++
+      smithFrames++
+    }
+  }
+}
+
+// Exercise the actual two sides of every market with its own seed,
+// counter target and a small height difference between the two actors.
+let marketFrames=0
+const positions=[[0,-.47,0],[.86,1.31,-2.23]]
+const up=v(0,1,0)
+for(const [site,[title,coat,trim,note,...plan]] of Object.entries(cast))for(const [i,[line]] of plan.entries()){
+  const [kind,seller,buyer]=line.split(':')
+  const subject=marketSubject(site,kind)
+  if(!subject)continue
+  let seed=2166136261
+  for(const ch of site+'/'+line+'/'+i)seed=Math.imul(seed^ch.charCodeAt(0),16777619)
+  seed>>>=0
+  for(const j of [0,1]){
+    const role=j?buyer:seller,mate=j?seller:buyer
+    const [x,z,yaw]=positions[j],[u,w]=positions[1-j],h=j?.017:-.019
+    const local=p=>p.sub(v(x,h,z)).applyAxisAngle(up,-yaw)
+    const target=local(v(...subject)).toArray()
+    const other=local(v(u,-.002-h+eyeLevel(mate,(seed+(2-j)*7919)>>>0),w))
+    const partner={x:other.x,z:other.z,dy:other.y,beat:0,side:1-2*j,wares:true,mate,
+      market:{site,kind,subject:target}}
+    const item=person(T,{role,seed:(seed+(j+1)*7919)>>>0,coat,trim,partner,urls})
+    item.update(0)
+    assert(await item.ready)
+    const body=mesh(item,role,true),bones=body.skeleton.bones
+    const scale=body.parent.scale.x
+    const inStall=p=>p.multiplyScalar(scale).applyAxisAngle(up,yaw).add(v(x,h,z))
+
+    const far=mesh(item,role,false)
+    const [,,skull,,,left,,,right]=bones
+    const palms=[left,right]
+    const grip=kind==='bread'&&!j?.128:role==='porter'?.452:0
+    const positionsAt=p=>{item.update(p);return palms.map(b=>b.position.clone())}
+    for(const model of [far,body]){
+      maxTriangles=Math.max(maxTriangles,model.geometry.index.count/3)
+      for(const attr of Object.values(model.geometry.attributes))assert(attr.array.every(Number.isFinite))
+    }
+    let nearest=100
+    const {skinIndex,position}=body.geometry.attributes
+    const held=[]
+    for(let k=0;k<position.count;k++){
+      const joint=skinIndex.getX(k)
+      if(joint===5||joint===8)held.push([bones[joint],v().fromBufferAttribute(position,k)])
+    }
+    for(let f=0;f<=376;f++){
+      const t=f/20
+      item.update(t)
+      assert(matrix(body).every(Number.isFinite))
+      assert.equal(bones[0].position.length(),0)
+      for(const k of [5,8]){
+        const elbow=placed(bones[k-2],0,-.303,0),wrist=placed(bones[k-1],0,-.562,0)
+        const axis=placed(bones[k],0,0,.06).sub(wrist)
+        assert(axis.angleTo(wrist.clone().sub(elbow))<1.1,site+' wrist '+k)
+        assert(wrist.distanceTo(placed(bones[k],k===5?-.013:.013,0,-.064))<1e-6)
+      }
+      if(grip)assert(right.position.clone().sub(left.position).distanceTo(v(grip,0,0))<1e-6)
+      if(role==='pilgrim')assert(left.position.distanceTo(v(-.341,1.13,.327))<1e-6)
+      if(role==='gardener')assert(Math.abs(placed(right,0,-1.111,.12).y)<1e-6)
+      if(f%10===0){
+        const pose=matrix(body)
+        item.update(t,false)
+        assert.deepEqual(matrix(far).slice(0,63),pose.slice(0,63))
+        item.update(t)
+        assert.deepEqual(matrix(body),pose)
+        for(const [bone,p] of held){
+          const q=inStall(p.clone().applyQuaternion(bone.quaternion).add(bone.position))
+          if(q.z>-.056&&q.z<.68)assert(q.y>.84,site+' table')
+          if(!j&&f===160)nearest=Math.min(nearest,q.distanceTo(v(...subject)))
+        }
+      }
+      frames++
+      marketFrames++
+    }
+    if(!j)assert(nearest<.226,site+' far from stock')
+    const rest=positionsAt(0),offer=positionsAt(j?11.5:1.5)
+    assert(offer.some((p,k)=>p.y-rest[k].y>(role==='porter'?.045:.13)))
+    item.update(8.25)
+    assert(skull.rotation.x>.119)
+    const faceMesh=body.getObjectByName('Face')
+    const weight=key=>faceMesh.morphTargetInfluences[faceMesh.morphTargetDictionary[key]]
+    const yawToSubject=skull.rotation.y+.34*(weight('Left')-weight('Right'))
+    assert(Math.abs(yawToSubject-Math.atan2(target[0],target[2]))<.023,site+' stock glance')
+    positionsAt(0)
+    assert.deepEqual(positionsAt(j?11.5:1.5),offer)
+  }
+}
+
 // Sample each planted bed on both sides of a small grade. Use the
 // actual cutting edge in hand space and the authored bed coordinates.
 let gardenFrames=0,strokes=0
@@ -329,4 +458,5 @@ for(const role of ['porter','pilgrim','archer','groom','villager']){
 }
 assert(footfalls>3000)
 assert(lowest>-.006,'boot penetration in metres '+lowest)
-console.log({roles:occupations.length,fittings:fittings.length,frames,pairedFrames,gardenFrames,strokes,plantedSamples:footfalls,lowest,maxTriangles})
+console.log({roles:occupations.length,fittings:fittings.length,frames,pairedFrames,marketFrames,smithFrames,
+  gardenFrames,strokes,plantedSamples:footfalls,lowest,maxTriangles})

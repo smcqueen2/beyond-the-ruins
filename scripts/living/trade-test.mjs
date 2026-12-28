@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {trade,stableRoom} from './trade.js'
+import {marketSubject} from './trade-market.js'
 import {cast} from './cast.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
@@ -82,18 +83,36 @@ for(const kind of kinds)for(const lite of [false,true]){
 // Probe the same planted plots used by the viewers. The open beds and
 // tall greenhouse need room to swing a hoe. A short trowel works between
 // two seedlings under the propped sash.
-let plots=0
+let plots=0,stalls=0
 const triangle=new T.Triangle()
 for(const [site,entries] of Object.entries(cast)){
   for(const [i,[line]] of entries.slice(4).entries()){
     const kind=line.split(':')[0]
+    let seed=2166136261
+    for(const c of site+'/'+line+'/'+i)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0
+    if(markets.includes(kind)){
+      // Aim at the same piece of stock as the seller and the customer.
+      const [x,y,z]=marketSubject(site,kind)
+      const ray=new T.Raycaster(new T.Vector3(x,1.4,z),new T.Vector3(0,-1,0),0,.6)
+      for(const lite of [false,true]){
+        const {root}=trade(T,{site,kind,lite,seed,colour:entries[1],tex,ground})
+        checkRoom(root,kind)
+        const solid=root.children.filter(o=>!o.material.transparent)
+        const hit=ray.intersectObjects(solid,false)[0]
+        assert.ok(hit&&Math.abs(hit.point.y-y)<.025,site+' '+kind+' subject')
+        assert.ok(root.children.length<=4,site+' '+kind+' draws')
+        const triangles=root.children.reduce((n,o)=>n+o.geometry.index.count/3,0)
+        if(lite)lighter=Math.max(lighter,triangles)
+        else full=Math.max(full,triangles)
+        stalls++
+      }
+      continue
+    }
     if(kind!=='garden'&&kind!=='glasshouse')continue
     const tall=site==='chepstow'&&kind==='glasshouse',sash=kind==='glasshouse'&&!tall
     const x=sash?.34:tall?.27:-.49,half=sash?.04:.128
     const area=new T.Box3(new T.Vector3(x-half,.238,sash?.489:.381),
       new T.Vector3(x+half,.77,sash?.568:.653))
-    let seed=2166136261
-    for(const c of site+'/'+line+'/'+i)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0
     for(const lite of [false,true]){
       const {root,update}=trade(T,{site,kind,lite,tall,tex,seed,ground})
       const solid=root.children.filter(o=>!o.material.transparent)
@@ -123,7 +142,7 @@ for(const [site,entries] of Object.entries(cast)){
     }
   }
 }
-assert.ok(plots>=12&&full<24000&&lighter<7000,'Missing plot or unexpected triangle count')
+assert.ok(plots>=12&&stalls>=70&&full<24000&&lighter<7000,'Missing plot or stall, or unexpected triangle count')
 for(const lite of [true,false]){
   const room=stableRoom(T,{tex,lite})
   room.updateMatrixWorld()
@@ -141,4 +160,4 @@ for(const lite of [true,false]){
     }
   }
 }
-console.log(count+' fitting variants and '+plots+' planted plots passed. Maximum triangles '+full+' detailed, '+lighter+' lighter.')
+console.log(count+' fitting variants, '+stalls+' stalls and '+plots+' planted plots passed. Maximum triangles '+full+' detailed, '+lighter+' lighter.')
