@@ -7,9 +7,9 @@
   <title>Site details | Beyond the Ruins</title>
   <link rel="icon" href="assets/gate.png" type="image/png">
   <script src="assets/theme.js"></script>
-  <link rel="stylesheet" href="assets/site.css?v=world3">
+  <link rel="stylesheet" href="assets/site.css?v=world5">
   <script src="assets/ruins.js?v=world1" defer></script>
-  <script src="assets/site.js?v=world2" defer></script>
+  <script src="assets/site.js?v=world4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -41,8 +41,24 @@
         <p id="ruin-summary"></p>
         <p id="ruin-significance" hidden></p>
         <div class="detail-links">
-          <a class="button" id="ruin-viewer" hidden><span class="viewer-label">Fly through in 3D</span> <span aria-hidden="true">→</span></a>
-          <a class="button" id="ruin-preview" hidden><span>Preview the 3D reconstruction</span> <span aria-hidden="true">→</span></a>
+          <a class="ruin-action" id="ruin-viewer" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>
+            </svg>
+            <span class="viewer-label">Fly through in 3D</span>
+          </a>
+          <a class="ruin-action" id="ruin-guide" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>
+            </svg>
+          </a>
+          <a class="ruin-action" id="ruin-preview" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="m17 7-3 7-7 3 3-7z"/>
+            </svg>
+            <span>Preview the 3D reconstruction</span>
+          </a>
           <a id="ruin-visit" hidden>Visitor information <span aria-hidden="true">↗</span></a>
         </div>
         <p id="crossing" hidden>Visiting today? <a href="https://ogmore-stepping-stones.github.io/">Check conditions at Ogmore Stepping Stones ↗</a></p>

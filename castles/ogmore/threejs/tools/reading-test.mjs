@@ -81,11 +81,13 @@ try{
  }
  const site=await browser.newPage({viewport:{width:390,height:844}})
  await site.goto(new URL('../../../../ruin.html?castle=ogmore',import.meta.url).href)
- assert.equal(await site.locator('.detail-links a:visible').first().getAttribute('href'),url.href)
+ assert.equal(await site.locator('.detail-links a:visible').first().getAttribute('href'),'castles/ogmore/threejs/Ogmore.html#entrance')
+ const guide=site.getByRole('link',{name:'Illustrated guide',exact:true})
+ assert.equal(await guide.getAttribute('href'),url.href)
  await site.screenshot({path:'work/guide-link.jpg',quality:90})
- await site.getByText('Read the illustrated guide',{exact:true}).click()
+ await guide.click()
  assert.equal(site.url(),url.href)
  await site.goto(new URL('../../../../ruin.html?castle=coity',import.meta.url).href)
- assert.match(await site.getByText('Read the illustrated guide',{exact:true}).getAttribute('href'),/coity\/threejs\/Guide\.html$/)
+ assert.match(await guide.getAttribute('href'),/coity\/threejs\/Guide\.html$/)
  console.log('Ogmore detail entry and neighbouring castle passed.')
 }finally{await browser.close()}
