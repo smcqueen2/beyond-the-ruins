@@ -541,6 +541,23 @@
       ]
     },
     {
+      "id": "castle-sound",
+      "use": "included",
+      "author": "RandomMind, brunoboselli, EpicWizard, Pablo Bergel and Joseph Sardin",
+      "scope": "Optional instrumental music, crowd, anvil and horse in the hosted Welsh reconstructions",
+      "terms": "CC0 1.0 Universal",
+      "source": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Level matching, joining, filtering, layering, trimming and MP3 conversion. See the per-file records for sources, hashes and playback treatment.",
+      "records": [
+        "scripts/living/sound.md",
+        "credits.html",
+        "assets/audio/folk.mp3",
+        "assets/audio/court.mp3",
+        "assets/audio/anvil.mp3",
+        "assets/audio/horse.mp3"
+      ]
+    },
+    {
       "id": "renders",
       "use": "review",
       "author": "Project contributors and embedded asset creators",

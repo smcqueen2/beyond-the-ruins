@@ -24,6 +24,7 @@ import {hounds} from './hounds.mjs'
 import {hound} from './hound.js'
 import {poultry} from './poultry.js'
 import {makeHorse} from './stud.js'
+import {castleSound} from './sound.js'
 
 const rad=Math.PI/180
 const names={
@@ -478,8 +479,10 @@ export function settlement(T,scene,plans,options){
     return {plan,group,bounds,blocked}
   })
   const frustum=new T.Frustum(),vp=new T.Matrix4()
+  const sound=castleSound(groups,enabled)
   return function update(camera,time,visible,tracking=false){
     root.visible=enabled&&!!visible
+    sound?.(camera,time,root.visible,tracking)
     const state=root.visible?'castle':'off'
     if(document.body.dataset.dailyLife!==state)document.body.dataset.dailyLife=state
     if(!root.visible)return

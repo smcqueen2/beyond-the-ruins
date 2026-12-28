@@ -1,6 +1,7 @@
 import {tau,sides} from './trade-workshop.js'
 import {bedding,drinkingWater} from './yard-bed.js'
 import {furnish} from './yard-kit.js'
+import {sinceStrike} from './forge-clock.mjs'
 
 const {sin,cos}=Math
 const iron=0x45413d,strap=0x393431,leather=0x673f26
@@ -183,8 +184,7 @@ export function smith(w){
     return seconds=>{
       const glow=.95+.09*sin(w.phase+seconds*5.4)+.081*sin(seconds*13.8)
       fire.mesh.material.color.setRGB(glow,glow*glow,.8*glow)
-      const t=seconds%7
-      const elapsed=t-(t>=3.5?3.5:t>=2.25?2.25:1)
+      const elapsed=sinceStrike(seconds)
       const live=elapsed>=0&&elapsed<.388
       if(!active&&!live)return
       active=live

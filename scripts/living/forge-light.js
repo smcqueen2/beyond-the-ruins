@@ -1,3 +1,5 @@
+import {cycle,sinceStrike} from './forge-clock.mjs'
+
 // Local radiance on the worker and equipment. A PointLight per fire
 // would affect unrelated rooms and alter the shaders of the whole castle.
 // Cookfires reuse both sources for the coals and the front of the grate.
@@ -12,8 +14,8 @@ export function forgeLight(T,{at,seed,kind}){
   const prepared=new WeakSet()
   const heat={value:new T.Vector2()},phase=(seed%173)*.103
   function update(seconds){
-    const t=seconds%7
-    const age=t-(t>=3.5?3.5:t>=2.25?2.25:t>=1?1:-3.5)
+    const t=seconds%cycle
+    const age=sinceStrike(seconds)
     const blow=Math.max(0,1-age/.23)
     const fire=1+.086*Math.sin(phase+seconds*5.4)+.048*Math.sin(seconds*13.8)+.04*Math.cos(seconds*17)
     if(hearth)heat.value.set(1.37*fire,1.04+.22*Math.sin(phase+8.72*seconds))

@@ -628,11 +628,11 @@ async function start(){
   if(variant){probe.checked=false;position.hidden=true;moveProbe(null)}
   refresh()
  }
- menu.onchange=e=>{if(!e.target.matches('#viewpoint,.gi,#continuous'))updateLayers()}
+ menu.onchange=e=>{if(!e.target.matches('#viewpoint,.gi,#continuous,#castle-sound input'))updateLayers()}
  $('#save').addEventListener('click',()=>{menu.open=false})
  const state=new URLSearchParams(location.search).get('range')
  if(['open','base','none'].includes(state)){range.value=state;updateLayers()}
- $('#restore').onclick=()=>{resetTide();setBridge(false,false);range.value='built';motionSize.value='0';for(const el of menu.querySelectorAll('input'))el.checked=el.defaultChecked;resize();updateLayers()}
+ $('#restore').onclick=()=>{resetTide();setBridge(false,false);range.value='built';motionSize.value='0';for(const el of menu.querySelectorAll('input:not(#castle-sound input)'))el.checked=el.defaultChecked;resize();updateLayers()}
  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
  window.lab={choose,ball,clay,current:giMode,fallback}
