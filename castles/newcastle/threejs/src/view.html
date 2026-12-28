@@ -49,7 +49,7 @@
     .tools>button,.tools>details>summary{width:40px;height:40px;padding:0}
     #motion{padding:0;border:0;font-size:0}
     #motion::before{content:'▷';font:18px Georgia,serif}
-    [data-walker=moving] #motion::before{content:'Ⅱ';font-size:15px}
+    #motion[aria-pressed=true]::before{content:'Ⅱ';font-size:15px}
     #layers[open] summary{background:var(--gold);color:var(--ink)}
     #layers .settings{position:absolute;top:calc(100% + 8px);right:0;width:min(330px,92vw);max-height:calc(100dvh - 114px);overflow:auto}
     .settings,dialog{padding:20px;border:1px solid var(--line);border-radius:18px;background:#102522;color:var(--gold);box-shadow:0 12px 27px #0003}
@@ -392,7 +392,7 @@
     <p><a class="back" href="../../../ruin.html?castle=newcastle">Newcastle Castle evidence ↗</a></p>
     <p>The castle footprint uses the 1949 Ministry of Works plan. The south gateway and west tower also use Royal Commission survey drawings. The raised wall tops, east facing and the medieval threshold grade are interpretations.</p>
       <p>The present-day view includes the <a href="https://cadw.gov.wales/visit/places-to-visit/newcastle-castle">eight visitor steps</a>, the open gate and a <a href="https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=4354">later window in the south tower</a>. The broken wall tops and later fittings are estimates from photographs. The surrounding town and <a href="https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11313">neighbouring church</a> are outside the model. Free flight passes through walls.</p>
-      <p>The tower steps, cart, casks, pots and two residents are imagined. The people give a sense of scale. <a href="WATCHMAN-LICENSE.txt">Character and motion credits</a></p>
+      <p>The tower steps, cart, casks and pots are imagined. The packhorse, traders and other residents suggest the work of supplying the castle and give a sense of scale. <a href="WATCHMAN-LICENSE.txt">Character and motion credits</a></p>
       <p>The hill uses Welsh Government LiDAR. The worn approach, hill vegetation and ward surface are modelled interpretations. Modern gravel appears with the recorded foundations, which include remains from several periods.</p>
     <footer>
     <span>Terrain · Welsh Government and Natural Resources Wales via DataMapWales, OGL v3.0</span>

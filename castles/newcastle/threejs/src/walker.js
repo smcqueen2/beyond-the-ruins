@@ -131,6 +131,7 @@ export function walker(register, request, reduced, follow) {
     toggle.hidden = !(ambient || visible && root);
     toggle.textContent = playing ? 'Pause motion' : 'Play motion';
     toggle.title = toggle.textContent;
+    toggle.setAttribute('aria-pressed', String(playing));
     if (root) root.visible = visible;
     document.body.dataset.walker = !visible ? 'off' : root ? (playing ? 'moving' : 'paused') : 'loading';
     render(performance.now());

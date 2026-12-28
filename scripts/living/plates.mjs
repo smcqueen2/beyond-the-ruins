@@ -1,5 +1,5 @@
 // Run from the repository root with the staged site served on 127.0.0.1:8795.
-// node scripts/living/plates.mjs [output-directory] [castle-id ...]
+// node scripts/living/plates.mjs [--before] [output-directory] [castle-id ...]
 // Only the selected viewer's own rendered canvas contributes to a card.
 import {createRequire} from 'node:module'
 import {mkdir,writeFile} from 'node:fs/promises'
@@ -31,10 +31,10 @@ function framing(id){
   return [.7,.5,.5]
 }
 
-async function capture(browser,sharp,id,output){
+async function capture(browser,sharp,id,output,before){
   const file=individual[id]||'Explore'
   const key=plateKey(id)
-  const url=host+'/castles/'+id+'/threejs/'+file+'.html?explore=1#'+key
+  const url=host+'/castles/'+id+'/threejs/'+file+'.html?explore=1'+(before?'&life=off':'')+'#'+key
   const page=await browser.newPage({
     viewport:{width:1400,height:880},reducedMotion:'reduce',serviceWorkers:'block'
   })
@@ -47,14 +47,14 @@ async function capture(browser,sharp,id,output){
       route.continue():route.abort('blockedbyclient'))
     await page.routeWebSocket('**/*',socket=>socket.close())
     await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
-    await page.waitForFunction(([id,key,title])=>{
+    await page.waitForFunction(([id,key,title,expected])=>{
       const state=document.body.dataset
-      if(state.dailyLife!=='castle')return false
+      if(state.dailyLife!==expected)return false
       if(id==='coity')return document.querySelector('#view')?.value===key
       if(id==='newcastle')return document.querySelector('[aria-pressed=true][data-view]')?.dataset.view===key
       if(id==='ogmore')return state.ready&&document.querySelector('#viewpoint option:checked')?.textContent.includes(title)
       return state.ready&&state.view===key
-    },[id,key,cast[id][0]],{timeout:45000})
+    },[id,key,cast[id][0],before?'off':'castle'],{timeout:60000})
     // The ward viewers' built-in clean mode also recentres the camera.
     if(file==='Explore')await page.evaluate(()=>document.querySelector('#hide').click())
     await page.addStyleTag({content:'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}'})
@@ -69,13 +69,14 @@ async function capture(browser,sharp,id,output){
     const left=Math.floor((width-w)*x),top=Math.floor((height-h)*y)
     const webp=await sharp(png).extract({width:w,height:h,left,top})
       .resize(850,425).webp({quality:89,effort:5}).toBuffer()
-    await writeFile(join(output,id+'.webp'),webp)
+    await writeFile(join(output,id+(before?'-before':'')+'.webp'),webp)
     console.log(id,key,webp.length)
   }finally{await page.close()}
 }
 
 if(import.meta.main){
-  const [directory='_build/pages/life',...selection]=process.argv.slice(2)
+  const before=process.argv.includes('--before')
+  const [directory='_build/pages/life',...selection]=process.argv.slice(2).filter(arg=>arg!=='--before')
   const output=resolve(directory)
   const ids=selection.length?selection:Object.keys(cast)
   for(const id of ids)if(!Object.hasOwn(cast,id))throw new Error('Unknown castle '+id)
@@ -88,7 +89,7 @@ if(import.meta.main){
   ]})
   try{
     for(const id of ids){
-      try{await capture(browser,sharp,id,output)}
+      try{await capture(browser,sharp,id,output,before)}
       catch(error){console.error(id,error.message);process.exitCode=1}
     }
   }finally{await browser.close()}

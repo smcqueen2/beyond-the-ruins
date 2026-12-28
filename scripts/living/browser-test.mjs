@@ -65,6 +65,10 @@ try{
   }
   await page.locator('#lite').check()
   await page.locator('#off').check()
+  await page.evaluate(()=>Promise.all([...document.querySelectorAll('img[data-before]')].map(async img=>{
+    await img.decode()
+    if(!img.src.endsWith('-before.webp')||img.naturalWidth!==850)throw Error('Missing matched view')
+  })))
   const toggled=await page.evaluate(()=>[...document.querySelectorAll('article a')].map(a=>a.href))
   assert(toggled.every(l=>l.includes('life=off')&&l.includes('lite=1')&&l.includes('residents=lite')))
   console.log(cards,'castles,',links.length,'camera links, pictures, filters and comparison links passed')
@@ -89,6 +93,21 @@ try{
     await page.goto(url.href)
     await check('castle','castle')
     assert.equal(new URL(page.url()).hash,'#daily-portrait')
+    if(id==='newcastle'){
+      const motion=page.locator('#motion')
+      await page.locator('#loading').waitFor({state:'hidden'})
+      assert.equal(await motion.getAttribute('aria-pressed'),'false')
+      await press(motion)
+      assert.equal(await motion.getAttribute('aria-pressed'),'true')
+      await press(page.locator('#fly'))
+      await page.locator('#pad').waitFor({state:'visible'})
+      assert(await motion.isVisible())
+      assert.equal(await motion.getAttribute('aria-pressed'),'true')
+      await press(motion)
+      assert.equal(await motion.getAttribute('aria-pressed'),'false')
+      await page.keyboard.press('Escape')
+      await page.locator('#pad').waitFor({state:'hidden'})
+    }
     console.log(id,'restoration, reversal, baseline and close-up passed')
   }
   assert.deepEqual(errors,[])

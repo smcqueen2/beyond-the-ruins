@@ -272,7 +272,27 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
   }
 }
 
-function bodice({strip,oval,layers,rod,attach,wide,medium,close},look){
+// Fold the hood down against the back, with two turned folds across
+// the throat. Cut it on the chest so the head turns freely above it.
+function loweredHood({strip,wide,close},{trim,felt}){
+  const front=[[.337,.294,.179],[.354,.294,.177],[.407,.268,.164],
+    [.436,.236,.158],[.456,.18,.121],[.474,.129,.112],
+    [.486,.113,.106],[.483,.12,.116],[.495,.115,.099],[.507,.084,.082],
+    [.502,.075,.072]]
+  function fold(a,j,extra=0){
+    const [y,w,d]=front[j],s=sin(a),c=cos(a)
+    const fold=sin(8*a+j*.31)+.5*sin(13*a-j*.4)
+    const drop=1-j/(front.length-1),back=Math.max(0,-c)**3
+    const r=.007*fold+.005*cos(3.7*j)+extra
+    return [(w+r)*s+.021*back*drop,y+.075*drop*s*s+.014*s*cos(j*.37)
+      -.221*drop*back+.009*fold,(d+r)*c-.128*drop*back,.82+.109*fold+.09*cos(j*2.22)]
+  }
+  strip(chest,trim,0,wide,front.length,(a,j)=>fold(a,j))
+  if(close)strip(chest,felt,0,wide,2,(a,j)=>fold(a,j,.0025))
+}
+
+function bodice(kit,look){
+  const {strip,oval,layers,rod,attach,wide,medium,close}=kit
   const {coat,trim,role,lady,rich,armour,mounted,skin,broad}=look
   const padded=rich||armour||role==='pilgrim'
   const rows=[
@@ -302,14 +322,14 @@ function bodice({strip,oval,layers,rod,attach,wide,medium,close},look){
     layers(skull,armour?mail:linen,armour?5:1,[[-.015,.081,.08],[-.004,.084,.08],
       [.009,.083,.086],[.018,.08,.086],[.023,.074,.075],[.031,.058,.063]],.0019)
   }
-  if(padded){
+  if(padded&&look.hat!=='hood'){
     // The mantle flares across the shoulder heads and dips at the brooch.
     const cape=[[.277,.304,.181],[.296,.301,.18],[.352,.287,.169],
       [.394,.271,.149],[.414,.245,.137],[.448,.162,.109],[.467,.106,.097],[.472,.078,.076]]
     const fall=(a,j,extra=0)=>{
       const [y,w,d]=cape[j],drop=(7-j)/7,s=sin(a),c=cos(a)
       const fold=sin(9*a+j*.26)+.42*cos(13*a-.34*j),r=.012*fold*drop+extra
-      const across=s*s,hang=rich?.014:armour?.034:.025
+      const across=s*s,hang=role==='noble'?.078:rich?.014:armour?.034:.025
       return [(w+r)*s,y+(hang*across+.011*fold)*drop+.019*across*sin(j*.48),
         (d+r+.05*across)*c-.01*across,.81+.197*fold]
     }
@@ -354,6 +374,8 @@ function bodice({strip,oval,layers,rod,attach,wide,medium,close},look){
       rod(chest,leather,2,[s*.1,.439,.105],[s*.105,.454,.016],.011)
       oval(chest,gold,3,s*.082,.348,.161,.006,.006,.005)
     }
+  }else if(look.hat==='hood'){
+    loweredHood(kit,look)
   }else{
     const bib=look.collar>.61||role==='groom'
     const collar=bib?[[.295,.264,.166],[.313,.265,.162],[.367,.243,.149],[.412,.225,.14],
@@ -363,8 +385,10 @@ function bodice({strip,oval,layers,rod,attach,wide,medium,close},look){
     const fall=(a,j,extra)=>{
       const [y,w,d]=collar[j],t=1-j/(collar.length-1)
       const ripple=sin(11*a+.61*j)+.38*cos(7*a-.39*j)
-      const rise=(bib?.113:.035)*t*sin(a)**2
-      const r=.006*ripple+extra
+      const across=sin(a)**2
+      const lift=lady?0:bib?.007:.005
+      const rise=(bib?.113:.035)*t*across+lift*across*t**.52
+      const r=.006*ripple+extra+(lady?0:.009*t*across)
       return [(w+r)*sin(a),y+rise+r*.89,(d+r)*cos(a),.86+.18*ripple]
     }
     strip(chest,trim,0,wide,collar.length,(a,j)=>fall(a,j,0))
@@ -393,7 +417,87 @@ function bodice({strip,oval,layers,rod,attach,wide,medium,close},look){
   }
 }
 
-function millinery({strip,layers,oval,rod,attach,wide,medium,close},look){
+// The linen cap follows the temples and closes under the jaw. All
+// edging shares the same panel coordinates as the cheek flaps.
+function coif({strip,rod,oval,close,wide,medium},look){
+  const dye=look.frill>.51?0xe4d6b7:0xc8b997
+  const seam=0x9a8062
+  const rows=[[.044,.072,.082,1.21],[.057,.077,.088,1.14],
+    [.092,.088,.1,1.21],[.135,.091,.106,1.21],[.159,.092,.107,1.13],
+    [.174,.091,.109,.92],[.184,.091,.112,.6],[.186,.09,.113,0],
+    [.202,.088,.11,0],[.224,.079,.103,0],[.241,.067,.088,0],
+    [.255,.048,.071,0],[.264,.026,.042,0],[.267,0,0,0]]
+  function cut(u,j,extra=0){
+    const [y,w,d,gap]=rows[j],a=gap+u*(2*PI-2*gap)
+    const fold=sin(13*a+j*.39)+.4*cos(21*a-j*.17)
+    const r=.0017*fold+extra
+    return [(w+r)*sin(a),y+.0018*fold+.019*Math.max(0,1-j/3)*sin(3*PI*u),
+      (d+r)*cos(a)+.012,.87+.062*fold]
+  }
+  strip(skull,dye,1,wide+1,rows.length,(a,j,u)=>cut(u,j),true)
+  for(const sign of [-1,1]){
+    const edge=sign===1?0:1
+    const tail=cut(edge,0).slice(0,3)
+    const jaw=[sign*.061,.045,.064],knot=[sign*.006,.023,.083]
+    rod(skull,dye,1,tail,jaw,.006,.005)
+    rod(skull,dye,1,jaw,knot,.005)
+    if(close){
+      strip(skull,seam,1,2,8,(a,j,u)=>cut(edge+u*.008*sign,j,.001),true)
+      rod(skull,dye,1,knot,[sign*.016,.004,.09],.005,.003)
+    }
+  }
+  if(close){
+    oval(skull,dye,1,0,.023,.083,.012,.009,.008,medium)
+    strip(skull,seam,1,3,11,(a,j,u)=>cut(.495+.01*u,j,.001),true)
+  }
+}
+
+// Taper the crown and lean it to one side. Keep the opening above
+// the moving brows even on the compact head.
+function softCap({strip,oval,close,wide,medium},{hat,felt,trim,rich,frill}){
+  const band=hat==='band',turned=hat==='turned'
+  const crown=band?[[.185,.094,.117],[.188,.096,.119],[.206,.095,.116],[.21,.091,.111]]:
+    turned?[[.182,.089,.111],[.187,.097,.12],[.21,.096,.118],
+      [.224,.092,.113],[.229,.086,.107],[.24,.081,.107],[.26,.067,.093],
+      [.274,.045,.066],[.278,.023,.037],[.276,0,0]]:
+    [[.184,.089,.11],[.191,.095,.117],[.2,.095,.115],[.221,.088,.109],
+      [.244,.081,.102],[.265,.066,.086],[.288,.05,.062],
+      [.301,.036,.043],[.31,.021,.026],[.312,0,0]]
+  const lean=frill>.5?1:-1
+  function cut(a,j,extra=0){
+    const [y,w,d]=crown[j],f=j/(crown.length-1)
+    const s=sin(a),c=cos(a),tilt=lean*s
+    const crimp=sin(6*a+f*3)+.52*cos(a*11-f*4)
+    const r=(band?.0009:.0026)*crimp*(1-f)+extra
+    const tip=band?0:f*f
+    const drop=turned?.01*(1-c)+.009*tilt:band?.004*(1-c):.005*(1-c)+.005*tilt
+    return [(w+r)*s+lean*tip*(turned?.018:.04),
+      y-drop*(1-tip)+.67*r,(d+r)*c+.01-.028*tip,
+      .89+.061*crimp+(turned&&j===4?-.21:0)]
+  }
+  strip(skull,felt,0,wide,crown.length,(a,j)=>cut(a,j))
+  const line=band||rich?gold:trim
+  if(close){
+    for(const row of band?[1,2]:turned?[3]:[1]){
+      strip(skull,line,band||rich?3:0,wide,2,(a,j)=>{
+        const p=cut(a,row,.0017)
+        p[1]+=.003*j
+        return p
+      })
+    }
+    if(band||rich){
+      oval(skull,gold,3,0,.198,.129,.012,.012,.004,medium)
+      oval(skull,0x364f51,3,0,.198,.132,.007,.008,.003)
+    }
+    if(band)for(let j=1;j<=14;j++){
+      const [x,y,z]=cut(2*PI*j/15,1,.002)
+      oval(skull,gold,3,x,y+.01,z,.003,.003,.003)
+    }
+  }
+}
+
+function millinery(kit,look){
+  const {strip,layers,oval,rod,attach,wide,medium,close}=kit
   const {role,hair,hat,trim,skin,armour,lady,rich,coat}=look
   if(!close&&!look.visor){
     // Sculpt the jaw, brow ridge, sockets and nose into one ring mesh.
@@ -404,18 +508,45 @@ function millinery({strip,layers,oval,rod,attach,wide,medium,close},look){
       [.133,.077,.092,.014],[.144,.079,.091,.011],[.153,.08,.093,.012],
       [.162,.08,.096,.013],[.185,.078,.093,.012],[.216,.071,.082,.015]]
     const nose=[0,0,0,0,.001,.003,.019,.021,.011,.007,.004,.002,0,0]
-    strip(skull,skin,4,20,planes.length,(a,j)=>{
-      const [y,w,d,z]=planes[j],x=w*sin(a),jaw=1+look.jaw*Math.max(0,1-y/.113)
-      const front=Math.max(0,cos(a)),bridge=front**69
-      const socket=(j===9||j===10)&&Math.abs(x)<.053&&Math.abs(x)>.014&&front>0
-      const shade=socket?.46:j<3?.61:j===6?.78:.94
-      return [x*jaw,y,z+d*cos(a)+bridge*nose[j]*(1+.35*look.nose)-(socket?.004:0),shade]
+    const socket=x=>Math.max(0,1-((Math.abs(x)-.03)/.022)**2)
+    function depth(j,x,c){
+      const hollow=j===9?.004:j===10?.001:0
+      return planes[j][3]+planes[j][2]*c+nose[j]*Math.max(0,c)**69*(1+.35*look.nose)
+        -(c>0?hollow*socket(x):0)
+    }
+    const beard=[0,.13,.38,.23][look.beard]||0
+    strip(skull,skin,4,24,planes.length,(a,j)=>{
+      a-=.52*sin(a)
+      const [y,w]=planes[j],x=w*sin(a),jaw=1+look.jaw*Math.max(0,1-y/.113)
+      let shade=j<3?.61:j===6?.78:.94
+      if(cos(a)>0){
+        if(j===9||j===10)shade-=.38*socket(x)
+        if(y<.073+.59*Math.abs(x))shade-=beard
+      }
+      return [x*jaw,y,depth(j,x,cos(a)),shade]
     })
+    // Wrap the features around the same rings. A darker top lid and a
+    // narrow iris stay attached even in profile without separate spheres.
+    function feature(x,y,j){
+      const f=(y-planes[j][0])/(planes[j+1][0]-planes[j][0])
+      const at=k=>depth(k,x,Math.sqrt(1-(x/planes[k][1])**2))
+      return at(j)*(1-f)+at(j+1)*f+.0014
+    }
     for(const s of [-1,1]){
-      oval(skull,0xdec6b0,4,s*.029,.144,.094,.014,.004,.005)
-      oval(skull,0x38271e,4,s*.029,.144,.098,.004,.004,.003)
-      rod(skull,hair,8,[s*.012,.154,.107],[s*.049,.159,.089],.0038,.0026)
-      rod(skull,0x804c3b,4,[0,.082,.108],[s*.018,.083,.103],.0035,.001)
+      strip(skull,0xa99681,4,11,4,(a,j,u,i)=>{
+        const x=s*(.015+.028*u),arch=sin(u*PI)
+        const y=.144+arch*[-.003,-.001,.002,.004][j]
+        const shade=j===3?.064:Math.abs(i-5)<=1?.048:j===2?.57:.8
+        return [x,y,feature(x,y,y<.144?8:9)+arch*.0008,shade]
+      },true)
+      strip(skull,hair,8,8,2,(a,j,u)=>{
+        const x=s*(.012+.039*u),y=.154+.004*sin(u*PI)+.0038*j*(1-u*.7)
+        return [x,y,feature(x,y,10)]
+      },true)
+      strip(skull,0x854635,4,7,3,(a,j,u)=>{
+        const x=s*.021*u,y=.083+.0017*sin(PI*u)+.0032*(j-1)*(1-u)
+        return [x,y,feature(x,y,y<.085?3:4),j===1?.23:.92]
+      },true)
     }
   }
   if(look.visor){
@@ -433,6 +564,7 @@ function millinery({strip,layers,oval,rod,attach,wide,medium,close},look){
     }
     return
   }
+  if(hat==='coif')return coif(kit,look)
   // Hair and linen follow the cropped Rocketbox heads. Leave room for
   // the cheeks, eyebrows and upper eyelids at their full expression.
   const rows=[[.01,.061,.071,1.49],[.046,.074,.096,1.43],[.091,.086,.099,1.51],
@@ -440,28 +572,39 @@ function millinery({strip,layers,oval,rod,attach,wide,medium,close},look){
     [.184,.09,.102,.73],[.198,.088,.104,0],[.219,.082,.098,0],
     [.24,.067,.086,0],[.254,.042,.062,0],[.263,0,0,0]]
   const locks=armour?mail:hair
+  const cropped=!armour&&!lady&&look.crop===0
+  const curled=!armour&&!lady&&look.crop===2
+  const loose=hat==='bare'||hat==='hood'
   strip(skull,locks,armour?5:8,wide+1,rows.length,(a,j,u)=>{
     const [y,w,d,gap]=rows[j],b=gap+(2*PI-2*gap)*u
     const wave=sin(b*15+.76*j)*.55+sin(23*b-.49*j)*.3+.15*cos(9*b)
     const r=.004*wave,lower=(1-j/11)**4
-    return [(w+r)*sin(b),y+.006*wave+.013*wave*lower,
-      (d+r)*cos(b)+.011-.012*lower,.87+.32*wave-.29*lower]
+    const cut=cropped?.083*lower*(1-Math.max(0,-cos(b))**2*.74):0
+    const tuck=!armour&&!lady&&!loose&&hat!=='band'?Math.max(0,y-.16)*.32:0
+    return [(w+r-tuck*.49)*sin(b),y+cut-tuck+.006*wave+.013*wave*lower,
+      (d+r-tuck*.47)*cos(b)+.011-.012*lower,.87+.32*wave-.29*lower]
   },true)
   if(close&&!armour&&!lady)for(let i=0;i<23;i++){
-    const t=1.19+3.9*i/22,drop=rich?-.027:.006+.062*look.fringe
-    strip(skull,hair,8,6,7,(a,j)=>{
-      const u=j/6,b=t+.068*sin(i+u*5),r=.009*sin(PI*u)**.58
-      const w=.075+.018*sin(2.4*u)+r*cos(a),d=.09+.014*sin(2.65*u)+r*cos(a)
+    const t=1.19+3.9*i/22,drop=cropped?.088:curled?.028:rich?-.027:.006+.062*look.fringe
+    const sections=curled?10:6
+    strip(skull,hair,8,6,sections+1,(a,j)=>{
+      const u=j/sections,b=t+(curled?.097:.068)*sin(i+u*(curled?11:5)),r=(curled?.012:.009)*sin(PI*u)**.58
+      const curl=curled?.011*(1-u)*sin(i*.9+u*11):0
+      const w=.075+curl+.018*sin(2.4*u)+r*cos(a),d=.09+curl+.014*sin(2.65*u)+r*cos(a)
       return [w*sin(b)+1.45*r*sin(a)*cos(b),.18*u+(1-u)*(drop+.017*cos(i*23)+.044*Math.max(0,cos(t))),
         d*cos(b)-1.45*r*sin(a)*sin(b)-.006+.014*u,.76+.25*cos(3*a+i)]
     })
   }
-  if(close&&!armour&&!lady&&hat==='bare'){
+  if(close&&!armour&&!lady&&loose){
     for(let i=0;i<21;i++){
-      const x=(i-10)*.0076,dip=.173+.012*sin(i*8)+.015*look.fringe
-      strip(skull,hair,8,6,6,(a,j)=>{
-        const f=j/5,w=.008*sin(PI*f)**.43,dx=x+.024*(1-f)*cos(i*.31+look.fringe)
-        return [dx+w*sin(a),dip+(.231-dip)*f,.117-dx*dx*7.24-.018*f+w*cos(a),.74+.27*cos(a+i)]
+      const x=(i-10)*.0076,dip=(cropped?.184:.177)+.007*sin(i*8)+.013*look.fringe
+      strip(skull,hair,8,6,8,(a,j)=>{
+        const f=j/7,w=(curled?.011:.008)*sin(PI*f)**.48
+        const part=look.frill>.5?-1:1
+        const dx=x+(1-f)*(curled?.009*sin(i+f*9):.029*part*cos(x*18))
+        const arc=sin(f*PI)
+        return [dx+w*sin(a),dip+(.243-dip)*f+.007*arc,
+          .11-dx*dx*6.58+.008*arc-.023*f*f+w*cos(a),.74+.27*cos(a+i)]
       })
     }
   }
@@ -530,12 +673,12 @@ function millinery({strip,layers,oval,rod,attach,wide,medium,close},look){
       [.185,.193,.201,.013],[.208,.106,.121,.01],[.261,.089,.107],[.286,.049,.068],[.29,0,0]],.002)
     layers(skull,trim,0,[[.208,.109,.124,.01],[.224,.106,.12,.01]])
   }else if(hat==='cap'){
-    layers(skull,trim,0,[[.19,.091,.11,.01],[.195,.113,.129,.014],
-      [.208,.126,.135,.013,.006],[.224,.127,.131,.008,.012],
-      [.246,.114,.117,.002,.021],[.273,.078,.095,0,.027],[.281,0,0,-.017,.033]],.003)
+    layers(skull,look.felt,0,[[.19,.091,.11,.01],[.195,.102,.123,.014],
+      [.208,.113,.127,.013,.006],[.224,.115,.124,.008,.012],
+      [.246,.107,.117,.002,.021],[.264,.074,.089,0,.027],[.272,0,0,-.017,.033]],.003)
     layers(skull,coat,0,[[.189,.095,.117,.009],[.197,.103,.12,.01],[.204,.104,.12,.01]],.001)
-    if(rich)oval(skull,gold,3,.083,.225,.117,.015,.017,.008,medium)
-  }
+    if(rich)oval(skull,gold,3,.081,.225,.107,.015,.017,.008,medium)
+  }else if(!loose)softCap(kit,look)
 }
 
 function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){

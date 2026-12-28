@@ -44,7 +44,17 @@ Microsoft Rocketbox faces and maps, with GNM displacement profiles on
 the watchman. Each new actor has its own fitted head geometry, material
 and expression weights. The jaw, cheek and nose adjustments, proportions,
 hair, clothing cuts, dyes and movement timing derive from the local
-casting seed. Related faces may still be recognisable, particularly where
+casting seed.
+
+The same seed chooses a colour for the wool facing and another for the
+cap. A scribe might have an undyed linen coif tied beneath the chin or
+a narrow felt cap. Archers may wear a turned brim, or carry a hood down
+their back. A courtier may wear a fine band over longer hair. The hair
+fits under the crown, with shorter cuts and curls among the workers.
+Ogmore's beard shader follows the fitted face as the jaw moves, with
+individual amounts of stubble and grey. The compact face has shaded lids
+and irises fitted to its own cheek and brow contours. These clothes
+and colours are artistic choices. Related faces may still be recognisable, particularly where
 multiple workers use the single female source. The walkers retarget the
 existing CMU motion curves. Preserve the
 [household credits and licences](../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt)
@@ -86,7 +96,8 @@ After project setup run `node scripts/living/people-test.mjs`. The test
 loads the actual local model files, substitutes a bitmap decoder stub
 and checks mesh attributes, joints, late portrait registration, level
 changes, hammer strikes, rein grips, planted feet on a sloping test
-plane, signed turns and repeatable poses. Seven pairs also exercise
+plane, signed turns and repeatable poses. Fifteen portrait seeds check
+headwear size, eye clearance and variety in cut and dye. Seven pairs exercise
 turn taking, gaze direction, listening nods, arm reach, held props,
 mouth motion and exact replay on changing levels of detail. Inspect the restored scene
 in a browser as well. Check the stirrups and reins at Harlech, the

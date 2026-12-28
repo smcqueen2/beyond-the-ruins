@@ -186,6 +186,7 @@ async function start() {
     renderer, sun, ground: scene.getObjectByName('2022 LiDAR terrain with illustrative approach'), gravel: verge,
   });
   const life = scenes('newcastle',(x,n) => surface(x,-n));
+  const inhabited = new URLSearchParams(location.search).get('life') !== 'off';
   const daily = settlement(T,scene,life,{tex:{...tex,'medieval_wood-Diffuse':maps.bark},
     urls:window.RESIDENTS,lite,compact,redraw:requestRender});
   const position = ([x,n,h]) => [x,h,-n];
@@ -323,8 +324,10 @@ async function start() {
   });
   function updateWalker() {
     const restored = !CLAY_REVIEW && completion.checked && !footings.checked;
-    const dailyView = restored && active.startsWith('daily-');
-    showWalker(restored && ['ward','walker','attendant'].includes(active), dailyView);
+    // The walker has a short route of its own. The wider household
+    // should still move when a visitor leaves that route for free flight.
+    const ambient = inhabited && restored && active !== 'entrance';
+    showWalker(restored && ['ward','walker','attendant'].includes(active), ambient);
   }
   function updateLayers() {
     restore.set(completion.checked, completion.checked === footings.checked);

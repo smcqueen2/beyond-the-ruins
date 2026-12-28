@@ -31,6 +31,31 @@ const wool=[0x465f53,0x813b30,0x90603e,0x5a6980,0x764344,0x946e32,0x365161,0x546
 const braid=[0x482d27,0x614635,0x913e29,0x455153,0x2f413b,0x635537,0x713d39]
 const hair=[0x422c21,0x79492d,0x543928,0x6a5239,0x9b7450]
 const profiles=['guard','lookout','archer','bowman','sentry']
+const dyes=[0x6b3145,0x385652,0x853425,0x614331,0x405472,0x955022,0x454050,0x675e36]
+const headwear={
+  archer:['hood','felt','turned','coif','bare'],
+  scribe:['coif','turned','bare','hood','felt'],
+  porter:['coif','hood','bare','felt','turned'],
+  noble:['cap','band','felt','turned','bare'],
+  pilgrim:['brim','brim','hood','brim','felt'],
+  worker:['felt','bare','turned','hood','coif']
+}
+
+// Keep each company's main livery. Pick the hood, cap and facing
+// independently so that the whole household need not wear gold.
+function wardrobe(look,seed){
+  if(look.armour||look.lady)return look
+  const cloth=Math.imul(seed,0x9e3779b9)>>>0
+  const hats=headwear[look.role]||headwear.worker
+  if(look.role!=='gardener')look.hat=hats[(cloth>>>15)%hats.length]
+  look.trim=dyes[(cloth>>>6)%dyes.length]
+  look.felt=dyes[(cloth>>>9)%dyes.length]
+  if(look.felt===look.trim)look.felt=look.coat
+  look.crop=(cloth>>>12)%3
+  look.beard=(cloth>>>4)%4
+  if(look.beard===3&&look.source!=='walker')look.hair=0x64554b
+  return look
+}
 export const occupations=['rider','knight','noble','lady','merchant','fishmonger','baker',
   'porter','groom','gardener','scribe','pilgrim','smith','archer','weaver','villager']
 
@@ -56,13 +81,13 @@ function identity(role,seed,coat,trim){
   const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'?1:
     (lady?.904:.949)+rand()*.067
   const visor=mounted
-  return {role,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
+  return wardrobe({role,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
     coat:coat??pick(wool),trim:trim??pick(braid),hair:pick(hair),skin:pick([0xb77d5b,0xc88d68,0xbc8062]),
     profile:pick(profiles),broad:lady?.94:role==='smith'?1.076:.965+.082*rand(),
     cut:rand(),step:(rand()-.5)*.117,phase:17*rand(),pace:.911+.161*rand(),
     jaw:(rand()-.5)*.18,depth:(rand()-.5)*.014,tone:.843+.157*rand(),
     fringe:rand(),collar:rand(),skinWarmth:rand(),frill:rand(),
-    cheeks:rand()-.5,nose:rand()-.5,second:pick(profiles),blend:.16+.32*rand()}
+    cheeks:rand()-.5,nose:rand()-.5,second:pick(profiles),blend:.16+.32*rand()},seed)
 }
 
 // The eye centres of the four local heads are 176–182 mm above their
@@ -108,7 +133,19 @@ function fitFace(source,look){
   }
   face.geometry.computeVertexNormals()
   if(look.lady)face.material=source.material.clone()
-  else portrait(face,look.profile,residentLook)
+  else{
+    portrait(face,look.profile,residentLook)
+    if(!look.armour){
+      // Use the existing beard mask on the deforming lips and jaw. The
+      // tint and silvering here belong to this material instance alone.
+      const prepare=face.material.onBeforeCompile
+      face.material.onBeforeCompile=shader=>{
+        prepare(shader)
+        shader.uniforms.hairTint.value.setHex(look.hair).multiplyScalar(.59)
+        shader.uniforms.beard.value.set([.06,.48,.98,.89][look.beard],look.beard===3?.95:.045)
+      }
+    }
+  }
   if(look.source==='watchman'&&look.profile!==look.second){
     const keys=face.morphTargetDictionary,shape=face.morphTargetInfluences
     if(keys[look.profile]!==undefined)shape[keys[look.profile]]=1-look.blend

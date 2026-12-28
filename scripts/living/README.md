@@ -22,6 +22,7 @@ stills run these in another terminal while the local server is running.
 
 ```sh
 node scripts/living/plates.mjs
+node scripts/living/plates.mjs --before
 node scripts/living/preview.mjs
 ```
 
@@ -34,7 +35,9 @@ standard build. The server binds to this machine's loopback interface.
   **Follow a rider** tracks a mounted patrol from a stationary position.
   Drag to leave the tracking view. Motion follows the viewer's existing controls.
 - **Hide new scenes** adds `life=off` to the viewer link. Use the same
-  camera with the original residents still in place. **Lightweight** uses
+  camera with the original residents still in place. With both sets of
+  stills present this also switches the pictures directly on the index.
+  **Lightweight** uses
   `lite=1&residents=lite`. Explicitly enable motion to animate a paused scene.
 - In the guided tour, switch back to **Present day** to check that the
   additions disappear. Test keyboard, touch and reduced motion. Inspect both

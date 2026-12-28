@@ -96,6 +96,41 @@ for(const [i,role] of occupations.entries()){
   assert(mesh(lite,role,false).visible)
 }
 
+// Actual portrait seeds for the counter, wall and court studies. The
+// cap must leave both eyes free in the portrait and the compact mesh.
+const fittings=[
+  ['scribe',396095175],['scribe',2964711051],['scribe',1351265971],
+  ['porter',2398659116],['porter',1108591357],['porter',2026718935],
+  ['archer',955688038],['archer',3147395719],['archer',418013688],
+  ['archer',2015099979],['archer',2402860107],['noble',2077542717],
+  ['noble',335872536],['noble',57555597],['noble',4140552834]
+]
+const outlines=new Set(),facings=new Set()
+for(const [role,seed] of fittings){
+  const item=person(T,{role,seed,urls,coat:0x463629,trim:0xd1ae75})
+  item.update(1)
+  assert(await item.ready)
+  for(const close of [false,true]){
+    const {geometry:g}=mesh(item,role,close)
+    for(const attr of Object.values(g.attributes))assert(attr.array.every(Number.isFinite))
+    const {position:p,skinIndex:bone,_surface:kind,color}=g.attributes
+    let height=0,width=0
+    for(let i=0;i<p.count;i++){
+      if(bone.getX(i)!==2)continue
+      const x=Math.abs(p.getX(i)),y=p.getY(i),z=p.getZ(i)
+      if(kind.getX(i)!==4){
+        assert(!(x<.046&&z>.085&&y>.13&&y<.153),role+' obstructed eye')
+      }
+      height=Math.max(height,y)
+      width=Math.max(width,x)
+      if(close&&kind.getX(i)===0&&y>.195&&z>.095)facings.add(Math.round(100*color.getX(i)/color.getY(i)))
+    }
+    assert(height>.242&&height<.33&&width<.14)
+    if(close)outlines.add(Math.round(height*250))
+  }
+}
+assert(outlines.size>=4&&facings.size>=4)
+
 // Check the actor-local eye line and clock from both sides of the
 // conversation, including a difference in floor level at a counter.
 const pairs=[['knight','scribe'],['lady','noble'],['porter','archer'],
@@ -224,4 +259,4 @@ for(const role of ['porter','pilgrim','archer','groom','villager']){
 }
 assert(footfalls>3000)
 assert(lowest>-.006,'boot penetration in metres '+lowest)
-console.log({roles:occupations.length,frames,pairedFrames,plantedSamples:footfalls,lowest,maxTriangles})
+console.log({roles:occupations.length,fittings:fittings.length,frames,pairedFrames,plantedSamples:footfalls,lowest,maxTriangles})

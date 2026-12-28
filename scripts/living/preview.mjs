@@ -30,10 +30,11 @@ for(const id of ids){
   const ride=tags.includes('rider')?'<a href="'+viewer+'#daily-ride">Follow a rider</a>':''
   const image=stills.has(id+'.webp')?id+'.webp':id==='ogmore'?
     '../castles/ogmore/threejs/guide/ward.webp':'../assets/entrances/'+id+'-castle.webp'
+  const before=stills.has(id+'.webp')&&stills.has(id+'-before.webp')?' data-before="'+id+'-before.webp"':''
   const target=stills.has(id+'.webp')?plateKey(id):'daily-life'
   const subject=target==='daily-ride'?'Follow a rider':labels[kinds[Number(target.split('-')[2]||1)-1]]
   cards.push(`<article id="${id}" data-tags="${tags.join(' ')}">
-    <a class="photo" aria-label="${text(name)} · ${text(subject)}" href="${viewer}#${target}"><img loading="lazy" src="${image}" alt=""></a>
+    <a class="photo" aria-label="${text(name)} · ${text(subject)}" href="${viewer}#${target}"><img loading="lazy" src="${image}"${before} alt=""></a>
     <div><small>${text(name)}</small><h2>${anchor(0,title)}</h2>
     <p>${text(note)}</p><nav aria-label="${text(name)} scenes">${kinds.map((k,i)=>anchor(i,(id==='chepstow'&&k==='glasshouse'?'Greenhouse':labels[k])+(kinds.indexOf(k)===i?'':' '+(1+kinds.slice(0,i).filter(x=>x===k).length)))).join('')}<a href="${viewer}#daily-portrait">Portrait</a>${ride}</nav></div></article>`)
 }
@@ -105,7 +106,10 @@ for(const button of buttons)button.onclick=()=>{
 }
 find.oninput=filter
 window.addEventListener('pageshow',filter)
+const pairs=[...document.querySelectorAll('img[data-before]')].map(img=>[img,img.src])
 function update(){
+  const before=document.querySelector('#off').checked
+  for(const [img,original] of pairs)img.src=before?img.dataset.before:original
   for(const a of document.querySelectorAll('article a')){
     const u=new URL(a.href)
     for(const [key,value] of [['life','off'],['residents','lite'],['lite','1']]){
