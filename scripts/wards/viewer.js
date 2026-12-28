@@ -338,8 +338,10 @@ async function main(){
       // Extents above and below the target at unit zoom. Allow for the
       // swinging foot, upraised weapons and the basket on the ground.
       // On phones keep the wing tips inside the view and leave room
-      // below the fish seller for the two inclined trays.
-      const [above,below]=phone&&key===falconer?.key?[.37,.40]:
+      // below the fish seller for the two inclined trays. The crown
+      // of the visiting clerk's hat needs space below the date.
+      const [above,below]=phone&&key==='daily-passenger'?[.361,.345]:
+        phone&&key===falconer?.key?[.37,.40]:
         phone&&key==='daily-craft'&&craft[site.id][0]==='fish'?[.33,.515]:
         key==='provisions'?[.29,.48]:key==='household-walk'?[.32,.45]:
         key==='watch'?[.42,.35]:radius?[1.55/radius,1.65/radius]:[.33,.36]

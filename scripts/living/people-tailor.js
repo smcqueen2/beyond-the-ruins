@@ -712,7 +712,7 @@ function ridingGlove(strip,hand,s){
 // Bare hands at the counter. Start inside the cuff and carry a single
 // taper through to the knuckles. A pointing hand keeps the index finger
 // clear, a cupped hand takes the sample's weight across all four.
-function bareHand(strip,look,hand,s,grip){
+function bareHand(strip,look,hand,s,grip,compact=false){
   const {role,skin,partner}=look
   const greet=look.seat?.kind==='greeting'&&s<0
   const side=partner?.side,kind=partner?.market?.kind
@@ -725,13 +725,17 @@ function bareHand(strip,look,hand,s,grip){
     [-94,12,18,22],[-76,13,25,31],[-56,11,23,33],[-39,8,23,36],
     [-22,6,23,39],[-7,4,21,39],[4,3,17,38],[13,3,12,34],[18,2,0,0]
   ]
-  strip(hand,skin,4,14,palm.length,(a,j)=>{
+  strip(hand,skin,4,compact?8:14,palm.length,(a,j)=>{
     const [z,x,w,h]=palm[j]
-    const d=1+.045*cos(4*a)+.031*sin(a*7)
+    const d=compact?1:1+.045*cos(4*a)+.031*sin(a*7)
     return [s*(x+w*d*cos(a))*.001,h*d*sin(a)*.001,(z+1.6*sin(a))*.001,.9+.075*sin(a)]
   })
   function digit(path){
-    strip(hand,skin,4,9,path.length,(a,j)=>{
+    // In the compact coach keep the gesture, including the thumb and
+    // each fingertip. Sample every other ring with the original tangent.
+    const step=compact?2:1,last=path.length-1
+    strip(hand,skin,4,compact?5:9,Math.ceil(last/step)+1,(a,i)=>{
+      const j=Math.min(last,i*step)
       const [x,y,z,r]=path[j]
       const p=path[Math.max(0,j-1)],q=path[Math.min(path.length-1,j+1)]
       const b=Math.atan2(q[0]-p[0],q[2]-p[2]),h=r*(1-.052*cos(4*a))
@@ -814,7 +818,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
       [-.016+.049*sin(a),.055*cos(a),z+.004*j])
   }
   if(close&&(look.mounted||look.role==='falconer'))return ridingGlove(strip,hand,s)
-  if(close&&look.seat){
+  if(look.seat){
     // A close linen wrist inside the hanging outer cuff, turned with
     // the hand so its edge remains rounded even in the greeting.
     strip(hand,linen,1,medium,5,(a,j)=>{
@@ -831,7 +835,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     }
     return bareHand(curled,look,hand,s,grip)
   }
-  if(close&&(look.partner?.market||look.cook||look.seat))return bareHand(strip,look,hand,s,grip)
+  if(look.seat||close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
   const glove=armour||look.role==='smith'||look.role==='falconer'
   const colour=glove?leather:skin,kind=glove?2:4
   // The grip is centred on the object, knuckles outwards. A second
@@ -841,7 +845,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   oval(hand,colour,kind,s*.012,0,-.067,.028,.032,.03)
   if(!close){
     oval(hand,colour,kind,s*side,0,.024,.023,.042,grip?.022:.055)
-    if(look.role==='falconer'||(look.cook||look.seat)&&grip){
+    if(look.role==='falconer'||look.cook&&grip){
       // Keep a curled thumb and closing fingers round the leathers
       // even when the other digits merge into the distant glove.
       oval(hand,colour,kind,s*.002,0,.006,.019,.036,.019)

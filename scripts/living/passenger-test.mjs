@@ -87,6 +87,22 @@ function envelope(body,cabin,label,first){
   }
   fits++
 }
+
+// A raised wrist alone would also pass with a closed fist. Look for all
+// five ends of the open hand in its own bone frame in both costumes.
+function greeting(body,label){
+  const {position:p,skinIndex:bone,_surface:kind}=body.geometry.attributes
+  const tips=[[32,-35,60],[28,-13,74],[24,11,80],[20,34,76],[8,70,26]]
+  for(const [x,y,z] of tips){
+    let gap=Infinity
+    for(let i=0;i<p.count;i++){
+      if(bone.getX(i)!==5||kind.getX(i)!==4)continue
+      gap=Math.min(gap,Math.hypot(1000*p.getX(i)-x,1000*p.getY(i)-y,1000*p.getZ(i)-z))
+    }
+    assert(gap<3,label+' missing fingertip or thumb at '+[x,y,z])
+  }
+}
+
 for(const [site,{coat}] of Object.entries(arrival)){
   const plan=scenes(site,()=>0).find(p=>p.kind==='carriage')
   const seed=(plan.seed+2*7919)>>>0
@@ -108,7 +124,10 @@ for(const [site,{coat}] of Object.entries(arrival)){
       assert(state(bones).every(Number.isFinite))
       const eye=at(bones[2],0,.149,.09)
       assert(eye.y>.721&&eye.y<.874,label+' sight line')
-      if(i===0&&site==='kidwelly')assert(bones[5].position.y>.59,label+' greeting')
+      if(i===0&&site==='kidwelly'){
+        assert(bones[5].position.y>.59,label+' greeting')
+        greeting(body,label)
+      }
       for(const sign of [-1,1]){
         const j=sign<0?3:6
         const elbow=at(bones[j],0,-.303,0),hand=bones[j+2]
