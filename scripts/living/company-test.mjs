@@ -19,7 +19,7 @@ const built=require('esbuild').buildSync({
 })
 const lib={}
 new Function('module','require',built.outputFiles[0].text)(lib,require)
-const {scenes,viewpoints,settlement,riding,occupations,eyeLevel,marketFor,marketSubject}=lib.exports
+const {scenes,viewpoints,settlement,riding,wagonFrame,occupations,eyeLevel,marketFor,marketSubject}=lib.exports
 const {ruins}=runInNewContext(await readFile(new URL('../../assets/ruins.js',import.meta.url),'utf8')+';catalogue')
 const ids=Array.from(ruins,r=>r.id).sort()
 assert.deepEqual(Object.keys(cast).sort(),ids)
@@ -36,7 +36,31 @@ const height=(x,n)=>.009*x+.013*n
 const v=([x,n,h])=>new T.Vector3(x,h,-n)
 const camera=new T.PerspectiveCamera(50,1.61,.08,800)
 const seeds=new Set(),roles=new Set(),notes=new Set()
-let counters=0,flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
+let wagonPoses=0,counters=0,flocks=0,tables=0,travellers=0,people=0,horses=0,rides=0
+// Sample the actual skinned silhouette while the team is at rest.
+// The other three viewers have separate lens and layout controls.
+function checkWagon(plan,group){
+  const {scale,offset}=wagonFrame(plan)
+  const lens=new T.PerspectiveCamera(48,1,.08,2000)
+  lens.position.copy(v(plan.eye))
+  lens.lookAt(v(plan.look))
+  lens.zoom=scale*360/840
+  lens.setViewOffset(360,840,offset*scale*360,0,360,840)
+  lens.updateMatrixWorld()
+  const point=new T.Vector3()
+  let left=1,right=-1
+  group.getObjectByName('Horse and tack').traverseVisible(mesh=>{
+    if(!mesh.isMesh||mesh.material.transparent)return
+    if(mesh.isSkinnedMesh)mesh.skeleton.update()
+    for(let i=0;i<mesh.geometry.attributes.position.count;i+=3){
+      mesh.getVertexPosition(i,point).applyMatrix4(mesh.matrixWorld).project(lens)
+      left=Math.min(left,point.x)
+      right=Math.max(right,point.x)
+    }
+  })
+  assert(left>-.95&&right<.95&&right-left>1.48,plan.id+' team outside mobile frame '+[left,right])
+  wagonPoses++
+}
 for(const id of ids){
   const plans=scenes(id,height),ride=riding(id,height)
   const views=viewpoints(plans)
@@ -116,6 +140,7 @@ for(const id of ids){
       for(const t of [0,2.6,2.6,19.7,0]){
         frame(plan.eye,plan.look,t)
         assert(group.visible&&group.children.length,id+' '+plan.label)
+        if(plan.carriage&&!['ogmore','coity','newcastle'].includes(id))checkWagon(plan,group)
       }
       assert.equal(!!group.getObjectByName('Poultry'),plan.birds)
       assert.equal(!!group.getObjectByName('Horse and tack'),plan.horse)
@@ -208,4 +233,4 @@ for(const id of ids){
   location.search=''
 }
 assert.deepEqual([...roles].sort(),occupations.slice().sort())
-console.log({castles:ids.length,counters,tables,travellers,people,horses,rides,flocks,roles:roles.size})
+console.log({castles:ids.length,counters,wagonPoses,tables,travellers,people,horses,rides,flocks,roles:roles.size})

@@ -43,7 +43,7 @@ import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
-import {scenes,viewpoints,settlement,riding} from '../living/company.js'
+import {scenes,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
 import {population} from './life.js'
 import {treeShade} from './habitat.js'
 import {lowShade} from './root-light.js'
@@ -223,6 +223,7 @@ async function main(){
   roofs(site,model,tex,modest)
   const {tick:animate,tracks,rehearsal}=population(site,land,request,route)
   const life=scenes(site.id,land.height)
+  const wagons=new Map(life.filter(p=>p.carriage).map(p=>[p.key,wagonFrame(p)]))
   const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
   const daily=settlement(T,scene,life,{
@@ -313,10 +314,15 @@ async function main(){
       const bottom=sheet.getBoundingClientRect().top/innerHeight
       return [.375,0,T.MathUtils.clamp(.90-bottom,.095,.16)]
     }
+    // Leave room for the horse to toss its head, including when the
+    // visitor hides the controls. Keep the camera clear of the walls.
+    const wagon=phone&&r<1&&wagons.get(key)
+    const shift=wagon?wagon.offset/r:0
+    if(wagon)zoom=Math.min(zoom,r*wagon.scale)
     const radius=key==='daily-ride'?Math.hypot(eye[0]-look[0],eye[1]-look[1]):0
     if(radius)zoom*=Math.min(1,radius/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
-    if(document.body.classList.contains('muted')||people&&document.body.classList.contains('clean'))return [zoom,0,0]
+    if(document.body.classList.contains('muted')||people&&document.body.classList.contains('clean'))return [zoom,shift*zoom,0]
     if(people&&!phone)zoom*=.88
     if(people&&!sheet.classList.contains('expanded')){
       // Extents above and below the target at unit zoom. Allow for the
@@ -328,10 +334,10 @@ async function main(){
       if(bottom>top+50){
         const fit=Math.min(zoom,(bottom-top-18)/((above+below)*h))
         const low=.5+below*fit-(bottom-8)/h,high=.5-above*fit-(top+8)/h
-        return [fit,phone?0:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
+        return [fit,phone?shift*fit:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
       }
     }
-    return [zoom,phone?0:people?-.184:-.134,phone?.12:people?.012:.036]
+    return [zoom,phone?shift*zoom:people?-.184:-.134,phone?.12:people?.012:.036]
   }
   let wheel=0
   function lens(){

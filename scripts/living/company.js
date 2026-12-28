@@ -203,6 +203,20 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   return (t,near)=>{for(const action of actions)action(t,near)}
 }
 
+// Horizontal limits from the horse's muzzle to the back of the wagon,
+// projected with the shared viewer's 48 degree vertical field of view.
+// Values are half-frame widths at square aspect and unit zoom. A cart
+// has less body behind the axle than the covered passenger wagons.
+export function wagonFrame(plan){
+  const [front,back]=plan.id==='raglan'?[1.15,1.11]:
+    plan.id==='kidwelly'?[.93,.73]:
+    plan.id==='skenfrith'?[.93,.61]:
+    plan.kind==='cart'?[.99,.71]:[.99,.88]
+  // Aim midway between those limits. Three.js expresses its view
+  // offset as a fraction of the whole frame.
+  return {scale:1.85/(front+back),offset:(back-front)*.25}
+}
+
 // Watch the moving rider from inside the exercise space. A fixed station
 // avoids dragging a camera through walls on the outside of each turn.
 export function riding(id,height){
