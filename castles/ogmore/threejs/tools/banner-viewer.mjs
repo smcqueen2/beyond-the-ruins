@@ -44,19 +44,35 @@ async function wardSource(){
     if(name)media[name[1]]='../../../'+ogmore+'/scene/'+file
   }
   const hook=inject('lens();daylight();hash()',`
-    window.takeFrame=({eye,aim,fov,pan,progress,seconds,light})=>{
+    window.takeFrame=({eye,aim,fov,pan,progress,seconds,light,gateOpen=1,exposure})=>{
       paused=true
       track=null
       time=seconds
+      open=desired=gateOpen
       if(+look.value!==light){look.value=light;daylight()}
       ${lens}
       cancelAnimationFrame(frame)
-      draw(performance.now())
+      draw(performance.now(),exposure)
       if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('WebGL capture failed')
     }
-  `,text=>text.replace(/const fast=travelling.*/, "const fast=false"))
-  const bundle=await bundleViewer(media,media,false,[hook])
+  `,text=>text.replace(/const fast=travelling.*/, "const fast=false")
+    .replace('function draw(now)','function draw(now,exposure)')
+    .replace(/renderer\.toneMappingExposure=(.*)/,'renderer.toneMappingExposure=exposure??($1)'))
+  const household=omitPractice(/[\\/]wards[\\/]life\.js$/,'company({practice:true},rehearsal,{drill:practice,partner})')
+  const bundle=await bundleViewer(media,media,false,[hook,household])
   return bundle.outputFiles[0].text
+}
+
+// Keep the gate watch, trades and moving households. Omit sparring from
+// every camera path in the film, including views through open gateways.
+function omitPractice(filter,drill){
+  return {name:'film-household',setup(api){
+    api.onLoad({filter},async({path})=>{
+      const text=await readFile(path,'utf8')
+      assert.equal(text.split(drill).length,2,'Household schedule changed')
+      return {contents:text.replace(drill,'')}
+    })
+  }}
 }
 
 async function ogmoreSource(){
@@ -81,17 +97,9 @@ async function ogmoreSource(){
       session.sync()
     }
   `)
-  // Keep the household and gate watch, even in distant views through the arch.
-  // Omit sword practice in this film only. The interactive tour is unchanged.
-  const household={name:'film-household',setup(api){
-    api.onLoad({filter:/[\\/]household\.js$/},async({path})=>{
-      const text=await readFile(path,'utf8')
-      const drill='if(posts.length)drill(detail,t)'
-      assert.equal(text.split(drill).length,2,'Household schedule changed')
-      return {contents:text.replace(drill,'')}
-    })
-  }}
-  const bundle=await build({entryPoints:[join(root,ogmore,'src/app.js')],bundle:true,write:false,minify:true,plugins:[hook,household]})
+  const household=omitPractice(/[\\/]household\.js$/,'if(posts.length)drill(detail,t)')
+  const bundle=await build({entryPoints:[join(root,ogmore,'src/app.js')],
+    nodePaths:[join(root,ogmore,'node_modules')],bundle:true,write:false,minify:true,plugins:[hook,household]})
   const file=(await readdir(scene)).find(f=>/^viewer-.*\.js$/.test(f))
   const staged=await readFile(join(scene,file),'utf8')
   const manifest=staged.indexOf('window.GUIDE_RECORDINGS=')

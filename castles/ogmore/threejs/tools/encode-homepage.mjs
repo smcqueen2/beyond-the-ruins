@@ -3,10 +3,9 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {readdirSync,statSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {fps} from './film-camera.mjs'
+import {duration,fps} from './homepage-timing.mjs'
 
 const cwd=fileURLToPath(new URL('../../../../_build/homepage/',import.meta.url))
-const duration=32*fps
 const frames=new Set(readdirSync(cwd+'frames'))
 for(let i=0;i<duration+fps;i++){
   const name=String(i).padStart(4,'0')+'.png'
@@ -18,7 +17,7 @@ const encode=(file,args)=>{
   execFileSync(process.env.FFMPEG||'ffmpeg',['-v','error','-xerror','-nostdin','-y',...args,file],{cwd,stdio:'inherit'})
   const bytes=statSync(cwd+file).size
   console.log(file,bytes,'bytes')
-  assert(bytes>0&&bytes<=25*1024*1024,'Check the Pages asset limit')
+  assert(bytes>0&&bytes<25_000_000,'Check the homepage asset budget')
 }
 
 // Preserve the end of the camera move. The very last output frame is the
@@ -39,6 +38,6 @@ const desktop='ogmore-hero-tour.mp4'
 encode('ogmore-hero-mobile.mp4',[...input(0),...input(duration),
   '-filter_complex_threads','3','-filter_complex',
   `${fade},${grade},split[wide][small];[wide]${resize(1536)}[desktop];[small]${resize(768)}[mobile]`,
-  ...loop('desktop',19,'2250k','3400k'),desktop,...loop('mobile',23,'680k','1050k')])
-assert(statSync(cwd+desktop).size<=25*1024*1024,'Desktop file exceeds the Pages asset limit')
+  ...loop('desktop',18,'3200k','4800k'),desktop,...loop('mobile',22,'855k','1290k')])
+assert(statSync(cwd+desktop).size<25_000_000,'Desktop file exceeds the homepage asset budget')
 console.log(desktop,statSync(cwd+desktop).size,'bytes')
