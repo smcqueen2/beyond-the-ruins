@@ -27,8 +27,15 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(r.status()>=400)errors.push(new URL(r.url()).pathname)})
   async function press(button){
+    // A first render can set the era while the loading panel still owns
+    // keyboard focus. Wait for the same hit target a visitor can use.
     if(phone)await button.tap()
-    else{await button.focus();await page.keyboard.press('Enter')}
+    else{
+      await button.click({trial:true})
+      await button.focus()
+      assert(await button.evaluate(el=>el===document.activeElement),'Button did not take focus')
+      await page.keyboard.press('Enter')
+    }
   }
   await page.goto(host+'/life/')
   await page.evaluate(()=>Promise.all([...document.images].map(image=>{
@@ -45,10 +52,16 @@ try{
     assert(urls.some(u=>u.hash==='#daily-portrait'))
     assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
   }
+  await page.locator('#find').fill('carreg-cen')
+  assert.equal(await page.locator('article:visible').count(),1)
+  assert(await page.locator('#carreg-cennen').isVisible())
+  await page.locator('#find').fill('no such castle')
+  assert.equal(await page.locator('article:visible').count(),0)
   for(const button of await page.locator('form button').all()){
     await press(button)
     assert.equal(await button.getAttribute('aria-pressed'),'true')
     assert(await page.locator('article:visible').count()>0)
+    if(await button.getAttribute('data-match'))assert(await page.locator('article:visible nav a.match').count()>0)
   }
   await page.locator('#lite').check()
   await page.locator('#off').check()
@@ -64,6 +77,7 @@ try{
     const url=new URL(find(links))
     await page.goto(url.origin+url.pathname+'?tour=1'+(phone?'&lite=1&residents=lite':''))
     await check('ruin','off')
+    await page.locator('#loading').waitFor({state:'hidden'})
     await press(page.locator(id==='coity'||id==='ogmore'?'#later':'#step'))
     await check('castle','castle')
     await press(page.locator('#tour-era [data-era=ruin]'))
