@@ -18,10 +18,11 @@ export function castleSound(groups,enabled){
     <path class="playing-icon" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/>
   </svg>`
   settings.before(button)
+  const byline='Music by RandomMind'
   const credit=document.createElement('small')
   credit.id='music-credit'
   credit.hidden=true
-  credit.textContent='Music by RandomMind'
+  credit.textContent=byline
   document.body.append(credit)
   const row=(id,label,volume)=>`
     <label><input type="checkbox" id="castle-${id}" autocomplete="off">${label}</label>
@@ -54,8 +55,9 @@ export function castleSound(groups,enabled){
     </style>
     ${row('music','Folk music',35)}
     ${enabled?row('ambience','Ambience',45):''}
-    <small><span role="status"></span><a href="../../../credits.html#castle-audio" target="_blank" rel="noopener">${credit.textContent} · Sound credits</a></small>
+    <small><span role="status"></span><a href="../../../credits.html#castle-audio" target="_blank" rel="noopener"></a></small>
     <audio id="castle-score" preload="none" loop hidden></audio>`
+  panel.querySelector('small a').textContent=byline+' · Sound credits'
   panel.hidden=false
   const get=id=>panel.querySelector('#'+id)
   const music=get('castle-music'),ambience=get('castle-ambience')
