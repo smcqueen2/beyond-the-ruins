@@ -127,6 +127,9 @@ try{
   await page.locator('#lite').check()
   await page.locator('#off').check()
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('img[data-before]')].map(async img=>{
+    // Returning via the activity URL created fresh lazy images.
+    // Include the cards below the fold in the comparison check.
+    img.loading='eager'
     await img.decode()
     if(!img.src.endsWith('-before.webp')||img.naturalWidth!==850)throw Error('Missing matched view')
   })))
