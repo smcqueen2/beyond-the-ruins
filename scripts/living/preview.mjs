@@ -115,12 +115,29 @@ article[hidden]{display:none}article>div{padding:20px;display:flex;flex-directio
 nav,form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}nav{margin-top:auto}
 nav a,button{border-radius:24px;padding:7px 12px;border:1px solid #5c7165;background:none;color:inherit;font:500 14px system-ui}
 form{margin:26px 0}button{padding:10px 16px;cursor:pointer}button[aria-pressed=true],nav a:hover{background:#edcf97;color:#172723;text-decoration:none}
-button:hover{border-color:#edcf97}label{font-size:14px;display:flex;align-items:center;gap:6px;padding:9px 6px}input{accent-color:#e7c791}label:first-of-type{margin-left:auto}
-:focus-visible{outline:3px solid white;outline-offset:-2px}@media(max-width:740px){header a{font-size:19px}header span{font-size:10px}label:first-of-type{margin-left:0}body{padding:0 16px 50px}}
+button:hover{border-color:#edcf97}label{font-size:14px;display:flex;align-items:center;gap:6px;padding:9px 6px}input{accent-color:#e7c791}
+:focus-visible{outline:3px solid white;outline-offset:-2px}@media(max-width:740px){header a{font-size:19px}header span{font-size:10px}body{padding:0 16px 50px}}
 .intro{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:32px 0 12px}
 h1{margin:0}#find{border:1px solid #61746b;color:#f5ecd4;background:#172e29;border-radius:24px;padding:11px 16px;font:16px system-ui;max-width:100%;color-scheme:dark}
 #find::placeholder{color:#c2c9c4}nav a.match{box-shadow:inset 0 0 0 1px #edcf97;border-color:#edcf97}
-#results:empty{display:none}@media(max-width:740px){#find{width:100%}form{margin:15px 0}.intro{margin-top:22px}button{padding:9px 12px}header{padding:17px 0}}
+.options{flex:1 0 100%;display:flex;align-items:center;flex-wrap:wrap;gap:0 10px}
+.options label{padding-inline:0}
+.options input{margin-left:0}
+#results{margin:0 0 0 auto;font-size:15px}
+#results:empty{display:none}
+@media(max-width:740px){
+  body>header{padding:12px 0}
+  .intro{margin:16px 0 10px;gap:12px}
+  h1{font-size:clamp(26px,8.5vw,36px)}
+  #find{width:100%;padding:10px 14px}
+  body>p{font-size:14px;line-height:1.42;margin-bottom:10px}
+  .directions{display:none}
+  form{margin:12px 0 6px;gap:5px}
+  form button{padding:8px 10px;min-height:39px;font-size:13px}
+  form label{min-height:40px;font-size:13px}
+  #results{font-size:13px}
+}
+@media(max-width:380px){form button{padding-inline:7px}}
 .frame{position:relative}.compare{position:absolute;right:12px;bottom:12px;background:#071c1aeb;padding:7px 14px;border-color:#d8bb80}
 dialog{color:inherit;background:#172e29;border:1px solid #697e71;border-radius:14px;padding:0;width:min(93vw,900px);max-width:96vw;max-height:94dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#051514e6}body:has(dialog[open]){overflow:hidden}
@@ -157,12 +174,13 @@ dialog footer{justify-content:space-between;flex-wrap:wrap}dialog a{padding:10px
 <header><a href="../">Beyond the Ruins</a><span>Local preview</span></header>
 <div class="intro"><h1>Daily life at the castles</h1>
 <input type="search" id="find" placeholder="Find a castle" aria-label="Find a castle" autocomplete="off"></div>
-<p>Visit ${count} scenes across ${ids.length} castles. Choose a scene to start at ground level, then use free flight to explore. Use the activity filters to see each household at work. The cast, costumes, work and equipment are imagined. The greenhouse at Chepstow and growing frame at Laugharne are creative additions.</p>
+<p>Explore ${count} scenes across ${ids.length} castles. <span class="directions">Choose a scene to start at ground level, then use free flight to explore.</span> The people, their work and the glazed garden frames at Chepstow and Laugharne are imagined.</p>
 <form aria-label="Find an activity">
 ${filters.map(([label,match])=>'<button type="button" aria-pressed="'+(!match)+'" data-match="'+match+'">'+text(label)+'</button>').join('')}
+<div class="options">
 <label><input id="lite" type="checkbox">Lightweight</label>
-<label><input id="off" type="checkbox">Hide new scenes</label></form>
-<p id="results" aria-live="polite"></p>
+<label><input id="off" type="checkbox">Hide new scenes</label>
+<p id="results" aria-live="polite"></p></div></form>
 <main>${cards.join('')}</main>
 <dialog aria-labelledby="comparison-title" aria-describedby="instructions">
 <header><h2 id="comparison-title"></h2><button id="dismiss" type="button">Close</button></header>

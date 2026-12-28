@@ -102,6 +102,14 @@ try{
   const filtered=page.locator('article:visible')
   assert.equal(await filtered.count(),Object.keys(hounds).length)
   const first=filtered.first(),trigger=first.locator('.compare')
+  // The first activity must be visible below the complete filter list
+  // without scrolling. Keep the two display options together at 390 px.
+  if(phone){
+    const image=await first.locator('.photo').boundingBox()
+    assert(image.y+image.height<=viewport.height,'Activity list hides the first photograph')
+    const [lite,off]=await Promise.all(['#lite','#off'].map(id=>page.locator(id).boundingBox()))
+    assert(Math.abs(lite.y-off.y)<2,'Comparison controls wrap on the phone')
+  }
   if(await trigger.count()&&await first.locator('nav a[data-kind=hound][data-empty]').count()){
     const shot=first.locator('.photo')
     await press(trigger)
