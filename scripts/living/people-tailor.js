@@ -309,7 +309,7 @@ function bodice(kit,look){
     [.452,.129,.079],[.462,.084,.071],[.466,.068,.06]
   ]
   const motif=rich?.08+.14*look.cut:armour?(look.cut<.5?.28:.38):0
-  strip(chest,coat,motif,wide,rows.length,(a,j)=>{
+  function seam(a,j){
     const [y,w,d]=rows[j],t=j/(rows.length-1)
     const gather=Math.exp(-((y-.048)**2)*199)
     const fold=sin(a*9+.77*sin(6*t))+.43*sin(16*a+7*t)
@@ -320,7 +320,8 @@ function bodice(kit,look){
     const bust=lady?.028*front*Math.exp(-((y-.29)**2)*148):0
     return [(broad*w+r)*sin(a),y+.003*sin(a*7+5*t),bust+(d+r)*cos(a),
       (.96+.13*fold+.28*puckering+.071*diagonal-.24*gather)*(1-(padded?.38:.17)*Math.max(0,(t-.55)*2.1))]
-  })
+  }
+  strip(chest,coat,motif,wide,rows.length,seam)
   layers(chest,skin,4,[[.434,.058,.063,0,0,.61],[.502,.055,.052,0,0,.54],
     [.552,.05,.051,0,0,.4]],0,medium)
   layers(chest,armour?mail:linen,armour?5:1,[[.442,.089,.08],[.46,.093,.081],[.486,.087,.08],
@@ -401,9 +402,18 @@ function bodice(kit,look){
     strip(chest,trim,0,wide,collar.length,(a,j)=>fall(a,j,0))
     if(close)strip(chest,coat,0,wide,2,(a,j)=>fall(a,j,.0016))
     if(bib)oval(chest,0x946337,3,.003,.395,.146,.015,.015,.013)
-    if(close)for(let j=0;j<6;j++){
-      const y=.167+.04*j,z=.127+.015*sin(j*.56)+(lady?.026:0)
-      oval(chest,j%2?0xae8147:gold,3,.008,y,z,.006,.006,.006)
+    // The old free-standing row was visible above the coat when
+    // looking down past the tray. Seat each button on the actual
+    // centre seam, including the folds, and stop below the collar.
+    if(close){
+      const centre=rows.map((_,i)=>seam(0,i))
+      for(let j=0;j<(bib?3:6);j++){
+        const y=.167+.04*j
+        const i=centre.findIndex(p=>p[1]>y)
+        const [,a,u]=centre[i-1],[,b,v]=centre[i]
+        const z=u+(y-a)*(v-u)/(b-a)
+        oval(chest,j%2?0xae8147:gold,3,0,y,z+.002,.006,.006,.006)
+      }
     }
   }
   if((armour||role==='noble')&&!mounted&&close)attach(fixed,sidearm(),-.211,.931,-.122,.56,.13,-.19)

@@ -33,7 +33,7 @@ const world=([x,n,h])=>v(x,h,-n)
 const lens=new T.PerspectiveCamera(48,1,.29,2000)
 const sizes=[[1440,810],[360,840],[390,844]]
 const kinds=new Set(),peak=[0,0],triangles=[0,0]
-let loads=0,cameras=0,poses=0,turns=0,stops=0,clearance=1,cap=0,gap=0,handEdge=0
+let buttons=0,loads=0,cameras=0,poses=0,turns=0,stops=0,clearance=1,cap=0,gap=0,handEdge=0
 
 // The four viewers have separate framing policies. Compare each screen
 // against the same perspective bounds, before any controls are drawn.
@@ -62,10 +62,35 @@ function framing(id){
   })
 }
 
+// A high camera can see behind fastenings that float above a coat.
+// The lower pole of a 12 mm brass button gives its centre in bind space.
+function fastenings(g,label){
+  const {position,skinIndex,_surface}=g.attributes
+  const point=i=>v().fromBufferAttribute(position,i)
+  const centres=[]
+  for(let i=0;i<position.count;i++){
+    if(skinIndex.getX(i)!==1||_surface.getX(i)!==3)continue
+    const {x,y,z}=point(i),j=Math.round((y-.161)/.04)
+    if(Math.abs(x)<.00001&&j>=0&&j<6&&Math.abs(y-.161-.04*j)<.00001)centres[j]=v(x,y+.006,z)
+  }
+  if(!centres.length)return
+  const triangles=[],q=v()
+  for(let i=0;i<g.index.count;i+=3){
+    const a=g.index.getX(i)
+    if(skinIndex.getX(a)!==1||_surface.getX(a)!==0)continue
+    triangles.push(new T.Triangle(point(a),point(g.index.getX(i+1)),point(g.index.getX(i+2))))
+  }
+  for(const centre of centres){
+    assert(triangles.some(t=>t.closestPointToPoint(centre,q).distanceTo(centre)<.004),label+' detached button')
+    buttons++
+  }
+}
+
 // Tools follow the two sleeves in the same skinned draw. Read the full
 // load, including loops, from the final run of left-palm vertices.
 function inspect(body,detail,kind,label){
   const g=body.geometry,{position,skinIndex,skinWeight,_surface}=g.attributes
+  if(detail)fastenings(g,label)
   const bones=body.skeleton.bones
   for(const attr of Object.values(g.attributes))assert(attr.array.every(Number.isFinite),label)
   assert(g.index.array.every(i=>i<position.count))
@@ -270,6 +295,7 @@ assert.equal(loads,30)
 assert.equal(cameras,28)
 assert.deepEqual([...kinds].sort(),['bread','cloth','cups','fish','fruit','roots','tools'])
 assert(cap<lens.near-.015&&clearance>lens.near+.038,'near plane intersects headgear or load')
-console.log({loads,cameras,poses,turns,stops,peakCostumeTriangles:peak,peakLoadTriangles:triangles,
+assert(buttons>0)
+console.log({loads,cameras,buttons,poses,turns,stops,peakCostumeTriangles:peak,peakLoadTriangles:triangles,
   gripGapMm:+(gap*1000).toFixed(2),capDepth:+cap.toFixed(3),nearestLoad:+clearance.toFixed(3),
   palmEdge:+handEdge.toFixed(3)})
