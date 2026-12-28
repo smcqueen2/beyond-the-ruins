@@ -6,6 +6,10 @@ Each study has a cast, a palette, a set of working positions and routes.
 These are fictional people. No names, family arms, historic portraits or
 documented conversations are implied.
 
+The hosted tours offer [optional folk music and courtyard sounds](sound.md)
+in Settings. Each layer starts off. The anvil follows the smith’s hammer
+and horses call occasionally while the scene moves.
+
 ## Review images
 
 Both pairs show the same restored camera with the original cast on the

@@ -1,0 +1,236 @@
+import {sinceStrike} from './forge-clock.mjs'
+
+const base='../../../assets/audio/'
+
+// Each web viewer provides a slot in its own settings panel. Standalone
+// downloads have no neighbouring audio library and must work disconnected.
+export function castleSound(groups,enabled){
+  const panel=document.getElementById?.('castle-sound')
+  if(!panel||!window.AudioContext||window.WARD_ARCHIVE||!/^https?:$/.test(location.protocol))return
+  const row=(id,label,volume)=>`
+    <label><input type="checkbox" id="castle-${id}" autocomplete="off">${label}</label>
+    <input id="${id}-volume" type="range" min="0" max="100" value="${volume}" aria-label="${label} volume" disabled>`
+  panel.innerHTML=`
+    <style>
+      #castle-sound{display:grid;grid-template-columns:auto minmax(68px,1fr);align-items:center;
+        gap:0 14px;flex:none;padding:8px 0 12px;border-block:1px solid #ffffff38;color:#fff6e1}
+      #castle-sound label{display:flex;align-items:center;gap:8px;min-height:40px;font:14px/1.25 system-ui;cursor:pointer}
+      #castle-sound input{accent-color:var(--gold);cursor:pointer;margin:0}
+      #castle-sound input[type=checkbox]{width:18px;height:18px}
+      #castle-sound input[type=range]{width:100%;min-width:0;height:36px}
+      #castle-sound input:disabled{opacity:.55;cursor:default}
+      #castle-sound input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+      #castle-sound small{grid-column:1/-1;margin-top:6px;font:13px/1.45 system-ui;color:#d4dbd5}
+      #castle-sound a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+    </style>
+    ${row('music','Folk music',35)}
+    ${enabled?row('ambience','Ambience',45):''}
+    <small><span role="status"></span> <a href="../../../credits.html#castle-audio" target="_blank" rel="noopener">Sound credits</a></small>
+    <audio id="castle-score" preload="none" loop hidden></audio>`
+  panel.hidden=false
+  const get=id=>panel.querySelector('#'+id)
+  const music=get('castle-music'),ambience=get('castle-ambience')
+  const volume=get('music-volume'),level=get('ambience-volume')
+  const score=get('castle-score'),notice=panel.querySelector('[role=status]')
+  const narration=document.getElementById('narration')
+  const smith=groups.find(g=>g.plan.kind==='smith')
+  const horses=groups.filter(g=>g.plan.horse)
+  const voices=groups.filter(g=>g.plan.guest)
+  const hint=enabled?'Ambience follows the household in the rebuilt castle.':''
+  notice.textContent=hint
+  let ctx,master,song,life,crowd,loop,watch,ducked,release
+  let occupied=false,camera,lastTime,horseIn=9
+  const samples=new Map()
+
+  function gain(output,value=0){
+    const node=ctx.createGain()
+    node.gain.value=value
+    node.connect(output)
+    return node
+  }
+  function fade(node,value,seconds=.06){
+    node.gain.setTargetAtTime(value,ctx.currentTime,seconds)
+  }
+  // Speech can start or finish without another draw, e.g. reduced motion.
+  function duck(){
+    const speaking=!!(window.speechSynthesis?.speaking||narration&&!narration.paused)
+    if(speaking===ducked)return
+    ducked=speaking
+    fade(master,speaking ? .2 : 1,speaking ? .045 : .38)
+  }
+  function unlock(){
+    if(!ctx){
+      ctx=new AudioContext()
+      master=gain(ctx.destination,1)
+      song=gain(master)
+      life=gain(master)
+      crowd=gain(life)
+    }
+    return ctx.resume()
+  }
+
+  async function sample(name){
+    if(samples.has(name))return
+    samples.set(name,null)
+    try{
+      const response=await fetch(base+name+'.mp3')
+      if(!response.ok)throw Error()
+      const buffer=await ctx.decodeAudioData(await response.arrayBuffer())
+      samples.set(name,buffer)
+      if(name==='court')mix()
+    }catch{
+      samples.delete(name)
+      notice.textContent='Some castle sounds could not load. Switch ambience off and on to retry.'
+    }
+  }
+  let player
+  function musicError(){
+    music.checked=false
+    score.pause()
+    mix()
+    notice.textContent='Music unavailable. Select it again to retry.'
+  }
+  score.onerror=musicError
+  function playMusic(){
+    if(!player){
+      player=ctx.createMediaElementSource(score)
+      player.connect(song)
+    }
+    if(!score.src||score.error)score.src=base+'folk.mp3'
+    score.play().catch(error=>{
+      if(!music.checked||document.hidden||error.name==='AbortError')return
+      musicError()
+    })
+  }
+  function mix(){
+    volume.disabled=!music.checked
+    if(level)level.disabled=!ambience.checked
+    if(!ctx)return
+    const audible=ambience?.checked&&occupied
+    fade(song,music.checked?volume.value/100:0)
+    fade(life,audible?level.value/100:0)
+    clearTimeout(release)
+    if(audible&&!loop&&samples.get('court')){
+      loop=ctx.createBufferSource()
+      loop.buffer=samples.get('court')
+      loop.loop=true
+      loop.connect(crowd)
+      loop.start()
+    }else if(!audible){
+      // Reuse the same source if the visitor switches back during the fade.
+      release=setTimeout(()=>{
+        loop?.stop()
+        loop=null
+        if(!music.checked&&!ambience?.checked)ctx.suspend().catch(()=>{})
+      },350)
+    }
+    if(!document.hidden&&(music.checked||ambience?.checked)){
+      duck()
+      watch??=setInterval(duck,150)
+    }else{
+      clearInterval(watch)
+      watch=null
+    }
+  }
+  async function toggle(event){
+    const box=event.target
+    notice.textContent=hint
+    if(!box.checked){
+      if(box===music)score.pause()
+      mix()
+      return
+    }
+    try{
+      // Resume and start the media element within the same user gesture.
+      const ready=unlock()
+      if(box===music)playMusic()
+      else{
+        sample('court')
+        if(horses.length)sample('horse')
+        if(smith)sample('anvil')
+        if(occupied)position()
+      }
+      mix()
+      await ready
+    }catch{
+      box.checked=false
+      if(box===music)score.pause()
+      mix()
+      notice.textContent='Sound unavailable. Select it again to retry.'
+    }
+  }
+  music.onchange=toggle
+  volume.oninput=mix
+  if(ambience){
+    ambience.onchange=toggle
+    level.oninput=mix
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(!ctx)return
+    if(document.hidden){
+      score.pause()
+      ctx.suspend().catch(()=>{})
+    }else if(music.checked||ambience?.checked){
+      ctx.resume().catch(()=>{})
+      if(music.checked)playMusic()
+    }
+    mix()
+  })
+
+  // Manoeuvring around the courtyard changes the balance. Off-screen
+  // sound is intentional. Measure from the nearest relevant group in metres.
+  function distance(group){
+    return camera.position.distanceTo(group.bounds.center)
+  }
+  function nearest(list){
+    let best
+    for(const entry of list)if(!best||distance(entry)<distance(best))best=entry
+    return best
+  }
+  let previousRange
+  function position(){
+    const range=distance(nearest(voices)||groups[0])
+    if(Math.abs(range-previousRange)<.2)return
+    previousRange=range
+    fade(crowd,.46/(1+(range/26)**2),.22)
+  }
+  function cue(name,group,amount,rate){
+    const buffer=samples.get(name)
+    if(!buffer||amount<.007)return
+    const source=ctx.createBufferSource()
+    source.buffer=buffer
+    source.playbackRate.value=rate
+    const speaker=gain(life,amount)
+    if(ctx.createStereoPanner){
+      const offset=group.bounds.center.clone().sub(camera.position).normalize()
+      const pan=ctx.createStereoPanner()
+      pan.pan.value=.75*offset.applyQuaternion(camera.quaternion.clone().invert()).x
+      source.connect(pan).connect(speaker)
+    }else source.connect(speaker)
+    source.start()
+  }
+  return (view,time,visible,tracking)=>{
+    camera=view
+    const dt=time-lastTime
+    lastTime=time
+    if(occupied!==visible){
+      occupied=visible
+      mix()
+    }
+    if(!ambience?.checked||!ctx||!occupied||document.hidden)return
+    position()
+    // No duplicate strikes on a still frame, time jumps or tab resume.
+    if(!(dt>0&&dt<.5))return
+    if(smith&&sinceStrike(time)<dt&&!smith.blocked.includes(tracking)){
+      cue('anvil',smith,.23/(1+(distance(smith)/15)**2),.81+.06*Math.random())
+    }
+    const horse=nearest(horses)
+    if(horse&&distance(horse)<38&&!horse.blocked.includes(tracking)){
+      horseIn-=dt
+      if(horseIn<=0){
+        cue('horse',horse,.49/(1+(distance(horse)/18)**2),.92+.1*Math.random())
+        horseIn=48+Math.random()*45
+      }
+    }
+  }
+}

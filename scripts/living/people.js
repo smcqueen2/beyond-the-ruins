@@ -7,6 +7,7 @@ import {drape} from '../../castles/ogmore/threejs/src/drape.mjs'
 import {costume,tongs} from './people-tailor.js'
 import {stride} from './people-walk.js'
 import {contact} from './people-contact.js'
+import {cycle,strikes} from './forge-clock.mjs'
 import {cooking} from './cook-motion.mjs'
 import {passenger,travelling} from './passenger-motion.mjs'
 import {equip,making,gripTurn} from './artisan-motion.mjs'
@@ -316,9 +317,9 @@ function bargain({role,cut,size,partner},pair,t,breath){
 // A smith works in sets of three with a longer inspection between them.
 // These contacts share the forge's scene clock, independent of the seed.
 function forge(t){
-  const p=t%7
+  const p=t%cycle
   let swing=.43,force=0
-  for(const beat of [1,2.25,3.5]){
+  for(const beat of strikes){
     const f=p-beat
     swing+=.57*cue(f,-.92,-.43,-.31,0)-.43*cue(f,-.29,0,.06,.42)
     force+=cue(f,-.28,0,.07,.41)
