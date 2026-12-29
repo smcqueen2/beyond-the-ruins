@@ -143,8 +143,13 @@ function checkWell(site,ground,compact){
   const cover=greenstone(site,ground,compact)
   assert.equal(cover.material,ground.land.material)
   const floor=flightGround(ground.height,cover)
-  const {index,attributes:{position:p}}=cover.geometry
+  const {index,attributes:{position:p,normal,color}}=cover.geometry
   assert.ok(index.count/3<(compact?4000:9000))
+  const slope=new T.Vector3()
+  for(let i=0;i<p.count;i++){
+    slope.fromBufferAttribute(normal,i)
+    assert.ok(slope.y>0&&Math.abs(slope.lengthSq()-1)<1e-5,'Invalid well crag normal')
+  }
   // Pair reversed edges. Every remaining edge must meet or enter the
   // existing terrain, including the very bottom of the west face.
   const rim=new Set()
@@ -155,6 +160,9 @@ function checkWell(site,ground,compact){
   assert.ok(rim.size>0)
   for(const e of rim){
     const a=Math.floor(e/p.count),b=e%p.count
+    // With no tree shade injected here, the edge should have the same
+    // untinted grass as the rest of the hill on both resolutions.
+    for(let c=0;c<3;c++)assert.equal(color.getComponent(a,c),1)
     for(const t of [0,.25,.5,.75]){
       const at=k=>T.MathUtils.lerp(p.getComponent(a,k),p.getComponent(b,k),t)
       assert.ok(at(1)<=ground.height(at(0),-at(2))+.001,'Exposed edge of rock')

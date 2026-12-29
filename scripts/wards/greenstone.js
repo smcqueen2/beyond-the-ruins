@@ -24,12 +24,13 @@ export function greenstone(site,land,compact){
   // The crag fits entirely on the uniform part of the terrain grid.
   // Match its diagonal here. Calling the scenery contact sampler would
   // also recompute roads, ditches and shore distance for every vertex.
-  const p=land.land.geometry.attributes.position
+  const {position:p,normal:slope,color:shade}=land.land.geometry.attributes
   const n=Math.sqrt(p.count),mid=(n-1)/2,step=p.getX(mid+1)
-  function ground(x,y){
+  function ground(x,y,attr=p,k=1){
     const u=mid+x/step,v=mid+y/step,i=Math.floor(u),j=Math.floor(v)
     const a=i+n*j,b=u-i,c=v-j
-    return p.getY(a)*(1-max(b,c))+p.getY(a+(b>c?1:n))*Math.abs(b-c)+p.getY(a+n+1)*min(b,c)
+    return attr.getComponent(a,k)*(1-max(b,c))+attr.getComponent(a+(b>c?1:n),k)*Math.abs(b-c)
+      +attr.getComponent(a+n+1,k)*min(b,c)
   }
 
   function outside(x,y,edges){
@@ -102,6 +103,26 @@ export function greenstone(site,land,compact){
     g.setAttribute(name,new T.Float32BufferAttribute(data,n))
   }
   g.computeVertexNormals()
+  // The two grids intersect at a shallow angle along the lower scarp.
+  // Bring back the turf's slope and shade at the seam to avoid a sharp
+  // cut-out edge, particularly on the coarser phone grid.
+  const {normal,color}=g.attributes
+  function blend(target,source,i,x,y,weight){
+    for(let c=0;c<3;c++){
+      const terrain=source?ground(x,y,source,c):1
+      target.setComponent(i,c,T.MathUtils.lerp(target.getComponent(i,c),terrain,weight))
+    }
+  }
+  for(let k=0;k<cells.length;k++){
+    const i=cells[k]-1
+    if(i<0)continue
+    const weight=1-smoothstep(heights[k]-soil[k],.08,1.28)
+    if(!weight)continue
+    const x=pos[i*3],y=-pos[i*3+2]
+    blend(normal,slope,i,x,y,weight)
+    blend(color,shade,i,x,y,weight)
+  }
+  g.normalizeNormals()
   const rock=new T.Mesh(g,land.land.material)
   rock.name='Well tower crag'
   rock.castShadow=rock.receiveShadow=true
