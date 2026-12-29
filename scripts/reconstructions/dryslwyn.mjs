@@ -637,7 +637,7 @@ for (const y of [-3.19,3.19]) {
 }
 // Broken earth tracks lead across the courts. The long axis follows
 // each slope and the outer edges taper into turf in the full viewer.
-function track(nodes,w) {
+function track(nodes,w,depth=.19) {
   for (let i=1;i<nodes.length;i++) {
     const p=nodes[i-1], q=nodes[i], size=len(p,q)
     const a=angle(p,q), l=Math.ceil(size/4.25)
@@ -645,12 +645,13 @@ function track(nodes,w) {
       const u=shift(p,a,size*j/l), v=shift(p,a,size*(j+1)/l)
       const z=ground(...u), h=ground(...v)
       const pitch=Math.atan2(h-z,size/l)/rad
-      frame(u,a)(size/(2*l),0,(z+h)/2-.19,Math.hypot(h-z,size/l)+.43,w,.273,
+      frame(u,a)(size/(2*l),0,(z+h)/2-depth,Math.hypot(h-z,size/l)+.43,w,.273,
         {material:'path',colour:'#a68f71',pitch},'box')
     }
   }
 }
-track([[74,78],[70,70.7]],3.23)
+// Allow for the coarse height grid where the track meets the outer gate.
+track([[74,78],[70,70.7]],3.23,.127)
 track([[66,63.54],[57,48],[51.54,37],[45.11,27.21],[40,24.31],[24,16],[10.83,11.83]],3.02)
 track([[3.1,10.17],[-7,8],[-17.04,3.17]],2.44)
 const views=[
