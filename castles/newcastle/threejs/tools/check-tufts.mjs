@@ -12,7 +12,7 @@ const { outputFiles } = await build({
     contents: `
       export { hillside } from './hillside.js';
       export { gate, gateOffset, height } from './site.js';
-      export { surface, bluff } from './finish.js';
+      export { surface, bluff, toWall, footingContact } from './finish.js';
     `,
   },
   loader: { '.bin': 'binary' }, bundle: true, external: ['three'],
@@ -20,16 +20,22 @@ const { outputFiles } = await build({
 });
 const mod = {};
 new Function('module', 'require', outputFiles[0].text)(mod, require);
-const { hillside, gate, gateOffset, height, surface, bluff } = mod.exports;
+const { hillside, gate, gateOffset, height, surface, bluff, toWall, footingContact } = mod.exports;
 
 for (const compact of [false,true]) {
   const scene = new T.Scene();
-  for (const name of ['Tapered branches and roots','Alpha-cut foliage sprays','2022 LiDAR terrain with illustrative approach']) {
+  for (const name of ['Tapered branches and roots','Alpha-cut foliage sprays']) {
     const mesh = new T.Mesh(new T.PlaneGeometry(), new T.MeshStandardMaterial());
     mesh.name = name;
-    mesh.geometry.setAttribute('cover',new T.Float32BufferAttribute(new Float32Array(16),4));
     scene.add(mesh);
   }
+  const bank=new T.PlaneGeometry(70,60,70,60).rotateX(-Math.PI/2);
+  const points=bank.attributes.position;
+  bank.setAttribute('cover',new T.Float32BufferAttribute(new Float32Array(points.count*4),4));
+  bank.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(points.count*3).fill(1),3));
+  const terrain=new T.Mesh(bank,new T.MeshStandardMaterial());
+  terrain.name='2022 LiDAR terrain with illustrative approach';
+  scene.add(terrain);
   hillside(scene,compact);
   const m = new T.Matrix4(), p = new T.Vector3(), camera = new T.PerspectiveCamera();
   let total = 0, byGate = 0, patches = 0, byBluff = 0;
@@ -110,4 +116,41 @@ for (const compact of [false,true]) {
   }
   assert.equal(trees,branches.count);
   console.log(trees+' tree crowns checked against their trunks, ground and study corridors.');
+
+  const shrubs=scene.getObjectByName('Scrub below the curtain');
+  const sprays=shrubs.geometry.attributes.position;
+  assert.equal(shrubs.count,97);
+  assert.equal(shrubs.geometry.index.count/3,6*(compact ? 19 : 28));
+  for (let i=0;i<shrubs.count;i++) {
+    shrubs.getMatrixAt(i,m);
+    root.setFromMatrixPosition(m);
+    assert.ok(Math.abs(surface(root.x,root.z)-root.y)<.00002, 'A thicket pivots on the bank');
+    let bottom=Infinity, top=-Infinity;
+    for (let j=0;j<sprays.count;j++) {
+      p.fromBufferAttribute(sprays,j).applyMatrix4(m);
+      const y=surface(p.x,p.z);
+      bottom=Math.min(bottom,p.y-y);
+      top=Math.max(top,p.y-y);
+      const [u,v]=gateOffset(p.x,p.z);
+      if (v>0 && v<6) assert.ok(Math.abs(u)>1.18, 'Avoid the south approach');
+      assert.ok(toWall(p.x,p.y,p.z)>0, 'Spreading shoots clear the standing walls');
+      assert.equal(footingContact(p.x,y,p.z),0, 'Keep the foundation traces clear');
+    }
+    assert.ok(bottom<0 && top>.12, 'Each group reaches the soil and has visible shoots');
+  }
+  console.log(shrubs.count+' thickets checked against the terrain, gateway and masonry.');
+  const {color,cover}=bank.attributes;
+  let touched=0;
+  for (let i=0;i<points.count;i++) {
+    assert.equal(cover.getX(i),0, 'The path stays unchanged');
+    assert.equal(cover.getW(i),0, 'The gravel stays unchanged');
+    if (color.getY(i)===1) continue;
+    const x=points.getX(i), z=points.getZ(i);
+    const [u,v]=gateOffset(x,z);
+    assert.ok(color.getY(i)>=.679 && color.getX(i)<=1.036, 'Tints cannot stack under adjacent shrubs');
+    assert.ok(Math.abs(u)>1.18 || Math.abs(v)>1.1, 'The threshold stays clear');
+    assert.equal(footingContact(x,surface(x,z),z),0, 'No discolouration at a recorded footing');
+    touched++;
+  }
+  assert.ok(touched>0 && touched<points.count*.2, 'The litter follows the shrubs');
 }
