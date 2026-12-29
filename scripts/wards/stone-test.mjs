@@ -152,6 +152,45 @@ for(const surfaceId of [0,12]){
   assert.deepEqual(Array.from(g.index.array),index)
 }
 
+// Flint gallery above the arrow slits. A course begins at a different
+// angle above the lintel. The facing vault wall and the sunlit outer
+// wall are controls, as are an offset or a non-touching reference chart.
+for(const [id,detail] of [['flint',true],['flint',false],['harlech',true]]){
+  const pos=[],index=[]
+  function band(r,angle,base,height,outward=false){
+    const i=pos.length/3,point=(a,h)=>[33+r*Math.cos(a),h,36-r*Math.sin(a)]
+    const mid=angle*Math.PI/180,half=(outward?-1:1)*Math.PI/60
+    pos.push(...point(mid+half,base),...point(mid-half,base),
+      ...point(mid-half,base+height),...point(mid+half,base+height))
+    index.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  band(7.92,0,2.62,1.68)
+  band(7.92,2.5,2.22,.4)
+  band(7.92,2.5,2.22,.4,true)
+  band(11.22,2.5,2.22,.4,true)
+  band(7.92,8,2.22,.4)
+  band(7.92,-2.5,2.18,.4)
+  const g=new T.BufferGeometry(),count=pos.length/3,m=new T.MeshStandardMaterial()
+  m.surfaceId=0
+  g.setIndex(index)
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.computeVertexNormals()
+  if(detail)g.setAttribute('edgeUnits',new T.BufferAttribute(new Uint16Array(count*4),4))
+  const src=new Uint16Array(2*count)
+  src.set([1000,2000,3000,2000,3000,4000,1000,4000])
+  const before=src.slice(),ranges=[[0,count,index.length]]
+  const land=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial())
+  assert.ok(bindBounce({...maps,meta:{...meta,id,ranges},uv:src},[new T.Mesh(g,m)],land))
+  const mapped=g.attributes.energyUV.array
+  assert.deepEqual(before,src)
+  if(id!=='flint'||!detail){assert.deepEqual(mapped,src);continue}
+  assert.deepEqual(mapped.slice(0,8),src.slice(0,8))
+  assert.deepEqual(mapped.slice(16),src.slice(16))
+  assert.equal(mapped[8],1000)
+  assert.ok(mapped[10]>2000&&mapped[10]<3000)
+  assert.deepEqual([...mapped.slice(8,16)],[1000,2000,mapped[10],2000,mapped[10],2000,1000,2000])
+}
+
 // One Flint drum facet crosses the atan2 seam. Two narrower facets
 // rest on it. Covering the full rim suppresses its artificial bevel,
 // while opening a slit above it leaves the sill and lid bevel intact.

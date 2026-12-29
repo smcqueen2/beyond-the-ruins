@@ -42,10 +42,19 @@ export async function lighting(site,base,archive){
 // Where they meet a charted face, extend the nearest edge of that chart
 // across the missing strip. Preserve the original atlas and every mapped
 // vertex. One rectangle always uses one chart, including across triangles.
-function masonryLight(g,uv){
+function masonryLight(g,uv,flint){
   const {position:p,normal:n}=g.attributes,I=g.index?.array
   if(!n||!I||!uv.includes(0))return uv
-  const cells=new Map(),pending=[]
+  const cells=new Map(),pending=[],gallery=[]
+  // Flint's donjon in scene.mjs has a narrow ring above the gallery
+  // openings. The course directly above is charted, but starts at a
+  // different angle. Match both ends and only the inward gallery face.
+  function inside(f){
+    const x=f.x-33,z=f.z-36
+    return x*f.nx+z*f.nz<-7.8&&f.w<.85&&
+      Math.abs(Math.hypot(x-f.dx/2,z-f.dz/2)-7.92)<.0001&&
+      Math.abs(Math.hypot(x+f.dx/2,z+f.dz/2)-7.92)<.0001
+  }
   const cell=(x,z,f)=>(x*4096+z)*512+Math.round(f.nx*8)*17+Math.round(f.nz*8)
   // A candidate is at most two metres wide. Index the available panels
   // by plan position, allowing for a metre from the candidate's centre.
@@ -73,8 +82,10 @@ function masonryLight(g,uv){
     const w=Math.hypot(dx,dz),height=Math.abs(dy)
     if(Math.min(w,height)<.015)continue
     const f={i,h,v,dx,dy,dz,x:x+dx/2,y:y+dy/2,z:z+dz/2,w,height,nx:n.getX(i),nz:n.getZ(i),chart:null}
-    if(uv[2*i]&&uv[2*h]&&uv[2*v]&&uv[2*i+4])add(f)
-    else if(!uv[2*i]&&!uv[2*h]&&!uv[2*v]&&!uv[2*i+4]&&w<=2&&height<=2&&w*height<.57)pending.push(f)
+    if(uv[2*i]&&uv[2*h]&&uv[2*v]&&uv[2*i+4]){
+      add(f)
+      if(flint&&Math.abs(f.y-3.46)<.0001&&Math.abs(height-1.68)<.0001&&inside(f))gallery.push(f)
+    }else if(!uv[2*i]&&!uv[2*h]&&!uv[2*v]&&!uv[2*i+4]&&w<=2&&height<=2&&w*height<.57)pending.push(f)
   }
   let result=uv
   for(let pass=1;pass<=5;pass++){
@@ -83,8 +94,8 @@ function masonryLight(g,uv){
       if(f.chart)continue
       let best=Infinity
       const list=cells.get(cell(Math.floor(f.x/4),Math.floor(f.z/4),f))
-      if(!list)continue
-      for(const b of list){
+      if(!list&&!gallery.length)continue
+      for(const b of list||[]){
         if(f.nx*b.nx+f.nz*b.nz<.9996)continue
         const x=f.x-b.x,z=f.z-b.z
         const depth=Math.abs(x*b.nx+z*b.nz)+Math.abs(f.dx*b.nx+f.dz*b.nz)/2
@@ -109,6 +120,15 @@ function masonryLight(g,uv){
         }
         const score=Math.max(0,u-b.w/2)+Math.max(0,v-b.height/2)+depth
         if(score<best){best=score;f.chart=source}
+      }
+      if(!f.chart&&pass===1&&gallery.length&&Math.abs(f.y-2.42)<.0001&&
+         Math.abs(f.height-.4)<.0001&&inside(f)){
+        // Use a single chart whose lower edge covers this panel's
+        // midpoint. The chamber's stepped soffit faces the other way.
+        for(const b of gallery){
+          const gap=(b.x-f.x)**2+(b.z-f.z)**2
+          if(gap<best&&gap<=(b.w/2+.001)**2){f.chart=b;best=gap}
+        }
       }
       if(!f.chart)continue
       const a=f.chart
@@ -140,7 +160,7 @@ export function bindBounce(data,meshes,land){
   let start=0
   for(const {geometry:g,material} of meshes){
     const end=start+2*g.attributes.position.count,atlas=uv.subarray(start,end)
-    const display=material.surfaceId===0?masonryLight(g,atlas):atlas
+    const display=material.surfaceId===0?masonryLight(g,atlas,meta.id==='flint'&&!!g.attributes.edgeUnits):atlas
     g.setAttribute('energyUV',new T.BufferAttribute(display,2,true))
     start=end
   }
