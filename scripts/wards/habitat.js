@@ -3,8 +3,38 @@ import {verge} from './verge.js'
 import {wetMargins} from './margins.mjs'
 import {brush,Batch,thinLeaves} from '@og/habitat.js'
 import {breeze} from '@og/breeze.js'
+import {barkTexture} from '@og/bark.js'
 import {meadowWind,woodWind} from './wind.js'
 import {scene,tex,rand as R,stream,pi,V} from '@og/model.js'
+
+// Two extra rings carry a slight crook below the fork and a fluted
+// root flare. The lower cap is .64 m below grade at unit scale. Keep the
+// top centred on the existing branches and a single instance per tree.
+function bole(){
+  const g=new T.CylinderGeometry(.12,.36,4.36,8,3)
+  const {position:p,uv}=g.attributes,tint=[]
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i),a=Math.atan2(x,z)
+    const ring=Math.round(3*(2.18-p.getY(i))/4.36)
+    const h=[2.18,-.17,-1.2,-2.18][ring]
+    const v=(h+2.18)/4.36
+    const root=.5+.34*Math.cos(4*a)+.16*Math.sin(2*a+.74)
+    const radius=[.12,.213,.252+.054*root,.393+.326*root][ring]
+    const size=radius/(Math.hypot(x,z)||1)
+    p.setXYZ(i,x*size+[0,.071,.018,0][ring],h,z*size)
+    if(i<36)uv.setY(i,v)
+    tint.push(.48+.61*v,.52+.58*v,.58+.53*v)
+  }
+  g.computeVertexNormals()
+  // The two u seam vertices light as one even on the buried ring.
+  const n=g.attributes.normal,side=new T.Vector3(),end=new T.Vector3()
+  for(let i=0;i<36;i+=9){
+    side.fromBufferAttribute(n,i).add(end.fromBufferAttribute(n,i+8)).normalize()
+    for(const j of [i,i+8])n.setXYZ(j,side.x,side.y,side.z)
+  }
+  g.setAttribute('color',new T.Float32BufferAttribute(tint,3))
+  return g
+}
 
 export function habitat(site,grade,modest){
   const [rx,ry]=site.radius
@@ -15,8 +45,9 @@ export function habitat(site,grade,modest){
   const twigs=new Batch(),leaf=new Batch(),tufts=new Batch()
   const wind=[],flex=[]
   const q=new T.Object3D(),shade=new T.Color()
-  const logs=new T.InstancedMesh(new T.CylinderGeometry(.12,.36,4.36,7),
-    new T.MeshStandardMaterial({color:0x857356,map:tex['medieval_wood-Diffuse']}),720)
+  const logs=new T.InstancedMesh(modest?new T.CylinderGeometry(.12,.36,4.36,7):bole(),
+    new T.MeshStandardMaterial(modest?{color:0x857356,map:tex['medieval_wood-Diffuse']}:
+      {color:0x8f846e,map:barkTexture(T,1,3.18),vertexColors:true}),720)
   logs.name='Tree trunks'
   let trees=0
   const leafColor=new T.Color()
@@ -125,6 +156,28 @@ export function habitat(site,grade,modest){
     }
   }
   logs.count=trees;logs.castShadow=true;scene.add(logs)
+  // A broken ring of low shoots softens the meeting with the turf.
+  // Reuse the rooted shrub cards and their depth pass. Use a phase per
+  // trunk so it cannot disturb the sequence for road grit or tall grass.
+  if(!modest&&!dunes&&site.id!=='swansea'){
+    const root=new T.Vector3(),matrix=new T.Matrix4()
+    for(let i=0;i<trees;i++){
+      logs.getMatrixAt(i,matrix)
+      root.setFromMatrixPosition(matrix)
+      const size=matrix.getMaxScaleOnAxis(),phase=i*2.39996
+      for(let j=0;j<6;j++){
+        const a=phase+1.16*j,f=.5+.5*Math.sin(4.73*j+phase)
+        const dist=(.35+.22*f)*size
+        const x=root.x-Math.sin(a)*dist,y=-root.z+Math.cos(a)*dist
+        const [z,w,shore]=grade(x,y)
+        if(w>.05||shore<.58||wet(x,y,z,.12))continue
+        const r=(.15+.12*f)*size
+        leafColor.setHSL(.175+.055*f,.42,.089+.053*f)
+        const tip=V(x,y,z+.037*size)
+        spray(leaf,tip,a,r,.43,leafColor,0,0,true,V(x,y,z),r)
+      }
+    }
+  }
   const branches=twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:brush({fineLeaves:true}),alphaTest:.42,
     side:T.DoubleSide,vertexColors:true,alphaToCoverage:true}),true)

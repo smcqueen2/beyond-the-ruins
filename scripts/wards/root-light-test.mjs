@@ -26,7 +26,7 @@ new Function('module','require',bundle.outputFiles[0].text)(lib,require)
 const {scene,tex,tracks,landscape,habitat,rootField,lowShade,riverBanks}=lib.exports
 for(const key of ['rock_pitted_mossy-Diffuse','medieval_wood-Diffuse','leafy_grass-Diffuse','leafy_grass-nor_gl'])tex[key]=new T.Texture()
 const ids=Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
-let total=0,inside=0,peak=0,flowers=0,gravel=0
+let total=0,inside=0,peak=0,flowers=0,gravel=0,maxTrunks=0
 for(const id of ids){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   site.bounce=JSON.parse(await readFile(join(dir,'../../castles',id,'threejs/bake/bounce.json')))
@@ -38,6 +38,31 @@ for(const id of ids){
     scene.clear()
     const grade=landscape(site,modest,heights)
     habitat(site,grade,modest)
+    const logs=scene.getObjectByName('Tree trunks')
+    assert.ok(logs.isInstancedMesh&&logs.count<=logs.instanceMatrix.count)
+    if(modest){
+      assert.equal(logs.material.map,tex['medieval_wood-Diffuse'])
+      assert.equal(logs.geometry.index.count/3,28)
+    }else{
+      maxTrunks=Math.max(maxTrunks,logs.count)
+      assert.ok(logs.material.map.isDataTexture&&logs.material.vertexColors)
+      assert.equal(logs.material.map.repeat.x,1)
+      const {position:p,color,normal,uv}=logs.geometry.attributes
+      assert.equal(color.count,p.count)
+      assert.equal(logs.geometry.index.count/3,64)
+      for(let i=0;i<4;i++){
+        const j=i*9
+        for(const field of [p,normal,color]){
+          const a=new T.Vector3().fromBufferAttribute(field,j)
+          const b=new T.Vector3().fromBufferAttribute(field,j+8)
+          assert.ok(a.distanceTo(b)<1e-6,id+' bark seam')
+        }
+        assert.equal(uv.getX(j+8)-uv.getX(j),1)
+        assert.ok(Math.abs(uv.getY(j)-(p.getY(j)+2.18)/4.36)<1e-6)
+      }
+      assert.ok(p.getY(27)<-1.54&&p.getY(18)>-1.54)
+      assert.ok(p.getZ(27)>p.getZ(18)&&color.getY(27)<color.getY(18))
+    }
     const grass=scene.getObjectByName('Seed grass'),plants=scene.getObjectByName('Wayside plants')
     const stones=scene.getObjectByName('Road gravel')
     if(stones){
@@ -114,3 +139,4 @@ for(const id of ids){
 assert.ok(flowers>0&&gravel>0)
 assert.equal(inside,total)
 console.log(ids.length,'sites,',total,'grass clumps,',flowers,'basal leaves,',gravel,'pebbles, peak bytes',peak)
+console.log(maxTrunks,'near trees maximum,',maxTrunks*36,'additional desktop triangles')
