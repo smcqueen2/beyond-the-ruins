@@ -16,6 +16,9 @@ Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in t
 | [Castell Dinas Brân](../../sites/dinas-bran/README.md) | Around 1270 | A castle inside an earlier hillfort, two separate crossings and a pair of windows that might belong to a hall or a chapel |
 | [Llansteffan](../../sites/llansteffan/README.md) | Around 1300 | The estuary and earlier banks, two rows of openings in the vault and a new way in after the main passage was blocked |
 | [Oystermouth](../../sites/oystermouth/README.md) | Around 1350 | The disputed gate towers, a hall built behind an older one and a chapel with surviving paint, repaired tracery and a modern glass walk |
+| [Aberystwyth](../../sites/aberystwyth/README.md) | Around 1290 | Two ways through the walls, a buttress found by excavation, a fallen tower and the Gorsedd stones in the later park |
+| [Tretower](../../sites/tretower/README.md) | Around 1250 | A round keep cuts into an earlier hall, a stair runs through a window recess and the upper doorway opens onto a drop |
+| [Weobley](../../sites/weobley/README.md) | Around 1500 | The solar and guest chambers, the kitchen below the hall, the disputed chapel and the tidal creeks below the house |
 
 ## Rebuild and review
 
@@ -34,6 +37,9 @@ node scripts/reconstructions/ewloe.mjs --check
 node scripts/reconstructions/dinas-bran.mjs --check
 node scripts/reconstructions/llansteffan.mjs --check
 node scripts/reconstructions/oystermouth.mjs --check
+node scripts/reconstructions/aberystwyth.mjs --check
+node scripts/reconstructions/tretower.mjs --check
+node scripts/reconstructions/weobley.mjs --check
 npm run check
 npm run build
 node scripts/heritage/test.mjs --browser
@@ -84,9 +90,10 @@ The dates are representative. Check individual feature notes before interpreting
 
 The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, licence, changes and descriptive text in `site.json` and the relevant evidence note.
 
-- The first six studies, Carew and Llansteffan use photographs under CC BY-SA 4.0.
+- The first six studies, Carew, Llansteffan and Aberystwyth use photographs under CC BY-SA 4.0.
 - Ewloe and Oystermouth use CC BY-SA 2.0.
 - Dryslwyn uses CC BY 2.0 for the castle and CC BY-SA 4.0 for the valley.
 - At Dinas Brân the photograph by Ultimax retains CC BY-SA 3.0 and the mist view by Simon Harrod retains CC BY 2.0.
+- Tretower uses Ben Salter’s photograph under CC BY 2.0. Weobley uses a crop of RobinLeicester’s photograph under CC BY-SA 3.0.
 
 No reference plans are distributed. The generators and renderer use the project’s MIT code terms. Eligible original guide and model content follows CC BY-SA 4.0. OpenAI Codex assisted with research, interpretation, writing, programming and visual tests. A human must verify the evidence, rights and results before submission.
