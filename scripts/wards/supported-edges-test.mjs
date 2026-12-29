@@ -41,6 +41,7 @@ const sourcesAllowed={
   pennard:/^none$/
 }
 const opened={chepstow:[0,1],criccieth:[0],kidwelly:[11]}
+const footings={skenfrith:[3],'white-castle':[7,8,9],rhuddlan:[0,1,2,3,4,5,6,7]}
 for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json'))))){
   const allowed=sourcesAllowed[id]
   const lib={},document={body:{dataset:{}},getElementById:()=>({style:{setProperty(){}}})}
@@ -49,7 +50,8 @@ for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json')))
   const site=structuredClone({...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)})
   if(!allowed&&!site.halls.some(h=>h[7]==='timber'))continue
   const sources=new Map()
-  let owner,expected=0,observed=0,kitchen=0
+  let owner,expected=0,observed=0
+  const supports={}
   function inspect(key,name,m,pts,col,b){
     if(!owner)return
     if(!sources.has(m))sources.set(m,new Map())
@@ -95,17 +97,21 @@ for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json')))
       if(!code)continue
       const {owner:key,lost}=sources.get(m.material).get(start)
       if(lost){observed++;assert.equal(code,3)}
-      else if(id==='skenfrith'&&key==='halls3'){
+      else if(key.startsWith('halls')&&footings[id]?.includes(+key.slice(5))){
+        const [x,y,w,d,,angle,z,kind]=site.halls[+key.slice(5)]
+        const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+        assert.equal(kind,'timber')
         assert.equal(m.material.surfaceId,0)
         assert.equal(code,3)
         assert.equal(index[i-1]-start,3)
         for(let j=start;j<=index[i-1];j++){
-          assert.ok(position.getX(j)>0)
-          assert.ok([-4,0].includes(position.getY(j)))
+          const u=position.getX(j)-x,v=-position.getZ(j)-y
+          assert.ok(Math.abs(Math.abs(c*u+s*v)-w/2)<.0001)
+          assert.ok(Math.abs(Math.abs(c*v-s*u)-d/2)<.0001)
+          assert.ok([z-4,z].includes(position.getY(j)))
         }
-        kitchen++
-      }
-      else assert.match(key,allowed||/^none$/,id+' unexpected ownership '+key)
+        supports[key]=(supports[key]||0)+1
+      }else assert.match(key,allowed||/^none$/,id+' unexpected ownership '+key)
       ownerCounts[key]=(ownerCounts[key]||0)+1
       actions[code]=(actions[code]||0)+1
       if(id==='chepstow'){
@@ -130,7 +136,7 @@ for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json')))
     }
   }
   assert.equal(observed,expected,id+' missing detached trim')
-  if(id==='skenfrith')assert.equal(kitchen,6,'only the eastern foundation box returns with the kitchen')
+  assert.deepEqual(supports,Object.fromEntries((footings[id]||[]).map(i=>['halls'+i,6])))
   if(id==='pennard'||id==='grosmont')assert.equal(bytes,0)
   else assert.ok(bytes>0&&bytes<450000)
   if(id==='harlech'){
@@ -157,10 +163,10 @@ for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json')))
   if(id==='criccieth')assert.ok(ownerCounts.walls8)
   if(id==='kidwelly')assert.ok(actions[2])
   if(id==='rhuddlan'){
-    // Only the detached opening trim, three chimney boxes per hall and
-    // the bucket's 28 narrow band segments should return with the timber.
+    // Detached opening trim, three chimney boxes and one support per
+    // hall, and the bucket's 28 narrow bands return with the timber.
     const expected={}
-    for(const [i,n] of [5760,2700,1680,1680,2292,2292,2496,1680].entries())expected['halls'+i]=n+18
+    for(const [i,n] of [5760,2700,1680,1680,2292,2292,2496,1680].entries())expected['halls'+i]=n+18+6
     for(let i=0;i<14;i++)for(const k of [238,239])expected['solids'+(k+3*i)]=8
     assert.deepEqual(ownerCounts,expected)
     assert.deepEqual(Object.keys(actions),['3'])
