@@ -74,6 +74,17 @@ export function bindBounce(data,meshes,land){
       const skyRelief=m.surfaceId===0?`
         float skyFace=((normal-nonPerturbedNormal)*mat3(viewMatrix)).y;
         energy*=1.+.83*clamp(skyFace,-.55,.55);`:''
+      // On a backlit approach most of the gate sees the open sky.
+      // Cool the diffuse sky component on the shaded sides of masonry.
+      // Retain the warm light reflected from sunlit ground in the bake.
+      const skyColour=[0,12,13].includes(m.surfaceId)?`
+          #if NUM_DIR_LIGHTS > 0
+            float shadowSide=1.-smoothstep(-.43,.27,dot(nonPerturbedNormal,directionalLights[0].direction));
+            float exposedWall=smoothstep(.15,.62,dot(sky,vec3(.25,.63,.12)));
+            float upright=1.-smoothstep(.42,.94,abs(dot(nonPerturbedNormal,viewMatrix[1].xyz)));
+            float skyShare=dot(wardSun,vec3(1.))*exposedWall*shadowSide*upright;
+            skyTint=mix(skyTint,vec3(1.29,1.34,1.39),skyShare);
+          #endif`:''
       s.vertexShader='attribute vec2 energyUV; uniform vec4 wardGround; varying vec3 wardCoord;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{'+read+' wardCoord=vec3(atlas,valid);}')
       s.fragmentShader=`varying vec3 wardCoord;
         uniform sampler2D wardSky,wardBounce;
@@ -86,7 +97,9 @@ export function bindBounce(data,meshes,land){
           vec3 energy=sky*sky*.78;
           ${skyRelief}
           float bounce=dot(solar*solar,wardSun)*1.5;
-          vec3 value=energy*vec3(1.11,1.,.89)+bounce*vec3(1.05,.9,.69);
+          vec3 skyTint=vec3(1.11,1.,.89);
+          ${skyColour}
+          vec3 value=energy*skyTint+bounce*vec3(1.05,.9,.69);
           vec3 lit=diffuseColor.rgb*value;
           // Preserve a little live fill on backfaces and adjoining
           // uncharted stonework while retaining the measured bounce.
