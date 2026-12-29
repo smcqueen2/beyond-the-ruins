@@ -62,6 +62,23 @@ the pools follow the model's existing water level and ditch profiles.
 The vegetation gives no evidence for a particular species or water
 level at the end of the 13th century.
 
+See the listing and plan in [Laugharne's evidence](../../castles/laugharne/evidence/README.md)
+for the three-storey bay over the gate and the hall oriel. Compare the
+south photograph and chapel entry for [Kidwelly](../../castles/kidwelly/evidence/README.md).
+The model represents those openings in relief. The choice of glass,
+lead pattern and uneven reflections is conjectural. At
+[Denbigh](../../castles/denbigh/evidence/README.md), Hemp pp. 91–92
+describes the chequerwork above the panels. The colour and continuation
+of the pattern below them are artistic choices.
+
+In the present-day cut, check the site of the kitchens on
+[Cadw's Skenfrith plan](https://www.peoplescollection.wales/items/575302),
+the lost halls at [Rhuddlan](../../castles/rhuddlan/evidence/README.md)
+and the outer enclosure at [White Castle](../../castles/white-castle/evidence/README.md).
+The flat pads that support the model's timber floors disappear with
+their buildings. At the latter two sites, turf softens the ends of paths
+to conjectural doorways. The resulting grass cover is illustrative.
+
 Light on a small unmapped wall panel can come from the edge of an
 adjacent mapped one. Check in both Morning and Overcast that an isolated
 bright patch disappears without obscuring the sunlight through an
@@ -86,6 +103,8 @@ return to the initial view to check the stability of small edges.
 | Kenfig, entrance, Over the ditch, The castle enclosure and Across the town ditch | Thin wet margin, groups of grass, worn sand on the slopes | A black outline encloses the pools, stems float or the crossing is overgrown |
 | Harlech and Pennard, approach | Joints between planks with the bridge up and down | Solid dark dashes cross the boards or the moving deck fails to return flush |
 | Stone stairs and landings | Worn upper faces, darker risers and lighter leading edges | A pale strip extends onto a riser, sill or adjacent wall |
+| Laugharne, gate and estuary, and Kidwelly, south gate and chapel | Sky reflection across the leaded panes from below and to one side | Slate courses cover the opening, lead shifts between tiers of the arch or glass remains in the modern view |
+| Flint, outer drum | Stone courses above and below the slits | Straight dark bands run around the shell, or the sill loses its edge |
 | Coity, portal | Gate dressings in raking and diffuse light | The red stone loses its colour or the original opening changes |
 | Newcastle, west and bluff | Rubble, plinth and planted base | A band repeats up the wall or growth penetrates the batter |
 | Ogmore, outer house and floodplain | Foot of walls, doorway wear, stray bright edge pixels | Door marks remain with the house hidden or the masonry sparkles during a turn |
@@ -115,6 +134,8 @@ node scripts/wards/root-light-test.mjs
 node scripts/wards/scrub-test.mjs
 node scripts/wards/wind-test.mjs
 node scripts/wards/stone-test.mjs
+node scripts/wards/stone-contact-test.mjs
+node scripts/wards/supported-edges-test.mjs
 node scripts/wards/timber-test.mjs
 node scripts/wards/edge-map-test.mjs
 node scripts/wards/roofs-test.mjs
