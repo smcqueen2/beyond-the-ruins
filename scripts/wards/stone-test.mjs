@@ -155,13 +155,17 @@ for(const surfaceId of [0,12]){
 // One Flint drum facet crosses the atan2 seam. Two narrower facets
 // rest on it. Covering the full rim suppresses its artificial bevel,
 // while opening a slit above it leaves the sill and lid bevel intact.
-for(const [gap,lite,id] of [[0,false,'flint'],[.5,false,'flint'],[0,true,'flint'],[0,false,'tenby']]){
+for(const [gap,lite,id,r=11.22] of [[0,false,'flint'],[.5,false,'flint'],[0,true,'flint'],
+  [0,false,'tenby'],[0,false,'flint',-9.19],[.5,false,'flint',-7.92],[0,false,'flint',7.92]]){
   const pos=[],index=[]
-  const at=(a,h,r=11.22)=>[33+r*Math.cos(a*Math.PI/180),h,36-r*Math.sin(a*Math.PI/180)]
+  // Reverse the winding for inner shells. The stepped vault has the
+  // same radius as the gallery but faces outwards and stays untouched.
+  const at=(a,h,d=Math.abs(r))=>[33+d*Math.cos(a*Math.PI/180),h,36-Math.sign(r)*d*Math.sin(a*Math.PI/180)]
   function band(a,b,lo,hi){
     const i=pos.length/3
+    const back=Math.abs(r)-Math.sign(r)
     for(const pt of [at(a,lo),at(b,lo),at(b,hi),at(a,hi),
-      at(b,lo),at(a,lo),at(a,lo,10),at(a,hi),at(b,hi),at(a,hi,10)])pos.push(...pt)
+      at(b,lo),at(a,lo),at(a,lo,back),at(a,hi),at(b,hi),at(a,hi,back)])pos.push(...pt)
     index.push(i,i+1,i+2,i,i+2,i+3,i+4,i+5,i+6,i+7,i+8,i+9)
   }
   band(177,183,0,2)
@@ -176,16 +180,16 @@ for(const [gap,lite,id] of [[0,false,'flint'],[.5,false,'flint'],[0,true,'flint'
   const arrises=edgeMap(model)
   stonework({id,arrises,towers:[],gates:[]},model,tex,lite)
   const {uv,edgeUnits:e}=g.attributes
-  if(lite||id!=='flint')assert.equal(uv.getX(1),0)
+  const mapped=!lite&&id==='flint'&&r!==7.92
+  if(!mapped)assert.equal(uv.getX(1),0)
   else{
+    const turns=Math.round(Math.abs(r)*2*Math.PI/scale)
     assert.equal(uv.getX(0),uv.getX(3));assert.equal(uv.getX(1),uv.getX(2))
-    assert.ok(Math.abs(uv.getX(1)-uv.getX(0)-.4)<.00001)
-    // atan2(0,-r) starts at +π. The second strip starts just across
-    // the cut at -π + 0.5° if the slit separates the stones.
-    assert.ok(Math.abs(uv.getX(1)-uv.getX(21)-(gap?24:0))<.00001)
+    assert.ok(Math.abs(uv.getX(1)-uv.getX(0)-turns/60)<.00001)
+    assert.ok(Math.abs(uv.getX(1)-uv.getX(21)-(gap||r<0?turns:0))<.00001)
   }
   if(lite){assert.equal(e,undefined);continue}
-  assert.equal(e.getZ(2),gap||id!=='flint'?0:65535)
+  assert.equal(e.getZ(2),gap||!mapped?0:65535)
   assert.equal(e.getX(7),e.getZ(2))
   assert.equal(e.getX(0),0)
   assert.equal(e.getZ(12),0)

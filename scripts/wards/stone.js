@@ -525,56 +525,67 @@ function roundCorners(material,g,site,paths){
 }
 
 // The rings of Flint's donjon restart at different angles above and
-// below its embrasures. Wrap only the 11.22 m outer shell in scene.mjs.
-// Adjacent courses can share a whole rim without sharing its endpoints.
+// below its embrasures. Adjacent courses can share a whole rim without
+// sharing its endpoints. The radii come from castles/flint/scene.mjs.
 function flintDrum(g,scale){
   const {position:p,normal:n,uv,edgeUnits}=g.attributes,I=g.index.array
   if(!edgeUnits)return
   // Sectors span at most 6.52° beside the arrow slits. Reject long
   // diagonals and allow a sector to straddle atan2's cut at ±π.
-  const r=11.22,turn=2*Math.PI,limit=7*Math.PI/180,repeats=Math.round(turn*r/scale)
-  const onRing=i=>Math.abs((p.getX(i)-33)**2+(36-p.getZ(i))**2-r*r)<.002
+  const turn=2*Math.PI,limit=7*Math.PI/180
   const angle=i=>Math.atan2(36-p.getZ(i),p.getX(i)-33)
-  const courses=[new Map(),new Map()],rims=[]
+  const shells=new Map(),rims=[]
+  // Negative radii mark inward faces. Keep the opposing faces of the
+  // stepped soffit, the gallery steps and the plinth separate.
+  for(const r of [11.22,-9.19,-7.92,5.57,-3.7]){
+    shells.set(Math.round(r*r),{r,repeats:Math.round(turn*r/scale),courses:[new Map(),new Map()]})
+  }
+  function shell(i){
+    const d=(p.getX(i)-33)**2+(36-p.getZ(i))**2
+    const s=shells.get(Math.round(d))
+    if(s&&Math.abs(d-s.r*s.r)<.002)return s
+  }
   for(let j=0;j<I.length;){
     const i=I[j]
     do{j+=3}while(j<I.length&&I[j]===i)
     const last=I[j-1],face=n.getY(i)===0
     if(last-i<2||last-i>3)continue
     if(face){
-      if(last!==i+3||!onRing(i)||!onRing(i+1)||p.getY(i)!==p.getY(i+1)||
-         n.getX(i)*(p.getX(i)-33)+n.getZ(i)*(p.getZ(i)-36)<.995*r)continue
+      if(last!==i+3||!shell(i)||p.getY(i)!==p.getY(i+1)||p.getY(i+2)<.1)continue
       if(p.getX(i)!==p.getX(i+3)||p.getZ(i)!==p.getZ(i+3)||
          p.getX(i+1)!==p.getX(i+2)||p.getZ(i+1)!==p.getZ(i+2))continue
     }else if(Math.abs(n.getY(i))!==1)continue
     for(let k=i;k<=last;k++){
-      const a=k===last?i:k+1,y=p.getY(k),side=k-i
-      if(y!==p.getY(a)||!onRing(k)||!onRing(a))continue
+      const a=k===last?i:k+1,y=p.getY(k),side=k-i,s=shell(k)
+      if(!s||y!==p.getY(a)||s!==shell(a))continue
       const u=angle(k),v=angle(a)
       const end=v+turn*Math.round((u-v)/turn)
-      if(Math.abs(end-u)>limit)continue
+      // Winding reverses at the upper edge of a wall and on the
+      // underside of a cap. Require the intended face of each shell.
+      const sign=face?(side===0?1:-1):n.getY(i)
+      if(Math.abs(end-u)>limit||(end-u)*sign*s.r<=0)continue
       const lo=Math.min(u,end),hi=Math.max(u,end)
       const upper=+(face?side===2:n.getY(i)>0)
       if(face){
         if(!side){
-          uv.setX(i,repeats*u/turn);uv.setX(i+3,repeats*u/turn)
-          uv.setX(i+1,repeats*end/turn);uv.setX(i+2,repeats*end/turn)
+          uv.setX(i,s.repeats*u/turn);uv.setX(i+3,s.repeats*u/turn)
+          uv.setX(i+1,s.repeats*end/turn);uv.setX(i+2,s.repeats*end/turn)
         }
-        const row=courses[upper]
+        const row=s.courses[upper]
         if(!row.has(y))row.set(y,[])
         const list=row.get(y)
         list.push([lo,hi])
         if(lo<limit-Math.PI)list.push([lo+turn,hi+turn])
         if(hi>Math.PI-limit)list.push([lo-turn,hi-turn])
       }
-      if(edgeUnits.array[4*k+side]===0)rims.push({i,last,side,lo,hi,upper,y})
+      if(y>=.1&&edgeUnits.array[4*k+side]===0)rims.push({i,last,side,lo,hi,row:s.courses[1-upper],y})
     }
   }
   // Keep the bevel at an open slot, even if only part of it is exposed.
-  for(const row of courses)for(const list of row.values())list.sort((a,b)=>a[0]-b[0])
+  for(const s of shells.values())for(const row of s.courses)for(const list of row.values())list.sort((a,b)=>a[0]-b[0])
   for(const f of rims){
     let covered=f.lo
-    for(const [lo,hi] of courses[1-f.upper].get(f.y)||[]){
+    for(const [lo,hi] of f.row.get(f.y)||[]){
       if(lo>covered+.00001)break
       covered=Math.max(covered,hi)
       if(covered<f.hi-.00001)continue
