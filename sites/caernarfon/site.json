@@ -243,6 +243,21 @@
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
         }
       ]
+    },
+    {
+      "feature": "Where the Seiont meets the Strait",
+      "level": "inferred",
+      "basis": "Beyond the castle, the Seiont turns between rising banks. Their broad shape comes from a modern laser survey. The water level and the line of the medieval landing remain uncertain. Contains public sector information licensed under the Open Government Licence v3.0.",
+      "sources": [
+        {
+          "label": "DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model",
+          "url": "https://datamap.gov.wales/maps/lidar-data-download/"
+        },
+        {
+          "label": "Open Government Licence v3.0",
+          "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        }
+      ]
     }
   ]
 }

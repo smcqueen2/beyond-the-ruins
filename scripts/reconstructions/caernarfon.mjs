@@ -1,3 +1,4 @@
+import { setting } from './relief/setting.mjs'
 // Rebuild the two JSON files with Node 24. See sites/caernarfon/README.md for evidence.
 // Coordinates in this file are modelling choices in metres, never survey observations.
 import assert from 'node:assert/strict'
@@ -81,10 +82,10 @@ const size = 257, step = 1.78
 const terrain = {
   size,step,crs:'EPSG:27700',east:247787,north:362663,datum:0,
   source:'Original illustrative relief around the CN079 reference point. Heights and shore are inferred in local metres, without a surveyed datum.',
-  licence:'Beyond the Ruins · CC BY-SA 4.0',
-  heights:Array.from({length:size*size},(_,i) => relief((i%size-128)*step,(128-Math.floor(i/size))*step))
+  licence:'Beyond the Ruins · CC BY-SA 4.0'
 }
-local([0,0],0)(0,-15,-.3,499,495,.62,{material:'water',colour:'#3b7379'},'floor')
+setting(terrain,'caernarfon',relief,{start:145,end:280})
+local([0,0],-angle)(0,0,-.3,2278,2278,.62,{material:'water',colour:'#3b7379'},'floor')
 
 // Recessed two-light window. Small stone shoulders under the shared head.
 function paired(draw,x,z) {

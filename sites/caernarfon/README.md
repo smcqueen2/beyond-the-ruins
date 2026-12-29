@@ -38,6 +38,12 @@ For visual comparison see [the entrance from the bridge](https://cdn.thecollecto
 
 [Cadw 3814, Exterior, opening paragraph](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en) identifies coursed limestone and the extent of the darker bands. The pattern wraps around polygonal towers. The height and spacing of the individual beds, corner bonds, chips and surface colours are illustrative. The same finish on the small section of town defences is an inference.
 
+## Where the Seiont meets the Strait
+
+The Seiont reaches the southern curtain in the earlier interpretation. The wider slopes use a modern ground model around the [CN079 reference point](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3417&lang=en), E247787 N362663. Both views simplify the later harbour and share the same water level.
+
+[DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/), Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See the [sample, adjustments and offline rebuild](../../scripts/reconstructions/relief/README.md).
+
 ## Rebuild and review
 
 From the repository root with Node 24 and the project dependencies installed, use
@@ -53,6 +59,6 @@ Edit the generator to change geometry or cameras. It writes the scene and terrai
 
 ## Credits
 
-OpenAI Codex assisted with research comparison, writing, geometry, camera choices and automated checks. Human historical, visual and rights review is outstanding. Original writing and model design are offered under [CC BY-SA 4.0](../../LICENSE-CONTENT.md) and source code under [MIT](../../LICENSE). The castle finish uses the project’s existing credited surfaces. No drawings, scans or downloaded terrain are embedded.
+OpenAI Codex assisted with research comparison, writing, geometry, camera choices and automated checks. Human historical, visual and rights review is outstanding. Original writing and model design are offered under [CC BY-SA 4.0](../../LICENSE-CONTENT.md) and source code under [MIT](../../LICENSE). The castle finish uses the project’s existing credited surfaces. No reference drawings or scans are embedded.
 
 [Caernarfon Castle 20160826-4.jpg](https://commons.wikimedia.org/wiki/File:Caernarfon_Castle_20160826-4.jpg) by Suicasmo, photographed 26 August 2016 and uploaded 28 June 2020, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The project cropped the image to exclude visitors, resized it, removed metadata and converted it to WebP. The derivative retains the same licence. See [site.json](site.json) for the display credit.
