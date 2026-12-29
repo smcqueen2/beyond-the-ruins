@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {profile} from './tower.mjs'
+import {authoredCorners} from './stone.js'
 
 // A keep's silhouette rectangle can also cover the end of a much lower
 // curtain. Match only the axial boxes in that curtain, including the trim.
@@ -211,13 +212,13 @@ export function supportedEdges(site,model){
   for(const mesh of model){
     const rulesFor=rules.get(mesh.material.surfaceId),spans=mesh.material.userData.timberSpans
     if((!rulesFor&&!spans)||mesh.userData.option)continue
-    const g=mesh.geometry,p=g.attributes.position,index=g.index.array
+    const g=mesh.geometry,p=g.attributes.position,index=g.index.array,plan=authoredCorners(p)
     let codes
     if(rulesFor)for(let i=0;i<index.length;){
       const start=index[i]
       do{i+=3}while(i<index.length&&index[i]===start)
       const last=index[i-1]
-      for(const {code,test} of rulesFor)if(test(p,start,last)){
+      for(const {code,test} of rulesFor)if(test(plan,start,last)){
         codes??=new Uint8Array(p.count)
         codes.fill(code,start,last+1)
         break

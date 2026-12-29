@@ -614,6 +614,14 @@ function gableEnds(site,g,weather){
   }
 }
 
+// The ruin masks recognise straight boxes, including the buried end
+// faces. Keep just the moved corners for that test, without duplicating
+// the full position buffer or sending another attribute to the GPU.
+const curtainPlans=new WeakMap()
+export function authoredCorners(position){
+  return curtainPlans.get(position)||position
+}
+
 // Harlech's low outer circuit is drawn as three polylines. The small
 // overlaps of the straight boxes leave deep fissures around the bends.
 // Mitre only the exposed tips of consecutive spans in the display mesh.
@@ -641,7 +649,7 @@ function curtainCorners({walls=[]},g,id){
         if(extra<=0)continue
         const tip=(fx,fz,sign)=>{
           const a=x+s*fz+sign*end*fx,b=z-s*fx+sign*end*fz,key=Math.fround(a)
-          const point={z:Math.fround(-b),lo:Math.fround(lo),hi:Math.fround(hi),base:[],top:[],
+          const point={x:key,z:Math.fround(-b),lo:Math.fround(lo),hi:Math.fround(hi),base:[],top:[],
             X:a+sign*extra*fx,Z:-b-sign*extra*fz}
           if(!lookup.has(key))lookup.set(key,[])
           lookup.get(key).push(point)
@@ -658,13 +666,20 @@ function curtainCorners({walls=[]},g,id){
       if(p.getY(i)===v.hi)v.top.push(i)
     }
   }
+  const original=new Map()
   for(const pair of pairs){
     // Frame.box shares each corner between exactly three separate faces.
     if(!pair.every(v=>v.base.length===3&&v.top.length===3))continue
-    for(const {base,top,X,Z} of pair)for(const i of [...base,...top]){
-      p.setX(i,X);p.setZ(i,Z)
+    for(const tip of pair)for(const i of [...tip.base,...tip.top]){
+      original.set(i,tip)
+      p.setX(i,tip.X);p.setZ(i,tip.Z)
     }
   }
+  if(original.size)curtainPlans.set(p,{
+    getX:i=>original.get(i)?.x??p.getX(i),
+    getY:i=>p.getY(i),
+    getZ:i=>original.get(i)?.z??p.getZ(i)
+  })
   if(g.boundingBox)g.computeBoundingBox()
   if(g.boundingSphere)g.computeBoundingSphere()
 }

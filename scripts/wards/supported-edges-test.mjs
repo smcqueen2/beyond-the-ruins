@@ -11,7 +11,7 @@ const require=createRequire(join(og,'package.json')),T=require('three')
 // Build actual geometry and use the model's face callback to retain the
 // source of every face before the viewer batches objects by material.
 const bundle=await require('esbuild').build({
-  stdin:{contents:"export {construct} from './fabric.js';export {restoration} from './restoration.js';export {scene,zone} from '@og/model.js'",resolveDir:here},
+  stdin:{contents:"export {construct} from './fabric.js';export {restoration} from './restoration.js';export {scene,zone} from '@og/model.js';export {stonework} from './stone.js';export {supportedEdges} from './supported-edges.js'",resolveDir:here},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',bundle:true,write:false,
   nodePaths:[join(og,'node_modules')],external:['three'],
   plugins:[{name:'headless',setup(api){
@@ -78,6 +78,24 @@ for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json')))
   for(const [i,m] of model.entries()){
     assert.deepEqual(m.geometry.attributes.position.array,original[i][0])
     assert.deepEqual(m.geometry.index.array,original[i][1])
+  }
+  // The production viewer dresses stone before classifying surviving
+  // courses. A mitred end must not inherit the taller neighbouring drum's
+  // cut. Compare every mask byte to the unmodified constructor above.
+  if(id==='harlech'||id==='dinefwr'){
+    const source=model.filter(m=>!m.userData.option&&[0,12,13].includes(m.material.surfaceId))
+    const dressed=source.map(({geometry,material})=>{
+      const {surfaceId,scaleM}=material
+      return new T.Mesh(geometry.clone(),Object.assign(material.clone(),{surfaceId,scaleM}))
+    })
+    for(const {geometry} of dressed)geometry.deleteAttribute('edgeCode')
+    lib.exports.stonework(site,dressed,{})
+    lib.exports.supportedEdges(site,dressed)
+    for(const [i,m] of dressed.entries()){
+      const expected=source[i].geometry.attributes,actual=m.geometry.attributes
+      if(id==='harlech')assert.ok(actual.position.array.some((v,j)=>v!==expected.position.array[j]))
+      assert.deepEqual(actual.edgeCode?.array,expected.edgeCode?.array)
+    }
   }
   const ownerCounts={},actions={}
   let bytes=0,skyline
