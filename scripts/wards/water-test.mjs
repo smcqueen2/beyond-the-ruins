@@ -34,6 +34,7 @@ for(const flags of [[true,true],[false,false],[true,false]]){
   const {pass}=channel(...flags)
   assert.equal(pass.uniforms.bedHeight.value.format,T.RedFormat)
   assert(!pass.fragmentShader.includes('float spume='))
+  assert(!pass.fragmentShader.includes('vec3 eddy='))
   assert.equal(pass.uniforms.lakeDepth,undefined)
   assert(!pass.fragmentShader.includes('lakeDepth'))
 }
@@ -44,6 +45,10 @@ for(const id of ['tenby','criccieth','harlech','flint','laugharne']){
     assert.equal(bed.format,T.RGFormat)
     assert.equal(pass.uniforms.coastForce.value,['flint','laugharne'].includes(id) ? .32:1)
     assert(pass.fragmentShader.includes('float spume='))
+    assert(pass.fragmentShader.includes('vec3 eddy='))
+    assert.match(pass.fragmentShader,/vec3 eddy=[^;]+\*plan\+[^;]+drift/)
+    assert.equal(pass.uniforms.waveField.value.generateMipmaps,true)
+    assert.equal(pass.uniforms.waveField.value.minFilter,T.LinearMipmapLinearFilter)
     assert(pass.fragmentShader.includes('mix(bottomProfile.g,64.,offshore)'))
     assert.equal(bed.image.data.length,101*101*2)
   }
@@ -53,6 +58,7 @@ for(const id of ['tenby','criccieth','harlech','flint','laugharne']){
 const ditch=channel(false,true,'coast','flint',true)
 assert(ditch.pass.uniforms.lakeDepth.value.isDepthTexture)
 assert(!ditch.pass.fragmentShader.includes('float spume='))
+assert(!ditch.pass.fragmentShader.includes('vec3 eddy='))
 assert(ditch.pass.fragmentShader.includes('float breakWater='))
 const {scene,mesh,step,pass}=channel(false,true)
 assert(pass.uniforms.lakeDepth.value.isDepthTexture)

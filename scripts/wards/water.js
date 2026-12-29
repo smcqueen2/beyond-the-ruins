@@ -177,17 +177,30 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed){
         // shallows. Long swells bunch as they approach the foreshore.
         float coastM=mix(bottomProfile.g,64.,offshore);
         float lip=coastM+.63*a.z+.37*b.z+.77*c.y;
-        float washing=1.-smoothstep(1.1,11.6,lip);
-        float shoal=1.-smoothstep(2.,33.,lip+3.8*c.z+5.*wind.y);
-        float wash=smoothstep(-.29,.18,c.z+.5*wind.z+.93*swell.x+.25*swell.y);
-        float curl=lip*(1.22-.036*min(13.,coastM))+.72*c.x+wind.x*1.5+waterClock*1.28;
+        // Surges arrive in groups. Keep the white of a breaking crest
+        // separate from the thin patches left behind it. A deep rock
+        // ledge gives less room for incoming waves than a shallow shelf.
+        float shelf=1.-smoothstep(1.,5.,depthM);
+        // The swell bends the normal map. Advect the froth separately
+        // so it doesn't stretch out along those bends at a headland.
+        vec3 eddy=texture2D(waveField,mat2(.0084,.0061,-.0052,.0089)*plan+.017*wind.xy-drift*.09).rgb-.5;
+        float spread=clamp(.73+.44*shelf+.72*wind.z+.6*swell.y,.47,1.42);
+        float washing=1.-smoothstep(.38,14.6*spread,lip);
+        float shoal=1.-smoothstep(1.5,39.,lip+6.8*eddy.z+11.*wind.y);
+        float wash=smoothstep(-.17,.22,eddy.z+.72*wind.z+.93*swell.x+.25*swell.y);
+        float curl=lip*(1.39-.044*min(11.,coastM))+1.65*c.x+wind.x*3.1+waterClock*1.28;
         float phase=sin(curl)+.33*sin(.55*curl+4.6*c.y+.42*waterClock);
         float bubbles=.43*a.y+.52*b.y+.47*shortWave.z+.17*wind.y;
-        float tongues=smoothstep(.43,1.27,phase+.8*bubbles)*washing;
-        float strand=1.-smoothstep(.22,1.16,lip+.34*phase+1.66*bubbles);
-        float lace=smoothstep(.016,.5,bubbles+.31*tongues+.22*strand+.05);
-        float spume=clamp((strand*.46+tongues*.64+washing*.18)*(.23+.77*lace),0.,1.)*coastForce*(.16+.84*wash);
-        diffuseColor.rgb*=mix(vec3(.74,.88,.91),vec3(.98,1.48,1.21),shoal)*(.97+.17*phase*washing+.56*swell.z);
+        float tongues=smoothstep(.61,1.13,phase+1.23*bubbles)*washing;
+        float strand=1.-smoothstep(.0,1.42,lip+.53*phase+2.7*bubbles+.62*c.x);
+        float lace=smoothstep(-.1,.22,bubbles+.18*c.x+.13*a.z);
+        float froth=clamp(.74*strand+.94*tongues+.39*lace*washing,0.,1.);
+        float spume=froth*(.29+.71*lace)*coastForce*(.08+.92*wash);
+        // Light from entrained air persists beyond the bright crest.
+        // Use the wave field already sampled for normals, in world space.
+        float plume=shoal*smoothstep(-.34,.39,eddy.x+.71*eddy.y+.67*swell.z+.61*wind.x+.61*b.x);
+        diffuseColor.rgb*=mix(vec3(.64,.76,.79),vec3(.93,1.24,1.04),shoal)*(.97+.17*phase*washing+.56*swell.z);
+        diffuseColor.rgb+=vec3(.04,.096,.084)*coastForce*(plume+.74*wash*washing);
         slope*=1.-.48*spume;`:''}
       slope*=mix(.72,1.,smoothstep(.03,.47,depthM));
       diffuseColor.rgb*=1.-.38*(1.-pebbles)*smoothstep(.03,.17,depthM)*(1.-smoothstep(.11,.59,depthM));
@@ -230,8 +243,8 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed){
       float amount=(.116+.76*fresnel)*(1.-.45*fringe);
       outgoingLight=mix(totalDiffuse,reflected*vec3(.86,.93,.98),amount)+min(totalSpecular,vec3(3.));
       ${surf?`// Aerated water has a broad diffuse response under the same sun and sky.
-      vec3 white=vec3(.69,.79,.81)*clamp(.38+totalDiffuse.g*2.2,.46,1.35);
-      outgoingLight=mix(outgoingLight,white,spume*.91);`:openSea?`float breakWater=(1.-smoothstep(.04,.66,depthM))*smoothstep(.05,.5,.9*a.z+.75*b.z+.5*c.z);
+      vec3 white=vec3(.73,.83,.84)*clamp(.43+totalDiffuse.g*2.2,.52,1.35);
+      outgoingLight=mix(outgoingLight,white,spume);`:openSea?`float breakWater=(1.-smoothstep(.04,.66,depthM))*smoothstep(.05,.5,.9*a.z+.75*b.z+.5*c.z);
       outgoingLight=mix(outgoingLight,vec3(.49,.56,.58),breakWater*.78);`:''}
       #include <opaque_fragment>
     `)
