@@ -1,0 +1,270 @@
+{
+  "id": "dolbadarn",
+  "name": "Dolbadarn Castle",
+  "aliases": [
+    "Castell Dolbadarn"
+  ],
+  "country": "United Kingdom",
+  "area": "Gwynedd",
+  "type": "Castle",
+  "period": "Around 1260",
+  "phases": [
+    "Early enclosure of uncertain date",
+    "Round tower, probably 1230s",
+    "Removal of timber, 1284",
+    "Later east building and modern repairs"
+  ],
+  "language": "en-GB",
+  "summary": "At Dolbadarn a door high above the ground leads to a stair that changes direction inside the wall. Follow it through the rooms of a Welsh prince’s tower.",
+  "significance": "From a crag by the Llanberis Pass, the rulers of Gwynedd could watch a mountain route and the grazing lands that helped sustain their power.",
+  "condition": "The round tower survives without its roof or timber floors. Most of the enclosing walls and other buildings stand only a few courses high.",
+  "purpose": "Control of the pass, defence of pasture and accommodation for a princely household.",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted research and reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 53.1166,
+    "lng": -4.1143
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Castell Dolbadarn - Welsh built castle near Llanberis, Gwynedd, Wales 30.jpg",
+    "author": "Llywelyn2000",
+    "source": "https://commons.wikimedia.org/wiki/File:Castell_Dolbadarn_-_Welsh_built_castle_near_Llanberis%2C_Gwynedd%2C_Wales_30.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Dolbadarn’s round tower and low walls on the ridge above the lake in 2024."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/castell-dolbadarn?lang=en",
+  "confidence": [
+    {
+      "feature": "The castle and the pass",
+      "level": "documented",
+      "basis": "The crag commands a route inland from Caernarfon. Cadw also links the site to the protection of cattle pastures.",
+      "sources": [
+        {
+          "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en"
+        },
+        {
+          "label": "Cadw · Castell Dolbadarn, siting, slate and tower height",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/castell-dolbadarn?lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "A princely castle around 1260",
+      "level": "inferred",
+      "basis": "The schedule places the round keep in the 1230s. This interpretation shows it in use before the removal of timber for Caernarfon in 1284. It is not a record of one visit or event.",
+      "sources": [
+        {
+          "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en"
+        },
+        {
+          "label": "Cadw · listed building 21854, History, Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en"
+        },
+        {
+          "label": "RCAHMW · Coflein NPRN 93541, description by K. Steele and L. Barker",
+          "url": "https://coflein.gov.uk/en/sites/93541"
+        }
+      ]
+    },
+    {
+      "feature": "Which walls came first?",
+      "level": "inferred",
+      "basis": "The schedule and the phased plan put a dry-built enclosure before the round keep. The listing instead suggests later outer buildings. The model follows the plan and leaves the later eastern block out of the medieval view.",
+      "sources": [
+        {
+          "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en"
+        },
+        {
+          "label": "Cadw · site plan, Charles Ryder, The Spiral Stair or Vice, fig. 62, p. 176",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=185"
+        },
+        {
+          "label": "Cadw · listed building 21854, History, Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "A long northern hall",
+      "level": "inferred",
+      "basis": "The plan shows a hall across the northern part of the enclosure. A single storey with a central hearth follows Ryder’s interpretation. The roof frame, furnishings and arrangement of light are uncertain.",
+      "sources": [
+        {
+          "label": "Cadw · site plan, Charles Ryder, The Spiral Stair or Vice, fig. 62, p. 176",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=185"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 179–80, upper stair, defences and hall",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=188"
+        }
+      ]
+    },
+    {
+      "feature": "A break in the defences",
+      "level": "speculative",
+      "basis": "The western gap may mark an entrance. Another route may have approached the hall from the north-east. Neither establishes the form of a gatehouse. The gaps are left open here.",
+      "sources": [
+        {
+          "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 179–80, upper stair, defences and hall",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=188"
+        },
+        {
+          "label": "Cadw · site plan, Charles Ryder, The Spiral Stair or Vice, fig. 62, p. 176",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=185"
+        }
+      ]
+    },
+    {
+      "feature": "Tower scale and masonry",
+      "level": "inferred",
+      "basis": "Cadw gives about 2 m for the wall thickness. Two Cadw accounts give surviving heights of about 14.5 m and 15.2 m. The plan and published descriptions suggest a diameter of roughly 12–13 m. The exact shape of the broken top is estimated.",
+      "sources": [
+        {
+          "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en"
+        },
+        {
+          "label": "Cadw · listed building 21854, History, Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en"
+        },
+        {
+          "label": "Cadw · Castell Dolbadarn, siting, slate and tower height",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/castell-dolbadarn?lang=en"
+        },
+        {
+          "label": "Cadw · site plan, Charles Ryder, The Spiral Stair or Vice, fig. 62, p. 176",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=185"
+        },
+        {
+          "label": "Medieval Heritage · Dolbadarn, Architecture, tower diameter and entrance",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/dolbadarn-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "An entrance above the ground",
+      "level": "documented",
+      "basis": "An elevated doorway, a second arch above it, the projecting latrine and window slits for stairs survive. The raised door was protected by a portcullis.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 21854, History, Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en"
+        },
+        {
+          "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, p. 178, fig. 63 and the entrance floor",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=187"
+        }
+      ]
+    },
+    {
+      "feature": "Changing the way up",
+      "level": "inferred",
+      "basis": "The schedule describes an original wooden approach. The listing dates the wide present steps to the twentieth century. Ryder discusses a medieval stone replacement. The timber flight shown around 1260 is one possibility.",
+      "sources": [
+        {
+          "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en"
+        },
+        {
+          "label": "Cadw · listed building 21854, History, Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 177–78, exterior and entrance",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=186"
+        }
+      ]
+    },
+    {
+      "feature": "The stair changes direction",
+      "level": "documented",
+      "basis": "Ryder recorded separate spirals turning opposite ways, with straight steps and a short landing between. The lower flight is wider. The dimensions of individual risers may reflect repairs.",
+      "sources": [
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, p. 178, fig. 63 and the entrance floor",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=187"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 179–80, upper stair, defences and hall",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=188"
+        }
+      ]
+    },
+    {
+      "feature": "Inside the keep",
+      "level": "inferred",
+      "basis": "Beam sockets and fireplaces support two furnished storeys. The unlit lower space could have been reached through a hatch. Room fittings and floor heights are reconstructed from the surviving clues.",
+      "sources": [
+        {
+          "label": "RCAHMW · Coflein NPRN 93541, description by K. Steele and L. Barker",
+          "url": "https://coflein.gov.uk/en/sites/93541"
+        },
+        {
+          "label": "Cadw · listed building 21854, History, Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, p. 178, fig. 63 and the entrance floor",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=187"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 179–80, upper stair, defences and hall",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=188"
+        }
+      ]
+    },
+    {
+      "feature": "Owain’s imprisonment",
+      "level": "inferred",
+      "basis": "Owain ap Gruffudd may have been held in this tower between 1255 and 1277. No particular room is identified as his.",
+      "sources": [
+        {
+          "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en"
+        },
+        {
+          "label": "RCAHMW · Coflein NPRN 93541, description by K. Steele and L. Barker",
+          "url": "https://coflein.gov.uk/en/sites/93541"
+        }
+      ]
+    },
+    {
+      "feature": "The skyline and the valley",
+      "level": "speculative",
+      "basis": "The medieval roof, parapets, colours, woodland and contours are visual proposals. The lakes suggest the valley setting. This study does not reconstruct historic water levels or the modern industrial landscape.",
+      "sources": [
+        {
+          "label": "Cadw · Castell Dolbadarn, siting, slate and tower height",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/castell-dolbadarn?lang=en"
+        },
+        {
+          "label": "Cadw · listed building 21854, History, Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en"
+        },
+        {
+          "label": "Cadw · site plan, Charles Ryder, The Spiral Stair or Vice, fig. 62, p. 176",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=185"
+        }
+      ]
+    }
+  ]
+}
