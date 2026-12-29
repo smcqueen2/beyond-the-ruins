@@ -70,6 +70,13 @@ for(const id of ['pennard','skenfrith','kenfig']){
     const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader}
     bank.material.onBeforeCompile(shader)
     assert.ok(shader.fragmentShader.includes('track=wearRG.r*clamp(1.+trace.x,0.,1.)'))
+    const sill=shader.uniforms.outerBank?.value
+    assert.equal(Boolean(sill),id==='skenfrith')
+    if(sill){
+      const bridge=site.paths.find(p=>p[7]==='bridge')
+      assert.deepEqual(sill.toArray(),[bridge[2],-bridge[3],bridge[4],1])
+      assert.ok(shader.fragmentShader.includes('endWear*=mix('))
+    }
     assert.ok(attrs.wear.array.every(v=>v>=0))
     assert.deepEqual(Object.values(attrs).map(a=>a.array),original)
     const grass=bank.getObjectByName('Marram'),dunes=site.terrain==='dunes'
@@ -118,12 +125,22 @@ for(const id of ['pennard','skenfrith','kenfig']){
     }
     paint(0)
     assert.ok(group.visible&&group.position.y===0)
+    if(sill){
+      paint(.16)
+      assert.ok(sill.w>0&&sill.w<1)
+    }
     paint(.3)
     assert.ok(group.visible&&group.position.y<0)
+    if(sill)assert.equal(sill.w,0)
     paint(.38)
     assert.ok(!group.visible)
     paint(1)
     assert.ok(!group.visible)
+    if(sill){
+      assert.equal(sill.w,0)
+      paint(0)
+      assert.equal(sill.w,1)
+    }
     const {position:q,normal,uv,wear,color}=bank.geometry.attributes
     let contacts=0,oldRise=0,newRise=0
     for(let i=0;i<q.count;i++){

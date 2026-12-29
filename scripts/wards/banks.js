@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // The modern cover over the ditch meets the same field as the medieval
 // approach. Reuse the field's material. Only the bank's vertices change.
-export function bankSurface(scene,geometry,id){
+export function bankSurface(scene,geometry,id,outerBank){
   const land=scene.children.find(o=>o.geometry?.attributes.wear)
   if(!land)return
   const ground=land.geometry.attributes,grid=Math.sqrt(ground.position.count)
@@ -43,11 +43,23 @@ export function bankSurface(scene,geometry,id){
   // The original field has wear in [0,1]. Only the raised cover goes
   // negative, fading the wheel tracks on streets buried by sand or turf.
   const m=land.material,prior=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+'-bank'
+  m.customProgramCacheKey=()=>key+(outerBank?'-bank-bridge':'-bank')
   m.onBeforeCompile=function(shader,renderer){
     prior.call(this,shader,renderer)
     shader.fragmentShader=shader.fragmentShader
       .replace('float track=wearRG.r;','float track=wearRG.r*clamp(1.+trace.x,0.,1.);')
+    if(outerBank){
+      // The road at Skenfrith runs to the edge of the medieval bridge.
+      // Fade that last stretch on BOTH sides of the modern fill seam.
+      // The same weight masks wheel tracks, gravel and puddles, and
+      // returns to zero as the fill sinks below the historic sill.
+      shader.uniforms.outerBank={value:outerBank}
+      shader.fragmentShader='uniform vec4 outerBank;\n'+shader.fragmentShader.replace('float trodden=',`
+        float sill=length(landPos.xz-outerBank.xy)/outerBank.z;
+        float scuff=.24*(tuft-.3)+.32*(grain.r-.25)-.21*(chips-.23);
+        endWear*=mix(1.,smoothstep(.52,1.35,sill+scuff),outerBank.w);
+        float trodden=`)
+    }
   }
   return m
 }
@@ -141,7 +153,7 @@ export function bankGrass(site,bank,material,modest){
     if(wear.getX(i)>-.24)continue
     const u=p.getX(i)-x,v=-p.getZ(i)-y,d=u*c+v*s
     const offset=u*s-v*c+.21*Math.sin(d*.93)+.12*Math.cos(d*.41)
-    const trampled=T.MathUtils.smoothstep(-wear.getX(i),.24,.92)*
+    const trampled=T.MathUtils.smoothstep(d,1.45,3.7)*T.MathUtils.smoothstep(-wear.getX(i),.24,.92)*
       (1-T.MathUtils.smoothstep(Math.abs(offset),.21,1.72))*(.78+.22*Math.sin(u-1.62*v))
     color.setXYZ(i,color.getX(i)*(1-.033*trampled),color.getY(i)*(1-.18*trampled),color.getZ(i)*(1-.22*trampled))
   }
