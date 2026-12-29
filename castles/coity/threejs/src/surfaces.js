@@ -19,6 +19,54 @@ export function crossingGrain(source, geometry, repeat) {
   }
 }
 
+// Only on the display copy. The sandstone is projected in world space,
+// so reuse the UVs for distances to each stone's beds and ends. Two
+// 11-bit values per float give 2 mm steps across a 4 m block. Bit 22
+// distinguishes them from ordinary UVs on curved or unworked surfaces.
+function edgePair(a,b) {
+  return 4194304+Math.min(2047,Math.max(0,Math.round(a*500)))+
+    2048*Math.min(2047,Math.max(0,Math.round(b*500)));
+}
+
+// Before walls are turned or bent around a tower, courses() unfolds
+// each individual face and its bevels at .69 UV units per metre.
+function beds(uv, first, count, compact) {
+  let left=Infinity, right=-Infinity, low=Infinity, high=-Infinity;
+  for (let i=first; i<first+count; i++) {
+    const u=uv.getX(i), v=uv.getY(i);
+    left=Math.min(left,u); right=Math.max(right,u);
+    low=Math.min(low,v); high=Math.max(high,v);
+  }
+  const end=first+count*(compact ? 1 : 5);
+  for (let i=first; i<end; i++) {
+    const u=uv.getX(i), v=uv.getY(i);
+    uv.setXY(i,edgePair((u-left)/.69,(right-u)/.69),edgePair((v-low)/.69,(high-v)/.69));
+  }
+}
+
+// The lining tiles and cut blocks each have two triangles per face.
+// Recover the perimeter in either triangulation, ignoring the diagonal.
+// Leave multi-panel vault stones alone to avoid drawing false joints.
+export function cutEdges(source,geometry) {
+  const {position:p, uv}=geometry.attributes;
+  const type=source.geometry.type;
+  if (type!=="BoxGeometry" && !(type==="ExtrudeGeometry" && p.count===36) &&
+      !source.userData.bakeSurface?.id.startsWith("passage/lining-")) return;
+  const points=Array.from({length:6},()=>new T.Vector3());
+  const delta=new T.Vector3(),axis=new T.Vector3();
+  for (let i=0;i<p.count;i+=6) {
+    points.forEach((v,j)=>v.fromBufferAttribute(p,i+j));
+    const a=points.findIndex(v=>!v.equals(points[3])&&!v.equals(points[4])&&!v.equals(points[5]));
+    const c=points.findIndex(v=>!v.equals(points[0])&&!v.equals(points[1])&&!v.equals(points[2]));
+    if (a<0 || c<0) continue;
+    const ring=[points[a],points[(a+1)%3],points[c],points[(a+2)%3]];
+    const distance=(v,k)=>delta.subVectors(v,ring[k])
+      .cross(axis.subVectors(ring[(k+1)%4],ring[k]).normalize()).length();
+    points.forEach((v,j)=>uv.setXY(i+j,
+      edgePair(distance(v,0),distance(v,2)),edgePair(distance(v,1),distance(v,3))));
+  }
+}
+
 // Coursing gives each face a fan and a matching strip of bevel quads.
 // Draw lime closer to the lips of the rubble, keeping the joints, outer
 // boundaries, openings and surveyed wall cores intact. The compact mesh
@@ -30,6 +78,7 @@ export function jointWidth(g, compact) {
     const first = indices[i];
     do i += 3; while (i < indices.length && indices[i] === first);
     const count = indices[i-1] - first + 1;
+    beds(g.attributes.uv,first,count,compact);
     if (compact) {
       let x = 0, y = 0, z = 0;
       for (let j=first; j<first+count; j++) {
@@ -138,8 +187,8 @@ function mineralRelief(texture) {
 
 // Tie the mineral scale to metres even on irregular soffits, quoins and
 // flagstones. The two oblique projections are independent of block UVs.
-function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
-  material.customProgramCacheKey = () => "coity-sandstone-"+strength+"-"+compact+"-"+rubble+"-"+!!maps.mineral.userData.coityRelief;
+function sandstone(material, maps, relief, strength, compact, rubble, shelter, jointed=false) {
+  material.customProgramCacheKey = () => "coity-sandstone-"+strength+"-"+compact+"-"+rubble+"-"+!!maps.mineral.userData.coityRelief+"-"+jointed;
   material.onBeforeCompile = shader => {
     shader.uniforms.pits = { value:maps.mineral };
     shader.uniforms.siteRelief = { value:relief };
@@ -147,6 +196,15 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
     shader.uniforms.enclosed = shelter;
     shader.vertexShader = "varying vec3 atStone;\n" + shader.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\n atStone = (modelMatrix * vec4(position,1.)).xyz;");
+    if (jointed) {
+      const varying = "varying vec4 bedDistances;\n";
+      shader.vertexShader = varying + shader.vertexShader.replace("#include <begin_vertex>",
+        `#include <begin_vertex>
+         vec2 packedBeds = uv-4194304.;
+         bedDistances = packedBeds.x<0. ? vec4(.2) :
+           vec4(mod(packedBeds,2048.),floor(packedBeds/2048.))*.002;`);
+      shader.fragmentShader = varying + shader.fragmentShader;
+    }
     shader.fragmentShader = `
       varying vec3 atStone;
       uniform sampler2D pits, siteRelief;
@@ -198,6 +256,22 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
       ` : ""}
       float moss = smoothstep(.14,.84,damp+1.63*(crust-.38)-.34*rain)*exposed;
       diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.062,.079,.034)*fleck,.58*moss);
+      ${jointed ? `
+        // Old lime clings at bed edges, particularly at chopped corners.
+        // Stay inside the real block, even where a slit trims the course.
+        vec2 sides = min(bedDistances.xy,bedDistances.zw);
+        float edge = min(sides.x,sides.y)-max(.0,.027-.36*(sides.x+sides.y));
+        float grain = .58*crust+.23*vein+.19*sand;
+        float lip = edge*${rubble ? "1." : "1.65"}+.061*(grain-.38)+.021*(bands-.38);
+        float pixel = max(length(dFdx(P)),length(dFdy(P)));
+        float fade = 1.-smoothstep(.014,.064,pixel);
+        float chip = (1.-smoothstep(-.004,.022,lip))*fade;
+        ${rubble ? `
+          vec3 fill = mix(lime,vec3(.068,.087,.044),moss)*(.70+.50*grain);
+          diffuseColor.rgb = mix(diffuseColor.rgb,fill,.48*chip);
+        ` : ""}
+        diffuseColor.rgb *= 1.-${rubble ? ".35" : ".21"}*chip;
+      ` : ""}
     `).replace("#include <roughnessmap_fragment>", `
       #include <roughnessmap_fragment>
       roughnessFactor=clamp(roughnessFactor-.16*damp-.12*(1.-rain)+.20*(crust-.36),.52,.99);
@@ -212,6 +286,15 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter) {
       relief -= outward*dot(outward,relief);
       vec3 bump = mat3(viewMatrix)*relief;
       normal = normalize(normal + bump*(1.15-.31*level.g)*erosion);
+      ${jointed ? `
+        // Roll a few millimetres off a split lip. Use the unfiltered
+        // profile for derivatives and fade the result once unresolved.
+        float height = -${rubble ? ".0065" : ".0032"}*(1.-smoothstep(-.004,.023,lip));
+        vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);
+        vec3 slope = dx*(dFdx(height)/max(.000001,dot(dx,dx)))+
+                     dy*(dFdy(height)/max(.000001,dot(dy,dy)));
+        normal = normalize(normal+clamp(slope,vec3(-.33),vec3(.33))*fade);
+      ` : ""}
     `: "").replace("#include <lights_fragment_end>", `
       float enclosure = level.g*(1.-smoothstep(6.9,8.7,above));
       irradiance *= mix(vec3(.67,.73,.88),vec3(.055,.075,.101),enclosure);
@@ -263,9 +346,13 @@ export function finishes(m, maps, compact, shelter) {
         roughnessFactor=max(.46+.49*damp+.12*lichen,.78*smoothstep(.018,.082,footprint));
       `);
   };
-  for (const base of [m.facing,m.gate.rubble]) sandstone(base,maps,relief,1,compact,true,shelter);
-  for (const base of [m.vault,m.dressed,...m.ribs,...m.gate.lining,...m.gate.ashlar]) {
+  sandstone(m.facing,maps,relief,1,compact,true,shelter);
+  sandstone(m.gate.rubble,maps,relief,1,compact,true,shelter,true);
+  for (const base of [m.vault,m.dressed,...m.ribs]) {
     sandstone(base,maps,relief,.81,compact,false,shelter);
+  }
+  for (const base of [...m.gate.lining,...m.gate.ashlar]) {
+    sandstone(base,maps,relief,.81,compact,false,shelter,true);
   }
   sandstone(m.gate.mortar,maps,relief,.92,compact,false,shelter);
 }

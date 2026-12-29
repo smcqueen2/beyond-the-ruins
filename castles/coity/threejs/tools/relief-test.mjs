@@ -6,7 +6,11 @@ const root=new URL('../',import.meta.url)
 const require=createRequire(new URL('package.json',root)),T=require('three'),sharp=require('sharp')
 const src=new URL('src/',root)
 const bundle=await require('esbuild').build({
-  stdin:{resolveDir:fileURLToPath(src),contents:await readFile(new URL('surfaces.js',src),'utf8')+'\nexport {mineralRelief}'},
+  stdin:{resolveDir:fileURLToPath(src),contents:await readFile(new URL('surfaces.js',src),'utf8')+`
+    export {mineralRelief}
+    export {courses,compactFacing} from "../../../newcastle/threejs/src/facing.js"
+    export {gatePassage} from "./north-east-gate.js"
+  `},
   define:{GROUND:JSON.stringify((await readFile(new URL('assets/ground.bin',root))).toString('base64'))},
   platform:'node',format:'cjs',external:['three'],bundle:true,write:false
 })
@@ -14,7 +18,7 @@ let image
 const ctx={drawImage(){},getImageData:()=>image,putImageData(){}}
 const mod={}
 new Function('module','require','document',bundle.outputFiles[0].text)(mod,require,{createElement:()=>({getContext:()=>ctx})})
-const {mineralRelief}=mod.exports
+const {mineralRelief,jointWidth,cutEdges,courses,compactFacing,gatePassage}=mod.exports
 const disabled=new T.Texture({width:32,height:32})
 ctx.getImageData=()=>{throw Error('Canvas readback blocked')}
 mineralRelief(disabled)
@@ -61,3 +65,64 @@ for(const axis of [1,2]){
   assert.ok(Math.abs(mean)<.005&&rms>.08&&rms<.16)
   console.log('Slope',axis,'mean',mean.toFixed(4),'RMS',rms.toFixed(4))
 }
+
+// Reconstruct the display shader's distances. Offsets from separate
+// blocks or a triangle diagonal must never appear as a mortar line.
+function unpack(uv,i){
+  const pair=k=>{
+    const v=k-4194304
+    assert.ok(Number.isInteger(v)&&v>=0&&v<4194304)
+    return [v%2048,Math.floor(v/2048)].map(n=>n*.002)
+  }
+  return [...pair(uv.getX(i)),...pair(uv.getY(i))]
+}
+for(const compact of [false,true]){
+  compactFacing(compact)
+  const group=new T.Group()
+  courses(group,new T.MeshStandardMaterial(),{
+    left:-15,right:-12,bottom:1,top:2.5,seed:561,surface:()=>.1,
+    runs:y=>[[-15,-14.1],[-13.1+.1*y,-12]]
+  })
+  const g=group.children[0].geometry, {uv}=g.attributes
+  const original=uv.clone(), bytes=uv.array.byteLength
+  jointWidth(g,compact)
+  assert.equal(uv.array.byteLength,bytes)
+  const index=g.index.array
+  let count=0
+  for(let i=0;i<index.length;){
+    const start=index[i]
+    do i+=3; while(i<index.length && index[i]===start)
+    const end=index[i-1]+1, n=end-start
+    const points=Array.from({length:n},(_,k)=>unpack(uv,start+k))
+    for(const k of [0,1,2,3])assert.equal(Math.min(...points.map(v=>v[k])),0)
+    for(const [k,v] of points.entries()){
+      const du=(original.getX(start+k)-original.getX(start))/.69
+      const dv=(original.getY(start+k)-original.getY(start))/.69
+      assert.ok(Math.abs(v[0]-points[0][0]-du)<=.002)
+      assert.ok(Math.abs(v[2]-points[0][2]-dv)<=.002)
+      if(!compact)assert.deepEqual(unpack(uv,end+4*k+3),v)
+    }
+    count++
+    if(!compact)i+=6*n
+  }
+  assert.ok(count>20)
+}
+const frame=new T.Group(),stone=new T.MeshStandardMaterial()
+gatePassage(frame,{mortar:stone,lining:[stone,stone,stone,stone]},{depth:7.15,opening:1.82,spring:2.25,rise:.92})
+const box=new T.Mesh(new T.BoxGeometry(.32,3.43,.21),stone)
+const wedge=new T.Mesh(new T.ExtrudeGeometry(new T.Shape([
+  new T.Vector2(-.12,0),new T.Vector2(.12,0),new T.Vector2(.16,.21),new T.Vector2(-.16,.21)
+]),{depth:.32,bevelEnabled:false}),stone)
+for(const mesh of [...frame.children.slice(1),box,wedge]){
+  const g=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone()
+  const {uv,position}=g.attributes
+  const surface=position.clone()
+  cutEdges(mesh,g)
+  assert.deepEqual(position.array,surface.array)
+  for(let i=0;i<uv.count;i+=3){
+    const values=[0,1,2].map(j=>unpack(uv,i+j))
+    for(const v of values)assert.ok(v.filter(d=>d===0).length>=2)
+    for(const k of [0,1,2,3])assert.ok(values.some(v=>v[k]>0))
+  }
+}
+console.log("Clipped rubble, cut blocks, wedge and passage tile edge distances verified")

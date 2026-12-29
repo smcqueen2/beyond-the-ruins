@@ -1,7 +1,12 @@
 import * as T from 'three'
 import {tex,axis,plan} from './model.js'
+import {barkTexture} from './bark.js'
 // Display materials only. Cycles uses the corresponding mean albedos in cycles.py.
 export function finishes(scene,sky){
+ // The display limbs use .29 UV units around the trunk and .19 per metre
+ // along its spine. Keep the sawn-wood texture on architectural timber.
+ const trees=scene.getObjectByName('Branching trees')
+ if(trees)trees.material.map=barkTexture(T,1/.29,.73/.19)
  const done=new Set()
  const [gate,w,d]=axis(plan.gate)
  scene.traverse(o=>{
