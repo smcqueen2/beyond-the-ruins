@@ -94,6 +94,29 @@ assert.deepEqual(uniforms.wardSun.value.toArray(),[0,1,0])
 assert.deepEqual(g.attributes.energyUV.array,atlas)
 assert.deepEqual(uv.array,original)
 
+// Share the bump lookup only when its source and UV transform are
+// identical to the stone colour's. Keep the four existing reads.
+for(const [id,lite,other] of [[12,false,false],[13,false,false],[12,true,false],[12,false,true],[20,false,false]]){
+  const map=tex['rock_pitted_mossy-Diffuse'],bumpMap=other?new T.Texture():map
+  const m=new T.MeshStandardMaterial({map,bumpMap,bumpScale:.006})
+  m.surfaceId=id
+  stonework({},[new T.Mesh(g,m)],tex,lite)
+  const {fragmentShader:cut}=compile(m)
+  if(lite||other||id===20){
+    assert.equal(cut,T.ShaderLib.standard.fragmentShader)
+    assert.equal(m.polygonOffset,false)
+    continue
+  }
+  assert.equal(m.polygonOffset,id===12)
+  assert.equal(m.polygonOffsetUnits,id===12?-1:0)
+  assert.equal(m.polygonOffsetFactor,0)
+  assert.equal(cut.match(/texture(?:2D|Lod)\(\s*(?:bumpMap|map),/g).length,4)
+  assert.ok(cut.includes('dHdxy_fwd(float centre)')&&cut.includes('float Hll = bumpScale * centre;'))
+  assert.ok(cut.includes('dHdxy_fwd(pits.r)*.44/max(vec2(.003)'))
+  assert.equal(m.bumpScale,.006)
+  assert.equal(m.map,m.bumpMap)
+}
+
 // A square tower with two windows above one broad strip. Use the actual
 // builder for the bevels, reveals, opposite skin and the opening above.
 // Only the outside face below the row should pick up the drip pattern.

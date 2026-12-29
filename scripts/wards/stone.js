@@ -105,6 +105,48 @@ function masonry(m){
   }
 }
 
+// Dressed jambs and lintels use the same rock scan for both their
+// colour and their bump. Share the central texel between the two and
+// spend the spare read on broader bands along the dressed face.
+function dressings(m){
+  const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
+  // The gate jambs return into the aperture on exactly the same
+  // plane as the backing wall. Prefer the facing on a depth tie.
+  if(m.surfaceId===12){
+    m.polygonOffset=true
+    m.polygonOffsetUnits=-1
+  }
+  m.customProgramCacheKey=()=>key+'-cut-grain'
+  m.onBeforeCompile=function(s,r){
+    prior.call(this,s,r)
+    s.fragmentShader=s.fragmentShader
+      .replace('#include <map_fragment>',`
+        // Linear mean of rock_pitted_mossy. Quiet the fine orange/blue
+        // mottling but keep each of the two materials' own stone colour.
+        const vec3 averageRock=vec3(.56,.342,.191);
+        vec3 pits=texture2D(map,vMapUv).rgb;
+        vec3 fleck=pits/averageRock;
+        float grainLight=dot(fleck,vec3(.33,.52,.15));
+        vec3 bed=textureLod(map,vMapUv*vec2(.43,.92)+vec2(.16,.29),6.).rgb/averageRock;
+        float closeGrain=1.-smoothstep(.028,.092,length(fwidth(vMapUv)));
+        vec3 cutStone=vec3(1.)+.41*(fleck-1.)+.49*(grainLight-1.)+.79*closeGrain*(bed-1.);
+        diffuseColor.rgb*=averageRock*clamp(cutStone,.25,1.96);
+      `)
+      .replace('#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
+        roughnessFactor=clamp(roughnessFactor+.08*(1.-grainLight),.66,.95);
+      `)
+      .replace('#include <bumpmap_pars_fragment>',T.ShaderChunk.bumpmap_pars_fragment
+        .replace('dHdxy_fwd()','dHdxy_fwd(float centre)')
+        .replace('texture2D( bumpMap, vBumpMapUv ).x','centre'))
+      // Three normalizes both surface derivatives before perturbing.
+      // Restore their lengths to keep pits shallow as the wall recedes.
+      .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps
+        .replace('dHdxy_fwd()',`dHdxy_fwd(pits.r)*.44/max(vec2(.003),
+          vec2(length(dFdx(vViewPosition)),length(dFdy(vViewPosition))))`))
+  }
+}
+
 // This slot represents gravel in the shared wards, but pottery at Ogmore.
 // Use the same aggregate and earth colours as the approaches. A plan-space
 // projection keeps the pebbles aligned over adjoining floor triangles.
@@ -245,6 +287,7 @@ export function stonework(site,model,tex,lite=false){
         if(!lite)roundCorners(m,g,site)
       }
     }
+    if(!lite&&!done.has(m)&&(m.surfaceId===12||m.surfaceId===13)&&m.map&&m.map===m.bumpMap)dressings(m)
     if(m.surfaceId===21&&!done.has(m))gravel(m,tex)
     done.add(m)
   }
