@@ -17,6 +17,7 @@ const bundle=await require('esbuild').build({
     export {construct} from './fabric.js'
     export {scene,tex} from '@og/model.js'
     export {roofs} from './roofs.js'
+    export {bayWindows} from './glazing.js'
     export {reveal} from './restoration.js'`},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'roofs',setup(api){
@@ -95,6 +96,38 @@ for(const {id,preview} of ruins){
   }
   const original=fingerprint(model)
   roofs(site,model,tex,false)
+  const part=slate?.geometry.attributes.roofPart,prior=part?.array.slice()
+  const originalKey=slate?.material.customProgramCacheKey()
+  const sky=new T.Object3D(),panorama={value:new T.Texture()}
+  sky.name='Sky'
+  sky.material={uniforms:{panorama}}
+  scene.add(sky)
+  lib.exports.bayWindows(site,scene,model)
+  if(id==='laugharne'){
+    // Three west-facing tiers and one south-facing oriel. A separate
+    // tile solid caps the fountain. Its slab and all roof data stay put.
+    const {position,normal}=slate.geometry.attributes
+    const fronts=[]
+    let selected=0
+    for(let i=0;i<part.count;i++){
+      if(prior[i*4]||!part.getW(i))continue
+      const tier=fronts.push(position.getY(i).toFixed(2))
+      for(const [k,u,v] of [[0,0,0],[1,1,0],[2,1,1],[3,0,1]]){
+        const j=i+k
+        assert.ok(tier<4?normal.getX(j)<-.91:normal.getZ(j)>.99)
+        assert.ok(close(position.getY(j),position.getY(i)+2.14*v))
+        assert.ok(close(Math.hypot(position.getX(j)-position.getX(i),position.getZ(j)-position.getZ(i)),3.38*u))
+        assert.deepEqual(prior.slice(4*j,4*j+4),new Uint8Array(4))
+        prior.set([0,u,v,tier],4*j)
+        selected++
+      }
+      i+=3
+    }
+    assert.deepEqual(fronts,['5.88','8.93','11.98','5.00'])
+    assert.equal(selected,16)
+    assert.notEqual(slate.material.customProgramCacheKey(),originalKey)
+  }else assert.equal(slate?.material.customProgramCacheKey(),originalKey)
+  assert.deepEqual(part?.array,prior,id+' existing slate attributes')
   assert.equal(fingerprint(model),original,id+' changed a baked face or unrelated attribute')
   const halls=site.halls.map(([x,y,w,d,z,a,b=0,k])=>[x,y,w,d,z+b,Math.min(w*.74,d*(k==='chapel'?.72:.51)),a])
   const shapes=[...halls,...site.roofs||[]].map(profileCheck)
@@ -145,6 +178,8 @@ for(const {id,preview} of ruins){
     if(roofPart){
       const shader={...T.ShaderLib.standard,uniforms:{}}
       slate.material.onBeforeCompile(shader)
+      assert.equal(shader.uniforms.hallSky,id==='laugharne'?panorama:undefined)
+      assert.equal(shader.fragmentShader.includes('hallUV=slatePart.yz'),id==='laugharne')
       assert.ok(shader.fragmentShader.includes('lapFade=smoothstep('))
       assert.ok(shader.fragmentShader.includes('mix(normal,tbn[1]'))
       assert.ok(shader.fragmentShader.includes('mapN.xy*normalScale+tilt'))
