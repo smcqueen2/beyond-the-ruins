@@ -54,6 +54,7 @@ async function start() {
     }
     previous = now
     try {
+      if (model.shelter) renderer.toneMappingExposure = 1.1 + 1.26*model.shelter(era,camera.position)
       model.reflect?.(renderer,scene,camera,era)
       renderer.render(scene,camera)
     } catch (error) {

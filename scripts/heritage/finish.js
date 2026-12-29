@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
-import { envelope, skylight } from '../wards/daylight.js'
+import { cover, envelope, skylight } from '../wards/daylight.js'
 import { reflectionView } from '../wards/reflection-view.js'
 
 // Keep a single draw per finish and phase. Do not merge GLB nodes or lose their hierarchy.
@@ -43,7 +43,7 @@ export function daylight(parts, mobile) {
     map.needsUpdate = true
     const span = new T.Vector3(n*dx,n*dz,(maxY-minY)*depth/(depth-1))
     const origin = new T.Vector3(x0,z0,minY-span.z/(2*depth))
-    fields[phase] = {map,span,origin}
+    fields[phase] = {map,span,origin,grid}
   }
   const access = {value:null}, skySpan = {value:null}, skyOrigin = {value:null}
   const seen = new Set()
@@ -71,7 +71,9 @@ export function daylight(parts, mobile) {
       `)
     }
   }
-  return {shade, era(phase) {
+  // Each phase has its own roof silhouette. Keep the exposure deterministic
+  // for the same eye position and smooth across a doorway, even in free flight.
+  return {shade, shelter:(phase,eye) => cover(fields[phase].grid,eye), era(phase) {
     const {map,span,origin} = fields[phase]
     access.value = map
     skySpan.value = span

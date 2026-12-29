@@ -403,6 +403,7 @@ export async function architecture(scene, mobile) {
   scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {
     reflect:finish ? waterReflection(parts,meshes,mobile) : null,
+    shelter:fill?.shelter,
     center,radius,views:data.views || [],compare:layers.length > 0, detailed, textured:!!finish,
     era(phase) {
       fill?.era(phase)
