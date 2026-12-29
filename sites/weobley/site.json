@@ -1,0 +1,339 @@
+{
+  "id": "weobley",
+  "name": "Weobley Castle",
+  "aliases": [
+    "Castell Weble",
+    "Weobley Castle, Gower"
+  ],
+  "type": "Castle",
+  "country": "United Kingdom",
+  "area": "Swansea",
+  "period": "Around 1500",
+  "language": "en-GB",
+  "phases": [
+    "Early fourteenth-century hall and towers",
+    "Reduced enclosure and private rooms",
+    "Damage during the rising of Owain Glyndŵr",
+    "Porch and alterations around 1500",
+    "Later farm use and conservation"
+  ],
+  "summary": "Two doors stand between the visitor and a seat at the high table. Follow the household through a fortified manor overlooking the salt marshes of north Gower.",
+  "significance": "The de la Bere family combined an imposing hall and private chambers with a modest gate. Two medieval inquiries reveal the fortunes of the house before and after the rising of Owain Glyndŵr.",
+  "condition": "The north range still rises high above the marsh. The solar and porch have roofs again. The hall has lost its roof and timber floor, and little survives above the foot of the southwest tower.",
+  "purpose": "Fortified manor and residence overlooking the Llwchwr estuary",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 51.6128,
+    "lng": -4.1992
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Weobley Castle, Gower.JPG",
+    "author": "RobinLeicester",
+    "source": "https://commons.wikimedia.org/wiki/File:Weobley_Castle%2C_Gower.JPG",
+    "license": {
+      "label": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "changes": "Cropped at the left, resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "A narrow arched gate and long rows of projecting stones on the grass slope at Weobley Castle in 2011."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/weobley-castle",
+  "confidence": [
+    {
+      "feature": "A house on the scarp",
+      "level": "documented",
+      "basis": "Cadw locates the public monument and uses Castell Weble in Welsh. The rounded pin marks the site. The coast here has an extensive belt of marsh between the ridge and the estuary.",
+      "sources": [
+        {
+          "label": "Cadw, Weobley Castle, overview, visitor information and directions",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/weobley-castle"
+        },
+        {
+          "label": "Cadw, Castell Weble, Welsh name",
+          "url": "https://cadw.llyw.cymru/ymweld/lleoedd-i-ymweld/castell-weble"
+        },
+        {
+          "label": "Cadw, Grade I listing 11534, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Heneb, Gower 004, Historic Background, salt marsh and tidal creeks",
+          "url": "https://www.heneb.org.uk/archive/ggat/cadw/historic_landscape/gower/english/Gower_004.htm"
+        }
+      ]
+    },
+    {
+      "feature": "Two early building campaigns",
+      "level": "inferred",
+      "basis": "David de la Bere received the land in 1304. The hall, southern towers and parts of the eastern wall seem to come first. The west gate and solar closed a smaller enclosure, most likely by 1327. The dates for individual walls remain open.",
+      "sources": [
+        {
+          "label": "Heneb, Gower 020, Historic Background, the grant and the scarp",
+          "url": "https://www.heneb.org.uk/archive/ggat/cadw/historic_landscape/gower/english/Gower_020.htm"
+        },
+        {
+          "label": "Cadw, scheduled monument GM010, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=137&lang=en"
+        },
+        {
+          "label": "Royal Commission, Coflein 27996, description by M. Lloyd Davies, 2008",
+          "url": "https://coflein.gov.uk/en/sites/27996"
+        },
+        {
+          "label": "Diane M. Williams, Weobley Castle, 1995, building sequence via Castles of Wales",
+          "url": "https://castlewales.com/weobley.html"
+        }
+      ]
+    },
+    {
+      "feature": "A castle and a manor",
+      "level": "documented",
+      "basis": "The March 1397 inquiry describes a castle. The May 1410 jury distinguishes the damaged house site from the income of the wider manor. The death of John de la Bere in 1403 does not establish how he died.",
+      "sources": [
+        {
+          "label": "G. T. Clark, Cartae IV, p. 1427, inquisition of 5 March 1397",
+          "url": "https://archive.org/details/cartaeetaliamuni04claruoft/page/1427/mode/1up"
+        },
+        {
+          "label": "G. T. Clark, Cartae IV, p. 1459, no. MXCIX, 2 May 1410",
+          "url": "https://archive.org/details/cartaeetaliamuni04claruoft/page/1459/mode/1up"
+        },
+        {
+          "label": "Calendar of Inquisitions Post Mortem XIX, 743, John de la Bere, Holdings",
+          "url": "https://inquisitionspostmortem.ac.uk/view/inquisition/19-743/index.html"
+        },
+        {
+          "label": "Cadw, Weobley Castle, overview, visitor information and directions",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/weobley-castle"
+        }
+      ]
+    },
+    {
+      "feature": "A porch for Sir Rhys",
+      "level": "inferred",
+      "basis": "The addition of an imposing entrance to the hall is associated with Sir Rhys ap Thomas. The listing also suggests a sixteenth-century date. We show the porch around 1500 with the opening beside the main door still open. The precise sequence is uncertain.",
+      "sources": [
+        {
+          "label": "Cadw, More about Weobley Castle, the porch of Rhys ap Thomas",
+          "url": "https://cadw.gov.wales/more-about-weobley-castle"
+        },
+        {
+          "label": "Cadw, Tudors in Wales, PDF p. 5, entry 3",
+          "url": "https://cadw.gov.wales/sites/default/files/2025-02/Tudors%20in%20Wales%20English.pdf#page=5"
+        },
+        {
+          "label": "Cadw, Grade I listing 11534, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Medieval Heritage, porch from the courtyard, photograph 82",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2018/06/Weobley-82.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "A gate without a portcullis",
+      "level": "inferred",
+      "basis": "Tall arches and a room above survive. The recess and hearth suggest domestic use. The absence of a clear groove favours a simple door. Neither the timber leaves nor the crossing outside are secure in detail.",
+      "sources": [
+        {
+          "label": "Cadw, 11534, Exterior, western entrance building",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Royal Commission, western sections C–D and E–F, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2022/03/Weobley-plan-13.jpg"
+        },
+        {
+          "label": "J. D. Davies, Archaeologia Cambrensis, fifth series IV, 1887, p. 17",
+          "url": "https://archive.org/download/archaeologiacamb1887camb/archaeologiacamb1887camb_djvu.txt"
+        },
+        {
+          "label": "Medieval Heritage, Weobley, Architecture and Current state",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/weobley-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "A hall over a kitchen",
+      "level": "documented",
+      "basis": "The lower room has three windows looking north, two hearths and drainage channels. A possible earlier use as a hall remains open. Four roof bays, a recess at the west end and the tall east window help explain the upper room.",
+      "sources": [
+        {
+          "label": "Cadw, 11534, Exterior, hall windows, doorway and corbels",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Cadw, 11534, Exterior, kitchen floor, fireplaces and drains",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Royal Commission, northern section A–B, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2022/03/Weobley-plan-14.jpg"
+        },
+        {
+          "label": "Royal Commission, window details a–m, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2022/03/Weobley-detal-01.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "The private room and the stores",
+      "level": "documented",
+      "basis": "The solar window facing the yard has branching stonework and a transom. Two entrances survive below. The restored roof is retained in the modern view.",
+      "sources": [
+        {
+          "label": "Cadw, 11534, Exterior, solar and restored roofs",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Medieval Heritage, solar from the courtyard, photograph 83",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2018/06/Weobley-83.jpg"
+        },
+        {
+          "label": "Royal Commission, western sections C–D and E–F, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2022/03/Weobley-plan-13.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "The shortened east range",
+      "level": "inferred",
+      "basis": "The exposed masonry suggests plans for a larger range. Even in the reconstruction the southeast corner remains low. The kiln to the east may have provided lime for the first builders.",
+      "sources": [
+        {
+          "label": "Cadw, 11534, Exterior, limekiln",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Diane M. Williams, Weobley Castle, 1995, building sequence via Castles of Wales",
+          "url": "https://castlewales.com/weobley.html"
+        },
+        {
+          "label": "D. Williams, two floor plans and phasing, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/07/Weobley-plan-22.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "Heat and privacy",
+      "level": "documented",
+      "basis": "The east rooms have fireplaces on different levels and a passage to a latrine. Much has changed. The reconstructed floor heights and the route to the small angular tower are interpretations.",
+      "sources": [
+        {
+          "label": "Cadw, 11534, Exterior, passage and east rooms",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Cadw, Weobley Castle, overview, visitor information and directions",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/weobley-castle"
+        },
+        {
+          "label": "D. Williams, two floor plans and phasing, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/07/Weobley-plan-22.jpg"
+        },
+        {
+          "label": "Royal Commission, northern section A–B, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2022/03/Weobley-plan-14.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "A south chapel",
+      "level": "inferred",
+      "basis": "The excavated piscina supports the idea of a chapel above the surviving undercroft. The Royal Commission favours an early chapel. Cadw associates central southern work with Sir Rhys. We allow an upper room around 1500.",
+      "sources": [
+        {
+          "label": "Cadw, 11534, Exterior, undercroft and piscina",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Royal Commission, Coflein 27996, description by M. Lloyd Davies, 2008",
+          "url": "https://coflein.gov.uk/en/sites/27996"
+        },
+        {
+          "label": "Cadw, scheduled monument GM010, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=137&lang=en"
+        },
+        {
+          "label": "Diane M. Williams, Weobley Castle, 1995, building sequence via Castles of Wales",
+          "url": "https://castlewales.com/weobley.html"
+        }
+      ]
+    },
+    {
+      "feature": "Rain and the two towers",
+      "level": "inferred",
+      "basis": "An annex beside the southwest tower is interpreted as a cistern. The southwest tower rose to battlement height. The timing of its collapse, the water supply and the roof shapes are unresolved. The stair at the northeast of the hall rose to a lookout.",
+      "sources": [
+        {
+          "label": "Royal Commission, western sections C–D and E–F, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2022/03/Weobley-plan-13.jpg"
+        },
+        {
+          "label": "Medieval Heritage, Weobley, Architecture and Current state",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/weobley-castle/"
+        },
+        {
+          "label": "Cadw, Weobley Castle, overview, visitor information and directions",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/weobley-castle"
+        },
+        {
+          "label": "Cadw, scheduled monument GM010, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=137&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Room sizes, levels and lost details",
+      "level": "speculative",
+      "basis": "Scaled plans and sections guide the layout. Roof coverings, timbers, furnishings, hanging, household goods, glazing and shutters illustrate one arrangement. The castle uses courses of local limestone with freestone trim. Colours and joint patterns are illustrative.",
+      "sources": [
+        {
+          "label": "Cadw, Grade I listing 11534, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "Royal Commission, western sections C–D and E–F, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2022/03/Weobley-plan-13.jpg"
+        },
+        {
+          "label": "Royal Commission, northern section A–B, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2022/03/Weobley-plan-14.jpg"
+        },
+        {
+          "label": "Medieval Heritage, Weobley, Architecture and Current state",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/weobley-castle/"
+        },
+        {
+          "label": "Royal Commission, window details a–m, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2022/03/Weobley-detal-01.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "A changing shore",
+      "level": "speculative",
+      "basis": "The creeks are original shapes in a compressed landscape. A bank in the modern scene suggests later reclamation. Field outlines, planting and tidal level in 1500 are unknown.",
+      "sources": [
+        {
+          "label": "Heneb, Gower 020, Historic Background, the grant and the scarp",
+          "url": "https://www.heneb.org.uk/archive/ggat/cadw/historic_landscape/gower/english/Gower_020.htm"
+        },
+        {
+          "label": "Heneb, Gower 004, Historic Background, salt marsh and tidal creeks",
+          "url": "https://www.heneb.org.uk/archive/ggat/cadw/historic_landscape/gower/english/Gower_004.htm"
+        },
+        {
+          "label": "Heneb, Gower 015, Historic Background, reclamation and drains",
+          "url": "https://www.heneb.org.uk/archive/ggat/cadw/historic_landscape/gower/english/Gower_015.htm"
+        }
+      ]
+    }
+  ]
+}
