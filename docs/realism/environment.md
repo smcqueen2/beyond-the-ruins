@@ -71,6 +71,13 @@ lead pattern and uneven reflections is conjectural. At
 describes the chequerwork above the panels. The colour and continuation
 of the pattern below them are artistic choices.
 
+At Kidwelly, [Cadw CM002](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2750)
+describes the bank, ditch and two projecting towers of the Great
+Gatehouse. Two segments of the model's ditch overlap west of the
+bridge, leaving ground below the foot of the western drum and its
+neighbour. A local slope closes this gap in both eras. Its section
+is illustrative. Check the bridge clearance from down in the ditch.
+
 In the present-day cut, check the site of the kitchens on
 [Cadw's Skenfrith plan](https://www.peoplescollection.wales/items/575302),
 the lost halls at [Rhuddlan](../../castles/rhuddlan/evidence/README.md)
