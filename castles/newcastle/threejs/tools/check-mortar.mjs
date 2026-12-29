@@ -44,7 +44,7 @@ function checkArea(geometry) {
 
 for (const compact of [false,true]) {
   const scene = new T.Scene();
-  const maps = Object.fromEntries(['path','gateStone','gateNormal','pores'].map(key => [key,new T.Texture()]));
+  const maps = Object.fromEntries(['path','gateStone','gateNormal','pores','bark'].map(key => [key,new T.Texture()]));
   compactFacing(compact);
   const terrain = new T.Mesh(new T.PlaneGeometry(), new T.MeshStandardMaterial());
   terrain.name = '2022 LiDAR terrain with illustrative approach';
@@ -88,6 +88,25 @@ for (const compact of [false,true]) {
   finish(scene, maps, today, layers, compact, []);
   for (const { g } of originals.values()) assert.ok(!g.attributes.uv);
   detail(scene, maps.gateStone, compact);
+  const decks = [];
+  scene.traverse(mesh => {
+    if (!mesh.isMesh || mesh.material.map !== maps.bark) return;
+    assert.equal(mesh.parent.parent, layers.completion, 'Only speculative upper-storey decks receive wood');
+    const {position, deckMargin} = mesh.geometry.attributes;
+    assert.equal(deckMargin.count,position.count);
+    checkArea(mesh.geometry);
+    // Opposing signed margins sum to the clear span at every vertex.
+    const wide = deckMargin.getX(0) + deckMargin.getY(0);
+    const deep = deckMargin.getZ(0) + deckMargin.getW(0);
+    assert.ok(wide>4 && wide<5.2 && deep>4 && deep<5.2);
+    for (let i=0; i<position.count; i++) {
+      assert.ok(Math.abs(deckMargin.getX(i)+deckMargin.getY(i)-wide)<1e-5);
+      assert.ok(Math.abs(deckMargin.getZ(i)+deckMargin.getW(i)-deep)<1e-5);
+    }
+    decks.push(mesh.material);
+  });
+  assert.equal(decks.length,2);
+  assert.equal(decks[0],decks[1], 'Both decks share a single timber finish');
   for (const [mesh, { g, points, normals }] of originals) {
     assert.ok(mesh.parent, 'The plinth has not been batched with fittings');
     assert.equal(mesh.geometry, g);
@@ -101,5 +120,5 @@ for (const compact of [false,true]) {
   assert.ok(shader.uniforms.gateBed.value);
   assert.ok(shader.fragmentShader.includes('#include <aomap_fragment>'));
   assert.match(shader.fragmentShader, /reflectedLight\.indirectDiffuse\s*\*=/);
-  console.log((compact ? 'Compact' : 'Desktop') + ' verified nine separate beds after grouping, 375 UVs and six portal receivers.');
+  console.log((compact ? 'Compact' : 'Desktop') + ' verified nine separate beds after grouping, 375 UVs, two tower decks and six portal receivers.');
 }

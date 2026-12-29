@@ -131,6 +131,43 @@ function contactMap(contacts) {
   return map;
 }
 
+// The inferred tower tops already have recessed decks. Reuse the ward's
+// weathered timber on those two surfaces only. Their metric UVs follow the
+// tower frames, but the wall thickness differs on every side.
+function deckFinish(completion, wood, drift) {
+  for (const {name, width, length, wallDepths} of towers) {
+    const upper = completion.children.find(group => group.name.startsWith(name+' '));
+    const deck = upper?.children.find(mesh => mesh.geometry?.type === 'BoxGeometry' &&
+      mesh.geometry.parameters.width === width - .66 && mesh.geometry.parameters.depth === length - .66);
+    if (!deck) continue;
+    const {position} = deck.geometry.attributes, edges = [];
+    const [south,east,north,west] = wallDepths;
+    for (let i=0;i<position.count;i++) {
+      const x=position.getX(i), z=position.getZ(i);
+      edges.push(width/2-west+x, width/2-east-x, length/2-north+z, length/2-south-z);
+    }
+    deck.geometry.setAttribute('deckMargin',new T.Float32BufferAttribute(edges,4));
+    const m = deck.material;
+    m.map = wood;
+    m.color.set('#e9dfd3');
+    m.onBeforeCompile = shader => {
+      shader.uniforms.drift = {value:drift};
+      const margin = 'varying vec4 vDeck;\n';
+      shader.vertexShader = margin + 'attribute vec4 deckMargin;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeck = deckMargin;');
+      shader.fragmentShader = margin + 'uniform sampler2D drift;\n' +
+        shader.fragmentShader.replace('#include <map_fragment>', `
+          #include <map_fragment>
+          float edge = min(min(vDeck.x,vDeck.y),min(vDeck.z,vDeck.w));
+          float wash = texture2D(drift,vMapUv*.61).r;
+          float dry = smoothstep(.01,.16+.32*wash,edge);
+          diffuseColor.rgb *= mix(vec3(.47,.51,.45),vec3(.78+.44*wash),dry)
+            * (.66+.34*smoothstep(-.01,.08,edge));
+        `);
+    };
+  }
+}
+
 // Wrap the material callbacks before the light charts clone them. The two
 // world-space projections meet across separate lower and upper wall meshes.
 export function finish(scene, maps, today, layers, compact, contacts, lite = false, yardLayer) {
@@ -138,6 +175,7 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
   const volume = shelter(scene, layers, today, compact);
   const grade = gradeTexture();
   const drift = mottling();
+  deckFinish(layers.completion, maps.bark, drift);
   const contact = contactMap(contacts);
   const treads = new Set(today.stairs.children.map(stone=>stone.material));
   const receivers = portalBeds(scene);
