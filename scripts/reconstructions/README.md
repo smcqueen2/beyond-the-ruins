@@ -4,9 +4,9 @@ Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in t
 
 | Research and controls | Reconstruction | Details to compare with the surviving fabric |
 | --- | --- | --- |
-| [Conwy](../../sites/conwy/README.md) | Around 1350 | The turn through the west barbican, the hall roof carried on arches, the bridge and higher court |
-| [Caernarfon](../../sites/caernarfon/README.md) | Around 1325 | Polygonal towers and colour bands, kitchen vessels, the conjectural hall and high Queen’s Gate |
-| [Beaumaris](../../sites/beaumaris/README.md) | Around 1330 | The tidal approach, successive defences, domestic gatehouse and chapel in a castle left incomplete |
+| [Conwy](../../sites/conwy/README.md) | Around 1350 | The turn through the west barbican, the hall arches, stairs in the higher court and the lost approach from the river |
+| [Caernarfon](../../sites/caernarfon/README.md) | Around 1325 | Earlier and later quays, polygonal towers, the King’s Gate and the galleries beside a conjectural hall |
+| [Beaumaris](../../sites/beaumaris/README.md) | Around 1330 | A trader imagined at the dock, the disputed mill, the gatehouse hall and chapel in a castle left incomplete |
 | [Dolbadarn](../../sites/dolbadarn/README.md) | Around 1260 | The ridge between the lakes, an elevated entrance, two winding stair flights and evidence for the lost floors |
 | [Caerphilly](../../sites/caerphilly/README.md) | Around 1326 | Two dams, the mill, island bridges and the great hall, including the disputed date of the alterations |
 | [Pembroke](../../sites/pembroke/README.md) | Around 1310 | The angled entry, the keep’s stone dome, two halls and the cavern beneath the limestone headland |
@@ -56,8 +56,14 @@ To compare, run the review above in separate checkouts. For the numerical sample
 
 Caerphilly, Pembroke and Caernarfon use the `path` finish within the existing earth footprints. Check worn verges at Caerphilly’s `constable` and Pembroke’s `oblique-gate`, particularly in raking light. Check the joins from a low angle in free flight. The edges and state of wear are artistic choices. No archaeological road widths or layers are implied.
 
+### Riverbanks and verges
+
+From `9970a52`, compare the Beaumaris dock and Conwy river stairs under the same sun and a low sun. Check the shallow water and contact with the bank. In the early Beaumaris view, look underneath the dock. Switch to the ruins and check that the grass in the dry ditch is free of the earlier wet margin. At Carew, compare the slope below the north wing. At Dolbadarn the lower stair should be unaffected. The shoreline calculation and its synthetic tests concern intersections of the authored surfaces only.
+
+For the ground detail, use Conwy’s service yard, Ewloe’s well and the outer gate at Dryslwyn. Check near the posts and on both sides of the path, then move the camera along the surface. The small grass clumps and fragments use Ogmore’s drawing code. Their presence in the same place in both eras makes the comparisons easier to read. It implies no continuity of use or survival of particular stones.
+
 ### Scope
 
-The dates are representative. Check individual feature notes before interpreting a roof line, window, stair, arch joint, colour or level. In particular the artistic terrain grids and distant groups of trees suggest scale. Their elevation, position, species, shorelines and the absence of surrounding buildings do not record a surveyed landscape. Conwy omits much of the town and modern bridges, Caernarfon leaves out the borough and Beaumaris leaves the infilled moat as a depression. The water and lighting are illustrative. Close openings, circulation beyond the tour, archaeological registration and inhabited spaces need further work. Do not infer photographic or historical accuracy from automated checks.
+The dates are representative. Check individual feature notes before interpreting a roof line, window, stair, arch joint, colour or level. In particular the artistic terrain grids and distant groups of trees suggest scale. Their elevation, position, species, shorelines and the absence of surrounding buildings do not record a surveyed landscape. Conwy and Caernarfon show only portions of the adjoining town. Conwy omits the modern bridges and Beaumaris leaves the infilled moat as a depression. The water and lighting are illustrative. Close openings, circulation beyond the tour, archaeological registration and inhabited spaces need further work. Do not infer photographic or historical accuracy from automated checks.
 
 The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, licence, changes and descriptive text in `site.json` and the relevant evidence note. The first six studies and Carew use photographs under CC BY-SA 4.0. Ewloe uses CC BY-SA 2.0. Dryslwyn uses CC BY 2.0 for the castle and CC BY-SA 4.0 for the valley. No reference plans are distributed. The generators and renderer use the project’s MIT code terms. Eligible original guide and model content follows CC BY-SA 4.0. OpenAI Codex assisted with research, interpretation, writing, programming and visual tests. A human must verify the evidence, rights and results before submission.
