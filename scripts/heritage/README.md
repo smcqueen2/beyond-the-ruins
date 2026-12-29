@@ -52,6 +52,10 @@ The following `scene.json` represents one surviving wall and a possible roof. It
 
 ## Castle studies
 
+The textured viewer uses the same roof coverage calculation as the ward tours to help the eye adjust in a covered room or gateway. Exposure depends on the camera position and the roofs present in that era. An open court keeps its outdoor exposure. The setting is illustrative and does not establish historical light levels.
+
+For an unpaved route laid directly over grass, set the `material` of a `floor` or `box` to `path`. The long axis follows the route. The shorter dimension includes both grassy verges. Join successive ends inside one another and ensure solid ground below the whole path. The renderer softens the sides with the shared earth and grass maps. In lightweight mode a path uses plain earth. For floors, pottery or other solid surfaces keep `earth`.
+
 Set `"finish": "castle"` to use the [Ogmore collection](../../castles/ogmore/threejs/assets/credits.json) of stone, slate, wood, rock, plaster, ground and sky images. [The packer](surfaces.mjs) checks the local files against the register, resizes them and makes two sets of JPEGs. All are [Poly Haven CC0](https://polyhaven.com/license). The viewer includes the names and credits under Controls and credits. Each hosted castle references the same set. Phones fetch smaller maps. Use `Explore.html?lite` for a geometry review without those downloads. Saving data or losing a map also selects this lighter mode. Without WebGL, read the guide.
 
 The renderer uses real-time sun shadows and estimates the amount of open sky from the geometry of each era. Desktop browsers with floating point render targets also draw a reflected view of the largest water surface. The ground shader changes from turf to rock on steep gradients. The maps, colour variation, sky, inferred stone joints around arches and ripples are visual interpretations. Do not use them to identify local geology, season, building campaigns or historic water levels.

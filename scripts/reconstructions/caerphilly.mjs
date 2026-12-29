@@ -17,7 +17,7 @@ const oak = {material:'timber',colour:'#8c6346'}
 const tile = {material:'slate',colour:'#62636a'}
 const shadow = {material:'metal',colour:'#222728'}
 const turf = {material:'grass',colour:'#869353'}
-const path = {material:'earth',colour:'#a19076'}
+const path = {material:'path',colour:'#a19076'}
 const past = {phase:'past'}, today = {phase:'present'}
 const ancient = {...past,colour:stone.pastColour}
 const ruin = {...today,colour:stone.colour}

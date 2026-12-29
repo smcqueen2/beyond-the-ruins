@@ -59,7 +59,8 @@ function texture(name) {
 
 function materials(finish) {
   const textures = new Map(), cache = new Map()
-  return (name, colour = defaults[name], variant = '') => {
+  return (name, colour = defaults[name === 'path' ? 'earth' : name], variant = '') => {
+    if (!finish && name === 'path') name = 'earth'
     const key = name + colour + variant
     if (!cache.has(key)) {
       const scan = finish?.make(name,colour)
@@ -188,6 +189,16 @@ function part(p, material, detailed) {
   function add(geometry, mat = surface, x=0, y=0, z=0) {
     const scale = type === 'brick' ? 1.85 : 3
     projectUV(geometry,scale)
+    if (mat.name === 'path') {
+      // Carry actual cross-track metres through rotation and batching. Keep
+      // the ends open so a track can run into a bridge or through a gate.
+      const points = geometry.attributes.position
+      const verge = new T.BufferAttribute(new Float32Array(points.count*2),2)
+      for (let i=0;i<points.count;i++) {
+        verge.setXY(i,w<d ? points.getX(i) : points.getZ(i), Math.min(w,d)/2)
+      }
+      geometry.setAttribute('verge',verge)
+    }
     if (detailed) {
       const {uv,normal} = geometry.attributes
       const a = T.MathUtils.degToRad(p.rotate || 0)
@@ -353,7 +364,7 @@ export async function architecture(scene, mobile) {
   const detailed = data.finish === 'castle'
   const parts = data.parts || []
   const finish = detailed && !navigator.connection?.saveData && !new URLSearchParams(location.search).has('lite')
-    ? await castleFinish(parts,mobile).catch(() => null) : null
+    ? await castleFinish(parts,mobile,data.ground).catch(() => null) : null
   const material = materials(finish)
   const raw = new T.Group()
   for (const p of parts) {
@@ -371,14 +382,14 @@ export async function architecture(scene, mobile) {
   const layers = []
   building.traverse(o => {
     if (o.isMesh) {
-      o.castShadow = o.material.name !== 'water'
+      o.castShadow = !['water','path'].includes(o.material.name)
       o.receiveShadow = true
     }
     if (o.userData.phase && o.userData.phase !== 'both') layers.push(o)
   })
   const bounds = new T.Box3()
   for (const obj of building.children) {
-    if (!detailed || !['water','earth','grass','rock'].includes(obj.material?.name)) bounds.expandByObject(obj)
+    if (!detailed || !['water','earth','path','grass','rock'].includes(obj.material?.name)) bounds.expandByObject(obj)
   }
   if (bounds.isEmpty()) bounds.setFromObject(building)
   const {radius, center} = bounds.getBoundingSphere(new T.Sphere())

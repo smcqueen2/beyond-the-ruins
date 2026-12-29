@@ -33,6 +33,25 @@ Open the local `_build/castle-review/index.html`. The script captures the stage 
 
 ## Limits and credits
 
+### Interior and path checks
+
+At Dolbadarn’s `turn` stop the lower stair lost its outline against the wall. The viewer now measures shelter at the eye using the roof field for the selected era. The field changes when the ceiling disappears. There is no timer, animation or change of lamp positions. A high arch, overhang or upper floor can count as cover, so check the view when passing a threshold.
+
+These desktop readings are from a local Edge software-rendering trial against revision `2b2e32d`. Each pair used the same camera, materials and light direction. The figures show the percentage of very dark pixels in the central scene, before and after exposure adjustment.
+
+| Reconstruction | Original | With adjustment |
+| --- | ---: | ---: |
+| Dolbadarn · turn | 69.1% | 9.3% |
+| Caernarfon · trestles | 41.3% | 13.0% |
+| Pembroke · high-table | 36.3% | 11.3% |
+| Caerphilly · constable, open court | 1.0% | 1.0% |
+
+To compare, run the review above in separate checkouts. For the numerical samples use lossless canvas captures at 1280 × 800, scale 1, with 40 pixels trimmed at the sides and 80 at the top and bottom. Count pixels with 0.2126 R + 0.7152 G + 0.0722 B below 32 on the eight-bit display values. The test also checked the stair and open court with a lower sun and repeated the original exposures for comparison. These are legibility checks. They cannot establish historical light levels.
+
+Caerphilly, Pembroke and Caernarfon use the `path` finish within the existing earth footprints. Check worn verges at Caerphilly’s `constable` and Pembroke’s `oblique-gate`, particularly in raking light. Check the joins from a low angle in free flight. The edges and state of wear are artistic choices. No archaeological road widths or layers are implied.
+
+### Scope
+
 The dates are representative. Check individual feature notes before interpreting a roof line, window, stair, arch joint, colour or level. In particular the artistic terrain grids and distant groups of trees suggest scale. Their elevation, position, species, shorelines and the absence of surrounding buildings do not record a surveyed landscape. Conwy omits much of the town and modern bridges, Caernarfon leaves out the borough and Beaumaris leaves the infilled moat as a depression. The water and lighting are illustrative. Close openings, circulation beyond the tour, archaeological registration and inhabited spaces need further work. Do not infer photographic or historical accuracy from automated checks.
 
 The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, CC BY-SA 4.0 terms, changes and descriptive text in `site.json` and the relevant evidence note. No reference plans are distributed. The generators and renderer use the project’s MIT code terms. Eligible original guide and model content follows CC BY-SA 4.0. OpenAI Codex assisted with research, interpretation, writing, programming and visual tests. A human must verify the evidence, rights and results before submission.

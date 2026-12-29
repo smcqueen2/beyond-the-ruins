@@ -32,7 +32,7 @@ export function daylight(parts, mobile) {
   const fields = {}
   for (const phase of ['past','present']) {
     const objects = parts.filter(o => o.userData.phase === phase || o.userData.phase === 'both')
-      .filter(o => !['water','grass','earth','rock'].includes(o.material.name))
+      .filter(o => !['water','grass','earth','path','rock'].includes(o.material.name))
     if (!objects.length) return null
     const grid = envelope(objects,n)
     const {dx,dz,x0,z0,minY,maxY} = grid
@@ -99,19 +99,32 @@ const variation = `
   }
 `
 
-function surface(name, colour, maps) {
-  const map = maps[name]
-  const normalMap = maps[name+'-n'] || null
+function adjust(colour, kind) {
   const colourScale = new T.Color(colour)
-  const reference = new T.Color(means[name])
+  const reference = new T.Color(means[kind])
   for (const c of ['r','g','b']) colourScale[c] *= .76/reference[c]
+  return colourScale
+}
+
+function surface(name, colour, maps, ground) {
+  const kind = name === 'path' ? 'earth' : name
+  const map = maps[kind]
+  const normalMap = maps[kind+'-n'] || null
+  const colourScale = adjust(colour,kind)
   const mat = new T.MeshStandardMaterial({color:colourScale, map, normalMap,
     roughness:name === 'slate' ? .63 : .93})
   mat.name = name
   mat.normalScale.setScalar(name === 'stone' ? 1.25 : .85)
-  const terrain = name === 'earth' || name === 'grass' || name === 'rock'
+  const terrain = kind === 'earth' || name === 'grass' || name === 'rock'
   mat.customProgramCacheKey = () => 'castle-' + name
   mat.onBeforeCompile = shader => {
+    if (name === 'path') {
+      shader.uniforms.turf = {value:maps.grass}
+      shader.uniforms.turfTint = {value:adjust(ground || '#879664','grass')}
+      shader.vertexShader = 'attribute vec2 verge; varying vec2 vVerge;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvVerge = verge;')
+      shader.fragmentShader = 'uniform sampler2D turf; uniform vec3 turfTint; varying vec2 vVerge;\n' + shader.fragmentShader
+    }
     if (name === 'grass') {
       shader.uniforms.scarp = {value:maps.rock}
       shader.fragmentShader = 'uniform sampler2D scarp;\n' + shader.fragmentShader
@@ -128,7 +141,22 @@ function surface(name, colour, maps) {
         float mottling = .74*grainNoise(patchPos*.058) + .42*sweep + .18*tuft + .10*fine;
         vec4 crossLayer = texture2D(map, (vMapUv.yx*vec2(-1.,1.))*1.61+.29);
         layer = mix(layer,crossLayer,smoothstep(.1,.86,sweep)*.76);
-        layer.rgb *= mix(vec3(.44,.53,.58),vec3(1.29,1.21,1.),mottling);
+        vec3 fieldTint = mix(vec3(.44,.53,.58),vec3(1.29,1.21,1.),mottling);
+        layer.rgb *= fieldTint;
+        ${name === 'path' ? `
+          // The footprint is authored. Only the wear inside it is illustrative.
+          float halfWidth = vVerge.y;
+          float margin = halfWidth-abs(vVerge.x);
+          float breakup = .41*(sweep-.5)+.41*(tuft-.5)+.34*(fine-.5);
+          float wear = smoothstep(.04,.79,margin/min(1.,halfWidth)+breakup);
+          if (wear<.21 || margin<.006) discard;
+          float lane = abs(vVerge.x)/max(.01,halfWidth);
+          float center = 1.-smoothstep(.1,.49,lane);
+          vec3 blades = texture2D(turf,worldPos.xz/3.).rgb;
+          vec3 grass = blades*turfTint*fieldTint/max(diffuseColor.rgb,vec3(.01));
+          layer.rgb *= vec3(.51,.43,.4) * (1.-.24*center+.34*(fine-.5));
+          layer.rgb = mix(grass,layer.rgb,wear);
+        ` : ''}
         ${name === 'grass' ? `
           // Avoid pulling lawn textures up an escarpment. Project along both axes
           // and use the geometric gradient, independent of normal-map detail.
@@ -246,11 +274,12 @@ function water(colour, sky) {
   return mat
 }
 
-export async function castleFinish(parts,mobile) {
+export async function castleFinish(parts,mobile,ground) {
   const names = new Set(['sky','grass','rock'])
   for (const p of parts) {
     const name = p.material || (['roof','cone'].includes(p.type) ? 'slate' : 'stone')
     if (name in means) names.add(name)
+    if (name === 'path') names.add('earth')
     if (['door','window'].includes(p.type)) {
       names.add('timber')
       names.add('stone')
@@ -275,6 +304,6 @@ export async function castleFinish(parts,mobile) {
   sky.wrapT = T.ClampToEdgeWrapping
   return {sky, make(name,colour) {
     if (name === 'water') return water(colour,sky)
-    if (maps[name]) return surface(name,colour,maps)
+    if (maps[name] || name === 'path') return surface(name,colour,maps,ground)
   }}
 }

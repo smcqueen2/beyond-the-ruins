@@ -395,8 +395,8 @@ local(east.pos,east.a)(0,7.4,10.93,3.82,8.75,.47,{material:'earth',colour:'#917b
 for (let i=0;i<13;i++) {
   local(east.pos,east.a)(0,4.1+i*.34,7.26,3.5,.37,4.12-i*.316,{...present,colour:'#938b7c'})
 }
-local([0,0],0)(9.88,3.29,5.93,3.9,18.98,.16,{material:'earth',colour:'#a7997d'},'floor')
-local([-22,0],0)(0,0,5.92,61,3.54,.16,{material:'earth',colour:'#a7997d'},'floor')
+local([0,0],0)(9.88,3.29,5.93,3.9,18.98,.16,{material:'path',colour:'#a7997d'},'floor')
+local([-22,0],0)(0,0,5.92,61,3.54,.16,{material:'path',colour:'#a7997d'},'floor')
 const outer = local(eagle.pos,0)
 outer(0,9.84,.72,3.02,4.05,11.45)
 const entry = local(eagle.pos,90)

@@ -111,7 +111,7 @@ curtain(M,[-51.9,-25.5],9.15)
 const G=[43,-60],ga=11,g=(x,y)=>off(G,ga,x,y)
 function road(p,q,w,z,phase){
   const {l,a,at}=frame(p,q)
-  box(at(),z-.44,l+.8,w,.44,a,phase,'earth',{colour:'#b09974'})
+  box(at(),z-.44,l+.8,w,.44,a,phase,'path',{colour:'#b09974'})
 }
 road(g(0,-1.75),g(0,15.8),3.95,-.034)
 road(g(0,-1.34),off(G,301,33),3.86,-.028)

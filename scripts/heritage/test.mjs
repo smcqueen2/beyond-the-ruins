@@ -40,9 +40,13 @@ assert.throws(() => checkScene({...model,script:'unsafe'}),/unknown field/)
 const drum = {type:'ring', at:[0,0,0], size:[7,7,6], thickness:1, sides:8, pastColour:'#ead7b6'}
 const castle = {finish:'castle',parts:[
   drum, {type:'cone',at:[0,0,6],size:[7.6,7.6,3],sides:8,phase:'past'},
+  {type:'floor',material:'path',at:[5,0,.01],size:[7,1.5,.08],rotate:15},
+  {type:'box',material:'path',at:[8,2,.01],size:[1.5,4,.09],phase:'past'},
   {type:'floor',material:'water',at:[0,-6,0],size:[15,4,.15]}
 ],views:[{eye:[10,-17,9],look:[0,0,3]}]}
 checkScene(castle)
+assert.throws(() => checkScene({...castle,parts:[{...drum,material:'path'}]}),/path needs/)
+assert.throws(() => checkScene({parts:[castle.parts[2]]}),/path needs/)
 checkScene({...castle,terrain:true,groves:[[20,30,12,6]]})
 assert.throws(() => checkScene({...castle,groves:[[20,30,12,6]]}),/groves/)
 assert.throws(() => checkScene({...castle,terrain:true,groves:[[20,30,12,-1]]}),/height/)
