@@ -39,6 +39,9 @@ the yard until the foot lifts. [exchange.js](src/exchange.js) sets separate
 guards, wrist paths and sword arcs. At a shield contact, the grip can
 move along the face while the point stays outside it. During a bind, the
 two blades follow the same moving crossing, accounting for the taper.
+The first slides down, the second rises, and the third starts high before
+Blue carries the swords down and to one side. In the helmet camera this
+last movement clears the line of sight to Red as the fighters separate.
 [pressure.js](src/pressure.js) supplies the final eight seconds. Both
 ends of that exchange use the same opening guard.
 

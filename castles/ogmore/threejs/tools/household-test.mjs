@@ -416,6 +416,7 @@ assert.ok(prevTip.distanceTo(firstTip)<1e-5&&lowest<-.16&&reach>1&&peakSpeed<16)
 const {openingHits,cuts,practiceDuration,practiceTime,nextContact,cycle}=mod.exports
 const grounded=new Map(),firstMark=new Map(),stops=new Map(),prior=new Map()
 const salutes={},travel=new Map(),landings=new Map()
+const crossings=new Map()
 let bindSamples=0,rocks=0,worst=0,closest=1,minimumDepth=1,fastest=0
 let pupil,frame
 for(let i=0;i<=2*cycle*120;i++){
@@ -474,7 +475,13 @@ for(let i=0;i<=2*cycle*120;i++){
       at.x-=sign*(.032-.014*(r-.075)/.78)
       return at
      }
-     assert.ok(Math.abs(edge(pupil,1).distanceTo(edge(frame,-1))-.0012)<1e-6)
+     const left=edge(pupil,1),right=edge(frame,-1)
+     assert.ok(Math.abs(left.distanceTo(right)-.0012)<1e-6)
+     // Measure the slide relative to the fighters, independent of footwork.
+     const at=left.lerp(right,.5).sub(pupil.origin.clone().lerp(frame.origin,.5))
+     const path=crossings.get(beat.t)??{start:at}
+     path.end=at
+     crossings.set(beat.t,path)
      bindSamples++
     }
     for(const [source,target,kind] of [[pupil,frame,'heater'],[frame,pupil,'buckler']]){
@@ -501,6 +508,10 @@ assert.ok(minimumDepth>.0029&&minimumDepth<.0032&&closest>.0529&&closest<.0532)
 assert.deepEqual([...stops.keys()],[1.54,2.68,5.78,6.35,7.51,12.59,14.86,17.03,19.13])
 assert.ok(landings.size===4&&Math.min(...landings.values())>=12&&Math.min(...travel.values())>.36)
 assert.ok(bindSamples>=115)
+const slides=[...crossings.values()].map(({start,end})=>end.clone().sub(start))
+assert.equal(slides.length,3)
+assert.ok(slides[0].y<-.1&&slides[1].y>.1,'First slide should fall and second rise')
+assert.ok(slides[2].x<-.1&&slides[2].y<-.28,'Final parry must carry the blades down and aside')
 assert.ok(salutes.drill>salutes.partner+.35)
 const expected=[1.54,2.68,3.67,5.78,6.35,7.51,12.59,14.86,17.03,18.14,19.13,21.1,24.74,26.3,28.24]
 let seek=0

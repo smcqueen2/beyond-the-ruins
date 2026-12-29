@@ -21,11 +21,13 @@ export const cuts=[
 ]
 const replies=[2.68,7.51,12.59]
 // Contact begins and ends, crossing height, change of height, initial
-// and final blade inclination from upright. Work closer on each bind.
+// and final blade inclination from upright, then optional lateral travel.
+// On the last bind Blue gives ground with the hands, carrying Red's
+// blade down and out of the line between their faces.
 const binds=[
  [3.67,3.96,1.676,-.14,1.016,1.091],
  [18.14,18.47,1.597,.12,1.073,.915],
- [21.1,21.49,1.749,-.139,.939,1.091]
+ [21.1,21.49,1.749,-.329,.939,1.221,-.125]
 ]
 export const openingHits=[
  ...cuts.map(([t])=>({t,kind:'heater'})),
@@ -243,7 +245,7 @@ function weapon(t,blue,root,local){
  let pronation=roll
  local(hand)
  let join=0,bindRoll=0
- for(const [a,b,h,fall,start,end] of binds){
+ for(const [a,b,h,fall,start,end,slide=0] of binds){
   // Start turning the fist before the hands converge. The instructor
   // leads the turn. Both return to the authored bevel during contact
   // and finish unwinding before the next shield approach.
@@ -259,7 +261,7 @@ function weapon(t,blue,root,local){
   const p=origin(pupil,t),m=origin(master,t)
   const reach=.456+.033*f
   const edge=.032-.014*(reach-.075)/.78
-  const target=p.lerp(m,.5).add(V((blue?1:-1)*(edge+.0006),h+fall*f,0))
+  const target=p.lerp(m,.5).add(V(slide*f+(blue?1:-1)*(edge+.0006),h+fall*f,0))
   const turn=new T.Quaternion().setFromAxisAngle(up,(blue?0:PI)-root.rotation.y)
   turn.multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),angle))
   target.sub(root.position).applyAxisAngle(up,-root.rotation.y)
