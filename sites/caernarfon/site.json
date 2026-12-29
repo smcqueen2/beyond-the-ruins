@@ -80,7 +80,7 @@
     {
       "feature": "River front and colour bands",
       "level": "documented",
-      "basis": "The listing restricts the dark banding to the early southern and eastern fronts. It records narrow external loops, wall passages, paired windows and the raked base towards the east. The management plan identifies limestone and sandstone in the masonry.",
+      "basis": "The listing restricts the dark banding to the early southern and eastern fronts. It records narrow external loops, wall passages, paired windows and the raked base towards the east. The management plan identifies limestone and sandstone in the masonry. The Eagle Tower had a basement entrance for those arriving by sea. Its steps and the two levels of passages behind the hall are modelled at approximate positions.",
       "sources": [
         {
           "label": "Cadw · Listed building 3814, History and Exterior",
@@ -195,9 +195,9 @@
       ]
     },
     {
-      "feature": "The ridge and waterline",
+      "feature": "The landing, streets and Slate Quay",
       "level": "speculative",
-      "basis": "The outcrop, ditch, river and a quay are documented. Ground levels, rocks, shore, water, the position and form of the landing and its cargo are illustrative. The surrounding town is outside this study.",
+      "basis": "The early quay was on the Menai side. Its stonework follows the length in a contract after 1316, with its precise position uncertain. The nineteenth-century Slate Quay brought a walkway below the castle on the Seiont. The modern returns, steps and posts follow the listed description approximately. The medieval decking, cargo, houses in both eras, ground and water levels remain illustrative.",
       "sources": [
         {
           "label": "Cadw · Scheduled monument CN079, description and phasing",
@@ -214,6 +214,18 @@
         {
           "label": "Cadw · Castell Caernarfon, account of the quay",
           "url": "https://cadw.gov.wales/visit/places-to-visit/castell-caernarfon?lang=en"
+        },
+        {
+          "label": "Cadw · Caernarfon Waterfront, pp. 9, 12 and 22, town plots and waterfronts",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Caernarfon%20Waterfront-%20Understanding%20Urban%20Character_0.pdf#page=10"
+        },
+        {
+          "label": "Cadw · Slate Quay, listed building 26629, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=26629&lang=en"
+        },
+        {
+          "label": "Cadw · Town Wall, listed building 3815, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3815&lang=en"
         }
       ]
     },

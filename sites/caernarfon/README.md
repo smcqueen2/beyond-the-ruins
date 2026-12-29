@@ -1,8 +1,8 @@
 # Castell Caernarfon · around 1325
 
-This is a study of the castle at the end of a long campaign, with both great gates still incomplete. The comparison uses standing remains, including work by restorers. It omits most of the surrounding town, visitor buildings, paths and modern quayside. Neither view should be used for navigation or measurement.
+This is a study of the castle at the end of a long campaign, with both great gates still incomplete. The comparison uses standing remains, including work by restorers. The nearest houses and the first bends of the quay help place the gates. Most of the town, visitor buildings and paths lie outside this study. Neither view should be used for navigation or measurement.
 
-## Evidence reviewed on 28 December 2026
+## Evidence reviewed on 28–29 December 2026
 
 | Reference | What it supports | Limits in this model |
 | --- | --- | --- |
@@ -15,10 +15,13 @@ This is a study of the castle at the end of a long campaign, with both great gat
 | [Cadw and Salford Archaeology](https://cadw.gov.wales/about-us/news/largest-ever-excavation-castell-caernarfon-offers-new-clues-about-sites-history), 3 February 2021 | Newly identified foundations prompted questions about the lower ward markings. | This announcement records a question, not a definitive redrawing of the hall. |
 | [Medieval Heritage](https://medievalheritage.eu/en/main-page/heritage/wales/caernarfon-castle/), Architecture, curtains, Eagle Tower, Well Tower, kitchens and hall | Secondary checks on relative heights, hall length and provision of water to the kitchen. | These dimensions need checking against primary survey records. Where accounts differ on completion of the Queen’s Gate approach, the model follows Cadw’s caution. |
 | [Cadw visitor overview](https://cadw.gov.wales/visit/places-to-visit/castell-caernarfon?lang=en) | Castle, town walls and quay built as a connected project. | The timber landing is an illustration. Its site, structure, cargo and shoreline are conjectural. |
+| [Cadw, Caernarfon Waterfront, p. 9](https://cadw.gov.wales/sites/default/files/2019-05/Caernarfon%20Waterfront-%20Understanding%20Urban%20Character_0.pdf#page=10), [p. 12](https://cadw.gov.wales/sites/default/files/2019-05/Caernarfon%20Waterfront-%20Understanding%20Urban%20Character_0.pdf#page=13) and [p. 22](https://cadw.gov.wales/sites/default/files/2019-05/Caernarfon%20Waterfront-%20Understanding%20Urban%20Character_0.pdf#page=23) | About 65–70 plots of roughly 24 by 18 m, 63 taken by 1309. The first quay served the Menai shore. Only much later did a continuous walkway run below the castle on the Seiont. | Occupied plots do not give a count of roofs. After the loss of earth and timber work in 1294, a contract after 1316 specified 91 m of quay wall. The model tries that length on the Menai side. Its exact site and short timber platform are conjectural. |
+| [Cadw 26629, Slate Quay, History and Exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=26629&lang=en) | Two returns of about 40 m, steps at either end on the west, sloping stonework, mooring posts and a gentler batter over the next 100 m. | The modern view concentrates on the castle frontage. The heights, angles, continuation towards the former ironworks and tidal level are schematic. |
+| [Cadw CN034, Description](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3608&lang=en) and [Cadw 3815, Exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3815&lang=en) | D-shaped town towers, the present arch across Castle Ditch and the 1326 addition at the castle. | Only the first stretches appear. The join at the west end is left open around 1325. One round tower stands in for a D-shaped plan. |
 
 ## Geometry and uncertainty
 
-The [generator](../../scripts/reconstructions/caernarfon.mjs) uses local metres. The long axis runs approximately 16° north of east. The nominal centre follows the CN079 reference point at 247787, 362663 in British National Grid. The public map pin follows [the listed building coordinates](https://britishlistedbuildings.co.uk/300003814-caernarfon-castle-caernarfon/maps) and is approximate. The relief grid is an original illustration on a 2.5 m sample interval. Its zero is local to the model and has no connection to an Ordnance Datum height.
+The [generator](../../scripts/reconstructions/caernarfon.mjs) uses local metres. The long axis runs approximately 16° north of east. The nominal centre follows the CN079 reference point at 247787, 362663 in British National Grid. The public map pin follows [the listed building coordinates](https://britishlistedbuildings.co.uk/300003814-caernarfon-castle-caernarfon/maps) and is approximate. The relief grid is an original illustration on a 1.78 m sample interval. Its zero is local to the model and has no connection to an Ordnance Datum height.
 
 The management plan’s 175 by 71 m describes the available site, not measured outside faces. The model occupies roughly 160 by 60 m along its own axes. A 4.1 m river curtain allows for the published minimum of 3.7 m. Its parapet reaches about 18 m above the model foreground. The Eagle Tower’s three projections rise to different heights, the tallest reaching about 39 m. The 30.5 m hall length and approximate tower heights follow secondary estimates. No control-point residuals can be reported without a registered survey.
 
@@ -27,7 +30,11 @@ The management plan’s 175 by 71 m describes the available site, not measured o
 - **kitchens, cistern** distinguish the known cauldron foundations and tank from their suggested contents. Pots, supports, barrels and kitchen cover are artistic choices.
 - **hall, trestles** try one deliberately reversible hypothesis. Windows and footings support a planned hall. Its actual completion, roof, interior finish, furnishings and tableware remain uncertain. The alternative is that much of this space never rose beyond foundations.
 
-The passages through the two main gates and the openings on the court side of the hall are modelled gaps. Narrow loops and most tower windows are surface details. The simplified turrets, approximate bank, schematic steps, incomplete rooms and unmodelled town need further work. Verify both sides of every gate against measured elevations before promoting the entry beyond **in-progress**.
+Cadw 3814, Exterior, distinguishes the basement postern used by arrivals from the sea from the unfinished water gate. The postern here cuts the north-west face of the Eagle Tower. The exact bearing, stair and apron need checking. At the King’s Gate a tall arch frames the recessed entrance and chapel window. The viewer approximates the different arch profiles. The modern lift and roof terrace described in [Cadw’s King’s Gate project](https://cadw.gov.wales/castell-caernarfon-kings-gate-project) are omitted.
+
+The two main gates, four upper pairs of lights at the King’s Gate and eight pairs on the hall side of the two wall passages have depth. Narrow loops in that stretch of river wall pass through the masonry. The number, spacing and alignment of these openings illustrate the section described in the listing. Most other windows and slits are surface details. The house groups indicate the scale of the borough, with the same loose arrangement used in each era for comparison. Roofs, colours, paths and individual buildings are conjectural.
+
+For visual comparison see [the entrance from the bridge](https://cdn.thecollector.com/wp-content/uploads/2022/06/kings-gate-caernarfon.jpg?dpr=2&quality=100&width=600), [the Eagle Tower](https://medievalheritage.eu/wp-content/uploads/2018/04/Caernarfon-eagle-tower-53.jpg) and [the Seiont frontage](https://www.geograph.org.uk/photo/7319495). These are reference views only. Verify both sides of every gate against measured elevations before promoting the entry beyond **in-progress**.
 
 ## Rebuild and review
 
@@ -40,7 +47,7 @@ npm run site:check -- caernarfon
 npm run site:preview -- caernarfon
 ```
 
-Edit the generator to change geometry or cameras. It writes the scene and terrain, checks all ten camera keys against the guide and uses a fixed seed for rock placement. Compare the same chapter in both eras. Review the bridge and arch junction, contrast between the kitchen seats and vessels, views through the hall, and the edge of the landscape at desktop and phone sizes. Keyboard, touch, reduced motion, lightweight mode and a real phone all need consideration. Passing the code checks cannot establish historical or photographic accuracy.
+Edit the generator to change geometry or cameras. It writes the scene and terrain, checks all ten camera keys against the guide and samples the camera approaches, open gates, postern and two levels of wall passages in both eras. Compare the same chapter in both eras. Review the bridge and arch junction, contrast between the kitchen seats and vessels, views through the hall, and the edge of the landscape at desktop and phone sizes. Keyboard, touch, reduced motion, lightweight mode and a real phone all need consideration. Passing the code checks cannot establish historical or photographic accuracy.
 
 ## Credits
 
