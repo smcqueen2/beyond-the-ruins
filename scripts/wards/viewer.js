@@ -221,7 +221,7 @@ async function main(){
   const post=!lite&&renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun,air):null
   if(post)post.mist.value=0
   rainOnTracks(site,scene,land.land,fixed,tex,{shadedCourt,modest,lite,screen:!!post})
-  const tide=water(site,scene,saddle||land.land,tex,modest,post)
+  const tide=water(site,scene,saddle||land.land,tex,modest,post,lite?null:skyAccess)
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const route=passage(site),shut=doors(route)
   timber(site,scene,furnished,tex,modest)

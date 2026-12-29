@@ -116,13 +116,13 @@ function mirror(level,planes,uniforms){
   }
 }
 
-function surface(mesh,uniforms,openSea,mirrored,enclosed){
+function surface(mesh,uniforms,openSea,mirrored,enclosed,shelter){
   const surf=openSea&&!enclosed
   const m=mesh.material
   m.metalness=0
   m.roughness=openSea ? .24 : .221
   m.color.setHex(openSea?0x366572:0x3b4d46)
-  m.customProgramCacheKey=()=> 'shore-'+openSea+'-'+mirrored+'-'+surf
+  m.customProgramCacheKey=()=> 'shore-'+openSea+'-'+mirrored+'-'+surf+'-'+shelter
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,uniforms)
     s.vertexShader='varying vec3 lakePoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
@@ -172,6 +172,17 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed){
       diffuseColor.rgb*=1.-fringe*.45;
       diffuseColor.rgb*=mix(vec3(1.17,1.04,.93),vec3(.73,.91,.98),smoothstep(.08,2.2,depthM+.55*wind.z));
       float pebbles=clamp(dot(grit,vec3(1.,.61,.31)),.12,1.);
+      ${shelter?`
+        // Use a quieter surface in sheltered water. The stony bed stays
+        // in world coordinates, displaced only by the rippling surface.
+        vec3 bottom=texture2D(shoreGrit,mat2(.061,-.034,.028,.046)*plan+.12*slope).rgb;
+        float silt=smoothstep(.10,.37,bottom.r+.35*bottom.g+.13*wind.z);
+        float clearBed=1.-smoothstep(.12,2.76,depthM+.41*c.z);
+        float bedWeight=clearBed*(.17+.32*silt);
+        diffuseColor.rgb=mix(diffuseColor.rgb,min(bottom,vec3(.39))*vec3(.47,.58,.37),bedWeight);
+        diffuseColor.rgb*=mix(vec3(.69,.87,.94),vec3(1.21,1.12,.89),silt);
+        slope*=.78+.24*gust;
+      `:''}
       ${surf?`
         // Distance along the breaking front changes with the local
         // shallows. Long swells bunch as they approach the foreshore.
@@ -216,6 +227,7 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed){
       vec3 sky=textureLod(skyMap,skyUV,3.5).rgb*skyGain*skyTint;
       sky=mix(sky,skyAir,.52*skySoft);
       vec3 reflected=mix(skyAir*.68,sky,smoothstep(.01,.24,ray.y));
+      ${shelter?'float skyOnly=1.;':''}
       vec4 pos=lakeProjection*vec4(lakePoint,1.);
       if(lakeWeight>0.&&pos.w>.001){
         vec2 uv=.5+.5*pos.xy/pos.w;
@@ -237,10 +249,19 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed){
         // At the edge of a bank the mirror's lower-resolution pixels can
         // catch the sky just behind the near clip. Shade the shallow bed.
         float edgeVisibility=smoothstep(.012,.29,depthM);
-        reflected=mix(reflected,sampleLight,lakeWeight*(1.-smoothstep(.454,.51,border)));
+        float traced=lakeWeight*(1.-smoothstep(.454,.51,border));
+        reflected=mix(reflected,sampleLight,traced);
+        ${shelter?'skyOnly=1.-traced;':''}
         reflected=mix(min(reflected,totalDiffuse*1.34),reflected,edgeVisibility);
       }
       float amount=(.116+.76*fresnel)*(1.-.45*fringe);
+      ${shelter?`
+        // The zenith is often blocked at the base of a high wall.
+        // Only attenuate the approximate sky. A traced reflection
+        // already includes the wall or bridge that blocks the sky.
+        reflected*=1.-.68*occluded*skyOnly;
+        amount*=.59+.41*smoothstep(.03,.69,fresnel);
+      `:''}
       outgoingLight=mix(totalDiffuse,reflected*vec3(.86,.93,.98),amount)+min(totalSpecular,vec3(3.));
       ${surf?`// Aerated water has a broad diffuse response under the same sun and sky.
       vec3 white=vec3(.73,.83,.84)*clamp(.43+totalDiffuse.g*2.2,.52,1.35);
@@ -267,7 +288,7 @@ export function fitBanks(mesh,cuts){
   g.computeBoundingSphere()
 }
 
-export function water(site,scene,land,tex,modest,post){
+export function water(site,scene,land,tex,modest,post,skyAccess){
   if(!site.water&&!site.pool)return ()=>{}
   const planes=scene.children.filter(o=>o.isMesh&&(o.material.userData.clock||
     (site.pool&&o.geometry.type==='ShapeGeometry'&&o.position.y===site.pool[1])))
@@ -287,7 +308,11 @@ export function water(site,scene,land,tex,modest,post){
     // The flooded cuts at Flint share the tidal datum and mirror.
     // They remain sheltered. At Tenby the polygon *is* the sea.
     const sheltered=!!site.water&&mesh.geometry.type==='ShapeGeometry'
-    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked,!!reflect&&linked,sheltered)
+    const shelter=!!skyAccess&&linked&&(sheltered||site.terrain!=='coast')
+    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked,!!reflect&&linked,sheltered,shelter)
+    // Reuse the ward's existing sky visibility field. It follows the
+    // cutaway and era controls and is already resident on the GPU.
+    if(shelter)skyAccess.add(mesh)
     if(!reflect||!linked)continue
     mesh.onBeforeRender=(renderer,scene,camera)=>{
       if(rendered)return
