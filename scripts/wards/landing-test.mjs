@@ -56,3 +56,54 @@ for(const modest of [false,true]){
 
 
 console.log("Castell y Bere bridge landing verified on both terrain grids")
+
+// Compare with the entrance-end plank, separately from the generator's
+// road match. Only Harlech has a moving leaf all the way to this bank.
+// The other lifting spans hinge at the far end behind a fixed section.
+const sites=['harlech','flint','kenfig','pennard','white-castle','kidwelly',
+  'cilgerran','laugharne','grosmont','skenfrith','dolforwyn','montgomery','dolwyddelan']
+for(const id of sites){
+  const entrance=entranceFor(id),[e,n,eye]=entrance.eye
+  const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance}
+  const distance=([x,y,,,,z])=>Math.hypot(x-e,y-n,z-eye)
+  const ends=site.paths.filter(p=>p[7]==='bridge').flatMap(([x,y,u,v,w,z=0,h=0,,l=0])=>
+    [[x,y,u,v,w,z,h,l],[u,v,x,y,w,h,z,-l]])
+  const [x,y,u,v,w,z,h,leaf]=ends.sort((a,b)=>distance(a)-distance(b))[0]
+  const span=Math.hypot(u-x,v-y),c=(u-x)/span,s=(v-y)/span
+  assert.ok(leaf<=0)
+  assert.ok(id==='harlech'||span+leaf>1)
+  for(const modest of [true,false]){
+    const {land,height}=landscape(site,modest)
+    const bank=landing(site,land)
+    assert.ok(bank&&bank.material===land.material,id)
+    const floor=flightGround(height,bank)
+    const label=id+(modest?' compact':' desktop')
+    const pos=bank.geometry.attributes.position
+    for(let i=0;i<pos.count;i++){
+      const t=(pos.getX(i)-x)*c+(-pos.getZ(i)-y)*s
+      assert.ok(t<=.701&&t>=-2.801,label+' reach')
+      if(t>0)assert.ok(pos.getY(i)<z,label+' proud of deck')
+    }
+    for(let i=0;i<=100;i++){
+      const side=w*(i/100-.5)
+      const at=t=>floor(x+t*c-side*s,y+t*s+side*c)
+      const front=at(.004)
+      assert.ok(front>=z-.173&&front<=z+.001,label+' timber contact '+front)
+      if(id==='harlech')for(let a=0;a<=90;a++){
+        const t=span-(span-.004)*Math.cos(a*Math.PI/180)
+        const top=h+(span-.004)*Math.sin(a*Math.PI/180)
+        if(t<.701)assert.ok(at(t)<top,label+' raising deck')
+      }
+    }
+    for(const [a,b,k,A,B,,width] of entrance.bridge){
+      if(Math.hypot(a-x,b-y)>.55)continue
+      const length=Math.hypot(A-a,B-b),dx=(A-a)/length,dy=(B-b)/length
+      for(let i=0;i<=40;i++){
+        const q=width*(i/40-.5)
+        const ground=floor(a+dx*.003-dy*q,b+dy*.003+dx*q)
+        assert.ok(ground>=k-.038&&ground<k+.055,label+' modern board '+ground)
+      }
+    }
+    console.log(label,'outer landing seated')
+  }
+}
