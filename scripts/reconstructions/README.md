@@ -22,6 +22,9 @@ Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in t
 | [Holt](../../sites/holt/README.md) | Around 1495 | The Chequers between two bridges, a lion above the gate, the pentagonal court and a steep stair towards the Dee |
 | [Abergavenny](../../sites/abergavenny/README.md) | Around 1420 | The short drawbridge, a disputed hall date, three links between the western towers and the later lodge on the mound |
 | [Llawhaden](../../sites/llawhaden/README.md) | Around 1405 | The striped gate, cellar vault, guest rooms and an octagonal tower with separate approaches to chapel and prison |
+| [Llandovery](../../sites/llandovery/README.md) | Around 1300 | A rock under a small stone summit, a disputed way through the wall, a well and the market below |
+| [Loughor](../../sites/loughor/README.md) | Around 1300 | A tidal crossing, an earlier pitcher repaired with lead and a spiral stair brought down with the corner of a tower |
+| [Newcastle Emlyn](../../sites/newcastle-emlyn/README.md) | Around 1532 | A covered passage into a cellar, a stair of thirteen steps and a glazed gallery above the stable on the Teifi |
 
 ## Rebuild and review
 
@@ -46,6 +49,9 @@ node scripts/reconstructions/weobley.mjs --check
 node scripts/reconstructions/holt.mjs --check
 node scripts/reconstructions/abergavenny.mjs --check
 node scripts/reconstructions/llawhaden.mjs --check
+node scripts/reconstructions/llandovery.mjs --check
+node scripts/reconstructions/loughor.mjs --check
+node scripts/reconstructions/newcastle-emlyn.mjs --check
 npm run check
 npm run build
 node scripts/heritage/test.mjs --browser
@@ -94,7 +100,7 @@ From the present-day King’s Gate, drag 73 pixels left and 20 up at each test s
 
 At Oystermouth compare `hall` and `porch` before and after the present-day rubble treatment. Keep the same cameras, drag off axis and check both lighting directions and light mode. The 33 exposed courses contain 472 individual stones in the trial. The positions of those stones are conjectural. The roofed phase uses the original fabric.
 
-Use `rock` and `river` at Conwy, `seiont` at Caernarfon, `marsh` and `rings` at Beaumaris and `ridge` at Oystermouth. Check that the shore extends beyond the close grid. The waterway from the Beaumaris dock should open out into the strait in the earlier view. Keep the later dry portion of the moat clear of the sea.
+Use `rock` and `river` at Conwy, `seiont` at Caernarfon, `marsh` and `rings` at Beaumaris and `ridge` at Oystermouth. Check that the shore extends beyond the close grid. The waterway from the Beaumaris dock should open out into the strait in the earlier view. Keep the later dry portion of the moat clear of the sea. Compare these slopes with revision `f137a6a`. The positions of the near trees should stay fixed as the new groups follow the relief behind them. Check the contact shade on the steepest slopes at both sizes.
 
 These four studies use the [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/) beyond their interpreted local levels. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Welsh Government and Natural Resources Wales. See the [extracts and adjustments](relief/README.md) for coordinates, scale and limitations.
 
@@ -104,8 +110,8 @@ The dates are representative. Check individual feature notes before interpreting
 
 The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, licence, changes and descriptive text in `site.json` and the relevant evidence note.
 
-- The first six studies, Carew, Llansteffan, Aberystwyth, Holt and Abergavenny use photographs under CC BY-SA 4.0.
-- Ewloe, Oystermouth and Llawhaden use CC BY-SA 2.0.
+- The first six studies, Carew, Llansteffan, Aberystwyth, Holt, Abergavenny and Newcastle Emlyn use photographs under CC BY-SA 4.0.
+- Ewloe, Oystermouth, Llawhaden, Llandovery and Loughor use CC BY-SA 2.0.
 - Dryslwyn uses CC BY 2.0 for the castle and CC BY-SA 4.0 for the valley.
 - At Dinas Brân the photograph by Ultimax retains CC BY-SA 3.0 and the mist view by Simon Harrod retains CC BY 2.0.
 - Tretower uses Ben Salter’s photograph under CC BY 2.0. Weobley uses a crop of RobinLeicester’s photograph under CC BY-SA 3.0.
