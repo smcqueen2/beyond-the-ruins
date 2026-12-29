@@ -222,20 +222,33 @@ const weather=modest=>`
     float nearDetail=1.-smoothstep(.05,.36,max(footprint.x,footprint.y));
     float relief=.71*grain+.29*patinaLevel;
     float width=min(joint.x,1.-joint.x);
-    float crack=1.-smoothstep(.002,.019+.49*footprint.x,width);
+    // Average the joint across one screen pixel. Widening a dark cut
+    // without reducing its peak made distant slates look perforated.
+    float radius=max(.004,.5*footprint.x);
+    float crack=max(0.,min(.012,width+radius)-max(-.012,width-radius))/(2.*radius);
     float nick=.009+.127*smoothstep(.34,.66,relief+.09*variation.g);
     float exposed=1.-smoothstep(.0,nick,joint.y);
     float under=smoothstep(.84,1.,joint.y);
     float edgeWear=1.-smoothstep(.0,1.71,min(endGap,vMapUv.y));
-    float soot=0.;
+    float soot=0.,ridgeShade=0.;
     if(type<3.){
+      // The half-width of a ridge stone is .175 m. Its overhang
+      // shelters most of the top course, depending on the pitch.
+      float toPeak=slatePart.z-vMapUv.y;
+      ridgeShade=1.-smoothstep(.41,1.21,toPeak+.12*(grain-.34));
       float side=mod(slatePart.w,4.);
       if(side>0.){
         float along=vMapUv.x-slatePart.y*.5;
         float stack=(side==1.?1.:-1.)*.32*(slatePart.y-1.7);
-        vec2 gap=vec2(abs(along-stack)-1.15,slatePart.z-vMapUv.y-2.);
+        vec2 gap=vec2(abs(along-stack)-1.15,toPeak-2.);
         soot=1.-smoothstep(.0,2.2,length(max(gap,0.))+.73*grain);
+        // Runoff concentrates at the two corners of the actual stack.
+        float trail=1.-smoothstep(.07,.65,abs(gap.x+.71*(grain-.34)));
+        soot=max(soot,.56*trail*(1.-smoothstep(.34,4.83,gap.y)));
       }
+    }else if(type==3.){
+      ridgeShade=1.-smoothstep(.015,.33,joint.y);
+      edgeWear*=.23+.77*ridgeShade;
     }
     float sheltered=max(edgeWear,soot*.68);
     float moss=sheltered*smoothstep(.367,.581,relief+.08*variation.x);
@@ -250,6 +263,7 @@ const weather=modest=>`
       intensity*=mix(.82+.36*grain,1.42,lapFade);
     }
     if(type==4.)intensity*=1.-.61*nearDetail*smoothstep(.87,1.,joint.y);
+    intensity*=1.-.38*ridgeShade*(1.-smoothstep(.22,.74,footprint.y));
     diffuseColor.rgb*=tint*intensity*(1.-.51*soot-.14*sheltered);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.126,.055),.48*moss);
     tilt=(variation.xy-.5)*.058;

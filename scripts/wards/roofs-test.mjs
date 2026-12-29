@@ -43,6 +43,16 @@ function fingerprint(model){
 // Compare the changed corners against the design planes, independently
 // of the detector which uses neighbouring faces in the timber batches.
 const close=(a,b)=>Math.abs(a-b)<.0001
+// Move a straight slate joint through the pixel grid. Its total
+// coverage per tile should remain constant as the camera moves.
+for(const pixels of [4,7,16,31])for(const phase of [0,.18,.5,.75]){
+  let coverage=0
+  for(let i=0;i<pixels;i++){
+    const x=(i+phase)/pixels,w=Math.min(x,1-x),r=.5/pixels
+    coverage+=Math.max(0,Math.min(.012,w+r)-Math.max(-.012,w-r))/(2*r)
+  }
+  assert.ok(close(coverage/pixels,.024))
+}
 function profileCheck([x,y,w,d,z,h,degrees=0]){
   const angle=degrees*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),D=d/2+.32
   const pitch=Math.hypot(D,h),cos=D/pitch
@@ -129,6 +139,7 @@ for(const {id,preview} of ruins){
   const caps=site.towers.filter(t=>t[8]==='cap').reduce((n,[k,,,w,d])=>n+3*profile(k,w,d).length,0)
   const wells=(site.details||[]).filter(d=>d[0]==='well').length
   const classes=[0,0,0,0,0]
+  let tops=0,stacks=0
   if(slate){
     const {uv,roofPart,position,normal}=slate.geometry.attributes
     if(roofPart){
@@ -137,6 +148,9 @@ for(const {id,preview} of ruins){
       assert.ok(shader.fragmentShader.includes('lapFade=smoothstep('))
       assert.ok(shader.fragmentShader.includes('mix(normal,tbn[1]'))
       assert.ok(shader.fragmentShader.includes('mapN.xy*normalScale+tilt'))
+      assert.ok(shader.fragmentShader.includes('ridgeShade=1.-smoothstep('))
+      assert.ok(shader.fragmentShader.includes('soot=max(soot,.56*trail'))
+      assert.ok(shader.fragmentShader.includes('min(.012,width+radius)-max(-.012,width-radius)'))
       assert.ok(!shader.vertexShader.includes('lapFade'))
     }
     for(let i=0;i<uv.count;i++){
@@ -144,6 +158,14 @@ for(const {id,preview} of ruins){
       classes[type]++
       if(!type)assert.ok(uv.getX(i)===previous[2*i]&&uv.getY(i)===previous[2*i+1],id+' infill')
       else assert.ok(Number.isFinite(uv.getX(i))&&Number.isFinite(uv.getY(i)),id+' invalid UV')
+      if(type===1&&uv.getX(i)===0&&uv.getY(i)===roofPart.getZ(i)-1){
+        // Measure the actual run of the top slate. The .175 m cap
+        // covers most of that course without reaching the next lip.
+        const run=Math.hypot(position.getX(i+3)-position.getX(i),position.getZ(i+3)-position.getZ(i))
+        assert.ok(.175/run>.67&&.175/run<1,id+' ridge contact')
+        if(roofPart.getW(i)%4)stacks++
+        tops++
+      }
       // The distant lip borrows its parent pitch from the increasing V
       // direction. Verify the orientation on every front and rear pitch.
       if(type===2&&uv.getX(i)===0&&Number.isInteger(uv.getY(i))){
@@ -159,6 +181,8 @@ for(const {id,preview} of ruins){
     }
   }
   assert.deepEqual(classes,[plain,8*count('rows'),8*count('rows'),30*count('ridge'),caps+8*wells],id+' roof classes')
+  assert.equal(tops,2*shapes.length,id+' top slate courses')
+  assert.equal(stacks,2*site.halls.filter(h=>h[2]>5&&h[7]!=='chapel').length,id+' slopes beside stacks')
   const matched={0:0,4:0,16:0}
   for(const mesh of model){
     const {position:p,gableFit:fit}=mesh.geometry.attributes,slot=mesh.material.surfaceId
