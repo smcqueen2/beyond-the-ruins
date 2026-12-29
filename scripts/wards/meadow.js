@@ -5,10 +5,12 @@ import {groundAt} from './relief.mjs'
 import {wetMargins} from './margins.mjs'
 
 // Four small fans of grass. Draw each blade from a narrow group of
-// roots, curving away from the centre as it gets taller. Store colour
-// weighted by coverage so a distant mip retains the tip colour.
-function blades(){
-  const n=128,w=n*2,data=new Uint8Array(w*w*4)
+// roots, curving away from the centre as it gets taller. The compact
+// viewer keeps its precoloured fans. On desktop devote the same bytes
+// to a finer silhouette by storing coverage in a single channel.
+function blades(modest){
+  const scale=modest?1:2,n=128*scale,w=n*2,channels=modest?4:1
+  const data=new Uint8Array(w*w*channels)
   let seed=3941
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
   for(let sample=0;sample<4;sample++){
@@ -17,24 +19,29 @@ function blades(){
       // Keep five of the blades close together on the way up so each
       // clump still forks after filtering down to a few pixels.
       const x=n*(.395+.052*group+.04*rand()),size=.694+.26*rand()
-      const slope=(group-1.5)*20.6+rand()*11-5.5
+      const slope=((group-1.5)*20.6+rand()*11-5.5)*scale
       for(let j=0;j<8;j++){
-        const root=x+8*rand()-4,len=n*size*(j<5?.85+.14*rand():.34+.44*rand())
-        const crook=(group-1.5)*2.3+(rand()-.5)*(j<5?10:27)
-        const half=.48+rand()*.77,brightness=.60+.31*rand()
+        const root=x+(8*rand()-4)*scale,len=n*size*(j<5?.85+.14*rand():.34+.44*rand())
+        const crook=((group-1.5)*2.3+(rand()-.5)*(j<5?10:27))*scale
+        const half=(.48+rand()*.77)*scale,brightness=.60+.31*rand()
         const straw=rand()<.28
         for(let y=0;y<len;y++){
           const t=y/len,centre=root+t*(slope+crook*t),radius=Math.max(.29,half*(1-t*t*t*t))
           const l=brightness*(.68+.21*t)
-          const fade=T.MathUtils.smoothstep(y,0,6)*T.MathUtils.smoothstep(len-y,0,2.7)
+          const fade=T.MathUtils.smoothstep(y/scale,0,6)*T.MathUtils.smoothstep((len-y)/scale,0,2.7)
           for(let i=Math.floor(centre-radius);i<=centre+radius+1;i++){
-            if(i<3||i>n-4)continue
+            if(i<3*scale||i>n-3*scale-1)continue
             // Integrate the width inside this texel. Taper down to the
             // last continuous stroke, then fade the end along the blade
             // so the alpha test doesn't break a curved tip into dots.
             const coverage=Math.min(1,2*radius,Math.max(0,.5+radius-Math.abs(i-centre)))*fade
             if(!coverage)continue
-            const k=4*(u+i+w*(v+y)),under=1-coverage
+            const k=channels*(u+i+w*(v+y)),under=1-coverage
+            if(!modest){
+              data[k]=Math.round(data[k]*under+coverage*255)
+              continue
+            }
+            // Weight the colour by coverage so distant mips retain it.
             const grain=(1-.22*(i-centre)/half)*l*coverage
             data[k]=Math.min(255,Math.round(data[k]*under+grain*(straw?255:184)))
             data[k+1]=Math.min(255,Math.round(data[k+1]*under+grain*(straw?189:216)))
@@ -45,7 +52,7 @@ function blades(){
       }
     }
   }
-  const map=new T.DataTexture(data,w,w,T.RGBAFormat)
+  const map=new T.DataTexture(data,w,w,modest?T.RGBAFormat:T.RedFormat)
   map.anisotropy=2
   map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter
@@ -147,7 +154,8 @@ export function meadow(site,scene,land,modest){
     }
   }
   if(!count)return
-  const material=new T.MeshLambertMaterial({map:blades(),vertexColors:true,side:T.DoubleSide,alphaTest:.32})
+  const material=new T.MeshLambertMaterial({map:blades(modest),vertexColors:true,side:T.DoubleSide,alphaTest:.32})
+  material.customProgramCacheKey=()=>modest?'meadow-rgba':'meadow-mask'
   const mesh=batch.draw('Meadow grass',material,false)
   mesh.geometry.boundingSphere.radius+=.11
   material.onBeforeCompile=s=>{
@@ -170,7 +178,14 @@ export function meadow(site,scene,land,modest){
       `)
     s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
       vec4 spray=texture2D(map,vMapUv);
-      diffuseColor.rgb*=spray.rgb/max(spray.a,.16);
+      ${modest?'diffuseColor.rgb*=spray.rgb/max(spray.a,.16);':`
+      // Vary the colour within a fan in its own coordinates, so dry
+      // streaks stay with the same blades as the camera and wind turn.
+      vec2 fan=fract(2.*vMapUv);
+      float straw=smoothstep(.59,.89,.43+.35*sin(20.*fan.x-2.*fan.y)+.17*sin(47.*fan.x+fan.y));
+      vec3 leafTone=mix(vec3(.72,.847,.529),vec3(1.,.741,.529),straw);
+      diffuseColor.rgb*=leafTone*(.51+.18*fan.y);
+      spray.a=spray.r;`}
       // Taller tips occupy much less of a mip texel than the foot.
       // Resist the loss of their silhouette without brightening them.
       float tip=smoothstep(.11,.58,fract(2.*vMapUv.y));

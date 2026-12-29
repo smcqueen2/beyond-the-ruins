@@ -197,17 +197,23 @@ export function habitat(site,grade,modest){
     // a curve and a different wind response from the rooted lower half.
     for(let i=0;i<4;i++){
       const a=i*2.4+angle,s=Math.sin(a),c=Math.cos(a)
-      const width=R(.007,.017),lean=R(.06,.16)
+      const span=R(.007,.017),lean=R(.06,.16)
       const h=len*R(.61,1.22)
+      // Narrow short grazed blades more than long seed grass. Turn
+      // the shoulders about their midpoint without disturbing the
+      // rest lengths, gust phase or four-blade root used by the meadow.
+      const width=span*Math.min(1,.27+1.13*h+.29*lean)
+      const turn=(lean-.11)*8.7,flat=Math.sqrt(1-turn*turn)
       const v=(d,l,u,k)=>{
         flex.push(l===0?0:l===1?h:-h)
+        if(l===.62){u+=d*turn;d*=flat}
         return tufts.pt(x+s*d+c*u,y-c*d+s*u,z-.037+l*h,[shade.r*k,shade.g*k,shade.b*k],c*lean,s*lean)
       }
       const m=.014+.27*lean
-      const left=v(-width,0,.009,.29),right=v(width,0,.009,.29)
-      const p=v(width*.61,.62,m,.75),q=v(-width*.61,.62,m,.84)
+      const left=v(-width,0,.009,.37),right=v(width,0,.009,.37)
+      const p=v(width*.61,.62,m,.74),q=v(-width*.61,.62,m,.87)
       tufts.quad(left,right,p,q)
-      tufts.indices.push(q,p,v(0,1,lean,1.35))
+      tufts.indices.push(q,p,v(0,1,lean,1.26))
     }
   }
   for(const [x,y,u,v,,d] of site.walls){
@@ -284,7 +290,15 @@ export function habitat(site,grade,modest){
   }
   const grass=tufts.draw('Seed grass',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   if(grass){
-    grass.material.onBeforeCompile=thinLeaves
+    grass.material.onBeforeCompile=shader=>{
+      thinLeaves(shader)
+      // A ribbon represents several rounded grass fibres. Tilt the
+      // dark underside slightly into the same skylight as the meadow.
+      shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
+        #include <normal_fragment_begin>
+        normal=normalize(normal+.31*viewMatrix[1].xyz);
+      `)
+    }
     meadowWind(grass,flex)
   }
   verge(site,grade,modest)

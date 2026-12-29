@@ -33,6 +33,7 @@ const {scene,tex,breeze,landscape,meadow,riverBanks}=lib.exports
 // before its atlas neighbours can bleed into the silhouette.
 function checkMips(stamp,threshold){
   const {width,data}=stamp.image,n=width/2
+  const stride=stamp.format===T.RedFormat?1:4
   for(let tile=0;tile<4;tile++){
     const x0=(tile%2)*n,y0=(tile>>1)*n
     for(const size of [16,2]){
@@ -41,7 +42,7 @@ function checkMips(stamp,threshold){
       for(let y=0;y<size;y++)for(let x=0;x<size;x++){
         let sum=0
         for(let v=y0+step*y;v<y0+step*(y+1);v++){
-          for(let u=x0+step*x;u<x0+step*(x+1);u++)sum+=data[4*(v*width+u)+3]
+          for(let u=x0+step*x;u<x0+step*(x+1);u++)sum+=data[stride*(v*width+u+1)-1]
         }
         const tip=T.MathUtils.smoothstep((y+.5)/size,.11,.58)
         if(sum/(255*step*step)*T.MathUtils.lerp(.76,1.48,tip)<threshold)continue
@@ -60,7 +61,8 @@ function checkMips(stamp,threshold){
 for(const key of ['rock_pitted_mossy-Diffuse','medieval_wood-Diffuse','leafy_grass-Diffuse',
   'leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[key]=new T.Texture()
 const ids=process.argv.length>2?process.argv.slice(2):Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
-let peak=0,total=0,layouts=0,pattern
+const patterns=new Map()
+let peak=0,total=0,layouts=0
 for(const id of ids){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   const wet=wetMargins(site)
@@ -92,10 +94,16 @@ for(const id of ids){
     assert.equal(mesh.geometry.index.count,count*6)
     const stamp=mesh.material.map
     assert.ok(stamp.generateMipmaps)
-    assert.equal(stamp.image.data.length,256*256*4)
+    assert.equal(stamp.format,modest?T.RGBAFormat:T.RedFormat)
+    assert.equal(stamp.image.width,modest?256:512)
+    assert.equal(stamp.image.height,stamp.image.width)
+    assert.equal(stamp.image.data.byteLength,256*256*4)
+    const pattern=patterns.get(modest)
     if(pattern)assert.deepEqual(stamp.image.data,pattern)
-    else checkMips(stamp,mesh.material.alphaTest)
-    pattern=stamp.image.data
+    else{
+      checkMips(stamp,mesh.material.alphaTest)
+      patterns.set(modest,stamp.image.data)
+    }
     let near=0
     const [east,north]=site.entrance.eye
     for(let j=0;j<p.count;j+=4){
@@ -118,6 +126,7 @@ for(const id of ids){
     assert.equal(shader.uniforms.clock,breeze.clock)
     assert.ok(shader.vertexShader.includes('gl_VertexID%4>=2'))
     assert.ok(shader.fragmentShader.includes('texture2D(map,vMapUv)'))
+    assert.equal(shader.fragmentShader.includes('spray.a=spray.r;'),!modest)
     assert.ok(shader.fragmentShader.includes('diffuseColor.a*=min(1.,spray.a*mix(.76,1.48,tip));'),
       'grass must not signal a screen-space puddle')
     if(id==='raglan'){
