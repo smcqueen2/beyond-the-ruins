@@ -9,7 +9,7 @@ function leafSpray(random) {
   for (let i=0;i<160;i++) {
     const a = random()*Math.PI*2, r = Math.sqrt(random())*90
     const x = 128+Math.cos(a)*r, y = 128+Math.sin(a)*r
-    const shade = Math.floor(245-random()*40-y*.24)
+    const shade = Math.min(255,Math.floor(291-random()*62-y*.43))
     ctx.fillStyle = 'rgb('+shade+','+shade+','+shade+')'
     for (let j=0;j<30;j++) {
       ctx.beginPath()
@@ -89,8 +89,11 @@ export function banks(scene,land,grid,groves,views,parts,mobile) {
   const logs = new T.InstancedMesh(new T.CylinderGeometry(.012,.037,1,5),
     new T.MeshLambertMaterial({color:0x524333}),roots.length)
   const cards = mobile ? 5 : 9
+  // Shade each clump by its place on the crown. Lighting each flat sheet in
+  // isolation exposed the planes, especially when seen from above. The map
+  // keeps colour detail within the spray and uses alpha for the silhouette.
   const leaves = new T.InstancedMesh(new T.PlaneGeometry(),
-    new T.MeshLambertMaterial({alphaMap:leafSpray(random),side:T.DoubleSide,alphaTest:.21}),roots.length*cards)
+    new T.MeshBasicMaterial({map:leafSpray(random),side:T.DoubleSide,alphaTest:.46}),roots.length*cards)
   const obj = new T.Object3D(), tint = new T.Color()
   for (const [i,[x,y,z,h]] of roots.entries()) {
     obj.position.set(x,z+h*.31,-y)
@@ -102,13 +105,16 @@ export function banks(scene,land,grid,groves,views,parts,mobile) {
     for (let j=0;j<cards;j++) {
       const a = j*2.4+i
       const radius = h*(.06+random()*.19)
-      obj.position.set(x+radius*Math.cos(a),z+h*(.53+random()*.29),-y+radius*Math.sin(a))
+      const rise = random()
+      obj.position.set(x+radius*Math.cos(a),z+h*(.53+rise*.29),-y+radius*Math.sin(a))
       obj.rotation.set(-.16-random()*1.18,a,.24*random(),'YXZ')
       obj.scale.setScalar(h*(.61+random()*.35))
       obj.updateMatrix()
       const k = i*cards+j
       leaves.setMatrixAt(k,obj.matrix)
-      leaves.setColorAt(k,tint.setHSL(hue,.31+random()*.23,density*(.66+random()*.69)))
+      const sun = .5+.3535*(Math.sin(a)-Math.cos(a))
+      const shade = .38+.53*rise+.41*sun
+      leaves.setColorAt(k,tint.setHSL(hue,.31+random()*.23,density*shade*(.88+random()*.24)))
     }
   }
   logs.castShadow = leaves.castShadow = leaves.receiveShadow = true

@@ -158,6 +158,26 @@ function archFace(rx,ry,bed,d) {
   return g
 }
 
+// The scanned planks run along V. Align their grain to the actual member, in
+// local space, before pitching a brace or turning a gallery. Narrow members use
+// clear wood between the rows of studs. Broad leaves of doors keep their nails.
+function timberUV(geometry,along,across,level) {
+  const {width,height,depth} = geometry.parameters
+  const span = [width,height,depth]
+  const origin = [along,level,across]
+  const {uv,position,normal} = geometry.attributes
+  for (let i=0;i<uv.count;i++) {
+    let u = normal.getX(i) ? 2 : 0
+    let v = normal.getY(i) ? 2 : 1
+    if (span[u] > span[v]) [u,v] = [v,u]
+    const narrow = span[u] <= .48
+    const cross = position.getComponent(i,u)
+    const length = position.getComponent(i,v) + origin[v]
+    uv.setXY(i,narrow ? .132 + .035*cross/span[u] : (cross+origin[u])/3,
+      length/(narrow ? 4.6 : 3))
+  }
+}
+
 function part(p, material, detailed) {
   const [w,d,h] = p.size
   const group = new T.Group()
@@ -171,7 +191,9 @@ function part(p, material, detailed) {
       const a = T.MathUtils.degToRad(p.rotate || 0)
       const along = p.at[0]*Math.cos(a)+p.at[1]*Math.sin(a)+x
       const across = p.at[0]*Math.sin(a)-p.at[1]*Math.cos(a)+z
-      for (let i=0;i<uv.count;i++) {
+      if (mat.name === 'timber' && geometry.type === 'BoxGeometry' && p.type !== 'door') {
+        timberUV(geometry,along,across,p.at[2]+y)
+      } else for (let i=0;i<uv.count;i++) {
         const u = Math.abs(normal.getX(i))>.9 ? across : along
         const v = Math.abs(normal.getY(i))>.9 ? across : p.at[2]+y
         uv.setXY(i,uv.getX(i)+u/scale,uv.getY(i)+v/scale)

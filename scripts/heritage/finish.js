@@ -121,7 +121,9 @@ function surface(name, colour, maps) {
       ${terrain ? `
         vec2 patchPos = worldPos.xz;
         float sweep = grainNoise(patchPos*.28);
-        float mottling = grainNoise(patchPos*.058) + .44*sweep;
+        float tuft = grainNoise(patchPos*1.54);
+        float fine = grainNoise(patchPos*4.64);
+        float mottling = .74*grainNoise(patchPos*.058) + .42*sweep + .18*tuft + .10*fine;
         vec4 crossLayer = texture2D(map, (vMapUv.yx*vec2(-1.,1.))*1.61+.29);
         layer = mix(layer,crossLayer,smoothstep(.1,.86,sweep)*.76);
         layer.rgb *= mix(vec3(.44,.53,.58),vec3(1.29,1.21,1.),mottling);
@@ -129,20 +131,21 @@ function surface(name, colour, maps) {
           // Avoid pulling lawn textures up an escarpment. Project along both axes
           // and use the geometric gradient, independent of normal-map detail.
           vec3 slope = abs(normalize(vNormal) * mat3(viewMatrix));
-          float rockCover = smoothstep(.13,.49,1.-slope.y + .21*(sweep-.5));
+          float breakup = .39*(sweep-.5)+.26*(tuft-.5)+.13*(fine-.5);
+          float rockCover = smoothstep(.08,.42,1.-slope.y + breakup*min(1.,9.*(1.-slope.y)));
           vec3 yz = texture2D(scarp,worldPos.zy*.21).rgb;
           vec3 xy = texture2D(scarp,worldPos.xy*.21).rgb;
           vec3 face = mix(xy,yz,smoothstep(.25,.78,slope.x));
           face = mix(vec3(dot(face,vec3(.25,.63,.12))),face,.48);
           // Preserve rock colour independently of the ground tint.
-          vec3 ledge = face * vec3(.76,.77,.78) * (.27+.53*sweep+.14*mottling);
+          vec3 ledge = face * vec3(.61,.65,.68) * (.15+.50*sweep+.22*tuft+.17*mottling);
           layer.rgb = mix(layer.rgb,ledge/max(diffuseColor.rgb,vec3(.01)),rockCover);
         ` : ''}
       ` : `
         float wash = grainNoise(bed*vec2(.20,.11));
         float streak = grainNoise(bed*vec2(2.8,.25));
         float patchiness = grainNoise(bed*1.1);
-        layer.rgb *= .68+.39*wash+.14*streak+.15*patchiness;
+        layer.rgb *= .58+.44*wash+.20*streak+.18*patchiness;
         ${name === 'stone' ? `
           float damp = 1.-smoothstep(.08,1.8,worldPos.y+.58*patchiness);
           layer.rgb *= mix(vec3(1.),vec3(.49,.55,.44),damp);
