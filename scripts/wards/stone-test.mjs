@@ -173,6 +173,38 @@ for(const [arrowTowers,lite,w] of [[false,false,9],[true,false,9],[false,true,9]
   assert.equal(shader.fragmentShader.match(/texture\w*\(/g).length,fs.match(/texture\w*\(/g).length)
 }
 
+// Match the exterior of each rotated end, leaving the perpendicular
+// eaves, an inner return and a shorter wall on the same plane alone.
+const chambers=(await import('../../castles/dolwyddelan/scene.mjs')).default
+for(const [x,y,w,d,z,,degrees] of chambers.roofs){
+  const c=Math.cos(degrees*Math.PI/180),s=Math.sin(degrees*Math.PI/180),half=w/2+.47
+  const pos=[],uv=[],index=[]
+  function panel(u,v,a,b,top=z){
+    const i=pos.length/3
+    for(const [l,t,h] of [[u,v,-.3],[a,b,-.3],[a,b,top],[u,v,top]]){
+      pos.push(x+c*l-s*t,h,-y-s*l-c*t)
+      uv.push(0,h/scale)
+    }
+    index.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  panel(half,-d/2,half,d/2)
+  panel(-half,d/2,-half,-d/2)
+  panel(-half,-d/2,half,-d/2)
+  panel(half-.65,-d/2,half-.65,d/2)
+  panel(half,-d/2,half,d/2,z-1)
+  const g=new T.BufferGeometry(),m=new T.MeshStandardMaterial()
+  Object.assign(m,{surfaceId:0,scaleM:scale})
+  g.setIndex(index)
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.computeVertexNormals()
+  stonework({...chambers,id:'dolwyddelan'},[new T.Mesh(g,m)],{},true)
+  const exposure=g.attributes.exposureM
+  for(let i=0;i<8;i++)assert.equal(exposure.getX(i),10)
+  for(const i of [10,14,18])assert.equal(exposure.getX(i),0)
+  for(let i=0;i<exposure.count;i++)assert.equal(exposure.getY(i),g.attributes.position.getY(i))
+}
+
 // A bilinear colour derivative is affine within each mip cell. Its
 // maximum norm is bounded by the four corners, including wrap seams.
 // Compare the two shifts with the original UV gradient in repeats/metre.

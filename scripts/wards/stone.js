@@ -275,12 +275,32 @@ function roundCorners(material,g,site){
   }
 }
 
+// Dolwyddelan's straight end walls continue into coursed gables. The
+// eaves drain along the side walls only. Don't end the weathering at
+// the horizontal join where a triangular stone gable starts.
+function gableEnds(site,g,weather){
+  const {position:p,normal:n}=g.attributes,I=g.index.array
+  for(const [x,y,w,,z,,degrees=0] of site.roofs){
+    const angle=degrees*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle)
+    for(let j=0;j<I.length;){
+      const i=I[j]
+      do{j+=3}while(j<I.length&&I[j]===i)
+      if(I[j-1]!==i+3||p.getY(i+2)!==Math.fround(z)||weather[2*(i+2)]!==0)continue
+      // chamber() sets each end .47 m beyond the roof frame.
+      const u=(p.getX(i)-x)*c-(p.getZ(i)+y)*s
+      if(Math.abs(Math.abs(u)-w/2-.47)>.001||Math.abs(n.getX(i)*c-n.getZ(i)*s)<.99999)continue
+      for(let k=i;k<i+4;k++)weather[2*k]=10
+    }
+  }
+}
+
 export function stonework(site,model,tex,lite=false){
   const done=new Set()
   for(const {geometry:g,material:m} of model){
     if(m.surfaceId===0){
       const {weather}=coursing(site,g,m.scaleM)
       archCourses(site,g,m.scaleM,weather)
+      if(site.id==='dolwyddelan')gableEnds(site,g,weather)
       g.setAttribute('exposureM',new T.BufferAttribute(weather,2))
       if(!done.has(m)){
         masonry(m)
