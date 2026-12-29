@@ -3,6 +3,31 @@ import {breeze} from '@og/breeze.js'
 import {meadowWind} from './wind.js'
 import {bankBed} from './banks.js'
 
+// The Kenfig ditch cuts through the grass inside the borough. Its
+// broad banks lie well inside the radius where the outer dunes begin.
+// Pick out dry breaks across the slope, and collect wet grit in the
+// lowest hollows. Use only the water level and surface scans already
+// in the model. Keep the raised modern sand and the paths separate.
+const ditch=`
+    float hollow=1.-smoothstep(.12,.88,waterline+.47*(wisp-.5)+.34*(blade-.5));
+    float bankSide=smoothstep(.012,.105,slope)*(1.-smoothstep(.21,.43,slope));
+    float lee=clamp(.52+.77*aspect,0.,1.);
+    float scar=.32*blade+.23*wisp+.22*gust+.15*lee+.08*swale;
+    scar+=.37*(grain.g-.23)+.27*(tuft-.21)+.25*(chips-.21)-.28*(pasture.g-.2);
+    float wornSand=bankSide*smoothstep(.552,.764,scar)*(.49+.29*lee);
+    float rush=smoothstep(.27,.68,.46*wisp+.26*blade+.28*gust+.46*(pasture.g-.20));
+    float dryBank=bankSide*(1.-hollow);
+    float margin=(1.-smoothstep(.02,.4,-trace.x))*(1.-openGround);
+    heath*=mix(vec3(1.),mix(vec3(.51,.73,.55),vec3(1.18,1.14,.79),rush),
+               margin*max(hollow,dryBank));
+    float silt=1.-smoothstep(.01,.36,waterline+.34*(rush-.5)+.32*(grain.g-.24));
+    vec3 bankBed=mix(gravel*vec3(1.34,1.22,.86),shell,.34+.35*pebble);
+    bankBed*=mix(vec3(.52,.67,.65),vec3(.97,.86,.75),smoothstep(.0,.25,waterline));
+    heath=mix(heath,bankBed,margin*silt);
+    shell*=1.+dryBank*margin*(.59*(grain.g-.23)+.27*(blade-.5)-.22*rangeFade);
+    exposedSand=max(exposedSand,margin*wornSand*(1.-hollow));
+`
+
 // The three dune sites share the grass and path scans. Only the raised
 // modern fills at Pennard and Kenfig use negative wear, where the paths
 // underneath are buried. Work in metres on both sides of a bank seam.
@@ -46,6 +71,7 @@ export function duneSurface(site){
     vec3 heath=mix(lawn*vec3(.85,.91,.77),vec3(.147,.163,.063)*(.66+.82*tuft+.32*blade),.26);
     heath*=mix(vec3(.76,.91,.9),vec3(1.29,1.01,.96),smoothstep(.32,.68,scour));
     heath=mix(heath,earth,.13+.22*blade);
+    ${kenfig?ditch:''}
     vec3 verge=mix(heath,shell,exposedSand);
     verge=mix(verge,earth,trodden);
     float rippled=exposedSand*(1.-trodden);

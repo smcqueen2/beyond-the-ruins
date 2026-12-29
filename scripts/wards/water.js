@@ -116,13 +116,13 @@ function mirror(level,planes,uniforms){
   }
 }
 
-function surface(mesh,uniforms,openSea,mirrored,enclosed,shelter){
+function surface(mesh,uniforms,openSea,mirrored,enclosed,shelter,sandy){
   const surf=openSea&&!enclosed
   const m=mesh.material
   m.metalness=0
   m.roughness=openSea ? .24 : .221
   m.color.setHex(openSea?0x366572:0x3b4d46)
-  m.customProgramCacheKey=()=> 'shore-'+openSea+'-'+mirrored+'-'+surf+'-'+shelter
+  m.customProgramCacheKey=()=> 'shore-'+openSea+'-'+mirrored+'-'+surf+'-'+shelter+'-'+sandy
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,uniforms)
     s.vertexShader='varying vec3 lakePoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
@@ -224,6 +224,14 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed,shelter){
         slope=mix(slope,groupSlope,.84*unresolved);`:''}
       slope*=mix(.72,1.,smoothstep(.03,.47,depthM));
       diffuseColor.rgb*=1.-.38*(1.-pebbles)*smoothstep(.03,.17,depthM)*(1.-smoothstep(.11,.59,depthM));
+      ${sandy?`
+        // Wet sand continues below the water in the shallow hollows.
+        // Carry that bed up to the contact and attenuate the glints
+        // where only a thin film covers the grit.
+        float wetSand=1.-smoothstep(.006,.32,depthM+.14*(pebbles-.36));
+        vec3 sandBed=mix(grit*vec3(.69,.81,.53),vec3(.092,.079,.044),.43);
+        diffuseColor.rgb=mix(diffuseColor.rgb,sandBed,wetSand*.91);
+      `:''}
     `).replace('#include <normal_fragment_maps>',`
       vec3 waveNormal=normalize(vec3(slope.x,1.,slope.y));
       ${surf?'roughnessFactor=sqrt(roughnessFactor*roughnessFactor+.056*unresolved);':''}
@@ -273,6 +281,7 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed,shelter){
         amount*=.59+.41*smoothstep(.03,.69,fresnel);
       `:''}
       outgoingLight=mix(totalDiffuse,reflected*vec3(.86,.93,.98),amount)+min(totalSpecular,vec3(3.));
+      ${sandy?'outgoingLight=mix(outgoingLight,totalDiffuse,.88*wetSand);':''}
       ${surf?`// Aerated water has a broad diffuse response under the same sun and sky.
       vec3 white=vec3(.73,.83,.84)*clamp(.43+totalDiffuse.g*2.2,.52,1.35);
       outgoingLight=mix(outgoingLight,white,spume);`:openSea?`float breakWater=(1.-smoothstep(.04,.66,depthM))*smoothstep(.05,.5,.9*a.z+.75*b.z+.5*c.z);
@@ -319,7 +328,7 @@ export function water(site,scene,land,tex,modest,post,skyAccess){
     // They remain sheltered. At Tenby the polygon *is* the sea.
     const sheltered=!!site.water&&mesh.geometry.type==='ShapeGeometry'
     const shelter=!!skyAccess&&linked&&(sheltered||site.terrain!=='coast')
-    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked,!!reflect&&linked,sheltered,shelter)
+    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked,!!reflect&&linked,sheltered,shelter,site.id==='kenfig'&&linked)
     // Reuse the ward's existing sky visibility field. It follows the
     // cutaway and era controls and is already resident on the GPU.
     if(shelter)skyAccess.add(mesh)

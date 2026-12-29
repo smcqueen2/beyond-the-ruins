@@ -13,8 +13,9 @@ const mod={}
 new Function('module','require',result.outputFiles[0].text)(mod,require)
 const {ground}=mod.exports
 let previous
-for(const id of ['swansea','cilgerran','carreg-cennen','kenfig']){
-  const site=(await import(new URL('../../castles/'+id+'/scene.mjs',import.meta.url))).default
+for(const id of ['swansea','cilgerran','carreg-cennen','kenfig','pennard','candleston']){
+  const scene=(await import(new URL('../../castles/'+id+'/scene.mjs',import.meta.url))).default
+  const site={...scene,id}
   const material=new T.MeshStandardMaterial(),land=new T.Mesh(new T.PlaneGeometry(),material)
   const p=land.geometry.attributes.position.array.slice()
   ground(site,land)
@@ -51,6 +52,17 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig']){
   const light=material.clone(),small={...T.ShaderLib.standard,uniforms:{}}
   ground(site,{material:light},true)
   light.onBeforeCompile(small)
+  for(const shader of [full,small.fragmentShader]){
+    assert.equal(shader.includes('float wornSand='),id==='kenfig')
+    assert.equal(shader.includes('float dryBank='),id==='kenfig')
+    if(id==='kenfig'){
+      const inset=shader.slice(shader.indexOf('float hollow='),shader.indexOf('vec3 verge='))
+      assert.match(inset,/waterline/)
+      assert.match(inset,/margin=.*-trace\.x.*openGround/)
+      assert.doesNotMatch(inset,/texture|uniform/)
+      assert.ok(shader.indexOf('verge=mix(verge,earth,trodden)')>shader.indexOf('float wornSand='))
+    }
+  }
   assert.ok(small.fragmentShader.includes('texture2D(normalMap,uv*.25)'))
   assert.ok(!small.fragmentShader.includes('nearCover'))
   assert.doesNotMatch(small.fragmentShader,/slabX|slabZ|tilt\+=block|replaceGrass|sprig|rake|hillTint|slopeCover/)

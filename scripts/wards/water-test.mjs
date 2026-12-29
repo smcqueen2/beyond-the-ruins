@@ -40,6 +40,20 @@ for(const flags of [[true,true],[false,false],[true,false]]){
   assert.equal(pass.uniforms.lakeDepth,undefined)
   assert(!pass.fragmentShader.includes('lakeDepth'))
 }
+// The wet sand is local to Kenfig and uses the existing depth and grit.
+for(const modest of [true,false]){
+  const sandy=channel(modest,true,'dunes','kenfig')
+  const control=channel(modest,true,'dunes','pennard')
+  assert.notEqual(sandy.mesh.material.customProgramCacheKey(),control.mesh.material.customProgramCacheKey())
+  assert.deepEqual(Object.keys(sandy.pass.uniforms),Object.keys(control.pass.uniforms))
+  assert.equal(sandy.pass.uniforms.bedHeight.value.format,T.RedFormat)
+  assert.deepEqual(sandy.pass.uniforms.bedHeight.value.image.data,control.pass.uniforms.bedHeight.value.image.data)
+  const {fragmentShader:shader}=sandy.pass
+  assert.ok(!control.pass.fragmentShader.includes('wetSand'))
+  assert.match(shader,/float wetSand=.*depthM/)
+  assert.match(shader,/sandBed=mix\(grit/)
+  assert.equal(shader.match(/texture2D\(/g).length,control.pass.fragmentShader.match(/texture2D\(/g).length)
+}
 for(const id of ['tenby','criccieth','harlech','flint','laugharne']){
   for(const modest of [true,false]){
     const {pass}=channel(modest,true,'coast',id)
