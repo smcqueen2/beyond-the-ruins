@@ -84,6 +84,31 @@ const instanceWood=`
   float ash=dot(colour,vec3(.32,.60,.08));
   diffuseColor.rgb*=mix(colour,vec3(ash),.32);
 `
+// An exposed tread dries and wears through the middle. Use the original
+// grain to break up the boundary of the darker, less travelled ends.
+// Local face coordinates stay attached when the drawbridge swings up.
+const tread=`
+  float resolved=1.-smoothstep(.32,1.1,fwidth(board.x)/max(.001,board.z));
+  if(kind==4.||kind==7.){
+    float fibre=clamp((grainA.g-grainB.g)*5.,-1.,1.);
+    float edge=abs(board.x)/board.z;
+    float spread=abs(board.y)/board.w;
+    float traffic=1.-smoothstep(.27,.81,spread+.082*fibre+.07*(salt-.5));
+    float worn=traffic*min(1.,.61+.32*grain+.17*fibre);
+    float rimWet=mix(.245,smoothstep(.51,1.,edge+.11*fibre),resolved)*(.84-.39*worn);
+    float damp=max(rimWet,foot);
+    // The grain catches a cooler sheen on the path, with a slightly
+    // raised lip on the sheltered side of each board. Stop resolving
+    // the cupping once a tread is less than a few pixels wide.
+    vec3 dry=mix(vec3(.86,.91,.96),vec3(1.15,1.21,1.34),worn);
+    diffuseColor.rgb*=dry*(1.+.18*fibre+.17*(salt-.5));
+    diffuseColor.rgb*=1.-vec3(.36,.31,.22)*rimWet;
+    roughnessFactor-=.11*damp;
+    float cup=.16*sign(board.x)*edge*edge*resolved;
+    normal=normalize(normal-tbn[0]*cup);
+    polish=worn;
+  }
+`
 const wear=(modest,mode)=>`
   vec2 rim=board.zw-abs(board.xy);
   float inset=min(rim.x,rim.y);
@@ -114,7 +139,6 @@ const wear=(modest,mode)=>`
   if(kind==4.) {
     // The deck is polished where feet cross it. Damp collects alongside
     // the rails and around the two square nails already on every tread.
-    polish=1.-smoothstep(.34,.84,abs(board.y/board.w)+.13*grain);
     foot=1.-smoothstep(.08,.36,rim.y+.061*grain);
     float nail=length(vec2(board.x,rim.y-.27));
     mark= .53+.47*smoothstep(.018,.061,nail);
@@ -133,7 +157,6 @@ const wear=(modest,mode)=>`
     float screw=length(vec2(abs(board.x)-.047,rim.y-.148));
     mark=1.-.82*(1.-smoothstep(.006,.013,screw))*fade;
     foot=1.-smoothstep(.08,.34,rim.y+.066*grain);
-    polish=1.-smoothstep(.35,.78,abs(board.y/board.w));
   }
   if(kind==9.&&abs(board.w-.61)<.002){
     float joint=abs(mod(board.y+.381,.3)-.15);
@@ -151,6 +174,7 @@ const wear=(modest,mode)=>`
     float gap=min(min(dy.x,dy.y),dy.z);
     mark=(.73+.27*smoothstep(.006,.069,rim.x))*(.31+.69*smoothstep(.03,.106,gap));
   }`}
+  ${mode==='door'?'':tread}
   ${modest?'':`
     // A finer offset patch gives the close faces some rough fibres. The
     // split starts at the cut end and tapers out along the grain.
@@ -256,6 +280,12 @@ function finish(m,tex,modest,mode,count,straps){
         .replace('vMapUv*vec2(2.65,.43)+.317','vMapUv*vec2(1.,1.57)+vec2(.40,.31)')
     }
     s.fragmentShader=varying+(stone?'uniform sampler2D keepMap,keepNormal,keepRelief;\n':'')+(straps?'uniform vec3 straps;\n':'')+s.fragmentShader
+      // oakUV mirrors the clear length of the board. Reverse the slope
+      // with the grain while keeping the tangent basis for the bevels.
+      .replace('mapN.xy *= normalScale;',`
+        mapN.y*=sign(fract(vNormalMapUv.y)-.5);
+        mapN.xy *= normalScale;
+      `)
       .replace('#include <clearcoat_normal_fragment_begin>',`
         ${stone?`
           if(detail.x==0.){
