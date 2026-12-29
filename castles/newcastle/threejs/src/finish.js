@@ -22,6 +22,17 @@ const walls = layout.plan.curtain.flatMap((line, chain) => line.slice(1).map((p,
     projection: bluff ? bluff.projection : chain === 2 ? .2 : .94 };
 }));
 
+// Keep the recorded eastern foundations clear. The straight section of
+// the east batter faces across the gate axis. Plant beyond its widest toe
+// and avoid the two mitred returns in both the core and facing views.
+const east = layout.plan.bluffCurtain.find(profile => profile.side === 'east');
+const limits = layout.plan.curtain[0].slice(east.edge,east.edge+2).map(p=>gateOffset(...point(p)));
+export const bluff = {
+  toe: limits[0][0]+gate.depth/2+east.projection,
+  start: limits[1][1]+2.3,
+  end: limits[0][1]-2.3,
+};
+
 // A soft contact mask for the turf. Use the local batter at the sampled
 // elevation. Measuring only to the centre lines misses the tower corners.
 export function toWall(x, y, z) {
@@ -139,7 +150,7 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
   });
   for (const [m, rough] of materials) {
     const previous = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.customProgramCacheKey = () => key + '|limestone-v5';
+    m.customProgramCacheKey = () => key + '|limestone-v6';
     m.onBeforeCompile = (shader, renderer) => {
       previous.call(m, shader, renderer);
       shader.uniforms.hillGrade = { value: grade };
@@ -159,11 +170,13 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
           float grade = texture2D(hillGrade, (p.xz * 2. + 80.5) / 161.).r * 25.5 - 16.;
           // Continuous washes across courses and independent grain on each
           // stone. Carry the same pale mineral through adjacent mortar joints.
-          float seam = texture2D(map, vec2(.127*p.x+.08*p.z, .19*p.y-.09*p.z)).r;
+          // Keep the bed approximately level. A steep Z ramp used to
+          // drag long diagonal bands across the west tower in both lights.
+          float wash = texture2D(drift,vec2(.034*p.x-.055*p.z,.038*p.y+.006*p.z)).r;
+          float seam = texture2D(map, vec2(.108*p.x+.124*p.z,.19*p.y-.011*p.z)+.081*(wash-.5)).r;
           float veil = texture2D(map, vec2(.44*p.z-.36*p.x, .117*p.y) + .41 + seam*.059).r;
           float shell = texture2D(poreMap, vec2(.48*p.x+.71*p.z, .81*p.y-.23*p.x) + .12*grain).r;
-          float stain = texture2D(drift, vec2(.16*p.x+.12*p.z, .038*p.y-.01*p.z) + (veil-.3)*.05).r;
-          float wash = texture2D(drift, vec2(.034*p.x-.055*p.z, .041*p.y+.03*p.z)).r;
+          float stain = texture2D(drift, vec2(.16*p.x+.12*p.z, .038*p.y-.01*p.z) + vec2(.035*(wash-.5),.05*(veil-.3))).r;
           float strata = smoothstep(.16, .49, seam*.65 + veil*.22 + grain*.13);
           float chalk = smoothstep(.25, .51, .43*seam + .33*veining + .15*shell + .22*pores);
           float wet = rainfall * (1. - smoothstep(.04, 1.17, p.y-grade + 1.13*(veil-.31) + .76*(grain-.31) + 1.6*(stain-.5)));
@@ -220,8 +233,14 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
   for (let i=0; i<pos.count; i++) {
     const x=pos.getX(i), z=pos.getZ(i);
     if (Math.abs(x)>34 || Math.abs(z)>36) continue;
-    yard[i*2] = Math.round(255*(1-smoothstep(toWall(x,pos.getY(i),z),-.05,1.06)));
-    yard[i*2+1] = Math.round(255*yardWear(...gateOffset(x,z)));
+    const [u,v]=gateOffset(x,z);
+    const face = 1-smoothstep(toWall(x,pos.getY(i),z),-.05,1.06);
+    // The hill falls sharply at the bluff. Use the retaining toe rather
+    // than the level at the centre line to carry the scree onto the slope.
+    const apron = (1-smoothstep(Math.abs(u-bluff.toe),.17,1.55)) *
+      smoothstep(Math.min(v-bluff.start,bluff.end-v),-1.5,.45);
+    yard[i*2] = Math.round(255*Math.max(face,apron));
+    yard[i*2+1] = Math.round(255*yardWear(u,v));
   }
   ground.geometry.setAttribute('yard', new T.BufferAttribute(yard,2,true));
   const turf = ground.material;

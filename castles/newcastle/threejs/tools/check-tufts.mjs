@@ -12,7 +12,7 @@ const { outputFiles } = await build({
     contents: `
       export { hillside } from './hillside.js';
       export { gate, gateOffset } from './site.js';
-      export { surface } from './finish.js';
+      export { surface, bluff } from './finish.js';
     `,
   },
   loader: { '.bin': 'binary' }, bundle: true, external: ['three'],
@@ -20,7 +20,7 @@ const { outputFiles } = await build({
 });
 const mod = {};
 new Function('module', 'require', outputFiles[0].text)(mod, require);
-const { hillside, gate, gateOffset, surface } = mod.exports;
+const { hillside, gate, gateOffset, surface, bluff } = mod.exports;
 
 for (const compact of [false,true]) {
   const scene = new T.Scene();
@@ -32,7 +32,7 @@ for (const compact of [false,true]) {
   }
   hillside(scene,compact);
   const m = new T.Matrix4(), p = new T.Vector3(), camera = new T.PerspectiveCamera();
-  let total = 0, byGate = 0, patches = 0;
+  let total = 0, byGate = 0, patches = 0, byBluff = 0;
   scene.traverse(mesh => {
     if (mesh.name !== 'Tufts on the batter and verge') return;
     patches++;
@@ -45,6 +45,11 @@ for (const compact of [false,true]) {
       p.setFromMatrixPosition(m);
       assert.ok(Math.abs(p.y - surface(p.x,p.z)) < .00002);
       const [u,v] = gateOffset(p.x,p.z);
+      const outside = u>2.32 && v<0;
+      if(outside){
+        assert.ok(u>bluff.toe && v>=bluff.start && v<=bluff.end, 'Keep the east foundations clear');
+        byBluff++;
+      }
       assert.ok(Math.abs(u) >= 1.19 || Math.abs(v) >= 6, 'Keep the threshold and path clear');
       if (v > 0 && Math.abs(Math.abs(u)-(gate.outerRadius-.025)) < .16) {
         assert.ok(v > gate.depth/2 + .11, 'Shaft bases stay clear of rooted tufts');
@@ -53,6 +58,10 @@ for (const compact of [false,true]) {
       for (let j = 0; j < position.count; j += perBlade) {
         p.fromBufferAttribute(position,j).applyMatrix4(m);
         assert.ok(p.y < surface(p.x,p.z), 'The blade enters the terrain');
+        if(outside)for(let k=0;k<perBlade;k++){
+          p.fromBufferAttribute(position,j+k).applyMatrix4(m);
+          assert.ok(gateOffset(p.x,p.z)[0]>bluff.toe, 'The whole blade clears the batter');
+        }
         if (Math.abs(u) < 2 && Math.abs(v) < 6.5) {
           for (let k = 0; k < perBlade; k++) {
             p.fromBufferAttribute(position,j+k).applyMatrix4(m);
@@ -72,8 +81,9 @@ for (const compact of [false,true]) {
       assert.equal(count%12,0, 'The draw range ends at a complete blade');
     }
   });
-  assert.equal(total,compact ? 1951 : 4201);
+  assert.equal(total-byBluff,compact ? 1951 : 4201);
+  assert.equal(byBluff,compact ? 408 : 799);
   assert.equal(byGate,compact ? 117 : 301);
-  assert.equal(patches,15);
-  console.log(total + ' hill tufts. Checked the surface, gate clearance and all three draw distances.');
+  assert.equal(patches,17);
+  console.log(total + ' hill tufts, including '+byBluff+' beyond the bluff, in '+patches+' patches. Checked the surface, gate clearance and all three draw distances.');
 }

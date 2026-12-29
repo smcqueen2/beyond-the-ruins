@@ -2,7 +2,8 @@ import * as T from 'three';
 import { gate, gatePoint, gateOffset, groundCover, height } from './site.js';
 import { planting, randomStream } from './habitat.js';
 import daylight from './daylight.json';
-import { toWall, yardWear, surface } from './finish.js';
+import { bluff, toWall, yardWear, surface } from './finish.js';
+import { barkTexture } from '../../../ogmore/threejs/src/bark.js';
 
 const { cos, sin, PI } = Math;
 const turn = 2*PI;
@@ -103,6 +104,26 @@ function grasses(group, compact) {
     for (let i=0;i<(compact ? 21 : 46);i++) {
       const {x,z} = gatePoint(u+(random()-.5)*width,0,v+(random()-.5)*depth);
       for (let j=0;j<5;j++) tuft(x+(random()-.5)*.55,z+(random()-.5)*.61,scale*(.38+1.06*random()));
+    }
+  }
+  // The ward exclusions above also excluded the whole exterior bluff.
+  // Follow the sloping toe in interrupted bands, with a separate stream
+  // so the gateway and the recorded foundation gaps remain untouched.
+  const fringe=randomStream(2511);
+  for(let i=0;i<(compact?58:117);i++) {
+    const along=bluff.start+fringe()*(bluff.end-bluff.start);
+    const out=.32+1.45*fringe()**2;
+    const scale=.19+.23*fringe();
+    const tint=dark.clone().lerp(sun,.14+.64*fringe());
+    for(let j=0;j<8;j++) {
+      const v=along+.94*(fringe()-.5);
+      const u=bluff.toe+out+.54*(fringe()-.5);
+      if(v<bluff.start || v>bluff.end) continue;
+      const {x,z}=gatePoint(u,0,v);
+      const h=scale*(.64+.47*fringe()), w=h*(.84+.29*fringe());
+      if(u-bluff.toe<.12+.69*w || groundCover(x,z)[0]>.12) continue;
+      const shade=.58+.35*fringe()+.14*out;
+      plants.push([x,surface(x,z),z,w,h,turn*fringe(),tint.clone().multiplyScalar(shade)]);
     }
   }
   // Vicinity batches let the frustum discard the far side of the hill.
@@ -299,6 +320,9 @@ export function hillside(scene, compact) {
   leaves.alphaTest=compact ? .30 : .19;
   leaves.emissive.set('#121e0f');
   leaves.color.set('#ced9cc');
+  // limb() spans .35 across a circumference and .42 per metre along it.
+  // The gate, cart and other timber still use the separate sawn-wood map.
+  bark.map=barkTexture(T,1/.35,.73/.42);
   bark.color.set('#9f856e');
   const group=new T.Group();
   grasses(group,compact);
