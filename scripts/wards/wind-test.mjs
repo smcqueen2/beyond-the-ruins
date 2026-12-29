@@ -56,6 +56,20 @@ function checkLeaves(map,threshold){
     if(step===16)assert.ok(dense<.14*(n/step)**2,'overlapping twigs formed a solid panel')
   }
 }
+// The narrowest projections of a nearby leaf fade first. Evaluate
+// both orientations and retain the original distant coverage.
+function coverage(x,y){
+  const area=1/(x*y),sliver=area/(1/(x*x)+1/(y*y))
+  return Math.max(T.MathUtils.smoothstep(sliver,.012,.206),
+    T.MathUtils.smoothstep(sliver*area,.00011,.00059))
+}
+for(const width of [104,186,367]){
+  assert.equal(coverage(width,1),0)
+  assert.equal(coverage(width,1),coverage(1,width))
+  assert.equal(coverage(width,width*.4),1)
+  assert.ok(coverage(width,width*.09)>.1&&coverage(width,width*.09)<.5)
+}
+for(const width of [3,7,21,30])assert.equal(coverage(width,1),1)
 for(const modest of [false,true]){
   const lib={}
   new Function('module','require',bundle.outputFiles[0].text)(lib,require)
@@ -149,7 +163,14 @@ for(const modest of [false,true]){
   assert.ok(blades.fragmentShader.includes('normal+.31*viewMatrix[1].xyz'))
   assert.ok(blades.fragmentShader.includes('fwidth(across)'))
   assert.ok(twigs.vertexShader.includes('position+limb(uv)'))
-  for(const pass of [leaves,shadow])assert.ok(pass.vertexShader.includes('position+movement(position)'))
+  for(const pass of [leaves,shadow]){
+    assert.ok(pass.vertexShader.includes('position+movement(position)'))
+    const f=pass.fragmentShader,cut=f.indexOf('float sliver=')
+    assert.ok(f.indexOf('#include <map_fragment>')<cut&&cut<f.indexOf('#include <alphatest_fragment>'))
+    assert.ok(f.includes('max(smoothstep(.012,.206,sliver),smoothstep(.00011,.00059,sliver*cardArea))'))
+    assert.ok(f.includes('mix(.21+.19*sampledDiffuseColor.g,1.,exposedLeaf)'))
+  }
+  for(const pass of [twigs,blades])assert.ok(!pass.fragmentShader.includes('float sliver='))
   for(const t of [0,1.25,1.25,0]){
     tick(t)
     for(const pass of [blades,twigs,leaves,shadow]){
