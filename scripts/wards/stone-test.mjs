@@ -292,6 +292,41 @@ for(const lite of [true,false]){
   assert.equal(walk.match(/texture\w*\(/g).length,fs.match(/texture\w*\(/g).length)
 }
 
+// A rotated flight and flush landing, a separate shelf, an adjacent
+// timber block and a second landing at a different height.
+for(const lite of [false,true]){
+  const pos=[],index=[],solids=[]
+  for(const [x,top,run=.3,mat] of [[0,.19],[.3,.38],[.6,.38,1],[2,.57],[2.3,.76,.3,'wood'],[-1,.14,1]]){
+    const poly=[[x,-1],[x+run,-1],[x+run,1],[x,1]].map(([u,v])=>[.6*u-.8*v,.8*u+.6*v])
+    solids.push([poly,-1,top,mat])
+    if(mat==='wood')continue
+    for(const j of [0,1,2,0,2,3]){
+      const [x,y]=poly[j]
+      index.push(pos.length/3)
+      pos.push(x,top,-y)
+    }
+  }
+  const g=new T.BufferGeometry(),m=material.clone(),scene=new T.Scene()
+  Object.assign(m,{surfaceId:0,scaleM:scale})
+  g.setIndex(index)
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.BufferAttribute(new Float32Array(index.length*2),2))
+  g.computeVertexNormals()
+  const arrises={count:index.length,data:gzipSync(Buffer.alloc(index.length*8,255)).toString('base64')}
+  scene.add(new T.Mesh(g,m))
+  surfaces(scene,tex)
+  stonework({solids,towers:[],arrises},scene.children,tex,lite)
+  const steps=compile(m).fragmentShader
+  assert.equal(steps.includes('float stairs=step(264.,masonryHeight.x)'),!lite)
+  assert.equal(steps.includes('(.25+.46*stairs*tread)*bend'),!lite)
+  assert.equal(steps.match(/texture\w*\(/g).length,fs.match(/texture\w*\(/g).length)
+  const e=g.attributes.exposureM,sides=[271,271,273,271,273,273]
+  for(let i=0;i<index.length;i++){
+    assert.equal(e.getX(i),lite||i>=18?10:sides[i%6])
+    assert.equal(e.getY(i),Math.fround(pos[3*i+1]))
+  }
+}
+
 // A bilinear colour derivative is affine within each mip cell. Its
 // maximum norm is bounded by the four corners, including wrap seams.
 // Compare the two shifts with the original UV gradient in repeats/metre.

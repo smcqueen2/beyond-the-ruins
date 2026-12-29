@@ -106,9 +106,49 @@ function masonry(m,paths){
   }
 }
 
-// The top of a curtain has no coping above it. On these faces only,
+// Some flights are individual stone solids. Recognise a tread only if
+// the next or previous block shares its width, direction and pitch.
+// Keep isolated shelves, side walls and timber clear of foot traffic.
+function stairTops(solids){
+  const slabs=[],landings=[],levels=new Map()
+  for(const [poly,,top,mat='stone'] of solids||[]){
+    if(mat!=='stone'||poly.length!==4)continue
+    const [a,b,c,d]=poly,x=(a[0]+c[0])/2,z=-(a[1]+c[1])/2
+    const l=Math.hypot(b[0]-a[0],b[1]-a[1]),r=Math.hypot(d[0]-a[0],d[1]-a[1])
+    const width=Math.max(l,r),run=Math.min(l,r),across=l>r?b:d
+    if(run<.17||run>2||width<.8)continue
+    const dx=(across[0]-a[0])/width,dz=(a[1]-across[1])/width
+    if(Math.abs((c[0]-a[0])*dx+(a[1]-c[1])*dz-width)>.001||
+       Math.abs(b[0]+d[0]-2*x)>.001||Math.abs(b[1]+d[1]+2*z)>.001)continue
+    const group=run<=.5?slabs:landings
+    group.push({poly,x,z,dx,dz,width,run,top})
+  }
+  function touches(s,t){
+    const x=t.x-s.x,z=t.z-s.z
+    return Math.abs(s.width-t.width)<.02&&Math.abs(s.dx*t.dx+s.dz*t.dz)>.999&&
+      Math.abs(x*s.dx+z*s.dz)<.02&&Math.abs(Math.hypot(x,z)-(s.run+t.run)/2)<.02
+  }
+  for(const s of slabs){
+    const adjacent=slabs.some(t=>{
+      const rise=Math.abs(s.top-t.top)
+      return rise>.125&&rise<.23&&Math.abs(s.run-t.run)<.02&&touches(s,t)
+    })
+    if(!adjacent)continue
+    const top=Math.fround(s.top)
+    if(!levels.has(top))levels.set(top,[])
+    levels.get(top).push(s)
+  }
+  // Continue across a flush landing of the same width and orientation.
+  for(const s of landings){
+    const row=levels.get(Math.fround(s.top))
+    if(row?.some(t=>t.run<=.5&&touches(s,t)))row.push(s)
+  }
+  return levels
+}
+
+// These walking surfaces have no coping above them. On these faces only,
 // store the distance across the clear walk in the unused runoff channel.
-// 256 lies beyond the tallest wall and well clear of foundation codes.
+// The walk (256) and stairs (272) are above any possible runoff distance.
 function walks(site,g,weather){
   const {position:p,normal:n}=g.attributes,I=g.index.array,levels=new Map()
   for(const [x,y,u,v,h,d,z=0] of site.walls||[]){
@@ -121,8 +161,8 @@ function walks(site,g,weather){
     levels.get(top).push({x:x+u,z:-y-v,len:Math.hypot(u-x,v-y)+.12,d,
       outer:255-1.1/gap,inner:257+2*back/gap})
   }
-  const bridge=site.id==='harlech'
-  if(!levels.size&&!bridge)return false
+  const bridge=site.id==='harlech',stairs=stairTops(site.solids)
+  if(!levels.size&&!bridge&&!stairs.size)return false
   let found=false
   for(let j=0;j<I.length;){
     const i=I[j]
@@ -136,6 +176,15 @@ function walks(site,g,weather){
       for(let k=i;k<=last;k++)if(p.getX(k)<39.39||p.getX(k)>53.71||Math.abs(p.getZ(k))>3.21)onBridge=false
       if(!onBridge)continue
       for(let k=i;k<=last;k++)weather[2*k]=256+p.getZ(k)/1.65
+    }else if(last===i+2&&stairs.has(top)){
+      const tread=stairs.get(top).find(s=>{
+        for(let k=i;k<=last;k++)if(!s.poly.some(([x,y])=>
+          Math.fround(x)===p.getX(k)&&Math.fround(-y)===p.getZ(k)))return false
+        return true
+      })
+      if(!tread)continue
+      const {x,z,dx,dz,width}=tread
+      for(let k=i;k<=last;k++)weather[2*k]=272+2*((p.getX(k)-x)*dx+(p.getZ(k)-z)*dz)/width
     }else{
       const list=levels.get(top)
       if(!list||last!==i+3)continue
@@ -155,7 +204,8 @@ function paving(source){
   return source
     .replace('vec3 leftBed=',`
       float path=cap*step(240.,masonryHeight.x);
-      float shoulder=abs(masonryHeight.x-256.)+.34*(stain-.342)+.21*(rough-.342);
+      float stairs=step(264.,masonryHeight.x);
+      float shoulder=abs(masonryHeight.x-256.-16.*stairs)+.34*(stain-.342)+.21*(rough-.342);
       float tread=path*(1.-smoothstep(.07,.97,shoulder));
       // Rescale the shift as well as its underlying stone to preserve
       // the bound on the UV gradient on the larger paving stones.
@@ -176,6 +226,7 @@ function paving(source){
         worn*=.66+.31*ledge.g+.15*flake;
         worn*=1.-.21*pointing*(1.-.58*flake);
         worn*=mix(vec3(.66,.78,.76),vec3(1.06,1.17,1.27),tread);
+        worn*=1.+stairs*(.075+.29*tread);
         diffuseColor.rgb=mix(diffuseColor.rgb,worn,.71);
       }
       #include <color_fragment>
@@ -304,7 +355,7 @@ function sillRows(site,g){
 
 // Each component measures the distance to one edge of a stone face.
 // Decode once. The mesh and its charts remain exactly as baked.
-function roundCorners(material,g,site){
+function roundCorners(material,g,site,paths){
   const packed=site.arrises
   if(!packed||packed.count!==g.attributes.position.count)return
   const coded=atob(packed.data),bytes=new Uint8Array(coded.length)
@@ -334,7 +385,8 @@ function roundCorners(material,g,site){
         vec3 grad=cross(dy,nonPerturbedNormal)*dFdx(ridge)+cross(nonPerturbedNormal,dx)*dFdy(ridge);
         float bend=cover*visible*.79;
         normal=normalize(normal-bend*grad*inversesqrt(max(1.e-22,dot(grad,grad))));
-        diffuseColor.rgb*=1.+.25*bend;
+        // Light abrasion on the walked part of each exposed step edge.
+        diffuseColor.rgb*=1.+(.25${paths?'+.46*stairs*tread':''})*bend;
         #include <emissivemap_fragment>
       `)
     if(sills){
@@ -387,7 +439,7 @@ export function stonework(site,model,tex,lite=false){
       g.setAttribute('exposureM',new T.BufferAttribute(weather,2))
       if(!done.has(m)){
         masonry(m,paths)
-        if(!lite)roundCorners(m,g,site)
+        if(!lite)roundCorners(m,g,site,paths)
       }
     }
     if(!lite&&!done.has(m)&&(m.surfaceId===12||m.surfaceId===13)&&m.map&&m.map===m.bumpMap)dressings(m)
