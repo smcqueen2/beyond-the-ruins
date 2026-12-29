@@ -1,6 +1,6 @@
 import {burden} from './burden.js'
 import {smallFace} from './face-compact.js'
-import {compactCloth} from './cloth-compact.js'
+import {compactCloth,jointMail} from './cloth-compact.js'
 import {linenJoints} from './linen.mjs'
 import {roadGoods} from './road-goods.js'
 import {shoulders} from './people-collar.js'
@@ -22,7 +22,7 @@ import {arrows,bow,greatHelm,sidearm} from '../../castles/ogmore/threejs/src/equ
 const {sin,cos,PI}=Math
 const fixed=0,chest=1,skull=2,hem=9
 const leather=0x533224,linen=0xe1cbaa,gold=0xc89342,iron=0x989c9d,mail=0x767471
-const garmentLook={...residentLook,roughness:residentLook.roughness+`
+const garmentLook={...residentLook,jointMail,roughness:residentLook.roughness+`
     if(kind<1.5){
       float dust=fibre(uvCloth*46.)+.53*fibre(uvCloth*113.);
       float weather=1.-smoothstep(.05,.26,abs(tailoring.y)+.041*dust);
@@ -183,7 +183,7 @@ function tailor(T,close,skin){
     body.name=name
     if(close){
       dress(body,garmentLook)
-      m.customProgramCacheKey=()=>'living-garment-4'
+      m.customProgramCacheKey=()=>'living-garment-5'
     }else compactCloth(T,m,face?.fit)
     body.add(...bones)
     body.bind(new T.Skeleton(bones))
@@ -212,8 +212,11 @@ function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking
       strip(boot,sole?0x34251e:leather,2,medium,rows.length,(a,j)=>{
         const [y,w,d,o]=rows[j],u=cos(a),lift=Math.max(0,(u-.55)/.45)
         const dx=sin(a)*w*(1+.12*u-.18*lift),dz=d*u+o
+        // Work the boot leather at the instep and turn it back over
+        // the mail. Keep the last and the tread contact unchanged.
+        const light=mounted&&!sole?[.49,.84+.26*lift,.99,.63,.8,1.29,.72,.35][j]:.72+.24*j/rows.length
         return [x+dx+toe*s*dz,h+y+lift*(sole||j===0?.013:j<3?-.019:0)*(w?1:0),
-          z+dz-toe*s*dx,.72+.24*j/rows.length+.08*sin(5*a)]
+          z+dz-toe*s*dx,light+.08*sin(5*a)]
       })
     }
     if(close)layers(boot,0x352417,2,[[h+.11,.05,.069,z,x],[h+.127,.053,.069,z,x]],0,medium)
@@ -231,12 +234,35 @@ function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking
         [.732,.094,.11,.235],[.796,.093,.049,.167],[.844,.076,0,.113],
         [.897,.065,-.019,.092],[.936,.024,-.019,.085]
       ]
+      const shade=[.45,.72,.92,1.01,.76,.53,.49,.78,.62,.71,.72,.8,.81,.76]
       strip(fixed,hose,5,medium,rows.length,(a,j)=>{
         const [y,r,v,w]=rows[j],rise=Math.max(0,Math.min(1,(j-5)/5))
-        return [s*w+r*sin(a)*(1+.29*rise),y+r*sin(a)*s*rise*.64,v+r*cos(a)*(1+.17*rise),.89+.07*cos(a*5)]
+        const tone=shade[j]*(.91+.14*s*sin(a)+.08*cos(a*5+j*.4))
+        return [s*w+r*sin(a)*(1+.29*rise),y+r*sin(a)*s*rise*.64,v+r*cos(a)*(1+.17*rise),tone]
       })
-      oval(fixed,iron,6,s*.369,.53,.282,.077,.084,.048,medium)
-      if(close)for(const t of [-1,1])oval(fixed,gold,3,s*.369+t*.056,.53,.315,.005,.005,.005)
+      // The cup wraps the bent knee. Carry its strap around the back
+      // of the mail and turn the upper edge in along the rising thigh.
+      const strap=[[.513,.074,.55],[.517,.076,1.2],[.539,.078,.87],[.542,.077,1.28]]
+      strip(fixed,leather,2,medium,close?4:2,(a,j)=>{
+        const [y,r,tone]=strap[close?j:3*j]
+        return [s*(.369-.004*(y-.513)/.029)+r*sin(a),y-.005*cos(a),.228+r*cos(a),tone]
+      })
+      const cup=close?
+        [[.72,.213,.32],[1,.214,.41],[1.015,.22,1.21],[.988,.228,1.03],[.95,.238,.52],
+         [.87,.274,.81],[.65,.308,.95],[.35,.325,1.01],[0,.331,.96]]:
+        [[1,.211,.31],[.962,.245,.89],[.685,.305,1.06],[0,.331,.92]]
+      strip(fixed,iron,6,medium,cup.length,(a,j)=>{
+        const [r,depth,tone]=cup[j],v=-r*cos(a),u=r*sin(a)
+        return [s*(.369-.033*Math.max(0,v)**2)+.081*u,.528+.082*v,
+          depth+.032*v*v,tone*(1+.09*v+.045*cos(4*a)*r)]
+      })
+      if(close)for(const t of [-1,1]){
+        const stud=[[.074,.006],[.079,.006],[.081,.004],[.082,0]]
+        strip(fixed,gold,3,8,stud.length,(a,j)=>{
+          const [d,r]=stud[j]
+          return [s*.369+t*d,.528+r*cos(a),.242+t*r*sin(a),.76+.12*j]
+        })
+      }
       continue
     }
     const hoseRows=[
@@ -341,21 +367,36 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
   }
 }
 
-function ceremonial({strip,oval,rod,wide,medium,close},{role,armour,rich,trim}){
+function ceremonial({strip,oval,rod,wide,medium,close},{role,armour,rich,trim,cut}){
   // The mantle flares across the shoulder heads and dips at the brooch.
   const cape=[[.277,.304,.181],[.296,.301,.18],[.352,.287,.169],
     [.394,.271,.149],[.414,.245,.137],[.448,.162,.109],[.467,.106,.097],[.472,.078,.076]]
   const fall=(a,j,extra=0)=>{
     const [y,w,d]=cape[j],drop=(7-j)/7,s=sin(a),c=cos(a)
+    if(armour){
+      // Below the shoulders mail hangs almost vertically. Draw it in
+      // beneath the arms and let the front and back hang a little lower.
+      // The pin and chains sit on the third ring above the binding.
+      const loose=Math.max(0,1-j/3),front=Math.max(0,c)
+      const draw=cos(4*a+.68*s+.55*cut-.28*j)
+      const fold=.72*sin(5*a+cut*PI+.27*j)+.28*cos(9*a-.31*j)
+      const relief=drop*(.006*fold-.004*draw)+extra
+      const side=s*s,weight=c*c*loose
+      return [(w-.024*loose+relief)*s,
+        y+.034*side*drop+.019*side*sin(j*.48)-(.036-.012*front)*weight+
+          drop*(.008*fold-.007*draw)+.005*side*sin(PI*j/7),
+        (d-.014*loose+.05*side+relief)*c-.01*side,
+        .84+.155*fold-.127*draw*drop-.22*(1-drop)**3-.116*(j===1)]
+    }
     const fold=sin(9*a+j*.26)+.42*cos(13*a-.34*j),r=.012*fold*drop+extra
-    const across=s*s,hang=role==='noble'?.078:rich?.014:armour?.034:.025
+    const across=s*s,hang=role==='noble'?.078:rich?.014:.025
     const p=[(w+r)*s,y+(hang*across+.011*fold)*drop+.019*across*sin(j*.48),
       (d+r+.05*across)*c-.01*across,.81+.197*fold]
     if(!close){
       // Gather the wool beneath the clasp, clear of both sleeve caps.
       const front=Math.max(0,c)**4
       const pleat=-cos(5*a-.45+.34*drop)
-      const weight=Math.max(0,1-j/3)*front*(armour?.25:1)
+      const weight=Math.max(0,1-j/3)*front
       p[1]+=.008*weight*pleat
       p[2]+=.006*weight*pleat
       p[3]*=.94+.15*pleat*drop-.18*(1-drop)**4-.2*front*(j===3)
@@ -440,7 +481,18 @@ function bodice(kit,look){
     [[.446,.065,.057],[.46,.078,.068],[.478,.086,.078],
       [.484,.078,.071],[.486,.072,.068],[.491,.066,.063],[.494,.054,.056]]
   const shirt=plain&&look.collar<.54?0xb09a7c:linen
-  if(look.role==='falconer'){
+  if(armour){
+    // The lower return broadens onto the shoulders and the folds rise
+    // at the nape. Leave the last two rings inside the turning hood.
+    const mailNeck=[[.439,.102,.096,.61],[.455,.118,.108,.88],[.468,.113,.103,1],
+      [.477,.105,.096,.89],[.489,.089,.084,.69],[.505,.07,.069,.63],[.51,.055,.056,.57]]
+    strip(chest,mail,5,wide,mailNeck.length,(a,j)=>{
+      const [y,w,d,tone]=mailNeck[j],s=sin(a),c=cos(a)
+      const fold=sin(5*a+.56*j)+.41*cos(9*a-.7*j)
+      const r=.0035*fold*sin(PI*j/6)
+      return [(w+r)*s,y+r-.006*c,(d+r)*c,tone+.087*fold]
+    })
+  }else if(look.role==='falconer'){
     // A higher return at the nape, opening below the moving chin.
     strip(chest,shirt,1,wide,neck.length,(a,j)=>{
       const [y,w,d]=neck[j],s=sin(a),c=cos(a),rise=j/(neck.length-1)
@@ -460,8 +512,11 @@ function bodice(kit,look){
     // the standing mantle would hide too much neck in a seated pose.
     layers(skull,linen,1,[[-.022,.056,.052],[-.012,.065,.062],
       [.01,.064,.063],[.018,.062,.061],[.024,.054,.058]],.0009)
-  }else if((rich&&lady)||armour){
-    layers(skull,armour?mail:linen,armour?5:1,[[-.015,.081,.08],[-.004,.084,.08],
+  }else if(armour){
+    layers(skull,mail,5,[[-.037,.081,.079,0,0,.58],[-.016,.093,.092,0,0,.73],
+      [.005,.088,.09,0,0,.91],[.018,.08,.086],[.023,.074,.075],[.031,.058,.063]],.0024)
+  }else if(rich&&lady){
+    layers(skull,linen,1,[[-.015,.081,.08],[-.004,.084,.08],
       [.009,.083,.086],[.018,.08,.086],[.023,.074,.075],[.031,.058,.063]],.0019)
   }
   if(mounted&&look.rider)riderShoulders(kit,look,seam)
@@ -723,14 +778,56 @@ function millinery(kit,look){
     if(close)attach(skull,greatHelm(),0,.004,0,0,0,0,.837)
     else{
       layers(skull,mail,5,[[-.024,.102,.111],[.056,.106,.126]])
-      layers(skull,iron,6,[[.024,.111,.13],[.133,.12,.156],[.183,.118,.15],[.292,.104,.124],[.302,.001,.001]])
-      layers(skull,0x241f1c,2,[[.138,.121,.157],[.157,.12,.157]])
-      layers(skull,0xab7941,3,[[.178,.12,.15],[.189,.119,.15]])
-      layers(skull,0x534f45,6,[[.025,.115,.136],[.034,.114,.139]])
-      rod(skull,gold,3,[0,.031,.14],[0,.137,.159],.008,.011)
-      for(const s of [-1,1])for(const y of [.078,.101,.119]){
-        oval(skull,0x262523,6,s*.049,y,.137,.006,.005,.004)
+      // Match Ogmore's greatHelm at .837 scale. The sight stops at
+      // the temples. A central ridge carries the cross over the slit.
+      const rim=[
+        [.028,.109,.132,.41],[.036,.112,.135,1.09],
+        [.138,.118,.147,.82],[.161,.118,.147,.81],
+        [.182,.118,.146,.43],[.191,.121,.149,1.13],
+        [.283,.103,.124,.78],[.288,.107,.128,1.19],
+        [.298,.1,.119,.69],[.304,0,0,.88]
+      ]
+      const step=PI/8
+      // k counts facets from the nose. Interpolate along the flat
+      // plates so the breaths and fasteners never float off the shell.
+      function plate(k,j,offset=0){
+        const [y,w,d,tone]=rim[j],n=Math.floor(k),u=k-n
+        const a=n*step,b=a+step
+        const x=(1-u)*sin(a)+u*sin(b),z=(1-u)*cos(a)+u*cos(b)
+        const ridge=j===9?0:.009*Math.max(0,1-Math.abs(k))
+        const wear=.061*cos(7*k*step+.17*j)+.034*sin(3*k*step+j+look.cut*9)
+        return [(w+offset)*x,y,(d+offset)*z+ridge,tone+wear]
       }
+      strip(skull,iron,6,16,rim.length,(a,j,u,i)=>plate(i>8?i-16:i,j))
+      strip(skull,0x171616,2,5,2,(a,j,u,i)=>plate(i-2,j+2,.0015),true)
+      const nasal=[[.032,.013,.144],[.134,.009,.159],[.14,.027,.16],
+        [.155,.027,.16],[.162,.009,.16],[.218,.011,.158],[.232,.014,.153]]
+      strip(skull,0xb4894f,3,3,nasal.length,(a,j,u,i)=>{
+        const [y,w,z]=nasal[j]
+        return [(i-1)*w,y,z-Math.abs(i-1)*w*.36,i===1?1.17:.61]
+      },true)
+      function stamp(k,j,t,r,vent=false){
+        const offset=j===1&&!vent?.004:.002
+        const p=plate(k,j,offset),q=plate(k,j+1,offset)
+        const x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t,z=p[2]+(q[2]-p[2])*t
+        strip(skull,vent?0x181717:gold,vent?2:3,2,2,(a,h,u,i)=>{
+          const side=r*(i+h-1)
+          return [x+side*cos(k*step),y+r*(h-i),z-side*sin(k*step),.85+.51*(h-i)]
+        },true)
+      }
+      for(const sign of [-1,1]){
+        for(let j=0;j<4;j++)for(let i=0;i<5-j%2;i++){
+          stamp(sign*(.59+.39*i+.195*(j%2)),1,.23+.19*j,.0062,true)
+        }
+        // The turned edge of each cheek plate laps the rear piece.
+        strip(skull,iron,6,3,5,(a,j,u,i)=>{
+          const p=plate(sign*2.43+.111*(i-1),j,i===1?.003:.0012)
+          p[3]=i===1?1.23:i===1+sign?.33:.69
+          return p
+        },true)
+        for(const t of [.14,.8])stamp(sign*2.43,1,t,.006)
+      }
+      for(let i=0;i<16;i++)stamp(i-7.5,4,.61,.0058)
     }
     return
   }

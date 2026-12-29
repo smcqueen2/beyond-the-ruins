@@ -75,11 +75,12 @@ function fit(body,horse){
 }
 
 // Check front sightlines through the full helm, or along the edge of
-// the opening in a hood. Compact closed helms use a painted slit.
+// the opening in a hood. At distance the dark sight must still cover
+// both eyes, stop before the temples and stay in front of the steel.
 function sight(body,visor,lite){
-  if(lite&&visor)return
-  const {position,skinIndex}=body.geometry.attributes,index=body.geometry.index.array
+  const {position,skinIndex,_surface}=body.geometry.attributes,index=body.geometry.index.array
   for(const side of [-1,1]){
+    let sight=-1,plate=-1
     ray.origin.set(side*.029,.148,.105)
     ray.direction.set(0,0,1)
     for(let i=0;i<index.length;i+=3){
@@ -87,9 +88,48 @@ function sight(body,visor,lite){
       a.fromBufferAttribute(position,index[i])
       b.fromBufferAttribute(position,index[i+1])
       c.fromBufferAttribute(position,index[i+2])
-      assert(!ray.intersectTriangle(a,b,c,false,hit),'blocked brow '+hit.toArray())
+      const found=ray.intersectTriangle(a,b,c,false,hit)
+      if(!lite||!visor){
+        assert(!found,'blocked brow '+hit.toArray())
+        continue
+      }
+      const kind=_surface.getX(index[i])
+      if(kind===2&&a.y>.132&&a.y<.169)assert(a.z>.09,'sight extending behind temple')
+      if(found&&kind===2)sight=max(sight,hit.z)
+      if(found&&kind===6)plate=max(plate,hit.z)
+    }
+    if(lite&&visor){
+      assert(plate>.124&&sight>plate&&sight-plate<.003,'sight and cheek plate '+[sight,plate])
     }
   }
+}
+
+let fabric
+function armour(body,lite){
+  const {skinIndex:joint,_surface:cut,position:p}=body.geometry.attributes
+  const {vertexShader,fragmentShader}=T.ShaderLib.standard
+  const shader={uniforms:{},vertexShader,fragmentShader}
+  body.material.onBeforeCompile(shader)
+  assert(shader.vertexShader.includes('varying float mailRows;'))
+  assert(shader.fragmentShader.includes('varying float mailRows;'))
+  assert(!shader.uniforms.mailRows)
+  assert(shader.fragmentShader.includes('round(dx.x/mailRows)'))
+  if(lite){
+    assert(shader.fragmentShader.includes('hemisphereLights[0].skyColor'))
+    fabric??=shader.uniforms.smallFabric.value
+    assert.equal(fabric,shader.uniforms.smallFabric.value)
+    assert.deepEqual(Object.keys(shader.uniforms).sort(),['smallFabric','smallFit'])
+  }
+  const sleeves=new Set(),cups=new Set()
+  for(let i=0;i<p.count;i++){
+    const bone=joint.getX(i),surface=cut.getX(i)
+    if(surface===5&&(bone===3||bone===6))sleeves.add(bone)
+    if(bone===0&&surface===6&&p.getY(i)>.495&&p.getY(i)<.567&&p.getZ(i)>.288){
+      cups.add(Math.sign(p.getX(i)))
+    }
+  }
+  assert.equal(sleeves.size,2,'both upper sleeves carry mail')
+  assert.equal(cups.size,2,'both knees carry steel')
 }
 
 // Measure the raised mail sleeve directly under the cloth. Sample only
@@ -145,6 +185,7 @@ for(const id of Object.keys(cast)){
     assert(cost<(lite?6500:27000),id+' triangles '+cost)
     triangles[+lite]=max(triangles[+lite],cost)
     overlap=max(overlap,fit(rider,horse))
+    armour(rider,lite)
     sight(rider,lookAt.visor,lite)
     const checkMantle=lookAt.rider.cut==='mantle'?mantle(rider):null
     const original=[rider,mate].map(body=>body.skeleton.bones.map(b=>b.matrixWorld.clone()))

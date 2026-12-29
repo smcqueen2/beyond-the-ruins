@@ -1,3 +1,22 @@
+import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
+import {mailPattern} from '../../castles/ogmore/threejs/src/resident-materials.js'
+
+// A single costume replaces the separate mantle, cowl and sleeve draws.
+// The first bone identifies the centre of each cut even at the elbow.
+// The two legs share a joint, so leave those on the flat pattern.
+export function jointMail(vertex){
+  return 'varying float mailRows;\n'+vertex.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    mailRows=0.;
+    #ifdef USE_SKINNING
+      if(_surface==5.){
+        float joint=skinIndex.x;
+        mailRows=joint==1.?96.:joint==2.?52.:joint==3.||joint==6.?34.:0.;
+      }
+    #endif
+  `)
+}
+
 // One 128-square swatch for every distance costume. Coarse dye and
 // fine fibres share a mip chain. The last channel stores a woven motif
 // for the same marked panels that carry embroidery on the close rig.
@@ -41,6 +60,7 @@ function swatch(T){
 
 const sample=`
   #include <roughnessmap_fragment>
+  float wire=0.;
   {
     float cut=smallCut.w;
     vec3 p=smallCut.xyz;
@@ -83,9 +103,27 @@ const sample=`
         diffuseColor.rgb*=max(.14,1.-.65*nostril-.24*lid-.29*collar-.39*spot-whisker);
         diffuseColor.rgb*=vec3(1.,.99,.96)-cheek*vec3(.017,.113,.08);
       }
+    }else if(cut<3.5){
+      diffuseColor.rgb*=.92+.52*grain.x+.38*grain.z;
+      roughnessFactor=.41-.14*grain.y;
+    }else if(cut<5.5){
+      // Ogmore's alternating links, on the same cutting pattern as
+      // the detailed costume. Fade both the wire and the backing to
+      // their common average before either is smaller than a pixel.
+      vec3 tailoring=p;
+      vec2 uvCloth=vec2(p.x+.74*p.z,p.y);
+      float dye=grain.x;
+      ${mailPattern}
+      float weight=1.-smoothstep(.27,.76,span);
+      float aa=min(.15,.32*span);
+      vec2 ring=max(links(st,row,aa),links(st,row+1.,aa));
+      wire=(ring.x-.49)*weight;
+      diffuseColor.rgb*=max(.13,.83+wire*1.69+.43*grain.x);
+      roughnessFactor=.58-.32*wire+.08*grain.z;
     }else if(cut<6.5){
-      diffuseColor.rgb*=.9+.72*grain.z;
-      roughnessFactor=.43-.17*grain.x;
+      float scuff=smoothstep(.13,.38,grain.z-.46*grain.y);
+      diffuseColor.rgb*=.68+.61*grain.x+.31*grain.y+.37*scuff;
+      roughnessFactor=.34-.15*grain.x+.16*scuff;
     }else{
       diffuseColor.rgb*=.82+1.37*grain.y+.36*grain.z;
       roughnessFactor=.64-.21*grain.y;
@@ -93,9 +131,29 @@ const sample=`
   }
 `
 
+// A moving sky line on curved metal, using the actual sky and ground
+// colours of this viewer and time of day. No environment texture on lite.
+const polish=`
+  #if NUM_HEMI_LIGHTS > 0
+    if(smallCut.w>4.5 && smallCut.w<6.5){
+      vec3 eye=normalize(vViewPosition);
+      vec3 ray=reflect(-eye,normal);
+      float height=dot(ray,hemisphereLights[0].direction);
+      float horizon=smoothstep(-.16,.18,height);
+      vec3 reflected=mix(hemisphereLights[0].groundColor*.35,
+        hemisphereLights[0].skyColor,horizon);
+      float rim=1.-saturate(dot(normal,eye));
+      float strength=smallCut.w<5.5 ?
+        (.022+.036*rim*rim)*max(.04,1.+2.08*wire) :
+        (.092+.14*rim*rim)*(1.-roughnessFactor);
+      outgoingLight+=strength*reflected;
+    }
+  #endif
+  #include <opaque_fragment>`
+
 export function compactCloth(T,m,fit){
   const map=swatch(T)
-  m.customProgramCacheKey=()=>'living-compact-1'
+  m.customProgramCacheKey=()=>'living-compact-2'
   m.onBeforeCompile=shader=>{
     shader.uniforms.smallFabric={value:map}
     shader.uniforms.smallFit={value:new T.Vector4(...(fit||[0,0,0,0]))}
@@ -104,6 +162,12 @@ export function compactCloth(T,m,fit){
         '#include <begin_vertex>\nsmallCut=vec4(position,_surface);\n'+
         '#ifdef USE_SKINNING\nif(skinIndex.x==2. && _surface==4.)smallCut.w=4.25;\n#endif')
     shader.fragmentShader='uniform sampler2D smallFabric; uniform vec4 smallFit; varying vec4 smallCut;\n'+
-      shader.fragmentShader.replace('#include <roughnessmap_fragment>',sample)
+      'varying float mailRows;\n'+residentLook.links+'\n'+shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>',sample)
+      .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+        if(smallCut.w>4.5 && smallCut.w<6.5)metalnessFactor=.52;
+      `)
+      .replace('#include <opaque_fragment>',polish)
+    shader.vertexShader=jointMail(shader.vertexShader)
   }
 }

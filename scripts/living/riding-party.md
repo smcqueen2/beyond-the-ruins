@@ -22,6 +22,24 @@ you aboard the same horse. Check the hands and folds of the reins as the
 horse slows. The first-person camera has its own [movement and clipping
 checks](saddle.md). The view stays level when the rider looks around.
 
+## Mail and plate
+
+Look behind the guard at Raglan and along the cheek of the rider’s great
+helm at Ogmore. Switch to lightweight residents for the same views.
+The two levels use Ogmore’s alternating rows of tilted rings. Each
+row closes around the neck, shoulders or sleeve and turns with the
+joint. The two legs share a different, flat pattern. On a moving horse
+the knee cups sit above leather straps. The lower edge of the mantle
+falls towards the breast and back.
+
+On the lightweight figures, the sky and ground colours in the viewer
+give a broad reflection on the steel. Individual links fade with
+distance. The sights, breathing holes and fasteners on the small helm
+are surface details. Only the close helm has open sights. The cuts,
+number of links and arrangement of the fittings are artistic choices.
+The [rider checks](rider-test.mjs) cover both eyes and the front plate,
+the two knee cups, the mail on each arm and clearance over the sleeve.
+
 ## One clock for the whole exchange
 
 [Company](company.js) poses the horse first and then the person in the
