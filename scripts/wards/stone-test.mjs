@@ -143,6 +143,35 @@ for(const surfaceId of [0,12]){
   assert.deepEqual(Array.from(g.index.array),index)
 }
 
+// The two stair cheeks at Bere share their material with outcrops and
+// well furniture. Follow one cap across the corner and leave the rest.
+const bere=(await import('../../castles/castell-y-bere/scene.mjs')).default
+const caps=bere.solids.filter(([,lo,hi,k])=>k==='rock'&&Math.abs(hi-lo-.1)<.001)
+assert.equal(caps.length,40)
+for(const [id,lite] of [['castell-y-bere',false],['castell-y-bere',true],['tenby',false]]){
+  const [[[x,y],[u,v],,[a,b]],lo,hi]=caps[0]
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute([
+    x,hi,-y,u,hi,-v,a,hi,-b,    x,hi,-y,x,lo,-y,u,lo,-v,
+    x,hi,-y,x,lo,-y,a,lo,-b,    x+20,hi,-y,u+20,hi,-v,a+20,hi,-b
+  ],3))
+  g.computeVertexNormals()
+  const map=tex['rock_pitted_mossy-Diffuse'],m=new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.006})
+  m.surfaceId=20
+  stonework({...bere,id},[new T.Mesh(g,m)],tex,lite)
+  const {vertexShader,fragmentShader}=compile(m)
+  if(lite||id==='tenby'){
+    assert.ok(!g.attributes.capUnits&&!fragmentShader.includes('coping'))
+    continue
+  }
+  assert.deepEqual([...g.attributes.capUnits.array],[
+    -109,-87,109,-87,-109,87,   -109,25,-109,-25,109,-25,
+    -87,25,-87,-25,87,-25,      0,0,0,0,0,0])
+  assert.ok(vertexShader.includes('coping=.002*vec4(capUnits,abs(capUnits))'))
+  assert.ok(fragmentShader.includes('if(coping.z>.01)'))
+  assert.doesNotMatch(fragmentShader,/texture\w*\(/)
+}
+
 // Share the bump lookup only when its source and UV transform are
 // identical to the stone colour's. Keep the four existing reads.
 for(const [id,lite,other] of [[12,false,false],[13,false,false],[12,true,false],[12,false,true],[20,false,false]]){

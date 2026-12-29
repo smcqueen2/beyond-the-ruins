@@ -238,6 +238,66 @@ function paving(source){
     `)
 }
 
+// Bere's staircase copings, well rim, bucket and exposed rock all share
+// one material. Match only the little rectangular slabs over the cheeks.
+// Two signed distances (2 mm units) recover the edges of each face,
+// including those split into two triangles at the top and bottom.
+function stairCaps(site,g,m){
+  // Half of the .435 × .346 × .10 m block, in 2 mm units, rounded
+  // to the nearest integer, gives extents of 109, 87 and 25.
+  const levels=new Map()
+  for(const [poly,lo,hi,kind] of site.solids||[]){
+    if(kind!=='rock'||poly.length!==4||Math.abs(hi-lo-.10)>.001)continue
+    const [[x,y],[u,v],,[a,b]]=poly
+    const w=Math.hypot(u-x,v-y),d=Math.hypot(a-x,b-y)
+    if(Math.abs(w-.435)>.001||Math.abs(d-.346)>.001)continue
+    for(const height of [lo,hi]){
+      const key=Math.fround(height)
+      if(!levels.has(key))levels.set(key,[])
+      for(const [j,[px,py]] of poly.entries())levels.get(key).push({
+        x:Math.fround(px),z:Math.fround(-py),dx:(u-x)/w,dz:(y-v)/w,
+        along:j===1||j===2?109:-109,
+        across:j<2?-87:87,height:height===lo?-25:25})
+    }
+  }
+  if(!levels.size)return
+  const {position:p,normal:n}=g.attributes
+  const edges=new T.BufferAttribute(new Int8Array(2*p.count),2)
+  for(let i=0;i<p.count;i++){
+    const corner=levels.get(p.getY(i))?.find(c=>p.getX(i)===c.x&&p.getZ(i)===c.z)
+    if(!corner)continue
+    const {along,across,height,dx,dz}=corner
+    if(Math.abs(n.getY(i))>.999)edges.setXY(i,along,across)
+    else edges.setXY(i,Math.abs(n.getX(i)*dx+n.getZ(i)*dz)>.5?across:along,height)
+  }
+  g.setAttribute('capUnits',edges)
+  const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
+  m.defaultAttributeValues={...m.defaultAttributeValues,capUnits:[0,0]}
+  m.customProgramCacheKey=()=>key+'-coping'
+  m.onBeforeCompile=function(s,r){
+    prior.call(this,s,r)
+    s.vertexShader='attribute vec2 capUnits; varying vec4 coping;\n'+s.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\ncoping=.002*vec4(capUnits,abs(capUnits));')
+    s.fragmentShader='varying vec4 coping;\n'+s.fragmentShader
+      .replace('#include <emissivemap_fragment>',`
+        vec2 inside=coping.zw-abs(coping.xy);
+        float ridge=min(inside.x,inside.y);
+        float lightness=dot(diffuseColor.rgb,vec3(.27,.61,.12));
+        float cover=(1.-smoothstep(.002,.012+.043*lightness,ridge))*(1.-smoothstep(.004,.023,fwidth(ridge)));
+        vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+        vec3 grad=cross(dy,nonPerturbedNormal)*dFdx(ridge)+cross(nonPerturbedNormal,dx)*dFdy(ridge);
+        if(coping.z>.01){
+          vec3 cut=vec3(1.09,1.06,.78)*lightness;
+          diffuseColor.rgb=mix(diffuseColor.rgb,cut,.71)*(.98+.41*cover);
+          vec3 plane=mix(nonPerturbedNormal,normal,.79);
+          normal=normalize(plane-.68*cover*grad*inversesqrt(max(1.e-22,dot(grad,grad))));
+          roughnessFactor-=.094*cover;
+        }
+        #include <emissivemap_fragment>
+      `)
+  }
+}
+
 // Dressed jambs and lintels use the same rock scan for both their
 // colour and their bump. Share the central texel between the two and
 // spend the spare read on broader bands along the dressed face.
@@ -443,6 +503,7 @@ export function stonework(site,model,tex,lite=false){
       }
     }
     if(!lite&&!done.has(m)&&(m.surfaceId===12||m.surfaceId===13)&&m.map&&m.map===m.bumpMap)dressings(m)
+    if(!lite&&site.id==='castell-y-bere'&&m.surfaceId===20&&!done.has(m))stairCaps(site,g,m)
     if(m.surfaceId===21&&!done.has(m))gravel(m,tex)
     done.add(m)
   }
