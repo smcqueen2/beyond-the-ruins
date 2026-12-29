@@ -540,6 +540,7 @@ function flintDrum(g,scale){
     const i=I[j]
     do{j+=3}while(j<I.length&&I[j]===i)
     const last=I[j-1],face=n.getY(i)===0
+    if(last-i<2||last-i>3)continue
     if(face){
       if(last!==i+3||!onRing(i)||!onRing(i+1)||p.getY(i)!==p.getY(i+1)||
          n.getX(i)*(p.getX(i)-33)+n.getZ(i)*(p.getZ(i)-36)<.995*r)continue
