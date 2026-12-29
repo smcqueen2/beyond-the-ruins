@@ -36,7 +36,7 @@ function mesh(batch, material, name) {
 
 function windMaterial(material, clock, grass = false) {
   material.customProgramCacheKey = () => grass ? "coity-sward" : "coity-leaf-breeze";
-  material.onBeforeCompile = shader => {
+  material.onBeforeCompile = (shader, renderer) => {
     shader.uniforms.breezeClock = clock;
     shader.vertexShader = "attribute float flex; uniform float breezeClock;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", `
@@ -61,6 +61,17 @@ function windMaterial(material, clock, grass = false) {
       #include <normal_fragment_begin>
       normal = normalize(normal*${grass ? ".36" : ".98"}+viewMatrix[1].xyz);
     `);
+    // At walking distance several fine blades can fall in a pixel.
+    // Feed their filtered coverage into MSAA instead of thresholding
+    // the entire patch into a solid tuft. Retain the simple cutout
+    // where the output has no sample mask.
+    if (grass && material.alphaToCoverage &&
+        (renderer.getRenderTarget()?.samples ?? renderer.getContextAttributes().antialias)) {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <alphatest_fragment>", `
+        diffuseColor.a = smoothstep(.05,.79,diffuseColor.a);
+        if (diffuseColor.a < .08) discard;
+      `);
+    }
   };
 }
 
@@ -242,7 +253,7 @@ function addTrees(root, clock, compact, shade) {
 // Two intersecting sprays replace the isolated triangular spikes. Draw
 // the blades once into a mipmapped atlas using a fixed local seed. Each
 // clump uses four triangles, including the taller flowering stems.
-function grassAtlas() {
+function grassAtlas(compact) {
   const canvas=document.createElement("canvas");
   canvas.width=512;
   canvas.height=256;
@@ -258,15 +269,15 @@ function grassAtlas() {
     const offset=128+side*256;
     // Open spaces between small fans keep the foot of a clump from
     // resolving into a solid horizontal bar on the smaller mip levels.
-    const fans=side ? [-33,-6,29] : [-41,-15,5,36];
-    for(let i=0;i<(side?39:45);i++) {
-      const stem=i<(side?2:4), dry=stem||random()<.28;
-      const foot=fans[i%fans.length], x=offset+foot+12*(random()-.5);
+    const fans=side ? [-38,-17,-2,32] : [-42,-24,-2,14,38];
+    for(let i=0;i<(side?38:46);i++) {
+      const stem=i<(side?3:5), dry=stem||random()<.21;
+      const foot=fans[i%fans.length], x=offset+foot+13*(random()-.5);
       const spread=foot/46;
-      const y=stem ? 13+random()*53 : 50+random()*118+45*spread*spread;
-      const tip=x+spread*(side?59:53)+(random()-.5)*39;
-      const bend=x+(tip-x)*.24+28*(random()-.5);
-      const width=stem ? .74 : .79+random()*1.23;
+      const y=stem ? 18+random()*54 : 28+random()*131+47*spread*spread;
+      const tip=x+spread*(stem?26:48)+(random()-.5)*43;
+      const bend=x+(tip-x)*.23+35*(random()-.5);
+      const width=stem ? 0 : .71+random()*1.13;
       const tone=dry?35+random()*22:60+random()*28;
       const gradient=ctx.createLinearGradient(x,256,x,y);
       gradient.addColorStop(0,"hsl("+tone+" 33% 27%)");
@@ -274,14 +285,29 @@ function grassAtlas() {
       gradient.addColorStop(1,"hsl("+(tone-9)+" 46% "+(53+random()*25)+"%)");
       ctx.fillStyle=gradient;
       ctx.beginPath();
-      ctx.moveTo(x-width,256);
-      ctx.quadraticCurveTo(bend-width,87+y*.43,tip,y);
-      ctx.quadraticCurveTo(bend+width,87+y*.43,x+width,256);
-      ctx.fill();
       if(stem) {
-        ctx.fillStyle="#d7c08a";
-        ctx.beginPath();
-        ctx.ellipse(tip,y,1.66,7.3,(tip-x)*.004,0,Math.PI*2);
+        // A loose seed head on only the tallest stalks. Follow the
+        // tangent and retain a continuous stem through the mip levels.
+        ctx.moveTo(x,256);
+        ctx.quadraticCurveTo(bend,87+y*.43,tip,y);
+        ctx.strokeStyle=gradient;
+        ctx.lineWidth=compact ? 3.5 : 2.2;
+        ctx.stroke();
+        const angle=Math.atan2(tip-bend,87-.57*y);
+        ctx.save();
+        ctx.translate(tip,y);ctx.rotate(angle);
+        for(let k=0;k<6;k++) {
+          const sign=k%2 ? -1 : 1;
+          ctx.fillStyle=k<3 ? "#ac965d" : "#c9b271";
+          ctx.beginPath();
+          ctx.ellipse(sign*1.55,3-2.35*k,1.23,4.2,.43*sign,0,Math.PI*2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else {
+        ctx.moveTo(x-width,256);
+        ctx.quadraticCurveTo(bend-width,87+y*.43,tip,y);
+        ctx.quadraticCurveTo(bend+width,87+y*.43,x+width,256);
         ctx.fill();
       }
     }
@@ -293,7 +319,7 @@ function grassAtlas() {
 
 function addUnderstory(root,clock,compact,shadeRoot) {
   const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,
-    map:grassAtlas(),alphaTest:.28,alphaToCoverage:!compact});
+    map:grassAtlas(compact),alphaTest:.28,alphaToCoverage:!compact});
   windMaterial(material,clock,true);
   const random=seeded(36421);
   const drift=seeded(6104);
