@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {entranceFor} from './entrances.mjs'
 import {relief} from './relief.mjs'
+import {wetMargins} from './margins.mjs'
 
 const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three')
@@ -17,6 +18,7 @@ const bundle=await require('esbuild').build({
     export {landscape} from './landscape.js'
     export {riverBanks} from './river-banks.js'
     export {gravelShadows} from './rain-on-tracks.js'
+    export {clearGround} from './meadow.js'
     export {groundScatter} from '@og/ground-scatter.js'`},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'growth',setup(api){
@@ -36,7 +38,8 @@ const {gravelShadows,groundScatter}=lib.exports
 for(const key of ['rock_pitted_mossy-Diffuse','medieval_wood-Diffuse','leafy_grass-Diffuse','leafy_grass-nor_gl'])tex[key]=new T.Texture()
 const ids=Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
 let total=0,inside=0,peak=0,flowers=0,gravel=0,maxTrunks=0
-let patches=0,maxPatches=0
+let patches=0,maxPatches=0,short=0
+const peaks=[0,0]
 for(const id of ids){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   site.bounce=JSON.parse(await readFile(join(dir,'../../castles',id,'threejs/bake/bounce.json')))
@@ -74,6 +77,26 @@ for(const id of ids){
       assert.ok(p.getZ(27)>p.getZ(18)&&color.getY(27)<color.getY(18))
     }
     const grass=scene.getObjectByName('Seed grass'),plants=scene.getObjectByName('Wayside plants')
+    const {position:roots,uv,blade}=grass.geometry.attributes
+    const roadside=grass.userData.roadside
+    if(site.terrain==='dunes'||id==='swansea')assert.equal(roadside,0)
+    assert.ok(roadside>=0&&roadside<=(modest?32:96))
+    const clear=lib.exports.clearGround(site,.059),wet=wetMargins(site)
+    for(let i=roots.count-20*roadside;i<roots.count;i+=20){
+      // Recover the planting point from the blade's buried lower edge.
+      const d=.009/Math.hypot(uv.getX(i),uv.getY(i))
+      const x=.5*(roots.getX(i)+roots.getX(i+1))-uv.getX(i)*d
+      const y=-.5*(roots.getZ(i)+roots.getZ(i+1))-uv.getY(i)*d
+      const [z,w]=grade(x,y)
+      assert.ok(w>.074&&w<.481&&clear(x,y)&&!wet(x,y,z,.249),id+' grass on wet or worn ground')
+      assert.ok(Math.abs(roots.getY(i)+.037-z)<.0001)
+      for(let j=i;j<i+20;j+=5){
+        for(const k of [j,j+1])assert.ok(grade(roots.getX(k),-roots.getZ(k))[0]>roots.getY(k),id+' floating blade')
+        assert.ok(blade.getX(j+4)<.213)
+      }
+    }
+    short+=roadside
+    peaks[+modest]=Math.max(peaks[+modest],roadside*12)
     const stones=scene.getObjectByName('Road gravel')
     if(stones){
       const {position,normal,color}=stones.geometry.attributes
@@ -174,7 +197,9 @@ for(const id of ids){
   }
 }
 assert.ok(flowers>0&&gravel>0&&patches>0)
+assert.ok(short>0&&peaks.every(x=>x>0))
 assert.equal(inside,total)
 console.log(ids.length,'sites,',total,'grass clumps,',flowers,'basal leaves,',gravel,'pebbles, peak bytes',peak)
 console.log(maxTrunks,'near trees maximum,',maxTrunks*36,'additional desktop triangles')
 console.log(patches,'gravel shadows,',maxPatches*2,'peak additional desktop triangles')
+console.log(short,'short clumps,',peaks[0],'desktop and',peaks[1],'compact triangles maximum')

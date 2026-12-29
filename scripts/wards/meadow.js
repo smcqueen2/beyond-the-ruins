@@ -118,18 +118,30 @@ export function meadow(site,scene,land,modest){
   let seed=1833,count=0
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
   const colour=new T.Color()
-  const valid=(x,y,z,w)=>w<.11&&!wet(x,y,z,.25)
+  // Reserve part of the same desktop budget for shorter fans on the
+  // last, grazed clumps. Check the road clearance across their whole
+  // width. The tall growth still stands well back from the path.
+  const roots=grass.userData.roadside||0,first=p.count-20*roots
+  const edge=roots&&!modest?clearGround(site,.02):null
+  const pasture=limit-(edge?2*roots:0)
+  const tall=(x,y,z,w)=>w<.11&&!wet(x,y,z,.25)
+  const low=(x,y,z,w)=>w<.48&&edge(x,y)&&!wet(x,y,z,.25)
+  let shoulder=0
   for(let j=0;j<p.count&&count<limit;j+=20){
+    const short=j>=first,valid=short?low:tall
+    if(short&&!edge)break
+    if(!short&&count>=pasture)continue
     const baseX=(p.getX(j)+p.getX(j+1))*.5,baseY=-(p.getZ(j)+p.getZ(j+1))*.5
     const near=(baseX-east)**2+(baseY-north)**2<26**2
     if(!near&&rand()>(modest?.21:.41))continue
     const a=rand()*6.283
-    const patches=near&&rand()<.56?2:1
-    for(let i=0;i<patches&&count<limit;i++){
-      const x=baseX+i*(rand()-.5)*.48,y=baseY+i*(rand()-.5)*.48
+    const patches=short?3:near&&rand()<.56?2:1
+    for(let i=0;i<patches&&count<(short?limit:pasture);i++){
+      const scale=short?.113:.48
+      const x=baseX+i*(rand()-.5)*scale,y=baseY+i*(rand()-.5)*scale
       const [z,w]=at(x,y)
-      if(!valid(x,y,z,w)||!clear(x,y))continue
-      const angle=a+i*1.87,size=.11+rand()*.113
+      if(!valid(x,y,z,w)||(!short&&!clear(x,y)))continue
+      const angle=a+i*1.87,size=short?.053+rand()*.043:.11+rand()*.113
       const c=Math.cos(angle)*size,s=Math.sin(angle)*size
       const [l,wl]=at(x-c,y-s),[r,wr]=at(x+c,y+s)
       // The foot of the spray runs along one triangle or a gentle
@@ -139,7 +151,8 @@ export function meadow(site,scene,land,modest){
       const [a1,w1]=at(x-c*.5,y-s*.5),[a2,w2]=at(x+c*.5,y+s*.5)
       if(!valid(x-c*.5,y-s*.5,a1,w1)||!valid(x+c*.5,y+s*.5,a2,w2)||
          Math.abs(a1-.75*l-.25*r)>.017||Math.abs(a2-.25*l-.75*r)>.017)continue
-      const h=Math.min(.36,.095+blade.getX(j+4)*(.44+.68*rand()))
+      const h=short?Math.min(.162,.034+blade.getX(j+4)*(.54+.45*rand())):
+        Math.min(.36,.095+blade.getX(j+4)*(.44+.68*rand()))
       const tile=Math.floor(4*rand()),u=(tile%2)*.5,v=(tile>>1)*.5
       const flip=rand()<.5,gain=.83+rand()*.43
       colour.fromBufferAttribute(color,j+2)
@@ -150,15 +163,17 @@ export function meadow(site,scene,land,modest){
           [colour.r*m,colour.g*m,colour.b*m],u+((side<0)===flip?.48:.02),v+.012+top*.474)
       }
       batch.quad(point(-1,0),point(1,0),point(1,1),point(-1,1))
+      if(short)shoulder++
       count++
     }
   }
   if(!count)return
-  const material=new T.MeshLambertMaterial({map:blades(modest),vertexColors:true,side:T.DoubleSide,alphaTest:.32})
+  const material=new T.MeshLambertMaterial({map:blades(modest),vertexColors:true,side:T.DoubleSide,alphaTest:.32,alphaToCoverage:!modest})
   material.customProgramCacheKey=()=>modest?'meadow-rgba':'meadow-mask'
   const mesh=batch.draw('Meadow grass',material,false)
+  mesh.userData.roadside=shoulder
   mesh.geometry.boundingSphere.radius+=.11
-  material.onBeforeCompile=s=>{
+  material.onBeforeCompile=(s,renderer)=>{
     thinLeaves(s)
     Object.assign(s.uniforms,breeze)
     s.vertexShader='uniform float clock,strength;uniform vec2 heading;\n'+s.vertexShader
@@ -195,5 +210,18 @@ export function meadow(site,scene,land,modest){
       #include <normal_fragment_begin>
       normal=normalize(.43*normal+viewMatrix[1].xyz);
     `)
+    // In the multisampled desktop pass the standard one-sided ramp
+    // erodes thin tips as the view turns. Centre it on the actual blade
+    // edge, keeping empty texels out of both colour and depth.
+    if(!modest){
+      s.uniforms.grassSamples={get value(){return renderer.getRenderTarget()?.samples>1}}
+      s.fragmentShader='uniform bool grassSamples;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`
+        if(grassSamples){
+          float spread=clamp(.56*fwidth(diffuseColor.a),.048,.295);
+          diffuseColor.a=smoothstep(alphaTest-spread,alphaTest+spread,diffuseColor.a);
+          if(diffuseColor.a<.06)discard;
+        }else if(diffuseColor.a<alphaTest)discard;
+      `)
+    }
   }
 }

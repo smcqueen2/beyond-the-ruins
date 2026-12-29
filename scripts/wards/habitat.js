@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {verge} from './verge.js'
+import {clearGround} from './meadow.js'
 import {wetMargins} from './margins.mjs'
 import {brush,Batch,thinLeaves} from '@og/habitat.js'
 import {breeze} from '@og/breeze.js'
@@ -190,15 +191,19 @@ export function habitat(site,grade,modest){
   function tuft(x,y,clump=1){
     const [z,w,shore]=grade(x,y)
     if(w>.14||shore<.31||z<level+.14||wet(x,y,z,.14))return
-    const len=clump*R(.08,.24)*(shore<1.67?2.45:1)
+    let len=clump*R(.08,.24)*(shore<1.67?2.45:1)
+    // Lower the taller growth gradually towards the trampled shoulder.
+    if(!dunes&&w>0&&shore>1.67)len-=Math.max(0,len-.105)*.94*T.MathUtils.smoothstep(w,.012,.144)
     shade.setHSL(dunes?R(.091,.161):R(.14,.245),R(.32,.64),R(.116,.246)+(clump>1?.036:0))
-    const angle=R(0,2*pi)
+    blades(x,y,z,len,R(0,2*pi),R)
+  }
+  function blades(x,y,z,len,angle,rand,short=false){
     // Keep twelve triangles per plant. Give each blade a tapering tip,
     // a curve and a different wind response from the rooted lower half.
     for(let i=0;i<4;i++){
       const a=i*2.4+angle,s=Math.sin(a),c=Math.cos(a)
-      const span=R(.007,.017),lean=R(.06,.16)
-      const h=len*R(.61,1.22)
+      const span=rand(.007,.017),lean=short?rand(.025,.053):rand(.06,.16)
+      const h=len*rand(short?.85:.61,1.22)
       // Narrow short grazed blades more than long seed grass. Turn
       // the shoulders about their midpoint without disturbing the
       // rest lengths, gust phase or four-blade root used by the meadow.
@@ -258,8 +263,34 @@ export function habitat(site,grade,modest){
       for(let j=0;j<7;j++)tuft(x+R(-.37,.37),y+R(-.37,.37),1.68)
     }
   }
+  // Follow the existing stone deposits so short grazed patches thin out
+  // naturally along the verge. Use an independent stream for these last
+  // clumps so later generation doesn't depend on how many were planted.
+  function shoulder(gravel){
+    const clear=clearGround(site,.06),m=gravel.instanceMatrix.array
+    let seed=7912,count=0
+    const rand=(a,b)=>a+(b-a)*((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+    const limit=modest?32:96
+    for(let i=0;i<16*gravel.count&&count<limit;i+=16){
+      const u=m[i+12],v=-m[i+14]
+      if(!clear(u,v)||Math.hypot(m[i],m[i+2])<.018)continue
+      const angle=rand(0,2*pi)
+      for(let j=0;j<3&&count<limit;j++){
+        const a=angle+.84*j,r=rand(.073,.17)
+        const x=u+r*Math.cos(a),y=v+r*Math.sin(a)
+        const [z,w,shore]=grade(x,y)
+        if(w<.075||w>.48||shore<.83||!clear(x,y)||wet(x,y,z,.25)||Math.abs(z-m[i+13])>.035)continue
+        const length=rand(.123,.185)*(1.-.79*w)
+        shade.setHSL(rand(.139,.228),rand(.335,.546),rand(.13,.235))
+        blades(x,y,z,length,a,rand,true)
+        count++
+      }
+    }
+    return count
+  }
   // Close foreground. Sample the actual triangles, including on steep
   // ground where the analytical grade can be quite different.
+  let roadside=0
   if(mouth&&site.id!=='swansea'){
     const [x,y,z]=mouth,[tx,ty]=site.entrance.look
     const d=Math.hypot(tx-x,ty-y),c=(tx-x)/d,s=(ty-y)/d
@@ -290,9 +321,11 @@ export function habitat(site,grade,modest){
     }
     gravel.count=chips;gravel.receiveShadow=true
     scene.add(gravel)
+    if(!dunes)roadside=shoulder(gravel)
   }
   const grass=tufts.draw('Seed grass',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   if(grass){
+    grass.userData.roadside=roadside
     grass.material.onBeforeCompile=shader=>{
       thinLeaves(shader)
       // A ribbon represents several rounded grass fibres. Tilt the

@@ -62,10 +62,16 @@ for(const key of ['rock_pitted_mossy-Diffuse','medieval_wood-Diffuse','leafy_gra
   'leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[key]=new T.Texture()
 const ids=process.argv.length>2?process.argv.slice(2):Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
 const patterns=new Map()
-let peak=0,total=0,layouts=0
+let peak=0,total=0,layouts=0,low=0
 for(const id of ids){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   const wet=wetMargins(site)
+  function outside(x,y,pad){
+    for(const [a,b,c,d,w] of site.paths){
+      const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)))
+      assert.ok(Math.hypot(x-a-u*t,y-b-v*t)>w*.5+pad,id+' in path')
+    }
+  }
   const base=join(dir,'../../castles',id,'evidence/terrain')
   const grid=JSON.parse(await readFile(join(base,'grid.json')))
   const bytes=await readFile(join(base,'context.bin'))
@@ -90,6 +96,10 @@ for(const id of ids){
     assert.ok(mesh&&mesh.receiveShadow&&!mesh.castShadow,id)
     const {position:p}=mesh.geometry.attributes
     const count=p.count/4
+    const shoulder=mesh.userData.roadside
+    assert.ok(shoulder>=0&&shoulder<=3*scene.getObjectByName('Seed grass').userData.roadside)
+    if(modest)assert.equal(shoulder,0)
+    low+=shoulder
     assert.ok(count>0&&count<=(modest?1800:5600))
     assert.equal(mesh.geometry.index.count,count*6)
     const stamp=mesh.material.map
@@ -107,22 +117,33 @@ for(const id of ids){
     let near=0
     const [east,north]=site.entrance.eye
     for(let j=0;j<p.count;j+=4){
+      const short=j>=4*(count-shoulder)
+      if(short)assert.ok(p.getY(j+2)-p.getY(j+1)<.163&&p.getY(j+3)-p.getY(j)<.163)
       const x=(p.getX(j)+p.getX(j+1))*.5,y=-(p.getZ(j)+p.getZ(j+1))*.5
       if((x-east)**2+(y-north)**2<26**2)near++
-      for(const [a,b,c,d,w] of site.paths){
-        const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)))
-        assert.ok(Math.hypot(x-a-u*t,y-b-v*t)>w*.5+.31,id+' in path')
-      }
+      if(!short)outside(x,y,.31)
       for(const t of [0,.25,.5,.75,1]){
         const x=p.getX(j)*(1-t)+p.getX(j+1)*t,y=-p.getZ(j)*(1-t)-p.getZ(j+1)*t
         const z=p.getY(j)*(1-t)+p.getY(j+1)*t
         const [ground,w]=at(x,y)
         assert.ok(ground>=z&&ground-z<.062,id+' detached base '+(ground-z))
-        assert.ok(w<.12&&!wet(x,y,ground,.245),id+' plant on worn or wet ground')
+        assert.ok(w<(short?.481:.12)&&!wet(x,y,ground,.245),id+' plant on worn or wet ground')
+        if(short)outside(x,y,.019)
       }
     }
     const shader={...T.ShaderLib.lambert,uniforms:{}}
-    mesh.material.onBeforeCompile(shader)
+    let target=null
+    mesh.material.onBeforeCompile(shader,{getRenderTarget:()=>target})
+    assert.equal(mesh.material.alphaToCoverage,!modest)
+    if(!modest){
+      const {grassSamples}=shader.uniforms
+      assert.equal(grassSamples.value,false)
+      target={samples:4}
+      assert.equal(grassSamples.value,true)
+      target={samples:0}
+      assert.equal(grassSamples.value,false)
+      assert.ok(shader.fragmentShader.includes('else if(diffuseColor.a<alphaTest)discard'))
+    }
     assert.equal(shader.uniforms.clock,breeze.clock)
     assert.ok(shader.vertexShader.includes('gl_VertexID%4>=2'))
     assert.ok(shader.fragmentShader.includes('texture2D(map,vMapUv)'))
@@ -130,6 +151,7 @@ for(const id of ids){
     assert.ok(shader.fragmentShader.includes('diffuseColor.a*=min(1.,spray.a*mix(.76,1.48,tip));'),
       'grass must not signal a screen-space puddle')
     if(id==='raglan'){
+      if(!modest)assert.ok(shoulder>0)
       assert.ok(near>100)
       scene.remove(mesh)
       meadow(site,scene,land,modest)
@@ -142,3 +164,4 @@ for(const id of ids){
   }
 }
 console.log('Checked',ids.length,'sites,',layouts,'planted layouts,',total,'fans and',peak,'peak triangles.')
+console.log(low,'shorter desktop fans within the same limit.')
