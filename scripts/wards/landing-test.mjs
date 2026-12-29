@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
+import {readFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {entranceFor} from './entrances.mjs'
 import {passage} from './passage.mjs'
 import {profile} from './tower.mjs'
+import {relief} from './relief.mjs'
 import scene from '../../castles/castell-y-bere/scene.mjs'
 
 const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
@@ -78,7 +80,7 @@ for(const id of sites){
     const bank=landing(site,land)
     assert.ok(bank&&bank.material===land.material,id)
     const slope=towerBanks(site,land)
-    if(id==='kidwelly')checkFootings(site,land,height,slope)
+    if(id==='kidwelly')checkFootings(site,land,height,slope,[10,12])
     else assert.equal(slope,undefined)
     const floor=flightGround(height,bank,slope)
     const label=id+(modest?' compact':' desktop')
@@ -112,27 +114,47 @@ for(const id of sites){
   }
 }
 
+// The outer slope at Carreg Cennen runs into the measured ground.
+// Include the fallback as well as both resolutions of the survey.
+for(const [id,which] of [['dinefwr',[1,3]],['carreg-cennen',[8]]]){
+  const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
+  const folder=join(dir,'../../castles',id,'evidence/terrain')
+  const metadata=JSON.parse(await readFile(join(folder,'grid.json'),'utf8'))
+  const data=await readFile(join(folder,'context.bin'))
+  const survey=relief(metadata,Uint8Array.from(data).buffer)
+  for(const sample of [survey,null])for(const modest of [true,false]){
+    const {land,height}=landscape(site,modest,sample)
+    const attr=land.geometry.attributes
+    const original=Object.values(attr).map(a=>a.array.slice())
+    const slope=towerBanks(site,land)
+    assert.deepEqual(Object.values(attr).map(a=>a.array),original)
+    checkFootings(site,land,height,slope,which)
+  }
+}
+
 // Probe the triangles the camera actually collides with. Follow every
-// segment of both batters and check the whole deck, not just its ends.
-function checkFootings(site,land,ground,bank){
+// segment around each batter and check the whole span of every bridge.
+function checkFootings(site,land,ground,bank,which){
   assert.equal(bank.material,land.material)
   assert.ok(bank.geometry.index.count<3000)
   const floor=flightGround(ground,bank)
-  for(const t of [10,12]){
-    const [shape,x,y,w,d]=site.towers[t],outline=profile(shape,w,d)
+  for(const t of which){
+    const [shape,x,y,w,d,,degrees=0]=site.towers[t],outline=profile(shape,w,d)
     const k=1+Math.min(.18,.64/w)
+    const angle=degrees*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle)
     let gap=0,low=Infinity
     for(const [i,[a,b]] of outline.entries()){
       const [c,d]=outline[(i+1)%outline.length]
       const count=Math.ceil(k*Math.hypot(c-a,d-b)*40)
       for(let j=0;j<count;j++){
-        const u=x+k*(a+(c-a)*j/count),v=y+k*(b+(d-b)*j/count)
+        const px=k*(a+(c-a)*j/count),py=k*(b+(d-b)*j/count)
+        const u=x+px*cos-py*sin,v=y+py*cos+px*sin
         gap=Math.max(gap,-3-ground(u,v))
         low=Math.min(low,floor(u,v))
       }
     }
-    console.log('Tower',t,'prior gap',gap.toFixed(3),'cover',(low+3).toFixed(3))
-    assert.ok(gap>3&&low> -2.98)
+    console.log(site.id,'Tower',t,'prior gap',gap.toFixed(3),'cover',(low+3).toFixed(3))
+    assert.ok(gap>(site.id==='kidwelly'?3:.7)&&low> -2.98)
   }
   for(const [a,b,c,d,w] of site.paths.filter(p=>p[7]==='bridge')){
     const span=Math.hypot(c-a,d-b)
