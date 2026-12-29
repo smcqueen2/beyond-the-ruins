@@ -212,11 +212,21 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed,shelter){
         float plume=shoal*smoothstep(-.34,.39,eddy.x+.71*eddy.y+.67*swell.z+.61*wind.x+.61*b.x);
         diffuseColor.rgb*=mix(vec3(.64,.76,.79),vec3(.93,1.24,1.04),shoal)*(.97+.17*phase*washing+.56*swell.z);
         diffuseColor.rgb+=vec3(.04,.096,.084)*coastForce*(plume+.74*wash*washing);
-        slope*=1.-.48*spume;`:''}
+        slope*=1.-.48*spume;
+        // As a pixel spans more of the sea, individual crests cease
+        // to be resolvable. Keep the long swell, and transfer the
+        // fine slopes to a broader specular highlight in its place.
+        float footprint=max(length(dFdx(plan)),length(dFdy(plan)));
+        float unresolved=smoothstep(.13,1.64,footprint)*(1.-washing);
+        // Interleaving the crossing swell avoids uniformly spaced
+        // streaks where the projected footprint spans a whole crest.
+        vec2 groupSlope=.09*c.xy+.039*wind.xy+.055*eddy.xy+.043*swell.yx;
+        slope=mix(slope,groupSlope,.84*unresolved);`:''}
       slope*=mix(.72,1.,smoothstep(.03,.47,depthM));
       diffuseColor.rgb*=1.-.38*(1.-pebbles)*smoothstep(.03,.17,depthM)*(1.-smoothstep(.11,.59,depthM));
     `).replace('#include <normal_fragment_maps>',`
       vec3 waveNormal=normalize(vec3(slope.x,1.,slope.y));
+      ${surf?'roughnessFactor=sqrt(roughnessFactor*roughnessFactor+.056*unresolved);':''}
       normal=mat3(viewMatrix)*waveNormal;
     `).replace('#include <opaque_fragment>',`
       vec3 sight=normalize(cameraPosition-lakePoint);
@@ -224,7 +234,7 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed,shelter){
       float fresnel=pow(1.-clamp(dot(sight,waveNormal),0.,1.),4.);
       vec2 skyUV=cloudUV(ray,skyKey);
       // Keep the panorama's longitude seam out of the reflected sky.
-      vec3 sky=textureLod(skyMap,skyUV,3.5).rgb*skyGain*skyTint;
+      vec3 sky=textureLod(skyMap,skyUV,3.5${surf?'+1.65*unresolved':''}).rgb*skyGain*skyTint;
       sky=mix(sky,skyAir,.52*skySoft);
       vec3 reflected=mix(skyAir*.68,sky,smoothstep(.01,.24,ray.y));
       ${shelter?'float skyOnly=1.;':''}
