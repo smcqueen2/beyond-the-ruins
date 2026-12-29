@@ -204,6 +204,21 @@ const ledgeNormals=`
   tilt+=block*ledge;
 `
 
+// At landscape scale the original grass scan tends to break the
+// hillside into equally sized flecks. Dry exposed slopes together,
+// leaving deeper green in the hollows. Heights are relative to each
+// ward. These are visual variations, not reconstructed field boundaries.
+const hillside=`
+        float meadowHeight=landPos.y+14.*(cloud-.5)+3.6*(swale-.5);
+        float lowMeadow=1.-smoothstep(-14.,4.,meadowHeight);
+        float drainage=smoothstep(.006,.104,slope);
+        float dry=smoothstep(.34,.86,.61*cloud+.18*swale+.19*drainage+.17*(1.-lowMeadow));
+        float slopeCover=leaRange*meadowBank*(1.-trodden);
+        vec3 hillTint=mix(vec3(.76,.93,.98),vec3(1.29,1.057,.89),dry);
+        hillTint*=mix(vec3(1.),vec3(.88,.95,1.035),lowMeadow*(1.-drainage));
+        lawn*=mix(vec3(1.),hillTint,slopeCover);
+`
+
 export function ground(site,land,lite=false){
   const dunes=site.terrain==='dunes'
   const cliffs=!lite&&!dunes
@@ -238,12 +253,14 @@ export function ground(site,land,lite=false){
         float cloud=texture2D(sward,uv*.00018+.005*swale).r;
         float dampness=smoothstep(.27,.73,.44*swale+.22*blade+.34*cloud);
         float rangeFade=smoothstep(9.,142.,length(vViewPosition));
+        ${cliffs?'dampness=mix(dampness,.5,.42*smoothstep(.1,1.,rangeFade));':''}
         vec3 lawn=mix(grass*(.81+.23*dust+.32*chips),
           mix(pasture,field,.5)*vec3(.76,.91,.75),rangeFade*.59);
         lawn*=mix(vec3(.43,.66,.71),vec3(1.36,1.11,.88),dampness);
         lawn*=mix(vec3(1.),vec3(.82,.97,1.15),rangeFade);
         ${dunes?duneSurface(site):`
         ${cover}
+        ${lite?'':hillside}
         vec3 verge=mix(lawn,earth,trodden);
         verge=mix(verge,mix(path,earth,.37),trace.y*(1.-trodden));
         `}

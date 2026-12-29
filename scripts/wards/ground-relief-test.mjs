@@ -36,7 +36,7 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig']){
   assert.equal(full.match(/textureGrad\(/g)?.length,4,'reuse the existing close scans')
   if(site.terrain==='dunes'){
     assert.ok(full.includes('lowUV=uv*.827'))
-    assert.doesNotMatch(full,/replaceGrass|sprig|rake/)
+    assert.doesNotMatch(full,/replaceGrass|sprig|rake|hillTint|slopeCover/)
   }else{
     const [a,b,c,d]=/mat2 rake=mat2\(([^)]+)\)/.exec(full)[1].split(',').map(Number)
     assert.ok(Math.abs(a*d-b*c-1)<.001)
@@ -44,13 +44,16 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig']){
     assert.ok(full.includes('lowUV=rake*uv*')&&full.includes('bladeTilt*rake'))
     assert.ok(full.includes('bedNormal.xy-=(grassBed.xy*2.-1.)*replaceGrass'))
     assert.ok(full.includes('verge+=nearCover*shortGrass*.96*fleck'))
+    assert.ok(full.includes('slopeCover=leaRange*meadowBank*(1.-trodden)'))
+    assert.ok(full.indexOf('float leaRange=')<full.indexOf('float slopeCover='))
+    assert.ok(full.indexOf('float slopeCover=')<full.indexOf('vec3 verge='))
   }
   const light=material.clone(),small={...T.ShaderLib.standard,uniforms:{}}
   ground(site,{material:light},true)
   light.onBeforeCompile(small)
   assert.ok(small.fragmentShader.includes('texture2D(normalMap,uv*.25)'))
   assert.ok(!small.fragmentShader.includes('nearCover'))
-  assert.doesNotMatch(small.fragmentShader,/slabX|slabZ|tilt\+=block|replaceGrass|sprig|rake/)
+  assert.doesNotMatch(small.fragmentShader,/slabX|slabZ|tilt\+=block|replaceGrass|sprig|rake|hillTint|slopeCover/)
   assert.notEqual(light.customProgramCacheKey(),material.customProgramCacheKey())
   const {image:{data,width,height},magFilter,minFilter,wrapS,wrapT,generateMipmaps}=s.uniforms.sward.value
   assert.equal(width,128)
