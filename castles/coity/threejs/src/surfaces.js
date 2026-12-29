@@ -235,11 +235,22 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
       float mineral = smoothstep(.245,.585,.74*bands+.33*vein+.11*runoff);
       float rain = smoothstep(.19,.45,.72*runoff+.28*crust);
       float fleck = clamp(1.+1.15*(crust-.38)+.64*(vein-.38)+.39*(sand-.38),.43,1.62);
-      float roughBase = above+2.2*(vein-.38)+2.76*(bands-.38)+1.34*(runoff-.38);
-      float damp = (1.-smoothstep(-.10,mix(1.49,1.15,enclosed),roughBase))*exposed;
+      // Follow the terrain, but let whole groups of blocks dry together.
+      // Take a coarse patch from the same mineral scan in plan, continuous
+      // around the corners of the gate and across individual bevels.
+      vec2 baseUV = mat2(.8,.6,-.6,.8)*P.xz*.013+.34;
+      float baseRock = textureLod(pits,baseUV,3.).r;
+      float seep = smoothstep(.29,.47,baseRock+.24*(.38-runoff));
+      float rise = mix(.42,1.69,seep)+.34*(1.-enclosed);
+      float roughBase = above+1.5*(vein-.38)+1.76*(bands-.38)+.79*(runoff-.38);
+      float damp = (1.-smoothstep(-.10,rise,roughBase))*exposed;
       vec3 tint = mix(vec3(.68,.79,.95),vec3(1.14,1.038,.90),mineral);
       tint *= mix(mix(.65,.80,enclosed),1.075,rain)*fleck;
-      tint *= mix(vec3(1.),vec3(.48,.52,.47),damp);
+      // The same channels run cool down the face. Clip the effect at
+      // the soffit and leave the sheltered lining and paving alone.
+      float wash = smoothstep(.16,.78,.58*seep+.51*(1.-rain)+.31*(vein-.38));
+      tint *= mix(vec3(1.),mix(vec3(1.16,1.13,1.09),vec3(.73,.77,.81),wash),exposed*(1.-damp));
+      tint *= mix(vec3(1.),vec3(.62,.67,.6),damp);
       diffuseColor.rgb *= mix(vec3(.91),tint,erosion);
     `).replace("#include <color_fragment>", `
       #include <color_fragment>
@@ -254,8 +265,8 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
         diffuseColor.rgb *= mix(vec3(1.04),vec3(.66,.72,.79),dark);
         diffuseColor.rgb = mix(diffuseColor.rgb,lime,.29*chalk);
       ` : ""}
-      float moss = smoothstep(.14,.84,damp+1.63*(crust-.38)-.34*rain)*exposed;
-      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.062,.079,.034)*fleck,.58*moss);
+      float moss = smoothstep(.2,.85,damp+1.37*(crust-.38)-.28*rain)*exposed;
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.091,.115,.052)*fleck,.54*moss);
       ${jointed ? `
         // Old lime clings at bed edges, particularly at chopped corners.
         // Stay inside the real block, even where a slit trims the course.
