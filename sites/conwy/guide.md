@@ -1,8 +1,8 @@
 ## rock | A bend in the stone
 
-Count the round towers at Conwy, then find the one that pushes furthest out towards you on the south side. The wall changes direction here to follow the rock. Inside that bend lies the great hall.
+Count the round towers at Conwy, then find the one that pushes furthest out towards you on the south side. The wall changes direction here to follow the rock. Inside that bend lies the great hall. We have come to the castle around 1350, just after its halls acquired heavy new roofs.
 
-Edward I began building in 1283 to control this crossing after his conquest of Gwynedd. His new town forced the monks of Aberconwy Abbey to move to Maenan. Their church still stands in town. Our view concentrates on the castle around 1350, just after its halls acquired heavy new roofs.
+Edward I began building in 1283 to control this crossing after his conquest of Gwynedd. His new town forced the monks of Aberconwy Abbey to move to Maenan. Their church still stands in town. Orbit towards the town roofs. Another wall once ran from the castle towards the quay. Road builders later broke that link. Only the nearest lengths of wall and a suggestion of the streets appear here.
 
 ![Round towers above the exposed foreshore and retaining wall at Conwy, photographed in 2018.](castle.webp)
 
@@ -10,6 +10,9 @@ Edward I began building in 1283 to control this crossing after his conquest of G
 - [Cadw · listed building 3250, History](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250)
 - [Cadw · CN004, construction, defences and royal chambers](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3411&lang=en)
 - [Cadw · Conwy Castle teachers’ notes, p. 2, measured scale, plan and west entrance](https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=2)
+- [Cadw · town walls 3233, Exterior, Stockhouse Tower and road breach](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3233&lang=en)
+- [Cadw · CN014, open-backed towers and town defences](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3413&lang=en)
+- [Welsh Government · draft World Heritage management plan, Conwy character statement, paragraphs 30–32 and 34–38](https://www.gov.wales/sites/default/files/consultations/2018-01/161010-plan-en.pdf#page=104)
 
 ## approach | A turn at the gate
 
@@ -54,7 +57,7 @@ By 1332 the castle was judged unfit to receive the king. In 1346–47 Henry de S
 
 Stand beneath the roof and follow the curve from one wall to the other. Switch to the present day. One complete stone arch still crosses this long range. Elsewhere the first stones of the curve jut out of the walls and stop in mid-air.
 
-There are traces of seven more arches. They give us a way to imagine the weight that once rested here. The slope of the roof above your head and the furniture below are choices made for this model.
+Seven more arches left traces. Look down from the masonry to the long boards. A fireplace survives against the Prison Tower, close enough to warm one side of the room. Where anyone sat is another matter. The benches, cups and dishes are our suggestions.
 
 - [Cadw · listed building 3250, Exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250)
 - [Cadw · listed building 3250, History](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250)
@@ -72,7 +75,7 @@ The well lay outside the royal enclosure. If the bridge over the rock ditch went
 
 ## court | Rooms for an absent court
 
-Find the line of first-floor windows turning the corner of the little court. The royal rooms occupied this upper level, with separate approaches for the king and queen. The names on a survey made in 1627 belong to a later arrangement.
+Look down into the little court and follow the two stairways up to the first floor. The royal rooms occupied this upper level, with separate approaches for the king and queen. The names on a survey made in 1627 belong to a later arrangement.
 
 Edward I spent Christmas here in 1294 during a Welsh uprising. His queen, Eleanor of Castile, had died four years earlier. For all the care spent on privacy, the household these rooms were designed for was rarely here.
 
@@ -92,10 +95,11 @@ Inside the tower, a narrow opening in a side chamber gave a worshipper a view in
 
 ## river | The way in from the water
 
-From the east, trace the stair up to the outer enclosure and find the little door below the royal windows. A visitor arriving by boat could reach the inner court without ever passing the great hall. The steps at the bottom have gone. Their course here is conjectural.
+Follow the stair from the water up between the big round tower and the little turret. Inside the enclosure, a second gate below the royal windows led straight into the castle. A visitor arriving by boat could reach the inner court without ever passing the great hall. The outer flight has gone. An engraving from 1742 gives a glimpse of this approach, but the fall of the stair and the landing below are conjectural.
 
 After the Civil War, part of the Bakehouse Tower was blown apart. A railway company later rebuilt it. The same walls that sheltered a medieval household have kept changing. Try free flight from this end, or restart at the rock and look for the bow of the hall again.
 
 - [Cadw · listed building 3250, Exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250)
 - [Cadw · CN004, construction, defences and royal chambers](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3411&lang=en)
 - [Cadw · listed building 3250, History](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250)
+- [Nathaniel and Samuel Buck · south-east view of Conwy Castle, engraving, 1742](https://commons.wikimedia.org/wiki/File:Conwy_Castle,_Buck_brothers.jpg)

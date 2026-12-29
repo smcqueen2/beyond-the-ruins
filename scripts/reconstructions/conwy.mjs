@@ -18,6 +18,7 @@ const timber = {material:'timber',colour:'#996947',phase:'past'}
 const lead = {material:'metal',colour:'#75808a',phase:'past'}
 const earth = {material:'earth',colour:'#b79a74',phase:'past'}
 const lost = {material:'stone',colour:rubble.pastColour,phase:'past'}
+const worn = {material:'path',colour:'#a68d6a',phase:'past'}
 const grass = {material:'grass',colour:'#93a16a'}
 function put(type, xy, z, w, d, h, a=0, surface=rubble) {
   assert(Math.min(w,d,h) > .001, 'Non-positive part at ' + xy)
@@ -38,7 +39,7 @@ function bar(a,b,z,d,h,surface=rubble,extra=0) {
 }
 
 // Each opening cuts the entire depth. Sills, jambs and the arched head are separate.
-function wall(a,b,bottom,top,depth,openings=[],surface=rubble) {
+function wall(a,b,bottom,top,depth,openings=[],surface=rubble,drum=false) {
   const {length,angle,pt} = span(a,b)
   let from = 0
   function panel(lo,hi,z,end) {
@@ -52,13 +53,13 @@ function wall(a,b,bottom,top,depth,openings=[],surface=rubble) {
     if (rise) {
       const archStone=surface.phase ? {...trim,phase:surface.phase} : trim
       put('arch',pt(u),spring,w,depth+.07,rise,angle,archStone)
-      for (const side of [-1,1]) block(pt(u+side*(w*.5-.09)),sill,.18,depth+.07,spring-sill,angle,archStone)
+      if (!drum) for (const side of [-1,1]) block(pt(u+side*(w*.5-.09)),sill,.18,depth+.07,spring-sill,angle,archStone)
     }
     if (panes) {
-      const width = w-(rise ? .36 : 0)
+      const width = w-(rise && !drum ? .36 : 0)
       put('window',pt(u),sill,width,.1,spring-sill,angle,{material:'glass',colour:'#657679',phase:'past'})
-      if(w>1.5) block(pt(u),sill,.12,.24,spring-sill,angle,{...trim,phase:'past'})
-      block(pt(u),sill-.16,w+.22,depth+.28,.16,angle,trim)
+      if(w>1.65) block(pt(u),sill,.12,.24,spring-sill,angle,{...trim,phase:'past'})
+      if (!drum && w>=1.5) block(pt(u),sill-.16,w+.22,depth+.28,.16,angle,trim)
     }
     panel(left,right,spring+rise,top)
     from=right
@@ -84,7 +85,7 @@ const tower = {
 // descend towards the Conwy on the east and the smaller Afon Gyffin to the south.
 const clamp = n => Math.max(0, Math.min(1,n))
 const south = [[-57,-13],[-42,-16],[-17,-30],[13,-22],[43,-20],[62,-10]]
-const north = [[-57,26],[-49,22],[41,20],[50,17],[62,5]]
+const north = [[-57,26],[-49,22],[41,20],[46,19],[50,17],[57,9],[62,5]]
 function edge(points,x) {
   const i = points.findIndex(([u])=>x<=u)
   if (i<0) return points.at(-1)[1]
@@ -96,13 +97,21 @@ function coast(x,y) {
   if(x>3.55 && x<7.4 && Math.abs(y+1.1)<1.75) return court-2.1
   const irregular = Math.sin(.42*x+.23*y)+Math.sin(.19*x-.73*y)
   const spur = Math.max(-56-x,x-62,edge(south,x)-y,y-edge(north,x))
-  const bed = court-Math.max(0,spur)*Math.max(1.3,1.88+irregular*.19)
-  const hill = 9+Math.cos(x/17)*1.7+Math.sin(y/11)*1.5
-  const quay = clamp((24-x-.52*y+irregular*2.1)/31)*hill
-  const town = quay*clamp((y+32+.12*x+irregular)/9)-2
-  const far = clamp((-y-54-.23*x+irregular*.9)/19)*clamp((36-x)/24)*(hill+18*clamp((-y-54)/100))-2
-  const ridge = clamp((Math.hypot(x,y)-103+irregular)/62)*(hill*1.34+4*Math.sin(.04*x+.03*y))-2
-  return Math.max(-1.2,bed,town,far,ridge)
+  // Vary the weathered foot of the cliff but retain a continuous bearing
+  // surface behind the parapets. A narrow tongue carries the water stair.
+  const cut=clamp((x-45.7)/.82)*clamp((49.73-x)/1.13)*clamp((y-13.7)/1.3)
+  const bed = court-Math.max(0,spur)*Math.max(1.02,1.62+irregular*.27)
+  const rock = Math.min(bed,court-cut*Math.max(0,y-13.7)*.93)
+  const toe = court-3.7-Math.max(0,y-17.6)*.72-Math.max(0,14-y)*1.06-1.45*Math.abs(x-47.6)
+  // The north bank runs north-west, away from the Stockhouse Tower. Keep
+  // a broad open reach east of the confluence, not a ring of distant hills.
+  const inland = 40-x-.69*y+irregular*1.45+Math.sin(.1*y)*1.6
+  const townRise = 8.9+clamp((-x-44)/99)*12+1.13*Math.cos(y/14)+.5*Math.sin(x/6)
+  const town = clamp(inland/23)*townRise*clamp((y+34+.12*x+irregular)/10)-1.7
+  const upper = clamp((-y-54-.18*x+irregular*1.27)/23)*clamp((109-x+.19*y+irregular*1.6)/84)
+  const ridge = 8+clamp((-y-52)/85)*(14+6*Math.sin(x/29)+5*Math.cos(y/13))
+  const far = upper*ridge-1.3
+  return Math.max(-1.2,rock,toe,town,far)
 }
 const grid = {
   size:241,step:1.5,crs:'EPSG:27700',east:278376,north:377455,datum:0,
@@ -111,7 +120,7 @@ const grid = {
 }
 for (let j=0;j<grid.size;j++) for (let i=0;i<grid.size;i++) {
   const x=(i-120)*grid.step,y=(120-j)*grid.step
-  const fade=clamp((180-Math.max(Math.abs(x),Math.abs(y)))/15)
+  const fade=clamp((180-Math.max(Math.abs(x),Math.abs(y)))/47)
   grid.heights.push(round(fade*coast(...shift([0,0],x,y,-bearing))))
 }
 put('floor',[0,0],-15.43,358,358,.23,-bearing,{material:'water',colour:'#507a80'})
@@ -132,20 +141,19 @@ for (const [id,c] of Object.entries(tower)) {
   circle(c,-2.8,6.22,2.75,foot)
   circle(c,-.05,6.05,2.6,rubble,2.6)
   circle(c,2.55,6.14,.24,trim,2.58)
-  const n=16, width=12*Math.tan(Math.PI/n)+.014
+  const n=14, width=12*Math.tan(Math.PI/n)+.014
   for (let i=0;i<n;i++) {
-    const angle = 360*i/n
+    const angle = 22.5*facing+360*i/n
     const fc = shift(c,5.1,0,angle)
-    const relative = (i-facing+n)%n
     const windows=[]
-    if ([0,4,8].includes(relative)) {
-      const sill = relative%8 ? 6.8 : 13.5
+    if ([0,4,7].includes(i)) {
+      const sill = i===4 ? 6.8 : 13.5
       windows.push([width/2,1.23,sill,sill+1.85,.67,true])
-    } else if (relative===6 || relative===10) {
-      const z=relative===6 ? 3.65 : 9.7
+    } else if (i===5 || i===9) {
+      const z=i===5 ? 3.65 : 9.7
       windows.push([width/2,.2,z,z+1.82])
     }
-    wall(shift(fc,0,-width/2,angle),shift(fc,0,width/2,angle),2.79,high,1.8,windows)
+    wall(shift(fc,0,-width/2,angle),shift(fc,0,width/2,angle),2.79,high,1.8,windows,rubble,true)
   }
   circle(c,high,6.21,.24,rubble,2.1)
   circle(c,high+.24,6.13,.72,rubble,.8)
@@ -153,7 +161,6 @@ for (const [id,c] of Object.entries(tower)) {
     const a = 30*i+7, xy=shift(c,5.7,0,a)
     block(xy,high+.96,1.67,.83,1.08,a+90,rubble)
   }
-  for (const z of [5.5,11.95,18.2]) circle(c,z,4.43,.26,timber)
   const chapel = id==='chapel'
   put('cone',c,high-.12,10,10,chapel?3.68:1.62,0,{material:'slate',colour:'#657383',phase:'past'})
   if (chapel) put('cone',c,high-.32,9.5,9.5,3.4,0,{material:'slate',colour:'#657080',phase:'present'})
@@ -179,12 +186,21 @@ function stretch(a,b,side,openings=[],z=curtain,depth=3,finish=rubble) {
 stretch([-39.1,13],[-20,12],1.12,[[5,.22,5,6.7],[13.5,.22,4.4,6.1]])
 stretch([-10,12],[7,11.5],1.12,[[4,.22,4.4,6.1],[13,.22,5,6.7]])
 stretch([17,11.5],[35.5,11.5],1.12,[[4,.22,4.8,6.4],[13,.22,4.1,5.7]])
-stretch([-41,-5.6],[-41,10],1.52,[[8.6,3.56,0,3.1,2.05]],curtain,3.8)
+// Interrupt the earlier parapet line where the machicolated walk projects.
+wall([-41,-5.6],[-41,10],-1,curtain,3.8,[[8.6,3.56,0,3.1,2.05]])
+battlements([-41,-5.6],[-41,-.38],curtain,1.52)
+battlements([-41,6.38],[-41,10],curtain,1.52)
+for(const y of [1.57,4.43]) {
+  put('door',[-40.36,y],.08,1.57,.14,3.06,0,timber)
+  for(const z of [.54,2.51]) block([-40.36,y],z,1.47,.18,.107,0,{material:'metal',phase:'past'})
+}
 for (let y=.15;y<6.5;y+=1.14) {
   block([-43.1,y],8.46,.87,.52,.84,0,trim)
   block([-43.25,y],9.3,1.4,.54,1,0,trim)
 }
-block([-43.51,3],curtain,.89,6.9,1.6,0,lost)
+// Leave slots between the supports behind the new projecting breastwork.
+battlements([-43.54,-.48],[-43.54,6.52],curtain,0,lost,2.4)
+for(const y of [-.31,6.41]) block([-42.98,y],10.2,1.48,.61,.88,0,lost)
 for (let y=1.61;y<4.6;y+=.44) block([-41.95,y],3.95,.14,.14,1.35,0,timber)
 block([-41.95,3],4.22,.18,3,.13,0,timber)
 bar([-51,-10],[-52,4],-1,1.37,6.25)
@@ -192,24 +208,81 @@ bar([-52,4],[-54.6,16],-1,1.37,6.25)
 bar([-51,-10],[-47.5,-10],-1,1.37,6.25)
 bar([-54.6,16],[-55.5,24],-1,1.4,6.25)
 stretch([-55.5,24],[-49.7,24],.45,[[2.9,2.76,0,2.9,1.6]],5.25,1.55)
-bar([-49.7,24],[-48.5,18],-1,1.27,6.25)
+bar([-49.7,24],[-48.5,18],-4,1.27,9.25)
 for (const loc of [[-51,-10],[-52,3],[-54.6,16],[-55.5,24],[-49.7,24]]) {
-  circle(loc,-3.35,1.67,8.74)
+  circle(loc,-5.78,1.67,11.17)
   circle(loc,5.39,1.89,.43,trim)
   circle(loc,5.82,1.78,1.14,rubble,.57)
 }
 for (const [a,b] of [[[-51,-10],[-52,3]],[[-52,3],[-54.6,16]]]) battlements(a,b,5.25,.3)
-block([-52.6,22],-4,5.92,7,4.02,0,foundation)
-block([-52.6,28.75],-.25,3.08,7,.25,0,timber)
-block([-52.6,28.75],-.25,3,7,.25,0,{material:'timber',phase:'present'})
+block([-52.6,22],-5.5,5.92,7,5.52,0,foundation)
+for(let x=-53.52;x<-51.6;x+=.46) block([x,23.83],3.44,.112,.12,1.16,0,timber)
+block([-52.6,23.83],3.67,2.3,.125,.133,0,timber)
+block([-52.6,28.75],-.25,3.08,7,.25,0,{material:'timber',colour:'#785637',pastColour:timber.colour})
 for (const x of [-53.85,-51.35]) {
   block([x,28.8],.86,.13,7.15,.16,0,timber)
   for (const y of [25.45,28.8,32.1]) block([x,y],0,.15,.15,.95,0,timber)
 }
-for (let i=0;i<22;i++) block([-52.6,32.5+i*.45],-13,3.8,.45,13-i*.36,0,foundation)
-bar([-53,-10],[-64,-8],-12,1.75,15,foundation)
-bar([8,18],[.4,29],-11,1.75,14,foundation)
+// A solid ramp landing fits the deep gap under the timber bridge. The
+// inclined cap meets its first supporting block at the bridge threshold.
+for(let i=0;i<9;i++) block([-52.6,33.24+i*2],-12,4.1,2.01,10.99-i*.94,0,foundation)
+const rampAngle=round(-Math.atan(.47)/rad)
+block([-52.6,40.83],-5.31,20.38,4.1,1.11,90,{...foundation,pitch:rampAngle})
 
+// The two junctions of the borough walls. Limit the NW reach to the turret
+// altered for Telford's road. A faceted arc leaves its gorge open to the town.
+const townStone = {material:'stone',colour:'#939089'}
+function townWall(a,b,z,material=townStone) {
+  bar(a,b,-12,1.79,z+12,material)
+  battlements(a,b,z,a[1]<0 ? .46 : -.46,material,3.35)
+}
+townWall([-51,-10],[-68,-8],3.48)
+townWall([-68,-8],[-96,-8.7],5.11)
+townWall([8,17],[-16,51],1.1,{...townStone,phase:'past'})
+const turret = [-17.84,53.6]
+for(let i=0;i<6;i++) {
+  const a=125.22-i*30, b=a-30
+  const corner=k=>shift(turret,3.18,0,k)
+  bar(corner(a),corner(b),-13.3,1.23,16.4,townStone,.45)
+}
+block(turret,.78,5.29,2.72,.32,125.22,timber)
+townWall([-19.7,56.25],[-34.5,77.1],1.1)
+
+// A few roof groups suggest scale on the Castle Street axis. These silhouettes
+// stand for built frontage only. There is no evidence of specific plots here.
+for(const [row,starts] of [[1,[0,10,21,35,49,60]],[-1,[1,13,25,41,54,68]]]) {
+  for(const [i,u] of starts.entries()) {
+    const c=shift([-54,47],u,11*row,125)
+    const z=coast(...c)-court+3.76+.71*Math.sin(i*3.5+row)
+    const angle=125+Math.cos(i+row)*2, width=9.7+Math.cos(u)*1.48, d=6.2+.49*Math.sin(u)
+    block(c,z-8,width,d,8,angle,{material:'stone',colour:['#bfb39a','#ab9b86','#978e7e'][i%3]})
+    put('roof',c,z,width+.56,d+.56,2.6+.45*Math.cos(u),angle,{material:'slate',colour:['#636670','#695f58','#76757a'][i%3]})
+    if (i%3===1) block(shift(c,width*.43,.4,angle),z,1.2,.92,3.62,angle,townStone)
+  }
+}
+
+// Worn ways run only where underlying turf is level. Alternate top heights
+// slightly to avoid flicker where the grass margins merge at junctions.
+const routes = [
+  [[-52.54,21.75],[-50.9,15.02],2.74],
+  [[-51.04,15.67],[-47.46,2.71],2.92],
+  [[-48.4,3],[-29.82,3],2.88],
+  [[-30.63,3.02],[-17.16,.82],3.27],
+  [[-18.12,.93],[3.35,-1.08],3.74],
+  [[-24.6,2.84],[.85,2.07],2.83],
+  [[-12.35,.48],[-7.85,-8.48],2.43],
+  [[8,-1],[16.3,-1],2.28],
+  [[15.84,-1.01],[29.76,-2.1],2.21],
+  [[15.72,-1.18],[18.74,2.49],1.92],
+  [[30.02,-2.18],[45.4,-2.18],2.02],
+  [[44.88,-2.55],[47.34,12.39],2.19]
+]
+for (const [i,[a,b,d]] of routes.entries()) {
+  const {length,angle,pt}=span(a,b)
+  for(let j=0;j<=10;j++) for(const side of [-.5,0,.5])
+    assert(coast(...pt(j*length/10,d*side))>=court-.049,'Unsupported path '+i)
+  block(pt(length/2),-.049,length,d,.086+i*.003,angle,worn)
+}
 // The kitchen, stables, and flanking guardrooms are lost above their foundations.
 function service(x1,x2,y,depth,angle=0) {
   const w=x2-x1, center=[(x1+x2)/2,y]
@@ -220,7 +293,7 @@ function service(x1,x2,y,depth,angle=0) {
     block(point(u,0),.45,.27,depth,3.12,angle,timber)
   }
   block(point(0,-depth/2),3.16,w,.31,.37,angle,timber)
-  for (let u=-w/2;u<=w/2;u+=w/Math.round(w/3.1)) {
+  for (let u=-w/2+w/Math.round(w/3.1); u<w/2-.001; u+=w/Math.round(w/3.1)) {
     block(point(u,-depth/2),0,.49,.5,.41,angle,foundation)
     block(point(u,-depth/2),.41,.22,.23,2.92,angle,timber)
   }
@@ -228,11 +301,19 @@ function service(x1,x2,y,depth,angle=0) {
   block(center,5.27,w+.59,.25,.17,angle,timber)
 }
 service(-25,1.6,7.08,6.68,-2)
-for(const y of [-1.45,7.5]) service(-39,-34.2,y,4.42,90)
+for(const y of [-1.64,7.74]) service(-38.97,-34.17,y,4.19,90)
 for(let i=0;i<9;i++) {
   const post=shift([-11.7,7.08],-13.3+i*26.6/9,-3.34,-2)
   block(shift(post,.49,0,-2),2.74,1.33,.16,.13,-2,{...timber,pitch:41})
   block(shift(post,26.6/9-.49,0,-2),2.74,1.33,.16,.13,-2,{...timber,pitch:-41})
+}
+// A timber partition and two feed boxes define the open stable bays.
+for(const i of [3,6]) {
+  const point=(x,y)=>shift([-11.7,7.08],-13.3+i*26.6/9+x,y,-2)
+  block(point(0,-1.45),.09,.14,3.72,1.16,-2,timber)
+  block(point(0,-1.45),1.25,.21,3.82,.12,-2,timber)
+  block(point(1.43,-2.64),.09,2.32,.63,.61,-2,timber)
+  block(point(1.43,-2.64),.7,2.11,.44,.04,-2,{...earth,colour:'#6b5338'})
 }
 for(const [x,y] of [[-20,4.7],[-20.74,4.8],[-20.42,5.4],[-7,4.54],[-6,4.67]]) {
   circle([x,y],0,.35,.9,timber)
@@ -241,11 +322,15 @@ for(const [x,y] of [[-20,4.7],[-20.74,4.8],[-20.42,5.4],[-7,4.54],[-6,4.67]]) {
 console.log('Approach and service court',parts.length)
 
 // South range. Keep the centre of each hall window open right through the curtain.
-stretch([-38,-12.5],[-20.6,-18.15],-1.05,[[4,1.54,2.6,5.36,.9,true],[8.5,1.54,2.6,5.36,.9,true],[13,1.54,2.6,5.36,.9,true]])
-stretch([-12,-20.1],[7.25,-15.16],-1.05,[[3.4,1.54,2.6,5.36,.9,true],[9.5,1.54,2.6,5.36,.9,true],[14.5,1.54,2.6,5.36,.9,true]])
+stretch([-38,-12.5],[-20.6,-18.15],-1.05,[[4,1.54,2.6,5.36,.9,true],[6.2,.19,.27,1.69],[8.5,1.54,2.6,5.36,.9,true],[10.7,.19,.27,1.69],[13,1.54,2.6,5.36,.9,true]])
+stretch([-12,-20.1],[7.25,-15.16],-1.05,[[3.4,1.54,2.6,5.36,.9,true],[6.4,.19,.27,1.69],[9.5,1.54,2.6,5.36,.9,true],[12.15,.19,.27,1.69],[14.5,1.54,2.6,5.36,.9,true]])
+// Close the two angled curtain ends against the Prison Tower. Its circular
+// face alone would leave triangular shafts of daylight beside the chimney.
+bar([-20.94,-18.94],[-11.72,-19.29],-1,2.31,11.3)
+block([-16.8,-17.55],.008,9.17,2.14,.088,-4,timber)
 wall([-35,-4],[-21,-8],-.2,7.75,1.23,[[5,2,2,5.15,1.46,true]])
-wall([-21.1,-8],[-9,-9],-.2,7.75,1.23,[[4,2.24,2,5.12,1.5,true],[10,2.14,0,2.67,1.4]])
-wall([-9.3,-9],[3,-5.6],-.2,7.75,1.23,[[5.2,2.2,2,5.15,1.46,true]])
+wall([-21.1,-8],[-9,-9],-.2,7.75,1.23,[[4,2.24,2,5.12,1.5,true]])
+wall([-9.3,-9],[3,-5.6],-.2,7.75,1.23,[[1.58,1.91,0,2.67,1.4],[6.07,2.2,2,5.15,1.46,true]])
 wall([-35.3,-3.6],[-38.3,-13],0,7.75,1)
 wall([2.7,-5.4],[5.9,-15.7],0,7.75,1,[[5,2.3,2,5.2,1.52,true]])
 const hallRuns = [[[-36.2,-8.5],[-20.1,-13.31]], [[-20.1,-13.31],[-9.2,-14.54]], [[-9.2,-14.54],[4.24,-10.72]]]
@@ -257,7 +342,7 @@ for (const [j,[a,b]] of hallRuns.entries()) {
   block(pt(length/2),0,length+.2,d-1.26,.1,angle,timber)
   block(pt(length/2),7.64,length+1.05,d-.25,.11,angle,timber)
   // Raised rolls break the lead sheets along the pitch of the roof.
-  for(let u=1;u<length;u+=1.72) for(const side of [-1,1])
+  for(let u=1;u<length;u+=2.67) for(const side of [-1,1])
     block(pt(u,side*d/4),8.79,6.05,.078,.092,angle+90,{...lead,pitch:round(-side*Math.atan2(2.13,d/2)/rad)})
   const count=[3,2,3][j]
   for (let i=0;i<count;i++) {
@@ -269,6 +354,11 @@ for (const [j,[a,b]] of hallRuns.entries()) {
       if (!intact) block(pt(u,4.58*side),4.15,.6,1.45,.37,angle,{...trim,phase:'present'})
     }
   }
+}
+// Timber fascia follows each turn. It meets the plate where the lead drips.
+for(const [a,b] of [[[-35,-4],[-21,-8]],[[-21,-8],[-9,-9]],[[-9,-9],[3,-5.6]]]) {
+  const {length,angle,pt}=span(a,b)
+  block(pt(length/2,.65),7.42,length+.25,.18,.33,angle,timber)
 }
 for(const [x,y,angle] of [[-27,-11,-16],[-23,-12.3,-16],[-8.92,-14,15],[-6.13,-13,15]]) {
   wall(shift([x,y],0,-4.93,angle),shift([x,y],0,4.93,angle),0,7.72,.48,[[5.1,1.68,.09,2.53,.87]],{...trim,phase:'past'})
@@ -282,7 +372,11 @@ for(const offset of [-.11,2.31]) {
     for(const u of [-2.9,2.9]) block(hallSpot(u,offset+side*.87),.1,.23,.33,.38,-6,timber)
   }
   for(const u of [-3,0,3]) block(hallSpot(u,offset),.1,.17,.76,.73,-6,timber)
-  for(const u of [-2.81,-.35,1.62,2.92]) circle(hallSpot(u,offset+.1),.95,.17,.047,{material:'earth',colour:'#b87955',phase:'past'})
+  block(hallSpot(0,offset),.95,7.51,.64,.016,-6,{material:'plaster',colour:'#dec89b',phase:'past'})
+  for(const u of [-2.81,-.35,1.62,2.92]) {
+    circle(hallSpot(u,offset+.1),.966,.17,.047,{material:'earth',colour:'#b87955',phase:'past'})
+    circle(hallSpot(u-.24,offset-.04),.966,.071,.144,{material:'metal',colour:'#a38967',phase:'past'})
+  }
 }
 // Great hall fireplace against the Prison Tower. A raked hood is simplified here.
 const hearth = [-16.54,-17.68]
@@ -290,17 +384,22 @@ block(hearth,0,3.21,1.35,.26,0,trim)
 block([-16.54,-17.98],.24,2.5,.44,1.8,0,{material:'stone',colour:'#423931'})
 for(const dx of [-1.34,1.34]) block(shift(hearth,dx,0),.26,.42,.97,1.67,0,trim)
 block(hearth,1.93,3.3,1.2,.46,0,trim)
-block(hearth,2.39,2.68,1,.48,0,trim)
-block(hearth,2.87,2.1,.85,.47,0,trim)
-block(hearth,3.34,1.52,.71,4.38,0,rubble)
+put('roof',hearth,2.39,1.07,3.08,1.77,90,trim)
+block(hearth,3.24,1.52,.98,4.48,0,rubble)
+for(const y of [.09,.33]) block(shift(hearth,0,y),.26,1.59,.19,.18,0,{...timber,colour:'#60392b'})
+block(shift(hearth,.16,.19),.44,1.09,.185,.164,9,timber)
 console.log('Hall range',parts.length)
 
 
 // Middle gate, bridge and well. A shallow interruption in the rock is sufficient
 // for the bridge comparison. The full measured depth of the well is not drawn.
 stretch([12,-11],[12,8.4],0,[[10,2.4,0,2.46,.8]])
-wall([8,-4],[8,1.7],-1,6.2,1.14,[[3,2.5,0,2.46,.8]])
+wall([8,-4],[8,1.7],-1,6.2,1.14,[[3,2.5,0,2.46,.8],[4.45,.19,3.96,5.51]])
 for(const y of [-3.5,1.23]) bar([8,y],[11,y],-1,.94,7.2)
+for(const x of [7.34,10.43]) {
+  block([x,-1],2.53,.32,2.73,.33,0,trim)
+  for(const y of [-2.04,.04]) block([x,y],2.33,.34,.46,.23,0,trim)
+}
 block([9.3,-1.14],4.25,3.8,4.8,1.98)
 battlements([8,-4],[8,1.7],6.2,.1)
 circle([4.87,1.47],-.12,1.32,1.09,foundation,.41)
@@ -308,7 +407,13 @@ circle([4.87,1.47],.97,1.38,.18,trim,.49)
 circle([4.87,1.47],.015,.91,.016,{material:'metal',colour:'#172332'})
 for (const x of [3.83,5.92]) block([x,1.47],1.15,.14,.17,1.25,0,timber)
 block([4.87,1.47],2.4,2.53,.18,.17,0,timber)
-block([4.87,1.47],.17,.031,.03,2.24,0,timber)
+block([4.87,1.47],1.1,.039,.038,1.32,0,timber)
+block([6.19,1.47],2.01,.097,.12,.48,0,timber)
+block([6.32,1.47],2.01,.32,.117,.095,0,timber)
+circle([4.87,1.47],.59,.232,.36,timber,.035)
+for(const z of [.635,.87]) circle([4.87,1.47],z,.24,.051,{material:'metal',phase:'past'},.06)
+for(const side of [-1,1]) block([4.87+side*.1,1.47],1.018,.33,.031,.031,0,{...timber,pitch:side*-47})
+block([4.87,1.47],1.1,.046,.043,.05,0,timber)
 block([5.38,-1.1],-2.15,6.5,5.88,2.16,0,{...grass,phase:'present'})
 block([5.38,-1.1],-.3,4.38,2.32,.4,0,timber)
 for(const y of [-2.14,-.12]) {
@@ -349,7 +454,7 @@ function stairs(foot,angle,width) {
   for (const side of [-.9,.9]) {
     block(pt(8,side),8.5*rise-.29,length,.19,.24,angle,{...timber,pitch})
     block(pt(8,side),9*rise+.86,length,.1,.105,angle,{...timber,pitch})
-    for(const j of [0,4,8,12,16]) block(pt(j,side),rise*(j+1),.125,.125,.94,angle,timber)
+    for(const j of [0,5,11,16]) block(pt(j,side),rise*(j+1),.125,.125,.94,angle,timber)
   }
   block(pt(16.78),4.1,.52,width,.14,angle,timber)
 }
@@ -364,32 +469,58 @@ for(const p of waterTowers) {
   circle(p,5.69,2.16,.98,rubble,.64)
 }
 for(const [a,b] of [[waterTowers[0],waterTowers[1]],[waterTowers[1],waterTowers[2]],[waterTowers[2],[46,-12.1]]]) stretch(a,b,-.37,[],4.84,1.28)
-for(let i=0;i<31;i++) block([47.34,18.8+i*.62],-15,1.96,.62,15-i*.47,0,{...foundation,phase:'past'})
-for(let i=0;i<11;i++) block([47.34,14.45+i*.39],-.1,1.96,.39,.13+i*.019,0,foundation)
+// Position the surviving upper flight within the neck of the barbican. The
+// lost outer flight, ground and tidal landing are a single conjectural solution.
+const riser=.241, first=14.43, tread=.382, last=60
+const stairSurface={...foundation,phase:'past'}
+for (let i=0;i<=last;i++) {
+  const z=-i*riser
+  block([47.42,first+i*tread],-16.6,1.91,tread+.002,16.6+z,0,i<11?foundation:stairSurface)
+}
+const landingY=first+(last+.5)*tread
+block([47.42,landingY+.98],-16.6,3.13,1.97,16.6-last*riser,0,stairSurface)
+for(const x of [46.14,48.7]) circle([x,landingY+1.56],-16.7,.175,2.88,timber)
+assert(15.2-last*riser>.35 && 15.2-last*riser<1,'Tidal landing freeboard')
+assert(47.42-.955>tower.chapel[0]+6-.05,'Water stair clips tower')
 console.log('Castle total',parts.length)
 assert(parts.length<=1500,'Part budget exceeded')
 
 for (const [key,eye,look] of [
-  ['rock',[73,-116,75],[.81,-1.56,4.68]],
-  ['approach',[-51.36,36.4,3.54],[-52.51,23.5,3.47]],
-  ['passage',[-49.64,2.01,2.55],[-41.5,3.07,5.68]],
-  ['service',[-29.96,-.89,2.24],[-15.84,5.35,3.27]],
-  ['hall',[-31.66,4.8,14.63],[-14.36,-10.8,5.56]],
-  ['arches',[-10.81,-14.72,2.35],[-21.3,-12.8,4.62]],
-  ['well',[-.92,-4.68,3.76],[6.61,.09,1.35]],
-  ['court', [18.93,7.45,3.1],[27.62,-3.38,5.08]],
+  ['rock',[76,-115,66],[.67,-.87,5.56]],
+  ['approach',[-51.67,37.01,2.48],[-52.59,23.7,3.19]],
+  ['passage',[-51.56,9.6,5.23],[-49.66,7.89,5.75]],
+  ['service',[-30.32,-1.31,1.87],[-23.59,1.96,2.27]],
+  ['hall',[-32.35,7.05,15.64],[-22.73,-1.78,10.41]],
+  ['arches',[-10.65,-12.47,1.73],[-12.43,-12.85,2.035]],
+  ['well',[-.92,-4.68,3.76],[2.84,-2.3,2.55]],
+  ['court', [24.11,11.35,13.96],[24.26,-1.9,4.26]],
   ['chapel',[22.18,21.2,34.92],[39.8,13.3,17.91]],
-  ['river',[57.2,72.86,30.42],[47,11.42,1.4]]
+  ['river',[85,82,30.86],[45,12,.82]]
 ]) {
   views.push({key,eye:place(eye),look:place(look)})
+}
+// Preserve a clear starting position when the viewer moves the eye back
+// for portrait screens. Test solid boxes in either era at common aspect ratios.
+for (const {key,eye,look} of views) for (const bias of [1,1.1,1.25,1.4]) {
+  const point = eye.map((v,i)=>v+(bias-1)*(v-look[i]))
+  for(const part of parts) {
+    if (part.type!=='box' || part.pitch) continue
+    const [x,y,z]=point.map((v,i)=>v-part.at[i])
+    const [u,v]=shift([0,0],x,y,-part.rotate)
+    const [w,d,h]=part.size
+    assert(Math.abs(u)>w/2+.06 || Math.abs(v)>d/2+.06 || z<-.06 || z>h+.06,'Blocked '+key+' camera')
+  }
 }
 const chapters = parseGuide(readFileSync(output('guide.md'),'utf8'))
 const keys = chapters.map(c=>c.key)
 assert.deepEqual(keys,views.map(v=>v.key))
 // Colour and scale references for distant ground, outside the castle and town.
-const groves = [[-135,-102,27,7],[-75,-121,33,9],[-32,-106,24,7],[0,-141,48,8],
-  [77,-119,27,7],[131,-85,34,9],[149,65,28,8],[100,117,40,8],[26,143,28,7],
-  [-59,133,33,6],[-127,129,30,8],[-143,77,20,7]]
+const groves = [
+  [-117,-105,28,8],[-93,-94,27,7],[-63,-108,30,8],[-20,-99,30,7],[12,-119,30,8],
+  [-122,-65,15,5],[-62,-75,15,5],[-12,-77,21,6],[22,-96,13,5],[39,-110,12,5],[51,-127,13,6],
+  [-134,21,20,7],[-117,8,16,5],[-143,77,26,8],[-129,117,18,7],[-87,131,19,5],
+  [-97,22,9,4.7],[-84,13,8,5.6],[-74,33,9,4.8],[-37,50,6,4.6],[-55,80,6,5.2]
+]
 const scene={finish:'castle',terrain:true,ground:'#969965',parts,views,groves}
 checkTerrain(grid)
 checkScene(scene,chapters)

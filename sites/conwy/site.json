@@ -199,9 +199,28 @@
       ]
     },
     {
+      "feature": "The first stretch of town wall",
+      "level": "documented",
+      "basis": "The wall beside the quay ran from the Stockhouse Tower to an open-backed turret. Road building broke that link. The opposite wall joins the southernmost turret of the west barbican.",
+      "sources": [
+        {
+          "label": "Cadw · town walls 3233, Exterior, Stockhouse Tower and road breach",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3233&lang=en"
+        },
+        {
+          "label": "Cadw · CN014, open-backed towers and town defences",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3413&lang=en"
+        },
+        {
+          "label": "Cadw · listed building 3250, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        }
+      ]
+    },
+    {
       "feature": "An impression of the headland",
       "level": "speculative",
-      "basis": "A simplified spur, bank and water level suggest the river setting in both views. The modern bridges, town and railway are outside this study. Distant relief, colours, timber fittings, roof profiles over individual towers and the exact pattern of damage are artistic choices.",
+      "basis": "The banks, water level, stair below the Water Gate and patches of woodland are illustrative. Roof groups suggest the town street beside the quay. Their position and design, the landing and the furnishings are conjectural. The railway, modern bridges and most of the town are omitted.",
       "sources": [
         {
           "label": "Cadw · CN004, construction, defences and royal chambers",
@@ -210,6 +229,14 @@
         {
           "label": "Cadw · Conwy Castle teachers’ notes, p. 1, history and exterior",
           "url": "https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=1"
+        },
+        {
+          "label": "Welsh Government · draft World Heritage management plan, Conwy character statement, paragraphs 30–32 and 34–38",
+          "url": "https://www.gov.wales/sites/default/files/consultations/2018-01/161010-plan-en.pdf#page=104"
+        },
+        {
+          "label": "Nathaniel and Samuel Buck · south-east view of Conwy Castle, engraving, 1742",
+          "url": "https://commons.wikimedia.org/wiki/File:Conwy_Castle,_Buck_brothers.jpg"
         }
       ]
     }
