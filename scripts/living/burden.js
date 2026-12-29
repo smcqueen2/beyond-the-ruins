@@ -1,3 +1,5 @@
+import {linenCover} from './linen.mjs'
+
 // The two palms share a lift and wrist pitch. Fit all the goods into
 // the porter's existing skinned costume, with the tray level in the yard.
 const {sin,cos,PI,sign,abs,pow}=Math
@@ -285,5 +287,6 @@ export function burden({strip,rod,oval,close,medium,wide},look){
         },joint)
       }
     }
+    if(pear&&kind==='fruit'&&look.walking&&look.role==='porter')linenCover(strip,point,close)
   }
 }

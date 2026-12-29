@@ -6,7 +6,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 import {careView} from './horse-care.mjs'
 import {roadView} from './road.mjs'
-import {marketView,rootsView} from './market-view.mjs'
+import {linenView,marketView,rootsView} from './market-view.mjs'
 import {meeting,patrols} from './riding-party.mjs'
 import {cast} from './cast.mjs'
 import {errands} from './errands.mjs'
@@ -39,6 +39,7 @@ export function subjects(id){
   }))
   if(id==='kenfig')scenes.push({...marketView})
   if(id==='coity')scenes.push({...rootsView})
+  if(id==='chepstow')scenes.push({...linenView})
   // Derive the care views from the same order as the viewer, even
   // when a castle has several stalls or both kinds of horse.
   for(const {kind,key} of scenes.slice()){

@@ -21,7 +21,9 @@ import {work} from './work.mjs'
 import {errands,journey,hash} from './errands.mjs'
 import {marketGlance,marketVisit} from './market-visit.mjs'
 import {rootVisit} from './root-visit.mjs'
-import {marketCamera,rootsCamera} from './market-view.mjs'
+import {linenCamera,marketCamera,rootsCamera} from './market-view.mjs'
+import {linenContact} from './linen-contact.mjs'
+import {linenVisit,station as linenStation} from './linen-visit.mjs'
 import {person,eyeLevel} from './people.js'
 import {trade,stableRoom} from './trade.js'
 import {hounds} from './hounds.mjs'
@@ -139,6 +141,7 @@ export function viewpoints(plans){
   const views=plans.slice()
   if(pair.id==='kenfig')views.push(marketCamera(pair.height))
   if(pair.id==='coity')views.push(rootsCamera(pair.height))
+  if(pair.id==='chepstow')views.push(linenCamera(pair.height))
   for(const plan of plans){
     const care=careCamera(plan)
     if(care)views.push(care)
@@ -198,7 +201,11 @@ export function delivery(plans){
       const tilt=cart?-.36+.51*cart.basket:.23
       return {eye,look:[eye[0]+4*Math.sin(turn),eye[1]-4*Math.cos(turn),h-2.19+tilt*glance]}
     }
-    return {eye,look:[eye[0]+4*s,eye[1]-4*c,h-2.19]}
+    // Look up to the server across the lifting linen. The porter is
+    // already facing the other person and need not turn the camera.
+    const stop=id==='chepstow'?linenVisit(time):null
+    const raise=stop ? .48*stop.glance+.33*stop.far : 0
+    return {eye,look:[eye[0]+4*s,eye[1]-4*c,h-2.19+raise]}
   }
   return {key:'daily-errand',label,note:story+' This errand is imagined. Drag to look away.',carry,...carry(0)}
 }
@@ -263,7 +270,8 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
     const offset=rider||handler||road||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
-    const visiting=plan.id==='coity'&&(kind==='cart'||kind==='produce'&&role==='gardener')
+    const visiting=plan.id==='coity'&&(kind==='cart'||kind==='produce'&&role==='gardener')||
+      plan.id==='chepstow'&&kind==='produce'&&role==='merchant'
     actions.push((t,near,visit)=>item.update(t+offset,near,visiting?{visit}:undefined))
     if(cabin)actions.push(()=>cabin.update(item))
     return item
@@ -418,12 +426,12 @@ function crossesRoute(shot,[role,x,n,u,v]){
   return false
 }
 
-function passing(T,root,plans,route,index,options){
+function passing(T,root,plans,route,index,options,post){
   const plan=plans[0]
   const {height,trim,colour}=plan
   const {urls,redraw,lite,register}=options
-  const seed=hash(plan.id+'/route/'+index)
-  const role=route[0],mounted=role==='rider'
+  const seed=hash(plan.id+(post?'/'+index:'/route/'+index))
+  const role=post?'villager':route[0],mounted=role==='rider'
   const target=mounted&&watchPoint(plans)
   const group=new T.Group()
   group.name=role+' · '+plan.id+' · '+index
@@ -432,10 +440,10 @@ function passing(T,root,plans,route,index,options){
   let personAtWork,horse,previous,close=false
   let mx,mn,base,c,s
   const ground=(u,v)=>height(mx+c*u+s*v,mn+s*u-c*v)-base
-  const blocked=options.shots.filter(shot=>crossesRoute(shot,route)).map(shot=>shot.key)
+  const blocked=options.shots.filter(shot=>post?crossing(shot,post.x,post.n,.55):crossesRoute(shot,route)).map(shot=>shot.key)
   return (camera,frustum,t,compact,full,tracking,exchange)=>{
     if(tracking&&blocked.includes(tracking)){group.visible=false;return}
-    const visit=route[6]===exchange?.site?exchange:undefined
+    const visit=post||route[6]===exchange?.site?exchange:undefined
     const pose=visit?{...(role==='porter'?visit.porter:visit.partner),visit}:journey(route,t,seed)
     mx=pose.x;mn=pose.n;base=height(mx,mn)
     group.position.set(mx,base,-mn)
@@ -456,7 +464,7 @@ function passing(T,root,plans,route,index,options){
       }
       personAtWork=person(T,{role,seed,rider,coat:mounted?colour:hues[(seed>>>7)%hues.length],
         duty:role==='porter'?loadFor(plan.id,index,errands[plan.id]):undefined,
-        trim,urls,redraw,lite,register,walking:!mounted})
+        trim,urls,redraw,lite,register,walking:!mounted&&!post,service:!!post,ground:post?ground:undefined})
       if(mounted){
         horse.saddle.add(personAtWork.group)
         group.add(horse.root)
@@ -492,10 +500,12 @@ export function settlement(T,scene,plans,options){
     options.register?.(room)
   }
   const shots=options.shots||[]
-  const visit=plans[0].id==='kenfig'?marketVisit:plans[0].id==='coity'?rootVisit:null
+  const visit=plans[0].id==='kenfig'?marketVisit:plans[0].id==='coity'?rootVisit:
+    plans[0].id==='chepstow'?linenContact:null
   let previousTime,exchange
   const routes=errands[plans[0].id]
     .map((route,index)=>passing(T,root,plans,route,index,{...options,lite,shots}))
+  if(plans[0].id==='chepstow')routes.push(passing(T,root,plans,null,'service',{...options,lite,shots},linenStation))
   const groups=plans.map(plan=>{
     const group=new T.Group(),[x,n,h]=plan.origin
     group.name=plan.label
@@ -505,7 +515,8 @@ export function settlement(T,scene,plans,options){
     const bounds=new T.Sphere(new T.Vector3(x,h+1.2,-n),plan.carriage?4.2:2.85)
     const reach=plan.carriage?3.65:plan.kind==='talk'?1.1:2.05
     const blocked=shots.filter(shot=>crossing(shot,x,n,reach)).map(shot=>shot.key)
-    const linked=plan.id==='coity'&&(plan.kind==='cart'||plan.kind==='produce')
+    const linked=plan.id==='coity'&&(plan.kind==='cart'||plan.kind==='produce')||
+      plan.id==='chepstow'&&plan.kind==='produce'
     return {plan,group,bounds,blocked,linked}
   })
   const frustum=new T.Frustum(),vp=new T.Matrix4()

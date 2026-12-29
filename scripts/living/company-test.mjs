@@ -16,7 +16,7 @@ import {arrival} from './arrival.mjs'
 import {kitchens} from './kitchens.mjs'
 import {hounds} from './hounds.mjs'
 import {falconry} from './falconry.mjs'
-import {errands,journey,rootPeriod} from './errands.mjs'
+import {errands,journey,linenPeriod,rootPeriod} from './errands.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
@@ -258,7 +258,7 @@ for(const id of ids){
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
   const care=plans.filter(p=>p.kind==='stable'||p.kind==='pack')
-  assert.equal(views.length,plans.length+3+care.length+Number(plans.some(p=>p.kind==='mount'))+Number(plans.some(p=>p.carriage))+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+Number(id==='kenfig'||id==='coity'))
+  assert.equal(views.length,plans.length+3+care.length+Number(plans.some(p=>p.kind==='mount'))+Number(plans.some(p=>p.carriage))+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+Number(['kenfig','coity','chepstow'].includes(id)))
   if(kitchens[id]){
     const pot=views.at(-4)
     assert.equal(pot.key,'daily-pot')
@@ -544,6 +544,21 @@ for(const id of ids){
         if(Math.min(t,rootPeriod-t)<1)assert(cart.visible&&cart.getObjectByName('Household · porter'))
       }
     }
+    if(id==='chepstow'){
+      const view=views.find(v=>v.key==='daily-exchange')
+      assert.deepEqual(view.track(0),{eye:view.eye,look:view.look})
+      const porter=root.getObjectByName('porter · chepstow · 2')
+      const server=root.getObjectByName('villager · chepstow · service')
+      const market=root.getObjectByName(plans.find(p=>p.kind==='produce').label)
+      for(let i=0;i<=144;i++){
+        const t=i*linenPeriod/144
+        const {eye,look}=view.track(t)
+        frame(eye,look,t)
+        assert(porter.visible&&porter.getObjectByName('Household · porter'))
+        if(Math.min(t,linenPeriod-t)<2)assert(server.visible&&server.getObjectByName('villager · distance'))
+        if(Math.abs(t-linenPeriod/2)<1)assert(market.visible&&market.getObjectByName('Household · merchant'))
+      }
+    }
     if(id==='kenfig'){
       const view=views.find(v=>v.key==='daily-exchange')
       assert.deepEqual(view.look,view.follow(0))
@@ -597,7 +612,7 @@ for(const id of ids){
       if(o.name==='Horse and tack')animals++
     })
     const routes=errands[id]
-    assert.equal(heads,routes.length+plans.reduce((n,p)=>n+Number(!!p.role)+Number(!!p.guest||p.kind==='mount'||p.kind==='carriage'),0))
+    assert.equal(heads,routes.length+Number(id==='chepstow')+plans.reduce((n,p)=>n+Number(!!p.role)+Number(!!p.guest||p.kind==='mount'||p.kind==='carriage'),0))
     assert.equal(animals,plans.filter(p=>p.horse).length+Number(!!ride))
     if(lite){people+=heads;horses+=animals}
     frame(plans[0].eye,plans[0].look,0,false)

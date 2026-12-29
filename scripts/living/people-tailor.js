@@ -1,4 +1,5 @@
 import {burden} from './burden.js'
+import {linenJoints} from './linen.mjs'
 import {roadGoods} from './road-goods.js'
 import {shoulders} from './people-collar.js'
 import {courtCut,courtMantle} from './court-dress.mjs'
@@ -232,7 +233,7 @@ function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking
   }
 }
 
-function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking,garden,artisan,rider}){
+function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking,garden,artisan,rider,service}){
   if(mounted){
     // A split surcoat lies on each thigh. Keep the centre clear of
     // the pommel so the saddle and both hands read separately.
@@ -293,7 +294,7 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
       const cloth=artisan?(artisan.fine?0xd5c5a6:cut<.87?0x968775:0xb9a588):
         role==='cook'&&cut<.47?0xc7b595:linen
       strip(fixed,leatherWork?0x653d29:cloth,leatherWork?2:1,wide,n,(a,j,u)=>apronPoint(a,(1-j/(n-1))*length,u),true)
-      if(close&&!leatherWork)for(const hem of role==='cook'?[.027,.053]:[.027])strip(fixed,trim,1,wide,2,(a,j,u)=>{
+      if(close&&!leatherWork)for(const hem of role==='cook'||service?[.027,.053]:[.027])strip(fixed,trim,1,wide,2,(a,j,u)=>{
         const p=apronPoint(a,length-hem-.009*j,u)
         p[2]+=.002
         return p
@@ -753,6 +754,7 @@ function ridingGlove(strip,hand,s,rider,compact=false){
 // clear, a cupped hand takes the sample's weight across all four.
 function bareHand(strip,look,hand,s,grip,compact=false){
   const {role,skin,partner}=look
+  const pinch=look.service&&s>0
   const greet=look.seat?.kind==='greeting'&&s<0||look.road?.id==='kidwelly'&&s>0
   const side=partner?.side,kind=partner?.market?.kind
   const point=side>0&&!grip&&kind!=='bread'&&(s<0?role==='merchant':role!=='merchant')
@@ -764,16 +766,19 @@ function bareHand(strip,look,hand,s,grip,compact=false){
     [-94,12,18,22],[-76,13,25,31],[-56,11,23,33],[-39,8,23,36],
     [-22,6,23,39],[-7,4,21,39],[4,3,17,38],[13,3,12,34],[18,2,0,0]
   ]
+  // A bare wrist needs a rounded root where the palm turns across
+  // the forearm. The longer taper of a sleeved hand belongs inside a cuff.
+  if(look.service)palm.splice(0,2,[-88,13,1,1],[-79,13,19,21],[-68,13,25,28])
   strip(hand,skin,4,compact?8:14,palm.length,(a,j)=>{
     const [z,x,w,h]=palm[j]
     const d=compact?1:1+.045*cos(4*a)+.031*sin(a*7)
     return [s*(x+w*d*cos(a))*.001,h*d*sin(a)*.001,(z+1.6*sin(a))*.001,.9+.075*sin(a)]
   })
-  function digit(path){
+  function digit(path,joint=hand){
     // In the compact coach keep the gesture, including the thumb and
     // each fingertip. Sample every other ring with the original tangent.
     const step=compact?2:1,last=path.length-1
-    strip(hand,skin,4,compact?5:9,Math.ceil(last/step)+1,(a,i)=>{
+    strip(joint,skin,4,compact?5:9,Math.ceil(last/step)+1,(a,i)=>{
       const j=Math.min(last,i*step)
       const [x,y,z,r]=path[j]
       const p=path[Math.max(0,j-1)],q=path[Math.min(path.length-1,j+1)]
@@ -785,18 +790,30 @@ function bareHand(strip,look,hand,s,grip,compact=false){
   for(let i=0;i<4;i++){
     const y=[-27,-10,8.5,26][i],r=[8.2,9.1,9.6,9.2][i]
     const length=[60,74,80,76][i]
+    if(pinch&&i===3){
+      // The forefinger stays under the selvedge while the thumb lifts.
+      digit([[6,26,-3,11],[7,26,7,10],[5,26,16,9],[1,26,24,9],
+        [-5,26,30,9.5],[-12,26,34,9],[-18,26,37,8.4],[-21.5,26,42,8.7],
+        [-22,26,47,9.1],[-21,26,50,7.8],[-19,26,52,5.5],[-17,26,54,.8]])
+      continue
+    }
     const arc=grip?[[32,-11],[35,-1],[33,12],[28,21],[21,26],[10,29],[0,29],[-10,25],[-18,20],[-22,14],[-24,7],[-25,3]]:
+      pinch?[[6,-3],[7,6],[5,14],[1,20],[-6,25],[-13,27],[-21,26],[-27,22],[-30,17],[-31,12],[-30,8],[-28,5]]:
       point&&i<3?[[6,-3],[7,9],[5,20],[0,29],[-8,35],[-18,38],[-28,37],[-37,32],[-42,24],[-43,18],[-42,13],[-41,10]]:
       [[6,-3],[6,10],[5,19],[4,26],[2,34],[0,42],[-3,52],[-6,60],[-9,67],[-12,73],[-14,78],[-15,80]]
     digit(arc.map(([x,z],j)=>{
       const f=j/11
       const scale=grip?1:length/80
-      const bend=grip?0:point?(i===3?-4:0):cup?22:greet?17-4*i:13
+      const bend=grip||pinch?0:point?(i===3?-4:0):cup?22:greet?17-4*i:13
       const spread=grip?-i*f*.71:(i-1.5)*(point?1.5:greet?5.37:2.83)*f
       const radius=r*[1.2,1.14,1.06,.98,1.025,.95,.91,.94,.83,.78,.57,.06][j]
       return [x-bend*f*f,y+spread,z*scale+(grip?i-1:0),radius]
     }))
   }
+  if(pinch)return digit([[1,16,-57,15],[-5,24,-44,15],[-12,29,-35,14.2],
+    [-18,32,-26,13.4],[-25,37,-16,12],[-32,40,-5,12],[-37,40,6,11.7],
+    [-40,38,17,11.3],[-42,33,31,11],[-42,28,42,10.7],[-41,26,47,10.1],
+    [-39.5,26,51,8.4],[-38,26,54,5.6],[-37,26,56,.7]],10)
   if(greet){
     // The thumb opens out from the palm for the greeting instead of
     // curling across it as it would when supporting a sample.
@@ -835,7 +852,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     return [r*sin(a),-d+.002*cap*fold,r*cos(a),(.91+.12*fold)*(j<2&&!plain?.77:1),upper+1,weight]
   }
   const cloth=look.seat?.kind==='guest'?.08+.14*look.cut:plain?-.1:0
-  const rolled=look.cook||look.artisan||look.road?.rolled
+  const rolled=look.cook||look.artisan||look.road?.rolled||look.service
   strip(upper,armour?mail:coat,armour?5:cloth,medium,rolled?15:rows.length,(a,j)=>ring(a,j))
   if(rolled)rolledSleeve({strip,medium,close},look,upper+1)
   else strip(upper,cuff,armour?2:0,medium,armour?6:look.seat?4:3,(a,j)=>ring(a,j+(armour?13:plain?17:16),.004))
@@ -885,7 +902,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     const flat=!grip&&(s<0||look.road.id!=='kidwelly'&&look.road.id!=='laugharne')
     return bareHand(flat?carryingPalm(strip,s):strip,look,hand,s,grip,!close)
   }
-  if(look.artisan||look.seat||close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
+  if(look.service||look.artisan||look.seat||close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
   const glove=armour||look.role==='smith'||look.role==='falconer'
   const colour=glove?leather:skin,kind=glove?2:4
   // The grip is centred on the object, knuckles outwards. A second
@@ -1095,8 +1112,10 @@ export function costume(T,look,close){
   sleeve(kit,look,-1,3)
   sleeve(kit,look,1,6)
   tools(kit,look)
-  const bones=Array.from({length:look.stance||look.walking&&look.role==='porter'&&look.duty?.site==='kenfig'&&look.duty.kind==='fruit'?17:
-    look.walking||look.garden||look.artisan?16:look.road?11:10},()=>new T.Bone())
+  const fruit=look.walking&&look.role==='porter'&&look.duty?.kind==='fruit'&&look.duty.site
+  const count=fruit==='chepstow'?16+linenJoints:look.stance||fruit==='kenfig'?17:
+    look.walking||look.garden||look.artisan?16:look.road||look.service?11:10
+  const bones=Array.from({length:count},()=>new T.Bone())
   const body=kit.finish(look.role+(close?' · portrait':' · distance'),bones)
   return {body,bones}
 }

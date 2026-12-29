@@ -429,7 +429,7 @@ async function main(){
     // Exclude the wearer's headgear only in first-person views.
     const near=track===porter.carry ? .29 : ride&&track===ride.aboard ? .36 : .08
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
-    if(track===porter.carry||ride&&track===ride.aboard){
+    if(track===porter.carry||ride&&track===ride.aboard||exchange?.track&&track===exchange.track){
       const {eye,look}=track(time)
       camera.position.copy(V(...eye))
       control.target.copy(V(...look))
@@ -514,7 +514,7 @@ async function main(){
     const [key,,eye,look]=views[index]
     lens()
     track=key===porter.key?porter.carry:key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:
-      key===exchange?.key?exchange:tracks.get(key)
+      key===exchange?.key?exchange.track||exchange:tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     control.update()

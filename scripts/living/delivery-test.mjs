@@ -13,12 +13,12 @@ const require=createRequire(new URL('package.json',og))
 const T=require('three')
 const build=require('esbuild').buildSync({
   stdin:{resolveDir:fileURLToPath(new URL('./',import.meta.url)),
-    contents:"export {person} from './people.js'; export {delivery} from './company.js'; export {marketVisit} from './market-visit.mjs'; export {rootVisit} from './root-visit.mjs'"},
+    contents:"export {person} from './people.js'; export {delivery} from './company.js'; export {marketVisit} from './market-visit.mjs'; export {rootVisit} from './root-visit.mjs'; export {linenContact} from './linen-contact.mjs'"},
   platform:'node',format:'cjs',bundle:true,write:false,external:['three']
 })
 const lib={}
 new Function('module','require',build.outputFiles[0].text)(lib,require)
-const {person,delivery,marketVisit,rootVisit}=lib.exports
+const {person,delivery,marketVisit,rootVisit,linenContact}=lib.exports
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:512,height:512,close(){}})
 globalThis.ProgressEvent??=class extends Event{}
@@ -53,7 +53,7 @@ function framing(id){
       if(phone){fov=101;y=.095}
     }else{
       fov=48
-      zoom=Math.min(phone?.395:.49,(id==='kenfig'?.71:.79)*aspect)
+      zoom=Math.min(phone?.395:.49,(['kenfig','chepstow'].includes(id)?.71:.79)*aspect)
       x=phone?0:-.12
       y=phone?.052:.085
     }
@@ -95,9 +95,9 @@ function inspect(body,detail,kind,label){
   for(const attr of Object.values(g.attributes))assert(attr.array.every(Number.isFinite),label)
   assert(g.index.array.every(i=>i<position.count))
   let start=position.count
-  while(start&&[5,16].includes(skinIndex.getX(start-1)))start--
+  while(start&&(skinIndex.getX(start-1)===5||skinIndex.getX(start-1)>=16))start--
   assert(start>0&&position.count-start>120,label+' missing goods')
-  const load=[],fruit=[],hat=[],hands=[[],[]]
+  const load=[],fruit=[],linen=[],hat=[],hands=[[],[]]
   const middle=bones[5].position.clone().lerp(bones[8].position,.5)
   const material=({fish:6,tools:6,cups:2})[kind]??1
   const base=[Infinity,Infinity],stock=[Infinity,Infinity]
@@ -105,6 +105,11 @@ function inspect(body,detail,kind,label){
   let floor=0
   for(let i=0;i<position.count;i++){
     const joint=skinIndex.getX(i)
+    if(joint>=16&&label.startsWith('chepstow ')){
+      assert(i>=start&&joint<bones.length)
+      linen.push(i)
+      continue
+    }
     if(i>=start||joint===2){
       assert.equal(skinWeight.getX(i),1,label+' mixed rigid joint')
       const xyz=joint===16?fruit:i>=start?load:hat
@@ -163,10 +168,11 @@ function inspect(body,detail,kind,label){
   triangles[detail]=Math.max(triangles[detail],count)
   assert(count<(detail?6500:1800)&&g.index.count/3<(detail?30000:8000),label+' geometry budget')
   assert.equal(!!fruit.length,label.startsWith('kenfig ')&&kind==='fruit')
-  return {bones,load,fruit,hat,scale:body.parent.scale.x}
+  assert.equal(!!linen.length,label.startsWith('chepstow ')&&kind==='fruit')
+  return {bones,load,fruit,linen,body,hat,scale:body.parent.scale.x}
 }
 
-function observer({load,fruit,bones},carrier,label){
+function observer({load,fruit,bones,linen,body},carrier,label){
   lens.position.copy(carrier.localToWorld(v(.67,1.4,2.8)))
   lens.lookAt(carrier.localToWorld(v(0,1,.12)))
   lens.updateMatrixWorld()
@@ -179,12 +185,16 @@ function observer({load,fruit,bones},carrier,label){
       assert(Math.abs(point.x)<.69&&Math.abs(point.y)<.56&&Math.abs(point.z)<1,label)
     }
   }
+  for(const i of linen){
+    body.getVertexPosition(i,point).applyMatrix4(body.matrixWorld).project(lens)
+    assert(Math.abs(point.x)<.69&&Math.abs(point.y)<.56&&Math.abs(point.z)<1,label+' cover')
+  }
 }
 
 // All tray vertices share a bone. Transform once per bone and measure
 // the screen extrema of the actual silhouettes, even during a pivot.
 const view=new T.Matrix4()
-function inView({load,fruit,hat,bones},frames,label){
+function inView({load,fruit,linen,body,hat,bones},frames,label){
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
   const m=view.multiplyMatrices(lens.matrixWorldInverse,bones[5].matrixWorld).elements
   for(let i=0;i<load.length;i+=3){
@@ -213,6 +223,18 @@ function inView({load,fruit,hat,bones},frames,label){
       for(const f of frames){
         const u=f.x-f.sx*p.x/p.z,y=f.y+f.sy*p.y/p.z
         assert(u>0&&u<1&&y>0&&y<1,label+' apple '+[u,y])
+      }
+    }
+  }
+  if(linen.length){
+    // A blended fold can move independently of both wrists.
+    const p=v()
+    for(const i of linen){
+      body.getVertexPosition(i,p).applyMatrix4(body.matrixWorld).applyMatrix4(lens.matrixWorldInverse)
+      clearance=Math.min(clearance,-p.z)
+      for(const f of frames){
+        const u=f.x-f.sx*p.x/p.z,y=f.y+f.sy*p.y/p.z
+        assert(u>0&&u<1&&y>0&&y<1,label+' linen '+[u,y])
       }
     }
   }
@@ -252,6 +274,7 @@ for(const [id,routes] of Object.entries(errands))for(const [index,route] of rout
     const q=journey(route,t,seed)
     if(id==='kenfig'&&first)q.visit=marketVisit(t,height)
     if(id==='coity'&&first)q.visit=rootVisit(t)
+    if(id==='chepstow'&&first)q.visit=linenContact(t,height)
     const c=Math.cos(q.yaw),s=Math.sin(q.yaw),floor=height(q.x,q.n)
     q.ground=(u,v)=>height(q.x+c*u+s*v,q.n+s*u-c*v)-floor
     carrier.position.set(q.x,floor,-q.n)
@@ -297,7 +320,7 @@ for(const [id,routes] of Object.entries(errands))for(const [index,route] of rout
         lens.updateMatrixWorld()
         if(previous)assert(lens.position.distanceTo(previous.eye)<.17,label+' camera jump')
         const dir=lens.getWorldDirection(v())
-        const yaw=q.yaw+(id==='coity'?.35:.18)*(q.visit?.glance??0)
+        const yaw=q.yaw+(id==='coity'?.35:id==='kenfig'?.18:0)*(q.visit?.glance??0)
         assert(Math.cos(Math.atan2(dir.x,dir.z)-yaw)>.99999&&dir.y<0,label+' camera yaw')
         inView(outfit,frames,label)
       }

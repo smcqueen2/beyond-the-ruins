@@ -13,6 +13,27 @@ export const rootsView={
   note:'The carter holds up three onions to compare with the roots in the basket. Follow the porter to the gardener by the stall. This scene is imagined.'
 }
 
+export const linenView={
+  key:'daily-exchange',kind:'exchange',label:'Fruit for the hall',
+  caption:'Lift the linen',
+  note:'A server lifts the striped cloth to check the fruit. Follow the porter back to the merchant by the stall. This scene is imagined.'
+}
+
+export function linenCamera(height){
+  const route=errands.chepstow[2],seed=hash('chepstow/route/2')
+  const near=height(81.62,6.82)+1.54,far=height(86.97,10.02)+1.62
+  function track(time){
+    const {x,n}=journey(route,time,seed)
+    const f=(x-route[3])/(route[1]-route[3])
+    // Move parallel to the walk and widen across the stall. Aim between
+    // the two speakers at each end without following the porter's step.
+    const eye=[81.62+5.35*f,6.82+3.2*f,near+(far-near)*f]
+    const pair=(1-f)**3,stall=f**3
+    return {eye,look:[x-.45*pair+.98*stall,n-.13*pair+.19*stall,height(x,n)+1.21+.10*pair]}
+  }
+  return {...linenView,...track(0),track}
+}
+
 export function rootsCamera(height){
   const route=errands.coity[0],seed=hash('coity/route/0')
   const lower=height(-27.54,4.97)+1.48,upper=height(-18.65,6.3)+1.535

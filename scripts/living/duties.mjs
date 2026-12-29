@@ -4,7 +4,7 @@ export const duties={
   candleston:['cloth','Fresh linen','Take the folded cloth from the weaver towards the hall. Keep the pale edges away from the mud.'],
   'carreg-cennen':['tools','Repairs on the ridge','The smith needs another hammer. Carry the tools across the high enclosure.'],
   'castell-y-bere':['bread','A round of bread','Carry the small loaves through the narrow ward. The last rider is still waiting for a share.'],
-  chepstow:['fruit','Fruit for the guests','A basket of pears and apples has reached the castle. Take it across the court to the waiting household.'],
+  chepstow:['fruit','Fruit for the guests','A basket of pears and apples has reached the castle. Take it across the court and hold it steady while a server checks the fruit.'],
   cilgerran:['fish','The Teifi catch','The fish have come up from the river. Take the last tray across the yard before the kitchen fire dies down.'],
   coity:['roots','Supper from the barn','Show the carter which roots you have and take the basket to the gardener at the stall.'],
   criccieth:['fish','Fish from the bay','A fresh catch has reached the hill. Carry the fish between the walls while the archer keeps watch.'],

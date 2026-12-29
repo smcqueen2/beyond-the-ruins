@@ -13,7 +13,8 @@ import {walkEye} from '../wards/resident-views.mjs'
 import {entranceFor} from '../wards/entrances.mjs'
 import {passage} from '../wards/passage.mjs'
 import {marks,shot} from '../wards/shots.mjs'
-import {errands} from './errands.mjs'
+import {errands,linenPeriod} from './errands.mjs'
+import {station as linenStation} from './linen-visit.mjs'
 import {cast} from './cast.mjs'
 import {roadTargets} from './road-sightlines.mjs'
 import {attention,watchPoint} from './riding-party.mjs'
@@ -227,6 +228,7 @@ for(const id of ids){
      if(crossing(shot,plan.origin[0],plan.origin[1],reach))set.add(plan.kind+(i+1))
    }
    for(const [i,route] of errands[id].entries())if(crossesRoute(shot,route))set.add(route[0]+(i+1))
+   if(id==='chepstow'&&crossing(shot,linenStation.x,linenStation.n,.55))set.add('server')
    return set
  }
  const ride=riding(id,lands[0].height)
@@ -345,6 +347,13 @@ for(const id of ids){
     totals.poses++
    }
  }
+ if(id==='chepstow'){
+   const {x,n,yaw}=linenStation,levels=lands.map(l=>l.height(x,n))
+   const mid=V(x,n,Math.min(...levels))
+   add('server','server',mid,yaw,.285,.265,.085,1.77+Math.abs(levels[0]-levels[1]))
+   target('server',mid,yaw,.39,.41,1.96,levels)
+   checkLand('server',mid,yaw,.17,.17,.07)
+ }
  if(plans.some(p=>p.indoors)){
    // Conservative outlines around the ten shutter linings in stableRoom.
    const yaw=-Math.PI/18,centre=V(29.3,9.9,1.896)
@@ -372,6 +381,22 @@ for(const id of ids){
        ray('inspection '+tag,eye,[x,n,height(x,n)+h])
      }
      for(let i=0;i<62;i++)ray('exchange '+tag,eye,follow(i*.4))
+   }
+   if(id==='chepstow'){
+     const {eye,track}=close.find(v=>v.key==='daily-exchange')
+     const tag=mode?'compact':'desktop'
+     for(const [x,n,h] of [[linenStation.x,linenStation.n,1.59],[82.25,5.2,1.62],
+       [81.9,5.10,1.10],[81.76,5.19,1.33]]){
+       ray('service '+tag,eye,[x,n,height(x,n)+h])
+     }
+     for(const [x,n] of [[87.87,6.84],[90.33,7.33]]){
+       ray('return '+tag,track(linenPeriod/2).eye,[x,n,height(x,n)+1.57])
+     }
+     for(let i=0;i<256;i++){
+       const shot=track(i*linenPeriod/256)
+       add('linen','exchange '+tag,V(...shot.eye),0,.22,.22,-.16,.16,'camera')
+       ray('exchange '+tag,shot.eye,shot.look)
+     }
    }
    for(const {key,source,eye,look} of close){
      if(!source)continue

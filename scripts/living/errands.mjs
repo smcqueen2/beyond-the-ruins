@@ -7,7 +7,7 @@ export const errands={
   candleston:[['porter',3,-7,8,3,17],['groom',-11,1,-7,-7],['pilgrim',6,3,6,13]],
   'carreg-cennen':[['archer',17,14,27,14],['groom',24,16,32,20],['porter',25,11,32,4,5.5]],
   'castell-y-bere':[['archer',-1,16,-1,29],['porter',12,17,16,25,24],['groom',4,25,4,38]],
-  chepstow:[['rider',87,-7,4.8],['pilgrim',73,-2,73,7],['porter',83,2,83,14,11.25],['groom',65,-8,72,-15]],
+  chepstow:[['rider',87,-7,4.8],['pilgrim',73,-2,73,7],['porter',87.87,6.84,82.25,5.2,0,'chepstow'],['groom',65,-8,72,-15]],
   cilgerran:[['porter',5,19,5,29,11.75],['pilgrim',-3,14,-3,25],['archer',16,16,16,26]],
   coity:[['porter',-25.08,5.34,-19.9,9.74,0,'coity'],['groom',-4,4,5,4],['pilgrim',-11,15,5,15],['rider',7,10,3.5]],
   criccieth:[['archer',-1,-6,-1,6],['groom',12,-10,12,3],['porter',2,1,10,5,24.75]],
@@ -47,6 +47,7 @@ export function hash(text){
 // leg. Extend only the stationary pause, keeping each walk and turn.
 export const marketPeriod=24.8
 export const rootPeriod=28.4
+export const linenPeriod=34.48
 function streetTime(time,travel,wait,guest,cycle,lead){
   const half=cycle/2,leg=travel+wait,delay=half-leg
   const hold=travel+.02+(guest?wait*.28+1.96:0)
@@ -87,6 +88,7 @@ export function journey(route,time,seed){
   const period=length/max+ramp+wait
   const t=route[6]==='kenfig'?streetTime(time,period-wait,wait,role==='pilgrim',marketPeriod,1.62):
     route[6]==='coity'?streetTime(time,period-wait,wait,false,rootPeriod,1.36+rootPeriod/2):
+    route[6]==='chepstow'?streetTime(time,period-wait,wait,false,linenPeriod,1.9):
       (time+offset)%(2*period)
   const {speed,distance,rest}=pace(t%period,length,max,ramp)
   const back=t>=period

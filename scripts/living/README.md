@@ -43,13 +43,13 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 290 matched views including ten workshops from two angles,
+each castle. There are 291 matched views including ten workshops from two angles,
 five carriage interiors, five greetings at the door, seven carters,
 seven stable attendants, ten pack handlers,
 seven cooking scenes from two angles, twelve hounds, nine falconers, 28 deliveries,
-two market exchanges, 28 portraits, six garden plots, eleven meetings with riders and eleven
+three market exchanges, 28 portraits, six garden plots, eleven meetings with riders and eleven
 patrols seen both from the side and from the saddle. The remaining
-stops have direct links on the cards, for 331 camera positions in all.
+stops have direct links on the cards, for 332 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -112,6 +112,8 @@ standard build. The server binds to this machine's loopback interface.
   the view over the basket. Both angles share the same people and fruit.
   At Coity, compare a plait of onions with the porter's basket, then
   follow the porter across the yard to see the gardener's reply.
+  At Chepstow, watch the server lift the striped linen to check the
+  fruit. Follow the porter back to the stall to see the merchant's sample.
 - From **Deliveries**, choose **Carry a load** to walk in the porter's
   shoes. Look down at the tray of fish at Harlech, carry vegetables at
   Coity or take a stack of linen through Ogmore. Use the motion control
@@ -167,7 +169,8 @@ the viewer clock and still frames the same yard when life is hidden.
 The optional sixth entry on a foot route shifts the starting moment in
 seconds. Use this to frame the activity ahead without changing either
 endpoint, the speed or the turn. A seventh entry selects the clock for
-the [Kenfig market](market-visit.md) or [Coity delivery](root-visit.md).
+the [Kenfig market](market-visit.md), [Coity delivery](root-visit.md)
+or [Chepstow household](linen-visit.md).
 
 [Company](company.js) places the groups and supplies the viewer's absolute
 scene clock. Progressive detail uses the four existing portrait sources,
@@ -238,6 +241,10 @@ node scripts/living/market-reach-test.mjs
 node scripts/living/root-clock-test.mjs
 node scripts/living/root-step-test.mjs
 node scripts/living/roots-test.mjs
+node scripts/living/linen-clock-test.mjs
+node scripts/living/linen-test.mjs
+node scripts/living/linen-pose-test.mjs
+node scripts/living/linen-stall-test.mjs
 node scripts/living/headwear-test.mjs
 node scripts/living/trade-test.mjs
 node scripts/living/artisan-test.mjs

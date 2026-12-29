@@ -59,7 +59,7 @@ try{
   const links=await page.evaluate(()=>[...new Set([...document.querySelectorAll('article a')].map(a=>a.href))])
   for(const id of Object.keys(cast)){
     const urls=links.filter(l=>l.includes('/castles/'+id+'/')).map(l=>new URL(l))
-    assert.equal(urls.length,cast[id].length-4+3+cast[id].slice(4).filter(([line])=>/^(stable|pack|mount|cart|carriage):/.test(line)).length+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+Number(id==='kenfig'||id==='coity')+2*Number(errands[id].some(([role])=>role==='rider')))
+    assert.equal(urls.length,cast[id].length-4+3+cast[id].slice(4).filter(([line])=>/^(stable|pack|mount|cart|carriage):/.test(line)).length+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+Number(['kenfig','coity','chepstow'].includes(id))+2*Number(errands[id].some(([role])=>role==='rider')))
     assert.deepEqual(urls.map(u=>u.hash).sort(),subjects(id).map(s=>'#'+s.key).sort())
     assert.equal((await fetch(urls[0],{method:'HEAD'})).status,200)
   }

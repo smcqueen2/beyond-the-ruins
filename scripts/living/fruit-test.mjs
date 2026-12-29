@@ -4,6 +4,7 @@ import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {errands} from './errands.mjs'
 import {loadFor} from './duties.mjs'
+import {linenJoints} from './linen.mjs'
 
 // Exercise the costume without loading a head, environment or renderer.
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
@@ -27,7 +28,7 @@ for(const close of [false,true]){
   const {body,bones}=make(duty)
   assert.equal(bones.length,17)
   assert.equal(make({site:'kenfig',kind:'cloth'}).bones.length,16)
-  assert.equal(make({site:'chepstow',kind:'fruit'}).bones.length,16)
+  assert.equal(make({site:'chepstow',kind:'fruit'}).bones.length,16+linenJoints)
   // Montgomery uses the same seven apples with no handoff. Holding the
   // costume seed fixed lets us compare every original vertex and face.
   const fixed=make({site:'montgomery',kind:'fruit'})

@@ -18,6 +18,8 @@ import {portraitSources} from './portraits.mjs'
 import {visitMarket} from './market-pose.mjs'
 import {visitRoots} from './root-pose.mjs'
 import {carterStance} from './root-step.mjs'
+import {servicePose,offerPears,thumbPose,showSample} from './linen-pose.mjs'
+import {linenPose} from './linen.mjs'
 import {matchSkin,outline,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -147,7 +149,7 @@ function fitFace(source,look,f,visit){
   // blinks and the four mutually exclusive watchman identities. Start
   // this dialogue fit at rest before applying its two chosen profiles.
   if(look.partner?.portrait)face.morphTargetInfluences.fill(0)
-  if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road||visit)speakingJaw(face,f.lip)
+  if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road||look.service||look.linen||visit)speakingJaw(face,f.lip)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
   if(look.source==='watchman'&&look.profile!==look.second){
@@ -399,6 +401,7 @@ function actions(look,time,near,route){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.service)return servicePose(t,breath,route?.visit)
   if(look.road)return {t,breath,...roadside(look,time,t,breath,route?.visit)}
   if(look.rider&&look.mounted)return {t,breath,...watch(look,time,t,route)}
   if(look.handler)return {t,breath,...handling(look,t,breath)}
@@ -524,6 +527,10 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
     if(walk&&look.role==='porter')visitRoots(look,pose,route.visit,walk.lift)
     else if(look.role==='gardener')visitRoots(look,pose,route.visit,0)
   }
+  if(route?.visit?.site==='chepstow'){
+    if(look.linen)offerPears(pose,route.visit,walk.lift)
+    else if(look.role==='merchant')showSample(pose,route.visit)
+  }
   const riding=look.mounted?ease(Math.abs(route?.speed||0)/.46):0
   const hoof=2*PI*(route?.distance||0)/1.23
   if(riding){
@@ -599,7 +606,9 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
   }
   // The lifted apple stays on the basket mesh. Follow the solved
   // carrier hand even during a turn or a return to the distance rig.
-  if(walk&&bones[16]){
+  if(look.service)thumbPose(T,bones,pose.open)
+  if(look.linen)linenPose(bones,route?.visit?.site==='chepstow'?route.visit.lift:0)
+  else if(walk&&bones[16]){
     const fruit=bones[16],palm=bones[5]
     fruit.position.copy(palm.position)
     fruit.quaternion.copy(palm.quaternion)
@@ -615,8 +624,12 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, saddle or passenger cushion. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan,handler,rider,road}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan,handler,rider,road,service}={}){
   const look=identity(role,seed,coat,trim)
+  if(service&&role==='villager'){
+    Object.assign(look,{service:true,lady:false,source:'shepherd',hat:'turned',felt:0x813e32,apron:true,
+      coat:0x334d6e,trim:0xc49a50,beard:0,crop:1,step:.036,size:1,broad:.964})
+  }
   if(craft(role))equip(look,artisan)
   if(handler)prepareHandler(T,look,handler,ground)
   if(rider)mounting(T,look,rider)
@@ -630,7 +643,10 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
     look.step=.062+.01*look.cut
   }
   look.walking=walking&&!look.mounted&&!look.seat&&!look.artisan
-  if(look.walking&&role==='porter')look.duty=duty
+  if(look.walking&&role==='porter'){
+    look.duty=duty
+    look.linen=duty?.site==='chepstow'&&duty.kind==='fruit'
+  }
   if(partner&&!look.walking&&!look.mounted&&role!=='smith'){
     look.partner=partner
     if(partner.portrait){
