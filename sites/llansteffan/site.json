@@ -1,0 +1,276 @@
+{
+  "id": "llansteffan",
+  "name": "Llansteffan Castle",
+  "aliases": [
+    "Castell Llansteffan",
+    "Llanstephan Castle"
+  ],
+  "type": "Castle",
+  "country": "United Kingdom",
+  "area": "Carmarthenshire",
+  "period": "Around 1300",
+  "language": "en-GB",
+  "phases": [
+    "Early Iron Age occupation and banks",
+    "Twelfth-century ringwork and bailey",
+    "Stone upper court around 1200 and early thirteenth century",
+    "Lower court and great gatehouse in the later thirteenth century",
+    "Late medieval conversion and later farming"
+  ],
+  "summary": "High above the sands of the Tywi, a gatehouse hides two rows of holes in its vault. Find out why the path into the castle now passes beside its largest entrance.",
+  "significance": "Princes of Deheubarth and Anglo-Norman lords contested a headland first defended in the Iron Age. Two very different gateways record the changing needs of the households here.",
+  "condition": "The great gatehouse stands as a roofless shell. The square Inner Gate and part of its wall walk survive above the lower court. The round tower survives at foundation level.",
+  "purpose": "Fortress and lordly residence overlooking the Tywi estuary",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 51.7656,
+    "lng": -4.3905
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Llansteffan Castle (5961).jpg",
+    "author": "Nilfanion",
+    "source": "https://commons.wikimedia.org/wiki/File:Llansteffan_Castle_%285961%29.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Sunlit ruins at Llansteffan seen from the grass inside the curtain wall in 2013."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/castell-llansteffan",
+  "confidence": [
+    {
+      "feature": "Life on a defended headland",
+      "level": "documented",
+      "basis": "Charcoal from the face of a bank, ditch silt and a buried surface points to early Iron Age activity. Builders later used the site for an earth and timber castle. The number of banks originally dug together is uncertain.",
+      "sources": [
+        {
+          "label": "R. L. Otlet · Harwell Radiocarbon Measurements II, pp. 409–410, Llanstephan Castle series HAR-475 to HAR-477",
+          "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/6FE962049470CB10A777C67646D07461/S0033822200003738a.pdf/div-class-title-harwell-radiocarbon-measurements-ii-div.pdf#page=10"
+        },
+        {
+          "label": "University of Oxford · Atlas of Hillforts WA2205, Summary, Location and Investigations",
+          "url": "https://hillforts.arch.ox.ac.uk/records/WA2205.html"
+        },
+        {
+          "label": "Cadw · Scheduled monument CM004, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1439&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "The castle around 1300",
+      "level": "inferred",
+      "basis": "The 1146 capture is the first secure reference. The de Camvilles strengthened the lower enclosure after the fighting of 1257. Cadw dates the great gateway to about 1280. The study shows it in use with the older enclosure partly open. Which rooms were occupied in a particular year is unknown.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 9405, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
+        },
+        {
+          "label": "Cadw · Scheduled monument CM004, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1439&lang=en"
+        },
+        {
+          "label": "Cadw · Castell Llansteffan, overview and setting",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/castell-llansteffan"
+        },
+        {
+          "label": "Llansteffan Castle · Norman Invaders, Twelfth Century and the western field",
+          "url": "https://www.llansteffancastle.com/about/"
+        }
+      ]
+    },
+    {
+      "feature": "Two courts and a square gate",
+      "level": "documented",
+      "basis": "Pointed openings, slots and bar holes survive in the three-storey Inner Gate. Its upper doorway once met the adjoining wall walk. Vaulting supported part of the wider walk to the west. The upper enclosure also preserves low domestic remains and the base of a round tower.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 9405, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
+        },
+        {
+          "label": "Cadw · Scheduled monument CM004, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1439&lang=en"
+        },
+        {
+          "label": "RCAHMW · Coflein 95725, descriptions 1–2, standing fabric and July 2018 aerial observations",
+          "url": "https://coflein.gov.uk/en/sites/95725"
+        }
+      ]
+    },
+    {
+      "feature": "Plan, dimensions and terrain origin",
+      "level": "inferred",
+      "basis": "Two published plans give independent scale bars for the whole castle and its great gatehouse. The roughly 17 by 10.5 metre gatehouse, 6.5 metre square inner gate, tower centres and wall thicknesses are approximate. The grid and public marker use representative monument positions. There is no survey registration.",
+      "sources": [
+        {
+          "label": "Castle plan attributed to Cadw · ten-metre scale and phase key, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2025/09/Llansteffan-plan-11.jpg"
+        },
+        {
+          "label": "M. Salter · two floors of the Great Gatehouse, five-metre scale, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/06/Llansteffan-plan-23.jpg"
+        },
+        {
+          "label": "Medieval Heritage · Llansteffan, Architecture and plans attributed to Cadw and M. Salter",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llansteffan-castle/"
+        },
+        {
+          "label": "RCAHMW · Coflein 95725, descriptions 1–2, standing fabric and July 2018 aerial observations",
+          "url": "https://coflein.gov.uk/en/sites/95725"
+        },
+        {
+          "label": "Gatehouse Gazetteer · Llansteffan Castle, location and grid reference",
+          "url": "https://gatehouse-gazetteer.info/Welshsites/237.html"
+        }
+      ]
+    },
+    {
+      "feature": "The bridge and the inner ditch",
+      "level": "documented",
+      "basis": "Excavators reported two supports about three metres apart, east of the Inner Gate. The relationship between the bridge and this gate remains unresolved. A gentle hollow acknowledges the change of level. The model leaves out both the bridge and the excavated masonry.",
+      "sources": [
+        {
+          "label": "G. C. Guilbert · Llanstephan Castle, Medieval Archaeology 20 (1976), p. 186, excavated bridge abutments",
+          "url": "https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-769-1/dissemination/pdf/vol20/20_158_201_med_britain.pdf#page=29"
+        }
+      ]
+    },
+    {
+      "feature": "Defence below the chambers",
+      "level": "documented",
+      "basis": "Two rounded fronts flank the passage. It has a barrel vault, two portcullis positions, two sets of five holes and a guardroom to each side. The eastern room had a hearth. Stairs in round turrets on the court side served the upper rooms.",
+      "sources": [
+        {
+          "label": "Cadw · Scheduled monument CM004, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1439&lang=en"
+        },
+        {
+          "label": "Cadw · Listed building 9405, gatehouse Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
+        },
+        {
+          "label": "M. Salter · two floors of the Great Gatehouse, five-metre scale, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/06/Llansteffan-plan-23.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "The entrance moves east",
+      "level": "documented",
+      "basis": "A later conversion blocked the outer entrance, reduced the rear opening and added a smaller arch to the east. Cadw associates the change with the late fifteenth century. The commissioned metal gates now at the site are modern. The view suggests them with plain rails.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 9405, gatehouse Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
+        },
+        {
+          "label": "Cadw · Heritage in Wales 72, p. 6, the smaller gate and its modern ironwork",
+          "url": "https://www.llansteffancastle.com/wp-content/uploads/2021/08/Heritage-72_En_Llansteffan.pdf#page=1"
+        }
+      ]
+    },
+    {
+      "feature": "North Tower and West Tower",
+      "level": "documented",
+      "basis": "These D-shaped buildings are separate from the great gatehouse. The North Tower had different ways into the lowest room and the heated chamber above. The West Tower keeps a vault under its upper room. The East Bastion forms a thickened corner of the ward.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 9405, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
+        },
+        {
+          "label": "Cadw · Scheduled monument CM004, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1439&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "The earlier hall and later barn",
+      "level": "speculative",
+      "basis": "A hall near the North Tower could explain the arrangement of the lower court. A timber building tests that idea. The surviving farm building belongs to a later use of the ground. Its gables and sockets inform the view of the ruin only.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 9405, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
+        },
+        {
+          "label": "Cadw · Scheduled monument CM004, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1439&lang=en"
+        },
+        {
+          "label": "Medieval Heritage · Llansteffan, Architecture and plans attributed to Cadw and M. Salter",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llansteffan-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "Upper court and well",
+      "level": "speculative",
+      "basis": "The plan identifies a well. Its windlass, water and bucket are imagined. Foundations and aerial observations indicate activity around the upper court. The small roofed building is one possible use of the space.",
+      "sources": [
+        {
+          "label": "Castle plan attributed to Cadw · ten-metre scale and phase key, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2025/09/Llansteffan-plan-11.jpg"
+        },
+        {
+          "label": "RCAHMW · Coflein 95725, descriptions 1–2, standing fabric and July 2018 aerial observations",
+          "url": "https://coflein.gov.uk/en/sites/95725"
+        },
+        {
+          "label": "Cadw · Listed building 9405, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "The shape of the lost rooms",
+      "level": "speculative",
+      "basis": "Heights, rooflines, exact window profiles and the stair to the North Tower need further evidence. Raised grilles and projecting supports illustrate how the gateway could have worked. Carpentry, plaster, tableware and hearth fittings are illustrative. The ornate later fireplace is absent around 1300.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 9405, gatehouse Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
+        },
+        {
+          "label": "Cadw · Scheduled monument CM004, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1439&lang=en"
+        },
+        {
+          "label": "M. Salter · two floors of the Great Gatehouse, five-metre scale, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/06/Llansteffan-plan-23.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "The Tywi, the tide and the western banks",
+      "level": "speculative",
+      "basis": "Steep slopes and the estuary setting are secure. Published heights disagree. The terrain suggests a platform in the forties of metres above the water. Individual banks, sandbars, trees, fields of view, paths and water levels are artistic choices.",
+      "sources": [
+        {
+          "label": "Cadw · Castell Llansteffan, overview and setting",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/castell-llansteffan"
+        },
+        {
+          "label": "University of Oxford · Atlas of Hillforts WA2205, Summary, Location and Investigations",
+          "url": "https://hillforts.arch.ox.ac.uk/records/WA2205.html"
+        },
+        {
+          "label": "Medieval Heritage · Llansteffan, Architecture and plans attributed to Cadw and M. Salter",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llansteffan-castle/"
+        },
+        {
+          "label": "Heneb · Llansteffan historic landscape area, landscape character",
+          "url": "https://heneb.org.uk/hcla/taf-and-tywi-estuary/llansteffan/"
+        }
+      ]
+    }
+  ]
+}
