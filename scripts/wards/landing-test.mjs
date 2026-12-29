@@ -12,7 +12,13 @@ import scene from '../../castles/castell-y-bere/scene.mjs'
 const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three')
 const bundle=await require('esbuild').build({
-  stdin:{resolveDir:dir,contents:"export {landing} from './landing.js';export {towerBanks} from './tower-banks.js';export {flightGround} from './outcrops.js';export {landscape} from './landscape.js';export {tex} from '@og/model.js'"},
+  stdin:{resolveDir:dir,contents:`
+    export {landing} from './landing.js'
+    export {towerBanks} from './tower-banks.js'
+    export {greenstone} from './greenstone.js'
+    export {flightGround} from './outcrops.js'
+    export {landscape} from './landscape.js'
+    export {tex} from '@og/model.js'`},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'landing',setup(api){
     api.onLoad({filter:/[\\/]habitat\.js$/},()=>({contents:'export function habitat(){}'}))
@@ -20,13 +26,14 @@ const bundle=await require('esbuild').build({
 })
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
-const {landing,towerBanks,landscape,flightGround,tex}=lib.exports
+const {landing,towerBanks,greenstone,landscape,flightGround,tex}=lib.exports
 for(const name of ['leafy_grass-Diffuse','leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[name]=new T.Texture()
 
 const id='castell-y-bere',site={...scene,id,entrance:entranceFor(id)},walk=passage(site)
 const [x,y,X,Y,w,z,,,leaf]=site.paths.find(p=>p[7]==='bridge')
 const L=Math.hypot(X-x,Y-y)
 assert.equal(landing({id:'white-castle'}),undefined)
+assert.equal(greenstone(site),undefined)
 for(const modest of [false,true]){
   const {land,height}=landscape(site,modest)
   const lip=landing(site,land),floor=flightGround(height,lip)
@@ -116,20 +123,63 @@ for(const id of sites){
 
 // The outer slope at Carreg Cennen runs into the measured ground.
 // Include the fallback as well as both resolutions of the survey.
-for(const [id,which] of [['dinefwr',[1,3]],['carreg-cennen',[8]]]){
+for(const [id,which] of [['dinefwr',[1,3]],['carreg-cennen',[8]],['montgomery']]){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   const folder=join(dir,'../../castles',id,'evidence/terrain')
   const metadata=JSON.parse(await readFile(join(folder,'grid.json'),'utf8'))
   const data=await readFile(join(folder,'context.bin'))
   const survey=relief(metadata,Uint8Array.from(data).buffer)
   for(const sample of [survey,null])for(const modest of [true,false]){
-    const {land,height}=landscape(site,modest,sample)
+    const ground=landscape(site,modest,sample),{land,height}=ground
     const attr=land.geometry.attributes
     const original=Object.values(attr).map(a=>a.array.slice())
-    const slope=towerBanks(site,land)
+    if(id==='montgomery')checkWell(site,ground,modest)
+    else checkFootings(site,land,height,towerBanks(site,land),which)
     assert.deepEqual(Object.values(attr).map(a=>a.array),original)
-    checkFootings(site,land,height,slope,which)
   }
+}
+
+function checkWell(site,ground,compact){
+  const cover=greenstone(site,ground,compact)
+  assert.equal(cover.material,ground.land.material)
+  const floor=flightGround(ground.height,cover)
+  const {index,attributes:{position:p}}=cover.geometry
+  assert.ok(index.count/3<(compact?4000:9000))
+  // Pair reversed edges. Every remaining edge must meet or enter the
+  // existing terrain, including the very bottom of the west face.
+  const rim=new Set()
+  for(let i=0;i<index.count;i++){
+    const a=index.getX(i),b=index.getX(i%3===2?i-2:i+1)
+    if(!rim.delete(b*p.count+a))rim.add(a*p.count+b)
+  }
+  assert.ok(rim.size>0)
+  for(const e of rim){
+    const a=Math.floor(e/p.count),b=e%p.count
+    for(const t of [0,.25,.5,.75]){
+      const at=k=>T.MathUtils.lerp(p.getComponent(a,k),p.getComponent(b,k),t)
+      assert.ok(at(1)<=ground.height(at(0),-at(2))+.001,'Exposed edge of rock')
+    }
+  }
+  let headroom=Infinity
+  for(const [poly,,top,kind] of site.solids.slice(0,8)){
+    assert.equal(kind,'rock')
+    for(const [i,[x,y]] of poly.entries()){
+      const [u,v]=poly[(i+1)%poly.length]
+      for(let j=0;j<60;j++){
+        headroom=Math.min(headroom,floor(x+(u-x)*j/60,y+(v-y)*j/60)-top)
+      }
+    }
+  }
+  assert.ok(headroom>.08&&Number.isFinite(headroom),'An original shelf protrudes above the stone')
+  for(const [x,y,u,v,width] of site.paths){
+    if(Math.max(y,v)<28)continue
+    for(let j=0;j<=100;j++)for(const side of [-.5,0,.5]){
+      const w=side*width/Math.hypot(u-x,v-y)
+      const a=x+(u-x)*j/100+w*(v-y),b=y+(v-y)*j/100-w*(u-x)
+      assert.equal(floor(a,b),ground.height(a,b),'Route to the household court raised')
+    }
+  }
+  console.log('Montgomery well tower',index.count/3,'triangles, minimum cover',headroom.toFixed(3))
 }
 
 // Probe the triangles the camera actually collides with. Follow every

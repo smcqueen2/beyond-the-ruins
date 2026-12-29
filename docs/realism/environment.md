@@ -78,6 +78,22 @@ bridge, leaving ground below the foot of the western drum and its
 neighbour. A local slope closes this gap in both eras. Its section
 is illustrative. Check the bridge clearance from down in the ditch.
 
+On the steeper ground below [Dinefwr](../../castles/dinefwr/evidence/README.md)
+(CM029) and [Carreg Cennen](../../castles/carreg-cennen/evidence/README.md)
+(CM001), follow the same joint beneath the northern drum and rectangular
+projection at Dinefwr and the outer ward turret at Carreg Cennen. The
+continuation of the slope beneath each tower is inferred. The measured
+terrain grids remain unchanged.
+
+[Cadw's listing for Montgomery](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=7947)
+identifies a ridge of igneous greenstone. See the [plan and well tower
+evidence](../../castles/montgomery/evidence/README.md) for the position of
+the tower on its western edge. The crag follows the three stepped ledges
+and five smaller blocks already in the model. Its joints, surface colour
+and patches of turf are illustrative. At **Water from the rock**, check
+the silhouette against the turf and look for straight edges showing
+through the face. The well shaft itself remains outside the model.
+
 In the present-day cut, check the site of the kitchens on
 [Cadw's Skenfrith plan](https://www.peoplescollection.wales/items/575302),
 the lost halls at [Rhuddlan](../../castles/rhuddlan/evidence/README.md)
