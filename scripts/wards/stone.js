@@ -244,6 +244,33 @@ function paving(source){
     `)
 }
 
+// Denbigh's gate is rotated by 30° in scene.mjs. The plaster scan
+// reads darker than the rubble, reversing the scene's pale inlays.
+// Hemp, pp. 91–92, records chequerwork above the three panels. Keep
+// the lower treatment quieter. Only recolour the outward squares.
+function chequerwork(g,scale){
+  const {position:p,normal:n,uv,color}=g.attributes,I=g.index?.array
+  if(!I||!scale||!color)return
+  for(let j=0;j<I.length;){
+    const i=I[j]
+    do{j+=3}while(j<I.length&&I[j]===i)
+    if(I[j-1]!==i+3||n.getX(i)*.5-n.getZ(i)*Math.sqrt(.75)<.99999)continue
+    const w=Math.hypot(p.getX(i+1)-p.getX(i),p.getZ(i+1)-p.getZ(i))
+    const h=p.getY(i+3)-p.getY(i)
+    const upper=Math.abs(w-.538)<.001&&Math.abs(h-.534)<.001
+    if(!upper&&(Math.abs(w-.53)>.001||Math.abs(h-.53)>.001))continue
+    // Phase the grain along the wall. Preserve the variation between
+    // adjacent pieces, using the existing .92 to 1 face tones.
+    const offset=(n.getZ(i)*p.getX(i)-n.getX(i)*p.getZ(i))/scale-uv.getX(i)
+    for(let k=i;k<i+4;k++){
+      const v=.96+2.25*(color.getX(k)-.96)
+      uv.setX(k,uv.getX(k)+offset)
+      if(upper)color.setXYZ(k,1.63*v,1.76*v,2.32*v)
+      else color.setXYZ(k,1.30*v,1.44*v,1.75*v)
+    }
+  }
+}
+
 // Bere's staircase copings, well rim, bucket and exposed rock all share
 // one material. Match only the little rectangular slabs over the cheeks.
 // Two signed distances (2 mm units) recover the edges of each face,
@@ -530,6 +557,7 @@ export function stonework(site,model,tex,lite=false){
         if(!lite)roundCorners(m,g,site,paths)
       }
     }
+    if(!lite&&site.id==='denbigh'&&m.surfaceId===1)chequerwork(g,m.scaleM)
     if(!lite&&!done.has(m)&&(m.surfaceId===12||m.surfaceId===13)&&m.map&&m.map===m.bumpMap){
       turnBands(g,m)
       dressings(m)

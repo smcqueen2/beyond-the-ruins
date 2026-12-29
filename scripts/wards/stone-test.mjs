@@ -151,6 +151,43 @@ for(const surfaceId of [0,12]){
   assert.deepEqual(Array.from(g.index.array),index)
 }
 
+// Denbigh's gatehouse inlays. Include both faces of every lime solid
+// so the back, projecting details and two porches remain controls.
+const denbigh=(await import('../../castles/denbigh/scene.mjs')).default
+for(const [id,lite] of [['denbigh',false],['denbigh',true],['flint',false]]){
+  const pos=[],index=[],front=[]
+  for(const [poly,low,high,kind] of denbigh.solids){
+    if(kind!=='lime')continue
+    for(const j of [0,2]){
+      const i=pos.length/3
+      const [x,y]=poly[j],[u,v]=poly[j+1]
+      pos.push(x,low,-y,u,low,-v,u,high,-v,x,high,-y)
+      index.push(i,i+1,i+2,i,i+2,i+3)
+      if(j===2&&Math.abs(high-low-.53)<.006&&!lite&&id==='denbigh')front.push(i)
+    }
+  }
+  const g=new T.BufferGeometry(),m=new T.MeshStandardMaterial()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(pos.map(()=>1),3))
+  g.setAttribute('uv',new T.BufferAttribute(new Float32Array(pos.length*2/3),2))
+  g.setIndex(index);g.computeVertexNormals()
+  Object.assign(m,{surfaceId:1,scaleM:1.4})
+  stonework({id},[new T.Mesh(g,m)],tex,lite)
+  const {color,uv}=g.attributes
+  assert.equal(front.length,id==='denbigh'&&!lite?108:0)
+  if(front.length){
+    assert.equal(front.filter(i=>color.getX(i)>1.6).length,42)
+    assert.equal(front.filter(i=>color.getX(i)<1.6).length,66)
+  }
+  for(let i=0;i<color.count;i++){
+    const treated=front.includes(i-i%4)
+    assert.equal(uv.getX(i)!==0,treated)
+    assert.equal(color.getX(i)>1,treated)
+    if(treated)assert.ok(color.getZ(i)>color.getY(i)&&color.getY(i)>color.getX(i))
+    else assert.equal(color.getY(i)+color.getZ(i),2)
+  }
+}
+
 // The two stair cheeks at Bere share their material with outcrops and
 // well furniture. Follow one cap across the corner and leave the rest.
 const bere=(await import('../../castles/castell-y-bere/scene.mjs')).default
