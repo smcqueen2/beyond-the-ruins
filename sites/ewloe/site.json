@@ -1,0 +1,282 @@
+{
+  "id": "ewloe",
+  "name": "Ewloe Castle",
+  "aliases": [
+    "Castell Ewloe"
+  ],
+  "country": "United Kingdom",
+  "area": "Flintshire",
+  "type": "Castle",
+  "period": "Around 1270",
+  "phases": [
+    "Possible early thirteenth-century work",
+    "Llywelyn ap Gruffudd in the later thirteenth century",
+    "Loss of military importance after 1277",
+    "Clearance and consolidation from the 1920s"
+  ],
+  "language": "en-GB",
+  "summary": "Step into the woods above Wepre Brook. At Ewloe, two towers sit in separate courts. How would someone carrying water from the well reach the upper room?",
+  "significance": "The Welsh princes built here below the crest of a ridge. A deep ditch and a great bank face the highest ground, while a freestanding tower with a rounded end shelters a chamber above a basement.",
+  "condition": "The Welsh Tower has lost most of its north side, roof and upper floor. The south wall stands high. Part of the round West Tower and the walls of both courts survive among trees.",
+  "purpose": "A stronghold in the disputed lands of north-east Wales, with space for a princely household.",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted research and reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 53.2,
+    "lng": -3.0672
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Ewloe Castle, Flintshire (1).jpg",
+    "author": "Rept0n1x",
+    "source": "https://commons.wikimedia.org/wiki/File:Ewloe_Castle%2C_Flintshire_%281%29.jpg",
+    "license": {
+      "label": "CC BY-SA 2.0",
+      "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Two sections of Ewloe Castle rise above the wooded bank in 2014."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/castell-ewloe",
+  "confidence": [
+    {
+      "feature": "A castle in a wooded hollow",
+      "level": "documented",
+      "basis": "A rocky upper court and a lower enclosure stand between steep ravines. Ditches protect the east and south. A bank rises higher than much of the castle on the south.",
+      "sources": [
+        {
+          "label": "Cadw · Castell Ewloe, FL002, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2827&lang=en"
+        },
+        {
+          "label": "Cadw · Ewloe Castle, Grade I, 13, Exterior and history",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13&lang=en"
+        },
+        {
+          "label": "RCAHMW · Ewloe Castle, NPRN 94447, K. Steele, 2008",
+          "url": "https://coflein.gov.uk/en/sites/94447"
+        }
+      ]
+    },
+    {
+      "feature": "A date around 1270",
+      "level": "inferred",
+      "basis": "A report of 1311 credits a castle here to Llywelyn ap Gruffudd. Some accounts place the first tower under his grandfather. We show both courts in the later prince’s time, before the English advance in 1277.",
+      "sources": [
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 9–10 and appendix, pp. 18–19, Chester 29/23 m. 48",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=54"
+        },
+        {
+          "label": "Cadw · Castell Ewloe, FL002, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2827&lang=en"
+        },
+        {
+          "label": "Cadw · Castell Ewloe, historical interpretation and access",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/castell-ewloe"
+        },
+        {
+          "label": "CPAT · Historic Settlement Survey, Ewloe, p. 2, castle 100050",
+          "url": "https://heneb.org.uk/archive/cpat/ycom/flints/ewloe.pdf#page=2"
+        }
+      ]
+    },
+    {
+      "feature": "The two courts",
+      "level": "documented",
+      "basis": "The round western tower belongs to the lower circuit. Its curtain meets the upper enclosure at a joint. The plan and surviving openings suggest different ways into the two courts.",
+      "sources": [
+        {
+          "label": "Cadw · Ewloe plan, fig. 66 in Charles Ryder, The Spiral Stair or Vice, p. 186",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=195"
+        },
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 15–17, well, curtain and West Tower",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=50"
+        },
+        {
+          "label": "D. Renn and R. Avent · Cadw account of 1995, opening extract on construction joints",
+          "url": "https://castlewales.com/ewloe.html"
+        },
+        {
+          "label": "Cadw · Ewloe Castle, Grade I, 13, Exterior and history",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Paths between the courts",
+      "level": "speculative",
+      "basis": "No definite connecting stair has been found. The model keeps the two courts separate in the medieval view. A timber link at wall height remains possible.",
+      "sources": [
+        {
+          "label": "RCAHMW · Ewloe Castle, NPRN 94447, K. Steele, 2008",
+          "url": "https://coflein.gov.uk/en/sites/94447"
+        },
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 11–13, ditches, entrances and revetment",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=41"
+        },
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 15–17, well, curtain and West Tower",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=50"
+        }
+      ]
+    },
+    {
+      "feature": "Scale and sandstone",
+      "level": "inferred",
+      "basis": "The scale bar suggests a Welsh Tower about 16 m long and a round tower about 13 m across. Local yellow sandstone is documented. The exact wall heights, weathering, finishes and broken edges are estimates.",
+      "sources": [
+        {
+          "label": "Cadw · Ewloe plan, fig. 66 in Charles Ryder, The Spiral Stair or Vice, p. 186",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=195"
+        },
+        {
+          "label": "Gatehouse · Ewloe Castle, dimensions of tower and ward",
+          "url": "https://www.gatehouse-gazetteer.info/Welshsites/319.html"
+        },
+        {
+          "label": "Medieval Heritage · Ewloe, Architecture, approximate dimensions",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/ewloe-castle/"
+        },
+        {
+          "label": "RCAHMW · Ewloe Castle, NPRN 94447, K. Steele, 2008",
+          "url": "https://coflein.gov.uk/en/sites/94447"
+        },
+        {
+          "label": "Cadw · Ewloe Castle, Grade I, 13, Exterior and history",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Crossing the eastern ditch",
+      "level": "inferred",
+      "basis": "An opening and masonry at the approach support a bridge to the upper court. The timber frame, doors and slope are our proposals. The lower entrance is shown separately.",
+      "sources": [
+        {
+          "label": "Cadw · Castell Ewloe, FL002, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2827&lang=en"
+        },
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 11–13, ditches, entrances and revetment",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=41"
+        },
+        {
+          "label": "Cadw · Ewloe plan, fig. 66 in Charles Ryder, The Spiral Stair or Vice, p. 186",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=195"
+        }
+      ]
+    },
+    {
+      "feature": "The high door and stair",
+      "level": "documented",
+      "basis": "The external stair was relaid. Its upper doorway opens beside a stair that rises through the wall towards the parapet. Slots survive above the entrance.",
+      "sources": [
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 13–15, Welsh Tower and roof",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=46"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 187–88, interiors and fig. 67",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=196"
+        },
+        {
+          "label": "Based in Churton · Ewloe Castle, 13 November 2024, upper stair and viewing platform",
+          "url": "https://basedinchurton.co.uk/2024/11/13/ewloe-castle-in-wepre-park-near-connahs-quay/"
+        }
+      ]
+    },
+    {
+      "feature": "The principal room",
+      "level": "inferred",
+      "basis": "The south opening and the trace of the west window help place the chamber. We show one floor over a basement, following Hemp and Ryder. The listed description suggests a further level.",
+      "sources": [
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 13–15, Welsh Tower and roof",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=46"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 187–88, interiors and fig. 67",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=196"
+        },
+        {
+          "label": "Cadw · Ewloe Castle, Grade I, 13, Exterior and history",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "The hearth and fittings",
+      "level": "speculative",
+      "basis": "The hearth is a possible use for masonry below the floor. The hatch, ladder, timber fittings, benches, vessels and shutters illustrate household use. Their forms and positions are uncertain.",
+      "sources": [
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 187–88, interiors and fig. 67",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=196"
+        },
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 13–15, Welsh Tower and roof",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=46"
+        }
+      ]
+    },
+    {
+      "feature": "An uneven roof",
+      "level": "inferred",
+      "basis": "The west wall retains the line of a pitched roof below the southern parapet. The pitch, covering, framing and treatment of the curved end are estimated. The West Tower roof is less certain.",
+      "sources": [
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 13–15, Welsh Tower and roof",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=46"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 187–88, interiors and fig. 67",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=196"
+        },
+        {
+          "label": "Cadw · Castell Ewloe, FL002, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2827&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "The well and West Tower",
+      "level": "documented",
+      "basis": "Clearance revealed timbers lining the sides of the well and traces of plaster near the West Tower. The tower preserves the outline of a seat incorporated in the north wall.",
+      "sources": [
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 15–17, well, curtain and West Tower",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=50"
+        },
+        {
+          "label": "Cadw · Castell Ewloe, FL002, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2827&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Woodland, paths and present access",
+      "level": "speculative",
+      "basis": "The forest setting is recorded. Relief, stream courses, vegetation and path surfaces are illustrative. The modern stairs and barriers represent access in broad outline. Check Cadw for visiting information.",
+      "sources": [
+        {
+          "label": "Cadw · Castell Ewloe, historical interpretation and access",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/castell-ewloe"
+        },
+        {
+          "label": "Based in Churton · Ewloe Castle, 13 November 2024, upper stair and viewing platform",
+          "url": "https://basedinchurton.co.uk/2024/11/13/ewloe-castle-in-wepre-park-near-connahs-quay/"
+        },
+        {
+          "label": "Cadw · Castell Ewloe, FL002, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2827&lang=en"
+        }
+      ]
+    }
+  ]
+}
