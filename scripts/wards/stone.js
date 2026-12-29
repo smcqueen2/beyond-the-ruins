@@ -622,21 +622,21 @@ export function authoredCorners(position){
   return curtainPlans.get(position)||position
 }
 
-// Harlech's low outer circuit is drawn as three polylines. The small
-// overlaps of the straight boxes leave deep fissures around the bends.
+// The low curtain runs are drawn as polylines. The small overlaps of
+// the straight boxes leave deep fissures around the bends.
 // Mitre only the exposed tips of consecutive spans in the display mesh.
 // Keep the openings, original bake vertices and all chart indices intact.
-function curtainCorners({walls=[]},g,id){
+function curtainCorners({walls=[]},g,id,height){
   // Offset from the wall face, overlap, bottom, top, depth and side in
   // fabric.js. Only the right side carries a parapet. Its separate coping
   // stones stop .004 m short at each end even after turning the corner.
-  const runs=id===0?[[0,.06,-2.4,4.8],[.19,.045,-.26,.82,.25],[.01,.0225,4.8,5.42,.56,true]]:
+  const runs=id===0?[[0,.06,-2.4,height],[.19,.045,-.26,.82,.25],[.01,.0225,height,height+.62,.56,true]]:
     id===12?[[.167,.061,.8035,.9165,.21]]:
-    [[.145,.0575,4.538,4.712,.18],[.057,-.004,5.3725,5.4875,.654,true]]
+    [[.145,.0575,height-.262,height-.088,.18],[.057,-.004,height+.5725,height+.6875,.654,true]]
   const p=g.attributes.position,lookup=new Map(),pairs=[]
   for(let i=1;i<walls.length;i++){
     const [a,b,x,z,h,d,y=0]=walls[i-1],[u,v,c,e,k,r,t=0]=walls[i]
-    if(h!==4.8||k!==h||d!==r||y||t||x!==u||z!==v)continue
+    if(h!==height||k!==h||d!==r||y||t||x!==u||z!==v)continue
     const l=Math.hypot(x-a,z-b),q=Math.hypot(c-x,e-z)
     const dx=(x-a)/l,dz=(z-b)/l,ex=(c-x)/q,ez=(e-z)/q
     const dot=dx*ex+dz*ez,turn=dx*ez-dz*ex
@@ -686,6 +686,9 @@ function curtainCorners({walls=[]},g,id){
 
 export function stonework(site,model,tex,lite=false){
   const done=new Set()
+  // Harlech's outer curtain, the proposed court at Kenfig and Dinefwr's
+  // service enclosure only. Leave the higher inner defences alone.
+  const curtain=!lite&&({harlech:4.8,kenfig:4.5,dinefwr:3.2})[site.id]
   for(const {geometry:g,material:m} of model){
     if(m.surfaceId===0){
       const {weather}=coursing(site,g,m.scaleM)
@@ -706,7 +709,7 @@ export function stonework(site,model,tex,lite=false){
     }
     if(!lite&&site.id==='castell-y-bere'&&m.surfaceId===20&&!done.has(m))stairCaps(site,g,m)
     if(m.surfaceId===21&&!done.has(m))gravel(m,tex)
-    if(!lite&&site.id==='harlech'&&[0,12,13].includes(m.surfaceId)&&!done.has(m))curtainCorners(site,g,m.surfaceId)
+    if(curtain&&[0,12,13].includes(m.surfaceId)&&!done.has(m))curtainCorners(site,g,m.surfaceId,curtain)
     done.add(m)
   }
 }

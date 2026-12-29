@@ -93,7 +93,7 @@ for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json')))
     lib.exports.supportedEdges(site,dressed)
     for(const [i,m] of dressed.entries()){
       const expected=source[i].geometry.attributes,actual=m.geometry.attributes
-      if(id==='harlech')assert.ok(actual.position.array.some((v,j)=>v!==expected.position.array[j]))
+      assert.ok(actual.position.array.some((v,j)=>v!==expected.position.array[j]))
       assert.deepEqual(actual.edgeCode?.array,expected.edgeCode?.array)
     }
   }

@@ -191,13 +191,14 @@ for(const [id,detail] of [['flint',true],['flint',false],['harlech',true]]){
   assert.deepEqual([...mapped.slice(8,16)],[1000,2000,mapped[10],2000,mapped[10],2000,1000,2000])
 }
 
-// Harlech's continuous low curtain turns either way. Only the six copies
+// A continuous low curtain turns either way. Only the six copies
 // per tip may move, and only if both complete adjoining boxes are present.
-for(const [id,lite,turn=1,gap=0,h=4.8,broken=false] of [
-  ['harlech',false],['harlech',false,-1],['harlech',false,1,.1],
-  ['harlech',false,1,0,5],['harlech',false,1,0,4.8,true],['harlech',true],['tenby',false]
+const curtains=[['harlech',4.8,.61],['kenfig',4.5,.625],['dinefwr',3.2,.56],
+  ['dinefwr',7.6,.9,false],['tenby',4.8,.61,false]]
+for(const [id,height,radius,enabled=true] of curtains)for(const [lite,turn=1,gap=0,step=0,broken=false] of [
+  [false],[false,-1],[false,1,.1],[false,1,0,.2],[false,1,0,0,true],[true]
 ]){
-  const walls=[[-3,0,0,0,4.8,1.22],[gap,0,2.4+gap,turn*1.8,h,1.22]],pos=[],index=[]
+  const walls=[[-3,0,0,0,height,2*radius],[gap,0,2.4+gap,turn*1.8,height+step,2*radius]],pos=[],index=[]
   for(const [x,z,u,v,top,d] of walls){
     const l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l,box=[]
     for(const y of [-2.4,top])for(const [a,b] of [[-.06,d/2],[l+.06,d/2],[l+.06,-d/2],[-.06,-d/2]]){
@@ -219,11 +220,11 @@ for(const [id,lite,turn=1,gap=0,h=4.8,broken=false] of [
   for(let i=0;i<p.count;i++){
     assert.equal(p.getY(i),original[3*i+1])
     if(p.getX(i)===original[3*i]&&p.getZ(i)===original[3*i+2])continue
-    assert.equal(p.getX(i),Math.fround(.61/3))
-    assert.equal(p.getZ(i),Math.fround(turn*.61))
+    assert.equal(p.getX(i),Math.fround(radius/3))
+    assert.equal(p.getZ(i),Math.fround(turn*radius))
     changed++
   }
-  assert.equal(changed,id==='harlech'&&!lite&&!gap&&h===4.8&&!broken?12:0)
+  assert.equal(changed,enabled&&!lite&&!gap&&!step&&!broken?12:0)
 }
 
 // One Flint drum facet crosses the atan2 seam. Two narrower facets
