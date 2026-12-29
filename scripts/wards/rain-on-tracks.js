@@ -7,7 +7,7 @@ import {groundAt} from './relief.mjs'
 // Let its last few metres break up into a scuffed strip, with no new
 // wheel tracks or change to the underlying slope, bridges or water.
 function approachWear(site){
-  if(site.terrain==='dunes'||site.id==='swansea')return
+  if(site.terrain==='dunes')return
   const [east,north]=site.entrance.eye
   for(const path of site.paths){
     const [a,b,c,d,w,z=0,Z=0,type='road']=path
@@ -21,7 +21,9 @@ function approachWear(site){
       const vec=(p,q)=>'vec2('+p.toFixed(4)+','+q.toFixed(4)+')'
       const offset='(landPos.xz-'+vec(x,-y)+')',half=(w*.5).toFixed(3)
       return {
-        outer:[x,y,x+9*u,y+9*v,w,end,end],
+        // The ground under Castle Square can carry scuff marks but
+        // plants or loose stones would poke through its modern paving.
+        outer:site.id==='swansea'?null:[x,y,x+9*u,y+9*v,w,end,end],
         soil:`max(trodden,
           (1.-smoothstep(5.,11.,abs(dot(${offset},${vec(u,-v)}))))*
           (1.-smoothstep(${half}-.72,${half}+.32,
@@ -101,7 +103,7 @@ function roadside(site,scene,geometry,grain,modest,approach){
   const wet=wetMargins(site),roads=[]
   let west=Infinity,south=Infinity,east=-Infinity,north=-Infinity,area=0,seed=3279
   for(const letter of site.id)seed=Math.imul(seed,31)+letter.charCodeAt(0)
-  const paths=approach?[...site.paths,approach.outer]:site.paths
+  const paths=approach?.outer?[...site.paths,approach.outer]:site.paths
   for(const [x,y,X,Y,w,z=0,Z=0,kind='road'] of paths){
     if(kind!=='road')continue
     const length=Math.hypot(X-x,Y-y)
