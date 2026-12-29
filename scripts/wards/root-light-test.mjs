@@ -82,6 +82,28 @@ for(const id of ids){
     if(site.terrain==='dunes'||id==='swansea')assert.equal(roadside,0)
     assert.ok(roadside>=0&&roadside<=(modest?32:96))
     const clear=lib.exports.clearGround(site,.059),wet=wetMargins(site)
+    if(id==='kenfig'){
+      // The lower stands replace tufts from the outer scatter. Verify
+      // contacts on both actual grids, including the narrow bridge gap.
+      const [gx,gy]=site.gates[0],level=site.water[3],open=lib.exports.clearGround(site,.229)
+      assert.ok(roots.count/20<=(modest?2870:8159),'Kenfig seed grass budget')
+      let damp=0,shallow=0
+      for(let i=0;i<roots.count;i+=20){
+        const d=.009/Math.hypot(uv.getX(i),uv.getY(i))
+        const x=.5*(roots.getX(i)+roots.getX(i+1))-uv.getX(i)*d
+        const y=-.5*(roots.getZ(i)+roots.getZ(i+1))-uv.getY(i)*d
+        const h=roots.getY(i)+.037
+        if(Math.hypot(x-gx,y-gy)>39||h>level+.561)continue
+        assert.ok(h>level+.058&&open(x,y)&&!wet(x,y,h,.058))
+        assert.ok(Math.abs(grade(x,y)[0]-h)<.0001)
+        for(let k=i;k<i+20;k+=5){
+          for(const j of [k,k+1])assert.ok(grade(roots.getX(j),-roots.getZ(j))[0]>roots.getY(j))
+        }
+        damp++
+        if(h<level+.14)shallow++
+      }
+      assert.ok(damp>(modest?110:220)&&shallow>10,'Kenfig low bank cover')
+    }
     for(let i=roots.count-20*roadside;i<roots.count;i+=20){
       // Recover the planting point from the blade's buried lower edge.
       const d=.009/Math.hypot(uv.getX(i),uv.getY(i))

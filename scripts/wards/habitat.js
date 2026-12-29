@@ -37,6 +37,38 @@ function bole(){
   return g
 }
 
+// Reuse a few distant clumps in the low, damp hollows beside the
+// Kenfig crossing. Follow the modelled banks, with gaps between stands.
+// A separate stream leaves distant shrubs and later roadside groups alone.
+function ditchGrass(site,grade,modest){
+  const [x0,y0]=site.gates[0],level=site.water[3],clear=clearGround(site,.23)
+  const stands=[],limit=modest?185:430
+  let seed=973
+  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  for(const [x,y,u,v,w] of site.ditches){
+    const length=Math.hypot(u-x,v-y),c=(u-x)/length,s=(v-y)/length
+    if(Math.hypot((x+u)*.5-x0,(y+v)*.5-y0)>28)continue
+    for(let i=0;i<length*.92;i++){
+      const t=rand()*length,offset=(.113+.086*rand())*w*(rand()<.5?-1:1)
+      const size=.36+.34*rand(),n=9+Math.floor(14*rand())
+      for(let j=0;j<n;j++){
+        const run=rand()-.5,a=t+run*1.29,b=offset+.56*(rand()-.5)
+        const px=x+a*c-b*s,py=y+a*s+b*c
+        const [z,wear]=grade(px,py),height=z-level
+        if(height<.059||height>.56||wear>.08||!clear(px,py))continue
+        const rise=size*(.7+.67*rand())*(1.-.82*height)*(1.-1.94*run*run)
+        stands.push([px,py,z,rise])
+      }
+    }
+  }
+  // Spread the same budget around both banks even on the coarser grid.
+  for(let i=stands.length-1;i>0;i--){
+    const j=Math.floor((i+1)*rand()),p=stands[i]
+    stands[i]=stands[j];stands[j]=p
+  }
+  return stands.slice(0,limit)
+}
+
 export function habitat(site,grade,modest){
   const [rx,ry]=site.radius
   const dunes=site.terrain==='dunes'
@@ -188,21 +220,26 @@ export function habitat(site,grade,modest){
   }
   // Keep the worn ground clear and favour the foot of curtains. Each
   // clump has individual bend weights, a dark base and sunlit seed tips.
-  function tuft(x,y,clump=1){
+  function tuft(x,y,clump=1,transplants){
     const [z,w,shore]=grade(x,y)
     if(w>.14||shore<.31||z<level+.14||wet(x,y,z,.14))return
     let len=clump*R(.08,.24)*(shore<1.67?2.45:1)
     // Lower the taller growth gradually towards the trampled shoulder.
     if(!dunes&&w>0&&shore>1.67)len-=Math.max(0,len-.105)*.94*T.MathUtils.smoothstep(w,.012,.144)
     shade.setHSL(dunes?R(.091,.161):R(.14,.245),R(.32,.64),R(.116,.246)+(clump>1?.036:0))
-    blades(x,y,z,len,R(0,2*pi),R)
+    const stand=transplants?.pop()
+    if(stand){
+      shade.r*=.72;shade.g*=.96;shade.b*=.77
+      blades(...stand,R(0,2*pi),R,false,true)
+    }else blades(x,y,z,len,R(0,2*pi),R)
   }
-  function blades(x,y,z,len,angle,rand,short=false){
+  function blades(x,y,z,len,angle,rand,short=false,reed=false){
     // Keep twelve triangles per plant. Give each blade a tapering tip,
     // a curve and a different wind response from the rooted lower half.
     for(let i=0;i<4;i++){
       const a=i*2.4+angle,s=Math.sin(a),c=Math.cos(a)
-      const span=rand(.007,.017),lean=short?rand(.025,.053):rand(.06,.16)
+      const span=reed?rand(.012,.026):rand(.007,.017)
+      const lean=short?rand(.025,.053):reed?rand(.054,.214):rand(.06,.16)
       const h=len*rand(short?.85:.61,1.22)
       // Narrow short grazed blades more than long seed grass. Turn
       // the shoulders about their midpoint without disturbing the
@@ -228,9 +265,10 @@ export function habitat(site,grade,modest){
       tuft(x+(u-x)*t-(v-y)*gap/length,y+(v-y)*t+(u-x)*gap/length)
     }
   }
+  const stands=site.id==='kenfig'?ditchGrass(site,grade,modest):null
   for(let i=0;i<(modest?1300:3800);i++){
     const a=R(0,pi*2),r=R(.94,1.52)
-    tuft(rx*r*Math.cos(a),ry*r*Math.sin(a))
+    tuft(rx*r*Math.cos(a),ry*r*Math.sin(a),1,stands)
   }
   for(const [x,y,u,v,w,,,kind] of site.paths){
     if(kind&&kind!=='road')continue
