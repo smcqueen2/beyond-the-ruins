@@ -128,15 +128,42 @@ async function start() {
     navigate(Math.max(0,found),false)
   }
 
+  // A short upwards drag at the King's Gate used to send the eye under
+  // the approach. Raise the orbit angle just enough to keep the eye above
+  // the actual ground triangle. Preserve the bearing and orbit radius.
+  // Explicit viewpoints, below-ground starts and free flight stay authored.
+  function orbit(offset) {
+    const eye = target.clone().add(offset)
+    const terrain = model.terrainHeight
+    if (terrain && camera.position.y >= terrain(camera.position) && eye.y < terrain(eye)+.55) {
+      const angle = new T.Spherical().setFromVector3(offset)
+      const clear = phi => {
+        angle.phi = phi
+        eye.setFromSpherical(angle).add(target)
+        return eye.y >= terrain(eye)+.55
+      }
+      let low = .025, high = angle.phi
+      if (!clear(low)) return
+      for (let i=0;i<14;i++) {
+        const mid = (low+high)/2
+        if (clear(mid)) low=mid
+        else high=mid
+      }
+      clear(low)
+    }
+    camera.position.copy(eye)
+    camera.lookAt(target)
+  }
   function turn(dx,dy) {
     const offset = flight ? target.clone().sub(camera.position) : camera.position.clone().sub(target)
     const sphere = new T.Spherical().setFromVector3(offset)
     sphere.theta -= dx
     sphere.phi = T.MathUtils.clamp(sphere.phi + (flight ? dy : -dy),.025,Math.PI-.025)
     offset.setFromSpherical(sphere)
-    if (flight) target.copy(camera.position).add(offset)
-    else camera.position.copy(target).add(offset)
-    camera.lookAt(target)
+    if (flight) {
+      target.copy(camera.position).add(offset)
+      camera.lookAt(target)
+    } else orbit(offset)
     moved = true
     invalidate()
   }
@@ -155,7 +182,7 @@ async function start() {
     if (flight) return move(0,0,amount*radius*.75)
     const offset = camera.position.clone().sub(target)
     offset.setLength(T.MathUtils.clamp(offset.length()*Math.exp(-amount), .15, radius*48))
-    camera.position.copy(target).add(offset)
+    orbit(offset)
     moved = true
     invalidate()
   }

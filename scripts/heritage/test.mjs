@@ -275,6 +275,25 @@ async function browserChecks() {
       assert((await sharp(before).stats()).channels[0].stdev>12)
       await page.click('#present')
       assert.notDeepEqual(await canvas.screenshot(),before)
+      if (id === 'bank') {
+        // Both upward drags would put the eye below the same bank.
+        // The second should barely move the view. Omit the control bars.
+        const {x,y,width,height} = await canvas.boundingBox()
+        const sample = async () => sharp(await canvas.screenshot())
+          .extract({left:100,top:100,width:400,height:400}).resize(80,80).raw().toBuffer()
+        const change = (a,b) => a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length
+        const start = await sample()
+        await page.mouse.move(x+width/2,y+height*.7)
+        await page.mouse.down()
+        await page.mouse.move(x+width/2,y+height*.4)
+        const low = await sample()
+        await page.mouse.move(x+width/2,y+height*.3)
+        await page.mouse.up()
+        assert(change(start,low)>5,'orbit should respond to a drag')
+        assert(change(low,await sample())<2,'orbit should stop at the bank')
+        await page.click('#home')
+        assert(change(start,await sample())<1,'reset should restore the original view')
+      }
     }
     await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext = () => null})
     await page.goto(base+'valley-abbey/Explore.html')

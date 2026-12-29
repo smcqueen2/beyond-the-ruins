@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { batchParts, castleFinish, daylight, waterReflection } from './finish.js'
 import { footings } from './footings.js'
-import { banks } from './banks.js'
+import { banks, heightAt } from './banks.js'
 
 // JSON uses local east, north, elevation. Three.js has Y up.
 export const position = ([x, y, z]) => new T.Vector3(x, z, -y)
@@ -431,6 +431,7 @@ export async function architecture(scene, mobile) {
   return {
     reflect:finish ? waterReflection(parts,meshes,mobile) : null,
     shelter:fill?.shelter,
+    terrainHeight:detailed && grid ? eye => heightAt(grid,eye.x,-eye.z) : null,
     center,radius,views:data.views || [],compare:layers.length > 0, detailed, textured:!!finish,
     era(phase) {
       finish?.era(phase)
