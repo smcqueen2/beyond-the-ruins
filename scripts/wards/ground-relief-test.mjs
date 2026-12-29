@@ -53,6 +53,10 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig','pennard','candl
   ground(site,{material:light},true)
   light.onBeforeCompile(small)
   for(const shader of [full,small.fragmentShader]){
+    assert.equal(shader.includes('#define WARD_WALL_GRIT'),site.terrain!=='dunes'&&id!=='swansea')
+    assert.ok(shader.includes('float wallGrit=0.;'))
+    assert.ok(shader.includes('texture2D(grit,p*.36).xyz,mix(trodden,1.,wallGrit)'))
+    assert.ok(shader.includes('nearTilt*(1.-wallGrit)'))
     assert.equal(shader.includes('float wornSand='),id==='kenfig')
     assert.equal(shader.includes('float dryBank='),id==='kenfig')
     if(id==='kenfig'){

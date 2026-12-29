@@ -222,16 +222,18 @@ const hillside=`
 export function ground(site,land,lite=false){
   const dunes=site.terrain==='dunes'
   const cliffs=!lite&&!dunes
+  const drip=!dunes&&site.id!=='swansea'
   const {map,area}=tracks(site),m=land.material,sward=pasture()
   const heath=dunes?null:tussocks()
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')+(lite?'-lite':'')
+  m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')+(lite?'-lite':'')+(drip?'-drip':'')
   m.onBeforeCompile=function(s,r){
     compile.call(this,s,r)
     if(heath){
       s.uniforms.heath={value:heath}
       s.fragmentShader='uniform sampler2D heath;\n'+s.fragmentShader
     }
+    if(drip)s.fragmentShader='#define WARD_WALL_GRIT\n'+s.fragmentShader
     Object.assign(s.uniforms,{lanes:{value:map},sward:{value:sward},boundsXY:{value:area},grit:{value:tex['stony_dirt_path-nor_gl']}})
     s.fragmentShader='uniform sampler2D lanes,grit,sward;uniform vec3 boundsXY;\n'+s.fragmentShader
       .replace('#include <color_fragment>',`
@@ -294,6 +296,7 @@ export function ground(site,land,lite=false){
         float shelf=(1.-smoothstep(.09,.59,slope))*.62*smoothstep(.22,.68,tuft+chips*.16+fault*.44);
         ${dunes?'bank*=1.-.78*rippled;':''}
         ${cliffs?ledges:''}
+        float wallGrit=0.;
         vec2 nearTilt=vec2(0.);
         ${lite?'':closeGround(dunes)}
         vec3 bankRock=mix(scree,lawn*.51,shelf);
@@ -304,10 +307,12 @@ export function ground(site,land,lite=false){
         #ifdef USE_NORMALMAP_TANGENTSPACE
           // Both scans face +Z. The mesh stores its bitangent toward -Z.
           vec3 grassBed=texture2D(normalMap,uv*.25).xyz;
-          vec3 bedNormal=mix(grassBed,texture2D(grit,p*.36).xyz,trodden);
+          // stone-contact.js washes loose grains out of the turf. Keep
+          // the colour and relief registered without wearing a path.
+          vec3 bedNormal=mix(grassBed,texture2D(grit,p*.36).xyz,mix(trodden,1.,wallGrit));
           bedNormal=bedNormal*2.-1.;
-          bedNormal.xy+=nearTilt;
-          ${lite||dunes?'':'bedNormal.xy-=(grassBed.xy*2.-1.)*replaceGrass;'}
+          bedNormal.xy+=nearTilt*(1.-wallGrit);
+          ${lite||dunes?'':'bedNormal.xy-=(grassBed.xy*2.-1.)*replaceGrass*(1.-wallGrit);'}
           bedNormal.xy*=normalScale*vec2(1.,-1.);
           ${dunes?duneNormal:relief}
           // The plate normals live in metres, independent of pixel quads.

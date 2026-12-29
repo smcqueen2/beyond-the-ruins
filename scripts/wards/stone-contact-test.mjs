@@ -91,6 +91,11 @@ for(const modest of [false,true]){
   assert.equal(stone.uniforms.contactLight,gain)
   assert.equal(ground.uniforms.soilHeight,stone.uniforms.soilHeight)
   assert.ok(ground.fragmentShader.includes('abs(landPos.y-earthLevel(landPos))'))
+  const soil=ground.fragmentShader
+  const toe=soil.slice(soil.indexOf('#ifdef WARD_WALL_GRIT'),soil.indexOf('#endif',soil.indexOf('#ifdef WARD_WALL_GRIT')))
+  assert.match(toe,/gritBed=loss\*\(1\.-trodden\)\*\(1\.-bank\)/)
+  assert.match(toe,/mix\(diffuseColor.rgb,flakes,wallGrit\)/)
+  assert.doesNotMatch(toe,/texture|uniform|trodden\s*=/)
   assert.ok(stone.fragmentShader.includes('ruinPoint.y-earthLevel(ruinPoint)'))
   const {stoneContact:mask,soilHeight,footprint}=ground.uniforms
   const {data,width:w,height:h}=mask.value.image,rows=soilHeight.value.image.data
