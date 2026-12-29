@@ -1,0 +1,259 @@
+{
+  "id": "llawhaden",
+  "name": "Llawhaden Castle",
+  "aliases": [
+    "Castell Llanhuadain",
+    "Llawaden Castle"
+  ],
+  "country": "United Kingdom",
+  "area": "Pembrokeshire",
+  "type": "Castle",
+  "period": "Around 1405",
+  "language": "en-GB",
+  "phases": [
+    "A timber enclosure, probably early in the twelfth century",
+    "Rebuilding in stone after an attack in the early 1190s",
+    "A mansion for the bishops of St Davids, much of it late fourteenth century",
+    "Garrisoned in 1402, later used for administration and imprisonment",
+    "Partial dismantling in the sixteenth century, quarrying and conservation"
+  ],
+  "status": "in-progress",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted research and reconstruction"
+  ],
+  "summary": "At Llawhaden a guest might climb to dinner in a great hall and cross the yard to hear mass. Below the chapel windows two slits admitted light to a prison. Follow the doors of a bishop’s household.",
+  "significance": "The bishops of St Davids administered a wealthy estate from this hill above the Eastern Cleddau. The great vaulted store, chapel stair and two very different octagonal towers survive around the same yard.",
+  "condition": "The roofs and much of the courtyard frontage have gone. The high face of the gate, the hall undercrofts and the outer wall of the southern rooms preserve doors, hearths and window seats.",
+  "purpose": "A defended residence, centre of estate business and place of custody for the bishops of St Davids",
+  "location": {
+    "lat": 51.8224,
+    "lng": -4.7976
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Llawhaden Castle",
+    "author": "Chris Hearn",
+    "source": "https://commons.wikimedia.org/wiki/File:Llawhaden_Castle_%283182332145%29.jpg",
+    "license": {
+      "label": "CC BY-SA 2.0",
+      "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Sunlight catches a tall stone tower beside a broken wall and shadowed arches at Llawhaden Castle in January 2009."
+  },
+  "media": [],
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/llawhaden-castle",
+  "confidence": [
+    {
+      "level": "documented",
+      "feature": "A castle on the crest",
+      "basis": "An oval enclosure within a deep dry ditch, a well and remnants of two early round towers underlie the later mansion. On the east the ground falls steeply to the Eastern Cleddau.",
+      "sources": [
+        {
+          "label": "Cadw · PE024, 482, Description, early castle and stone towers",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 6065, Exterior, dry moat, tower and ward",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "RCAHMW · NPRN 94109, K Steele, 2008, after Turner 2000",
+          "url": "https://coflein.gov.uk/en/sites/94109"
+        },
+        {
+          "label": "K Murphy · Dyfed Archaeological Trust 2021-28, pp. 1–3, Location and Morphology",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLAWHADEN.pdf#page=3"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "The house around 1405",
+      "basis": "A major late fourteenth-century campaign and a garrison in 1402 support this date. The date of the new gate front, the part played by earlier bishops and completion of the south range remain open.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 6065, History, John Fawle in 1383 and the garrison of 1402",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "Cadw · PE024, 482, Description, early castle and stone towers",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "RCAHMW · NPRN 94109, K Steele, 2008, after Turner 2000",
+          "url": "https://coflein.gov.uk/en/sites/94109"
+        },
+        {
+          "label": "K Murphy · Dyfed Archaeological Trust 2021-28, p. 2, buildings in 1326, gardens and revenue",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLAWHADEN.pdf#page=4"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "The high gate",
+      "basis": "D-shaped flanking towers, battered spurs, contrasting bands, a portcullis slot, large upper windows and the base of a projecting parapet survive. The darker stone has been identified differently by observers.",
+      "sources": [
+        {
+          "label": "Cadw · PE024, Description, D-shaped towers, gallery and guardhouses",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 6065, Exterior, Entrance Gateway and Towers",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "R Sheldrake · Welsh Stone Forum Newsletter 19, pp. 13–15, figs. 6–8, field observations",
+          "url": "https://museum.wales/media/60455/Newsletter_19_final.pdf#page=15"
+        },
+        {
+          "label": "Medieval Heritage · Current state, N Kaye, views of gatehouse and south and north wings",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llawhaden-castle/"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "A hall over a vaulted store",
+      "basis": "The main space below the hall is about 24 by 7 metres. The shorter cross wings have separate vaults. Door bars, the moulded portal and a stair to an upper entrance help explain movement through the house.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 6065, Exterior, Great Hall, vaults and doorway",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "Cadw · PE024, Description, hall block, cross wings and stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "Medieval Heritage · Architecture, phasing plan attributed to Turner and Cadw",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2019/10/Llawhaden-plan-01.jpg"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "Levels of hospitality",
+      "basis": "Chutes suggest a kitchen at one end. A large outward window points to a private chamber at the other. Four heated rooms across the yard could have accommodated visitors.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 6065, Exterior, Great Hall, vaults and doorway",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "Cadw · PE024, Description, hall block, cross wings and stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "Cadw · PE024, Description, apartments and closet tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 6065, Exterior, Chapel and Domestic Range",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "An entrance rising above the roofs",
+      "basis": "The porch served the chapel by a winding stair. Its hooded entrance, upper lights and five storeys distinguish it from the two projecting octagons. Two of the three surviving chapel windows share a larger arch.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 6065, Exterior, Chapel and Domestic Range",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "Cadw · PE024, Description, chapel, porch and upper rooms",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "Medieval Heritage · Current state, N Kaye, views of gatehouse and south and north wings",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llawhaden-castle/"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "Custody and the chapel tower",
+      "basis": "The eastern tower has high slits and a hole in the floor of the lower chamber. Accounts of the castle identify a prison here. Above are two vaulted rooms, one connected to the chapel.",
+      "sources": [
+        {
+          "label": "Cadw · PE024, Description, ground floor prison and octagonal vaults",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 6065, Exterior, Chapel and Domestic Range",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "RCAHMW · NPRN 94109, K Steele, 2008, after Turner 2000",
+          "url": "https://coflein.gov.uk/en/sites/94109"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "Separate stairs and separate business",
+      "basis": "A room for a priest, a vestry, an office or a secure store are possible uses of the higher chambers. The record does not settle which room served each purpose.",
+      "sources": [
+        {
+          "label": "Cadw · PE024, Description, ground floor prison and octagonal vaults",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 6065, Exterior, Chapel and Domestic Range",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "Cadw · PE024, Description, chapel, porch and upper rooms",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        }
+      ]
+    },
+    {
+      "level": "speculative",
+      "feature": "Feast and worship",
+      "basis": "Trusses, most roof forms, furniture, clothing of the altar, glazing, vessels, lamp stands and the well tackle illustrate possible uses. No surviving inventory has been matched to these rooms.",
+      "sources": [
+        {
+          "label": "Cadw · PE024, Description, hall block, cross wings and stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "Cadw · PE024, Description, chapel, porch and upper rooms",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=482&lang=en"
+        },
+        {
+          "label": "K Murphy · Dyfed Archaeological Trust 2021-28, p. 2, buildings in 1326, gardens and revenue",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLAWHADEN.pdf#page=4"
+        }
+      ]
+    },
+    {
+      "level": "speculative",
+      "feature": "Changing ground and horizons",
+      "basis": "Local heights and approximate orientations guide a hand-built landscape. The contours, buildings outside the ditch, woodland, paths, bridge carpentry and modern safety fittings are generalised.",
+      "sources": [
+        {
+          "label": "K Murphy · Dyfed Archaeological Trust 2021-28, pp. 1–3, Location and Morphology",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLAWHADEN.pdf#page=3"
+        },
+        {
+          "label": "Cadw · Grade I 6065, Exterior, dry moat, tower and ward",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "Cadw · Llawhaden Castle, visitor account and access",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/llawhaden-castle"
+        },
+        {
+          "label": "Medieval Heritage · Current state, N Kaye, views of gatehouse and south and north wings",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llawhaden-castle/"
+        }
+      ]
+    }
+  ]
+}
