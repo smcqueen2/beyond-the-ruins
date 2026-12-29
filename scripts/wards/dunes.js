@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {breeze} from '@og/breeze.js'
 import {meadowWind} from './wind.js'
+import {bankBed} from './banks.js'
 
 // The three dune sites share the grass and path scans. Only the raised
 // modern fills at Pennard and Kenfig use negative wear, where the paths
@@ -61,38 +62,16 @@ export const duneNormal=`
 // Place grasses on the present-day sand over the buried ditch. Use the
 // actual PlaneGeometry diagonal and move the roots with their parent bank.
 export function marram(site,bank,modest){
-  const {position:p,wear,color}=bank.geometry.attributes
-  if(!wear)return
-  const {widthSegments:w,heightSegments:d}=bank.geometry.parameters,n=w+1
-  const x0=p.getX(0),z0=p.getZ(0),dx=p.getX(1)-x0,dz=p.getZ(n)-z0
-  function at(x,y){
-    const u=(x-x0)/dx,v=(-y-z0)/dz,i=Math.floor(u),j=Math.floor(v)
-    if(i<0||i>=w||j<0||j>=d)return
-    const s=u-i,t=v-j,a=i+j*n
-    const sample=fn=>s+t<1?fn(a)*(1-s-t)+fn(a+1)*s+fn(a+n)*t:
-      fn(a+n+1)*(s+t-1)+fn(a+1)*(1-t)+fn(a+n)*(1-s)
-    if(sample(k=>wear.getX(k))>-.12)return
-    return sample(k=>p.getY(k))
-  }
-  const clear=(x,y)=>site.paths.every(([a,b,p,q,width])=>{
-    const u=p-a,v=q-b,t=T.MathUtils.clamp(((x-a)*u+(y-b)*v)/(u*u+v*v||1),0,1)
-    return Math.hypot(x-a-u*t,y-b-v*t)>width*.5+.22
-  })
+  if(!bank.geometry.attributes.wear)return
+  const {at,clear,contact,finish}=bankBed(site,bank)
   let seed=19381
   const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
   const positions=[],colours=[],indices=[],flex=[],directions=[]
-  const shade=new Float32Array(p.count)
   function tuft(x,y,height,tone){
     const h=at(x,y)
     if(h===undefined||!clear(x,y))return
     // A faint contact shadow stays on the raised sand, clear of any seam.
-    const i=Math.round((x-x0)/dx),j=Math.round((-y-z0)/dz)
-    for(let v=Math.max(0,j-2);v<=Math.min(d,j+2);v++)for(let u=Math.max(0,i-2);u<=Math.min(w,i+2);u++){
-      const k=v*n+u
-      if(wear.getX(k)>=-.23)continue
-      const r2=(p.getX(k)-x)**2+(p.getZ(k)+y)**2
-      shade[k]=Math.max(shade[k],.27*(1.-r2))
-    }
+    contact(x,y,.27)
     const size=height*(.71+.58*rand()),phase=rand()*Math.PI*2
     // Match the five vertices and signed blade heights of meadowWind.
     for(let k=0;k<(modest?8:12);k++){
@@ -129,10 +108,7 @@ export function marram(site,bank,modest){
     for(let j=0;j<(modest?3:4);j++)tuft(a+(rand()-.5)*1.42,b+(rand()-.5)*.91,height,tone)
   }
   if(!indices.length)return
-  for(let i=0;i<shade.length;i++){
-    const k=1-shade[i]
-    if(k<1)color.setXYZ(i,color.getX(i)*k,color.getY(i)*k,color.getZ(i)*k)
-  }
+  finish()
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   g.setAttribute('color',new T.Float32BufferAttribute(colours,3))

@@ -19,6 +19,28 @@ new Function('module','require',bundle.outputFiles[0].text)(lib,require)
 const {approach,landscape,ground,scene,tex}=lib.exports
 for(const id of ['leafy_grass-Diffuse','leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[id]=new T.Texture()
 
+// Intersect the actual indexed faces in the root's grid cell. Restrict
+// the ray to those faces to keep full blade-by-blade checks inexpensive.
+function soil(bank){
+  const {attributes:{position:p},index,parameters:{widthSegments:w,heightSegments:d}}=bank.geometry
+  const ray=new T.Ray(new T.Vector3(),new T.Vector3(0,-1,0))
+  const face=new T.Triangle(),target=new T.Vector3()
+  return (x,z)=>{
+    const u=Math.floor(w*(x-p.getX(0))/(p.getX(w)-p.getX(0)))
+    const v=Math.floor(d*(z-p.getZ(0))/(p.getZ(p.count-1)-p.getZ(0)))
+    const i=(v*w+u)*6
+    assert.ok(u>=0&&u<w&&v>=0&&v<d)
+    ray.origin.set(x,2,z)
+    for(let j=i;j<i+6;j+=3){
+      face.a.fromBufferAttribute(p,index.getX(j))
+      face.b.fromBufferAttribute(p,index.getX(j+1))
+      face.c.fromBufferAttribute(p,index.getX(j+2))
+      if(ray.intersectTriangle(face.a,face.b,face.c,false,target))return target.y
+    }
+    assert.fail('root off the bank')
+  }
+}
+
 for(const id of ['pennard','skenfrith','kenfig']){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   // Without the landscape, the approach produces the original bank.
@@ -33,6 +55,16 @@ for(const id of ['pennard','skenfrith','kenfig']){
     const read=groundAt(Array.from({length:n},(_,i)=>p.getX(i)),p.array,attrs.wear.array,()=>[0,0,0])
     land.geometry.setAttribute('color',new T.BufferAttribute(new Uint8Array(3*p.count).fill(234),3,true))
     const original=Object.values(attrs).map(a=>a.array.slice())
+    // Only the full viewer supplies a meadow material.
+    if(id==='skenfrith'){
+      const lite=new T.Scene()
+      lite.add(new T.Mesh(land.geometry,land.material.clone()))
+      approach(site,lite,modest)
+      assert.equal(lite.getObjectByName('Bank grass'),undefined)
+    }
+    const meadow=new T.Mesh()
+    meadow.name='Meadow grass'
+    scene.add(meadow)
     const paint=approach(site,scene,modest),group=scene.children.at(-1),bank=group.children[0]
     assert.equal(bank.material,land.material)
     const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader}
@@ -41,21 +73,43 @@ for(const id of ['pennard','skenfrith','kenfig']){
     assert.ok(attrs.wear.array.every(v=>v>=0))
     assert.deepEqual(Object.values(attrs).map(a=>a.array),original)
     const grass=bank.getObjectByName('Marram'),dunes=site.terrain==='dunes'
+    const cover=bank.getObjectByName('Bank grass'),height=soil(bank)
+    assert.equal(Boolean(cover),id==='skenfrith')
+    if(cover){
+      assert.equal(cover.parent,bank)
+      assert.equal(cover.material,meadow.material)
+      const {position:roots}=cover.geometry.attributes
+      const triangles=cover.geometry.index.count/3
+      assert.ok(triangles>100&&triangles<=(modest?2800:5300))
+      const lines=[...site.paths,...site.walls.map(([a,b,u,v,,w])=>[a,b,u,v,w])]
+      const l=new T.Vector3(),r=new T.Vector3(),point=new T.Vector3()
+      for(let i=0;i<roots.count;i+=4){
+        l.fromBufferAttribute(roots,i)
+        r.fromBufferAttribute(roots,i+1)
+        for(const t of [0,.25,.5,.75,1]){
+          const {x,y:h,z}=point.lerpVectors(l,r,t)
+          const gap=height(x,z)-h
+          assert.ok(gap>0&&gap<.04,'sward root must sit just below the surface')
+          for(const [a,b,u,v,width] of lines){
+            const dx=u-a,dy=v-b,s=T.MathUtils.clamp(((x-a)*dx+(-z-b)*dy)/(dx*dx+dy*dy||1),0,1)
+            assert.ok(Math.hypot(x-a-s*dx,-z-b-s*dy)>width*.5,id+' root in path or wall')
+          }
+        }
+      }
+      console.log('Skenfrith bank',triangles,'triangles')
+    }
     assert.equal(shader.fragmentShader.includes('vec2 duneWind='),dunes)
     assert.equal(Boolean(grass),dunes,id+' only the covered dune approaches have marram')
     if(grass){
       assert.equal(grass.parent,bank)
       const g=grass.geometry,{position:blades,blade,uv}=g.attributes
       assert.ok(g.index.count/3<=(modest?6000:11000))
-      const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
       for(let i=0;i<blades.count;i+=5){
         assert.equal(blade.getX(i),0)
         assert.equal(blade.getX(i+2),-blade.getX(i+4))
         assert.ok(Math.hypot(uv.getX(i),uv.getY(i))>.09)
         const x=(blades.getX(i)+blades.getX(i+1))*.5,z=(blades.getZ(i)+blades.getZ(i+1))*.5
-        ray.ray.origin.set(x,2,z)
-        const hit=ray.intersectObject(bank,false)[0]
-        assert.ok(hit&&hit.point.y>=blades.getY(i)-.005,id+' root above sand')
+        assert.ok(height(x,z)>=blades.getY(i)-.005,id+' root above sand')
         for(const [a,b,u,v,width] of site.paths){
           const dx=u-a,dy=v-b,t=T.MathUtils.clamp(((x-a)*dx+(-z-b)*dy)/(dx*dx+dy*dy||1),0,1)
           assert.ok(Math.hypot(x-a-t*dx,-z-b-t*dy)>width*.5,id+' root in path')

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {V,tex} from '@og/model.js'
 import {square} from './swansea.js'
 import {marram} from './dunes.js'
-import {bankSurface} from './banks.js'
+import {bankSurface,bankGrass} from './banks.js'
 
 // Temporary foreground details share a single set of instanced boxes.
 // Coordinates and contemporary surroundings are illustrative.
@@ -126,6 +126,7 @@ export function approach(site,scene,modest){
     bank.receiveShadow=true
     present.add(bank)
     if(site.terrain==='dunes')marram(site,bank,modest)
+    if(id==='skenfrith')bankGrass(site,bank,scene.getObjectByName('Meadow grass')?.material,modest)
   }
   return phase=>{
     present.visible=phase<.38
