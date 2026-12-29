@@ -15,9 +15,9 @@ const round = x => Math.round(x * 1000) / 1000
 const shift = ([x,y], a, u, v = 0) => [x + u*cos(a) - v*sin(a), y + u*sin(a) + v*cos(a)]
 const point = ([x,y,z]) => [...shift([0,0],angle,x,y),z].map(round)
 const at = ([x,y],z) => [x,y,z]
-const limestone = {colour:'#999586', pastColour:'#bcae94'}
-const sandstone = {colour:'#756055', pastColour:'#906850'}
-const coping = {colour:'#b1a698', pastColour:'#cfc3ac'}
+const limestone = {material:'coursed', colour:'#999586', pastColour:'#bcae94'}
+const sandstone = {material:'coursed', colour:'#756055', pastColour:'#906850'}
+const coping = {material:'coursed', colour:'#b1a698', pastColour:'#cfc3ac'}
 const dark = {material:'metal',colour:'#41443d'}
 const oak = {material:'timber',colour:'#956e4b'}
 const slate = {material:'slate',colour:'#5a6266'}
@@ -212,7 +212,7 @@ function tower(t) {
   if (banded) {
     for (const level of [4.2,8.2,12.3,16.5,20.7,24.9]) {
       if(level>=h-1 || (t===eagle && level<5)) continue
-      const stone=t===eagle?{colour:'#837669',pastColour:'#98816b'}:sandstone
+      const stone=t===eagle?{...sandstone,colour:'#837669',pastColour:'#98816b'}:sandstone
       polygon(pos,turn,n,r+.037,level,level<14 ? .47 : .33,stone,.25)
     }
   }

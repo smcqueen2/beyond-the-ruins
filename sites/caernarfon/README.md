@@ -36,6 +36,8 @@ The two main gates, four upper pairs of lights at the King’s Gate and eight pa
 
 For visual comparison see [the entrance from the bridge](https://cdn.thecollector.com/wp-content/uploads/2022/06/kings-gate-caernarfon.jpg?dpr=2&quality=100&width=600), [the Eagle Tower](https://medievalheritage.eu/wp-content/uploads/2018/04/Caernarfon-eagle-tower-53.jpg) and [the Seiont frontage](https://www.geograph.org.uk/photo/7319495). These are reference views only. Verify both sides of every gate against measured elevations before promoting the entry beyond **in-progress**.
 
+[Cadw 3814, Exterior, opening paragraph](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en) identifies coursed limestone and the extent of the darker bands. The pattern wraps around polygonal towers. The height and spacing of the individual beds, corner bonds, chips and surface colours are illustrative. The same finish on the small section of town defences is an inference.
+
 ## Rebuild and review
 
 From the repository root with Node 24 and the project dependencies installed, use
