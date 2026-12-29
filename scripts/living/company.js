@@ -18,7 +18,9 @@ import {cabinLight} from './cabin-light.js'
 import {forgeLight} from './forge-light.js'
 import {marketSubject} from './trade-market.js'
 import {work} from './work.mjs'
-import {errands,journey} from './errands.mjs'
+import {errands,journey,hash} from './errands.mjs'
+import {marketGlance,marketVisit} from './market-visit.mjs'
+import {marketCamera} from './market-view.mjs'
 import {person,eyeLevel} from './people.js'
 import {trade,stableRoom} from './trade.js'
 import {hounds} from './hounds.mjs'
@@ -37,11 +39,6 @@ const names={
 }
 const coats=['bay','chestnut','grey','black','dun','roan','flaxen','seal']
 const hues=[0x755034,0x455846,0x984e33,0x4c6171,0xa47741,0x753943,0x6a6353,0x53645e]
-function hash(text){
-  let h=2166136261
-  for(const ch of text)h=Math.imul(h^ch.charCodeAt(0),16777619)
-  return h>>>0
-}
 
 // Scene layout, camera and feet share a single local coordinate frame.
 // Local +Z is the counter front, +X points to the viewer's right.
@@ -138,6 +135,7 @@ export function viewpoints(plans){
   const eye=pair.at(-.48*sign,.96,1.58)
   const note=story+' The scene, clothes and features are imagined.'
   const views=plans.slice()
+  if(pair.id==='kenfig')views.push(marketCamera(pair.height))
   for(const plan of plans){
     const care=careCamera(plan)
     if(care)views.push(care)
@@ -186,6 +184,12 @@ export function delivery(plans){
     const s=Math.sin(yaw),c=Math.cos(yaw)
     const h=height(x,n)+level-.025+.009*speed*Math.sin(2*beat)
     const eye=[x+c*sway,n+s*sway,h]
+    if(id==='kenfig'){
+      // Glance towards the pilgrim with the porter. Keep the horizon
+      // level and the nearer basket handle in the corner of the frame.
+      const glance=marketGlance(time),turn=yaw+.18*glance
+      return {eye,look:[eye[0]+4*Math.sin(turn),eye[1]-4*Math.cos(turn),h-2.19+.23*glance]}
+    }
     return {eye,look:[eye[0]+4*s,eye[1]-4*c,h-2.19]}
   }
   return {key:'daily-errand',label,note:story+' This errand is imagined. Drag to look away.',carry,...carry(0)}
@@ -420,9 +424,10 @@ function passing(T,root,plans,route,index,options){
   let mx,mn,base,c,s
   const ground=(u,v)=>height(mx+c*u+s*v,mn+s*u-c*v)-base
   const blocked=options.shots.filter(shot=>crossesRoute(shot,route)).map(shot=>shot.key)
-  return (camera,frustum,t,compact,full,tracking)=>{
+  return (camera,frustum,t,compact,full,tracking,exchange)=>{
     if(tracking&&blocked.includes(tracking)){group.visible=false;return}
-    const pose=journey(route,t,seed)
+    const visit=index<2?exchange:undefined
+    const pose=visit?{...(index===0?visit.partner:visit.porter),visit}:journey(route,t,seed)
     mx=pose.x;mn=pose.n;base=height(mx,mn)
     group.position.set(mx,base,-mn)
     bounds.center.copy(group.position)
@@ -478,6 +483,7 @@ export function settlement(T,scene,plans,options){
     options.register?.(room)
   }
   const shots=options.shots||[]
+  const market=plans[0].id==='kenfig'
   const routes=errands[plans[0].id]
     .map((route,index)=>passing(T,root,plans,route,index,{...options,lite,shots}))
   const groups=plans.map(plan=>{
@@ -501,7 +507,8 @@ export function settlement(T,scene,plans,options){
     if(!root.visible)return
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-    for(const pass of routes)pass(camera,frustum,time,compact,full,tracking)
+    const exchange=market?marketVisit(time,plans[0].height):undefined
+    for(const pass of routes)pass(camera,frustum,time,compact,full,tracking,exchange)
     for(const slot of groups){
       const {group,bounds,plan}=slot
       const range=camera.position.distanceTo(bounds.center)

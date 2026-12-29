@@ -15,6 +15,7 @@ import {prepareHandler,handling} from './handler-motion.js'
 import {mounting,watch,answer} from './rider-motion.js'
 import {outfit,roadside} from './people-road.js'
 import {portraitSources} from './portraits.mjs'
+import {visitMarket} from './market-pose.mjs'
 import {matchSkin,outline,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -137,14 +138,14 @@ function speakingJaw(face,line){
   face.morphTargetInfluences.push(0)
 }
 
-function fitFace(source,look,f){
+function fitFace(source,look,f,visit){
   const face=source.clone()
   face.geometry=source.geometry.clone()
   // The cropped GLB carries unit weights on every target, including
   // blinks and the four mutually exclusive watchman identities. Start
   // this dialogue fit at rest before applying its two chosen profiles.
   if(look.partner?.portrait)face.morphTargetInfluences.fill(0)
-  if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road)speakingJaw(face,f.lip)
+  if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road||visit)speakingJaw(face,f.lip)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
   if(look.source==='watchman'&&look.profile!==look.second){
@@ -380,6 +381,16 @@ function crouch(T,bones,pose,lady){
   return {drop,sit}
 }
 
+// The visitor can find the moving basket without requiring its owner
+// to have been drawn first. Passing both dyes preserves the seed draws
+// of a walker dressed by company.js.
+const waveAt=t=>.5-.5*cos(t*1.09)
+const basketHeight=wave=>.98+.029*wave
+export function porterLoad(seed){
+  const {size,pace,phase}=identity('porter',seed,0,0)
+  return {size,y:time=>basketHeight(waveAt(time*pace+phase))}
+}
+
 // Hand frames in metres, X then Y then Z rotation. Actor-local +Z is
 // forwards. Aim the eyes before the head and transfer weight before reach.
 function actions(look,time,near,route){
@@ -398,7 +409,7 @@ function actions(look,time,near,route){
   const b=pair?(role==='merchant'||role==='noble' ? .53*pair.study : pair.gesture):
     cue(p,7.08,7.91,10.86,11.74)
   const nod=cue(p,2.39,2.76,2.84,3.22)+cue(p,8.12,8.53,8.6,8.93)
-  const work=pair?.study??(.5-.5*cos(t*1.81)),wave=.5-.5*cos(t*1.09)
+  const work=pair?.study??(.5-.5*cos(t*1.81)),wave=waveAt(t)
   let turn=.39*a-.31*b+.037*sin(.7*t),dip=.025+.107*nod+.03*sin(1.4*t)
   let lean=.012*breath,twist=.32*turn,roll=.017*sin(.81*t)
   let left=[-.242,.81+.024*wave,.114,1.26,.18],right=[.231,.829+.019*wave,.15,1.19,-.15]
@@ -452,8 +463,8 @@ function actions(look,time,near,route){
       dip=.025+.063*wave
       break
     case 'porter':
-      left=[-.226,.98+.029*wave,.332,-.31,0]
-      right=[.226,.98+.029*wave,.332,-.31,0]
+      left=[-.226,basketHeight(wave),.332,-.31,0]
+      right=[.226,basketHeight(wave),.332,-.31,0]
       lean-=.048
       dip+=.193*wave
       break
@@ -506,6 +517,7 @@ function actions(look,time,near,route){
 function articulate(T,look,{bones},time,animate,near,route,shade){
   const pose=actions(look,time,near,route)
   const walk=look.walking?stride(T,look,bones,pose,route):null
+  if(walk&&route?.visit?.site==='kenfig')visitMarket(look,pose,route.visit,walk.lift)
   const riding=look.mounted?ease(Math.abs(route?.speed||0)/.46):0
   const hoof=2*PI*(route?.distance||0)/1.23
   if(riding){
@@ -579,6 +591,19 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
     lower.quaternion.setFromUnitVectors(down,end.clone().sub(elbow).normalize())
     lower.position.set(0,.303,0).applyQuaternion(lower.quaternion).add(elbow)
   }
+  // The lifted apple stays on the basket mesh. Follow the solved
+  // carrier hand even during a turn or a return to the distance rig.
+  if(bones[16]){
+    const fruit=bones[16],palm=bones[5]
+    fruit.position.copy(palm.position)
+    fruit.quaternion.copy(palm.quaternion)
+    const delta=route?.visit?.delta
+    if(delta){
+      fruit.position.x+=delta[0]
+      fruit.position.y+=delta[1]
+      fruit.position.z+=delta[2]
+    }
+  }
 }
 
 /** The host supplies the shared scene clock, visibility and near threshold.
@@ -631,9 +656,9 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   shade?.fit(far.body)
   root.add(far.body)
   let close,animate,ready,lastTime,lastRig,lastRoute,wanted=false
-  async function load(url){
+  async function load(url,visit){
     try{
-      const {face,animate:express}=fitFace(await head(url),look,traits)
+      const {face,animate:express}=fitFace(await head(url),look,traits,visit)
       close=costume(T,look,true)
       shade?.fit(close.body)
       close.bones[2].add(face)
@@ -654,7 +679,7 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   function update(t,near=true,route){
     wanted=near&&!lite
     const url=urls[look.source]||urls.walker
-    if(wanted&&url&&!ready)ready=load(url)
+    if(wanted&&url&&!ready)ready=load(url,route?.visit?.site==='kenfig')
     const rig=wanted&&close?close:far
     if(close)close.body.visible=rig===close
     far.body.visible=rig===far

@@ -1094,7 +1094,8 @@ export function costume(T,look,close){
   sleeve(kit,look,-1,3)
   sleeve(kit,look,1,6)
   tools(kit,look)
-  const bones=Array.from({length:look.walking||look.garden||look.artisan?16:look.road?11:10},()=>new T.Bone())
+  const bones=Array.from({length:look.walking&&look.role==='porter'&&look.duty?.site==='kenfig'&&look.duty.kind==='fruit'?17:
+    look.walking||look.garden||look.artisan?16:look.road?11:10},()=>new T.Bone())
   const body=kit.finish(look.role+(close?' · portrait':' · distance'),bones)
   return {body,bones}
 }

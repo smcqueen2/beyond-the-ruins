@@ -15,7 +15,7 @@ export const duties={
   flint:['cups','Cups by the well','Two new cups have come in with a load of pots. Mind the rims as you carry them across the yard.'],
   grosmont:['cloth','The last of the linen','The table still needs covering. Take the remaining folds of linen across the court.'],
   harlech:['fish','A delivery for the watch','The climb from the shore is over. Take the fish across the yard while the watch changes.'],
-  kenfig:['fruit','Market day','The cart has stopped in the street. Take a basket of apples past the stalls on foot.','cloth'],
+  kenfig:['fruit','Market day','Hold the basket steady while a pilgrim inspects an apple. Then carry the fruit back towards the stall.','cloth'],
   kidwelly:['cups','Two more guests','The visitors have arrived. Carry two cups across the ward for the extra places at supper.'],
   laugharne:['roots','From the kitchen beds','There is less time than expected to cook supper. Take the vegetables in from the garden.'],
   llanblethian:['tools','Across the smith’s yard','Bring the tools through the working yard. The smith is finishing a repair for a rider.'],

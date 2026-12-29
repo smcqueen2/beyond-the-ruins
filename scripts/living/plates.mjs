@@ -6,6 +6,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 import {careView} from './horse-care.mjs'
 import {roadView} from './road.mjs'
+import {marketView} from './market-view.mjs'
 import {meeting,patrols} from './riding-party.mjs'
 import {cast} from './cast.mjs'
 import {errands} from './errands.mjs'
@@ -29,13 +30,14 @@ export const filters=[
   ['Riding','rider'],['Carts and carriages','cart carriage'],['Carters','carter'],['At the door','welcome'],['Passengers','passenger'],
   ['Trades','bread pottery fish cloth produce smith'],['Workshops','workshop'],['Under the mallet','mallet'],
   ['Gardens','garden glasshouse'],
-  ['Cooking','kitchen'],['Over the pot','pot'],['Falconry','falcon'],['Hounds','hound'],['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery']
+  ['Cooking','kitchen'],['Over the pot','pot'],['Falconry','falcon'],['Hounds','hound'],['Farmyard birds','poultry'],['Portraits','portrait'],['At work','craft'],['Deliveries','delivery'],['Exchanges','exchange']
 ]
 
 export function subjects(id){
   const scenes=cast[id].slice(4).map(([line],i)=>({
     key:'daily-life'+(i?'-'+(i+1):''),kind:line.split(':')[0]
   }))
+  if(id==='kenfig')scenes.push({...marketView})
   // Derive the care views from the same order as the viewer, even
   // when a castle has several stalls or both kinds of horse.
   for(const {kind,key} of scenes.slice()){
@@ -75,6 +77,7 @@ export function subjects(id){
 // room for the groom and gardener in front of their work, and show
 // the full figure where a customer stands in front of a stall.
 function framing(id,{kind,key}){
+  if(kind==='exchange')return [.79,.5,.41]
   if(kind==='carter')return [.79,.5,['kenfig','rhuddlan','tenby','coity'].includes(id)?.104:.466]
   if(kind==='welcome')return [.79,.5,.578]
   if(kind==='meeting')return [.79,.5,id==='llanblethian'?.58:.77]

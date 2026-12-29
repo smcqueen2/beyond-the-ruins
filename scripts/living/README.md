@@ -43,13 +43,13 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 288 matched views including ten workshops from two angles,
+each castle. There are 289 matched views including ten workshops from two angles,
 five carriage interiors, five greetings at the door, seven carters,
 seven stable attendants, ten pack handlers,
 seven cooking scenes from two angles, twelve hounds, nine falconers, 28 deliveries,
-28 portraits, six garden plots, eleven meetings with riders and eleven
+one apple inspection, 28 portraits, six garden plots, eleven meetings with riders and eleven
 patrols seen both from the side and from the saddle. The remaining
-stops have direct links on the cards, for 329 camera positions in all.
+stops have direct links on the cards, for 330 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -106,6 +106,10 @@ standard build. The server binds to this machine's loopback interface.
   [Pack handlers](http://127.0.0.1:8795/life/?activity=pack-handlers)
   to see the pilgrim signal at Cilgerran, the porter cradle the jug at
   Pennard or the groom stroke a horse’s cheek at Montgomery.
+- Try [Exchanges](http://127.0.0.1:8795/life/?activity=exchanges) at
+  Kenfig. Watch a pilgrim lift an apple to the light and return it.
+  Follow the porter back to the stall or choose **Carry a load** for
+  the view over the basket. Both angles share the same people and fruit.
 - From **Deliveries**, choose **Carry a load** to walk in the porter's
   shoes. Look down at the tray of fish at Harlech, carry vegetables at
   Coity or take a stack of linen through Ogmore. Use the motion control
@@ -158,9 +162,10 @@ The two routes at both Kenfig and Rhuddlan have different loads.
 draw call. The `#daily-errand` camera follows the first porter's actual
 path with a small fraction of the step motion and no roll. It shares
 the viewer clock and still frames the same yard when life is hidden.
-The optional last number on a foot route shifts the starting moment in
+The optional sixth entry on a foot route shifts the starting moment in
 seconds. Use this to frame the activity ahead without changing either
-endpoint, the speed or the turn.
+endpoint, the speed or the turn. The two routes with a seventh entry
+use the [Kenfig market clock](market-visit.md) instead.
 
 [Company](company.js) places the groups and supplies the viewer's absolute
 scene clock. Progressive detail uses the four existing portrait sources,
@@ -223,6 +228,10 @@ node scripts/living/ridden-tack-test.mjs
 node scripts/living/trappings-test.mjs
 node scripts/living/saddle-test.mjs
 node scripts/living/delivery-test.mjs
+node scripts/living/market-clock-test.mjs
+node scripts/living/fruit-test.mjs
+node scripts/living/market-pose-test.mjs
+node scripts/living/market-reach-test.mjs
 node scripts/living/headwear-test.mjs
 node scripts/living/trade-test.mjs
 node scripts/living/artisan-test.mjs

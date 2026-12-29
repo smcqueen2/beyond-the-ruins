@@ -49,6 +49,7 @@ const code=await require('esbuild').build({
    api.onLoad({filter:/[\\/]living[\\/](people|stud|travelling|trade|poultry)\.js$/},()=>({contents:[
    "function make(T,key){const group=new T.Group();group.name=key;return {group,root:group,saddle:new T.Group(),bench:new T.Group(),update(){}}}",
    "export function person(T,opts){return make(T,'person:'+opts.role)}",
+   "export function porterLoad(){throw Error('Route clearance must not pose a hand')}",
    "export function eyeLevel(){return 1.63}",
    "export function makeHorse(T,opts){return make(T,'horse:'+opts.mode)}",
    "export function poultry(T){return make(T,'Poultry')}",
@@ -360,6 +361,18 @@ for(const id of ids){
  // both camera volumes and sightlines on both terrain profiles.
  for(const [mode,{height}] of lands.entries()){
    const close=viewpoints(scenes(id,height))
+   if(id==='kenfig'){
+     const {eye,follow}=close.find(v=>v.key==='daily-exchange')
+     const tag=mode?'compact':'desktop'
+     add('market','exchange '+tag,V(...eye),0,.22,.22,-.16,.16,'camera')
+     // Check both faces, basket rim and lifted fruit at the stop, then
+     // sample the full pan to the stall and back around the corner.
+     for(const [x,n,h] of [[29.24,26.4,1.59],[30,25.55,1.62],
+       [29.36,26.07,1.14],[29.645,25.94,1.354]]){
+       ray('inspection '+tag,eye,[x,n,height(x,n)+h])
+     }
+     for(let i=0;i<62;i++)ray('exchange '+tag,eye,follow(i*.4))
+   }
    for(const {key,source,eye,look} of close){
      if(!source)continue
      const index=plans.findIndex(p=>p.key===source)

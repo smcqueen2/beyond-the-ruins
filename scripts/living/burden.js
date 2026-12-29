@@ -9,10 +9,10 @@ export function burden({strip,rod,oval,close,medium,wide},look){
   const {kind,site}=look.duty
   const seed=look.seed,wood=[0xa8713d,0x925c30,0x8a5729,0xac7641][seed%4]
   const band=look.trim
-  const line=(ink,k,a,b,r,t=r,n=close?7:4)=>rod(left,ink,k,point(...a).slice(0,3),point(...b).slice(0,3),r,t,n)
+  const line=(ink,k,a,b,r,t=r,n=close?7:4,joint=left)=>rod(joint,ink,k,point(...a).slice(0,3),point(...b).slice(0,3),r,t,n)
   const dot=(ink,k,x,y,z,r,n=close?7:4)=>oval(left,ink,k,...point(x,y,z).slice(0,3),r,r,r,n)
-  function skin(ink,k,n,rows,sample){
-    strip(left,ink,k,n,rows,(a,j,u,i)=>point(...sample(a,j,u,i)))
+  function skin(ink,k,n,rows,sample,joint=left){
+    strip(joint,ink,k,n,rows,(a,j,u,i)=>point(...sample(a,j,u,i)))
   }
 
   // Shallow loops immediately below both thumbs. Keep the outer
@@ -153,22 +153,26 @@ export function burden({strip,rod,oval,close,medium,wide},look){
     const colours=roots?[0xa14336,0xc9ae61,0xe1ce93]:[0xaa3220,0xd19e34,0x88903f]
     const items=[[-.126,.061,0],[-.052,.064,.052],[.041,.063,.058],[.122,.061,.004],
       [.058,.064,-.046],[-.054,.06,-.05],[0,.112,.005]]
+    // The top apple keeps its palm-local coordinates when the pilgrim
+    // lifts it. The stalk and leaf must travel with the same fruit.
+    const offer=look.walking&&look.role==='porter'&&site==='kenfig'&&kind==='fruit'
     for(const [i,[x,y,z]] of items.entries()){
+      const joint=offer&&i===6?16:left
       const green=pear&&i%2,ink=green?0x9a9c46:colours[(i+seed)%3]
       const r=.043+.003*cos(seed+i),angle=seed+i*2
       const m=close?7:5
       skin(ink,1,close?11:6,m+1,(a,j)=>{
         const b=PI*j/m,h=-cos(b),w=r*sin(b)*(1-(green?.32:roots?-.15:.021)*h)
         return [x+w*sin(a),y+r*(green?1.31:.97)*(h-(j===m?.22:0)),z+w*cos(a),.9+.14*h+.11*cos(a*3)]
-      })
+      },joint)
       const h=y+r*(green?1.23:.86)
-      if(close)line(0x684125,7,[x,h-.009,z],[x+.008*cos(angle),h+.018,z+.008*sin(angle)],.0028,.0021,4)
+      if(close)line(0x684125,7,[x,h-.009,z],[x+.008*cos(angle),h+.018,z+.008*sin(angle)],.0028,.0021,4,joint)
       if(roots||close&&i%2===0)for(let l=0;l<(roots&&close?3:1);l++){
         const a=angle+l*2.1,u=cos(a),v=sin(a)
         skin(l===1?0x627939:0x465d29,0,6,3,(t,j)=>{
           const d=(roots?.024:.016)*j,w=(j===1?.015:.001)*sin(t)
           return [x+d*u-w*v,h+.012*j+.004*cos(t),z+d*v+w*u]
-        })
+        },joint)
       }
     }
   }

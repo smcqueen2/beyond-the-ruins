@@ -258,7 +258,7 @@ for(const id of ids){
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
   const care=plans.filter(p=>p.kind==='stable'||p.kind==='pack')
-  assert.equal(views.length,plans.length+3+care.length+Number(plans.some(p=>p.kind==='mount'))+Number(plans.some(p=>p.carriage))+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id]))
+  assert.equal(views.length,plans.length+3+care.length+Number(plans.some(p=>p.kind==='mount'))+Number(plans.some(p=>p.carriage))+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+Number(id==='kenfig'))
   if(kitchens[id]){
     const pot=views.at(-4)
     assert.equal(pot.key,'daily-pot')
@@ -529,6 +529,18 @@ for(const id of ids){
       }
     }
     const carrier=errands[id].findIndex(([role])=>role==='porter')
+    if(id==='kenfig'){
+      const view=views.find(v=>v.key==='daily-exchange')
+      assert.deepEqual(view.look,view.follow(0))
+      const porter=root.getObjectByName('porter · kenfig · 1')
+      const pilgrim=root.getObjectByName('pilgrim · kenfig · 0')
+      for(let i=-6;i<=118;i++){
+        const t=i/5
+        frame(view.eye,view.follow(t),t)
+        assert(porter.visible&&porter.getObjectByName('Household · porter'))
+        if(i<=6)assert(pilgrim.visible&&pilgrim.getObjectByName('Household · pilgrim'))
+      }
+    }
     for(const t of [0,2.7,11.7,24,32.1,43]){
       const {eye,look}=delivery.carry(t)
       frame(eye,look,t)

@@ -1,8 +1,8 @@
 // Endpoints are east and north in metres. Each short errand ends in a
 // pause and a turn. Horse exercise uses a separate level patch, with its
 // centre and radius in the same units. These paths are artistic choices.
-// The optional last field advances the walking cycle by this many
-// seconds. Stage the first delivery in view of the day's activities.
+// The optional sixth field advances the walk in seconds. A seventh
+// names a shared stop clock when two people meet on different paths.
 export const errands={
   candleston:[['porter',3,-7,8,3,17],['groom',-11,1,-7,-7],['pilgrim',6,3,6,13]],
   'carreg-cennen':[['archer',17,14,27,14],['groom',24,16,32,20],['porter',25,11,32,4,5.5]],
@@ -18,7 +18,7 @@ export const errands={
   flint:[['rider',-3,-11,4.8],['porter',-7,4,0,11,10.5],['pilgrim',-8,6,0,14],['archer',8,4,21,4]],
   grosmont:[['pilgrim',-6,-7,5,-7],['porter',3,3,6,-3,20.25],['archer',-11,3,-6,3]],
   harlech:[['rider',0,-14,4.8],['porter',-7,-6,1,-6],['archer',-7,7,1,11],['groom',-4,11,4,15]],
-  kenfig:[['pilgrim',30,24,30,34],['porter',24,20,27,23,32.75],['groom',23,30,23,36],
+  kenfig:[['pilgrim',30,28.92301,30,25.55,0,'kenfig'],['porter',27.95,30.8,29.24,26.4,0,'kenfig'],['groom',23,30,23,36],
     ['pilgrim',-59,.4,-38,19],['porter',-54.4,6.8,-39.4,19.8],['archer',-34,22,-25,30]],
   kidwelly:[['rider',-21,2,3.8],['groom',-4,-4,-4,5],['porter',0,-3,4,-11],['pilgrim',-3,19,7,19]],
   laugharne:[['porter',7,46,20,46,28.25],['groom',9,28,9,32]],
@@ -36,6 +36,28 @@ export const errands={
 }
 
 const pi=Math.PI
+export function hash(text){
+  let h=2166136261
+  for(const ch of text)h=Math.imul(h^ch.charCodeAt(0),16777619)
+  return h>>>0
+}
+
+// At Kenfig one pilgrim waits for the porter to turn and pass before
+// following. Keep the ordinary walk and turn intact, extending the
+// still part of the stop. The camera and both feet use this same clock.
+export const marketPeriod=24.8
+function streetTime(time,travel,wait,guest){
+  const half=marketPeriod/2,leg=travel+wait,delay=half-leg
+  const hold=travel+.02+(guest?wait*.28+1.96:0)
+  const raw=time+hold+1.62
+  const phase=raw-marketPeriod*Math.floor(raw/marketPeriod)
+  const split=half+(guest?delay:0)
+  const back=phase>=split
+  const local=phase-(back?split:0)
+  const pause=guest?(back?0:2*delay):delay
+  return local-Math.min(pause,Math.max(0,local-hold))+(back?leg:0)
+}
+
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 // Integral of a trapezoidal speed profile, with the same exit and entry
 // ramp. Distance is measured along the ground, independent of frame rate.
@@ -61,7 +83,9 @@ export function journey(route,time,seed){
   }
   const dx=u-x,dn=v-n,length=Math.hypot(dx,dn)
   const max=.87+(seed%11)*.031,ramp=1.13,wait=3+(seed%7)*.54
-  const period=length/max+ramp+wait,t=(time+offset)%(2*period)
+  const period=length/max+ramp+wait
+  const t=route[6]==='kenfig'?
+    streetTime(time,period-wait,wait,role==='pilgrim'):(time+offset)%(2*period)
   const {speed,distance,rest}=pace(t%period,length,max,ramp)
   const back=t>=period
   const f=back?1-distance/length:distance/length

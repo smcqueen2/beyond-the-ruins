@@ -241,7 +241,10 @@ async function main(){
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
   const daily=settlement(T,scene,life,{
     shots,urls:archive?.media||WARD_MEDIA,tex,lite,compact:modest,redraw:request})
-  for(const {key,label,eye,look,note} of viewpoints(life))site.views.push([key,label,eye,look,note])
+  const everyday=viewpoints(life)
+  const exchange=everyday.find(v=>v.key==='daily-exchange')
+  if(exchange)handlers.set(exchange.key,{offset:0,scale:1.11})
+  for(const {key,label,eye,look,note} of everyday)site.views.push([key,label,eye,look,note])
   const ride=riding(site.id,land.height)
   if(ride){
     site.views.push(['daily-ride',ride.label,ride.eye,ride.look(0),ride.note])
@@ -321,7 +324,7 @@ async function main(){
       people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
     if(key===porter.key){
       // Keep both hands inside even narrow portrait viewports.
-      const scale=Math.min(phone?.395:.49,.79*r)
+      const scale=Math.min(phone?.395:.49,(exchange?.71:.79)*r)
       if(document.body.classList.contains('clean')||document.body.classList.contains('muted'))return [scale,0,0]
       if(!phone)return [.49,-.12,.085]
       return [scale,0,sheet.classList.contains('expanded')?.15:.052]
@@ -431,6 +434,9 @@ async function main(){
       camera.position.copy(V(...eye))
       control.target.copy(V(...look))
       camera.lookAt(control.target)
+    }else if(exchange&&track===exchange){
+      control.target.copy(V(...exchange.follow(time)))
+      camera.lookAt(control.target)
     }else if(track===ride&&ride){
       control.target.copy(V(...ride.look(time)))
       camera.lookAt(control.target)
@@ -507,7 +513,8 @@ async function main(){
   function frameStop(){
     const [key,,eye,look]=views[index]
     lens()
-    track=key===porter.key?porter.carry:key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:tracks.get(key)
+    track=key===porter.key?porter.carry:key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:
+      key===exchange?.key?exchange:tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     control.update()
