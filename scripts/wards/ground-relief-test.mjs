@@ -24,6 +24,9 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig']){
   // The colour scan and its relief share world +Z. The mesh UVs
   // used to form the tangent frame take their second axis along -Z.
   const full=s.fragmentShader
+  assert.equal(full.includes('vec3 slabX='),site.terrain!=='dunes')
+  assert.equal(full.includes('tilt+=block*ledge'),site.terrain!=='dunes')
+  assert.ok(!full.includes('slabZ=')||full.indexOf('slabZ=')<full.indexOf('tilt+=block*ledge'))
   assert.ok(full.includes('texture2D(normalMap,uv*.25)'))
   assert.ok(full.includes('normalScale*vec2(1.,-1.)'))
   for(const [map,position] of [['normalMap','lowUV,du,dv'],['map','lowUV,du,dv'],['grit','soilUV,ds,dt'],['dirt','soilUV,ds,dt']]){
@@ -35,6 +38,7 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig']){
   light.onBeforeCompile(small)
   assert.ok(small.fragmentShader.includes('texture2D(normalMap,uv*.25)'))
   assert.ok(!small.fragmentShader.includes('nearCover'))
+  assert.doesNotMatch(small.fragmentShader,/slabX|slabZ|tilt\+=block/)
   assert.notEqual(light.customProgramCacheKey(),material.customProgramCacheKey())
   const {image:{data,width,height},magFilter,minFilter,wrapS,wrapT,generateMipmaps}=s.uniforms.sward.value
   assert.equal(width,128)

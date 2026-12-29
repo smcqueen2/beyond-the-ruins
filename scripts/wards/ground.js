@@ -139,8 +139,40 @@ function closeGround(dunes){
   `
 }
 
+// A large broken face spans many of the small tilted plates. Read the
+// same slope field at ledge scale on both projections. Keep the long
+// cuts in metres so they continue over the separate outcrop meshes.
+const ledges=`
+  vec2 seamShift=vec2(.037*spur+.016*blade,.054*fault+.016*breakage);
+  float seamY=.092*(landPos.y+.126*landPos.x-.078*landPos.z);
+  vec3 slabZ=texture2D(sward,vec2(.029*landPos.z,seamY)+seamShift).gba;
+  vec3 slabX=texture2D(sward,vec2(.029*landPos.x,seamY)+seamShift).gba;
+  vec3 slab=mix(slabZ,slabX,axial);
+  float ledge=smoothstep(.055,.29,slope)*(1.-smoothstep(230.,415.,length(vViewPosition)));
+  float plane=slab.x+.31*(plates.x-.54)+.29*(outcrop.g-.23);
+  float cleft=1.-smoothstep(.27,.49,plane);
+  float jut=smoothstep(.53,.74,plane);
+  float exposedLip=ledge*(1.-smoothstep(.16,.42,slope));
+  bank=mix(bank,smoothstep(.13,.28,slope+.18*(plane-.5)+.082*(fault-.5)),exposedLip*.68);
+  // Keep the darkest joints discontinuous. Let fragments of the smaller
+  // scan show through on a weathered lip instead of outlining each slab.
+  float seam=smoothstep(.19,.77,.59*fault+.46*spur+.38*grain.r-.23*plates.x);
+  vec3 crust=mix(vec3(.50,.53,.56),vec3(1.26,1.20,1.13),smoothstep(.26,.71,plane));
+  crust*=1.-.23*cleft*seam+.15*jut;
+  scree*=mix(vec3(1.),crust,ledge*(.69+.31*seam));
+  scree+=ledge*jut*(.023+.039*spur)*detail*vec3(1.3,1.09,.91);
+  shelf*=1.-ledge*(.58*cleft+.87*jut);
+`
+
+const ledgeNormals=`
+  vec3 block=vec3(.51*axial*(slabX.y-.5),0.,.51*(1.-axial)*(slabZ.y-.5));
+  block+=vec3(.126,1.,-.078)*(.94*(slab.z-.5));
+  tilt+=block*ledge;
+`
+
 export function ground(site,land,lite=false){
   const dunes=site.terrain==='dunes'
+  const cliffs=!lite&&!dunes
   const {map,area}=tracks(site),m=land.material,sward=pasture()
   const heath=dunes?null:tussocks()
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
@@ -210,6 +242,7 @@ export function ground(site,land,lite=false){
         float bank=smoothstep(.086,.33,slope+.16*grain.r+.13*coarse-.12*chips+.107*(spur-.58));
         float shelf=(1.-smoothstep(.09,.59,slope))*.62*smoothstep(.22,.68,tuft+chips*.16+fault*.44);
         ${dunes?'bank*=1.-.78*rippled;':''}
+        ${cliffs?ledges:''}
         vec2 nearTilt=vec2(0.);
         ${lite?'':closeGround(dunes)}
         vec3 bankRock=mix(scree,lawn*.51,shelf);
@@ -231,6 +264,7 @@ export function ground(site,land,lite=false){
           vec3 tilt=vec3((cutX.y-.5)*axial,0.,(cutZ.y-.5)*(1.-axial));
           tilt+=vec3(.27,1.,-.37)*(plates.z-.5);
           tilt+=.40*vec3(chipsXY.x, chipsXY.y,.77*chipsXY.x);
+          ${cliffs?ledgeNormals:''}
           vec3 bend=mat3(viewMatrix)*tilt;
           bend-=normal*dot(normal,bend);
           vec3 surface=normalize(tbn*bedNormal);
