@@ -17,6 +17,18 @@ import {features,shape,portraitLook,complexion,reactions} from './face-detail.js
 
 const {PI,sin,cos,min,max}=Math
 const sources=new Map()
+
+// When the practice viewer has already started a full guard, reuse its
+// original, unposed face for a later background portrait. Each person
+// still clones their own geometry and expression weights in fitFace.
+export function sharePortrait(url,model){
+  if(sources.has(url))return
+  const face=model.then(({scene})=>scene.getObjectByName('Face'))
+  sources.set(url,face)
+  // A failed guard download must leave the cropped loader available.
+  face.catch(()=>sources.delete(url))
+}
+
 // As in Coity and Newcastle, load only the cropped head from the existing
 // asset URL. Never change the source geometry or the shared face maps.
 function head(url){

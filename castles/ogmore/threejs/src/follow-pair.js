@@ -1,3 +1,4 @@
+import {MathUtils} from 'three'
 import {track} from './pressure.js'
 import {practiceTime} from './drill.js'
 
@@ -31,9 +32,22 @@ const marks=track([
  [31,.515,3.49,9.94,7.49,2.68,9.72]
 ])
 
-export function followPair(time,eye,aim,room){
+// A passing boot crosses both the view switch and the playback strip.
+// Allow more room and aim a little lower on the moving shot alone.
+// The fixed cameras retain their original portrait and landscape fit.
+export function practiceFraming(height,aspect,following){
+ const {smoothstep}=MathUtils
+ const landscape=smoothstep(aspect,1,1.55)
+ const portrait=.18*(1-smoothstep(aspect,.4,.72))
+ if(!following)return {room:1+.14*(1-smoothstep(height,390,595))*landscape+portrait,drop:0}
+ const short=landscape*(1-smoothstep(height,430,595))
+ const tight=1-smoothstep(height,320,390)
+ return {room:1+short*(.25+.12*tight)+portrait,drop:short*(.14+.04*tight)}
+}
+
+export function followPair(time,eye,aim,room,drop=0){
  const [,angle,distance,y,x,n,height]=marks(practiceTime(time))
  const radius=distance*room
  eye.set(x-radius*Math.cos(angle),y,-n-radius*Math.sin(angle))
- aim.set(x,height,-n)
+ aim.set(x,height-drop,-n)
 }

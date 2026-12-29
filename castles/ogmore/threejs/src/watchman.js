@@ -253,7 +253,7 @@ export {steelLight,skin} from './resident-materials.js'
 export function dress(mesh,look){finishGarment(mesh,look,cuts)}
 
 /** Stream each resident independently. The soldiers share a guard file. */
-export function detailedHousehold(scene,live,layer,refresh){
+export function detailedHousehold(scene,live,layer,refresh,sharePortrait){
  const options=new URLSearchParams(location.search)
  const policy=options.get('residents')||options.get('guard')
  const allowed=policy==='full'||(policy!=='lite'&&location.protocol!=='file:')
@@ -287,7 +287,10 @@ export function detailedHousehold(scene,live,layer,refresh){
     if(route){
      // One request and one set of source textures for the garrison.
      // Each clip drives its own skeleton, face weights and equipment.
-     guards??=loader.loadAsync(url)
+     if(!guards){
+      guards=loader.loadAsync(url)
+      sharePortrait?.(url,guards)
+     }
      root=clone((await guards).scene)
     }else root=(await loader.loadAsync(url)).scene
     if(closed){dispose(root);return}
