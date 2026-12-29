@@ -9,9 +9,9 @@ import pennard from '../../castles/pennard/scene.mjs'
 const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three')
 // Use the same batches and foliage generator. An empty texture stands
-// in for the browser's canvas, with no changes to the planting stream.
+// in for the compact viewer's canvas, preserving the planting stream.
 const bundle=await require('esbuild').build({
-  stdin:{resolveDir:dir,contents:"export {habitat} from './habitat.js';export {scene,tex} from '@og/model.js';export {breeze} from '@og/breeze.js'"},
+  stdin:{resolveDir:dir,contents:"export {habitat} from './habitat.js';export {scene,tex} from '@og/model.js';export {breeze} from '@og/breeze.js';export {sprig} from './sprig.js'"},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'plants',setup(api){
     api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(dir,'level.js')}))
@@ -29,6 +29,32 @@ function compile(material,depth=false){
   const pass={...(depth?T.ShaderLib.depth:T.ShaderLib.lambert),uniforms:{}}
   material.onBeforeCompile(pass)
   return pass
+}
+function checkLeaves(map,threshold){
+  const {data,width:n,height}=map.image
+  assert.equal(n,384)
+  assert.equal(n,height)
+  assert.equal(data.byteLength,384*384*4)
+  assert.ok(map.generateMipmaps)
+  assert.equal(map.minFilter,T.LinearMipmapLinearFilter)
+  assert.equal(map.magFilter,T.LinearFilter)
+  assert.equal(map.anisotropy,4)
+  // Check the silhouette down to the distant treeline. Cutouts must
+  // neither disappear nor turn into opaque quads with distance.
+  for(let step=1;step<=128;step*=2){
+    let kept=0,dense=0
+    for(let y=0;y<n;y+=step)for(let x=0;x<n;x+=step){
+      let coverage=0
+      for(let j=y;j<y+step;j++)for(let i=x;i<x+step;i++){
+        coverage+=data[4*(i+j*n)+3]
+      }
+      if(coverage>threshold*255*step*step)kept++
+      if(coverage>.91*255*step*step)dense++
+    }
+    const fraction=kept*step*step/(n*n)
+    assert.ok(fraction>.26&&fraction<.49)
+    if(step===16)assert.ok(dense<.14*(n/step)**2,'overlapping twigs formed a solid panel')
+  }
 }
 for(const modest of [false,true]){
   const lib={}
@@ -104,6 +130,21 @@ for(const modest of [false,true]){
   assert.equal(depth.alphaTest,wood.material.alphaTest)
   const blades=compile(grass.material),twigs=compile(branches.material)
   const leaves=compile(wood.material),shadow=compile(depth,true)
+  if(modest){
+    assert.ok(!depth.map.isDataTexture)
+    assert.ok(leaves.fragmentShader.includes('#include <normal_fragment_begin>'))
+  }else{
+    assert.deepEqual(depth.map.image.data,lib.exports.sprig().image.data)
+    checkLeaves(depth.map,wood.material.alphaTest)
+    checkLeaves(depth.map,.39)
+    assert.ok(!leaves.fragmentShader.includes('normal *= faceDirection;'))
+    assert.ok(!leaves.fragmentShader.includes('#include <normal_fragment_begin>'))
+    const normal=wood.geometry.attributes.normal
+    for(let i=0;i<normal.count;i++){
+      close(q.fromBufferAttribute(normal,i).length(),1)
+      assert.ok(q.y>0)
+    }
+  }
   assert.ok(blades.vertexShader.includes('if(blade==0.)return vec3(0.)'))
   assert.ok(blades.fragmentShader.includes('normal+.31*viewMatrix[1].xyz'))
   assert.ok(blades.fragmentShader.includes('fwidth(across)'))

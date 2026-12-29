@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {verge} from './verge.js'
+import {roundLeaves,sprig} from './sprig.js'
 import {clearGround} from './meadow.js'
 import {wetMargins} from './margins.mjs'
 import {brush,Batch,thinLeaves} from '@og/habitat.js'
@@ -76,7 +77,7 @@ export function habitat(site,grade,modest){
   const wet=wetMargins(site)
   stream('vegetation')
   const twigs=new Batch(),leaf=new Batch(),tufts=new Batch()
-  const wind=[],flex=[]
+  const wind=[],flex=[],crowns=[]
   const q=new T.Object3D(),shade=new T.Color()
   const logs=new T.InstancedMesh(modest?new T.CylinderGeometry(.12,.36,4.36,7):bole(),
     new T.MeshStandardMaterial(modest?{color:0x857356,map:tex['medieval_wood-Diffuse']}:
@@ -132,6 +133,7 @@ export function habitat(site,grade,modest){
         spray(leaf,tip,k*1.34+angle,r,R(.14,1.46),leafColor,swing,gust,shrub,shrub&&k===1?centre:null,size)
       }
     }
+    if(!modest)crowns.push(leaf.vertices.length,x,h+(shrub?-.06:3.37)*size,-y)
   }
   // Plant in uneven groups beyond the inhabited ground. Keep sightlines
   // open across gates, cliff stairways and the approach lanes.
@@ -209,13 +211,15 @@ export function habitat(site,grade,modest){
         const tip=V(x,y,z+.037*size)
         spray(leaf,tip,a,r,.43,leafColor,0,0,true,V(x,y,z),r)
       }
+      crowns.push(leaf.vertices.length,root.x,root.y-1.68*size,root.z)
     }
   }
   const branches=twigs.draw('Branches',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
-  const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:brush({fineLeaves:true}),alphaTest:.42,
+  const leaves=leaf.draw('Woodland',new T.MeshLambertMaterial({map:modest?brush({fineLeaves:true}):sprig(),alphaTest:.42,
     side:T.DoubleSide,vertexColors:true,alphaToCoverage:true}),true)
   if(leaves){
     leaves.material.onBeforeCompile=thinLeaves
+    if(!modest)roundLeaves(leaves,crowns)
     woodWind(branches,leaves,wind)
   }
   // Keep the worn ground clear and favour the foot of curtains. Each
