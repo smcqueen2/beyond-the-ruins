@@ -85,6 +85,25 @@ const source=await build({stdin:{contents:`
    mesh.material.onBeforeCompile(s)
    if(!s.fragmentShader.includes('float through=')||!s.fragmentShader.includes('centroid varying')||
       !s.vertexShader.includes('moving(position)'))throw Error(name+' shader patches')
+   if(name==='Branch sprays'){
+    // The same crown should be lit on both sides, with wind and cutout
+    // shadows following the original cards.
+    if(s.fragmentShader.includes('normal *= faceDirection;')||
+       s.fragmentShader.includes('#include <normal_fragment_begin>'))throw Error('Inverted leaf normals')
+    const n=g.attributes.normal
+    for(let i=0;i<n.count;i++){
+     const x=n.getX(i),y=n.getY(i),z=n.getZ(i)
+     if(y<=0||Math.abs(x*x+y*y+z*z-1)>.00001)throw Error('Invalid branch normal')
+    }
+    const {map,alphaTest}=mesh.material,{image}=map
+    if(image.width!==384||image.height!==384||mesh.customDepthMaterial.map!==map||
+       mesh.customDepthMaterial.alphaTest!==alphaTest)throw Error('Mismatched canopy or shadow texture')
+    const rgba=image.getContext('2d').getImageData(0,0,384,384).data
+    let area=0
+    for(let i=3;i<rgba.length;i+=4)area+=rgba[i]/255
+    // The original 384 px leaf cutout covered about 52,600 opaque pixels.
+    if(area<48000||area>58000)throw Error('Unexpected canopy cover '+area)
+   }
   }
  }
  window.report={counts,verge,floating,movingRoots,exposed,obstructions,units:meadow.index.count/9}

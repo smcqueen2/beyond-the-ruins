@@ -45,8 +45,7 @@ function thinLeaves(shader){
    vec3 irradiance=(.88*dotNL+vec3(1.,.93,.62)*scatter)*directLight.color;
   `))
 }
-// scripts/wards injects an export of brush() for the other castles.
-// Only Ogmore's forest opts into smaller, radially oriented leaves.
+// scripts/wards injects an export of brush() for the lightweight tours.
 function brush({fineLeaves=false}={}){
  const c=document.createElement('canvas');c.width=c.height=384
  const ctx=c.getContext('2d')
@@ -69,9 +68,49 @@ function brush({fineLeaves=false}={}){
  const map=new T.CanvasTexture(c);map.anisotropy=4
  return map
 }
+// Ogmore's nearest shrubs stand beside the path. Short, paired leaves
+// expose the stems between them. The paler side catches the light along
+// the midrib. Keep the same cutout radius and texture allocation.
+function leafSpray(){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=384
+ const ctx=canvas.getContext('2d')
+ function stem(x,y,u,v,w){
+  ctx.strokeStyle='#716043';ctx.lineWidth=w
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+u,y+v);ctx.stroke()
+ }
+ // End with two short shoots crossing the fork. Clip the stems to a
+ // circle inside the card so each terminal leaf still fits on it.
+ for(let i=0;i<24;i++){
+  const a=i*2.4+R(-.37,.37),r=i<22?R(71,155):R(6,21),u=r*Math.cos(a),v=r*Math.sin(a)
+  stem(192,192,u,v,2.3)
+  for(let j=0;j<10;j++){
+   const t=.28+.078*j,x=192+t*u,y=192+t*v
+   const b=a+(j%2?1:-1)*R(.33,1.29),along=t*r*Math.cos(a-b)
+   const l=Math.min(R(36,66),Math.sqrt(161*161-t*t*r*r+along*along)-along)
+   const dx=l*Math.cos(b),dy=l*Math.sin(b)
+   stem(x,y,dx,dy,1.35)
+   const twig=R(.81,1.19)
+   for(let k=0;k<7;k++){
+    const h=.12+.14*k,X=x+h*dx,Y=y+h*dy
+    const s=k%2?1:-1,q=b+s*R(.61,1.31),size=R(8,17)
+    const U=size*Math.cos(q),V=size*Math.sin(q),width=R(.29,.51)
+    const tone=R(123,209)+22*t+19*h
+    for(const sign of [-1,1]){
+     const w=sign*width,g=Math.floor(tone*twig*(1+sign*s*.155))
+     ctx.fillStyle='rgb('+g+','+g+','+Math.floor(g*.87)+')'
+     ctx.beginPath();ctx.moveTo(X,Y)
+     ctx.quadraticCurveTo(X+.52*U-w*V,Y+.52*V+w*U,X+U,Y+V)
+     ctx.fill()
+    }
+   }
+  }
+ }
+ const map=new T.CanvasTexture(canvas);map.anisotropy=4
+ return map
+}
 function forest(h,track,stats){
  const bark=new Batch(),leaves=new Batch(),shoots=new Batch()
- const flecks=[],crowns=[]
+ const flecks=[],crowns=[],lobes=[]
  const shade=tex.contact.image.getContext('2d')
  shade.save();shade.filter='none'
  function rootShade(x,y,r){
@@ -132,6 +171,7 @@ function forest(h,track,stats){
     leaves.indices.push(base,base+1+k,base+1+((k+1)%6))
    }
   }
+  lobes.push(leaves.vertices.length,point.x,point.y,point.z,r)
   if(close)for(let j=0;j<15;j++){
    const a=R(0,tau),u=Math.cos(a),v=Math.sin(a),q=R(.49,1.12)*r
    const x=point.x+u*q,y=-point.z+v*q,z=point.y+R(-.59,.8)*r,w=R(.019,.048),c=tint(col,R(.64,1.2))
@@ -217,16 +257,29 @@ function forest(h,track,stats){
   for(let j=0;j<11;j++)tree(x+R(-4,4),y+R(-4,4),R(.55,1.94),true)
  }
  shade.restore();tex.contact.needsUpdate=true
- const leafMat=lambert({map:brush({fineLeaves:true}),alphaTest:.33,alphaToCoverage:true})
+ const leafMat=lambert({map:leafSpray(),alphaTest:.33,alphaToCoverage:true})
+ const sprays=leaves.draw('Branch sprays',leafMat)
+ // Five or eight intersecting sprays share one branch tip. Light them
+ // as a rounded cluster, opening upwards to the sky under the canopy.
+ // Use the normal buffer already allocated for this batch.
+ const p=sprays.geometry.attributes.position.array,n=sprays.geometry.attributes.normal.array
+ for(let i=0,j=0;i<lobes.length;i+=5){
+  const end=lobes[i],a=lobes[i+1],b=lobes[i+2],c=lobes[i+3],r=lobes[i+4]
+  for(;j<end;j+=3){
+   const x=p[j]-a,y=Math.max(.16*r,p[j+1]-b+.71*r),z=p[j+2]-c
+   const k=1/Math.sqrt(x*x+y*y+z*z)
+   n[j]=x*k;n[j+1]=y*k;n[j+2]=z*k
+  }
+ }
  leafMat.onBeforeCompile=s=>{
   thinLeaves(s)
+  // Both sides of a spray belong to the same cluster.
   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`
-  #include <normal_fragment_begin>
-  normal=normalize(normal*.53+mat3(viewMatrix)*vec3((vMapUv.x-.5)*1.12,.91,(vMapUv.y-.5)*1.21));
+  ${T.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','')}
   float leafTips=smoothstep(.14,.53,length(vMapUv-.5));
   diffuseColor.rgb*=mix(vec3(.74,.86,.83),vec3(1.36,1.32,1.13),leafTips);
  `)}
- animatePlants(leaves.draw('Branch sprays',leafMat),crowns)
+ animatePlants(sprays,crowns)
  animatePlants(shoots.draw('Outer leaves',lambert({}),false),flecks)
  bark.draw('Branching trees',lambert({map:tex['medieval_wood-Diffuse']}))
 }
