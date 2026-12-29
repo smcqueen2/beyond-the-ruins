@@ -38,9 +38,7 @@ function build(){
  for(let i=0;i<frames;i++){
   const t=i/fps,pupil=exercise(t,root,hinge)
   record('drill',pupil)
-  const tip=pupil.sides[1].tip.clone().applyMatrix4(root.matrix)
-  const target=pupil.sides[0].boss.clone().applyMatrix4(root.matrix)
-  record('partner',receive(t,root,hinge,tip,target))
+  record('partner',receive(t,root,hinge))
  }
  for(const [name,path] of Object.entries(paths))cache[name]=solve(path)
 }

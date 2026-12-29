@@ -40,6 +40,36 @@ function dispose(group){
  for(const resource of resources)resource.dispose()
 }
 
+// Both sleeves are modelled along +Y. Roll them in the plane of the
+// bent arm, so the elbow cup remains outside the joint as the shoulder
+// turns. Rotating each piece independently from the patrol's bind pose
+// can put the point of the cup in the crook of the elbow.
+export function fitSleeves(guards,sleeves){
+ const basis=new T.Matrix4()
+ const x=new T.Vector3(),out=new T.Vector3(),cup=new T.Vector3()
+ function orient(mesh,start,axis,front){
+  mesh.position.copy(start)
+  x.crossVectors(axis,front)
+  mesh.quaternion.setFromRotationMatrix(basis.makeBasis(x,axis,front))
+ }
+ return (s,shoulder,elbow,{upper,forearm})=>{
+  out.crossVectors(forearm,upper).multiplyScalar(s)
+  // The normal is undefined on a fully straight arm. Choose a stable
+  // lateral axis there, independent of the last frame or a replay seek.
+  if(out.lengthSq()<1e-10){
+   if(Math.abs(upper.x)<.9)out.set(s,0,0)
+   else out.set(0,0,s)
+   out.addScaledVector(upper,-out.dot(upper))
+  }
+  out.normalize()
+  const i=s>0?1:0
+  orient(sleeves[i],shoulder,upper,out)
+  // The defence wraps round the back and the outside of the forearm.
+  cup.crossVectors(out,forearm).multiplyScalar(s).addScaledVector(out,.45).normalize()
+  orient(guards[i],elbow,forearm,cup)
+ }
+}
+
 export function fitGuard(root,route,look){
  const [face,cowl,mantle,body]=['Face','Cowl','Mantle','Watchman'].map(name=>root.getObjectByName(name))
  if(!face||!cowl||!mantle||!body?.skeleton)throw Error('Incomplete guard')
@@ -55,6 +85,7 @@ export function fitGuard(root,route,look){
  const shield=route===partner?heater():training?buckler():null
  const faceOut=new T.Vector3(0,0,1)
  const armour=training?[kneeCop(),kneeCop(),armGuard(false),armGuard(true),upperSleeve(),upperSleeve()]:null
+ const sleeves=training?fitSleeves(armour.slice(2,4),armour.slice(4)):null
  if(training){
   fitBoots(body)
   // The patrol has an open, hanging left hand. Mask both original arms
@@ -63,19 +94,8 @@ export function fitGuard(root,route,look){
   const g=body.geometry,indices=g.index.array
   const sleeveJoint=body.skeleton.bones.map(b=>/^(Arm|Forearm|Hand)[LR]$/.test(b.name))
   g.setIndex(new T.BufferAttribute(indices.filter(i=>!sleeveJoint[g.attributes.skinIndex.getX(i)]),1))
-  // Use the authored sleeve frame for roll, including a straight elbow.
-  const v=(...p)=>new T.Vector3(...p)
-  for(const s of [-1,1]){
-   const align=(piece,axis)=>{
-    axis.normalize()
-    const cross=v().crossVectors(axis,v(s,0,0)).normalize()
-    // Keep longitudinal coordinates for the rows of mail.
-    piece.geometry.setAttribute('cutPattern',piece.geometry.attributes.position.clone())
-    piece.geometry.applyMatrix4(new T.Matrix4().makeBasis(cross,axis,v().crossVectors(cross,axis)))
-   }
-   align(armour[s>0?3:2],s>0?v(.06,.098,.233):v(.018,-.316,.098))
-   align(armour[s>0?5:4],v(.071*s,-.295,.025))
-  }
+  // Mesh coordinates remain in the cut pattern frame for the mail.
+  for(const {geometry} of armour.slice(2))geometry.setAttribute('cutPattern',geometry.attributes.position)
   if(route===practice){
    const helm=greatHelm()
    cowl.geometry=helm.geometry
@@ -206,12 +226,7 @@ export function fitGuard(root,route,look){
     rotate(s>0?grip:sleeve,s>0?v(.06,.098,.233):v(.018,-.316,.098),
      waving.forearm,v(.248*s,1.102,.025),elbow)
     if(training){
-     const guard=armour[s>0?3:2]
-     guard.position.copy(elbow)
-     guard.quaternion.copy((s>0?grip:sleeve).quaternion)
-     const upper=armour[s>0?5:4]
-     upper.position.copy(shoulder)
-     upper.quaternion.copy(arm.quaternion)
+     sleeves(s,shoulder,elbow,waving)
      fitChest(s,shoulder,waving.upper)
     }
     if(s>0){

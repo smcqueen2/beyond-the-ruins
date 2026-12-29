@@ -420,11 +420,9 @@ export function household(scene,posts=ramparts,surfaceHeight=localGround){
  function drill(detail,time){
   const t=practiceTime(time)
   const pupil=exercise(t,root,hinge)
-  const point=pupil.sides[1].tip.clone().applyMatrix4(root.matrix)
-  const target=pupil.sides[0].boss.clone().applyMatrix4(root.matrix)
   const blue=fencer(detail,t,practice,pupil)
   const marks=detail&&landmarks(root,pupil,breath(t))
-  const teacher=receive(t,root,hinge,point,target)
+  const teacher=receive(t,root,hinge)
   const red=fencer(detail,t,partner,teacher)
   blue?.watch?.(t,landmarks(root,teacher,breath(t)))
   red?.watch?.(t,marks)
@@ -432,7 +430,7 @@ export function household(scene,posts=ramparts,surfaceHeight=localGround){
  function fencer(detail,t,role,{lift,lean,turn,twist,roll,sides,nod}){
   const rig=detail&&detail(role.id,root)
   if(rig){
-   rig.drape(t,d=>role===practice?practicePath(t-d):{angle:Math.PI,spin:twist,stride:lean})
+   rig.drape(t,d=>practicePath(t-d,role===practice))
    rig.body(lift,lean,turn,0,0,t,twist,nod,0,0,0,0,roll)
   }else figure(role.coat,0x646667,lift,lean,turn)
   for(const side of sides){
