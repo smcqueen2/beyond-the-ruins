@@ -16,6 +16,7 @@ import {craft} from './craft.mjs'
 import {kitchens} from './kitchens.mjs'
 import {hearth} from './hearth.js'
 import {cabinLight} from './cabin-light.js'
+import {stableLight} from './stable-light.js'
 import {forgeLight} from './forge-light.js'
 import {marketSubject} from './trade-market.js'
 import {work} from './work.mjs'
@@ -243,7 +244,8 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const kitchen=kind==='kitchen'
   const forge=(kind==='smith'||kitchen)&&!lite?forgeLight(T,plan):null
   if(forge)actions.push(forge.update)
-  let index=0,care,mount,team,watch
+  const stall=plan.indoors?stableLight(T,group,plan,lite):null
+  let index=0,care,mount,team,watch,press
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
     const y=parent===group?ground(x,z):0
@@ -252,7 +254,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const cook=role==='cook'?{site:plan.id,dy:-y}:undefined
     const seat=role==='passenger'?{site:plan.id}:undefined
     const cabin=seat&&!lite?cabinLight(T,parent,arrival[plan.id].light):null
-    const lighting=cabin||((cook||role==='smith')&&forge)
+    const lighting=stall||cabin||((cook||role==='smith')&&forge)
     const detail=body=>{
       if(lighting)lighting.receive(body)
       register?.(body)
@@ -311,6 +313,10 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const wares=trade(T,{site:plan.id,key:plan.key,kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})
     group.add(wares.root)
     forge?.receive(wares.root)
+    if(kind==='stable'){
+      stall?.receive(wares.root,true)
+      press=wares.press
+    }
     actions.push(wares.update)
     if(bed){
       // The two neighbours at Chepstow start on opposite beats and
@@ -346,6 +352,13 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
         cheek:animal.cheek,feeding:animal.feeding}
     }
     actions.push(t=>animal.update(t))
+    if(stable){
+      stall?.receive(animal.root)
+      if(press){
+        const lip=stall?.lip||new T.Vector3()
+        actions.push(()=>press(animal.muzzle(lip),animal.tug))
+      }
+    }
     if(kind==='mount'){
       mount={id:plan.id,patrol:false,role,turn:0,grip:animal.grip}
       actor('rider',0,0,0,colour,animal.saddle)
@@ -500,6 +513,7 @@ export function settlement(T,scene,plans,options){
     room.position.set(29.3,1.896,-9.9)
     room.rotation.y=-Math.PI/18
     root.add(room)
+    stableLight(T,room,null,lite).receive(room)
     options.register?.(room)
   }
   const shots=options.shots||[]

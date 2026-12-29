@@ -512,6 +512,17 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   }
   let dip=0
   function feeding(){return dip}
+  // Yard-local origin of the actual held stems. Posing the rig precedes
+  // the renderer's world-matrix update, including on the first still.
+  function muzzle(out){
+    if(!bones.mouth)return null
+    out.copy(bones.mouth.position)
+    for(let joint=jaw;joint;joint=joint.parent){
+      out.multiply(joint.scale).applyQuaternion(joint.quaternion).add(joint.position)
+      if(joint===root)break
+    }
+    return out
+  }
   function keeper(out){
     root.updateMatrix()
     return out.copy(bones.keeper.position).applyQuaternion(frame.quaternion)
@@ -576,6 +587,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     bones.draught?.(time,1-walk)
   }
   update(0)
-  return {root,saddle,bench,update,hold,cheek,feeding,grip:bones.reins?.grip,
+  return {root,saddle,bench,update,hold,cheek,feeding,muzzle,get tug(){return bones.tug},
+    grip:bones.reins?.grip,
     keeper:bones.keeper&&site==='skenfrith'?keeper:undefined}
 }

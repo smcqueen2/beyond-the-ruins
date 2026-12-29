@@ -108,6 +108,7 @@ function hay(m,{jaw}){
 export function stallFeeding(T,m,bones,scale,side,seed){
   const {neck,poll,jaw,ears,nostrils}=bones
   const rope=line(m,bones,scale,side),stems=hay(m,bones)
+  bones.mouth=stems
   const target=new T.Quaternion(),aim=new T.Euler()
   const cycle=16.4+(seed%47)*.083,span=3.1+((seed>>>9)%19)*.104
   const phase=((seed>>>13)%211)*cycle/211
@@ -143,7 +144,11 @@ export function stallFeeding(T,m,bones,scale,side,seed){
       jaw.position.x+=.006*sin(rhythm-.97)*chew
       for(let i=0;i<2;i++)nostrils[i].scale.z+=.091*gather*(1-bite)
     }
-    const tuft=idle*visit(t,span+2.17,span+5.94,.37,2.58)
+    // The short pieces in the rack spring back as the same tuft pulls
+    // free of the pressed hay. Signed time keeps random seeks reversible.
+    const take=span+2.17
+    bones.tug=t-take
+    const tuft=idle*visit(t,take,span+5.94,.37,2.58)
     stems.scale.setScalar(.001+tuft*(.91+.09*bite))
     stems.rotation.x=.21*chew*cos(rhythm+.65)
     rope()

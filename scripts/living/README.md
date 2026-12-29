@@ -83,12 +83,14 @@ standard build. The server binds to this machine's loopback interface.
   turns to follow the archer crossing the terrace. At Ogmore it picks
   out the groom and at Denbigh the rider. At Laugharne watch both
   faces as the keeper inspects the [leather straps](falconry.md).
-- Under **Stables**, watch the horses at Dinefwr. One will lower its
-  head to the crib and come up chewing. Follow the slack in the lead
-  from the rail ring back to the groom’s hand. For a closer look, choose
-  [Stable hands](http://127.0.0.1:8795/life/?activity=stable-hands).
-  Dinefwr has two stalls indoors and a third out on the terrace.
-  Their cameras share the same clock.
+- Under **Stables**, try both sides of the aisle at Dinefwr. Switch
+  between morning and afternoon to see light change along the shutters.
+  Find the buckled red saddle pad and the loose blue one, then step
+  out onto the terrace. The three cameras share the same clock.
+  In [Stable hands](http://127.0.0.1:8795/life/?activity=stable-hands),
+  watch the hay give under the horse’s lip. In the detailed view,
+  broken stems spring up as it pulls away. Follow the slack in the
+  lead from the rail ring to the groom’s hand.
 - Try [Carters](http://127.0.0.1:8795/life/?activity=carters) for
   the workers beside seven carts. At Coity, look for the three onions.
   At Flint a small handled jug echoes the pitchers in the straw.
