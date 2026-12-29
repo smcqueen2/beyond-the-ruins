@@ -14,11 +14,22 @@ Edward I began building here in 1295 to control Anglesey and the Menai Strait. O
 
 Look along the spur of stone that projects beyond the castle. At high tide a ship could draw up beside it. A small doorway in the wall at the head of the dock let a crew pass provisions straight into the outer ward. The timber landing here is one way that might have worked.
 
-Look for a round bulge halfway down the spur. A mill inside it used the tide to grind grain. Even the water beside the gate could help feed a garrison.
+Look for a round bulge halfway down the spur. Was there a tide mill here? Cadw’s listing says so, but surveyors found a channel just 83 centimetres wide. They thought that too narrow for a mill. A sluice may instead have let the garrison adjust the water level in the moat.
 
 - [Cadw, visitor leaflet, stop 6](https://cadw.gov.wales/sites/default/files/2025-05/Beaumaris%20Croeso%20leaflet%20v3%20AW.pdf#page=1)
 - [Cadw, listed building 5574, dock wall and mill](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574)
 - [World Heritage Site management plan, B1.2.3, p. 13](https://coflein.gov.uk/media/310/730/629661.pdf#page=186)
+- [Royal Commission, Gunners Walk, NPRN 302767, 1980s resurvey](https://coflein.gov.uk/en/sites/302767)
+
+## cargo | Room for a ship
+
+How close could a ship get? In 1296 James of St George reported that a loaded forty-ton vessel could reach the gate at high tide. The dock itself measures just over fourteen metres. Fitting so much ship into so little space would have taken skill.
+
+Look across the boat to the doorway behind it. This smaller trader takes its proportions from one reconstruction of a wreck at Magor Pill in south Wales. We’ve brought it here to test the fit. The boat, its cargo and the timber landing all disappear when you switch eras. Now turn towards the bridge.
+
+- [Gwynedd Archaeological Trust, Beaumaris Flood Alleviation Scheme, section 4.3.1, p. 9](https://www.walesher1974.org/her/groups/GAT/media/GAT_Reports/GATreport_1149_compressed.pdf)
+- [Nayling, The Magor Pill medieval wreck, fig. 124 and pp. 137–139](https://woolmerforest.org.uk/E-Library/M/Magor%20Pill%20medieval%20wreck.pdf)
+- [Amgueddfa Cymru, Magor Pill boat 95.61H](https://museum.wales/collections/online/object/fa0d980d-51c4-3156-a230-5544679a651c/Medieval-wooden-boat/)
 
 ## bridge | The Gate Next the Sea
 
@@ -50,7 +61,7 @@ Change eras and watch the timber disappear. The sockets and the slots for slidin
 
 ## court | Where the walls stop
 
-Look back across the grass at the gate you have just passed through. In front of it, two low circles mark the beginnings of stair turrets. The rooms between them never rose to match the gatehouse across the court. Those ankle-high lines tell a different story from a wall knocked down in a siege.
+Look back across the grass at the gate you have just passed through. In front of it, two low circles mark the beginnings of stair turrets. The rooms between them never rose to match the gatehouse across the court. The doorways high in the wall once looked out on a building site. Can you find the stump of a spiral stair on your right?
 
 The Crown diverted resources to Scotland after 1298. Even when work resumed, the builders had to choose what to finish. Defending the entrance came before completing the rooms behind it.
 
@@ -60,12 +71,21 @@ The Crown diverted resources to Scotland after 1298. Even when work resumed, the
 
 ## hall | Four windows and a door
 
-Count the five tall openings facing the courtyard. In the reconstruction a stair climbs to the one on the left. That opening was a door. The other four admitted light to a first-floor hall. Across the room two fireplaces hint that the hall may once have been divided.
+Count the five tall openings facing the courtyard. In the reconstruction a stair climbs to the one on the left. That opening was a door. The other four admitted light to a first-floor hall. Below the stair door, two smaller windows sit unusually high in the stonework. See how the steps would have cut across them if they were lower.
 
-Try the present view. The horizontal stone bar in the right-hand window has survived when most of the fine divisions have gone. Roof supports remain too. The pitch and covering of the roof shown here are guesses.
+Try the present view. The horizontal stone bar in the right-hand window has survived when most of the fine divisions have gone. Roof supports remain too. Follow the stair up to the door. Our next view puts you just inside.
 
 - [Cadw, listed building 5574, north gatehouse south elevation and first-floor hall](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574)
 - [Cadw, gallery, The Inner Ward](https://cadw.gov.wales/visit/places-to-visit/beaumaris-castle)
+
+## hearths | Two fires above the gate
+
+Stand at the west end of the hall. On your left a fireplace projects from the long wall. Look ahead for a second one at the far end. Two fires suggest a question. Did a partition once divide this space into a hall and a smaller chamber? We’ve left the view open.
+
+Switch to the present. The floor falls away beneath you. High on the walls, projecting stones called corbels show how the roof rested on the masonry. The table and the hoods over the fires are imagined. The garrison could reach rooms on the other side of the wall without crossing this room at all.
+
+- [Cadw, listed building 5574, north gatehouse first-floor hall and fireplaces](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574)
+- [Jeremy Ashbee, The Great Gatehouse at Harlech Castle, comparison with Beaumaris, pp. 216–219, figs. 18–19](https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-3493-1%2Fdissemination%2F169-170%2F08-Arch_Camb_170_Ashbee_193-229.pdf#page=27)
 
 ## chapel | A room inside a tower
 

@@ -114,7 +114,7 @@
     {
       "feature": "Supply by sea",
       "level": "documented",
-      "basis": "The medieval moat encircled the castle. The dock had a supply door and a tidal mill in its projecting wall. On the east side the moat has since been filled. The castle’s water no longer communicates with the sea.",
+      "basis": "The medieval moat encircled the castle. The dock had an unloading door and a projecting defensive wall. On the east side the moat has since been filled. The castle’s water no longer communicates with the sea.",
       "sources": [
         {
           "label": "Cadw, scheduled monument AN001",
@@ -131,13 +131,51 @@
       ]
     },
     {
+      "feature": "A tide mill or a sluice",
+      "level": "inferred",
+      "basis": "Cadw’s listing describes a tide mill. A later account of a resurvey questions that reading. It reports a channel only 0.83 metres across and suggests that a sluice regulated the moat. The model adopts that width and leaves the machinery open to question.",
+      "sources": [
+        {
+          "label": "Royal Commission, Gunners Walk, NPRN 302767, J. Hill’s account of the 1980s resurvey",
+          "url": "https://coflein.gov.uk/en/sites/302767"
+        },
+        {
+          "label": "Cadw, listed building 5574, dock wall",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        }
+      ]
+    },
+    {
+      "feature": "A boat at the landing",
+      "level": "speculative",
+      "basis": "The excavation report on Magor Pill discusses the dock at Beaumaris. Its shorter reconstruction of the south Wales wreck, about 13.2 by 3.7 metres, guides this illustrative trader. No evidence places that particular boat here. The rig, load and mooring are guesses.",
+      "sources": [
+        {
+          "label": "N. Nayling, The Magor Pill medieval wreck, CBA Research Report 115, fig. 124 and pp. 137–139",
+          "url": "https://woolmerforest.org.uk/E-Library/M/Magor%20Pill%20medieval%20wreck.pdf"
+        },
+        {
+          "label": "Amgueddfa Cymru, 95.61H, surviving hull timbers from Magor Pill",
+          "url": "https://museum.wales/collections/online/object/fa0d980d-51c4-3156-a230-5544679a651c/Medieval-wooden-boat/"
+        },
+        {
+          "label": "R. Evans, Beaumaris Flood Alleviation Scheme, §4.3.1, p. 9, dock capacity",
+          "url": "https://www.walesher1974.org/her/groups/GAT/media/GAT_Reports/GATreport_1149_compressed.pdf"
+        }
+      ]
+    },
+    {
       "feature": "A working waterfront",
       "level": "speculative",
-      "basis": "The water level, length of the channel, bank profiles and short timber landing are illustrative. The model stops short of the medieval shoreline and leaves the borough outside the scene.",
+      "basis": "A short channel is one interpretation of how vessels entered the dock. The water level, extent of the shore, vegetation, landing and cargo are illustrative. The borough and the later town wall lie outside this study.",
       "sources": [
         {
           "label": "Cadw, plan A4.1, p. 179",
           "url": "https://www.conwy.gov.uk/en/Resident/Planning-Building-Control-and-Conservation/Strategic-Planning-Policy/Supplementary-planning-guidance-documents/Assets/Cultural-heritage/LDP42-The-Castles-and-Town.pdf#page=181"
+        },
+        {
+          "label": "R. Evans, Gwynedd Archaeological Trust, Beaumaris Flood Alleviation Scheme, §4.3.1, pp. 8–10",
+          "url": "https://www.walesher1974.org/her/groups/GAT/media/GAT_Reports/GATreport_1149_compressed.pdf"
         }
       ]
     },
@@ -174,7 +212,7 @@
     {
       "feature": "A hall facing the ward",
       "level": "documented",
-      "basis": "Cadw identifies four hall windows, a western doorway, evidence of an outside stair and a surviving transom in the easternmost opening. Wall supports record a roof over the hall.",
+      "basis": "Cadw identifies the high ground-floor lights, four hall windows, the surviving eastern transom, a western door and traces of an outside stair. The listing describes roof corbels and two fireplaces on the first floor.",
       "sources": [
         {
           "label": "Cadw, 5574, north gatehouse south elevation and first-floor hall",
@@ -185,7 +223,7 @@
     {
       "feature": "North stair and lost joinery",
       "level": "inferred",
-      "basis": "The stair follows Cadw’s interpretation in stone. Other accounts propose timber. The restored window divisions take their cue from the remaining stonework. The timber floors illustrate one possible structural arrangement.",
+      "basis": "The stone stair follows Cadw’s interpretation. Others propose timber. The reconstructed window divisions draw on surviving stonework. The handrail, rise of each step, shutters, bridge chains, tracks and floor levels are estimates.",
       "sources": [
         {
           "label": "Cadw, listed building 5574, exterior",
@@ -198,9 +236,24 @@
       ]
     },
     {
+      "feature": "A room behind the towers",
+      "level": "inferred",
+      "basis": "Two fireplaces and the comparison with the southern gatehouse suggest a hall and a smaller room. Independent access from the courtyard would have allowed business to continue here while people moved between the towers. The model leaves the division open. The hoods, furnishings and use of the space remain uncertain.",
+      "sources": [
+        {
+          "label": "Cadw, listed building 5574, first-floor hall and fireplace dressings",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "J. Ashbee, The Great Gatehouse at Harlech Castle, Archaeologia Cambrensis 170, pp. 216–219, figs. 18–19",
+          "url": "https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-3493-1%2Fdissemination%2F169-170%2F08-Arch_Camb_170_Ashbee_193-229.pdf#page=27"
+        }
+      ]
+    },
+    {
       "feature": "Roofs and a working hearth",
       "level": "speculative",
-      "basis": "Pitch and slate covering are choices for this study. A small shelter marks the possible kitchen near the western fireplace. The eastern range is left low because its extent and dates remain uncertain.",
+      "basis": "The pitched roof, slate, truss design and low covers over some chambers illustrate how the rooms might have been sheltered. A small structure marks the possible kitchen near the western fireplace. The eastern range is left low because its extent and dates remain uncertain.",
       "sources": [
         {
           "label": "Cadw, listed building 5574, exterior",
