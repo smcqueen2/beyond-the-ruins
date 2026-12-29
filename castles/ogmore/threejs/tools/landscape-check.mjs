@@ -98,6 +98,14 @@ const source=await build({stdin:{contents:`
     const {map,alphaTest}=mesh.material,{image}=map
     if(image.width!==384||image.height!==384||mesh.customDepthMaterial.map!==map||
        mesh.customDepthMaterial.alphaTest!==alphaTest)throw Error('Mismatched canopy or shadow texture')
+    const depth={...ShaderLib.depth,uniforms:{}}
+    mesh.customDepthMaterial.onBeforeCompile(depth)
+    for(const pass of [s,depth]){
+     const f=pass.fragmentShader,filter=f.indexOf('diffuseColor.a*=coverage')
+     if(!pass.vertexShader.includes('moving(position)')||!f.includes('uvArea*slender')||
+        filter<f.indexOf('#include <map_fragment>')||filter>f.indexOf('alphaTest + feather')||
+        f.slice(filter).includes('fwidth( diffuseColor.a )'))throw Error('Leaf edge or shadow filter')
+    }
     const rgba=image.getContext('2d').getImageData(0,0,384,384).data
     let area=0
     for(let i=3;i<rgba.length;i+=4)area+=rgba[i]/255

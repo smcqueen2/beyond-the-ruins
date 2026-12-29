@@ -108,6 +108,31 @@ function leafSpray(){
  const map=new T.CanvasTexture(canvas);map.anisotropy=4
  return map
 }
+// As in scripts/wards/wind.js, use the projected aspect of each spray
+// to soften edge-on strips. Only do this while the long dimension is
+// resolved. Distant crowns keep their coverage. Tune for the smaller
+// alpha threshold and the hexagonal sprays in this forest.
+function leafEdges(material){
+ const prior=material.onBeforeCompile,key=material.customProgramCacheKey()
+ material.customProgramCacheKey=()=>key+'-leaf-edges'
+ material.onBeforeCompile=(s,r)=>{
+  prior.call(material,s,r)
+  // Measure coverage on the unfiltered alpha. Differentiating it after
+  // the fade would nest derivatives on multisampled targets.
+  s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`
+   vec2 cardX=dFdx(vMapUv),cardY=dFdy(vMapUv);
+   float uvArea=abs(cardX.x*cardY.y-cardX.y*cardY.x);
+   float slender=uvArea/max(1.e-9,dot(cardX,cardX)+dot(cardY,cardY));
+   float face=max(smoothstep(.09,.26,slender),smoothstep(.00021,.00112,uvArea*slender));
+   float coverage=mix(.13+.10*sampledDiffuseColor.g,1.,face);
+   #ifdef ALPHA_TO_COVERAGE
+    float feather=max(.00001,coverage*fwidth(diffuseColor.a));
+   #endif
+   diffuseColor.a*=coverage;
+   ${T.ShaderChunk.alphatest_fragment.replace('fwidth( diffuseColor.a )','feather')}
+  `)
+ }
+}
 function forest(h,track,stats){
  const bark=new Batch(),leaves=new Batch(),shoots=new Batch()
  const flecks=[],crowns=[],lobes=[]
@@ -280,6 +305,7 @@ function forest(h,track,stats){
   diffuseColor.rgb*=mix(vec3(.74,.86,.83),vec3(1.36,1.32,1.13),leafTips);
  `)}
  animatePlants(sprays,crowns)
+ leafEdges(leafMat);leafEdges(sprays.customDepthMaterial)
  animatePlants(shoots.draw('Outer leaves',lambert({}),false),flecks)
  bark.draw('Branching trees',lambert({map:tex['medieval_wood-Diffuse']}))
 }
