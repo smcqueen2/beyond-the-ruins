@@ -5,6 +5,7 @@ import {join} from 'node:path'
 import {readFile} from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
 import {rings} from './coursing.mjs'
+import {edgeMap} from './edge-map.mjs'
 import {profile,storeys,lightsFor,towerFace} from './tower.mjs'
 
 const root=fileURLToPath(new URL('../../',import.meta.url)),og=join(root,'castles/ogmore/threejs')
@@ -149,6 +150,45 @@ for(const surfaceId of [0,12]){
   assert.deepEqual(src,before)
   assert.deepEqual(g.attributes.position.array,new Float32Array(pos))
   assert.deepEqual(Array.from(g.index.array),index)
+}
+
+// One Flint drum facet crosses the atan2 seam. Two narrower facets
+// rest on it. Covering the full rim suppresses its artificial bevel,
+// while opening a slit above it leaves the sill and lid bevel intact.
+for(const [gap,lite,id] of [[0,false,'flint'],[.5,false,'flint'],[0,true,'flint'],[0,false,'tenby']]){
+  const pos=[],index=[]
+  const at=(a,h,r=11.22)=>[33+r*Math.cos(a*Math.PI/180),h,36-r*Math.sin(a*Math.PI/180)]
+  function band(a,b,lo,hi){
+    const i=pos.length/3
+    for(const pt of [at(a,lo),at(b,lo),at(b,hi),at(a,hi),
+      at(b,lo),at(a,lo),at(a,lo,10),at(a,hi),at(b,hi),at(a,hi,10)])pos.push(...pt)
+    index.push(i,i+1,i+2,i,i+2,i+3,i+4,i+5,i+6,i+7,i+8,i+9)
+  }
+  band(177,183,0,2)
+  band(177,180-gap,2,4)
+  band(-180+gap,-177,2,4)
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.BufferAttribute(new Float32Array(60),2))
+  g.setIndex(index);g.computeVertexNormals()
+  const m=new T.MeshStandardMaterial(),model=[new T.Mesh(g,m)]
+  Object.assign(m,{surfaceId:0,scaleM:scale})
+  const arrises=edgeMap(model)
+  stonework({id,arrises,towers:[],gates:[]},model,tex,lite)
+  const {uv,edgeUnits:e}=g.attributes
+  if(lite||id!=='flint')assert.equal(uv.getX(1),0)
+  else{
+    assert.equal(uv.getX(0),uv.getX(3));assert.equal(uv.getX(1),uv.getX(2))
+    assert.ok(Math.abs(uv.getX(1)-uv.getX(0)-.4)<.00001)
+    // atan2(0,-r) starts at +π. The second strip starts just across
+    // the cut at -π + 0.5° if the slit separates the stones.
+    assert.ok(Math.abs(uv.getX(1)-uv.getX(21)-(gap?24:0))<.00001)
+  }
+  if(lite){assert.equal(e,undefined);continue}
+  assert.equal(e.getZ(2),gap||id!=='flint'?0:65535)
+  assert.equal(e.getX(7),e.getZ(2))
+  assert.equal(e.getX(0),0)
+  assert.equal(e.getZ(12),0)
 }
 
 // Denbigh's gatehouse inlays. Include both faces of every lime solid
