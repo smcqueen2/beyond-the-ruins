@@ -344,7 +344,15 @@ function groves(group,leaves,bark,compact,terrain) {
   // Beyond the 72 m sun frustum, project soft crown shadows along the
   // actual raking ray. Suppress these when switching to overcast.
   const [a,b,c] = daylight.sun.position;
-  const prior = planting().flat().filter(p=>p.size>3).map(({x,z,size})=>[x,height(x,z),z,size,size]);
+  const prior = [];
+  for (const {x,z,size} of planting().flat()) {
+    if (size>3) prior.push([x,height(x,z),z,size,size]);
+    // The detailed groves also include low shrubs beyond the curtain.
+    // Keep the centre of the approach free where a shrub was omitted.
+    else if (!groundCover(x,z)[0] && toWall(x,height(x,z),z)>size) {
+      footprint(x,z,size*.71+.31,false,true);
+    }
+  }
   for (const [x,y,z,w,h,yaw=0,,depth=w,lean=0,slope] of [...trees,...bushes,...distant,...prior]) {
     const spread=Math.sqrt(w*depth);
     footprint(x,z,spread*.57+.31,false,!!slope);
@@ -370,6 +378,18 @@ export function hillside(scene, compact) {
   leaves.alphaTest=compact ? .30 : .19;
   leaves.emissive.set('#121e0f');
   leaves.color.set('#ced9cc');
+  // The detailed sprays in habitat.js wind downwards. Light both
+  // sides towards the sky, with a warmer tip on the raised edge.
+  leaves.onBeforeCompile=shader=>{
+    const tint='#include <color_vertex>';
+    const normal='#include <normal_fragment_begin>';
+    const light='#include <lights_fragment_end>';
+    shader.vertexShader=shader.vertexShader.replace(tint,tint+
+      '\nvColor.xyz *= mix(vec3(.76,.81,.9),vec3(1.61,1.34,1.16),smoothstep(.18,.87,uv.y));');
+    shader.fragmentShader=shader.fragmentShader
+      .replace(normal,normal+'\nnormal=normalize(-faceDirection*normal + .34*viewMatrix[1].xyz);')
+      .replace(light,light+'\nreflectedLight.indirectDiffuse*=vec3(1.32,1.25,1.12);');
+  };
   // limb() spans .35 across a circumference and .42 per metre along it.
   // The gate, cart and other timber still use the separate sawn-wood map.
   bark.map=barkTexture(T,1/.35,.73/.42);

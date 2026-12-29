@@ -11,6 +11,7 @@ const { outputFiles } = await build({
     resolveDir: fileURLToPath(new URL('src/', root)),
     contents: `
       export { hillside } from './hillside.js';
+      export { planting } from './habitat.js';
       export { gate, gateOffset, height } from './site.js';
       export { surface, bluff, toWall, footingContact } from './finish.js';
     `,
@@ -20,7 +21,7 @@ const { outputFiles } = await build({
 });
 const mod = {};
 new Function('module', 'require', outputFiles[0].text)(mod, require);
-const { hillside, gate, gateOffset, height, surface, bluff, toWall, footingContact } = mod.exports;
+const { hillside, planting, gate, gateOffset, height, surface, bluff, toWall, footingContact } = mod.exports;
 
 for (const compact of [false,true]) {
   const scene = new T.Scene();
@@ -29,7 +30,7 @@ for (const compact of [false,true]) {
     mesh.name = name;
     scene.add(mesh);
   }
-  const bank=new T.PlaneGeometry(70,60,70,60).rotateX(-Math.PI/2);
+  const bank=new T.PlaneGeometry(100,110,200,220).rotateX(-Math.PI/2);
   const points=bank.attributes.position;
   bank.setAttribute('cover',new T.Float32BufferAttribute(new Float32Array(points.count*4),4));
   bank.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(points.count*3).fill(1),3));
@@ -153,4 +154,18 @@ for (const compact of [false,true]) {
     touched++;
   }
   assert.ok(touched>0 && touched<points.count*.2, 'The litter follows the shrubs');
+  let planted=0, gaps=0;
+  for (const {x,z,size} of planting().flat()) {
+    if (size>=2.5) continue;
+    const index=Math.round(2*(z+55))*201+Math.round(2*(x+50));
+    if (Math.round(x)===29 && Math.round(z)===41) {
+      assert.equal(color.getY(index),1, 'An unplanted spot on the approach has no litter');
+      gaps++;
+    } else {
+      assert.ok(color.getY(index)<.95, 'Detailed hillside shrub has a shaded base');
+      planted++;
+    }
+  }
+  assert.equal(planted,64);
+  assert.equal(gaps,1);
 }
