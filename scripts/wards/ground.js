@@ -72,6 +72,11 @@ function tracks(site){
     const u=c-a,v=d-b,l2=u*u+v*v
     if(l2<1||w<1.45)continue
     const length=Math.sqrt(l2),startOpen=openEnd(site,road,a,b),endOpen=openEnd(site,road,c,d)
+    // Past the last junction, the shoulders grow over before the
+    // compacted wheel marks. Keep the short paths, street and dune
+    // crossings, whose surface treatments are separate, as they are.
+    const pasture=(startOpen||endOpen)&&length>9&&w>=2&&site.id!=='swansea'&&site.terrain!=='dunes'
+    const tail=Math.min(length*.72,21)
     const start=(m,h)=>Math.max(0,Math.floor((m-h-4)*scale))
     const end=(m,h)=>Math.min(n,Math.ceil((m-h+4)*scale))
     const i0=start(Math.min(a,c),x),i1=end(Math.max(a,c),x)
@@ -81,12 +86,19 @@ function tracks(site){
       const along=t*length,remains=length-along
       if(along < -4||remains < -4)continue
       const bend=.094*Math.sin(along*.63+b)+.052*Math.sin(along*1.04+a)
-      const distance=Math.abs((X*v-Y*u)/length+bend)
+      const across=(X*v-Y*u)/length+bend,distance=Math.abs(across)
       const lane=Math.min(w*.24,.73)
       const ridge=T.MathUtils.smoothstep(Math.abs(distance-lane),.044,.32)
       const k=2*(j*n+i)
       const stop=Math.min(startOpen?along:Infinity,endOpen?remains:Infinity)
-      const fade=1-T.MathUtils.smoothstep(stop,-1,Math.min(12,length*.61))
+      let fade=1-T.MathUtils.smoothstep(stop,-1,Math.min(12,length*.61))
+      if(pasture&&stop<tail){
+        const edge=T.MathUtils.smoothstep(distance,.24*w,.52*w)
+        const wheel=1-T.MathUtils.smoothstep(Math.abs(distance-lane),.09,.54)
+        const fray=.081*Math.sin(4.43*across+.52*stop+a)+.063*Math.sin(7.2*across-.92*stop+b)
+        const reach=tail*Math.min(1,.78+.25*edge-.29*wheel+fray)
+        fade=1-T.MathUtils.smoothstep(stop,-.32,reach)
+      }
       const falloff=1-T.MathUtils.smoothstep(distance,w*.52,w*.84+1)
       const mask=fade*falloff*T.MathUtils.smoothstep(stop,-4,-2)
       pixels[k+1]=Math.max(pixels[k+1],Math.round(255*mask))

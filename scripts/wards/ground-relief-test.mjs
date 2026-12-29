@@ -74,3 +74,31 @@ for(const channel of [2,3]){
   assert.ok(ss/16384>.002&&ss/16384<.09)
 }
 console.log('Ground relief shares 64 KiB with the unchanged 16,384 pasture samples.')
+
+// The abandonment mask fills in from either shoulder before the wheel
+// tracks. It must have no effect on a road that reaches a bridge or gate.
+function lane(gate=false,reverse=false){
+  const road=reverse?[40,0,0,0,4]:[0,0,40,0,4]
+  const site={id:'trial',terrain:'hill',radius:[28,28],paths:[road],gates:gate?[[40,0,6,5]]:[]}
+  const map=ground(site,{material:new T.MeshStandardMaterial()})
+  const {width:n,data}=map.image
+  assert.equal(n,550)
+  const sample=(x,y,c)=>data[2*(Math.floor((x+5)*11)+n*Math.floor((y+5)*11))+c]
+  return {red:data.filter((_,i)=>!(i%2)),green:data.filter((_,i)=>i%2),sample}
+}
+for(const reverse of [false,true]){
+  const open=lane(false,reverse),gate=lane(true,reverse)
+  assert.deepEqual(open.red,gate.red)
+  assert.ok(!gate.green.some(Boolean))
+  assert.equal(open.sample(10,0,1),0)
+  assert.ok(open.sample(40,0,1)>249)
+  for(const side of [-1,1]){
+    let wheel=0,shoulder=0
+    for(let x=29;x<35;x+=.2){
+      wheel+=open.sample(x,side*.73,1)
+      shoulder+=open.sample(x,side*1.97,1)
+    }
+    assert.ok(shoulder>wheel*1.7)
+  }
+}
+console.log('Open rural tracks taper on both shoulders and keep the existing wheel profile.')

@@ -3,6 +3,7 @@ import * as T from 'three'
 import {Batch} from '@og/habitat.js'
 import {marks,shot} from './shots.mjs'
 import {meadow} from './meadow.js'
+import {scrub} from './scrub.js'
 
 // Tour cameras can sweep outside the walls. Keep the trees clear of the
 // approach and of the sampled flight path, including the reverse journey.
@@ -152,6 +153,7 @@ export function countryside(site,scene,land,modest){
       light(u,v,h+.52*crown,a+.087,crown*.53,crown*.56,.61)
     }
   }
+  scrub(site,land.land,modest,canopy,field,clear)
   field.apply()
   trunks.draw('Grove trunks',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   canopy.draw('Grove canopy',new T.MeshLambertMaterial({map:leaves,alphaTest:.39,
