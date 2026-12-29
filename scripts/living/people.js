@@ -16,6 +16,8 @@ import {mounting,watch,answer} from './rider-motion.js'
 import {outfit,roadside} from './people-road.js'
 import {portraitSources} from './portraits.mjs'
 import {visitMarket} from './market-pose.mjs'
+import {visitRoots} from './root-pose.mjs'
+import {carterStance} from './root-step.mjs'
 import {matchSkin,outline,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
@@ -397,7 +399,7 @@ function actions(look,time,near,route){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
-  if(look.road)return {t,breath,...roadside(look,time,t,breath)}
+  if(look.road)return {t,breath,...roadside(look,time,t,breath,route?.visit)}
   if(look.rider&&look.mounted)return {t,breath,...watch(look,time,t,route)}
   if(look.handler)return {t,breath,...handling(look,t,breath)}
   if(look.artisan)return {t,breath,...making(look,time,t)}
@@ -518,6 +520,10 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
   const pose=actions(look,time,near,route)
   const walk=look.walking?stride(T,look,bones,pose,route):null
   if(walk&&route?.visit?.site==='kenfig')visitMarket(look,pose,route.visit,walk.lift)
+  if(route?.visit?.site==='coity'){
+    if(walk&&look.role==='porter')visitRoots(look,pose,route.visit,walk.lift)
+    else if(look.role==='gardener')visitRoots(look,pose,route.visit,0)
+  }
   const riding=look.mounted?ease(Math.abs(route?.speed||0)/.46):0
   const hoof=2*PI*(route?.distance||0)/1.23
   if(riding){
@@ -539,7 +545,7 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
   const lean=pose.lean+(walk?.lean||0)
   const [,chest,skull]=bones
   const hem=bones[9]
-  if(!near&&(walk||look.garden||look.artisan)){
+  if(!near&&(walk||look.garden||look.artisan||look.stance)){
     hem.rotation.set(0,0,0)
     hem.position.set(0,0,0)
   }
@@ -593,7 +599,7 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
   }
   // The lifted apple stays on the basket mesh. Follow the solved
   // carrier hand even during a turn or a return to the distance rig.
-  if(bones[16]){
+  if(walk&&bones[16]){
     const fruit=bones[16],palm=bones[5]
     fruit.position.copy(palm.position)
     fruit.quaternion.copy(palm.quaternion)
@@ -604,6 +610,7 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
       fruit.position.z+=delta[2]
     }
   }
+  if(look.stance)look.stance(bones,shade,route?.visit?.site==='coity'?route.visit.turn:0)
 }
 
 /** The host supplies the shared scene clock, visibility and near threshold.
@@ -614,6 +621,7 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   if(handler)prepareHandler(T,look,handler,ground)
   if(rider)mounting(T,look,rider)
   if(road)outfit(T,look,road)
+  if(road?.id==='coity')look.stance=carterStance(T,look.size,ground)
   if(role==='passenger')passenger(look,seat,trim)
   if(role==='smith')look.forgeDy=forgeDy
   if(role==='cook'){
@@ -679,7 +687,7 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   function update(t,near=true,route){
     wanted=near&&!lite
     const url=urls[look.source]||urls.walker
-    if(wanted&&url&&!ready)ready=load(url,route?.visit?.site==='kenfig')
+    if(wanted&&url&&!ready)ready=load(url,route?.visit?.site==='kenfig'||route?.visit?.site==='coity')
     const rig=wanted&&close?close:far
     if(close)close.body.visible=rig===close
     far.body.visible=rig===far

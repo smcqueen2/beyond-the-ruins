@@ -9,7 +9,7 @@ export const errands={
   'castell-y-bere':[['archer',-1,16,-1,29],['porter',12,17,16,25,24],['groom',4,25,4,38]],
   chepstow:[['rider',87,-7,4.8],['pilgrim',73,-2,73,7],['porter',83,2,83,14,11.25],['groom',65,-8,72,-15]],
   cilgerran:[['porter',5,19,5,29,11.75],['pilgrim',-3,14,-3,25],['archer',16,16,16,26]],
-  coity:[['porter',-24,7,-11,7],['groom',-4,4,5,4],['pilgrim',-11,15,5,15],['rider',7,10,3.5]],
+  coity:[['porter',-25.08,5.34,-19.9,9.74,0,'coity'],['groom',-4,4,5,4],['pilgrim',-11,15,5,15],['rider',7,10,3.5]],
   criccieth:[['archer',-1,-6,-1,6],['groom',12,-10,12,3],['porter',2,1,10,5,24.75]],
   denbigh:[['rider',-4,-10,4.8],['porter',0,-4,5,1],['archer',-5,8,1,20],['pilgrim',2,16,8,4]],
   dinefwr:[['rider',21,-22,4.8],['groom',33,-18,38,-28],['porter',39,-25,46,-18,14.75],['archer',-34.5,6,-27,6]],
@@ -43,14 +43,15 @@ export function hash(text){
 }
 
 // At Kenfig one pilgrim waits for the porter to turn and pass before
-// following. Keep the ordinary walk and turn intact, extending the
-// still part of the stop. The camera and both feet use this same clock.
+// following. At Coity the porter starts beside the cart on the return
+// leg. Extend only the stationary pause, keeping each walk and turn.
 export const marketPeriod=24.8
-function streetTime(time,travel,wait,guest){
-  const half=marketPeriod/2,leg=travel+wait,delay=half-leg
+export const rootPeriod=28.4
+function streetTime(time,travel,wait,guest,cycle,lead){
+  const half=cycle/2,leg=travel+wait,delay=half-leg
   const hold=travel+.02+(guest?wait*.28+1.96:0)
-  const raw=time+hold+1.62
-  const phase=raw-marketPeriod*Math.floor(raw/marketPeriod)
+  const raw=time+hold+lead
+  const phase=raw-cycle*Math.floor(raw/cycle)
   const split=half+(guest?delay:0)
   const back=phase>=split
   const local=phase-(back?split:0)
@@ -84,8 +85,9 @@ export function journey(route,time,seed){
   const dx=u-x,dn=v-n,length=Math.hypot(dx,dn)
   const max=.87+(seed%11)*.031,ramp=1.13,wait=3+(seed%7)*.54
   const period=length/max+ramp+wait
-  const t=route[6]==='kenfig'?
-    streetTime(time,period-wait,wait,role==='pilgrim'):(time+offset)%(2*period)
+  const t=route[6]==='kenfig'?streetTime(time,period-wait,wait,role==='pilgrim',marketPeriod,1.62):
+    route[6]==='coity'?streetTime(time,period-wait,wait,false,rootPeriod,1.36+rootPeriod/2):
+      (time+offset)%(2*period)
   const {speed,distance,rest}=pace(t%period,length,max,ramp)
   const back=t>=period
   const f=back?1-distance/length:distance/length

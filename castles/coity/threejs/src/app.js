@@ -275,8 +275,10 @@ async function start() {
     urls:window.RESIDENTS,lite,compact,redraw:render});
   const dailyViews = document.createElement('optgroup');
   dailyViews.label = 'Daily life';
-  for (const {key,label,eye,look,note} of viewpoints(life)) {
-    views[key] = {eye,target:look,note,fov:key === porter.key ? 84 : 50};
+  const dailyStops = viewpoints(life);
+  const exchange = dailyStops.find(v => v.key === "daily-exchange");
+  for (const {key,label,eye,look,note} of dailyStops) {
+    views[key] = {eye,target:look,note,fov:key === porter.key ? 90 : 50};
     dailyViews.append(new Option(label,key));
   }
   const ride = riding('coity',surfaceHeight);
@@ -302,6 +304,12 @@ async function start() {
     }
     if (following && occupied && portrait === "daily-ride") {
       controls.target.copy(vector(ride.look(elapsed)));
+      camera.lookAt(controls.target);
+    }
+    if (following && occupied && portrait === exchange.key) {
+      const {eye,look} = exchange.track(elapsed);
+      camera.position.copy(vector(eye));
+      controls.target.copy(vector(look));
       camera.lookAt(controls.target);
     }
     const aboard = following && occupied && portrait === ride.seat.key;
@@ -396,7 +404,7 @@ async function start() {
 
   function select(id, updateHash = true) {
     if (postView.disabled && id === "attendant") id = "west";
-    following = id === porter.key || id === "walker" || id === "daily-ride" || id === ride.seat.key;
+    following = id === porter.key || id === exchange.key || id === "walker" || id === "daily-ride" || id === ride.seat.key;
     previousWalk.setScalar(0);
     stopTour();
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
@@ -406,8 +414,9 @@ async function start() {
     // canvas. Its aspect changes with the space below the controls.
     camera.fov = id === "daily-carter" ?
       Math.max(mark.fov, THREE.MathUtils.radToDeg(2 * Math.atan(.656 / camera.aspect))) :
-      id === porter.key && camera.aspect < .55 ? 100 :
-      (id === porter.key || id === ride.seat.key) && camera.aspect < 1 ? 94 :
+      id === porter.key && camera.aspect < 1 ?
+        Math.max(94, THREE.MathUtils.radToDeg(2 * Math.atan(.64 / camera.aspect))) :
+      id === ride.seat.key && camera.aspect < 1 ? 94 :
       id.startsWith('daily-') && camera.aspect < 1 ? Math.min(90,mark.fov/camera.aspect) : mark.fov;
     camera.updateProjectionMatrix();
     picker.value = id;
@@ -472,7 +481,7 @@ async function start() {
     playback = requestAnimationFrame(step);
   }
 
-  controls.addEventListener("start", () => { if (picker.value === porter.key || picker.value === "daily-ride" || picker.value === ride.seat.key) following = false; });
+  controls.addEventListener("start", () => { if (picker.value === porter.key || picker.value === exchange.key || picker.value === "daily-ride" || picker.value === ride.seat.key) following = false; });
   controls.addEventListener("change", render);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   else window.addEventListener("resize",resize);

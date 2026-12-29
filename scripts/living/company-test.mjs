@@ -16,7 +16,7 @@ import {arrival} from './arrival.mjs'
 import {kitchens} from './kitchens.mjs'
 import {hounds} from './hounds.mjs'
 import {falconry} from './falconry.mjs'
-import {errands,journey} from './errands.mjs'
+import {errands,journey,rootPeriod} from './errands.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
@@ -258,7 +258,7 @@ for(const id of ids){
   if(ride)keys.push('daily-ride',ride.seat.key)
   assert.deepEqual(keys,subjects(id).map(v=>v.key),id+' gallery and viewer order')
   const care=plans.filter(p=>p.kind==='stable'||p.kind==='pack')
-  assert.equal(views.length,plans.length+3+care.length+Number(plans.some(p=>p.kind==='mount'))+Number(plans.some(p=>p.carriage))+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+Number(id==='kenfig'))
+  assert.equal(views.length,plans.length+3+care.length+Number(plans.some(p=>p.kind==='mount'))+Number(plans.some(p=>p.carriage))+Number(!!kitchens[id])+Number(!!arrival[id])+Number(!!guilds[id])+Number(id==='kenfig'||id==='coity'))
   if(kitchens[id]){
     const pot=views.at(-4)
     assert.equal(pot.key,'daily-pot')
@@ -529,6 +529,21 @@ for(const id of ids){
       }
     }
     const carrier=errands[id].findIndex(([role])=>role==='porter')
+    if(id==='coity'){
+      const view=views.find(v=>v.key==='daily-exchange')
+      assert.deepEqual(view.track(0),{eye:view.eye,look:view.look})
+      const porter=root.getObjectByName('porter · coity · 0')
+      const cart=root.getObjectByName(plans.find(p=>p.kind==='cart').label)
+      const stall=root.getObjectByName(plans.find(p=>p.kind==='produce').label)
+      for(let i=0;i<=96;i++){
+        const t=i*rootPeriod/96
+        const {eye,look}=view.track(t)
+        frame(eye,look,t)
+        assert(porter.visible&&porter.getObjectByName('Household · porter'))
+        if(Math.abs(t-rootPeriod/2)<1)assert(stall.visible&&stall.getObjectByName('Household · gardener'))
+        if(Math.min(t,rootPeriod-t)<1)assert(cart.visible&&cart.getObjectByName('Household · porter'))
+      }
+    }
     if(id==='kenfig'){
       const view=views.find(v=>v.key==='daily-exchange')
       assert.deepEqual(view.look,view.follow(0))

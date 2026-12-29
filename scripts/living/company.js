@@ -20,7 +20,8 @@ import {marketSubject} from './trade-market.js'
 import {work} from './work.mjs'
 import {errands,journey,hash} from './errands.mjs'
 import {marketGlance,marketVisit} from './market-visit.mjs'
-import {marketCamera} from './market-view.mjs'
+import {rootVisit} from './root-visit.mjs'
+import {marketCamera,rootsCamera} from './market-view.mjs'
 import {person,eyeLevel} from './people.js'
 import {trade,stableRoom} from './trade.js'
 import {hounds} from './hounds.mjs'
@@ -85,7 +86,8 @@ export function scenes(id,height){
     // stays out of the foreground.
     else if(bed&&id==='candleston')eye=at(3.6,1.8,1.83)
     else if(bed)eye=at(2.89,2.96,1.91)
-    else if(carriage&&['coity','skenfrith','kidwelly'].includes(id))eye=at(-2.12,7.07,1.82)
+    else if(carriage&&id==='coity')eye=at(-4.65,5.65,1.91)
+    else if(carriage&&['skenfrith','kidwelly'].includes(id))eye=at(-2.12,7.07,1.82)
     else if(carriage&&id==='raglan')eye=at(1.46,6.16,1.96)
     else if(id==='rhuddlan'&&kind==='talk')eye=at(1.59,3.14,1.55)
     else if(id==='harlech'&&kind==='mount')eye=at(.93,5.37,1.68)
@@ -136,6 +138,7 @@ export function viewpoints(plans){
   const note=story+' The scene, clothes and features are imagined.'
   const views=plans.slice()
   if(pair.id==='kenfig')views.push(marketCamera(pair.height))
+  if(pair.id==='coity')views.push(rootsCamera(pair.height))
   for(const plan of plans){
     const care=careCamera(plan)
     if(care)views.push(care)
@@ -184,11 +187,16 @@ export function delivery(plans){
     const s=Math.sin(yaw),c=Math.cos(yaw)
     const h=height(x,n)+level-.025+.009*speed*Math.sin(2*beat)
     const eye=[x+c*sway,n+s*sway,h]
-    if(id==='kenfig'){
-      // Glance towards the pilgrim with the porter. Keep the horizon
+    if(id==='kenfig'||id==='coity'){
+      // Glance towards the other person with the porter. Keep the horizon
       // level and the nearer basket handle in the corner of the frame.
-      const glance=marketGlance(time),turn=yaw+.18*glance
-      return {eye,look:[eye[0]+4*Math.sin(turn),eye[1]-4*Math.cos(turn),h-2.19+.23*glance]}
+      const cart=id==='coity'?rootVisit(time):null
+      const glance=cart?cart.glance:marketGlance(time)
+      const turn=yaw+(cart?.35:.18)*glance
+      // At the cart the porter turns further. Follow the lifting hands
+      // up from the lower corner of the frame to the onion plait.
+      const tilt=cart?-.36+.51*cart.basket:.23
+      return {eye,look:[eye[0]+4*Math.sin(turn),eye[1]-4*Math.cos(turn),h-2.19+tilt*glance]}
     }
     return {eye,look:[eye[0]+4*s,eye[1]-4*c,h-2.19]}
   }
@@ -255,7 +263,8 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
     const offset=rider||handler||road||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
-    actions.push((t,near)=>item.update(t+offset,near))
+    const visiting=plan.id==='coity'&&(kind==='cart'||kind==='produce'&&role==='gardener')
+    actions.push((t,near,visit)=>item.update(t+offset,near,visiting?{visit}:undefined))
     if(cabin)actions.push(()=>cabin.update(item))
     return item
   }
@@ -346,7 +355,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     }
   }
   const start=kitchen?kitchens[plan.id].start:careStart(plan)
-  return (t,near)=>{for(const action of actions)action(t+start,near)}
+  return (t,near,visit)=>{for(const action of actions)action(t+start,near,visit)}
 }
 
 // Horizontal limits from the horse's muzzle to the back of the wagon,
@@ -426,8 +435,8 @@ function passing(T,root,plans,route,index,options){
   const blocked=options.shots.filter(shot=>crossesRoute(shot,route)).map(shot=>shot.key)
   return (camera,frustum,t,compact,full,tracking,exchange)=>{
     if(tracking&&blocked.includes(tracking)){group.visible=false;return}
-    const visit=index<2?exchange:undefined
-    const pose=visit?{...(index===0?visit.partner:visit.porter),visit}:journey(route,t,seed)
+    const visit=route[6]===exchange?.site?exchange:undefined
+    const pose=visit?{...(role==='porter'?visit.porter:visit.partner),visit}:journey(route,t,seed)
     mx=pose.x;mn=pose.n;base=height(mx,mn)
     group.position.set(mx,base,-mn)
     bounds.center.copy(group.position)
@@ -483,7 +492,8 @@ export function settlement(T,scene,plans,options){
     options.register?.(room)
   }
   const shots=options.shots||[]
-  const market=plans[0].id==='kenfig'
+  const visit=plans[0].id==='kenfig'?marketVisit:plans[0].id==='coity'?rootVisit:null
+  let previousTime,exchange
   const routes=errands[plans[0].id]
     .map((route,index)=>passing(T,root,plans,route,index,{...options,lite,shots}))
   const groups=plans.map(plan=>{
@@ -495,7 +505,8 @@ export function settlement(T,scene,plans,options){
     const bounds=new T.Sphere(new T.Vector3(x,h+1.2,-n),plan.carriage?4.2:2.85)
     const reach=plan.carriage?3.65:plan.kind==='talk'?1.1:2.05
     const blocked=shots.filter(shot=>crossing(shot,x,n,reach)).map(shot=>shot.key)
-    return {plan,group,bounds,blocked}
+    const linked=plan.id==='coity'&&(plan.kind==='cart'||plan.kind==='produce')
+    return {plan,group,bounds,blocked,linked}
   })
   const frustum=new T.Frustum(),vp=new T.Matrix4()
   const sound=castleSound(groups,enabled)
@@ -507,7 +518,10 @@ export function settlement(T,scene,plans,options){
     if(!root.visible)return
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-    const exchange=market?marketVisit(time,plans[0].height):undefined
+    if(visit&&time!==previousTime){
+      exchange=visit(time,plans[0].height)
+      previousTime=time
+    }
     for(const pass of routes)pass(camera,frustum,time,compact,full,tracking,exchange)
     for(const slot of groups){
       const {group,bounds,plan}=slot
@@ -520,9 +534,9 @@ export function settlement(T,scene,plans,options){
       }
       const near=full||range<(compact?10:15)+(slot.near?2:0)
       // Deterministic stepping for small, distant silhouettes only.
-      const t=near?time:Math.floor(time*12)/12
+      const t=near||slot.linked?time:Math.floor(time*12)/12
       if(t!==slot.time||near!==slot.near){
-        slot.perform(t,near)
+        slot.perform(t,near,slot.linked?exchange:undefined)
         slot.near=near
         slot.time=t
       }

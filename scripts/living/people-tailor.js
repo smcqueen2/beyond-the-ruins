@@ -167,14 +167,15 @@ function tailor(T,close,skin){
   return {strip,layers,oval,rod,attach,finish,wide,medium,fine,close}
 }
 
-function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking,garden,seat,lady,artisan,rider}){
-  const articulated=walking||garden||artisan
+function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking,garden,seat,lady,artisan,rider,stance}){
+  const articulated=walking||garden||artisan||stance
   const hose=armour?mail:role==='groom'?0x3f4338:0x685744
   for(const s of [-1,1]){
     const x=s*(seat?lady?.079:.117:mounted?.33:articulated?.103:.131)
     const z=seat?lady?.358+s*.011:.374+s*.038:mounted?.08:articulated?0:step*s
     const h=seat?-.3965:mounted?.087:0
-    const thigh=s>0?13:10,calf=thigh+1,boot=articulated?thigh+2:fixed
+    // A turning carter already has a rigid prop on joint 10.
+    const thigh=(s>0?13:10)+(stance?1:0),calf=thigh+1,boot=articulated?thigh+2:fixed
     const toe=mounted?.091:.18
     for(const sole of [true,false]){
       const rows=sole?[[0,.052,.14,.057],[.012,.055,.142,.057],[.018,.052,.14,.057]]:
@@ -1094,7 +1095,7 @@ export function costume(T,look,close){
   sleeve(kit,look,-1,3)
   sleeve(kit,look,1,6)
   tools(kit,look)
-  const bones=Array.from({length:look.walking&&look.role==='porter'&&look.duty?.site==='kenfig'&&look.duty.kind==='fruit'?17:
+  const bones=Array.from({length:look.stance||look.walking&&look.role==='porter'&&look.duty?.site==='kenfig'&&look.duty.kind==='fruit'?17:
     look.walking||look.garden||look.artisan?16:look.road?11:10},()=>new T.Bone())
   const body=kit.finish(look.role+(close?' · portrait':' · distance'),bones)
   return {body,bones}

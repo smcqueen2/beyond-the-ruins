@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {createRequire} from 'node:module'
 import {join} from 'node:path'
-import {journey,errands} from './errands.mjs'
+import {journey,errands,rootPeriod} from './errands.mjs'
+import {rootVisit} from './root-visit.mjs'
 import {roadTargets} from './road-sightlines.mjs'
 import {attention,watchPoint} from './riding-party.mjs'
 
@@ -67,6 +68,7 @@ for(const id of ['newcastle','coity']){
    const eye=world(view.eye),target=world(view.look)
    return {ray:new T.Ray(eye,target.clone().sub(eye).normalize()),length:eye.distanceTo(target)}
  })
+ const yard=new T.Box3(),volumes=[]
  // Coity also has a separate exercise route and a mounted party by
  // the barn. Check the rider's view of the guests in both directions.
  if(id==='coity'){
@@ -78,6 +80,28 @@ for(const id of ['newcastle','coity']){
    const cart=plans.find(p=>p.kind==='cart')
    const carter=viewpoints(plans).find(v=>v.key==='daily-carter')
    for(const target of roadTargets(cart))line(world(carter.eye),target)
+   // Trace the walk, the travelling camera and its sightlines
+   // through the actual barn masonry.
+   const exchange=viewpoints(plans).find(v=>v.key==='daily-exchange')
+   const eye=world(exchange.eye)
+   const pad=(mid,r,low,high)=>{
+     const box=new T.Box3(mid.clone().add(new T.Vector3(-r,low,-r)),mid.clone().add(new T.Vector3(r,high,r)))
+     yard.union(box)
+     volumes.push(box)
+   }
+   pad(eye,.21,-.19,.19)
+   const [,e0,n0,e1,n1]=errands.coity[0]
+   for(let i=0;i<=40;i++){
+     const e=e0+(e1-e0)*i/40,n=n0+(n1-n0)*i/40
+     pad(world([e,n,height(e,n)]),.58,.085,1.91)
+   }
+   for(let i=0;i<=40;i++){
+     const {eye,look}=exchange.track(rootPeriod*i/80)
+     pad(world(eye),.26,-.19,.19)
+     if(i%2===0)line(world(eye),look)
+   }
+   const {partner,porter}=rootVisit(0)
+   for(const {x,n} of [partner,porter])line(eye,[x,n,height(x,n)+1.6])
    const plan=plans.find(p=>p.kind==='mount')
    for(const mark of [[0,0,2.36],[-1.08,.77,1.47],[-1.69,-.12,1.58]])line(world(view.eye),plan.at(...mark))
    const where=watchPoint(plans)
@@ -93,6 +117,7 @@ for(const id of ['newcastle','coity']){
  const tmp=new T.Vector3()
  const test=new T.Box3(new T.Vector3(-1.08,.06,-.93),new T.Vector3(1.08,1.93,.94))
  const local=new T.Matrix4().makeRotationY(angle).setPosition(point(0,0,0)).invert()
+ const bounds=new T.Box3()
  const tri=new T.Triangle(),counts={triangles:0,blocked:0,intrusions:0}
  scene.traverseVisible(obj=>{
   if(!obj.isMesh)return
@@ -105,6 +130,9 @@ for(const id of ['newcastle','coity']){
     counts.triangles++
     for(const {ray,length} of shots){
       if(ray.intersectTriangle(a,b,c,false,tmp)&&ray.origin.distanceTo(tmp)<length)counts.blocked++
+    }
+    if(volumes.length&&yard.intersectsBox(bounds.makeEmpty().expandByPoint(a).expandByPoint(b).expandByPoint(c))){
+      if(volumes.some(box=>box.intersectsTriangle(tri)))counts.intrusions++
     }
     a.applyMatrix4(local);b.applyMatrix4(local);c.applyMatrix4(local)
     if(test.intersectsTriangle(tri))counts.intrusions++

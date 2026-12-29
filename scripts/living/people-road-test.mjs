@@ -107,7 +107,7 @@ for(const id of Object.keys(cast)){
     const body=group.getObjectByName(plan.role+' · '+lod),bones=body.skeleton.bones
     const guest=group.getObjectByName('passenger · '+lod)?.skeleton.bones
     assert.equal(!!guest,welcome,label+' passenger')
-    assert.equal(bones.length,11,label+' roots, hands and load')
+    assert.equal(bones.length,id==='coity'?17:11,label+' roots, hands and load')
     peaks[lod]=max(peaks[lod],body.geometry.index.count/3)
     const check=clearances(body,id,group.getObjectByName('Frame'))
     const keeper=group.getObjectByName('Shaft keeper')

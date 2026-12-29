@@ -6,7 +6,7 @@ export const duties={
   'castell-y-bere':['bread','A round of bread','Carry the small loaves through the narrow ward. The last rider is still waiting for a share.'],
   chepstow:['fruit','Fruit for the guests','A basket of pears and apples has reached the castle. Take it across the court to the waiting household.'],
   cilgerran:['fish','The Teifi catch','The fish have come up from the river. Take the last tray across the yard before the kitchen fire dies down.'],
-  coity:['roots','Supper from the barn','The household needs more vegetables. Carry a basket across the outer ward while the carter waits.'],
+  coity:['roots','Supper from the barn','Show the carter which roots you have and take the basket to the gardener at the stall.'],
   criccieth:['fish','Fish from the bay','A fresh catch has reached the hill. Carry the fish between the walls while the archer keeps watch.'],
   denbigh:['cloth','An extra bed','The visitors need another bed. Carry clean linen across the ward for the servants making up the room.'],
   dinefwr:['bread','Bread for the road','The horses will be ready soon. Take the bread across the yard before the party leaves.'],

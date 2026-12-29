@@ -63,7 +63,7 @@ function attention(t,yaw,down,study,speech,smile){
     smile,speak:speech*(.42+.245*sin(22*t)+.16*cos(14*t))}
 }
 
-function carter({road:r},time,t,breath){
+function carter({road:r},time,t,breath,visit){
   const {id,phase,goods,palm,place}=r
   const p=(time+phase)%14.2
   const weigh=cue(p,.7,2.37,4.76,6.41),offer=cue(p,7.33,8.53,10.72,12.29)
@@ -76,12 +76,33 @@ function carter({road:r},time,t,breath){
   if(id==='coity'){
     // The left hand lifts the dry braid. The other takes the weight
     // further out under the larger bulb as the bunch rolls over.
-    place(x-.014,y-.041+.123*weigh+.089*offer,z+.064*weigh,-.148-.12*weigh-.094*offer,
-      -.171+.3*weigh+.19*offer,.04+.086*weigh-.114*offer)
+    const meeting=visit?.site==='coity'?visit:null
+    const inspect=meeting?.inspect||0
+    const heft=inspect*cue(p,2.47,2.94,3.09,3.57)
+    place(x-.014+.054*inspect,y-.041+.123*weigh+.089*offer+.019*inspect+.043*heft,
+      z+.064*weigh+.013*inspect,-.148-.12*weigh-.094*offer+.067*heft,
+      -.171+.3*weigh+.19*offer+.162*inspect,.04+.086*weigh-.114*offer-.11*heft)
     left=palm(-.03,.267,0,0,.372)
     right=palm(.046,-.017,0,0,-.534,-PI/2)
     turn-=.16*offer
     twist-=.105*offer
+    const poised=meeting?.turn?cue(p,4.09,4.34,5.015,5.99):0
+    if(meeting?.glance||poised){
+      // Check the weight in both hands, compare it to the basket,
+      // then catch the porter's eye and answer as the load goes down.
+      const {glance,partnerYaw}=meeting
+      const alert=Math.max(glance,poised)
+      const compare=inspect*(1-cue(p,3.88,4.31,5.21,5.46))
+      const reply=glance*cue(p,4.42,4.57,4.83,5.01)
+      const agree=glance*cue(p,4.39,4.65,4.73,5.03)
+      turn=turn*(1-glance)+(.94*partnerYaw+.159*compare)*(1-.76*heft)
+      dip=dip*(1-alert)+.039*alert+.486*compare+.092*heft+.16*agree
+      twist+=.153*partnerYaw
+      lean+=.037*inspect+.027*agree
+      const down=(.175+.464*eyes)*(1-alert)+.49*compare
+      return {left,right,goods,lean,twist,roll,turn,dip,
+        gaze:attention(t,.13*turn,down,compare,reply,.048+.114*agree)}
+    }
   }else if(id==='flint'){
     place(x-.038+.058*offer,y+.173*weigh+.079*offer,z+.097*weigh+.037*offer,
       -.141*weigh,.133-.41*weigh+.254*offer,.086*weigh*wave)
@@ -209,6 +230,6 @@ function welcome({road:r},time,t,breath){
     gaze:attention(t,.11*turn,.513*study-.085*listen,study,reply,.041+.13*listen+.093*nod)}
 }
 
-export function roadside(look,time,t,breath){
-  return look.road.kind==='carriage'?welcome(look,time,t,breath):carter(look,time,t,breath)
+export function roadside(look,time,t,breath,visit){
+  return look.road.kind==='carriage'?welcome(look,time,t,breath):carter(look,time,t,breath,visit)
 }

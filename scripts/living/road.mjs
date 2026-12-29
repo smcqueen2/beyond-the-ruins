@@ -3,8 +3,8 @@
 // and aim, followed by the portrait scale ceiling and lateral shift.
 const carts={
   coity:['Onions for the barn',
-    'The carter lifts a plait of onions from the load. The leeks are still in their basket.',
-    [-2.674,3.092,1.63,-1.17,.53,1.31,.762,-.051]],
+    'The carter lifts three onions to show the porter. The leeks are still in their basket.',
+    [-3.43,3.7,1.63,-1.16,1.22,1.24,.762,-.051]],
   flint:['A sound rim',
     'Two jugs travelled here in straw. The carter checks a smaller one for chips along the lip.',
     [-1.883,3.089,1.44,-.576,1.246,1.31,1.46,.024]],

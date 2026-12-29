@@ -13,12 +13,12 @@ const require=createRequire(new URL('package.json',og))
 const T=require('three')
 const build=require('esbuild').buildSync({
   stdin:{resolveDir:fileURLToPath(new URL('./',import.meta.url)),
-    contents:"export {person} from './people.js'; export {delivery} from './company.js'; export {marketVisit} from './market-visit.mjs'"},
+    contents:"export {person} from './people.js'; export {delivery} from './company.js'; export {marketVisit} from './market-visit.mjs'; export {rootVisit} from './root-visit.mjs'"},
   platform:'node',format:'cjs',bundle:true,write:false,external:['three']
 })
 const lib={}
 new Function('module','require',build.outputFiles[0].text)(lib,require)
-const {person,delivery,marketVisit}=lib.exports
+const {person,delivery,marketVisit,rootVisit}=lib.exports
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:512,height:512,close(){}})
 globalThis.ProgressEvent??=class extends Event{}
@@ -48,7 +48,7 @@ function framing(id){
         y=.105
       }
     }else if(id==='coity'){
-      if(phone)fov=aspect<.55?100:94
+      fov=phone?Math.max(94,360/Math.PI*Math.atan(.64/aspect)):90
     }else if(id==='newcastle'){
       if(phone){fov=101;y=.095}
     }else{
@@ -251,6 +251,7 @@ for(const [id,routes] of Object.entries(errands))for(const [index,route] of rout
   function place(t,detail){
     const q=journey(route,t,seed)
     if(id==='kenfig'&&first)q.visit=marketVisit(t,height)
+    if(id==='coity'&&first)q.visit=rootVisit(t)
     const c=Math.cos(q.yaw),s=Math.sin(q.yaw),floor=height(q.x,q.n)
     q.ground=(u,v)=>height(q.x+c*u+s*v,q.n+s*u-c*v)-floor
     carrier.position.set(q.x,floor,-q.n)
@@ -296,7 +297,7 @@ for(const [id,routes] of Object.entries(errands))for(const [index,route] of rout
         lens.updateMatrixWorld()
         if(previous)assert(lens.position.distanceTo(previous.eye)<.17,label+' camera jump')
         const dir=lens.getWorldDirection(v())
-        const yaw=q.yaw+.18*(q.visit?.glance??0)
+        const yaw=q.yaw+(id==='coity'?.35:.18)*(q.visit?.glance??0)
         assert(Math.cos(Math.atan2(dir.x,dir.z)-yaw)>.99999&&dir.y<0,label+' camera yaw')
         inView(outfit,frames,label)
       }
