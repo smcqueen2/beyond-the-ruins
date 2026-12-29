@@ -8,6 +8,7 @@ import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {checkGLB, checkScene} from './model.mjs'
 import {buildViewer, exampleModel, validateModel} from './build.mjs'
+import {shoreField} from './shore.mjs'
 import {cropTerrain} from './terrain.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -29,6 +30,36 @@ assert.equal(terrain.datum,7.5)
 assert.throws(() => cropTerrain(raster.replace('10 11','-9999 11'),params),/Missing elevation/)
 assert.throws(() => cropTerrain(raster,{...params,size:25}),/outside/)
 assert.throws(() => cropTerrain(raster,{...params,step:0}),/spacing/)
+
+// The northern half slopes down from grass into water. The drawn plane
+// extends beyond these banks but stops short of the edges of the grid.
+const n = 31, mid = 15
+const shoreGrid = {size:n,step:1,heights:Array.from({length:n*n},(_,i)=>mid-Math.floor(i/n))}
+const pond = {type:'floor',material:'water',at:[0,0,-1],size:[12,22,1]}
+const at = (x,y,p=0) => 2*((mid-y)*n+mid+x)+p
+const shore = shoreField(shoreGrid,[pond])
+assert.equal(shore.length,n*n*2)
+assert.equal(shore[at(0,0)],255)
+assert.equal(shore[at(0,0,1)],255)
+assert.equal(shore[at(0,7)],0)
+assert.equal(shore[at(0,-7)],0)
+assert.equal(shore[at(15,0)],0)
+assert(shore[at(0,1)]>shore[at(0,2)])
+assert.equal(shore[at(0,-1)],shore[at(0,1)])
+assert.equal(shoreField(shoreGrid,[{...pond,at:[0,-12,-1]}]),null)
+assert.equal(shoreField(shoreGrid,[{...pond,type:'column'}]),null)
+assert.equal(shoreField(shoreGrid,[{...pond,size:[2,2,1]}]),null)
+assert.equal(shoreField(shoreGrid,[{...pond,pitch:13}]),null)
+assert.equal(shoreField(shoreGrid,Array(17).fill(pond)),null)
+const mixed = [{...pond,phase:'past'}, {...pond,phase:'present',rotate:90,at:[0,2,1]}]
+const margins = shoreField(shoreGrid,mixed)
+assert.deepEqual(margins,shoreField(shoreGrid,mixed.slice().reverse()))
+assert.equal(margins[at(-11,2,1)],255)
+assert.equal(margins[at(-11,2)],shore[at(-11,2)])
+assert.equal(margins[at(2,0)],255)
+assert(margins[at(2,0,1)]<255)
+assert.equal(margins[at(0,2,1)],255)
+assert(margins[at(0,2)]<255)
 
 const model = exampleModel()
 checkScene(model)

@@ -52,6 +52,8 @@ The following `scene.json` represents one surviving wall and a possible roof. It
 
 ## Castle studies
 
+Where broad level water crosses the terrain, the detailed viewer shades wet banks and shallows. It checks the rectangle and the terrain edges separately for each era. The margin is an illustration of the join. Its width, colour and surface imply no measured tide, sediment or historical shoreline. Water sheets narrower than 12 metres, nonrectangular pools, tilted surfaces and scenes with more than 16 broad reaches omit this treatment. Check a drying moat in both eras and compare the original terrain with `?lite`.
+
 The textured viewer uses the same roof coverage calculation as the ward tours to help the eye adjust in a covered room or gateway. Exposure depends on the camera position and the roofs present in that era. An open court keeps its outdoor exposure. The setting is illustrative and does not establish historical light levels.
 
 For an unpaved route laid directly over grass, set the `material` of a `floor` or `box` to `path`. The long axis follows the route. The shorter dimension includes both grassy verges. Join successive ends inside one another and ensure solid ground below the whole path. The renderer softens the sides with the shared earth and grass maps. In lightweight mode a path uses plain earth. For floors, pottery or other solid surfaces keep `earth`.

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { shoreField } from './shore.mjs'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { cover, envelope, skylight } from '../wards/daylight.js'
@@ -106,7 +107,22 @@ function adjust(colour, kind) {
   return colourScale
 }
 
-function surface(name, colour, maps, ground) {
+function margin(shader,shore) {
+  if (!shore) return
+  Object.assign(shader.uniforms,shore)
+  shader.fragmentShader = `
+    uniform sampler2D coast;
+    uniform vec2 coastPhase;
+    uniform float coastWidth;
+    float shoreAt(vec2 point) {
+      vec2 uv = point/coastWidth + .5;
+      vec2 edge = min(uv,1.-uv);
+      return dot(texture2D(coast,uv).rg,coastPhase) * smoothstep(0.,.008,min(edge.x,edge.y));
+    }
+  ` + shader.fragmentShader
+}
+
+function surface(name, colour, maps, ground, shore) {
   const kind = name === 'path' ? 'earth' : name
   const map = maps[kind]
   const normalMap = maps[kind+'-n'] || null
@@ -116,7 +132,7 @@ function surface(name, colour, maps, ground) {
   mat.name = name
   mat.normalScale.setScalar(name === 'stone' ? 1.25 : .85)
   const terrain = kind === 'earth' || name === 'grass' || name === 'rock'
-  mat.customProgramCacheKey = () => 'castle-' + name
+  mat.customProgramCacheKey = () => 'castle-' + name + (shore ? '-shore' : '')
   mat.onBeforeCompile = shader => {
     if (name === 'path') {
       shader.uniforms.turf = {value:maps.grass}
@@ -126,6 +142,7 @@ function surface(name, colour, maps, ground) {
       shader.fragmentShader = 'uniform sampler2D turf; uniform vec3 turfTint; varying vec2 vVerge;\n' + shader.fragmentShader
     }
     if (name === 'grass') {
+      margin(shader,shore)
       shader.uniforms.scarp = {value:maps.rock}
       shader.fragmentShader = 'uniform sampler2D scarp;\n' + shader.fragmentShader
     }
@@ -170,6 +187,18 @@ function surface(name, colour, maps, ground) {
           // Preserve rock colour independently of the ground tint.
           vec3 ledge = face * vec3(.61,.65,.68) * (.15+.50*sweep+.22*tuft+.17*mottling);
           layer.rgb = mix(layer.rgb,ledge/max(diffuseColor.rgb,vec3(.01)),rockCover);
+          ${shore ? `
+            // Shingle and wet stone along the waterline. Leave dry slopes alone.
+            float reach = shoreAt(patchPos);
+            float wrack = .31*(sweep-.5) + .29*(tuft-.5) + .16*(fine-.5);
+            float shingle = smoothstep(.35,.7,reach+wrack)*smoothstep(.08,.29,reach);
+            float soaked = smoothstep(.56,.93,reach+wrack*.37);
+            vec3 stones = texture2D(scarp,patchPos*.5).rgb;
+            stones = mix(vec3(dot(stones,vec3(.26,.62,.12))),stones,.52);
+            stones *= mix(vec3(.45,.41,.36),vec3(.13,.16,.145),soaked);
+            stones *= .53+.42*tuft+.31*fine+.14*mottling;
+            layer.rgb = mix(layer.rgb,stones/max(diffuseColor.rgb,vec3(.01)),shingle);
+          ` : ''}
         ` : ''}
       ` : `
         float wash = grainNoise(bed*vec2(.20,.11));
@@ -230,10 +259,11 @@ export function waterReflection(parts, meshes, mobile) {
   }
 }
 
-function water(colour, sky) {
+function water(colour, sky, shore) {
   const mat = new T.MeshStandardMaterial({color:colour, roughness:.31, metalness:.03})
   mat.name = 'water'
   mat.onBeforeCompile = shader => {
+    margin(shader,shore)
     if (mat.userData.reflection) {
       Object.assign(shader.uniforms,mat.userData.reflection)
       shader.fragmentShader = `
@@ -268,13 +298,20 @@ function water(colour, sky) {
         diffuseColor.rgb *= .42+.29*rim;
       `).replace('#include <opaque_fragment>',`
         outgoingLight = mix(outgoingLight,reflectedSky,.29+.55*fresnel);
+        ${shore ? `
+          float cove = shoreAt(point.xz);
+          float shallow = smoothstep(.01,.87,cove+.11*(rim-.5));
+          vec3 bed = vec3(.115,.151,.108)*(.51+.37*rim+.46*ripple);
+          outgoingLight = mix(outgoingLight,bed,shallow*.57*(1.-fresnel));
+          outgoingLight *= 1.-.32*smoothstep(.63,.96,cove);
+        ` : ''}
         #include <opaque_fragment>
       `)
   }
   return mat
 }
 
-export async function castleFinish(parts,mobile,ground) {
+export async function castleFinish(parts,mobile,ground,grid) {
   const names = new Set(['sky','grass','rock'])
   for (const p of parts) {
     const name = p.material || (['roof','cone'].includes(p.type) ? 'slate' : 'stone')
@@ -302,8 +339,19 @@ export async function castleFinish(parts,mobile,ground) {
   sky.anisotropy = 1
   sky.generateMipmaps = false
   sky.wrapT = T.ClampToEdgeWrapping
-  return {sky, make(name,colour) {
-    if (name === 'water') return water(colour,sky)
-    if (maps[name] || name === 'path') return surface(name,colour,maps,ground)
+  const field = grid && shoreField(grid,parts)
+  let shore
+  if (field) {
+    const coast = new T.DataTexture(field,grid.size,grid.size,T.RGFormat)
+    coast.minFilter = coast.magFilter = T.LinearFilter
+    coast.needsUpdate = true
+    shore = {coast:{value:coast},coastPhase:{value:new T.Vector2(1,0)},
+      coastWidth:{value:grid.step*grid.size}}
+  }
+  return {sky, era(phase) {
+    shore?.coastPhase.value.set(phase==='past' ? 1 : 0, phase==='present' ? 1 : 0)
+  }, make(name,colour) {
+    if (name === 'water') return water(colour,sky,shore)
+    if (maps[name] || name === 'path') return surface(name,colour,maps,ground,shore)
   }}
 }

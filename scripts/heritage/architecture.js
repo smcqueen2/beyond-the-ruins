@@ -363,8 +363,9 @@ export async function architecture(scene, mobile) {
   const data = await localFile('scene.json','json')
   const detailed = data.finish === 'castle'
   const parts = data.parts || []
+  const grid = data.terrain ? await localFile('terrain.json','json') : null
   const finish = detailed && !navigator.connection?.saveData && !new URLSearchParams(location.search).has('lite')
-    ? await castleFinish(parts,mobile,data.ground).catch(() => null) : null
+    ? await castleFinish(parts,mobile,data.ground,grid).catch(() => null) : null
   const material = materials(finish)
   const raw = new T.Group()
   for (const p of parts) {
@@ -378,7 +379,6 @@ export async function architecture(scene, mobile) {
   const fill = finish && daylight(meshes,mobile)
   if (fill) for (const mesh of meshes) fill.shade(mesh.material)
   if (data.model) building.add(await importedModel(data.model))
-  const grid = data.terrain ? await localFile('terrain.json','json') : null
   const layers = []
   building.traverse(o => {
     if (o.isMesh) {
@@ -417,6 +417,7 @@ export async function architecture(scene, mobile) {
     shelter:fill?.shelter,
     center,radius,views:data.views || [],compare:layers.length > 0, detailed, textured:!!finish,
     era(phase) {
+      finish?.era(phase)
       fill?.era(phase)
       for (const layer of layers) layer.visible = layer.userData.phase === phase
     }
