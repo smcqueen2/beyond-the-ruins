@@ -1,0 +1,261 @@
+{
+  "id": "newcastle-emlyn",
+  "name": "Newcastle Emlyn Castle",
+  "aliases": [
+    "Castell Newydd Emlyn",
+    "Castellnewydd Emlyn",
+    "Newcastle-in-Emlyn Castle"
+  ],
+  "country": "United Kingdom",
+  "area": "Carmarthenshire",
+  "type": "Castle",
+  "period": "Around 1532",
+  "language": "en-GB",
+  "phases": [
+    "A centre for Emlyn Uwch Cych, recorded in 1257",
+    "Taken by the Crown after a winter siege in 1287–88",
+    "Fourteenth-century works to the house and gate",
+    "A mansion around 1500, surveyed after the forfeiture of 1531",
+    "Civil War earthworks, dereliction and partial repair"
+  ],
+  "status": "in-progress",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted research and reconstruction"
+  ],
+  "summary": "Could the porter have worked above a prison? Thirteen steps led to the hall. Down by the Teifi, ten glass windows lit a gallery above the horses. Explore the household a survey described in 1532.",
+  "significance": "Welsh rulers made this narrow spur a seat of power. Its gate preserves traces of a later mansion. Accounts of repairs and a survey after the forfeiture of 1531 give unusually close views of work and life here.",
+  "condition": "Two broken towers frame a partly restored entrance. To the south, two tall fragments stand apart. Low walls and grassy banks mark the narrowing court and the defences towards the town.",
+  "purpose": "A defended seat for the commote of Emlyn Uwch Cych and later a residence and centre of estate business",
+  "location": {
+    "lat": 52.0391,
+    "lng": -4.4635
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Newcastle Emlyn Castle",
+    "author": "Jeffpmcdonald",
+    "source": "https://commons.wikimedia.org/wiki/File:Newcastle_Emlyn_Castle.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "A path leads between the broken towers of Newcastle Emlyn Castle towards an arch in August 2016."
+  },
+  "media": [],
+  "visit": "https://visitnewcastleemlyn.co.uk/explore/the-castle/",
+  "confidence": [
+    {
+      "level": "documented",
+      "feature": "A castle inside a bend",
+      "basis": "The castle stands about ten metres above the Teifi, east of the market. Two courts occupied a narrow spur. The walled court tapers towards its eastern end.",
+      "sources": [
+        {
+          "label": "John Wiles · RCAHMW NPRN 92783, 30 January 2008, two courts, gate, park and ravelin",
+          "url": "https://coflein.gov.uk/en/sites/92783"
+        },
+        {
+          "label": "K Murphy · Dyfed Archaeological Trust 2021-31, pp. 1–3, History and Morphology",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_NEWCASTLE_EMLYN.pdf#page=3"
+        },
+        {
+          "label": "K Murphy · 2021, cover, 1987 aerial photograph AP87-140-33 and pp. 9–11, figs. 2–4",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_NEWCASTLE_EMLYN.pdf#page=1"
+        },
+        {
+          "label": "Cadw · CM085, 671, Summary Description, gate height and banks",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=671&lang=en"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "The earlier gate and hall",
+      "basis": "A fourteenth-century account of defects describes two low towers and a recently built hall. Accounts survive for repairs in 1347 and 1348. The gate now stands around eight metres high after partial reconstruction.",
+      "sources": [
+        {
+          "label": "G Evans · Y Cymmrodor 32 (1922), pp. 109–110, nn. 1 and 4, earlier hall and works accounts",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=127"
+        },
+        {
+          "label": "National Library of Wales · Facs 791, Scope and content, E101/545/23–24",
+          "url": "https://archifau.llyfrgell.cymru/index.php/building-accounts-for-castle-of-newcastle-emlyn"
+        },
+        {
+          "label": "Cadw · CM085, 671, Summary Description, gate height and banks",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=671&lang=en"
+        },
+        {
+          "label": "John Wiles · RCAHMW NPRN 92783, 30 January 2008, two courts, gate, park and ravelin",
+          "url": "https://coflein.gov.uk/en/sites/92783"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "The survey of 1532",
+      "basis": "The estate reverted to the Crown after the execution of Rhys ap Gruffydd. A published summary of the survey gives dimensions and uses for the house and several riverside buildings. We have used the summary.",
+      "sources": [
+        {
+          "label": "J F Rees · Dictionary of Welsh Biography, Sir Rhys ap Thomas, final two paragraphs",
+          "url": "https://biography.wales/article/s-RHYS-APT-1449.html"
+        },
+        {
+          "label": "Evans · p. 143, forfeiture and Appendix A, 1532 survey summary, dimensions and rooms 1–2",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=161"
+        },
+        {
+          "label": "Evans · p. 145, Appendix A, rooms 2–10, roofs and waterside buildings",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=165"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "Which room was which",
+      "basis": "A vaulted cellar under the northern gate tower could have been the prison. The porter may have worked above it. Broad upper lights probably belong to the conversion into a mansion around 1500.",
+      "sources": [
+        {
+          "label": "Evans · p. 143, forfeiture and Appendix A, 1532 survey summary, dimensions and rooms 1–2",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=161"
+        },
+        {
+          "label": "Visit Newcastle Emlyn · text after Parry, paragraphs below the plan on gates, upper stair and hall",
+          "url": "https://visitnewcastleemlyn.co.uk/explore/the-castle/"
+        },
+        {
+          "label": "John Wiles · RCAHMW NPRN 92783, 30 January 2008, two courts, gate, park and ravelin",
+          "url": "https://coflein.gov.uk/en/sites/92783"
+        },
+        {
+          "label": "W L Michael in Evans · p. 144, numbered ground plan, black for visible remains",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=162"
+        },
+        {
+          "label": "Medieval Heritage · Architecture, gate dimensions and possible closures",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/newcastle-emlyn-castle/"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "A stair next to the hall",
+      "basis": "The survey places the hall above storage rooms. We follow an earlier proposal placing it along the south wall. The thirteen steps, chapel and kitchen could have fitted together in several ways.",
+      "sources": [
+        {
+          "label": "Evans · p. 145, Appendix A, rooms 2–10, roofs and waterside buildings",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=165"
+        },
+        {
+          "label": "W L Michael in Evans · p. 144, numbered ground plan, black for visible remains",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=162"
+        },
+        {
+          "label": "Visit Newcastle Emlyn · text after Parry, paragraphs below the plan on gates, upper stair and hall",
+          "url": "https://visitnewcastleemlyn.co.uk/explore/the-castle/"
+        },
+        {
+          "label": "Evans · pp. 145–146, Appendix B, structures above ground and the 1921 exposure",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=166"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "An unexpectedly long stable",
+      "basis": "The survey summary puts a stable 120 feet long beside the water. A gallery above had ten glass windows. Nearby work included baking, brewing and keeping hay.",
+      "sources": [
+        {
+          "label": "Evans · p. 145, Appendix A, rooms 2–10, roofs and waterside buildings",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=165"
+        },
+        {
+          "label": "Evans · p. 143, forfeiture and Appendix A, 1532 survey summary, dimensions and rooms 1–2",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=161"
+        },
+        {
+          "label": "K Murphy · Dyfed Archaeological Trust 2021-31, pp. 1–3, History and Morphology",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_NEWCASTLE_EMLYN.pdf#page=3"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "Reading the banks",
+      "basis": "The western earthworks include a Civil War defence in front of the gate. Some banks could be older. The line of entry, changes to the ditch and survival of the inner walls are uncertain.",
+      "sources": [
+        {
+          "label": "Cadw · CM085, 671, Summary Description, gate height and banks",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=671&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 9716, History and Exterior, towers, turret and chute",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9716"
+        },
+        {
+          "label": "John Wiles · RCAHMW NPRN 92783, 30 January 2008, two courts, gate, park and ravelin",
+          "url": "https://coflein.gov.uk/en/sites/92783"
+        },
+        {
+          "label": "K Murphy · Dyfed Archaeological Trust 2021-31, pp. 1–3, History and Morphology",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_NEWCASTLE_EMLYN.pdf#page=3"
+        }
+      ]
+    },
+    {
+      "level": "speculative",
+      "feature": "Height and light",
+      "basis": "The walls had hard stone, the castle roofs slate and its gutters lead. Roof profiles, room heights, partitions, doors, most windows, shutters and furniture show one way these spaces could have worked.",
+      "sources": [
+        {
+          "label": "G Evans · Y Cymmrodor 32 (1922), pp. 109–110, nn. 1 and 4, earlier hall and works accounts",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=127"
+        },
+        {
+          "label": "Evans · p. 143, forfeiture and Appendix A, 1532 survey summary, dimensions and rooms 1–2",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=161"
+        },
+        {
+          "label": "Evans · p. 145, Appendix A, rooms 2–10, roofs and waterside buildings",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=165"
+        },
+        {
+          "label": "Jeffpmcdonald · Newcastle Emlyn Castle, west face, 27 August 2016",
+          "url": "https://commons.wikimedia.org/wiki/File:Newcastle_Emlyn_Castle.jpg"
+        },
+        {
+          "label": "Visit Newcastle Emlyn · text after Parry, paragraphs below the plan on gates, upper stair and hall",
+          "url": "https://visitnewcastleemlyn.co.uk/explore/the-castle/"
+        }
+      ]
+    },
+    {
+      "level": "speculative",
+      "feature": "What lay by the water",
+      "basis": "The positions of the stable and bakehouse, the visible extent of the river bend, bank shapes, plants, roads and distant roofs are illustrative. The general landscape and approach follow archaeological descriptions and photographs.",
+      "sources": [
+        {
+          "label": "Evans · p. 145, Appendix A, rooms 2–10, roofs and waterside buildings",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=165"
+        },
+        {
+          "label": "John Wiles · RCAHMW NPRN 92783, 30 January 2008, two courts, gate, park and ravelin",
+          "url": "https://coflein.gov.uk/en/sites/92783"
+        },
+        {
+          "label": "K Murphy · Dyfed Archaeological Trust 2021-31, pp. 1–3, History and Morphology",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_NEWCASTLE_EMLYN.pdf#page=3"
+        },
+        {
+          "label": "K Murphy · 2021, cover, 1987 aerial photograph AP87-140-33 and pp. 9–11, figs. 2–4",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_NEWCASTLE_EMLYN.pdf#page=1"
+        },
+        {
+          "label": "K Murphy · Dyfed Archaeological Trust 2021-31, p. 14, fig. 7, schematic town around 1320",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_NEWCASTLE_EMLYN.pdf#page=16"
+        }
+      ]
+    }
+  ]
+}
