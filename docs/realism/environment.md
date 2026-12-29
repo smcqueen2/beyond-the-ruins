@@ -54,6 +54,20 @@ on an exposed shore, moisture on a path and moss below a sill are
 illustrative effects. They do not establish past water levels, weather
 or the surviving condition of a masonry course.
 
+For [Kenfig](../../castles/kenfig/evidence/README.md), see the town
+perimeter in GM042 and the discussion of buried soils in the Wessex
+evaluation, §7.6. The distribution of exposed sand, damp grit and
+individual grass stands is an artistic interpretation. In particular,
+the pools follow the model's existing water level and ditch profiles.
+The vegetation gives no evidence for a particular species or water
+level at the end of the 13th century.
+
+Light on a small unmapped wall panel can come from the edge of an
+adjacent mapped one. Check in both Morning and Overcast that an isolated
+bright patch disappears without obscuring the sunlight through an
+opening. The approximation cannot reconstruct a sharp shadow boundary
+inside a panel that has no lighting samples of its own.
+
 ## Matched views
 
 Hold the tour still with reduced motion and use the same stop, era,
@@ -69,6 +83,9 @@ return to the initial view to check the stability of small edges.
 | Harlech, entrance, Bridge and Crag | First board, pier, exposed rock and curtain wall | The road projects above the planks or the lifting end digs into the path |
 | Tenby, Headland and Lookout | Surf around the stacks, shadow on the summit and the path to the doors | A continuous bright outline traces the coast or a grid covers the summit |
 | Rhuddlan, River | Reflection in the open channel and near the bank | The channel appears uniformly lit or bank shade crosses open water |
+| Kenfig, entrance, Over the ditch, The castle enclosure and Across the town ditch | Thin wet margin, groups of grass, worn sand on the slopes | A black outline encloses the pools, stems float or the crossing is overgrown |
+| Harlech and Pennard, approach | Joints between planks with the bridge up and down | Solid dark dashes cross the boards or the moving deck fails to return flush |
+| Stone stairs and landings | Worn upper faces, darker risers and lighter leading edges | A pale strip extends onto a riser, sill or adjacent wall |
 | Coity, portal | Gate dressings in raking and diffuse light | The red stone loses its colour or the original opening changes |
 | Newcastle, west and bluff | Rubble, plinth and planted base | A band repeats up the wall or growth penetrates the batter |
 | Ogmore, outer house and floodplain | Foot of walls, doorway wear, stray bright edge pixels | Door marks remain with the house hidden or the masonry sparkles during a turn |
@@ -98,8 +115,10 @@ node scripts/wards/root-light-test.mjs
 node scripts/wards/scrub-test.mjs
 node scripts/wards/wind-test.mjs
 node scripts/wards/stone-test.mjs
+node scripts/wards/timber-test.mjs
 node scripts/wards/edge-map-test.mjs
 node scripts/wards/roofs-test.mjs
+node castles/coity/threejs/tools/relief-test.mjs
 node castles/ogmore/threejs/tools/puddle-projection-test.mjs
 node castles/ogmore/threejs/tools/bark-test.mjs
 ```
