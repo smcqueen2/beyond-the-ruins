@@ -441,12 +441,35 @@ for(const z of [4.914,5.283])side(0,-2.721,z,4.97,.046,.05,rail)
 for(const x of [-1.67,-.29,1.08])side(x,-2.721,4.47,.064,.061,.829,rail)
 side(0,-.12,-.16,2.42,6.744,.187,{...track,phase:'present'},'floor')
 
-// Paths die into the grass. They are visual cues for the routes, not
-// pavement finds. The mouth of each approach follows the change in use.
-g(0,7.68,-.165,3.31,5.73,.195,{...track,phase:'past'},'floor')
-g(0,-10.47,-.173,3.54,9.89,.214,{...track,phase:'past'},'floor')
-side(0,5.21,-.153,2.44,4.47,.174,{...track,phase:'present'},'floor')
-side(0,-7.044,-.16,2.61,7.33,.188,{...track,phase:'present'},'floor')
+// The gate paths suggest how traffic might wear away the turf. Give each outer
+// end a slight fall into the ground so it does not finish in a straight kerb.
+// The bearing, dirt and widths are illustrative in both eras.
+function wornTrail(frame,phase,start,end,width,from,to,angle) {
+  const p=frame.at(0,start)
+  const direction=frame.a+Math.sign(end)*90+angle
+  const length=Math.abs(end-start), depth=.245
+  const pitch=Math.atan2(to-from,length)/rad
+  // Rotate about the bottom centre of the box. Keep the upper face
+  // registered with the start and end of the track.
+  const centre=shift(p,length/2+depth*sin(pitch),0,direction)
+  make('box',centre,(from+to)/2-depth*cos(pitch),Math.hypot(length,to-from),
+    width,depth,direction,{...track,phase,pitch:rnd(pitch)})
+  // Use the same triangle diagonal as the viewer. The exposed top edge
+  // meets the gate and the outer edge stays below the grass.
+  for(let i=-4;i<=4;i++)for(const u of [0,length]) {
+    const [x,y]=shift(p,u,i*width/8,direction)
+    const col=128+x/step,row=128-(y+origin)/step
+    const k=Math.floor(col)+size*Math.floor(row)
+    const a=col%1,b=row%1,h=terrain.heights
+    const level=a+b<1?h[k]*(1-a-b)+h[k+1]*a+h[k+size]*b:
+      h[k+size+1]*(a+b-1)+h[k+1]*(1-b)+h[k+size]*(1-a)
+    assert(u===0?level<base+from-.02:level>base+to+.005,'Path end at '+[x,y])
+  }
+}
+wornTrail(gate,'past',4.81,13.35,3.31,.027,-.083,1.8)
+wornTrail(gate,'past',-5.525,-19.85,3.54,.034,-.058,-6)
+wornTrail(sideGate,'present',2.87,9.45,2.44,.031,-.23,-4.3)
+wornTrail(sideGate,'present',-3.31,-13.4,2.61,.03,-.183,4.8)
 
 // A continuous wall follows each change of bearing. Vary the surviving
 // crest deliberately. Where ground rises the wall walk steps up too.
