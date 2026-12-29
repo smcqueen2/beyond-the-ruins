@@ -10,6 +10,9 @@ Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in t
 | [Dolbadarn](../../sites/dolbadarn/README.md) | Around 1260 | The ridge between the lakes, an elevated entrance, two winding stair flights and evidence for the lost floors |
 | [Caerphilly](../../sites/caerphilly/README.md) | Around 1326 | Two dams, the mill, island bridges and the great hall, including the disputed date of the alterations |
 | [Pembroke](../../sites/pembroke/README.md) | Around 1310 | The angled entry, the keep’s stone dome, two halls and the cavern beneath the limestone headland |
+| [Carew](../../sites/carew/README.md) | Around 1592 | The two halls, the uncertain extent of Perrot’s north range, the tidal setting and the modern roof over the Lesser Hall |
+| [Dryslwyn](../../sites/dryslwyn/README.md) | Before the siege of 1287 | The winding climb from the Tywi valley, the terraced town, limewashed walls and the chapel |
+| [Ewloe](../../sites/ewloe/README.md) | Around 1270 | The wooded ditch, D-shaped Welsh Tower and two courts, with disputed builders and an uncertain route between levels |
 
 ## Rebuild and review
 
@@ -22,6 +25,9 @@ node scripts/reconstructions/beaumaris.mjs --check
 node scripts/reconstructions/dolbadarn.mjs --check
 node scripts/reconstructions/caerphilly.mjs --check
 node scripts/reconstructions/pembroke.mjs --check
+node scripts/reconstructions/carew.mjs --check
+node scripts/reconstructions/dryslwyn.mjs --check
+node scripts/reconstructions/ewloe.mjs --check
 npm run check
 npm run build
 node scripts/heritage/test.mjs --browser
@@ -54,4 +60,4 @@ Caerphilly, Pembroke and Caernarfon use the `path` finish within the existing ea
 
 The dates are representative. Check individual feature notes before interpreting a roof line, window, stair, arch joint, colour or level. In particular the artistic terrain grids and distant groups of trees suggest scale. Their elevation, position, species, shorelines and the absence of surrounding buildings do not record a surveyed landscape. Conwy omits much of the town and modern bridges, Caernarfon leaves out the borough and Beaumaris leaves the infilled moat as a depression. The water and lighting are illustrative. Close openings, circulation beyond the tour, archaeological registration and inhabited spaces need further work. Do not infer photographic or historical accuracy from automated checks.
 
-The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, CC BY-SA 4.0 terms, changes and descriptive text in `site.json` and the relevant evidence note. No reference plans are distributed. The generators and renderer use the project’s MIT code terms. Eligible original guide and model content follows CC BY-SA 4.0. OpenAI Codex assisted with research, interpretation, writing, programming and visual tests. A human must verify the evidence, rights and results before submission.
+The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, licence, changes and descriptive text in `site.json` and the relevant evidence note. The first six studies and Carew use photographs under CC BY-SA 4.0. Ewloe uses CC BY-SA 2.0. Dryslwyn uses CC BY 2.0 for the castle and CC BY-SA 4.0 for the valley. No reference plans are distributed. The generators and renderer use the project’s MIT code terms. Eligible original guide and model content follows CC BY-SA 4.0. OpenAI Codex assisted with research, interpretation, writing, programming and visual tests. A human must verify the evidence, rights and results before submission.
