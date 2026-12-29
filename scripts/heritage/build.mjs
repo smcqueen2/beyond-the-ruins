@@ -97,8 +97,15 @@ function render(site, chapters, scene, terrain, shared) {
     '<div id="pad" hidden>' + controls + '</div>',
     '<div id="help">Drag to orbit · Pinch or scroll to zoom</div></section>',
     '<section id="tour" aria-label="Guided tour"><div id="navigation" hidden>',
-    '<select id="jump" aria-label="Choose a stop">' + options + '</select>',
+    '<div class="choice"><select id="jump" aria-label="Choose a stop">' + options + '</select>',
+    scene.finish === 'castle' && chapters.length>1 ?
+      '<button id="listen" hidden aria-pressed="false" title="Read this stop aloud using a voice on this device">' +
+      '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="currentColor">' +
+      '<path d="M2 7h3l5-4v14l-5-4H2z"/><path d="M13 7q3 3 0 6M15.5 4Q21 10 15.5 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+      '</svg><span>Listen</span></button>' : '',
+    '</div>',
     '<div class="row"><button id="prev">← Prev</button><span id="position"></span><button id="next">Next →</button></div></div>',
+    scene.finish === 'castle' && chapters.length>1 ? '<p id="speech" role="status"></p>' : '',
     '<div id="reading" aria-live="polite" aria-atomic="true">' + articles + '</div>',
     '<details><summary>Controls and credits</summary>',
     '<p>Drag to orbit and pinch or scroll to zoom. In free flight drag to look around and pinch to travel. Use the six buttons or W A S D to travel, Q and E to descend and rise. Use the arrow keys on the model to look around. Escape returns to the tour.</p>',

@@ -85,7 +85,12 @@ canvas:active {cursor:grabbing}
   padding:clamp(1.25rem,2.8vw,2.6rem); min-width:0; overflow:auto; overscroll-behavior:contain;
   padding-bottom:max(2rem, env(safe-area-inset-bottom))
 }
-#jump {width:100%; text-overflow:ellipsis}
+.choice {display:flex; gap:.55rem; min-width:0}
+.choice.audible {flex-basis:100%}
+#jump {width:100%; min-width:0; text-overflow:ellipsis}
+#listen {display:flex; align-items:center; justify-content:center; gap:.35rem; min-width:6rem}
+#speech {color:var(--muted); font-size:.9rem}
+#speech:not(:empty) {margin-bottom:1rem}
 .row {display:flex; justify-content:space-between; align-items:center; margin-top:.8rem}
 #position {font-variant-numeric:tabular-nums; font-size:.85rem; color:var(--muted)}
 #navigation {margin-bottom:1.5rem; padding-bottom:1.25rem; border-bottom:1px solid var(--line)}
@@ -105,7 +110,8 @@ details p {margin-bottom:1rem; overflow-wrap:anywhere}
   #bar {top:.7rem; right:.7rem}
   #eras, #pad {bottom:.7rem}
   #navigation {display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; padding-bottom:.85rem; align-items:center}
-  #jump {flex:1; min-width:6rem; width:auto}
+  .choice {flex:1; min-width:6rem}
+  #listen {min-width:5.4rem}
   .row {margin-top:0; gap:.4rem; flex:1}
   .row button {white-space:nowrap}
   #position {white-space:nowrap}
@@ -122,6 +128,6 @@ details p {margin-bottom:1rem; overflow-wrap:anywhere}
   button {font-size:.8rem; padding:.45rem .6rem}
 }
 @media(max-width:355px) {
-  #jump {min-width:100%}
+  .choice {min-width:100%}
   .row {width:100%}
 }

@@ -52,6 +52,8 @@ The following `scene.json` represents one surviving wall and a possible roof. It
 
 ## Castle studies
 
+On guided castle tours, **Listen** reads the heading and text of the current stop. It appears when the browser reports a local voice for the language of the guide. The viewer prefers an exact locale match and can use another local accent of the same language. The device supplies the pronunciation, so check local names with a speaker. Changing the era keeps the reading going. Select **Stop**, change stops, enter free flight or switch away to end it. The text remains available independently of speech.
+
 Where broad level water crosses the terrain, the detailed viewer shades wet banks and shallows. It checks the rectangle and the terrain edges separately for each era. The margin is an illustration of the join. Its width, colour and surface imply no measured tide, sediment or historical shoreline. Water sheets narrower than 12 metres, nonrectangular pools, tilted surfaces and scenes with more than 16 broad reaches omit this treatment. Check a drying moat in both eras and compare the original terrain with `?lite`.
 
 The detailed viewer uses [Ogmore’s ground scatter](../../castles/ogmore/threejs/src/ground-scatter.js) for small tufts and chips on the terrain near low viewpoints. It avoids the footprints of structures from either era and uses the same terrain triangles as the viewer. Placement is decorative. Inspect doors, thresholds, the backs of walls and places with additional earth platforms. Very dense groups, coarse grids, imported models and lightweight views omit this detail. A smaller amount is drawn on mobile.

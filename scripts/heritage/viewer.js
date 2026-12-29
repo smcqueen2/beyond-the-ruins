@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {narration} from './narration.js'
 import {architecture, position} from './architecture.js'
 
 const $ = id => document.getElementById(id)
@@ -7,10 +8,12 @@ const articles = [...document.querySelectorAll('article')]
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 730
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let stopped = false
+let stopNarration = () => {}
 $('retry').onclick = () => location.reload()
 
 function fallback() {
   stopped = true
+  stopNarration()
   document.body.classList.remove('active')
   stage.hidden = true
   $('navigation').hidden = true
@@ -97,6 +100,7 @@ async function start() {
     invalidate()
   }
   function mode(value) {
+    stopNarration()
     keys.clear()
     pointers.clear()
     flight = value
@@ -257,6 +261,7 @@ async function start() {
     b.onclick = () => act(b.dataset.move,.06)
   }
 
+  stopNarration = narration($('listen'), $('speech'), articles)
   $('flight').onclick = () => mode(!flight)
   $('home').onclick = restore
   $('jump').onchange = e => navigate(Number(e.target.value))

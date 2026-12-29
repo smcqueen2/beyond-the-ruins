@@ -192,7 +192,7 @@ try {
       parts:[...castle.parts.slice(0,-1),{...pond,phase:'past',at:[0,-9,-1.3]}]}
     await writeFile(join(src,'terrain.json'),JSON.stringify(slope))
     await writeFile(join(src,'scene.json'),JSON.stringify(shoreCourt))
-    await buildViewer({site:{id:'bank',name:'Test bank'},dir:src,out:join(temp,'bank')})
+    await buildViewer({site:{id:'bank',name:'Test bank'},chapters,dir:src,out:join(temp,'bank')})
     await browserChecks()
   }
 } finally {
@@ -266,6 +266,7 @@ async function browserChecks() {
       assert(page.url().endsWith('#detail'))
       await page.setViewportSize({width:1280,height:800})
     }
+    await page.addInitScript(mockSpeech)
     for (const id of ['castle','bank']) for (const mode of ['','?lite']) {
       await page.goto(base+id+'/Explore.html'+mode)
       await page.locator('body.active, #retry:visible').first().waitFor({timeout:30000})
@@ -293,6 +294,7 @@ async function browserChecks() {
         assert(change(low,await sample())<2,'orbit should stop at the bank')
         await page.click('#home')
         assert(change(start,await sample())<1,'reset should restore the original view')
+        if (!mode) await checkNarration(page)
       }
     }
     await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext = () => null})
@@ -305,9 +307,69 @@ async function browserChecks() {
     assert(await noJS.locator('canvas').isHidden())
     await noJS.close()
     assert.deepEqual(errors,[])
-    console.log('PASS desktop and touch emulation, era comparison, deep links, flight controls, no-WebGL fallback')
+    console.log('PASS desktop and touch emulation, era comparison, deep links, flight controls, narration, no-WebGL fallback')
   } finally {
     await browser?.close()
     server.close()
   }
+}
+
+// Exercise installed, missing and late voices without playing audio.
+function mockSpeech() {
+  const speech = new EventTarget()
+  const local = {lang:'en-GB',name:'Local English',localService:true}
+  let voices = [{lang:'en-GB',name:'Network',localService:false},{lang:'fr-FR',localService:true}]
+  speech.getVoices = () => voices
+  speech.enable = () => {
+    voices = [...voices,{lang:'en-US',localService:true},local]
+    speech.dispatchEvent(new Event('voiceschanged'))
+  }
+  speech.readings = []
+  speech.stops = 0
+  speech.speak = item => speech.readings.push(item)
+  speech.cancel = () => { speech.stops++ }
+  Object.defineProperty(window,'speechSynthesis',{value:speech})
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {
+    constructor(text) { this.text=text }
+  }})
+}
+
+async function checkNarration(page) {
+  const listen = page.locator('#listen')
+  assert(await listen.isHidden())
+  await page.evaluate(()=>speechSynthesis.enable())
+  await listen.press('Enter')
+  const entry = await page.evaluate(()=>{
+    const [item] = speechSynthesis.readings
+    return [item.voice.name,item.lang,item.text]
+  })
+  assert.deepEqual(entry,['Local English','en-GB',chapters[0].title+'\n\n'+chapters[0].text])
+  await page.tap('#past')
+  assert.equal(await listen.innerText(),'Stop')
+  await page.tap('#next')
+  assert.equal(await page.evaluate(()=>speechSynthesis.stops),1)
+  await listen.tap()
+  await page.evaluate(()=>speechSynthesis.readings[0].onend())
+  assert.equal(await listen.innerText(),'Stop','ignore a late event from the previous chapter')
+  await page.evaluate(()=>speechSynthesis.readings[1].onend())
+  assert.equal(await listen.innerText(),'Listen')
+  await listen.tap()
+  await listen.tap()
+  assert.equal(await page.evaluate(()=>speechSynthesis.stops),2)
+  await listen.press('Enter')
+  await page.evaluate(()=>speechSynthesis.readings[3].onerror())
+  assert.match(await page.locator('#speech').textContent(),/could not read/)
+  await listen.press('Enter')
+  await page.tap('#flight')
+  assert.equal(await page.evaluate(()=>speechSynthesis.stops),3)
+  await page.keyboard.press('Escape')
+  assert.equal(await listen.getAttribute('aria-pressed'),'false')
+  await listen.press('Enter')
+  await page.evaluate(()=>dispatchEvent(new Event('pagehide')))
+  assert.equal(await page.evaluate(()=>speechSynthesis.stops),4)
+  await page.evaluate(()=>{
+    speechSynthesis.getVoices = () => { throw Error('Voice list unavailable') }
+    speechSynthesis.dispatchEvent(new Event('voiceschanged'))
+  })
+  assert(await listen.isHidden())
 }
