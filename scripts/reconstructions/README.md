@@ -13,6 +13,9 @@ Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in t
 | [Carew](../../sites/carew/README.md) | Around 1592 | The two halls, the uncertain extent of Perrot’s north range, the tidal setting and the modern roof over the Lesser Hall |
 | [Dryslwyn](../../sites/dryslwyn/README.md) | Before the siege of 1287 | The winding climb from the Tywi valley, the terraced town, limewashed walls and the chapel |
 | [Ewloe](../../sites/ewloe/README.md) | Around 1270 | The wooded ditch, D-shaped Welsh Tower and two courts, with disputed builders and an uncertain route between levels |
+| [Castell Dinas Brân](../../sites/dinas-bran/README.md) | Around 1270 | A castle inside an earlier hillfort, two separate crossings and a pair of windows that might belong to a hall or a chapel |
+| [Llansteffan](../../sites/llansteffan/README.md) | Around 1300 | The estuary and earlier banks, two rows of openings in the vault and a new way in after the main passage was blocked |
+| [Oystermouth](../../sites/oystermouth/README.md) | Around 1350 | The disputed gate towers, a hall built behind an older one and a chapel with surviving paint, repaired tracery and a modern glass walk |
 
 ## Rebuild and review
 
@@ -28,6 +31,9 @@ node scripts/reconstructions/pembroke.mjs --check
 node scripts/reconstructions/carew.mjs --check
 node scripts/reconstructions/dryslwyn.mjs --check
 node scripts/reconstructions/ewloe.mjs --check
+node scripts/reconstructions/dinas-bran.mjs --check
+node scripts/reconstructions/llansteffan.mjs --check
+node scripts/reconstructions/oystermouth.mjs --check
 npm run check
 npm run build
 node scripts/heritage/test.mjs --browser
@@ -62,8 +68,21 @@ From `9970a52`, compare the Beaumaris dock and Conwy river stairs under the same
 
 For the ground detail, use Conwy’s service yard, Ewloe’s well and the outer gate at Dryslwyn. Check near the posts and on both sides of the path, then move the camera along the surface. The small grass clumps and fragments use Ogmore’s drawing code. Their presence in the same place in both eras makes the comparisons easier to read. It implies no continuity of use or survival of particular stones.
 
+### Masonry and ground clearance
+
+Compare the King’s Gate at Caernarfon (`kings-gate`), the Beaumaris bridge (`bridge`) and Conwy’s entrance (`passage`) with revision `9561cf4`. Use the same cameras in both eras. Repeat at an angle to each wall. The trial used the default sun direction `(-1.15, 1.7, 1.1)` and a lower sun `(0.63, 0.78, -1.67)`. Look for the change from irregular rubble to worked stone at the openings, in particular the pink dressings at Conwy. The seeded colour and normal maps share one relief. Joint widths, heights and weathering are illustrative. The pair added 1,269,562 bytes on desktop and 356,604 bytes on the emulated phone where selected. Check the lighter view separately. It uses the ordinary stone finish.
+
+From the present-day King’s Gate, drag 73 pixels left and 20 up at each test size. The earlier camera dropped below the approach. Check the bridge and arch stay in view, zoom out, then reset. Guided orbit and zoom now allow clearance over the terrain grid. The calculation ignores walls, water, separate floors and the space outside the grid. It leaves the authored starting views and free flight unchanged.
+
 ### Scope
 
 The dates are representative. Check individual feature notes before interpreting a roof line, window, stair, arch joint, colour or level. In particular the artistic terrain grids and distant groups of trees suggest scale. Their elevation, position, species, shorelines and the absence of surrounding buildings do not record a surveyed landscape. Conwy and Caernarfon show only portions of the adjoining town. Conwy omits the modern bridges and Beaumaris leaves the infilled moat as a depression. The water and lighting are illustrative. Close openings, circulation beyond the tour, archaeological registration and inhabited spaces need further work. Do not infer photographic or historical accuracy from automated checks.
 
-The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, licence, changes and descriptive text in `site.json` and the relevant evidence note. The first six studies and Carew use photographs under CC BY-SA 4.0. Ewloe uses CC BY-SA 2.0. Dryslwyn uses CC BY 2.0 for the castle and CC BY-SA 4.0 for the valley. No reference plans are distributed. The generators and renderer use the project’s MIT code terms. Eligible original guide and model content follows CC BY-SA 4.0. OpenAI Codex assisted with research, interpretation, writing, programming and visual tests. A human must verify the evidence, rights and results before submission.
+The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, licence, changes and descriptive text in `site.json` and the relevant evidence note.
+
+- The first six studies, Carew and Llansteffan use photographs under CC BY-SA 4.0.
+- Ewloe and Oystermouth use CC BY-SA 2.0.
+- Dryslwyn uses CC BY 2.0 for the castle and CC BY-SA 4.0 for the valley.
+- At Dinas Brân the photograph by Ultimax retains CC BY-SA 3.0 and the mist view by Simon Harrod retains CC BY 2.0.
+
+No reference plans are distributed. The generators and renderer use the project’s MIT code terms. Eligible original guide and model content follows CC BY-SA 4.0. OpenAI Codex assisted with research, interpretation, writing, programming and visual tests. A human must verify the evidence, rights and results before submission.
