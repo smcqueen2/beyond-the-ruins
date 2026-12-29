@@ -15,7 +15,7 @@ import {prepareHandler,handling} from './handler-motion.js'
 import {mounting,watch,answer} from './rider-motion.js'
 import {outfit,roadside} from './people-road.js'
 import {portraitSources} from './portraits.mjs'
-import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
+import {matchSkin,outline,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
 const sources=new Map()
@@ -100,13 +100,15 @@ function identity(role,seed,coat,trim){
   const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'||role==='falconer'||role==='cook'||craft(role)?1:
     (lady?.904:.949)+rand()*.067
   const visor=mounted
-  return wardrobe({role,seed,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
+  const look=wardrobe({role,seed,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
     coat:coat??pick(wool),trim:trim??pick(braid),hair:pick(hair),skin:pick([0xb77d5b,0xc88d68,0xbc8062]),
     profile:pick(profiles),broad:lady?.94:role==='smith'?1.076:.965+.082*rand(),
     cut:rand(),step:(rand()-.5)*.117,phase:17*rand(),pace:.911+.161*rand(),
     jaw:(rand()-.5)*.18,depth:(rand()-.5)*.014,tone:.843+.157*rand(),
     fringe:rand(),collar:rand(),skinWarmth:rand(),frill:rand(),
     cheeks:rand()-.5,nose:rand()-.5,second:pick(profiles),blend:.16+.32*rand()},seed)
+  outline(look)
+  return look
 }
 
 // The eye centres of the four local heads are 176–182 mm above their
@@ -135,14 +137,13 @@ function speakingJaw(face,line){
   face.morphTargetInfluences.push(0)
 }
 
-function fitFace(source,look){
+function fitFace(source,look,f){
   const face=source.clone()
   face.geometry=source.geometry.clone()
   // The cropped GLB carries unit weights on every target, including
   // blinks and the four mutually exclusive watchman identities. Start
   // this dialogue fit at rest before applying its two chosen profiles.
   if(look.partner?.portrait)face.morphTargetInfluences.fill(0)
-  const f=features(look)
   if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road)speakingJaw(face,f.lip)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
@@ -624,13 +625,15 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   const shade=look.mounted||look.seat?null:contact(T,look,ground)
   if(look.mounted)root.position.y=-.767
   else if(shade)root.add(shade.mesh)
+  // All role and site overrides have now selected the head.
+  const traits=matchSkin(T,look)
   const far=costume(T,look,false)
   shade?.fit(far.body)
   root.add(far.body)
   let close,animate,ready,lastTime,lastRig,lastRoute,wanted=false
   async function load(url){
     try{
-      const {face,animate:express}=fitFace(await head(url),look)
+      const {face,animate:express}=fitFace(await head(url),look,traits)
       close=costume(T,look,true)
       shade?.fit(close.body)
       close.bones[2].add(face)

@@ -1,6 +1,7 @@
 import {burden} from './burden.js'
 import {roadGoods} from './road-goods.js'
 import {shoulders} from './people-collar.js'
+import {courtCut,courtMantle} from './court-dress.mjs'
 import {rolledSleeve,spoon,tiltSpoon} from './people-kitchen.js'
 import {headwear} from './headwear.js'
 import {seatedHose,lap,fastening,handLuggage} from './people-passenger.js'
@@ -72,19 +73,28 @@ const garmentLook={...residentLook,roughness:residentLook.roughness+`
       roughnessFactor=hair?.56:.75;
     }`}
 
-function tailor(T,close){
+function tailor(T,close,skin){
   const xyz=[],rgb=[],kinds=[],joints=[],weights=[],index=[],tint=new T.Color()
   const wide=close?48:14,medium=close?20:8,fine=close?10:5
   // Surface ids match Ogmore's dress shader (wool, linen, hide, brass,
   // skin, mail and steel). Wood and hair use directional grain above.
   function strip(bone,dye,kind,n,rows,sample,open=false){
     tint.setHex(dye)
+    const hand=kind===4&&dye===skin&&(bone===5||bone===8)
     for(let j=0;j<rows;j++)for(let i=0;i<n;i++){
       const u=i/(n-Number(open)),a=2*PI*u
       const [x,y,z,light=1,other=bone,w=0]=sample(a,j,u,i)
       const k=xyz.length/3,l=i===n-1?k+1-n:k+1
       xyz.push(x,y,z)
-      rgb.push(tint.r*light,tint.g*light,tint.b*light)
+      if(hand){
+        // The inside of either palm is lighter. Carry a little colour
+        // over the knuckles and fingertips in the hand's own frame.
+        const palm=Math.max(0,Math.min(1,.5+(bone===5?x:-x)*19))
+        const warmth=Math.max(0,Math.min(1,(z+.024)*21))
+        const pad=palm*warmth
+        rgb.push(tint.r*light*(1+.068*warmth+.047*pad),
+          tint.g*light*(1-.086*warmth+.154*pad),tint.b*light*(1-.063*warmth+.119*pad))
+      }else rgb.push(tint.r*light,tint.g*light,tint.b*light)
       kinds.push(kind)
       joints.push(bone,other,0,0)
       weights.push(1-w,w,0,0)
@@ -303,6 +313,38 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
   }
 }
 
+function ceremonial({strip,oval,rod,wide,medium,close},{role,armour,rich,trim}){
+  // The mantle flares across the shoulder heads and dips at the brooch.
+  const cape=[[.277,.304,.181],[.296,.301,.18],[.352,.287,.169],
+    [.394,.271,.149],[.414,.245,.137],[.448,.162,.109],[.467,.106,.097],[.472,.078,.076]]
+  const fall=(a,j,extra=0)=>{
+    const [y,w,d]=cape[j],drop=(7-j)/7,s=sin(a),c=cos(a)
+    const fold=sin(9*a+j*.26)+.42*cos(13*a-.34*j),r=.012*fold*drop+extra
+    const across=s*s,hang=role==='noble'?.078:rich?.014:armour?.034:.025
+    return [(w+r)*s,y+(hang*across+.011*fold)*drop+.019*across*sin(j*.48),
+      (d+r+.05*across)*c-.01*across,.81+.197*fold]
+  }
+  strip(chest,armour?mail:trim,armour?5:0,wide,cape.length,(a,j)=>fall(a,j))
+  strip(chest,rich?gold:leather,rich?3:2,wide,2,(a,j)=>fall(a,j,.002))
+  oval(chest,gold,3,.024,.399,.158,.024,.026,.014,medium)
+  if(close)oval(chest,rich?0x366b69:0x834d33,3,.024,.399,.171,.011,.013,.007)
+  if(close&&(rich||armour)){
+    // A speculative double chain, pinned to two discs on the shoulder.
+    const end=rich?.161:.119
+    for(const sign of [-1,1]){
+      const x=end*sign,z=rich?.152:.16
+      oval(chest,gold,3,x,.398,z,.013,.013,.012)
+      let last=[x,.398,z]
+      for(let j=1;j<=14;j++){
+        const f=j/14
+        const p=[x*(1-f)+f*.022,.398-.058*sin(PI*f),z+(.169-z)*f+.029*sin(PI*f)]
+        rod(chest,gold,3,last,p,j%2?.0027:.0018,undefined,5)
+        last=p
+      }
+    }
+  }
+}
+
 function bodice(kit,look){
   const {strip,oval,layers,rod,attach,wide,medium,close}=kit
   const {coat,trim,role,lady,rich,armour,mounted,skin,broad}=look
@@ -314,7 +356,9 @@ function bodice(kit,look){
     [.293,.184,.131],[.342,.195,.126],[.393,.208,.107],[.424,.191,.089],
     [.452,.129,.079],[.462,.084,.071],[.466,.068,.06]
   ]
-  const motif=look.seat?.kind==='greeting'||mounted&&look.rider?.cut==='strap'?0:
+  const court=courtCut(look)
+  const plainWool=court&&['stud','braid'].includes(court[6])
+  const motif=plainWool||look.seat?.kind==='greeting'||mounted&&look.rider?.cut==='strap'?0:
     rich||mounted&&look.rider?.cut==='mantle'?.08+.14*look.cut:armour?(look.cut<.5?.28:.38):0
   function seam(a,j){
     const [y,w,d]=rows[j],t=j/(rows.length-1)
@@ -331,10 +375,18 @@ function bodice(kit,look){
       (.96+.13*fold+.28*puckering+.071*diagonal-.24*gather)*(1-(padded?.38:.17)*Math.max(0,(t-.55)*2.1))]
   }
   strip(chest,coat,motif,wide,rows.length,seam)
-  const throat=[[.434,.058,.063,0,0,.61],[.502,.055,.052,0,0,.54]]
-  if(plain)throat.push([.521,.053,.05,0,0,.49],[.544,.047,.044,0,0,.42],[.565,.032,.031,0,0,.37])
-  else throat.push([.552,.05,.051,0,0,.4])
-  layers(chest,skin,4,throat,0,medium)
+  // Tuck the upper rings inside the portrait's tapered neck. The first
+  // exposed band meets the resident shader's 54% under-chin shade.
+  const throat=[[.434,.058,.063,.59],[.502,.052,.051,.54]]
+  if(plain)throat.push([.521,.047,.046,.6],[.544,.041,.039,.55],[.565,.032,.031,.43])
+  else throat.push([.552,.042,.04,.53])
+  strip(chest,look.throat??skin,4,medium,throat.length,(a,j)=>{
+    const [y,w,d,tone]=throat[j]
+    const c=cos(a),rise=Math.max(0,Math.min(1,(y-.477)/.055))
+    const line=1-Math.min(1,Math.abs(c-.72+.56*rise)*3)
+    const tendon=.0018*line*line
+    return [(w+tendon)*sin(a),y,(d+tendon)*c,tone*(1+.06*line-.037*c)]
+  })
   const neck=!plain?
     [[.442,.089,.08],[.46,.093,.081],[.486,.087,.08],
       [.496,.08,.075],[.499,.072,.07],[.506,.067,.065],[.51,.055,.056]]:
@@ -353,35 +405,8 @@ function bodice(kit,look){
   }
   if(mounted&&look.rider)riderShoulders(kit,look,seam)
   else if(padded){
-    // The mantle flares across the shoulder heads and dips at the brooch.
-    const cape=[[.277,.304,.181],[.296,.301,.18],[.352,.287,.169],
-      [.394,.271,.149],[.414,.245,.137],[.448,.162,.109],[.467,.106,.097],[.472,.078,.076]]
-    const fall=(a,j,extra=0)=>{
-      const [y,w,d]=cape[j],drop=(7-j)/7,s=sin(a),c=cos(a)
-      const fold=sin(9*a+j*.26)+.42*cos(13*a-.34*j),r=.012*fold*drop+extra
-      const across=s*s,hang=role==='noble'?.078:rich?.014:armour?.034:.025
-      return [(w+r)*s,y+(hang*across+.011*fold)*drop+.019*across*sin(j*.48),
-        (d+r+.05*across)*c-.01*across,.81+.197*fold]
-    }
-    strip(chest,armour?mail:trim,armour?5:0,wide,cape.length,(a,j)=>fall(a,j))
-    strip(chest,rich?gold:leather,rich?3:2,wide,2,(a,j)=>fall(a,j,.002))
-    oval(chest,gold,3,.024,.399,.158,.024,.026,.014,medium)
-    if(close)oval(chest,rich?0x366b69:0x834d33,3,.024,.399,.171,.011,.013,.007)
-    if(close&&(rich||armour)){
-      // A speculative double chain, pinned to two discs on the shoulder.
-      const end=rich?.161:.119
-      for(const sign of [-1,1]){
-        const x=end*sign,z=rich?.152:.16
-        oval(chest,gold,3,x,.398,z,.013,.013,.012)
-        let last=[x,.398,z]
-        for(let j=1;j<=14;j++){
-          const f=j/14
-          const p=[x*(1-f)+f*.022,.398-.058*sin(PI*f),z+(.169-z)*f+.029*sin(PI*f)]
-          rod(chest,gold,3,last,p,j%2?.0027:.0018,undefined,5)
-          last=p
-        }
-      }
-    }
+    if(court)courtMantle(kit,look,court)
+    else ceremonial(kit,look)
     if(rich||mounted){
       // The weight falls behind both arms, ending above the cantle on horseback.
       const n=close?16:7
@@ -1060,7 +1085,7 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
 }
 
 export function costume(T,look,close){
-  const kit=tailor(T,close)
+  const kit=tailor(T,close,look.skin)
   legs(kit,look)
   if(look.seat)lap(kit,look)
   else skirt(kit,look)

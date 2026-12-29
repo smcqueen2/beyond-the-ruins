@@ -27,6 +27,47 @@ export function features({seed,source,role}){
   }
 }
 
+// The three ladies share a carrier head. Couple the lower jaw to the
+// cheek fullness, chin projection and nose, retaining small personal
+// offsets inside the original fitting ranges. No new random draw.
+const outlines=[
+  [.046,.36,-.0018,-.24],
+  [.066,-.22,.0048,.32],
+  [-.067,.119,.0014,.036]
+]
+export function outline(look){
+  if(look.role!=='lady')return
+  const [jaw,cheeks,depth,nose]=outlines[(look.seed>>>4)%outlines.length]
+  look.jaw=jaw+.25*look.jaw
+  look.cheeks=cheeks+.25*look.cheeks
+  look.depth=depth+.25*look.depth
+  look.nose=nose+.25*look.nose
+}
+
+// Median sRGB sampled on the cheek and lower neck of the four local
+// portraits. The same tint drives the mapped skin, the distance
+// head, the throat and every bare arm. No bitmap is needed at distance.
+const swatches={
+  walker:  [0xd7a384,0xb58c6f],
+  watchman:[0xca9981,0xaa7e64],
+  shepherd:[0xcf9176,0xba866c],
+  carrier: [0xc38669,0xbc8765]
+}
+export function matchSkin(T,look){
+  const f=features(look)
+  const [cheek,neck]=swatches[look.source]
+  const depth=look.tone*(.939+.143*f.tan)
+  f.tint=new T.Color().setRGB(1,.974+.064*f.tan,.862+.211*look.skinWarmth+.056*f.tan)
+    .multiplyScalar(depth)
+  // Use the same linear-space balance as the unshaded resident skin.
+  // Retain a little of the worker's original colour on exposed hands.
+  const light=new T.Color().setRGB(1.035,1,.985).multiply(f.tint)
+  const tint=new T.Color().setHex(cheek).lerp(new T.Color().setHex(look.skin),.05)
+  look.skin=tint.multiply(light).getHex()
+  look.throat=tint.setHex(neck).multiply(light).getHex()
+  return f
+}
+
 // Fit in the GLB's neck frame before the common 0.84 scale. Carry the
 // eyeball, both lids and lashes together under a small shear, leaving
 // their opening and closure distances unchanged. Fade out before hair,
@@ -132,10 +173,7 @@ export function complexion(face,look,f){
   const tints=[[.87,1.12,1.22],[1.36,1.01,.61],[1.72,.98,.51],[.97,1.15,.83],[1.14,1.09,.67]]
   const tint=tints[Math.floor(tints.length*f.iris)]
   const cut=[[0,68,.53],[-12,71,.24],[-6,21,.81],[-18,58,.87],[7,73,.92],[-7,69,1.04]][f.beard]
-  const tan=.939+.143*f.tan
-  material.color.multiplyScalar(look.tone*tan)
-  material.color.g*=.974+.064*f.tan
-  material.color.b*=.862+.211*look.skinWarmth+.056*f.tan
+  material.color.multiply(f.tint)
   material.onBeforeCompile=(shader,renderer)=>{
     prepare.call(material,shader,renderer)
     const u=shader.uniforms

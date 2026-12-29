@@ -26,6 +26,7 @@ import {hound} from './hound.js'
 import {poultry} from './poultry.js'
 import {makeHorse} from './stud.js'
 import {castleSound} from './sound.js'
+import {clipBehind} from './culling.mjs'
 
 const rad=Math.PI/180
 const names={
@@ -232,7 +233,11 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const seat=role==='passenger'?{site:plan.id}:undefined
     const cabin=seat&&!lite?cabinLight(T,parent,arrival[plan.id].light):null
     const lighting=cabin||((cook||role==='smith')&&forge)
-    const detail=lighting?body=>{lighting.receive(body);register?.(body)}:register
+    const detail=body=>{
+      if(lighting)lighting.receive(body)
+      register?.(body)
+      clipBehind(T,body)
+    }
     // Ground in the actor's own right/forward frame, in world metres.
     const c=Math.cos(yaw),s=Math.sin(yaw)
     const floor=parent===group?(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-y:undefined
