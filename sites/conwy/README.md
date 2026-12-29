@@ -33,6 +33,8 @@ The bridge approach rests on an inclined ramp. The river stair tests a descent o
 
 The colour of the original lime render is inferred from [Cadw’s account of traces of lime](https://cadw.gov.wales/more-about-castell-conwy). Retaining extensive pale finish into the mid fourteenth century is a hypothesis. Sandstone trim represents the dressings in 3250. Arch curves, lower drum interiors, lead rolls, roof carpentry and moveable furniture remain schematic.
 
+The corbels and arch surrounds use a finer finish than the curtain. [Cadw 3250, Exterior, opening paragraph](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250&lang=en) distinguishes pink sandstone dressings from the coursed rubble. The simplified rubble texture lacks that regular bedding. Joints, chamfers and the assignment of individual stones to the dressings are artistic estimates.
+
 ## Rebuild and review
 
 Run from the project root with Node.js 24.

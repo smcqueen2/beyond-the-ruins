@@ -12,7 +12,7 @@ const court = 15
 const shift = ([x,y],u,v,a=0) => [x + u*Math.cos(a*rad) - v*Math.sin(a*rad), y + u*Math.sin(a*rad) + v*Math.cos(a*rad)]
 const place = ([x,y,z]) => [...shift([0,0],x,y,bearing),z+court].map(round)
 const rubble = {material:'stone',colour:'#a9a69e',pastColour:'#eee3ce'}
-const trim = {material:'stone',colour:'#d0ab91'}
+const trim = {material:'coursed',colour:'#d0ab91'}
 const foundation = {material:'stone',colour:'#97928a'}
 const timber = {material:'timber',colour:'#996947',phase:'past'}
 const lead = {material:'metal',colour:'#75808a',phase:'past'}
