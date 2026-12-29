@@ -123,7 +123,7 @@ export function restoration(site,scene,model,request,reduced,modest){
   function compare(t,settled){
     paint(t,settled?(t?'castle':'ruin'):'building')
   }
-  const survival={map:uniforms.skyline.value,extent,limit:edges?.crest}
+  const survival={map:uniforms.skyline.value,extent,limit:edges?.crest,phase}
   return {reset,restore,compare,survival,get whole(){return phase.value===1},
     // Bring the enclosed-room lighting in gradually as the roofs return.
     get shade(){return T.MathUtils.smoothstep(phase.value,.56,1)}}

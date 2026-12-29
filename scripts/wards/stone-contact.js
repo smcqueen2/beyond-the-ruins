@@ -157,6 +157,8 @@ export function stoneContact(land,model,survival,modest,id){
   m.customProgramCacheKey=()=>key+'-stone-contact'
   m.onBeforeCompile=function(s,r){
     prior.call(this,s,r)
+    // Grass over a lost threshold follows the era, even with shade off.
+    if(s.uniforms.trackPhase&&survival.phase)s.uniforms.trackPhase=survival.phase
     Object.assign(s.uniforms,shared,{stoneContact:{value:map},footprint:{value:area}})
     // Restrict the cooler damp margin to the closest grains of soil.
     s.fragmentShader=triangle+`

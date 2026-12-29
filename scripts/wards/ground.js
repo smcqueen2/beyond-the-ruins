@@ -219,14 +219,29 @@ const hillside=`
         lawn*=mix(vec3(1.),hillTint,slopeCover);
 `
 
+// Short paths to the conjectural timber ranges revealed by supported-edges.
+// Keep the established routes through each ward. Only the last part
+// of each spur grows over, leaving the wear at the junction untouched.
+function doorTrails(site){
+  // Path index and blend radius in plan metres. The west fork at White
+  // Castle needs a short blend to avoid the adjoining path. Its eastern
+  // counterpart already tapers via openEnd().
+  const ends=site.id==='rhuddlan'?[[12,7],[13,7],[14,7],[15,10]]:
+    site.id==='white-castle'?[[16,3.1],[17,14]]:[]
+  return ends.map(([i,r])=>{
+    const [,,x,y]=site.paths[i]
+    return new T.Vector3(x,-y,1/(r*r))
+  })
+}
+
 export function ground(site,land,lite=false){
   const dunes=site.terrain==='dunes'
   const cliffs=!lite&&!dunes
   const drip=!dunes&&site.id!=='swansea'
   const {map,area}=tracks(site),m=land.material,sward=pasture()
-  const heath=dunes?null:tussocks()
+  const heath=dunes?null:tussocks(),ends=doorTrails(site)
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')+(lite?'-lite':'')+(drip?'-drip':'')
+  m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')+(lite?'-lite':'')+(drip?'-drip':'')+(ends.length?'-ends'+ends.length:'')
   m.onBeforeCompile=function(s,r){
     compile.call(this,s,r)
     if(heath){
@@ -234,6 +249,26 @@ export function ground(site,land,lite=false){
       s.fragmentShader='uniform sampler2D heath;\n'+s.fragmentShader
     }
     if(drip)s.fragmentShader='#define WARD_WALL_GRIT\n'+s.fragmentShader
+    if(ends.length){
+      s.uniforms.trackPhase={value:1}
+      s.uniforms.pathEnds={value:ends}
+      // Share the original restoration uniform, finishing before the
+      // timber ranges rise out of the turf at either site.
+      s.vertexShader=`
+        uniform vec3 pathEnds[${ends.length}];
+        uniform float trackPhase;
+        varying float regrowth;
+      `+s.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        float nearDoor=1.;
+        for(int i=0;i<${ends.length};i++){
+          vec2 d=position.xz-pathEnds[i].xy;
+          nearDoor=min(nearDoor,dot(d,d)*pathEnds[i].z);
+        }
+        regrowth=(1.-sqrt(nearDoor))*(1.-smoothstep(.01,.39,trackPhase));
+      `)
+      s.fragmentShader='varying float regrowth;\n'+s.fragmentShader
+    }
     Object.assign(s.uniforms,{lanes:{value:map},sward:{value:sward},boundsXY:{value:area},grit:{value:tex['stony_dirt_path-nor_gl']}})
     s.fragmentShader='uniform sampler2D lanes,grit,sward;uniform vec3 boundsXY;\n'+s.fragmentShader
       .replace('#include <color_fragment>',`
@@ -242,6 +277,7 @@ export function ground(site,land,lite=false){
         float dust=smoothstep(.025,.35,humus+.24*patchiness);
         float chips=texture2D(crag,uv*.82).r;
         float edge=smoothstep(.28,.93,trace.x+.37*grain.g+.43*tuft-.55*chips-.20*meadow);
+        ${ends.length?'wearRG.g=max(wearRG.g,regrowth*(.95+1.04*tuft+.46*grain.g-.23*track));':''}
         float endWear=1.-smoothstep(.02,1.24,wearRG.g*(1.07+.45*tuft+.33*grain.r));
         float trodden=max(track*.93,edge)*endWear;
         vec3 earth=mix(gravel,texture2D(dirt,uv*.132).rgb,.18)*vec3(1.52,1.19,.84);

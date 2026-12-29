@@ -133,3 +133,36 @@ for(const reverse of [false,true]){
   }
 }
 console.log('Open rural tracks taper on both shoulders and keep the existing wheel profile.')
+
+// Only dead ends at the conjectural doors grow over. Include a buffer
+// for interpolation over the coarser terrain triangles at a junction.
+const spurs={rhuddlan:[12,13,14,15],'white-castle':[16,17]}
+for(const [id,indices] of Object.entries(spurs)){
+  const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id}
+  for(const lite of [false,true]){
+    const material=new T.MeshStandardMaterial()
+    const map=ground(site,{material},lite)
+    const reference=ground({...site,id:'trial'},{material:new T.MeshStandardMaterial()},lite)
+    assert.deepEqual(map.image.data,reference.image.data)
+    const s={...T.ShaderLib.standard,uniforms:{}}
+    material.onBeforeCompile(s)
+    const ends=s.uniforms.pathEnds.value
+    assert.equal(ends.length,indices.length)
+    assert.equal(s.uniforms.trackPhase.value,1)
+    assert.ok(s.vertexShader.includes('smoothstep(.01,.39,trackPhase)'))
+    assert.ok(s.fragmentShader.includes('wearRG.g=max(wearRG.g,regrowth'))
+    for(const [i,end] of ends.entries()){
+      const [,,x,y]=site.paths[indices[i]],radius=Math.sqrt(1/end.z)
+      assert.equal(end.x,x)
+      assert.equal(end.y,-y)
+      assert.ok(radius>3&&radius<14.00001)
+      for(const [j,[a,b,c,d,w]] of site.paths.entries()){
+        if(j===indices[i])continue
+        const u=c-a,v=d-b
+        const t=T.MathUtils.clamp(((x-a)*u+(y-b)*v)/(u*u+v*v),0,1)
+        assert.ok(Math.hypot(a+u*t-x,b+v*t-y)>radius+w/2+2,id+' path '+j)
+      }
+    }
+  }
+}
+console.log('Six lost door approaches fade clear of the remaining routes on both profiles.')
