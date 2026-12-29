@@ -60,7 +60,8 @@ export function rootsCamera(height){
 
 export function marketCamera(height){
   const route=errands.kenfig[1],seed=hash('kenfig/route/1')
-  const eye=[27.56,24.7,height(27.56,24.7)+1.52]
+  // Stand behind the awning, looking between its posts throughout the pan.
+  const eye=[26.51,24.04,height(26.51,24.04)+1.62]
   function follow(time){
     const {x,n}=journey(route,time,seed)
     // Hold both faces in frame through the exchange. Turn towards the

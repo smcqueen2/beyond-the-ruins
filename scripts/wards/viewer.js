@@ -342,6 +342,9 @@ async function main(){
     const pair=phone&&r<1&&(wagons.get(key)||handler)
     const shift=pair?pair.offset/r:0
     if(pair)zoom=Math.min(zoom,r*pair.scale)
+    // View Kenfig's inspection through the open end of the awning.
+    // Keep the hand and the apple at the same apparent size from here.
+    if(key===exchange?.key&&site.id==='kenfig')zoom*=1.48
     const radius=key==='daily-ride'?Math.hypot(eye[0]-look[0],eye[1]-look[1]):0
     if(radius)zoom*=Math.min(1,radius/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
