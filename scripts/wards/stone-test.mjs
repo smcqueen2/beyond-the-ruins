@@ -11,7 +11,7 @@ import {profile,storeys,lightsFor,towerFace} from './tower.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url)),og=join(root,'castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three'),sharp=require('sharp')
 const bundle=await require('esbuild').build({
-  stdin:{resolveDir:join(root,'scripts/wards'),contents:"export {stonework} from './stone.js';export {bindBounce} from './bounce.js';export {surfaces} from '@og/surfaces.js'"},
+  stdin:{resolveDir:join(root,'scripts/wards'),contents:"export {stonework} from './stone.js';export {bindBounce} from './bounce.js';export {surfaces} from '@og/surfaces.js';export {Frame,surface,flush,scene} from '@og/model.js'"},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'wards',setup(api){
     api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(root,'scripts/wards/level.js')}))
@@ -189,6 +189,39 @@ for(const [id,detail] of [['flint',true],['flint',false],['harlech',true]]){
   assert.equal(mapped[8],1000)
   assert.ok(mapped[10]>2000&&mapped[10]<3000)
   assert.deepEqual([...mapped.slice(8,16)],[1000,2000,mapped[10],2000,mapped[10],2000,1000,2000])
+}
+
+// A curtain socket is narrower than a slot. An unrelated block of the
+// same size elsewhere, an incomplete box and a lightweight view are controls.
+for(const [lite,width=.149,depth=.055,broken=false] of [
+  [false],[true],[false,.148],[false,.149,.053],[false,.149,.055,true]
+]){
+  const {Frame,surface,flush,scene}=lib.exports,frame=new Frame(0,0)
+  const m=surface(null,1,0x161412)
+  frame.box(m,1.725,-.52,3.71,width,depth,.128)
+  frame.box(m,2.65,-.52,3.71,.149,.055,.128)
+  flush()
+  const mesh=scene.children.at(-1),g=mesh.geometry,p=g.attributes.position
+  m.surfaceId=8
+  if(broken)p.setY(13,p.getY(13)+.02)
+  const before=p.array.slice(),uv=g.attributes.uv.array.slice(),index=g.index.array.slice()
+  stonework({walls:[[0,0,3.45,0,5,1]]},[mesh],tex,lite)
+  const mouth=g.attributes.socketUV,enabled=!lite&&width===.149&&depth===.055&&!broken
+  assert.deepEqual(g.attributes.uv.array,uv)
+  assert.deepEqual(g.index.array,index)
+  if(!enabled){assert.deepEqual(p.array,before);assert.equal(mouth,undefined);continue}
+  for(let i=0;i<p.count;i++){
+    assert.equal(p.getX(i),before[3*i])
+    assert.equal(p.getY(i),before[3*i+1])
+    assert.ok(Math.abs(p.getZ(i)-before[3*i+2]+(i<24?.046:0))<.00001)
+  }
+  assert.deepEqual([...mouth.array.slice(0,8)],[1,1,2,1,2,2,1,2])
+  assert.ok(mouth.array.slice(8).every(v=>v===0))
+  const shader=compile(m)
+  assert.equal(shader.uniforms.socketRock.value,tex['old_stone_wall-Diffuse'])
+  assert.equal(shader.fragmentShader.match(/texture2D\(socketRock,/g).length,1)
+  assert.match(shader.vertexShader,/attribute vec2 socketUV/)
+  assert.match(shader.fragmentShader,/max\(abs\(aperture.zw\),vec2\(\.001\)\)/)
 }
 
 // A continuous low curtain turns either way. Only the six copies

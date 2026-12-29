@@ -614,6 +614,96 @@ function gableEnds(site,g,weather){
   }
 }
 
+// The shadow boxes on the curtain stand nearly five centimetres forward
+// of the wall. Seat only those pockets against their own backing faces.
+function wallSockets(site,g,m,tex){
+  const starts=new Map(),p=g.attributes.position,I=g.index?.array
+  const rock=tex['old_stone_wall-Diffuse']
+  if(!I||!rock||m.map)return
+  for(const [x,z,u,v,h,d,y=0] of site.walls||[]){
+    if(h<=4)continue
+    const l=Math.hypot(u-x,v-z),n=Math.round(l/3.45),dx=(u-x)/l,dz=(v-z)/l
+    const mid=y+h-1.29,low=Math.fround(mid-.064)
+    if(!starts.has(low))starts.set(low,new Map())
+    for(const s of [1,-1])for(let i=0;i<n;i++){
+      const a=l*(i+.5)/n-s*.0745,b=s*(d*.5+.0475)
+      const X=Math.fround(x+a*dx+b*dz),Z=Math.fround(-z-a*dz+b*dx)
+      starts.get(low).set(X+','+Z,{nx:s*dz,nz:s*dx,mid})
+    }
+  }
+  let mouths
+  for(let j=0;j+35<I.length;){
+    const i=I[j],face=j
+    do{j+=3}while(j<I.length&&I[j]===i)
+    const box=starts.get(p.getY(i))?.get(p.getX(i)+','+p.getZ(i))
+    if(!box||i+23>=p.count)continue
+    const {nx,nz,mid}=box
+    const normal=g.attributes.normal
+    if(normal.getX(i)*nx+normal.getZ(i)*nz<.99999)continue
+    // Check all six faces of the 149 × 128 mm box, including its depth.
+    // The same material also carries window recesses and fittings.
+    let count=0
+    for(let k=0;k<24;k++){
+      const t=face+6*(k>>2)
+      if(!(k%4)&&(I[t]!==i+k||I[t+5]!==i+k+3))break
+      const x=p.getX(i+k)-p.getX(i),z=p.getZ(i+k)-p.getZ(i)
+      if(Math.abs(Math.abs(x*nz-z*nx-.0745)-.0745)>.00003||
+        Math.abs(Math.abs(x*nx+z*nz+.0275)-.0275)>.00003||
+        Math.abs(Math.abs(p.getY(i+k)-mid)-.064)>.00003)break
+      count++
+    }
+    if(count!==24)continue
+    mouths??=new T.BufferAttribute(new Uint8Array(2*p.count),2)
+    // Leave the mouth 1.5 mm proud to keep the wall behind it.
+    for(let k=i;k<i+24;k++){
+      p.setX(k,p.getX(k)-.046*nx);p.setZ(k,p.getZ(k)-.046*nz)
+    }
+    for(let k=0;k<4;k++)mouths.setXY(i+k,k===1||k===2?2:1,k<2?1:2)
+    j=face+36
+  }
+  if(!mouths)return
+  g.setAttribute('socketUV',mouths)
+  if(g.boundingBox)g.computeBoundingBox()
+  if(g.boundingSphere)g.computeBoundingSphere()
+  const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
+  m.defaultAttributeValues={...m.defaultAttributeValues,socketUV:[0,0]}
+  m.customProgramCacheKey=()=>key+'-socket'
+  m.onBeforeCompile=function(shader,renderer){
+    prior.call(this,shader,renderer)
+    shader.uniforms.socketRock={value:rock}
+    shader.vertexShader='attribute vec2 socketUV; varying vec4 aperture; varying vec2 bedUV;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+      #include <project_vertex>
+      bedUV=uv;
+      // The two slopes give the eye ray in the socket's own frame.
+      vec3 upWall=viewMatrix[1].xyz;
+      vec3 rightWall=cross(upWall,transformedNormal);
+      vec3 eyeDir=-mvPosition.xyz;
+      aperture=vec4(socketUV,vec2(dot(eyeDir,rightWall),dot(eyeDir,upWall))/max(.02,dot(eyeDir,transformedNormal)));
+    `)
+    shader.fragmentShader='varying vec4 aperture; varying vec2 bedUV; uniform sampler2D socketRock;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec2 pixels=fwidth(aperture.xy);
+      if(aperture.x>.5){
+        vec2 size=vec2(.0745,.064),local=(aperture.xy-1.5)*2.*size;
+        vec2 side=size-abs(local);
+        vec2 reach=(size+sign(aperture.zw)*local)/max(abs(aperture.zw),vec2(.001));
+        // First side hit by the ray. The shaded return falls into the
+        // hole with depth. Keep the broken lip fixed as the eye moves.
+        float span=min(reach.x,reach.y);
+        float rim=min(side.x,side.y);
+        vec3 grit=texture2D(socketRock,bedUV*.92).rgb;
+        vec3 rock=mix(vec3(dot(grit,vec3(.26,.62,.12))),grit,.16)*vec3(.92,.98,1.04);
+        float chip=clamp(6.*(grit.g-.135),0.,1.);
+        float lip=(1.-smoothstep(.001,.003+.013*chip,rim))*(.24+.23*chip);
+        float edge=1.-smoothstep(.003,.091,span);
+        float visible=1.-smoothstep(.14,.47,max(pixels.x,pixels.y));
+        vec3 hole=mix(diffuseColor.rgb*vec3(.21,.27,.37),rock,max(lip,.49*edge*edge));
+        diffuseColor.rgb=mix(diffuseColor.rgb,hole,visible);
+      }
+    `)
+  }
+}
+
 // The ruin masks recognise straight boxes, including the buried end
 // faces. Keep just the moved corners for that test, without duplicating
 // the full position buffer or sending another attribute to the GPU.
@@ -709,6 +799,7 @@ export function stonework(site,model,tex,lite=false){
     }
     if(!lite&&site.id==='castell-y-bere'&&m.surfaceId===20&&!done.has(m))stairCaps(site,g,m)
     if(m.surfaceId===21&&!done.has(m))gravel(m,tex)
+    if(!lite&&m.surfaceId===8&&!done.has(m))wallSockets(site,g,m,tex)
     if(curtain&&[0,12,13].includes(m.surfaceId)&&!done.has(m))curtainCorners(site,g,m.surfaceId,curtain)
     done.add(m)
   }
