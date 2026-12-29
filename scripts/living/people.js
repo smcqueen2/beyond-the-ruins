@@ -539,7 +539,7 @@ function actions(look,time,near,route){
 }
 
 function articulate(T,look,{bones},time,animate,near,route,shade){
-  const pose=actions(look,time,near,route)
+  const pose=actions(look,time,!!animate,route)
   const walk=look.walking?stride(T,look,bones,pose,route):null
   if(walk&&route?.visit?.site==='kenfig')visitMarket(look,pose,route.visit,walk.lift)
   if(route?.visit?.site==='coity'){
@@ -695,10 +695,10 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   else if(shade)root.add(shade.mesh)
   // All role and site overrides have now selected the head.
   const traits=matchSkin(T,look)
-  const far=costume(T,look,false)
+  const far=costume(T,look,false,traits)
   shade?.fit(far.body)
   root.add(far.body)
-  let close,animate,ready,lastTime,lastRig,lastRoute,wanted=false
+  let close,animate,ready,lastTime,lastRig,lastRoute,lastExpression,wanted=false
   async function load(url,visit){
     try{
       const {face,animate:express}=fitFace(await head(url),look,traits,visit)
@@ -726,11 +726,14 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
     const rig=wanted&&close?close:far
     if(close)close.body.visible=rig===close
     far.body.visible=rig===far
-    if(lastTime===t&&lastRig===rig&&lastRoute===route)return
+    const expression=rig===close?animate:near?far.respond:null
+    if(lastTime===t&&lastRig===rig&&lastRoute===route&&lastExpression===expression)return
+    if(!expression)far.respond?.()
+    lastExpression=expression
     lastTime=t
     lastRig=rig
     lastRoute=route
-    articulate(T,look,rig,t,rig===close?animate:null,rig===close,route,shade)
+    articulate(T,look,rig,t,expression,rig===close,route,shade)
   }
   update(0,false)
   function palm(out,right=false){

@@ -50,7 +50,8 @@ function facing({strip,wide,oval,close},{trim,coat},at,shape){
     if(j===6)return [.071*v,.481,.064*cos(a),.71]
     const row=[11.86,12,12.07,12.24,12.43,12.59][j]-drop*(1-j/5)
     const p=at(a,row,.003+.002*j+extra)
-    return [...p,.88+.081*sin(5*a+j*.24)]
+    const edge=close?1:[.63,1.06,1.12,.95,.81,.68][j]
+    return [...p,edge*(.88+.081*sin(5*a+j*.24))]
   }
   strip(chest,dye,kerchief?1:0,wide,7,(a,j)=>panel(a,j))
   if(close&&kerchief)strip(chest,trim,0,wide,2,(a,j)=>panel(a,j,.0016))
@@ -64,7 +65,10 @@ function lacing({strip,rod,close},{trim},at){
   // A narrow opening exposing the undershirt between two bound edges.
   const width=j=>.024+.04*(j-8)
   const point=(s,j,lift)=>at(width(j)*s,j,lift)
-  strip(chest,linen,1,close?9:5,9,(a,j,u)=>[...point(u*2-1,8+j*.5,.004),.72+.15*cos(8*u)],true)
+  strip(chest,linen,1,close?9:5,9,(a,j,u)=>{
+    const turn=close?1:.98-.39*(2*u-1)**2-.25*(j%2)*Math.abs(2*u-1)
+    return [...point(u*2-1,8+j*.5,.004),(.72+.15*cos(8*u))*turn]
+  },true)
   for(const s of [-1,1]){
     strip(chest,trim,0,3,9,(a,j,u)=>{
       const row=8+j*.5
@@ -164,6 +168,18 @@ function wrap({strip,wide,close,oval,rod},{coat,trim,felt,cut,broad,role},hood){
       p[1]+=gather*t*(.009*pleat-.023*down-.014*pressed)
       p[2]+=gather*((.009+.008*t)*pleat+.005*t)
       p[3]+=gather*(.211*pleat-tuck)-.21*crease((j-7)/1.15)
+    }
+    if(!close){
+      // Pick out the return beneath the hood or mantle. Keep the arm
+      // opening fixed, shaping only the loose wool below the fastening.
+      const pleat=-cos(6*(a-opening(j))+.25*t)
+      const fall=front**4*max(0,1-j/3)
+      if(!keeper){
+        p[1]+=.009*fall*pleat
+        p[2]+=.006*fall*pleat
+      }
+      const pinShade=hood?0:.27*crease((j-3)*.96)*max(0,cos(a-pin))**18
+      p[3]*=.98+.14*pleat*t-.19*(1-t)**3-pinShade-(j===1?.13:0)
     }
     return p
   }

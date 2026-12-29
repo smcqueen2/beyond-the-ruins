@@ -62,6 +62,17 @@ export function courtMantle({strip,wide,close},look,cut){
     const z=(depth+.042*t*s*s+r+.009*t*forward**2)*c-.012*s*s*t+
       .063*t*t*sleeve*forward
     const value=.89+.135*fold*(.39+.61*t)-.12*(1-t)**5-.095*(j===1)
+    if(!close){
+      // Fourteen samples around the shoulders cannot resolve the fine
+      // pleats. Let two broad folds fan out below the pin instead. The
+      // facing shares the same cut, and the neckline stays sewn shut.
+      const u=(Math.atan2(s,c)-angle)/(.81+.39*t)
+      const fall=max(0,(4-j)/4)*forward**3
+      const pleat=-cos(5.8*u+.34*t)+.31*sin(3*u+phase)
+      const contact=Math.exp(-8*u*u-1.1*(j-4)**2)
+      const tone=.94+.16*t*pleat-.25*contact-.17*(1-t)**4
+      return [x,y+.008*fall*pleat,z+.007*fall*pleat,value*tone]
+    }
     return [x,y,z,value]
   }
   const band=(colour,start,count)=>strip(chest,colour,0,n,count,(a,j,u,i)=>point(i,start+j))
@@ -96,7 +107,10 @@ export function courtMantle({strip,wide,close},look,cut){
         p[2]+z*cos(yaw)-x*sin(yaw),light]
     })
     if(!close){
-      ring(metal,3,6,[[1,-.2,.52],[1,.27,.93],[.68,.49,1],[0,.55,.58]])
+      // Keep the coloured stone visible in the smaller fastening.
+      // Sink the foot beneath the bezel so both meet when seen edge-on.
+      ring(metal,3,6,[[1,-.2,.49],[1,.27,.96],[.7,.49,1.23],[0,.42,.46]])
+      ring(gem,3,6,[[.65,.41,.65],[.54,.65,1.29],[0,.76,1.05]])
       return
     }
     const large=size>.017
