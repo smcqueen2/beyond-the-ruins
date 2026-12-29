@@ -195,6 +195,36 @@ for(const [id,lite,other] of [[12,false,false],[13,false,false],[12,true,false],
   assert.equal(m.map,m.bumpMap)
 }
 
+// Three complete texture periods along each type of drainage course.
+// Face, top and underside join. Shorter stones and other profiles retain
+// their own coordinates, as does the entire lightweight path.
+for(const [surfaceId,scaleM,h,d] of [[12,1.7,.113,.21],[13,1.36,.174,.18]])for(const lite of [false,true]){
+  const pos=[],uv=[],index=[],length=scaleM*3
+  function bed(y,z,dy,dz,l=length){
+    const i=pos.length/3
+    for(const [x,t] of [[0,0],[l,0],[l,1],[0,1]]){
+      pos.push(x,y+t*dy,z+t*dz)
+      uv.push(x/scaleM,(dy?y+t*dy:Math.sign(dz)*z+t*Math.abs(dz))/scaleM)
+    }
+    index.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  bed(2,1,h,0);bed(2+h,1,0,-d);bed(2,1-d,0,d)
+  bed(2,1,h,0,scaleM);bed(2,1,h+.01,0)
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(index);g.computeVertexNormals()
+  const map=tex['rock_pitted_mossy-Diffuse'],m=new T.MeshStandardMaterial({map,bumpMap:map})
+  const attr=g.attributes.uv,original=attr.array.slice()
+  stonework({},[new T.Mesh(g,Object.assign(m,{surfaceId,scaleM}))],tex,lite)
+  assert.deepEqual(attr.array.slice(lite?0:24),original.slice(lite?0:24))
+  if(lite)continue
+  const span=(i,j)=>Math.hypot(attr.getX(i)-attr.getX(j),attr.getY(i)-attr.getY(j))
+  assert.ok(span(3,4)<1e-6&&span(2,5)<1e-6&&span(0,11)<1e-6&&span(1,10)<1e-6)
+  assert.ok(Math.abs(span(0,1)-3)<1e-6&&Math.abs(span(4,7)*scaleM-d)<1e-6)
+  assert.ok(Math.abs(attr.getY(1)-attr.getY(0))>.7)
+}
+
 // A square tower with two windows above one broad strip. Use the actual
 // builder for the bevels, reveals, opposite skin and the opening above.
 // Only the outside face below the row should pick up the drip pattern.

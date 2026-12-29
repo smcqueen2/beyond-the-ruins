@@ -298,6 +298,28 @@ function stairCaps(site,g,m){
   }
 }
 
+// Turn the grain across the long drainage courses in fabric.js. Running
+// straight along the scan repeats the same fissure every 1.7 or 1.36 m.
+// Fold the top and underside from the front edge to keep the grain joined.
+function turnBands(g,m){
+  const {position:p,normal:n,uv}=g.attributes,I=g.index?.array
+  if(!I||!m.scaleM)return
+  const [rise,depth]=m.surfaceId===12?[.113,.21]:[.174,.18]
+  const c=Math.cos(.377),s=Math.sin(.377)
+  for(let j=0;j<I.length;){
+    const i=I[j]
+    do{j+=3}while(j<I.length&&I[j]===i)
+    if(I[j-1]!==i+3||uv.getX(i+1)-uv.getX(i)<2)continue
+    const face=n.getY(i),flat=Math.abs(face)>.999
+    if(Math.abs((uv.getY(i+3)-uv.getY(i))*m.scaleM-(flat?depth:rise))>.0001)continue
+    const hinge=flat?p.getY(i)/m.scaleM-uv.getY(face>0?i:i+3):0
+    for(let k=i;k<i+4;k++){
+      const u=uv.getX(k),v=uv.getY(k)+hinge
+      uv.setXY(k,c*u-s*v,s*u+c*v)
+    }
+  }
+}
+
 // Dressed jambs and lintels use the same rock scan for both their
 // colour and their bump. Share the central texel between the two and
 // spend the spare read on broader bands along the dressed face.
@@ -502,7 +524,10 @@ export function stonework(site,model,tex,lite=false){
         if(!lite)roundCorners(m,g,site,paths)
       }
     }
-    if(!lite&&!done.has(m)&&(m.surfaceId===12||m.surfaceId===13)&&m.map&&m.map===m.bumpMap)dressings(m)
+    if(!lite&&!done.has(m)&&(m.surfaceId===12||m.surfaceId===13)&&m.map&&m.map===m.bumpMap){
+      turnBands(g,m)
+      dressings(m)
+    }
     if(!lite&&site.id==='castell-y-bere'&&m.surfaceId===20&&!done.has(m))stairCaps(site,g,m)
     if(m.surfaceId===21&&!done.has(m))gravel(m,tex)
     done.add(m)
