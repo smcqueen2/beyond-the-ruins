@@ -412,6 +412,11 @@ export function finishes(m, maps, compact, shelter) {
           #ifdef USE_BUMPMAP
             vBumpMapUv=vec2(fibre,.711+uv.y*.075);
           #endif
+        } else if (uv.x < -512.) {
+          // The recessed arched heads span three broad planks in the
+          // source scan. Keep the threshold leaf's stud repair below.
+          tread=vec4(0.,-1.,uv.y,.69);
+          vMapUv=vec2(-uv.x-528.,uv.y);
         } else if (uv.x < -128.) {
           float stock=-uv.x-128.;
           float salt=(floor(stock)+.5)/256.;

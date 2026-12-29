@@ -9,9 +9,9 @@ const bundle=await require('esbuild').build({
   stdin:{resolveDir:fileURLToPath(src),contents:await readFile(new URL('surfaces.js',src),'utf8')+`
     export {mineralRelief}
     export {courses,compactFacing} from "../../../newcastle/threejs/src/facing.js"
-    export {gatePassage,gatePaving,northGateCrossing} from "./north-east-gate.js"
+    export {gatePassage,gatePaving,northGateCrossing,gatePortcullis} from "./north-east-gate.js"
     export {slateCover} from "./slate.js"
-    export {fittings} from "./fittings.js"
+    export {fittings,fittingUV} from "./fittings.js"
   `},
   define:{GROUND:JSON.stringify((await readFile(new URL('assets/ground.bin',root))).toString('base64'))},
   platform:'node',format:'cjs',external:['three'],bundle:true,write:false
@@ -255,11 +255,28 @@ for(const compact of [false,true]){
   const timber=Array.from({length:3},material), wood=material(), layers=new Map()
   const maps={mineral:new T.Texture(),"ward-steel":new T.Texture()}
   const pins=material(), steelLight={value:2}
-  mod.exports.fittings(layers,{wood,iron:material(),gate:{timber,iron:pins,ashlar:Array.from({length:4},material)}},compact,maps,steelLight)
+  const palette={wood,iron:material(),gate:{timber,iron:pins,ashlar:Array.from({length:4},material)}}
+  const frame=new T.Group()
+  mod.exports.gatePortcullis(frame,palette.gate,{depth:7.15})
+  let bars=0
+  for(const mesh of frame.children){
+    if(!timber.includes(mesh.material))continue
+    const g=mesh.geometry.toNonIndexed(), {position,uv}=g.attributes
+    g.setAttribute('gateLightUv',uv.clone())
+    const before=position.array.slice(), chart=uv.array.slice()
+    mod.exports.fittingUV(palette,mesh,g)
+    assert.deepEqual(position.array,before)
+    assert.deepEqual(g.attributes.gateLightUv.array,chart)
+    for(let i=0;i<uv.count;i++)assert.ok(uv.getX(i)<-128)
+    bars++
+  }
+  assert.equal(bars,8,'Seven upright bars and their crosspiece')
+  mod.exports.fittings(layers,palette,compact,maps,steelLight)
   assert.equal(pins.map,null,'The bridge pins keep their own material')
   const leaves=new Set()
   for(const [id,group] of layers){
     let count=0, faces=0
+    const heads=new Set()
     for(const mesh of group.children){
       const {position:p,uv}=mesh.geometry.attributes
       if(mesh.material.map===maps.mineral){
@@ -282,6 +299,12 @@ for(const compact of [false,true]){
       }
       const board=timber.includes(mesh.material)||mesh.material===wood
       for(let i=0;i<p.count;){
+        if(uv.getX(i)<-512){
+          assert.equal(mesh.material,wood)
+          if(Math.abs(uv.getX(i)+528.6)<.00005)heads.add(Math.round(p.getX(i)))
+          i++
+          continue
+        }
         if(uv.getX(i)>-128){i++;continue}
         assert.ok(board,'A stone or iron face was tagged as wood')
         const seed=Math.floor(-uv.getX(i)-128)
@@ -303,7 +326,10 @@ for(const compact of [false,true]){
         i+=36
       }
     }
-    if(id==='C06-fittings')assert.equal(count,66)
+    if(id==='C06-fittings'){
+      assert.equal(count,66)
+      assert.equal(heads.size,3,'Each recessed head has transverse timber')
+    }
     else assert.ok(count>30)
     assert.equal(faces,6*(id==='C06-fittings'?77:14))
   }

@@ -11,7 +11,7 @@ import { gateStoneFinish } from "./facing.js";
 import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
 import { contactPass, settleCorners } from "./finish.js";
 import { finishes, jointWidth, cutEdges, crossingGrain, slatePitch } from "./surfaces.js";
-import { fittings } from "./fittings.js";
+import { fittings, fittingUV } from "./fittings.js";
 import { flight } from "../../../ogmore/threejs/src/flight.js";
 import { guide } from "./tour.js";
 import { restoration } from "./restoration.js";
@@ -220,6 +220,9 @@ async function start() {
     }
     if (finish && group.name.startsWith("C05-crossing") && palette.gate.timber.includes(source.material)) {
       crossingGrain(source,geometry,maps.wood.repeat);
+    }
+    if (finish && (group.name.startsWith("C04-fittings") || group.name.startsWith("C05-fittings"))) {
+      fittingUV(palette,source,geometry);
     }
   });
   if (finish) settleCorners(layers, palette.gate.rubble);
@@ -485,6 +488,14 @@ async function start() {
       originalMaterials.set(mesh, original);
       if (!highlightedMaterials.has(original)) {
         const marked = original.clone();
+        // Three.js clones omit onBeforeCompile. Decode the packed
+        // board UVs for the ochre view too. The iron's mineral map
+        // stores normal data, not a colour to multiply into the tint.
+        if (finish && original.map===maps.wood) {
+          marked.onBeforeCompile=original.onBeforeCompile;
+          marked.customProgramCacheKey=original.customProgramCacheKey;
+        }
+        if (finish && original.map===maps.mineral) marked.map=null;
         marked.color.set(0xd39050);
         marked.emissive.set(0x562704);
         marked.emissiveIntensity = .35;

@@ -162,6 +162,11 @@ function strap(source,geometry) {
   }
 }
 
+export function fittingUV(m,source,geometry) {
+  if (m.gate.timber.includes(source.material) || source.material===m.wood) grain(source,geometry);
+  if (source.material===m.gate.iron || source.material===m.iron) strap(source,geometry);
+}
+
 // Use the same eight-row daylight probe as the ward ironwork. Limit
 // this finish to the door and shutter fittings, leaving bridge pins alone.
 function hardware(source,maps,steelLight) {
@@ -209,14 +214,17 @@ function hardware(source,maps,steelLight) {
 }
 
 export function fittings(layers,m,compact,maps,steelLight) {
-  m={...m,gate:{...m.gate,iron:hardware(m.gate.iron,maps,steelLight)}};
+  const forged=hardware(m.gate.iron,maps,steelLight);
+  for (const id of ["C04-fittings","C05-fittings"]) {
+    for (const mesh of layers.get(id)?.children ?? []) {
+      if (mesh.material===m.iron || mesh.material===m.gate.iron) mesh.material=forged;
+    }
+  }
+  m={...m,gate:{...m.gate,iron:forged}};
   function attach(id,name,group) {
     group.userData.inferred=true;
     group.name=id+" · "+name;
-    layers.set(id,batch(group,(_,source,geometry)=>{
-      if (m.gate.timber.includes(source.material) || source.material===m.wood) grain(source,geometry);
-      if (source.material===m.gate.iron) strap(source,geometry);
-    }));
+    layers.set(id,batch(group,(_,source,geometry)=>fittingUV(m,source,geometry)));
   }
   attach("C08-west-fittings","West gate leaves, hood and timber verge",west(m,compact));
   const domestic = new T.Group();
@@ -241,12 +249,21 @@ export function fittings(layers,m,compact,maps,steelLight) {
   shutters(kitchen,m,-2.6,4.65,0,.72,1.19);
   shutters(kitchen,m,0,4.65,0,.72,.91);
   for(const [x,width,h] of [[-4.35,.95,2.14],[.27,1.06,2.24],[4.56,.97,2.15]]) {
-    const recess=archProfile(width,h*.73-.16,h*.27,true);
-    section(passage,m.wood,[[-width*.5,-.18],...recess,[width*.5,-.18]],.062,x,0,-.21);
+    const spring=h*.73-.16, rise=h*.27;
+    const recess=archProfile(width,spring,rise,true);
+    const infill=section(passage,m.wood,[[-width*.5,-.18],...recess,[width*.5,-.18]],.062,x,0,-.21);
+    // A separate, recessed head spans the rectangular leaf. Run
+    // the grain across it so its joints end at the springing.
+    const {position,uv,normal}=infill.geometry.attributes;
+    for (let i=0;i<position.count;i++) if (Math.abs(normal.getZ(i))>.99) {
+      const across=.60*(position.getY(i)-spring)/rise;
+      const along=.17+.13*(x-.27)+.43*(position.getX(i)+width/2);
+      uv.setXY(i,-528-across,along);
+    }
     const pivot=new T.Group();
     pivot.position.set(x+width*.5,0,-.085);
     passage.add(pivot);
-    door(pivot,m,width,-.13,h*.73-.16,1,5,0,compact);
+    door(pivot,m,width,-.13,spring,1,5,0,compact);
   }
   attach("C06-fittings","Interpreted shutters and passage doors",domestic);
 }
