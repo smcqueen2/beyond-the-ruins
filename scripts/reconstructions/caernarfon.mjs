@@ -694,6 +694,14 @@ const views = [
 const groves = [[-141,144,44,8],[-102,184,36,9],[24,191,48,10],[76,128,39,6],
   [132,138,32,9],[161,101,62,11],[181,41,44,8],[123,34,26,6],[166,-79,40,9],
   [-138,-186,60,9],[-62,-167,56,7],[44,-169,50,9],[92,-142,38,7]]
+// Illustrative woodland on the outer relief, shared by both eras.
+groves.push(
+  [252,131,55,10],[303,117,69,12],[347,180,73,10],[359,247,80,11],
+  [429,295,98,12],[206,284,76,9],[248,355,79,11],[120,337,62,10],
+  [72,417,50,11],[125,475,76,9],[195,492,92,13],[-189,-246,79,10],
+  [-282,-299,62,12],[-213,-321,98,10],[-45,-271,68,10],[36,-268,44,8],
+  [114,-327,71,10],[146,-417,78,12],[-412,-338,84,11],[389,-90,83,11]
+)
 const scene = {finish:'castle',ground:'#83905c',terrain:true,parts,views,groves}
 // Sample both phases in the generated metric frame. Treat arch heads as solid
 // from springing to crown. These checks identify obvious obstructions only.

@@ -58,6 +58,8 @@ The [Castle Studies Group Bulletin, summer 2021, p. 19](https://castlestudiesgro
 
 The outcrop itself remains hand-shaped. Ground around [GM007](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2860&lang=en), E261325 N188367, comes into view further out. The model scales those heights by 0.49 to fit the smaller rise chosen at the castle. The shape of the modern bay is only a guide to this view.
 
+The distant tree groups help distinguish the ridge from the hills behind it. Their positions are conjectural in both eras.
+
 [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/), Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See the [sample, adjustments and offline rebuild](../../scripts/reconstructions/relief/README.md).
 
 ## Media and rights

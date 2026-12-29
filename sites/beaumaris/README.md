@@ -37,6 +37,8 @@ The local origin lies in the inner ward. The gates align approximately north and
 
 The 257 × 257 inner grid keeps the moats, the channel and the flattened apron at the castle. Beyond it a modern ground model around [AN001](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3319&lang=en), E260712 N376238, suggests the rising land and Menai Strait. The channel opens through a deliberately shortened shore. Its continuity is tested in the model. No vessel draught or tidal window can be deduced from it.
 
+The patches of woodland inland of the moat give a sense of scale. Their pattern is conjectural and stays the same in both eras.
+
 [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/), Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See the [sample, adjustments and offline rebuild](../../scripts/reconstructions/relief/README.md).
 
 ## Rights and review

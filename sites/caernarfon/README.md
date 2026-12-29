@@ -42,6 +42,8 @@ For visual comparison see [the entrance from the bridge](https://cdn.thecollecto
 
 The Seiont reaches the southern curtain in the earlier interpretation. The wider slopes use a modern ground model around the [CN079 reference point](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3417&lang=en), E247787 N362663. Both views simplify the later harbour and share the same water level.
 
+The groups of trees on the rising ground help separate the two banks. Their extent and positions are conjectural in both eras.
+
 [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/), Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See the [sample, adjustments and offline rebuild](../../scripts/reconstructions/relief/README.md).
 
 ## Rebuild and review

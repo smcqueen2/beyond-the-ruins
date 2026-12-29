@@ -1,4 +1,4 @@
-// Optional one-time public DTM extract for the Conwy background.
+// Optional one-time public DTM extract for the four Welsh landscapes.
 // DataMapWales Welsh Government 2020–23 DTM. OGL v3, see README.md.
 // Use explicit partial responses only. The source COG is over 48 GB.
 import assert from 'node:assert/strict'

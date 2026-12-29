@@ -39,6 +39,8 @@ The corbels and arch surrounds use a finer finish than the curtain. [Cadw 3250, 
 
 The interpretation keeps the spur and landing above an illustrative tidal reach. The wider relief uses a modern ground model around E278376 N377455, about 5 m from the [CN004 reference point](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3411&lang=en). The modern crossings and a diagonal strip of raised ground leading to them have been omitted in both eras.
 
+The scattered trees on the slopes beyond the castle suggest distance. Their pattern is conjectural and stays the same in both eras.
+
 [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/), Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See the [sample, adjustments and offline rebuild](../../scripts/reconstructions/relief/README.md).
 
 ## Rebuild and review
