@@ -286,7 +286,7 @@ function hallWall(draw,l,face,deck) {
     for(const x of rooms) {
       const until=x-gap/2
       draw((edge+until)/2,1.61,sill,until-edge,.88,head-sill)
-      draw(x,1.61,sill,.17,.88,head-sill,coping)
+      draw(x,1.86,sill,.17,.38,head-sill,coping)
       draw(x,1.69,sill-.14,gap+.41,1.13,.14,coping)
       edge=x+gap/2
     }
@@ -298,6 +298,10 @@ function hallWall(draw,l,face,deck) {
       const left=j===0 ? -l/2 : rooms[j-1]+.501
       const right=j===4 ? l/2 : rooms[j]+.319
       draw((left+right)/2,-1.03,slit,right-left,2.04,1.52)
+      // Shade the inner face separately. The coarse light field alone
+      // washes out the passage behind the mullions. Leave the slit open.
+      draw((left+right)/2,-.006,base,right-left,.042,3.16,
+        {colour:'#46433d',pastColour:'#4d4539'})
     }
     draw(0,0,base+3.16,l,2*face,upper ? deck-base-3.16 : .62)
   }
@@ -509,7 +513,7 @@ for (const y of [4.05,9.18]) {
   range(-1,y,6.56,17,.39,.1,wood)
   for (const x of [-8,-3,2,6]) range(x,y,6.13,.27,.36,.43,wood)
 }
-for (const x of [-7.5,-4.2,.7,5.1]) {
+for (const x of [.7,5.1]) {
   const c = shift(hall.origin,hall.a,x,5.09)
   polygon(c,0,12,.22,7.05,.04,wood)
   polygon(c,0,12,.22,7.09,.075,wood,.045)
@@ -522,7 +526,7 @@ for (const x of [-13.8,-7.24,-.55,6.31,12.4]) {
       {...wood,pitch:-s*44})
   }
 }
-for (const x of [-6,-3,1.57,5.6]) {
+for (const x of [1.57,5.6]) {
   const c = shift(hall.origin,hall.a,x,8.18)
   polygon(c,0,12,.21,7.05,.07,{colour:'#b89162',material:'timber',...past})
   polygon(c,0,12,.21,7.12,.051,{colour:'#b89162',material:'timber',...past},.043)
@@ -679,8 +683,8 @@ const views = [
   ['kings-gate',[8.19,49,8.17],[12,18.46,14.66]],
   ['kitchens',[-19,6.68,9.45],[-19.3,15.65,7.67]],
   ['hall',[-29,10.5,14.97],[-16.45,-10.2,10.08]],
-  ['trestles',at(shift(hall.origin,hall.a,9.04,6.89),7.82),at(shift(hall.origin,hall.a,-1.42,5.76),9.44)],
-  ['eagle',[-123,7.4,20.6],[-70,.66,21.66]],
+  ['trestles',at(shift(hall.origin,hall.a,4.51,11.52),7.82),at(shift(hall.origin,hall.a,1.87,2.06),9.92)],
+  ['eagle',[-141,11,17.6],[-70,1,20.44]],
   ['cistern',[60,-31,27],[57,-20,17.2]],
   ['queens-gate',[97,-26,23],[67,-10,13.9]],
   ['two-wards',[118,-17,93],[9,4,12]]

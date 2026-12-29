@@ -41,7 +41,7 @@ Between the Queen’s and Chamberlain Towers, trace the long outline against the
 
 ## trestles | A seat beside the wall
 
-Look along the two rows of tables. Light from the lower ward would have fallen across the room from one side. Look for two rows of paired openings on the other side. Each row lights a passage inside the wall. Follow either passage and you could reach the arrow loops without crossing the hall. The tables, cups and roof timbers are guesses at how this room might have looked. Take them away and see how the windows in the curtain now look out over open grass.
+Look across the tables towards the river wall. Light from the lower ward would have fallen across the room from one side. Look for two rows of paired openings on the other side. Each row lights a passage inside the wall. Follow either passage and you could reach the arrow loops without crossing the hall. The tables, cups and roof timbers are guesses at how this room might have looked. Take them away and see how the windows in the curtain now look out over open grass.
 
 - [Cadw · Listed building 3814, History and Exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en)
 - [World Heritage Site management plan · CA1.2.3, pp. 19–20, Military Engineering and Architecture](https://coflein.gov.uk/media/310/730/629661.pdf#page=192)
