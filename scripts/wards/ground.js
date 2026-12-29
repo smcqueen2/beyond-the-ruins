@@ -114,13 +114,34 @@ function tracks(site){
   return {map,area:new T.Vector3(x,y,extent)}
 }
 
+// At walking distance resolve the smaller leaves, twigs and pale stalks
+// of the grass scan. Transfer their colour relative to the coarse scan
+// so the broad damp and dry patches keep their place. Green fragments
+// creep over the edge of the track, thinning as the dirt takes over.
+const clippings=`
+        vec3 carpet=mix(pasture,field,.27);
+        vec3 thread=clamp((thatch-carpet)/max(carpet,vec3(.086,.086,.043)),vec3(-.78),vec3(1.83));
+        vec3 closeLawn=lawn*(1.+thread+.14*chaff);
+        float sprig=clamp(7.72*(thatch.g-thatch.r),-.84,.96);
+        vec3 fleck=closeLawn-lawn+sprig*trodden*(closeLawn-earth);
+        verge+=nearCover*shortGrass*.96*fleck;
+        // Rotate the slope back into the ground frame. Replace the
+        // coarse grass relief only, leaving grit at the edge intact.
+        replaceGrass=.88*nearCover*shortGrass;
+        nearTilt+=1.16*(bladeTilt*rake)*shortGrass;
+`
+
 function closeGround(dunes){
   return `
     #ifdef USE_NORMALMAP_TANGENTSPACE
     // A second, close layer of the same meadow and gravel scans.
     float nearCover=(1.-smoothstep(2.,11.,length(vViewPosition)))*(1.-smoothstep(.06,.36,slope));
     ${dunes?'nearCover*=1.-rippled;':''}
-    vec2 lowUV=uv*.827+vec2(.09*swale,.028*blade);
+    ${dunes?'vec2 lowUV=uv*.827;':`
+    float replaceGrass=0.;
+    mat2 rake=mat2(.882,-.471,.471,.882);
+    vec2 lowUV=rake*uv*.413;`}
+    lowUV+=vec2(.09*swale,.028*blade);
     vec2 soilUV=p*.94;
     // Capture tile gradients outside the conditional. In the distance
     // the fine layer contributes nothing and needs no texture reads.
@@ -133,9 +154,10 @@ function closeGround(dunes){
         vec3 thatch=textureGrad(map,lowUV,du,dv).rgb;
         float pale=dot(thatch,vec3(.33,.53,.14));
         float chaff=clamp((pale-.241)*3.47,-.69,1.2);
-        pattern+=.7*chaff*shortGrass;
         vec2 bladeTilt=textureGrad(normalMap,lowUV,du,dv).xy*2.-1.;
-        nearTilt+=.93*bladeTilt*shortGrass;
+        ${dunes?`
+        pattern+=.7*chaff*shortGrass;
+        nearTilt+=.93*bladeTilt*shortGrass;`:clippings}
       }
       if(trodden>0.){
         vec3 gritMask=textureGrad(dirt,soilUV,ds,dt).rgb;
@@ -264,9 +286,11 @@ export function ground(site,land,lite=false){
       .replace('#include <normal_fragment_maps>',`
         #ifdef USE_NORMALMAP_TANGENTSPACE
           // Both scans face +Z. The mesh stores its bitangent toward -Z.
-          vec3 bedNormal=mix(texture2D(normalMap,uv*.25).xyz,texture2D(grit,p*.36).xyz,trodden);
+          vec3 grassBed=texture2D(normalMap,uv*.25).xyz;
+          vec3 bedNormal=mix(grassBed,texture2D(grit,p*.36).xyz,trodden);
           bedNormal=bedNormal*2.-1.;
           bedNormal.xy+=nearTilt;
+          ${lite||dunes?'':'bedNormal.xy-=(grassBed.xy*2.-1.)*replaceGrass;'}
           bedNormal.xy*=normalScale*vec2(1.,-1.);
           ${dunes?duneNormal:relief}
           // The plate normals live in metres, independent of pixel quads.
