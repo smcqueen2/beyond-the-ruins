@@ -88,7 +88,15 @@ For the ground detail, use Conwy’s service yard, Ewloe’s well and the outer 
 
 Compare the King’s Gate at Caernarfon (`kings-gate`), the Beaumaris bridge (`bridge`) and Conwy’s entrance (`passage`) with revision `9561cf4`. Use the same cameras in both eras. Repeat at an angle to each wall. The trial used the default sun direction `(-1.15, 1.7, 1.1)` and a lower sun `(0.63, 0.78, -1.67)`. Look for the change from irregular rubble to worked stone at the openings, in particular the pink dressings at Conwy. The seeded colour and normal maps share one relief. Joint widths, heights and weathering are illustrative. The pair added 1,269,562 bytes on desktop and 356,604 bytes on the emulated phone where selected. Check the lighter view separately. It uses the ordinary stone finish.
 
-From the present-day King’s Gate, drag 73 pixels left and 20 up at each test size. The earlier camera dropped below the approach. Check the bridge and arch stay in view, zoom out, then reset. Guided orbit and zoom now allow clearance over the terrain grid. The calculation ignores walls, water, separate floors and the space outside the grid. It leaves the authored starting views and free flight unchanged.
+From the present-day King’s Gate, drag 73 pixels left and 20 up at each test size. The earlier camera dropped below the approach. Check the bridge and arch stay in view, zoom out, then reset. Guided orbit and zoom now allow clearance over the terrain grid. The calculation includes any outer terrain rings. It ignores walls, water, separate floors and the space beyond the terrain. It leaves the authored starting views and free flight unchanged.
+
+### Wall tops and the wider setting
+
+At Oystermouth compare `hall` and `porch` before and after the present-day rubble treatment. Keep the same cameras, drag off axis and check both lighting directions and light mode. The 33 exposed courses contain 472 individual stones in the trial. The positions of those stones are conjectural. The roofed phase uses the original fabric.
+
+Use `rock` and `river` at Conwy, `seiont` at Caernarfon, `marsh` and `rings` at Beaumaris and `ridge` at Oystermouth. Check that the shore extends beyond the close grid. The waterway from the Beaumaris dock should open out into the strait in the earlier view. Keep the later dry portion of the moat clear of the sea.
+
+These four studies use the [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/) beyond their interpreted local levels. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Welsh Government and Natural Resources Wales. See the [extracts and adjustments](relief/README.md) for coordinates, scale and limitations.
 
 ### Scope
 
