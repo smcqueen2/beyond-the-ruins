@@ -4,11 +4,14 @@ Welcome to Castell Biwmares on Ynys Môn, around 1330. Follow the outer wall fro
 
 Edward I began building here in 1295 to control Anglesey and the Menai Strait. On this flat ground his masons could choose almost every angle. By the time work stopped, whole storeys were still missing. See how little the skyline changes when you switch eras.
 
+The ground rises inland from the strait. We use modern laser surveys to suggest this wider setting, but the strip of water leading into the dock is our interpretation. Its width and route remain open questions.
+
 ![The low outer towers of Beaumaris reflected in the moat in 2015.](castle.webp)
 
 - [Cadw, scheduled monument AN001, description](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3319&lang=en)
 - [Cadw, World Heritage Site management plan, section 3.2.1](https://www.conwy.gov.uk/en/Resident/Planning-Building-Control-and-Conservation/Strategic-Planning-Policy/Supplementary-planning-guidance-documents/Assets/Cultural-heritage/LDP42-The-Castles-and-Town.pdf)
 - [Royal Commission, Castell Biwmares, NPRN 95769](https://coflein.gov.uk/en/sites/95769)
+- [DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model](https://datamap.gov.wales/maps/lidar-data-download/)
 
 ## dock | Follow the tide
 

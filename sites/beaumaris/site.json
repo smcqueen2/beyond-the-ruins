@@ -324,6 +324,21 @@
           "url": "https://britishlistedbuildings.co.uk/300005574-beaumaris-castle-beaumaris"
         }
       ]
+    },
+    {
+      "feature": "The coast beyond the marsh",
+      "level": "inferred",
+      "basis": "The ground rises inland from the strait. We use modern laser surveys to suggest this wider setting, but the strip of water leading into the dock is our interpretation. Its width and route remain open questions. Contains public sector information licensed under the Open Government Licence v3.0.",
+      "sources": [
+        {
+          "label": "DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model",
+          "url": "https://datamap.gov.wales/maps/lidar-data-download/"
+        },
+        {
+          "label": "Open Government Licence v3.0",
+          "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        }
+      ]
     }
   ]
 }

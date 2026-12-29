@@ -1,3 +1,4 @@
+import { setting } from './relief/setting.mjs'
 // Beaumaris, late in the building campaign. Run with Node 24 from the repository root.
 // See sites/beaumaris/README.md for evidence and the limits of these approximations.
 import assert from 'node:assert/strict'
@@ -65,6 +66,7 @@ const outline = [[-50,-44],[-1,-56],[50,-44],[54,0],[50,45],[-4,59],[-50,45],[-5
 // A modelled depression following the walls, with a tongue of land for the bridge.
 // A single surface under both eras keeps the surviving moat edge registered.
 const ramp = v=>Math.max(0,Math.min(1,v))
+const strand=x=>-129+.20*Math.min(0,x-10)+4*Math.sin(.034*x)+3*Math.sin(.061*x-.4)
 function level(x,y) {
   let dist=Infinity, inside=true
   for (let i=0; i<8; i++) {
@@ -84,26 +86,40 @@ function level(x,y) {
   const height = Math.max(
     grade*ramp(1-dist/1.64),
     grade*ramp(approach),
-    bankTop*ramp(bank)*(1-ramp(channel))
+    Math.max(.73*ramp((Math.max(Math.abs(x),Math.abs(y))-96)/7),bankTop)*ramp(bank)*(1-ramp(channel))
   )
-  // The town and sea are contextual. Fade out the field under the sea,
-  // keeping the supply channel open and reducing the old rectangular seam.
-  const shore=ramp((y+133-11*Math.sin(.022*x)+2*noise)/8)
-  return height*shore*ramp((192-Math.max(Math.abs(x),Math.abs(y)))/24)
+  // Inferred strand below the supply channel.
+  const shore=ramp((y-strand(x)+2*noise)/13)
+  return height*shore
 }
 const size=257, step=1.5
 const terrain = {
-  crs:'LOCAL:1', east:0, north:0, datum:0, size, step,
-  source:'Illustrative local levels and banks around Beaumaris. No elevation survey. See sites/beaumaris/README.md.',
-  licence:'Original model, CC BY-SA 4.0',
-  heights:Array.from({length:size*size},(_,i)=>round(level((i%size-128)*step,(128-Math.floor(i/size))*step)))
+  crs:'EPSG:27700', east:260712, north:376238, datum:0, size, step,
+  source:'Illustrative near banks and moat at Beaumaris around the Cadw reference point.'
 }
+// Continue the compressed strand into open water. A direct crossfade
+// would strand the channel behind a strip of modern dry ground.
+setting(terrain,'beaumaris',level,{
+  start:138,end:268,level:2.5,
+  shape(x,y,far) {
+    const reach=ramp((strand(x)+10-y)/20)*ramp((450-Math.max(Math.abs(x),Math.abs(y)))/120)
+    return far*(1-reach)-1.6*reach
+  }
+})
+// Sample the centre line of the reconstructed supply route all the way
+// out to the strait. The profile indicates continuity, not navigable depth.
+for(let r=128+58;r<terrain.size;r++)
+  assert(terrain.heights[r*terrain.size+128]<.3,'Blocked channel')
+for(const ring of terrain.rings.slice(0,-1))
+  assert(ring.heights[640]<.3,'Blocked approach from the strait')
 // The same hollow appears as a shallow grass depression where there is no water today.
 box(0,0,-grade-.1,176,181,.43,water,past)
 box(0,-129,-grade-.1,49,85,.412,water,past)
 box(-39.5,1,-grade-.1,97,178,.43,water,now)
 box(40,63,-grade-.1,70,50,.41,water,now)
-box(0,-355,-grade-.1,1650,502,.403,water)
+// Keep the two outer water surfaces clear of the dry part of the moat.
+box(0,-621.5,-grade-.1,2278,1035,.403,water)
+box(621.5,517.5,-grade-.1,1035,1243,.403,water)
 
 // Lower defences. Thin dark marks represent a selection of loops, not a firing survey.
 function curtain(a,b) {
