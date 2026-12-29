@@ -10,7 +10,7 @@ globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
  export {fitSleeves} from './src/watchman.js'
  export {upperSleeve,armGuard} from './src/equipment.js'
- export {exercise,practiceTime,practiceDuration} from './src/drill.js'
+ export {exercise,practiceTime,practiceDuration,openingHits} from './src/drill.js'
  export {receive} from './src/partner.js'
  export {hinge} from './src/joints.js'
 `,resolveDir:process.cwd()},platform:'node',bundle:true,packages:'external',write:false})
@@ -20,11 +20,15 @@ const {fitSleeves,upperSleeve,armGuard,exercise,practiceTime,practiceDuration,re
 const axis=piece=>new T.Vector3(0,1,0).applyQuaternion(piece.quaternion)
 const front=piece=>new T.Vector3(0,0,1).applyQuaternion(piece.quaternion)
 const fps=240,root=new T.Object3D()
+const binds=mod.exports.openingHits.filter(hit=>hit.kind==='bind')
+assert.equal(binds.length,3)
 let closeFrames=0
 function checkFighter(id){
  const sleeves=[upperSleeve(),upperSleeve()],guards=[armGuard(false),armGuard(true)]
  const fit=fitSleeves(guards,sleeves)
  const pommel=new T.Vector3(),nearest=new T.Vector3(),line=new T.Line3()
+ const previous=new T.Quaternion(),current=new T.Quaternion()
+ const bindDegreesPerSecond=binds.map(()=>0)
  let samples=0,alignment=1,turn=0,minimum=Infinity,close=0
  function check(action){
   const {s,shoulder,elbow}=action
@@ -53,13 +57,26 @@ function checkFighter(id){
   }
   samples++
  }
- return {check,finish(){
+ return {pose(t,actor){
+  actor.sides.forEach(check)
+  // A stationary point can hide a fast turn around the hilt. Measure
+  // world rotation through the lead-in, crossed edges and disengagement.
+  current.multiplyQuaternions(root.quaternion,actor.sides[1].rotation)
+  for(const [i,hit] of binds.entries()){
+   if(t<hit.t-.65||t>hit.end+.5)continue
+   const speed=T.MathUtils.radToDeg(previous.angleTo(current))*fps
+   bindDegreesPerSecond[i]=Math.max(bindDegreesPerSecond[i],speed)
+  }
+  previous.copy(current)
+ },finish(){
   assert.equal(samples,2*(practiceDuration*fps+1))
   assert.ok(alignment>.8,'The elbow cup has turned away from the outside of the elbow')
   assert.ok(turn*fps<30,'Sudden roll of the arm defences')
   assert.ok(minimum>.045,id+' pommel passed too close to the forearm')
+  for(const [i,speed] of bindDegreesPerSecond.entries())
+   assert.ok(speed>0&&speed<800,id+' sword speed at bind '+binds[i].t+' s was '+speed+' deg/s')
   closeFrames+=close
-  console.log(id,{samples,alignment,turn,minimum,closeSeconds:close/fps})
+  console.log(id,{samples,alignment,turn,minimum,closeSeconds:close/fps,bindDegreesPerSecond})
   for(const s of [-1,1])for(const line of [new T.Vector3(1,0,0),new T.Vector3(0,0,1)]){
    fit(s,new T.Vector3(),line,{upper:line,forearm:line})
    assert.ok(axis(guards[s>0?1:0]).distanceTo(line)<1e-6,'Straight elbow lost its axis')
@@ -68,10 +85,9 @@ function checkFighter(id){
 }
 const blue=checkFighter('drill'),red=checkFighter('partner')
 for(let frame=0;frame<=practiceDuration*fps;frame++){
- const t=practiceTime(frame/fps),pupil=exercise(t,root,hinge)
- const teacher=receive(t,root,hinge)
- pupil.sides.forEach(blue.check)
- teacher.sides.forEach(red.check)
+ const t=practiceTime(frame/fps)
+ blue.pose(t,exercise(t,root,hinge))
+ red.pose(t,receive(t,root,hinge))
 }
 blue.finish()
 red.finish()

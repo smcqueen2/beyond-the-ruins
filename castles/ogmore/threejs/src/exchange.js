@@ -242,10 +242,17 @@ function weapon(t,blue,root,local){
  const rotation=new T.Quaternion().setFromUnitVectors(up,local(axis))
  let pronation=roll
  local(hand)
- let join=0
+ let join=0,bindRoll=0
  for(const [a,b,h,fall,start,end] of binds){
+  // Start turning the fist before the hands converge. The instructor
+  // leads the turn. Both return to the authored bevel during contact
+  // and finish unwinding before the next shield approach.
+  const wide=windowAt(t,a-.62,a,b,b+.44)
+  if(!wide)continue
   join=windowAt(t,a-.32,a,b,b+.343)
-  if(!join)continue
+  // Extra local roll in radians. The weapon uses negative pronation.
+  bindRoll=(roll-PI)*(wide-join)*(blue?.45:.66)
+  if(!join)break
   const f=smootherstep(t,a,b),angle=start+(end-start)*f
   // Slide across the bevel, widening the gap between the hands on
   // release. Follow the midpoint as the fighters pass one another.
@@ -264,7 +271,7 @@ function weapon(t,blue,root,local){
   break
  }
  rotation.multiply(new T.Quaternion().setFromAxisAngle(up,-pronation))
- return {wrist:hand.sub(V(.011,.018,.055).applyQuaternion(rotation)),rotation,join}
+ return {wrist:hand.sub(V(.011,.018,.055).applyQuaternion(rotation)),rotation,join,bindRoll}
 }
 
 // The camera, contact sampling and each level of detail call this exact
@@ -312,6 +319,7 @@ export function exchange(t,root,blue,hinge){
    side.boss=wrist.clone().addScaledVector(side.normal,.082)
   }else{
    side.rotation=grip.rotation
+   side.bindRoll=grip.bindRoll
    side.hand=V(.011,.018,.055).applyQuaternion(side.rotation).add(wrist)
    side.tip=side.hand.clone().addScaledVector(up.clone().applyQuaternion(side.rotation),.855)
   }

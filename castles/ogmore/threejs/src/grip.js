@@ -22,13 +22,17 @@ export function fitGrip(t,blue,side,hinge){
   swivel+=values[n]*basis[k]
   roll+=values[n+1]*basis[k]
  }
- if(!swivel&&!roll)return
+ // Apply the bind turn after the reach limit and the offline fit. This
+ // preserves the solved hand and tip paths and leaves the sampled angles
+ // used by the authoring tool unchanged.
+ const radians=roll/6000+(side.bindRoll??0)
+ if(!swivel&&!radians)return
  const {shoulder,elbow,wrist,hand,rotation}=side
  const old=wrist.clone().sub(shoulder).normalize()
  const pole=elbow.clone().sub(shoulder)
  pole.addScaledVector(old,-pole.dot(old))
  if(pole.lengthSq()<1e-10)return
- const q=new T.Quaternion().setFromAxisAngle(up,roll/6000).premultiply(rotation)
+ const q=new T.Quaternion().setFromAxisAngle(up,radians).premultiply(rotation)
  const next=hand.clone().sub(new T.Vector3(.011,.018,.055).applyQuaternion(q))
  const line=next.clone().sub(shoulder),reach=line.length()
  if(reach>=arm+forearm-.001||reach<=Math.abs(arm-forearm)+.001)return
