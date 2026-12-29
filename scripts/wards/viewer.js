@@ -5,7 +5,7 @@ import {water} from './water.js'
 import {moatBoundary} from './margins.mjs'
 import {rushes} from './rushes.js'
 import {stonework} from './stone.js'
-import {glazing,bayWindows} from './glazing.js'
+import {glazing,slateWindows} from './glazing.js'
 import {wardCloth} from '../living/ward-cloth.js'
 import {trestles} from './trestles.js'
 import {timber} from './timber.js'
@@ -226,7 +226,7 @@ async function main(){
   const route=passage(site),shut=doors(route)
   timber(site,scene,furnished,tex,modest)
   roofs(site,model,tex,modest)
-  bayWindows(site,scene,model)
+  slateWindows(site,scene,model)
   const {tick:animate,tracks,rehearsal}=population(site,land,request,route)
   const life=scenes(site.id,land.height),porter=delivery(life)
   const falconer=life.find(plan=>plan.kind==='falcon')

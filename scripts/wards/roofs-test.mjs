@@ -17,7 +17,7 @@ const bundle=await require('esbuild').build({
     export {construct} from './fabric.js'
     export {scene,tex} from '@og/model.js'
     export {roofs} from './roofs.js'
-    export {bayWindows} from './glazing.js'
+    export {slateWindows} from './glazing.js'
     export {reveal} from './restoration.js'`},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'roofs',setup(api){
@@ -102,7 +102,7 @@ for(const {id,preview} of ruins){
   sky.name='Sky'
   sky.material={uniforms:{panorama}}
   scene.add(sky)
-  lib.exports.bayWindows(site,scene,model)
+  lib.exports.slateWindows(site,scene,model)
   if(id==='laugharne'){
     // Three west-facing tiers and one south-facing oriel. A separate
     // tile solid caps the fountain. Its slab and all roof data stay put.
@@ -125,6 +125,32 @@ for(const {id,preview} of ruins){
     }
     assert.deepEqual(fronts,['5.88','8.93','11.98','5.00'])
     assert.equal(selected,16)
+    assert.notEqual(slate.material.customProgramCacheKey(),originalKey)
+  }else if(id==='kidwelly'){
+    // Six chapel lights in three directions and two over the gate.
+    // Each straight shaft and its five or six arch slices must share
+    // the centre, scale and sill, including the overlapped head joints.
+    const {position:p,normal:n}=slate.geometry.attributes
+    const openings=new Map()
+    for(let i=0;i<part.count;i++){
+      if(prior[i*4]||!part.getW(i))continue
+      const chapel=p.getZ(i)<20,y=p.getY(i)
+      const sill=chapel?(y<6?68:148):(y<9?129:201)
+      const x=(p.getX(i)+p.getX(i+1))/2,z=(p.getZ(i)+p.getZ(i+1))/2
+      const key=[x.toFixed(3),z.toFixed(3),sill].join(',')
+      openings.set(key,(openings.get(key)||0)+1)
+      if(chapel)assert.ok(n.getX(i)>.43&&x>22)
+      else assert.ok(n.getZ(i)>.99&&close(x,5.9)&&close(z,51.0865))
+      for(let k=0;k<4;k++){
+        const j=i+k
+        const half=Math.round(200*Math.hypot(p.getX(j)-x,p.getZ(j)-z))
+        assert.ok(half>0&&half<=84)
+        assert.deepEqual(prior.slice(4*j,4*j+4),new Uint8Array(4))
+        prior.set([0,128+(k===1||k===2?half:-half),half,sill],4*j)
+      }
+      i+=3
+    }
+    assert.deepEqual([...openings.values()].sort(),[6,6,6,6,6,6,7,7])
     assert.notEqual(slate.material.customProgramCacheKey(),originalKey)
   }else assert.equal(slate?.material.customProgramCacheKey(),originalKey)
   assert.deepEqual(part?.array,prior,id+' existing slate attributes')
@@ -178,8 +204,9 @@ for(const {id,preview} of ruins){
     if(roofPart){
       const shader={...T.ShaderLib.standard,uniforms:{}}
       slate.material.onBeforeCompile(shader)
-      assert.equal(shader.uniforms.hallSky,id==='laugharne'?panorama:undefined)
+      assert.equal(shader.uniforms.hallSky,id==='laugharne'||id==='kidwelly'?panorama:undefined)
       assert.equal(shader.fragmentShader.includes('hallUV=slatePart.yz'),id==='laugharne')
+      assert.equal(shader.fragmentShader.includes('slatePart.y-128.'),id==='kidwelly')
       assert.ok(shader.fragmentShader.includes('lapFade=smoothstep('))
       assert.ok(shader.fragmentShader.includes('mix(normal,tbn[1]'))
       assert.ok(shader.fragmentShader.includes('mapN.xy*normalScale+tilt'))

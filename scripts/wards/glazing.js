@@ -10,40 +10,60 @@ export function glazing(site,scene,model){
   glass(material,sky,false)
 }
 
-// Laugharne uses a dark slate block behind the mullions. Mark only
-// the front of each tier, including the single tier over the estuary.
-// Plain infill has no tile courses. Reuse the spare roofPart bytes
-// for coordinates on the glass, keeping its type and original UVs.
-export function bayWindows(site,scene,model){
-  if(site.id!=='laugharne')return
+// Laugharne's projecting bays and Kidwelly's chapel and gate lights
+// use slate behind the opening. Mark just the outward faces. Plain
+// infill has no tile courses, so its last three roofPart bytes are free.
+export function slateWindows(site,scene,model){
+  const arch=site.id==='kidwelly'
+  if(!arch&&site.id!=='laugharne')return
   const sky=scene.getObjectByName('Sky')?.material.uniforms
   const slate=model.find(m=>m.material.surfaceId===2&&m.geometry.attributes.roofPart)
   if(!slate||!sky)return
   const {position:p,roofPart:part}=slate.geometry.attributes
   const faces=new Map()
   for(const [poly,lo,hi,kind] of site.solids){
-    if(kind!=='tile'||poly.length!==4||Math.abs(hi-lo-2.14)>.001)continue
-    const [[x,y],[u,v]]=poly
-    if(Math.abs(Math.hypot(x-u,y-v)-3.38)>.001)continue
-    faces.set(Math.fround(lo),[x,-y,u,-v,hi].map(Math.fround))
+    if(kind!=='tile'||poly.length!==4)continue
+    const [[x,y],[u,v],[a,b]]=poly,width=Math.hypot(x-u,y-v)
+    let sill=0
+    if(arch){
+      // Keep the same panes across the stepped head. The two gate
+      // lights and the chapel lights use different depths of relief.
+      const depth=Math.hypot(a-u,b-v)
+      if(Math.abs(depth-.09)<.001&&width<=.841)sill=lo>7?7.41:3.4
+      else if(Math.abs(depth-.045)<.001&&width<=.641)sill=lo>10?10.05:6.45
+      else continue
+    }else if(Math.abs(hi-lo-2.14)>.001||Math.abs(width-3.38)>.001)continue
+    const key=Math.fround(lo)
+    if(!faces.has(key))faces.set(key,[])
+    faces.get(key).push([x,-y,u,-v,hi,width,sill].map(Math.fround))
   }
   let count=0
   for(let i=0;i<p.count-3;i++){
-    const face=faces.get(p.getY(i))
-    if(!face||part.getX(i)!==0)continue
-    const [x,z,u,v,h]=face
-    if(p.getX(i)!==x||p.getZ(i)!==z||p.getX(i+1)!==u||p.getZ(i+1)!==v||
+    const row=faces.get(p.getY(i))
+    if(!row||part.getX(i)!==0)continue
+    const face=row.find(([x,z])=>p.getX(i)===x&&p.getZ(i)===z)
+    if(!face)continue
+    const [x,z,u,v,h,width,sill]=face
+    if(p.getX(i+1)!==u||p.getZ(i+1)!==v||
        p.getY(i+1)!==p.getY(i)||p.getY(i+2)!==h||p.getY(i+3)!==h||
        p.getX(i+2)!==u||p.getZ(i+2)!==v||p.getX(i+3)!==x||p.getZ(i+3)!==z)continue
     count++
-    for(let j=0;j<4;j++)part.setXYZW(i+j,0,j===1||j===2?1:0,j<2?0:1,count)
+    // Store the centre offset and half-span at 5 mm intervals. The
+    // sill code identifies each vertical run, including all its slices.
+    const half=Math.round(width*100)
+    for(let j=0;j<4;j++){
+      const right=j===1||j===2
+      if(arch)part.setXYZW(i+j,0,128+(right?half:-half),half,Math.round(sill*20))
+      else part.setXYZW(i+j,0,right?1:0,j<2?0:1,count)
+    }
   }
-  if(count)glass(slate.material,sky,true)
+  if(count)glass(slate.material,sky,site.id)
 }
 
 function glass(material,sky,bay){
   const prior=material.onBeforeCompile,key=material.customProgramCacheKey()
-  material.customProgramCacheKey=()=>key+(bay?'-bay-glazing':'-glazing')
+  const arch=bay==='kidwelly'
+  material.customProgramCacheKey=()=>key+(bay?'-'+bay+'-glazing':'-glazing')
   material.onBeforeCompile=function(s,r){
     prior.call(this,s,r)
     Object.assign(s.uniforms,{
@@ -63,8 +83,16 @@ function glass(material,sky,bay){
     `+s.fragmentShader.replace('#include <opaque_fragment>',`
       ${bay?`
       if(slatePart.x<.5&&slatePart.w>.5){
+        ${arch?`
+        float sill=floor(slatePart.w+.5)*.05;
+        bool upper=abs(sill-7.4)<.02;
+        if(upper)sill=7.41;
+        float y=cameraPosition.y-(vViewPosition*mat3(viewMatrix)).y;
+        vec2 hallUV=vec2((slatePart.y-128.)/200.,y-sill);
+        `:`
         vec2 hallUV=slatePart.yz*vec2(3.38,2.14);
         hallUV.x-=1.69;
+        `}
       `:'if(vColor.b>1.55 && vColor.r<1.1){'}
         vec2 lead=vec2(hallUV.x*4.4+hallUV.y*2.86,hallUV.y*2.86-hallUV.x*4.4);
         vec2 cell=floor(lead)${bay?'+slatePart.w*31.':''};
@@ -100,14 +128,36 @@ function glass(material,sky,bay){
         float pane=1.-max(coverage.x,coverage.y)*fade;
         vec3 reflection=viewLight*fresnel*(1.+.28*wobble.y*fade);
         ${bay?`
+          ${arch?`
+          // Trace the chapel's parabolic head and the gate's
+          // elliptical head inside their stepped masonry surrounds.
+          bool chapel=upper||sill<4.;
+          float reach=upper?.42:(chapel?.205:.32);
+          float across=clamp(abs(hallUV.x)/reach,0.,1.);
+          float head=chapel?.55*(1.-across*across):.402*sqrt(1.-across*across);
+          float height=(upper?2.62:(chapel?1.24:1.4))+head;
+          float jamb=reach-abs(hallUV.x);
+          if(upper)jamb=min(jamb,max(abs(hallUV.x)-.0385,hallUV.y-2.76));
+          float rail=min(hallUV.y,height-hallUV.y);
+          float inset=smoothstep(.002,.083,min(jamb,rail));
+          float reveal=smoothstep(-.012,.026,min(slatePart.z/200.-abs(hallUV.x),rail));
+          float grazing=abs(dot(dir,face));
+          // Deep returns shade reflections when looking across an opening.
+          reflection*=mix(.35,.97,smoothstep(.24,.8,grazing))*mix(.11,1.,reveal);
+          `:`
           // Shade close to the existing uprights and the horizontal rail.
           // The slate's shallow grooves do not continue across the lights.
           float jamb=abs(fract(hallUV.x/.55+.5)-.5)*.55;
           float rail=min(abs(hallUV.y-1.465)-.055,min(hallUV.y,2.14-hallUV.y));
           float inset=smoothstep(0.,.094,min(jamb-.051,rail));
+          `}
           float glassFalloff=(.42+1.19*inset)*(1.+.34*wobble.x*fade);
           vec3 silver=mix(vec3(.78,.95,.88),vec3(1.09,1.,.95),.48+wobble.y*fade);
-          outgoingLight=.25*totalDiffuse+reflection*silver*pane*glassFalloff;
+          ${arch?`
+          vec3 came=vec3(.083,.076,.064)*min(totalDiffuse,vec3(.42))*(1.-pane);
+          outgoingLight=vec3(.004,.005,.006)*(.5+.5*inset)+came;
+          `:'outgoingLight=.25*totalDiffuse;'}
+          outgoingLight+=reflection*silver*pane*glassFalloff;
         `:'outgoingLight=outgoingLight*(.5+.24*pane)+reflection*pane;'}
       }
       #include <opaque_fragment>
