@@ -1,4 +1,4 @@
-import { ringHeight } from './rings.mjs'
+import { ringHeight, shadeRings } from './rings.mjs'
 import * as T from 'three'
 
 // Low-cost distant foliage for the authored parts of the landscape. Keep a repeatable
@@ -50,6 +50,7 @@ function groundShade(land,grid,roots) {
         color[k+2] = Math.min(color[k+2],1-shade*.53)
       }
     }
+    if (grid.rings) shadeRings(grid,land.geometry.attributes.position.array,color,x+.19*h,y+.17*h,h)
   }
   land.geometry.setAttribute('color',new T.BufferAttribute(color,3))
   for (const child of land.children) {
@@ -60,8 +61,11 @@ function groundShade(land,grid,roots) {
 }
 
 export function banks(scene,land,grid,groves,views,parts,mobile) {
-  let seed = 4917
-  const random = () => ((seed = Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+  // Give the optional background its own placement sequence so appending
+  // a distant stand leaves the foreground crowns and colour variation alone.
+  const sequence = seed => () => ((seed = Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+  const random = sequence(4917), distant = sequence(89317)
+  const edge = (grid.size-1)*grid.step/2
   const tau = Math.PI*2
   // Skip water and keep a clear corridor to every authored camera.
   const water = parts.filter(p=>p.material==='water').map(({at,size,rotate=0}) => {
@@ -72,12 +76,13 @@ export function banks(scene,land,grid,groves,views,parts,mobile) {
   })
   const roots = []
   for (const [cx,cy,spread,height] of groves) {
-    const angle = random()*tau
+    const place = grid.rings && Math.max(Math.abs(cx),Math.abs(cy))>edge ? distant : random
+    const angle = place()*tau
     for (let i=0;i<34;i++) {
-      const u = (random()+random()-1)*spread, v = (random()+random()-1)*spread*.48
+      const u = (place()+place()-1)*spread, v = (place()+place()-1)*spread*.48
       const x = cx+u*Math.cos(angle)-v*Math.sin(angle)
       const y = cy+v*Math.cos(angle)+u*Math.sin(angle)
-      const z = heightAt(grid,x,y), h = height*(.47+.68*random())
+      const z = heightAt(grid,x,y), h = height*(.47+.68*place())
       if (!Number.isFinite(z) || water.some(wet=>wet(x,y,z)) || (mobile && i%3===0)) continue
       if (views.some(({eye:[a,b,c],look:[d,e,f]})=>{
         const t = T.MathUtils.clamp(((x-a)*(d-a)+(y-b)*(e-b))/Math.max(.01,(d-a)**2+(e-b)**2),0,1)

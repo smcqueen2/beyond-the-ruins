@@ -6,7 +6,7 @@ import {join, extname, dirname} from 'node:path'
 import {tmpdir} from 'node:os'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
-import {extendPlane,ringHeight} from './rings.mjs'
+import {extendPlane,ringHeight,shadeRings} from './rings.mjs'
 import {checkGLB, checkScene, checkTerrain} from './model.mjs'
 import {buildViewer, exampleModel, validateModel} from './build.mjs'
 import {shoreField} from './shore.mjs'
@@ -60,6 +60,20 @@ for (let i=prefix.length;i<indices.length;i+=3) {
 assert.equal(area,84)
 assert.equal(ringHeight(apron,5,5),0)
 assert.equal(ringHeight(apron,5.1,0),-Infinity)
+
+// Across the wrap, shade both adjoining arcs equally. Keep the inner
+// mesh and the opposite side intact. Overlapping trees cannot erase shade.
+const canopy = new Float32Array(positions.length).fill(1)
+shadeRings(apron,positions,canopy,-3,3,4)
+assert(canopy.slice(0,near.length).every(x=>x===1))
+const first = near.length
+assert(canopy[first]<canopy[first+3] && canopy[first+3]<1)
+assert.equal(canopy[first+3],canopy[first+7*3])
+assert.equal(canopy[first+4*3],1)
+const initial = canopy.slice()
+shadeRings(apron,positions,canopy,-3,3,4)
+assert.deepEqual(canopy,initial)
+assert(canopy.every(c=>c>0 && c<=1))
 
 assert.throws(() => cropTerrain(raster.replace('10 11','-9999 11'),params),/Missing elevation/)
 assert.throws(() => cropTerrain(raster,{...params,size:25}),/outside/)

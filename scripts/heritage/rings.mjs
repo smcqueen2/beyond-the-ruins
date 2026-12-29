@@ -67,3 +67,30 @@ export function ringHeight({size,step,heights,rings},x,y) {
   const c = (1-u)*radius/outer
   return (1-t)*inside(j)+(t-c)*outside[j]+c*outside[i]
 }
+
+// The rings widen towards the horizon. Soften the footprint of each tree
+// over neighbouring rows, looking only at nearby arcs. Wrap across the
+// north-west corner and take actual distances from the rendered vertices.
+export function shadeRings({size,step,rings},positions,color,x,y,h) {
+  const n = size-1, around = 4*n, range = Math.max(Math.abs(x),Math.abs(y))
+  let last = n*step/2
+  if (!range || range<last-h) return
+  const side = y===range ? 0 : x===range ? 1 : y===-range ? 2 : 3
+  const along = [x,-y,-x,y][side]
+  const centre = Math.round((side+.5+.5*along/range)*n)
+  for (const [i,{radius}] of rings.entries()) {
+    const width = Math.max(h,Math.min(24,.86*(radius-last)))
+    last = radius
+    if (Math.abs(range-radius)>width) continue
+    const steps = Math.min(around/2,Math.ceil(n*1.5*width/radius)+1)
+    for (let j=centre-steps;j<=centre+steps;j++) {
+      const k = 3*(size*size+i*around+(j+around)%around)
+      const d = (positions[k]-x)**2+(positions[k+2]+y)**2
+      if (d>=width**2) continue
+      const shade = (1-d/width**2)*Math.min(.72,h/width)
+      color[k] = Math.min(color[k],1-shade*.76)
+      color[k+1] = Math.min(color[k+1],1-shade*.68)
+      color[k+2] = Math.min(color[k+2],1-shade*.53)
+    }
+  }
+}
