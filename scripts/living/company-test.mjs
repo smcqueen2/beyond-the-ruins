@@ -381,8 +381,11 @@ for(const id of ids){
         const stock=[group.getObjectByName('Horse and tack'),...effects.children.filter(o=>o.isMesh)]
         const material=passenger.getObjectByProperty('isSkinnedMesh',true).material
         assert.equal(material.customProgramCacheKey().endsWith('-cabin-1'),!lite)
-        const shader={fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}}
+        const shader={vertexShader:T.ShaderLib.standard.vertexShader,
+          fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}}
         material.onBeforeCompile(shader)
+        assert.ok(shader.vertexShader.includes('smallCut=vec4(position,_surface)'))
+        assert.ok(shader.uniforms.smallFabric.value.isDataTexture)
         const {cabinLeft,cabinRight,cabinFrame,cabinSide}=shader.uniforms
         let hands
         for(const time of [0,2.93,10.47,0]){
