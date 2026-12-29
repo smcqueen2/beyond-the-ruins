@@ -318,8 +318,10 @@ function piercedTier(a,z,h,finish,door) {
     if (door&&k%3===0) f(0,-4.64,z+h-.02,.5+.64*sin(k*14)**2,1.42,.16+.45*cos(k*34)**2,ruin)
   }
   const f=frame([0,0],a+90)
-  for (const s of both) f(.78*s,-4.49,z,.29,3.15,h-.43,door?pale:dress)
-  f(0,-4.48,z+h-.47,1.74,3.07,.46,door?pale:dress,'arch')
+  // No trace of the later low opening should mark the pre-siege masonry.
+  const surround=door?{...today,colour:pale.colour}:dress
+  for (const s of both) f(.78*s,-4.49,z,.29,3.15,h-.43,surround)
+  f(0,-4.48,z+h-.47,1.74,3.07,.46,surround,'arch')
 }
 band(45.6,6.27,3.36,4.49,stone)
 partRing(D,49.89,3.06,0,.23,{colour:'#887e71'})
@@ -513,7 +515,8 @@ for (let i=0;i<2;i++) {
     const edge=[57.62,57.71,54.66,51.73,51.31][j], surv=j+i<2
     const left=u-w/2
     fragment((start+left)/2,south,left-start,1.67,low,top,edge)
-    fragment(u,south,w,1.67,low,ledge,edge-.23)
+    // The third lower arch has gone. Its upper sill would hang in mid-air.
+    fragment(u,south,w,1.67,low,ledge,i && j===2?low:edge-.23)
     pointed(u,south,w,1.67,spring,.95,surv?pale:dress,ledge-.13)
     fragment(u,south,w,1.67,spring+.95,top,surv?57.47:low)
     if (j+i===2) H(left,south,ledge,.25,1.72,1.43,pale)
@@ -657,7 +660,7 @@ const views=[
   ['elbow',[51.1,30.45,49.66],[40.4,25.21,50.26]],
   ['guest-hall',[26.7,20.31,51.14],[1.41,24.65,52.57]],
   ['slot',[18.74,13.74,51.47],[8.31,11.17,51.9]],
-  ['round-tower',[-8.32,9.01,52.34],[-1.93,4.73,52.48]],
+  ['round-tower',[-13.23,7.96,53.63],[-4.11,3.87,53.18]],
   ['low-room',local(-.65,9.53,52.57),local(-7.87,7.05,50.64)],
   ['hearth',local(6.49,-1.89,52.51),local(-2.67,.91,51.87)],
   ['three-lights',local(g,-8.92,55.54),local(g,apse,56.01)],
