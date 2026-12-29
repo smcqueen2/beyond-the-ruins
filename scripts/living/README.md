@@ -225,6 +225,7 @@ node scripts/living/stud-feed-test.mjs
 node scripts/living/stud-care-test.mjs
 node scripts/living/handler-test.mjs
 node scripts/living/yard-test.mjs
+node castles/coity/threejs/tools/occupied-ground-test.mjs
 node scripts/living/wagon-seat-test.mjs
 node scripts/living/passenger-test.mjs
 node scripts/living/people-road-test.mjs

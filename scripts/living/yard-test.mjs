@@ -45,21 +45,21 @@ function feeding(group,run,straw,plan,lite){
   const atRest=bed.slice(),loose=stems.slice()
   const name=plan.id+' '+plan.key+(lite?' compact':' detailed')
   const {uniforms,fragmentShader}=compile(straw)
-  assert.equal(!!uniforms.stallLip,plan.indoors,name)
-  if(plan.indoors){
-    assert.ok(fragmentShader.includes('define STABLE_FITTINGS'))
-    assert.equal(uniforms.stallFrame.value,group.matrixWorld)
-    for(const key of ['Horse and tack','groom · distance','Wares']){
-      const other=compile(group.getObjectByName(key))
-      assert.equal(other.uniforms.stallLip,uniforms.stallLip)
-    }
+  assert.ok(fragmentShader.includes('define STABLE_FITTINGS'))
+  assert.equal(uniforms.stallFrame.value,group.matrixWorld)
+  for(const key of ['Horse and tack','groom · distance','Wares']){
+    const other=compile(group.getObjectByName(key))
+    assert.equal(other.uniforms.stallLip,uniforms.stallLip)
+    assert.equal(!!other.uniforms.stallOffset,plan.indoors,name)
+    assert.equal(other.fragmentShader.includes('float reveal('),plan.indoors,name)
+    assert.equal(other.fragmentShader.includes('float lowSide='),!plan.indoors,name)
   }
   let depth=0,sprung=0,pressed,raised
   for(let j=0;j<=240;j++){
     run(j*.094,false)
     group.updateMatrixWorld(true)
     held.getWorldPosition(p)
-    if(plan.indoors)assert.ok(p.distanceTo(uniforms.stallLip.value)<1e-6,name+' light lag')
+    assert.ok(p.distanceTo(uniforms.stallLip.value)<1e-6,name+' light lag')
     let sink=0,jump=0
     for(let i=0;i<bed.length;i+=3){
       if(bed[i+1]===atRest[i+1])continue

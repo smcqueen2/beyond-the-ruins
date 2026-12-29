@@ -77,6 +77,7 @@ function support(body,indices,right,jug){
 
 let stands=0,strokes=0,loads=0,poses=0,cuff=1,closest=1,furthest=-1,railGap=0,travel=0
 let loadGap=0,haspClear=1,bend=0
+let follows=0,inspections=0,headStep=0
 const triangles=[0,0]
 const elbow=v(),bow=new T.Box3(),hasp=new T.Box3()
 for(const id of Object.keys(cast)){
@@ -95,6 +96,9 @@ for(const id of Object.keys(cast)){
     triangles[+lite]=max(triangles[+lite],cost)
     const horse=group.getObjectByName('Horse and tack')
     const poll=horse.getObjectByName('Poll'),lead=horse.getObjectByName('Lead knot')
+    const outside=stall&&!plan.indoors
+    const mouth=outside&&horse.getObjectByName('Hay stems')
+    if(outside)assert(mouth,label+' mouth landmark')
     const actor=body.parent.parent,side=Math.sign(actor.position.x)
     const bones=body.skeleton.bones,left=bones[5],right=bones[8]
     const {skinIndex,_surface}=body.geometry.attributes,indices=[],offHand=[]
@@ -110,6 +114,8 @@ for(const id of Object.keys(cast)){
     const span=id==='pennard'?v(.186,.142,0):v(.178,0,0)
     const last=v()
     let touch=0,release=0,least=1
+    let watch=0,checks=0
+    const head=bones[2],previous=head.quaternion.clone()
     const limit=cheek?360:180
     for(let j=0;j<=limit;j++){
       pose(j/8)
@@ -133,6 +139,20 @@ for(const id of Object.keys(cast)){
       }
       if(groom)assert(left.getWorldPosition(p).distanceTo(lead.getWorldPosition(q))<1e-6,label+' lead')
       if(stall){
+        if(outside){
+          // Use the independently posed jaw landmark in the groom's
+          // frame. Look above the bit at the horse's face, then break
+          // contact to inspect the lead or post. The eyes lead the head.
+          const step=head.quaternion.angleTo(previous)
+          assert(step<.38,label+' abrupt head turn '+step)
+          headStep=max(headStep,step)
+          previous.copy(head.quaternion)
+          mouth.getWorldPosition(p).applyMatrix4(inverse.copy(body.matrixWorld).invert())
+          const bearing=Math.atan2(p.x,p.z)
+          const pitch=Math.atan2(1.59-p.y-.17,Math.hypot(p.x,p.z))
+          if(abs(head.rotation.y-.79*bearing)<.061&&abs(head.rotation.x-.71*pitch)<.087)watch++
+          if(head.rotation.x-.71*pitch>.13)checks++
+        }
         let gap=1
         for(const i of indices){
           body.getVertexPosition(i,p).applyMatrix4(body.matrixWorld)
@@ -179,6 +199,11 @@ for(const id of Object.keys(cast)){
     }
     if(stall){
       assert(touch>55&&release>2,label+' rail '+[touch,release,least])
+      if(outside){
+        assert(watch>80&&checks>=3,label+' following horse and checking tack '+[watch,checks])
+        follows+=watch
+        inspections+=checks
+      }
       railGap=max(railGap,abs(least))
       stands++
     }else if(cheek){
@@ -193,5 +218,6 @@ for(const id of Object.keys(cast)){
 }
 assert(stands===18&&strokes===12&&loads===8&&cuff>.01,'Counts or sleeve gap '+[stands,strokes,loads,cuff])
 console.log({stands,strokes,loads,poses,triangles,cuffMm:mm(cuff),railGapMm:mm(railGap),
+  follows,inspections,headStepDegrees:Math.round(headStep*180/Math.PI),
   nearestCheekMm:[mm(closest),mm(furthest)],largestHandStepMm:mm(travel),
   maxWristDegrees:Math.round(bend*180/Math.PI),supportGapMm:mm(loadGap),haspClearMm:mm(haspClear)})

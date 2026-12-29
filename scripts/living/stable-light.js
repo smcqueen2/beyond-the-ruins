@@ -1,11 +1,13 @@
-// Dinefwr's two stalls share a long timber range. Work in the room's
-// axes so the shutters, horse and moving hands receive the same light.
+// Dinefwr's two indoor stalls share a long timber range. Work in the
+// stall's axes for the rack and straw, the room's axes for shutters.
 // No additional render pass or light object. The wardrobe, the horse's
 // coat and the painted eyes keep their own material hooks.
-const aperture=`
+const local=`
   uniform mat4 stallFrame;
-  uniform vec3 stallOffset;
   uniform vec3 stallLip;
+`
+const aperture=`
+  uniform vec3 stallOffset;
   float reveal(vec3 p,vec3 ray){
     // Project towards the sun on either long wall or an end shutter.
     vec2 reach=(vec2(6.591,1.341)-p.xz*sign(ray.xz))/max(abs(ray.xz),vec2(.001));
@@ -28,21 +30,37 @@ const aperture=`
     return opening*smoothstep(.047,.103,min(ledge,brace))*slit*.024/width*step(.02,path);
   }
 `
-const lighting=`
+const frameLight=`
   {
     mat4 frame=viewMatrix*stallFrame;
     vec3 pos=(-vViewPosition-frame[3].xyz)*mat3(frame);
-    vec3 room=pos+stallOffset;
     vec3 facing=normal*mat3(frame);
+    float edge=1.-max(0.,dot(normal,normalize(vViewPosition)));
+    vec3 sky=reflectedLight.indirectDiffuse;
+`
+const yard=`
+    // Diffuse return from the open face of the stall and the straw
+    // beneath the horse. The crib is a smaller, higher patch of hay.
+    // Use the viewer's indirect light so the return fades at dusk.
+    float height=smoothstep(.07,.64,pos.y);
+    float within=1.-smoothstep(.91,1.81,abs(pos.x));
+    float lowSide=max(0.,.28-.72*facing.y)*within;
+    vec3 crib=(pos-vec3(-.88,1.08,.64))*vec3(1.6,1.7,.91);
+    float hay=1.-smoothstep(.09,1.16,dot(crib,crib));
+    float openSide=max(0.,dot(facing,vec3(-.31,.51,.80)));
+    outgoingLight+=sky*height*(
+      vec3(.48,.31,.14)*(lowSide+.56*hay)+
+      vec3(.33,.42,.57)*(openSide+.54*edge*edge));
+`
+const aisle=`
+    vec3 room=pos+stallOffset;
     // Pale sky from the entrance end of the aisle. Warm light returns
     // off the bedding, strongest under the belly and at the lower rail.
     vec3 aisle=normalize(vec3(-room.x,2.7-room.y,1.5-room.z));
     float high=smoothstep(.01,1.98,room.y);
     float openSide=max(0.,dot(facing,aisle));
-    float edge=1.-max(0.,dot(normal,normalize(vViewPosition)));
     float bounce=max(0.,-facing.y)*smoothstep(.26,.96,room.y);
     float sill=smoothstep(0.,.82,room.y);
-    vec3 sky=reflectedLight.indirectDiffuse;
     float revealSide=1.-smoothstep(5.3,6.62,abs(room.x));
     outgoingLight*=.34+.21*high+.15*openSide;
     outgoingLight+=sky*(vec3(.65,.73,.87)*openSide*(.15+.78*sill)
@@ -65,6 +83,8 @@ const lighting=`
     #ifdef STABLE_SHUTTERS
       outgoingLight+=leaking*slitLight;
     #endif
+`
+const contact=`
     #ifdef STABLE_FITTINGS
       // Crease shadows around the boards, pail, manger and the horse.
       // These follow the litter itself, including the sloping bank.
@@ -81,12 +101,14 @@ const lighting=`
 
 export function stableLight(T,frame,plan,lite){
   const offset=new T.Vector3()
-  if(plan){
+  const outside=plan&&!plan.indoors
+  if(plan&&!outside){
     const [x,n,y]=plan.origin
     offset.set(x-29.3,y-1.896,9.9-n).applyAxisAngle(new T.Vector3(0,1,0),Math.PI/18)
   }
   const lip=new T.Vector3(0,4,0)
-  const uniforms={stallFrame:{value:frame.matrixWorld},stallOffset:{value:offset},stallLip:{value:lip}}
+  const uniforms={stallFrame:{value:frame.matrixWorld},stallLip:{value:lip}}
+  if(!outside)uniforms.stallOffset={value:offset}
   const prepared=new WeakSet()
   function receive(root,fittings=false){
     root.traverse(mesh=>{
@@ -95,7 +117,7 @@ export function stableLight(T,frame,plan,lite){
       prepared.add(m)
       const previous=m.onBeforeCompile,key=m.customProgramCacheKey()
       const shutter=mesh.geometry.hasAttribute('chink')
-      const mode=(lite?'6':'9')+(fittings?'-stock':shutter?'-shutters':'')
+      const mode=(outside?'yard':lite?'6':'9')+(fittings?'-stock':shutter?'-shutters':'')
       m.customProgramCacheKey=()=>key+'-stable-'+mode
       m.onBeforeCompile=(shader,renderer)=>{
         previous.call(m,shader,renderer)
@@ -104,10 +126,10 @@ export function stableLight(T,frame,plan,lite){
           shader.vertexShader='attribute float chink; varying float slitLight;\n'+
             shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nslitLight=chink;')
         }
-        shader.fragmentShader='#define STABLE_PLANKS '+(lite?'6.0':'9.0')+'\n'+
-          (shutter?'#define STABLE_SHUTTERS\nvarying float slitLight;\n':'')+
-          (fittings?'#define STABLE_FITTINGS\n':'')+aperture+
-          shader.fragmentShader.replace('#include <opaque_fragment>',lighting)
+        const room=outside?'':'#define STABLE_PLANKS '+(lite?'6.0':'9.0')+'\n'+
+          (shutter?'#define STABLE_SHUTTERS\nvarying float slitLight;\n':'')+aperture
+        shader.fragmentShader=local+room+(fittings?'#define STABLE_FITTINGS\n':'')+
+          shader.fragmentShader.replace('#include <opaque_fragment>',frameLight+(outside?yard:aisle)+contact)
       }
     })
   }

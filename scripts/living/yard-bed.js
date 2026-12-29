@@ -233,7 +233,9 @@ export function bedding(w){
       const side=i%2?-1:1,a=2.39*i
       const x=-.88+.053*sin(a),z=.872+side*(.112+.031*cos(7*a))
       const speed=1.79+.69*cos(i*.93)
-      const time=.025*i+.042*sin(6*a)
+      // Let the tuft come under tension before releasing the first
+      // pieces. The mouth takes .37 s to draw the tuft free.
+      const time=.065+.025*i+.042*sin(6*a)
       loose.push({start:stock.positions.length-w.feed[1].first,time,speed,side})
       stock.grid(1,1,(u,v)=>{
         const d=(u-.5)*(.051+.024*cos(i)),b=(v-.5)*.004
@@ -273,7 +275,7 @@ export function pressHay(T,rows){
       }
       // Gravity returns the loose ends to the wedge. Start and finish
       // below its surface. No trail buffer or extra transparent draw.
-      if(loose&&weight&&tug>-.05&&tug<1){
+      if(loose&&weight&&tug>.065&&tug<1.04){
         for(const {start,time,speed,side} of loose){
           const t=tug-time
           if(t<=0||t>=speed/4.905)continue

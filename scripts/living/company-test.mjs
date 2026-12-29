@@ -8,7 +8,7 @@ import {runInNewContext} from 'node:vm'
 import {cast} from './cast.mjs'
 import {craft} from './craft.mjs'
 import {subjects} from './plates.mjs'
-import {careFrame,careView} from './horse-care.mjs'
+import {careFrame,careStart,careView} from './horse-care.mjs'
 import {roadView,roadFrame} from './road.mjs'
 import {meeting,meetingFrame,patrols,watchPoint,attention} from './riding-party.mjs'
 import {guilds,blows,cuttingEdge} from './guilds.mjs'
@@ -205,6 +205,7 @@ function checkMounted(plan,group,views,frame){
 
 // Check actual lead and hand attachments after the settlement's own
 // actor ordering, with a tilted yard and both close and wide cameras.
+const approaches=new Set(),openings=new Set()
 function checkHandler(plan,group,views,frame){
   const {id,role,kind}=plan
   const shot=views.find(v=>v.source===plan.key)
@@ -214,7 +215,8 @@ function checkHandler(plan,group,views,frame){
   const horse=group.getObjectByName('Horse and tack')
   const knot=horse.getObjectByName('Lead knot')
   assert.equal(!!knot,role==='groom',title)
-  const bones=group.getObjectByName(role+' · distance').skeleton.bones
+  const coat=group.getObjectByName(role+' · distance')
+  const bones=coat.skeleton.bones
   const {scale,offset}=careFrame(plan)
   const lens=new T.PerspectiveCamera(48,1,.06,800)
   lens.position.copy(v(shot.eye))
@@ -230,10 +232,31 @@ function checkHandler(plan,group,views,frame){
       [horse.getObjectByName('Ear '+sign),0,.178,.01])
   }
   const held=bones[5],free=bones[8]
+  if(kind==='stable'&&!plan.indoors){
+    // Characteristic approaches in stall coordinates, independent of
+    // how the building turns in the landscape. Keep the peg, lower
+    // edge of the kit and pail rim beside both hands on a narrow phone.
+    const [x,n]=plan.origin,a=plan.angle
+    const dx=shot.eye[0]-x,dn=shot.eye[1]-n
+    approaches.add((dx*Math.cos(a)+dn*Math.sin(a)).toFixed(1))
+    openings.add(careStart(plan))
+    marks.push([held,0,0,0],[free,0,0,0])
+    for(const point of [[.937,1.56,.971],[.83,1.54,.56],[1.09,1.56,.59],[.58,.93,.39]]){
+      const p=v(plan.at(...point)).project(lens)
+      assert(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))<1,title+' cropped fittings')
+    }
+  }
   let rest
   for(const t of [0,.52,2.6,5.8,9.47,11.3,15.17,17.94,21.5,26,33,37,0]){
     frame(shot.eye,shot.look,t)
     assert(group.visible,title)
+    if(kind==='stable'&&!plan.indoors){
+      // An elbow can extend past both palms seen down the rail.
+      for(let j=0;j<coat.geometry.attributes.position.count;j++){
+        coat.getVertexPosition(j,pos).applyMatrix4(coat.matrixWorld).project(lens)
+        assert(Math.abs(pos.x)<.999,title+' cropped sleeve '+pos.x)
+      }
+    }
     for(const [bone,x,y,z] of marks){
       pos.set(x,y,z).applyMatrix4(bone.matrixWorld).project(lens)
       assert(Math.abs(pos.x)<.999&&Math.abs(pos.z)<1,title+' crop '+pos.toArray())
@@ -629,6 +652,8 @@ for(const id of ids){
 }
 assert.deepEqual([...roles].sort(),occupations.slice().sort())
 assert.equal(carePoses,19*2*13)
+assert.equal(approaches.size,7)
+assert.equal(openings.size,7)
 assert.equal(meetingPoses,11*2*16)
 assert.equal(roadPoses,12*2*16)
 assert.equal(windowRays,5*2*16*4)

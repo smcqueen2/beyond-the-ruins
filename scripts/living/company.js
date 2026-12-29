@@ -244,7 +244,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const kitchen=kind==='kitchen'
   const forge=(kind==='smith'||kitchen)&&!lite?forgeLight(T,plan):null
   if(forge)actions.push(forge.update)
-  const stall=plan.indoors?stableLight(T,group,plan,lite):null
+  const stall=kind==='stable'?stableLight(T,group,plan,lite):null
   let index=0,care,mount,team,watch,press
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
@@ -349,7 +349,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
       // The groom follows the current head position, even after seeking
       // straight to a still. Set the loose end only after posing the hand.
       care={id:plan.id,key:plan.key,kind,side:stable?side:-1,indoors,
-        cheek:animal.cheek,feeding:animal.feeding}
+        cheek:animal.cheek,muzzle:animal.muzzle,feeding:animal.feeding}
     }
     actions.push(t=>animal.update(t))
     if(stable){

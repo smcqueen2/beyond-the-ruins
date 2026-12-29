@@ -47,11 +47,63 @@ function meetsSlat({index,attributes:{position}}){
   return false
 }
 
+// Use a crossfall to catch a rotated hoof sampling the wrong ground
+// normal. Check the actual skinned contact rings, not just the ankle.
+const slope=(x,z)=>.024*x-.019*z
+function checkStance({root,update,feeding},label){
+  const horse=root.getObjectByName('Horse and tack')
+  const marks=root.getObjectByName('Hoof and wheel contact').geometry.attributes.position
+  const version=marks.version
+  const {position,skinIndex}=horse.geometry.attributes
+  const {bones}=horse.skeleton
+  root.updateMatrixWorld(true)
+  const legs=['Fore L','Fore R'].map(side=>[' upper',' cannon',' hoof']
+    .map(part=>horse.getObjectByName(side+part)))
+  const [[left,,near],[,,far]]=legs
+  const spread=near.position.z-far.position.z
+  assert.ok(spread>.11&&spread<.2&&near.position.x<-.17,label+' fore stance')
+  let contacts=0
+  for(let i=0;i<position.count;i++){
+    if(position.getY(i)>.00001||!bones[skinIndex.getX(i)].name.endsWith(' hoof'))continue
+    horse.getVertexPosition(i,p).applyMatrix4(horse.matrixWorld)
+    assert.ok(abs(p.y-slope(p.x,p.z))<1e-6&&abs(p.x)<.3,label+' sole')
+    contacts++
+  }
+  assert.ok(contacts>=32)
+  const feet=bones.filter(b=>b.name.endsWith(' hoof')).map(b=>[b,b.matrixWorld.clone()])
+  const lengths=legs.map(([a,b,c])=>[a.position.distanceTo(b.position),b.position.distanceTo(c.position)])
+  let upright,loaded
+  const poses=[]
+  for(let i=0;i<=45;i++){
+    update(i===45?0:i*.5)
+    root.updateMatrixWorld(true)
+    for(const [foot,first] of feet)assert.ok(first.equals(foot.matrixWorld),label+' slip')
+    for(const [j,[a,b,c]] of legs.entries()){
+      assert.ok(abs(a.position.distanceTo(b.position)-lengths[j][0])<1e-6)
+      assert.ok(abs(b.position.distanceTo(c.position)-lengths[j][1])<1e-6)
+    }
+    if(feeding()===0)upright=left.position.x
+    if(feeding()===1)loaded=left.position.x
+    poses.push(legs.flat().flatMap(b=>b.position.toArray()))
+  }
+  assert.ok(upright-loaded>.012&&upright-loaded<.03,label+' weight shift')
+  assert.deepEqual(poses.at(-1),poses[0],label+' reset')
+  assert.equal(marks.version,version,label+' repeated terrain samples')
+  return poses
+}
+
 // Read each callback immediately after the horse moves. A subsequent
 // scene traversal supplies an independent check of the full transform.
-for(const {seed,id,kind} of [...stalls,...packs.filter(p=>p.role==='groom')]){
+for(const {seed,id,kind,key,indoors} of [...stalls,...packs.filter(p=>p.role==='groom')]){
   const stable=kind==='stable'
-  const {root,update,cheek,feeding}=makeHorse(T,{mode:stable?'idle':'pack',site:id,seed,lite:true,leadSide:stable?1:-1})
+  const setup={mode:stable?'idle':'pack',site:id,seed,leadSide:stable&&(!indoors||key==='daily-life')?1:-1,
+    ground:stable?slope:undefined}
+  const horse=makeHorse(T,{...setup,lite:true})
+  if(stable){
+    const label=id+' '+key
+    assert.deepEqual(checkStance(horse,label),checkStance(makeHorse(T,setup),label),label+' detail levels')
+  }
+  const {root,update,cheek,feeding}=horse
   frame.add(root)
   root.rotation.y=-.95
   root.position.set(.24,.053,-.97)

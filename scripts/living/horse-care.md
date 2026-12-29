@@ -11,6 +11,13 @@ fittings and tasks are artistic interpretations.
   for the [equipment left by each visitor](trade.md#at-the-horse-rails).
   Dinefwr has three stops. Start inside, try the opposite side of the
   building, then go out to the waiting horse on the terrace.
+- Walk round the seven outdoor rails. At Ogmore the river is behind
+  the groom. At Rhuddlan look past the leather case towards the rack.
+  At Coity the scoop and pail sit beside a patch of trodden straw.
+  The groom follows the horse's nose, then looks down at the lead or
+  the fittings on the post. A slight turn of the wrist follows the lift.
+  At full reach the horse shifts its shoulders over staggered forefeet.
+  The front hooves keep their purchase even on a slope.
 - At a packhorse, start with the wide view for the
   [load and its fittings](stud.md#working-with-the-packhorse).
   Some fittings are on the far side in the close view.
@@ -22,6 +29,21 @@ fittings and tasks are artistic interpretations.
   jump into a frozen view. [Company](company.js) poses the horse,
   [the attendant](handler-motion.js) and finally the loose end of the
   lead. Changing cameras never restarts the action.
+
+## At ground level
+
+The [stall lighting](stable-light.js) uses the viewer's indirect light
+to suggest a cool open side and warmer light returning from the straw
+and hay. The deepest shadows sit under the pail, against the boards and
+under the moving muzzle. Only the two indoor stalls have shutter light.
+These effects approximate bounce and contact in the existing materials.
+
+At Coity the same oriented [bed footprints](../../castles/coity/threejs/src/occupied-ground.js)
+govern both grass layers. The occupied yard hides the tufts and blades
+that would grow through the bedding or wattle garden. Switching the
+household off restores them. Run
+`node castles/coity/threejs/tools/occupied-ground-test.mjs` to compare
+the three detail settings against Coity's original scatter.
 
 ## Why these loads
 

@@ -6,6 +6,7 @@ import daylight from "./daylight.json";
 import { castle } from "./architecture.js";
 import { groundHeight, surfaceHeight, landscape } from "./ground.js";
 import { landscapeDetail, workingMaterials, wornGround } from "./landscape-detail.js";
+import { occupiedGround } from "./occupied-ground.js";
 import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
 import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
@@ -229,8 +230,10 @@ async function start() {
   layers.set("C12", store);
   await milestone(.66,"Shaping the two wards");
   const ground = landscape(maps);
-  const detail = landscapeDetail(maps,ground,compact);
-  wornGround(scene,ground,maps,compact,lite);
+  const life = scenes('coity', surfaceHeight);
+  const beds = params.get("life") === "off" ? null : occupiedGround(life);
+  const detail = landscapeDetail(maps,ground,compact,beds);
+  wornGround(scene,ground,maps,compact,lite,beds);
   const mappedDaylight = gateCoordinates.ready() ? bakedSiteMaterials(layers, ground, gateBake) : new Map();
   await milestone(.80,"Setting the light and viewpoint");
   scene.add(ground, detail.group, ...layers.values());
@@ -269,7 +272,6 @@ async function start() {
 
   const draw = compact ? () => renderer.render(scene,camera) : contactPass(renderer, scene, camera);
   const actors = ward(scene,camera,render,{ renderer,sun,ground,gravel:detail.gravel,compact,mode:residents });
-  const life = scenes('coity', surfaceHeight);
   const porter = delivery(life);
   const daily = settlement(THREE,scene,life,{tex:{...tex,'medieval_wood-Diffuse':maps.wood},
     urls:window.RESIDENTS,lite,compact,redraw:render});
@@ -325,6 +327,7 @@ async function start() {
       controls.target.copy(vector(look));
       camera.lookAt(controls.target);
     }
+    beds?.update(occupied);
     daily(camera,elapsed,occupied);
     const focus = actors(elapsed, occupied, portrait);
     if (!postView.disabled && document.body.dataset.attendant === "failed") {

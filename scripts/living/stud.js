@@ -244,11 +244,11 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
 
 // A continuous profile through each cannon, joint, tendon, pastern and
 // hoof. The visible knees of the front and back limbs flex in opposition.
-function legs(T,m,body,palette,seed,turn,patrol){
+function legs(T,m,body,palette,seed,turn,patrol,stall){
   const {grid,vertex,lite,bone}=m
   const [hair,,point]=palette
   const colour=new T.Color(),tip=new T.Color(point)
-  const drives=[]
+  const drives=[],shoulders=[]
   for(const fore of [true,false])for(const sign of [-1,1]){
     const name=(fore?'Fore':'Hind')+(sign>0?' R':' L')
     const x=sign*(fore?.154:.169)
@@ -299,11 +299,18 @@ function legs(T,m,body,palette,seed,turn,patrol){
     const second=new T.Vector3(0,fy-ky,fz-kz).normalize()
     const link=new T.Vector3()
     const offset=(fore?.25:0)+(sign>0?.5:0)
-    const spread=sign*(fore?.047:-.081)
+    // All the cribs are on the horse's left, even when the groom
+    // changes sides. Set that foot slightly forward and wider, with
+    // the opposite one further under the chest. Fit once per animal.
+    const brace=stall&&fore
+    const reach=((seed>>>11)%41)/40
+    const spread=brace?(sign<0?.079+.037*reach:-.049-.022*reach):sign*(fore?.047:-.081)
+    const width=sign<0?-.027-.015*reach:-.006
+    const toe=sign<0?-.059-.047*reach:.028
     const footfall=patrol?.foot(offset,spread)
     // A walking cycle uses alternating lateral pairs with a quarter
     // stride between footfalls. The stance interval cancels root travel.
-    drives.push((stride,travel,liftGround,clock)=>{
+    drives.push((stride,travel,liftGround,clock,load)=>{
       let step,liftArc,kick
       if(footfall){
         const pose=footfall(clock)
@@ -320,22 +327,31 @@ function legs(T,m,body,palette,seed,turn,patrol){
       const rise=liftArc*(fore?.155:.13)
       // For a turn, rotate the entire planted hoof about the centre
       // of the circle. The outside pair covers a slightly longer arc.
-      const angle=step*turn,ca=cos(angle),sa=sin(angle)
+      const rest=brace?1-travel:0
+      const angle=brace?rest*toe:step*turn,ca=cos(angle),sa=sin(angle)
       // Project the moving sole, including the forward roll off the toe.
       // Its centre remains planted even when the ankle pitches on a slope.
       const ahead=.07*cos(kick)-fy*sin(kick)
-      const soleX=(turn?x*ca+fz*sa+(1-ca)/turn:x)+ahead*sa
+      const soleX=(turn?x*ca+fz*sa+(1-ca)/turn:x+width*rest)+ahead*sa
       const soleZ=(turn?fz*ca-x*sa+sa/turn:fz+step)+ahead*ca
       const lift=rise+fy*(1-cos(kick))-.07*sin(kick)
       const y=liftGround(soleX,soleZ,lift,ca,sa,foot,angle,kick)
       foot.position.set(soleX,y+lift,soleZ).sub(link.set(0,-fy,.07).applyQuaternion(foot.quaternion))
+      solve(rise,brace?load:0)
+    })
+    // Move the shoulders towards the loaded foot and let the opposite
+    // knee soften. Solve back from the planted ankle, without tilting
+    // the barrel or disturbing the cheek, rope or muzzle attachments.
+    if(brace)shoulders.push(load=>solve(0,load))
+    function solve(rise,load){
       const {x:ankleX,y:ankleY,z:ankleZ}=foot.position
-      const elbowX=x+.32*(ankleX-x)
-      const elbowZ=ez+(ankleZ-fz)*(fore?.512:.565)+rise*(fore?.226:.348)
+      const elbowX=x+.32*(ankleX-x)-.019*load
+      const elbowZ=ez+(ankleZ-fz)*(fore?.512:.565)+rise*(fore?.226:.348)+.009*load
       const dz=ankleZ-elbowZ,dx=ankleX-elbowX
       // Allow the shoulder or thigh to lower at full reach. The lower
       // limb retains its two modelled link lengths all the way through.
-      const elbowY=min(ey+rise*.28,ankleY+sqrt(max(.001,sq(l1+l2-.001)-dz*dz-dx*dx)))
+      const elbowY=min(ey+rise*.28-(sign<0?.001:.005)*load,
+        ankleY+sqrt(max(.001,sq(l1+l2-.001)-dz*dz-dx*dx)))
       const dy=ankleY-elbowY,d=hypot(dx,dy,dz)
       const proj=(d*d+l1*l1-l2*l2)/(2*d),perp=sqrt(max(0,l1*l1-proj*proj))*(fore?1:-1)
       const bend=perp/hypot(dy,dz)
@@ -344,9 +360,9 @@ function legs(T,m,body,palette,seed,turn,patrol){
       b.position.set(elbowX+proj*dx/d,elbowY+proj*dy/d+bend*dz,elbowZ+proj*dz/d-bend*dy)
       a.quaternion.setFromUnitVectors(first,link.subVectors(b.position,a.position).normalize())
       b.quaternion.setFromUnitVectors(second,link.subVectors(foot.position,b.position).normalize())
-    })
+    }
   }
-  return drives
+  return {drives,shoulders}
 }
 
 // Each contact samples the ground underneath its centre and around
@@ -462,14 +478,15 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   if(mode==='mount'&&site&&!turn)m.chest=[]
   bodywork(T,m,bones,coat,palette,seed,random,mode==='graze')
   const patrol=mode==='mount'&&turn?circuit(turn,seed):null
-  const drives=legs(T,m,body,palette,seed,turn,patrol)
+  const stall=mode==='idle'&&!!site&&!!grip
+  const {drives,shoulders}=legs(T,m,body,palette,seed,turn,patrol,stall&&!turn)
   // Slight changes in overall stature are restricted to unmounted
   // ponies. Keep the rider, seat and wheel diameter in their own frame.
   if(mode==='idle'||mode==='graze'||mode==='pack'){
     const height=.912+.082*((seed>>>7)%257)/256
     root.scale.set(.965+.045*((seed>>>14)%251)/250,height,.45+.55*height)
   }
-  if(mode==='idle'&&site&&grip)bones.feed=stallFeeding(T,m,bones,root.scale,side,seed)
+  if(stall)bones.feed=stallFeeding(T,m,bones,root.scale,side,seed)
   const wheels=equipment(m,bones,mode,cloth,random,site,turn)
   const horse=m.finish()
   root.name=coat+' • '+mode
@@ -534,7 +551,7 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
   const settle=resting(bones,mode,seed,side)
   const build=wheels.length?1.046:1
   const swish=wheels.length?.49:.752
-  let planted=false,lastDistance
+  let planted=false,lastDistance,lastLoad
   function update(time,speed=0,distance=time*speed){
     const stride=(distance/strideLength%1+1)%1,walk=soft(abs(speed)/.46)
     const beat=4*PI*stride,sway=sin(stride*tau)
@@ -575,14 +592,18 @@ export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,l
     }
     // A resting animal keeps its feet and wheel contacts on their
     // original terrain samples as it shifts weight, blinks and breathes.
+    const load=dip*(2-dip)
     if(!planted||speed!==0||distance!==lastDistance){
       marks.start()
       const clock=patrol?.sample(distance)
-      for(const drive of drives)drive(stride,walk,marks.hoof,clock)
+      for(const drive of drives)drive(stride,walk,marks.hoof,clock,load)
       marks.finish()
       for(const {axle,r} of wheels)axle.rotation.x=distance/r
       planted=speed===0;lastDistance=distance
+    }else if(load!==lastLoad){
+      for(const shift of shoulders)shift(load)
     }
+    lastLoad=load
     // The loose rein uses the axle tilt applied by marks.start().
     bones.draught?.(time,1-walk)
   }
