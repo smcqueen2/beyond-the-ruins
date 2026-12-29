@@ -4,9 +4,12 @@ From the green at Mumbles, the tall block on the right looks like the natural pl
 
 Imagine the roofs in place around 1350. The chapel has taken a bite out of an older line of defence. Two long roofs behind the yard tell another story of growth, one house built against the back of another.
 
+Look past the steep drop to the green. The slopes round the bay follow a modern laser survey, with the distant heights reduced to fit the scale of our hill. The medieval shore remains uncertain.
+
 - [Royal Commission, NPRN 94508, Description](https://coflein.gov.uk/en/sites/94508)
 - [Black Mountains Archaeology, 2021 chapel survey, site plan and aerial](https://blackmountainsarchaeology.com/2021/05/22/3d-photogrammetric-survey-of-alinas-chapel-oystermouth-castle/)
 - [GGAT, 2009 interim report, pp. 7–9, figs. 9 and 12](https://www.heneb.org.uk/archive/ggat/oystermouth_excav/downloads/Oystermouth%20Castle%20interim%20report%202009.pdf#page=5)
+- [DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model](https://datamap.gov.wales/maps/lidar-data-download/)
 
 ## knoll | Where would a tower fit?
 

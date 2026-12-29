@@ -1,3 +1,4 @@
+import { setting } from './relief/setting.mjs'
 // Oystermouth around 1350. Run with Node 24 from the project root.
 // Dimensions and source conflicts are recorded in sites/oystermouth/README.md.
 import assert from 'node:assert/strict'
@@ -90,7 +91,7 @@ function broken(f,a,b,v,d,z,h=.68,interval=1.31) {
   for(let i=0;i<n;i++) {
     const u=a+(i+.5)*w
     const r=.5+Math.sin(u*4+v*2)*.24+Math.cos(u+v*.3)*.24
-    f.box(u,v,z,w,d-.04,.11+h*r,cap,now)
+    f.box(u,v,z,w,d-.04,.11+h*r,cap,now).broken=true
   }
 }
 function roof(x,y,w,d,z,h,turned=false) {
@@ -156,20 +157,15 @@ function level(x,y) {
     const track=S((4-Math.abs(x-14.57+(y+29.88)*.466))/2.1)
     z=Math.max(z,-1.85-Math.max(0,-y-35)*.149-Math.max(0,-y-51)*.3-(1-track)*14)
   }
-  // The coastal setting is compressed to remain legible from the chapel.
-  const coast=112+Math.cos(y*.037)*11+4*Math.sin(y*.09)+folds
-  const shore=S((coast-x)/18)
-  const ridge=S((160-Math.max(Math.abs(x),Math.abs(y)))/16)
-  return Math.max(0,grade+z)*shore*ridge
+  return Math.max(0,grade+z)
 }
 const step=1.25, size=257
 const terrain={
-  crs:'LOCAL:1',east:0,north:0,datum:0,size,step,
-  source:'Original interpretation of the Oystermouth ridge and Castle Green. No terrain survey. See sites/oystermouth/README.md.',
-  licence:'Original terrain, CC BY-SA 4.0',
-  heights:Array.from({length:size*size},(_,i)=>round(level((i%size-128)*step,(128-Math.floor(i/size))*step)))
+  crs:'EPSG:27700',east:261325,north:188367,datum:0,size,step,
+  source:'Illustrative knoll at Oystermouth around the Cadw reference point. Compressed distant relief.'
 }
-box(480,0,-grade-.19,800,1490,.68,['water','#477a81'])
+setting(terrain,'oystermouth',level,{start:72,end:236,level:2.5,scale:.49})
+box(609.5,0,-grade-.19,1059,2278,.68,['water','#477a81'])
 const groves=[
   [-35,22,12,9],[-44,1,13,8],[-32,-20,9,7],[-39,48,23,9],[-20,41,17,8],
   [1,33,13,7],[21,24,11,6],[40,28,18,7],[48,53,23,8],[67,70,26,6],

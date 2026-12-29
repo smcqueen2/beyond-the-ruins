@@ -321,6 +321,21 @@
           "url": "https://assets.simpleviewinc.com/simpleview/image/upload/v1/clients/swansea/Xmas_2025_BROCHURE_A5_Dec_e12fa7b6-d65c-4f7e-b7c5-e4581e3d4a13.pdf#page=18"
         }
       ]
+    },
+    {
+      "feature": "The hill above the bay",
+      "level": "inferred",
+      "basis": "Look past the steep drop to the green. The slopes round the bay follow a modern laser survey, with the distant heights reduced to fit the scale of our hill. The medieval shore remains uncertain. Contains public sector information licensed under the Open Government Licence v3.0.",
+      "sources": [
+        {
+          "label": "DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model",
+          "url": "https://datamap.gov.wales/maps/lidar-data-download/"
+        },
+        {
+          "label": "Open Government Licence v3.0",
+          "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        }
+      ]
     }
   ]
 }
