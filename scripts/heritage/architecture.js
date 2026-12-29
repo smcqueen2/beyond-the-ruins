@@ -302,9 +302,12 @@ function ground(grid, colour, radius, material, center, detailed) {
   const p = geometry.attributes.position
   if (grid) {
     grid.heights.forEach((height, i) => p.setY(i, height))
-    geometry.computeVertexNormals()
   } else geometry.translate(center.x,0,center.z)
+  // Project the entire grid while its normals still point up. Otherwise
+  // neighbours beside a steep cut can choose different texture axes and
+  // stretch a single triangle across many repeats. Rock uses world space.
   const base = new T.Mesh(projectUV(geometry, detailed ? 3 : 26), material(detailed ? 'grass' : 'soil', colour || '#879664','base'))
+  if (grid) geometry.computeVertexNormals()
   base.receiveShadow = true
   if (grid && detailed) {
     // Extend the edge at datum without inserting a plate through low terrain.
