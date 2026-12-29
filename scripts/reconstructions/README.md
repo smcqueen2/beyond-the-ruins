@@ -1,12 +1,15 @@
-# North Wales castle studies
+# Welsh castle studies
 
-These three studies complete the set of sites in the [Gwynedd World Heritage inscription](https://whc.unesco.org/en/list/374/) alongside the separate Harlech tour. They follow the individual histories of the castles. Harlech and the 27 other founders retain their own viewers. Each new tour is an interpretation in progress, subject to independent review.
+Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in the [Gwynedd World Heritage inscription](https://whc.unesco.org/en/list/374/). Dolbadarn, Caerphilly and Pembroke follow different Welsh princely and Marcher households. Harlech and the 27 other founding tours retain their own viewers. Each new tour is an interpretation in progress, subject to independent review.
 
 | Research and controls | Reconstruction | Details to compare with the surviving fabric |
 | --- | --- | --- |
 | [Conwy](../../sites/conwy/README.md) | Around 1350 | The turn through the west barbican, the hall roof carried on arches, the bridge and higher court |
 | [Caernarfon](../../sites/caernarfon/README.md) | Around 1325 | Polygonal towers and colour bands, kitchen vessels, the conjectural hall and high Queen’s Gate |
 | [Beaumaris](../../sites/beaumaris/README.md) | Around 1330 | The tidal approach, successive defences, domestic gatehouse and chapel in a castle left incomplete |
+| [Dolbadarn](../../sites/dolbadarn/README.md) | Around 1260 | The ridge between the lakes, an elevated entrance, two winding stair flights and evidence for the lost floors |
+| [Caerphilly](../../sites/caerphilly/README.md) | Around 1326 | Two dams, the mill, island bridges and the great hall, including the disputed date of the alterations |
+| [Pembroke](../../sites/pembroke/README.md) | Around 1310 | The angled entry, the keep’s stone dome, two halls and the cavern beneath the limestone headland |
 
 ## Rebuild and review
 
@@ -16,6 +19,9 @@ Work from the repository root with Node 24. For each id run the corresponding sc
 node scripts/reconstructions/conwy.mjs --check
 node scripts/reconstructions/caernarfon.mjs --check
 node scripts/reconstructions/beaumaris.mjs --check
+node scripts/reconstructions/dolbadarn.mjs --check
+node scripts/reconstructions/caerphilly.mjs --check
+node scripts/reconstructions/pembroke.mjs --check
 npm run check
 npm run build
 node scripts/heritage/test.mjs --browser
