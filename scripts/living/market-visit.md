@@ -37,7 +37,10 @@ follows the porter from one fixed eye position.
 
 The clock test samples both journeys at 120 Hz, including their stops,
 spacing, resets and long seeks. Its stall and basket distances use
-simplified footprints. The clearance test checks the pan through the
+simplified footprints. The staff test follows the base of the walking
+stick through the two turns. It should stay planted as the pilgrim
+reaches and lift clear when the feet turn. The stick can settle about
+5 mm into the ground at rest. The clearance test checks the pan through the
 built street. The fruit, pose and reach tests check the skinned meshes,
 including the approach, release and the return to the same socket.
 The compact hand can show a small gap near the apple's dimple, up

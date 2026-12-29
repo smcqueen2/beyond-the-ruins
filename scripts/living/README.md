@@ -201,6 +201,7 @@ node scripts/living/court-dress-test.mjs
 node scripts/living/culling-test.mjs
 node scripts/living/stud-test.mjs
 node scripts/living/gait-test.mjs
+node scripts/living/staff-test.mjs
 node scripts/living/coat-test.mjs
 node scripts/living/stud-feed-test.mjs
 node scripts/living/stud-care-test.mjs
