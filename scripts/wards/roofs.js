@@ -93,11 +93,12 @@ function boxes(g,depth,height,decorate){
   for(let k=0;k<I.length;){
     const i=I[k]
     do{k+=3}while(k<I.length&&I[k]===i)
-    if(i<20||I[k-1]!==i+3||normal.getY(i)<.99||
-       Math.abs(p.getY(i)-p.getY(i-20)-height)>.0001)continue
+    if(i<20||I[k-1]!==i+3||normal.getY(i)<.99)continue
+    const rise=p.getY(i)-p.getY(i-20)
+    if(height!=null&&Math.abs(rise-height)>.0001)continue
     a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+3)
     if(Math.abs(a.distanceTo(b)-depth)>.0001)continue
-    decorate(i,a.distanceTo(b.fromBufferAttribute(p,i+1)))
+    decorate(i,a.distanceTo(b.fromBufferAttribute(p,i+1)),rise)
   }
 }
 
@@ -113,18 +114,28 @@ function eaves({geometry:g}){
   })
 }
 
-function flues({material:m,geometry:g},tex){
+function recesses({material:m,geometry:g},tex,modest){
   const corners=new T.BufferAttribute(new Uint8Array(2*g.attributes.position.count),2)
-  let mouths=0
+  let mouths=0,windows=0
   boxes(g,.54,.035,(i,width)=>{
     if(Math.abs(width-.61)>.0001)return
     mouths++
-    // Zero belongs to the untouched window and doorway recesses.
+    // Zero belongs to all untouched faces, including doorways.
     for(let j=i-20;j<i-4;j++)corners.setXY(j,3,0)
     corners.setXY(i,1,0);corners.setXY(i+1,2,0)
     corners.setXY(i+2,2,1);corners.setXY(i+3,1,1)
   })
-  if(!mouths)return
+  // In architecture.opening the rear of the window is a thin box
+  // behind the sill and lime returns. Only mark its inward face.
+  // Open apertures, narrow loops and dark doorway panels stay intact.
+  if(!modest)boxes(g,.09,null,(i,width,rise)=>{
+    if(rise<1||rise>3.05||Math.min(Math.abs(width-3.7*.321),Math.abs(width-3.7*.406))>.0001)return
+    windows++
+    const j=i-20
+    corners.setXY(j,4,0);corners.setXY(j+1,5,0)
+    corners.setXY(j+2,5,1);corners.setXY(j+3,4,1)
+  })
+  if(!mouths&&!windows)return
   g.setAttribute('flueCorner',corners)
   const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+'-flue'
@@ -141,13 +152,21 @@ function flues({material:m,geometry:g},tex){
         if(throat.x>.5){
           vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
           vec3 grit=texture2D(flueStone,at.xz*1.4+at.y*.9).rgb;
-          lip=smoothstep(.392,.468,opening+.033*(grit.g-.33));
-          diffuseColor.rgb=mix(diffuseColor.rgb,grit*vec3(.21,.28,.36),lip);
+          if(throat.x<3.5){
+            lip=smoothstep(.392,.468,opening+.033*(grit.g-.33));
+            diffuseColor.rgb=mix(diffuseColor.rgb,grit*vec3(.21,.28,.36),lip);
+          }else{
+            // A muted return under the joists. Daylight and the baked
+            // sky still light this face in the same way as the walls.
+            vec2 bay=(throat-vec2(4.5,.33))*vec2(1.39,1.75);
+            float reach=1./(1.+dot(bay,bay));
+            diffuseColor.rgb=vec3(.39,.338,.254)*reach*reach*(.83+.5*grit.g);
+          }
         }
         #include <color_fragment>
       `).replace('#include <opaque_fragment>',`
         // Keep the dark inset from reflecting the sky like a polished slab.
-        if(throat.x>.5){
+        if(throat.x>.5&&throat.x<3.5){
           float interior=.004+.059*smoothstep(.20,.39,opening);
           outgoingLight=mix(min(outgoingLight,vec3(.18))*interior,outgoingLight,lip);
         }
@@ -257,7 +276,7 @@ export function roofs(site,model,tex,modest){
   const shadow=model.find(o=>o.material.surfaceId===8)
   if(fascia)eaves(fascia)
   gables(site,model,fascia)
-  if(shadow&&site.halls.length)flues(shadow,tex)
+  if(shadow&&site.halls.length)recesses(shadow,tex,modest)
   const m=mesh.material,prior=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+'-pitched-'+modest
   m.onBeforeCompile=function(s,r){

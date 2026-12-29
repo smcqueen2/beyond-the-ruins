@@ -64,7 +64,7 @@ function profileCheck([x,y,w,d,z,h,degrees=0]){
 }
 
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue',{})
-let sites=0,pitched=0,studs=0,boards=0,stones=0,lips=0
+let sites=0,pitched=0,studs=0,boards=0,stones=0,lips=0,windows=0
 for(const {id,preview} of ruins){
   if(!preview?.endsWith('/Explore.html'))continue
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id}
@@ -89,6 +89,40 @@ for(const {id,preview} of ruins){
   const halls=site.halls.map(([x,y,w,d,z,a,b=0,k])=>[x,y,w,d,z+b,Math.min(w*.74,d*(k==='chapel'?.72:.51)),a])
   const shapes=[...halls,...site.roofs||[]].map(profileCheck)
   const count=key=>shapes.reduce((n,r)=>n+r[key],0)
+
+  // Count hall bays independently of the dimensions of their backs.
+  // The entrance on the first elevation occupies one or two bays.
+  let expected=0
+  for(const [,,w,d,h,,,kind] of site.halls){
+    const rows=Math.max(1,Math.floor(h/3.3))
+    if(h/rows<=2.12)continue
+    for(const [i,l] of [w,d,w,d].entries()){
+      const n=Math.floor((l-.4)/(kind==='chapel'?2.4:3.2))
+      for(let j=0;j<n;j++){
+        const entrance=i===0&&l>2&&h>=2.6&&Math.abs(l*((j+.5)/n-.5))<1.56
+        expected+=rows-Number(entrance)
+      }
+    }
+  }
+  const recess=model.find(m=>m.material.surfaceId===8)
+  const map=recess?.geometry.attributes.flueCorner
+  let found=0
+  if(map)for(let i=0;i<map.count;i++){
+    if(map.getX(i)<4)continue
+    assert.equal(map.getX(i),[4,5,5,4][found%4])
+    assert.equal(map.getY(i),[0,0,1,1][found%4])
+    assert.equal(recess.geometry.attributes.normal.getY(i),0)
+    found++
+  }
+  assert.equal(found,4*expected,id+' window recesses')
+  if(found){
+    const shader={...T.ShaderLib.standard,uniforms:{}}
+    recess.material.onBeforeCompile(shader)
+    assert.equal(shader.fragmentShader.match(/texture2D\(flueStone,/g)?.length,1)
+    assert.ok(shader.fragmentShader.includes('throat-vec2(4.5,.33)'))
+    assert.ok(shader.fragmentShader.includes('if(throat.x>.5&&throat.x<3.5)'))
+  }
+  windows+=expected
 
   // Tile infill, steps and windows retain their original display UVs.
   const plain=(site.solids||[]).filter(o=>o[3]==='tile').reduce((n,[p])=>n+4*p.length+6*(p.length-2),0)
@@ -151,4 +185,4 @@ for(const {id,preview} of ruins){
   sites++;pitched+=shapes.length;studs+=count('studs');boards+=count('boards');stones+=matched[0]
 }
 assert.ok(lips>0)
-console.log({sites,pitched,studs,boards,stones,lips})
+console.log({sites,pitched,studs,boards,stones,lips,windows})
