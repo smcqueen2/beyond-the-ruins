@@ -60,6 +60,8 @@ The detailed viewer uses [Ogmore’s ground scatter](../../castles/ogmore/threej
 
 The textured viewer uses the same roof coverage calculation as the ward tours to help the eye adjust in a covered room or gateway. Exposure depends on the camera position and the roofs present in that era. An open court keeps its outdoor exposure. The setting is illustrative and does not establish historical light levels.
 
+Where the record shows a broken wall top, give its final course a separate level `box` or `wall` with `"broken":true`, `"phase":"present"` and a `stone` or `coursed` material. Keep each dimension between 0.1 and 4 metres. Leave the load-bearing wall underneath intact and clear of nearby openings. The upper stones sit in a continuous bed. Their number and shapes are decorative. The checker allows a maximum of 800 stones across the scene, estimated before generation. Compare the joins in both lighting conditions and on the lighter path.
+
 For an unpaved route laid directly over grass, set the `material` of a `floor` or `box` to `path`. The long axis follows the route. The shorter dimension includes both grassy verges. Join successive ends inside one another and ensure solid ground below the whole path. The renderer softens the sides with the shared earth and grass maps. In lightweight mode a path uses plain earth. For floors, pottery or other solid surfaces keep `earth`.
 
 Set `"finish": "castle"` to use the [Ogmore collection](../../castles/ogmore/threejs/assets/credits.json) of stone, slate, wood, rock, plaster, ground and sky images. [The packer](surfaces.mjs) checks the local files against the register, resizes them and makes two sets of JPEGs. All are [Poly Haven CC0](https://polyhaven.com/license). The viewer includes the names and credits under Controls and credits. Each hosted castle references the same set. Phones fetch smaller maps. Use `Explore.html?lite` for a geometry review without those downloads. Saving data or losing a map also selects this lighter mode. Without WebGL, read the guide.
@@ -95,6 +97,8 @@ node scripts/heritage/terrain.mjs local.asc sites/my-site/terrain.json EPSG:3263
 ```
 
 The importer uses bilinear sampling and subtracts the centre elevation unless you supply the datum. It expects a single value per cell, one row per line, up to 10 million cells and under 96 MiB. It stops on missing samples, an out-of-range crop or an existing output. It does not reproject the input. Set `"terrain": true` at the top level of `scene.json`. Check every wall base and threshold. The terrain stays fixed when you change eras. Explain later landscape changes in the evidence notes.
+
+For a wider setting, keep the regular grid near the building. Optional `rings` on the terrain object extend the surface outwards. Each entry has a `radius` in metres to a side of the square and `heights` at 4 × (`size` − 1) points. Start at the north-west corner and proceed clockwise in equal steps along each side. Include each corner once. Supply at most 48 rings. Each radius must increase by at least 0.1 m from the previous edge and stay within 100 km. Finish with zero heights to meet the plain at datum. Trees, contact shading and foam use the inner grid. The orbit control also samples the outer triangles. Record the origin, rights, era and any deliberate changes of scale in the guide and evidence.
 
 ## Review and handoff
 

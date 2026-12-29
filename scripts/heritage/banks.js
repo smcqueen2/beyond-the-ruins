@@ -1,3 +1,4 @@
+import { ringHeight } from './rings.mjs'
 import * as T from 'three'
 
 // Low-cost distant foliage for the authored parts of the landscape. Keep a repeatable
@@ -23,10 +24,11 @@ function leafSpray(random) {
 }
 
 // Sample the triangle under each trunk. A bilinear sample can float on a steep bank.
-export function heightAt({size,heights,step},x,y) {
+export function heightAt(grid,x,y) {
+  const {size,heights,step} = grid
   const a = (size-1)/2+x/step, b = (size-1)/2-y/step
   const col = Math.floor(a), row = Math.floor(b)
-  if (col<0 || row<0 || col>=size-1 || row>=size-1) return -Infinity
+  if (col<0 || row<0 || col>=size-1 || row>=size-1) return grid.rings ? ringHeight(grid,x,y) : -Infinity
   const i = row*size+col, u = a-col, v = b-row
   if (u+v<1) return heights[i]*(1-u-v)+heights[i+1]*u+heights[i+size]*v
   return heights[i+size+1]*(u+v-1)+heights[i+1]*(1-v)+heights[i+size]*(1-u)
@@ -36,7 +38,7 @@ function groundShade(land,grid,roots) {
   // The finite sun map ends at the castle. Bake soft contact and canopy shade
   // into terrain vertices, preserving the underlying ground texture and normals.
   const {size:n,step} = grid, mid = (n-1)/2
-  const color = new Float32Array(n*n*3).fill(1)
+  const color = new Float32Array(land.geometry.attributes.position.count*3).fill(1)
   for (const [x,y,,h] of roots) {
     const cx = mid+(x+.19*h)/step, cy = mid-(y+.17*h)/step, r = Math.max(2,h*.9/step)
     for (let i=Math.max(0,Math.floor(cx-r));i<=Math.min(n-1,cx+r);i++) {

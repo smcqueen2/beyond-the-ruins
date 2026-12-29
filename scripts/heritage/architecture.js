@@ -1,4 +1,6 @@
+import { extendPlane } from './rings.mjs'
 import * as T from 'three'
+import { fractures } from './fractures.mjs'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { batchParts, castleFinish, daylight, waterReflection } from './finish.js'
@@ -86,12 +88,12 @@ function materials(finish) {
 }
 
 // Map each face in metres, so a short wall and long wall share course sizes.
-function projectUV(g, scale = 3) {
+function projectUV(g, scale = 3, along = 0, across = 0, level = 0) {
   const {position:p, normal:n, uv} = g.attributes
   for (let i=0; i<p.count; i++) {
     const x = Math.abs(n.getX(i)), y = Math.abs(n.getY(i)), z = Math.abs(n.getZ(i))
     const side = x > y && x > z, flat = y > x && y > z
-    uv.setXY(i, (side ? p.getZ(i) : p.getX(i))/scale, (flat ? p.getZ(i) : p.getY(i))/scale)
+    uv.setXY(i, (side ? p.getZ(i)+across : p.getX(i)+along)/scale, (flat ? p.getZ(i)+across : p.getY(i)+level)/scale)
   }
   return g
 }
@@ -195,7 +197,7 @@ function part(p, material, detailed) {
   const surface = small ? material('dressing',p.colour || defaults.stone) : material(type,p.colour)
   function add(geometry, mat = surface, x=0, y=0, z=0) {
     const scale = mat.name === 'coursed' ? 6 : type === 'brick' ? 1.85 : 3
-    projectUV(geometry,scale)
+    if (!detailed || !p.broken) projectUV(geometry,scale)
     if (mat.name === 'path') {
       // Carry actual cross-track metres through rotation and batching. Keep
       // the ends open so a track can run into a bridge or through a gate.
@@ -211,7 +213,11 @@ function part(p, material, detailed) {
       const a = T.MathUtils.degToRad(p.rotate || 0)
       const along = p.at[0]*Math.cos(a)+p.at[1]*Math.sin(a)+x
       const across = p.at[0]*Math.sin(a)-p.at[1]*Math.cos(a)+z
-      if (mat.name === 'timber' && geometry.type === 'BoxGeometry' && p.type !== 'door') {
+      if (p.broken) {
+        // Use one dominant axis for the projection and its origin on
+        // sloping faces. A near-vertical cutoff would split the texture.
+        projectUV(geometry,scale,along,across,p.at[2]+y)
+      } else if (mat.name === 'timber' && geometry.type === 'BoxGeometry' && p.type !== 'door') {
         timberUV(geometry,along,across,p.at[2]+y)
       } else for (let i=0;i<uv.count;i++) {
         const u = Math.abs(normal.getX(i))>.9 ? across : along
@@ -251,7 +257,15 @@ function part(p, material, detailed) {
       add(archFace(w/2-edge,h-edge,edge,d),material('rock',p.colour || defaults.stone))
     }
   } else {
-    if (surface.name === 'dressing') {
+    if (p.broken) {
+      const {bed,positions} = fractures(p)
+      const chips = new T.BufferGeometry()
+      chips.setAttribute('position',new T.BufferAttribute(positions,3))
+      chips.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*positions.length/3),2))
+      chips.computeVertexNormals()
+      add(new T.BoxGeometry(w,bed,d),surface,0,bed/2)
+      add(chips,material('dressing',p.colour || defaults.stone))
+    } else if (surface.name === 'dressing') {
       const radius = Math.min(.023,.075*Math.min(w,h,d))
       const g = new RoundedBoxGeometry(w,h,d,1,radius)
       g.computeVertexNormals()
@@ -313,6 +327,16 @@ function ground(grid, colour, radius, material, center, detailed) {
   const p = geometry.attributes.position
   if (grid) {
     grid.heights.forEach((height, i) => p.setY(i, height))
+    if (grid.rings) {
+      const {positions,indices} = extendPlane(grid,p.array,geometry.index.array)
+      const count = positions.length/3
+      geometry.setAttribute('position',new T.BufferAttribute(positions,3))
+      geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(count*2),2))
+      const normal = new T.BufferAttribute(new Float32Array(count*3),3)
+      for (let i=0;i<count;i++) normal.setY(i,1)
+      geometry.setAttribute('normal',normal)
+      geometry.setIndex(new T.BufferAttribute(indices,1))
+    }
   } else geometry.translate(center.x,0,center.z)
   // Project the entire grid while its normals still point up. Otherwise
   // neighbours beside a steep cut can choose different texture axes and
@@ -324,8 +348,9 @@ function ground(grid, colour, radius, material, center, detailed) {
     // Extend the edge at datum without inserting a plate through low terrain.
     const outer = new T.Shape()
     const square = (path,s) => path.moveTo(-s,-s).lineTo(s,-s).lineTo(s,s).lineTo(-s,s).closePath()
-    square(outer,Math.max(width,radius*90))
-    outer.holes.push(square(new T.Path(),width/2))
+    const edge = grid.rings ? grid.rings[grid.rings.length-1].radius : width/2
+    square(outer,Math.max(edge*2,radius*90))
+    outer.holes.push(square(new T.Path(),edge))
     const g = new T.ShapeGeometry(outer).rotateX(-Math.PI/2)
     base.add(new T.Mesh(projectUV(g,3),base.material))
   }

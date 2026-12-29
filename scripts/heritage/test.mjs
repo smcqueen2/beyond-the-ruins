@@ -6,10 +6,12 @@ import {join, extname, dirname} from 'node:path'
 import {tmpdir} from 'node:os'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
-import {checkGLB, checkScene} from './model.mjs'
+import {extendPlane,ringHeight} from './rings.mjs'
+import {checkGLB, checkScene, checkTerrain} from './model.mjs'
 import {buildViewer, exampleModel, validateModel} from './build.mjs'
 import {shoreField} from './shore.mjs'
 import {courses} from './coursed.mjs'
+import {fractures,stoneLimit} from './fractures.mjs'
 import {cropTerrain} from './terrain.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -28,6 +30,37 @@ const params = {size:3,step:2,crs:'EPSG:27700',east:104,north:204,source:'Test r
 const terrain = cropTerrain(raster, params)
 assert.deepEqual(terrain.heights,[3,4,5,-1,0,1,-5,-4,-3])
 assert.equal(terrain.datum,7.5)
+
+// Stitch through all four corners and across the last-to-first edge. The
+// orbit sampler must agree with the actual plane of every sloping triangle.
+const firstRing = {radius:3,heights:[.3,1,3,0,-1,.7,.5,.6]}
+const endRing = {radius:5,heights:Array(8).fill(0)}
+const apron = checkTerrain({...terrain,rings:[firstRing,endRing]})
+for (const rings of [[],[firstRing],[endRing,firstRing],[firstRing,firstRing,endRing],
+  [{...firstRing,heights:[1]},endRing],[{...firstRing,heights:Array(8).fill(NaN)},endRing],
+  [{...firstRing,extra:true},endRing],Array(49).fill(endRing)]) {
+  assert.throws(()=>checkTerrain({...terrain,rings}),/ring|datum/)
+}
+const near = new Float32Array(apron.heights.flatMap((y,i)=>[i%3*2-2,y,Math.floor(i/3)*2-2]))
+const prefix = new Uint16Array([0,3,1,1,3,4])
+const {positions,indices} = extendPlane(apron,near,prefix)
+assert.deepEqual([...indices.slice(0,prefix.length)],[...prefix])
+assert.deepEqual(positions.slice(0,near.length),near)
+assert.equal(indices.length,prefix.length+16*6)
+let area = 0
+for (let i=prefix.length;i<indices.length;i+=3) {
+  const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
+  const delta = j=>(positions[b+j]-positions[a+j])*(positions[c+2-j]-positions[a+2-j])
+  const twice = delta(2)-delta(0)
+  assert(twice>0)
+  area+=twice/2
+  const at = j=>positions[a+j]*.2+positions[b+j]*.3+positions[c+j]*.5
+  assert(Math.abs(ringHeight(apron,at(0),-at(2))-at(1))<1e-5)
+}
+assert.equal(area,84)
+assert.equal(ringHeight(apron,5,5),0)
+assert.equal(ringHeight(apron,5.1,0),-Infinity)
+
 assert.throws(() => cropTerrain(raster.replace('10 11','-9999 11'),params),/Missing elevation/)
 assert.throws(() => cropTerrain(raster,{...params,size:25}),/outside/)
 assert.throws(() => cropTerrain(raster,{...params,step:0}),/spacing/)
@@ -81,7 +114,9 @@ assert.throws(() => checkScene({...model,parts:[{...model.parts[0],phase:'uncert
 assert.throws(() => checkScene({...model,parts:[{...model.parts[0],size:[-1,1,1]}]}),/positive/)
 assert.throws(() => checkScene({...model,script:'unsafe'}),/unknown field/)
 const drum = {type:'ring', at:[0,0,0], size:[7,7,6], thickness:1, sides:8, pastColour:'#ead7b6'}
+const broken = {type:'box',at:[3,-2,1.2],size:[1.8,1.21,.56],material:'stone',phase:'present',broken:true}
 const castle = {finish:'castle',parts:[
+  broken,
   {...drum,material:'coursed'}, {type:'cone',at:[0,0,6],size:[7.6,7.6,3],sides:8,phase:'past'},
   {type:'wall',material:'coursed',at:[3,0,2],size:[.8,.55,.45]},
   {type:'arch',material:'coursed',at:[.3,-4,2],size:[2,.35,1.3]},
@@ -90,9 +125,33 @@ const castle = {finish:'castle',parts:[
   {type:'floor',material:'water',at:[0,-6,0],size:[15,4,.15]}
 ],views:[{eye:[10,-17,9],look:[0,0,3]}]}
 checkScene(castle)
+for (const bad of [{type:'door'},{phase:'both'},{pitch:9},{broken:1},{size:[1,2,9]},{material:'path'}]) {
+  assert.throws(()=>checkScene({...castle,parts:[{...broken,...bad}]}),/broken course/)
+}
+assert.throws(()=>checkScene({...castle,parts:Array(80).fill(broken)}),/stone budget/)
+for (const size of [[.1,.1,.1],broken.size,[4,4,4]]) {
+  const {bed,positions} = fractures({...broken,size})
+  assert.deepEqual(positions,fractures({...broken,size}).positions)
+  assert(0<bed && bed<size[2])
+  // Each closed, eight-sided stone has 48 triangles. It must pass into
+  // the bed and stay within the authored footprint and maximum height.
+  const stride = 48*9
+  assert(positions.length && positions.length%stride===0 && positions.length<=stoneLimit(size)*stride)
+  for (let start=0;start<positions.length;start+=stride) {
+    let min=size[2],max=0
+    for (let i=start;i<start+stride;i+=3) {
+      const y=positions[i+1]
+      assert(Math.abs(positions[i])<=size[0]/2 && Math.abs(positions[i+2])<=size[1]/2)
+      assert(y>=0 && y<=size[2])
+      min=Math.min(min,y)
+      max=Math.max(max,y)
+    }
+    assert(min<bed && max>bed)
+  }
+}
 assert.throws(() => checkScene({...castle,parts:[{...drum,material:'path'}]}),/path needs/)
 assert.throws(() => checkScene({parts:[castle.parts.find(p=>p.material==='path')]}),/path needs/)
-assert.throws(() => checkScene({parts:[castle.parts[0]]}),/coursed masonry/)
+assert.throws(() => checkScene({parts:[castle.parts.find(p=>p.material==='coursed')]}),/coursed masonry/)
 assert.throws(() => checkScene({...castle,parts:[{...model.parts[0],type:'door',material:'coursed'}]}),/coursed masonry/)
 checkScene({...castle,terrain:true,groves:[[20,30,12,6]]})
 assert.throws(() => checkScene({...castle,groves:[[20,30,12,6]]}),/groves/)
