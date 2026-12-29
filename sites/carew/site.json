@@ -1,0 +1,186 @@
+{
+  "id": "carew",
+  "name": "Carew Castle",
+  "aliases": [
+    "Castell Caeriw"
+  ],
+  "country": "United Kingdom",
+  "area": "Pembrokeshire",
+  "type": "Castle",
+  "language": "en-GB",
+  "period": "Around 1592",
+  "phases": [
+    "An earlier promontory fort",
+    "Gerald of Windsor around 1100",
+    "The stone ranges around 1300",
+    "Sir Rhys ap Thomas around 1500",
+    "Sir John Perrot’s north wing in the late sixteenth century",
+    "Abandonment around 1686",
+    "Lesser Hall roof reinstated in 2013"
+  ],
+  "summary": "Walk between gardens, pass a blocked gateway and find a narrow door beneath a round tower. Across the millpond, a wall of Elizabethan windows tells the story of an unfinished house.",
+  "significance": "Carew preserves an early gate tower, the halls of a Marcher lordship and two phases of Tudor building. It shows how the landscape around a castle became part of the display of power.",
+  "condition": "Conserved ranges with standing vaults, a roof reinstated above the Lesser Hall and a breach on the south side",
+  "purpose": "Fortified residence, estate centre and setting for entertainment",
+  "contributors": [
+    "Beyond the Ruins"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 51.6985,
+    "lng": -4.8304
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Carew-castle-pembrokeshire-may-2018.jpg",
+    "author": "Lucy Sheers",
+    "source": "https://commons.wikimedia.org/wiki/File:Carew-castle-pembrokeshire-may-2018.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "The projecting tower and large stone-framed windows of Carew Castle beside the millpond in 2018."
+  },
+  "visit": "https://www.pembrokeshirecoast.wales/carew-castle/about-carew-castle/",
+  "confidence": [
+    {
+      "feature": "Setting and plan",
+      "level": "documented",
+      "basis": "The inner courtyard, forecourt, towers and principal ranges survive. The map pin marks the listed building approximately. The plan has been interpreted at reduced detail.",
+      "sources": [
+        {
+          "label": "British Listed Buildings · 5937, map point",
+          "url": "https://britishlistedbuildings.co.uk/300005937-carew-castle-carew/maps"
+        },
+        {
+          "label": "RCAHMW 92709 · Carew Castle, J. Wiles",
+          "url": "https://coflein.gov.uk/en/sites/92709"
+        },
+        {
+          "label": "A. M. Thorstad (2015) · p. 30, fig. 4, plan of Carew",
+          "url": "https://etheses.whiterose.ac.uk/id/eprint/11389/1/Thorstad%20-%20Living%20in%20an%20Early%20Tudor%20Castle.pdf#page=30"
+        }
+      ]
+    },
+    {
+      "feature": "Approach and earlier defences",
+      "level": "documented",
+      "basis": "Archaeology identifies several ditches east of the castle. The later angular bank near the gate belongs to the Civil War defences. The timber crossing is hypothetical.",
+      "sources": [
+        {
+          "label": "RCAHMW 308623 · the earlier promontory fort",
+          "url": "https://coflein.gov.uk/en/sites/308623"
+        },
+        {
+          "label": "Cadw PE001 · castle, grounds and surviving earthworks",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2078"
+        },
+        {
+          "label": "J. R. Cobb (1886) · Carew Castle, pp. 27–40",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Archaeologia_cambrensis_%28IA_archaeologiacamb1886camb%29.pdf#page=42"
+        },
+        {
+          "label": "Medieval Heritage, Architecture · outer and inner gates",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/carew-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "Vaults in the east range",
+      "level": "documented",
+      "basis": "The great undercroft spans six metres. The chapel retains its vault and stone fittings. Rib positions and mouldings are approximate.",
+      "sources": [
+        {
+          "label": "Cadw 5937, exterior · construction phases",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5937&lang=en"
+        },
+        {
+          "label": "National Park Castle Trail · Religion and superstition, stop 6",
+          "url": "https://www.pembrokeshirecoast.wales/wp-content/uploads/2025/01/Castle_Trail_English.pdf"
+        },
+        {
+          "label": "J. R. Cobb (1886) · Carew Castle, pp. 27–40",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Archaeologia_cambrensis_%28IA_archaeologiacamb1886camb%29.pdf#page=42"
+        }
+      ]
+    },
+    {
+      "feature": "Southern kitchen in 1592",
+      "level": "inferred",
+      "basis": "A 1532 survey describes the kitchen and larder. We suggest they were still in use sixty years later. Their precise site and roof are uncertain.",
+      "sources": [
+        {
+          "label": "A. M. Thorstad (2015) · p. 30, fig. 4, plan of Carew",
+          "url": "https://etheses.whiterose.ac.uk/id/eprint/11389/1/Thorstad%20-%20Living%20in%20an%20Early%20Tudor%20Castle.pdf#page=30"
+        },
+        {
+          "label": "Pembrokeshire Coast National Park · Castle and Mill History",
+          "url": "https://www.pembrokeshirecoast.wales/carew-castle/carew-castle-history/"
+        }
+      ]
+    },
+    {
+      "feature": "Great Hall and porch",
+      "level": "inferred",
+      "basis": "The low roof follows the listing. An earlier writer saw a steeper pitch. The porch photograph informs the position of plain markers for the three shields.",
+      "sources": [
+        {
+          "label": "Cadw 5937, exterior · construction phases",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5937&lang=en"
+        },
+        {
+          "label": "J. R. Cobb (1886) · Carew Castle, pp. 27–40",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Archaeologia_cambrensis_%28IA_archaeologiacamb1886camb%29.pdf#page=42"
+        },
+        {
+          "label": "Thorstad · p. 114, fig. 19, shields above the porch",
+          "url": "https://etheses.whiterose.ac.uk/id/eprint/11389/1/Thorstad%20-%20Living%20in%20an%20Early%20Tudor%20Castle.pdf#page=114"
+        }
+      ]
+    },
+    {
+      "feature": "Long Gallery fit-out",
+      "level": "inferred",
+      "basis": "The masonry, fireplace and large openings survive. Glass and lead were reported, but there is no certainty about the completion of the floors, roof and glazing in 1592.",
+      "sources": [
+        {
+          "label": "Cadw 5937, exterior · construction phases",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5937&lang=en"
+        },
+        {
+          "label": "Cadw PE001 · castle, grounds and surviving earthworks",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2078"
+        },
+        {
+          "label": "J. R. Cobb (1886) · Carew Castle, pp. 27–40",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Archaeologia_cambrensis_%28IA_archaeologiacamb1886camb%29.pdf#page=42"
+        },
+        {
+          "label": "Pembrokeshire Coast National Park · Castle and Mill History",
+          "url": "https://www.pembrokeshirecoast.wales/carew-castle/carew-castle-history/"
+        }
+      ]
+    },
+    {
+      "feature": "Shore, planting and furnishings",
+      "level": "speculative",
+      "basis": "The gardens and a mill are documented. Water level, terraces, planted edges, stairs, tables, vessels and boards are interpretive choices.",
+      "sources": [
+        {
+          "label": "RCAHMW 301206 · grounds and the survey of 1592",
+          "url": "https://coflein.gov.uk/en/sites/301206"
+        },
+        {
+          "label": "RCAHMW 40230 · Carew Tide Mill",
+          "url": "https://coflein.gov.uk/en/sites/40230"
+        },
+        {
+          "label": "Heneb DAT62928 · 1993 excavation areas",
+          "url": "https://archwilio.org.uk/her/chi3/report/page.php?watprn=DAT62928"
+        }
+      ]
+    }
+  ]
+}
