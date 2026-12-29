@@ -1,0 +1,269 @@
+{
+  "id": "loughor",
+  "name": "Loughor Castle",
+  "aliases": [
+    "Castell Casllwchwr",
+    "Casllwchwr"
+  ],
+  "country": "United Kingdom",
+  "area": "Swansea",
+  "type": "Castle",
+  "language": "en-GB",
+  "period": "Around 1300",
+  "phases": [
+    "Roman fort of Leucarum",
+    "Ringwork in the early twelfth century",
+    "Burning recorded in 1151",
+    "Stone buildings around 1200",
+    "Disputed date for the stone curtain",
+    "Residential tower in the late thirteenth century or around 1300",
+    "Described as a ruin in 1587",
+    "South-east corner fell in the 1940s",
+    "Four seasons of excavation from 1969 to 1973"
+  ],
+  "summary": "Follow a tidal crossing to a small house inside thick walls. Find the chamber above the store and the spiral stair lying on its side.",
+  "significance": "A Roman fort and a medieval castle both watched over the lowest crossing of the Loughor. Rubbish and paving gradually filled the hollow inside the castle bank.",
+  "condition": "A grassy mound with a low rim, the shell of a western tower and a fallen corner beside it",
+  "purpose": "A fortified residence beside a tidal crossing at the western edge of the lordship of Gower",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted research and reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 51.6621,
+    "lng": -4.0774
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Loughor Castle · Geograph 6672889",
+    "author": "john bristow",
+    "source": "https://commons.wikimedia.org/wiki/File:Loughor_Castle_-_geograph.org.uk_-_6672889.jpg",
+    "license": {
+      "label": "CC BY-SA 2.0",
+      "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Two narrow slits high on a corner of the tower at Loughor Castle above deeply eroded masonry in November 2020."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/loughor-castle",
+  "confidence": [
+    {
+      "feature": "A crossing at low tide",
+      "level": "documented",
+      "basis": "The western edge of Gower was a strategic point for crossing the estuary. The castle occupies part of the earlier Roman fort of Leucarum.",
+      "sources": [
+        {
+          "label": "Cadw, Loughor Castle, Overview and location, the tidal crossing",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/loughor-castle"
+        },
+        {
+          "label": "Cadw, GM046, Summary Description, paragraphs 1–3, early occupation and curtain",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en"
+        },
+        {
+          "label": "J. M. Lewis, Loughor Castle, Morgannwg 17 (1973), pp. 60–62, four seasons of excavation",
+          "url": "https://journals.library.wales/view/1169834/1171669/68"
+        }
+      ]
+    },
+    {
+      "feature": "How the yard rose",
+      "level": "documented",
+      "basis": "A bank and ditch enclosed the first castle. Refuse and successive cobbled surfaces raised the centre. Timber structures and two stone buildings belong to earlier phases.",
+      "sources": [
+        {
+          "label": "Cadw, GM046, Summary Description, paragraphs 1–3, early occupation and curtain",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en"
+        },
+        {
+          "label": "RCAHMW, NPRN 417, Description, February 2011, citing Glamorgan III.1a MR4 pp. 265–274",
+          "url": "https://coflein.gov.uk/en/sites/417"
+        },
+        {
+          "label": "J. M. Lewis, Morgannwg 17 (1973), p. 61, fire, raising the interior, curtain and west tower",
+          "url": "https://iiif.llyfrgell.cymru/iiif/1171738/full/1050,/0/default.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "Fire in the first castle",
+      "level": "inferred",
+      "basis": "The attack of 1151 is one possible cause of a burnt layer. Lewis raised that possibility, but ash cannot on its own identify an attacker or a year.",
+      "sources": [
+        {
+          "label": "Cadw, Loughor Castle, Overview and location, the tidal crossing",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/loughor-castle"
+        },
+        {
+          "label": "J. M. Lewis, Morgannwg 17 (1973), p. 61, fire, raising the interior, curtain and west tower",
+          "url": "https://iiif.llyfrgell.cymru/iiif/1171738/full/1050,/0/default.jpg"
+        },
+        {
+          "label": "S. Colcough, Bangor PhD, 2015, printed pp. 77–79, Loughor, especially p. 78 on Lewis 1993 p. 120",
+          "url": "https://pure.bangor.ac.uk/ws/portalfiles/portal/22766847/IColcough_SJ.pdf#page=87"
+        }
+      ]
+    },
+    {
+      "feature": "Which wall and when",
+      "level": "inferred",
+      "basis": "Cadw puts a stone curtain before 1215. Lewis’s preliminary account suggests the early thirteenth century. The Commission puts the main curtain much later in that century. We show a single wall around 1300 and a western tower inserted into it.",
+      "sources": [
+        {
+          "label": "Cadw, GM046, Summary Description, paragraphs 1–3, early occupation and curtain",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en"
+        },
+        {
+          "label": "J. M. Lewis, Morgannwg 17 (1973), p. 61, fire, raising the interior, curtain and west tower",
+          "url": "https://iiif.llyfrgell.cymru/iiif/1171738/full/1050,/0/default.jpg"
+        },
+        {
+          "label": "RCAHMW, NPRN 417, Description, February 2011, citing Glamorgan III.1a MR4 pp. 265–274",
+          "url": "https://coflein.gov.uk/en/sites/417"
+        },
+        {
+          "label": "Cadw, GM046, Summary Description, paragraphs 4–5, west tower and fallen stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "A house on the edge",
+      "level": "documented",
+      "basis": "The final tower had a store and two chambers. A stair led up from the yard. The first-floor hearth is on the north and the privy on the south. The last gate adjoined the tower to the south.",
+      "sources": [
+        {
+          "label": "Cadw, GM046, Summary Description, paragraphs 4–5, west tower and fallen stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en"
+        },
+        {
+          "label": "J. M. Lewis, Morgannwg 17 (1973), p. 61, fire, raising the interior, curtain and west tower",
+          "url": "https://iiif.llyfrgell.cymru/iiif/1171738/full/1050,/0/default.jpg"
+        },
+        {
+          "label": "J. M. Lewis, Morgannwg 17 (1973), p. 62, position of the last gateway and limits of excavation",
+          "url": "https://iiif.llyfrgell.cymru/iiif/1171739/full/1050,/0/default.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "Tower dimensions and lights",
+      "level": "inferred",
+      "basis": "We use about eight metres by seven for the outside, estimating levels and masonry thickness from the plans and sections. The deep west recess, splayed sides, grille and bar spacing follow the published window detail in broad terms.",
+      "sources": [
+        {
+          "label": "Medieval Heritage, tower plans a–c and sections a–b credited to RCAHMW, and Architecture",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/loughor-castle/"
+        },
+        {
+          "label": "Medieval Heritage, first-floor west window detail credited to RCAHMW, 2 m scale",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/loughor-castle/"
+        },
+        {
+          "label": "Dr Tom’s Books, Castles Wales South, WGO1 p. 29, tower dimensions and east view",
+          "url": "https://drtomsbooks.com/wp-content/uploads/2020/06/castles-wales-south-2020.pdf#page=29"
+        }
+      ]
+    },
+    {
+      "feature": "Fallen stair",
+      "level": "documented",
+      "basis": "The south-east corner with the spiral stair fell in the 1940s. The fallen courses are still visible in a photograph from 2020.",
+      "sources": [
+        {
+          "label": "Cadw, GM046, Summary Description, paragraphs 4–5, west tower and fallen stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en"
+        },
+        {
+          "label": "john bristow, Loughor Castle, Geograph 6672889, November 2020",
+          "url": "https://commons.wikimedia.org/wiki/File:Loughor_Castle_-_geograph.org.uk_-_6672889.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "Lost masonry",
+      "level": "inferred",
+      "basis": "The tower’s surviving heights, eroded outer faces, tipped block, window surrounds and joints are approximations. The east doorway to the store could be a later alteration. We show it already in use.",
+      "sources": [
+        {
+          "label": "john bristow, Loughor Castle, Geograph 6672889, November 2020",
+          "url": "https://commons.wikimedia.org/wiki/File:Loughor_Castle_-_geograph.org.uk_-_6672889.jpg"
+        },
+        {
+          "label": "Medieval Heritage, Loughor, site plan credited to RCAHMW, 70 m scale, and Architecture",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/loughor-castle/"
+        },
+        {
+          "label": "Medieval Heritage, tower plans a–c and sections a–b credited to RCAHMW, and Architecture",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/loughor-castle/"
+        },
+        {
+          "label": "Dr Tom’s Books, Castles Wales South, WGO1 p. 29, tower dimensions and east view",
+          "url": "https://drtomsbooks.com/wp-content/uploads/2020/06/castles-wales-south-2020.pdf#page=29"
+        },
+        {
+          "label": "UK Southwest, Loughor Castle, setting and description of the tower and facework",
+          "url": "https://www.uksouthwest.net/swansea/loughor-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "A repaired vessel",
+      "level": "documented",
+      "basis": "The museum records a tripod pitcher from the excavation with a worn front foot and a hole repaired with lead. It dates to about 1220.",
+      "sources": [
+        {
+          "label": "Amgueddfa Cymru, 86.95H/1.695, tripod pitcher, Period 3, description and measurements",
+          "url": "https://museum.wales/collections/online/object/8ef2e546-f44e-376d-8125-e056a3ae7db0/Medieval-pottery-tripod-pitcher/"
+        }
+      ]
+    },
+    {
+      "feature": "A household around 1300",
+      "level": "speculative",
+      "basis": "The pitcher on the table is a later analogy. No location in these rooms is claimed for the find. The two low buildings might have gone. The furnishings, wall tops, gate fittings and roof are suggestions. No particular owner is placed here.",
+      "sources": [
+        {
+          "label": "Cadw, GM046, Summary Description, paragraphs 1–3, early occupation and curtain",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en"
+        },
+        {
+          "label": "Cadw, GM046, Summary Description, paragraphs 4–5, west tower and fallen stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en"
+        },
+        {
+          "label": "Amgueddfa Cymru, 86.95H/1.695, tripod pitcher, Period 3, description and measurements",
+          "url": "https://museum.wales/collections/online/object/8ef2e546-f44e-376d-8125-e056a3ae7db0/Medieval-pottery-tripod-pitcher/"
+        },
+        {
+          "label": "S. Colcough, Bangor PhD, 2015, printed pp. 77–79, Loughor, especially p. 78 on Lewis 1993 p. 120",
+          "url": "https://pure.bangor.ac.uk/ws/portalfiles/portal/22766847/IColcough_SJ.pdf#page=87"
+        }
+      ]
+    },
+    {
+      "feature": "Ground and water",
+      "level": "speculative",
+      "basis": "The setting suggests a low tide and a steep descent to marshes. The bend in the water, earlier approach, modern paths, roofs and trees are illustrative. The actual shoreline has changed.",
+      "sources": [
+        {
+          "label": "Cadw, Loughor Castle, Overview and location, the tidal crossing",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/loughor-castle"
+        },
+        {
+          "label": "Medieval Heritage, Loughor, site plan credited to RCAHMW, 70 m scale, and Architecture",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/loughor-castle/"
+        },
+        {
+          "label": "Britain Express, Loughor Castle, visiting section on bridge and road alignment",
+          "url": "https://www.britainexpress.com/attractions.htm?attraction=4713"
+        },
+        {
+          "label": "UK Southwest, Loughor Castle, setting and description of the tower and facework",
+          "url": "https://www.uksouthwest.net/swansea/loughor-castle/"
+        }
+      ]
+    }
+  ]
+}
