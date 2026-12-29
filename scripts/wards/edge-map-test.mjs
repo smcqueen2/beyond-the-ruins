@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {gunzipSync} from 'node:zlib'
-import {edgeMap} from './edge-map.mjs'
+import {arrises,edgeMap} from './edge-map.mjs'
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
 
@@ -41,4 +41,39 @@ assert.equal(d.filter(x=>x!==65535).length,8)
 for(const kind of ['inside','flat','open','triple'])assert(fixture(kind).every(x=>x===65535))
 for(const height of [.62,1.08])assert(fixture('outer',height).every(x=>x===65535))
 assert.equal(edgeMap([]),undefined)
+
+// One long capped panel under a row of three shorter ones. Include
+// the isolated middle pier, which shares no endpoint with the sill.
+function panels(angle,upper){
+  const g=new T.BufferGeometry(),pos=[],index=[]
+  function face(points){
+    const i=pos.length/3
+    pos.push(...points.flat())
+    index.push(i,i+1,i+2)
+    if(points.length===4)index.push(i,i+2,i+3)
+  }
+  function panel(x,u,z=0,above=true,h=1){
+    const y=above?h:h-1
+    face([[x,y,z],[u,y,z],[u,y+1,z],[x,y+1,z]])
+    const lid=[[x,h,z],[u,h,z],[u,h,z-1]]
+    face(above?lid.reverse():lid)
+  }
+  panel(0,4,0,false)
+  for(const part of upper)panel(...part)
+  g.setIndex(index)
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.rotateY(angle)
+  g.computeVertexNormals()
+  return arrises(g).filter(d=>d!==65535).length
+}
+for(const a of [0,.61,Math.PI/4,Math.PI/2,2.54]){
+  assert.equal(panels(a,[]),7)
+  assert.equal(panels(a,[[0,1],[1.5,2.5],[3,4]]),0)
+  assert.equal(panels(a,[[1.5,2.5],[5,6]]),7)
+  // Distinct parallel planes, rows at another height, same-side
+  // lids, end-to-end neighbours, and small dressings stay exposed.
+  for(const part of [[1,2,.004],[1,2,0,true,1.02],[1,2,0,false],[4,6],[2,2.1]]){
+    assert.equal(panels(a,[part]),14)
+  }
+}
 console.log('Stone edge lighting, corner metres, hidden and curved joins, repeatable compression passed')
