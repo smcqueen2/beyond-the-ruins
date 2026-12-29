@@ -12,7 +12,8 @@ const { outputFiles } = await build({
     contents: `
       export { architecture } from './architecture.js';
       export { present } from './present.js';
-      export { finish } from './finish.js';
+      export { finish, footingContact } from './finish.js';
+      export { point, height } from './site.js';
       export { detail } from './detail.js';
       export { compactFacing } from './facing.js';
       export { bedCoordinates, portalBeds, portalContact } from './mortar.js';
@@ -24,6 +25,19 @@ const { outputFiles } = await build({
 const mod = {};
 new Function('module', 'require', outputFiles[0].text)(mod, require);
 const { architecture, present, finish, detail, compactFacing, bedCoordinates, portalBeds, portalContact } = mod.exports;
+
+// Probe all three comparison groups in registered plan coordinates.
+const { point, height, footingContact } = mod.exports;
+function trace(u,v) {
+  const [x,z] = point([u,v]);
+  return footingContact(x,height(x,z),z);
+}
+assert.equal(trace(655,513),1, 'Detached north wall');
+assert.equal(trace(756,581),1, 'North-east return');
+assert.equal(trace(778,901),1, 'Exposed end of the south-east cross-wall');
+assert.equal(trace(841,902),0, 'Buried part of the same wall');
+assert.ok(trace(765,900)<.22, 'Gap between the south-east footings');
+assert.equal(trace(805,865),0, 'Open floor');
 
 function checkArea(geometry) {
   const { index, attributes: { position, uv } } = geometry;

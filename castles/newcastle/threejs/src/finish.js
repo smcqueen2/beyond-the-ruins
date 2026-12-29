@@ -22,6 +22,33 @@ const walls = layout.plan.curtain.flatMap((line, chain) => line.slice(1).map((p,
     projection: bluff ? bluff.projection : chain === 2 ? .2 : .94 };
 }));
 
+// The comparison includes narrow cross walls as well as curved runs.
+// Measure out from their individual faces, leaving openings clear.
+const traces = layout.plan.footings.flatMap(building => building.runs.flatMap(run => {
+  const points = run.axis.map(point);
+  return points.slice(1).map(([u,v],i) => {
+    const [x,z] = points[i], dx = u-x, dz = v-z, r = run.width/2;
+    const grade = height(x,z);
+    return {x,z,dx,dz,r, inv:1/(dx*dx+dz*dz),
+      top:grade+run.height, rise:height(u,v)-grade,
+      left:Math.min(x,u)-r-.65, right:Math.max(x,u)+r+.65,
+      first:Math.min(z,v)-r-.65, last:Math.max(z,v)+r+.65};
+  });
+}));
+export function footingContact(x,y,z) {
+  let strength = 0;
+  for (const t of traces) {
+    if (x<t.left || x>t.right || z<t.first || z>t.last) continue;
+    const u = x-t.x, v = z-t.z, f = clamp((u*t.dx+v*t.dz)*t.inv,0,1);
+    const distance = Math.hypot(u-f*t.dx,v-f*t.dz)-t.r;
+    // The southeast return dips below the sampled ground. Follow
+    // the same end grades as foundations() so buried courses leave no stripe.
+    const exposed = smoothstep(t.top+f*t.rise-y,.01,.16);
+    strength = Math.max(strength, exposed*(1-smoothstep(distance,-.31,.65)));
+  }
+  return strength;
+}
+
 // Keep the recorded eastern foundations clear. The straight section of
 // the east batter faces across the gate axis. Plant beyond its widest toe
 // and avoid the two mitred returns in both the core and facing views.
@@ -100,8 +127,14 @@ function mottling() {
       }
     }
   }
-  const bytes = Uint8Array.from(tile, t=>Math.round(clamp(t+.5,0,1)*255));
-  const map = new T.DataTexture(bytes,n,n,T.RedFormat);
+  // Keep the existing low-frequency field and add a fine gravel
+  // channel. At the court's scale one texel spans about 2 cm.
+  const bytes=new Uint8Array(n*n*2);
+  for (let i=0;i<tile.length;i++) {
+    bytes[2*i]=Math.round(clamp(tile[i]+.5,0,1)*255);
+    bytes[2*i+1]=Math.round(rand()*255);
+  }
+  const map = new T.DataTexture(bytes,n,n,T.RGFormat);
   map.wrapS = map.wrapT = T.RepeatWrapping;
   map.generateMipmaps = true;
   map.minFilter = T.LinearMipMapLinearFilter;
@@ -274,7 +307,7 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
   const ground = scene.getObjectByName('2022 LiDAR terrain with illustrative approach');
   ground.renderOrder = 2;
   const pos = ground.geometry.attributes.position;
-  const yard = new Uint8Array(pos.count*2);
+  const yard = new Uint8Array(pos.count*3);
   for (let i=0; i<pos.count; i++) {
     const x=pos.getX(i), z=pos.getZ(i);
     if (Math.abs(x)>34 || Math.abs(z)>36) continue;
@@ -284,10 +317,11 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
     // than the level at the centre line to carry the scree onto the slope.
     const apron = (1-smoothstep(Math.abs(u-bluff.toe),.17,1.55)) *
       smoothstep(Math.min(v-bluff.start,bluff.end-v),-1.5,.45);
-    yard[i*2] = Math.round(255*Math.max(face,apron));
-    yard[i*2+1] = Math.round(255*yardWear(u,v));
+    yard[i*3] = Math.round(255*Math.max(face,apron));
+    yard[i*3+1] = Math.round(255*yardWear(u,v));
+    yard[i*3+2] = Math.round(255*footingContact(x,pos.getY(i),z));
   }
-  ground.geometry.setAttribute('yard', new T.BufferAttribute(yard,2,true));
+  ground.geometry.setAttribute('yard', new T.BufferAttribute(yard,3,true));
   const turf = ground.material;
   const original = turf.onBeforeCompile;
   turf.onBeforeCompile = (shader, renderer) => {
@@ -296,8 +330,8 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
     shader.uniforms.drift = {value: drift};
     shader.uniforms.contactMap = {value: contact};
     shader.uniforms.gatePlan = { value: new T.Vector4(...gate.position,Math.cos(gate.angle),Math.sin(gate.angle)) };
-    const varyings = 'varying vec2 vYard; varying vec3 hill; varying float vCanopy;\n';
-    shader.vertexShader = varyings + 'attribute vec2 yard; attribute float canopy;\n' +
+    const varyings = 'varying vec3 vYard; varying vec3 hill; varying float vCanopy;\n';
+    shader.vertexShader = varyings + 'attribute vec3 yard; attribute float canopy;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvYard = yard; hill = position; vCanopy = canopy;');
     shader.fragmentShader = varyings + 'uniform float age; uniform sampler2D drift, contactMap; uniform vec4 gatePlan;\n' +
       shader.fragmentShader.replace('float scree =', `
@@ -305,7 +339,8 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
         float wash = smoothstep(.04,.28, fleck*.64 + clods*.32);
         float heath = texture2D(drift, hill.xz*.0097 + .71).r;
         float meadow = texture2D(drift, hill.xz*.046 + .12).r;
-        float lump = texture2D(drift, hill.xz*.194).r;
+        vec2 gritField = texture2D(drift, hill.xz*.194).rg;
+        float lump = gritField.r;
         float scatter = .55*(gravel.r-.19) + .62*(lump-.5) + .55*(meadow-.5) + .16*(wash-.5);
         vec2 lane = mat2(gatePlan.zw,-gatePlan.w,gatePlan.z) * (hill.xz-gatePlan.xy);
         float mid = max(0.,lane.y-6.)*.032 + min(0.,lane.y+3.)*.424;
@@ -326,6 +361,16 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
       diffuseColor.rgb *= 1. + .19*(wash-.5) - .46*vYard.x;
       diffuseColor.rgb += vec3(.004,.011,.014)*(1.-aggregate)*(1.-vYard.x);
       diffuseColor.rgb *= 1.-texture2D(contactMap,hill.xz/64.+.5).r*(1.-age)*(1.-showComparison);
+      // The foundation photograph cited in the evidence shows warm
+      // gravel against darker stone. The original modern floor masks
+      // control its extent, and the contact follows the footings toggle.
+      if (showComparison>0.) {
+        float chip = clamp(2.16*(gritField.g-.5)+.76*(grit.g-.23),-.86,.86);
+        float contact = smoothstep(.17,.87,vYard.z+.11*chip+.16*(lump-.5));
+        vec3 flecks = vec3(1.49,1.24,1.02)*(1.+.42*chip);
+        diffuseColor.rgb *= mix(vec3(1.),flecks,vCover.w*showComparison);
+        diffuseColor.rgb *= 1.-vec3(.71,.63,.62)*contact*showComparison;
+      }
       roughnessFactor -= .22 * track * wear;
     `);
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `
