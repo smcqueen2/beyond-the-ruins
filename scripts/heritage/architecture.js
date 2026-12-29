@@ -165,6 +165,8 @@ function timberUV(geometry,along,across,level) {
   const {width,height,depth} = geometry.parameters
   const span = [width,height,depth]
   const origin = [along,level,across]
+  const cut = Math.abs(Math.sin(along*17.37 + across*23.71 + level*5.13))
+  const strip = .052 + .089*Math.floor(10*cut)
   const {uv,position,normal} = geometry.attributes
   for (let i=0;i<uv.count;i++) {
     let u = normal.getX(i) ? 2 : 0
@@ -173,8 +175,8 @@ function timberUV(geometry,along,across,level) {
     const narrow = span[u] <= .48
     const cross = position.getComponent(i,u)
     const length = position.getComponent(i,v) + origin[v]
-    uv.setXY(i,narrow ? .132 + .035*cross/span[u] : (cross+origin[u])/3,
-      length/(narrow ? 4.6 : 3))
+    uv.setXY(i,narrow ? strip + .030*cross/span[u] : (cross+origin[u])/3,
+      narrow ? length/4.6 + cut : length/3)
   }
 }
 

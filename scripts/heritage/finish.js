@@ -265,6 +265,11 @@ export async function castleFinish(parts,mobile) {
     maps[name] = t
   }))
   const sky = maps.sky
+  // Equirectangular longitude jumps by one at the wrap. The implicit mip
+  // choice there otherwise draws a pale line down an overcast sky.
+  sky.minFilter = T.LinearFilter
+  sky.anisotropy = 1
+  sky.generateMipmaps = false
   sky.wrapT = T.ClampToEdgeWrapping
   return {sky, make(name,colour) {
     if (name === 'water') return water(colour,sky)
