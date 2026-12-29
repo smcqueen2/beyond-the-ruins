@@ -49,7 +49,7 @@ for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json')))
   const site=structuredClone({...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)})
   if(!allowed&&!site.halls.some(h=>h[7]==='timber'))continue
   const sources=new Map()
-  let owner,expected=0,observed=0
+  let owner,expected=0,observed=0,kitchen=0
   function inspect(key,name,m,pts,col,b){
     if(!owner)return
     if(!sources.has(m))sources.set(m,new Map())
@@ -95,6 +95,16 @@ for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json')))
       if(!code)continue
       const {owner:key,lost}=sources.get(m.material).get(start)
       if(lost){observed++;assert.equal(code,3)}
+      else if(id==='skenfrith'&&key==='halls3'){
+        assert.equal(m.material.surfaceId,0)
+        assert.equal(code,3)
+        assert.equal(index[i-1]-start,3)
+        for(let j=start;j<=index[i-1];j++){
+          assert.ok(position.getX(j)>0)
+          assert.ok([-4,0].includes(position.getY(j)))
+        }
+        kitchen++
+      }
       else assert.match(key,allowed||/^none$/,id+' unexpected ownership '+key)
       ownerCounts[key]=(ownerCounts[key]||0)+1
       actions[code]=(actions[code]||0)+1
@@ -120,6 +130,7 @@ for(const id of Object.keys(JSON.parse(await readFile(join(here,'routes.json')))
     }
   }
   assert.equal(observed,expected,id+' missing detached trim')
+  if(id==='skenfrith')assert.equal(kitchen,6,'only the eastern foundation box returns with the kitchen')
   if(id==='pennard'||id==='grosmont')assert.equal(bytes,0)
   else assert.ok(bytes>0&&bytes<450000)
   if(id==='harlech'){

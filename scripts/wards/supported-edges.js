@@ -153,6 +153,18 @@ export function supportedEdges(site,model){
     // The high sill loses its frame. Do not leave isolated lime chips in the sky.
     const sill=site.solids.find(([,z,h,m])=>m==='lime'&&z===8.73&&Math.abs(h-8.93)<.001)
     if(sill)mark(1,REBUILD,slab(sill))
+  }else if(id==='skenfrith'){
+    // Cadw ground plan, People's Collection Wales 575302, English sheet.
+    // The kitchen walls south of the water gate are buried or lost.
+    // Reveal the model's solid foundation box with its timber range.
+    const kitchen=site.halls.find(h=>h[0]>0&&h[7]==='timber')
+    if(kitchen){
+      const [x,y,w,d,,degrees,z]=kitchen,a=degrees*Math.PI/180
+      const c=Math.cos(a),s=Math.sin(a)
+      const loop=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+        [x+u*w*c/2-v*d*s/2,y+v*d*c/2+u*w*s/2])
+      mark(0,REBUILD,slab([loop,z-4,z]))
+    }
   }else if(id==='chepstow'){
     for(const i of [0,3])guard(site.walls[i],entrance.areas[0][5])
     for(const i of [0,1])drum(site.towers[i])
