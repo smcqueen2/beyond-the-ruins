@@ -1,0 +1,145 @@
+{
+  "id": "pembroke",
+  "name": "Pembroke Castle",
+  "aliases": [
+    "Castell Penfro"
+  ],
+  "country": "United Kingdom",
+  "area": "Pembrokeshire",
+  "type": "Castle",
+  "language": "en-GB",
+  "period": "Around 1310",
+  "phases": [
+    "Marshal keep around 1200",
+    "Outer enclosure in the thirteenth century",
+    "Valence household around 1310",
+    "Slighted in 1648",
+    "Restorations from the 1880s"
+  ],
+  "summary": "A cavern opens in the limestone beneath the earl’s hall. Climb from the water to the high door of the round keep and look up into its extraordinary stone dome.",
+  "significance": "The seat of the earls of Pembroke commanded a tidal promontory and the town below it. Two generations of hall buildings survive beside William Marshal’s keep.",
+  "condition": "Substantial restored walls and towers, roofless halls, a standing vaulted keep and a natural cavern",
+  "purpose": "Stronghold, residence and centre of an earldom",
+  "contributors": [
+    "Beyond the Ruins"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 51.677,
+    "lng": -4.9207
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Pembroke Castle November 2016.jpg",
+    "author": "Aled Evans",
+    "source": "https://commons.wikimedia.org/wiki/File:Pembroke_Castle_November_2016.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Pembroke Castle rises from the limestone cliff above the water in November 2016."
+  },
+  "visit": "https://pembrokecastle.co.uk/",
+  "confidence": [
+    {
+      "feature": "Survey plan and map point",
+      "level": "documented",
+      "basis": "Ward interiors and breaks in the walls are surveyed. The public pin is approximate. The model interprets the plan at reduced detail.",
+      "sources": [
+        {
+          "label": "Meek and Ludlow 2018 · Figure 2, survey plan",
+          "url": "https://castlestudiestrust.org/docs/Pembroke_Castle_Evaluation_2018_FINAL.pdf#page=22"
+        },
+        {
+          "label": "British Listed Buildings · 6314, map pin",
+          "url": "https://gb.britishlistedbuildings.co.uk/300006314-pembroke-castle-pembroke/maps"
+        }
+      ]
+    },
+    {
+      "feature": "Keep and double crown",
+      "level": "documented",
+      "basis": "The stone dome and two parapets survive. The Royal Commission gives 24.6 metres to the top and the castle gives a diameter of 16 metres. Modern repairs complicate the detail.",
+      "sources": [
+        {
+          "label": "Coflein 94945 · Keep and setting",
+          "url": "https://coflein.gov.uk/en/sites/94945"
+        },
+        {
+          "label": "Pembroke Castle · Information pack, stop 5",
+          "url": "https://pembrokecastle.co.uk/blocks/download/20190213035045Pembroke%20Castle%20Information%20pack.pdf#page=12"
+        },
+        {
+          "label": "Cadw 6314 · Description and restoration history",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6314&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Halls in use around 1310",
+      "level": "inferred",
+      "basis": "Both proposed dates for the Great Hall precede this scene. The roof and the way the two rooms worked together remain uncertain.",
+      "sources": [
+        {
+          "label": "Day and Ludlow 2016 · p. 68, hall ranges and curtain",
+          "url": "https://castlestudiestrust.org/docs/Pembroke_Castle_Geophysical%20_Survey_FINAL.pdf#page=78"
+        },
+        {
+          "label": "Cadw 6314 · Description and restoration history",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6314&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Entry route",
+      "level": "inferred",
+      "basis": "The offset towers and gate passage survive. The barbican was rebuilt. The timberwork, the internal crossing and the levels shown are proposals.",
+      "sources": [
+        {
+          "label": "Cadw PE005 · Inner defences and gatehouse",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3013&lang=en"
+        },
+        {
+          "label": "Cadw 6314 · Description and restoration history",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6314&lang=en"
+        },
+        {
+          "label": "Medieval Heritage · Architecture, keep and gate passages",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/pembroke-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "Cave, tidal margins and furnishings",
+      "level": "speculative",
+      "basis": "The cavern and its front wall exist. Its use and the date of the wall are uncertain. Water level, skyline, boards, benches and shutters are illustrative.",
+      "sources": [
+        {
+          "label": "Cadw 6314 · Description and restoration history",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6314&lang=en"
+        },
+        {
+          "label": "Coflein 94945 · Keep and setting",
+          "url": "https://coflein.gov.uk/en/sites/94945"
+        }
+      ]
+    },
+    {
+      "feature": "Buildings beneath the grass",
+      "level": "inferred",
+      "basis": "Excavation confirmed substantial remains. Current interpretation allows a later medieval elite residence. It is omitted in 1310.",
+      "sources": [
+        {
+          "label": "Neil Ludlow 2025 · Outer ward, figs 1–3",
+          "url": "https://castlestudiestrust.org/blog/2025/09/07/pembroke-castle-elite-use-of-outer-ward-space/"
+        },
+        {
+          "label": "Meek and Ludlow 2018 · Figure 2, survey plan",
+          "url": "https://castlestudiestrust.org/docs/Pembroke_Castle_Evaluation_2018_FINAL.pdf#page=22"
+        }
+      ]
+    }
+  ]
+}
