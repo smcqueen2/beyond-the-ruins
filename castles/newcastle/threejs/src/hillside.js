@@ -49,10 +49,10 @@ function clump(compact) {
 function batch(group, geometry, material, specimens, name, casts = false) {
   const obj = new T.Object3D();
   const plants = new T.InstancedMesh(geometry,material,specimens.length);
-  for (const [i,[x,y,z,w,h,angle,colour]] of specimens.entries()) {
+  for (const [i,[x,y,z,w,h,angle,colour,depth=w,lean=0]] of specimens.entries()) {
     obj.position.set(x,y,z);
-    obj.scale.set(w,h,w);
-    obj.rotation.y=angle;
+    obj.scale.set(w,h,depth);
+    obj.rotation.set(0,angle,lean,'YXZ');
     obj.updateMatrix();
     plants.setMatrixAt(i,obj.matrix);
     plants.setColorAt(i,colour);
@@ -154,19 +154,25 @@ function crown(compact, far = false) {
   const random = randomStream(1514);
   const p=[], uv=[], colour=[], indices=[];
   for (let i=0;i<(far ? 9 : compact ? 19 : 28);i++) {
-    const a=i*2.399, radius=(far ? .19 : .271)*Math.sqrt(random()), tilt=.39+random()*.91;
-    const x=cos(a)*radius,z=sin(a)*radius,y=.578+random()*.284-2.09*radius*radius;
-    const scale=(far ? .244 : .168)+random()*.105, axis=a+PI*.5+(random()-.5)*1.66;
+    // Offset lobes about the fork. Long sprays break up the silhouette
+    // while shorter shoots fill in towards the trunk.
+    const top=i%3===1, a=i*2.399, lobe=cos(3*a+.57);
+    const tilt=(top ? .41 : .67)+random()*.53;
+    const radius=(top ? .127 : far ? .16 : .20)*(.82+random()*.36)*(1+.15*lobe);
+    const x=cos(a)*radius,z=sin(a)*radius;
+    const y=(top ? .64 : .50)+random()*.141+.029*lobe+.12*x;
+    const scale=(far ? .235 : .17)+random()*.085, axis=a+PI*.5+(random()-.5)*1.27;
     const center=p.length/3, light=.47+1.65*(y-.35);
     p.push(x,y+.079,z);
     uv.push(.5,.5);
     colour.push(light,light,light);
     for(let k=0;k<6;k++){
       const u=cos(k*turn/6), v=sin(k*turn/6), depth=cos(tilt)*v;
-      p.push(x+scale*(u*cos(axis)-depth*sin(axis)),y+scale*v*sin(tilt),z+scale*(u*sin(axis)+depth*cos(axis)));
+      const reach=scale*(.94+.14*cos(4*a+k));
+      p.push(x+reach*(u*cos(axis)-depth*sin(axis)),y+reach*v*sin(tilt),z+reach*(u*sin(axis)+depth*cos(axis)));
       uv.push(.5+.54*u,.5+.54*v);
       const shade=light*(1+.3*v);
-      colour.push(shade,shade,shade);
+      colour.push(shade*(1+.19*v),shade,shade*(1-.12*v));
       indices.push(center,center+1+k,center+1+(k+1)%6);
     }
   }
@@ -203,10 +209,10 @@ function fork() {
       }
     }
   }
-  // The instance origin sits .19 heights above the ground.
-  limb(0,-.36,0,.018,.158,-.03,.028,.016,5);
-  limb(.018,.136,-.03,-.098,.456,.041,.017,.006,4);
-  limb(.018,.137,-.03,.143,.443,.068,.015,.004,4);
+  // The fork and canopy lean together about the ground contact.
+  limb(0,-.17,0,.018,.348,-.03,.028,.016,5);
+  limb(.018,.326,-.03,-.098,.646,.041,.017,.006,4);
+  limb(.018,.327,-.03,.143,.633,.068,.015,.004,4);
   const g=new T.BufferGeometry();
   g.setIndex(indices);
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));
@@ -217,6 +223,7 @@ function fork() {
 
 function groves(group,leaves,bark,compact,terrain) {
   const random = randomStream(927), trees=[], bushes=[], trunks=[], distant=[];
+  const growth = randomStream(1410);
   const colours = ['#728a48','#4b6939','#708254','#648057','#9b9b52'].map(c=>new T.Color(c));
   function plant(x,z,size,shrub,far=false) {
     if (toWall(x,height(x,z),z)<size*.5 || groundCover(x,z)[0]>.055) return;
@@ -226,8 +233,13 @@ function groves(group,leaves,bark,compact,terrain) {
     if (!shrub && (!far || z<68) && Math.abs(gateOffset(x,z)[0])<6 && z>12) return;
     const y=height(x,z), a=turn*random();
     const colour=colours[Math.floor(random()*colours.length)];
-    (shrub ? bushes : far ? distant : trees).push([x,y-(shrub ? .32*size : 0),z,size*(.83+.41*random()),size,a,colour]);
-    if(!shrub) trunks.push([x,y+.19*size,z,size,size,a,new T.Color('#99745b')]);
+    // Keep the planting stream and root positions stable. A low shrub
+    // spreads more to one side than a tall tree.
+    const w=size*(.83+.41*random()), depth=w*(.66+.48*growth());
+    const h=size*(shrub ? .61+.41*growth() : .92+.17*growth());
+    const lean=(growth()-.5)*(shrub ? .55 : .3);
+    (shrub ? bushes : far ? distant : trees).push([x,y-(shrub ? .32*h : 0),z,w,h,a,colour,depth,lean]);
+    if(!shrub) trunks.push([x,y,z,size,h,a,new T.Color('#99745b'),size,lean]);
   }
   for (const [x,z,w,d,n,size] of [
     [-65,15,45,63,73,9], [-54,-65,67,40,56,8], [22,-77,82,40,74,9],
@@ -301,13 +313,15 @@ function groves(group,leaves,bark,compact,terrain) {
   // actual raking ray. Suppress these when switching to overcast.
   const [a,b,c] = daylight.sun.position;
   const prior = planting().flat().filter(p=>p.size>3).map(({x,z,size})=>[x,height(x,z),z,size,size]);
-  for (const [x,y,z,w,h] of [...trees,...bushes,...distant,...prior]) {
-    footprint(x,z,w*.57+.31,false);
+  for (const [x,y,z,w,h,yaw=0,,depth=w,lean=0] of [...trees,...bushes,...distant,...prior]) {
+    const spread=Math.sqrt(w*depth);
+    footprint(x,z,spread*.57+.31,false);
     if(h<3) continue;
     for (const ratio of [.51,.82]) {
-      const t=ratio*h/b;
-      const drop=Math.min(t*1.55,Math.max(.45*t,t+(y-height(x-t*a,z-t*c))/b));
-      footprint(x-drop*a,z-drop*c,w*.67,true);
+      const sway=ratio*h*sin(lean), u=x-sway*cos(yaw), v=z+sway*sin(yaw);
+      const t=ratio*h*cos(lean)/b;
+      const drop=Math.min(t*1.55,Math.max(.45*t,t+(y-height(u-t*a,v-t*c))/b));
+      footprint(u-drop*a,v-drop*c,spread*.67,true);
     }
   }
   terrain.geometry.setAttribute('canopy',new T.BufferAttribute(shade,1,true));

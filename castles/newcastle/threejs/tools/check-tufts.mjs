@@ -11,7 +11,7 @@ const { outputFiles } = await build({
     resolveDir: fileURLToPath(new URL('src/', root)),
     contents: `
       export { hillside } from './hillside.js';
-      export { gate, gateOffset } from './site.js';
+      export { gate, gateOffset, height } from './site.js';
       export { surface, bluff } from './finish.js';
     `,
   },
@@ -20,7 +20,7 @@ const { outputFiles } = await build({
 });
 const mod = {};
 new Function('module', 'require', outputFiles[0].text)(mod, require);
-const { hillside, gate, gateOffset, surface, bluff } = mod.exports;
+const { hillside, gate, gateOffset, height, surface, bluff } = mod.exports;
 
 for (const compact of [false,true]) {
   const scene = new T.Scene();
@@ -86,4 +86,28 @@ for (const compact of [false,true]) {
   assert.equal(byGate,compact ? 117 : 301);
   assert.equal(patches,17);
   console.log(total + ' hill tufts, including '+byBluff+' beyond the bluff, in '+patches+' patches. Checked the surface, gate clearance and all three draw distances.');
+
+  const branches=scene.getObjectByName('Distant trunks');
+  const trunk=new T.Matrix4(), axis=new T.Vector3(), root=new T.Vector3();
+  assert.equal(branches.geometry.index.count/3,26);
+  let trees=0;
+  for(const name of ['Woodland beyond the hill','Far valley trees']) {
+    const crowns=scene.getObjectByName(name);
+    assert.equal(crowns.geometry.index.count/3,6*(name==='Far valley trees' ? 9 : compact ? 19 : 28));
+    for(let i=0;i<crowns.count;i++) {
+      crowns.getMatrixAt(i,m);
+      branches.getMatrixAt(trees++,trunk);
+      root.setFromMatrixPosition(trunk);
+      assert.ok(Math.abs(height(root.x,root.z)-root.y)<.0001, 'Trunk pivot is on the terrain');
+      assert.ok(root.equals(p.setFromMatrixPosition(m)), 'Canopy pivots about the same root');
+      axis.setFromMatrixColumn(trunk,1);
+      assert.ok(axis.equals(p.setFromMatrixColumn(m,1)), 'Trunk and crown lean in the same direction');
+      assert.ok(axis.normalize().y>=Math.cos(.15));
+      const [u]=gateOffset(root.x,root.z);
+      if(root.z>12 && root.z<68) assert.ok(Math.abs(u)>=6, 'Keep the south approach clear');
+      if(root.x< -30 && root.x> -76) assert.ok(Math.abs(root.z-8)>=13, 'Keep the west tower study clear');
+    }
+  }
+  assert.equal(trees,branches.count);
+  console.log(trees+' tree crowns checked against their trunks, ground and study corridors.');
 }
