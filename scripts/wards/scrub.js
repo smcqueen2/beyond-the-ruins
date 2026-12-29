@@ -72,11 +72,16 @@ export function scrub(site,land,modest,canopy,field,corridor){
       const start=tau*rand()
       for(let k=0;k<4;k++){
         const a=start+k*2.4,c=Math.cos(a)*width,s=Math.sin(a)*width
-        const spread=.67+.31*rand(),top=h*(.81+.31*rand())
+        const spread=.67+.31*rand(),rise=rand(),top=h*(.81+.31*rise)
+        // Fold the upper spray along its existing diagonal. The centre
+        // still meets the three upright sprays at the shadow height,
+        // but both halves no longer turn edge-on together.
+        const cap=k===3,pitch=.24+.124*rise
         const pt=(side,lift)=>{
-          const u=side*(lift>0?spread:.37),v=k===3?lift*.75:lift*.22
-          const height=k===3?h*(.59+.23*lift):lift<0?-.55*h:top
-          const shade=k===3?1.05+.23*lift:lift<0?.17:1.27
+          const u=side*(cap?.36+.31*spread:lift>0?spread:.37)
+          const v=lift*(cap?.92-.78*pitch:.22)
+          const height=cap?h*(.59+pitch*lift+(side*lift-1)*.103):lift<0?-.55*h:top
+          const shade=cap?1.05+.23*lift:lift<0?.17:1.27
           return canopy.pt(x+c*u-s*v,y+s*u+c*v,z+height,
             [tone.r*shade,tone.g*shade,tone.b*shade],(side+1)*.5,(lift+1)*.5)
         }

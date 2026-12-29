@@ -70,6 +70,9 @@ const leafCoverage=`
   diffuseColor.a*=leafOpacity;
   ${T.ShaderChunk.alphatest_fragment.replace('fwidth( diffuseColor.a )','leafWidth')}
 `
+export function leafEdges(shader){
+  shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',leafCoverage)
+}
 function bind(mesh,kind,source){
   mesh.geometry.boundingSphere.radius+=kind==='blade' ? .63 : .24
   function patch(m){
@@ -109,7 +112,7 @@ function bind(mesh,kind,source){
       }else{
         const offset=kind==='leaf'?'movement(position)':'limb(uv)'
         s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+'+offset+';')
-        if(kind==='leaf'&&m.map)s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',leafCoverage)
+        if(kind==='leaf'&&m.map)leafEdges(s)
       }
     }
   }

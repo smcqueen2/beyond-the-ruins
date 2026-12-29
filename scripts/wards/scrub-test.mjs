@@ -11,11 +11,11 @@ const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castle
 const require=createRequire(join(og,'package.json')),T=require('three')
 const bundle=await require('esbuild').build({
   stdin:{resolveDir:dir,contents:`
-    export {tex} from '@og/model.js'
+    export {scene,tex} from '@og/model.js'
     export {Batch} from '@og/habitat.js'
     export {landscape} from './landscape.js'
     export {riverBanks} from './river-banks.js'
-    export {corridors} from './countryside.js'
+    export {corridors,countryside} from './countryside.js'
     export {scrub} from './scrub.js'`},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'hill',setup(api){
@@ -29,7 +29,7 @@ const bundle=await require('esbuild').build({
 })
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
-const {tex,Batch,landscape,riverBanks,corridors,scrub}=lib.exports
+const {scene,tex,Batch,landscape,riverBanks,corridors,countryside,scrub}=lib.exports
 for(const key of ['leafy_grass-Diffuse','leafy_grass-nor_gl'])tex[key]=new T.Texture()
 const routes=JSON.parse(await readFile(join(dir,'routes.json')))
 const ids=process.argv.length>2?process.argv.slice(2):Object.keys(routes)
@@ -49,6 +49,29 @@ for(const id of ids){
     const {position:p,wear}=land.geometry.attributes
     const axis=Array.from({length:Math.sqrt(p.count)},(_,i)=>p.getX(i))
     const at=groundAt(axis,p.array,wear.array,()=>[])
+    // One treeline without shrubs and one mixed coastal stand. Include
+    // the distant groups which have no directional shadow receiver.
+    if(id==='kenfig'||id==='criccieth'){
+      scene.clear()
+      const trees=new T.Mesh()
+      trees.name='Woodland'
+      trees.material.map=new T.Texture()
+      scene.add(trees)
+      land.geometry.setAttribute('color',new T.BufferAttribute(new Uint8Array(p.count*3).fill(255),3,true))
+      countryside(site,scene,{land,height:(x,y)=>at(x,y)[0]??0},modest)
+      const mesh=scene.getObjectByName('Grove canopy')
+      assert.ok(mesh&&mesh.material.map===trees.material.map)
+      const n=mesh.geometry.attributes.normal
+      for(let j=0;j<n.count;j++){
+        assert.ok(n.getY(j)>0,id+' downward-facing spray')
+        assert.ok(Math.abs(Math.hypot(n.getX(j),n.getY(j),n.getZ(j))-1)<.0001)
+      }
+      const shader={...T.ShaderLib.lambert,uniforms:{}}
+      mesh.material.onBeforeCompile(shader)
+      assert.ok(shader.fragmentShader.includes('float sliver='))
+      assert.ok(!shader.fragmentShader.includes('normal *= faceDirection;'))
+      scene.clear()
+    }
     const canopy=new Batch(),patches=[]
     const crowns=[]
     const field={shadow:(...args)=>patches.push(args),crown:(...args)=>crowns.push(args)}
@@ -70,6 +93,8 @@ for(const id of ids){
       assert.deepEqual([east,north,root],[x,y,h],id+' receiver root')
       const tip=(i*16+12)*3+1
       assert.ok(Math.abs(root+rise-(vertices[tip]+vertices[tip+6])*.5)<.0001,id+' spray height')
+      const fold=vertices[tip]+vertices[tip+6]-vertices[tip+3]-vertices[tip+9]
+      assert.ok(fold>.5*rise&&fold<.87*rise,id+' upper spray lost its fold')
       assert.ok(radius>0&&radius<r*.5,id+' canopy inside base shade')
       assert.ok(w<=.01&&!wet(x,y,h,1),id+' on path or under water')
       assert.ok(Math.hypot(x-site.entrance.eye[0],y-site.entrance.eye[1])>=14)

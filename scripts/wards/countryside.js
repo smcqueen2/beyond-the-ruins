@@ -4,6 +4,8 @@ import {Batch} from '@og/habitat.js'
 import {marks,shot} from './shots.mjs'
 import {meadow} from './meadow.js'
 import {scrub} from './scrub.js'
+import {roundLeaves} from './sprig.js'
+import {leafEdges} from './wind.js'
 import {projectGroves,rootPatch} from './grove-shade.mjs'
 
 // Tour cameras can sweep outside the walls. Keep the trees clear of the
@@ -30,7 +32,7 @@ function corridors(site){
 // Terrain is regularly spaced on the hill and opens out rapidly beyond it.
 // Estimate shelter from two pairs of opposing horizons. Use the slope
 // on both sides so a tilted plane stays bright, a narrow valley darkens.
-function terrain(land){
+function terrain(land,record){
   const {position:p,color}=land.geometry.attributes
   const n=Math.sqrt(p.count)
   const axis=Array.from({length:n},(_,i)=>p.getX(i))
@@ -63,6 +65,9 @@ function terrain(land){
   const crowns=[]
   return {
     crown(x,y,h,rise,r){
+      // Each shadow receiver follows a complete group of sprays.
+      // Centre their normals below its crown, above the bare stem.
+      record(x,y,h+.26*rise)
       crowns.push(x,y,h+rise,rise,r)
     },
     shadow(x,y,r){
@@ -95,14 +100,16 @@ function terrain(land){
 // of individual trees. Do not place them on the castle platform.
 export function countryside(site,scene,land,modest){
   meadow(site,scene,land.land,modest)
-  const field=terrain(land.land)
+  const canopy=new Batch(),centres=[]
+  const record=(x,y,z)=>centres.push(canopy.vertices.length,x,z,-y)
+  const field=terrain(land.land,record)
   const leaves=scene.getObjectByName('Woodland')?.material.map
   if(!leaves)return
   const [rx,ry]=site.radius
   const coast=site.terrain==='coast',dune=site.terrain==='dunes'
   const wet=wetMargins(site)
   const clear=corridors(site)
-  const trunks=new Batch(),canopy=new Batch(),tone=new T.Color()
+  const trunks=new Batch(),tone=new T.Color()
   let seed=21327
   for(const ch of site.id)seed=Math.imul(seed,397)^ch.charCodeAt(0)
   const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -160,12 +167,17 @@ export function countryside(site,scene,land,modest){
       tone.setHSL(hue+r()*.021,.29+r()*.21,.067+r()*.047)
       light(u,v,h+.46*crown,a+1.57+r()*.32,crown*.72,crown*.63,.27)
       light(u,v,h+.52*crown,a+.087,crown*.53,crown*.56,.61)
+      record(u,v,h)
       field.shadow(u,v,crown*.92)
     }
   }
   scrub(site,land.land,modest,canopy,field,clear)
   trunks.draw('Grove trunks',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
-  canopy.draw('Grove canopy',new T.MeshLambertMaterial({map:leaves,alphaTest:.39,
+  const mesh=canopy.draw('Grove canopy',new T.MeshLambertMaterial({map:leaves,alphaTest:.39,
     side:T.DoubleSide,vertexColors:true,alphaToCoverage:true}),false)
+  if(mesh){
+    mesh.material.onBeforeCompile=leafEdges
+    roundLeaves(mesh,centres)
+  }
   return field.apply()
 }
