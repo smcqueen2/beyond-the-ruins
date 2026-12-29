@@ -3,7 +3,9 @@ import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {readFile} from 'node:fs/promises'
+import {gzipSync} from 'node:zlib'
 import {rings} from './coursing.mjs'
+import {profile,storeys,lightsFor,towerFace} from './tower.mjs'
 
 const root=fileURLToPath(new URL('../../',import.meta.url)),og=join(root,'castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three'),sharp=require('sharp')
@@ -40,6 +42,10 @@ assert.equal(plain.uniforms.reliefMap.value,tex['relief-nor_gl'])
 assert.equal(fs.match(/textureLod\(grainMap,/g).length,2)
 assert.equal(fs.match(/texture2D\(reliefMap,/g).length,4)
 assert.equal(fs.match(/float areaMix=/g).length,1)
+assert.ok(fs.includes('smoothstep(-overlap,overlap,spreading-grain.g'))
+assert.ok(fs.indexOf('float pointing=')>fs.indexOf('vec3 laid=mix(wallA,wallB,areaMix)'))
+assert.ok(fs.includes('iron*(1.-pointing)*(1.-wash)'))
+assert.ok(fs.indexOf('float iron=')<fs.indexOf('laid=mix(laid,vec3(dot(laid,'))
 for(const pair of ['leftBed,rightBed','wallA,wallB','texture2D(normalMap,stoneUV),texture2D(normalMap,patched)']){
   assert.ok(fs.includes('mix('+pair+',areaMix)'))
 }
@@ -66,6 +72,53 @@ assert.equal(uniforms.wardMix.value,0)
 assert.deepEqual(uniforms.wardSun.value.toArray(),[0,1,0])
 assert.deepEqual(g.attributes.energyUV.array,atlas)
 assert.deepEqual(uv.array,original)
+
+// A square tower with two windows above one broad strip. Use the actual
+// builder for the bevels, reveals, opposite skin and the opening above.
+// Only the outside face below the row should pick up the drip pattern.
+for(const [arrowTowers,lite,w] of [[false,false,9],[true,false,9],[false,true,9],[false,false,874]]){
+  const d=8,h=7.77,site={arrowTowers,towers:[['square',0,0,w,d,h]],gates:[]}
+  const {levels,ratio}=storeys(w,d,0,h)
+  const [a,b]=profile('square',w,d),lights=lightsFor(0,w,w,h,levels)
+  if(arrowTowers)for(const l of lights){l.r=.08;l.h=.95}
+  const pos=[],uv=[],index=[]
+  towerFace(a,b,a.map(v=>v*ratio),b.map(v=>v*ratio),1.32,h-.31,lights,(points,tone,texels)=>{
+    const i=pos.length/3
+    for(const [x,y,z] of points)pos.push(x,z,-y)
+    for(const [s,t] of texels||points)uv.push(s/scale,t/scale)
+    index.push(i,i+1,i+2,i,i+2,i+3)
+  })
+  const g=new T.BufferGeometry(),m=material.clone(),scene=new T.Scene()
+  Object.assign(m,{surfaceId:0,scaleM:scale})
+  g.setIndex(index)
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  const count=pos.length/3
+  site.arrises={count,data:gzipSync(Buffer.alloc(count*8,255)).toString('base64')}
+  scene.add(new T.Mesh(g,m))
+  surfaces(scene,tex)
+  stonework(site,scene.children,tex,lite)
+  const parts=g.attributes.sillUnits,shader=compile(m)
+  assert.deepEqual(g.attributes.position.array,new Float32Array(pos))
+  assert.deepEqual(Array.from(g.index.array),index)
+  // A synthetic row of 257 openings would overflow the count byte.
+  if(lite||lights[0].n>255){
+    assert.equal(parts,undefined)
+    assert.ok(!shader.vertexShader.includes('sillUnits')&&!shader.fragmentShader.includes('float trail='))
+    continue
+  }
+  assert.equal(parts.array.byteLength,count*4)
+  assert.deepEqual(m.defaultAttributeValues.sillUnits,[0,0,0,0])
+  assert.ok(parts.array.slice(16).every(v=>v===0))
+  for(let i=0;i<4;i++){
+    assert.equal(parts.getX(i),i===1||i===2?2:0)
+    assert.equal(parts.getY(i),i<2?Math.round((pos[7]-pos[1])*64):0)
+    assert.equal(parts.getZ(i),4.5*32)
+    assert.equal(parts.getW(i),Math.round((arrowTowers?.31:.48)*256))
+  }
+  assert.ok(shader.fragmentShader.includes('inside*trail*'))
+  assert.equal(shader.fragmentShader.match(/texture\w*\(/g).length,fs.match(/texture\w*\(/g).length)
+}
 
 // A bilinear colour derivative is affine within each mip cell. Its
 // maximum norm is bounded by the four corners, including wrap seams.

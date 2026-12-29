@@ -2,6 +2,7 @@ import {gunzipSync} from 'three/addons/libs/fflate.module.js'
 import * as T from 'three'
 import {coursing} from './coursing.mjs'
 import {archCourses} from './arch-courses.mjs'
+import {profile,storeys,lightsFor} from './tower.mjs'
 
 // Reuse Ogmore's scan and its parallax correction. Weather each wall from
 // its own coping and foot, then carry one blend through relief, colour and
@@ -39,21 +40,38 @@ function masonry(m){
       .replace('vec3 relief=mix(texture2D(reliefMap,stoneUV).rgb,texture2D(reliefMap,patched).rgb,areaMix);',`
         vec3 leftBed=texture2D(reliefMap,stoneUV).rgb;
         vec3 rightBed=texture2D(reliefMap,patched).rgb;
-        float areaMix=smoothstep(-.023,.023,spreading-grain.g+.125*(rightBed.r-leftBed.r)+.17*(salt-.56)+.05*(rough-.342));
+        float overlap=.011+.012*smoothstep(.018,.08,length(fwidth(vMapUv)));
+        float areaMix=smoothstep(-overlap,overlap,spreading-grain.g+.125*(rightBed.r-leftBed.r)+.17*(salt-.56)+.05*(rough-.342));
         vec3 relief=mix(leftBed,rightBed,areaMix);`)
       .replace('washStrength*.39','washStrength*.30')
+      // The brightest parts of the scan include much of its lime pointing.
+      // Separate those shallow recesses from the crowns of the stones before
+      // tinting either. The mask follows both the scan blend and parallax.
+      .replace('vec3 laid=mix(wallA,wallB,areaMix);',`
+        vec3 laid=mix(wallA,wallB,areaMix);
+        float pointing=smoothstep(.18,.29,laid.g+.085*(.5-ledge.r));
+        // The rubble's median linear red and blue are about 1.31 and .69
+        // times green. Their difference from that average picks out single
+        // warm and cool stones without stamping new joints over the scan.
+        float iron=clamp(24.*(laid.r-.62*laid.g-laid.b),-.75,.75);
+      `)
       .replace('#include <color_fragment>',`
         // Mineral colour varies over several courses. Dissolved lime runs
         // across the faces, with a cooler wet layer beneath overhangs.
-        float dry=smoothstep(.27,.66,spreading+.21*stain+.1*salt);
+        float dry=smoothstep(-.15,.15,.61*(spreading-.342)+.32*(grain.g-.342)+.31*(stain-.342)+.19*(run-.342));
         float cut=smoothstep(.33,.59,.67*runnel+.47*run+.14*salt);
         float bleed=(1.-smoothstep(.09,3.8,edge))*(.14+.86*cut);
         float damp=max(bleed,.28*base);
-        vec3 mineral=mix(vec3(.74,.82,.90),vec3(1.12,1.065,1.02),dry);
+        vec3 mineral=mix(vec3(.62,.74,.87),vec3(1.19,1.12,1.06),dry);
         diffuseColor.rgb*=mineral*mix(vec3(1.),vec3(.63,.69,.71),damp);
         float crust=smoothstep(.41,.62,.67*spreading+.25*salt+.41*stain);
         diffuseColor.rgb*=1.+vec3(.093,.106,.13)*crust*(1.-.53*seam);
+        // On the face, pale mortar catches less light than projecting
+        // rubble. Preserve the lime skin over both where it survives.
         diffuseColor.rgb*=mix(.88,1.09,smoothstep(.08,.31,laid.g));
+        diffuseColor.rgb*=1.+vec3(.32,.16,-.09)*iron*(1.-pointing)*(1.-wash);
+        diffuseColor.rgb*=1.-(.12+.19*seam)*pointing*(1.-wash);
+        diffuseColor.rgb*=1.+(.12*(flake-.5)-.13*seam)*(1.-wash);
         diffuseColor.rgb*=mix(vec3(.83,.99,1.18),vec3(1.),.42+.57*flake);
         float nearStone=1.-smoothstep(13.,42.,length(vViewPosition));
         float cavities=.88*(ledge.g-.86)+.18*(flake-.5);
@@ -93,9 +111,57 @@ function gravel(m,tex){
   }
 }
 
+// Rain leaves trails below the ends of projecting tower sills. Only
+// record complete outer strips that meet a row of actual openings. The
+// matching upper edge excludes inner shells, returns and doorway cuts.
+function sillRows(site,g){
+  const rows=new Map()
+  for(const [shape,x,y,w,d,h,degrees=0,z=0] of site.towers){
+    const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a),top=z+h
+    const {levels}=storeys(w,d,z,top)
+    const loop=profile(shape,w,d).map(([u,v])=>[x+c*u-s*v,-y-s*u-c*v])
+    for(const [i,[x0,z0]] of loop.entries()){
+      const [x1,z1]=loop[(i+1)%loop.length],l=Math.hypot(x1-x0,z1-z0)
+      for(const light of lightsFor(i,l,w,top,levels)){
+        const {n,r}=light
+        const level=Math.fround(light.z-(site.arrowTowers?.95:light.h)/2)
+        // slot() projects .23 m beyond each jamb in fabric.js.
+        const half=Math.round(256*((site.arrowTowers?Math.min(.08,r):r)+.23))
+        const spacing=Math.round(32*l/n)
+        // Omit the effect on an unusually large future bay. Clamping
+        // the spacing or count would move the stains off their sills.
+        if(![n,spacing,half].every(v=>Number.isInteger(v)&&v>0&&v<=255))continue
+        if(!rows.has(level))rows.set(level,[])
+        rows.get(level).push({x0,z0,x1,z1,n,spacing,half})
+      }
+    }
+  }
+  if(!rows.size)return false
+  const {position:p}=g.attributes,I=g.index.array
+  let parts
+  for(let j=0;j<I.length;){
+    const i=I[j]
+    do{j+=3}while(j<I.length&&I[j]===i)
+    if(I[j-1]!==i+3)continue
+    const top=p.getY(i+2),list=rows.get(top)
+    if(!list||top!==p.getY(i+3)||p.getY(i)>=top)continue
+    const match=list.find(b=>p.getX(i+3)===Math.fround(b.x0)&&p.getZ(i+3)===Math.fround(b.z0)&&
+      p.getX(i+2)===Math.fround(b.x1)&&p.getZ(i+2)===Math.fround(b.z1))
+    if(!match)continue
+    parts??=new T.BufferAttribute(new Uint8Array(4*p.count),4)
+    // Interpolate one unit along each bay. Shorten the trail above the
+    // next opening if necessary, so it fades before reaching the seam.
+    const drop=Math.min(255,Math.round(64*Math.max(1.8,top-p.getY(i))))
+    for(let k=0;k<4;k++)parts.setXYZW(i+k,k===1||k===2?match.n:0,k<2?drop:0,match.spacing,match.half)
+  }
+  if(parts)g.setAttribute('sillUnits',parts)
+  return !!parts
+}
+
 // Each component measures the distance to one edge of a stone face.
 // Decode once. The mesh and its charts remain exactly as baked.
-function roundCorners(material,g,packed){
+function roundCorners(material,g,site){
+  const packed=site.arrises
   if(!packed||packed.count!==g.attributes.position.count)return
   const coded=atob(packed.data),bytes=new Uint8Array(coded.length)
   for(let i=0;i<coded.length;i++)bytes[i]=coded.charCodeAt(i)
@@ -103,8 +169,9 @@ function roundCorners(material,g,packed){
   if(raw.byteLength!==packed.count*8)throw Error('Invalid masonry edge map')
   g.setAttribute('edgeUnits',new T.BufferAttribute(new Uint16Array(raw.buffer,raw.byteOffset,4*packed.count),4))
   const prior=material.onBeforeCompile,key=material.customProgramCacheKey()
-  material.defaultAttributeValues={...material.defaultAttributeValues,edgeUnits:[65535,65535,65535,65535]}
-  material.customProgramCacheKey=()=>key+'-edge-light'
+  const sills=sillRows(site,g)
+  material.defaultAttributeValues={...material.defaultAttributeValues,edgeUnits:[65535,65535,65535,65535],sillUnits:[0,0,0,0]}
+  material.customProgramCacheKey=()=>key+'-edge-light-'+sills
   material.onBeforeCompile=function(shader,renderer){
     prior.call(this,shader,renderer)
     shader.vertexShader='attribute vec4 edgeUnits; varying vec4 cornerMetres;\n'+shader.vertexShader
@@ -126,6 +193,23 @@ function roundCorners(material,g,packed){
         diffuseColor.rgb*=1.+.25*bend;
         #include <emissivemap_fragment>
       `)
+    if(sills){
+      shader.vertexShader='attribute vec4 sillUnits; varying vec4 sill;\n'+shader.vertexShader
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nsill=sillUnits*vec4(1.,1./64.,1./32.,1./256.);')
+      shader.fragmentShader='varying vec4 sill;\n'+shader.fragmentShader.replace('float damp=max(bleed,.28*base);',`
+        float damp=max(bleed,.28*base);
+        if(sill.w>0.){
+          float across=abs(fract(sill.x)-.5)*sill.z;
+          float down=max(0.,sill.y-.115);
+          float inside=1.-smoothstep(.37*sill.z,.49*sill.z,across);
+          float shadow=(1.-smoothstep(.01,.21,down))*(1.-smoothstep(-.04,.05,across-sill.w));
+          float track=abs(across-.83*sill.w+.16*(runnel-.34)+.046*(rough-.34));
+          float trail=(1.-smoothstep(.02,.16+.06*down,track))*(1.-smoothstep(.08,1.65,down));
+          damp=max(damp,inside*trail*(.37+.63*cut));
+          diffuseColor.rgb*=1.-.38*inside*shadow;
+        }
+      `)
+    }
   }
 }
 
@@ -138,7 +222,7 @@ export function stonework(site,model,tex,lite=false){
       g.setAttribute('exposureM',new T.BufferAttribute(weather,2))
       if(!done.has(m)){
         masonry(m)
-        if(!lite)roundCorners(m,g,site.arrises)
+        if(!lite)roundCorners(m,g,site)
       }
     }
     if(m.surfaceId===21&&!done.has(m))gravel(m,tex)
