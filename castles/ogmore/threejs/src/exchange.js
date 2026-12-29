@@ -220,8 +220,22 @@ function swordTrack(blue){
   [23,.379,1.009,.267,.309,.807,.21]
  ])
 }
+// On the three quickest descending cuts, take some speed out of the
+// swing as the point meets the shield. Let the hand follow through
+// over a longer release so the blade does not race down the board.
+// The shield, feet and rebound still use scene time.
+const hardCuts=[1.54,17.03],hardReplies=[2.68]
+function swingTime(t,blue){
+ for(const at of blue?hardCuts:hardReplies){
+  const age=t-at,x=age/(age<0?.19:.38)
+  // Match speed and acceleration at both ends. The last factor has
+  // the same slope either side of contact, where swingTime(t) = t.
+  if(Math.abs(x)<1)return t-.34*age*(1-x*x)**3*(1+age/.38)
+ }
+ return t
+}
 function weapon(t,blue,root,local){
- const [,x,y,z,az,el,roll]=swordTrack(blue)(t)
+ const [,x,y,z,az,el,roll]=swordTrack(blue)(swingTime(t,blue))
  const hand=V(x,y,z)
  const axis=blade(az,el)
  // Only offset along the normal as the point makes contact. Retain

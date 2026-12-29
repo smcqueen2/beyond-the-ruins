@@ -126,6 +126,33 @@ for(const {t,kind} of mod.exports.openingHits){
  if(slope<-.32)falling++
 }
 assert.ok(clear>=7&&rising&&falling,'Insufficient variety in the shield attacks')
+// Track the tip in the moving shield's frame. A descending cut should
+// carry on past the mark, without skidding down the board or speeding
+// up a second time on the way out. Distances are in the face plane.
+for(const t of [1.54,2.68,17.03]){
+ const blue=mod.exports.openingHits.find(hit=>hit.t===t).kind==='heater'
+ const attacker=blue?pupil:teacher,defender=blue?teacher:pupil
+ const points=[]
+ for(let i=0;i<=42;i++){
+  const when=t+i/240
+  const attack=(blue?exercise:receive)(when,attacker,hinge).sides[1]
+  const guard=(blue?receive:exercise)(when,defender,hinge).sides[0]
+  const point=attack.tip.clone().applyMatrix4(attacker.matrix)
+  point.applyMatrix4(defender.matrix.clone().invert()).sub(guard.hand)
+  const face=new T.Quaternion().setFromUnitVectors(V(0,0,1),guard.normal)
+  points.push(point.applyQuaternion(face.invert()).setZ(0))
+ }
+ const travel=points[0].distanceTo(points[16])
+ let minimum=Infinity,recovery=0
+ for(let i=1;i<points.length;i++){
+  const speed=240*points[i].distanceTo(points[i-1])
+  minimum=Math.min(minimum,speed)
+  recovery=Math.max(recovery,speed-minimum)
+ }
+ console.log('Shield at',t,{travel,recovery})
+ assert.ok(travel>.11&&travel<.21,'Lost the check on the cut at '+t)
+ assert.ok(recovery<.5,'Blade raced away after the check at '+t)
+}
 const limits={hip:22,knee:40,sword:55,board:55,belt:20,front:40,back:40,elbow:55,buckler:55,point:110}
 for(const [name,limit] of Object.entries(limits)){
  const {peak,longest}=tracks[name]
