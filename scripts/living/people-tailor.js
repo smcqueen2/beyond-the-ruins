@@ -415,7 +415,17 @@ function bodice(kit,look){
     [[.446,.065,.057],[.46,.078,.068],[.478,.086,.078],
       [.484,.078,.071],[.486,.072,.068],[.491,.066,.063],[.494,.054,.056]]
   const shirt=plain&&look.collar<.54?0xb09a7c:linen
-  layers(chest,armour?mail:shirt,armour?5:1,neck,.0015)
+  if(look.role==='falconer'){
+    // A higher return at the nape, opening below the moving chin.
+    strip(chest,shirt,1,wide,neck.length,(a,j)=>{
+      const [y,w,d]=neck[j],s=sin(a),c=cos(a),rise=j/(neck.length-1)
+      const fold=sin(8*a+1.33*rise)+.41*cos(17*a-2*rise)
+      const r=.0017*fold
+      const front=Math.max(0,c)**4
+      return [(w+r)*s,y+rise*(.021-.012*front+.004*s+r),(d+r)*c,
+        .91+.072*fold-.24*rise**4]
+    })
+  }else layers(chest,armour?mail:shirt,armour?5:1,neck,.0015)
   if(lady&&(look.seat||look.road)){
     // Turn the narrow linen facing up behind the jaw. The collar on
     // the standing mantle would hide too much neck in a seated pose.
@@ -625,6 +635,46 @@ function softCap({strip,oval,close,wide,medium},{hat,felt,trim,rich,frill}){
   }
 }
 
+// Two cuts of working wool. The broad cap settles over its contrasting
+// facing. On the higher felt hat the turned edge is the same cloth.
+function keeperCap({strip,wide,close},{hat,felt,coat,frill}){
+  const broad=hat==='cap',lean=broad||frill>.5?1:-1
+  // Height, width, depth, forward offset, lay and tone from rim to crown.
+  const crown=broad?[
+    [190,91,110,10,0,.68],[198,102,123,13,0,.68],[206,106,125,12,4,.81],
+    [218,115,128,9,10,1.02],[236,111,121,4,17,.96],
+    [254,81,93,-4,24,.93],[263,0,0,-16,35,.86]
+  ]:[
+    [184,89,110,10,0,.74],[193,96,117,10,0,.82],[205,94,116,9,2,.72],
+    [222,91,111,7,5,1.01],[246,81,103,2,11,.93],
+    [271,61,79,-6,20,.98],[291,38,46,-12,29,.91],[302,0,0,-18,39,.89]
+  ]
+  const facing=broad?[[188,94,117,10,.72],[193,102,122,11,1.06],[202,104,122,11,.81]]:
+    [[182,89,110,10,.62],[187,97,121,10,1.04],[200,96,119,10,.88]]
+  if(close&&!broad)facing.push([202,93,117,10,.54])
+  function brim(a){
+    return -5*(1-cos(a))-(broad?3:5)*lean*sin(a)+1.7*sin(3*a-.9)
+  }
+  strip(skull,broad?coat:felt,0,wide,facing.length,(a,j)=>{
+    const [y,w,d,z,t]=facing[j],wear=.67*sin(7*a)+.45*cos(4*a-.5)
+    return [(w+wear)*sin(a)*.001,(y+brim(a))*.001,(z+(d+wear)*cos(a))*.001,t+.08*wear]
+  })
+  strip(skull,felt,0,wide,crown.length,(a,j)=>{
+    const [y,w,d,z,x,t]=crown[j],f=j/(crown.length-1)
+    const side=sin(a)*lean,front=cos(a),press=4*f*(1-f)
+    // A long diagonal tuck on the falling side, with shorter pinches
+    // where the wool gathers above the brow. Ease out at both ends.
+    const b=lean*a+.53*f
+    const tuck=Math.max(0,cos(b-1.28))**11
+    const pinch=Math.max(0,cos(b+.42))**26+.73*Math.max(0,cos(b+1.66))**15
+    const roll=sin(4*b-.72)+.57*cos(7*a-2.6*f)
+    const r=press*(3.4*roll-5*tuck-6*pinch)
+    const fall=press*((broad?10:6)*side+5*tuck+4*pinch-1.8*roll)
+    return [(lean*x+(w+r)*sin(a))*.001,(y+brim(a)*(1-f)-fall)*.001,
+      (z+(d+r)*front)*.001,t+press*(.086*roll-.23*tuck-.24*pinch)]
+  })
+}
+
 function millinery(kit,look){
   const {strip,layers,oval,rod,attach,wide,medium,close}=kit
   const {role,hair,hat,trim,skin,armour,lady,rich,coat}=look
@@ -801,6 +851,8 @@ function millinery(kit,look){
     layers(skull,straw,1,[[.194,.094,.116,.01],[.179,.188,.199,.013],
       [.185,.193,.201,.013],[.208,.106,.121,.01],[.261,.089,.107],[.286,.049,.068],[.29,0,0]],.002)
     layers(skull,trim,0,[[.208,.109,.124,.01],[.224,.106,.12,.01]])
+  }else if(role==='falconer'&&(hat==='cap'||hat==='felt')){
+    keeperCap(kit,look)
   }else if(hat==='cap'){
     layers(skull,look.felt,0,[[.19,.091,.11,.01],[.195,.102,.123,.014],
       [.208,.113,.127,.013,.006],[.224,.115,.124,.008,.012],
@@ -970,6 +1022,90 @@ function bareHand(strip,look,hand,s,grip,compact=false){
       [-43,41,9,9.4],[-46,39,13,8],[-48,38,16,5.7],[-49,37,18,.8]]))
 }
 
+// The loose end of the jesses lies in the shorter glove. Against the
+// talons the other glove has a second layer across the thumb and wrist.
+function hawkingGlove(strip,hand,s,close){
+  const perch=s<0,hide=perch?0x78452a:0x67422c,welt=0xae7441
+  const sides=close?16:8
+  const wrist=[-60,16,44,47.2,.91]
+  // The bell follows the forearm up to the wrist, where it joins the
+  // hand's own frame. Turn the cut edge back on itself over the sleeve.
+  if(perch){
+    const cuff=close?[[427,49,.55],[421,57,.71],[422,62,1.14],[428,63,1.03],
+      [432,62,.67],[437,61,.88],[454,58,1.04],[484,54,.95],[502,54,1.02],
+      [513,49,.66],[521,51,.96],[537,47,.82],[546,46,.8]]:
+      [[427,46,.57],[421,63,1.16],[434,61,.83],[484,55,1],[515,49,.72],[546,46,.88]]
+    function bell(a,j,rise=0){
+      const [d,r,light]=cuff[j]
+      const fold=sin(5*a+.046*d)+.63*cos(3*a-.095*d)
+      const width=r+rise+1.43*fold
+      return [.001*width*sin(a),-.001*(d+5*cos(a+.3)),.001*width*cos(a),light+.085*fold]
+    }
+    strip(hand-1,hide,2,sides,cuff.length+1,(a,j)=>j<cuff.length?bell(a,j):
+      [(wrist[2]*sin(a)-wrist[1])*.001,wrist[3]*cos(a)*.001,wrist[0]*.001,wrist[4],hand,1])
+    if(close){
+      // Skived binding and a narrow line of stitches just inside it.
+      strip(hand-1,welt,2,sides,3,(a,j)=>bell(a,2+j,.85))
+      strip(hand-1,0xd2a465,2,sides,2,(a,j)=>{
+        const p=bell(a,5,1)
+        p[1]-=.002*j
+        p[3]=.74+.37*cos(8*a)
+        return p
+      })
+    }
+  }
+  const palm=perch?[wrist,[-50,16,44,47.7,1],[-38,16,43,48.16,.96],
+    [-19,16,42,47.5,1.05],[7,16,42,47.04,.91],[14,16,39,43.68,.75],
+    [15,17,34,39,.61],[9,18,25,35,.69],[3,21,0,0,.66]]:
+    [[-88,12,21,24,.59],[-74,13,36,38,.86],[-61,13,37,40,1],[-54,13,34,38,.72],
+      [-44,14,32,38,.96],[-31,15,31,41,1],[-19,15,30,43,.97],[-7,18,26,42,.81],
+      [4,21,20,39,.91],[12,23,12,32,.68],[16,23,0,0,.56]]
+  const rows=close?palm:palm.filter((_,i)=>i%2===0)
+  function panel(a,j,pad=0){
+    const [z,x,w,h,t]=rows[j]
+    const fold=cos(4*a+.13*z)+.53*sin(7*a-.09*z)
+    const d=pad+(perch?1.4*Math.abs(sin(a)):1)*fold*(j&&w?1:0)
+    return [s*(x+(w+d)*sin(a))*.001,(h+d)*cos(a)*.001,z*.001,t+.057*fold+.087*cos(a)]
+  }
+  strip(hand,hide,2,sides,rows.length,(a,j)=>panel(a,j))
+  if(close){
+    // Bound edge of the extra facing. Carry it round the side of
+    // the fist, below the bird's toes, and show the dark cut beneath.
+    strip(hand,welt,2,sides,3,(a,j)=>panel(a,(perch?4:1)+j,1))
+  }
+  // Curl successive knuckles around the leathers. The little finger
+  // tucks back, and the first two slant downwards across the grip.
+  const arc=[[21,-18],[25,-8],[27,2],[25,11],[20,18],[14,22],[6,24],
+    [-2,23],[-8,19],[-12,12],[-13,5],[-12,-4]]
+  for(let i=0;i<4;i++){
+    const y=[-29,-10,9,28][i],r=[9.2,10.3,10.6,10.4][i]
+    const reach=[-5,.3,3.4,1.3][i],curl=[.9,1,1.04,1][i]
+    strip(hand,hide,2,close?8:4,close?12:5,(a,j)=>{
+      if(!close)j=[0,3,6,8,11][j]
+      const [x,z]=arc[j],p=arc[Math.max(j-1,0)],q=arc[Math.min(j+1,11)]
+      const b=Math.atan2(q[0]-p[0],q[1]-p[1])
+      const d=r*[1.04,1.1,1.12,.96,.92,1.03,1.08,.94,.91,.98,.79,.09][j]
+      const back=cos(a),side=sin(a)
+      const ridge=back*(j===2||j===6?.2:.08)
+      const shade=.91+ridge-.21*side**4-(j===4||j===8?.22:0)
+      return [s*(x*curl+d*back*cos(b))*.001,(y+d*side-(i-.7)*.5*j)*.001,
+        (z+reach-d*back*sin(b))*.001,shade]
+    })
+  }
+  const thumb=[[4,14,-61,19],[-3,18,-48,20],[-10,24,-35,19],[-13,29,-23,17],
+    [-12,33,-13,15],[-8,37,-4,14],[-3,39,4,13],[3,40,11,13.5],
+    [9,39,18,12.4],[13,37,23,11],[15,35,26,8],[16,34,28,.5]]
+  // Keep the raised joint under the talons even on a compact glove.
+  const joints=perch?[0,2,4,5,7,9,11]:[0,2,5,7,9,11]
+  strip(hand,hide,2,close?10:4,close?12:joints.length,(a,j)=>{
+    if(!close)j=joints[j]
+    const [x,y,z,r]=thumb[j],p=thumb[Math.max(0,j-1)],q=thumb[Math.min(11,j+1)]
+    const b=Math.atan2(q[0]-p[0],q[2]-p[2])
+    return [s*(x+r*cos(a)*cos(b))*.001,(y+r*sin(a))*.001,(z-r*cos(a)*sin(b))*.001,
+      .95+.14*sin(a)-(j===5||j===8?.2:0)]
+  })
+}
+
 function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   const {armour,rich,coat,trim,skin,grips,lady}=look
   const grip=grips[s>0?1:0],hand=upper+2
@@ -994,6 +1130,10 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   }
   const cloth=look.seat?.kind==='guest'?.08+.14*look.cut:plain?-.1:0
   const rolled=look.cook||look.artisan||look.road?.rolled||look.service
+  if(look.role==='falconer'&&s<0){
+    strip(upper,coat,cloth,medium,17,(a,j)=>ring(a,j))
+    return hawkingGlove(strip,hand,s,close)
+  }
   strip(upper,armour?mail:coat,armour?5:cloth,medium,rolled?15:rows.length,(a,j)=>ring(a,j))
   if(rolled)rolledSleeve({strip,medium,close},look,upper+1)
   else strip(upper,cuff,armour?2:0,medium,armour?6:look.seat?4:3,(a,j)=>ring(a,j+(armour?13:plain?17:16),.004))
@@ -1004,19 +1144,9 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
       return p
     })
   }
-  if(look.role==='falconer'&&s<0){
-    // Long cuff, with a second thickness over the back of the fist.
-    const edge=[[-.163,.047,.64],[-.151,.048,.96],[-.092,.041,.87],
-      [-.06,.044,1],[-.038,.043,1],[.007,.042,.91],[.014,.039,.75]]
-    strip(hand,0x643621,2,medium,edge.length,(a,i)=>{
-      const [z,r,t]=edge[i]
-      return [-.016+r*sin(a),r*1.12*cos(a),z,t+.055*sin(8*a)]
-    })
-    if(close)for(const z of [-.151,-.138])strip(hand,0xb68950,2,medium,2,(a,j)=>
-      [-.016+.049*sin(a),.055*cos(a),z+.004*j])
-  }
+  if(look.role==='falconer')return hawkingGlove(strip,hand,s,close)
   if(look.mounted&&look.rider)return ridingGlove(strip,hand,s,look.rider,!close)
-  if(close&&(look.mounted||look.role==='falconer'))return ridingGlove(strip,hand,s)
+  if(close&&look.mounted)return ridingGlove(strip,hand,s)
   if(look.seat){
     // A close linen wrist inside the hanging outer cuff, turned with
     // the hand so its edge remains rounded even in the greeting.
@@ -1045,7 +1175,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   }
   if(look.service||look.artisan||look.seat||look.duty||rich&&look.partner?.portrait||
     close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
-  const glove=armour||look.role==='smith'||look.role==='falconer'
+  const glove=armour||look.role==='smith'
   const colour=glove?leather:skin,kind=glove?2:4
   // The grip is centred on the object, knuckles outwards. A second
   // profile extends the fingers when bartering or proffering wares.
@@ -1054,7 +1184,7 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
   oval(hand,colour,kind,s*.012,0,-.067,.028,.032,.03)
   if(!close){
     oval(hand,colour,kind,s*side,0,.024,.023,.042,grip?.022:.055)
-    if(look.role==='falconer'||look.cook&&grip){
+    if(look.cook&&grip){
       // Keep a curled thumb and closing fingers round the leathers
       // even when the other digits merge into the distant glove.
       oval(hand,colour,kind,s*.002,0,.006,.019,.036,.019)

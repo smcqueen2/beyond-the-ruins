@@ -1,5 +1,6 @@
 import {falconry} from './falconry.mjs'
 import {peregrine} from './falcon.js'
+import {watchFrom} from './falcon-watch.mjs'
 import {duties,loadFor} from './duties.mjs'
 import {saddle} from './saddle.mjs'
 import {meetingCamera,patrols,attention,watchPoint} from './riding-party.mjs'
@@ -242,7 +243,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const kitchen=kind==='kitchen'
   const forge=(kind==='smith'||kitchen)&&!lite?forgeLight(T,plan):null
   if(forge)actions.push(forge.update)
-  let index=0,care,mount,team
+  let index=0,care,mount,team,watch
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
     const y=parent===group?ground(x,z):0
@@ -272,7 +273,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const offset=rider||handler||road||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
     const visiting=plan.id==='coity'&&(kind==='cart'||kind==='produce'&&role==='gardener')||
       plan.id==='chepstow'&&kind==='produce'&&role==='merchant'
-    actions.push((t,near,visit)=>item.update(t+offset,near,visiting?{visit}:undefined))
+    actions.push((t,near,visit)=>item.update(t+offset,near,watch?{watch}:visiting?{visit}:undefined))
     if(cabin)actions.push(()=>cabin.update(item))
     return item
   }
@@ -297,11 +298,13 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     actions.push(hearth(T,group,plan,lite,tex,forge))
     actor(role,0,-.56,0,colour)
   }else if(kind==='falcon'){
+    const attend=watchFrom(plan)
+    actions.push(t=>{watch=attend(t)})
     const keeper=actor(role,0,0,0,colour)
     const bird=peregrine(T,{seed,site:plan.id,lite})
     group.add(bird.root)
     const glove=new T.Vector3()
-    actions.push(t=>bird.update(t,keeper.palm(glove)))
+    actions.push(t=>bird.update(t,keeper.palm(glove),watch))
   }else if(kind==='talk'){
     pair([role,-.73,-.08,1.11,colour],[guest,.72,.05,-1.26,accent])
   }else if(kind==='stable'||!horse){

@@ -78,9 +78,11 @@ standard build. The server binds to this machine's loopback interface.
   individual dogs. See the alert ear and raised paw at Dolforwyn,
   the dog by the packhorse at Dolwyddelan or the hound on the ridge at
   Castell y Bere. The selected activity is kept in the local gallery URL.
-- Under **Falconry**, watch the bird on a keeper's glove at Ogmore,
-  Dinefwr or seven other courts. Turn on motion to see it scan the
-  ground, look up and settle its wings.
+- Under [Falconry](http://127.0.0.1:8795/life/?activity=falconry),
+  turn on motion at Dinefwr. As the keeper lowers the glove, the bird
+  turns to follow the archer crossing the terrace. At Ogmore it picks
+  out the groom and at Denbigh the rider. At Laugharne watch both
+  faces as the keeper inspects the [leather straps](falconry.md).
 - Under **Stables**, watch the horses at Dinefwr. One will lower its
   head to the crib and come up chewing. Follow the slack in the lead
   from the rail ring back to the groom’s hand. For a closer look, choose

@@ -518,6 +518,22 @@ function actions(look,time,near,route){
     roll+=.036*look.partner.side*pair.nod
   }
   const pose={t,breath,turn,dip,lean,twist,roll,left,right,gaze:pair?.gaze}
+  if(role==='falconer'&&route?.watch){
+    const w=route.watch
+    // Carry both fists together so the bird and the free end of each
+    // leather stay fixed to the gloves while the keeper checks the grip.
+    for(const hand of [left,right]){
+      hand[0]-=.019*w.lift
+      hand[1]+=.058*w.lift
+      hand[2]+=.022*w.lift
+    }
+    pose.turn=w.turn+.042*sin(.91*t)
+    pose.dip=w.dip+.024*breath
+    pose.twist=.147*pose.turn
+    pose.roll-=.036*w.focus
+    if(near)pose.gaze={yaw:.44*w.turn,down:.63*w.dip,blink:w.blink,
+      lift:.08+.29*w.follow,focus:.16+.35*w.focus,smile:.07+.11*w.lift,speak:0}
+  }
   if(look.rider?.attendant)answer(look,pose,time)
   return pose
 }

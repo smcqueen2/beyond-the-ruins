@@ -79,7 +79,15 @@ export function shape(face,look,f){
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=abs(x)
     const jaw=min(1,max(0,(.156-y)/.082))
-    const taper=1-.55*ease((.043-y)/.046)
+    let taper=1-.55*ease((.043-y)/.046)
+    if(look.role==='falconer'&&y<.072){
+      // The lower edge of a cropped neck can protrude over the shirt
+      // as the keeper turns. Tuck it inside the fitted throat, fading
+      // the correction out below the point of the chin.
+      const exposed=ease((.072-y)/.038)*(1-ease((z-.08)/.026))
+      const fit=(.051+.011*ease((y-.018)/.039))/max(.001,Math.hypot(x,z))
+      taper-=exposed*max(0,taper-fit)
+    }
     const nose=ease((z-.107)/.028)*band(x,0,.044)*band(y,f.lip+.028,.037)
     const cheek=ease((z-.036)/.048)*band(u,.053,.048)*band(y,.133,.046)
     const front=ease((z-.046)/.049)*ease((.09-u)/.029)*ease((.225-y)/.027)*ease((y-.029)/.029)

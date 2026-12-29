@@ -13,7 +13,8 @@ import {walkEye} from '../wards/resident-views.mjs'
 import {entranceFor} from '../wards/entrances.mjs'
 import {passage} from '../wards/passage.mjs'
 import {marks,shot} from '../wards/shots.mjs'
-import {errands,linenPeriod} from './errands.mjs'
+import {errands,journey,linenPeriod} from './errands.mjs'
+import {watches} from './falcon-watch.mjs'
 import {station as linenStation} from './linen-visit.mjs'
 import {cast} from './cast.mjs'
 import {roadTargets} from './road-sightlines.mjs'
@@ -370,6 +371,19 @@ for(const id of ids){
  // both camera volumes and sightlines on both terrain profiles.
  for(const [mode,{height}] of lands.entries()){
    const close=viewpoints(scenes(id,height))
+   const subject=watches[id]?.[0]
+   if(subject){
+     const bird=scenes(id,height).find(plan=>plan.kind==='falcon')
+     const index=errands[id].findIndex(([role])=>role===subject)
+     const route=errands[id][index],seed=hash(id+'/route/'+index)
+     assert(!crossesRoute(bird,route),id+' hides the subject of the falcon study')
+     // Cover the entire passage, including both turns and the stretch
+     // outside the bird's attention window. The rider sits above the rail.
+     for(let j=0;j<=60;j++){
+       const {x,n}=journey(route,j*.71,seed)
+       ray('falcon to '+subject,bird.at(-.28,.37,1.59),[x,n,height(x,n)+(subject==='rider'?2.1:1.47)])
+     }
+   }
    if(id==='kenfig'){
      const {eye,follow}=close.find(v=>v.key==='daily-exchange')
      const tag=mode?'compact':'desktop'
