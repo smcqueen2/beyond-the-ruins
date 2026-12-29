@@ -9,14 +9,22 @@ import {relief} from './relief.mjs'
 const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three')
 const bundle=await require('esbuild').build({
-  stdin:{resolveDir:dir,contents:"export {tracks} from './ground.js';export {rootField,lowShade} from './root-light.js';export {habitat} from './habitat.js';export {scene,tex} from '@og/model.js';export {landscape} from './landscape.js';export {riverBanks} from './river-banks.js'"},
+  stdin:{resolveDir:dir,contents:`
+    export {tracks} from './ground.js'
+    export {rootField,lowShade} from './root-light.js'
+    export {habitat} from './habitat.js'
+    export {scene,tex} from '@og/model.js'
+    export {landscape} from './landscape.js'
+    export {riverBanks} from './river-banks.js'
+    export {gravelShadows} from './rain-on-tracks.js'
+    export {groundScatter} from '@og/ground-scatter.js'`},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'growth',setup(api){
     api.onLoad({filter:/[\\/]ground\.js$/},async({path})=>({contents:await readFile(path,'utf8')+'\nexport {tracks}'}))
     api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(dir,'level.js')}))
     api.onLoad({filter:/landscape\.js$/},async({path})=>({contents:
       (await readFile(path,'utf8')).split('  const land=new T.Mesh(g,mat)')[0]+
-      '  return groundAt(axis,g.attributes.position.array,g.attributes.wear.array,grade)\n}'}))
+      '  return Object.assign(groundAt(axis,g.attributes.position.array,g.attributes.wear.array,grade),{geometry:g})\n}'}))
     api.onLoad({filter:/habitat\.js$/},async({path})=>({contents:path===join(og,'src/habitat.js')?
       (await readFile(path,'utf8'))+'\nconst texture=()=>new T.Texture();export {texture as brush,Batch,thinLeaves}':await readFile(path,'utf8')}))
   }}]
@@ -24,9 +32,11 @@ const bundle=await require('esbuild').build({
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
 const {scene,tex,tracks,landscape,habitat,rootField,lowShade,riverBanks}=lib.exports
+const {gravelShadows,groundScatter}=lib.exports
 for(const key of ['rock_pitted_mossy-Diffuse','medieval_wood-Diffuse','leafy_grass-Diffuse','leafy_grass-nor_gl'])tex[key]=new T.Texture()
 const ids=Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
 let total=0,inside=0,peak=0,flowers=0,gravel=0,maxTrunks=0
+let patches=0,maxPatches=0
 for(const id of ids){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   site.bounce=JSON.parse(await readFile(join(dir,'../../castles',id,'threejs/bake/bounce.json')))
@@ -75,7 +85,8 @@ for(const id of ids){
       for(let j=0;j<position.count;j++){
         v.fromBufferAttribute(normal,j)
         u.fromBufferAttribute(position,j)
-        assert.ok(Math.abs(v.length()-1)<1e-5&&v.dot(u)>.95)
+        assert.ok(u.length()>.78&&u.length()<=1,'stone outside its original bounds')
+        assert.ok(Math.abs(v.length()-1)<1e-5&&v.dot(u.normalize())>.95)
         if(u.y>.72)assert.ok(color.getX(j)>1.)
         if(u.y<-.23)assert.ok(color.getX(j)<.3)
       }
@@ -84,8 +95,34 @@ for(const id of ids){
       assert.equal(shader.uniforms.aggregate.value,tex['rock_pitted_mossy-Diffuse'])
       assert.ok(shader.vertexShader.includes('instanceMatrix[3].xz'))
       assert.ok(material.vertexColors&&stones.isInstancedMesh)
+      const matrix=new T.Matrix4(),scale=new T.Vector3()
+      for(let j=0;j<stones.count;j++){
+        stones.getMatrixAt(j,matrix)
+        v.setFromMatrixPosition(matrix)
+        scale.setFromMatrixScale(matrix)
+        const [soil]=grade(v.x,-v.z)
+        assert.ok(v.y<soil&&soil-v.y<scale.y*.31,id+' gravel not embedded')
+        assert.ok(scale.y>=.389*scale.x&&scale.y<.751*scale.x)
+      }
       gravel+=stones.count
     }else assert.equal(id,'swansea')
+    const contacts=Array.from(gravelShadows(scene,grade.geometry,modest))
+    if(modest||!stones)assert.equal(contacts.length,0)
+    patches+=contacts.length
+    maxPatches=Math.max(maxPatches,contacts.length)
+    for(const {x,y,z,dx,dy,c,s,r,b,h} of contacts){
+      assert.ok(Math.abs(Math.hypot(c,s)-1)<.00001&&h>0&&b>0&&r>0)
+      // The original grid axis is double precision, the drawn axis Float32.
+      assert.ok(Math.abs(grade(x,y)[0]-z)<.00002)
+      for(const u of [-.5,.5])for(const v of [-.5,.5]){
+        const a=c*r*u-s*b*v,d=s*r*u+c*b*v
+        const gap=grade(x+a,y+d)[0]-(z+a*dx+d*dy)
+        assert.ok(Math.abs(gap)<.004,id+' contact crosses a steep crease '+gap)
+      }
+    }
+    const empty=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([],3))
+    const result=groundScatter(new T.Scene(),empty,{bounds:[0,0,1,1],cover:()=>0,contacts})
+    assert.deepEqual(result,{chips:0,tufts:0,triangles:2*contacts.length})
     const {map}=tracks(site),previous=map.image.data
     const scale=rootField(grass,plants,map)
     const {data,width,height}=map.image
@@ -136,7 +173,8 @@ for(const id of ids){
     for(let i=0;i<width*height;i+=width)assert.equal(data[i*4+2]+data[(i+width-1)*4+2],0)
   }
 }
-assert.ok(flowers>0&&gravel>0)
+assert.ok(flowers>0&&gravel>0&&patches>0)
 assert.equal(inside,total)
 console.log(ids.length,'sites,',total,'grass clumps,',flowers,'basal leaves,',gravel,'pebbles, peak bytes',peak)
 console.log(maxTrunks,'near trees maximum,',maxTrunks*36,'additional desktop triangles')
+console.log(patches,'gravel shadows,',maxPatches*2,'peak additional desktop triangles')

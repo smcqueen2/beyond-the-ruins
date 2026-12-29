@@ -264,7 +264,7 @@ export function habitat(site,grade,modest){
     const [x,y,z]=mouth,[tx,ty]=site.entrance.look
     const d=Math.hypot(tx-x,ty-y),c=(tx-x)/d,s=(ty-y)/d
     const gravel=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),
-      new T.MeshStandardMaterial({roughness:1}),modest?470:1060)
+      new T.MeshStandardMaterial({roughness:.87}),modest?470:1060)
     gravel.name='Road gravel'
     dressGravel(gravel)
     let chips=0
@@ -279,8 +279,11 @@ export function habitat(site,grade,modest){
       }
       if(worn<.12||chips>=gravel.instanceMatrix.count)continue
       const size=R(.008,.055)*(worn>.79?.6:1.19)
-      q.position.copy(V(u,v,h-.076*size))
-      q.scale.set(size,.41*size,size*R(.48,1.05))
+      // Vary the exposed crown without changing the footprint, the
+      // sample on the path or the random stream for subsequent clumps.
+      const rise=(chips*.618034)%1
+      q.position.copy(V(u,v,h-(.082+.032*rise)*size))
+      q.scale.set(size,(.39+.36*rise)*size,size*R(.48,1.05))
       q.rotation.set(R(-.27,.27),R(0,pi),R(-.21,.21));q.updateMatrix()
       gravel.setMatrixAt(chips,q.matrix)
       gravel.setColorAt(chips++,shade.setHSL(R(.065,.106),R(.13,.32),R(.045,.18)))
@@ -353,9 +356,17 @@ export function treeShade(land){
 function dressGravel(mesh){
   const {position,normal}=mesh.geometry.attributes
   const face=new T.Vector3(),radial=new T.Vector3(),tint=[]
+  // Draw in the corners before recalculating the broken faces. Each
+  // repeated vertex gets the same offset, leaving the stone closed.
   for(let j=0;j<position.count;j++){
-    radial.fromBufferAttribute(position,j)
-    face.fromBufferAttribute(normal,j).lerp(radial,.67).normalize()
+    const x=position.getX(j),y=position.getY(j),z=position.getZ(j)
+    const r=.942+.057*Math.sin(8.1*x+2.3*y-5.6*z)-.093*Math.max(0,.6*x+.8*z)
+    position.setXYZ(j,x*r,y*r,z*r)
+  }
+  mesh.geometry.computeVertexNormals()
+  for(let j=0;j<position.count;j++){
+    radial.fromBufferAttribute(position,j).normalize()
+    face.fromBufferAttribute(normal,j).lerp(radial,.62).normalize()
     normal.setXYZ(j,face.x,face.y,face.z)
     const h=T.MathUtils.smoothstep(radial.y,-.23,.72)
     tint.push(.29+h*1.15,.32+h*1.32,.34+h*1.69)
@@ -364,16 +375,21 @@ function dressGravel(mesh){
   mesh.material.vertexColors=true
   mesh.material.onBeforeCompile=s=>{
     s.uniforms.aggregate={value:tex['rock_pitted_mossy-Diffuse']}
-    s.vertexShader='varying vec2 gritUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+    s.vertexShader='varying vec3 gritUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vec3 fragment=mat3(instanceMatrix)*position;
-      gritUV=.41*instanceMatrix[3].xz+2.13*fragment.xz+fragment.y*vec2(.58,-.91);
+      gritUV.xy=.41*instanceMatrix[3].xz+3.21*fragment.xz+fragment.y*vec2(.85,-1.28);
+      gritUV.z=fragment.y/length(instanceMatrix[0].xyz);
     `)
-    s.fragmentShader='uniform sampler2D aggregate;varying vec2 gritUV;\n'+s.fragmentShader
+    s.fragmentShader='uniform sampler2D aggregate;varying vec3 gritUV;\n'+s.fragmentShader
       .replace('#include <color_fragment>',`
         #include <color_fragment>
-        vec3 mineral=texture2D(aggregate,gritUV).rgb;
+        vec3 mineral=texture2D(aggregate,gritUV.xy).rgb;
         diffuseColor.rgb*=vec3(.34,.32,.32)+vec3(1.21,1.89,3.11)*mineral;
+        // Soil and occlusion at the embedded base, independent of which
+        // way the stone happened to roll before it came to rest.
+        float crown=smoothstep(.05,.43,gritUV.z+.24*(mineral.g-.25));
+        diffuseColor.rgb=mix(vec3(.023,.016,.009)+.27*diffuseColor.rgb,diffuseColor.rgb,crown);
       `)
   }
 }
