@@ -2,6 +2,7 @@ import * as T from 'three'
 import {duneSurface,duneNormal} from './dunes.js'
 import {tussocks,cover,relief} from './heath.js'
 import {openEnd} from './margins.mjs'
+import {bendTracks,drift,driftLimit,wheelReach,wheelWear} from './track-bends.js'
 import {tex} from '@og/model.js'
 
 // Correlate the colour of the sward over patches of a few metres and
@@ -76,7 +77,8 @@ function tracks(site){
     // compacted wheel marks. Keep the short paths, street and dune
     // crossings, whose surface treatments are separate, as they are.
     const pasture=(startOpen||endOpen)&&length>9&&w>=2&&site.id!=='swansea'&&site.terrain!=='dunes'
-    const tail=Math.min(length*.72,21)
+    const tail=Math.min(length*.72,21),runout=Math.min(12,length*.61)
+    const lane=Math.min(w*.24,.73),shoulder=w*.84+1
     const start=(m,h)=>Math.max(0,Math.floor((m-h-4)*scale))
     const end=(m,h)=>Math.min(n,Math.ceil((m-h+4)*scale))
     const i0=start(Math.min(a,c),x),i1=end(Math.max(a,c),x)
@@ -85,13 +87,16 @@ function tracks(site){
       const X=x+(i+.5)/scale-a,Y=y+(j+.5)/scale-b,t=(X*u+Y*v)/l2
       const along=t*length,remains=length-along
       if(along < -4||remains < -4)continue
-      const bend=.094*Math.sin(along*.63+b)+.052*Math.sin(along*1.04+a)
-      const across=(X*v-Y*u)/length+bend,distance=Math.abs(across)
-      const lane=Math.min(w*.24,.73)
-      const ridge=T.MathUtils.smoothstep(Math.abs(distance-lane),.044,.32)
-      const k=2*(j*n+i)
       const stop=Math.min(startOpen?along:Infinity,endOpen?remains:Infinity)
-      let fade=1-T.MathUtils.smoothstep(stop,-1,Math.min(12,length*.61))
+      // Most texels in a diagonal road's bounding box touch neither
+      // wheel. Only the open ends need a wider pass for both shoulders.
+      const side=(X*v-Y*u)/length
+      if(stop<(pasture?tail:runout)){
+        if(Math.abs(side)>shoulder+driftLimit)continue
+      }else if(Math.abs(Math.abs(side)-lane)>wheelReach)continue
+      const across=side+drift(a,b,along),distance=Math.abs(across)
+      const k=2*(j*n+i)
+      let fade=1-T.MathUtils.smoothstep(stop,-1,runout)
       if(pasture&&stop<tail){
         const edge=T.MathUtils.smoothstep(distance,.24*w,.52*w)
         const wheel=1-T.MathUtils.smoothstep(Math.abs(distance-lane),.09,.54)
@@ -99,14 +104,15 @@ function tracks(site){
         const reach=tail*Math.min(1,.78+.25*edge-.29*wheel+fray)
         fade=1-T.MathUtils.smoothstep(stop,-.32,reach)
       }
-      const falloff=1-T.MathUtils.smoothstep(distance,w*.52,w*.84+1)
+      const falloff=1-T.MathUtils.smoothstep(distance,w*.52,shoulder)
       const mask=fade*falloff*T.MathUtils.smoothstep(stop,-4,-2)
       pixels[k+1]=Math.max(pixels[k+1],Math.round(255*mask))
       if(t<0||t>1)continue
-      const strength=(1-ridge)*Math.min(1,along,remains)
+      const strength=wheelWear(distance,lane)*Math.min(1,along,remains)
       pixels[k]=Math.max(pixels[k],Math.round(strength*255))
     }
   }
+  bendTracks(site,pixels,n,x,y,scale)
   const map=new T.DataTexture(pixels,n,n,T.RGFormat)
   map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter

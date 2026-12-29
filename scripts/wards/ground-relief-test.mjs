@@ -134,6 +134,38 @@ for(const reverse of [false,true]){
 }
 console.log('Open rural tracks taper on both shoulders and keep the existing wheel profile.')
 
+// Follow two separate wheel lines through a rising right angle. With a
+// gate, a crossing or a step at the join, keep both original fading ends.
+for(const lite of [false,true]){
+  const a=[-12,0,0,0,3.2,-2,0],b=lite?[0,12,0,0,3.2,1,0]:[0,0,0,12,3.2,0,1]
+  const bend=(paths,gates=[])=>ground({id:'trial',radius:[28,28],terrain:'hill',paths,gates},
+    {material:new T.MeshStandardMaterial()},lite).image
+  const {data,width:n}=bend([a,b]),gate=bend([a,b],[[0,0,4,4]]).data
+  assert.deepEqual(gate,bend([[...a.slice(0,6),2],b]).data)
+  assert.deepEqual(gate,bend([a,b,[0,0,10,0,3.2,0,0,'bridge']]).data)
+  assert.equal(n,242)
+  const ridges=new Set()
+  for(let i=0;i<n*n;i++){
+    const x=(i%n+.5)/11-17,y=(Math.floor(i/n)+.5)/11-5
+    const r=Math.hypot(x,y)
+    assert.equal(data[2*i+1],gate[2*i+1])
+    if(r>=3.55)assert.equal(data[2*i],gate[2*i])
+    if(r<3.5&&data[2*i]>90)ridges.add(i)
+  }
+  let count=0
+  while(ridges.size){
+    const queue=[ridges.values().next().value]
+    ridges.delete(queue[0])
+    for(const i of queue){
+      for(const d of [1,-1,n,-n,n+1,n-1,-n+1,-n-1])if(ridges.delete(i+d))queue.push(i+d)
+    }
+    assert.ok(queue.some(i=>i%n<14.5*11)&&queue.some(i=>i>7.5*11*n))
+    count++
+  }
+  assert.equal(count,2)
+}
+console.log('Both ruts continue round uphill bends, clear of gates, steps and bridges.')
+
 // Only dead ends at the conjectural doors grow over. Include a buffer
 // for interpolation over the coarser terrain triangles at a junction.
 const spurs={rhuddlan:[12,13,14,15],'white-castle':[16,17]}
