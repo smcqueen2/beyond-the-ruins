@@ -1,0 +1,327 @@
+{
+  "id": "llandovery",
+  "name": "Llandovery Castle",
+  "aliases": [
+    "Castell Llanymddyfri"
+  ],
+  "type": "Castle",
+  "country": "United Kingdom",
+  "area": "Carmarthenshire",
+  "period": "Around 1300",
+  "language": "en-GB",
+  "phases": [
+    "An early twelfth-century earthwork on the rock",
+    "Henry II’s repairs and the capture by Rhys ap Gruffudd in 1162",
+    "Refortification in stone in the late thirteenth century",
+    "Audley lordship from 1299",
+    "Siege in 1403 and fire in 1532",
+    "Stone taken away, earthworks levelled and the present ruins"
+  ],
+  "summary": "Climb from a meadow to a tower built into the side of the hill. A shaft in the opposite wall and a gap between two stumps of stone raise a puzzle about the way in.",
+  "significance": "Llandovery guarded a meeting of valleys on the approaches to mid Wales. On this little outcrop the builders could fit a tall tower beside a yard barely long enough to cross in a few strides.",
+  "condition": "The western tower has lost its roof. Two openings face the top of the steps. A separate stretch of curtain survives beside the well turret, with lower traces around the summit.",
+  "purpose": "Fortified seat of Cantref Bychan beside a growing market town",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 51.9928,
+    "lng": -3.7963
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Llandovery Castle · Geograph 8415250",
+    "author": "Fabian Musto",
+    "source": "https://commons.wikimedia.org/wiki/File:Llandovery_Castle_-_geograph.org.uk_-_8415250.jpg",
+    "license": {
+      "label": "CC BY-SA 2.0",
+      "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Steps up a grassy slope at Llandovery Castle lead to two openings. A separate stretch of wall rises to the right in September 2026."
+  },
+  "visit": "https://www.llandovery.wales/places-of-interest",
+  "confidence": [
+    {
+      "feature": "The outcrop in the Brân valley",
+      "level": "documented",
+      "basis": "The castle occupies a rocky knoll above the river near the junction of three valleys. The pin rounds the listed building location. The town website gives the Welsh name.",
+      "sources": [
+        {
+          "label": "Cadw, Grade II* 10965, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10965&lang=en"
+        },
+        {
+          "label": "K. Murphy, Llandovery, 2021, p. 1, Location and History",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=3"
+        },
+        {
+          "label": "British Listed Buildings, 10965, public map point",
+          "url": "https://britishlistedbuildings.co.uk/300010965-llandovery-castle-llandovery/maps/os"
+        },
+        {
+          "label": "Llandovery Town, Places of interest, Castell Llanymddyfri",
+          "url": "https://www.llandovery.wales/places-of-interest"
+        }
+      ]
+    },
+    {
+      "feature": "A much earlier castle",
+      "level": "documented",
+      "basis": "An earthwork castle existed early in the twelfth century. The Commission dates a first mention to 1113, while Cadw gives an attack in 1116. Both predate Henry II’s expenditure and the Welsh capture in 1162.",
+      "sources": [
+        {
+          "label": "Royal Commission, NPRN 92751, description of 8 May 2008",
+          "url": "https://coflein.gov.uk/en/sites/92751"
+        },
+        {
+          "label": "Cadw, CM015, schedule 2095, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2095&lang=en"
+        },
+        {
+          "label": "Royal Commission, Carmarthenshire Inventory, 1917, no. 276, pp. 94–95, via Gatehouse",
+          "url": "https://www.gatehouse-gazetteer.info/Welshsites/230.html"
+        }
+      ]
+    },
+    {
+      "feature": "The choice of about 1300",
+      "level": "inferred",
+      "basis": "Late thirteenth-century masonry is likely to owe much to John Giffard. Murphy dates the grant to 1276. Cadw places it after the loss of the castle in 1282. The study allows time for repairs and follows the recorded Audley succession in 1299.",
+      "sources": [
+        {
+          "label": "K. Murphy, Llandovery, 2021, p. 1, Location and History",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=3"
+        },
+        {
+          "label": "Cadw, CM015, schedule 2095, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2095&lang=en"
+        },
+        {
+          "label": "Cadw, Grade II* 10965, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10965&lang=en"
+        },
+        {
+          "label": "Royal Commission, Carmarthenshire Inventory, 1917, no. 276, pp. 94–95, via Gatehouse",
+          "url": "https://www.gatehouse-gazetteer.info/Welshsites/230.html"
+        }
+      ]
+    },
+    {
+      "feature": "Two distinct elevations",
+      "level": "documented",
+      "basis": "Cadw estimates the mound at about 15 metres and the eastern bailey at about 4½ metres above their surroundings. The earlier inventory gives a rise of about 45 feet from the meadow.",
+      "sources": [
+        {
+          "label": "Cadw, CM015, schedule 2095, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2095&lang=en"
+        },
+        {
+          "label": "Royal Commission, Carmarthenshire Inventory, 1917, no. 276, pp. 94–95, via Gatehouse",
+          "url": "https://www.gatehouse-gazetteer.info/Welshsites/230.html"
+        }
+      ]
+    },
+    {
+      "feature": "Lower enclosure and former banks",
+      "level": "inferred",
+      "basis": "Banked ground and an indentation against the mound inform the shape of the bailey. Further banks lay west and south-west. The ditch near Castle Yard has limited archaeological evidence. Its continuation and the gates are uncertain.",
+      "sources": [
+        {
+          "label": "Royal Commission, NPRN 92751, description of 8 May 2008",
+          "url": "https://coflein.gov.uk/en/sites/92751"
+        },
+        {
+          "label": "Cadw, CM015, schedule 2095, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2095&lang=en"
+        },
+        {
+          "label": "Royal Commission, Carmarthenshire Inventory, 1917, no. 276, pp. 94–95, via Gatehouse",
+          "url": "https://www.gatehouse-gazetteer.info/Welshsites/230.html"
+        },
+        {
+          "label": "Murphy, p. 4, Archaeological investigations 1 and 2",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=6"
+        },
+        {
+          "label": "Plan credited to M. Salter, overview and detail, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/07/Llandovery-plan-04.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "Sheds and steps",
+      "level": "speculative",
+      "basis": "The steps and barred openings have a modern photographic reference. The timber ascent, work buildings, stock enclosure, colours and exact route on the earlier slope are illustrative.",
+      "sources": [
+        {
+          "label": "Fabian Musto, Llandovery Castle, Geograph 8415250, September 2026",
+          "url": "https://commons.wikimedia.org/wiki/File:Llandovery_Castle_-_geograph.org.uk_-_8415250.jpg"
+        },
+        {
+          "label": "Cadw, CM015, schedule 2095, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2095&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "The well and curtain",
+      "level": "inferred",
+      "basis": "Cadw identifies a well turret and curtain. The published detail suggests a curved outside against a more angular interior. The visible depth of shaft, kerb, cover and winding gear are conjectural.",
+      "sources": [
+        {
+          "label": "Cadw, Grade II* 10965, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10965&lang=en"
+        },
+        {
+          "label": "Plan credited to M. Salter, overview and detail, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/07/Llandovery-plan-04.jpg"
+        },
+        {
+          "label": "Medieval Heritage, Llandovery, Architecture and figure captions",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llandovery-castle/"
+        },
+        {
+          "label": "Medieval Heritage, photograph 09, turret wall",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2018/05/Llandovery-09.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "A gate in the break",
+      "level": "speculative",
+      "basis": "Cadw identifies part of a twin-towered gate. The gap gives room for one possible passage. Its alignment, doors, steps and superstructure are trials. A different route towards the lower enclosure remains possible.",
+      "sources": [
+        {
+          "label": "Cadw, CM015, schedule 2095, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2095&lang=en"
+        },
+        {
+          "label": "Cadw, Grade II* 10965, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10965&lang=en"
+        },
+        {
+          "label": "Plan credited to M. Salter, overview and detail, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/07/Llandovery-plan-04.jpg"
+        },
+        {
+          "label": "Medieval Heritage, photograph 04, northern side",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2018/05/Llandovery-04.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "The western tower",
+      "level": "inferred",
+      "basis": "Surviving masonry and the published plan support a curved front and unequal returns. A secondary account puts the width near 10½ metres. The batter, splay, bars and individual scars are approximate.",
+      "sources": [
+        {
+          "label": "Cadw, Grade II* 10965, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10965&lang=en"
+        },
+        {
+          "label": "Medieval Heritage, Llandovery, Architecture and figure captions",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llandovery-castle/"
+        },
+        {
+          "label": "Plan credited to M. Salter, overview and detail, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/07/Llandovery-plan-04.jpg"
+        },
+        {
+          "label": "Medieval Heritage, photograph 13, western tower",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2018/05/Llandovery-13.jpg"
+        },
+        {
+          "label": "Fabian Musto, Llandovery Castle, Geograph 8415250, September 2026",
+          "url": "https://commons.wikimedia.org/wiki/File:Llandovery_Castle_-_geograph.org.uk_-_8415250.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "A possible privy",
+      "level": "inferred",
+      "basis": "A narrow space in the side of the tower has been interpreted as a latrine. The wooden seat illustrates that suggestion. The identification and the disposal route remain uncertain.",
+      "sources": [
+        {
+          "label": "Plan credited to M. Salter, overview and detail, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/07/Llandovery-plan-04.jpg"
+        },
+        {
+          "label": "Medieval Heritage, Llandovery, Architecture and figure captions",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llandovery-castle/"
+        },
+        {
+          "label": "Fabian Musto, Llandovery Castle, Geograph 8415250, September 2026",
+          "url": "https://commons.wikimedia.org/wiki/File:Llandovery_Castle_-_geograph.org.uk_-_8415250.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "The upper room",
+      "level": "speculative",
+      "basis": "The old inventory describes an entrance from the summit above ground level. The internal floor, door, light, ceiling, parapet, furniture and vessels explore how a room could work. There is no claimed inventory of contents.",
+      "sources": [
+        {
+          "label": "Royal Commission, Carmarthenshire Inventory, 1917, no. 276, pp. 94–95, via Gatehouse",
+          "url": "https://www.gatehouse-gazetteer.info/Welshsites/230.html"
+        },
+        {
+          "label": "Medieval Heritage, Llandovery, Architecture and figure captions",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llandovery-castle/"
+        },
+        {
+          "label": "Plan credited to M. Salter, overview and detail, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2026/07/Llandovery-plan-04.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "The market and its plots",
+      "level": "documented",
+      "basis": "Murphy gives 37 burgages in 1299 and 81 in 1317. The shape of the market and the line of Broad Street inform the distant town. The later 1320 drawing is itself a reconstruction.",
+      "sources": [
+        {
+          "label": "K. Murphy, Llandovery, 2021, p. 1, Location and History",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=3"
+        },
+        {
+          "label": "Murphy, p. 2, History and Morphology",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=4"
+        },
+        {
+          "label": "Murphy, p. 3, market, plots and Nant Bawddwr",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=5"
+        },
+        {
+          "label": "Murphy, fig. 7, p. 12, suggested town about 1320",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "feature": "A valley in two periods",
+      "level": "speculative",
+      "basis": "The river course, trees, roof groups, lane, surface of Castle Yard and modern infill indicate changes in setting. Individual houses, channels, vegetation, skyline and present-day fittings have no survey precision.",
+      "sources": [
+        {
+          "label": "K. Murphy, Llandovery, 2021, p. 1, Location and History",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=3"
+        },
+        {
+          "label": "Murphy, p. 2, History and Morphology",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=4"
+        },
+        {
+          "label": "Murphy, figs. 2–4, historic town plans",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=9"
+        },
+        {
+          "label": "Murphy, p. 4, Archaeological investigations 1 and 2",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=6"
+        }
+      ]
+    }
+  ]
+}
