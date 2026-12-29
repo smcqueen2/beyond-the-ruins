@@ -7,9 +7,15 @@ import {profile,storeys,lightsFor} from './tower.mjs'
 // Reuse Ogmore's scan and its parallax correction. Weather each wall from
 // its own coping and foot, then carry one blend through relief, colour and
 // tangent normals so a recessed joint never cuts across a different stone.
-function masonry(m,paths){
+function masonry(m,paths,lite){
   const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+(paths?'-walks':'-courses')
+  // Barely any of q spans Denbigh's gatehouse fronts. Recover broad
+  // colour from the grain field and rain trails from the runnels.
+  // Reuse the original compensation on the lightweight path.
+  const broad=lite?'.342+.23*(salt-.56)': 'clamp(.342+.69*(salt-.56)+.83*(grain.g-.342),0.,1.)'
+  const trails=lite?'.342+.14*(salt-.56)+.24*(rough-.342)':
+    'clamp(.342+.31*(salt-.56)+.63*(runnel-.342)+.18*(rough-.342),0.,1.)'
+  m.customProgramCacheKey=()=>key+(paths?'-walks':'-courses')+(lite?'-lite':'')
   m.onBeforeCompile=function(shader,renderer){
     prior.call(this,shader,renderer)
     shader.vertexShader='attribute vec2 exposureM; varying vec2 masonryHeight;\n'+shader.vertexShader
@@ -32,24 +38,24 @@ function masonry(m,paths){
       .replace('float edge=min(abs(P.y-17.48),abs(P.y-13.37));',`
         vec2 span=abs(vec2(.59*wallAxis.x-.82*wallAxis.z,.88*wallAxis.x+.46*wallAxis.z));
         vec2 keep=smoothstep(.12,.52,span+abs(wallAxis.y));
-        stain=mix(.342+.23*(salt-.56),stain,.12+.88*keep.y);
-        run=mix(.342+.14*(salt-.56)+.24*(rough-.342),run,keep.y);
+        float grainMip=textureSize(grainMap,0).x>1024?6.:5.;
+        float courseHeight=2.98*vMapUv.y;
+        vec2 sweep=vec2(.058*P.x+.026*P.z-.021*courseHeight,.054*P.z-.022*P.x+.071*courseHeight);
+        vec2 grain=textureLod(grainMap,sweep,grainMip).rg;
+        stain=mix(${broad},stain,.12+.88*keep.y);
+        float runnel=texture2D(grainMap,vec2(p.x*.29+stain*.082,q.y*.037)).g;
+        run=mix(${trails},run,keep.y);
         salt=mix(.56+.77*(stain-.342),salt,keep.x);
         rough=mix(.342+.44*(run-.342),rough,keep.x);
         float edge=masonryHeight.x;
-        float grainMip=textureSize(grainMap,0).x>1024?6.:5.;
         float spreading=textureLod(grainMap,vec2(.041*P.x-.054*P.z+.42,p.y*.048),grainMip).g;
-        float runnel=texture2D(grainMap,vec2(p.x*.29+stain*.082,q.y*.037)).g;
         base=1.-smoothstep(-.67,1.84,masonryHeight.y+2.37*(stain-.31)+.61*(rough-.31)-.96*(run-.34));
       `)
-      // Use a 32-texel level of the existing grain scan. Shift entire runs
-      // gently with the course height, even where it turns over a vault.
+      // Shift entire runs gently with the course height, even where it
+      // turns over a vault.
       // At the last tower facet both U coordinates still differ from the
       // first by exactly the original integer number of repeats.
-      .replace('float areaMix=smoothstep(.199,.292,salt*.79+.22*rough);',`
-        float courseHeight=2.98*vMapUv.y;
-        vec2 sweep=vec2(.058*P.x+.026*P.z-.021*courseHeight,.054*P.z-.022*P.x+.071*courseHeight);
-        vec2 grain=textureLod(grainMap,sweep,grainMip).rg;`)
+      .replace('float areaMix=smoothstep(.199,.292,salt*.79+.22*rough);','')
       .replace('vec2 stoneUV=vMapUv,patched=stoneUV*vec2(1.071,.954)+vec2(.406,.173);',`
         vec2 runShift=(grain-vec2(.56,.342))*vec2(.20,.12);
         vec2 stoneUV=vMapUv+runShift;
@@ -520,7 +526,7 @@ export function stonework(site,model,tex,lite=false){
       const paths=!lite&&walks(site,g,weather)
       g.setAttribute('exposureM',new T.BufferAttribute(weather,2))
       if(!done.has(m)){
-        masonry(m,paths)
+        masonry(m,paths,lite)
         if(!lite)roundCorners(m,g,site,paths)
       }
     }

@@ -45,7 +45,12 @@ assert.ok(fs.indexOf('p.y+=cap*')<fs.indexOf('float rough=texture2D'))
 assert.ok(fs.includes('q.y+=cap*(.88*P.x+.46*P.z)'))
 assert.ok(fs.includes('q*vec2(.41,mix(.047,.37,cap))'))
 assert.ok(fs.includes('vec2 keep=smoothstep(.12,.52,span+abs(wallAxis.y))'))
-assert.ok(fs.includes('stain=mix(.342+.23*(salt-.56),stain,.12+.88*keep.y)'))
+const broad='clamp(.342+.69*(salt-.56)+.83*(grain.g-.342),0.,1.)'
+const trails='clamp(.342+.31*(salt-.56)+.63*(runnel-.342)+.18*(rough-.342),0.,1.)'
+assert.ok(fs.includes('stain=mix('+broad+',stain,.12+.88*keep.y)'))
+assert.ok(fs.includes('run=mix('+trails+',run,keep.y)'))
+assert.ok(fs.indexOf('vec2 grain=')<fs.indexOf('stain=mix(')&&fs.indexOf('stain=mix(')<fs.indexOf('float runnel='))
+assert.ok(fs.indexOf('float runnel=')<fs.indexOf('run=mix('))
 // On level stone the second axis in each projection has the same
 // length as the first and turns through a right angle.
 assert.ok(fs.includes('p.y+=cap*(-.519*P.x+.722*P.z)'))
@@ -60,6 +65,9 @@ function spans(degrees){
   return [Math.abs(.59*x-.82*z),Math.abs(.88*x+.46*z)]
 }
 assert.ok(spans(25)[1]<.05&&spans(25)[0]>.99)
+// At the town approach, Denbigh's polygonal towers almost collapse the
+// second projection. The opposite projection still spans the full face.
+assert.ok(spans(30)[1]<.05&&spans(30)[0]>.99)
 for(let a=0;a<180;a+=.1)assert.ok(Math.max(...spans(a))>.52)
 assert.equal(fs.match(/texture2D\(reliefMap,/g).length,4)
 assert.equal(fs.match(/float areaMix=/g).length,1)
@@ -337,7 +345,7 @@ for(const lite of [true,false]){
     if(lite||i>=4&&(i<12||i>=15))assert.equal(e.getX(i),10)
   }
   if(lite){
-    assert.equal(walk,fs)
+    assert.equal(walk,fs.replace(broad,'.342+.23*(salt-.56)').replace(trails,'.342+.14*(salt-.56)+.24*(rough-.342)'))
     continue
   }
   const across=d=>e.getX(0)+(e.getX(3)-e.getX(0))*d/2
@@ -376,6 +384,8 @@ for(const lite of [false,true]){
   surfaces(scene,tex)
   stonework({solids,towers:[],arrises},scene.children,tex,lite)
   const steps=compile(m).fragmentShader
+  assert.equal(steps.includes('stain=mix(.342+.23*(salt-.56),stain,.12+.88*keep.y)'),lite)
+  assert.equal(steps.includes('run=mix(.342+.14*(salt-.56)+.24*(rough-.342),run,keep.y)'),lite)
   assert.equal(steps.includes('float stairs=step(264.,masonryHeight.x)'),!lite)
   assert.equal(steps.includes('(.25+.46*stairs*tread)*bend'),!lite)
   assert.equal(steps.match(/texture\w*\(/g).length,fs.match(/texture\w*\(/g).length)
