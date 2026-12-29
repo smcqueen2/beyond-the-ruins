@@ -94,6 +94,13 @@ and patches of turf are illustrative. At **Water from the rock**, check
 the silhouette against the turf and look for straight edges showing
 through the face. The well shaft itself remains outside the model.
 
+At **Between the banks**, [Cadw's schedule](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1976&lang=en)
+describes the banks beside the approach and a narrowing at the rock
+boss. Compare the verge beneath the palisades with the higher ground by
+the ditch. The earthen shoulders follow the original model's steps. Their
+section, the extent of the grass and the meeting of the last stakes with
+the rock are conjectural. Both wheel tracks should reach the crossing.
+
 In the present-day cut, check the site of the kitchens on
 [Cadw's Skenfrith plan](https://www.peoplescollection.wales/items/575302),
 the lost halls at [Rhuddlan](../../castles/rhuddlan/evidence/README.md)

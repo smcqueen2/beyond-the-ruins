@@ -133,22 +133,22 @@ for(const [id,which] of [['dinefwr',[1,3]],['carreg-cennen',[8]],['montgomery']]
     const ground=landscape(site,modest,sample),{land,height}=ground
     const attr=land.geometry.attributes
     const original=Object.values(attr).map(a=>a.array.slice())
-    if(id==='montgomery')checkWell(site,ground,modest)
+    if(id==='montgomery')checkGreenstone(site,ground,modest)
     else checkFootings(site,land,height,towerBanks(site,land),which)
     assert.deepEqual(Object.values(attr).map(a=>a.array),original)
   }
 }
 
-function checkWell(site,ground,compact){
+function checkGreenstone(site,ground,compact){
   const cover=greenstone(site,ground,compact)
   assert.equal(cover.material,ground.land.material)
   const floor=flightGround(ground.height,cover)
   const {index,attributes:{position:p,normal,color}}=cover.geometry
-  assert.ok(index.count/3<(compact?4000:9000))
+  assert.ok(index.count/3<(compact?7800:16000))
   const slope=new T.Vector3()
   for(let i=0;i<p.count;i++){
     slope.fromBufferAttribute(normal,i)
-    assert.ok(slope.y>0&&Math.abs(slope.lengthSq()-1)<1e-5,'Invalid well crag normal')
+    assert.ok(slope.y>0&&Math.abs(slope.lengthSq()-1)<1e-5,'Invalid crag normal')
   }
   // Pair reversed edges. Every remaining edge must meet or enter the
   // existing terrain, including the very bottom of the west face.
@@ -168,26 +168,36 @@ function checkWell(site,ground,compact){
       assert.ok(at(1)<=ground.height(at(0),-at(2))+.001,'Exposed edge of rock')
     }
   }
-  let headroom=Infinity
-  for(const [poly,,top,kind] of site.solids.slice(0,8)){
+  const well=site.solids.slice(0,8)
+  const approach=site.solids.filter(([poly,,,kind])=>kind==='rock'&&poly.every(([,y])=>y<0))
+  assert.equal(approach.length,7)
+  let depth=Infinity
+  for(const [poly,,top,kind] of [...well,...approach]){
     assert.equal(kind,'rock')
     for(const [i,[x,y]] of poly.entries()){
       const [u,v]=poly[(i+1)%poly.length]
       for(let j=0;j<60;j++){
-        headroom=Math.min(headroom,floor(x+(u-x)*j/60,y+(v-y)*j/60)-top)
+        const h=floor(x+(u-x)*j/60,y+(v-y)*j/60)-top
+        assert.ok(h>(y<0?.06:.08),'An original shelf protrudes above the stone')
+        depth=Math.min(depth,h)
       }
     }
   }
-  assert.ok(headroom>.08&&Number.isFinite(headroom),'An original shelf protrudes above the stone')
+  // The final stakes meet the boss at the north end. Check the lower
+  // rail along the straight run and support all the way to its end.
+  for(const s of [-1,1])for(let i=0;i<76;i++){
+    const x=3.5+s*6.45,y=-80.73+i*.338
+    assert.ok(floor(x,y)>1.37,'Floating palisade')
+    if(y< -58)assert.ok(floor(x-s*.19,y)<1.69,'Buried lower rail')
+  }
   for(const [x,y,u,v,width] of site.paths){
-    if(Math.max(y,v)<28)continue
     for(let j=0;j<=100;j++)for(const side of [-.5,0,.5]){
       const w=side*width/Math.hypot(u-x,v-y)
       const a=x+(u-x)*j/100+w*(v-y),b=y+(v-y)*j/100-w*(u-x)
-      assert.equal(floor(a,b),ground.height(a,b),'Route to the household court raised')
+      assert.equal(floor(a,b),ground.height(a,b),'Approach or court path raised')
     }
   }
-  console.log('Montgomery well tower',index.count/3,'triangles, minimum cover',headroom.toFixed(3))
+  console.log('Montgomery well and approach',index.count/3,'triangles, minimum cover',depth.toFixed(3))
 }
 
 // Probe the triangles the camera actually collides with. Follow every
