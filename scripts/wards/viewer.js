@@ -157,7 +157,7 @@ async function main(){
   if(!lite)cloudLight(T.ShaderChunk,site.entrance.look,land.land,sun)
   treeShade(land.land)
   if(!lite)rushes(site,land.land,modest)
-  if(!lite)countryside(site,scene,land,modest)
+  const shadeGroves=lite?null:countryside(site,scene,land,modest)
   const saddle=headland(site,scene,land,sample)
   const cliffs=!lite&&outcrops(site,scene,land)
   const ledges=!lite&&stacks(site,scene,land,modest)
@@ -263,6 +263,7 @@ async function main(){
     const [,dir,col,power,skyPower]=rig.lights[mode]
     sun.position.copy(V(...dir)).normalize().multiplyScalar(length*2.1)
     sun.color.setHex(col);sun.intensity=power
+    if(power)shadeGroves?.(sun.position)
     steelLight.value=mode
     alignSky(mode,sun.position.clone().normalize())
     // Broad sites such as Kenfig need a longer clear foreground.

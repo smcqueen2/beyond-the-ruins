@@ -4,6 +4,7 @@ import {Batch} from '@og/habitat.js'
 import {marks,shot} from './shots.mjs'
 import {meadow} from './meadow.js'
 import {scrub} from './scrub.js'
+import {projectGroves} from './grove-shade.mjs'
 
 // Tour cameras can sweep outside the walls. Keep the trees clear of the
 // approach and of the sampled flight path, including the reverse journey.
@@ -59,7 +60,11 @@ function terrain(land){
     }
     return a
   }
+  const crowns=[]
   return {
+    crown(x,y,h,rise,r){
+      crowns.push(x,y,h+rise,rise,r)
+    },
     shadow(x,y,r){
       const x0=start(x-r),x1=start(x+r),y0=start(y-r),y1=start(y+r)
       for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){
@@ -77,6 +82,14 @@ function terrain(land){
         col[i*3+2]*=1-.65*f
       }
       color.needsUpdate=true
+      if(!crowns.length)return
+      const trees=new Float32Array(crowns)
+      const cover=new T.BufferAttribute(new Uint8Array(p.count),1,true)
+      land.geometry.setAttribute('groveShade',cover)
+      return sun=>{
+        projectGroves(axis,start,p.array,trees,cover.array,sun)
+        cover.needsUpdate=true
+      }
     }
   }
 }
@@ -121,6 +134,7 @@ export function countryside(site,scene,land,modest){
     const trunk=(u,v)=>trunks.pt(x+u*size*.024*Math.cos(a),y+u*size*.024*Math.sin(a)+v*.12,h-.26+v*size*.74,[.052,.039,.024])
     trunks.quad(trunk(-1,0),trunk(1,0),trunk(.42,1),trunk(-.42,1))
     field.shadow(x,y,w*1.64)
+    field.crown(x,y,h,size*.63,w*1.09)
   }
   const count=Math.round((modest?66:112)*(coast?.72:dune?.42:1))
   for(let i=0;i<count;i++){
@@ -154,8 +168,8 @@ export function countryside(site,scene,land,modest){
     }
   }
   scrub(site,land.land,modest,canopy,field,clear)
-  field.apply()
   trunks.draw('Grove trunks',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
   canopy.draw('Grove canopy',new T.MeshLambertMaterial({map:leaves,alphaTest:.39,
     side:T.DoubleSide,vertexColors:true,alphaToCoverage:true}),false)
+  return field.apply()
 }
