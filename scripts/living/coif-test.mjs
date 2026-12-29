@@ -32,7 +32,7 @@ for(const source of ['watchman','walker','shepherd']){
   const bytes=await readFile(new URL('assets/'+source+'.glb',og))
   urls[source]='data:model/gltf-binary;base64,'+bytes.toString('base64')
 }
-const sites=new Set(),bases=new Set()
+const sites=new Set(),bases=new Set(),peaks={portrait:0,distance:0}
 let count=0,seams=0,nearest=1,farthest=0
 
 // Both versions of the cap and the face follow the skull rigidly.
@@ -72,6 +72,26 @@ function inspect(body,mode,name){
   while(t<cloth.count&&cloth.getX(t)!==start)t+=3
   const width=cloth.getX(t+2)-start-1
   assert(width>=15,name+' panel width')
+  // Both ties should meet below the jaw and end clear of the neck.
+  // Include these details in the original budget for the full coif.
+  let faces=0
+  const panel=[]
+  for(let j=t;j<cloth.count;j+=3){
+    if(!linen(cloth.getX(j)))continue
+    faces++
+    const a=vertex(cloth.getX(j)),b=vertex(cloth.getX(j+1)),c=vertex(cloth.getX(j+2))
+    if(Math.max(a.y,b.y,c.y)>.076)panel.push({a,b,c})
+  }
+  peaks[mode]=Math.max(peaks[mode],faces)
+  assert(faces<=(close?2164:540),name+' coif budget '+faces)
+  const ends=[1,1]
+  for(let j=start;j<p.count;j++){
+    if(!linen(j)||p.getZ(j)<.08||p.getY(j)>.026)continue
+    const side=Number(p.getX(j)>0)
+    ends[side]=Math.min(ends[side],p.getY(j))
+  }
+  assert(Math.min(...ends)>.003&&Math.max(...ends)<.011,name+' loose tie')
+  assert(Math.abs(ends[0]-ends[1])>.003,name+' matched tie ends')
   let closure=0
   while(closure<20&&p.getX(start+width*closure)>.0001)closure++
   assert(closure<20,name+' open front')
@@ -90,7 +110,6 @@ function inspect(body,mode,name){
         farthest=Math.max(farthest,distance)
       }
     }
-    if(!close)continue
     // Two darker ribbons trace the opening from the ties to the forehead.
     const tail=vertex(row(0))
     let seam=start
@@ -102,6 +121,18 @@ function inspect(body,mode,name){
       assert(linen(i)&&Math.abs(d-.001)<.00001,name+' detached seam at '+j)
     }
     seams++
+  }
+  // A fit at the brow can still expose scalp where a fold crosses
+  // the back of the head. Check the visible profile and crown against
+  // the posed portrait and the compact skin independently.
+  for(let i=0;i<attributes.position.count;i++){
+    if(!close&&(b.getX(i)!==2||k.getX(i)!==4))continue
+    const h=point(i)
+    if(h.y<.09||h.z>.022&&h.y<.193)continue
+    ray.origin.copy(h)
+    ray.direction.set(h.x,h.y-.131,h.z-.012).normalize()
+    assert(panel.some(({a,b,c})=>ray.intersectTriangle(a,b,c,false,hit)),
+      name+' exposed scalp at '+h.toArray().join(','))
   }
 }
 async function fit(site,role,seed,options){
@@ -132,5 +163,5 @@ for(const site of Object.keys(cast)){
     await fit(site,role,hash(site+'/route/'+i),{walking:true,coat:cast[site][1],trim:cast[site][2]})
   }
 }
-assert(sites.has('kenfig')&&bases.size===3&&count>=30&&seams===2*count)
-console.log({coifs:count,sites:sites.size,seams,centreMm:[nearest,farthest].map(d=>+(d*1000).toFixed(2))})
+assert(sites.has('kenfig')&&bases.size===3&&count>=30&&seams===4*count)
+console.log({coifs:count,sites:sites.size,seams,peaks,centreMm:[nearest,farthest].map(d=>+(d*1000).toFixed(2))})

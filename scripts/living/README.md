@@ -181,6 +181,15 @@ immediately and remains during a failed portrait request. Existing
 tracking and practice views reserve space for their subject, including
 the path of a moving camera.
 
+For a close comparison, look at the porter's coif and the server's
+turned cap at Chepstow, the bare hands at Kenfig, the carter's hair
+at Coity and the open palm at Raglan. The coif follows the moving
+brow and gathers into two ties. The uncovered wrist rounds off inside
+the hand as the elbow bends. Finger creases, short nails and the
+shadows between fingers share the costume mesh. The plain disc in
+the court scenes has no attributed design, date or mint. These details
+are interpretations, using the existing figures and no added maps.
+
 The [tent and stall covers](ward-cloth.js) sit over eight tents and two
 market stalls at six sites. They reuse the workshop materials and keep
 the original meshes and light bakes. These are decorative treatments of
@@ -226,6 +235,8 @@ node scripts/living/cook-test.mjs
 node scripts/living/cookfire-test.mjs
 node scripts/living/kitchen-site-test.mjs
 node scripts/living/coif-test.mjs
+node scripts/living/hair-test.mjs
+node scripts/living/workhand-test.mjs
 node scripts/living/scullery-test.mjs
 node scripts/living/shoulder-test.mjs
 node scripts/living/fish-test.mjs

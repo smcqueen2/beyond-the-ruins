@@ -500,6 +500,9 @@ function actions(look,time,near,route){
     case 'noble':
       left=[-.19-.1*b,1.009+.199*b,.208+.194*b,.39-.41*b,.77-.72*b]
       right=[.144+.057*wave,1.121+.164*a,.317+.186*a,.05,-.28,-1.34]
+      // Tip the open hand a little towards the listener. The curled
+      // fingertips still support the edge of the disc as the arm rises.
+      if(role==='noble'&&look.partner?.portrait)right[3]=.22+.07*a
       lean+=.07*a
       dip+=.143*(1-a)
       break

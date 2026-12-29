@@ -62,6 +62,26 @@ const garmentLook={...residentLook,roughness:residentLook.roughness+`
       relief+=.00076*mark;
       roughnessFactor-=.14*mark;
     }
+    if(kind>3.5 && kind<4.5){
+      // Skin shares the portrait palette. Keep the fine mottling
+      // anchored to the pattern through an elbow or finger bend.
+      float flush=.12*dye+.085*fuzz;
+      float flecks=smoothstep(.31,.48,fibre(uvCloth*141.+dye))*grainFade;
+      diffuseColor.rgb*=vec3(1.+flush,1.+.69*flush,1.+.53*flush);
+      diffuseColor.rgb*=1.-vec3(.086,.14,.155)*flecks;
+      roughnessFactor=.59+.068*fuzz;
+      relief=.00012*fuzz+.00018*dye;
+      if(tailoring.y<-.33){
+        // Shade the return of the linen cuff onto the arm. A pair
+        // of faint creases rolls underneath the wrist.
+        float under=1.-smoothstep(.0,.033,-tailoring.y-.391);
+        float bend=abs(tailoring.y+.546+.002*dye+.067*tailoring.x);
+        float lines=(1.-smoothstep(.0004,.0022,abs(bend-.0036)))
+          *smoothstep(.005,.021,-tailoring.z)*grainFade;
+        diffuseColor.rgb*=1.-.22*under-.17*lines;
+        relief-=.00032*lines;
+      }
+    }
     if(kind>6.5){
       float a=atan(tailoring.x,tailoring.z-.008);
       bool hair=kind>7.5;
@@ -157,7 +177,7 @@ function tailor(T,close,skin){
     body.name=name
     if(close){
       dress(body,garmentLook)
-      m.customProgramCacheKey=()=>'living-garment-3'
+      m.customProgramCacheKey=()=>'living-garment-4'
     }
     body.add(...bones)
     body.bind(new T.Skeleton(bones))
@@ -468,44 +488,97 @@ function bodice(kit,look){
 
 // The linen cap follows the temples and closes under the jaw. All
 // edging shares the same panel coordinates as the cheek flaps.
-function coif({strip,rod,oval,close,wide,medium},look){
+function coif({strip,oval,close},look){
   const dye=look.frill>.51?0xe4d6b7:0xc8b997
-  const seam=0x9a8062
-  const rows=[[.044,.072,.082,1.21],[.057,.077,.088,1.14],
+  const seam=0x90745a,thread=0xf3e5c4
+  const rows=[[.043,.071,.082,1.21],[.062,.076,.088,1.17],
     [.092,.088,.1,1.21],[.135,.091,.106,1.21],[.159,.092,.107,1.13],
     [.172,.091,.109,.92],[.18,.09,.11,.6],[.185,.089,.11,.35],
     [.189,.089,.11,.16],[.191,.088,.11,0],
-    [.202,.088,.11,0],[.224,.079,.103,0],[.241,.067,.088,0],
-    [.255,.048,.071,0],[.264,.026,.042,0],[.267,0,0,0]]
+    [.202,.087,.108,0],[.223,.079,.101,0],[.24,.065,.084,0],
+    [.253,.049,.067,0],[.26,.026,.039,0],[.264,0,0,0]]
+  if(!close)rows.splice(10,1)
   // Round the opening over the moving brow. The compact head and the
   // shepherd have fuller foreheads than the two other portrait meshes.
   const inset=!close||look.source==='shepherd'?.0135:look.source==='walker'?.021:.0175
   const closure=rows.findIndex(row=>row[3]===0)
+  const spans=close?44:14
+  const bias=.73+look.cut*1.87,slant=2*look.fringe-1
+  const squash=x=>Math.max(0,Math.min(1,x))
+  const ridge=x=>Math.exp(-x*x)
   function cut(u,j,extra=0){
     const [y,w,d,gap]=rows[j],a=gap+u*(2*PI-2*gap)
-    const front=Math.max(0,cos(a))
-    const tuck=inset*front**3*Math.min(1,Math.max(0,(.25-y)/.035))
-    const fold=w?(sin(13*a+j*.39)+.4*cos(21*a-j*.17))*(1-.74*front):0
-    const r=.0017*fold+extra
-    return [(w+r)*sin(a),y+.0018*fold+.019*Math.max(0,1-j/3)*sin(3*PI*u),
-      (d+r)*cos(a)+.012-tuck,.87+.062*fold]
+    const s=sin(a),c=cos(a),front=Math.max(0,c)
+    const tuck=inset*front**3*squash((.25-y)/.035)
+    // Draw the cloth towards the jaw tapes, gathering more deeply on
+    // one side. Keep the fitted opening undisturbed over the brow.
+    const side=1-front**2,crown=squash((y-.195)/.06)
+    const line=y-.089+.049*c-.009*sin(a*3+bias)
+    const pull=side*(ridge((line-.018)/.018)-1.17*ridge(line/.013))
+    const gather=side*sin(7*a+1.8*crown+bias)
+    const ripple=sin(13*a+j*.39)+.4*cos(21*a-j*.17)
+    const fade=squash(w/.048)
+    const fold=fade*(.0044*pull+(.0016+.002*crown)*gather+.0015*ripple*(1-.74*front))
+    const nape=squash((.128-y)/.085)
+    // The occipital ridge on the walker and the watchman's temples
+    // need the full cut. Take up the cloth lower down at the nape.
+    const back=Math.max(0,-c)
+    const support=squash(4*back)*squash((y-.065)/.042)*squash((.228-y)/.036)
+    const r=fold+support*Math.max(0,.0015-fold)+extra
+    return [(w+r)*s+.005*crown*slant,
+      y+fold*.41+.006*nape*(1-c)+.004*nape*sin(3*a+bias),
+      (d+r)*c+.012-tuck+(.003+.009*nape)*back**2*fade,
+      .88+fade*(.158*pull+.071*gather+.038*ripple)-.088*nape]
   }
-  strip(skull,dye,1,wide+1,rows.length,(a,j,u)=>cut(u,j),true)
+  strip(skull,dye,1,spans+1,rows.length,(a,j,u)=>cut(u,j),true)
+  // The binding follows the actual facets even on the compact head.
+  const along=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
   for(const sign of [-1,1]){
     const edge=sign===1?0:1
-    const tail=cut(edge,0).slice(0,3)
-    const jaw=[sign*.061,.045,.064],knot=[sign*.006,.023,.083]
-    rod(skull,dye,1,tail,jaw,.006,.005)
-    rod(skull,dye,1,jaw,knot,.005)
+    const hem=(j,f,h)=>along(cut(edge,j,h),cut(edge+sign/spans,j,h),f*spans)
+    strip(skull,seam,1,2,closure+1,(a,j,u)=>hem(j,u*.012,.001),true)
     if(close){
-      strip(skull,seam,1,2,closure+1,(a,j,u)=>cut(edge+u*.008*sign,j,.001),true)
-      rod(skull,dye,1,knot,[sign*.016,.004,.09],.005,.003)
+      strip(skull,thread,1,2,closure+1,(a,j,u)=>hem(j,.003+.006*u,.0015),true)
+      // Short running stitches inside the folded edge.
+      for(let j=0;j<closure;j++){
+        const n=Math.ceil((rows[j+1][0]-rows[j][0])/.009)
+        for(let k=0;k<n;k++)strip(skull,thread,1,2,2,(a,i,u)=>{
+          const f=.016+.003*u
+          return along(hem(j,f,.001),hem(j+1,f,.001),(k+.1+.58*i)/n)
+        },true)
+      }
     }
+    // Flat tapes hug the cheeks and twist as they pass under the chin.
+    const tape=[cut(edge,0),[sign*.065,.04,.058],[sign*.053,.031,.071],
+      [sign*.031,.026,.079],[sign*.005,.023,.085]]
+    if(!close)tape.splice(1,1)
+    strip(skull,dye,1,close?6:3,tape.length,(a,j)=>{
+      const [x,y,z]=tape[j],t=j/(tape.length-1)
+      const w=.0068*sin(a),d=.0027*cos(a),b=1.14*t
+      return [x+sign*d*cos(b),y+w-.002*sign*sin(PI*t),z+d*sin(b),.84+.15*cos(a)]
+    })
+    const end=sign>0?.005:.011
+    strip(skull,dye,1,2,close?4:3,(a,j,u)=>{
+      const t=j/(close?3:2)
+      return [sign*(.004+t*(.016+.004*sign)+.009*(u-.5)),
+        .024+t*(end-.024)+.003*(u-.5),.085+.009*sin(t*2.1)+.004*(u-.5)*t,.78+.19*u]
+    },true)
   }
-  if(close){
-    oval(skull,dye,1,0,.023,.083,.012,.009,.008,medium)
-    strip(skull,seam,1,3,closure+4,(a,j,u)=>cut(.495+.01*u,j,.001),true)
-  }
+  if(close)oval(skull,dye,1,.001,.023,.085,.012,.008,.008,10)
+  else strip(skull,dye,1,5,4,(a,j)=>{
+    const r=j===0||j===3?0:1
+    return [.011*sin(a)*r,.015+.005*j,.085+.007*cos(a)*r]
+  })
+  strip(skull,seam,1,spans+1,2,(a,j,u)=>along(cut(u,0,.001),cut(u,1,.001),j*.2),true)
+  if(close)strip(skull,thread,1,spans+1,2,(a,j,u)=>along(cut(u,0,.0015),cut(u,1,.0015),.056+j*.081),true)
+  // The sewn centre ridge rises from nape to crown.
+  if(close)strip(skull,seam,1,3,rows.length,(a,j,u)=>{
+    const p=cut(.5,j,.0014)
+    p[0]+=(.5-u)*.004
+    p[1]+=.0012*u
+    p[3]=u===.5?1.21:.78
+    return p
+  },true)
 }
 
 // Taper the crown and lean it to one side. Keep the opening above
@@ -629,41 +702,79 @@ function millinery(kit,look){
     [.116,.09,.105,1.39],[.143,.092,.11,1.17],[.17,.092,.108,1.03],
     [.184,.09,.102,.73],[.198,.088,.104,0],[.219,.082,.098,0],
     [.24,.067,.086,0],[.254,.042,.062,0],[.263,0,0,0]]
-  const locks=armour?mail:hair
-  const cropped=!armour&&look.crop===0
-  const curled=!armour&&look.crop===2
   const loose=hat==='bare'||hat==='hood'
-  strip(skull,locks,armour?5:8,wide+1,rows.length,(a,j,u)=>{
-    const [y,w,d,gap]=rows[j],b=gap+(2*PI-2*gap)*u
-    const wave=sin(b*15+.76*j)*.55+sin(23*b-.49*j)*.3+.15*cos(9*b)
-    const r=.004*wave,lower=(1-j/11)**4
-    const cut=cropped?.083*lower*(1-Math.max(0,-cos(b))**2*.74):0
-    const tuck=!armour&&!loose&&hat!=='band'?Math.max(0,y-.16)*.32:0
-    return [(w+r-tuck*.49)*sin(b),y+cut-tuck+.006*wave+.013*wave*lower,
-      (d+r-tuck*.47)*cos(b)+.011-.012*lower,.87+.32*wave-.29*lower]
-  },true)
-  if(close&&!armour)for(let i=0;i<23;i++){
-    const t=1.19+3.9*i/22,drop=cropped?.088:curled?.028:rich?-.027:.006+.062*look.fringe
-    const sections=curled?10:6
-    strip(skull,hair,8,6,sections+1,(a,j)=>{
-      const u=j/sections,b=t+(curled?.097:.068)*sin(i+u*(curled?11:5)),r=(curled?.012:.009)*sin(PI*u)**.58
-      const curl=curled?.011*(1-u)*sin(i*.9+u*11):0
-      const w=.075+curl+.018*sin(2.4*u)+r*cos(a),d=.09+curl+.014*sin(2.65*u)+r*cos(a)
-      return [w*sin(b)+1.45*r*sin(a)*cos(b),.18*u+(1-u)*(drop+.017*cos(i*23)+.044*Math.max(0,cos(t))),
-        d*cos(b)-1.45*r*sin(a)*sin(b)-.006+.014*u,.76+.25*cos(3*a+i)]
-    })
-  }
-  if(close&&!armour&&loose){
-    for(let i=0;i<21;i++){
-      const x=(i-10)*.0076,dip=(cropped?.184:.177)+.007*sin(i*8)+.013*look.fringe
-      strip(skull,hair,8,6,8,(a,j)=>{
-        const f=j/7,w=(curled?.011:.008)*sin(PI*f)**.48
-        const part=look.frill>.5?-1:1
-        const dx=x+(1-f)*(curled?.009*sin(i+f*9):.029*part*cos(x*18))
-        const arc=sin(f*PI)
-        return [dx+w*sin(a),dip+(.243-dip)*f+.007*arc,
-          .11-dx*dx*6.58+.008*arc-.023*f*f+w*cos(a),.74+.27*cos(a+i)]
-      })
+  if(armour){
+    strip(skull,mail,5,wide+1,rows.length,(a,j,u)=>{
+      const [y,w,d,gap]=rows[j],b=gap+(2*PI-2*gap)*u
+      const wave=sin(b*15+.76*j)*.55+sin(23*b-.49*j)*.3+.15*cos(9*b)
+      const r=.004*wave,lower=(1-j/11)**4
+      return [(w+r)*sin(b),y+.006*wave+.013*wave*lower,
+        (d+r)*cos(b)+.011-.012*lower,.87+.32*wave-.29*lower]
+    },true)
+  }else{
+    const short=look.crop===0,curly=look.crop===2
+    const part=look.frill>.5?-1:1,phase=2*PI*look.fringe
+    const covered=!loose&&hat!=='band'
+    // Keep the same parting and the cut behind the ears at both levels.
+    // The last ring converges at one point to close the crown.
+    const gaps=[1.91,1.83,1.69,1.36,1.17,1.02,loose?0:.73]
+    function scalp(j,b,depth=0,shade=1){
+      const i=Math.min(10,Math.floor(j)),q=j-i
+      const mix=k=>rows[i][k]*(1-q)+rows[i+1][k]*q
+      const y=mix(0),w=mix(1),d=mix(2)
+      const lower=(1-j/11)**4,tip=Math.min(1,11-j)
+      const tuck=covered?Math.max(0,y-.16)*.32:0
+      const side=sin(b),front=cos(b)
+      const wave=.65*sin(6*b+.65*j+phase)+.35*cos(11*b-.59*j)
+      const cut=lower*((short?.039:rich?.006:.013+.012*look.fringe)
+        +.022*side*side+.004*wave)
+      const sweep=loose&&front>0?.003*front*part*side:0
+      const r=depth+tip*((curly?.0042:.0026)*wave+.004*lower)
+      return [(w+r-tip*tuck*.49)*side,
+        y+cut-tuck+tip*(.0035*wave+sweep),
+        (d+r-tip*tuck*.47)*front+.011-.012*lower,
+        shade*(.86+.14*wave-.21*lower)]
+    }
+    strip(skull,hair,8,wide+1,rows.length,(a,j,u)=>{
+      const gap=gaps[j]??0
+      return scalp(j,gap+(2*PI-2*gap)*u)
+    },true)
+    if(close){
+      // Lay shallow overlapping locks back into the scalp at either
+      // end. Rounded edges leave a soft, uneven line over the nape.
+      function lock(bearing,start,end,width,seed,temple=false,fringe=false){
+        const steps=curly?10:8
+        const twist=sin(seed*2.37+phase)
+        strip(skull,hair,8,7,steps+1,(a,j,u)=>{
+          const t=j/steps,cross=2*u-1,edge=cross*cross
+          const arc=sin(PI*t)
+          const rise=(.22+.13*twist)*edge*(1-t)
+          const row=start+(end-start)*t+rise
+          const bend=curly?.085*sin(8*t+seed):.052*twist
+          const sweep=fringe?part*(.31+.12*twist)*(1-t):part*.13*arc
+          const b=bearing+sweep+arc*bend+cross*width*(.65+.35*arc)
+          const ridge=.84+.16*sin(3*PI*u+seed+t)
+          const r=(fringe?.012:curly?.011:.008)*ridge*arc*(1-edge)
+          const sink=temple?.013*(1-t)**2:fringe?.008*(1-t)**4:0
+          return scalp(row,b,r-.0028*edge-.002*(1-arc)-sink,
+            1+.09*twist+.09*ridge-.24*edge)
+        },true)
+      }
+      for(let i=0;i<13;i++){
+        const b=1.74+2.81*i/12+.036*sin(i*7+phase)
+        const lift=.36+.26*sin(i*2.72+phase)+(i===0||i===12?1.37:0)
+        lock(b,lift,covered?5.42:7.34,.17+.029*cos(3*i+phase),i)
+      }
+      // A short return in front of each ear, clear of the moving jaw.
+      for(const s of [-1,1]){
+        lock(s*1.36,short?2.65:2.09,5.39,.114,15+s,true)
+        lock(s*1.57,2.74,5.74,.141,18+s)
+      }
+      if(loose)for(let i=0;i<10;i++){
+        const b=(i/9-.5)*2.14-part*.18
+        const dip=.23*sin(2.47*i+phase)+.15*look.fringe
+        lock(b,(short?5.94:5.6)+dip,9.47,.22+.038*sin(i*4.7),23+i,false,true)
+      }
     }
   }
   if(armour){
@@ -755,10 +866,12 @@ function ridingGlove(strip,hand,s,rider,compact=false){
 function bareHand(strip,look,hand,s,grip,compact=false){
   const {role,skin,partner}=look
   const pinch=look.service&&s>0
+  const tray=!!look.duty
+  const coin=partner?.portrait&&role==='noble'&&s>0
   const greet=look.seat?.kind==='greeting'&&s<0||look.road?.id==='kidwelly'&&s>0
   const side=partner?.side,kind=partner?.market?.kind
-  const point=side>0&&!grip&&kind!=='bread'&&(s<0?role==='merchant':role!=='merchant')
-  const cup=side>0&&!grip&&!point||s>0&&look.seat?.kind==='apple'
+  const point=kind&&side>0&&!grip&&kind!=='bread'&&(s<0?role==='merchant':role!=='merchant')
+  const cup=coin||kind&&side>0&&!grip&&!point||s>0&&look.seat?.kind==='apple'
   const palm=grip?[
     [-94,12,18,22],[-76,13,26,31],[-55,15,25,34],[-36,18,25,37],
     [-24,23,23,38],[-11,30,17,39],[0,33,14,38],[9,32,10,35],[15,32,0,0]
@@ -768,22 +881,44 @@ function bareHand(strip,look,hand,s,grip,compact=false){
   ]
   // A bare wrist needs a rounded root where the palm turns across
   // the forearm. The longer taper of a sleeved hand belongs inside a cuff.
-  if(look.service)palm.splice(0,2,[-88,13,1,1],[-79,13,19,21],[-68,13,25,28])
+  if(look.service||look.cook||look.artisan||look.road?.rolled)
+    palm.splice(0,2,[-88,13,1,1],[-79,13,19,21],[-68,13,25,28])
   strip(hand,skin,4,compact?8:14,palm.length,(a,j)=>{
     const [z,x,w,h]=palm[j]
     const d=compact?1:1+.045*cos(4*a)+.031*sin(a*7)
-    return [s*(x+w*d*cos(a))*.001,h*d*sin(a)*.001,(z+1.6*sin(a))*.001,.9+.075*sin(a)]
+    // Fan the extensor tendons out from the wrist and shade the hollow
+    // beside the thumb pad. Leave the load-bearing surface untouched.
+    const back=cos(a),up=sin(a),fan=Math.max(0,1-Math.abs(z+21)/49)
+    const tendon=cos(up*(6+4*fan)+.35+z*.012)
+    const relief=fan*Math.max(0,back)*(.031-.105*tendon)
+    const hollow=Math.max(0,-back)*Math.max(0,1-Math.abs(up-.23-z*.006)*2.1)
+    const tone=.91+.062*up+relief-.18*fan*hollow-(z>0?.095:0)
+    return [s*(x+w*d*cos(a))*.001,h*d*sin(a)*.001,(z+1.6*sin(a))*.001,tone]
   })
-  function digit(path,joint=hand){
+  function digit(path,finger=-1,joint=hand){
     // In the compact coach keep the gesture, including the thumb and
     // each fingertip. Sample every other ring with the original tangent.
     const step=compact?2:1,last=path.length-1
+    const thumb=finger===-1,turn=thumb?(pinch?PI:grip?2.7:2.25):0
+    const open=greet||point&&finger===3
     strip(joint,skin,4,compact?5:9,Math.ceil(last/step)+1,(a,i)=>{
       const j=Math.min(last,i*step)
       const [x,y,z,r]=path[j]
       const p=path[Math.max(0,j-1)],q=path[Math.min(path.length-1,j+1)]
       const b=Math.atan2(q[0]-p[0],q[2]-p[2]),h=r*(1-.052*cos(4*a))
-      const shade=.932+.085*cos(a)-(j===4||j===7?.097:0)
+      // Light each phalanx across its own bend. The deep valleys belong
+      // between adjacent fingers, never on the two exposed outside edges.
+      const back=cos(a-turn),side=sin(a),tip=last-j
+      const adjacent=!thumb&&(side>0?finger<3:finger>0)
+      const valley=adjacent?side**4*(open?.12:.31)*(1-.57*j/last):0
+      const fold=thumb?tip===4:j===4||j===7
+      const crown=thumb?tip===5:j===2||j===5||j===8
+      const knuckle=fold?-.13+.046*back:crown?.094*Math.max(0,back):0
+      // A short matte nail and lighter worn edge on the existing distal
+      // rings. On a pinch the thumb nail faces away from the forefinger.
+      const plate=Math.max(0,Math.min(1,(back-.59)*3.1))
+      const nail=plate*(tip===1?.29:tip===2?.205:tip===3?.057:0)
+      const shade=.924+.047*back-valley+knuckle+nail-(j<2?.106:0)
       return [s*(x+h*cos(a)*cos(b))*.001,(y+h*sin(a))*.001,(z-h*cos(a)*sin(b))*.001,shade]
     })
   }
@@ -794,7 +929,7 @@ function bareHand(strip,look,hand,s,grip,compact=false){
       // The forefinger stays under the selvedge while the thumb lifts.
       digit([[6,26,-3,11],[7,26,7,10],[5,26,16,9],[1,26,24,9],
         [-5,26,30,9.5],[-12,26,34,9],[-18,26,37,8.4],[-21.5,26,42,8.7],
-        [-22,26,47,9.1],[-21,26,50,7.8],[-19,26,52,5.5],[-17,26,54,.8]])
+        [-22,26,47,9.1],[-21,26,50,7.8],[-19,26,52,5.5],[-17,26,54,.8]],i)
       continue
     }
     const arc=grip?[[32,-11],[35,-1],[33,12],[28,21],[21,26],[10,29],[0,29],[-10,25],[-18,20],[-22,14],[-24,7],[-25,3]]:
@@ -804,16 +939,22 @@ function bareHand(strip,look,hand,s,grip,compact=false){
     digit(arc.map(([x,z],j)=>{
       const f=j/11
       const scale=grip?1:length/80
-      const bend=grip||pinch?0:point?(i===3?-4:0):cup?22:greet?17-4*i:13
+      const bend=grip||pinch?0:point?(i===3?-4:0):tray?9-1.5*i:cup?22:greet?17-4*i:13
       const spread=grip?-i*f*.71:(i-1.5)*(point?1.5:greet?5.37:2.83)*f
       const radius=r*[1.2,1.14,1.06,.98,1.025,.95,.91,.94,.83,.78,.57,.06][j]
       return [x-bend*f*f,y+spread,z*scale+(grip?i-1:0),radius]
-    }))
+    }),i)
   }
+  // Catch the top of the shallow loop without dipping into the load.
+  // The fingers follow the basket side, the thumb lies over the strap.
+  if(tray)return digit([[2,16,-57,15],[-4,23,-45,15],[-9,29,-36,14],
+    [-12,34,-28,13.5],[-15,38,-22,12.7],[-17,40,-14,12],
+    [-18,40,-5,11.6],[-18,39,4,11.1],[-17,37,12,10.5],
+    [-16,36,20,9.3],[-15,35,25,6.5],[-14,35,28,.8]])
   if(pinch)return digit([[1,16,-57,15],[-5,24,-44,15],[-12,29,-35,14.2],
     [-18,32,-26,13.4],[-25,37,-16,12],[-32,40,-5,12],[-37,40,6,11.7],
     [-40,38,17,11.3],[-42,33,31,11],[-42,28,42,10.7],[-41,26,47,10.1],
-    [-39.5,26,51,8.4],[-38,26,54,5.6],[-37,26,56,.7]],10)
+    [-39.5,26,51,8.4],[-38,26,54,5.6],[-37,26,56,.7]],-1,10)
   if(greet){
     // The thumb opens out from the palm for the greeting instead of
     // curling across it as it would when supporting a sample.
@@ -902,7 +1043,8 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     const flat=!grip&&(s<0||look.road.id!=='kidwelly'&&look.road.id!=='laugharne')
     return bareHand(flat?carryingPalm(strip,s):strip,look,hand,s,grip,!close)
   }
-  if(look.service||look.artisan||look.seat||close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
+  if(look.service||look.artisan||look.seat||look.duty||rich&&look.partner?.portrait||
+    close&&(look.partner?.market||look.cook))return bareHand(strip,look,hand,s,grip,!close)
   const glove=armour||look.role==='smith'||look.role==='falconer'
   const colour=glove?leather:skin,kind=glove?2:4
   // The grip is centred on the object, knuckles outwards. A second
@@ -933,12 +1075,10 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
         .86+.13*cos(a)-(j===2||j===5?.17:0)]
     })
   }
-  // Keep the tips clear of the open trays, with the base of the
-  // thumb on the leather loop and the fingers round the far side.
-  const thumb=look.duty?[-s*.009,.042,-.012]:[-s*.025,.042,-.012]
+  const thumb=[-s*.025,.042,-.012]
   rod(hand,colour,kind,[.01*s,.024,-.045],thumb,.019,.014)
   oval(hand,colour,kind,...thumb,.014,.014,.014)
-  const tip=look.duty?[-s*.012,.049,.016]:[-s*(grip?.021:.048),.034,.016]
+  const tip=[-s*(grip?.021:.048),.034,.016]
   rod(hand,colour,kind,thumb,tip,.014,.01)
   oval(hand,colour,kind,...tip,.01,.01,.01)
 }
@@ -1066,7 +1206,16 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
     sample({strip,rod,oval,medium,close},look.partner.market.kind,look.cut)
   }else if(role==='merchant'||role==='noble'){
     if(look.partner?.market)oval(right,gold,3,-.02,.004,-.012,.004,.018,.018,medium)
-    else oval(right,gold,3,-.02,.013,.026,.006,.018,.018,medium)
+    else if(role==='noble'&&look.partner?.portrait){
+      // Show a thin hammered edge in the open palm. Keep the faces
+      // plain, with no implied mint, portrait or inscription.
+      const rim=close?[[0,0],[0,.77],[.42,.88],[.46,.96],[.28,1],
+        [-.3,1],[-.41,.94],[-.27,.86],[-.27,0]]:[[0,0],[0,1],[-.47,1],[-.47,0]]
+      strip(right,gold,3,medium,rim.length,(a,j)=>{
+        const [x,r]=rim[j],edge=.017*r*(1+.027*sin(3*a)+.012*sin(7*a))
+        return [-.013+.003*x-.16*edge*sin(a),.013+edge*cos(a),.028+edge*sin(a),.87+.16*r]
+      })
+    }else oval(right,gold,3,-.02,.013,.026,.006,.018,.018,medium)
   }else if(role==='fishmonger'){
     rod(left,wood,7,[0,-.071,0],[0,.082,0],.017)
     rod(left,iron,6,[0,.068,0],[0,.205,0],.025,.002,8)
