@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {fileURLToPath} from 'node:url'
+import {readFile} from 'node:fs/promises'
+import {join} from 'node:path'
+import {entranceFor} from './entrances.mjs'
+import {groundAt,relief} from './relief.mjs'
+import {wetMargins} from './margins.mjs'
+
+const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
+const require=createRequire(join(og,'package.json')),T=require('three')
+const bundle=await require('esbuild').build({
+  stdin:{resolveDir:dir,contents:`
+    export {scene,tex} from '@og/model.js'
+    export {breeze} from '@og/breeze.js'
+    export {landscape} from './landscape.js'
+    export {riverBanks} from './river-banks.js'
+    export {meadow} from './meadow.js'`},
+  alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
+  plugins:[{name:'growth',setup(api){
+    api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(dir,'level.js')}))
+    api.onLoad({filter:/habitat\.js$/},async({path})=>{
+      if(path===join(og,'src/habitat.js'))return {contents:
+        await readFile(path,'utf8')+'\nconst texture=()=>new T.Texture();export {texture as brush,Batch,thinLeaves}'}
+    })
+  }}]
+})
+const lib={}
+new Function('module','require',bundle.outputFiles[0].text)(lib,require)
+const {scene,tex,breeze,landscape,meadow,riverBanks}=lib.exports
+for(const key of ['rock_pitted_mossy-Diffuse','medieval_wood-Diffuse','leafy_grass-Diffuse',
+  'leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[key]=new T.Texture()
+const ids=process.argv.length>2?process.argv.slice(2):Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
+let peak=0,total=0,layouts=0,pattern
+for(const id of ids){
+  const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
+  const wet=wetMargins(site)
+  const base=join(dir,'../../castles',id,'evidence/terrain')
+  const grid=JSON.parse(await readFile(join(base,'grid.json')))
+  const bytes=await readFile(join(base,'context.bin'))
+  const heights=riverBanks(site,relief(grid,Uint8Array.from(bytes).buffer))
+  for(const modest of [true,false]){
+    scene.clear()
+    const {land}=landscape(site,modest,heights)
+    assert.equal(scene.getObjectByName('Meadow grass'),undefined)
+    const {position,wear}=land.geometry.attributes
+    const before=position.array.slice()
+    const axis=Array.from({length:Math.sqrt(position.count)},(_,i)=>position.getX(i))
+    const at=groundAt(axis,position.array,wear.array,()=>[])
+    const start=performance.now()
+    meadow(site,scene,land,modest)
+    const elapsed=performance.now()-start
+    assert.deepEqual(position.array,before)
+    const mesh=scene.getObjectByName('Meadow grass')
+    if(site.terrain==='dunes'||id==='swansea'){
+      assert.equal(mesh,undefined)
+      continue
+    }
+    assert.ok(mesh&&mesh.receiveShadow&&!mesh.castShadow,id)
+    const {position:p}=mesh.geometry.attributes
+    const count=p.count/4
+    assert.ok(count>0&&count<=(modest?1800:5600))
+    assert.equal(mesh.geometry.index.count,count*6)
+    const stamp=mesh.material.map
+    assert.ok(stamp.generateMipmaps)
+    assert.equal(stamp.image.data.length,256*256*4)
+    if(pattern)assert.deepEqual(stamp.image.data,pattern)
+    pattern=stamp.image.data
+    let near=0
+    const [east,north]=site.entrance.eye
+    for(let j=0;j<p.count;j+=4){
+      const x=(p.getX(j)+p.getX(j+1))*.5,y=-(p.getZ(j)+p.getZ(j+1))*.5
+      if((x-east)**2+(y-north)**2<26**2)near++
+      for(const [a,b,c,d,w] of site.paths){
+        const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)))
+        assert.ok(Math.hypot(x-a-u*t,y-b-v*t)>w*.5+.31,id+' in path')
+      }
+      for(const t of [0,.25,.5,.75,1]){
+        const x=p.getX(j)*(1-t)+p.getX(j+1)*t,y=-p.getZ(j)*(1-t)-p.getZ(j+1)*t
+        const z=p.getY(j)*(1-t)+p.getY(j+1)*t
+        const [ground,w]=at(x,y)
+        assert.ok(ground>=z&&ground-z<.062,id+' detached base '+(ground-z))
+        assert.ok(w<.12&&!wet(x,y,ground,.245),id+' plant on worn or wet ground')
+      }
+    }
+    const shader={...T.ShaderLib.lambert,uniforms:{}}
+    mesh.material.onBeforeCompile(shader)
+    assert.equal(shader.uniforms.clock,breeze.clock)
+    assert.ok(shader.vertexShader.includes('gl_VertexID%4>=2'))
+    assert.ok(shader.fragmentShader.includes('texture2D(map,vMapUv)'))
+    if(id==='raglan'){
+      assert.ok(near>100)
+      scene.remove(mesh)
+      meadow(site,scene,land,modest)
+      assert.deepEqual(scene.getObjectByName('Meadow grass').geometry.attributes.position.array,p.array)
+    }
+    layouts++
+    peak=Math.max(peak,count*2)
+    total+=count
+    console.log(id,modest?'compact':'full',count,'fans',near,'near',elapsed.toFixed(1),'ms')
+  }
+}
+console.log('Checked',ids.length,'sites,',layouts,'planted layouts,',total,'fans and',peak,'peak triangles.')

@@ -2,26 +2,7 @@ import {wetMargins} from './margins.mjs'
 import * as T from 'three'
 import {Batch} from '@og/habitat.js'
 import {marks,shot} from './shots.mjs'
-
-// The plan camera needs clear air between the eye and the walls. Its
-// reduced fog density previously exposed the cut edge of the terrain.
-// Keep the normal valley atmosphere, with a floor on optical depth for
-// rays passing out beyond the site. Even in flight nearby trees stay clear.
-export function horizon(site){
-  const radius=Math.max(...site.radius)
-  T.ShaderChunk.fog_fragment=T.ShaderChunk.fog_fragment.replace('hazeColour*=mix',`
-    float outside=length(cameraPosition.xz+pathToEye.xz)-${radius.toFixed(2)};
-    float distanceAir=min(max(0.,outside),max(0.,length(pathToEye)-60.));
-    float scatter=.0041*distanceAir;
-    fogFactor=max(fogFactor,1.-exp(-scatter*(.18+.62*scatter)));
-    // Let higher hills rise out of the low haze. Otherwise the Monnow
-    // valley wall becomes a featureless white triangle against the clouds.
-    float ridge=smoothstep(12.,85.,cameraPosition.y+pathToEye.y)*smoothstep(-.28,.08,line.y);
-    float valley=smoothstep(96.,280.,outside)*(1.-smoothstep(675.,860.,outside));
-    fogFactor*=1.-valley*mix(.052,.39,ridge);
-    hazeColour*=mix(vec3(1.),vec3(.62,.76,.92),ridge*valley);
-    hazeColour*=mix`)
-}
+import {meadow} from './meadow.js'
 
 // Tour cameras can sweep outside the walls. Keep the trees clear of the
 // approach and of the sampled flight path, including the reverse journey.
@@ -104,6 +85,7 @@ function terrain(land){
 // These are illustrative groupings on the existing ground, not a record
 // of individual trees. Do not place them on the castle platform.
 export function countryside(site,scene,land,modest){
+  meadow(site,scene,land.land,modest)
   const field=terrain(land.land)
   const leaves=scene.getObjectByName('Woodland')?.material.map
   if(!leaves)return

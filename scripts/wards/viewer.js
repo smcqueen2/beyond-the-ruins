@@ -10,7 +10,8 @@ import {wardCloth} from '../living/ward-cloth.js'
 import {trestles} from './trestles.js'
 import {timber} from './timber.js'
 import {roofs} from './roofs.js'
-import {countryside,horizon} from './countryside.js'
+import {countryside} from './countryside.js'
+import {horizon} from './aerial.js'
 import {headland,stacks,summitCover} from './tenby.js'
 import {teifiBank} from './teifi.js'
 import {riverBanks} from './river-banks.js'
@@ -141,7 +142,7 @@ async function main(){
   // The sky dome belongs outside the static lightmap receiver list.
   const alignSky=atmosphere(scene,sky)
   clouds(scene)
-  horizon(site)
+  horizon(T.ShaderChunk,site)
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'

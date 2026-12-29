@@ -1,0 +1,169 @@
+import * as T from 'three'
+import {Batch,thinLeaves} from '@og/habitat.js'
+import {breeze} from '@og/breeze.js'
+import {groundAt} from './relief.mjs'
+import {wetMargins} from './margins.mjs'
+
+// Four small fans of grass. Draw each blade from a narrow group of
+// roots, curving away from the centre as it gets taller. Store colour
+// weighted by coverage so a distant mip retains the tip colour.
+function blades(){
+  const n=128,w=n*2,data=new Uint8Array(w*w*4)
+  let seed=3941
+  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  for(let sample=0;sample<4;sample++){
+    const u=(sample%2)*n,v=(sample>>1)*n
+    for(let group=0;group<4;group++){
+      const x=n*(.22+.17*group+.045*rand()),size=.58+.36*rand()
+      const slope=(x-64)*.21+rand()*28-14
+      for(let j=0;j<8;j++){
+        const root=x+18*rand()-9,len=n*size*(.28+.71*rand())
+        const crook=rand()*37-18
+        const half=.57+rand()*1.07,brightness=.66+.34*rand()
+        const straw=rand()<.28
+        for(let y=0;y<len;y++){
+          const t=y/len,centre=root+t*(slope+crook*t),radius=half*(1-t*t)
+          const l=brightness*(.62+.38*t),fade=T.MathUtils.smoothstep(y,0,6)
+          for(let i=Math.floor(centre-radius);i<=centre+radius+1;i++){
+            if(i<3||i>n-4)continue
+            const coverage=Math.min(1,Math.max(0,.5+radius-Math.abs(i-centre)))*fade
+            if(!coverage)continue
+            const k=4*(u+i+w*(v+y)),under=1-coverage
+            const grain=(1-.22*(i-centre)/half)*l*coverage
+            data[k]=Math.min(255,Math.round(data[k]*under+grain*(straw?255:184)))
+            data[k+1]=Math.min(255,Math.round(data[k+1]*under+grain*(straw?189:216)))
+            data[k+2]=Math.min(255,Math.round(data[k+2]*under+grain*135))
+            data[k+3]=Math.round(data[k+3]*under+coverage*255)
+          }
+        }
+      }
+    }
+  }
+  const map=new T.DataTexture(data,w,w,T.RGBAFormat)
+  map.magFilter=T.LinearFilter
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.generateMipmaps=map.needsUpdate=true
+  return map
+}
+
+// Shelter the space beneath gates, decks and masonry in both eras. A
+// conservative box is enough for built features, but long slanting
+// tracks and walls need the distance to the actual line in plan.
+export function clearGround(site,clearance=.32){
+  const columns=new Map(),lines=[]
+  function box(x,y,w,d){
+    const b={x,y,w:w*.5+clearance,d:d*.5+clearance}
+    for(let i=Math.floor((x-b.w)/4);i<=Math.floor((x+b.w)/4);i++){
+      if(!columns.has(i))columns.set(i,[])
+      columns.get(i).push(b)
+    }
+  }
+  for(const [,x,y,w,d] of site.towers){
+    const diameter=Math.hypot(w,d)
+    box(x,y,diameter,diameter)
+  }
+  for(const [x,y,w,d,,a=0] of [...site.halls,...site.gates]){
+    const c=Math.abs(Math.cos(a*Math.PI/180)),s=Math.abs(Math.sin(a*Math.PI/180))
+    box(x,y,w*c+d*s,w*s+d*c)
+  }
+  for(const [ring,low] of [...(site.solids||[]),...(site.courts||[])]){
+    if(low>1.5)continue
+    const xs=ring.map(p=>p[0]),ys=ring.map(p=>p[1])
+    const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,d=Math.max(...ys)-y
+    box(x+w/2,y+d/2,w,d)
+  }
+  for(const [x,y,u,v,w] of [...site.paths,...site.walls.map(([x,y,u,v,,w])=>[x,y,u,v,w])]){
+    const dx=u-x,dy=v-y
+    lines.push({x,y,dx,dy,scale:1/(dx*dx+dy*dy||1),gap:(w*.5+clearance)**2})
+  }
+  return (x,y)=>{
+    const obstacles=columns.get(Math.floor(x/4))
+    if(obstacles)for(const b of obstacles)if(Math.abs(x-b.x)<b.w&&Math.abs(y-b.y)<b.d)return false
+    for(const p of lines){
+      const u=x-p.x,v=y-p.y
+      const t=Math.max(0,Math.min(1,(p.dx*u+p.dy*v)*p.scale))
+      if((u-t*p.dx)**2+(v-t*p.dy)**2<p.gap)return false
+    }
+    return true
+  }
+}
+
+// Fill in the sparse spaces between the existing long four-bladed tufts.
+// They supply the local species colour, height and contact shading. Keep
+// this layer out of the lighter viewer and off streets, sand and water.
+export function meadow(site,scene,land,modest){
+  if(site.terrain==='dunes'||site.id==='swansea')return
+  const grass=scene.getObjectByName('Seed grass')
+  if(!grass)return
+  const {position:p,color,blade}=grass.geometry.attributes
+  const {position,wear}=land.geometry.attributes
+  const axis=Array.from({length:Math.sqrt(position.count)},(_,i)=>position.getX(i))
+  const at=groundAt(axis,position.array,wear.array,()=>[])
+  const wet=wetMargins(site),clear=clearGround(site),batch=new Batch(),limit=modest?1800:5600
+  const [east,north]=site.entrance.eye
+  let seed=1833,count=0
+  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  const colour=new T.Color()
+  const valid=(x,y,z,w)=>w<.11&&!wet(x,y,z,.25)
+  for(let j=0;j<p.count&&count<limit;j+=20){
+    const baseX=(p.getX(j)+p.getX(j+1))*.5,baseY=-(p.getZ(j)+p.getZ(j+1))*.5
+    const near=(baseX-east)**2+(baseY-north)**2<26**2
+    if(!near&&rand()>(modest?.21:.41))continue
+    const a=rand()*6.283
+    const patches=near&&rand()<.56?2:1
+    for(let i=0;i<patches&&count<limit;i++){
+      const x=baseX+i*(rand()-.5)*.48,y=baseY+i*(rand()-.5)*.48
+      const [z,w]=at(x,y)
+      if(!valid(x,y,z,w)||!clear(x,y))continue
+      const angle=a+i*1.87,size=.11+rand()*.113
+      const c=Math.cos(angle)*size,s=Math.sin(angle)*size
+      const [l,wl]=at(x-c,y-s),[r,wr]=at(x+c,y+s)
+      // The foot of the spray runs along one triangle or a gentle
+      // crease. Bury it below the surface right across the width.
+      if(!valid(x-c,y-s,l,wl)||!valid(x+c,y+s,r,wr)||
+         Math.abs(l-r)>size*.84||Math.abs(l+r-2*z)>.027)continue
+      const [a1,w1]=at(x-c*.5,y-s*.5),[a2,w2]=at(x+c*.5,y+s*.5)
+      if(!valid(x-c*.5,y-s*.5,a1,w1)||!valid(x+c*.5,y+s*.5,a2,w2)||
+         Math.abs(a1-.75*l-.25*r)>.017||Math.abs(a2-.25*l-.75*r)>.017)continue
+      const h=Math.min(.36,.095+blade.getX(j+4)*(.44+.68*rand()))
+      const tile=Math.floor(4*rand()),u=(tile%2)*.5,v=(tile>>1)*.5
+      const flip=rand()<.5,gain=.83+rand()*.43
+      colour.fromBufferAttribute(color,j+2)
+      const point=(side,top)=>{
+        const offset=side+top*(rand()-.5)*.49
+        const m=gain*(top?2.54:.91)
+        return batch.pt(x+offset*c,y+offset*s,(side<0?l:r)-.024+top*h,
+          [colour.r*m,colour.g*m,colour.b*m],u+((side<0)===flip?.48:.02),v+.012+top*.474)
+      }
+      batch.quad(point(-1,0),point(1,0),point(1,1),point(-1,1))
+      count++
+    }
+  }
+  if(!count)return
+  const material=new T.MeshLambertMaterial({map:blades(),vertexColors:true,side:T.DoubleSide,alphaTest:.32})
+  const mesh=batch.draw('Meadow grass',material,false)
+  mesh.geometry.boundingSphere.radius+=.11
+  material.onBeforeCompile=s=>{
+    thinLeaves(s)
+    Object.assign(s.uniforms,breeze)
+    s.vertexShader='uniform float clock,strength;uniform vec2 heading;\n'+s.vertexShader
+      .replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        // The same broad gust as the long grass. Both bottom vertices
+        // stay fixed even when the winds change direction.
+        if(gl_VertexID%4>=2){
+          float wave=1.42*clock+.041*position.x+.23*position.z;
+          float gust=.67+.25*sin(wave)+.11*sin(2.14*wave+.32*position.x);
+          transformed.xz+=vec2(heading.x,-heading.y)*.038*strength*gust;
+        }
+      `)
+    s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+      vec4 spray=texture2D(map,vMapUv);
+      diffuseColor.rgb*=spray.rgb/max(spray.a,.16);
+      diffuseColor.a*=spray.a;
+    `).replace('#include <normal_fragment_begin>',`
+      #include <normal_fragment_begin>
+      normal=normalize(.43*normal+viewMatrix[1].xyz);
+    `)
+  }
+}

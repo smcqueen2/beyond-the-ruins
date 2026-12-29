@@ -8,10 +8,42 @@ const og=join(dir,'../../castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json'))
 const {build}=require('esbuild'),T=require('three')
 const settings=require(join(og,'src/rig.json'))
-const bundle=await build({stdin:{contents:"import {daylight} from '@og/daylight.js'; import {clouds,cloudProjection} from './clouds.js'; export {cloudProjection}; export function atmosphere(scene,sky){const set=daylight(scene,sky);clouds(scene);return set}",resolveDir:dir},alias:{'@og':join(og,'src')},nodePaths:[join(og,'node_modules')],write:false,bundle:true,platform:'node',format:'esm',minify:true})
-const {atmosphere,cloudProjection}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
+const bundle=await build({stdin:{contents:`
+  import * as T from 'three'
+  import {daylight} from '@og/daylight.js'
+  import {clouds,cloudProjection} from './clouds.js'
+  import {horizon} from './aerial.js'
+  export {cloudProjection}
+  export function atmosphere(scene,sky){
+    const set=daylight(scene,sky)
+    clouds(scene)
+    return set
+  }
+  export function sample(site){
+    const chunks={fog_fragment:T.ShaderChunk.fog_fragment}
+    horizon(chunks,site)
+    horizon(chunks,site)
+    return chunks.fog_fragment
+  }
+`,resolveDir:dir},alias:{'@og':join(og,'src')},nodePaths:[join(og,'node_modules')],write:false,bundle:true,platform:'node',format:'esm',minify:true})
+const {atmosphere,cloudProjection,sample}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 const scene=new T.Scene(),pano=new T.DataTexture(new Uint8Array([48,86,142,255]),1,1)
 const set=atmosphere(scene,pano)
+// Exercise the live fog chunk with the same daylight hook as the viewer.
+// The material and the mirror share its world coordinates.
+const routes=JSON.parse(await readFile(join(dir,'routes.json'),'utf8'))
+for(const id of Object.keys(routes)){
+  const site=(await import(new URL('../../castles/'+id+'/scene.mjs',import.meta.url))).default
+  const fog=sample(site)
+  assert.equal(fog.match(/float wardDistance=/g)?.length,1,id)
+  assert.ok(fog.includes('length(surfaceM.xz)-'+Math.max(...site.radius).toFixed(2)),id)
+  assert.ok(fog.indexOf('float forward=')<fog.indexOf('float cool='),id)
+  assert.ok(fog.indexOf('float farEdge=')<fog.indexOf('hazeColour*=mix(vec3(.91'),id)
+  const edge=Number(fog.match(/float farEdge=smoothstep\([\d.]+,([\d.]+),wardDistance\)/)?.[1])
+  assert.ok(edge>0&&edge<.53*40**2,id+' exposed terrain cut')
+  assert.doesNotMatch(fog,/texture\w*\(/)
+}
+console.log('Height fog and horizon fade verified on',Object.keys(routes).length,'ward tours.')
 const dome=scene.getObjectByName('Sky'),{material:m}=dome
 assert.equal(scene.children.length,1)
 assert.equal(m.side,T.BackSide)
