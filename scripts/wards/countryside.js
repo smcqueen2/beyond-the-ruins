@@ -4,7 +4,7 @@ import {Batch} from '@og/habitat.js'
 import {marks,shot} from './shots.mjs'
 import {meadow} from './meadow.js'
 import {scrub} from './scrub.js'
-import {projectGroves} from './grove-shade.mjs'
+import {projectGroves,rootPatch} from './grove-shade.mjs'
 
 // Tour cameras can sweep outside the walls. Keep the trees clear of the
 // approach and of the sampled flight path, including the reverse journey.
@@ -66,12 +66,7 @@ function terrain(land){
       crowns.push(x,y,h+rise,rise,r)
     },
     shadow(x,y,r){
-      const x0=start(x-r),x1=start(x+r),y0=start(y-r),y1=start(y+r)
-      for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){
-        const u=(axis[i]-x)/r,v=(axis[j]-y)/r
-        const k=Math.max(0,1-u*u-v*v)
-        shade[j*n+i]=Math.max(shade[j*n+i],Math.round(159*k*k))
-      }
+      rootPatch(axis,start,shade,x,y,r)
     },
     apply(){
       const col=color.array
@@ -165,6 +160,7 @@ export function countryside(site,scene,land,modest){
       tone.setHSL(hue+r()*.021,.29+r()*.21,.067+r()*.047)
       light(u,v,h+.46*crown,a+1.57+r()*.32,crown*.72,crown*.63,.27)
       light(u,v,h+.52*crown,a+.087,crown*.53,crown*.56,.61)
+      field.shadow(u,v,crown*.92)
     }
   }
   scrub(site,land.land,modest,canopy,field,clear)
