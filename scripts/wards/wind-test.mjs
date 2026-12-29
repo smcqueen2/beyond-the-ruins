@@ -166,7 +166,11 @@ for(const modest of [false,true]){
   for(const pass of [leaves,shadow]){
     assert.ok(pass.vertexShader.includes('position+movement(position)'))
     const f=pass.fragmentShader,cut=f.indexOf('float sliver=')
-    assert.ok(f.indexOf('#include <map_fragment>')<cut&&cut<f.indexOf('#include <alphatest_fragment>'))
+    const feather=f.indexOf('leafOpacity*fwidth(diffuseColor.a)'),fade=f.indexOf('diffuseColor.a*=leafOpacity')
+    assert.ok(f.indexOf('#include <map_fragment>')<cut&&cut<feather&&feather<fade)
+    assert.ok(f.indexOf('alphaTest + leafWidth')>fade)
+    assert.doesNotMatch(f.slice(fade),/fwidth\(\s*diffuseColor\.a\s*\)/)
+    assert.ok(f.indexOf('if ( diffuseColor.a < alphaTest ) discard;')>fade)
     assert.ok(f.includes('max(smoothstep(.012,.206,sliver),smoothstep(.00011,.00059,sliver*cardArea))'))
     assert.ok(f.includes('mix(.21+.19*sampledDiffuseColor.g,1.,exposedLeaf)'))
   }

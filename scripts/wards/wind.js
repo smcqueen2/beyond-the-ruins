@@ -61,8 +61,14 @@ const leafCoverage=`
   float cardLength=max(1.e-9,dot(cardX,cardX)+dot(cardY,cardY));
   float sliver=cardArea/cardLength;
   float exposedLeaf=max(smoothstep(.012,.206,sliver),smoothstep(.00011,.00059,sliver*cardArea));
-  diffuseColor.a*=mix(.21+.19*sampledDiffuseColor.g,1.,exposedLeaf);
-  #include <alphatest_fragment>
+  float leafOpacity=mix(.21+.19*sampledDiffuseColor.g,1.,exposedLeaf);
+  #ifdef ALPHA_TO_COVERAGE
+    // The tilt already uses derivatives. Measure the edge before
+    // applying it so a multisampled pass needs only first derivatives.
+    float leafWidth=max(.00001,leafOpacity*fwidth(diffuseColor.a));
+  #endif
+  diffuseColor.a*=leafOpacity;
+  ${T.ShaderChunk.alphatest_fragment.replace('fwidth( diffuseColor.a )','leafWidth')}
 `
 function bind(mesh,kind,source){
   mesh.geometry.boundingSphere.radius+=kind==='blade' ? .63 : .24
