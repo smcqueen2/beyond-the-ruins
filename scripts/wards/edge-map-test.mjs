@@ -76,4 +76,36 @@ for(const a of [0,.61,Math.PI/4,Math.PI/2,2.54]){
     assert.equal(panels(a,[part]),14)
   }
 }
+
+function windowPier(angle,lower=1,depth=0,opposite=true){
+  const g=new T.BufferGeometry(),pos=[],index=[]
+  function face(points){
+    const i=pos.length/3
+    pos.push(...points.flat())
+    index.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  function wall(lo,hi,right,z,reverse=false){
+    const [x,u]=right?[0,1]:[-1,0]
+    const front=[[x,lo,z],[u,lo,z],[u,hi,z],[x,hi,z]]
+    const side=[[0,lo,z],[0,hi,z],[0,hi,z-1],[0,lo,z-1]]
+    if(!right)side.reverse()
+    if(reverse){face(side);face(front)}
+    else {face(front);face(side)}
+  }
+  wall(0,4,false,0)
+  wall(0,lower,opposite,depth,true)
+  wall(4-lower,4,opposite,depth)
+  g.setIndex(index)
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.rotateY(angle)
+  g.computeVertexNormals()
+  const d=arrises(g)
+  return Array.from({length:6},(_,i)=>d.slice(16*i,16*i+16).filter(n=>n!==65535).length)
+}
+for(const a of [0,.97,Math.PI/2,2.19]){
+  assert.deepEqual(windowPier(a),[0,4,4,0,0,4])
+  for(const spec of [[.1],[1,.003],[1,0,false]]){
+    assert.deepEqual(windowPier(a,...spec),[4,4,4,4,4,4])
+  }
+}
 console.log('Stone edge lighting, corner metres, hidden and curved joins, repeatable compression passed')

@@ -76,7 +76,7 @@ export function arrises(g){
   // horizontal rims by height and check the overlap in plan. The
   // chart has one distance per side, so leave a shared
   // rim flat instead of drawing a bevel through the adjoining masonry.
-  const rows=new Map()
+  const rows=new Map(),columns=new Map()
   // Keep short details such as individual blocks and window trim. A
   // shared span must be longer than two of the widest lighting bevels.
   const minSpan=.15
@@ -90,6 +90,19 @@ export function arrises(g){
       near:Math.min(z,v),far:Math.max(z,v),joined:false})
     return true
   }
+  // The jamb of a hall window is one continuous pier. Short pieces
+  // close the wall below the sill and above the arch. At this kind of
+  // junction only the wall face is flush. Keep the exposed return's
+  // bevel inside the opening.
+  function upright(i,k,rise){
+    const a=3*i,b=3*next[i]
+    if(rise<minSpan||norm[a+1]!==0||norm[3*k+1]!==0||
+        pos[a]!==pos[b]||pos[a+2]!==pos[b+2])return false
+    const key=pos[a]+','+pos[a+2]
+    if(!columns.has(key))columns.set(key,[])
+    columns.get(key).push({i,k,lo:Math.min(pos[a+1],pos[b+1]),hi:Math.max(pos[a+1],pos[b+1])})
+    return true
+  }
   for(let i=0;i<count;i++){
     const k=pair[i]
     if(k<0||!match(i,next[k])||!match(next[i],k))continue
@@ -100,6 +113,7 @@ export function arrises(g){
     const dot=norm[3*i]*norm[3*k]+norm[3*i+1]*norm[3*k+1]+norm[3*i+2]*norm[3*k+2]
     if(Math.abs(dot)>.68||!behind(i,next[next[k]])||!behind(k,next[next[i]]))continue
     if(!rise&&(rim(i,k)||rim(k,i)))continue
+    if(upright(i,k,rise))continue
     record(i)
     record(k)
   }
@@ -119,6 +133,19 @@ export function arrises(g){
       }
       if(!a.joined){record(a.face);record(a.cap)}
     }
+  }
+  const dot=(i,j)=>norm[3*i]*norm[3*j]+norm[3*i+2]*norm[3*j+2]
+  for(const list of columns.values())for(const a of list){
+    let front=true,side=true
+    for(const b of list){
+      if(a===b||Math.min(a.hi,b.hi)-Math.max(a.lo,b.lo)<minSpan)continue
+      if(dot(a.i,b.i)>.99999&&dot(a.k,b.k)<-.99999||
+         dot(a.i,b.k)>.99999&&dot(a.k,b.i)<-.99999)front=false
+      if(dot(a.k,b.k)>.99999&&dot(a.i,b.i)<-.99999||
+         dot(a.k,b.i)>.99999&&dot(a.i,b.k)<-.99999)side=false
+    }
+    if(front)record(a.i)
+    if(side)record(a.k)
   }
   return distances
 }
