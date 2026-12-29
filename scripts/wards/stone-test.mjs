@@ -191,6 +191,41 @@ for(const [id,detail] of [['flint',true],['flint',false],['harlech',true]]){
   assert.deepEqual([...mapped.slice(8,16)],[1000,2000,mapped[10],2000,mapped[10],2000,1000,2000])
 }
 
+// Harlech's continuous low curtain turns either way. Only the six copies
+// per tip may move, and only if both complete adjoining boxes are present.
+for(const [id,lite,turn=1,gap=0,h=4.8,broken=false] of [
+  ['harlech',false],['harlech',false,-1],['harlech',false,1,.1],
+  ['harlech',false,1,0,5],['harlech',false,1,0,4.8,true],['harlech',true],['tenby',false]
+]){
+  const walls=[[-3,0,0,0,4.8,1.22],[gap,0,2.4+gap,turn*1.8,h,1.22]],pos=[],index=[]
+  for(const [x,z,u,v,top,d] of walls){
+    const l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l,box=[]
+    for(const y of [-2.4,top])for(const [a,b] of [[-.06,d/2],[l+.06,d/2],[l+.06,-d/2],[-.06,-d/2]]){
+      box.push([x+a*dx+b*dz,y,-z-a*dz+b*dx])
+    }
+    for(const face of [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[3,2,1,0],[4,5,6,7]]){
+      const i=pos.length/3
+      for(const k of face)pos.push(...box[k])
+      index.push(i,i+1,i+2,i,i+2,i+3)
+    }
+  }
+  if(broken)pos[3]+=.01
+  const g=new T.BufferGeometry(),p=new T.Float32BufferAttribute(pos,3),original=p.array.slice()
+  g.setAttribute('position',p);g.setAttribute('uv',new T.BufferAttribute(new Float32Array(p.count*2),2))
+  g.setIndex(index);g.computeVertexNormals()
+  const m=Object.assign(new T.MeshStandardMaterial(),{surfaceId:0,scaleM:scale})
+  stonework({id,walls,towers:[],gates:[]},[new T.Mesh(g,m)],tex,lite)
+  let changed=0
+  for(let i=0;i<p.count;i++){
+    assert.equal(p.getY(i),original[3*i+1])
+    if(p.getX(i)===original[3*i]&&p.getZ(i)===original[3*i+2])continue
+    assert.equal(p.getX(i),Math.fround(.61/3))
+    assert.equal(p.getZ(i),Math.fround(turn*.61))
+    changed++
+  }
+  assert.equal(changed,id==='harlech'&&!lite&&!gap&&h===4.8&&!broken?12:0)
+}
+
 // One Flint drum facet crosses the atan2 seam. Two narrower facets
 // rest on it. Covering the full rim suppresses its artificial bevel,
 // while opening a slit above it leaves the sill and lid bevel intact.

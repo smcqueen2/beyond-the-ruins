@@ -614,6 +614,61 @@ function gableEnds(site,g,weather){
   }
 }
 
+// Harlech's low outer circuit is drawn as three polylines. The small
+// overlaps of the straight boxes leave deep fissures around the bends.
+// Mitre only the exposed tips of consecutive spans in the display mesh.
+// Keep the openings, original bake vertices and all chart indices intact.
+function curtainCorners({walls=[]},g,id){
+  // Offset from the wall face, overlap, bottom, top, depth and side in
+  // fabric.js. Only the right side carries a parapet. Its separate coping
+  // stones stop .004 m short at each end even after turning the corner.
+  const runs=id===0?[[0,.06,-2.4,4.8],[.19,.045,-.26,.82,.25],[.01,.0225,4.8,5.42,.56,true]]:
+    id===12?[[.167,.061,.8035,.9165,.21]]:
+    [[.145,.0575,4.538,4.712,.18],[.057,-.004,5.3725,5.4875,.654,true]]
+  const p=g.attributes.position,lookup=new Map(),pairs=[]
+  for(let i=1;i<walls.length;i++){
+    const [a,b,x,z,h,d,y=0]=walls[i-1],[u,v,c,e,k,r,t=0]=walls[i]
+    if(h!==4.8||k!==h||d!==r||y||t||x!==u||z!==v)continue
+    const l=Math.hypot(x-a,z-b),q=Math.hypot(c-x,e-z)
+    const dx=(x-a)/l,dz=(z-b)/l,ex=(c-x)/q,ez=(e-z)/q
+    const dot=dx*ex+dz*ez,turn=dx*ez-dz*ex
+    if(!(dot>.5&&l>1&&q>1))continue
+    for(const [off,end,lo,hi,depth,right] of runs){
+      if(right&&turn<0)continue
+      for(const offset of depth?[off,off-depth]:[off]){
+        // Each side needs radius * tan(turn/2) beyond the shared endpoint.
+        const s=(d/2+offset)*Math.sign(turn),extra=s*turn/(1+dot)-Math.max(0,end)
+        if(extra<=0)continue
+        const tip=(fx,fz,sign)=>{
+          const a=x+s*fz+sign*end*fx,b=z-s*fx+sign*end*fz,key=Math.fround(a)
+          const point={z:Math.fround(-b),lo:Math.fround(lo),hi:Math.fround(hi),base:[],top:[],
+            X:a+sign*extra*fx,Z:-b-sign*extra*fz}
+          if(!lookup.has(key))lookup.set(key,[])
+          lookup.get(key).push(point)
+          return point
+        }
+        pairs.push([tip(dx,dz,1),tip(ex,ez,-1)])
+      }
+    }
+  }
+  for(let i=0;i<p.count;i++){
+    const at=lookup.get(p.getX(i))
+    if(at)for(const v of at)if(p.getZ(i)===v.z){
+      if(p.getY(i)===v.lo)v.base.push(i)
+      if(p.getY(i)===v.hi)v.top.push(i)
+    }
+  }
+  for(const pair of pairs){
+    // Frame.box shares each corner between exactly three separate faces.
+    if(!pair.every(v=>v.base.length===3&&v.top.length===3))continue
+    for(const {base,top,X,Z} of pair)for(const i of [...base,...top]){
+      p.setX(i,X);p.setZ(i,Z)
+    }
+  }
+  if(g.boundingBox)g.computeBoundingBox()
+  if(g.boundingSphere)g.computeBoundingSphere()
+}
+
 export function stonework(site,model,tex,lite=false){
   const done=new Set()
   for(const {geometry:g,material:m} of model){
@@ -636,6 +691,7 @@ export function stonework(site,model,tex,lite=false){
     }
     if(!lite&&site.id==='castell-y-bere'&&m.surfaceId===20&&!done.has(m))stairCaps(site,g,m)
     if(m.surfaceId===21&&!done.has(m))gravel(m,tex)
+    if(!lite&&site.id==='harlech'&&[0,12,13].includes(m.surfaceId)&&!done.has(m))curtainCorners(site,g,m.surfaceId)
     done.add(m)
   }
 }
