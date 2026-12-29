@@ -1,0 +1,276 @@
+{
+  "id": "tretower",
+  "name": "Tretower Castle",
+  "aliases": [
+    "Castell Tretŵr",
+    "Tretwr Castle",
+    "Stradewy Castle"
+  ],
+  "country": "United Kingdom",
+  "area": "Powys",
+  "type": "Castle",
+  "period": "Around 1250",
+  "language": "en-GB",
+  "phases": [
+    "Motte and bailey, probably around 1100",
+    "A stone shell with a hall and private chamber in the twelfth century",
+    "The Picards’ great tower and raised defences, about 1235–50",
+    "An order to provision and garrison the castle in 1403",
+    "Farming in the outer ward and conservation of the inner castle"
+  ],
+  "status": "in-progress",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted research and reconstruction"
+  ],
+  "summary": "At Tretower a round tower fills an older castle almost to the brim. Step through a turn in the wall, find a stair beside a window seat and peer out through a doorway high above the yard.",
+  "significance": "The Picards replaced a hall and private chamber with a stack of rooms in a single tower. Older windows and a blocked fireplace survive close enough to see how little space the builders had to spare.",
+  "condition": "The tower stands roofless inside a broken stone shell. Its high doorways, window seats and two hearths survive above the lost floors. Parts of the outer defences stand among farm buildings.",
+  "purpose": "A defended residence and centre of Picard lordship in Ystrad Yw",
+  "location": {
+    "lat": 51.8839,
+    "lng": -3.1862
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Tretower Castle",
+    "author": "Ben Salter",
+    "source": "https://commons.wikimedia.org/wiki/File:Tretower_Castle_%2837549072851%29.jpg",
+    "license": {
+      "label": "CC BY 2.0",
+      "url": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "The round tower rising behind the broken shell at Tretower Castle in 2017, seen between trees."
+  },
+  "media": [],
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/tretower-court-and-castle",
+  "confidence": [
+    {
+      "level": "documented",
+      "feature": "The castle and its setting",
+      "basis": "A mound near a tributary of the Rhiangoll carries the inner castle. The outer ward extends onto lower ground. The later Tretower Court is a separate residence across the green.",
+      "sources": [
+        {
+          "label": "Cadw · BR014, scheduled monument 1708, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1708&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I, 20662, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20662&lang=en"
+        },
+        {
+          "label": "CPAT · Tretower settlement survey, pp. 1–4, landscape, aerial and map",
+          "url": "https://heneb.org.uk/archive/cpat/ycom/bbnp/tretower.pdf"
+        },
+        {
+          "label": "RCAHMW · castle NPRN 306010, location and Resources",
+          "url": "https://coflein.gov.uk/en/sites/306010"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "An older house in the wall",
+      "basis": "Parts of an upper hall and adjoining chamber survive within the shell, including blocked lights, dressed stone, a former fireplace and the base of a polygonal stair turret.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I, 20662, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20662&lang=en"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, pp. 25–26, shell, solar and stair",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=28"
+        },
+        {
+          "label": "Higham · Shell-keeps, catalogue 17, p. 147, fig. 4, successive plans",
+          "url": "https://castlestudiesgroup.org.uk/wp-content/uploads/2024/10/Shell-Keeps-Catalogue1-Tretower-low-res-19-10.pdf#page=3"
+        },
+        {
+          "label": "Higham · catalogue 17, figs. 6–9, flue, earlier rooms and loop",
+          "url": "https://castlestudiesgroup.org.uk/wp-content/uploads/2024/10/Shell-Keeps-Catalogue1-Tretower-low-res-19-10.pdf#page=4"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "A household around 1250",
+      "basis": "The date allows for rebuilding after reported damage in 1233. The tower, altered kitchen, raised curtain and bailey appear together here. Later completion of the outer defences is possible.",
+      "sources": [
+        {
+          "label": "Cadw · BR014, scheduled monument 1708, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1708&lang=en"
+        },
+        {
+          "label": "Robinson · Brycheiniog 54, pp. 19–22 and 34–39, lordship and rebuilding",
+          "url": "https://www.academia.edu/102354866/_A_Pretty_Castle_and_a_Fair_Place_Conservation_and_Interpretation_at_Tretower_Court_and_Castle_Brycheiniog_54_2023_18_63"
+        },
+        {
+          "label": "Mercer · Castle Studies Group Journal 33, p. 300, kitchen wall",
+          "url": "https://castlestudiesgroup.org.uk/wp-content/uploads/2024/11/CSG-Journal-2019-2020rev7-Reviews-New-Books.pdf#page=13"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, p. 31, later timber building and bailey",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=36"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "A timber crossing and a pit",
+      "basis": "The passage through the shell preserves the pit for the inner drawbridge. The tower door stands above the yard and off the line of the gate.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I, 20662, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20662&lang=en"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, pp. 26–27, gate tower and entrance",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=29"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, Plan I, inner castle and inset of whole site",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=32"
+        },
+        {
+          "label": "Higham · catalogue 17, figs. 10–14, pit and broken shell",
+          "url": "https://castlestudiesgroup.org.uk/wp-content/uploads/2024/10/Shell-Keeps-Catalogue1-Tretower-low-res-19-10.pdf#page=6"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "Four levels in the tower",
+      "basis": "Two heated rooms stand between a store below ground and an upper room. Deep recesses fit into walls about 2.7 metres thick. The door and stair occupy different parts of the wall at each level.",
+      "sources": [
+        {
+          "label": "Cadw · BR014, scheduled monument 1708, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1708&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I, 20662, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20662&lang=en"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, pp. 27–28, lower tower and wall passages",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=30"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, pp. 28–29, hearths, windows and roof",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=31"
+        },
+        {
+          "label": "Saunders · Cornish Archaeology 3, p. 68, tower dimensions",
+          "url": "https://cornisharchaeology.org.uk/app/uploads/2022/08/No.3_1964.pdf#page=74"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "A vault over the store",
+      "basis": "Robbed stone and access by a stair favour Robinson’s interpretation of a shallow vault. Clark proposed a timber floor above the basement. The reconstruction tests the vault.",
+      "sources": [
+        {
+          "label": "Robinson · Brycheiniog 54, p. 38 and n. 100, basement ceiling",
+          "url": "https://www.academia.edu/102354866/_A_Pretty_Castle_and_a_Fair_Place_Conservation_and_Interpretation_at_Tretower_Court_and_Castle_Brycheiniog_54_2023_18_63"
+        },
+        {
+          "label": "Clark · Mediæval Military Architecture II, Tretower, pp. 499–503",
+          "url": "https://www.gutenberg.org/cache/epub/65261/pg65261-images.html"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, pp. 27–28, lower tower and wall passages",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=30"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "The high crossing",
+      "basis": "A doorway next to a window faces the raised curtain. Scars suggest a gabled cover. Extending a timber bridge to the western walk is one way to connect the two. Its precise use is unknown.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I, 20662, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20662&lang=en"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, pp. 28–29, hearths, windows and roof",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=31"
+        },
+        {
+          "label": "Robinson · Brycheiniog 54, pp. 38–42, figs. 16–18 and nn. 100–102",
+          "url": "https://www.academia.edu/102354866/_A_Pretty_Castle_and_a_Fair_Place_Conservation_and_Interpretation_at_Tretower_Court_and_Castle_Brycheiniog_54_2023_18_63"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "The top of the tower",
+      "basis": "Radial slots suggest projecting timberwork. A conical roof inside that gallery follows Radford’s proposal. Clark envisaged a flat roof.",
+      "sources": [
+        {
+          "label": "Cadw · BR014, scheduled monument 1708, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1708&lang=en"
+        },
+        {
+          "label": "Clark · Mediæval Military Architecture II, Tretower, pp. 499–503",
+          "url": "https://www.gutenberg.org/cache/epub/65261/pg65261-images.html"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, pp. 28–29, hearths, windows and roof",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=31"
+        },
+        {
+          "label": "Robinson · Brycheiniog 54, pp. 38–42, figs. 16–18 and nn. 100–102",
+          "url": "https://www.academia.edu/102354866/_A_Pretty_Castle_and_a_Fair_Place_Conservation_and_Interpretation_at_Tretower_Court_and_Castle_Brycheiniog_54_2023_18_63"
+        }
+      ]
+    },
+    {
+      "level": "speculative",
+      "feature": "Finishes, furnishings and lost woodwork",
+      "basis": "The slopes and covering of roofs, colour of plaster, boards and rails, vessel and bed, equipment of the kitchen and the place of each loose object are illustrative.",
+      "sources": [
+        {
+          "label": "Clark · Mediæval Military Architecture II, Tretower, pp. 499–503",
+          "url": "https://www.gutenberg.org/cache/epub/65261/pg65261-images.html"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, pp. 28–29, hearths, windows and roof",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=31"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, pp. 29–30, raised curtain and kitchen",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=34"
+        }
+      ]
+    },
+    {
+      "level": "speculative",
+      "feature": "Outer ward and valley",
+      "basis": "The outer gate, service roofs and agricultural buildings suggest changes in use. Field boundaries, trees, water, bridge gradient and heights above the meadow are estimates. No routes through the private farm are intended.",
+      "sources": [
+        {
+          "label": "CPAT · Tretower settlement survey, pp. 1–4, landscape, aerial and map",
+          "url": "https://heneb.org.uk/archive/cpat/ycom/bbnp/tretower.pdf"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, Plan I, inner castle and inset of whole site",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=32"
+        },
+        {
+          "label": "Radford · Brycheiniog 6, p. 31, later timber building and bailey",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=36"
+        },
+        {
+          "label": "Robinson · Brycheiniog 54, pp. 38–42, figs. 16–18 and nn. 100–102",
+          "url": "https://www.academia.edu/102354866/_A_Pretty_Castle_and_a_Fair_Place_Conservation_and_Interpretation_at_Tretower_Court_and_Castle_Brycheiniog_54_2023_18_63"
+        },
+        {
+          "label": "Cadw · access guide, Inside the monument, the castle",
+          "url": "https://cadw.gov.wales/tretower-court-and-castle-access-guide"
+        }
+      ]
+    }
+  ]
+}
