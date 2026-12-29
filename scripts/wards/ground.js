@@ -202,12 +202,38 @@ const ledges=`
   scree*=mix(vec3(1.),crust,ledge*(.69+.31*seam));
   scree+=ledge*jut*(.023+.039*spur)*detail*vec3(1.3,1.09,.91);
   shelf*=1.-ledge*(.58*cleft+.87*jut);
+  // The chip normals already come from this projection. Reuse their
+  // mineral channel to break up the turf at the lip of a cut. A gentle
+  // ledge can hold soil in its joints, a steep face stays exposed.
+  vec3 chipFace=texture2D(sward,cliff*vec2(.39,.93)+fold).gba;
+  float faceRange=smoothstep(.048,.218,slope)*(1.-smoothstep(42.,96.,length(vViewPosition)));
+  if(faceRange>0.){
+    float chipScale=.83*(chipFace.x-.51)+.72*(outcrop.g-.22)+.42*(grain.r-.18);
+    float soilPocket=.42*(swale-.5)+.48*(grain.g-.18)+.36*(spur-.5);
+    float flake=mix(plates.x,slab.x,.16)+.38*chipScale-.19*soilPocket;
+    float shadeLine=(1.-smoothstep(.25,.46,flake))*(.46+.54*seam);
+    float face=smoothstep(.49,.72,flake);
+    float ledgeSoil=(1.-smoothstep(.18,.48,slope))*smoothstep(.21,.75,
+        .25*spur+.46*breakage+.39*seam+.25*cleft-.29*face-.21*chipScale+.84*soilPocket);
+    float crumb=smoothstep(.16,.77,bank+.38*chipScale+.13*(jut-cleft)-.37*soilPocket);
+    bank=mix(bank,crumb,faceRange*.69);
+    // Cooler cracks and warmer broken faces follow the same relief
+    // across both the continuous hill and separate rocky outcrops.
+    float scuff=clamp(.59*chipScale+.21*(face-.38)-.45*shadeLine-.21*joint,-.53,.46);
+    vec3 tint=mix(vec3(1.),vec3(.88,.97,1.07),shadeLine);
+    tint=mix(tint,vec3(1.08,1.028,.973),.73*face);
+    scree*=mix(vec3(1.),tint*(1.+scuff),faceRange);
+    float stain=faceRange*ledgeSoil;
+    shelf=max(shelf,.73*stain);
+    scree*=mix(vec3(1.),vec3(.62,.66,.41),stain);
+  }
 `
 
 const ledgeNormals=`
   vec3 block=vec3(.51*axial*(slabX.y-.5),0.,.51*(1.-axial)*(slabZ.y-.5));
   block+=vec3(.126,1.,-.078)*(.94*(slab.z-.5));
   tilt+=block*ledge;
+  tilt+=faceRange*(.32*block+.19*vec3(chipsXY.x,chipsXY.y,.77*chipsXY.x));
 `
 
 // At landscape scale the original grass scan tends to break the
@@ -360,7 +386,7 @@ export function ground(site,land,lite=false){
           // The plate normals live in metres, independent of pixel quads.
           // Project the two cross sections and fine chips onto the hillside.
           float cliffMix=bank*smoothstep(.035,.21,slope);
-          vec2 chipsXY=texture2D(sward,cliff*vec2(.39,.93)+fold).ba-.5;
+          vec2 chipsXY=${cliffs?'chipFace.yz':'texture2D(sward,cliff*vec2(.39,.93)+fold).ba'}-.5;
           vec3 tilt=vec3((cutX.y-.5)*axial,0.,(cutZ.y-.5)*(1.-axial));
           tilt+=vec3(.27,1.,-.37)*(plates.z-.5);
           tilt+=.40*vec3(chipsXY.x, chipsXY.y,.77*chipsXY.x);

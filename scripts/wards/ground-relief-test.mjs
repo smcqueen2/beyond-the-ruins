@@ -53,6 +53,18 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig','pennard','candl
   ground(site,{material:light},true)
   light.onBeforeCompile(small)
   for(const shader of [full,small.fragmentShader]){
+    const cliff=site.terrain!=='dunes'&&shader===full
+    const flakes='texture2D(sward,cliff*vec2(.39,.93)+fold)'
+    assert.equal(shader.split(flakes).length,2,'one shared chip texture sample')
+    assert.equal(shader.includes('vec2 chipsXY=chipFace.yz-.5'),cliff)
+    assert.equal(shader.includes('float faceRange='),cliff)
+    if(cliff){
+      assert.ok(shader.indexOf('vec3 chipFace=')<shader.indexOf('float chipScale='))
+      assert.ok(shader.indexOf('float faceRange=')<shader.indexOf('tilt+=faceRange'))
+      const cap=shader.slice(shader.indexOf('if(faceRange>0.)'),shader.indexOf('float wallGrit='))
+      assert.match(cap,/shelf=max\(shelf,/)
+      assert.doesNotMatch(cap,/texture|dFd[xy]|fwidth/)
+    }
     assert.equal(shader.includes('#define WARD_WALL_GRIT'),site.terrain!=='dunes'&&id!=='swansea')
     assert.ok(shader.includes('float wallGrit=0.;'))
     assert.ok(shader.includes('texture2D(grit,p*.36).xyz,mix(trodden,1.,wallGrit)'))
