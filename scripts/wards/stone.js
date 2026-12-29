@@ -15,7 +15,27 @@ function masonry(m){
     shader.vertexShader='attribute vec2 exposureM; varying vec2 masonryHeight;\n'+shader.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\nmasonryHeight=exposureM;')
     shader.fragmentShader='varying vec2 masonryHeight;\n'+shader.fragmentShader
+      // Both inherited weathering projections look across vertical faces.
+      // Fold them into plan on landings and wall tops so that one noise
+      // row doesn't stretch across the entire width of the paving.
+      .replace('float rough=texture2D(grainMap,p*.84).g;',`
+        vec3 wallAxis=vNormal*mat3(viewMatrix);
+        float cap=step(.9999,wallAxis.y);
+        p.y+=cap*(-.519*P.x+.722*P.z);
+        q.y+=cap*(.88*P.x+.46*P.z);
+        float rough=texture2D(grainMap,p*.84).g;
+      `)
+      .replace('q*vec2(.41,.047)','q*vec2(.41,mix(.047,.37,cap))')
+      // When a wall is almost end-on to one of these projections,
+      // let the crossing field carry its colour instead. Both scans
+      // retain their original coordinates around piers and corners.
       .replace('float edge=min(abs(P.y-17.48),abs(P.y-13.37));',`
+        vec2 span=abs(vec2(.59*wallAxis.x-.82*wallAxis.z,.88*wallAxis.x+.46*wallAxis.z));
+        vec2 keep=smoothstep(.12,.52,span+abs(wallAxis.y));
+        stain=mix(.342+.23*(salt-.56),stain,.12+.88*keep.y);
+        run=mix(.342+.14*(salt-.56)+.24*(rough-.342),run,keep.y);
+        salt=mix(.56+.77*(stain-.342),salt,keep.x);
+        rough=mix(.342+.44*(run-.342),rough,keep.x);
         float edge=masonryHeight.x;
         float grainMip=textureSize(grainMap,0).x>1024?6.:5.;
         float spreading=textureLod(grainMap,vec2(.041*P.x-.054*P.z+.42,p.y*.048),grainMip).g;

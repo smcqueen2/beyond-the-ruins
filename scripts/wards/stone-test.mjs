@@ -40,6 +40,27 @@ const plain=compile(material),fs=plain.fragmentShader
 assert.equal(plain.uniforms.grainMap.value,tex['rock_pitted_mossy-Diffuse'])
 assert.equal(plain.uniforms.reliefMap.value,tex['relief-nor_gl'])
 assert.equal(fs.match(/textureLod\(grainMap,/g).length,2)
+assert.equal(fs.match(/texture2D\(grainMap,/g).length,5)
+assert.ok(fs.indexOf('p.y+=cap*')<fs.indexOf('float rough=texture2D'))
+assert.ok(fs.includes('q.y+=cap*(.88*P.x+.46*P.z)'))
+assert.ok(fs.includes('q*vec2(.41,mix(.047,.37,cap))'))
+assert.ok(fs.includes('vec2 keep=smoothstep(.12,.52,span+abs(wallAxis.y))'))
+assert.ok(fs.includes('stain=mix(.342+.23*(salt-.56),stain,.12+.88*keep.y)'))
+// On level stone the second axis in each projection has the same
+// length as the first and turns through a right angle.
+assert.ok(fs.includes('p.y+=cap*(-.519*P.x+.722*P.z)'))
+for(const [x,z,u,v] of [[.82,.59,-.071-.519,.098+.722],[.46,-.88,.88,.46]]){
+  assert.ok(Math.abs(x*u+z*v)<1e-6)
+  assert.ok(Math.abs(Math.hypot(x,z)-Math.hypot(u,v))<1e-6)
+}
+// A steeply foreshortened field always has a usable crossing one.
+// The left face of Raglan's keep (25 degrees in XZ) is a hard case.
+function spans(degrees){
+  const a=degrees*Math.PI/180,x=Math.sin(a),z=-Math.cos(a)
+  return [Math.abs(.59*x-.82*z),Math.abs(.88*x+.46*z)]
+}
+assert.ok(spans(25)[1]<.05&&spans(25)[0]>.99)
+for(let a=0;a<180;a+=.1)assert.ok(Math.max(...spans(a))>.52)
 assert.equal(fs.match(/texture2D\(reliefMap,/g).length,4)
 assert.equal(fs.match(/float areaMix=/g).length,1)
 assert.ok(fs.includes('smoothstep(-overlap,overlap,spreading-grain.g'))
