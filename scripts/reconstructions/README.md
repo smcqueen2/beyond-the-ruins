@@ -19,6 +19,9 @@ Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in t
 | [Aberystwyth](../../sites/aberystwyth/README.md) | Around 1290 | Two ways through the walls, a buttress found by excavation, a fallen tower and the Gorsedd stones in the later park |
 | [Tretower](../../sites/tretower/README.md) | Around 1250 | A round keep cuts into an earlier hall, a stair runs through a window recess and the upper doorway opens onto a drop |
 | [Weobley](../../sites/weobley/README.md) | Around 1500 | The solar and guest chambers, the kitchen below the hall, the disputed chapel and the tidal creeks below the house |
+| [Holt](../../sites/holt/README.md) | Around 1495 | The Chequers between two bridges, a lion above the gate, the pentagonal court and a steep stair towards the Dee |
+| [Abergavenny](../../sites/abergavenny/README.md) | Around 1420 | The short drawbridge, a disputed hall date, three links between the western towers and the later lodge on the mound |
+| [Llawhaden](../../sites/llawhaden/README.md) | Around 1405 | The striped gate, cellar vault, guest rooms and an octagonal tower with separate approaches to chapel and prison |
 
 ## Rebuild and review
 
@@ -40,6 +43,9 @@ node scripts/reconstructions/oystermouth.mjs --check
 node scripts/reconstructions/aberystwyth.mjs --check
 node scripts/reconstructions/tretower.mjs --check
 node scripts/reconstructions/weobley.mjs --check
+node scripts/reconstructions/holt.mjs --check
+node scripts/reconstructions/abergavenny.mjs --check
+node scripts/reconstructions/llawhaden.mjs --check
 npm run check
 npm run build
 node scripts/heritage/test.mjs --browser
@@ -90,8 +96,8 @@ The dates are representative. Check individual feature notes before interpreting
 
 The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, licence, changes and descriptive text in `site.json` and the relevant evidence note.
 
-- The first six studies, Carew, Llansteffan and Aberystwyth use photographs under CC BY-SA 4.0.
-- Ewloe and Oystermouth use CC BY-SA 2.0.
+- The first six studies, Carew, Llansteffan, Aberystwyth, Holt and Abergavenny use photographs under CC BY-SA 4.0.
+- Ewloe, Oystermouth and Llawhaden use CC BY-SA 2.0.
 - Dryslwyn uses CC BY 2.0 for the castle and CC BY-SA 4.0 for the valley.
 - At Dinas Brân the photograph by Ultimax retains CC BY-SA 3.0 and the mist view by Simon Harrod retains CC BY 2.0.
 - Tretower uses Ben Salter’s photograph under CC BY 2.0. Weobley uses a crop of RobinLeicester’s photograph under CC BY-SA 3.0.
