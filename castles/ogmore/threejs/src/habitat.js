@@ -414,7 +414,7 @@ function gravel(h,track,stats,stones){
 export function habitat(h,track){
  const stats=scene.userData.habitat={shrubs:0,trees:0,grass:0,rushes:0,shingle:0}
  seed=572134;forest(h,track,stats)
- const {tufts,stones}=verges(h)
+ const {tufts,stones}=verges(h,track)
  scene.userData.verges={tufts:tufts.length,stones:stones.length}
  seed=210476;grass(h,track,stats,tufts)
  seed=95512;gravel(h,track,stats,stones)
