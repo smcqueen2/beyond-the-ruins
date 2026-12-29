@@ -2,12 +2,57 @@ import * as T from "three";
 import plan from "./Layout.json";
 import { surfaceHeight } from "./ground.js";
 
+// Each slate has four vertices on the broad face, then four on the thin
+// exposed tail. Measure the pitch from the foot of that tail to the head
+// of the tile. The upper vertices keep a zero marker. This display-only
+// byte leaves the original normals available for close inspection.
+export function slatePitch(geometry) {
+  const p=geometry.attributes.position;
+  const slope=new Uint8Array(p.count), a=new T.Vector3(), b=new T.Vector3();
+  for (let i=0;i<p.count;i+=8) {
+    a.fromBufferAttribute(p,i+2).add(b.fromBufferAttribute(p,i+3))
+      .sub(b.fromBufferAttribute(p,i+4)).sub(b.fromBufferAttribute(p,i+5));
+    const cosine=Math.hypot(a.x,a.z)/a.length();
+    slope.fill(Math.round(255*cosine),i+4,i+8);
+  }
+  geometry.setAttribute("slatePitch",new T.BufferAttribute(slope,1,true));
+}
+
+// The ramp changes pitch near the end of the first span. Find the
+// midpoint between the two boards in world space, at the same distance
+// across the bridge. Leave the open ends and uneven widths untouched.
+function treadLip(source,geometry) {
+  const plank=source.parent, spans=plank.parent.children;
+  const i=spans.indexOf(plank), box=source.geometry;
+  const {uv,position}=geometry.attributes;
+  const point=new T.Vector3(), other=new T.Vector3(), edge=new T.Vector3();
+  for (let j=0;j<position.count;j++) {
+    const k=box.index.getX(j);
+    point.fromBufferAttribute(box.attributes.position,k);
+    if (point.y<0) continue;
+    const side=Math.sign(point.z), next=spans[i+side]?.children[0];
+    if (next?.geometry?.parameters?.depth===box.parameters.depth &&
+        Math.abs(side*(next.parent.position.z-plank.position.z)-box.parameters.depth-.007)<.0001) {
+      const x=point.x+source.position.x-next.position.x;
+      other.set(x,point.y,-point.z).applyMatrix4(next.matrixWorld);
+      other.lerp(edge.fromBufferAttribute(position,j),.5);
+      position.setXYZ(j,other.x,other.y,other.z);
+      point.z+=side*.0035;
+    }
+    // Mark the top face above the range of ordinary UVs. Pack the
+    // board index with the signed distance from its centre in metres.
+    if (box.attributes.normal.getY(k)>.99) uv.setXY(j,128.5+i+point.z,point.x);
+  }
+}
+
 // The crossing rails and stringers run along their local Z axis. Sample
 // one of the ten boards in the timber scan along the length of each beam.
 // Only adjust the display copy after the crossing charts have been bound.
 export function crossingGrain(source, geometry, repeat) {
   const box=source.geometry;
-  if (!(box.parameters?.depth>1.45) || box.type!=="BoxGeometry") return;
+  if (box.type!=="BoxGeometry") return;
+  if (box.parameters.height===.12 && box.parameters.width>2) return treadLip(source,geometry);
+  if (box.parameters.depth<=1.45) return;
   const {position,normal}=box.attributes, {uv}=geometry.attributes;
   const phase=geometry.attributes.position.getX(0)*.63+geometry.attributes.position.getZ(0)*.24;
   const centre=(Math.floor(10*(phase-Math.floor(phase)))+.5)/10;
@@ -353,20 +398,60 @@ export function finishes(m, maps, compact, shelter) {
     timber.color.multiplyScalar(1.8);
     timber.customProgramCacheKey = () => "coity-timber";
     timber.onBeforeCompile = shader => {
-      shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", `
+      const board="varying vec4 tread;\n";
+      shader.vertexShader = board+shader.vertexShader.replace("#include <uv_vertex>", `
+        #include <uv_vertex>
+        tread=vec4(0.);
+        if (uv.x>=128.) {
+          float salt=fract((floor(uv.x)-128.)*.618+.17);
+          float z=fract(uv.x)-.5;
+          tread=vec4(z,abs(z),uv.y,salt);
+          // Each tread samples one of the ten boards in medieval_wood.
+          float fibre=(floor(10.*salt)+.5)*.1+.261*z;
+          vMapUv=vec2(fibre,uv.y*.80+salt*7.);
+          #ifdef USE_BUMPMAP
+            vBumpMapUv=vec2(fibre,.711+uv.y*.075);
+          #endif
+        }
+      `);
+      shader.fragmentShader = board+shader.fragmentShader.replace("#include <map_fragment>", `
         vec2 planks = vMapUv;
         planks.y = .46+.3*abs(fract(planks.y)*2.-1.);
+        vec2 second=planks*vec2(2.48,.49)+.25;
+        if (tread.y>0.) {
+          planks.y=.615+.193*abs(fract(vMapUv.y)*2.-1.);
+          second=vec2(planks.x+.30,.615+.193*abs(fract(vMapUv.y*.68+.213)*2.-1.));
+        }
         vec3 timber = texture2D(map,planks).rgb;
-        float grain = texture2D(map,planks*vec2(2.48,.49)+.25).g;
+        float grain = texture2D(map,second).g;
         vec3 grey = vec3(dot(timber,vec3(.31,.60,.09)))*vec3(1.19,1.13,1.02);
         diffuseColor.rgb *= mix(timber,grey,smoothstep(.04,.45,grain)*.76)*(.82+.81*grain);
+        float width=max(.0001,fwidth(tread.x));
+        float rimWet=0.;
+        if (tread.y>0.) {
+          // Integrate the 7 mm seam over a pixel, as on the ward decks.
+          float rim=tread.y-abs(tread.x);
+          float joint=max(0.,min(.0035,rim+.5*width)-max(-.0035,rim-.5*width))/width;
+          joint=mix(.0035/tread.y,joint,smoothstep(.5,1.65,tread.y/width));
+          float fibre=clamp((timber.g-grain)*4.,-1.,1.);
+          float traffic=1.-smoothstep(.30,.94,abs(tread.z)+.08*fibre+.12*(tread.w-.5));
+          rimWet=(1.-traffic)*.69+.31*(1.-smoothstep(.002,.05,rim));
+          diffuseColor.rgb*=mix(vec3(.91,.93,.97),vec3(1.41,1.49,1.58),traffic)
+            *(1.+.15*fibre+.18*(tread.w-.5))*(1.-.81*joint);
+        }
+      `).replace("#include <roughnessmap_fragment>", `
+        #include <roughnessmap_fragment>
+        roughnessFactor-=.12*rimWet;
       `);
     };
   }
   m.slateFace.customProgramCacheKey = () => "coity-slate";
   m.slateFace.onBeforeCompile = shader => {
     shader.uniforms.pits = {value:maps.mineral};
-    shader.fragmentShader = "uniform sampler2D pits;\n" + shader.fragmentShader
+    const tail = "varying float tailPitch;\n";
+    shader.vertexShader = tail+"attribute float slatePitch;\n"+shader.vertexShader.replace("#include <begin_vertex>",
+      "#include <begin_vertex>\n tailPitch=slatePitch;");
+    shader.fragmentShader = tail+"uniform sampler2D pits;\n" + shader.fragmentShader
       .replace("#include <color_fragment>", `
         #include <color_fragment>
         vec3 roof = cameraPosition-vViewPosition*mat3(viewMatrix);
@@ -381,7 +466,26 @@ export function finishes(m, maps, compact, shelter) {
         // Broaden the glint when several centimetres of slate fit in a
         // pixel, especially through the paired north-east gate windows.
         float footprint=max(length(dFdx(roof)),length(dFdy(roof)));
-        roughnessFactor=max(.46+.49*damp+.12*lichen,.78*smoothstep(.018,.082,footprint));
+        roughnessFactor=max(.46+.49*damp+.12*lichen,.89*smoothstep(.018,.067,footprint));
+      `).replace("#include <normal_fragment_begin>", `
+        #include <normal_fragment_begin>
+        // Once a pixel spans the lip, shade it more like the whole
+        // slate. Otherwise small changes of angle alternate between
+        // the bright face and a narrow, almost vertical shadow.
+        float coarse=smoothstep(.018,.067,footprint);
+        vec3 n=normal*mat3(viewMatrix);
+        if (tailPitch>0.) {
+          n.xz=normalize(n.xz)*sqrt(max(0.,1.-tailPitch*tailPitch));
+          n.y=tailPitch;
+          normal=normalize(mix(normal,mat3(viewMatrix)*n,.97*coarse));
+          diffuseColor.rgb*=1.+.19*coarse;
+        }
+        // Retain the dark fraction of a distant course at grazing angles.
+        // Project the roughly 40 mm tail and 250 mm face towards the eye.
+        vec3 eye=normalize(vViewPosition)*mat3(viewMatrix);
+        float lip=max(0.,dot(n.xz,eye.xz))/max(.001,length(n.xz));
+        float face=max(.025,dot(n,eye));
+        diffuseColor.rgb*=1.-.35*coarse*lip/(6.25*face+lip);
       `);
   };
   sandstone(m.facing,maps,relief,1,compact,true,shelter);

@@ -10,7 +10,7 @@ import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
 import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
 import { contactPass, settleCorners } from "./finish.js";
-import { finishes, jointWidth, cutEdges, crossingGrain } from "./surfaces.js";
+import { finishes, jointWidth, cutEdges, crossingGrain, slatePitch } from "./surfaces.js";
 import { fittings } from "./fittings.js";
 import { flight } from "../../../ogmore/threejs/src/flight.js";
 import { guide } from "./tour.js";
@@ -213,6 +213,7 @@ async function start() {
   await milestone(.42,"Building the walls and gatehouses");
   const layers = castle(palette, (group, source, geometry) => {
     gateCoordinates.attach(group, source, geometry);
+    if (finish && source.material === palette.slateFace) slatePitch(geometry);
     if (finish && source.material === palette.gate.rubble) jointWidth(geometry, compact);
     if (finish && (palette.gate.ashlar.includes(source.material) || palette.gate.lining.includes(source.material))) {
       cutEdges(source,geometry);

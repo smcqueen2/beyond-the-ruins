@@ -9,7 +9,8 @@ const bundle=await require('esbuild').build({
   stdin:{resolveDir:fileURLToPath(src),contents:await readFile(new URL('surfaces.js',src),'utf8')+`
     export {mineralRelief}
     export {courses,compactFacing} from "../../../newcastle/threejs/src/facing.js"
-    export {gatePassage,gatePaving} from "./north-east-gate.js"
+    export {gatePassage,gatePaving,northGateCrossing} from "./north-east-gate.js"
+    export {slateCover} from "./slate.js"
   `},
   define:{GROUND:JSON.stringify((await readFile(new URL('assets/ground.bin',root))).toString('base64'))},
   platform:'node',format:'cjs',external:['three'],bundle:true,write:false
@@ -18,7 +19,8 @@ let image
 const ctx={drawImage(){},getImageData:()=>image,putImageData(){}}
 const mod={}
 new Function('module','require','document',bundle.outputFiles[0].text)(mod,require,{createElement:()=>({getContext:()=>ctx})})
-const {mineralRelief,jointWidth,cutEdges,courses,compactFacing,gatePassage,gatePaving}=mod.exports
+const {mineralRelief,jointWidth,cutEdges,courses,compactFacing,gatePassage,gatePaving,slateCover,slatePitch}=mod.exports
+const {northGateCrossing,crossingGrain}=mod.exports
 const disabled=new T.Texture({width:32,height:32})
 ctx.getImageData=()=>{throw Error('Canvas readback blocked')}
 mineralRelief(disabled)
@@ -173,3 +175,74 @@ for(const mesh of paving.children){
 }
 assert.ok(farEdge)
 console.log("Flagstone lips meet without changing the source slab, light chart, underside, passage width or sills")
+
+for(const [run,rise] of [[2.6,1.35],[3.2,3.8]]){
+  const roof=new T.Group()
+  slateCover(roof,stone,5.27,run,6.3,rise)
+  const g=roof.children[0].geometry.rotateY(.74).translate(25,3,-19)
+  const {position,normal,uv}=g.attributes
+  const prior=[position,normal,uv,g.index].map(att=>att.array.slice())
+  slatePitch(g)
+  const pitch=g.attributes.slatePitch
+  assert.equal(pitch.array.byteLength,position.count)
+  for(let i=0;i<pitch.count;i++){
+    if(i%8<4) assert.equal(pitch.getX(i),0)
+    else {
+      assert.ok(Math.abs(normal.getY(i))<1e-5)
+      assert.ok(Math.abs(pitch.getX(i)-run/Math.hypot(run,rise))<.025)
+    }
+  }
+  for(const [i,att] of [position,normal,uv,g.index].entries())assert.deepEqual(att.array,prior[i])
+}
+console.log("Slate tails match both roof pitches on each side without changing the geometry or UVs")
+
+for(const grade of [.76,-.31]){
+  const bridge=new T.Group(), iron=new T.MeshStandardMaterial()
+  northGateCrossing(bridge,{timber:[stone,stone,stone],iron},
+    {center:[21.5,-8],outward:[3,2],depth:7.15},.1,()=>grade)
+  bridge.updateMatrixWorld(true)
+  const deck=bridge.children[0], local=deck.matrixWorld.clone().invert(), seams=[]
+  deck.traverse(mesh=>{
+    if(!mesh.isMesh || mesh.material===iron)return
+    const source=mesh.geometry, original=source.attributes.position.array.slice()
+    const g=source.toNonIndexed().applyMatrix4(mesh.matrixWorld)
+    const {position:p,uv}=g.attributes, before=p.clone()
+    const chart=uv.clone()
+    g.setAttribute("gateLightUv",chart)
+    const old=chart.array.slice()
+    crossingGrain(mesh,g,new T.Vector2(.53,.53))
+    assert.deepEqual(source.attributes.position.array,original)
+    assert.deepEqual(g.attributes.gateLightUv.array,old)
+    if(source.parameters.height!==.12){
+      assert.deepEqual(p.array,before.array)
+      return
+    }
+    const pair=[]
+    let marked=0
+    for(let i=0;i<p.count;i++){
+      const q=new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(local)
+      const r=new T.Vector3().fromBufferAttribute(before,i).applyMatrix4(local)
+      close(q.x,r.x)
+      const j=source.index.getX(i), side=source.attributes.position.getZ(j)>0 ? 1 : 0
+      if(source.attributes.position.getY(j)<0 || !seams.length && !side || seams.length===30 && side) {
+        assert.ok(q.equals(r))
+      }
+      if(source.attributes.normal.getY(j)<.99) {
+        assert.ok(uv.getX(i)<128)
+        continue
+      }
+      assert.equal(Math.floor(uv.getX(i)),128+seams.length)
+      pair[side]=q
+      marked++
+    }
+    assert.equal(marked,6)
+    if(seams.length){
+      const prior=seams.at(-1)[1]
+      close(prior.y,pair[0].y)
+      close(prior.z,pair[0].z)
+    }
+    seams.push(pair)
+  })
+  assert.equal(seams.length,31)
+}
+console.log("All crossing boards meet on rising and falling decks. Open ends, sides, rails and charts preserved.")
