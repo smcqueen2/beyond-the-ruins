@@ -11,6 +11,7 @@ const bundle=await require('esbuild').build({
     export {courses,compactFacing} from "../../../newcastle/threejs/src/facing.js"
     export {gatePassage,gatePaving,northGateCrossing} from "./north-east-gate.js"
     export {slateCover} from "./slate.js"
+    export {fittings} from "./fittings.js"
   `},
   define:{GROUND:JSON.stringify((await readFile(new URL('assets/ground.bin',root))).toString('base64'))},
   platform:'node',format:'cjs',external:['three'],bundle:true,write:false
@@ -246,3 +247,66 @@ for(const grade of [.76,-.31]){
   assert.equal(seams.length,31)
 }
 console.log("All crossing boards meet on rising and falling decks. Open ends, sides, rails and charts preserved.")
+
+// Re-read the packed, batched UVs of the actual fittings. Every board
+// keeps one seed, and both face axes still measure the stock in metres.
+for(const compact of [false,true]){
+  const material=()=>new T.MeshStandardMaterial()
+  const timber=Array.from({length:3},material), wood=material(), layers=new Map()
+  const maps={mineral:new T.Texture(),"ward-steel":new T.Texture()}
+  const pins=material(), steelLight={value:2}
+  mod.exports.fittings(layers,{wood,iron:material(),gate:{timber,iron:pins,ashlar:Array.from({length:4},material)}},compact,maps,steelLight)
+  assert.equal(pins.map,null,'The bridge pins keep their own material')
+  const leaves=new Set()
+  for(const [id,group] of layers){
+    let count=0, faces=0
+    for(const mesh of group.children){
+      const {position:p,uv}=mesh.geometry.attributes
+      if(mesh.material.map===maps.mineral){
+        const shader={...T.ShaderLib.standard,uniforms:{}}
+        mesh.material.onBeforeCompile(shader)
+        assert.equal(shader.uniforms.steelProbe.value,maps["ward-steel"])
+        assert.equal(shader.uniforms.steelLight,steelLight)
+        for(let i=0;i<p.count;){
+          if(uv.getX(i)<2){i++;continue}
+          const w=Math.abs(uv.getX(i)-4), h=Math.abs(uv.getY(i))
+          assert.ok(w>.01&&h>.01)
+          for(let j=i;j<i+6;j++){
+            assert.ok(Math.abs(Math.abs(uv.getX(j)-4)-w)<1e-6)
+            assert.ok(Math.abs(Math.abs(uv.getY(j))-h)<1e-6)
+          }
+          i+=6
+          faces++
+        }
+        continue
+      }
+      const board=timber.includes(mesh.material)||mesh.material===wood
+      for(let i=0;i<p.count;){
+        if(uv.getX(i)>-128){i++;continue}
+        assert.ok(board,'A stone or iron face was tagged as wood')
+        const seed=Math.floor(-uv.getX(i)-128)
+        if(Math.abs(Math.abs(uv.getY(i))-2.755/2)<.00001)leaves.add(seed)
+        for(let j=i;j<i+36;j+=3){
+          const a=new T.Vector3().fromBufferAttribute(p,j)
+          const b=new T.Vector3().fromBufferAttribute(p,j+1).sub(a)
+          const c=new T.Vector3().fromBufferAttribute(p,j+2).sub(a)
+          const u=uv.getX(j), v=uv.getY(j)
+          const area=Math.abs((uv.getX(j+1)-u)*(uv.getY(j+2)-v)-(uv.getX(j+2)-u)*(uv.getY(j+1)-v))
+          assert.ok(Math.abs(b.cross(c).length()-area)<.00015,'The local grain stretches across a face')
+          for(let k=j;k<j+3;k++){
+            const offset=-uv.getX(k)-128.5-seed
+            assert.ok(Math.abs(offset)<.13,'The selected grain crosses a scanned board joint')
+            assert.ok(Math.abs(uv.getY(k)*.041)<.10,'The bump sample meets a printed stud row')
+          }
+        }
+        count++
+        i+=36
+      }
+    }
+    if(id==='C06-fittings')assert.equal(count,66)
+    else assert.ok(count>30)
+    assert.equal(faces,6*(id==='C06-fittings'?77:14))
+  }
+  assert.ok(leaves.size>=14,'The two west leaves repeat the same plank')
+}
+console.log("Coity domestic fittings and west gate timber keep local grain on all six faces.")

@@ -223,7 +223,7 @@ async function start() {
     }
   });
   if (finish) settleCorners(layers, palette.gate.rubble);
-  if (finish) fittings(layers, palette, compact);
+  if (finish) fittings(layers, palette, compact, maps, steelLight);
   const rebuild = restoration(scene,layers,palette,finish && (geometry => jointWidth(geometry,compact)));
   const store = new THREE.Group();
   store.name = "C12 · Interpreted supplies beside the barn";

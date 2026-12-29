@@ -412,18 +412,42 @@ export function finishes(m, maps, compact, shelter) {
           #ifdef USE_BUMPMAP
             vBumpMapUv=vec2(fibre,.711+uv.y*.075);
           #endif
+        } else if (uv.x < -128.) {
+          float stock=-uv.x-128.;
+          float salt=(floor(stock)+.5)/256.;
+          float x=fract(stock)-.5;
+          tread=vec4(x,-abs(x),uv.y,salt);
+          // The scan has five broad planks. Drift about their centres,
+          // staying clear of the black joins at fifths of the image.
+          float fibre=(floor(5.*salt)+.5)*.2+.39*x+.052*(fract(5.*salt)-.5);
+          vMapUv=vec2(fibre,uv.y*.46+salt*7.);
+          #ifdef USE_BUMPMAP
+            vBumpMapUv=vec2(fibre,.712+uv.y*.041);
+          #endif
         }
       `);
       shader.fragmentShader = board+shader.fragmentShader.replace("#include <map_fragment>", `
         vec2 planks = vMapUv;
         planks.y = .46+.3*abs(fract(planks.y)*2.-1.);
         vec2 second=planks*vec2(2.48,.49)+.25;
+        float repair=0.;
         if (tread.y>0.) {
           planks.y=.615+.193*abs(fract(vMapUv.y)*2.-1.);
           second=vec2(planks.x+.30,.615+.193*abs(fract(vMapUv.y*.68+.213)*2.-1.));
+        } else if (tread.y<0.) {
+          // Replace the three rows of studs in medieval_wood with
+          // clear fibre from the same board. Keep the modelled ironwork.
+          planks=vMapUv;
+          float y=fract(1.-vMapUv.y);
+          vec3 rows=abs(y-vec3(.110,.466,.803))-vec3(.042,.042,.084);
+          repair=1.-smoothstep(.016,.030,min(min(rows.x,rows.y),rows.z));
+          second=vMapUv+vec2(0.,y<.625 ? .491 : .516);
         }
         vec3 timber = texture2D(map,planks).rgb;
-        float grain = texture2D(map,second).g;
+        vec3 spare = texture2D(map,second).rgb;
+        timber=mix(timber,spare,repair);
+        if (tread.y<0.) timber=mix(vec3(.19,.164,.14),timber,.74);
+        float grain = tread.y<0. ? .23 : spare.g;
         vec3 grey = vec3(dot(timber,vec3(.31,.60,.09)))*vec3(1.19,1.13,1.02);
         diffuseColor.rgb *= mix(timber,grey,smoothstep(.04,.45,grain)*.76)*(.82+.81*grain);
         float width=max(.0001,fwidth(tread.x));
@@ -438,6 +462,10 @@ export function finishes(m, maps, compact, shelter) {
           rimWet=(1.-traffic)*.69+.31*(1.-smoothstep(.002,.05,rim));
           diffuseColor.rgb*=mix(vec3(.91,.93,.97),vec3(1.41,1.49,1.58),traffic)
             *(1.+.15*fibre+.18*(tread.w-.5))*(1.-.81*joint);
+        } else if (tread.y<0.) {
+          float edge=1.-smoothstep(.001,.01+width,-tread.y-abs(tread.x));
+          diffuseColor.rgb*=mix(vec3(.85,.89,.96),vec3(1.26,1.30,1.31),tread.w)
+            *(1.+.21*edge*min(1.,.012/width));
         }
       `).replace("#include <roughnessmap_fragment>", `
         #include <roughnessmap_fragment>

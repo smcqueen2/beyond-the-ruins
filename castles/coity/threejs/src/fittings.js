@@ -123,17 +123,100 @@ function shutters(frame,m,x,y,z,width,h) {
       block(leaf,m.gate.timber[(side+1+i)%3],width/6-.008,h,.053,side*(i+.5)*width/6,h*.5,0);
     }
     for (const t of [.19,.79]) {
-      block(leaf,m.iron,width*.63,.047,.045,side*width*.15,h*t,.04);
-      block(leaf,m.iron,.054,.126,.128,0,h*t,-.012);
+      block(leaf,m.gate.iron,width*.63,.047,.045,side*width*.15,h*t,.04);
+      block(leaf,m.gate.iron,.054,.126,.128,0,h*t,-.012);
     }
   }
 }
 
-export function fittings(layers,m,compact) {
+// One piece of stock per door board, shutter, rail or post. Keep the
+// long axis in local metres even after the leaf swings about its hinge.
+// Only these inferred fittings use the negative UV range in surfaces.js.
+function grain(source,geometry) {
+  const box=source.geometry;
+  if (box.type!=="BoxGeometry") return;
+  const {width,height,depth}=box.parameters;
+  const sizes=[width,height,depth];
+  const [long,wide,thin]=[0,1,2].sort((a,b)=>sizes[b]-sizes[a]);
+  const centre=source.matrixWorld.elements;
+  const phase=.618*source.parent.children.indexOf(source)+.183*centre[12]+.31*centre[13]+.073*centre[14];
+  const seed=Math.floor(256*(phase-Math.floor(phase)));
+  const {normal,position}=box.attributes, {uv}=geometry.attributes;
+  for (let i=0;i<uv.count;i++) {
+    const j=box.index.getX(i);
+    const side=normal.getComponent(j,wide) ? thin : wide;
+    const along=normal.getComponent(j,long) ? thin : long;
+    uv.setXY(i,-128.5-seed-position.getComponent(j,side),position.getComponent(j,along));
+  }
+}
+
+// block() already measures each face in metres. Centre these local UVs
+// on the iron straps and mark them above the ordinary 0–1 range of the
+// torus, rivet heads and hinge pins.
+function strap(source,geometry) {
+  if (source.geometry.type!=="BoxGeometry") return;
+  const {uv}=geometry.attributes;
+  for (let i=0;i<uv.count;i+=6) {
+    const w=uv.getX(i+5)*.5, h=uv.getY(i)*.5;
+    for (let j=i;j<i+6;j++) uv.setXY(j,4+uv.getX(j)-w,uv.getY(j)-h);
+  }
+}
+
+// Use the same eight-row daylight probe as the ward ironwork. Limit
+// this finish to the door and shutter fittings, leaving bridge pins alone.
+function hardware(source,maps,steelLight) {
+  const iron=source.clone();
+  iron.map=maps.mineral;
+  iron.onBeforeCompile=shader=>{
+    shader.uniforms.steelProbe={value:maps["ward-steel"]};
+    shader.uniforms.steelLight=steelLight;
+    const varying="varying vec4 plate;\n";
+    shader.vertexShader=varying+shader.vertexShader.replace("#include <uv_vertex>",`
+      #include <uv_vertex>
+      vec2 p=uv-vec2(4.,0.);
+      plate=uv.x>2. ? vec4(p,abs(p)) : vec4(uv*.13,4.,4.);
+      vMapUv=vec2(position.x-.49*position.z,position.y+.58*position.z)*1.82;
+    `);
+    shader.fragmentShader=varying+"uniform sampler2D steelProbe; uniform float steelLight;\n"+shader.fragmentShader
+      .replace("#include <map_fragment>",`
+        float grit=texture2D(map,vMapUv).r;
+        float oxide=smoothstep(.34,.54,grit);
+        vec2 margin=plate.zw-abs(plate.xy);
+        float worn=1.-smoothstep(.0,.005+.007*grit,min(margin.x,margin.y));
+        float fade=1.-smoothstep(.003,.023,length(fwidth(plate.xy)));
+        float pin=step(3.,plate.z);
+        float polish=worn*fade+.39*pin;
+        diffuseColor.rgb=mix(vec3(.071,.078,.081),vec3(.174,.094,.051),oxide)
+          *(.63+grit+.65*polish);
+      `).replace("#include <normal_fragment_maps>",`
+        float ridge=.00069*grit-.0042*worn;
+        vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);
+        vec3 slope=dx*(dFdx(ridge)/max(.000001,dot(dx,dx)))+
+                   dy*(dFdy(ridge)/max(.000001,dot(dy,dy)));
+        normal=normalize(normal+clamp(slope,vec3(-.48),vec3(.48))*fade);
+        roughnessFactor=.53+.23*oxide-.22*polish;
+        metalnessFactor=.47-.24*oxide+.14*polish;
+      `).replace("#include <opaque_fragment>",`
+        vec3 ray=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
+        float u=.5+atan(ray.z,ray.x)/6.2831853;
+        float v=clamp(.5-asin(clamp(ray.y,-1.,1.))/3.1415926,.053,.947);
+        vec3 glint=textureLod(steelProbe,vec2(u,1.-(steelLight+v)/8.),2.2).rgb;
+        outgoingLight+=glint*(.072+.24*polish)*(1.-.67*oxide);
+        #include <opaque_fragment>
+      `);
+  };
+  return iron;
+}
+
+export function fittings(layers,m,compact,maps,steelLight) {
+  m={...m,gate:{...m.gate,iron:hardware(m.gate.iron,maps,steelLight)}};
   function attach(id,name,group) {
     group.userData.inferred=true;
     group.name=id+" · "+name;
-    layers.set(id,batch(group));
+    layers.set(id,batch(group,(_,source,geometry)=>{
+      if (m.gate.timber.includes(source.material) || source.material===m.wood) grain(source,geometry);
+      if (source.material===m.gate.iron) strap(source,geometry);
+    }));
   }
   attach("C08-west-fittings","West gate leaves, hood and timber verge",west(m,compact));
   const domestic = new T.Group();
