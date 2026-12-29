@@ -197,6 +197,7 @@ const stone=`
 
 const weather=modest=>`
   vec2 tilt=vec2(0.);
+  float lapFade=0.;
   if(type>0.){
     vec2 footprint=fwidth(vMapUv);
     float nearDetail=1.-smoothstep(.05,.36,max(footprint.x,footprint.y));
@@ -222,12 +223,21 @@ const weather=modest=>`
     vec3 tint=mix(vec3(.71,.80,.93),vec3(1.19,1.13,1.09),variation.z);
     float intensity=1.-nearDetail*(.69*crack+.33*under);
     intensity+=nearDetail*exposed*(.14+.59*grain);
-    if(type==2.)intensity*=.82+.36*grain;
+    if(type==2.){
+      // The exposed 42 mm lip occupies .134 of a texture row. Once
+      // smaller than a few pixels it should read as part of the slope,
+      // without a row of dark, stair-stepped stripes against the sun.
+      lapFade=smoothstep(.034,.14,footprint.y);
+      intensity*=mix(.82+.36*grain,1.42,lapFade);
+    }
     if(type==4.)intensity*=1.-.61*nearDetail*smoothstep(.87,1.,joint.y);
     diffuseColor.rgb*=tint*intensity*(1.-.51*soot-.14*sheltered);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.126,.055),.48*moss);
     tilt=(variation.xy-.5)*.058;
     tilt+=nearDetail*vec2(sign(joint.x-.5)*crack*.61,-.46*exposed);
+    // The top face falls 28 mm below its neighbour over one 262 mm
+    // course. When the lip is lost, shade the mean pitch of both.
+    if(type==1.)tilt.y-=.107*smoothstep(.08,.29,footprint.y);
     ${modest?'':`
       float speck=texture2D(patina,point.xz*2.87+point.y*.41).g;
       diffuseColor.rgb*=.92+.22*speck;
@@ -260,7 +270,13 @@ export function roofs(site,model,tex,modest){
       .replace('#include <color_fragment>',weather(modest)+'\n#include <color_fragment>')
       .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps
         .replaceAll('texture2D( normalMap, vNormalMapUv )','textureGrad(normalMap,tileUV,du,dv)')
-        .replace('mapN.xy *= normalScale;','mapN.xy=mapN.xy*normalScale+tilt;'))
+        .replace('mapN.xy *= normalScale;','mapN.xy=mapN.xy*normalScale+tilt;')+`
+          // On the lip, increasing V runs out from beneath the slate
+          // to its top. This direction is normal to the roof pitch.
+          #ifdef USE_NORMALMAP_TANGENTSPACE
+            if(lapFade>0.)normal=normalize(mix(normal,tbn[1],.92*lapFade));
+          #endif
+        `)
       .replace('#include <metalnessmap_fragment>',`
         if(type>0.)roughnessFactor=clamp(roughnessFactor+.08*variation.y,.53,.91);
         #include <metalnessmap_fragment>

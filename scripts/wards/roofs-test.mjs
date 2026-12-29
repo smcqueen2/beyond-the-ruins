@@ -64,7 +64,7 @@ function profileCheck([x,y,w,d,z,h,degrees=0]){
 }
 
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue',{})
-let sites=0,pitched=0,studs=0,boards=0,stones=0
+let sites=0,pitched=0,studs=0,boards=0,stones=0,lips=0
 for(const {id,preview} of ruins){
   if(!preview?.endsWith('/Explore.html'))continue
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id}
@@ -96,12 +96,32 @@ for(const {id,preview} of ruins){
   const wells=(site.details||[]).filter(d=>d[0]==='well').length
   const classes=[0,0,0,0,0]
   if(slate){
-    const {uv,roofPart}=slate.geometry.attributes
+    const {uv,roofPart,position,normal}=slate.geometry.attributes
+    if(roofPart){
+      const shader={...T.ShaderLib.standard,uniforms:{}}
+      slate.material.onBeforeCompile(shader)
+      assert.ok(shader.fragmentShader.includes('lapFade=smoothstep('))
+      assert.ok(shader.fragmentShader.includes('mix(normal,tbn[1]'))
+      assert.ok(shader.fragmentShader.includes('mapN.xy*normalScale+tilt'))
+      assert.ok(!shader.vertexShader.includes('lapFade'))
+    }
     for(let i=0;i<uv.count;i++){
       const type=roofPart?.getX(i)||0
       classes[type]++
       if(!type)assert.ok(uv.getX(i)===previous[2*i]&&uv.getY(i)===previous[2*i+1],id+' infill')
       else assert.ok(Number.isFinite(uv.getX(i))&&Number.isFinite(uv.getY(i)),id+' invalid UV')
+      // The distant lip borrows its parent pitch from the increasing V
+      // direction. Verify the orientation on every front and rear pitch.
+      if(type===2&&uv.getX(i)===0&&Number.isInteger(uv.getY(i))){
+        const a=new T.Vector3().fromBufferAttribute(position,i)
+        const rise=new T.Vector3().fromBufferAttribute(position,i+3).sub(a)
+        const above=new T.Vector3().fromBufferAttribute(normal,i-4)
+        assert.equal(roofPart.getX(i-4),1)
+        assert.ok(close(uv.getY(i+3)-uv.getY(i),.134))
+        assert.ok(close(rise.length(),.042))
+        assert.ok(rise.normalize().dot(above)>.98,id+' lip normal')
+        lips++
+      }
     }
   }
   assert.deepEqual(classes,[plain,8*count('rows'),8*count('rows'),30*count('ridge'),caps+8*wells],id+' roof classes')
@@ -130,4 +150,5 @@ for(const {id,preview} of ruins){
   if(id==='dolwyddelan')assert.equal(matched[0],28*2*(37+27),'both ends of both stone chambers')
   sites++;pitched+=shapes.length;studs+=count('studs');boards+=count('boards');stones+=matched[0]
 }
-console.log({sites,pitched,studs,boards,stones})
+assert.ok(lips>0)
+console.log({sites,pitched,studs,boards,stones,lips})
