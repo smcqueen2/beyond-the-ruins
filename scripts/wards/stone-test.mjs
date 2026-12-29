@@ -205,6 +205,53 @@ for(const [x,y,w,d,z,,degrees] of chambers.roofs){
   for(let i=0;i<exposure.count;i++)assert.equal(exposure.getY(i),g.attributes.position.getY(i))
 }
 
+// A rotated curtain, the same cap with the wrong depth, a narrow wall
+// and triangles on and off the Harlech pier. Only the occupied width
+// between the parapet and the low rear curb should carry the tread.
+for(const lite of [true,false]){
+  const site={id:'harlech',walls:[[0,0,0,6,5.5,2,3],[4,0,4,6,8.5,1]],towers:[],gates:[]}
+  const pos=[],index=[]
+  for(const [x,r] of [[0,1],[0,.95],[4,.5]]){
+    const i=pos.length/3
+    pos.push(x+r,8.5,.06,x+r,8.5,-6.06,x-r,8.5,-6.06,x-r,8.5,.06)
+    index.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  for(const x of [40,54]){
+    const i=pos.length/3
+    pos.push(x,0,1.65,x+1,0,0,x,0,-1.65)
+    index.push(i,i+1,i+2)
+  }
+  const g=new T.BufferGeometry(),m=material.clone(),scene=new T.Scene(),count=pos.length/3
+  Object.assign(m,{surfaceId:0,scaleM:scale})
+  g.setIndex(index)
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*count),2))
+  g.computeVertexNormals()
+  scene.add(new T.Mesh(g,m))
+  surfaces(scene,tex)
+  stonework(site,scene.children,tex,lite)
+  const {exposureM:e}=g.attributes,walk=compile(m).fragmentShader
+  assert.deepEqual(g.attributes.position.array,new Float32Array(pos))
+  assert.deepEqual(Array.from(g.index.array),index)
+  for(let i=0;i<count;i++){
+    assert.equal(e.getY(i),pos[3*i+1])
+    if(lite||i>=4&&(i<12||i>=15))assert.equal(e.getX(i),10)
+  }
+  if(lite){
+    assert.equal(walk,fs)
+    continue
+  }
+  const across=d=>e.getX(0)+(e.getX(3)-e.getX(0))*d/2
+  assert.ok(Math.abs(across(.55)-255)<.00002&&Math.abs(across(2-.205)-257)<.00002)
+  assert.deepEqual([12,13,14].map(i=>e.getX(i)),[257,256,255])
+  assert.ok(walk.includes('float path=cap*step(240.,masonryHeight.x)'))
+  assert.ok(walk.includes('stoneUV*=walkScale')&&walk.includes('patched*=walkScale'))
+  assert.ok(walk.indexOf('patched*=walkScale')<walk.indexOf('vec3 leftBed='))
+  assert.ok(walk.includes('ray*=walkScale*')&&walk.includes('normalScale*(1.-.61*wash)*(1.-'))
+  assert.ok(walk.includes('(1.-path)*washStrength')&&walk.includes('roughnessFactor-.13*tread'))
+  assert.equal(walk.match(/texture\w*\(/g).length,fs.match(/texture\w*\(/g).length)
+}
+
 // A bilinear colour derivative is affine within each mip cell. Its
 // maximum norm is bounded by the four corners, including wrap seams.
 // Compare the two shifts with the original UV gradient in repeats/metre.

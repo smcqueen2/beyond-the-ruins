@@ -7,9 +7,9 @@ import {profile,storeys,lightsFor} from './tower.mjs'
 // Reuse Ogmore's scan and its parallax correction. Weather each wall from
 // its own coping and foot, then carry one blend through relief, colour and
 // tangent normals so a recessed joint never cuts across a different stone.
-function masonry(m){
+function masonry(m,paths){
   const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+'-courses'
+  m.customProgramCacheKey=()=>key+(paths?'-walks':'-courses')
   m.onBeforeCompile=function(shader,renderer){
     prior.call(this,shader,renderer)
     shader.vertexShader='attribute vec2 exposureM; varying vec2 masonryHeight;\n'+shader.vertexShader
@@ -102,7 +102,89 @@ function masonry(m){
         roughnessFactor=max(.54,roughnessFactor-.093*damp);
         #include <metalnessmap_fragment>
       `)
+    if(paths)shader.fragmentShader=paving(shader.fragmentShader)
   }
+}
+
+// The top of a curtain has no coping above it. On these faces only,
+// store the distance across the clear walk in the unused runoff channel.
+// 256 lies beyond the tallest wall and well clear of foundation codes.
+function walks(site,g,weather){
+  const {position:p,normal:n}=g.attributes,I=g.index.array,levels=new Map()
+  for(const [x,y,u,v,h,d,z=0] of site.walls||[]){
+    // In fabric.js the parapet runs to .27 + .28 from the front
+    // and the low curb, when present, takes .09 + .115 at the back.
+    const back=d>1.45?.205:0,gap=d-.55-back
+    if(gap<.8||h<2.5)continue
+    const top=Math.fround(z+h)
+    if(!levels.has(top))levels.set(top,[])
+    levels.get(top).push({x:x+u,z:-y-v,len:Math.hypot(u-x,v-y)+.12,d,
+      outer:255-1.1/gap,inner:257+2*back/gap})
+  }
+  const bridge=site.id==='harlech'
+  if(!levels.size&&!bridge)return false
+  let found=false
+  for(let j=0;j<I.length;){
+    const i=I[j]
+    do{j+=3}while(j<I.length&&I[j]===i)
+    if(n.getY(i)<.99999)continue
+    const top=p.getY(i),last=I[j-1]
+    if(bridge&&top===0&&last===i+2){
+      // Harlech's two stone piers and the short arch between the
+      // movable decks. Carry the same centre line over all six triangles.
+      let onBridge=true
+      for(let k=i;k<=last;k++)if(p.getX(k)<39.39||p.getX(k)>53.71||Math.abs(p.getZ(k))>3.21)onBridge=false
+      if(!onBridge)continue
+      for(let k=i;k<=last;k++)weather[2*k]=256+p.getZ(k)/1.65
+    }else{
+      const list=levels.get(top)
+      if(!list||last!==i+3)continue
+      const x=p.getX(i),z=p.getZ(i),len=Math.hypot(p.getX(i+1)-x,p.getZ(i+1)-z)
+      const width=Math.hypot(p.getX(last)-x,p.getZ(last)-z)
+      const wall=list.find(w=>Math.abs(w.x-x-p.getX(i+2))<.001&&
+        Math.abs(w.z-z-p.getZ(i+2))<.001&&Math.abs(w.len-len)<.001&&Math.abs(w.d-width)<.001)
+      if(!wall)continue
+      for(let k=i;k<=last;k++)weather[2*k]=k<i+2?wall.outer:wall.inner
+    }
+    found=true
+  }
+  return found
+}
+
+function paving(source){
+  return source
+    .replace('vec3 leftBed=',`
+      float path=cap*step(240.,masonryHeight.x);
+      float shoulder=abs(masonryHeight.x-256.)+.34*(stain-.342)+.21*(rough-.342);
+      float tread=path*(1.-smoothstep(.07,.97,shoulder));
+      // Rescale the shift as well as its underlying stone to preserve
+      // the bound on the UV gradient on the larger paving stones.
+      vec2 walkScale=mix(vec2(1.),vec2(.74,.62),path);
+      stoneUV*=walkScale;
+      patched*=walkScale;
+      vec3 leftBed=
+    `)
+    .replace('vec2 offset=ray*', 'ray*=walkScale*(1.-.1*path-.30*tread); vec2 offset=ray*')
+    .replace('wash*=washStrength', 'wash*=(1.-path)*washStrength')
+    .replace('#include <color_fragment>',`
+      if(path>0.){
+        // Larger, flatter stones underfoot. Fine grit collects in the
+        // recesses. The centre wears smooth while the edges stay damp.
+        vec3 worn=diffuse*mix(laid,vec3(.167,.166,.157),.38);
+        worn*=1.+vec3(.24,.095,-.08)*iron*(1.-pointing);
+        worn*=1.+.63*(rough-.342)+.44*(stain-.342)+.34*(salt-.56);
+        worn*=.66+.31*ledge.g+.15*flake;
+        worn*=1.-.21*pointing*(1.-.58*flake);
+        worn*=mix(vec3(.66,.78,.76),vec3(1.06,1.17,1.27),tread);
+        diffuseColor.rgb=mix(diffuseColor.rgb,worn,.71);
+      }
+      #include <color_fragment>
+    `)
+    .replace('normalScale*(1.-.61*wash)', 'normalScale*(1.-.61*wash)*(1.-.16*path-.28*tread)')
+    .replace('#include <metalnessmap_fragment>',`
+       roughnessFactor=max(.53,roughnessFactor-.13*tread);
+       #include <metalnessmap_fragment>
+    `)
 }
 
 // Dressed jambs and lintels use the same rock scan for both their
@@ -301,9 +383,10 @@ export function stonework(site,model,tex,lite=false){
       const {weather}=coursing(site,g,m.scaleM)
       archCourses(site,g,m.scaleM,weather)
       if(site.id==='dolwyddelan')gableEnds(site,g,weather)
+      const paths=!lite&&walks(site,g,weather)
       g.setAttribute('exposureM',new T.BufferAttribute(weather,2))
       if(!done.has(m)){
-        masonry(m)
+        masonry(m,paths)
         if(!lite)roundCorners(m,g,site)
       }
     }
