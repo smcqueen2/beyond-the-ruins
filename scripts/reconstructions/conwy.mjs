@@ -1,3 +1,4 @@
+import { setting } from './relief/setting.mjs'
 // Conwy, c.1350. Run with Node 24. Evidence, dimensional limits and phases in sites/conwy/README.md.
 import assert from 'node:assert/strict'
 import {readFileSync, writeFileSync} from 'node:fs'
@@ -118,12 +119,17 @@ const grid = {
   source:'Beyond the Ruins · indicative bedrock and bank after Cadw CN004 and the site plan. Local heights are illustrative.',
   licence:'CC BY-SA 4.0',heights:[]
 }
-for (let j=0;j<grid.size;j++) for (let i=0;i<grid.size;i++) {
-  const x=(i-120)*grid.step,y=(120-j)*grid.step
-  const fade=clamp((180-Math.max(Math.abs(x),Math.abs(y)))/47)
-  grid.heights.push(round(fade*coast(...shift([0,0],x,y,-bearing))))
-}
-put('floor',[0,0],-15.43,358,358,.23,-bearing,{material:'water',colour:'#507a80'})
+// Leave the tidal reach clear of the embankment aligned north-east
+// from the eastern bridgehead. This landscape omits the modern bridges.
+setting(grid,'conwy',(x,y)=>coast(...shift([0,0],x,y,-bearing)),{
+  start:133,end:285,
+  shape(x,y,far) {
+    const smooth=t=>clamp(t)**2*(3-2*clamp(t))
+    const crossing=smooth((x-125)/85)*smooth((460-x)/95)*smooth((118-Math.abs(y-.53*x+40))/65)
+    return far*(1-crossing)-crossing*1.4
+  }
+})
+put('floor',[0,0],-15.43,2278,2278,.23,-bearing,{material:'water',colour:'#507a80'})
 
 // Hold footing heights and the approximate 85 m north frontage within the model.
 // These are checks of internal consistency, not additional survey evidence.

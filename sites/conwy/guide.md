@@ -4,6 +4,8 @@ Count the round towers at Conwy, then find the one that pushes furthest out towa
 
 Edward I began building in 1283 to control this crossing after his conquest of Gwynedd. His new town forced the monks of Aberconwy Abbey to move to Maenan. Their church still stands in town. Orbit towards the town roofs. Another wall once ran from the castle towards the quay. Road builders later broke that link. Only the nearest lengths of wall and a suggestion of the streets appear here.
 
+Follow the river beyond the wall. The higher ground on the far bank comes from modern laser surveys. We have left out the modern bridges and opened the water beside their approaches in both views. The original shoreline remains uncertain.
+
 ![Round towers above the exposed foreshore and retaining wall at Conwy, photographed in 2018.](castle.webp)
 
 - [Cadw · Castles of the Princes of Wales, Aberconwy Abbey](https://cadw.gov.wales/visit/best-history/castles-princes-wales)
@@ -13,6 +15,7 @@ Edward I began building in 1283 to control this crossing after his conquest of G
 - [Cadw · town walls 3233, Exterior, Stockhouse Tower and road breach](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3233&lang=en)
 - [Cadw · CN014, open-backed towers and town defences](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3413&lang=en)
 - [Welsh Government · draft World Heritage management plan, Conwy character statement, paragraphs 30–32 and 34–38](https://www.gov.wales/sites/default/files/consultations/2018-01/161010-plan-en.pdf#page=104)
+- [DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model](https://datamap.gov.wales/maps/lidar-data-download/)
 
 ## approach | A turn at the gate
 

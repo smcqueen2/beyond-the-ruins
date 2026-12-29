@@ -35,6 +35,12 @@ The colour of the original lime render is inferred from [Cadw’s account of tra
 
 The corbels and arch surrounds use a finer finish than the curtain. [Cadw 3250, Exterior, opening paragraph](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250&lang=en) distinguishes pink sandstone dressings from the coursed rubble. The simplified rubble texture lacks that regular bedding. Joints, chamfers and the assignment of individual stones to the dressings are artistic estimates.
 
+## Between the town and the estuary
+
+The interpretation keeps the spur and landing above an illustrative tidal reach. The wider relief uses a modern ground model around E278376 N377455, about 5 m from the [CN004 reference point](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3411&lang=en). The modern crossings and a diagonal strip of raised ground leading to them have been omitted in both eras.
+
+[DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/), Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See the [sample, adjustments and offline rebuild](../../scripts/reconstructions/relief/README.md).
+
 ## Rebuild and review
 
 Run from the project root with Node.js 24.

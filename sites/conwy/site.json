@@ -239,6 +239,21 @@
           "url": "https://commons.wikimedia.org/wiki/File:Conwy_Castle,_Buck_brothers.jpg"
         }
       ]
+    },
+    {
+      "feature": "Between the town and the estuary",
+      "level": "inferred",
+      "basis": "Follow the river beyond the wall. The higher ground on the far bank comes from modern laser surveys. We have left out the modern bridges and opened the water beside their approaches in both views. The original shoreline remains uncertain. Contains public sector information licensed under the Open Government Licence v3.0.",
+      "sources": [
+        {
+          "label": "DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model",
+          "url": "https://datamap.gov.wales/maps/lidar-data-download/"
+        },
+        {
+          "label": "Open Government Licence v3.0",
+          "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        }
+      ]
     }
   ]
 }
