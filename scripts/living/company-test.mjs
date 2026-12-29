@@ -206,6 +206,7 @@ function checkMounted(plan,group,views,frame){
 // Check actual lead and hand attachments after the settlement's own
 // actor ordering, with a tilted yard and both close and wide cameras.
 const approaches=new Set(),openings=new Set()
+let sharedHair
 function checkHandler(plan,group,views,frame){
   const {id,role,kind}=plan
   const shot=views.find(v=>v.source===plan.key)
@@ -363,6 +364,7 @@ for(const id of ids){
     }
     if(target)assert(near>24&&away>24,id+' never looks up or away')
   }
+  let herd
   for(const lite of [true,false]){
     const scene=new T.Scene()
     const update=settlement(T,scene,plans,{lite})
@@ -633,10 +635,23 @@ for(const id of ids){
       }
     }
     let heads=0,animals=0
+    const coats=[]
     root.traverse(o=>{
       if(o.isSkinnedMesh&&o.name.endsWith(' · distance'))heads++
-      if(o.name==='Horse and tack')animals++
+      if(o.name!=='Horse and tack')return
+      animals++
+      const shader={...T.ShaderLib.standard,uniforms:{}}
+      o.material.onBeforeCompile(shader)
+      const {horseDye,horseHair}=shader.uniforms
+      assert.ok(horseHair?.value?.isDataTexture,id+' missing coat')
+      sharedHair??=horseHair.value
+      assert.equal(horseHair.value,sharedHair,id+' separate coat map')
+      assert.equal(o.geometry.attributes.brush.itemSize,lite?2:1,id)
+      assert.ok(horseDye.value.toArray().every(Number.isFinite))
+      coats.push(horseDye.value.toArray())
     })
+    if(lite)herd=coats
+    else assert.deepEqual(coats,herd,id+' changed its animals')
     const routes=errands[id]
     assert.equal(heads,routes.length+Number(id==='chepstow')+plans.reduce((n,p)=>n+Number(!!p.role)+Number(!!p.guest||p.kind==='mount'||p.kind==='carriage'),0))
     assert.equal(animals,plans.filter(p=>p.horse).length+Number(!!ride))

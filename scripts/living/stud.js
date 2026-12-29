@@ -124,16 +124,11 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     // the ribs it turns towards the flank, then back over the stifle.
     // Both offsets vanish at the crest and the belly of each ring.
     const crest=max(0,c)**2
-    if(lite){
-      const sheen=1-.051*crest+.046*shoulder-.036*flank-.034*haunch
-      vertex(x,py,pz,hair,shade*sheen,0,0,0,body,neck,k)
-    }else{
-      const rough=.593+.069*crest+.056*flank+.036*haunch+.038*withers
-        -.038*shoulder-.021*condition+.018*sin(17*z+angle+4*c)
-      const across=u*7+s*(.123*shoulder-.127*flank-.103*haunch+.058*withers)
-      const along=t*8+s*s*(.076*haunch-.063*shoulder+.046*flank)
-      vertex(x,py,pz,hair,shade,3+rough,across,along,body,neck,k)
-    }
+    const rough=.593+.069*crest+.056*flank+.036*haunch+.038*withers
+      -.038*shoulder-.021*condition+.018*sin(17*z+angle+4*c)
+    const across=u*7+s*(.123*shoulder-.127*flank-.103*haunch+.058*withers)
+    const along=t*8+s*s*(.076*haunch-.063*shoulder+.046*flank)
+    vertex(x,py,pz,hair,shade,3+rough,across,along,body,neck,k,1)
   },true)
 
   m.endTorso()
@@ -145,6 +140,11 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
   const trim=(seed>>>6&31)/31
   const fall=(seed>>>15&15)/15
   const shine=.83+.17*fall,neckColour=new T.Color(hair)
+  // A few lighter guard hairs among the dark locks. Keep the warmth
+  // of the horse's own coat, without bleaching the grey forelocks.
+  function fibre(value,glint){
+    return ink.setHex(mane).lerp(neckColour,(pale?.018:.047)*glint).multiplyScalar(value)
+  }
   // Neighbouring locks share a bend. The underlayer ends first, leaving
   // the lighter and darker tufts to break the outline against the neck.
   const wave=t=>sin(48*t+angle+1.38*sin(15*t+angle))
@@ -156,7 +156,8 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     const a=side*f+.085*sin(14*u+angle)+.023*cos(39*t)
     const c=cos(a),v=.5-.5*c
     const taper=soft(t*14)*soft((1-t)*12)
-    const depth=(.031-.019*edge+.004*sin(35*t+4*f)+lift)*taper-.012*(1-taper)
+    const comb=.0065*wave(t)+.003*sin(73*t+angle+f)
+    const depth=(.028-.016*edge+.004*sin(35*t+4*f)+comb*(1-edge)+lift)*taper-.012*(1-taper)
     const x=(w*(1-(.065+.12*k)*c-.037*max(0,c)**4)+depth)*sin(a)
     const [y,z]=bind(py+v*(by-py)+depth*c,pz+v*(bz-pz)-.48*depth,k)
     return [x,y,z,k]
@@ -164,20 +165,22 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
   const parting=[]
   grid(lite?21:51,lite?8:12,(_,t,u)=>{
     const f=2*u-1
-    const outer=soft((abs(f)-.64)/.36)
-    const [x,y,z,k]=lock(t,f*(1-outer*(.138-.073*wave(t))),-.014*outer)
+    // Thin the continuous inner growth gradually. The last ring must
+    // still lie outside its neighbour when the crest dips between tufts.
+    const outer=soft((abs(f)-.54)/.46)
+    const [x,y,z,k]=lock(t,f*(1-abs(f)*(.116-.062*wave(t))),-.004*outer)
     if(u===.5)parting.push([x,y,z,k])
-    const shade=shine*(.92+.055*cos(64*t+4*f+angle)+.096*sin(31*t+2*f)-.14*abs(f))
-    const base=ink.setHex(mane).lerp(neckColour,outer*(.48+.13*sin(73*t+angle)))
+    const shade=shine*(.88+.128*wave(t)+.079*cos(64*t+4*f+angle)+.081*sin(31*t+2*f)-.13*abs(f))
+    const base=ink.setHex(mane).lerp(neckColour,outer*(.61+.103*sin(73*t+angle)))
     vertex(x,y,z,base,shade,.49+.092*wave(t),t*2.68,u*.67,body,neck,k)
   },true,false)
   // Retain three random samples per root so forelocks, tail, breathing
   // and later fittings keep their original phase for every site.
   for(let j=0;j<count;j++){
     const t=.026+.942*(j+random())/count,part=random(),length=random()
-    const sign=part<.26+.18*fall?-1:1
+    const sign=lite?(j%5===1||j%5===4?-1:1):part<.26+.18*fall?-1:1
     const tuft=wave(t)
-    const sweep=.791+.414*length+.134*tuft+.068*sin(29*t+angle)
+    const sweep=.817+.337*length+.113*tuft+.061*sin(29*t+angle)
     // Both strands grow out of the rendered edge, including its neck
     // weight. The analytic curve alone can float above coarse sections.
     const at=t*(parting.length-1),i=Math.floor(at)
@@ -186,28 +189,60 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     const p=(u,r,fly=0)=>{
       const ripple=.016*sin(7*u+part*22)*u+.009*sin(18*u+angle)*u*length
       const curve=t-u*(.081*part+.037*fly)+ripple+.036*tuft*u*u
+      const arch=sin(PI*u)*(.002+.008*length+.008*fly)
       const [x,y,z,k]=lock(curve,sign*(u*sweep+.033*fly),
-        .002+.005*part+.006*fly-(.008-.004*length)*u*u)
+        .002+.005*part+.006*fly+arch-(.008-.004*length)*u*u)
       return [x,y,z,r,body,neck,k]
     }
-    const tint=ink.setHex(mane).multiplyScalar(.81+.38*length+.13*tuft)
-    const width=(lite?.012:.0068)*(.7+.54*part)
     const lockPath=[root,p(.146,1.07),p(.416,.94),p(.663,.68),p(.839,.33),p(1,.011)]
-    if(lite)lockPath.splice(4,1)
+    if(lite){
+      // The same four facets as a round strand, opened into a fan of
+      // hairs lying along the neck. A dark part separates two highlights
+      // so the sparse compact locks still read as a fall of hair.
+      lockPath.splice(4,1)
+      const a=parting[i],b=parting[i+1]
+      const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2]
+      const width=(.019+.008*part)/max(.001,hypot(dx,dy,dz))
+      const anchor=min(.16*width,at-i,1-(at-i))
+      const tones=[.74,1.16,.59,1.26,.87]
+      grid(4,4,(row,v,u)=>{
+        const [x,y,z,r,,,k]=lockPath[row]
+        const d=(2*u-1)*(row?width*r:anchor)
+        const tint=fibre(tones[4*u]+.27*length+.09*tuft,part).lerp(neckColour,pale?.113:.021)
+        vertex(x+dx*d,y+dy*d,z+dz*d,tint,.89+.15*v,.54,u,v,body,neck,row?k:k+d*(b[3]-a[3]))
+      },sign<0,false)
+      continue
+    }
+    const tint=fibre(.79+.54*length+.18*tuft,part*part)
+    const width=.0064*(.65+.56*part)
     cord(body,tint,lockPath,width,.64*width,.49+.147*length,4,[0,.67,.74])
-    if(!lite&&j%2)cord(body,tint,[root,p(.38,.92,1),
-      p(.79,.59,1),p(1.026+.129*part,.01,1)],.0031,.0023,.54,4,[0,.67,.74])
+    if(j%2)cord(body,fibre(.95+.38*part,1),[root,p(.38,.92,1),
+      p(.79,.59,1),p(1.026+.129*part,.01,1)],.0026,.0019,.54,4,[0,.67,.74])
   }
-  for(let i=0;i<(lite?4:9);i++){
-    const x=(random()-.5)*.093
-    const lean=.056*fall-.014+.015*sin(i*4.7)
-    const end=1.749+random()*.044+.017*trim
-    const side=abs(x)*.49
-    const dye=ink.setHex(mane).multiplyScalar(.97+.18*cos(2.71*i+angle))
-    cord(poll,dye,[[x,1.872,.995],[x,1.928-side*.45,1.038],
-      [x*.83,1.907-side*.33,1.111],[x*.73,1.871,1.156-side*.49,.95],
-      [x+lean*.48,1.836,1.193-side*.38,.79],[x+lean*.72,end+.033,1.216-side,.43],
-      [x+lean+.007*sin(i*3.6+angle),end,1.22-side,.013]],.012,.009,.56,4)
+  // Space the roots between the ears. Tuck the swept locks behind the
+  // browband, then let their ends follow the convex bridge of the nose.
+  const fringe=lite?4:9
+  // The skull rings slope forwards and upwards. On the centre line
+  // row 11 reaches y=1.781, z=1.217 after the tilt in stud-face.js.
+  function brow(x,y,r,h){
+    const z=1.2173-(y-1.7814)*(y>1.7814?.57:.287)
+    return [x,y,z-6.3*x*x+h,r]
+  }
+  for(let i=0;i<fringe;i++){
+    const curl=random(),cut=random()
+    const x=((i+.2+.6*curl)/fringe-.5)*.093
+    const lean=.044*fall-.015+.012*sin(i*4.7+angle)
+    const end=1.741+.035*cut+.012*trim+.31*abs(x)
+    const crest=.009*sin(2.71*i+angle)-.19*abs(x)
+    const dye=fibre(.78+.39*curl+.14*cos(2.71*i+angle),cut)
+    // Press the root underneath the leather and release the hair just
+    // at its lower edge. Both points follow the curve across the brow.
+    cord(poll,dye,[[x,1.872,.995],[x,1.933+crest,1.038,.89],
+      [x*.81+.003,1.911+.7*crest,1.111,1.04],[x*.74,1.868,1.155-3.6*x*x,.76],
+      brow(x*.83+lean*.24,1.849-1.7*x*x,.81,.006),
+      brow(x+lean*.67,end+.032,.53,.009),
+      brow(x+lean+.007*sin(i*3.6+angle),end,.015,.005)],
+      (lite?.012:.0087)*(.84+.32*curl),.006,.56,4)
   }
   // Build a thick dock with finer, uneven ends. Offsetting the fall
   // and tip weight of each lock breaks up the silhouette mid-swish.
@@ -219,7 +254,7 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     const curl=.033*sin(angle+3*x)+.013*cos(4*a)
     const sweep=.031*cos(2*a+angle)
     const bend=.027*sin(3*a-2*angle)
-    const tint=ink.setHex(mane).multiplyScalar(.66+.52*w+.22*r)
+    const tint=fibre(.62+.55*w+.24*r,r*r*w)
     const path=[
       [.037*x,1.304,-.787],
       [.041*x,1.28,-.866+.009*z],
@@ -237,7 +272,7 @@ function bodywork(T,m,bones,coat,palette,seed,random,grazing){
     if(!lite&&i%2){
       const fringe=path.slice(4).map(([px,py,pz,,b,c,k],j)=>[
         px+.029*x-.18*j*bend,py-.009*j,pz+.036*z+.005*sin(j+a),1-j*.196,b,c,k])
-      cord(tail,tint,fringe,.006,.005,.86,3)
+      cord(tail,fibre(.9+.34*w,.87),fringe,.006,.005,.86,3)
     }
   }
 }
@@ -291,7 +326,8 @@ function legs(T,m,body,palette,seed,turn,patrol,stall){
       else{base=upperLink;second=body;k=soft((y-ey+.041)/.229)}
       colour.setHex(hair).lerp(tip,1-soft((y-.45)/.36))
       const shade=.72+.08*c+.09*s*sign-.16*(i===3)+.099*sin(8*c+3*t)
-      vertex(xx,y,zz,toe?horn:stocking?ivory:colour,shade,toe?-.26:.78,u*2,t*6,base,second,k)
+      vertex(xx,y,zz,toe?horn:stocking?ivory:colour,shade,toe?-.26:.78,u*2,t*6,base,second,k,
+        toe?0:.23+.77*soft((y-.45)/.41))
       m.soften(.976*soft((y-(fore?.669:.715))/.224))
     })
     const l1=hypot(ky-ey,kz-ez),l2=hypot(fy-ky,fz-kz)
@@ -458,7 +494,7 @@ function shadows(T,root,wheels,frame,ground,lite){
 // +Z is the forward direction. Ground is sampled in the parent's
 // metre scale along these local axes relative to the origin at the feet.
 export function makeHorse(T,{coat='bay',seed=1,mode='idle',site,cloth=0x762e26,lite=false,ground,leadSide=0,turn=0}={}){
-  const root=new T.Group(),m=sculpt(T,lite),{bone}=m
+  const root=new T.Group(),m=sculpt(T,lite,coat,seed),{bone}=m
   const body=bone('Barrel',0,1.062,0)
   const neck=bone('Neck',0,.218,.514,body)
   const poll=bone('Poll',0,.491,.484,neck)

@@ -23,22 +23,70 @@ function ring(m,bone,x,y,z,r,gauge,colour){
   m.cord(bone,colour,path,gauge,gauge,metal,m.lite?4:6)
 }
 
-function bridle(m,{body,poll,neck},riding,drawing,halter){
-  const {cord,oval,lite}=m
+function bridle(m,{body,poll},riding,drawing,halter,site){
+  const {cord,grid,vertex,lite}=m
+  const [skin,,alloy]=drawing?teamFor(site):[riding?dark:leather,null,0xd4ab61]
+  // The narrow bevel is worn lighter than the face. A triangular
+  // section on the distance model retains both edges and the underside.
+  const lip=lite?[[-1,.66,1.16],[1,.66,.97],[0,-1,.46]]:
+    [[-1,0,.55],[-.82,1,1.34],[.82,1,1.05],[1,0,.52],[.72,-1,.39],[-.72,-1,.39]]
   for(const s of sides){
-    const strap=(coords,w=.013)=>cord(poll,leather,coords.map(([x,y,z])=>[s*x,y,z]),.005,w,hide)
-    strap([[.079,1.413,1.253],[.096,1.464,1.239],[.107,1.578,1.165],
-      [.131,1.678,1.094],[.135,1.76,1.047],[.093,1.844,.976],[0,1.901,.945]])
-    strap([[.093,1.842,.975],[.108,1.85,1.071],[.078,1.858,1.133],[.045,1.863,1.157],[0,1.866,1.169]],.015)
-    strap([[0,1.442,1.159],[.054,1.455,1.177],[.09,1.496,1.236],
-      [.073,1.526,1.284],[.041,1.542,1.308],[-.003,1.552,1.324]],.014)
-    ring(m,poll,.094*s,1.412,1.239,.032,.005,brass)
-    for(const [x,y,z] of [[.104,1.492,1.22],[.14,1.698,1.084],[.117,1.852,1.065]]){
-      oval(poll,brass,s*x,y,z,.007,.011,.011,metal,0,lite?4:8)
+    // Set the outward normal along each turn. Round cords can use
+    // parallel transport, but the flat face must follow the skull.
+    function strap(path,width){
+      let u,v,w
+      grid(path.length-1,lip.length,(i,t,a)=>{
+        const [x,y,z,nx=1,ny=0,nz=0]=path[i]
+        if(a===0){
+          const p=path[i-1]||path[i],q=path[i+1]||path[i]
+          const dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2]
+          // Both mirrored edges meet flush across the entire centre seam.
+          u=x===0?0:dy*nz-dz*ny;v=dz*nx-dx*nz;w=dx*ny-dy*nx
+          const k=width/Math.hypot(u,v,w)
+          u*=k;v*=k;w*=k
+        }
+        const [r,h,light]=lip[Math.round(a*lip.length)%lip.length],d=.0047*h
+        vertex(s*(x+u*r+nx*d),y+v*r+ny*d,z+w*r+nz*d,
+          skin,light*(.96+.11*cos(t*13)),h>0?-.48:hide,a,t*2,poll)
+      },s<0)
     }
+    // Dished collars around the polished buttons. The last pair turns
+    // towards the forehead with the browband instead of floating above it.
+    function boss(x,y,z,angle,r,small=false){
+      const nx=cos(angle),nz=sin(angle)
+      const profile=lite?[[1,0,.63],[.82,.42,1.37],[0,.78,1.13]]:
+        [[1,-.14,.47],[1,.24,1.42],[.67,.29,.73],[0,.82,1.63]]
+      grid(profile.length-1,lite||small?4:8,(i,t,u,a,b)=>{
+        const [radius,rise,light]=profile[i]
+        const p=r*radius*a,d=r*rise
+        vertex(s*(x+nx*d-nz*p),y+r*radius*b,z+nz*d+nx*p,
+          alloy,light*(1+.23*b),metal,u,t,poll)
+      },s<0)
+    }
+    // Turn the cheek strap over the poll behind the ear. Bring both
+    // halves to the same level at the crest, just below the mane.
+    const junction=[.102,1.842,.986,.95,.3]
+    strap([[.094,1.439,1.239],[.096,1.464,1.239],[.099,1.492,1.22],
+      [.107,1.578,1.165],[.131,1.678,1.094],[.129,1.76,1.047],
+      [.115,1.806,1.012],junction,[.085,1.871,.958,.77,.64],
+      [.052,1.896,.944,.45,.89],[0,1.904,.943,0,1]],.013)
+    strap([junction,[.11,1.847,1.035],[.104,1.852,1.082,.93,0,.38],
+      [.076,1.858,1.131,.69,0,.73],[.044,1.863,1.157,.38,0,.92],
+      [0,1.866,1.169,0,0,1]],.015)
+    strap([[0,1.442,1.159,0,-.51,-.86],[.054,1.455,1.177,.64,-.39,-.66],
+      [.09,1.496,1.236],[.075,1.526,1.281,.79,.31,.53],
+      [.041,1.542,1.308,.45,.45,.77],[0,1.552,1.32,0,.51,.86]],.014)
+    ring(m,poll,.094*s,1.412,1.239,.032,.005,alloy)
+    boss(.103,1.492,1.22,0,.011)
+    boss(.135,1.698,1.084,0,.011)
+    boss(.115,1.847,1.035,.09,.014)
     if(!lite){
-      strap([[.132,1.74,1.064],[.146,1.647,1.037],[.099,1.554,1.014],[0,1.524,1.019]],.009)
-      for(let i=0;i<4;i++)oval(poll,brass,.026*i*s,1.867-i*.002,1.175-.004*i*i,.004,.005,.006,metal,0,6)
+      strap([[.13,1.74,1.059],[.146,1.647,1.037],[.099,1.554,1.014,.84,-.54],
+        [0,1.524,1.019,0,-1]],.009)
+      if(s>0)boss(0,1.866,1.173,PI/2,.008,true)
+      boss(.023,1.864,1.167,1.34,.005,true)
+      boss(.046,1.863,1.16,1.16,.005,true)
+      boss(.078,1.858,1.134,.79,.005,true)
     }
     if(!halter&&!riding&&!drawing){
       const bit=[.11*s,1.414,1.215,1,poll]
@@ -211,7 +259,7 @@ function lead(m,{poll,grip}){
 export function equipment(m,bones,mode,cloth,random,site,turn){
   const riding=mode==='mount',drawing=mode==='cart'||mode==='carriage'
   const led=mode==='pack'&&bones.grip
-  if(riding||drawing||mode==='pack'||bones.grip)bridle(m,bones,riding,drawing,mode==='idle'||led)
+  if(riding||drawing||mode==='pack'||bones.grip)bridle(m,bones,riding,drawing,mode==='idle'||led,site)
   if(riding)bones.reins=reins(m,bones,turn)
   if(led)packLead(m,bones)
   else if(bones.grip&&!bones.feed)lead(m,bones)
