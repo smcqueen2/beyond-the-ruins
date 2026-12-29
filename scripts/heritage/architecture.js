@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { batchParts, castleFinish, daylight, waterReflection } from './finish.js'
+import { footings } from './footings.js'
 import { banks } from './banks.js'
 
 // JSON uses local east, north, elevation. Three.js has Y up.
@@ -407,6 +408,7 @@ export async function architecture(scene, mobile) {
   light.shadow.bias = -.00015
   const base = ground(grid,data.ground,radius,material,center,detailed)
   if (finish && grid && data.groves) banks(scene,base,grid,data.groves,data.views || [],parts,mobile)
+  if (finish && grid && !data.model) footings(scene,base,grid,parts,data.views || [],mobile)
   fill?.shade(base.material)
   scene.add(base, building,
     new T.HemisphereLight(0xddecff,0xe4c89c,1.7),light,light.target)

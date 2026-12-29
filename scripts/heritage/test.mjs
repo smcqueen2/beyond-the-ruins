@@ -161,6 +161,15 @@ try {
     await mkdir(src)
     await writeFile(join(src,'scene.json'),JSON.stringify(castle))
     await buildViewer({site:{id:'castle',name:'Test court'},dir:src,out:join(temp,'castle')})
+    // Keep the flat fixture too. Exercise actual shoreline and verge geometry
+    // on a low approach over grass, with a sheltered floor and a lost pool.
+    const slope = {...terrain, ...shoreGrid, heights:shoreGrid.heights.map(h=>Math.min(0,h+4))}
+    const shoreCourt = {...castle, terrain:true,
+      views:[{eye:[10,-9,3],look:[0,0,1]}],
+      parts:[...castle.parts.slice(0,-1),{...pond,phase:'past',at:[0,-9,-1.3]}]}
+    await writeFile(join(src,'terrain.json'),JSON.stringify(slope))
+    await writeFile(join(src,'scene.json'),JSON.stringify(shoreCourt))
+    await buildViewer({site:{id:'bank',name:'Test bank'},dir:src,out:join(temp,'bank')})
     await browserChecks()
   }
 } finally {
@@ -173,7 +182,7 @@ async function browserChecks() {
   const sharp = require('sharp')
   // Serve only files emitted by the fixture builds.
   const fixtures = new Map()
-  for (const id of [...ids, 'glb','castle']) {
+  for (const id of [...ids, 'glb','castle','bank']) {
     for (const file of await readdir(join(temp,id), {withFileTypes:true,recursive:true})) {
       if (file.isFile()) {
         const path = join(file.parentPath,file.name)
@@ -234,8 +243,8 @@ async function browserChecks() {
       assert(page.url().endsWith('#detail'))
       await page.setViewportSize({width:1280,height:800})
     }
-    for (const mode of ['','?lite']) {
-      await page.goto(base+'castle/Explore.html'+mode)
+    for (const id of ['castle','bank']) for (const mode of ['','?lite']) {
+      await page.goto(base+id+'/Explore.html'+mode)
       await page.locator('body.active, #retry:visible').first().waitFor({timeout:30000})
       assert.deepEqual(errors,[])
       assert.equal(await page.locator('body').getAttribute('data-finish'),mode ? 'lite' : 'castle')
