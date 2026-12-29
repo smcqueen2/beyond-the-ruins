@@ -103,6 +103,46 @@ assert.deepEqual(uniforms.wardSun.value.toArray(),[0,1,0])
 assert.deepEqual(g.attributes.energyUV.array,atlas)
 assert.deepEqual(uv.array,original)
 
+// A mapped wall beside two small stair fronts and an overlapping panel.
+// Keep each lookup on that one chart. Opposing, separated and angled
+// rectangles must never carry light through to the shaded side.
+for(const surfaceId of [0,12]){
+  const pos=[],index=[]
+  function panel(x,y,u,v,z=0,end=z){
+    const i=pos.length/3
+    pos.push(x,y,z,u,y,end,u,v,end,x,v,z)
+    index.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  panel(0,0,1,2)
+  panel(1,0,1.25,1.5)
+  panel(1.25,0,1.5,1)
+  panel(.25,.5,.5,1,.018)
+  panel(.5,.5,.25,1,.005) // opposite face
+  panel(.25,.5,.5,1,.04) // behind a gap
+  panel(.25,.5,.5,1,0,.02) // different angle
+  panel(1.52,0,1.75,1) // detached
+  panel(1,1.5,1.25,2.25) // only partly against the mapped wall
+  const g=new T.BufferGeometry(),m=new T.MeshStandardMaterial(),count=pos.length/3
+  g.setIndex(index)
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.computeVertexNormals()
+  m.surfaceId=surfaceId
+  const src=new Uint16Array(2*count)
+  src.set([1000,2000,3000,2000,3000,4000,1000,4000])
+  const before=src.slice(),expected=src.slice(),ranges=[[surfaceId,count,index.length]]
+  const land=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial())
+  assert.ok(bindBounce({...maps,meta:{...meta,ranges},uv:src},[new T.Mesh(g,m)],land))
+  if(surfaceId===0){
+    expected.set([3000,2000,3000,2000,3000,3500,3000,3500],8)
+    expected.set([3000,2000,3000,2000,3000,3000,3000,3000],16)
+    expected.set([1500,2500,2000,2500,2000,3000,1500,3000],24)
+  }
+  assert.deepEqual(g.attributes.energyUV.array,expected)
+  assert.deepEqual(src,before)
+  assert.deepEqual(g.attributes.position.array,new Float32Array(pos))
+  assert.deepEqual(Array.from(g.index.array),index)
+}
+
 // Share the bump lookup only when its source and UV transform are
 // identical to the stone colour's. Keep the four existing reads.
 for(const [id,lite,other] of [[12,false,false],[13,false,false],[12,true,false],[12,false,true],[20,false,false]]){

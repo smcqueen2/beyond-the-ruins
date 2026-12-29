@@ -38,6 +38,98 @@ export async function lighting(site,base,archive){
   }
 }
 
+// Small vertical panels fall below the area threshold in bake-geometry.
+// Where they meet a charted face, extend the nearest edge of that chart
+// across the missing strip. Preserve the original atlas and every mapped
+// vertex. One rectangle always uses one chart, including across triangles.
+function masonryLight(g,uv){
+  const {position:p,normal:n}=g.attributes,I=g.index?.array
+  if(!n||!I||!uv.includes(0))return uv
+  const cells=new Map(),pending=[]
+  const cell=(x,z,f)=>(x*4096+z)*512+Math.round(f.nx*8)*17+Math.round(f.nz*8)
+  // A candidate is at most two metres wide. Index the available panels
+  // by plan position, allowing for a metre from the candidate's centre.
+  function add(f){
+    const w=Math.abs(f.dx)/2+1.04,d=Math.abs(f.dz)/2+1.04
+    for(let x=Math.floor((f.x-w)/4);x<=Math.floor((f.x+w)/4);x++)
+      for(let z=Math.floor((f.z-d)/4);z<=Math.floor((f.z+d)/4);z++){
+        const key=cell(x,z,f)
+        if(!cells.has(key))cells.set(key,[])
+        cells.get(key).push(f)
+      }
+  }
+  for(let j=0;j<I.length;){
+    const i=I[j]
+    do{j+=3}while(j<I.length&&I[j]===i)
+    if(I[j-1]!==i+3||Math.abs(n.getY(i))>.00001)continue
+    // Only exact upright rectangles. Leave arches, splayed and pitched
+    // work alone, even when a corner coincides with a charted wall.
+    const across=p.getY(i)===p.getY(i+1),h=across?i+1:i+3,v=across?i+3:i+1
+    if(p.getY(h)!==p.getY(i)||p.getY(v)!==p.getY(i+2)||
+       p.getX(v)!==p.getX(i)||p.getZ(v)!==p.getZ(i)||
+       p.getX(h)!==p.getX(i+2)||p.getZ(h)!==p.getZ(i+2))continue
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    const dx=p.getX(h)-x,dy=p.getY(v)-y,dz=p.getZ(h)-z
+    const w=Math.hypot(dx,dz),height=Math.abs(dy)
+    if(Math.min(w,height)<.015)continue
+    const f={i,h,v,dx,dy,dz,x:x+dx/2,y:y+dy/2,z:z+dz/2,w,height,nx:n.getX(i),nz:n.getZ(i),chart:null}
+    if(uv[2*i]&&uv[2*h]&&uv[2*v]&&uv[2*i+4])add(f)
+    else if(!uv[2*i]&&!uv[2*h]&&!uv[2*v]&&!uv[2*i+4]&&w<=2&&height<=2&&w*height<.57)pending.push(f)
+  }
+  let result=uv
+  for(let pass=1;pass<=5;pass++){
+    const next=[]
+    for(const f of pending){
+      if(f.chart)continue
+      let best=Infinity
+      const list=cells.get(cell(Math.floor(f.x/4),Math.floor(f.z/4),f))
+      if(!list)continue
+      for(const b of list){
+        if(f.nx*b.nx+f.nz*b.nz<.9996)continue
+        const x=f.x-b.x,z=f.z-b.z
+        const depth=Math.abs(x*b.nx+z*b.nz)+Math.abs(f.dx*b.nx+f.dz*b.nz)/2
+        if(depth>.025)continue
+        const u=Math.abs(x*b.nz-z*b.nx),v=Math.abs(f.y-b.y)
+        const overlap=Math.min(b.w,(f.w+b.w)/2-u),rise=Math.min(b.height,(f.height+b.height)/2-v)
+        if(Math.min(overlap,rise)<-.001)continue
+        // A touching panel must cover the shared edge. A short return
+        // at a landing is no guide to the light on the step above it.
+        if((overlap<.001&&rise<f.height-.001)||(rise<.001&&overlap<f.w-.001))continue
+        // A curtain shoulder can project just inside a tower at a slight
+        // angle. Require actual backing across at least half each side.
+        if(depth>.001&&(overlap<f.w*.5||rise<f.height*.5))continue
+        // Several thin stair fronts can share a single horizontal bed.
+        // Continue only from the original plane, along that same bed.
+        const source=b.chart||b
+        if(b.chart){
+          const x=f.x-source.x,z=f.z-source.z
+          if(depth>.001||Math.abs(x*source.nx+z*source.nz)+Math.abs(f.dx*source.nx+f.dz*source.nz)/2>.001||
+            Math.abs(f.y-f.height/2-source.y+source.height/2)>.001||source.height<f.height-.001||
+            Math.hypot(x,z)>2.1)continue
+        }
+        const score=Math.max(0,u-b.w/2)+Math.max(0,v-b.height/2)+depth
+        if(score<best){best=score;f.chart=source}
+      }
+      if(!f.chart)continue
+      const a=f.chart
+      if(result===uv)result=uv.slice()
+      for(let i=f.i;i<=f.i+3;i++){
+        const u=Math.max(0,Math.min(1,.5+((p.getX(i)-a.x)*a.dx+(p.getZ(i)-a.z)*a.dz)/(a.w*a.w)))
+        const v=Math.max(0,Math.min(1,.5+(p.getY(i)-a.y)/a.dy))
+        for(let c=0;c<2;c++){
+          const start=uv[2*a.i+c]
+          result[2*i+c]=Math.round(start+(uv[2*a.h+c]-start)*u+(uv[2*a.v+c]-start)*v)
+        }
+      }
+      next.push(f)
+    }
+    if(!next.length||pass===5)break
+    cells.clear()
+    for(const f of next)add(f)
+  }
+  return result
+}
+
 export function bindBounce(data,meshes,land){
   if(!data)return null
   const {meta,sky,sun,uv}=data
@@ -46,9 +138,10 @@ export function bindBounce(data,meshes,land){
     return m!==material.surfaceId||v!==g.attributes.position.count||n!==g.index.count
   })||uv.length!==2*meta.ranges.reduce((n,r)=>n+r[1],0))return null
   let start=0
-  for(const {geometry:g} of meshes){
-    const end=start+2*g.attributes.position.count
-    g.setAttribute('energyUV',new T.BufferAttribute(uv.subarray(start,end),2,true))
+  for(const {geometry:g,material} of meshes){
+    const end=start+2*g.attributes.position.count,atlas=uv.subarray(start,end)
+    const display=material.surfaceId===0?masonryLight(g,atlas):atlas
+    g.setAttribute('energyUV',new T.BufferAttribute(display,2,true))
     start=end
   }
   const {ground:g,width,height}=meta
