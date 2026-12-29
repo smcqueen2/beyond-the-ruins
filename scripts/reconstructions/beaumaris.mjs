@@ -7,12 +7,12 @@ import { parseGuide } from '../community/content.mjs'
 
 const parts = []
 const grade = 1.2
-const stone = ['stone', '#a29e8f', '#b9b4a4']
-const base = ['stone', '#797a68', '#8c887a']
-const trim = ['stone', '#b9a687', '#cfbfa3']
-const crest = ['stone', '#979271', '#b8b2a0']
+const stone = ['coursed', '#a29e8f', '#b9b4a4']
+const base = ['coursed', '#797a68', '#8c887a']
+const trim = ['coursed', '#b9a687', '#cfbfa3']
+const crest = ['coursed', '#979271', '#b8b2a0']
 const lime = ['plaster', '#efe6cf', '#ece2c9']
-const ashlar = ['stone', '#d7cdb8', '#ddd0b5']
+const ashlar = ['coursed', '#d7cdb8', '#ddd0b5']
 const dark = ['plaster', '#24221e']
 const water = ['water', '#49736e']
 const mud = ['path', '#a49070']

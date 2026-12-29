@@ -31,6 +31,8 @@ The local origin lies in the inner ward. The gates align approximately north and
 - The isolated working shelter by the kitchen fireplace, loose furniture, colour of new stone, altar and roof covering are conjectural. Small openings use dark insets. Wall passages, stair interiors, glazing details and the complete vault are outside this pass. A closer fabric survey must precede claims of accuracy.
 - The chapter keys in [guide.md](guide.md) are the camera keys. See [site.json](site.json) for public confidence notes and [the generator](../../scripts/reconstructions/beaumaris.mjs) for all dimensions and placements. Edit the generator and rebuild both data files together.
 
+[Cadw 5574, Exterior, opening paragraph](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574&lang=en) distinguishes local coursed limestone from the sandstone used for dressings and mouldings. Compare the band of corbels and the arch with the drum faces at the Gate Next the Sea. The course pattern and colour changes suggest these differences. Individual joints, stones, worn edges and staining at the waterline remain estimates.
+
 ## Rights and review
 
 [Beaumaris Castle 2015 003.jpg](https://commons.wikimedia.org/wiki/File:Beaumaris_Castle_2015_003.jpg). Photograph by Mike Peel (www.mikepeel.net). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized, converted to WebP and stripped of metadata. The display crop varies. This credit is stored in the site record. Cadw and Royal Commission illustrations are reference links only.
