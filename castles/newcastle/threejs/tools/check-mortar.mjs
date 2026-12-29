@@ -107,6 +107,32 @@ for (const compact of [false,true]) {
   });
   assert.equal(decks.length,2);
   assert.equal(decks[0],decks[1], 'Both decks share a single timber finish');
+  // All four upper faces share one projection, including the arch
+  // extrusion over the west door. Check the actual batched coordinates.
+  scene.updateMatrixWorld(true);
+  for (const [name,top,count] of [
+    ['South tower upper storey and parapet',10.8,30],
+    ['West tower reconstructed upper masonry',9.15,24],
+  ]) {
+    const upper=scene.getObjectByName(name), inverse=upper.matrixWorld.clone().invert();
+    let projected=0;
+    upper.traverse(mesh=>{
+      if (!mesh.isMesh) return;
+      const material=Array.isArray(mesh.material) ? mesh.material[1] : mesh.material;
+      if (!material?.customProgramCacheKey().endsWith('|tower-walk')) return;
+      const frame=inverse.clone().multiply(mesh.matrixWorld);
+      const {position,normal,uv}=mesh.geometry.attributes;
+      const p=new T.Vector3();
+      for (let i=0;i<position.count;i++) {
+        if (normal.getY(i)<.99) continue;
+        p.fromBufferAttribute(position,i).applyMatrix4(frame);
+        if (Math.abs(p.y-top)>.001) continue;
+        assert.ok(Math.abs(uv.getX(i)*2.7-p.x)<1e-5 && Math.abs(uv.getY(i)*2.7+p.z)<1e-5);
+        projected++;
+      }
+    });
+    assert.equal(projected,count);
+  }
   for (const [mesh, { g, points, normals }] of originals) {
     assert.ok(mesh.parent, 'The plinth has not been batched with fittings');
     assert.equal(mesh.geometry, g);
@@ -120,5 +146,5 @@ for (const compact of [false,true]) {
   assert.ok(shader.uniforms.gateBed.value);
   assert.ok(shader.fragmentShader.includes('#include <aomap_fragment>'));
   assert.match(shader.fragmentShader, /reflectedLight\.indirectDiffuse\s*\*=/);
-  console.log((compact ? 'Compact' : 'Desktop') + ' verified nine separate beds after grouping, 375 UVs, two tower decks and six portal receivers.');
+  console.log((compact ? 'Compact' : 'Desktop') + ' verified nine separate beds after grouping, 375 UVs, two tower decks and walks, and six portal receivers.');
 }

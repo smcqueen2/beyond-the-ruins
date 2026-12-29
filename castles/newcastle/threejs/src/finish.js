@@ -158,6 +158,13 @@ function deckFinish(completion, wood, drift) {
       shader.fragmentShader = margin + 'uniform sampler2D drift;\n' +
         shader.fragmentShader.replace('#include <map_fragment>', `
           #include <map_fragment>
+          // Skip the three bands of studs in medieval_wood. Take
+          // replacement grain along the same boards, preserving their seams.
+          float y = fract(1.-vMapUv.y);
+          vec3 rows = abs(y-vec3(.110,.466,.803))-vec3(.042,.042,.084);
+          float strip = 1.-smoothstep(.016,.030,min(min(rows.x,rows.y),rows.z));
+          vec3 clearWood = texture2D(map,vMapUv+vec2(0.,y < .625 ? .491 : .516)).rgb;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuse*clearWood, strip);
           float edge = min(min(vDeck.x,vDeck.y),min(vDeck.z,vDeck.w));
           float wash = texture2D(drift,vMapUv*.61).r;
           float dry = smoothstep(.01,.16+.32*wash,edge);
