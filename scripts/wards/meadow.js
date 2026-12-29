@@ -14,19 +14,25 @@ function blades(){
   for(let sample=0;sample<4;sample++){
     const u=(sample%2)*n,v=(sample>>1)*n
     for(let group=0;group<4;group++){
-      const x=n*(.22+.17*group+.045*rand()),size=.58+.36*rand()
-      const slope=(x-64)*.21+rand()*28-14
+      // Keep five of the blades close together on the way up so each
+      // clump still forks after filtering down to a few pixels.
+      const x=n*(.395+.052*group+.04*rand()),size=.694+.26*rand()
+      const slope=(group-1.5)*20.6+rand()*11-5.5
       for(let j=0;j<8;j++){
-        const root=x+18*rand()-9,len=n*size*(.28+.71*rand())
-        const crook=rand()*37-18
-        const half=.57+rand()*1.07,brightness=.66+.34*rand()
+        const root=x+8*rand()-4,len=n*size*(j<5?.85+.14*rand():.34+.44*rand())
+        const crook=(group-1.5)*2.3+(rand()-.5)*(j<5?10:27)
+        const half=.48+rand()*.77,brightness=.60+.31*rand()
         const straw=rand()<.28
         for(let y=0;y<len;y++){
-          const t=y/len,centre=root+t*(slope+crook*t),radius=half*(1-t*t)
-          const l=brightness*(.62+.38*t),fade=T.MathUtils.smoothstep(y,0,6)
+          const t=y/len,centre=root+t*(slope+crook*t),radius=Math.max(.29,half*(1-t*t*t*t))
+          const l=brightness*(.68+.21*t)
+          const fade=T.MathUtils.smoothstep(y,0,6)*T.MathUtils.smoothstep(len-y,0,2.7)
           for(let i=Math.floor(centre-radius);i<=centre+radius+1;i++){
             if(i<3||i>n-4)continue
-            const coverage=Math.min(1,Math.max(0,.5+radius-Math.abs(i-centre)))*fade
+            // Integrate the width inside this texel. Taper down to the
+            // last continuous stroke, then fade the end along the blade
+            // so the alpha test doesn't break a curved tip into dots.
+            const coverage=Math.min(1,2*radius,Math.max(0,.5+radius-Math.abs(i-centre)))*fade
             if(!coverage)continue
             const k=4*(u+i+w*(v+y)),under=1-coverage
             const grain=(1-.22*(i-centre)/half)*l*coverage
@@ -40,6 +46,7 @@ function blades(){
     }
   }
   const map=new T.DataTexture(data,w,w,T.RGBAFormat)
+  map.anisotropy=2
   map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter
   map.generateMipmaps=map.needsUpdate=true
@@ -152,6 +159,10 @@ export function meadow(site,scene,land,modest){
         // The same broad gust as the long grass. Both bottom vertices
         // stay fixed even when the winds change direction.
         if(gl_VertexID%4>=2){
+          // Tilt each fan away from its upright plane so that a visitor
+          // looking down sees the spread of the upper leaves too.
+          float lean=fract(float(gl_VertexID/4)*.754878)-.5;
+          transformed.xz+=normal.xz*(.092*lean);
           float wave=1.42*clock+.041*position.x+.23*position.z;
           float gust=.67+.25*sin(wave)+.11*sin(2.14*wave+.32*position.x);
           transformed.xz+=vec2(heading.x,-heading.y)*.038*strength*gust;
@@ -160,7 +171,11 @@ export function meadow(site,scene,land,modest){
     s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
       vec4 spray=texture2D(map,vMapUv);
       diffuseColor.rgb*=spray.rgb/max(spray.a,.16);
-      diffuseColor.a*=spray.a;
+      // Taller tips occupy much less of a mip texel than the foot.
+      // Resist the loss of their silhouette without brightening them.
+      float tip=smoothstep(.11,.58,fract(2.*vMapUv.y));
+      // finish.js reserves values above one for reflective puddles.
+      diffuseColor.a*=min(1.,spray.a*mix(.76,1.48,tip));
     `).replace('#include <normal_fragment_begin>',`
       #include <normal_fragment_begin>
       normal=normalize(.43*normal+viewMatrix[1].xyz);

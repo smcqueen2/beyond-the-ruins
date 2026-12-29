@@ -28,6 +28,35 @@ const bundle=await require('esbuild').build({
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
 const {scene,tex,breeze,landscape,meadow,riverBanks}=lib.exports
+// Reduce each tile independently. At a distance tips should still
+// separate above the foot. A two-pixel blade fan should fade away
+// before its atlas neighbours can bleed into the silhouette.
+function checkMips(stamp,threshold){
+  const {width,data}=stamp.image,n=width/2
+  for(let tile=0;tile<4;tile++){
+    const x0=(tile%2)*n,y0=(tile>>1)*n
+    for(const size of [16,2]){
+      const step=n/size
+      let covered=0,tips=0,foot=0
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+        let sum=0
+        for(let v=y0+step*y;v<y0+step*(y+1);v++){
+          for(let u=x0+step*x;u<x0+step*(x+1);u++)sum+=data[4*(v*width+u)+3]
+        }
+        const tip=T.MathUtils.smoothstep((y+.5)/size,.11,.58)
+        if(sum/(255*step*step)*T.MathUtils.lerp(.76,1.48,tip)<threshold)continue
+        covered++
+        if(y>=size/2)tips++
+        if(y===1)foot++
+      }
+      if(size===2)assert.equal(covered,0)
+      else{
+        assert.ok(covered>30&&covered<85,'dense, square cutout or vanishing blades')
+        assert.ok(tips>8&&foot>1&&foot<8,'mip lost its tips or broadens at ground level')
+      }
+    }
+  }
+}
 for(const key of ['rock_pitted_mossy-Diffuse','medieval_wood-Diffuse','leafy_grass-Diffuse',
   'leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[key]=new T.Texture()
 const ids=process.argv.length>2?process.argv.slice(2):Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
@@ -65,6 +94,7 @@ for(const id of ids){
     assert.ok(stamp.generateMipmaps)
     assert.equal(stamp.image.data.length,256*256*4)
     if(pattern)assert.deepEqual(stamp.image.data,pattern)
+    else checkMips(stamp,mesh.material.alphaTest)
     pattern=stamp.image.data
     let near=0
     const [east,north]=site.entrance.eye
@@ -88,6 +118,8 @@ for(const id of ids){
     assert.equal(shader.uniforms.clock,breeze.clock)
     assert.ok(shader.vertexShader.includes('gl_VertexID%4>=2'))
     assert.ok(shader.fragmentShader.includes('texture2D(map,vMapUv)'))
+    assert.ok(shader.fragmentShader.includes('diffuseColor.a*=min(1.,spray.a*mix(.76,1.48,tip));'),
+      'grass must not signal a screen-space puddle')
     if(id==='raglan'){
       assert.ok(near>100)
       scene.remove(mesh)
