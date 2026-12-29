@@ -83,6 +83,10 @@ export function scrub(site,land,modest,canopy,field,corridor){
         canopy.quad(pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1))
       }
       field.shadow(x,y,width*1.94)
+      // The upper spray crosses the upright branches at .59 of the
+      // shoot height. Let it interrupt direct sun beyond the root
+      // patch, using the same terrain receiver as the taller trees.
+      field.crown(x,y,z,h*.59,width*.78)
       count++
     }
   }

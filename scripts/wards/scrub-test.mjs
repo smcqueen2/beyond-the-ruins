@@ -50,10 +50,12 @@ for(const id of ids){
     const axis=Array.from({length:Math.sqrt(p.count)},(_,i)=>p.getX(i))
     const at=groundAt(axis,p.array,wear.array,()=>[])
     const canopy=new Batch(),patches=[]
-    const field={shadow:(...args)=>patches.push(args)}
+    const crowns=[]
+    const field={shadow:(...args)=>patches.push(args),crown:(...args)=>crowns.push(args)}
     scrub(site,land,modest,canopy,field,clear)
     const {vertices,indices}=canopy,count=patches.length
     counts.push(count)
+    assert.equal(crowns.length,count,id+' one sun receiver per shrub')
     if(site.terrain==='dunes'||id==='swansea'){
       assert.equal(count+vertices.length,0)
       continue
@@ -64,6 +66,11 @@ for(const id of ids){
     assert.equal(indices.length,24*count)
     for(const [i,[x,y,r]] of patches.entries()){
       const [h,w]=at(x,y)
+      const [east,north,root,rise,radius]=crowns[i]
+      assert.deepEqual([east,north,root],[x,y,h],id+' receiver root')
+      const tip=(i*16+12)*3+1
+      assert.ok(Math.abs(root+rise-(vertices[tip]+vertices[tip+6])*.5)<.0001,id+' spray height')
+      assert.ok(radius>0&&radius<r*.5,id+' canopy inside base shade')
       assert.ok(w<=.01&&!wet(x,y,h,1),id+' on path or under water')
       assert.ok(Math.hypot(x-site.entrance.eye[0],y-site.entrance.eye[1])>=14)
       assert.ok(r>0&&r<4.5)
@@ -85,7 +92,7 @@ for(const id of ids){
       const directions=new Set(patches.map(([x,y])=>Math.floor(Math.atan2(y,x)*18/Math.PI)))
       assert.ok(directions.size>21,'Shrubs align on too few bearings')
       const copy=new Batch()
-      scrub(site,land,modest,copy,{shadow(){}},clear)
+      scrub(site,land,modest,copy,{shadow(){},crown(){}},clear)
       assert.deepEqual(copy.vertices,vertices)
     }
     if(site.terrain==='coast')coasts+=count
