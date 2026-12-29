@@ -43,6 +43,7 @@ import {stoneContact} from './stone-contact.js'
 import {construct} from './fabric.js'
 import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
+import {towerBanks} from './tower-banks.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
 import {craft} from '../living/craft.mjs'
@@ -163,7 +164,8 @@ async function main(){
   const ledges=!lite&&stacks(site,scene,land,modest)
   const summit=site.id==='tenby'&&fixed.find(m=>m.material.surfaceId===20)
   if(summit)summitCover(summit.material,tex)
-  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),keepBank(site,land),sample&&teifiBank(site,scene,land))
+  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),
+    keepBank(site,land),towerBanks(site,land.land),sample&&teifiBank(site,scene,land))
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   glazing(site,scene,model)

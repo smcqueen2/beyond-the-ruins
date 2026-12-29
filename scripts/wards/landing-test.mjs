@@ -4,12 +4,13 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {entranceFor} from './entrances.mjs'
 import {passage} from './passage.mjs'
+import {profile} from './tower.mjs'
 import scene from '../../castles/castell-y-bere/scene.mjs'
 
 const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three')
 const bundle=await require('esbuild').build({
-  stdin:{resolveDir:dir,contents:"export {landing} from './landing.js';export {flightGround} from './outcrops.js';export {landscape} from './landscape.js';export {tex} from '@og/model.js'"},
+  stdin:{resolveDir:dir,contents:"export {landing} from './landing.js';export {towerBanks} from './tower-banks.js';export {flightGround} from './outcrops.js';export {landscape} from './landscape.js';export {tex} from '@og/model.js'"},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three'],
   plugins:[{name:'landing',setup(api){
     api.onLoad({filter:/[\\/]habitat\.js$/},()=>({contents:'export function habitat(){}'}))
@@ -17,7 +18,7 @@ const bundle=await require('esbuild').build({
 })
 const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
-const {landing,landscape,flightGround,tex}=lib.exports
+const {landing,towerBanks,landscape,flightGround,tex}=lib.exports
 for(const name of ['leafy_grass-Diffuse','leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[name]=new T.Texture()
 
 const id='castell-y-bere',site={...scene,id,entrance:entranceFor(id)},walk=passage(site)
@@ -76,7 +77,10 @@ for(const id of sites){
     const {land,height}=landscape(site,modest)
     const bank=landing(site,land)
     assert.ok(bank&&bank.material===land.material,id)
-    const floor=flightGround(height,bank)
+    const slope=towerBanks(site,land)
+    if(id==='kidwelly')checkFootings(site,land,height,slope)
+    else assert.equal(slope,undefined)
+    const floor=flightGround(height,bank,slope)
     const label=id+(modest?' compact':' desktop')
     const pos=bank.geometry.attributes.position
     for(let i=0;i<pos.count;i++){
@@ -105,5 +109,37 @@ for(const id of sites){
       }
     }
     console.log(label,'outer landing seated')
+  }
+}
+
+// Probe the triangles the camera actually collides with. Follow every
+// segment of both batters and check the whole deck, not just its ends.
+function checkFootings(site,land,ground,bank){
+  assert.equal(bank.material,land.material)
+  assert.ok(bank.geometry.index.count<3000)
+  const floor=flightGround(ground,bank)
+  for(const t of [10,12]){
+    const [shape,x,y,w,d]=site.towers[t],outline=profile(shape,w,d)
+    const k=1+Math.min(.18,.64/w)
+    let gap=0,low=Infinity
+    for(const [i,[a,b]] of outline.entries()){
+      const [c,d]=outline[(i+1)%outline.length]
+      const count=Math.ceil(k*Math.hypot(c-a,d-b)*40)
+      for(let j=0;j<count;j++){
+        const u=x+k*(a+(c-a)*j/count),v=y+k*(b+(d-b)*j/count)
+        gap=Math.max(gap,-3-ground(u,v))
+        low=Math.min(low,floor(u,v))
+      }
+    }
+    console.log('Tower',t,'prior gap',gap.toFixed(3),'cover',(low+3).toFixed(3))
+    assert.ok(gap>3&&low> -2.98)
+  }
+  for(const [a,b,c,d,w] of site.paths.filter(p=>p[7]==='bridge')){
+    const span=Math.hypot(c-a,d-b)
+    for(let j=0;j<=100;j++)for(let i=-6;i<=6;i++){
+      const s=i*(w+.6)/(12*span)
+      const x=a+j*.01*(c-a)-s*(d-b),y=b+j*.01*(d-b)+s*(c-a)
+      assert.equal(floor(x,y),ground(x,y))
+    }
   }
 }
