@@ -47,7 +47,7 @@ export function rainOnTracks(site,scene,land,fixed,tex,{shadedCourt,modest,lite,
     soil:approach?.soil??'trodden',rut:'track*endWear',sky:'1.-.85*occluded-.56*loss',
     cover:dunes?'(1.-bank)*(1.-rippled)*smoothstep(-.96,.0,trace.x)*(1.-smoothstep(.7,.99,trace.y))':
       '(1.-bank)*(1.-smoothstep(.17,.91,trace.y))',
-    moisture,lite,screen
+    moisture,lite,screen,roadAir:dunes?null:scene.fog?.color
   })
   const floor=fixed.find(m=>m.material.surfaceId===21)
   if(floor)rainGround(floor.material,atlas,{

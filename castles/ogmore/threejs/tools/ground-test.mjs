@@ -21,6 +21,20 @@ for(const lite of [true,false]){
  assert.equal(s.fragmentShader.includes('gl_FragColor.a+=earthPool'),!lite)
  assert.equal(s.fragmentShader.includes('for(int j=1;j<=8;j++)'),!lite)
  assert.ok(s.fragmentShader.includes('#include <lights_physical_fragment>'))
+ // The individual tours and enclosed floors retain their own finish.
+ assert.doesNotMatch(s.fragmentShader,/roadAir|float fringe=/)
+ const road=new T.MeshStandardMaterial(),air=new T.Color(0xb9c6d0)
+ const track={fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}}
+ rainGround(road,texture,{soil:'1.',lite,screen:!lite,roadAir:air})
+ road.onBeforeCompile(track)
+ assert.notEqual(road.customProgramCacheKey(),material.customProgramCacheKey())
+ assert.equal(track.uniforms.roadAir.value,air)
+ assert.ok(track.fragmentShader.includes('smoothstep(-.037,lip,hollow)'))
+ assert.equal(track.fragmentShader.includes('gl_FragColor.a+=earthPool'),!lite)
+ // Height broadening uses the footprint computed outside the branch.
+ for(const token of [/texture\w*\(/g,/dFdx|dFdy|fwidth/g,/sampler2D/g]){
+  assert.deepEqual(track.fragmentShader.match(token),s.fragmentShader.match(token))
+ }
 }
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}

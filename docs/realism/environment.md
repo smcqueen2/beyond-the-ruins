@@ -127,6 +127,7 @@ return to the initial view to check the stability of small edges.
 | --- | --- | --- |
 | Chepstow, River and Ridge | River cliff, tower silhouettes, valleys and far bank | Regular stripes cross the entire cliff or a bright seam appears at the horizon |
 | Raglan, entrance and Palace | Gate reflection in the wet tracks, moat beside the tower and woodland | A reflection follows the reading panel or a shadow floats over a slope |
+| Criccieth, entrance and Montgomery, Between the banks | Dark wet silt at the edge of the pools and a change of reflected sky from Morning to Overcast | The far end of a rut breaks into glittering dots, a flat white band covers the mud or water crosses the verge |
 | Harlech, entrance, Bridge and Crag | First board, pier, exposed rock and curtain wall | The road projects above the planks or the lifting end digs into the path |
 | Tenby, Headland and Lookout | Surf around the stacks, shadow on the summit and the path to the doors | A continuous bright outline traces the coast or a grid covers the summit |
 | Rhuddlan, River | Reflection in the open channel and near the bank | The channel appears uniformly lit or bank shade crosses open water |

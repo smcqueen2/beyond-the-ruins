@@ -1,12 +1,17 @@
 // Ground in world metres. Retain the site's existing path edges, contact
 // shadows and surface normal, and leave distant survey colours untouched.
 // One sampler even on the wards with daylight, cliff and tree-root maps.
-export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moisture='0.',lite=false,screen=false}){
+export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moisture='0.',lite=false,screen=false,roadAir=null}){
+ const trackPools=!!roadAir
  const prior=material.onBeforeCompile,key=material.customProgramCacheKey()
- material.customProgramCacheKey=()=>key+'-rain-'+[soil,rut,cover,sky,moisture,lite,screen].join('/')
+ material.customProgramCacheKey=()=>key+'-rain-'+[soil,rut,cover,sky,moisture,lite,screen].join('/')+(trackPools?'-road':'')
  material.onBeforeCompile=function(s,r){
   prior.call(this,s,r)
   s.uniforms.soilAtlas={value:atlas}
+  if(trackPools){
+   s.uniforms.roadAir={value:roadAir}
+   s.fragmentShader='uniform vec3 roadAir;\n'+s.fragmentShader
+  }
   const hook='#include <lights_physical_fragment>'
   if(!s.fragmentShader.includes(hook))throw Error('Missing ground lighting stage')
   s.fragmentShader=s.fragmentShader.replace('void main() {',helpers+'\nvoid main() {')
@@ -77,14 +82,25 @@ export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moi
      float level=.327+1.11*basin+.43*wash+.157*earthRut+.09*(${moisture});
      float hollow=level-rise;
      float dampGround=smoothstep(-.37,.09,hollow)*(.55+.45*levelBed);
-     earthPool=smoothstep(-.037,.024,hollow)*levelBed*smoothstep(.49,.96,tread)*earthReach;
+     ${trackPools?`
+     // Farther down a road, one pixel spans stones at several heights.
+     // Use the existing footprint rather than differentiating inside
+     // the height search. The outside edge stays at the same level.
+     float span2=max(dot(earthDx,earthDx),dot(earthDy,earthDy));
+     float fringe=smoothstep(.00011,.009,span2);
+     float lip=.043+.076*fringe+.042*max(0.,rise-.32);
+     float pool=smoothstep(-.037,lip,hollow);
+     float silt=smoothstep(-.155,-.024,hollow)*(1.-pool);
+     earthPool=pool*levelBed*smoothstep(.49,.96,tread)*earthReach;`:
+     'earthPool=smoothstep(-.037,.024,hollow)*levelBed*smoothstep(.49,.96,tread)*earthReach;'}
      earthFilm=tread*earthReach*dampGround;
      // Retain contact, canopy and rut shading in the underlying ground.
      vec3 bedColour=body*body*vec3(.53,.56,.59);
      float shelter=clamp(.64+diffuseColor.g*2.41,.64,1.14);
      bedColour*=shelter*(.59+.41*earthSky)*(.68+.62*rise)*(1.-.19*earthRut);
      vec3 mud=mix(diffuseColor.rgb*vec3(.79,.94,1.03),bedColour,.84);
-     mud*=mix(vec3(1.),vec3(.29,.32,.34),dampGround);
+     mud*=mix(vec3(1.),vec3(.29,.32,.34),dampGround);${trackPools?`
+     mud*=1.-.24*silt*levelBed;`:''}
      float thatch=clamp(.71+1.84*(tintB.g-.34)+1.09*(rise-.5),.32,1.52);
      vec3 moss=diffuseColor.rgb*vec3(.89,.76,.94)*mix(.95,thatch,.82);
      moss=mix(moss,vec3(dot(moss,vec3(.24,.61,.15))),.21);
@@ -100,7 +116,7 @@ export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moi
      roughnessFactor=mix(roughnessFactor,.16,earthPool);
     }
     ${hook}`)
-   .replace('#include <opaque_fragment>',reflection+'\n#include <opaque_fragment>\n'+
+   .replace('#include <opaque_fragment>',reflection(trackPools)+'\n#include <opaque_fragment>\n'+
      (screen?'gl_FragColor.a+=earthPool;':''))
  }
 }
@@ -123,7 +139,7 @@ const helpers=`
 
 // Approximate the reflected hemisphere in linear light. Shallow water
 // picks up the brightest sky when viewed across it and facing the sun.
-const reflection=`
+const reflection=trackPools=>`
  if(earthFilm+earthPool>.001){
   vec3 viewer=normalize(vViewPosition);
   vec3 bounce=reflect(-viewer,normal);
@@ -133,7 +149,13 @@ const reflection=`
   vec3 skyLight=vec3(.65,.73,.84);
   #if NUM_DIR_LIGHTS > 0
    vec3 keyLight=directionalLights[0].color;
-   sunFacing=max(0.,dot(bounce,directionalLights[0].direction));
+   sunFacing=max(0.,dot(bounce,directionalLights[0].direction));${trackPools?`
+   // The lower strip of the sky dome takes its colour from the air.
+   // Keep that warm horizon in open water between the wheel marks.
+   float warmth=step(.01,keyLight.g)*pow(sunFacing,4.);
+   vec3 skyline=roadAir*mix(vec3(.91,.96,1.05),vec3(1.38,1.2,1.04),warmth);
+   float low=1.-smoothstep(.065,.43,dot(bounce,viewMatrix[1].xyz));
+   skyLight=mix(skyLight,skyline,low*earthPool);`:''}
    skyLight+=keyLight*(.08*pow(sunFacing,4.)+.17*pow(sunFacing,18.));
   #endif
   float openSky=.24+.76*earthSky;

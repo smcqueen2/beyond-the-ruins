@@ -56,12 +56,16 @@ for(const lite of [true,false]){
   const geometry=new T.PlaneGeometry(22,20,22,20).rotateX(-Math.PI/2).translate(-29,0,-4)
   const land=new T.Mesh(geometry,new T.MeshStandardMaterial())
   const original=geometry.attributes.position.array.slice(),count=scene.children.length
+  scene.fog=new T.FogExp2(0xb9c6d0,.00365)
   const result=lib.exports.rainOnTracks(site,scene,land,[],{},{modest:lite,lite})
   assert.deepEqual(result,{chips:0,tufts:0,triangles:0})
   assert.equal(scene.children.length,count)
   assert.deepEqual(geometry.attributes.position.array,original)
   const s={...T.ShaderLib.standard,uniforms:{}}
   land.material.onBeforeCompile(s)
+  assert.equal(s.uniforms.roadAir.value,scene.fog.color)
+  scene.fog.color.setHex(0xd8d3cb)
+  assert.equal(s.uniforms.roadAir.value.getHex(),0xd8d3cb)
   assert.match(s.fragmentShader,/earthWear=clamp\(max\(trodden,/)
   assert.ok(s.fragmentShader.includes('landPos.xz-vec2(-33.0000,-4.0000)'))
   assert.ok(s.fragmentShader.includes('float earthRut=clamp(track*endWear,'))
