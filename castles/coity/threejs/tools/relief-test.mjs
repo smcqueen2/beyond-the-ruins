@@ -9,7 +9,7 @@ const bundle=await require('esbuild').build({
   stdin:{resolveDir:fileURLToPath(src),contents:await readFile(new URL('surfaces.js',src),'utf8')+`
     export {mineralRelief}
     export {courses,compactFacing} from "../../../newcastle/threejs/src/facing.js"
-    export {gatePassage} from "./north-east-gate.js"
+    export {gatePassage,gatePaving} from "./north-east-gate.js"
   `},
   define:{GROUND:JSON.stringify((await readFile(new URL('assets/ground.bin',root))).toString('base64'))},
   platform:'node',format:'cjs',external:['three'],bundle:true,write:false
@@ -18,7 +18,7 @@ let image
 const ctx={drawImage(){},getImageData:()=>image,putImageData(){}}
 const mod={}
 new Function('module','require','document',bundle.outputFiles[0].text)(mod,require,{createElement:()=>({getContext:()=>ctx})})
-const {mineralRelief,jointWidth,cutEdges,courses,compactFacing,gatePassage}=mod.exports
+const {mineralRelief,jointWidth,cutEdges,courses,compactFacing,gatePassage,gatePaving}=mod.exports
 const disabled=new T.Texture({width:32,height:32})
 ctx.getImageData=()=>{throw Error('Canvas readback blocked')}
 mineralRelief(disabled)
@@ -126,3 +126,50 @@ for(const mesh of [...frame.children.slice(1),box,wedge]){
   }
 }
 console.log("Clipped rubble, cut blocks, wedge and passage tile edge distances verified")
+
+// Apply the same world transform and expansion to triangles as batch().
+// Only the buried slots change. The charts were already bound by this point.
+const paving=new T.Group()
+paving.rotation.y=.86
+paving.position.set(23,1,-32)
+gatePaving(paving,{mortar:stone,ashlar:[stone,stone,stone,stone]},{depth:7.15})
+paving.updateMatrixWorld(true)
+const inverse=paving.matrixWorld.clone().invert()
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5)
+let farEdge
+for(const mesh of paving.children){
+  const source=mesh.geometry, original=source.attributes.position.array.slice()
+  const id=mesh.userData.bakeSurface.id
+  const g=source.toNonIndexed().applyMatrix4(mesh.matrixWorld)
+  const p=g.attributes.position, before=p.clone()
+  const chart=new T.Float32BufferAttribute(Array.from({length:2*p.count},(_,i)=>i/(2*p.count)),2)
+  const uv=chart.array.slice()
+  g.setAttribute("gateLightUv",chart)
+  cutEdges(mesh,g)
+  assert.deepEqual(source.attributes.position.array,original)
+  assert.deepEqual(g.attributes.gateLightUv.array,uv)
+  if(!/^paving\/(left|right)-/.test(id)){
+    assert.deepEqual(p.array,before.array)
+    continue
+  }
+  const bounds=new T.Box3()
+  for(let i=0;i<p.count;i++){
+    const point=new T.Vector3().fromBufferAttribute(p,i)
+    const old=new T.Vector3().fromBufferAttribute(before,i)
+    close(point.y,old.y)
+    if(source.attributes.position.getY(source.index.getX(i))<0)assert.ok(point.equals(old))
+    else bounds.expandByPoint(point.applyMatrix4(inverse))
+  }
+  if(id.startsWith("paving/left-")){
+    close(bounds.min.x,-1.0455)
+    farEdge=bounds
+  }else{
+    close(bounds.max.x,1.0455)
+    close(bounds.min.x,farEdge.max.x)
+    close(bounds.min.z,farEdge.min.z)
+    close(bounds.max.z,farEdge.max.z)
+    close(bounds.max.z-bounds.min.z,(7.15-.76)/15)
+  }
+}
+assert.ok(farEdge)
+console.log("Flagstone lips meet without changing the source slab, light chart, underside, passage width or sills")

@@ -44,6 +44,23 @@ function beds(uv, first, count, compact) {
   }
 }
 
+// The display copy already has its gate chart. Close the 9 mm and
+// 11 mm slots between the flagstones at the lip only, keeping the
+// underside, passage width and both sills fixed. Otherwise single
+// samples see the recessed dark base as dashes under a distant arch.
+function pavingLip(source,position) {
+  const box=source.geometry, p=new T.Vector3();
+  const left=source.userData.bakeSurface.id.startsWith("paving/left-");
+  for (let i=0;i<position.count;i++) {
+    p.fromBufferAttribute(box.attributes.position,box.index.getX(i));
+    if (p.y<0) continue;
+    if (left === (p.x>0)) p.x=Math.sign(p.x)*(box.parameters.width+.009)/2;
+    p.z=Math.sign(p.z)*(box.parameters.depth+.011)/2;
+    p.applyMatrix4(source.matrixWorld);
+    position.setXYZ(i,p.x,p.y,p.z);
+  }
+}
+
 // The lining tiles and cut blocks each have two triangles per face.
 // Recover the perimeter in either triangulation, ignoring the diagonal.
 // Leave multi-panel vault stones alone to avoid drawing false joints.
@@ -52,6 +69,7 @@ export function cutEdges(source,geometry) {
   const type=source.geometry.type;
   if (type!=="BoxGeometry" && !(type==="ExtrudeGeometry" && p.count===36) &&
       !source.userData.bakeSurface?.id.startsWith("passage/lining-")) return;
+  if (/^paving\/(left|right)-/.test(source.userData.bakeSurface?.id)) pavingLip(source,p);
   const points=Array.from({length:6},()=>new T.Vector3());
   const delta=new T.Vector3(),axis=new T.Vector3();
   for (let i=0;i<p.count;i+=6) {
@@ -280,7 +298,16 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
         ${rubble ? `
           vec3 fill = mix(lime,vec3(.068,.087,.044),moss)*(.70+.50*grain);
           diffuseColor.rgb = mix(diffuseColor.rgb,fill,.48*chip);
-        ` : ""}
+        ` : `
+          // A flagstone's far bed may subtend less than a pixel while
+          // its end joint is clearly visible. Filter them independently.
+          vec2 span = max(fwidth(bedDistances.xy),vec2(.002));
+          if (outward.y>.99 && above<1.25) {
+            vec2 slot = 1.-smoothstep(vec2(.0015),vec2(.007)+.69*span,sides);
+            slot *= min(vec2(1.),.014/span);
+            diffuseColor.rgb *= 1.-.51*max(slot.x,slot.y);
+          }
+        `}
         diffuseColor.rgb *= 1.-${rubble ? ".35" : ".21"}*chip;
       ` : ""}
     `).replace("#include <roughnessmap_fragment>", `
