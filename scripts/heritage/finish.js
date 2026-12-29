@@ -84,7 +84,7 @@ export function daylight(parts, mobile) {
 
 // Use continuous world positions to break up repetition across aligned stretches of masonry.
 // The local palettes describe the desired base colour, not a multiplier over a dark scan.
-const means = {stone:0x877763, slate:0x716f68, timber:0x74685d, grass:0x98845a,
+const means = {stone:0x877763, coursed:0x979797, slate:0x716f68, timber:0x74685d, grass:0x98845a,
   earth:0x483524, rock:0xc49d77, plaster:0x7d7258}
 const variation = `
   float grainHash(vec2 p) {
@@ -123,14 +123,14 @@ function margin(shader,shore) {
 }
 
 function surface(name, colour, maps, ground, shore) {
-  const kind = name === 'path' ? 'earth' : name
+  const kind = name === 'path' ? 'earth' : name === 'dressing' ? 'rock' : name
   const map = maps[kind]
   const normalMap = maps[kind+'-n'] || null
   const colourScale = adjust(colour,kind)
   const mat = new T.MeshStandardMaterial({color:colourScale, map, normalMap,
     roughness:name === 'slate' ? .63 : .93})
   mat.name = name
-  mat.normalScale.setScalar(name === 'stone' ? 1.25 : .85)
+  mat.normalScale.setScalar(name === 'stone' ? 1.25 : name === 'coursed' ? 1.03 : .85)
   const terrain = kind === 'earth' || name === 'grass' || name === 'rock'
   mat.customProgramCacheKey = () => 'castle-' + name + (shore ? '-shore' : '')
   mat.onBeforeCompile = shader => {
@@ -140,6 +140,10 @@ function surface(name, colour, maps, ground, shore) {
       shader.vertexShader = 'attribute vec2 verge; varying vec2 vVerge;\n' +
         shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvVerge = verge;')
       shader.fragmentShader = 'uniform sampler2D turf; uniform vec3 turfTint; varying vec2 vVerge;\n' + shader.fragmentShader
+    }
+    if (name === 'coursed') {
+      shader.uniforms.grit = {value:maps.rock}
+      shader.fragmentShader = 'uniform sampler2D grit;\n' + shader.fragmentShader
     }
     if (name === 'grass') {
       margin(shader,shore)
@@ -201,11 +205,16 @@ function surface(name, colour, maps, ground, shore) {
           ` : ''}
         ` : ''}
       ` : `
+        ${name === 'coursed' ? `
+          // Vary the surface across repeats with the same pitted rock as the arch faces.
+          vec3 grain = texture2D(grit,bed*.46).rgb;
+          layer.rgb *= .61+1.09*dot(grain,vec3(.33,.53,.14));
+        ` : ''}
         float wash = grainNoise(bed*vec2(.20,.11));
         float streak = grainNoise(bed*vec2(2.8,.25));
         float patchiness = grainNoise(bed*1.1);
         layer.rgb *= .58+.44*wash+.20*streak+.18*patchiness;
-        ${name === 'stone' ? `
+        ${name === 'stone' || name === 'coursed' ? `
           float damp = 1.-smoothstep(.08,1.8,worldPos.y+.58*patchiness);
           layer.rgb *= mix(vec3(1.),vec3(.49,.55,.44),damp);
         ` : ''}
@@ -322,7 +331,7 @@ export async function castleFinish(parts,mobile,ground,grid) {
       names.add('stone')
     }
   }
-  for (const name of ['grass','stone','earth','slate','timber']) if (names.has(name)) names.add(name+'-n')
+  for (const name of ['grass','stone','coursed','earth','slate','timber']) if (names.has(name)) names.add(name+'-n')
   const base = document.body.hasAttribute('data-shared-surfaces') ? '../../assets/castle-surfaces/' : 'surfaces/'
   const maps = {}, loader = new T.TextureLoader()
   await Promise.all([...names].map(async name => {
@@ -352,6 +361,6 @@ export async function castleFinish(parts,mobile,ground,grid) {
     shore?.coastPhase.value.set(phase==='past' ? 1 : 0, phase==='present' ? 1 : 0)
   }, make(name,colour) {
     if (name === 'water') return water(colour,sky,shore)
-    if (maps[name] || name === 'path') return surface(name,colour,maps,ground,shore)
+    if (maps[name] || name === 'path' || name === 'dressing') return surface(name,colour,maps,ground,shore)
   }}
 }

@@ -47,7 +47,7 @@ export async function buildViewer({site, dir, out, chapters = [], sharedSurfaces
   const {scene, glb, terrain} = await loadModel(dir, chapters)
   await mkdir(out, {recursive:true})
   const castle = scene.finish === 'castle'
-  if (castle) await (sharedSurfaces ? sharedSurfaces() : packSurfaces(join(out,'surfaces')))
+  if (castle) await (sharedSurfaces ? sharedSurfaces() : packSurfaces(join(out,'surfaces'),hasCourses(scene)))
   const put = (file, contents) => writeFile(join(out, file), contents)
   await Promise.all([
     put('Explore.html', render(site, chapters, scene, terrain, castle && sharedSurfaces)),
@@ -58,6 +58,10 @@ export async function buildViewer({site, dir, out, chapters = [], sharedSurfaces
     glb && put('model.glb', glb),
     terrain && put('terrain.json', JSON.stringify(terrain))
   ])
+}
+
+function hasCourses(scene) {
+  return !!scene.parts?.some(p => p.material === 'coursed')
 }
 
 function render(site, chapters, scene, terrain, shared) {
@@ -100,6 +104,7 @@ function render(site, chapters, scene, terrain, shared) {
     '<p>Drag to orbit and pinch or scroll to zoom. In free flight drag to look around and pinch to travel. Use the six buttons or W A S D to travel, Q and E to descend and rise. Use the arrow keys on the model to look around. Escape returns to the tour.</p>',
     '<p>This model is an interpretation. See the site history for evidence and uncertainties.</p>',
     terrain ? '<p>Terrain · ' + escape(terrain.source) + ' · ' + escape(terrain.licence) + '</p>' : '',
+    hasCourses(scene) ? '<p>The courses and joints use a pattern generated for this model. Their sizes and positions are illustrative.</p>' : '',
     scene.finish === 'castle' ? '<p>Illustrative surfaces and sky · <a href="https://polyhaven.com/license">Poly Haven, CC0 1.0</a>. Resized and recompressed from the Ogmore collection.</p><ul>' +
       surfaceCredits.map(c => '<li><a href="'+escape(c.source)+'">'+escape(c.name.replaceAll('_',' '))+'</a> · '+escape(c.authors.join(', '))+'</li>').join('')+'</ul>' : '',
     '<a href="THREE-LICENSE.txt">Three.js licence</a></details></section></main></body></html>'

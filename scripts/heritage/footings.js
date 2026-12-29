@@ -27,7 +27,7 @@ export function footings(scene,land,grid,parts,views,mobile) {
     const a = rotate*Math.PI/180, c = Math.cos(a), s = Math.sin(a)
     const round = type==='column' || type==='ring' || type==='cone'
     const wall = ['wall','box','ring','column'].includes(type) &&
-      (!material || ['stone','plaster','brick','rock'].includes(material))
+      (!material || ['stone','coursed','plaster','brick','rock'].includes(material))
     const padding = type==='door' ? 1.1 : .14
     const track = material==='path' || material==='earth'
     const distance = (u,v) => {

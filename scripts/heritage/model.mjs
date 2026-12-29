@@ -5,7 +5,7 @@ import { join } from 'node:path'
 const MiB = 1024 * 1024
 const phases = ['both', 'present', 'past']
 const kinds = ['box', 'floor', 'wall', 'roof', 'window', 'door', 'column', 'arch', 'ring', 'cone']
-const materials = ['stone', 'brick', 'slate', 'plaster', 'timber', 'glass', 'metal', 'earth', 'water', 'grass', 'rock', 'path']
+const materials = ['stone', 'coursed', 'brick', 'slate', 'plaster', 'timber', 'glass', 'metal', 'earth', 'water', 'grass', 'rock', 'path']
 
 function fields(value, names, label) {
   assert(value && typeof value === 'object' && !Array.isArray(value), label + ' must be an object')
@@ -52,6 +52,8 @@ export function checkScene(scene, chapters = []) {
     if (p.material !== undefined) assert(materials.includes(p.material), label + ' material must be one of ' + materials.join(', '))
     if (p.material === 'path') assert(scene.finish === 'castle' && ['floor','box'].includes(p.type),
       label + ' path needs a castle floor or box')
+    if (p.material === 'coursed') assert(scene.finish === 'castle' && !['window','door'].includes(p.type),
+      label + ' coursed masonry needs a solid part with castle finish')
     colour(p.colour, label)
     if (p.pitch !== undefined) assert(p.type === 'box' && Number.isFinite(p.pitch) &&
       Math.abs(p.pitch) <= 90, label + ' pitch requires a box and an angle from -90 to 90')

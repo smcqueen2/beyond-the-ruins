@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { batchParts, castleFinish, daylight, waterReflection } from './finish.js'
 import { footings } from './footings.js'
@@ -7,7 +8,7 @@ import { banks } from './banks.js'
 // JSON uses local east, north, elevation. Three.js has Y up.
 export const position = ([x, y, z]) => new T.Vector3(x, z, -y)
 const defaults = {
-  stone:'#b4aa95', brick:'#a45b40', timber:'#654534', plaster:'#ead8b8',
+  stone:'#b4aa95', coursed:'#b4aa95', brick:'#a45b40', timber:'#654534', plaster:'#ead8b8',
   slate:'#5b6970', glass:'#344e58', metal:'#50565a', earth:'#ceab77',
   water:'#3e6867', grass:'#879664', rock:'#878476'
 }
@@ -61,6 +62,7 @@ function texture(name) {
 function materials(finish) {
   const textures = new Map(), cache = new Map()
   return (name, colour = defaults[name === 'path' ? 'earth' : name], variant = '') => {
+    if (!finish && (name === 'coursed' || name === 'dressing')) name = 'stone'
     if (!finish && name === 'path') name = 'earth'
     const key = name + colour + variant
     if (!cache.has(key)) {
@@ -96,7 +98,7 @@ function projectUV(g, scale = 3) {
 
 // Radial profiles have their first vertex to the east. Unwrap the faces by arc
 // length so the stone courses follow a tower without mirroring at the diagonals.
-function tower(p) {
+function tower(p,scale) {
   const [w,d,h] = p.size, sides = p.sides || 32
   const profile = offset => Array.from({length:sides},(_,i) => {
     const a = 2*Math.PI*i/sides
@@ -111,8 +113,8 @@ function tower(p) {
     if (p.type === 'ring') outline.holes.push(new T.Path(profile(p.thickness).reverse()))
     g = new T.ExtrudeGeometry(outline,{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2)
   }
-  const {position:v, normal:n, uv} = projectUV(g).attributes
-  const turns = Math.max(1,Math.round(Math.PI*(w+d)/6))
+  const {position:v, normal:n, uv} = projectUV(g,scale).attributes
+  const turns = Math.max(1,Math.round(Math.PI*(w+d)/(2*scale)))
   for (let i=0; i<v.count; i+=3) {
     if (Math.abs(n.getY(i)) > .999) continue
     const a = [i,i+1,i+2].map(k => Math.atan2(-v.getZ(k)/d,v.getX(k)/w)/(2*Math.PI))
@@ -123,7 +125,7 @@ function tower(p) {
     for (let j=0;j<3;j++) {
       const apex = p.type === 'cone' && v.getY(i+j)>h/2
       const u = apex ? (a[(j+1)%3]+a[(j+2)%3])/2 : a[j]
-      uv.setXY(i+j,turns*u,(p.at[2]+v.getY(i+j))/3)
+      uv.setXY(i+j,turns*u,(p.at[2]+v.getY(i+j))/scale)
     }
   }
   return g
@@ -186,9 +188,13 @@ function part(p, material, detailed) {
   const [w,d,h] = p.size
   const group = new T.Group()
   const type = p.material || ({roof:'slate', cone:'slate', window:'glass', door:'timber'}[p.type] || 'stone')
-  const surface = material(type, p.colour)
+  // Small jambs, sills and corbels read as cut pieces, without a whole
+  // wall texture running over them. Cut the arrises inside their bounds.
+  const small = type === 'coursed' && (p.type === 'wall' || p.type === 'box') &&
+    Math.max(w,d,h)<=2.42 && ((h<=1 && Math.min(w,d)<=.6) || Math.min(w,d)<=.3)
+  const surface = small ? material('dressing',p.colour || defaults.stone) : material(type,p.colour)
   function add(geometry, mat = surface, x=0, y=0, z=0) {
-    const scale = type === 'brick' ? 1.85 : 3
+    const scale = mat.name === 'coursed' ? 6 : type === 'brick' ? 1.85 : 3
     projectUV(geometry,scale)
     if (mat.name === 'path') {
       // Carry actual cross-track metres through rotation and batching. Keep
@@ -227,7 +233,7 @@ function part(p, material, detailed) {
     g.translate(0,0,-w/2).rotateY(Math.PI/2)
     add(g)
   } else if (p.type === 'ring' || p.type === 'cone' || (p.type === 'column' && (p.sides || detailed))) {
-    group.add(new T.Mesh(tower(p),surface))
+    group.add(new T.Mesh(tower(p,surface.name === 'coursed' ? 6 : 3),surface))
   } else if (p.type === 'column') {
     add(new T.CylinderGeometry(.5,.5,h,32).scale(w,1,d),surface,0,h/2)
   } else if (p.type === 'arch') {
@@ -241,11 +247,16 @@ function part(p, material, detailed) {
     shape.absellipse(0,0,w/2-edge,h-edge,0,Math.PI,false)
     shape.closePath()
     add(new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:16}).translate(0,0,-d/2))
-    if (detailed && type === 'stone' && edge>.075) {
+    if (detailed && (type === 'stone' || type === 'coursed') && edge>.075) {
       add(archFace(w/2-edge,h-edge,edge,d),material('rock',p.colour || defaults.stone))
     }
   } else {
-    add(new T.BoxGeometry(w,h,d),surface,0,h/2)
+    if (surface.name === 'dressing') {
+      const radius = Math.min(.023,.075*Math.min(w,h,d))
+      const g = new RoundedBoxGeometry(w,h,d,1,radius)
+      g.computeVertexNormals()
+      add(g,surface,0,h/2)
+    } else add(new T.BoxGeometry(w,h,d),surface,0,h/2)
     if (p.type === 'window' || p.type === 'door') {
       const a = Math.min(w,h)*.075
       const frame = material('timber','#614637')

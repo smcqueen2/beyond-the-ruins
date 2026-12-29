@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {checkGLB, checkScene} from './model.mjs'
 import {buildViewer, exampleModel, validateModel} from './build.mjs'
 import {shoreField} from './shore.mjs'
+import {courses} from './coursed.mjs'
 import {cropTerrain} from './terrain.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -62,6 +63,17 @@ assert.equal(margins[at(0,2,1)],255)
 assert(margins[at(0,2)]<255)
 
 const model = exampleModel()
+const tile = courses(128)
+assert.deepEqual(tile,courses(128))
+assert.equal(tile.diffuse.length,128*128*3)
+assert.equal(tile.normal.length,tile.diffuse.length)
+let relief = false
+for (let i=0;i<tile.normal.length;i+=3) {
+  const x=tile.normal[i]-128, y=tile.normal[i+1]-128, z=tile.normal[i+2]-128
+  assert(z>0 && Math.abs(Math.hypot(x,y,z)-127)<1)
+  if (Math.abs(x)+Math.abs(y)>28) relief=true
+}
+assert(relief)
 checkScene(model)
 assert.throws(() => checkScene({...model,views:[{eye:[0,0,0],look:[0,0,0]}]}),/too close/)
 assert.throws(() => checkScene({...model,views:[{...model.views[0],key:'wrong'}]},chapters),/chapter key/)
@@ -70,14 +82,18 @@ assert.throws(() => checkScene({...model,parts:[{...model.parts[0],size:[-1,1,1]
 assert.throws(() => checkScene({...model,script:'unsafe'}),/unknown field/)
 const drum = {type:'ring', at:[0,0,0], size:[7,7,6], thickness:1, sides:8, pastColour:'#ead7b6'}
 const castle = {finish:'castle',parts:[
-  drum, {type:'cone',at:[0,0,6],size:[7.6,7.6,3],sides:8,phase:'past'},
+  {...drum,material:'coursed'}, {type:'cone',at:[0,0,6],size:[7.6,7.6,3],sides:8,phase:'past'},
+  {type:'wall',material:'coursed',at:[3,0,2],size:[.8,.55,.45]},
+  {type:'arch',material:'coursed',at:[.3,-4,2],size:[2,.35,1.3]},
   {type:'floor',material:'path',at:[5,0,.01],size:[7,1.5,.08],rotate:15},
   {type:'box',material:'path',at:[8,2,.01],size:[1.5,4,.09],phase:'past'},
   {type:'floor',material:'water',at:[0,-6,0],size:[15,4,.15]}
 ],views:[{eye:[10,-17,9],look:[0,0,3]}]}
 checkScene(castle)
 assert.throws(() => checkScene({...castle,parts:[{...drum,material:'path'}]}),/path needs/)
-assert.throws(() => checkScene({parts:[castle.parts[2]]}),/path needs/)
+assert.throws(() => checkScene({parts:[castle.parts.find(p=>p.material==='path')]}),/path needs/)
+assert.throws(() => checkScene({parts:[castle.parts[0]]}),/coursed masonry/)
+assert.throws(() => checkScene({...castle,parts:[{...model.parts[0],type:'door',material:'coursed'}]}),/coursed masonry/)
 checkScene({...castle,terrain:true,groves:[[20,30,12,6]]})
 assert.throws(() => checkScene({...castle,groves:[[20,30,12,6]]}),/groves/)
 assert.throws(() => checkScene({...castle,terrain:true,groves:[[20,30,12,-1]]}),/height/)
@@ -161,6 +177,13 @@ try {
     await mkdir(src)
     await writeFile(join(src,'scene.json'),JSON.stringify(castle))
     await buildViewer({site:{id:'castle',name:'Test court'},dir:src,out:join(temp,'castle')})
+    assert((await readFile(join(temp,'castle','Explore.html'),'utf8')).includes('courses and joints'))
+    for (const layer of ['coursed','coursed-n']) for (const compact of [true,false]) {
+      const file=join(temp,'castle','surfaces',layer+(compact ? '-small' : '')+'.jpg')
+      const {width,height}=await sharp(file).metadata()
+      assert.equal(width,compact ? 640 : 1280)
+      assert.equal(width,height)
+    }
     // Keep the flat fixture too. Exercise actual shoreline and verge geometry
     // on a low approach over grass, with a sheltered floor and a lost pool.
     const slope = {...terrain, ...shoreGrid, heights:shoreGrid.heights.map(h=>Math.min(0,h+4))}

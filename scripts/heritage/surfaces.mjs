@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
+import { courses } from './coursed.mjs'
 
 const ogmore = fileURLToPath(new URL('../../castles/ogmore/threejs/', import.meta.url))
 // Only these repository assets can be packaged. No authored file paths or remote URLs.
@@ -15,10 +16,23 @@ const sources = {
 const credits = JSON.parse(await readFile(join(ogmore,'assets/credits.json'),'utf8'))
 export const surfaceCredits = Object.values(sources).map(name => credits.find(c => c.name === name))
 
-export async function packSurfaces(out) {
+export async function packSurfaces(out, includeCourses = true) {
   // The CLI also imports this module before setup has installed dependencies.
   const sharp = createRequire(join(ogmore, 'package.json'))('sharp')
   await mkdir(out, {recursive:true})
+  if (includeCourses) {
+    // Generate once for a catalogue. Only views using this material request it.
+    const width = 1280
+    const {diffuse,normal} = courses(width)
+    for (const [name,data] of [['coursed',diffuse],['coursed-n',normal]]) {
+      for (const compact of [true,false]) {
+        await sharp(data,{raw:{width,height:width,channels:3}})
+          .resize(compact ? width/2 : width)
+          .jpeg({quality:data===normal ? 86 : 84,chromaSubsampling:data===normal ? '4:4:4' : '4:2:0'})
+          .toFile(join(out,name+(compact ? '-small' : '')+'.jpg'))
+      }
+    }
+  }
   for (const [kind, name] of Object.entries(sources)) {
     const record = credits.find(c => c.name === name)
     for (const [file, meta] of Object.entries(record.files)) {
