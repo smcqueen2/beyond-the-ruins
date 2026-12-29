@@ -25,8 +25,9 @@ const lib={}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
 const {scene,tex,landscape,verge,riverBanks}=lib.exports
 for(const key of ['leafy_grass-Diffuse','leafy_grass-nor_gl'])tex[key]=new T.Texture()
-const ids=Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
-let total=0,triangles=0,skipped=0,flowers=0,leaves=0
+const ids=process.argv.length>2?process.argv.slice(2):Object.keys(JSON.parse(await readFile(join(dir,'routes.json'))))
+let total=0,triangles=0,skipped=0,flowers=0,leaves=0,stalks=0
+const peak={compact:0,desktop:0}
 for(const id of ids){
   const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
   site.bounce=JSON.parse(await readFile(join(dir,'../../castles',id,'threejs/bake/bounce.json')))
@@ -60,8 +61,14 @@ for(const id of ids){
         assert.equal(lobe.getY(b)+lobe.getY(c),1)
         flowers++
       }else if(kind===1){
-        // Each of the four triangles meets the central vein.
-        assert.equal(Math.abs(lobe.getX(a))+Math.abs(lobe.getX(b))+Math.abs(lobe.getX(c)),1)
+        // Each face spans the central vein. The sections across the
+        // blade sit clear of its base and tip, with no missing quads.
+        const side=[a,b,c].map(i=>lobe.getX(i)),run=[a,b,c].map(i=>lobe.getY(i))
+        assert.equal(Math.min(...side),-1)
+        assert.equal(Math.max(...side),1)
+        const length=Math.max(...run)-Math.min(...run)
+        assert.ok(length>.3&&length<.37)
+        assert.ok(Math.min(...run)>=0&&Math.max(...run)<=1)
         leaves++
       }else assert.equal(kind,0)
     }
@@ -69,15 +76,38 @@ for(const id of ids){
     mesh.material.onBeforeCompile(shader)
     assert.ok(shader.vertexShader.includes('vLobe=lobe;'))
     assert.ok(shader.fragmentShader.includes('vec2 width=fwidth(part);'))
+    assert.ok(shader.fragmentShader.includes('normal=normalize(normal-side*fold);'))
     assert.ok(shader.fragmentShader.includes('ring>.885'))
     const count=mesh.geometry.index.count/3
-    assert.ok(count<=(modest?5400:14400))
+    const layout=modest?'compact':'desktop'
+    peak[layout]=Math.max(peak[layout],count)
+    assert.ok(count<=(modest?5400:14400),id+' '+layout+' '+count+' triangles')
     triangles+=count
     assert.equal(uv.count,p.count)
     assert.equal(color.count,p.count)
     for(let i=0;i<p.count;i++){
       const x=p.getX(i),y=-p.getZ(i),z=p.getY(i)
       assert.ok(Number.isFinite(x+y+z+uv.getX(i)+uv.getY(i)))
+      // A stalk starts with three vertices on the soil and ends in
+      // a narrower ring centred directly under the swaying flower.
+      if(lobe.getZ(i)===0&&uv.getY(i)<.00001&&lobe.getZ(i-1)===1){
+        const span=j=>Math.hypot(p.getX(j)-p.getX(j+1),p.getZ(j)-p.getZ(j+1))
+        assert.ok(span(i)>span(i+3)&&span(i+3)>span(i+6)&&span(i+6)>.001)
+        for(let j=0;j<9;j++){
+          assert.equal(lobe.getZ(i+j),0)
+          assert.equal(uv.getX(i+j),uv.getX(i))
+          assert.equal(uv.getY(i+j),uv.getY(i+3*Math.floor(j/3)))
+        }
+        if(lobe.getZ(i+9)===-1){
+          assert.equal(uv.getY(i+9),uv.getY(i+6))
+          for(const axis of [0,2]){
+            const coord=j=>p.getComponent(i+j,axis)
+            const centre=(coord(6)+coord(7)+coord(8))/3
+            assert.ok(Math.abs(centre-coord(9))<.00003,id+' detached flower')
+          }
+        }
+        stalks++
+      }
       if(uv.getY(i)>.00501)continue
       const [h,w,shore]=grade(x,y)
       assert.ok(Math.abs(z-h+.04)<.008,id+' detached')
@@ -86,6 +116,7 @@ for(const id of ids){
     }
   }
 }
-assert.ok(total>5000&&flowers>0&&leaves>0)
+if(process.argv.length===2)assert.ok(total>5000&&flowers>0&&leaves>0&&stalks>0)
 assert.equal(flowers%10+leaves%24,0)
-console.log(ids.length,'sites,',total,'stem and leaf roots,',triangles,'triangles,',skipped,'empty approaches')
+console.log(ids.length,'sites,',total,'stem and leaf roots,',stalks,'stalks,',
+  triangles,'triangles,',skipped,'empty approaches, peak',peak)
