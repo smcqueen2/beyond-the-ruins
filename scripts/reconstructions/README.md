@@ -62,6 +62,10 @@ To compare, run the review above in separate checkouts. For the numerical sample
 
 Caerphilly, Pembroke and Caernarfon use the `path` finish within the existing earth footprints. Check worn verges at Caerphilly’s `constable` and Pembroke’s `oblique-gate`, particularly in raking light. Check the joins from a low angle in free flight. The edges and state of wear are artistic choices. No archaeological road widths or layers are implied.
 
+### Weathering at ground level
+
+Compare Dinas Brân’s `bow` and Llansteffan’s `wicket` with revision `6bf4549`, first straight on, then looking back along the wall. In the detailed viewer a strip of darker stone now follows the ground beneath the building, even on a hill. The same triangles mark where a track disappears into the grass. Roof cover softens the effect on walls. Only the ruin receives a trace of green. Check Conwy’s `arches` in the reconstruction, particularly the chimney behind the tables. The ground, shading and growth are visual cues. They provide no evidence of damp or vegetation at any specific point.
+
 ### Riverbanks and verges
 
 From `9970a52`, compare the Beaumaris dock and Conwy river stairs under the same sun and a low sun. Check the shallow water and contact with the bank. In the early Beaumaris view, look underneath the dock. Switch to the ruins and check that the grass in the dry ditch is free of the earlier wet margin. At Carew, compare the slope below the north wing. At Dolbadarn the lower stair should be unaffected. The shoreline calculation and its synthetic tests concern intersections of the authored surfaces only.

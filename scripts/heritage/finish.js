@@ -58,15 +58,19 @@ export function daylight(parts, mobile) {
       previous.call(this,shader,renderer)
       Object.assign(shader.uniforms,{access,skySpan,skyOrigin})
       shader.fragmentShader = `
+        #define CASTLE_SKY
         uniform highp sampler3D access;
         uniform vec3 skySpan,skyOrigin;
-      ` + shader.fragmentShader.replace('#include <aomap_fragment>',`
-        #include <aomap_fragment>
+      ` + shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+        #include <clipping_planes_fragment>
+        // Share one reading between weathering and indirect lighting.
         vec3 facade = cameraPosition - vViewPosition * mat3(viewMatrix);
         vec3 offset = normalize(vNormal) * mat3(viewMatrix);
         vec3 cell = ((facade + offset * .82).xzy - skyOrigin)/skySpan;
         float edge = min(min(cell.x,cell.y),min(1.-cell.x,1.-cell.y));
         float shade = (1.-texture(access,cell).r) * smoothstep(0.,.03,edge);
+      `).replace('#include <aomap_fragment>',`
+        #include <aomap_fragment>
         reflectedLight.indirectDiffuse *= 1.-shade*vec3(.65,.68,.72);
         reflectedLight.indirectSpecular *= 1.-.46*shade;
       `)
@@ -122,7 +126,42 @@ function margin(shader,shore) {
   ` + shader.fragmentShader
 }
 
-function surface(name, colour, maps, ground, shore) {
+// The ground slopes beneath the walls. Sample the rendered triangle, never
+// a fixed world height or a bilinear blend across the other side of a ditch.
+// A single-channel 257² grid takes at most 259 KiB and needs no linear
+// filtering support for floating point textures.
+function contactMap({heights,size,step}) {
+  const levels = new T.DataTexture(new Float32Array(heights),size,size,T.RedFormat,T.FloatType)
+  levels.needsUpdate = true
+  return {levels:{value:levels}, spacing:{value:step}}
+}
+
+function contact(shader, field) {
+  Object.assign(shader.uniforms,field)
+  shader.fragmentShader = `
+    uniform highp sampler2D levels;
+    uniform float spacing;
+    float groundAt(vec2 point) {
+      float last = float(textureSize(levels,0).x-1);
+      vec2 uv = point/spacing + .5*last;
+      if (min(uv.x,uv.y)<0. || max(uv.x,uv.y)>=last) return 0.;
+      ivec2 cell = ivec2(uv);
+      vec2 f = fract(uv);
+      float b = texelFetch(levels,cell+ivec2(1,0),0).r;
+      float c = texelFetch(levels,cell+ivec2(0,1),0).r;
+      if (f.x+f.y < 1.) {
+        float a = texelFetch(levels,cell,0).r;
+        return (1.-f.x-f.y)*a + f.x*b + f.y*c;
+      }
+      float d = texelFetch(levels,cell+ivec2(1,1),0).r;
+      return (f.x+f.y-1.)*d + (1.-f.y)*b + (1.-f.x)*c;
+    }
+  ` + shader.fragmentShader
+}
+
+function surface(name, colour, maps, ground, shore, field, ruin) {
+  const wall = name === 'stone' || name === 'coursed'
+  const followsGround = field && (wall || name === 'path')
   const kind = name === 'path' ? 'earth' : name === 'dressing' ? 'rock' : name
   const map = maps[kind]
   const normalMap = maps[kind+'-n'] || null
@@ -132,8 +171,13 @@ function surface(name, colour, maps, ground, shore) {
   mat.name = name
   mat.normalScale.setScalar(name === 'stone' ? 1.25 : name === 'coursed' ? 1.03 : .85)
   const terrain = kind === 'earth' || name === 'grass' || name === 'rock'
-  mat.customProgramCacheKey = () => 'castle-' + name + (shore ? '-shore' : '')
+  mat.customProgramCacheKey = () => 'castle-' + name + (shore ? '-shore' : '') + (followsGround ? '-base' : '')
   mat.onBeforeCompile = shader => {
+    if (followsGround) contact(shader,field)
+    if (wall) {
+      shader.uniforms.ruin = ruin
+      shader.fragmentShader = 'uniform float ruin;\n' + shader.fragmentShader
+    }
     if (name === 'path') {
       shader.uniforms.turf = {value:maps.grass}
       shader.uniforms.turfTint = {value:adjust(ground || '#879664','grass')}
@@ -170,6 +214,12 @@ function surface(name, colour, maps, ground, shore) {
           float margin = halfWidth-abs(vVerge.x);
           float breakup = .41*(sweep-.5)+.41*(tuft-.5)+.34*(fine-.5);
           float wear = smoothstep(.04,.79,margin/min(1.,halfWidth)+breakup);
+          ${field ? `
+            // Break up the last two centimetres where a sloping track
+            // disappears into the soil. Preserve level and elevated paths.
+            float gap = worldPos.y-groundAt(worldPos.xz);
+            wear *= smoothstep(.001,.019,gap+.012*(tuft-.5)+.009*(fine-.5));
+          ` : ''}
           if (wear<.21 || margin<.006) discard;
           float lane = abs(vVerge.x)/max(.01,halfWidth);
           float center = 1.-smoothstep(.1,.49,lane);
@@ -214,9 +264,24 @@ function surface(name, colour, maps, ground, shore) {
         float streak = grainNoise(bed*vec2(2.8,.25));
         float patchiness = grainNoise(bed*1.1);
         layer.rgb *= .58+.44*wash+.20*streak+.18*patchiness;
-        ${name === 'stone' || name === 'coursed' ? `
-          float damp = 1.-smoothstep(.08,1.8,worldPos.y+.58*patchiness);
-          layer.rgb *= mix(vec3(1.),vec3(.49,.55,.44),damp);
+        ${wall ? `
+          float baseHeight = ${field ? 'groundAt(worldPos.xz)' : '0.'};
+          float above = worldPos.y-baseHeight;
+          float flecks = grainNoise(bed*vec2(8.7,9.2));
+          float height = above + .67*(patchiness-.46) + .39*(streak-.5) + .31*(flecks-.5);
+          float damp = (1.-smoothstep(.05,1.38,height))*smoothstep(-.57,-.08,above);
+          float trace = (1.-smoothstep(.10,.63,height)) * smoothstep(.1,.82,patchiness*.7+flecks*.56);
+          float side = 1.-smoothstep(.55,.93,abs((normalize(vNormal)*mat3(viewMatrix)).y));
+          // A room beneath a roof can meet soil at floor level too.
+          // Keep contact subtle in shelter and omit growth in occupied phases.
+          float openSky = 1.;
+          #ifdef CASTLE_SKY
+            openSky = smoothstep(.012,.26,1.-shade);
+          #endif
+          damp *= mix(.17,1.,openSky)*mix(.70,1.,ruin);
+          trace *= openSky*ruin;
+          layer.rgb *= mix(vec3(1.),vec3(.49,.53,.45),damp*side);
+          layer.rgb *= mix(vec3(1.),vec3(.69,.84,.57),trace*side*smoothstep(-.31,0.,above));
         ` : ''}
       `}
       diffuseColor *= layer;
@@ -348,6 +413,8 @@ export async function castleFinish(parts,mobile,ground,grid) {
   sky.anisotropy = 1
   sky.generateMipmaps = false
   sky.wrapT = T.ClampToEdgeWrapping
+  const ruin = {value:0}
+  const groundLevels = grid && contactMap(grid)
   const field = grid && shoreField(grid,parts)
   let shore
   if (field) {
@@ -358,9 +425,10 @@ export async function castleFinish(parts,mobile,ground,grid) {
       coastWidth:{value:grid.step*grid.size}}
   }
   return {sky, era(phase) {
+    ruin.value = phase==='present' ? 1 : 0
     shore?.coastPhase.value.set(phase==='past' ? 1 : 0, phase==='present' ? 1 : 0)
   }, make(name,colour) {
     if (name === 'water') return water(colour,sky,shore)
-    if (maps[name] || name === 'path' || name === 'dressing') return surface(name,colour,maps,ground,shore)
+    if (maps[name] || name === 'path' || name === 'dressing') return surface(name,colour,maps,ground,shore,groundLevels,ruin)
   }}
 }
