@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
+<title>Welsh castles · Visual review</title><link rel="stylesheet" href="compare.css">
+<script src="compare.js" defer></script>
+</head>
+<body>
+<header><div><strong>Beyond the Ruins</strong><span>Welsh castles</span></div><a href="index.html">All frames ↗</a></header>
+<main>
+<noscript>For a comparison without JavaScript, open <a href="index.html">all frames</a>.</noscript>
+<section class="caption">
+ <div class="kicker" id="status">Local review · Work in progress</div>
+ <h1 id="title">Welsh castles</h1>
+ <p id="description"></p>
+</section>
+<nav aria-label="Study navigation">
+<label>Castle<select id="castle"></select></label>
+<label>Tour stop<select id="stop"></select></label>
+<div class="arrows"><button id="prev" aria-label="Previous stop">←</button><button id="next" aria-label="Next stop">→</button></div>
+</nav>
+<section class="layout">
+<div class="pair">
+ <div class="tools"><div role="group" aria-label="Frame comparison"><button id="allPast">Then</button><button id="split">Compare</button><button id="allNow">Now</button></div>
+ <label class="phone"><input id="phone" type="checkbox"> Phone view</label></div>
+ <div id="frame" aria-busy="true">
+  <img id="now" alt="Present-day model" draggable="false"><img id="past" alt="Historical interpretation" draggable="false">
+  <span id="bar" aria-hidden="true"><b>↔</b></span>
+  <input id="amount" type="range" value="50" min="0" max="100" aria-label="Share of frame showing the reconstruction" aria-describedby="technical">
+  <div role="status" id="loading">Loading matched frames…</div>
+ </div>
+ <div class="under"><a target="_blank" rel="noopener" id="oldImage">Full earlier view ↗</a><span id="device">Drag to compare</span><a target="_blank" rel="noopener" id="newImage">Full current model ↗</a></div>
+ <p id="technical">Drag the divider, or select it and use the arrow keys. These are stills from paired model views. Phone views are browser emulations.</p>
+</div>
+<article>
+ <div id="counter" class="kicker"></div>
+ <h2 aria-live="polite" id="chapter"></h2>
+ <div id="text"></div>
+ <div class="links"><a id="explore" href="../" target="_blank" rel="noopener">Explore in 3D ↗</a><a id="guide" href="../" target="_blank" rel="noopener">Read the guide ↗</a></div>
+ <details><summary id="sourceTitle">Chapter references</summary><ul id="sources"></ul></details>
+ <details><summary>Evidence and uncertainty</summary><div id="notes"></div></details>
+</article>
+</section>
+<footer>AI-assisted historical studies awaiting human review. The earlier scenes include conjecture. Models of the surviving fabric also simplify later changes and the surroundings. See the guide for credits and rights. The wider terrain at Conwy, Caernarfon, Beaumaris and Oystermouth uses modern Welsh Government and Natural Resources Wales data. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="noopener noreferrer" target="_blank">Open Government Licence v3.0</a>.</footer>
+</main>
+</body>
+</html>

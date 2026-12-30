@@ -20,6 +20,11 @@ for (const r of records()) {
   const src = JSON.parse(await readFile(join(root,path),'utf8').catch(()=>'{}'))
   if (src.finish !== 'castle') continue
   assert.deepEqual(JSON.parse(await readFile(join(stage,path),'utf8')),src,r.site.id+' viewer needs rebuilding')
+  if (src.terrain) {
+    const grid = 'sites/'+r.site.id+'/terrain.json'
+    assert.deepEqual(JSON.parse(await readFile(join(stage,grid),'utf8')),
+      JSON.parse(await readFile(join(root,grid),'utf8')),r.site.id+' terrain needs rebuilding')
+  }
   assert.deepEqual(r.chapters.map(c=>c.key),src.views.map(v=>v.key),'Each stop should have a camera')
   jobs.push(r)
 }
@@ -74,7 +79,10 @@ try {
           const jpg = await image()
           const name = [id,mode,key,era].join('-')+'.jpg'
           const meta = await sharp(jpg).metadata()
-          const stats = await sharp(jpg).extract({left:40,top:75,width:meta.width-80,height:meta.height-150}).stats()
+          // Sharp reads statistics from its input. Materialise the crop so
+          // controls over a blank canvas cannot satisfy the contrast test.
+          const centre = await sharp(jpg).extract({left:40,top:75,width:meta.width-80,height:meta.height-150}).raw().toBuffer({resolveWithObject:true})
+          const stats = await sharp(centre.data,{raw:centre.info}).stats()
           assert(stats.channels.some(c=>c.stdev>8),name+' appears blank')
           await writeFile(join(out,name),jpg)
           pair.push(jpg)

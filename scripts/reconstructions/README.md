@@ -1,5 +1,7 @@
 # Welsh castle studies
 
+[Compare all 21 castles on GitHub](../../docs/realism/welsh-castles/README.md) · [Run the interactive review](#rebuild-and-review)
+
 Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in the [Gwynedd World Heritage inscription](https://whc.unesco.org/en/list/374/). Dolbadarn, Caerphilly and Pembroke follow different Welsh princely and Marcher households. Harlech and the 27 other founding tours retain their own viewers. Each new tour is an interpretation in progress, subject to independent review.
 
 | Research and controls | Reconstruction | Details to compare with the surviving fabric |
@@ -28,7 +30,9 @@ Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in t
 
 ## Rebuild and review
 
-Work from the repository root with Node 24. For each id run the corresponding script. Without `--check`, it writes the site’s scene and terrain. Keep the resulting JSON with the source so a contributor can build the site without running a generator from a fork. The static build validates site data. It does not execute site scripts.
+Work from the repository root with Node 24. On a fresh checkout run `npm run setup`. The browser checks use Edge by default. For an installed Chrome on Linux use `export CHANNEL=chrome` before running the commands.
+
+For each id run the corresponding script. Without `--check`, it writes the site’s scene and terrain. Keep the resulting JSON with the source so a contributor can build the site without running a generator from a fork. The static build validates site data. It does not execute site scripts.
 
 ```sh
 node scripts/reconstructions/conwy.mjs --check
@@ -57,7 +61,14 @@ npm run build
 node scripts/heritage/test.mjs --browser
 node scripts/community/browser.mjs
 node scripts/reconstructions/review.mjs
+node scripts/reconstructions/compare/build.mjs
+node scripts/reconstructions/compare/test.mjs
+node scripts/reconstructions/compare/serve.mjs
 ```
+
+Open [the comparison](http://127.0.0.1:8920/castle-review/compare.html) while the last command runs. Drag the divider or use the arrow keys. Choose a stop to see its sources and switch between browser sizes. The 3D and guide links use the same stop. Press Ctrl+C to stop. The server binds to this computer only.
+
+The comparison build takes a complete capture set and copies the staged site to `_build/overnight-preview`. It leaves the deployable output unchanged. Rebuild the site and run the entire capture again after changing the models or renderer. To refresh the GitHub plates after reviewing the local comparison, run `node scripts/reconstructions/compare/plates.mjs` and inspect the diff under `docs/realism/welsh-castles/`. Keep the full browser captures in `_build/`.
 
 Open the local `_build/castle-review/index.html`. The script captures the stage at every stop under the same light in both eras, with browser sizes of 1280 × 800 and 390 × 844, pixel ratio 1 and reduced motion. It also checks the lighter model, chapter keys, control activation and free flight. These are repeatable study views. Browser emulation leaves physical phone speed, battery and touch feel open. Check each gate at eye height. Inspect the other side of every facade before extending it.
 
@@ -95,6 +106,8 @@ For the ground detail, use Conwy’s service yard, Ewloe’s well and the outer 
 Compare the King’s Gate at Caernarfon (`kings-gate`), the Beaumaris bridge (`bridge`) and Conwy’s entrance (`passage`) with revision `9561cf4`. Use the same cameras in both eras. Repeat at an angle to each wall. The trial used the default sun direction `(-1.15, 1.7, 1.1)` and a lower sun `(0.63, 0.78, -1.67)`. Look for the change from irregular rubble to worked stone at the openings, in particular the pink dressings at Conwy. The seeded colour and normal maps share one relief. Joint widths, heights and weathering are illustrative. The pair added 1,269,562 bytes on desktop and 356,604 bytes on the emulated phone where selected. Check the lighter view separately. It uses the ordinary stone finish.
 
 From the present-day King’s Gate, drag 73 pixels left and 20 up at each test size. The earlier camera dropped below the approach. Check the bridge and arch stay in view, zoom out, then reset. Guided orbit and zoom now allow clearance over the terrain grid. The calculation includes any outer terrain rings. It ignores walls, water, separate floors and the space beyond the terrain. It leaves the authored starting views and free flight unchanged.
+
+At Conwy use `hall` and `court` to check the effect of subtle colour and roughness variations across the metal roofs. Orbit to see the raised rolls at an angle, then check the distant view at `rock`. The marks are illustrative. The model determines the positions of the joints. The lighter mode retains the plain finish.
 
 ### Wall tops and the wider setting
 
