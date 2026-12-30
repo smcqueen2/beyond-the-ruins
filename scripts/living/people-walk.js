@@ -104,6 +104,9 @@ export function stride(T,look,bones,pose,{distance=0,speed=0,length,ground,pivot
       hand[2]+=.016*weight
     }else if(sign<0&&['archer','pilgrim','groom'].includes(look.role)){
       hand[1]+=.067*weight
+      // Walking weight is zero at a turn. Lift the staff early, carry
+      // it across the pivot and plant it as the last foot settles.
+      if(look.role==='pilgrim')hand[1]+=.067*(1-(1-lead)**3)
       hand[2]+=.065*foot.arc
       hand[3]=(hand[3]||0)+.115*foot.arc
     }else{

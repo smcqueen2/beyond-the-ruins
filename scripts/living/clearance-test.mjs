@@ -13,8 +13,11 @@ import {walkEye} from '../wards/resident-views.mjs'
 import {entranceFor} from '../wards/entrances.mjs'
 import {passage} from '../wards/passage.mjs'
 import {marks,shot} from '../wards/shots.mjs'
-import {errands} from './errands.mjs'
+import {errands,journey,linenPeriod} from './errands.mjs'
+import {watches} from './falcon-watch.mjs'
+import {station as linenStation} from './linen-visit.mjs'
 import {cast} from './cast.mjs'
+import {roadTargets} from './road-sightlines.mjs'
 import {attention,watchPoint} from './riding-party.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const here=join(root,'scripts/wards')
@@ -48,6 +51,7 @@ const code=await require('esbuild').build({
    api.onLoad({filter:/[\\/]living[\\/](people|stud|travelling|trade|poultry)\.js$/},()=>({contents:[
    "function make(T,key){const group=new T.Group();group.name=key;return {group,root:group,saddle:new T.Group(),bench:new T.Group(),update(){}}}",
    "export function person(T,opts){return make(T,'person:'+opts.role)}",
+   "export function porterLoad(){throw Error('Route clearance must not pose a hand')}",
    "export function eyeLevel(){return 1.63}",
    "export function makeHorse(T,opts){return make(T,'horse:'+opts.mode)}",
    "export function poultry(T){return make(T,'Poultry')}",
@@ -145,7 +149,7 @@ function reviewGuide(site,targets,warn){
    sweep('approach '+key,shot(from,to,profile),profile?Math.ceil(span*16)+2:32)
  }
 }
-const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,passengers:0,workshops:0,meetings:0,glances:0,care:0,fixedViews:0,transitions:0,guideSamples:0}
+const totals={sites:0,routes:0,poses:0,scenes:0,boxTests:0,sightlines:0,portraits:0,benches:0,pots:0,passengers:0,workshops:0,meetings:0,road:0,glances:0,care:0,fixedViews:0,transitions:0,guideSamples:0}
 const requested=process.argv.slice(2)
 for(const id of requested)assert.ok(ids.includes(id),'Unknown shared site '+id)
 let issues=0
@@ -225,6 +229,7 @@ for(const id of ids){
      if(crossing(shot,plan.origin[0],plan.origin[1],reach))set.add(plan.kind+(i+1))
    }
    for(const [i,route] of errands[id].entries())if(crossesRoute(shot,route))set.add(route[0]+(i+1))
+   if(id==='chepstow'&&crossing(shot,linenStation.x,linenStation.n,.55))set.add('server')
    return set
  }
  const ride=riding(id,lands[0].height)
@@ -343,6 +348,13 @@ for(const id of ids){
     totals.poses++
    }
  }
+ if(id==='chepstow'){
+   const {x,n,yaw}=linenStation,levels=lands.map(l=>l.height(x,n))
+   const mid=V(x,n,Math.min(...levels))
+   add('server','server',mid,yaw,.285,.265,.085,1.77+Math.abs(levels[0]-levels[1]))
+   target('server',mid,yaw,.39,.41,1.96,levels)
+   checkLand('server',mid,yaw,.17,.17,.07)
+ }
  if(plans.some(p=>p.indoors)){
    // Conservative outlines around the ten shutter linings in stableRoom.
    const yaw=-Math.PI/18,centre=V(29.3,9.9,1.896)
@@ -359,6 +371,47 @@ for(const id of ids){
  // both camera volumes and sightlines on both terrain profiles.
  for(const [mode,{height}] of lands.entries()){
    const close=viewpoints(scenes(id,height))
+   const subject=watches[id]?.[0]
+   if(subject){
+     const bird=scenes(id,height).find(plan=>plan.kind==='falcon')
+     const index=errands[id].findIndex(([role])=>role===subject)
+     const route=errands[id][index],seed=hash(id+'/route/'+index)
+     assert(!crossesRoute(bird,route),id+' hides the subject of the falcon study')
+     // Cover the entire passage, including both turns and the stretch
+     // outside the bird's attention window. The rider sits above the rail.
+     for(let j=0;j<=60;j++){
+       const {x,n}=journey(route,j*.71,seed)
+       ray('falcon to '+subject,bird.at(-.28,.37,1.59),[x,n,height(x,n)+(subject==='rider'?2.1:1.47)])
+     }
+   }
+   if(id==='kenfig'){
+     const {eye,follow}=close.find(v=>v.key==='daily-exchange')
+     const tag=mode?'compact':'desktop'
+     add('market','exchange '+tag,V(...eye),0,.22,.22,-.16,.16,'camera')
+     // Check both faces, basket rim and lifted fruit at the stop, then
+     // sample the full pan to the stall and back around the corner.
+     for(const [x,n,h] of [[29.24,26.4,1.59],[30,25.55,1.62],
+       [29.36,26.07,1.14],[29.645,25.94,1.354]]){
+       ray('inspection '+tag,eye,[x,n,height(x,n)+h])
+     }
+     for(let i=0;i<62;i++)ray('exchange '+tag,eye,follow(i*.4))
+   }
+   if(id==='chepstow'){
+     const {eye,track}=close.find(v=>v.key==='daily-exchange')
+     const tag=mode?'compact':'desktop'
+     for(const [x,n,h] of [[linenStation.x,linenStation.n,1.59],[82.25,5.2,1.62],
+       [81.9,5.10,1.10],[81.76,5.19,1.33]]){
+       ray('service '+tag,eye,[x,n,height(x,n)+h])
+     }
+     for(const [x,n] of [[87.87,6.84],[90.33,7.33]]){
+       ray('return '+tag,track(linenPeriod/2).eye,[x,n,height(x,n)+1.57])
+     }
+     for(let i=0;i<256;i++){
+       const shot=track(i*linenPeriod/256)
+       add('linen','exchange '+tag,V(...shot.eye),0,.22,.22,-.16,.16,'camera')
+       ray('exchange '+tag,shot.eye,shot.look)
+     }
+   }
    for(const {key,source,eye,look} of close){
      if(!source)continue
      const index=plans.findIndex(p=>p.key===source)
@@ -367,6 +420,11 @@ for(const id of ids){
      const owner=plan.kind+(index+1)
      add(owner,name,V(...eye),0,.19,.19,-.14,.14,'camera')
      ray(name,eye,look)
+     if(plan.carriage){
+       for(const target of roadTargets(close[index]))ray(name,eye,target)
+       totals.road++
+       continue
+     }
      if(plan.kind==='mount'){
        const {at}=close[index]
        const guide=plan.role==='groom'?[-1.47,.06]:[-1.69,-.12]

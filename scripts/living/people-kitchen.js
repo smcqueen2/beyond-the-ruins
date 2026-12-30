@@ -18,11 +18,28 @@ export function rolledSleeve({strip,medium,close},{trim,skin,cut,role,coat,artis
     const [x,y,z,t]=fold(a,6)
     return [x*1.016,y-.0028*j,z*1.016,t]
   })
-  const arm=[[-.568,.024,.026],[-.552,.028,.031],[-.526,.029,.033],[-.49,.032,.036],
-    [-.465,.035,.039],[-.425,.039,.044],[-.394,.042,.046],[-.36,.044,.047]]
+  // The hand pivots at 562 mm. Round the end back inside the palm so
+  // that a bent wrist cannot expose the open end of a tube. The two
+  // tendons flatten and diverge into the fuller muscle under the cuff.
+  const arm=[[-.579,.002,.0025],[-.568,.022,.024],[-.552,.027,.03],[-.526,.027,.031],
+    [-.49,.031,.035],[-.445,.039,.042],[-.403,.043,.046],[-.36,.043,.046]]
+  if(close){
+    arm.splice(1,0,[-.575,.016,.018])
+    arm.splice(4,0,[-.542,.028,.031])
+    arm.splice(8,0,[-.423,.042,.045])
+  }
+  const side=forearm===4?-1:1
   strip(forearm,skin,4,medium,arm.length,(a,j)=>{
-    const [y,w,d]=arm[j],t=j/(arm.length-1)
-    return [w*Math.sin(a),y,d*Math.cos(a)+.004*t,.89+.07*Math.cos(a-t)-.16*t**6]
+    const [y,w,d]=arm[j],t=(y+.579)/.219
+    const angle=side*a-.48*t,outer=Math.sin(angle),back=Math.cos(angle)
+    const wrist=Math.max(0,1-Math.abs(y+.54)/.04)
+    const belly=Math.sin(t*Math.PI)
+    const tendons=back>0?Math.cos(7*angle)*back**3:0
+    const plane=.0026*outer*back*belly+.0015*wrist*tendons
+    const x=(w+plane)*Math.sin(a)+side*.003*belly
+    const z=(d+plane)*Math.cos(a)+.004*t
+    const shade=.92+.06*back+.044*wrist*tendons-.185*t**6-.087*(1-t)**8
+    return [x,y,z,shade]
   })
 }
 

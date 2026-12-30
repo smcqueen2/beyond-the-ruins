@@ -126,7 +126,9 @@ function booth(w,colour){
   if(kind==='cloth'||kind==='pottery'||variant===0&&kind!=='fish'){
     // Side screen gathered to the post with a twisted cord. The free
     // folds follow the tie, then flare out again below the knot.
-    const s=kind==='pottery'?1:-1,x=s*1.174
+    // Chepstow's returning porter needs the near end of the counter
+    // open. Gather the screen and hang the produce at the other end.
+    const s=kind==='pottery'||site==='chepstow'&&kind==='produce'?1:-1,x=s*1.174
     for(let j=0;j<2;j++){
       const sign=j?1:-1
       linen.grid(lite?8:19,lite?5:12,(u,v)=>{
@@ -276,14 +278,15 @@ function harvest(w){
   if(!divided)for(const [x,z,y] of [[.576,.24,.9],[.835,.235,.9],[.70,.391,.912],[.737,.311,1.04]]){
     cabbage(w,x,y,z,.14)
   }
-  for(const x of meal?[-.98,-.783]:[-.956]){
+  for(const rail of meal?[-.98,-.783]:[-.956]){
+    const x=site==='chepstow'?-rail:rail
     const z=scale?-.45:.654
     const [,top]=pitchedRail(w,x,z)
-    cord(5,t=>[x+.021*sin(t*5),top-t*(top-(x<-.8?1.225:1.389)),z],.009,0x947240)
-    for(let i=0;i<(x<-.8?10:7);i++){
+    cord(5,t=>[x+.021*sin(t*5),top-t*(top-(rail<-.8?1.225:1.389)),z],.009,0x947240)
+    for(let i=0;i<(rail<-.8?10:7);i++){
       const a=i*2.4
       oval(x+.046*cos(a),1.772-.055*i,z+.047*sin(a),.054,.064,.057,
-        x>-.8||divided?0xc08c4d:0xe2d3b3,lite?5:7)
+        rail>-.8||divided?0xc08c4d:0xe2d3b3,lite?5:7)
     }
   }
   if(scale)balance(w)

@@ -18,7 +18,7 @@ for(const [role,above,below] of roles)for(const [w,h,top,bottom,right=0,panelTop
  const views=[['court','',[1,2,3],[1,2,1]],[role,'',[1.84,-2.49,1.36],[0,0,1.01]]]
  const view=runInNewContext(optics+'\n;optics(1)',{
    site,views,innerWidth:w,innerHeight:h,camera:{aspect:w/h},fly:false,entrance:false,
-   porter:{},wagons:new Map(),handlers:new Map(),falconer:null,
+   porter:{},wagons:new Map(),handlers:new Map(),falconer:null,exchange:undefined,
    document:{body:{classList:{contains:()=>false}}},T:{MathUtils:{clamp:(x,a,b)=>Math.max(a,Math.min(b,x))}},
    sheet:{classList:{contains:()=>false},getBoundingClientRect:()=>({top:panelTop,right})},
    $:selector=>({getBoundingClientRect:()=>selector==='#timeline'?{bottom:top}:{top:bottom}})

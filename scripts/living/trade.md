@@ -62,6 +62,24 @@ The objects, owners, journeys and use of each rail are speculative.
 | [Rhuddlan, FL004, two circuits](../../castles/rhuddlan/evidence/README.md#L33) identifies workshops and stores. | A messenger leaves a capped leather case behind. |
 | [White Castle, MM006, water crossing](../../castles/white-castle/evidence/README.md#L31) identifies a drawbridge. | A rider leaves a wool hood on a peg before crossing on foot. |
 
+At Dinefwr the [report of five buildings in 1282](../../castles/dinefwr/evidence/README.md#L30)
+comes from a secondary account. The stable, shutter construction, pads
+and work along the aisle are imagined. The ten shutters have uneven
+boards and narrow joints. [Indoor lighting](stable-light.js) approximates
+the light that passes between the boards, using the viewer’s sun direction
+and a regular spacing for the joints. Light from the aisle and the warm
+reflection from the litter are artistic estimates. There is no extra
+shadow pass. The two indoor horses share this treatment with their
+grooms and fittings. The third horse stands outside in the terrace light.
+
+Across all nine stalls, [the crib](yard-bed.js) uses the lower lip on the
+horse’s moving jaw to press the hay and part the loose stalks. During a
+pull the detailed version throws a few short pieces back into the rack.
+Each pose starts with the same undisturbed hay, so seeking, pausing or
+changing cameras cannot build up a permanent dent. Scattered litter
+follows the individual triangles of its bed. The aisle beyond the rail
+has a thinner scattering from the groom’s feet.
+
 ## Design and rights
 
 Codex assisted with the mesh designs, material treatment, animation,
@@ -117,7 +135,9 @@ Run `node scripts/living/yard-test.mjs` to check all nine stable layouts
 at both detail levels. The test checks accessory placement, the hay
 and water heights, room for shadows under the hooves and four draws
 per stall. It also samples the distance from the horse, lead and
-groom's distance mesh to the fittings over 24 poses. Run
+groom's distance mesh to the fittings over 24 poses. Another 241 poses
+per case cover compression, release, the limits of the scattered stems,
+repeatable playback and the moving contact shadow in the indoor stalls. Run
 `node scripts/living/stud-feed-test.mjs` to check the moving horse
 and lead against the rails. Inspect both sides of the aisle at Dinefwr.
 Watch the horse reach into the manger and check that the groom's hand

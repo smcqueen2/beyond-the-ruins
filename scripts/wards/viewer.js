@@ -46,6 +46,7 @@ import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
 import {craft} from '../living/craft.mjs'
 import {careFrame,careView} from '../living/horse-care.mjs'
+import {roadView,roadFrame} from '../living/road.mjs'
 import {meetingFrame} from '../living/riding-party.mjs'
 import {scenes,delivery,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
 import {population} from './life.js'
@@ -234,12 +235,16 @@ async function main(){
     const care=careView(plan)
     if(care)handlers.set(care.key,careFrame(plan))
     if(plan.kind==='mount')handlers.set('daily-meeting',meetingFrame(plan.id))
+    if(plan.carriage)handlers.set(roadView(plan.id).key,roadFrame(plan.id))
   }
   const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
   const daily=settlement(T,scene,life,{
     shots,urls:archive?.media||WARD_MEDIA,tex,lite,compact:modest,redraw:request})
-  for(const {key,label,eye,look,note} of viewpoints(life))site.views.push([key,label,eye,look,note])
+  const everyday=viewpoints(life)
+  const exchange=everyday.find(v=>v.key==='daily-exchange')
+  if(exchange)handlers.set(exchange.key,{offset:0,scale:1.11})
+  for(const {key,label,eye,look,note} of everyday)site.views.push([key,label,eye,look,note])
   const ride=riding(site.id,land.height)
   if(ride){
     site.views.push(['daily-ride',ride.label,ride.eye,ride.look(0),ride.note])
@@ -319,7 +324,7 @@ async function main(){
       people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
     if(key===porter.key){
       // Keep both hands inside even narrow portrait viewports.
-      const scale=Math.min(phone?.395:.49,.79*r)
+      const scale=Math.min(phone?.395:.49,(exchange?.71:.79)*r)
       if(document.body.classList.contains('clean')||document.body.classList.contains('muted'))return [scale,0,0]
       if(!phone)return [.49,-.12,.085]
       return [scale,0,sheet.classList.contains('expanded')?.15:.052]
@@ -337,6 +342,9 @@ async function main(){
     const pair=phone&&r<1&&(wagons.get(key)||handler)
     const shift=pair?pair.offset/r:0
     if(pair)zoom=Math.min(zoom,r*pair.scale)
+    // View Kenfig's inspection through the open end of the awning.
+    // Keep the hand and the apple at the same apparent size from here.
+    if(key===exchange?.key&&site.id==='kenfig')zoom*=1.48
     const radius=key==='daily-ride'?Math.hypot(eye[0]-look[0],eye[1]-look[1]):0
     if(radius)zoom*=Math.min(1,radius/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
@@ -445,10 +453,13 @@ async function main(){
     // Exclude the wearer's headgear only in first-person views.
     const near=track===porter.carry ? .29 : ride&&track===ride.aboard ? .36 : .08
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
-    if(track===porter.carry||ride&&track===ride.aboard){
+    if(track===porter.carry||ride&&track===ride.aboard||exchange?.track&&track===exchange.track){
       const {eye,look}=track(time)
       camera.position.copy(V(...eye))
       control.target.copy(V(...look))
+      camera.lookAt(control.target)
+    }else if(exchange&&track===exchange){
+      control.target.copy(V(...exchange.follow(time)))
       camera.lookAt(control.target)
     }else if(track===ride&&ride){
       control.target.copy(V(...ride.look(time)))
@@ -526,7 +537,8 @@ async function main(){
   function frameStop(){
     const [key,,eye,look]=views[index]
     lens()
-    track=key===porter.key?porter.carry:key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:tracks.get(key)
+    track=key===porter.key?porter.carry:key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:
+      key===exchange?.key?exchange.track||exchange:tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     control.update()

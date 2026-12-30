@@ -3,9 +3,11 @@ import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {falconry} from './falconry.mjs'
+import {watches,watchFrom} from './falcon-watch.mjs'
+import {errands,hash,journey} from './errands.mjs'
 
-// Run the real company clock, including the offset between the keeper
-// and the bird. Export the local constructor only in this in-memory build.
+// Run the real company clock, including the keeper's breathing offset.
+// Export the local constructor only in this in-memory build.
 const local=new URL('./',import.meta.url)
 const og=new URL('../../castles/ogmore/threejs/',local)
 const require=createRequire(new URL('package.json',og))
@@ -176,6 +178,50 @@ const sizes=[[1440,810],[360,840],[390,844]]
 const triangles=[0,0]
 let markings
 let poses=0,contacts=0,silhouettes=0,clearance=1,pixels=Infinity,toeGap=0
+
+// Check the posed skull in world space rather than just comparing two
+// copies of the attention formula. The passer may be out of camera view.
+let fixes=0,miss=0,fastest=0,turn=0
+const openings=[]
+function follow(plan,tick,bird,body){
+  const {id,height}=plan,watch=watchFrom(plan)
+  const role=watches[id][0],index=errands[id].findIndex(([key])=>role===key)
+  assert.equal(index>=0,id!=='laugharne',id+' passer')
+  const head=bird.skeleton.bones.find(b=>b.name==='Hood')
+  const keeper=body.skeleton.bones[2]
+  const seed=hash(id+'/route/'+index)
+  const hz=30
+  let last,prior,seen=0,check=0
+  for(let i=0;i<=42*hz;i++){
+    const time=i/hz,signal=watch(time)
+    tick(time)
+    const bill=v(0,0,1).transformDirection(head.matrixWorld)
+    const face=v(0,0,1).transformDirection(keeper.matrixWorld)
+    if(last){
+      fastest=Math.max(fastest,bill.angleTo(last)*hz)
+      turn=Math.max(turn,face.angleTo(prior)*hz)
+    }else{
+      const local=bill.clone().applyAxisAngle(v(0,1,0),-plan.angle)
+      openings.push(Math.atan2(local.x,local.z))
+    }
+    last=bill
+    prior=face
+    if(signal.focus>.9&&signal.lift>.95&&signal.glance>.94){
+      // Both look down at the leathers. Check actual head orientations.
+      assert(face.y<-.29&&bill.y<-.38,id+' missed the glove')
+      check++
+    }
+    if(signal.track<.995)continue
+    const {x,n}=journey(errands[id][index],time,seed)
+    const aim=world([x,n,height(x,n)+(role==='rider'?2.1:1.47)])
+    const error=bill.angleTo(aim.sub(head.getWorldPosition(v())))
+    miss=Math.max(miss,error)
+    seen++
+  }
+  assert(check>=9,id+' never settled to inspect the straps')
+  assert(role?seen>=30:seen===0,id+' lost the passing figure')
+  fixes+=seen
+}
 function screen(id,{keeper,hood,gap},label){
   clearance=Math.min(clearance,gap)
   assert(gap>.002,label+' clearance '+gap)
@@ -242,9 +288,20 @@ for(const id of Object.keys(falconry)){
     assert.deepEqual([...motions.keys()].map(b=>b.name),['Glove'],label+' frozen joint')
     tick(0)
     assert.deepEqual(pose(),first,label+' replay')
+    if(lite){
+      follow(plan,tick,bird,body)
+      tick(0)
+      assert.deepEqual(pose(),first,label+' replay after a passage')
+    }
   }
 }
 assert.equal(Object.keys(falconry).length,9)
+assert.deepEqual(Object.keys(watches).sort(),Object.keys(falconry).sort())
+assert(Math.max(...openings)-Math.min(...openings)>2,'identical opening gaze')
+assert(miss<.08,'bill off target '+miss)
+assert(fastest<16&&turn<3.5,'abrupt turn '+fastest+' / '+turn)
+console.log({fixes,missDegrees:+(miss*180/Math.PI).toFixed(2),
+  billRadPerSecond:+fastest.toFixed(2),keeperRadPerSecond:+turn.toFixed(2)})
 assert(triangles[0]<5000&&triangles[1]<28000)
 console.log({views:9,poses,contacts,silhouettes,triangles,toeGapMm:+(toeGap*1000).toFixed(2),
   clearanceMm:+(clearance*1000).toFixed(1),headGapPixels:+pixels.toFixed(1)})

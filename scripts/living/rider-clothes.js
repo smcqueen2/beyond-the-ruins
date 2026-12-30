@@ -120,15 +120,23 @@ export function riderShoulders(kit,look,seam){
     [.38,.271,.147],[.403,.253,.142],[.44,.178,.111],[.464,.113,.097],[.473,.081,.077]]
   const collar=(a,j,r=0)=>{
     const [y,w,d]=rows[j],s=sin(a),c=cos(a),drop=1-j/7
+    // Shape the weight below the pin. The shoulder heads keep the
+    // original clearance for the rein and greeting poses.
+    const cloth=cut==='mantle',low=max(0,1-j/3)
     const fold=sin(8*a-.36*j)+.39*sin(14*a+.1*j)
-    const loose=(cut==='mantle'?.014:.008)*drop*fold
+    const gather=cos(5*a+(cloth?2.75:-.27)+.63*s-.31*drop)
+    const loose=(cloth?.014:.008)*drop*(fold*(1-.64*low)-.63*low*gather)
     const hem=narrow?.071+.027*s*s:cut==='mantle'?-.021-.042*s:.022*s*s
     const widths=narrow?.061*drop:0
     // The off-centre mantle drops lower on one arm. Ease that panel
     // over the head of the sleeve, leaving the neck and binding fixed.
-    const rise=cut==='mantle'?(.019+.017*s)*s*s*sin(PI*j/7):0
-    return [(w-widths+loose+r+.4*rise)*s,y+hem*drop+.01*fold*drop+.014*s*s+rise,
-      (d+(narrow?-.021*drop:0)+.036*s*s+loose+r)*c-.007*s*s,.9+.14*fold]
+    const rise=cloth?(.022+.017*s)*s*s*sin(PI*j/7):0
+    const tuck=narrow?0:low
+    const weight=(cloth?.021:.014)*c*c+.009*gather
+    return [(w-widths+loose+r+.4*rise-.017*tuck)*s,
+      y+hem*drop+.01*fold*drop+.014*s*s+rise-weight*tuck,
+      (d+(narrow?-.021*drop:0)+.036*s*s+loose+r-.013*tuck)*c-.007*s*s,
+      .88+.14*fold-.144*gather*drop-.217*(1-drop)**4-.094*(j===1)]
   }
   strip(body,colour,cut==='mantle'?0:5,wide,8,(a,j)=>collar(a,j))
   strip(body,cut==='mail'?leather:binding,cut==='mail'?2:1,wide,2,(a,j)=>collar(a,j,.002))
@@ -153,13 +161,17 @@ export function riderShoulders(kit,look,seam){
   const back=(u,f,extra=0)=>{
     const t=(u-.5)*2,edge=abs(t)
     const pleat=sin(24*u+2*f)+.36*sin(46*u-.4*f)
+    const fall=sin(PI*f),pull=cos(13*u-.69*f+.67*t*t)
     const length=patrol?.325:cut==='mantle'?.41:.395
     const drag=.058*edge*edge+.016*sin(7*u)*edge
     const y=1.406-(length+drag)*f+.011*f*pleat
     const z=-.101-.099*sin(f*1.52)-.061*f*f+.049*t*t-.014*pleat-extra
     // Mix torso and hem in the rig's rest frame with a fixed shoulder
     // seam. The upper binding tucks under the rear of the collar.
-    return [(.168+.104*sqrt(f))*t,y,z,.82+.21*pleat,9,f]
+    // Settle the middle against the back. Keep both the upper seam and
+    // the hem over the saddle roll in their original positions.
+    return [(.168+.104*sqrt(f)-.017*fall)*t,y-.013*fall*pull,
+      z+fall*(.014+.012*pull),.82+.19*pleat-.14*fall*pull,9,f]
   }
   strip(0,wool,0,wide,n,(a,j,u)=>back(u,1-j/(n-1)),true)
   strip(0,binding,1,wide,2,(a,j,u)=>back(u,1-.032*j,.002),true)

@@ -181,49 +181,122 @@ function cloth(w,hood){
 // In the long range the cameras face opposite sides of the aisle.
 // The pad hangs by billet straps beneath the upper rail. Its opposite
 // number is being unfastened, one of the straps already hanging free.
-function saddlePad({key,stock,rod,lite,cord}){
+function saddlePad({key,stock,rod,lite}){
   const s=key==='daily-life-6'?-1:1
-  const at=(u,v,x=0)=>[s*(1.209+x),.608+.321*v+.006*sin(u*8),.928+.328*u]
-  const hues=s>0?[0x874438,0xc09a53]:[0x466262,0xcf9d5c]
-  // Rounded return and shadow between the two folded layers.
-  const layer=(u,v,fold)=>at(u,v,-.042+.032*fold+.009*sin(11*u)+.028*v**5)
-  for(const fold of [0,1]){
-    const p=(u,v)=>layer(u,v,fold)
-    stock.grid(lite?9:15,lite?4:8,(u,v)=>{
-      stock.vertex(p(u,v),hues[0],(.68+.33*fold)*(1+.22*sin(11*u)))
-    })
-    for(const v of [0,.944])cord(lite?8:13,t=>p(t,v),.011,hues[1])
-    for(const u of [0,1])cord(4,t=>p(u,t),.012,hues[0])
+  const loose=s<0,n=lite?8:14,m=lite?5:8
+  const wool=loose?0x3c6061:0x853d31,binding=loose?0xb39367:0xc19458
+  const strap=loose?0x543323:0x66391f
+  const clamp=x=>Math.max(0,Math.min(1,x))
+  const fall=u=>Math.exp(-((u-.487)**2)*27)
+  const quilt=(i,j)=>loose?i%3===1:(i+j)%4===2||(i-j)%4===0
+  // Fold the wool over the rail. The weight between the straps pulls
+  // the middle down. With one billet released the near corner droops.
+  function layer(u,v,fold){
+    const t=clamp((v-.49)/.33),seat=t*t*(3-2*t)
+    const sag=.012*fall(u)+(loose?.047*(1-u)**3:.006*u)
+    const crease=sin(14*u+v+s)+.51*cos(23*u-1.5*v)
+    const lift=(1-v)**2*(.015*(2*u-1)**4+.004*crease)
+    const sink=quilt(Math.round(u*n),Math.round(v*m))?.002:0
+    const x=1.173+.036*seat+(.009-.006*seat)*crease-sink+
+      fold*(.022+.012*(1-v)+.008*sin(PI*v)*fall(u))
+    return [s*x,.609+.321*v-sag+lift+.004*sin(9*u+v),
+      .928+.328*u+.01*s*(1-v)**2+.008*(1-2*u)*(1-v)**4]
   }
-  stock.grid(lite?9:15,lite?2:5,(u,v)=>{
+  for(const fold of [0,1]){
+    stock.grid(n,m,(u,v,i,j)=>{
+      const trough=quilt(i,j)
+      const wear=.14*sin(21*u+v)+.1*cos(19*v-2*u)
+      const shade=.72+.28*fold+.14*sin(14*u+v+s)+wear-(trough?.175:0)
+      stock.vertex(layer(u,v,fold),wool,shade*(.74+.26*clamp(v*5)),u+.07*v,v)
+    })
+  }
+  // Close the padded edge and the darker underside between the folds.
+  stock.grid(n,lite?2:3,(u,v)=>{
     const p=layer(u,1,v)
     p[1]+=.014*sin(PI*v)
-    stock.vertex(p,hues[0],.74+.32*v)
+    stock.vertex(p,wool,.68+.45*v)
   })
-  for(const u of [.217,.772]){
-    const free=s<0&&u<.4
-    const line=t=>[s*(1.229+.012*cos(PI*t)),1.042-.396*t,.928+.328*u+(free?.067*t*t:0)]
-    stock.grid(1,5,(v,t)=>{
-      const p=line(t)
-      p[2]+=.044*(v-.5)
-      stock.vertex(p,hide,v===1?1:.8)
-    })
-    if(free){
-      for(let j=0;j<4;j++){
-        const [x,y,z]=line(.62+.093*j)
-        rod([x,y,z],[x+s*.005,y,z],.006,iron,.003)
-      }
-    }
-    const [,y,z]=line(free?.32:.622)
-    cord(lite?7:13,t=>[s*1.244,y+.027*cos(t*tau),z+.038*sin(t*tau)],.006,brass)
-    rod([s*1.245,y-.029,z],[s*1.245,y+.028,z],.004,bright)
-    rod([s*1.191,1.029,z],[s*1.245,1.029,z],.016,brass,.011)
+  stock.grid(n,1,(u,v)=>stock.vertex(layer(u,0,v),wool,.39+.22*v))
+  for(const u of [0,1]){
+    stock.grid(1,m,(f,v)=>stock.vertex(layer(u,v,f),wool,.48+.32*f))
   }
-  // An edge of the upper fold lifts towards the open strap.
-  if(s<0)stock.grid(6,4,(u,v)=>{
-    const p=at(.036+.413*u,.56+.411*v,.026*(1-u)*(1-v)+.021*(.56+.411*v)**5)
-    stock.vertex(p,hues[1],.9+u*.13)
-  })
+  // Interpolate across the two triangles of each quilted panel so the
+  // woven edging and the leather both follow the folds in the cloth.
+  function face(u,v,h){
+    const a=clamp(u)*n,b=clamp(v)*m
+    const i=Math.min(n-1,Math.floor(a)),j=Math.min(m-1,Math.floor(b))
+    const x=a-i,y=b-j,far=x+y>1
+    const p=layer((i+1)/n,j/m,1),q=layer(i/n,(j+1)/m,1)
+    const r=layer((i+Number(far))/n,(j+Number(far))/m,1)
+    const at=k=>p[k]*(far?1-y:x)+q[k]*(far?1-x:y)+r[k]*abs(1-x-y)
+    return [at(0)+s*h,at(1),at(2)]
+  }
+  for(const top of [false,true]){
+    stock.grid(n,lite?1:2,(u,t)=>{
+      const v=top?.909+.055*t:.015+.068*t
+      const stain=.12*sin(26*u)+.077*cos(13*u+s)
+      stock.vertex(face(u,v,.002+.0015*sin(PI*t)),binding,
+        (.74+.3*sin(PI*t)+stain)*(top?1:.82))
+    })
+  }
+  for(const u of [0,1]){
+    stock.grid(1,m,(t,v)=>stock.vertex(face(u+(1-2*u)*t*.029,v,.0018),wool,.54+.7*t))
+  }
+  if(!lite)for(let j=0;j<n;j++){
+    const v=loose?.876:.112
+    stock.grid(1,1,(a,b)=>stock.vertex(face((j+.14+.61*a)/n,v+.011*b,.0024),
+      binding,.67+.16*sin(4*j)))
+  }
+
+  for(const u of [.215,.785]){
+    const free=loose&&u<.5
+    // Carry each billet from the stud down over the rolled edge. The
+    // undone end turns outwards and twists to reveal the punched slots.
+    function billet(v,t){
+      const edge=.061*(2*v-1)
+      const turn=free?clamp((.72-t)/.69)**2:0
+      const w=u+edge*(1-.44*turn)+.159*turn
+      const p=face(w,clamp(t),.006+.018*turn)
+      if(t>1){
+        const d=t-1
+        p[0]=s*(1.242-.012*clamp(d*3))
+        p[1]+=(1.042-p[1])*d
+      }
+      p[0]+=s*(.003*sin(PI*v)+turn*.012*(v-.5))
+      p[1]+=.004*turn*(2*v-1)
+      return p
+    }
+    const levels=lite?[2,1.48,1.12,1,.8,.6,.4,.2,.094]:
+      [2,1.894,1.52,1.115,1,.875,.75,.625,.5,.375,.25,.125,.079]
+    stock.grid(lite?2:4,levels.length-1,(v,t,i,j)=>{
+      const p=billet(v,levels[j])
+      const wear=.12*cos(3*j+7*u)+(j===0||j===levels.length-1?.24:0)
+      const edge=abs(2*v-1)
+      stock.vertex(p,edge===1?0x42271c:strap,.97+wear+.31*sin(PI*edge))
+    })
+    const z=.928+.328*u
+    rod([s*1.19,1.027,z],[s*1.239,1.027,z],.016,iron,.014)
+    const t=free?.75:.5
+    const [x,y,h]=billet(.5,t)
+    // A flattened brass frame, dull on the edges, with an iron tongue.
+    const bow=a=>Math.sign(a)*abs(a)**.69
+    stock.grid(lite?8:12,3,(a,b,i,j)=>{
+      const d=a*tau,r=[.79,.84,.99,1.05][j]
+      stock.vertex([x+s*(.004+.005*sin(PI*b)),y+.032*bow(cos(d))*r,
+        h+.034*bow(sin(d))*r],brass,.58+.48*sin(PI*b)+.1*sin(d))
+    },true)
+    const front=x+s*.009
+    rod([front,y,h-.031],[front,y,h+.031],.0045,brass)
+    rod([front,y,h],[front+s*.003,y-.03,h+.002],.0035,bright,.002)
+    for(let j=0;j<(free?5:2);j++){
+      const r=.16+.083*j
+      stock.grid(1,1,(a,b)=>{
+        const p=billet(.42+.16*a,r+.024*b)
+        p[0]+=s*.002
+        stock.vertex(p,0x2d1c15,.68)
+      })
+    }
+  }
 }
 
 export function furnish(w){
