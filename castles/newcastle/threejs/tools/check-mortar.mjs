@@ -75,6 +75,16 @@ for (const compact of [false,true]) {
   assert.equal(receivers.filter(m => m.name.startsWith('gateAshlar facing')).length, 3);
   assert.equal(receivers.filter(m => m.name.startsWith('gateRubble facing')).length, 1);
   assert.equal(receivers.filter(m => m.geometry.type === 'ExtrudeGeometry').length, 2);
+  const panels = portal.getObjectsByProperty('name', 'Recess and pellet rib');
+  assert.equal(panels.length, 16 + 2 * 13);
+  const seat = panels[0].children[0].material;
+  assert.ok(!beds.has(seat));
+  const panelUVs = panels.map(group => group.children[0].geometry.attributes.uv.array.slice());
+  let seats = 0;
+  scene.traverse(mesh => {
+    if (mesh.material === seat) seats++;
+  });
+  assert.equal(seats, panels.length, 'Only the recessed floors use this finish');
   const originals = new Map();
   let vertices = 0;
   scene.traverse(mesh => {
@@ -100,8 +110,45 @@ for (const compact of [false,true]) {
   // with unrelated stone pieces in the south tower. Exercise the actual
   // grouping path and check that each bed stays in its local frame.
   finish(scene, maps, today, layers, compact, []);
+  const pocket = { ...T.ShaderLib.standard, uniforms: {} };
+  seat.onBeforeCompile(pocket);
+  const depth = pocket.uniforms.panelDepth.value;
+  assert.ok(Math.abs(depth - .018) < 1e-6);
+  assert.match(pocket.vertexShader, /attribute vec2 panelSpan/);
+  assert.match(pocket.fragmentShader, /halfPanel-abs\(seat\+shift\)/);
+  assert.ok(!pocket.uniforms.gateBed.value);
+  let panelVertices = 0;
+  for (const [i, panel] of panels.entries()) {
+    const [floor, side, end, ...trim] = panel.children;
+    assert.equal(floor.material, seat);
+    for (const part of [side, end, ...trim]) assert.ok(!part.geometry.attributes.panelSpan);
+    const { panelSpan, uv, position, normal } = floor.geometry.attributes;
+    assert.deepEqual(uv.array, panelUVs[i]);
+    assert.equal(panelSpan.count, position.count);
+    assert.equal(panelSpan.array.byteLength, 2 * position.count);
+    panelVertices += position.count;
+    // A single material supplies the depth to all 42 floors. The front
+    // face UVs also have to retain the scale used by the ray projection.
+    const face = floor.position.z + floor.geometry.boundingBox.max.z;
+    for (const rim of [side, end]) {
+      assert.ok(Math.abs(rim.position.z + rim.geometry.boundingBox.max.z - face - depth) < 1e-6);
+    }
+    const x = -(side.position.x + side.geometry.boundingBox.max.x);
+    const y = -(end.position.y + end.geometry.boundingBox.max.y);
+    for (let j = 0; j < position.count; j++) {
+      assert.ok(Math.abs(x - panelSpan.getX(j) / 4000) <= .000126);
+      assert.ok(Math.abs(y - panelSpan.getY(j) / 4000) <= .000126);
+      if (normal.getZ(j) > .99) {
+        assert.ok(Math.abs(uv.getX(j) * 2.7 - position.getX(j)) < 1e-6);
+        assert.ok(Math.abs(uv.getY(j) * 2.7 - position.getY(j)) < 1e-6);
+      }
+    }
+  }
   for (const { g } of originals.values()) assert.ok(!g.attributes.uv);
   detail(scene, maps.gateStone, compact);
+  const batches = portal.children.filter(child => child.material === seat);
+  assert.equal(batches.length, 1);
+  assert.equal(batches[0].geometry.attributes.panelSpan.count, panelVertices);
   const decks = [];
   scene.traverse(mesh => {
     if (!mesh.isMesh || mesh.material.map !== maps.bark) return;
@@ -160,5 +207,5 @@ for (const compact of [false,true]) {
   assert.ok(shader.uniforms.gateBed.value);
   assert.ok(shader.fragmentShader.includes('#include <aomap_fragment>'));
   assert.match(shader.fragmentShader, /reflectedLight\.indirectDiffuse\s*\*=/);
-  console.log((compact ? 'Compact' : 'Desktop') + ' verified nine separate beds after grouping, 375 UVs, two tower decks and walks, and six portal receivers.');
+  console.log((compact ? 'Compact' : 'Desktop') + ' verified nine separate beds after grouping, 375 UVs, two tower decks and walks, six portal receivers and 42 recessed panels.');
 }

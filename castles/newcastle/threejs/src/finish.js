@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { gate, gateOffset, gatePoint, groundCover, height, point, towerAngle } from './site.js';
 import layout from './Layout.json';
-import { portalBeds, portalContact } from './mortar.js';
+import { portalBeds, portalContact, panelSeats, panelContact } from './mortar.js';
 import { shade, shelter } from './shelter.js';
 import { randomStream } from './habitat.js';
 import { rainGround } from '../../../ogmore/threejs/src/rain-ground.js';
@@ -219,6 +219,7 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
   const contact = contactMap(contacts);
   const treads = new Set(today.stairs.children.map(stone=>stone.material));
   const receivers = portalBeds(scene);
+  const seats = panelSeats(scene);
   const materials = new Map();
   scene.traverse(mesh => {
     if (!mesh.isMesh || mesh.material.map !== maps.gateStone || mesh.isInstancedMesh) return;
@@ -228,7 +229,8 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
   });
   for (const [m, rough] of materials) {
     const previous = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.customProgramCacheKey = () => key + '|limestone-v6';
+    const depth = seats.get(m);
+    m.customProgramCacheKey = () => key + '|limestone-v6' + (depth ? '|panel' : '');
     m.onBeforeCompile = (shader, renderer) => {
       previous.call(m, shader, renderer);
       shader.uniforms.hillGrade = { value: grade };
@@ -301,6 +303,7 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
           reflectedLight.indirectDiffuse *= vec3(.81,.91,1.12);
         `);
       portalContact(shader, receivers.has(m));
+      if (depth) panelContact(shader, depth);
       shade(shader, volume, 'stonePosition');
     };
   }
