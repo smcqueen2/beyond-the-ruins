@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {cuts,cycle,practiceDuration,pressureTime,pressureHits} from './drill.js'
+import {openingHits,practiceDuration,pressureTime,pressureHits} from './drill.js'
 import {cue} from './gestures.js'
 
 // Both people share the same scratch root. Save the world points
@@ -16,24 +16,24 @@ export function landmarks(root,pose,breathing){
 // a cut, then recover eye contact. The head is already following the
 // exchange, so solve only the remaining angle at the eyes.
 export function attention(face,teacher,time,{brow,hand}){
- const extra=pressureTime(time),t=time%practiceDuration%cycle
+ const extra=pressureTime(time),t=time%practiceDuration
  let track=0,brace=0,flinch=0,blink=0
- function strike(age,defending,weight=1){
+ const shield=teacher?'heater':'buckler'
+ for(const hit of extra<0?openingHits:pressureHits){
+  const age=(extra<0?t:extra)-hit.t
+  const bind=hit.kind==='bind',defending=bind||hit.kind===shield
+  const weight=bind?.57:1
   brace=Math.max(brace,cue(age,-.39,-.105,.11,.52)*weight)
   track=Math.max(track,cue(age,-.64,-.46,-.07,.27)*(defending?.74:.23)*weight)
   if(defending)flinch=Math.max(flinch,cue(age,-.064,.012,.046,.176)*weight)
  }
  if(extra<0){
-  for(const [at] of cuts)strike(t-at,teacher)
-  strike(t-7.51,!teacher)
-  // The second approach includes a feint. Don't lose sight of it.
-  if(time%practiceDuration>=cycle&&!teacher)track=Math.max(track,.67*cue(t,2.13,2.37,2.75,3.07))
-  const rest=t-(teacher?8.38:8.81)
-  blink=cue(rest,0,.062,.101,.22)
+  // The instructor draws a guard, then cuts through empty space.
+  // The pupil reads both movements without flinching at a false hit.
+  if(!teacher)track=Math.max(track,.67*cue(t,13.73,13.95,14.27,14.61),.78*cue(t,15.59,15.88,16.17,16.48))
+  const first=t-(teacher?8.65:9.06),second=t-(teacher?19.78:20.1)
+  blink=cue(first,0,.062,.101,.22)+cue(second,0,.062,.101,.22)
  }else{
-  strike(extra-pressureHits[0].t,!teacher)
-  strike(extra-pressureHits[1].t,true,.57)
-  strike(extra-pressureHits[2].t,teacher)
   const rest=extra-(teacher?6.26:6.58)
   blink=cue(rest,0,.067,.105,.214)
  }

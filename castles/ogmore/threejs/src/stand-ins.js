@@ -194,7 +194,10 @@ export function standIns(scene,roles,pasture){
     for(let i=0;i<4;i++)oval(skin,-27+18*i,-47+5*Math.abs(i-1),25,10,34,13,5)
    }
    if(lesson&&s>0){
-    profile(steel,[[61,21,7,0,.7],[84,22,8],[731,13,5],[854,4,3]],6)
+    // Match the detailed sword's 32 to 18 mm half-width until the
+    // rounded point. Eight sides put a vertex on each cutting edge.
+    // Keep the thicker base so the edge stays visible during a fast turn.
+    profile(0xbfc7c7,[[75,32,8],[803,18.93,5],[855,1.8,2]],8)
     oval(brass,0,72,0,112,15,19,8)
     oval(brass,0,-109,0,27,30,26)
     profile(leather,[[-105,15,16],[71,15,16]],6)

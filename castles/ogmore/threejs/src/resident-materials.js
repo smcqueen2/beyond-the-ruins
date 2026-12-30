@@ -87,6 +87,19 @@ ${look?.beard??`   float line=83.+.92*x+4.*sin(x*.08);
  }
 }
 
+// Tangents of the blunted tip in the moving heater's frame, sampled
+// 1/120 s either side of each opening cut. Keep this shader independent
+// of the animation solver. The face is viewed from the opposite end of
+// the yard, so reverse the east coordinate of each contact.
+const tangents=['.2973,-.9548','.1327,.9912','.3478,-.9376',
+ '.9776,.2107','.2229,-.9748','.9712,-.2381']
+function shieldMarks(cuts){
+ return cuts.map(([,x,y],i)=>{
+  const direction=tangents[i%tangents.length]
+  return `damage+=nick(q-vec2(${-x},${y}),vec2(${direction}),dye+fuzz,px);`
+ }).join(' ')
+}
+
 // Keep one draw per garment. The exporter tags the panels before dye shading.
 // Use rest coordinates so the weave moves with the sleeves and loses contrast
 // below pixel size. No UV unwrap, maps or new requests are needed.
@@ -238,8 +251,7 @@ ${look?.steel??`     diffuseColor.rgb*=.78+.34*dye+.18*fuzz+.37*scrape;`}
      vec2 q=tailoring.xy;
      float px=max(frequency.x,frequency.y);
      float damage=0.;
-     // Reflect the measured ward X into the instructor's local frame.
-     ${cuts.map(([,x,y],i)=>'damage+=nick(q-vec2('+(-x)+','+y+'),vec2('+['.57,-.82','.86,.51','.41,-.91','-.66,-.75'][i]+'),dye+fuzz,px);').join(' ')}
+     ${shieldMarks(cuts)}
      float split=fibre(vec2(q.x*184.,q.y*9.)+dye);
      float chip=smoothstep(.22,.56,split+.4*fuzz)*grainFade;
      diffuseColor.rgb*=1.+.27*split+.16*dye-.3*chip;
