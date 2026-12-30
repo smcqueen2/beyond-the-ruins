@@ -52,6 +52,12 @@ The following `scene.json` represents one surviving wall and a possible roof. It
 
 ## Castle studies
 
+See the [before and after views](../../docs/realism/welsh-finish/README.md) for the 21 Welsh studies. At full detail, small exposed stone edges slope inwards while adjoining faces stay flush. Sloping slate roofs can have stepped overlaps and timber grain follows each member. Procedural variation uses the same colour and normal maps at each point on a wall. These effects illustrate construction and wear. Keep dimensions, evidence and phasing in each study’s source.
+
+The viewer renders a smaller depth image of the active architecture and ground for contact shade inside reveals. The sky, foliage, paths and water stay out of that image. On desktop, the reflected view renders first with contact shading disabled. It has a different camera. The depth image targets 465,000 pixels with nine samples per fragment or 181,000 pixels with six samples on compact displays. Fine relief and ripples fade with distance. Trees use a tapered trunk and curved sprays of leaves. A separate meadow layer grows in patches on gentle slopes outside the walls, with a maximum of 7,200 fans on desktop and 2,300 on compact displays. It checks each phase for water and occupied ground.
+
+Run `node scripts/heritage/test.mjs` for geometry, placement and depth projection checks. Add `--browser` to exercise the viewer and fallbacks. The [full comparison procedure](../reconstructions/README.md#rebuild-and-review) tests the authored stops.
+
 On guided castle tours, **Listen** reads the heading and text of the current stop. It appears when the browser reports a local voice for the language of the guide. The viewer prefers an exact locale match and can use another local accent of the same language. The device supplies the pronunciation, so check local names with a speaker. Changing the era keeps the reading going. Select **Stop**, change stops, enter free flight or switch away to end it. The text remains available independently of speech.
 
 Where broad level water crosses the terrain, the detailed viewer shades wet banks and shallows. It checks the rectangle and the terrain edges separately for each era. The margin is an illustration of the join. Its width, colour and surface imply no measured tide, sediment or historical shoreline. Water sheets narrower than 12 metres, nonrectangular pools, tilted surfaces and scenes with more than 16 broad reaches omit this treatment. Check a drying moat in both eras and compare the original terrain with `?lite`.

@@ -1,6 +1,6 @@
 # Welsh castle studies
 
-[Compare all 22 castles on GitHub](../../docs/realism/welsh-castles/README.md) · [Run the interactive review](#rebuild-and-review)
+[Compare the two eras at all 22 castles](../../docs/realism/welsh-castles/README.md) · [See the original 21 models before and after refinement](../../docs/realism/welsh-finish/README.md) · [Run the interactive review](#rebuild-and-review)
 
 Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in the [Gwynedd World Heritage inscription](https://whc.unesco.org/en/list/374/). Dolbadarn, Caerphilly and Pembroke follow different Welsh princely and Marcher households. Harlech and the 27 other founding tours retain their own viewers. Each new tour is an interpretation in progress, subject to independent review.
 
