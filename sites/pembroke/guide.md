@@ -90,6 +90,8 @@ Follow the parapets from the river towards the town. Their regular teeth can mak
 
 There is another reason to look twice. After the siege of 1648 parts of the castle were deliberately put out of action. In the late nineteenth and early twentieth centuries builders returned. Entire tower fronts went back up. Even where the two skylines match here, some of the stone a visitor sees today has been in place for barely a century.
 
+Return to the headland and pick out the great round keep. Picture its stone dome from below, then follow the cliff round to the cave. There are two very different kinds of empty space beneath that skyline.
+
 - [Cadw 6314 · Description and restoration history](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6314&lang=en)
 - [Neil Ludlow 2025 · Outer ward, figs 1–3](https://castlestudiestrust.org/blog/2025/09/07/pembroke-castle-elite-use-of-outer-ward-space/)
 - [Day and Ludlow 2016 · p. 68, hall ranges and curtain](https://castlestudiestrust.org/docs/Pembroke_Castle_Geophysical%20_Survey_FINAL.pdf#page=78)

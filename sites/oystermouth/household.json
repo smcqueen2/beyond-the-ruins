@@ -1,0 +1,6 @@
+[
+  {"key":"grille","at":[14.885,-29.308,14.2],"rotate":24,"task":"watch","label":"Stand below the grille","text":"Join the messenger for a moment. Look up from the tip of the spear and find the line across the passage. How much of the mechanism could you see from down here?"},
+  {"key":"winch","at":[14.633,-30.967,19.38],"rotate":-182,"task":"archery","goods":"arrows","offset":0.43,"label":"Change the watch","text":"You’ve just finished a cold watch above the gate. The fire would draw people to one side of the room. Where would you leave a clear space for someone to work the lifting gear?"},
+  {"key":"hearth","at":[-0.796,5.198,18.774],"rotate":-56,"task":"provisions","goods":"pottery","offset":0.43,"label":"Find the other fire","text":"Suppose someone on the far side of this wall wants a jug from the table. Turn round and look for a way through. Having two hearths so close together can be quite misleading."},
+  {"key":"hall","at":[-1.107,2.925,22.19],"rotate":-105,"task":"counsel","goods":"chest","offset":0.43,"label":"Bring a chest upstairs","text":"Even between two people this would be an awkward load. Look across from the chest to the chapel door. Switch to the ruin and see how high the opening hangs. What kept it within easy reach of the people in the hall?"}
+]

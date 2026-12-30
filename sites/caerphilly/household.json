@@ -1,0 +1,6 @@
+[
+  {"key":"mill","at":[84.997,-46.411,3.22],"rotate":49,"task":"provisions","goods":"bread","offset":0.43,"label":"Start with a loaf","text":"Break a loaf here in your imagination. Trace the work backwards from the bread to the flour, the mill and the head of water behind the dam. How much of the castle depends on the level of that lake?"},
+  {"key":"second-bridge","at":[71.872,-1.028,4.27],"rotate":-257,"task":"watch","label":"Cross with a messenger","text":"Another pause, another explanation of your errand. Turn round from the watchman and try to count how many gates a visitor has already passed."},
+  {"key":"constable","at":[12.917,0.821,4.27],"rotate":-73,"task":"archery","goods":"arrows","offset":0.43,"label":"Take up the watch","text":"The men on duty are at ground level. Compare what they can see with the view from the windows over the gate. Which approach would be hardest to keep in sight from below?"},
+  {"key":"rafters","at":[1.794,-13.431,4.32],"rotate":39,"task":"counsel","goods":"pottery","offset":0.43,"label":"Set out the dishes","text":"Set a jug down and listen for a conversation at the far end of the hall. Imagine the same room full of people. Look up at the height of the roof over this one small table."}
+]

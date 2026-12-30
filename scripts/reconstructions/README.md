@@ -61,6 +61,8 @@ node scripts/reconstructions/newport.mjs --check
 npm run check
 npm run build
 node scripts/heritage/test.mjs --browser
+node scripts/heritage/tour-test.mjs --pages
+node scripts/heritage/household-test.mjs --browser
 node scripts/community/browser.mjs
 node scripts/reconstructions/review.mjs
 node scripts/reconstructions/compare/build.mjs
@@ -69,6 +71,8 @@ node scripts/reconstructions/compare/serve.mjs
 ```
 
 Open [the comparison](http://127.0.0.1:8920/castle-review/compare.html) while the last command runs. Drag the divider or use the arrow keys. Choose a stop to see its sources and switch between browser sizes. The 3D and guide links use the same stop. Press Ctrl+C to stop. The server binds to this computer only.
+
+[The Ogmore comparison](../../docs/realism/welsh-tours.md) lists the household visits and evidence limits. The review runs both sizes for one castle before opening the next. It also captures the visit button’s close view and checks that the people and objects disappear on returning to the ruin. For an interrupted run on the same build, `node scripts/reconstructions/review.mjs --resume` checks timestamps for each completed site and viewport. Start a fresh review after changing shared assets.
 
 The comparison build takes a complete capture set and copies the staged site to `_build/overnight-preview`. It leaves the deployable output unchanged. Rebuild the site and run the entire capture again after changing the shared renderer or to update the interactive comparison. To refresh all GitHub plates after reviewing the local comparison, run `node scripts/reconstructions/compare/plates.mjs` and inspect the diff under `docs/realism/welsh-castles/`. Keep the full browser captures in `_build/`.
 

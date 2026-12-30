@@ -25,20 +25,22 @@ const rank = s => order.includes(s.id) ? order.indexOf(s.id) : order.length
 sites.sort((a,b)=>rank(a)-rank(b) || a.id.localeCompare(b.id,'en'))
 assert(sites.length && sites.reduce((n,s)=>n+s.chapters.length,0)===views)
 let kept = 0
+let visits = 0
 await folder(gallery)
 for (const {id,name,period,chapters} of sites) {
   const row = source.get(id)
   assert(row && row.site.name===name && row.site.period===period, 'Refresh comparison for '+id)
   assert.deepEqual(chapters.map(c=>[c.key,c.title]),row.chapters.map(c=>[c.key,c.title]))
+  visits += row.chapters.filter(c=>c.encounter).length
   // Verify the retained plates before writing any image, link or index.
   if (refresh(id)) continue
   const dir = join(gallery,id)
   assert((await lstat(dir)).isDirectory(), 'Missing or linked review directory for '+id)
-  for (const {key} of chapters) for (const mode of ['desktop','phone']) {
+  for (const {key,encounter} of row.chapters) for (const mode of (encounter ? ['desktop','phone','visit'] : ['desktop','phone'])) {
     const path = join(dir,key+'-'+mode+'.webp')
     const info = await lstat(path)
     assert(info.isFile() && info.size, 'Missing or empty review plate '+path)
-    kept++
+    if (mode!=='visit') kept++
   }
 }
 
@@ -79,17 +81,36 @@ async function pair(id,period,key,mode) {
 
 const credit = prefix => 'AI-assisted studies by Beyond the Ruins, awaiting human review. '+
   '[Original model content and renders]('+prefix+'LICENSE-CONTENT.md) · CC BY-SA 4.0. '+
-  '[Surface maps and sky]('+prefix+'scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.'
+  '[Surface maps and sky]('+prefix+'scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. '+
+  '[Character sources and notices]('+prefix+'castles/ogmore/threejs/WATCHMAN-LICENSE.txt).'
+
+// Show the entire visit UI at both sizes. The source under the chapter title
+// is the same one used by the accessible guide, rather than a separate script.
+async function visit(id,key) {
+  const frames = await Promise.all(['desktop','phone'].map(async mode=>{
+    const file=join(captures,[id,mode,key,'visit'].join('-')+'.jpg')
+    const stamp=(await lstat(file)).mtimeMs
+    assert(stamp >= (await lstat(join(captures,[id,mode,key,'past'].join('-')+'.jpg'))).mtimeMs &&
+      stamp <= (await lstat(join(captures,id+'-'+mode+'.json'))).mtimeMs,'Refresh visit at '+file)
+    return sharp(await readFile(file)).resize({height:800}).raw().toBuffer({resolveWithObject:true})
+  }))
+  const left=frames[0].info.width+6
+  return sharp({create:{width:left+frames[1].info.width,height:800,channels:3,background:'#e5d9c3'}})
+    .composite(frames.map(({data,info},i)=>({input:data,raw:info,top:0,left:i?left:0})))
+    .webp({quality:83,effort:4}).toBuffer()
+}
 const terrain = prefix => '[Modern ground data and adjustments]('+prefix+'scripts/reconstructions/relief/README.md) · Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).'
 const index = [
   '# Welsh castles · comparison gallery','',
   'Choose a castle to compare all its stops. Each pair shows the reconstruction on the left and a model of the surviving fabric on the right. Both use the same viewpoint. Open **Phone comparison** under any pair to see the emulated phone view.','',
-  '**'+sites.length+' castles · '+views+' stops · '+views*4+' frames**','',
+  '**'+sites.length+' castles · '+views+' stops · '+views*4+' era frames · '+visits+' visits at both sizes**','',
   'These are interpretations in progress. The guide and research notes at each castle explain what is documented, inferred or speculative.','',
-  '| Castle | Earlier view | Stops | Opening view |','| --- | --- | ---: | --- |'
+  '[Compare the tours with Ogmore](../welsh-tours.md). The household scenes are imaginary. Each uses the same camera for the desktop and emulated phone close-ups. Clothing, objects, gestures and occupations illustrate possible uses of the space.','',
+  '| Castle | Earlier view | Stops | Opening view | Household close-up |','| --- | --- | ---: | --- | --- |'
 ]
-let count=0, bytes=0
+let count=0, closeups=0, bytes=0
 for (const [i,{id,name,summary,period,chapters}] of sites.entries()) {
+  const row=source.get(id)
   const dir=join(gallery,id)
   await folder(dir)
   const adjacent = (pos,label) => sites[pos] ? '['+label+' · '+md(sites[pos].name)+'](../'+sites[pos].id+'/README.md)' : ''
@@ -101,6 +122,7 @@ for (const [i,{id,name,summary,period,chapters}] of sites.entries()) {
     '**'+md(period)+' and present day** · '+chapters.length+' matched stops · [Guide and sources]('+guide+'guide.md) · [Research notes and credits]('+guide+'README.md)','',
     'Open a pair to enlarge it. These are rendered interpretations. Phone views use browser emulation.',''
   ]
+  let first=''
   for (const [j,{key,title}] of chapters.entries()) {
     const label=number(j+1)+' · '+md(title)
     page.push('## '+label,'')
@@ -117,11 +139,24 @@ for (const [i,{id,name,summary,period,chapters}] of sites.entries()) {
       page.push('[!['+md(name)+' · '+label+' · '+md(period)+' and present day · '+mode+']('+filename+')]('+filename+')','')
       if(phone)page.push('</details>','')
     }
+    const cue=row.chapters[j].encounter
+    if(cue) {
+      const file=key+'-visit.webp'
+      if(refresh(id)) {
+        const data=await visit(id,key)
+        await save(join(dir,file),data)
+        bytes+=data.length
+        closeups++
+      }
+      if(!first) first='['+md(cue.label)+']('+id+'/'+file+')'
+      page.push('**'+md(cue.label)+'** · Imagined scene','',md(cue.text),'',
+        '[!['+md(name)+' · '+md(cue.label)+' on desktop and emulated phone]('+file+')]('+file+')','')
+    }
   }
   page.push('---','',navigation,'',credit(prefix),'')
   if(relief.has(id))page.push(terrain(prefix),'')
   await save(join(dir,'README.md'),page.join('\n'))
-  index.push('| [**'+md(name)+'**]('+id+'/README.md) | '+md(period)+' | '+chapters.length+' | '+md(chapters[0].title)+' |')
+  index.push('| [**'+md(name)+'**]('+id+'/README.md) | '+md(period)+' | '+chapters.length+' | '+md(chapters[0].title)+' | '+first+' |')
   if (refresh(id)) console.log(name, chapters.length, 'paired stops at both sizes')
 }
 assert.equal(count+kept,2*views)
@@ -131,5 +166,5 @@ index.push('','## How to review','',
   credit('../../../'),'',
   '**Conwy, Caernarfon, Beaumaris, Dolbadarn and Oystermouth**','',terrain('../../../'),'')
 await save(join(gallery,'README.md'),index.join('\n'))
-console.log(count,'review plates from',count*2,'frames,',(bytes/1048576).toFixed(2),'MiB')
+console.log(count,'era pairs and',closeups,'visit pairs from',(count+closeups)*2,'frames,',(bytes/1048576).toFixed(2),'MiB')
 if (kept) console.log(kept,'existing plates retained')

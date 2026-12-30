@@ -115,6 +115,8 @@ Come back down the slope and look up at the two narrow windows. Below them the t
 
 Loughor was described as a ruin in 1587. The great fall came centuries later. Look round the corner again. Part of the stair survived because the stones held together, even as the wall came down.
 
+Take one last look from the water. The tower makes an easy landmark. Now try to pick out the much earlier line of the enclosure you found in the grass.
+
 ![Two narrow slits high on a corner of the tower at Loughor Castle above deeply eroded masonry in November 2020.](castle.webp)
 
 - [Cadw, GM046, Summary Description, paragraphs 4–5, west tower and fallen stair](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en)

@@ -1,6 +1,6 @@
 // node scripts/reconstructions/review.mjs [site-id ...] after npm run build
 import assert from 'node:assert/strict'
-import {mkdir, readFile, writeFile} from 'node:fs/promises'
+import {mkdir, readFile, writeFile, stat} from 'node:fs/promises'
 import {join} from 'node:path'
 import {createRequire} from 'node:module'
 import {root,records} from '../community/content.mjs'
@@ -9,7 +9,7 @@ import {serve} from '../community/server.mjs'
 const require = createRequire(join(root,'castles/ogmore/threejs/package.json'))
 const {chromium} = require('playwright-core')
 const sharp = require('sharp')
-const selected = process.argv.slice(2)
+const selected = process.argv.slice(2).filter(arg=>arg!=='--resume')
 const stage = join(root,'_build',process.env.BTR_STUDY ? 'study' : 'pages')
 const out = join(root,'_build/castle-review')
 await mkdir(out,{recursive:true})
@@ -36,9 +36,29 @@ const results = []
 let browser
 try {
   browser = await chromium.launch({channel:process.env.CHANNEL || 'msedge',args:['--enable-unsafe-swiftshader']})
-  for (const phone of [false,true]) {
+  for (const {site,chapters,entry} of jobs) for (const phone of [false,true]) {
     const mode = phone ? 'phone' : 'desktop'
     const viewport = phone ? {width:390,height:844} : {width:1280,height:800}
+    const {id} = site
+    const report = join(out,id+'-'+mode+'.json')
+    if (process.argv.includes('--resume')) {
+      const card = await readFile(report,'utf8').then(JSON.parse,()=>null)
+      if (card && card.visits===chapters.filter(c=>c.encounter).length) {
+        const input = join(stage,'sites',id)
+        const changed = await Promise.all(['Explore.html','viewer.js','viewer.css','scene.json','terrain.json']
+          .map(name=>stat(join(input,name)).then(s=>s.mtimeMs,e=>e.code==='ENOENT'?0:Promise.reject(e))))
+        const done = (await stat(report)).mtimeMs
+        const images = chapters.flatMap(c=>(c.encounter?['past','present','visit']:['past','present'])
+          .map(era=>join(out,[id,mode,c.key,era].join('-')+'.jpg')))
+        const fresh = await Promise.all(images.map(file=>stat(file).then(
+          s=>s.size>0 && s.mtimeMs>=Math.max(...changed) && s.mtimeMs<=done,()=>false)))
+        if (fresh.every(Boolean)) {
+          results.push(card)
+          console.log('Retained',id,mode)
+          continue
+        }
+      }
+    }
     const page = await browser.newPage({baseURL,viewport,isMobile:phone,hasTouch:phone,
       reducedMotion:'reduce',deviceScaleFactor:1,serviceWorkers:'block'})
     page.setDefaultTimeout(45000)
@@ -56,10 +76,8 @@ try {
       return route.continue()
     })
     const press = selector=>phone ? page.tap(selector) : page.locator(selector).press('Enter')
-    const image = () => page.locator('#stage').screenshot({type:'jpeg',quality:90,animations:'disabled'})
-    for (const {site,chapters,entry} of jobs) {
-      const {id} = site
-      downloads.clear()
+    const image = clip => page.screenshot({clip,type:'jpeg',quality:90,animations:'disabled'})
+    {
       const start = performance.now()
       await page.goto('/'+entry.preview)
       await page.locator('body.active[data-finish="castle"]').waitFor()
@@ -67,8 +85,9 @@ try {
       assert(downloads.size && [...downloads].every(s=>s.endsWith('-small.jpg')===phone))
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
         document.getElementById('tour').scrollWidth<=document.getElementById('tour').clientWidth))
-      const card = {id,mode,viewport,loadMs,files:downloads.size,pairs:[]}
-      for (const [i,{key}] of chapters.entries()) {
+      const card = {id,mode,viewport,loadMs,files:downloads.size,pairs:[],visits:0}
+      const stageBounds = await page.locator('#stage').boundingBox()
+      for (const [i,{key,encounter}] of chapters.entries()) {
         if (i) await press('#next')
         assert.equal(await page.locator('article:visible').getAttribute('data-key'),key)
         if (i) assert.equal(new URL(page.url()).hash,'#'+key)
@@ -76,7 +95,14 @@ try {
         for (const era of ['past','present']) {
           if (await page.locator('#'+era).getAttribute('aria-pressed')!=='true') await press('#'+era)
           assert.equal(await page.locator('#'+era).getAttribute('aria-pressed'),'true')
-          const jpg = await image()
+          // Settle the draw and any on-demand portrait before recording it.
+          await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+          if (era==='past') await page.waitForFunction(()=>document.body.dataset.household!=='loading')
+          else if (encounter) {
+            assert(await page.locator('#encounter').isHidden())
+            assert.equal(await page.locator('body').getAttribute('data-household'),'hidden')
+          }
+          const jpg = await image(stageBounds)
           const name = [id,mode,key,era].join('-')+'.jpg'
           const meta = await sharp(jpg).metadata()
           // Sharp reads statistics from its input. Materialise the crop so
@@ -86,6 +112,14 @@ try {
           assert(stats.channels.some(c=>c.stdev>8),name+' appears blank')
           await writeFile(join(out,name),jpg)
           pair.push(jpg)
+          if (era==='past' && encounter) {
+            assert.equal(await page.locator('#encounter').innerText(),encounter.label)
+            await press('#encounter')
+            await page.locator('body[data-household="detailed"]').waitFor()
+            assert(await page.locator('article:visible [data-encounter]').isVisible())
+            await writeFile(join(out,[id,mode,key,'visit'].join('-')+'.jpg'),await image())
+            card.visits++
+          }
         }
         // Some historically unchanged views can legitimately match.
         card.pairs.push({key,identical:pair[0].equals(pair[1])})
@@ -99,10 +133,11 @@ try {
       await page.goto('/'+entry.preview+'?lite&explore=1#'+chapters.at(-1).key)
       await page.locator('body.active[data-finish="lite"] #pad').waitFor()
       await page.keyboard.press('Escape')
+      assert.equal(await page.locator('[data-encounter]:not([hidden])').count(),0)
       assert.equal(await page.locator('article:visible').getAttribute('data-key'),chapters.at(-1).key)
       assert.deepEqual(errors,[])
       results.push(card)
-      await writeFile(join(out,id+'-'+mode+'.json'),JSON.stringify(card,null,2)+'\n')
+      await writeFile(report,JSON.stringify(card,null,2)+'\n')
       console.log('PASS',id,mode,card.pairs.length,'pairs,',loadMs,'ms to controls,',downloads.size,'textures')
     }
     await page.close()

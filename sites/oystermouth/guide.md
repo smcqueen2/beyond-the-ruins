@@ -121,6 +121,8 @@ Turn back to face the light from the direction of Swansea Bay. Three tall openin
 
 The glass walk belongs to modern visitors. Some of the fine stonework overhead has its own more recent history too. In the 1840s George Grant Francis used the best surviving window, at the northwest, as a pattern for repairs. Five windows give the room its rhythm. One of them helped shape what we see in the rest.
 
+Return to the ridge and find the tallest part of the castle again. From down there, could you have guessed that the best clue to those windows would lie on the other side of the room?
+
 - [Cadw, 11518, chapel block and access from the hall](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518)
 - [Friends of Oystermouth Castle, Alina’s Chapel](https://oystermouthcastle.org.uk/virtual-tour)
 - [Penelope Dransart, Château Gaillard 24, pp. 60–61, figs. 2–3](https://www.academia.edu/37700396/Representing_and_reconstructing_castles_Oystermouth_and_Fetternear)

@@ -1,0 +1,5 @@
+[
+  {"key":"approach","at":[-55.084,24.908,15],"rotate":-182,"task":"watch","label":"Round the bend","text":"A messenger has to slow down to take the turn. Stand beside the guard and watch where the approach slips out of sight. At what point would the two of them first see one another?"},
+  {"key":"service","at":[-23.407,2.936,15.09],"rotate":-47,"task":"provisions","goods":"bread","offset":0.43,"label":"Follow the bread","text":"Think of the shortest route from this small table to a meal in the great hall. Turn towards the wall, where even a timber building could leave a lasting mark in stone."},
+  {"key":"court","at":[27.747,0.6,15.061],"rotate":-139,"task":"counsel","goods":"chest","offset":0.43,"label":"Wait for the household","text":"Picture the first chest arriving before its owner. Who has the easier journey to these rooms, someone coming from the great hall or a traveller coming up from the water? We’ll take the second route home."}
+]

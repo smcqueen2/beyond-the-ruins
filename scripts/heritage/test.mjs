@@ -13,6 +13,13 @@ import {shoreField} from './shore.mjs'
 import {courses} from './coursed.mjs'
 import {fractures,stoneLimit} from './fractures.mjs'
 import {cropTerrain} from './terrain.mjs'
+import './arrises-test.mjs'
+import './carpentry-test.mjs'
+import './meadow-test.mjs'
+import './recesses-test.mjs'
+import './environment-test.mjs'
+import './household-test.mjs'
+import './placement-test.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here,'../..')

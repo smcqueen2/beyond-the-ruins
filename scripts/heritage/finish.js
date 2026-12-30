@@ -1,9 +1,14 @@
 import * as T from 'three'
+import { masonry } from './masonry.js'
+import { finishJoinery } from './carpentry.js'
+import { strata, outcropNormal, pasture } from './landscape.js'
 import { shoreField } from './shore.mjs'
+import { tracks } from './tracks.mjs'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { cover, envelope, skylight } from '../wards/daylight.js'
 import { reflectionView } from '../wards/reflection-view.js'
+import { cloudLight } from '../wards/cloud-light.js'
 
 // Keep a single draw per finish and phase. Do not merge GLB nodes or lose their hierarchy.
 export function batchParts(parts) {
@@ -47,6 +52,11 @@ export function daylight(parts, mobile) {
     fields[phase] = {map,span,origin,grid}
   }
   const access = {value:null}, skySpan = {value:null}, skyOrigin = {value:null}
+  // Use the wards' breaks in the cloud cover without changing the shared
+  // Three.js chunks. Keep this direction constant across the catalogue
+  // so shader binaries remain reusable between different castle tours.
+  const cloud = {lights_fragment_begin:T.ShaderChunk.lights_fragment_begin}
+  cloudLight(cloud,[74,-31])
   const seen = new Set()
   function shade(material) {
     if (seen.has(material)) return
@@ -61,7 +71,8 @@ export function daylight(parts, mobile) {
         #define CASTLE_SKY
         uniform highp sampler3D access;
         uniform vec3 skySpan,skyOrigin;
-      ` + shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+      ` + shader.fragmentShader.replace('#include <lights_fragment_begin>',cloud.lights_fragment_begin)
+      .replace('#include <clipping_planes_fragment>',`
         #include <clipping_planes_fragment>
         // Share one reading between weathering and indirect lighting.
         vec3 facade = cameraPosition - vViewPosition * mat3(viewMatrix);
@@ -71,7 +82,7 @@ export function daylight(parts, mobile) {
         float shade = (1.-texture(access,cell).r) * smoothstep(0.,.03,edge);
       `).replace('#include <aomap_fragment>',`
         #include <aomap_fragment>
-        reflectedLight.indirectDiffuse *= 1.-shade*vec3(.65,.68,.72);
+        reflectedLight.indirectDiffuse *= 1.-shade*vec3(.605,.65,.692);
         reflectedLight.indirectSpecular *= 1.-.46*shade;
       `)
     }
@@ -159,7 +170,7 @@ function contact(shader, field) {
   ` + shader.fragmentShader
 }
 
-function surface(name, colour, maps, ground, shore, field, ruin) {
+function surface(name, colour, maps, ground, shore, field, ruin, paths) {
   const wall = name === 'stone' || name === 'coursed'
   const followsGround = field && (wall || name === 'path')
   const kind = name === 'path' ? 'earth' : name === 'dressing' ? 'rock' : name
@@ -171,7 +182,8 @@ function surface(name, colour, maps, ground, shore, field, ruin) {
   mat.name = name
   mat.normalScale.setScalar(name === 'stone' ? 1.25 : name === 'coursed' ? 1.03 : .85)
   const terrain = kind === 'earth' || name === 'grass' || name === 'rock'
-  mat.customProgramCacheKey = () => 'castle-' + name + (shore ? '-shore' : '') + (followsGround ? '-base' : '')
+  mat.customProgramCacheKey = () => 'castle-' + name + (shore ? '-shore' : '') + (followsGround ? '-base' : '') +
+    (name==='path' && paths ? '-tracks' : '')
   mat.onBeforeCompile = shader => {
     if (followsGround) contact(shader,field)
     if (wall) {
@@ -181,6 +193,11 @@ function surface(name, colour, maps, ground, shore, field, ruin) {
     if (name === 'path') {
       shader.uniforms.turf = {value:maps.grass}
       shader.uniforms.turfTint = {value:adjust(ground || '#879664','grass')}
+      if (paths) {
+        Object.assign(shader.uniforms,paths)
+        shader.uniforms.ruin = ruin
+        shader.fragmentShader = 'uniform sampler2D routes; uniform vec3 bounds; uniform float ruin;\n' + shader.fragmentShader
+      }
       shader.vertexShader = 'attribute vec2 verge; varying vec2 vVerge;\n' +
         shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvVerge = verge;')
       shader.fragmentShader = 'uniform sampler2D turf; uniform vec3 turfTint; varying vec2 vVerge;\n' + shader.fragmentShader
@@ -197,61 +214,69 @@ function surface(name, colour, maps, ground, shore, field, ruin) {
     shader.fragmentShader = variation + shader.fragmentShader.replace('#include <map_fragment>',`
       vec3 worldPos = cameraPosition - vViewPosition * mat3(viewMatrix);
       vec2 bed = vec2(worldPos.x + .53*worldPos.z,worldPos.y + .31*worldPos.z);
-      vec4 layer = texture2D(map, vMapUv);
+      vec4 layer = texture2D(map, ${name==='path' ? 'worldPos.xz/3.' : 'vMapUv'});
       ${terrain ? `
         vec2 patchPos = worldPos.xz;
         float sweep = grainNoise(patchPos*.28);
-        float tuft = grainNoise(patchPos*1.54);
-        float fine = grainNoise(patchPos*4.64);
+        float pixelSize = length(fwidth(patchPos));
+        float tuft = mix(grainNoise(patchPos*1.54),.5,smoothstep(.21,.92,pixelSize));
+        float fine = mix(grainNoise(patchPos*4.64),.5,smoothstep(.065,.31,pixelSize));
         float mottling = .74*grainNoise(patchPos*.058) + .42*sweep + .18*tuft + .10*fine;
-        vec4 crossLayer = texture2D(map, (vMapUv.yx*vec2(-1.,1.))*1.61+.29);
+        vec4 crossLayer = texture2D(map, (${name==='path' ? 'patchPos.yx/3.' : 'vMapUv.yx'}*vec2(-1.,1.))*1.61+.29);
         layer = mix(layer,crossLayer,smoothstep(.1,.86,sweep)*.76);
-        vec3 fieldTint = mix(vec3(.44,.53,.58),vec3(1.29,1.21,1.),mottling);
+        float heath = grainNoise(patchPos*.027+vec2(5.1,-.4));
+        vec3 fieldTint = mix(vec3(.36,.48,.55),vec3(1.28,1.19,1.03),mottling);
+        fieldTint *= mix(vec3(.58,.76,.86),vec3(1.17,1.04,.82),smoothstep(.13,.88,heath+.35*(sweep-.5)));
+        fieldTint = mix(fieldTint,vec3(.79,.86,.76),.41*smoothstep(.26,1.15,pixelSize));
         layer.rgb *= fieldTint;
         ${name === 'path' ? `
           // The footprint is authored. Only the wear inside it is illustrative.
           float halfWidth = vVerge.y;
           float margin = halfWidth-abs(vVerge.x);
-          float breakup = .41*(sweep-.5)+.41*(tuft-.5)+.34*(fine-.5);
-          float wear = smoothstep(.04,.79,margin/min(1.,halfWidth)+breakup);
+          ${pasture}
+          float breakup = .32*(sweep-.5)+.38*(tuft-.5)+.42*(fine-.5);
+          float coverage = margin/min(1.,halfWidth);
+          ${paths ? `
+            vec2 other = texture2D(routes,(patchPos-bounds.xy)/bounds.z).rg;
+            coverage = max(coverage,mix(other.r,other.g,ruin));
+          ` : ''}
+          float wear = smoothstep(.06,.83,coverage+breakup);
           ${field ? `
             // Break up the last two centimetres where a sloping track
             // disappears into the soil. Preserve level and elevated paths.
             float gap = worldPos.y-groundAt(worldPos.xz);
             wear *= smoothstep(.001,.019,gap+.012*(tuft-.5)+.009*(fine-.5));
+            // The cut ends and sides of adjacent low floor boxes must
+            // not stand up from the path as little vertical strips.
+            if (gap<.16 && abs((normalize(vNormal)*mat3(viewMatrix)).y)<.68) discard;
           ` : ''}
-          if (wear<.21 || margin<.006) discard;
-          float lane = abs(vVerge.x)/max(.01,halfWidth);
-          float center = 1.-smoothstep(.1,.49,lane);
-          vec3 blades = texture2D(turf,worldPos.xz/3.).rgb;
-          vec3 grass = blades*turfTint*fieldTint/max(diffuseColor.rgb,vec3(.01));
-          layer.rgb *= vec3(.51,.43,.4) * (1.-.24*center+.34*(fine-.5));
+          if (wear<.04 || margin<.006) discard;
+          float center = smoothstep(.5,.94,coverage);
+          vec3 grass = green*turfTint/max(diffuseColor.rgb,vec3(.01));
+          float worn = wear*(.5+.5*center);
+          float sprouts = smoothstep(.22,.37,stem+.11*(tuft-.5));
+          wear *= 1.-.61*(1.-worn)*sprouts;
+          layer.rgb = mix(layer.rgb,vec3(.056,.037,.021),.25);
+          layer.rgb *= vec3(.57,.51,.49) * (1.-.25*worn+.41*(fine-.5));
           layer.rgb = mix(grass,layer.rgb,wear);
         ` : ''}
         ${name === 'grass' ? `
-          // Avoid pulling lawn textures up an escarpment. Project along both axes
-          // and use the geometric gradient, independent of normal-map detail.
-          vec3 slope = abs(normalize(vNormal) * mat3(viewMatrix));
-          float breakup = .39*(sweep-.5)+.26*(tuft-.5)+.13*(fine-.5);
-          float rockCover = smoothstep(.08,.42,1.-slope.y + breakup*min(1.,9.*(1.-slope.y)));
-          vec3 yz = texture2D(scarp,worldPos.zy*.21).rgb;
-          vec3 xy = texture2D(scarp,worldPos.xy*.21).rgb;
-          vec3 face = mix(xy,yz,smoothstep(.25,.78,slope.x));
-          face = mix(vec3(dot(face,vec3(.25,.63,.12))),face,.48);
-          // Preserve rock colour independently of the ground tint.
-          vec3 ledge = face * vec3(.61,.65,.68) * (.15+.50*sweep+.22*tuft+.17*mottling);
-          layer.rgb = mix(layer.rgb,ledge/max(diffuseColor.rgb,vec3(.01)),rockCover);
+          ${pasture.replaceAll('turf','map')}
+          layer.rgb = green;
+          ${strata}
           ${shore ? `
             // Shingle and wet stone along the waterline. Leave dry slopes alone.
-            float reach = shoreAt(patchPos);
-            float wrack = .31*(sweep-.5) + .29*(tuft-.5) + .16*(fine-.5);
-            float shingle = smoothstep(.35,.7,reach+wrack)*smoothstep(.08,.29,reach);
-            float soaked = smoothstep(.56,.93,reach+wrack*.37);
+            float shoreWeight = shoreAt(patchPos);
+            float wrack = .43*(sweep-.5)+.31*(tuft-.5)+.22*(fine-.5)+.28*(growth-.5);
+            float shingle = smoothstep(.45,.81,shoreWeight+wrack)*smoothstep(.08,.29,shoreWeight);
+            float soaked = smoothstep(.56,.93,shoreWeight+wrack*.37);
             vec3 stones = texture2D(scarp,patchPos*.5).rgb;
             stones = mix(vec3(dot(stones,vec3(.26,.62,.12))),stones,.52);
-            stones *= mix(vec3(.45,.41,.36),vec3(.13,.16,.145),soaked);
+            stones *= mix(vec3(.45,.41,.36),vec3(.18,.2,.19),soaked);
             stones *= .53+.42*tuft+.31*fine+.14*mottling;
-            layer.rgb = mix(layer.rgb,stones/max(diffuseColor.rgb,vec3(.01)),shingle);
+            // Wet rock keeps its orientation on the face of a cliff.
+            layer.rgb *= mix(vec3(1.),vec3(.42,.49,.47),soaked*rockCover);
+            layer.rgb = mix(layer.rgb,stones/max(diffuseColor.rgb,vec3(.01)),shingle*(1.-rockCover));
           ` : ''}
         ` : ''}
       ` : `
@@ -286,6 +311,10 @@ function surface(name, colour, maps, ground, shore, field, ruin) {
       `}
       diffuseColor *= layer;
     `)
+    if (wall || name === 'dressing') masonry(shader,name)
+    if (name === 'grass') shader.fragmentShader = shader.fragmentShader
+      .replace('#include <normal_fragment_maps>',outcropNormal)
+    if (name === 'timber' || name === 'slate') finishJoinery(shader,name)
   }
   return mat
 }
@@ -333,11 +362,17 @@ export function waterReflection(parts, meshes, mobile) {
   }
 }
 
-function water(colour, sky, shore) {
+function water(colour, sky, shore, field, time, rock) {
   const mat = new T.MeshStandardMaterial({color:colour, roughness:.31, metalness:.03})
   mat.name = 'water'
   mat.onBeforeCompile = shader => {
     margin(shader,shore)
+    if (shore) {
+      contact(shader,field)
+      shader.uniforms.riverbed = {value:rock}
+      shader.fragmentShader = 'uniform sampler2D riverbed;\n' + shader.fragmentShader
+    }
+    shader.uniforms.waterClock = time
     if (mat.userData.reflection) {
       Object.assign(shader.uniforms,mat.userData.reflection)
       shader.fragmentShader = `
@@ -347,14 +382,25 @@ function water(colour, sky, shore) {
       ` + shader.fragmentShader
     }
     shader.uniforms.castleSky = {value:sky}
-    shader.fragmentShader = 'uniform sampler2D castleSky;\n' + variation + shader.fragmentShader
+    shader.fragmentShader = 'uniform sampler2D castleSky; uniform float waterClock;\n' + variation + shader.fragmentShader
       .replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         vec3 point = cameraPosition - vViewPosition * mat3(viewMatrix);
-        vec2 q = point.xz*vec2(2.1,9.);
-        float ripple = grainNoise(q)+.55*grainNoise(q.yx*vec2(1.84,1.3));
-        float rim = grainNoise(q*.12);
-        vec3 n = normalize(vec3((rim-.5)*.11,1.,(ripple-.77)*.19));
+        // Suppress wavelets smaller than the projected pixel. A larger swell
+        // still breaks up the reflected silhouette at a distance.
+        float stepAt = max(length(dFdx(point)),length(dFdy(point)));
+        float detail = 1.-smoothstep(.034,.26,stepAt);
+        float body = 1.-smoothstep(.23,2.2,stepAt);
+        vec2 q = mat2(.91,.41,-.41,.91)*point.xz;
+        q.y += 2.7*grainNoise(q*.082);
+        // Separate the motion of the smallest ripples from the broader
+        // folds of reflected light. The tour supplies a single clock.
+        float chop = grainNoise(q*vec2(2.1,8.4)+waterClock*vec2(.23,1.53))-.5;
+        float swell = grainNoise(q*vec2(.78,2.46)+waterClock*vec2(-.13,.85))-.5;
+        float ripple = .77+chop*detail+.38*body*swell;
+        float rim = .5+body*(grainNoise(q*vec2(.34,1.03)+waterClock*vec2(.07,.43))-.5);
+        float reach = grainNoise((mat2(.75,.66,-.66,.75)*q)*vec2(.072,.22))-.5;
+        vec3 n = normalize(vec3((rim-.5)*.06+.055*reach,1.,(ripple-.77)*.16+(rim-.5)*.059));
         normal = mat3(viewMatrix)*n;
         vec3 sight = normalize(point-cameraPosition);
         vec3 mirror = reflect(sight,n);
@@ -362,23 +408,74 @@ function water(colour, sky, shore) {
         vec3 reflectedSky = texture2D(castleSky,st).rgb;
         ${mat.userData.reflection ? `
           vec4 reflected = basinMatrix * vec4(point.x,-point.z,0.,1.);
-          vec2 sampleAt = reflected.xy/max(.001,reflected.w) + n.xz*.1;
+          vec2 sampleAt = reflected.xy/max(.001,reflected.w) + n.xz*.139;
           vec2 margin = min(sampleAt,1.-sampleAt);
           float mask = smoothstep(0.,.03,min(margin.x,margin.y)) *
                        (1.-smoothstep(.05,.3,abs(point.y-basinLevel)));
           reflectedSky = mix(reflectedSky,texture2D(basinMap,sampleAt).rgb,mask*basinWeight);
         ` : ''}
         float fresnel = pow(1.-clamp(-dot(sight,n),0.,1.),3.);
-        diffuseColor.rgb *= .42+.29*rim;
+        diffuseColor.rgb *= .49+.16*rim+.23*reach;
       `).replace('#include <opaque_fragment>',`
-        outgoingLight = mix(outgoingLight,reflectedSky,.29+.55*fresnel);
+        float poolShade = 0.;
+        #ifdef CASTLE_SKY
+          poolShade = shade;
+        #endif
+        // Avoid a solid white shape where a low sun catches many small
+        // unresolved wavelets at once. Retain the real shadow boundary.
+        vec3 glint = reflectedLight.directSpecular;
+        outgoingLight -= glint - glint/(1.+glint*11.);
+        float depthTint = .21+.5*fresnel;
+        outgoingLight = mix(outgoingLight,reflectedSky*vec3(.88,.98,1.),
+                            depthTint*(1.-.58*poolShade));
+        outgoingLight *= 1.-.23*poolShade;
         ${shore ? `
           float cove = shoreAt(point.xz);
-          float shallow = smoothstep(.01,.87,cove+.11*(rim-.5));
-          vec3 bed = vec3(.115,.151,.108)*(.51+.37*rim+.46*ripple);
-          outgoingLight = mix(outgoingLight,bed,shallow*.57*(1.-fresnel));
-          outgoingLight *= 1.-.32*smoothstep(.63,.96,cove);
+          // Use the actual depth over the terrain triangles. A steep
+          // wall and a gently shelving beach need different widths.
+          float depth = max(0.,point.y-groundAt(point.xz));
+          float nearBank = smoothstep(.035,.49,cove);
+          float shallow = nearBank*(1.-smoothstep(.13,1.52,depth));
+          vec3 refracted = refract(sight,n,1./1.333);
+          vec2 bedPoint = point.xz + min(depth,1.6)*refracted.xz/max(.55,-refracted.y);
+          vec3 gravel = texture2D(riverbed,bedPoint*.5).rgb;
+          vec3 bed = gravel*vec3(.18,.35,.42)*(.51+.37*rim+.46*ripple);
+          outgoingLight = mix(outgoingLight,bed,shallow*.71*(1.-fresnel)*(1.-.8*poolShade));
+          outgoingLight *= 1.-.25*shallow;
+          float fringe = 1.-smoothstep(.03,.17+.07*rim,depth+.04*swell);
+          float fleck = smoothstep(.11,.57,.7*swell+.43*chop*detail+reach*.65);
+          outgoingLight += vec3(.17,.19,.18)*fringe*nearBank*fleck*body*(1.-.8*poolShade);
         ` : ''}
+        #include <opaque_fragment>
+      `)
+  }
+  return mat
+}
+
+// Only reflect the sky on authored glazing. The subtle variation is in
+// the glass itself and implies no new openings, panes or lead patterns.
+function glazing(colour,sky) {
+  const mat = new T.MeshStandardMaterial({name:'glass',color:colour,roughness:.27})
+  mat.customProgramCacheKey = () => 'castle-glass'
+  mat.onBeforeCompile = shader => {
+    shader.uniforms.glassSky = {value:sky}
+    shader.fragmentShader = 'uniform sampler2D glassSky;\n'+variation+shader.fragmentShader
+      .replace('#include <opaque_fragment>',`
+        vec3 place = cameraPosition - vViewPosition * mat3(viewMatrix);
+        vec3 sight = normalize(place-cameraPosition);
+        vec3 plane = normalize(normal) * mat3(viewMatrix);
+        vec2 glass = vec2(place.x+.81*place.z,place.y);
+        float ripple = grainNoise(glass*vec2(5.1,1.4))-.5;
+        vec3 ray = reflect(sight,normalize(plane+vec3(.029,.052,.023)*ripple));
+        vec2 uvGlass = vec2(.5+atan(ray.z,ray.x)*.159155,.5+asin(clamp(ray.y,-1.,1.))*.31831);
+        float open = 1.;
+        #ifdef CASTLE_SKY
+          open = smoothstep(.055,.74,1.-shade);
+        #endif
+        float tilt = pow(1.-abs(clamp(dot(plane,sight),-1.,1.)),3.);
+        float returnLight = (.09+.31*tilt)*smoothstep(-.07,.38,ray.y)*open;
+        vec3 cloud = texture2D(glassSky,uvGlass).rgb;
+        outgoingLight = mix(outgoingLight*(.87+.22*ripple),cloud,returnLight);
         #include <opaque_fragment>
       `)
   }
@@ -438,8 +535,17 @@ export async function castleFinish(parts,mobile,ground,grid) {
   sky.anisotropy = 1
   sky.generateMipmaps = false
   sky.wrapT = T.ClampToEdgeWrapping
-  const ruin = {value:0}
+  const ruin = {value:0}, time = {value:0}
   const groundLevels = grid && contactMap(grid)
+  const route = tracks(parts,mobile)
+  let paths
+  if (route) {
+    const {field,n,x0,y0,width} = route
+    const map = new T.DataTexture(field,n,n,T.RGFormat)
+    map.minFilter = map.magFilter = T.LinearFilter
+    map.needsUpdate = true
+    paths = {routes:{value:map},bounds:{value:new T.Vector3(x0,-y0,width)}}
+  }
   const field = grid && shoreField(grid,parts)
   let shore
   if (field) {
@@ -449,12 +555,13 @@ export async function castleFinish(parts,mobile,ground,grid) {
     shore = {coast:{value:coast},coastPhase:{value:new T.Vector2(1,0)},
       coastWidth:{value:grid.step*grid.size}}
   }
-  return {sky, era(phase) {
+  return {sky, time, era(phase) {
     ruin.value = phase==='present' ? 1 : 0
     shore?.coastPhase.value.set(phase==='past' ? 1 : 0, phase==='present' ? 1 : 0)
   }, make(name,colour) {
     if (name === 'metal') return metal(colour)
-    if (name === 'water') return water(colour,sky,shore)
-    if (maps[name] || name === 'path' || name === 'dressing') return surface(name,colour,maps,ground,shore,groundLevels,ruin)
+    if (name === 'glass') return glazing(colour,sky)
+    if (name === 'water') return water(colour,sky,shore,groundLevels,time,maps.rock)
+    if (maps[name] || name === 'path' || name === 'dressing') return surface(name,colour,maps,ground,shore,groundLevels,ruin,paths)
   }}
 }

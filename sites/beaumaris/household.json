@@ -1,0 +1,6 @@
+[
+  {"key":"cargo","at":[0.021,-59.83,1.21],"rotate":10,"task":"provisions","goods":"casks","offset":0.43,"label":"Unload the trader","text":"Take the first basket ashore. For a cask you would want room to roll it. Follow the landing towards the little doorway, then look at the water between the boat and the stonework. How much space is left to work?"},
+  {"key":"turn","at":[-12.545,-48.258,1.26],"rotate":-98,"task":"watch","label":"Ask the way through","text":"Put yourself in the messenger’s place. You can see the next gate, but even with leave to pass you have to turn aside. Follow the path with your eye until you find a way round the stone enclosure."},
+  {"key":"passage","at":[-0.799,-43.102,1.25],"rotate":9,"task":"archery","label":"Look up with the guards","text":"It’s time to hand the gate over to the next watch. Count the openings overhead before you count the doors. Where would you stand to speak to someone on the floor above?"},
+  {"key":"hearths","at":[-2.233,28.047,6.11],"rotate":-66,"task":"counsel","goods":"writing","offset":0.43,"label":"Divide the hall","text":"Two people would like to read a letter in private. Where would you put a partition so that one fire warmed the two readers and the other still served the rest of the hall?"}
+]
