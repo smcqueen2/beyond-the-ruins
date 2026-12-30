@@ -471,7 +471,8 @@
       "records": [
         "scripts/wards/README.md",
         "castles/ogmore/evidence/README.md",
-        "castles/harlech/evidence/terrain/grid.json"
+        "castles/harlech/evidence/terrain/grid.json",
+        "scripts/reconstructions/relief/README.md"
       ]
     },
     {

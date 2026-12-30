@@ -8,7 +8,6 @@ The first stronghold here, above the Usk and the Gavenny, goes back to the late 
 - [Cadw, MM056, report 2970, early history and bailey](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en)
 - [Royal Commission, NPRN 94876, J. Wiles, September 2002](https://coflein.gov.uk/en/sites/94876)
 - [Cadw, registered grounds PGW(Gt)9, 264, Significant Views](https://cadwpublic-api.azurewebsites.net/reports/parkgarden/FullReport?id=264&lang=en)
-- [MonLife, Abergavenny Museum and Castle, History of the Castle](https://www.monlife.co.uk/heritage/abergavenny-museum-castle/)
 
 ## rebate | Room for a bridge
 
