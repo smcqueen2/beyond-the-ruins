@@ -8,7 +8,7 @@ import definition from '../../castles/swansea/scene.mjs'
 const dir=fileURLToPath(new URL('./',import.meta.url)),og=join(dir,'../../castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three')
 const {outputFiles}=await require('esbuild').build({
-  stdin:{resolveDir:dir,contents:"export {approach} from './approach.js'"},
+  stdin:{resolveDir:dir,contents:"export {approach} from './approach.js';export {rainOnTracks} from './rain-on-tracks.js'"},
   alias:{'@og':join(og,'src')},platform:'node',format:'cjs',write:false,bundle:true,external:['three']
 })
 const lib={}
@@ -47,3 +47,27 @@ for(const [key,,from,to] of views){
   }
 }
 console.log(views.length,'Swansea cameras clear of',blocks.length,'city parts')
+
+// The entrance looks across the open end of the west approach. The
+// ground under Castle Square can show wear when the city is hidden,
+// but neither scattered stones nor stems should penetrate the paving.
+for(const lite of [true,false]){
+  const site={...definition,id:'swansea',entrance}
+  const geometry=new T.PlaneGeometry(22,20,22,20).rotateX(-Math.PI/2).translate(-29,0,-4)
+  const land=new T.Mesh(geometry,new T.MeshStandardMaterial())
+  const original=geometry.attributes.position.array.slice(),count=scene.children.length
+  scene.fog=new T.FogExp2(0xb9c6d0,.00365)
+  const result=lib.exports.rainOnTracks(site,scene,land,[],{},{modest:lite,lite})
+  assert.deepEqual(result,{chips:0,tufts:0,triangles:0})
+  assert.equal(scene.children.length,count)
+  assert.deepEqual(geometry.attributes.position.array,original)
+  const s={...T.ShaderLib.standard,uniforms:{}}
+  land.material.onBeforeCompile(s)
+  assert.equal(s.uniforms.roadAir.value,scene.fog.color)
+  scene.fog.color.setHex(0xd8d3cb)
+  assert.equal(s.uniforms.roadAir.value.getHex(),0xd8d3cb)
+  assert.match(s.fragmentShader,/earthWear=clamp\(max\(trodden,/)
+  assert.ok(s.fragmentShader.includes('landPos.xz-vec2(-33.0000,-4.0000)'))
+  assert.ok(s.fragmentShader.includes('float earthRut=clamp(track*endWear,'))
+}
+console.log('West approach wear preserves the surface and leaves the modern paving clear.')

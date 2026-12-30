@@ -1,4 +1,5 @@
 import { bedCoordinates } from './mortar.js';
+import layout from './Layout.json';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -65,11 +66,74 @@ function fittings(group, map) {
   }
 }
 
+// These surfaces are part of the inferred upper storeys. The four wall
+// boxes overlap at the corners, so rotating the UVs independently makes
+// adjacent pixels alternate between two different grains. Give their
+// horizontal faces one continuous bed across the tower, including the
+// extrusion over the west tower door.
+function towerWalk(group, tower) {
+  const p = new T.Vector3(), inverse = group.matrixWorld.clone().invert();
+  function finish(source) {
+    const m = source.clone();
+    m.customProgramCacheKey = () => source.customProgramCacheKey() + '|tower-walk';
+    m.onBeforeCompile = (shader, renderer) => {
+      source.onBeforeCompile(shader,renderer);
+      shader.uniforms.walkHeight = { value:tower.top };
+      shader.vertexShader = 'varying float atWalk; uniform float walkHeight;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', `
+          #include <begin_vertex>
+          atWalk = normal.y > .99 && abs(position.y - walkHeight) < .001 ? 1. : 0.;
+        `);
+      shader.fragmentShader = 'varying float atWalk;\n' +
+        shader.fragmentShader.replace('#include <normal_fragment_begin>', `
+          #include <normal_fragment_begin>
+          vec2 walk = vMapUv * 2.7;
+          vec2 extent = fwidth(walk);
+          float pixel = max(extent.x, extent.y);
+          if (atWalk > .99) {
+            walk += .024*(vec2(grain, shell)-.34)+.023*sin(walk.xy*3.4+walk.yx*.51);
+            float row = floor(walk.y/.41);
+            walk.x += .65*fract(row*.618);
+            vec2 pitch = vec2(.56+.24*fract(row*.459),.41);
+            vec2 id = floor(walk/pitch);
+            float tone = fract(dot(id, vec2(.173,.743))+.41*fract(id.y*.53+id.x*.62));
+            vec2 margins = (.5-abs(fract(walk/pitch)-.5))*pitch;
+            float edge = min(margins.x,margins.y) + .009*(grain-.34);
+            float joint = 1.-smoothstep(.001,.009+.78*pixel,edge);
+            float nearWalk = 1.-smoothstep(.024,.095,pixel);
+            diffuseColor.rgb *= vec3(1.41,1.34,1.21) + nearWalk*(.58*(tone-.5) - .56*joint);
+          }
+        `);
+    };
+    return m;
+  }
+  group.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    const opening = Array.isArray(mesh.material) && mesh.geometry.type==='ExtrudeGeometry';
+    if (!opening && mesh.name !== group.name+' fittings') return;
+    const {position, normal, uv} = mesh.geometry.attributes;
+    const frame = opening ? inverse.clone().multiply(mesh.matrixWorld) : mesh.matrix;
+    let horizontal = false;
+    for (let i=0;i<position.count;i++) {
+      if (normal.getY(i)<.99 || Math.abs(position.getY(i)-tower.top)>.001) continue;
+      p.fromBufferAttribute(position,i).applyMatrix4(frame);
+      uv.setXY(i,p.x/2.7,-p.z/2.7);
+      horizontal = true;
+    }
+    if (!horizontal) return;
+    if (opening) mesh.material = [mesh.material[0], finish(mesh.material[1])];
+    else mesh.material = finish(mesh.material);
+  });
+}
+
 export function detail(scene, map, compact) {
   scene.updateMatrixWorld(true);
-  for (const name of ['Romanesque south gateway','South tower survey envelope',
-    'South tower upper storey and parapet','West tower reconstructed upper masonry']) {
-    fittings(scene.getObjectByName(name), map);
+  const [south,west] = layout.plan.towers;
+  for (const [name,tower] of [['Romanesque south gateway'],['South tower survey envelope'],
+    ['South tower upper storey and parapet',south],['West tower reconstructed upper masonry',west]]) {
+    const group = scene.getObjectByName(name);
+    fittings(group, map);
+    if (tower) towerWalk(group, tower);
   }
   scene.traverse(mesh => {
     // Keep each battered bed's UV projection in its local frame. Assign

@@ -83,9 +83,10 @@ the costume mesh and require no further maps.
 
 Ogmore's beard shader follows the fitted face as the jaw moves. Six
 cuts vary the cheek line, breadth of the beard and moustache coverage,
-with individual amounts of stubble and grey. The compact face has shaded lids
-and irises fitted to its own cheek and brow contours. These clothes
-and colours are artistic choices. Related faces may still be recognisable, particularly where
+with individual amounts of stubble and grey. The [compact face](face-compact.js)
+uses the same individual measurements for the shape of the chin, cheeks,
+nose, eye spacing and lip line. These clothes and colours are artistic
+choices. Related faces may still be recognisable, particularly where
 multiple workers use the single female source. The walkers retarget the
 existing CMU motion curves. Preserve the
 [household credits and licences](../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt)
@@ -102,6 +103,13 @@ and camera range. Close portraits load on demand. A compact costume
 with an integral head remains visible during loading, on failure and
 in lightweight mode. The detailed outfit and tools use one skinned
 draw, with a separate face and a contact shadow for standing figures.
+
+In the lightweight viewer, try the portrait at Raglan and turn motion
+on. Watch for the blink, the glance towards the other speaker and the
+movement of the lower lip. The [compact fitting](complexion.md#lightweight-viewer)
+keeps the face and clothing in the same draw. At Kenfig compare the
+archer’s grip on the staff with the cook’s hand on the spoon. In the
+Raglan carriage look at the guest’s fingers resting across the lap.
 
 For a stationary actor `ground(x,z)` gives the height relative to the
 actor's origin in local metres. Both boots are fitted to the grade from

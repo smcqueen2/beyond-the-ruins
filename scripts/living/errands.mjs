@@ -1,15 +1,15 @@
 // Endpoints are east and north in metres. Each short errand ends in a
 // pause and a turn. Horse exercise uses a separate level patch, with its
 // centre and radius in the same units. These paths are artistic choices.
-// The optional last field advances the walking cycle by this many
-// seconds. Stage the first delivery in view of the day's activities.
+// The optional sixth field advances the walk in seconds. A seventh
+// names a shared stop clock when two people meet on different paths.
 export const errands={
   candleston:[['porter',3,-7,8,3,17],['groom',-11,1,-7,-7],['pilgrim',6,3,6,13]],
   'carreg-cennen':[['archer',17,14,27,14],['groom',24,16,32,20],['porter',25,11,32,4,5.5]],
   'castell-y-bere':[['archer',-1,16,-1,29],['porter',12,17,16,25,24],['groom',4,25,4,38]],
-  chepstow:[['rider',87,-7,4.8],['pilgrim',73,-2,73,7],['porter',83,2,83,14,11.25],['groom',65,-8,72,-15]],
+  chepstow:[['rider',87,-7,4.8],['pilgrim',73,-2,73,7],['porter',87.87,6.84,82.25,5.2,0,'chepstow'],['groom',65,-8,72,-15]],
   cilgerran:[['porter',5,19,5,29,11.75],['pilgrim',-3,14,-3,25],['archer',16,16,16,26]],
-  coity:[['porter',-24,7,-11,7],['groom',-4,4,5,4],['pilgrim',-11,15,5,15],['rider',7,10,3.5]],
+  coity:[['porter',-25.08,5.34,-19.9,9.74,0,'coity'],['groom',-4,4,5,4],['pilgrim',-11,15,5,15],['rider',7,10,3.5]],
   criccieth:[['archer',-1,-6,-1,6],['groom',12,-10,12,3],['porter',2,1,10,5,24.75]],
   denbigh:[['rider',-4,-10,4.8],['porter',0,-4,5,1],['archer',-5,8,1,20],['pilgrim',2,16,8,4]],
   dinefwr:[['rider',21,-22,4.8],['groom',33,-18,38,-28],['porter',39,-25,46,-18,14.75],['archer',-34.5,6,-27,6]],
@@ -18,7 +18,7 @@ export const errands={
   flint:[['rider',-3,-11,4.8],['porter',-7,4,0,11,10.5],['pilgrim',-8,6,0,14],['archer',8,4,21,4]],
   grosmont:[['pilgrim',-6,-7,5,-7],['porter',3,3,6,-3,20.25],['archer',-11,3,-6,3]],
   harlech:[['rider',0,-14,4.8],['porter',-7,-6,1,-6],['archer',-7,7,1,11],['groom',-4,11,4,15]],
-  kenfig:[['pilgrim',30,24,30,34],['porter',24,20,27,23,32.75],['groom',23,30,23,36],
+  kenfig:[['pilgrim',30,28.92301,30,25.55,0,'kenfig'],['porter',27.95,30.8,29.24,26.4,0,'kenfig'],['groom',23,30,23,36],
     ['pilgrim',-59,.4,-38,19],['porter',-54.4,6.8,-39.4,19.8],['archer',-34,22,-25,30]],
   kidwelly:[['rider',-21,2,3.8],['groom',-4,-4,-4,5],['porter',0,-3,4,-11],['pilgrim',-3,19,7,19]],
   laugharne:[['porter',7,46,20,46,28.25],['groom',9,28,9,32]],
@@ -36,6 +36,30 @@ export const errands={
 }
 
 const pi=Math.PI
+export function hash(text){
+  let h=2166136261
+  for(const ch of text)h=Math.imul(h^ch.charCodeAt(0),16777619)
+  return h>>>0
+}
+
+// At Kenfig one pilgrim waits for the porter to turn and pass before
+// following. At Coity the porter starts beside the cart on the return
+// leg. Extend only the stationary pause, keeping each walk and turn.
+export const marketPeriod=24.8
+export const rootPeriod=28.4
+export const linenPeriod=34.48
+function streetTime(time,travel,wait,guest,cycle,lead){
+  const half=cycle/2,leg=travel+wait,delay=half-leg
+  const hold=travel+.02+(guest?wait*.28+1.96:0)
+  const raw=time+hold+lead
+  const phase=raw-cycle*Math.floor(raw/cycle)
+  const split=half+(guest?delay:0)
+  const back=phase>=split
+  const local=phase-(back?split:0)
+  const pause=guest?(back?0:2*delay):delay
+  return local-Math.min(pause,Math.max(0,local-hold))+(back?leg:0)
+}
+
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 // Integral of a trapezoidal speed profile, with the same exit and entry
 // ramp. Distance is measured along the ground, independent of frame rate.
@@ -61,7 +85,11 @@ export function journey(route,time,seed){
   }
   const dx=u-x,dn=v-n,length=Math.hypot(dx,dn)
   const max=.87+(seed%11)*.031,ramp=1.13,wait=3+(seed%7)*.54
-  const period=length/max+ramp+wait,t=(time+offset)%(2*period)
+  const period=length/max+ramp+wait
+  const t=route[6]==='kenfig'?streetTime(time,period-wait,wait,role==='pilgrim',marketPeriod,1.62):
+    route[6]==='coity'?streetTime(time,period-wait,wait,false,rootPeriod,1.36+rootPeriod/2):
+    route[6]==='chepstow'?streetTime(time,period-wait,wait,false,linenPeriod,1.9):
+      (time+offset)%(2*period)
   const {speed,distance,rest}=pace(t%period,length,max,ramp)
   const back=t>=period
   const f=back?1-distance/length:distance/length

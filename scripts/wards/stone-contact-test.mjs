@@ -60,7 +60,7 @@ for(let i=0;i<field.length;i++){
   const x=(i%size+.5)*2*extent/size-extent
   if(x>22&&x<30)field[i]=54
 }
-const survival={map:new T.DataTexture(field,size,size,T.RedFormat),extent,limit:-1}
+const survival={map:new T.DataTexture(field,size,size,T.RedFormat),extent,limit:-1,phase:{value:.19}}
 for(const modest of [false,true]){
   const n=modest?281:389,mid=(n-1)/2,land=actor(-1),rock=wall()
   const positions=new Float32Array(n*n*3)
@@ -74,6 +74,7 @@ for(const modest of [false,true]){
   const original=positions.slice(),source=rock.geometry.attributes.position.array.slice()
   const timber=actor(7),moving=actor(0)
   moving.userData.option='door'
+  land.material.onBeforeCompile=s=>{s.uniforms.trackPhase={value:1}}
   const gain=stoneContact(land,[timber,moving,rock],survival,modest)
   assert.equal(gain.value,0)
   assert.deepEqual(positions,original)
@@ -88,9 +89,16 @@ for(const modest of [false,true]){
   assert.equal(pass(timber).uniforms.contactLight,undefined)
   assert.equal(pass(moving).uniforms.contactLight,undefined)
   assert.equal(ground.uniforms.contactLight,gain)
+  assert.equal(ground.uniforms.trackPhase,survival.phase)
+  assert.equal(stone.uniforms.trackPhase,undefined)
   assert.equal(stone.uniforms.contactLight,gain)
   assert.equal(ground.uniforms.soilHeight,stone.uniforms.soilHeight)
   assert.ok(ground.fragmentShader.includes('abs(landPos.y-earthLevel(landPos))'))
+  const soil=ground.fragmentShader
+  const toe=soil.slice(soil.indexOf('#ifdef WARD_WALL_GRIT'),soil.indexOf('#endif',soil.indexOf('#ifdef WARD_WALL_GRIT')))
+  assert.match(toe,/gritBed=loss\*\(1\.-trodden\)\*\(1\.-bank\)/)
+  assert.match(toe,/mix\(diffuseColor.rgb,flakes,wallGrit\)/)
+  assert.doesNotMatch(toe,/texture|uniform|trodden\s*=/)
   assert.ok(stone.fragmentShader.includes('ruinPoint.y-earthLevel(ruinPoint)'))
   const {stoneContact:mask,soilHeight,footprint}=ground.uniforms
   const {data,width:w,height:h}=mask.value.image,rows=soilHeight.value.image.data

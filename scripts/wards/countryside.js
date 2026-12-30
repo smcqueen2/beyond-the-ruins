@@ -2,26 +2,11 @@ import {wetMargins} from './margins.mjs'
 import * as T from 'three'
 import {Batch} from '@og/habitat.js'
 import {marks,shot} from './shots.mjs'
-
-// The plan camera needs clear air between the eye and the walls. Its
-// reduced fog density previously exposed the cut edge of the terrain.
-// Keep the normal valley atmosphere, with a floor on optical depth for
-// rays passing out beyond the site. Even in flight nearby trees stay clear.
-export function horizon(site){
-  const radius=Math.max(...site.radius)
-  T.ShaderChunk.fog_fragment=T.ShaderChunk.fog_fragment.replace('hazeColour*=mix',`
-    float outside=length(cameraPosition.xz+pathToEye.xz)-${radius.toFixed(2)};
-    float distanceAir=min(max(0.,outside),max(0.,length(pathToEye)-60.));
-    float scatter=.0041*distanceAir;
-    fogFactor=max(fogFactor,1.-exp(-scatter*(.18+.62*scatter)));
-    // Let higher hills rise out of the low haze. Otherwise the Monnow
-    // valley wall becomes a featureless white triangle against the clouds.
-    float ridge=smoothstep(12.,85.,cameraPosition.y+pathToEye.y)*smoothstep(-.28,.08,line.y);
-    float valley=smoothstep(96.,280.,outside)*(1.-smoothstep(675.,860.,outside));
-    fogFactor*=1.-valley*mix(.052,.39,ridge);
-    hazeColour*=mix(vec3(1.),vec3(.62,.76,.92),ridge*valley);
-    hazeColour*=mix`)
-}
+import {meadow} from './meadow.js'
+import {scrub} from './scrub.js'
+import {roundLeaves} from './sprig.js'
+import {leafEdges} from './wind.js'
+import {projectGroves,rootPatch} from './grove-shade.mjs'
 
 // Tour cameras can sweep outside the walls. Keep the trees clear of the
 // approach and of the sampled flight path, including the reverse journey.
@@ -47,7 +32,7 @@ function corridors(site){
 // Terrain is regularly spaced on the hill and opens out rapidly beyond it.
 // Estimate shelter from two pairs of opposing horizons. Use the slope
 // on both sides so a tilted plane stays bright, a narrow valley darkens.
-function terrain(land){
+function terrain(land,record){
   const {position:p,color}=land.geometry.attributes
   const n=Math.sqrt(p.count)
   const axis=Array.from({length:n},(_,i)=>p.getX(i))
@@ -77,14 +62,16 @@ function terrain(land){
     }
     return a
   }
+  const crowns=[]
   return {
+    crown(x,y,h,rise,r){
+      // Each shadow receiver follows a complete group of sprays.
+      // Centre their normals below its crown, above the bare stem.
+      record(x,y,h+.26*rise)
+      crowns.push(x,y,h+rise,rise,r)
+    },
     shadow(x,y,r){
-      const x0=start(x-r),x1=start(x+r),y0=start(y-r),y1=start(y+r)
-      for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){
-        const u=(axis[i]-x)/r,v=(axis[j]-y)/r
-        const k=Math.max(0,1-u*u-v*v)
-        shade[j*n+i]=Math.max(shade[j*n+i],Math.round(159*k*k))
-      }
+      rootPatch(axis,start,shade,x,y,r)
     },
     apply(){
       const col=color.array
@@ -95,6 +82,14 @@ function terrain(land){
         col[i*3+2]*=1-.65*f
       }
       color.needsUpdate=true
+      if(!crowns.length)return
+      const trees=new Float32Array(crowns)
+      const cover=new T.BufferAttribute(new Uint8Array(p.count),1,true)
+      land.geometry.setAttribute('groveShade',cover)
+      return sun=>{
+        projectGroves(axis,start,p.array,trees,cover.array,sun)
+        cover.needsUpdate=true
+      }
     }
   }
 }
@@ -104,14 +99,17 @@ function terrain(land){
 // These are illustrative groupings on the existing ground, not a record
 // of individual trees. Do not place them on the castle platform.
 export function countryside(site,scene,land,modest){
-  const field=terrain(land.land)
+  meadow(site,scene,land.land,modest)
+  const canopy=new Batch(),centres=[]
+  const record=(x,y,z)=>centres.push(canopy.vertices.length,x,z,-y)
+  const field=terrain(land.land,record)
   const leaves=scene.getObjectByName('Woodland')?.material.map
   if(!leaves)return
   const [rx,ry]=site.radius
   const coast=site.terrain==='coast',dune=site.terrain==='dunes'
   const wet=wetMargins(site)
   const clear=corridors(site)
-  const trunks=new Batch(),canopy=new Batch(),tone=new T.Color()
+  const trunks=new Batch(),tone=new T.Color()
   let seed=21327
   for(const ch of site.id)seed=Math.imul(seed,397)^ch.charCodeAt(0)
   const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -138,6 +136,7 @@ export function countryside(site,scene,land,modest){
     const trunk=(u,v)=>trunks.pt(x+u*size*.024*Math.cos(a),y+u*size*.024*Math.sin(a)+v*.12,h-.26+v*size*.74,[.052,.039,.024])
     trunks.quad(trunk(-1,0),trunk(1,0),trunk(.42,1),trunk(-.42,1))
     field.shadow(x,y,w*1.64)
+    field.crown(x,y,h,size*.63,w*1.09)
   }
   const count=Math.round((modest?66:112)*(coast?.72:dune?.42:1))
   for(let i=0;i<count;i++){
@@ -168,10 +167,17 @@ export function countryside(site,scene,land,modest){
       tone.setHSL(hue+r()*.021,.29+r()*.21,.067+r()*.047)
       light(u,v,h+.46*crown,a+1.57+r()*.32,crown*.72,crown*.63,.27)
       light(u,v,h+.52*crown,a+.087,crown*.53,crown*.56,.61)
+      record(u,v,h)
+      field.shadow(u,v,crown*.92)
     }
   }
-  field.apply()
+  scrub(site,land.land,modest,canopy,field,clear)
   trunks.draw('Grove trunks',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false)
-  canopy.draw('Grove canopy',new T.MeshLambertMaterial({map:leaves,alphaTest:.39,
+  const mesh=canopy.draw('Grove canopy',new T.MeshLambertMaterial({map:leaves,alphaTest:.39,
     side:T.DoubleSide,vertexColors:true,alphaToCoverage:true}),false)
+  if(mesh){
+    mesh.material.onBeforeCompile=leafEdges
+    roundLeaves(mesh,centres)
+  }
+  return field.apply()
 }

@@ -4,7 +4,7 @@ import * as T from 'three'
 // including any graded thresholds, without modifying the survey or collision
 // surface. cover(east,north,height) is signed density: positive on worn paths,
 // negative for stubble along their edges. Zero protects a feature entirely.
-export function groundScatter(scene,geometry,{bounds,cover,seed=69132,lite=false,density=6,grain=null}){
+export function groundScatter(scene,geometry,{bounds,cover,seed=69132,lite=false,density=6,grain=null,contacts=[]}){
  const [west,south,east,north]=bounds,p=geometry.attributes.position,I=geometry.index?.array
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  const points=[],colors=[],stems=[],faces=[],shade=[],feet=[],quads=[]
@@ -97,6 +97,12 @@ export function groundScatter(scene,geometry,{bounds,cover,seed=69132,lite=false
    if(rand()<(weight<0?.86:.18))straw(angle,weight<0)
    else stone(Math.cos(angle),Math.sin(angle),weight<0?.48:amount)
   }
+ }
+ // Existing foreground stones can supply their own contact planes. Add
+ // them last so they share the shadow pass without changing the scatter.
+ for(const stone of contacts){
+  x=stone.x;y=stone.y;z=stone.z;dx=stone.dx;dy=stone.dy
+  contact(stone.c,stone.s,stone.r,stone.b,stone.h)
  }
  function add(name,vertices,indices,attr,array,size,m){
   const g=new T.BufferGeometry()

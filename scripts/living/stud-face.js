@@ -13,10 +13,10 @@ function eye(m,poll,lid,s,hair,point,blend,seed){
   const profile=[
     // Width, height, depth, dye, wetness and closure weight.
     [0,0,.016,0x0c0908,-.88,1],
-    [.012,.0038,.015,0x110f0d,-.86,1],
-    [.014,.0052,.0146,iris,-.83,1],
-    [.018,.0097,.013,0x462e20,-.86,1],
-    [.021,.0116,.011,0x211c16,-.82,1],
+    [.012,.0045,.015,0x100d0c,-.86,1],
+    [.015,.0063,.0146,iris,-.83,1],
+    [.018,.0097,.013,0x442a19,-.86,1],
+    [.021,.0116,.011,0x241a14,-.82,1],
     [.024,.0123,.0101,0x15100f,-.78,1],
     [.025,.014,.012,0x211917,-.45,.97],
     [.029,.016,.0127,point,.16,.74],
@@ -30,30 +30,31 @@ function eye(m,poll,lid,s,hair,point,blend,seed){
     const i=light?light[j]:j
     const [w,h,d,col,nap,k]=profile[i]
     const outer=i>6
-    const along=w*a,up=h*b*(b<0?.83:1)*(1-.24*a*a)
+    // Flatten the lower lid, taper the corner towards the nose and
+    // break the line of the upper lid with the overhanging brow.
+    const along=w*a,up=h*b*(b<0?.76:1)*(1-.31*a*a-.12*a)
     const high=max(0,b)
-    const depth=d+(outer?.0044*high:0)-.002-.008*smooth((i-8)/3)
-    const lidRim=i===6&&b<-.12
-    const shade=outer?.91+.19*b:1.11-.42*b
-    const dye=lidRim?0x493632:i===2&&b>.61?0x575551:col
-    vertex(s*(.111+.875*depth-.485*along),1.754+up+.167*along,
+    const depth=d+(outer?.006*high:0)-.002-.008*smooth((i-8)/3)
+    const shade=outer?.87+.23*b-.16*max(0,a):1.03-.49*b
+    const dye=i===6&&b<-.12?0x544139:col
+    vertex(s*(.111+.875*depth-.485*along),1.754+up+.092*along,
       1.139+.485*depth+.875*along,dye,shade,nap,u,t,poll,lid,k)
     if(i>7)blend(smooth((i-7)/3))
   },s>0)
   // A low-contrast strip of sky immediately below the upper lid
   // carries a small brighter glint. Both close with the moving lid.
-  const sky=[[-.011,.003,.1],[-.006,.0046,.76],[.001,.0051,1],[.008,.0039,.11]]
+  const sky=[[-.01,.0038,.06],[-.006,.005,.68],[.001,.0055,1],[.006,.0049,.08]]
   const arc=sky.map(([a,h,r])=>{
     const d=.0137-.0016*(a/.011)**2
-    return [s*(.111+.875*d-.485*a),1.754+h+.167*a,1.139+.485*d+.875*a,r]
+    return [s*(.111+.875*d-.485*a),1.754+h+.092*a,1.139+.485*d+.875*a,r]
   })
-  cord(lid,0x708791,arc,.00168,.00114,-.41,4,[0,1,0])
-  oval(lid,0xb0bbc0,.1217*s,1.759,1.148,.0016,.00165,.00235,-.73,.14,6)
+  cord(lid,0x636566,arc,.00118,.00084,-.41,4,[0,1,0])
+  oval(lid,0xd4d2c5,.1217*s,1.759,1.148,.00165,.00175,.0022,-.73,.14,6)
   if(lite)return
   // Short tapering lashes and their reflected edge.
   for(let i=0;i<5;i++){
     const a=-.84+.33*i
-    const x=s*(.1195-.012*a),y=1.754+.014*Math.sqrt(1-a*a)+.004*a,z=1.145+.022*a
+    const x=s*(.1195-.012*a),y=1.754+.014*Math.sqrt(1-a*a)*(1-.31*a*a-.12*a)+.0023*a,z=1.145+.022*a
     cord(lid,0x261b19,[[x,y,z,1],[x+s*.004,y+.001,z-.001,.77],
       [x+s*(.005-.004*a),y+.003,z-.004,.025]],.00084,.0007,.15,3,[0,1,0])
   }
@@ -63,20 +64,24 @@ function nostril(m,poll,wing,s,muzzle,blend){
   const {grid,vertex,lite}=m
   const rim=[
     [0,0,.001,0x100c0c,1],
-    [.011,.017,.003,0x160e0c,1],
-    [.014,.022,.008,0x201716,1],
-    [.016,.025,.013,0x352622,.89],
-    [.019,.029,.014,muzzle,.68],
-    [.023,.034,.009,muzzle,.34],
+    [.012,.016,.003,0x150f0e,1],
+    [.015,.021,.008,0x211815,1],
+    [.017,.024,.013,0x3f312b,.89],
+    [.020,.029,.014,muzzle,.68],
+    [.024,.034,.009,muzzle,.34],
     [.03,.042,-.009,muzzle,0]
   ]
   grid(rim.length-1,lite?8:16,(i,t,u,a,b)=>{
     const [w,h,d,c,k]=rim[i]
-    const across=w*a*(.94-.34*b)+.004*b*b
-    const up=h*b-.32*w*a
-    const depth=d+.003*b*t-.004*smooth((i-3)/3)
+    // Curl the upper wing over the dark recess. Keep a narrow light
+    // edge on the lower roll even without a normal map.
+    const across=w*(a*(1-.14*b)+.21*b*b-.08*b)
+    const up=h*b-.29*w*a
+    const roll=exp(-sq((i-4)/1.41))
+    const depth=d+.003*b*t+.002*roll*(b-a)-.004*smooth((i-3)/3)
+    const shade=.73+.15*b+roll*(.52-.27*a-.13*b)
     vertex(s*(.067+.707*depth-.638*across-.31*up),1.452+.919*up+.395*depth,
-      1.325+.59*depth+.77*across-.26*up,c,.78+.21*b,t<.5?-.26:.16,u,t,poll,wing,k)
+      1.325+.59*depth+.77*across-.26*up,c,shade,t<.5?-.26:.16,u,t,poll,wing,k)
     if(i>3)blend(smooth((i-3)/2.7))
   },s>0)
 }
@@ -129,9 +134,15 @@ export function face(T,m,bones,palette,seed,coatLight){
     const pinkNose=(seed&128)?.72:.17
     ink.copy(dye).lerp(skin,lips).lerp(white,mask*smooth((i-1.4)/2))
       .lerp(pink,pinkNose*mask*lips).multiplyScalar(1-.53*hollow)
-    const shade=(.89+.11*c-.14*exp(-sq((i-9)/2)))*coatLight(x,py,pz)
+    // The orbit and cheek hollow continue onto the skull. Pick out the
+    // short nap along the bridge and the two pads above the lip crease.
+    const socket=exp(-sq((py-1.75)/.041)-sq((pz-1.139)/.056))
+    const bridge=exp(-sq((i-9)/4)-sq(s/.46))*max(0,c)
+    const pad=exp(-sq((abs(x)-.037)/.026)-sq((py-1.429)/.026))*max(0,c)
+    const plane=.89+.11*c-.14*exp(-sq((i-9)/2))-.41*socket+.115*bridge
+    const shade=(plane+.26*pad-.17*lips*(1-smooth((i-1)/2)))*coatLight(x,py,pz)
     const chin=(1-smooth((i-1.1)/1.6))*smooth((c+.88)/1.37)
-    vertex(x*(1-.087*hollow),py,pz-.006*hollow,ink,shade,.71-.49*lips,u*3,t*2,poll,jaw,chin)
+    vertex(x*(1-.087*hollow),py,pz-.006*hollow,ink,shade,.71-.49*lips,u*3,t*2,poll,jaw,chin,.61-.48*lips)
   })
   const end=m.count(),blend=k=>m.soften(k,start,end,.00193,2911)
   for(let j=0;j<2;j++){
@@ -144,7 +155,7 @@ export function face(T,m,bones,palette,seed,coatLight){
       const x=s*(.063+.055*a*r)
       const y=1.671+.104*sin(v)-.017*b*r
       const z=1.057+.017*sin(v)+.096*b*r
-      vertex(x,y,z,hair,(.85+.14*sin(v))*coatLight(x,y,z),.74,u,t,poll)
+      vertex(x,y,z,hair,(.85+.14*sin(v))*coatLight(x,y,z),.74,u,t,poll,null,0,.61)
       if(a*r>-.08)m.soften(.81,start,end,.0036,1550)
     },s<0)
     eye(m,poll,eyes[j],s,hair,point,blend,seed)
@@ -153,7 +164,7 @@ export function face(T,m,bones,palette,seed,coatLight){
     // edge follows the chin as the horse works its jaw.
     cord(poll,0x211817,[[.072*s,1.392,1.245,.16],[.077*s,1.37,1.294,.71],
       [.068*s,1.376,1.328,.92],[.054*s,1.386,1.349,1,poll,jaw,.25],
-      [.029*s,1.397,1.362,1,poll,jaw,.48],[0,1.399,1.368,.84,poll,jaw,.52]],.0039,.0035,-.24)
+      [.029*s,1.397,1.362,1,poll,jaw,.48],[0,1.399,1.368,.84,poll,jaw,.52]],.0032,.0028,-.17)
     if(!lite){
       for(let k=0;k<6;k++){
         const a=.21+.21*k

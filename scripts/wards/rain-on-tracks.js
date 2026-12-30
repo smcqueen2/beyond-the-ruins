@@ -1,12 +1,13 @@
 import {groundScatter} from '@og/ground-scatter.js'
 import {rainGround} from '@og/rain-ground.js'
 import {openEnd,wetMargins} from './margins.mjs'
+import {groundAt} from './relief.mjs'
 
 // Some approach cameras stand just beyond the end of a graded lane.
 // Let its last few metres break up into a scuffed strip, with no new
 // wheel tracks or change to the underlying slope, bridges or water.
 function approachWear(site){
-  if(site.terrain==='dunes'||site.id==='swansea')return
+  if(site.terrain==='dunes')return
   const [east,north]=site.entrance.eye
   for(const path of site.paths){
     const [a,b,c,d,w,z=0,Z=0,type='road']=path
@@ -20,7 +21,9 @@ function approachWear(site){
       const vec=(p,q)=>'vec2('+p.toFixed(4)+','+q.toFixed(4)+')'
       const offset='(landPos.xz-'+vec(x,-y)+')',half=(w*.5).toFixed(3)
       return {
-        outer:[x,y,x+9*u,y+9*v,w,end,end],
+        // The ground under Castle Square can carry scuff marks but
+        // plants or loose stones would poke through its modern paving.
+        outer:site.id==='swansea'?null:[x,y,x+9*u,y+9*v,w,end,end],
         soil:`max(trodden,
           (1.-smoothstep(5.,11.,abs(dot(${offset},${vec(u,-v)}))))*
           (1.-smoothstep(${half}-.72,${half}+.32,
@@ -44,7 +47,7 @@ export function rainOnTracks(site,scene,land,fixed,tex,{shadedCourt,modest,lite,
     soil:approach?.soil??'trodden',rut:'track*endWear',sky:'1.-.85*occluded-.56*loss',
     cover:dunes?'(1.-bank)*(1.-rippled)*smoothstep(-.96,.0,trace.x)*(1.-smoothstep(.7,.99,trace.y))':
       '(1.-bank)*(1.-smoothstep(.17,.91,trace.y))',
-    moisture,lite,screen
+    moisture,lite,screen,roadAir:dunes?null:scene.fog?.color
   })
   const floor=fixed.find(m=>m.material.surfaceId===21)
   if(floor)rainGround(floor.material,atlas,{
@@ -59,6 +62,40 @@ export function rainOnTracks(site,scene,land,fixed,tex,{shadedCourt,modest,lite,
   return roadside(site,scene,land.geometry,tex['rock_pitted_mossy-Diffuse'],modest,approach)
 }
 
+// Read the final axes of the larger instanced stones. Keep their
+// contact shadows on the actual road triangles. A crease, cut edge
+// or steep lip cannot safely carry a single small planar patch.
+export function* gravelShadows(scene,geometry,modest){
+  if(modest)return
+  const gravel=scene.getObjectByName('Road gravel')
+  if(!gravel?.count)return
+  const {position,wear}=geometry.attributes
+  const axis=Array.from({length:Math.sqrt(position.count)},(_,i)=>position.getX(i))
+  const at=groundAt(axis,position.array,wear.array,()=>[])
+  const m=gravel.instanceMatrix.array
+  for(let i=0;i<16*gravel.count;i+=16){
+    const a=Math.hypot(m[i],m[i+2])
+    if(a<.026)continue
+    const x=m[i+12],y=-m[i+14],z=at(x,y)[0]
+    const h=m[i+13]+m[i+5]-z
+    if(!(h>.006))continue
+    const d=1.68*a
+    const w=at(x-d,y)[0],e=at(x+d,y)[0],n=at(x,y+d)[0],s=at(x,y-d)[0]
+    const dx=(e-w)/(2*d),dy=(n-s)/(2*d)
+    if(dx*dx+dy*dy>.21||Math.abs(e+w-2*z)>.002||Math.abs(n+s-2*z)>.002)continue
+    // A path edge can meet the stone obliquely between those samples.
+    // Test the corners of the visible footprint in its own orientation.
+    const c=m[i]/a,t=-m[i+2]/a,r=2.29*a,b=2.36*Math.hypot(m[i+8],m[i+10])
+    let gap=0
+    for(let j=0;j<4;j++){
+      const u=((j&1)-.5)*r,v=((j>>1)-.5)*b
+      const east=u*c-v*t,north=u*t+v*c
+      gap=Math.max(gap,Math.abs(at(x+east,y+north)[0]-z-east*dx-north*dy))
+    }
+    if(gap<.002)yield {x,y,z,dx,dy,c,s:t,r,b,h}
+  }
+}
+
 // The existing close gravel at the entrance extends out to 26 m. Follow
 // the graded roads farther into the ward, leaving the largest chips on
 // the shoulders and gathering short stalks just beyond them.
@@ -66,7 +103,7 @@ function roadside(site,scene,geometry,grain,modest,approach){
   const wet=wetMargins(site),roads=[]
   let west=Infinity,south=Infinity,east=-Infinity,north=-Infinity,area=0,seed=3279
   for(const letter of site.id)seed=Math.imul(seed,31)+letter.charCodeAt(0)
-  const paths=approach?[...site.paths,approach.outer]:site.paths
+  const paths=approach?.outer?[...site.paths,approach.outer]:site.paths
   for(const [x,y,X,Y,w,z=0,Z=0,kind='road'] of paths){
     if(kind!=='road')continue
     const length=Math.hypot(X-x,Y-y)
@@ -98,5 +135,5 @@ function roadside(site,scene,geometry,grain,modest,approach){
     return Math.abs(offset-gauge)<.22?.24:nearest>-.46?.94:.51
   }
   return groundScatter(scene,geometry,{cover,bounds:[west,south,east,north],grain,
-    density:Math.min(8,2900/area),lite:modest,seed})
+    density:Math.min(8,2900/area),lite:modest,seed,contacts:gravelShadows(scene,geometry,modest)})
 }

@@ -5,12 +5,13 @@ import {water} from './water.js'
 import {moatBoundary} from './margins.mjs'
 import {rushes} from './rushes.js'
 import {stonework} from './stone.js'
-import {glazing} from './glazing.js'
+import {glazing,slateWindows} from './glazing.js'
 import {wardCloth} from '../living/ward-cloth.js'
 import {trestles} from './trestles.js'
 import {timber} from './timber.js'
 import {roofs} from './roofs.js'
-import {countryside,horizon} from './countryside.js'
+import {countryside} from './countryside.js'
+import {horizon} from './aerial.js'
 import {headland,stacks,summitCover} from './tenby.js'
 import {teifiBank} from './teifi.js'
 import {riverBanks} from './river-banks.js'
@@ -42,10 +43,13 @@ import {stoneContact} from './stone-contact.js'
 import {construct} from './fabric.js'
 import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
+import {towerBanks} from './tower-banks.js'
+import {greenstone} from './greenstone.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
 import {craft} from '../living/craft.mjs'
 import {careFrame,careView} from '../living/horse-care.mjs'
+import {roadView,roadFrame} from '../living/road.mjs'
 import {meetingFrame} from '../living/riding-party.mjs'
 import {scenes,delivery,viewpoints,settlement,riding,wagonFrame} from '../living/company.js'
 import {population} from './life.js'
@@ -141,7 +145,7 @@ async function main(){
   // The sky dome belongs outside the static lightmap receiver list.
   const alignSky=atmosphere(scene,sky)
   clouds(scene)
-  horizon(site)
+  horizon(T.ShaderChunk,site)
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
@@ -156,13 +160,15 @@ async function main(){
   if(!lite)cloudLight(T.ShaderChunk,site.entrance.look,land.land,sun)
   treeShade(land.land)
   if(!lite)rushes(site,land.land,modest)
-  if(!lite)countryside(site,scene,land,modest)
+  const shadeGroves=lite?null:countryside(site,scene,land,modest)
   const saddle=headland(site,scene,land,sample)
   const cliffs=!lite&&outcrops(site,scene,land)
   const ledges=!lite&&stacks(site,scene,land,modest)
   const summit=site.id==='tenby'&&fixed.find(m=>m.material.surfaceId===20)
   if(summit)summitCover(summit.material,tex)
-  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),keepBank(site,land),sample&&teifiBank(site,scene,land))
+  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),
+    keepBank(site,land),towerBanks(site,land.land),greenstone(site,land,modest),
+    sample&&teifiBank(site,scene,land))
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   glazing(site,scene,model)
@@ -220,11 +226,12 @@ async function main(){
   const post=!lite&&renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun,air):null
   if(post)post.mist.value=0
   rainOnTracks(site,scene,land.land,fixed,tex,{shadedCourt,modest,lite,screen:!!post})
-  const tide=water(site,scene,saddle||land.land,tex,modest,post)
+  const tide=water(site,scene,saddle||land.land,tex,modest,post,lite?null:skyAccess)
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const route=passage(site),shut=doors(route)
   timber(site,scene,furnished,tex,modest)
   roofs(site,model,tex,modest)
+  slateWindows(site,scene,model)
   const {tick:animate,tracks,rehearsal}=population(site,land,request,route)
   const life=scenes(site.id,land.height),porter=delivery(life)
   const falconer=life.find(plan=>plan.kind==='falcon')
@@ -234,12 +241,16 @@ async function main(){
     const care=careView(plan)
     if(care)handlers.set(care.key,careFrame(plan))
     if(plan.kind==='mount')handlers.set('daily-meeting',meetingFrame(plan.id))
+    if(plan.carriage)handlers.set(roadView(plan.id).key,roadFrame(plan.id))
   }
   const shots=site.views.filter(([key])=>['household-walk','practice-yard','provisions'].includes(key))
     .map(([key,,eye,look])=>({key,eye,look,path:key==='household-walk'?site.paths[0]:null}))
   const daily=settlement(T,scene,life,{
     shots,urls:archive?.media||WARD_MEDIA,tex,lite,compact:modest,redraw:request})
-  for(const {key,label,eye,look,note} of viewpoints(life))site.views.push([key,label,eye,look,note])
+  const everyday=viewpoints(life)
+  const exchange=everyday.find(v=>v.key==='daily-exchange')
+  if(exchange)handlers.set(exchange.key,{offset:0,scale:1.11})
+  for(const {key,label,eye,look,note} of everyday)site.views.push([key,label,eye,look,note])
   const ride=riding(site.id,land.height)
   if(ride){
     site.views.push(['daily-ride',ride.label,ride.eye,ride.look(0),ride.note])
@@ -262,6 +273,7 @@ async function main(){
     const [,dir,col,power,skyPower]=rig.lights[mode]
     sun.position.copy(V(...dir)).normalize().multiplyScalar(length*2.1)
     sun.color.setHex(col);sun.intensity=power
+    if(power)shadeGroves?.(sun.position)
     steelLight.value=mode
     alignSky(mode,sun.position.clone().normalize())
     // Broad sites such as Kenfig need a longer clear foreground.
@@ -319,7 +331,7 @@ async function main(){
       people?Math.min(1,Math.max(.68,r*1.16)):Math.min(1,Math.max(.66,r*1.56))
     if(key===porter.key){
       // Keep both hands inside even narrow portrait viewports.
-      const scale=Math.min(phone?.395:.49,.79*r)
+      const scale=Math.min(phone?.395:.49,(exchange?.71:.79)*r)
       if(document.body.classList.contains('clean')||document.body.classList.contains('muted'))return [scale,0,0]
       if(!phone)return [.49,-.12,.085]
       return [scale,0,sheet.classList.contains('expanded')?.15:.052]
@@ -337,6 +349,9 @@ async function main(){
     const pair=phone&&r<1&&(wagons.get(key)||handler)
     const shift=pair?pair.offset/r:0
     if(pair)zoom=Math.min(zoom,r*pair.scale)
+    // View Kenfig's inspection through the open end of the awning.
+    // Keep the hand and the apple at the same apparent size from here.
+    if(key===exchange?.key&&site.id==='kenfig')zoom*=1.48
     const radius=key==='daily-ride'?Math.hypot(eye[0]-look[0],eye[1]-look[1]):0
     if(radius)zoom*=Math.min(1,radius/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
@@ -354,11 +369,32 @@ async function main(){
         key==='provisions'?[.29,.48]:key==='household-walk'?[.32,.45]:
         key==='watch'?[.42,.35]:radius?[1.55/radius,1.65/radius]:[.33,.36]
       const h=innerHeight,top=$('#timeline').getBoundingClientRect().bottom
-      const bottom=(phone?sheet:$('footer')).getBoundingClientRect().top
+      let bottom=(phone?sheet:$('footer')).getBoundingClientRect().top
       if(bottom>top+50){
-        const fit=Math.min(zoom,(bottom-top-18)/((above+below)*h))
+        let fit=Math.min(zoom,(bottom-top-18)/((above+below)*h))
+        let x=phone?shift*fit:handler?-.087:-.184
+        if(key==='practice-yard'&&!phone){
+          // The two guards reach .49 frame heights left and .56 right
+          // of the target at unit zoom. Keep the rear boot off the text.
+          const panel=sheet.getBoundingClientRect()
+          const centre=(.5-x)*innerWidth
+          if(panel.right>0&&(centre-.49*fit*h<panel.right+12||centre+.56*fit*h>innerWidth-12)){
+            const beside=(innerWidth-panel.right-24)/(1.05*h)
+            const over=(panel.top-top-18)/((above+below)*h)
+            // If neither area fits the margins, keep the original lens.
+            if(over>0&&over>beside){
+              // Square windows often have more room above the panel.
+              bottom=panel.top
+              fit=Math.min(fit,over)
+              x=0
+            }else if(beside>0){
+              fit=Math.min(fit,beside)
+              x=(.07*fit*h-panel.right)/(2*innerWidth)
+            }
+          }
+        }
         const low=.5+below*fit-(bottom-8)/h,high=.5-above*fit-(top+8)/h
-        return [fit,phone?shift*fit:handler?-.087:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
+        return [fit,x,T.MathUtils.clamp(phone?.12:.012,low,high)]
       }
     }
     return [zoom,phone?shift*zoom:handler?-.087:people?-.184:-.134,phone?.12:people?.012:.036]
@@ -424,10 +460,13 @@ async function main(){
     // Exclude the wearer's headgear only in first-person views.
     const near=track===porter.carry ? .29 : ride&&track===ride.aboard ? .36 : .08
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
-    if(track===porter.carry||ride&&track===ride.aboard){
+    if(track===porter.carry||ride&&track===ride.aboard||exchange?.track&&track===exchange.track){
       const {eye,look}=track(time)
       camera.position.copy(V(...eye))
       control.target.copy(V(...look))
+      camera.lookAt(control.target)
+    }else if(exchange&&track===exchange){
+      control.target.copy(V(...exchange.follow(time)))
       camera.lookAt(control.target)
     }else if(track===ride&&ride){
       control.target.copy(V(...ride.look(time)))
@@ -505,7 +544,8 @@ async function main(){
   function frameStop(){
     const [key,,eye,look]=views[index]
     lens()
-    track=key===porter.key?porter.carry:key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:tracks.get(key)
+    track=key===porter.key?porter.carry:key==='daily-ride'?ride:key==='daily-saddle'?ride?.aboard:
+      key===exchange?.key?exchange.track||exchange:tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
     control.update()

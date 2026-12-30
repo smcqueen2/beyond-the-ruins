@@ -13,10 +13,29 @@ import {passenger,travelling} from './passenger-motion.mjs'
 import {equip,making,gripTurn} from './artisan-motion.mjs'
 import {prepareHandler,handling} from './handler-motion.js'
 import {mounting,watch,answer} from './rider-motion.js'
-import {features,shape,portraitLook,complexion,reactions} from './face-detail.js'
+import {outfit,roadside} from './people-road.js'
+import {portraitSources} from './portraits.mjs'
+import {visitMarket} from './market-pose.mjs'
+import {visitRoots} from './root-pose.mjs'
+import {carterStance} from './root-step.mjs'
+import {servicePose,offerPears,thumbPose,showSample} from './linen-pose.mjs'
+import {linenPose} from './linen.mjs'
+import {matchSkin,outline,shape,portraitLook,complexion,reactions} from './face-detail.js'
 
 const {PI,sin,cos,min,max}=Math
 const sources=new Map()
+
+// When the practice viewer has already started a full guard, reuse its
+// original, unposed face for a later background portrait. Each person
+// still clones their own geometry and expression weights in fitFace.
+export function sharePortrait(url,model){
+  if(sources.has(url))return
+  const face=model.then(({scene})=>scene.getObjectByName('Face'))
+  sources.set(url,face)
+  // A failed guard download must leave the cropped loader available.
+  face.catch(()=>sources.delete(url))
+}
+
 // As in Coity and Newcastle, load only the cropped head from the existing
 // asset URL. Never change the source geometry or the shared face maps.
 function head(url){
@@ -98,13 +117,15 @@ function identity(role,seed,coat,trim){
   const size=mounted||role==='smith'||role==='gardener'||role==='pilgrim'||role==='knight'||role==='falconer'||role==='cook'||craft(role)?1:
     (lady?.904:.949)+rand()*.067
   const visor=mounted
-  return wardrobe({role,seed,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
+  const look=wardrobe({role,seed,source,mounted,armour,rich,lady,hat,apron,grips,size,visor,
     coat:coat??pick(wool),trim:trim??pick(braid),hair:pick(hair),skin:pick([0xb77d5b,0xc88d68,0xbc8062]),
     profile:pick(profiles),broad:lady?.94:role==='smith'?1.076:.965+.082*rand(),
     cut:rand(),step:(rand()-.5)*.117,phase:17*rand(),pace:.911+.161*rand(),
     jaw:(rand()-.5)*.18,depth:(rand()-.5)*.014,tone:.843+.157*rand(),
     fringe:rand(),collar:rand(),skinWarmth:rand(),frill:rand(),
     cheeks:rand()-.5,nose:rand()-.5,second:pick(profiles),blend:.16+.32*rand()},seed)
+  outline(look)
+  return look
 }
 
 // The eye centres of the four local heads are 176–182 mm above their
@@ -133,12 +154,14 @@ function speakingJaw(face,line){
   face.morphTargetInfluences.push(0)
 }
 
-function fitFace(source,look){
+function fitFace(source,look,f,visit){
   const face=source.clone()
   face.geometry=source.geometry.clone()
-  const f=features(look)
-  if(look.partner||look.cook||look.seat||look.artisan||look.rider)speakingJaw(face,f.lip)
-  shape(face,look,f)
+  // The cropped GLB carries unit weights on every target, including
+  // blinks and the four mutually exclusive watchman identities. Start
+  // this dialogue fit at rest before applying its two chosen profiles.
+  if(look.partner?.portrait)face.morphTargetInfluences.fill(0)
+  if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road||look.service||look.linen||visit)speakingJaw(face,f.lip)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
   if(look.source==='watchman'&&look.profile!==look.second){
@@ -146,6 +169,7 @@ function fitFace(source,look){
     if(keys[look.profile]!==undefined)shape[keys[look.profile]]=1-look.blend
     if(keys[look.second]!==undefined)shape[keys[look.second]]=look.blend
   }
+  shape(face,look,f)
   skin(face,look.armour||look.hat==='brim',residentLook)
   complexion(face,look.rider&&look.mounted&&!look.visor?{...look,armour:false}:look,f)
   face.position.set(0,0,0)
@@ -373,12 +397,24 @@ function crouch(T,bones,pose,lady){
   return {drop,sit}
 }
 
+// The visitor can find the moving basket without requiring its owner
+// to have been drawn first. Passing both dyes preserves the seed draws
+// of a walker dressed by company.js.
+const waveAt=t=>.5-.5*cos(t*1.09)
+const basketHeight=wave=>.98+.029*wave
+export function porterLoad(seed){
+  const {size,pace,phase}=identity('porter',seed,0,0)
+  return {size,y:time=>basketHeight(waveAt(time*pace+phase))}
+}
+
 // Hand frames in metres, X then Y then Z rotation. Actor-local +Z is
 // forwards. Aim the eyes before the head and transfer weight before reach.
 function actions(look,time,near,route){
   const {role}=look,t=time*look.pace+look.phase
   const pair=look.partner&&exchange(look,time,t,near)
   const breath=sin(t*1.71),p=t%14.3
+  if(look.service)return servicePose(t,breath,route?.visit)
+  if(look.road)return {t,breath,...roadside(look,time,t,breath,route?.visit)}
   if(look.rider&&look.mounted)return {t,breath,...watch(look,time,t,route)}
   if(look.handler)return {t,breath,...handling(look,t,breath)}
   if(look.artisan)return {t,breath,...making(look,time,t)}
@@ -390,7 +426,7 @@ function actions(look,time,near,route){
   const b=pair?(role==='merchant'||role==='noble' ? .53*pair.study : pair.gesture):
     cue(p,7.08,7.91,10.86,11.74)
   const nod=cue(p,2.39,2.76,2.84,3.22)+cue(p,8.12,8.53,8.6,8.93)
-  const work=pair?.study??(.5-.5*cos(t*1.81)),wave=.5-.5*cos(t*1.09)
+  const work=pair?.study??(.5-.5*cos(t*1.81)),wave=waveAt(t)
   let turn=.39*a-.31*b+.037*sin(.7*t),dip=.025+.107*nod+.03*sin(1.4*t)
   let lean=.012*breath,twist=.32*turn,roll=.017*sin(.81*t)
   let left=[-.242,.81+.024*wave,.114,1.26,.18],right=[.231,.829+.019*wave,.15,1.19,-.15]
@@ -444,8 +480,8 @@ function actions(look,time,near,route){
       dip=.025+.063*wave
       break
     case 'porter':
-      left=[-.226,.98+.029*wave,.332,-.31,0]
-      right=[.226,.98+.029*wave,.332,-.31,0]
+      left=[-.226,basketHeight(wave),.332,-.31,0]
+      right=[.226,basketHeight(wave),.332,-.31,0]
       lean-=.048
       dip+=.193*wave
       break
@@ -476,6 +512,9 @@ function actions(look,time,near,route){
     case 'noble':
       left=[-.19-.1*b,1.009+.199*b,.208+.194*b,.39-.41*b,.77-.72*b]
       right=[.144+.057*wave,1.121+.164*a,.317+.186*a,.05,-.28,-1.34]
+      // Tip the open hand a little towards the listener. The curled
+      // fingertips still support the edge of the disc as the arm rises.
+      if(role==='noble'&&look.partner?.portrait)right[3]=.22+.07*a
       lean+=.07*a
       dip+=.143*(1-a)
       break
@@ -491,13 +530,38 @@ function actions(look,time,near,route){
     roll+=.036*look.partner.side*pair.nod
   }
   const pose={t,breath,turn,dip,lean,twist,roll,left,right,gaze:pair?.gaze}
+  if(role==='falconer'&&route?.watch){
+    const w=route.watch
+    // Carry both fists together so the bird and the free end of each
+    // leather stay fixed to the gloves while the keeper checks the grip.
+    for(const hand of [left,right]){
+      hand[0]-=.019*w.lift
+      hand[1]+=.058*w.lift
+      hand[2]+=.022*w.lift
+    }
+    pose.turn=w.turn+.042*sin(.91*t)
+    pose.dip=w.dip+.024*breath
+    pose.twist=.147*pose.turn
+    pose.roll-=.036*w.focus
+    if(near)pose.gaze={yaw:.44*w.turn,down:.63*w.dip,blink:w.blink,
+      lift:.08+.29*w.follow,focus:.16+.35*w.focus,smile:.07+.11*w.lift,speak:0}
+  }
   if(look.rider?.attendant)answer(look,pose,time)
   return pose
 }
 
 function articulate(T,look,{bones},time,animate,near,route,shade){
-  const pose=actions(look,time,near,route)
+  const pose=actions(look,time,!!animate,route)
   const walk=look.walking?stride(T,look,bones,pose,route):null
+  if(walk&&route?.visit?.site==='kenfig')visitMarket(look,pose,route.visit,walk.lift)
+  if(route?.visit?.site==='coity'){
+    if(walk&&look.role==='porter')visitRoots(look,pose,route.visit,walk.lift)
+    else if(look.role==='gardener')visitRoots(look,pose,route.visit,0)
+  }
+  if(route?.visit?.site==='chepstow'){
+    if(look.linen)offerPears(pose,route.visit,walk.lift)
+    else if(look.role==='merchant')showSample(pose,route.visit)
+  }
   const riding=look.mounted?ease(Math.abs(route?.speed||0)/.46):0
   const hoof=2*PI*(route?.distance||0)/1.23
   if(riding){
@@ -509,13 +573,17 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
     pose.dip-=.022*riding*cos(2*hoof-.51)
   }
   const {t,breath,turn,left,right}=pose
+  if(pose.goods){
+    bones[10].position.copy(pose.goods.position)
+    bones[10].quaternion.copy(pose.goods.rotation)
+  }
   const dip=pose.dip+(walk?.nod||0)
   const twist=pose.twist+(walk?.twist||0)
   const roll=pose.roll+(walk?.roll||0)
   const lean=pose.lean+(walk?.lean||0)
   const [,chest,skull]=bones
   const hem=bones[9]
-  if(!near&&(walk||look.garden||look.artisan)){
+  if(!near&&(walk||look.garden||look.artisan||look.stance)){
     hem.rotation.set(0,0,0)
     hem.position.set(0,0,0)
   }
@@ -567,15 +635,37 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
     lower.quaternion.setFromUnitVectors(down,end.clone().sub(elbow).normalize())
     lower.position.set(0,.303,0).applyQuaternion(lower.quaternion).add(elbow)
   }
+  // The lifted apple stays on the basket mesh. Follow the solved
+  // carrier hand even during a turn or a return to the distance rig.
+  if(look.service)thumbPose(T,bones,pose.open)
+  if(look.linen)linenPose(bones,route?.visit?.site==='chepstow'?route.visit.lift:0)
+  else if(walk&&bones[16]){
+    const fruit=bones[16],palm=bones[5]
+    fruit.position.copy(palm.position)
+    fruit.quaternion.copy(palm.quaternion)
+    const delta=route?.visit?.delta
+    if(delta){
+      fruit.position.x+=delta[0]
+      fruit.position.y+=delta[1]
+      fruit.position.z+=delta[2]
+    }
+  }
+  if(look.stance)look.stance(bones,shade,route?.visit?.site==='coity'?route.visit.turn:0)
 }
 
 /** The host supplies the shared scene clock, visibility and near threshold.
  * +Z faces forward. Origin at the soles, saddle or passenger cushion. */
-export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan,handler,rider}={}){
+export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{},register,lite=false,walking=false,partner,garden,forgeDy=0,duty,ground,cook,seat,artisan,handler,rider,road,service}={}){
   const look=identity(role,seed,coat,trim)
+  if(service&&role==='villager'){
+    Object.assign(look,{service:true,lady:false,source:'shepherd',hat:'turned',felt:0x813e32,apron:true,
+      coat:0x334d6e,trim:0xc49a50,beard:0,crop:1,step:.036,size:1,broad:.964})
+  }
   if(craft(role))equip(look,artisan)
   if(handler)prepareHandler(T,look,handler,ground)
   if(rider)mounting(T,look,rider)
+  if(road)outfit(T,look,road)
+  if(road?.id==='coity')look.stance=carterStance(T,look.size,ground)
   if(role==='passenger')passenger(look,seat,trim)
   if(role==='smith')look.forgeDy=forgeDy
   if(role==='cook'){
@@ -584,8 +674,22 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
     look.step=.062+.01*look.cut
   }
   look.walking=walking&&!look.mounted&&!look.seat&&!look.artisan
-  if(look.walking&&role==='porter')look.duty=duty
-  if(partner&&!look.walking&&!look.mounted&&role!=='smith')look.partner=partner
+  if(look.walking&&role==='porter'){
+    look.duty=duty
+    look.linen=duty?.site==='chepstow'&&duty.kind==='fruit'
+  }
+  if(partner&&!look.walking&&!look.mounted&&role!=='smith'){
+    look.partner=partner
+    if(partner.portrait){
+      look.source=portraitSources[partner.portrait]?.[role]??look.source
+      if(look.source==='watchman'&&look.profile===look.second){
+        // Preserve the primary profile and blend. The offset skips
+        // the primary without consuming another costume seed draw.
+        const offset=1+seed%(profiles.length-1)
+        look.second=profiles[(profiles.indexOf(look.profile)+offset)%profiles.length]
+      }
+    }
+  }
   if(garden&&role==='gardener'&&!look.walking&&!partner){
     const sash=garden.kind==='glasshouse'&&!garden.tall
     look.garden={...garden,sash,length:.735,hook:sash?0:.046}
@@ -601,13 +705,15 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   const shade=look.mounted||look.seat?null:contact(T,look,ground)
   if(look.mounted)root.position.y=-.767
   else if(shade)root.add(shade.mesh)
-  const far=costume(T,look,false)
+  // All role and site overrides have now selected the head.
+  const traits=matchSkin(T,look)
+  const far=costume(T,look,false,traits)
   shade?.fit(far.body)
   root.add(far.body)
-  let close,animate,ready,lastTime,lastRig,lastRoute,wanted=false
-  async function load(url){
+  let close,animate,ready,lastTime,lastRig,lastRoute,lastExpression,wanted=false
+  async function load(url,visit){
     try{
-      const {face,animate:express}=fitFace(await head(url),look)
+      const {face,animate:express}=fitFace(await head(url),look,traits,visit)
       close=costume(T,look,true)
       shade?.fit(close.body)
       close.bones[2].add(face)
@@ -628,15 +734,18 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
   function update(t,near=true,route){
     wanted=near&&!lite
     const url=urls[look.source]||urls.walker
-    if(wanted&&url&&!ready)ready=load(url)
+    if(wanted&&url&&!ready)ready=load(url,route?.visit?.site==='kenfig'||route?.visit?.site==='coity')
     const rig=wanted&&close?close:far
     if(close)close.body.visible=rig===close
     far.body.visible=rig===far
-    if(lastTime===t&&lastRig===rig&&lastRoute===route)return
+    const expression=rig===close?animate:near?far.respond:null
+    if(lastTime===t&&lastRig===rig&&lastRoute===route&&lastExpression===expression)return
+    if(!expression)far.respond?.()
+    lastExpression=expression
     lastTime=t
     lastRig=rig
     lastRoute=route
-    articulate(T,look,rig,t,rig===close?animate:null,rig===close,route,shade)
+    articulate(T,look,rig,t,expression,rig===close,route,shade)
   }
   update(0,false)
   function palm(out,right=false){

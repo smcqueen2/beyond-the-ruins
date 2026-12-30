@@ -17,7 +17,7 @@ for(const [name,curve] of Object.entries(motion.gait)){
 
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
- export {nextContact,cuts,practicePath,practiceTime,practiceDuration,cycle} from './src/drill.js'
+ export {nextContact,openingHits,cuts,practicePath,practiceTime,practiceDuration,cycle} from './src/drill.js'
  export {contacts} from './src/contact.js'
  export {household} from './src/household.js'
  export {signal,armPose} from './src/gestures.js'
@@ -352,12 +352,12 @@ assert.ok([...distances.values()].every(d=>d>2))
 assert.deepEqual(watchScene.children.map(o=>o.count),[223,62])
 console.log('Wall patrols and partial swaps passed',Object.fromEntries(distances))
 
-// Include the authored recovery between the last and first captured keys.
+// Follow the entire performance, including the return to the starting pose.
 const drillStance=new Map()
 let shieldCentre,prevShield,minGap=Infinity,shieldSpeed=0
 let groundGap=Infinity,clothRange=0
 let firstTip,prevTip,peakSpeed=0,lowest=Infinity,reach=0
-for(let i=0;i<=mod.exports.cycle*60;i++){
+for(let i=0;i<=mod.exports.practiceDuration*60;i++){
  guardPose(i/60,0,(id,root)=>id!=='drill'?null:{
   drape(){},
   body(lift){lowest=Math.min(lowest,lift)},
@@ -410,134 +410,120 @@ assert.ok(groundGap>.13&&clothRange>.08)
 assert.ok(minGap>.222&&shieldSpeed<6)
 assert.ok(prevTip.distanceTo(firstTip)<1e-5&&lowest<-.16&&reach>1&&peakSpeed<16)
 
-let touching=false,strikes=0,worst=0,d=10,blade,old,velocity=0
-const salutes={}
-const plants=new Map(),travel=new Map()
-let boss,lastTip,closest=Infinity,responseSpeed=0,movingFeet=0
-let previousBoss,bindSamples=0
-let rocks=0
-let beat=0,feintGap=Infinity,extension=0,bucklerRise=0,bladeStart
-for(let i=0;i<=mod.exports.cycle*240;i++){
- const next=mod.exports.practiceTime(i/120)
- if(i)assert.ok((next-beat)*120>.7&&(next-beat)*120<1.3)
- beat=next
- const testing=beat>mod.exports.cycle+2.12&&beat<mod.exports.cycle+3.32
- guardPose(i/120,0,(id,root)=>!['partner','drill'].includes(id)?null:{
-  drape(){},body(){},
-  side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,action){
-   const world=p=>p.clone().applyMatrix4(root.matrix)
-   if(s>0&&i>=1020){
-    assert.ok(Math.abs(elbow.distanceTo(action.wrist)-Math.hypot(.06,.098,.233))<1e-6)
-    if(action.tip.y-hand.y>.849&&hand.y>1.3)salutes[id]??=i/120
-   }
-   if(id==='drill'){
-    if(s>0){
-     blade=world(action.tip)
-     bladeStart=world(hand)
-     assert.ok(new T.Line3(bladeStart,blade).closestPointToPoint(boss,true,new T.Vector3()).distanceTo(boss)>.22)
-    }else{
-     boss=world(action.boss)
-     if(previousBoss)assert.ok(previousBoss.distanceTo(boss)*120<6,'buckler jumps at '+i/120)
-     previousBoss=boss
-     assert.ok(Math.abs(hand.distanceTo(elbow)-Math.hypot(.018,.316,.098))<1e-6)
-     if(testing)bucklerRise=Math.max(bucklerRise,boss.y-root.position.y)
+{
+// Exercise the production callbacks. Check every landing, reach and both
+// faces of the drill, including frames *between* the marked contacts.
+const {openingHits,cuts,practiceDuration,practiceTime,nextContact,cycle}=mod.exports
+const grounded=new Map(),firstMark=new Map(),stops=new Map(),prior=new Map()
+const salutes={},travel=new Map(),landings=new Map()
+const crossings=new Map()
+let bindSamples=0,rocks=0,worst=0,closest=1,minimumDepth=1,fastest=0
+let pupil,frame
+for(let i=0;i<=2*cycle*120;i++){
+ const t=i/120
+ assert.ok(Math.abs(practiceTime(t)-t)<1e-8)
+ const beat=openingHits.find(h=>t>=h.t&&t<=h.end)
+ guardPose(t,0,(id,root)=>{
+  if(id!=='partner'&&id!=='drill')return
+  const blue=id==='drill'
+  const world=p=>p.clone().applyMatrix4(root.matrix)
+  frame={origin:root.position.clone(),planted:0}
+  return {
+   drape(){},body(){},
+   side(s,hip,knee,ankle,shoulder,elbow,hand,pivot,arc,lift,pitch,action){
+    const key=id+s,shoe=world(ankle),air=shoe.y-surfaceHeight(shoe.x,-shoe.z)-.083
+    assert.ok(air>=-1e-7)
+    if(air<1e-9){
+     const plant=grounded.get(key),yaw=pivot+root.rotation.y
+     if(plant){
+      assert.ok(plant.shoe.distanceTo(shoe)<1e-6)
+      assert.ok(Math.abs(plant.yaw-yaw)<1e-6)
+      assert.ok(t-plant.t<3.1,'Foot planted too long at '+t)
+     }else{
+      grounded.set(key,{shoe,yaw,t})
+      if(i)landings.set(key,(landings.get(key)||0)+1)
+     }
+     frame.planted++
+    }else grounded.delete(key)
+    firstMark.set(key,firstMark.get(key)||shoe)
+    travel.set(key,Math.max(travel.get(key)||0,shoe.distanceTo(firstMark.get(key))))
+    for(const [a,b,length] of [[hip,knee,.4],[ankle,knee,.375],[shoulder,elbow,Math.hypot(.071,.295,.025)],
+      [elbow,action.wrist,s<0?Math.hypot(.018,.316,.098):Math.hypot(.06,.098,.233)]]){
+     worst=Math.max(worst,Math.abs(a.distanceTo(b)-length))
     }
-    return
-   }
-   const boot=world(ankle)
-   const range=travel.get(s)||[Infinity,-Infinity]
-   travel.set(s,[Math.min(range[0],boot.x),Math.max(range[1],boot.x)])
-   const air=boot.y-surfaceHeight(boot.x,-boot.z)-.083
-   assert.ok(air>-.00001)
-   if(air<1e-7){
-    if(plants.has(s))assert.ok(plants.get(s).distanceTo(boot)<1e-6)
-    plants.set(s,boot)
-   }else{
-    assert.ok(plants.has(-s),'Both boots left the ground at '+beat)
-    plants.delete(s)
-    movingFeet++
-   }
-   for(const [a,b,length] of [[hip,knee,.4],[ankle,knee,.375],[shoulder,elbow,Math.hypot(.071,.295,.025)],
-    [elbow,action.wrist,s<0?Math.hypot(.018,.316,.098):Math.hypot(.06,.098,.233)]]){
-    worst=Math.max(worst,Math.abs(a.distanceTo(b)-length))
-   }
-   if(s>0){
-    const p=world(action.tip)
-    closest=Math.min(closest,p.distanceTo(boss))
-    if(beat>=mod.exports.cycle+9.73&&beat<=mod.exports.cycle+10.24){
-     // Intersect each edge with the same transverse plane. The diamond
-     // section narrows from 32 mm to 18 mm per side along the blade.
-     const u=T.MathUtils.smoothstep(beat-mod.exports.cycle,9.73,10.24)
-     const plane=-2.69+.036*u
-     function edge(start,end,sign){
-      const f=(plane-start.z)/(end.z-start.z)
-      const r=.855*f
-      assert.ok(r>.65&&r<.72)
-      const at=start.clone().lerp(end,f)
+    if(s<0){
+     frame.boss=world(action.boss)
+     frame.normal=action.normal.clone().transformDirection(root.matrix)
+     if(Math.abs(frame.normal.x)>.06)rocks++
+     if(i)fastest=Math.max(fastest,prior.get(key).distanceTo(frame.boss)*120)
+     prior.set(key,frame.boss)
+     return
+    }
+    assert.ok(frame.planted>=1,'Both feet airborne at '+t)
+    frame.tip=world(action.tip)
+    frame.grip=world(hand)
+    const sword=new T.Line3(frame.grip,frame.tip)
+    assert.ok(sword.closestPointToPoint(frame.boss,true,new T.Vector3()).distanceTo(frame.boss)>(blue?.22:.41))
+    if(t>8.5&&t<10.5&&action.tip.y-hand.y>.849&&hand.y>1.3)salutes[id]??=t
+    if(blue){pupil=frame;return}
+    if(beat){
+     const plane=(frame.origin.z+pupil.origin.z)/2
+     function edge({grip,tip},sign){
+      const f=(plane-grip.z)/(tip.z-grip.z),r=.855*f
+      assert.ok(r>.45&&r<.5)
+      const at=grip.clone().lerp(tip,f)
       at.x-=sign*(.032-.014*(r-.075)/.78)
       return at
      }
-     const gap=edge(bladeStart,blade,1).distanceTo(edge(world(hand),p,-1))
-     assert.ok(gap>.001&&gap<.0014)
+     const left=edge(pupil,1),right=edge(frame,-1)
+     assert.ok(Math.abs(left.distanceTo(right)-.0012)<1e-6)
+     // Measure the slide relative to the fighters, independent of footwork.
+     const at=left.lerp(right,.5).sub(pupil.origin.clone().lerp(frame.origin,.5))
+     const path=crossings.get(beat.t)??{start:at}
+     path.end=at
+     crossings.set(beat.t,path)
      bindSamples++
     }
-    if(testing){
-     extension=Math.max(extension,root.position.z-p.z)
-     const edge=new T.Line3(bladeStart,blade)
-     for(let j=0;j<=24;j++){
-      const at=world(hand).lerp(p,j/24)
-      const near=edge.closestPointToPoint(at,true,new T.Vector3())
-      feintGap=Math.min(feintGap,at.distanceTo(near),at.distanceTo(boss)-.185)
-     }
-    }
-    if(lastTip)responseSpeed=Math.max(responseSpeed,lastTip.distanceTo(p)*120)
-    lastTip=p
-    return
-   }
-   const centre=world(action.boss),hit=blade.clone().sub(centre)
-   if(old)velocity=Math.max(velocity,old.distanceTo(centre)*120)
-   old=centre
-   const outward=action.normal.clone().transformDirection(root.matrix)
-   assert.ok(hit.dot(outward)>=.00199,'tip crosses tilted board')
-   if(Math.abs(outward.x)>.06)rocks++
-   d=Math.min(d,-hit.z)
-   const on=-hit.z<.0021
-   if(on){
-    // Inside the broad central part of the tapered shield, not the
-    // infinite plane above or beside it.
-    assert.ok(Math.abs(hit.x)<.227&&Math.abs(hit.y)<.346)
-    if(!touching){
-     const [at,x,y]=mod.exports.cuts[strikes++%4]
-     assert.ok(Math.abs(beat%mod.exports.cycle-at)<.014)
-     assert.ok(Math.hypot(hit.x-x,hit.y-y)<.045)
+    for(const [source,target,kind] of [[pupil,frame,'heater'],[frame,pupil,'buckler']]){
+     const offset=source.tip.clone().sub(target.boss)
+     const depth=offset.dot(target.normal)
+     const radial=offset.addScaledVector(target.normal,-depth).length()
+     if(kind==='heater'&&radial<.394)minimumDepth=Math.min(minimumDepth,depth)
+     if(kind==='buckler'&&radial<.195)closest=Math.min(closest,depth)
+     if(radial>(kind==='heater'?.227:.18)||depth>(kind==='heater'?.0032:.0532))continue
+     const hit=openingHits.find(h=>h.kind===kind&&Math.abs(h.t-t)<.014)
+     assert.ok(hit,'Unplanned contact at '+t)
+     stops.set(hit.t,true)
+     if(kind==='heater'){
+      const [,x,y]=cuts.find(([sec])=>sec===hit.t)
+      assert.ok(Math.hypot(offset.x-x,offset.y-y)<.056)
+     }else assert.ok(radial<.06)
     }
    }
-   touching=on
   }
  })
 }
-assert.ok(rocks>25)
-for(const [lo,hi] of travel.values())assert.ok(Math.abs(hi-lo-.205)<1e-6)
-assert.ok(movingFeet>100&&responseSpeed<6)
-assert.ok(closest>=.051&&closest<.053)
-assert.equal(strikes,8)
-assert.ok(bindSamples>=50)
-let seek=0
-for(let i=0;i<42;i++){
- const t=mod.exports.nextContact(seek)
- assert.ok(t>seek)
- const beat=mod.exports.practiceTime(t)%mod.exports.practiceDuration
- const expected=[1.54,3.59,5.78,6.35,7.51,13.04,15.09,17.28,17.85,19.01,21.48,24.74,26.3,28.24]
- assert.ok(Math.abs(beat-expected[i%expected.length])<1e-6)
- seek=t
-}
-console.log('Crossed sword samples',bindSamples)
-console.log({feintGap,extension,bucklerRise})
-assert.ok(feintGap>.045&&extension>1.21&&bucklerRise>1.43)
-console.log('Salutes',salutes)
+assert.ok(rocks>250&&fastest<2.5&&worst<1e-6)
+assert.ok(minimumDepth>.0029&&minimumDepth<.0032&&closest>.0529&&closest<.0532)
+assert.deepEqual([...stops.keys()],[1.54,2.68,5.78,6.35,7.51,12.59,14.86,17.03,19.13])
+assert.ok(landings.size===4&&Math.min(...landings.values())>=12&&Math.min(...travel.values())>.36)
+assert.ok(bindSamples>=115)
+const slides=[...crossings.values()].map(({start,end})=>end.clone().sub(start))
+assert.equal(slides.length,3)
+assert.ok(slides[0].y<-.1&&slides[1].y>.1,'First slide should fall and second rise')
+assert.ok(slides[2].x<-.1&&slides[2].y<-.28,'Final parry must carry the blades down and aside')
 assert.ok(salutes.drill>salutes.partner+.35)
-assert.ok(worst<1e-6&&d>=.00199&&velocity<2.5)
-console.log('Two rounds, eight shield contacts, planted stance and reach passed')
+const expected=[1.54,2.68,3.67,5.78,6.35,7.51,12.59,14.86,17.03,18.14,19.13,21.1,24.74,26.3,28.24]
+let seek=0
+for(let i=0;i<expected.length*3;i++){
+ const next=nextContact(seek)
+ assert.ok(next>seek)
+ assert.ok(Math.abs(practiceTime(next)-expected[i%expected.length])<1e-6)
+ seek=next
+}
+console.log('Opening pair at 120 Hz',{travel,landings,minimumDepth,closest,bindSamples,salutes,worst})
+
+}
 
 const {signal,armPose}=mod.exports
 for(const [id,start,peak,end] of [['guard',.08,.93,1.98],['lookout',1.12,2.2,3.26],

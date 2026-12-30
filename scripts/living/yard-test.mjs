@@ -5,6 +5,8 @@ import {readFile} from 'node:fs/promises'
 import {workshop} from './trade-workshop.js'
 import {furnish} from './yard-kit.js'
 import {cast} from './cast.mjs'
+import {stableRoom} from './trade.js'
+import {stableLight} from './stable-light.js'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
@@ -27,7 +29,77 @@ function top(mesh,x,z){
 let map,gap=Infinity,poses=0
 const p=new T.Vector3()
 const totals=[]
+let samples=0,lifted=0,deepest=0,closest=Infinity
+function compile(mesh){
+  const shader={vertexShader:T.ShaderLib.standard.vertexShader,
+    fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}}
+  mesh.material.onBeforeCompile(shader)
+  return shader
+}
+
+function feeding(group,run,straw,plan,lite){
+  const stock=group.getObjectByName('Wares')
+  const held=group.getObjectByName('Hay stems')
+  const bed=straw.geometry.attributes.position.array
+  const stems=stock.geometry.attributes.position.array
+  const atRest=bed.slice(),loose=stems.slice()
+  const name=plan.id+' '+plan.key+(lite?' compact':' detailed')
+  const {uniforms,fragmentShader}=compile(straw)
+  assert.ok(fragmentShader.includes('define STABLE_FITTINGS'))
+  assert.equal(uniforms.stallFrame.value,group.matrixWorld)
+  for(const key of ['Horse and tack','groom · distance','Wares']){
+    const other=compile(group.getObjectByName(key))
+    assert.equal(other.uniforms.stallLip,uniforms.stallLip)
+    assert.equal(!!other.uniforms.stallOffset,plan.indoors,name)
+    assert.equal(other.fragmentShader.includes('float reveal('),plan.indoors,name)
+    assert.equal(other.fragmentShader.includes('float lowSide='),!plan.indoors,name)
+  }
+  let depth=0,sprung=0,pressed,raised
+  for(let j=0;j<=240;j++){
+    run(j*.094,false)
+    group.updateMatrixWorld(true)
+    held.getWorldPosition(p)
+    assert.ok(p.distanceTo(uniforms.stallLip.value)<1e-6,name+' light lag')
+    let sink=0,jump=0
+    for(let i=0;i<bed.length;i+=3){
+      if(bed[i+1]===atRest[i+1])continue
+      assert.ok(atRest[i+1]>.96&&bed[i]<-.58,name+' changed litter')
+      sink=Math.max(sink,atRest[i+1]-bed[i+1])
+    }
+    for(let i=0;i<stems.length;i+=3){
+      if(stems[i+1]===loose[i+1])continue
+      assert.ok(stems[i]<-.59&&stems[i+1]>.93&&stems[i+1]<1.39,name+' scattered outside rack')
+      jump=Math.max(jump,stems[i+1]-loose[i+1])
+    }
+    if(sink>depth){depth=sink;pressed=j}
+    if(jump>.08){
+      lifted++
+      assert.ok(held.scale.x>.04,name+' chaff before pull')
+      if(!raised)raised={time:j*.094,shape:stems.slice()}
+    }
+    sprung=Math.max(sprung,jump)
+    if(p.y>1.30)assert.deepEqual(sink,0,name+' compression after release')
+    samples++
+  }
+  assert.ok(depth>.012&&depth<=.0311,name+' pressure '+depth)
+  assert.equal(sprung>.12,!lite,name+' broken stems')
+  deepest=Math.max(deepest,depth)
+  closest=Math.min(closest,depth)
+  if(raised){
+    run(pressed*.094,false)
+    run(raised.time,false)
+    assert.deepEqual(stems,raised.shape,name+' replay')
+  }
+}
 for(const lite of [false,true]){
+  const room=stableRoom(T,{tex,lite})
+  stableLight(T,room,null,lite).receive(room)
+  const boards=room.getObjectByName('Jointed oak')
+  const gaps=boards.geometry.attributes.chink
+  assert.equal(gaps.count,boards.geometry.attributes.position.count)
+  assert.ok(gaps.array.some(x=>x>.5)&&gaps.array.every(x=>x>=0&&x<=1))
+  assert.ok(compile(boards).vertexShader.includes('slitLight=chink'))
+  assert.ok(room.children.reduce((n,m)=>n+m.geometry.index.count/3,0)<(lite?7000:24000))
   const signatures=new Set()
   let peak=0
   for(const site of Object.keys(cast)){
@@ -85,6 +157,7 @@ for(const lite of [false,true]){
       }
       const water=top(root.getObjectByName('Wares'),.79,.931)
       assert.ok(Math.abs(water-.438*.86)<.001,name+' water '+water)
+      feeding(group,run,straw,plan,lite)
 
       // Include the skinned lead, along with both bodies, throughout
       // the feeding arc. Work in the frame of the stationary rail.
@@ -106,3 +179,4 @@ for(const lite of [false,true]){
 }
 console.log('Nine stable fittings passed in both modes. Peak triangles '+totals[0]+' detailed, '+totals[1]+' lighter, four draws each.')
 console.log(poses+' poses. Sampled distance to the fitting bounds was at least '+Math.floor(1000*gap)+' mm.')
+console.log({samples,lifted,compressionMm:[closest,deepest].map(x=>+(1000*x).toFixed(2))})

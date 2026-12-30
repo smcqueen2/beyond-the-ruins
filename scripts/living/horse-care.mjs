@@ -37,18 +37,35 @@ export function careView({id,kind,key}){
   return {kind:'rail',key:second?'daily-rail-2':third?'daily-rail-3':'daily-rail',label,note}
 }
 
+// The seven outdoor rails are approached from different parts of the
+// yard. Positions are lateral, forward and vertical in the stall frame.
+// The opening instant belongs to the whole incident, including the
+// person, horse, lead and the moving hay beneath the muzzle.
+const yard={
+  'carreg-cennen':{eye:[-.65,3.97,1.52],look:[.31,.87,1.204],scale:1.026,offset:-.023,start:6.6},
+  coity:{eye:[.389,3.82,1.734],look:[.33,.87,1.229],scale:.901,offset:.017,start:2.72},
+  dinefwr:{eye:[1.83,3.73,1.66],look:[.331,.83,1.225],scale:1.043,offset:.072,start:0},
+  kidwelly:{eye:[-1.34,3.68,1.71],look:[.23,.91,1.258],scale:1.044,offset:-.019,start:3.2},
+  ogmore:{eye:[-.97,3.74,1.625],look:[.232,.953,1.247],scale:1.02,offset:-.034,start:3.83},
+  rhuddlan:{eye:[2.35,3.42,1.774],look:[.367,.96,1.242],scale:1.101,offset:.113,start:8.14},
+  'white-castle':{eye:[-.055,3.935,1.89],look:[.28,.978,1.224],scale:.968,offset:.01,start:.45}
+}
+
 // Offsets are fractions of the frame height at unit zoom. Keep the
 // handler and the nose in view throughout the feeding or grooming arc.
 export function careFrame(plan){
   if(plan.indoors)return {scale:.89,offset:plan.key==='daily-life'?.105:-.105}
-  if(plan.kind==='stable')return {scale:.9,offset:-.035}
+  if(plan.kind==='stable'){
+    const {scale,offset}=yard[plan.id]
+    return {scale,offset}
+  }
   if(plan.role==='groom')return {scale:1.17,offset:.009}
   return {scale:.915,offset:-.014}
 }
 
-// Two opening views catch the stroke in progress. The horse and both
-// hands receive the same time, including when motion is paused.
-export function careStart({id,kind}){
+// Two pack views catch the stroke in progress.
+export function careStart({id,kind,indoors}){
+  if(kind==='stable'&&!indoors)return yard[id].start
   return kind!=='pack'?0:id==='dolwyddelan'?9.467:id==='montgomery'?5.8:0
 }
 
@@ -62,9 +79,8 @@ export function careCamera(plan){
     eye=at(side*2.71,1.39,1.6)
     look=at(side*.738,.67,1.247)
   }else if(kind==='stable'){
-    // Leave room on the left for the head to dip into the crib.
-    eye=at(.06,3.69,1.8)
-    look=at(.338,.916,1.306)
+    eye=at(...yard[id].eye)
+    look=at(...yard[id].look)
   }else{
     // Move around the nose where a hand is already on the cheek strap.
     if(id==='dolwyddelan')eye=at(-2.92,.79,1.69)

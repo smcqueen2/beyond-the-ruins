@@ -65,21 +65,24 @@ export function finish(renderer,scene,camera,sun,interior=null){
    up=normalize(up+vec3(.004*ripple.x,0.,.006*ripple.y)*mat3(fromView));
    vec3 dir=reflect(eye,up);
    vec2 scale=.5/vec2(projectionInv[0].x,projectionInv[1].y);
+   // The tour lens shifts to leave space for the reading panel. Recover
+   // the same optical centre used by pointAt, including a phone crop.
+   vec2 centre=.5-scale*projectionInv[3].xy;
    float lo=.055,hi=.138;
    for(int i=0;i<${lower?9:14};i++){
     vec3 q=p+dir*hi;
-    vec2 st=.5+scale*q.xy/max(.01,-q.z);
+    vec2 st=centre+scale*q.xy/max(.01,-q.z);
     if(max(abs(st.x-.5),abs(st.y-.5))>.498||q.z>=-.08)break;
     if(pointAt(st).z>q.z){
      for(int j=0;j<4;j++){
       float mid=(lo+hi)*.5;
       q=p+dir*mid;
-      st=.5+scale*q.xy/-q.z;
+      st=centre+scale*q.xy/-q.z;
       if(pointAt(st).z>q.z)hi=mid;
       else lo=mid;
      }
      q=p+dir*hi;
-     st=.5+scale*q.xy/-q.z;
+     st=centre+scale*q.xy/-q.z;
      float dz=pointAt(st).z-q.z;
      float hit=1.-smoothstep(.095,.38,dz/(1.+hi*.12));
      hit*=1.-smoothstep(.39,.49,max(abs(st.x-.5),abs(st.y-.5)));

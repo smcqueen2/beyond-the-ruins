@@ -8,6 +8,7 @@ import * as T from 'three'
 globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
  export {household} from './src/household.js'
+ export {openingHits} from './src/drill.js'
  export {retinue} from './src/retinue.js'
  export {standIns} from './src/stand-ins.js'
  export {surfaceHeight} from './src/land.js'
@@ -78,6 +79,55 @@ for(let mask=0;mask<counts.length;mask++)
 pose(0)
 assert.deepEqual(g.index.array,all)
 console.log('Stand-ins, all load combinations and planted boots passed. Maximum gap',worst)
+
+// Check the actual low-detail edges in the same crossing plane as the
+// hand solve. Correct grips alone can still leave daylight between blades.
+{
+ const origins=new Map()
+ function pair(id,root){
+  if(id!=='drill'&&id!=='partner')return loaded
+  origins.set(id,root.position.z)
+ }
+ pose(0,0,pair,pair)
+ // Only the two swords extend above 80 cm in their hand's local frame.
+ const hands=new Set(),segments=[]
+ for(let i=0;i<g.drawRange.count;i++){
+  const j=g.index.getX(i)
+  if(position.getY(j)>.8)hands.add(skinIndex.getX(j))
+ }
+ assert.equal(hands.size,2)
+ for(let i=0;i<g.drawRange.count;i+=3)for(let k=0;k<3;k++){
+  const a=g.index.getX(i+k),b=g.index.getX(i+(k+1)%3)
+  const joint=skinIndex.getX(a)
+  if(!hands.has(joint)||position.getY(a)>=position.getY(b)||position.getY(b)<.45)continue
+  segments.push({joint,a:new T.Vector3().fromBufferAttribute(position,a),b:new T.Vector3().fromBufferAttribute(position,b)})
+ }
+ let samples=0
+ for(const hit of mod.exports.openingHits.filter(h=>h.kind==='bind')){
+  for(let i=Math.ceil(hit.t*120);i<=hit.end*120;i++){
+   pose(i/120,0,pair,pair)
+   const z=(origins.get('drill')+origins.get('partner'))/2
+   const cuts=new Map()
+   for(const {joint,a,b} of segments){
+    const m=mesh.skeleton.bones[joint].matrixWorld
+    const p=a.clone().applyMatrix4(m),q=b.clone().applyMatrix4(m)
+    const f=(z-p.z)/(q.z-p.z)
+    if(f<0||f>1)continue
+    if(!cuts.has(joint))cuts.set(joint,[])
+    cuts.get(joint).push(p.lerp(q,f))
+   }
+   assert.equal(cuts.size,2)
+   for(const section of cuts.values())section.sort((a,b)=>a.x-b.x)
+   const [low,high]=[...cuts.values()].sort((a,b)=>a[0].x-b[0].x)
+   const delta=high[0].sub(low.at(-1))
+   assert.ok(Math.abs(delta.x-.0012)<.0001&&Math.abs(delta.y)<.0001,
+    'Lightweight edges misaligned at '+i/120+' s')
+   samples++
+  }
+ }
+ assert.ok(samples>=115)
+ console.log('Lightweight blade crossings at 120 Hz',samples)
+}
 
 // The other wards share a skinned draw across independently translated
 // companies. Check one complete delivery on a slight slope, including

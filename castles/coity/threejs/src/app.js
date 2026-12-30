@@ -6,12 +6,13 @@ import daylight from "./daylight.json";
 import { castle } from "./architecture.js";
 import { groundHeight, surfaceHeight, landscape } from "./ground.js";
 import { landscapeDetail, workingMaterials, wornGround } from "./landscape-detail.js";
+import { occupiedGround } from "./occupied-ground.js";
 import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
 import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
 import { contactPass, settleCorners } from "./finish.js";
-import { finishes, jointWidth, crossingGrain } from "./surfaces.js";
-import { fittings } from "./fittings.js";
+import { finishes, jointWidth, cutEdges, crossingGrain, slatePitch } from "./surfaces.js";
+import { fittings, fittingUV } from "./fittings.js";
 import { flight } from "../../../ogmore/threejs/src/flight.js";
 import { guide } from "./tour.js";
 import { restoration } from "./restoration.js";
@@ -213,13 +214,20 @@ async function start() {
   await milestone(.42,"Building the walls and gatehouses");
   const layers = castle(palette, (group, source, geometry) => {
     gateCoordinates.attach(group, source, geometry);
+    if (finish && source.material === palette.slateFace) slatePitch(geometry);
     if (finish && source.material === palette.gate.rubble) jointWidth(geometry, compact);
+    if (finish && (palette.gate.ashlar.includes(source.material) || palette.gate.lining.includes(source.material))) {
+      cutEdges(source,geometry);
+    }
     if (finish && group.name.startsWith("C05-crossing") && palette.gate.timber.includes(source.material)) {
       crossingGrain(source,geometry,maps.wood.repeat);
     }
+    if (finish && (group.name.startsWith("C04-fittings") || group.name.startsWith("C05-fittings"))) {
+      fittingUV(palette,source,geometry);
+    }
   });
   if (finish) settleCorners(layers, palette.gate.rubble);
-  if (finish) fittings(layers, palette, compact);
+  if (finish) fittings(layers, palette, compact, maps, steelLight);
   const rebuild = restoration(scene,layers,palette,finish && (geometry => jointWidth(geometry,compact)));
   const store = new THREE.Group();
   store.name = "C12 · Interpreted supplies beside the barn";
@@ -229,8 +237,10 @@ async function start() {
   layers.set("C12", store);
   await milestone(.66,"Shaping the two wards");
   const ground = landscape(maps);
-  const detail = landscapeDetail(maps,ground,compact);
-  wornGround(scene,ground,maps,compact,lite);
+  const life = scenes('coity', surfaceHeight);
+  const beds = params.get("life") === "off" ? null : occupiedGround(life);
+  const detail = landscapeDetail(maps,ground,compact,beds);
+  wornGround(scene,ground,maps,compact,lite,beds);
   const mappedDaylight = gateCoordinates.ready() ? bakedSiteMaterials(layers, ground, gateBake) : new Map();
   await milestone(.80,"Setting the light and viewpoint");
   scene.add(ground, detail.group, ...layers.values());
@@ -269,14 +279,15 @@ async function start() {
 
   const draw = compact ? () => renderer.render(scene,camera) : contactPass(renderer, scene, camera);
   const actors = ward(scene,camera,render,{ renderer,sun,ground,gravel:detail.gravel,compact,mode:residents });
-  const life = scenes('coity', surfaceHeight);
   const porter = delivery(life);
   const daily = settlement(THREE,scene,life,{tex:{...tex,'medieval_wood-Diffuse':maps.wood},
     urls:window.RESIDENTS,lite,compact,redraw:render});
   const dailyViews = document.createElement('optgroup');
   dailyViews.label = 'Daily life';
-  for (const {key,label,eye,look,note} of viewpoints(life)) {
-    views[key] = {eye,target:look,note,fov:key === porter.key ? 84 : 50};
+  const dailyStops = viewpoints(life);
+  const exchange = dailyStops.find(v => v.key === "daily-exchange");
+  for (const {key,label,eye,look,note} of dailyStops) {
+    views[key] = {eye,target:look,note,fov:key === porter.key ? 90 : 50};
     dailyViews.append(new Option(label,key));
   }
   const ride = riding('coity',surfaceHeight);
@@ -304,6 +315,12 @@ async function start() {
       controls.target.copy(vector(ride.look(elapsed)));
       camera.lookAt(controls.target);
     }
+    if (following && occupied && portrait === exchange.key) {
+      const {eye,look} = exchange.track(elapsed);
+      camera.position.copy(vector(eye));
+      controls.target.copy(vector(look));
+      camera.lookAt(controls.target);
+    }
     const aboard = following && occupied && portrait === ride.seat.key;
     const carrying = following && occupied && portrait === porter.key;
     const near = carrying ? .29 : aboard ? .36 : .12;
@@ -317,6 +334,7 @@ async function start() {
       controls.target.copy(vector(look));
       camera.lookAt(controls.target);
     }
+    beds?.update(occupied);
     daily(camera,elapsed,occupied);
     const focus = actors(elapsed, occupied, portrait);
     if (!postView.disabled && document.body.dataset.attendant === "failed") {
@@ -396,14 +414,19 @@ async function start() {
 
   function select(id, updateHash = true) {
     if (postView.disabled && id === "attendant") id = "west";
-    following = id === porter.key || id === "walker" || id === "daily-ride" || id === ride.seat.key;
+    following = id === porter.key || id === exchange.key || id === "walker" || id === "daily-ride" || id === ride.seat.key;
     previousWalk.setScalar(0);
     stopTour();
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     const guided = document.body.classList.contains("guided");
     const mark = viewpoint(id, camera.aspect, guided);
-    camera.fov = id === porter.key && camera.aspect < .55 ? 100 :
-      (id === porter.key || id === ride.seat.key) && camera.aspect < 1 ? 94 :
+    // Keep both the horse's muzzle and the onion plait in the inset
+    // canvas. Its aspect changes with the space below the controls.
+    camera.fov = id === "daily-carter" ?
+      Math.max(mark.fov, THREE.MathUtils.radToDeg(2 * Math.atan(.656 / camera.aspect))) :
+      id === porter.key && camera.aspect < 1 ?
+        Math.max(94, THREE.MathUtils.radToDeg(2 * Math.atan(.64 / camera.aspect))) :
+      id === ride.seat.key && camera.aspect < 1 ? 94 :
       id.startsWith('daily-') && camera.aspect < 1 ? Math.min(90,mark.fov/camera.aspect) : mark.fov;
     camera.updateProjectionMatrix();
     picker.value = id;
@@ -468,7 +491,7 @@ async function start() {
     playback = requestAnimationFrame(step);
   }
 
-  controls.addEventListener("start", () => { if (picker.value === porter.key || picker.value === "daily-ride" || picker.value === ride.seat.key) following = false; });
+  controls.addEventListener("start", () => { if (picker.value === porter.key || picker.value === exchange.key || picker.value === "daily-ride" || picker.value === ride.seat.key) following = false; });
   controls.addEventListener("change", render);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   else window.addEventListener("resize",resize);
@@ -481,6 +504,14 @@ async function start() {
       originalMaterials.set(mesh, original);
       if (!highlightedMaterials.has(original)) {
         const marked = original.clone();
+        // Three.js clones omit onBeforeCompile. Decode the packed
+        // board UVs for the ochre view too. The iron's mineral map
+        // stores normal data, not a colour to multiply into the tint.
+        if (finish && original.map===maps.wood) {
+          marked.onBeforeCompile=original.onBeforeCompile;
+          marked.customProgramCacheKey=original.customProgramCacheKey;
+        }
+        if (finish && original.map===maps.mineral) marked.map=null;
         marked.color.set(0xd39050);
         marked.emissive.set(0x562704);
         marked.emissiveIntensity = .35;

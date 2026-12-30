@@ -78,14 +78,46 @@ All extra geometry is part of the existing horse draw. There is no independent c
 
 Run `node scripts/living/stud-feed-test.mjs` with Node 24. It builds the nine stalls through the viewer's placement code in both detail modes, using the local distance costume and a gentle test slope outside the level stalls. It checks the palm, halter, planted feet, muzzle, hay contact and lead against samples of the skinned horse and the stall dimensions. These checks do not cover every point on the skin or the surrounding buildings. For visual review, compare Dinefwr's first stall at 0, 6.7 and 10 seconds, then check the opposite lead at 3 seconds. Inspect the actual castle walls, the groom and the whole stall in both orientations.
 
+## Looking closely at the horses
+
+At Kidwelly, compare the pale patches on the grey's hindquarters with
+the short hairs above its nose. Watch the head turn. The pattern should
+move with the animal and remain visible under the lighter rendering
+setting. At Dinefwr the second horse catches light along its shoulder
+inside the stable. Try the horse on the terrace too. The stall doors and
+the sky give it a different light.
+
+At Dolwyddelan look down the forehead as the groom raises a hand.
+The forelock emerges below the browband and the strap follows the
+curve of the cheek to the bit. At Kenfig look for the reflection on the
+dark neck behind the draught collar. At Raglan follow both reins up
+to the rider's hands. These views test the same model under very
+different loads. None establishes the appearance of a particular
+historical animal.
+
+[The coat](stud-coat.js) uses one locally generated 256 × 256 tile of
+pigment, guard hairs, mottling and texture for the surface roughness.
+Each animal samples its own patch. The front and side projections
+blend over the shoulder using the resting surface normals. Sampling
+before the bones move keeps the short hair still relative to the skin.
+The sky reflection uses the viewer's indirect light. The horse,
+headstall and metal fittings share one skinned draw.
+
+Run `node scripts/living/coat-test.mjs` to check the seam along the
+back, the direction of the fine hair, the shared tile, the two detail
+settings and the separate path for other animals. The company check
+compares the coat selections across both settings at all 28 castles.
+Check the silhouettes in the viewers as well, particularly the contact
+of the forelock with the browband and the cheek strap during a turn.
+
 ## Model and checks
 
 - [stud.js](stud.js) builds the horse around a +Z forward axis. The origin is on the hoof plane below the seat. A saddle group carries the rider. While walking, forward distance determines both wheel travel and the four-beat gait. For a circular route, pass the signed inverse radius in `turn` to keep each planted hoof fixed as the body turns. Short strides near a stop blend into a resting stance. A ground function receives local horizontal offsets in metres and returns height relative to the origin.
 - [stud-face.js](stud-face.js) shapes the eyes, eyelids, nostril rims, lips and ears. The skin at the edges blends into the neighbouring skull surface. A small painted reflection on the cornea closes with the upper lid. Its colour is an artistic approximation. The seed varies iris colour, coat warmth, markings, the fullness of the shoulder and rump, the fall of the mane and the length and curl of the tail. These visual choices imply no particular breed or sex.
 - [stud-rest.js](stud-rest.js) times each animal's blinking, breathing, chewing and tail movements. A horse can prick an ear and then turn towards a groom. The lead hand remains fixed to the actor while the bridle follows the head. A mounted or harnessed animal has less freedom to reach. These timed gestures are illustrative. They do not simulate reactions to the visitor.
-- [stud-mesh.js](stud-mesh.js) makes one skinned mesh per animal, including its equipment. The compact version reduces the profile and strand counts and omits the fibre shader. One transparent draw covers the body, harness, vehicle, hooves and tyres. Each patch follows a grid of terrain samples. The dark centre fades as each hoof lifts, leaving a broader, softer shadow. The planted sole tilts with the nearby ground. Resting horses reuse these samples.
+- [stud-mesh.js](stud-mesh.js) makes one skinned mesh per animal, including its equipment. The compact version reduces the profile and strand counts. It uses two bytes per vertex for the hair coverage and material finish and omits the separate fine normal map and UV coordinates. The full model adds one byte per vertex for hair coverage. One transparent draw covers the body, harness, vehicle, hooves and tyres. Each patch follows a grid of terrain samples. The dark centre fades as each hoof lifts, leaving a broader, softer shadow. The planted sole tilts with the nearby ground. Resting horses reuse these samples.
 - [stud-tack.js](stud-tack.js) adds a bridle, double reins, stirrups, saddle, panniers, two-wheel cart or covered wagon. The girth follows the actual rib sections on each model. Its edges turn under the coat, and the saddlecloth widens behind the seat. An optional lead runs from the bit to a groom's moving hand. Pass the palm position relative to the horse's parent after updating the actor. A site stall uses the feeding rig to guide the lead over the rail.
 - Run `node scripts/living/stud-test.mjs` with Node 24 after project setup. The test checks every site load against the cast, compares the rig with the generic animal and checks bounds, geometry variety and triangle budgets at both detail levels. It probes the girth from beneath the belly and checks the rear corners of the cloth in the unposed model. It also samples tail clearance during a walk, independent resting gestures, the return to walking, leg lengths and planting at a steady walk, headings and planted toes on each exercise circuit, flat-ground clearance, wheel rotation and tyre placement, stance on a sloping turn, saddle height, repeated poses, terrain patches and hand attachment after rotation and scaling. Sampled clearance measures the model only.
 - Review the mounted guard at Harlech, the pack animal at Carreg Cennen, a stall at Dinefwr, the cart at Skenfrith and a covered wagon at Raglan. Compare desktop and phone framing, light and full visuals, still and moving subjects and both eras. Watch the ground at the feet and wheel rims as well as the rider's hands.
 
-The animation is designed for a walk on gentle terrain. The draught reins use weighted geometry with a fixed amount of slack. The riding reins and the leads held by stable and pack grooms have moving loops. Extreme poses can intersect nearby objects. Each axle seat takes up a small change of crossfall beneath the rigid bed. Sharp changes of level or rocky ground can still leave a rim clear of the road. Dense close-ups can reveal individual locks and profile rings. A human reviewer should check the target scenes and period interpretation.
+The animation is designed for a walk on gentle terrain. The [draught reins](draught.md) run through guides at the girth. A hanging fold beside each shaft pays out as the horse turns its head. The riding reins and the leads held by stable and pack grooms have moving loops. Extreme poses can intersect nearby objects. Each axle seat takes up a small change of crossfall beneath the rigid bed. Sharp changes of level or rocky ground can still leave a rim clear of the road. Dense close-ups can reveal individual locks and profile rings. A human reviewer should check the target scenes and period interpretation.

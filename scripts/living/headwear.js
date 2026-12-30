@@ -223,6 +223,7 @@ function gathered({strip,close,wide},look,style){
 
 export function headwear(kit,look){
   const style=headdress(look)
+  if(look.road)style.shape=look.hat
   locks(kit,look,style)
   if(style.shape==='plaits'||style.shape==='fillet')gathered(kit,look,style)
   else linenCut(kit,look,style)

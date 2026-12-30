@@ -2,7 +2,8 @@ import * as T from 'three';
 import { gate, gatePoint, gateOffset, groundCover, height } from './site.js';
 import { planting, randomStream } from './habitat.js';
 import daylight from './daylight.json';
-import { toWall, yardWear, surface } from './finish.js';
+import { bluff, toWall, yardWear, surface } from './finish.js';
+import { barkTexture } from '../../../ogmore/threejs/src/bark.js';
 
 const { cos, sin, PI } = Math;
 const turn = 2*PI;
@@ -48,10 +49,11 @@ function clump(compact) {
 function batch(group, geometry, material, specimens, name, casts = false) {
   const obj = new T.Object3D();
   const plants = new T.InstancedMesh(geometry,material,specimens.length);
-  for (const [i,[x,y,z,w,h,angle,colour]] of specimens.entries()) {
+  for (const [i,[x,y,z,w,h,angle,colour,depth=w,lean=0,slope]] of specimens.entries()) {
     obj.position.set(x,y,z);
-    obj.scale.set(w,h,w);
-    obj.rotation.y=angle;
+    obj.scale.set(w,h,depth);
+    obj.rotation.set(0,angle,lean,'YXZ');
+    if (slope) obj.quaternion.premultiply(slope);
     obj.updateMatrix();
     plants.setMatrixAt(i,obj.matrix);
     plants.setColorAt(i,colour);
@@ -105,6 +107,26 @@ function grasses(group, compact) {
       for (let j=0;j<5;j++) tuft(x+(random()-.5)*.55,z+(random()-.5)*.61,scale*(.38+1.06*random()));
     }
   }
+  // The ward exclusions above also excluded the whole exterior bluff.
+  // Follow the sloping toe in interrupted bands, with a separate stream
+  // so the gateway and the recorded foundation gaps remain untouched.
+  const fringe=randomStream(2511);
+  for(let i=0;i<(compact?58:117);i++) {
+    const along=bluff.start+fringe()*(bluff.end-bluff.start);
+    const out=.32+1.45*fringe()**2;
+    const scale=.19+.23*fringe();
+    const tint=dark.clone().lerp(sun,.14+.64*fringe());
+    for(let j=0;j<8;j++) {
+      const v=along+.94*(fringe()-.5);
+      const u=bluff.toe+out+.54*(fringe()-.5);
+      if(v<bluff.start || v>bluff.end) continue;
+      const {x,z}=gatePoint(u,0,v);
+      const h=scale*(.64+.47*fringe()), w=h*(.84+.29*fringe());
+      if(u-bluff.toe<.12+.69*w || groundCover(x,z)[0]>.12) continue;
+      const shade=.58+.35*fringe()+.14*out;
+      plants.push([x,surface(x,z),z,w,h,turn*fringe(),tint.clone().multiplyScalar(shade)]);
+    }
+  }
   // Vicinity batches let the frustum discard the far side of the hill.
   const patches = new Map();
   for(const plant of plants){
@@ -129,23 +151,38 @@ function grasses(group, compact) {
 
 // Reuse the hill's cutout leaf texture on overlapping, pitched fans. The
 // coppices are illustrative scenery beyond the ward and add no survey claims.
-function crown(compact, far = false) {
+function crown(compact, far = false, scrub = false) {
   const random = randomStream(1514);
   const p=[], uv=[], colour=[], indices=[];
+  // Low, spreading growth around one taller shoot. Retain the spray
+  // count of a tree crown but carry two lobes down to the ground.
+  const thicket = [[0,.36,0],[-.23,.21,.085],[.26,.17,-.055],[-.12,.095,-.21],[.13,.10,.16]];
   for (let i=0;i<(far ? 9 : compact ? 19 : 28);i++) {
-    const a=i*2.399, radius=(far ? .19 : .271)*Math.sqrt(random()), tilt=.39+random()*.91;
-    const x=cos(a)*radius,z=sin(a)*radius,y=.578+random()*.284-2.09*radius*radius;
-    const scale=(far ? .244 : .168)+random()*.105, axis=a+PI*.5+(random()-.5)*1.66;
-    const center=p.length/3, light=.47+1.65*(y-.35);
+    // Offset lobes about the fork. Long sprays break up the silhouette
+    // while shorter shoots fill in towards the trunk.
+    const top=i%3===1, a=i*2.399, lobe=cos(3*a+.57);
+    const tilt=(top ? .41 : .67)+random()*.53;
+    const radius=(top ? .127 : far ? .16 : .20)*(.82+random()*.36)*(1+.15*lobe);
+    let x=cos(a)*radius,z=sin(a)*radius;
+    let y=(top ? .64 : .50)+random()*.141+.029*lobe+.12*x;
+    if (scrub) {
+      const [u,v,w]=thicket[i%thicket.length];
+      x=u+.57*x;
+      z=w+.57*z;
+      y=v+.74*(y-.55);
+    }
+    const scale=(far ? .235 : .17)+random()*.085, axis=a+PI*.5+(random()-.5)*1.27;
+    const center=p.length/3, light=scrub ? .71+2.25*y : .47+1.65*(y-.35);
     p.push(x,y+.079,z);
     uv.push(.5,.5);
     colour.push(light,light,light);
     for(let k=0;k<6;k++){
       const u=cos(k*turn/6), v=sin(k*turn/6), depth=cos(tilt)*v;
-      p.push(x+scale*(u*cos(axis)-depth*sin(axis)),y+scale*v*sin(tilt),z+scale*(u*sin(axis)+depth*cos(axis)));
+      const reach=scale*(.94+.14*cos(4*a+k));
+      p.push(x+reach*(u*cos(axis)-depth*sin(axis)),y+reach*v*sin(tilt),z+reach*(u*sin(axis)+depth*cos(axis)));
       uv.push(.5+.54*u,.5+.54*v);
       const shade=light*(1+.3*v);
-      colour.push(shade,shade,shade);
+      colour.push(shade*(1+.19*v),shade,shade*(1-.12*v));
       indices.push(center,center+1+k,center+1+(k+1)%6);
     }
   }
@@ -159,7 +196,7 @@ function crown(compact, far = false) {
   // leaves should keep its lighting from the other side.
   const normal=new T.Vector3(), normals=[];
   for(let i=0;i<p.length;i+=3){
-    normal.set(p[i],(p[i+1]-.49)*.85,p[i+2]).normalize();
+    normal.set(p[i],(p[i+1]-(scrub ? .065 : .49))*.85,p[i+2]).normalize();
     normals.push(normal.x,normal.y,normal.z);
   }
   g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
@@ -182,10 +219,10 @@ function fork() {
       }
     }
   }
-  // The instance origin sits .19 heights above the ground.
-  limb(0,-.36,0,.018,.158,-.03,.028,.016,5);
-  limb(.018,.136,-.03,-.098,.456,.041,.017,.006,4);
-  limb(.018,.137,-.03,.143,.443,.068,.015,.004,4);
+  // The fork and canopy lean together about the ground contact.
+  limb(0,-.17,0,.018,.348,-.03,.028,.016,5);
+  limb(.018,.326,-.03,-.098,.646,.041,.017,.006,4);
+  limb(.018,.327,-.03,.143,.633,.068,.015,.004,4);
   const g=new T.BufferGeometry();
   g.setIndex(indices);
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));
@@ -196,7 +233,10 @@ function fork() {
 
 function groves(group,leaves,bark,compact,terrain) {
   const random = randomStream(927), trees=[], bushes=[], trunks=[], distant=[];
+  const growth = randomStream(1410);
   const colours = ['#728a48','#4b6939','#708254','#648057','#9b9b52'].map(c=>new T.Color(c));
+  const scrub = ['#93a15e','#818649','#948854','#7b915e','#a68556'].map(c=>new T.Color(c));
+  const up = new T.Vector3(0,1,0);
   function plant(x,z,size,shrub,far=false) {
     if (toWall(x,height(x,z),z)<size*.5 || groundCover(x,z)[0]>.055) return;
     // Keep a corridor clear for both sides of the slit study and the
@@ -204,9 +244,24 @@ function groves(group,leaves,bark,compact,terrain) {
     if (!shrub && (!far || x> -76) && x< -30 && Math.abs(z-8)<13) return;
     if (!shrub && (!far || z<68) && Math.abs(gateOffset(x,z)[0])<6 && z>12) return;
     const y=height(x,z), a=turn*random();
-    const colour=colours[Math.floor(random()*colours.length)];
-    (shrub ? bushes : far ? distant : trees).push([x,y-(shrub ? .32*size : 0),z,size*(.83+.41*random()),size,a,colour]);
-    if(!shrub) trunks.push([x,y+.19*size,z,size,size,a,new T.Color('#99745b')]);
+    const colour=(shrub ? scrub : colours)[Math.floor(random()*colours.length)];
+    // Keep the planting stream and root positions stable. A low shrub
+    // spreads more to one side than a tall tree.
+    const w=size*(.83+.41*random()), depth=w*(.66+.48*growth());
+    const h=size*(shrub ? .61+.41*growth() : .92+.17*growth());
+    const lean=(growth()-.5)*(shrub ? .55 : .3);
+    if (shrub) {
+      // Pitch the whole thicket into the bank, sampling across the
+      // root spread. Retain the root sites and clear the gate reveals.
+      const r = .34*size;
+      const normal = new T.Vector3(height(x-r,z)-height(x+r,z),2.18*r,height(x,z-r)-height(x,z+r));
+      const slope = new T.Quaternion().setFromUnitVectors(up,normal.normalize());
+      const spread = Math.min(1.47,1.36*toWall(x,y,z)/Math.max(w,depth));
+      bushes.push([x,surface(x,z),z,w*spread,h,a,colour,depth*spread,.4*lean,slope]);
+      return;
+    }
+    (far ? distant : trees).push([x,y,z,w,h,a,colour,depth,lean]);
+    trunks.push([x,y,z,size,h,a,new T.Color('#99745b'),size,lean]);
   }
   for (const [x,z,w,d,n,size] of [
     [-65,15,45,63,73,9], [-54,-65,67,40,56,8], [22,-77,82,40,74,9],
@@ -247,7 +302,7 @@ function groves(group,leaves,bark,compact,terrain) {
     s.fragmentShader=s.fragmentShader.replace(n,n+'\nnormal*=faceDirection;');
   };
   batch(group,spray,crownMaterial,trees,'Woodland beyond the hill');
-  batch(group,spray,crownMaterial,bushes,'Scrub below the curtain',true);
+  batch(group,crown(compact,false,true),crownMaterial,bushes,'Scrub below the curtain',true);
   batch(group,crown(compact,true),crownMaterial,distant,'Far valley trees');
   const wood=bark.clone();
   wood.vertexColors=false;
@@ -255,7 +310,7 @@ function groves(group,leaves,bark,compact,terrain) {
   batch(group,fork(),wood,trunks,'Distant trunks');
   // Root shade beyond the directional light's near shadow map. Only
   // inspect terrain samples inside each crown's footprint.
-  const {position,cover}=terrain.geometry.attributes;
+  const {position,cover,color}=terrain.geometry.attributes;
   const rows=[];
   for (let i=0;i<position.count;i++) {
     const z=position.getZ(i);
@@ -263,31 +318,55 @@ function groves(group,leaves,bark,compact,terrain) {
     rows[rows.length-1].end=i+1;
   }
   const shade = new Uint8Array(position.count);
-  function footprint(x,z,radius,cast) {
+  const litter = new Uint8Array(position.count);
+  function footprint(x,z,radius,cast,shrub=false) {
+    const reach=shrub ? 1.37*radius+.54 : radius;
     for (const row of rows) {
-      if (Math.abs(row.z-z)>radius) continue;
+      if (Math.abs(row.z-z)>reach) continue;
       for(let i=row.first;i<row.end;i++){
         const dx=position.getX(i)-x;
-        if (dx>radius) break;
-        if (dx< -radius) continue;
-        const shadow=1-T.MathUtils.smoothstep(Math.hypot(dx,row.z-z),cast ? .36*radius : .05,radius);
+        if (dx>reach) break;
+        if (dx< -reach) continue;
+        const d=Math.hypot(dx,row.z-z);
+        const shadow=1-T.MathUtils.smoothstep(d,cast ? .36*radius : .05,radius);
         if (cast) shade[i]=Math.max(shade[i],Math.round(255*shadow));
         else cover.setY(i,Math.max(cover.getY(i),shadow*1.74));
+        if (shrub) {
+          // Dry stems and fallen leaves break up the grass beyond the
+          // shaded centre. Use the strongest patch at overlapping roots.
+          const edge=.78+.14*sin(2.7*dx+.67*row.z)+.08*cos(3.1*row.z-1.2*dx);
+          const amount=1-T.MathUtils.smoothstep(d,.37*radius,reach*edge);
+          litter[i]=Math.max(litter[i],Math.round(255*amount));
+        }
       }
     }
   }
   // Beyond the 72 m sun frustum, project soft crown shadows along the
   // actual raking ray. Suppress these when switching to overcast.
   const [a,b,c] = daylight.sun.position;
-  const prior = planting().flat().filter(p=>p.size>3).map(({x,z,size})=>[x,height(x,z),z,size,size]);
-  for (const [x,y,z,w,h] of [...trees,...bushes,...distant,...prior]) {
-    footprint(x,z,w*.57+.31,false);
+  const prior = [];
+  for (const {x,z,size} of planting().flat()) {
+    if (size>3) prior.push([x,height(x,z),z,size,size]);
+    // The detailed groves also include low shrubs beyond the curtain.
+    // Keep the centre of the approach free where a shrub was omitted.
+    else if (!groundCover(x,z)[0] && toWall(x,height(x,z),z)>size) {
+      footprint(x,z,size*.71+.31,false,true);
+    }
+  }
+  for (const [x,y,z,w,h,yaw=0,,depth=w,lean=0,slope] of [...trees,...bushes,...distant,...prior]) {
+    const spread=Math.sqrt(w*depth);
+    footprint(x,z,spread*.57+.31,false,!!slope);
     if(h<3) continue;
     for (const ratio of [.51,.82]) {
-      const t=ratio*h/b;
-      const drop=Math.min(t*1.55,Math.max(.45*t,t+(y-height(x-t*a,z-t*c))/b));
-      footprint(x-drop*a,z-drop*c,w*.67,true);
+      const sway=ratio*h*sin(lean), u=x-sway*cos(yaw), v=z+sway*sin(yaw);
+      const t=ratio*h*cos(lean)/b;
+      const drop=Math.min(t*1.55,Math.max(.45*t,t+(y-height(u-t*a,v-t*c))/b));
+      footprint(u-drop*a,v-drop*c,spread*.67,true);
     }
+  }
+  for (let i=0;i<litter.length;i++) if (litter[i]) {
+    const t=litter[i]/255;
+    color.setXYZ(i,color.getX(i)*(1+.035*t),color.getY(i)*(1-.32*t),color.getZ(i)*(1-.21*t));
   }
   terrain.geometry.setAttribute('canopy',new T.BufferAttribute(shade,1,true));
 }
@@ -299,6 +378,21 @@ export function hillside(scene, compact) {
   leaves.alphaTest=compact ? .30 : .19;
   leaves.emissive.set('#121e0f');
   leaves.color.set('#ced9cc');
+  // The detailed sprays in habitat.js wind downwards. Light both
+  // sides towards the sky, with a warmer tip on the raised edge.
+  leaves.onBeforeCompile=shader=>{
+    const tint='#include <color_vertex>';
+    const normal='#include <normal_fragment_begin>';
+    const light='#include <lights_fragment_end>';
+    shader.vertexShader=shader.vertexShader.replace(tint,tint+
+      '\nvColor.xyz *= mix(vec3(.76,.81,.9),vec3(1.61,1.34,1.16),smoothstep(.18,.87,uv.y));');
+    shader.fragmentShader=shader.fragmentShader
+      .replace(normal,normal+'\nnormal=normalize(-faceDirection*normal + .34*viewMatrix[1].xyz);')
+      .replace(light,light+'\nreflectedLight.indirectDiffuse*=vec3(1.32,1.25,1.12);');
+  };
+  // limb() spans .35 across a circumference and .42 per metre along it.
+  // The gate, cart and other timber still use the separate sawn-wood map.
+  bark.map=barkTexture(T,1/.35,.73/.42);
   bark.color.set('#9f856e');
   const group=new T.Group();
   grasses(group,compact);

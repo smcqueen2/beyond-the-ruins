@@ -8,6 +8,7 @@ import {groundAt,relief} from './relief.mjs'
 import {marks,shot} from './shots.mjs'
 import {entranceFor} from './entrances.mjs'
 import {key} from './bake-key.mjs'
+import {generate} from './bake-geometry.mjs'
 
 const here=fileURLToPath(new URL('./',import.meta.url))
 const castle=join(here,'../../castles/tenby'),og=join(here,'../../castles/ogmore/threejs')
@@ -33,7 +34,7 @@ assert.deepEqual(bake.ranges.filter(r=>r[0]===20),[
 // Run the same terrain constructor as the bake at both visitor resolutions.
 // Stop before texture, pool and habitat setup so no browser is required.
 const output=await require('esbuild').build({
-  stdin:{resolveDir:here,contents:"export {headland,stacks} from './tenby.js';export {landscape} from './landscape.js'"},
+  stdin:{resolveDir:here,contents:"export {headland,stacks,summitCover} from './tenby.js';export {landscape} from './landscape.js'"},
   alias:{'@og':join(og,'src')},platform:'node',format:'esm',bundle:true,write:false,minify:true,
   nodePaths:[join(og,'node_modules')],plugins:[{name:'terrain',setup(api){
     api.onLoad({filter:/[\\/]landscape\.js$/},async({path})=>{
@@ -45,7 +46,36 @@ const output=await require('esbuild').build({
     api.onLoad({filter:/[\\/]habitat\.js$/},()=>({contents:'export function habitat(){}'}))
   }}]
 })
-const {landscape,headland,stacks}=await import('data:text/javascript;base64,'+Buffer.from(output.outputFiles[0].contents).toString('base64'))
+const {landscape,headland,stacks,summitCover}=await import('data:text/javascript;base64,'+Buffer.from(output.outputFiles[0].contents).toString('base64'))
+
+// Casting the back faces is safe only while the permanent rock is
+// closed. Match each edge in the actual model to its reverse, including
+// edges shared across separately indexed triangles on the top and base.
+const summit=generate(site,grid,data).objects.find(m=>m.material.surfaceId===20)
+const {position:rock}=summit.geometry.attributes
+const points=Array.from({length:rock.count},(_,i)=>new T.Vector3().fromBufferAttribute(rock,i))
+const edges=new Set(),faces=summit.geometry.index.array
+let volume=0
+for(let i=0;i<faces.length;i+=3){
+  const a=points[faces[i]],b=points[faces[i+1]],c=points[faces[i+2]]
+  volume+=a.dot(new T.Vector3().crossVectors(b,c))/6
+  for(const [u,v] of [[a,b],[b,c],[c,a]]){
+    const start=u.toArray().join(','),end=v.toArray().join(',')
+    assert.notEqual(start,end)
+    if(!edges.delete(end+' '+start))edges.add(start+' '+end)
+  }
+}
+assert.equal(edges.size,0,'open rock surface')
+assert.ok(volume>0,'inward rock faces')
+const images={'leafy_grass-nor_gl':new T.Texture(),'leafy_grass-Diffuse':new T.Texture(),'stony_dirt_path-Diffuse':new T.Texture()}
+summitCover(summit.material,images)
+assert.equal(summit.material.shadowSide,T.BackSide)
+assert.equal(summit.material.side,T.DoubleSide)
+assert.ok(summit.castShadow&&summit.receiveShadow)
+const shader={...T.ShaderLib.standard,uniforms:{}}
+summit.material.onBeforeCompile(shader)
+assert.equal(shader.uniforms.summitBlade.value,images['leafy_grass-nor_gl'])
+assert.ok(shader.fragmentShader.includes('texture2D(summitBlade,here.xz*.25)'))
 for(const modest of [false,true]){
   const g=landscape(site,modest,sample),p=g.attributes.position
   const axis=Array.from({length:Math.sqrt(p.count)},(_,i)=>p.getX(i))
@@ -76,7 +106,20 @@ for(const modest of [false,true]){
       samples++
     }
   }
+  scene.add(summit)
   const rock=stacks(site,scene,land,modest)
+  const grass=scene.getObjectByName('Summit Track chips and stubble')
+  assert.ok(grass?.receiveShadow&&!grass.castShadow)
+  const blades=grass.geometry.attributes.position
+  assert.ok(blades.count>500&&grass.geometry.index.count/3<24000)
+  for(let i=0;i<blades.count;i++){
+    const x=blades.getX(i),y=-blades.getZ(i),z=blades.getY(i)
+    assert.ok(z>3.78&&z<4.07,'plant outside summit level')
+    assert.ok(Math.hypot(x-12,y-4.7)>3.15,'tower')
+    assert.ok(Math.abs(x-7.74)>1.62||Math.abs(y-4.7)>1.6,'stair')
+    assert.ok(Math.hypot(Math.max(0,x-12),y-1.8)>.50,'path')
+  }
+  console.log('Tenby crest',grass.geometry.index.count/3,'triangles')
   for(const attr of Object.values(rock.geometry.attributes))assert.ok(attr.array.every(Number.isFinite))
   const {index,attributes:{position:vertices}}=rock.geometry
   const boxes=[new T.Box3(),new T.Box3(),new T.Box3()]

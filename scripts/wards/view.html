@@ -182,19 +182,23 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
   #listen{padding:0 9px}#quick{width:24px}
   #tour,#tour[aria-pressed=true]{font-size:12px}#next{padding:0 12px}
 }
+@media(max-width:480px) and (min-height:541px){
+  .brand strong{font-size:clamp(16px,4.4vw,21px)}
+  .brand{padding:4px 6px}
+}
 @media(max-width:360px){
   nav button{font-size:12px}
   #next svg{display:none}#next{padding:0 8px}#prev{width:36px}
   footer{left:9px;right:9px;gap:3px}
   .kicker{gap:7px}.kicker small{font-size:10px}
-  .brand{max-width:calc(100vw - 175px)}.tools>button,summary{width:29px}
+  .brand{max-width:calc(100vw - 198px)}.tools>button,summary{width:29px}
   #sheet{padding-inline:10px}#text{font-size:14px}h1{font-size:25px}
   .reading button{padding:0 3px}#listen{padding:0 6px}
 }
 @media(max-height:540px){
   :root{--edge:12px;--safe:10px}
   header{top:9px}.brand{padding:5px 10px}.brand strong{font-size:18px}.home{font-size:11px}
-  .tools>button,summary{width:31px;min-height:33px}
+  .tools>button,summary{width:clamp(26px,5vw,31px);min-height:33px}
   nav button{font-size:12px;padding:0 9px;min-height:33px}
   #timeline{top:64px;font-size:12px;padding:5px 14px}
   #drawer{top:60px;max-height:calc(100dvh - 66px)}
@@ -225,8 +229,8 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
   :root{--safe:max(9px,env(safe-area-inset-bottom))}
   header{top:max(8px,env(safe-area-inset-top))}
   .brand{padding:4px 8px}.brand strong{font-size:16px}
-  nav{top:61px;padding:2px}
-  #timeline{top:calc(max(8px,env(safe-area-inset-top)) + 112px)}
+  nav{top:68px;padding:2px}
+  #timeline{top:calc(max(8px,env(safe-area-inset-top)) + 119px)}
   #sheet{padding-top:4px;padding-bottom:calc(53px + var(--safe))}
   #sheet:not(.expanded) #text{max-height:18dvh}
   #text{font-size:14px}h1{font-size:24px;margin-bottom:5px}

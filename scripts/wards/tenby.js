@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {groundAt} from './relief.mjs'
+import {groundScatter} from '@og/ground-scatter.js'
 
 // Tenby's continuous sea is modelled relative to the ward. The terrain
 // references a different datum on the summit, submerging the narrow
@@ -115,18 +116,24 @@ export function headland(site,scene,land,sample){
 // Break up the continuous flat stone under the lookout. A worn band
 // connects the end of the stair to the two doors on the sheltered side.
 export function summitCover(m,tex){
+  // Every piece in this batch is a capped solid, including the stacks.
+  // Writing its sun-facing lid to the shadow map also shades that same
+  // lid in a grid at low sun. Cast from the opposite face of the rock.
+  // Keep both sides visible and keep receiving the watchtower's shadow.
+  m.shadowSide=T.BackSide
   m.bumpScale=.021
   m.customProgramCacheKey=()=> 'castle-hill'
   m.onBeforeCompile=shader=>{
     shader.uniforms.summitGrass={value:tex['leafy_grass-Diffuse']}
+    shader.uniforms.summitBlade={value:tex['leafy_grass-nor_gl']}
     shader.uniforms.summitDirt={value:tex['stony_dirt_path-Diffuse']}
-    shader.fragmentShader='uniform sampler2D summitGrass,summitDirt;\n'+shader.fragmentShader
+    shader.fragmentShader='uniform sampler2D summitGrass,summitBlade,summitDirt;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
         vec3 here=cameraPosition-vViewPosition*mat3(viewMatrix);
         vec2 ground=vec2(here.x,-here.z);
         vec2 q=ground+vec2(.67,-.59)*here.y;
         vec3 rock=texture2D(map,q*.39).rgb;
-        vec3 grass=texture2D(summitGrass,ground*.25).rgb;
+        vec3 grass=texture2D(summitGrass,here.xz*.25).rgb;
         vec3 dirt=texture2D(summitDirt,q*.36).rgb;
         float lobe=texture2D(summitGrass,ground*.044).r;
         float seam=texture2D(map,q*.129).g;
@@ -139,9 +146,55 @@ export function summitCover(m,tex){
         vec3 path=dirt*vec3(.63,.52,.47)*(.71+.93*rock.g);
         vec3 ledge=mix(rock,texture2D(map,q*.063).rgb,.29)*vec3(.33,.4,.47);
         ledge*=.56+1.01*smoothstep(.16,.54,seam+.28*dirt.r+.13*lobe);
+        // Match the scale and orientation of the grass on the tilted
+        // strip around the summit. Let exposed patches of the rock
+        // interrupt the turf, even on the level top of the hill.
+        float crown=smoothstep(2.7,3.8,here.y);
+        vec3 pasture=texture2D(summitGrass,mat2(.61,-.79,.79,.61)*here.xz*.129).rgb;
+        float curl=texture2D(summitGrass,here.xz*.076).r;
+        float green=smoothstep(.13,.41,curl+.22*lobe);
+        vec3 meadow=mix(grass,pasture,.27)*mix(vec3(.24,.48,.27),vec3(.69,.98,.65),green);
+        float grit=smoothstep(.34,.64,.67*rock.g+.86*seam+.2*lobe-.54*grass.g);
+        turf*=1.-.44*grit*crown*(1.-smoothstep(.39,.77,length(summit)));
+        lichen=mix(lichen,meadow*(.73+1.14*lobe),crown*.71);
         diffuseColor.rgb=mix(mix(ledge,path,tread*.82),lichen,turf);
       `)
+      .replace('#include <normal_fragment_maps>',`
+        #include <normal_fragment_maps>
+        vec2 grain=texture2D(summitBlade,here.xz*.25).xy*2.-1.;
+        vec3 tilt=mat3(viewMatrix)*vec3(grain.x,0.,grain.y);
+        normal=normalize(normal+.57*turf*crown*tilt);
+      `)
   }
+}
+
+// Stubble and grit only on the existing platform. Reserve the shaft,
+// round tower, entrances and top step. Keep the centre of the path bare.
+// The small scatter is illustrative and belongs to the full viewer.
+function summitEdges(site,scene,modest){
+  const rock=scene.children.find(o=>o.material?.surfaceId===20)
+  if(!rock)return
+  const summit=site.solids.find(([,,z,m])=>m==='rock'&&z===3.85)
+  if(!summit)return
+  const [outline,,top]=summit
+  const cover=(x,y,z)=>{
+    if(Math.abs(z-top)>.001||Math.abs(x-7.74)<1.92&&Math.abs(y-4.7)<1.87)return 0
+    const wall=Math.hypot(x-12,y-4.7)-3.15
+    const distance=Math.hypot(Math.max(0,x-12),y-1.8)
+    if(wall<.25||distance<.74||x<4.8&&distance<1.31)return 0
+    for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+      const [a,b]=outline[j],[c,d]=outline[i]
+      const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v)))
+      if((x-a-u*t)**2+(y-b-v*t)**2<.23**2)return 0
+    }
+    if(distance<1.27||wall<.83)return .77
+    const patch=.53+.36*Math.sin(1.43*x+.87*y)+.26*Math.cos(.42*x-1.12*y)
+    return -Math.max(.12,patch)*T.MathUtils.smoothstep(wall,.52,2.8)
+  }
+  const start=scene.children.length
+  groundScatter(scene,rock.geometry,{bounds:[0,-5,25,15],cover,density:11,
+    grain:rock.material.map,lite:modest,seed:7439})
+  for(const mesh of scene.children.slice(start))mesh.name='Summit '+mesh.name
 }
 
 // Tessellate the sides of the three authored summit ledges and six
@@ -149,6 +202,7 @@ export function summitCover(m,tex){
 // surfaces under the tower, including the west stair and door clearances.
 export function stacks(site,scene,land,modest){
   if(site.id!=='tenby')return
+  summitEdges(site,scene,modest)
   const pos=[],uv=[],tone=[],wear=[],index=[]
   const water=site.pool[1]
   const spacing=modest?.82:.49

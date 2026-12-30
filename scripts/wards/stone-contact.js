@@ -157,6 +157,8 @@ export function stoneContact(land,model,survival,modest,id){
   m.customProgramCacheKey=()=>key+'-stone-contact'
   m.onBeforeCompile=function(s,r){
     prior.call(this,s,r)
+    // Grass over a lost threshold follows the era, even with shade off.
+    if(s.uniforms.trackPhase&&survival.phase)s.uniforms.trackPhase=survival.phase
     Object.assign(s.uniforms,shared,{stoneContact:{value:map},footprint:{value:area}})
     // Restrict the cooler damp margin to the closest grains of soil.
     s.fragmentShader=triangle+`
@@ -170,6 +172,18 @@ export function stoneContact(land,model,survival,modest,id){
         loss=texture2D(stoneContact,st).r*contactLight;
         if(loss>0.&&abs(landPos.y-earthLevel(landPos))>.009)loss=0.;
         float silt=smoothstep(.0,.79,loss*(.89+.45*chips+.28*grain.g));
+        #ifdef WARD_WALL_GRIT
+        // Dripped water and fragments of stone displace the turf at a
+        // standing wall. Let the same small grains interrupt the edge
+        // of the stain and the exposed mineral bed under it.
+        if(loss>0.){
+          float gritBed=loss*(1.-trodden)*(1.-bank)*(1.-smoothstep(.18,.59,trace.y));
+          wallGrit=.69*smoothstep(.112,.815,gritBed*(.16+1.03*blade+.74*tuft+.62*chips));
+          float pale=smoothstep(.065,.27,gravel.g+.095*chips);
+          vec3 flakes=gravel*mix(vec3(.44,.52,.42),vec3(1.48,1.55,1.27),pale);
+          diffuseColor.rgb=mix(diffuseColor.rgb,flakes,wallGrit);
+        }
+        #endif
         diffuseColor.rgb*=1.-silt*vec3(.30,.264,.20);
       }
     `).replace('#include <aomap_fragment>',`

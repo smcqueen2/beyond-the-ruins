@@ -3,6 +3,7 @@ import {createRequire} from 'node:module'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {entranceFor} from './entrances.mjs'
+import {projectGroves,rootPatch} from './grove-shade.mjs'
 const dir=import.meta.dirname,og=join(dir,'../../castles/ogmore/threejs')
 const require=createRequire(join(og,'package.json')),T=require('three')
 const lights=require(join(og,'src/rig.json')).lights.filter(([, , ,power])=>power>0)
@@ -38,6 +39,8 @@ for(const id of ids){
   assert.equal(ground.uniforms.cloudSun.value,light.position)
   assert.ok(ground.vertexShader.includes('vec3 pointM=position;'))
   assert.ok(ground.vertexShader.includes('cloudCover=amount;'))
+  assert.ok(ground.vertexShader.includes('cloudCover*=1.-groveShade;'))
+  assert.deepEqual(land.material.defaultAttributeValues.groveShade,[0])
   assert.ok(!ground.fragmentShader.includes('breakLight'))
   assert.ok(ground.fragmentShader.includes('1.085),cloudCover);'))
   assert.ok(ground.fragmentShader.indexOf('directLight.color*=mix')<ground.fragmentShader.indexOf('getShadow( directionalShadowMap'))
@@ -75,4 +78,39 @@ for(const id of ids){
   }
 }
 assert.equal(T.ShaderChunk.lights_fragment_begin,original)
+// One distant tree on three different slopes. Reuse the array between
+// presets so a stale footprint, north/south reversal or fixed plane fails.
+const axis=Array.from({length:101},(_,i)=>.4*(i-50))
+const start=x=>Math.max(0,Math.min(101,Math.ceil(50+x/.4)))
+const positions=new Float32Array(axis.length**2*3)
+const shade=new Uint8Array(axis.length**2),crown=[0,0,5,5,2]
+// The area under (1 - d²/r²)² over a disc is pi*r²/3. Moving a
+// small crown between the coarse vertices should not lose the shade
+// or stamp a dark square the size of the entire terrain cell.
+for(const radius of [.17,.4,1.28])for(const x of [0,.1,.2])for(const y of [0,.1,.2]){
+  shade.fill(0)
+  rootPatch(axis,start,shade,x,y,radius)
+  const sum=shade.reduce((sum,q)=>sum+q,0)*.4**2
+  const ideal=159*Math.PI*radius**2/3
+  assert.ok(Math.abs(sum/ideal-1)<.14,'shadow coverage '+sum/ideal)
+  const first=shade.slice()
+  rootPatch(axis,start,shade,x,y,radius)
+  if(radius>1)assert.deepEqual(shade,first,'resolved roots')
+  else assert.ok(shade.every((q,i)=>q>=first[i]&&q<=159),'distant stand')
+}
+for(const slope of [0,.2,-.2]){
+  for(let k=0;k<shade.length;k++)positions[k*3+1]=slope*axis[k%axis.length]
+  for(const [label,[e,n,h]] of lights){
+    const sun=new T.Vector3(e,h,-n).multiplyScalar(53)
+    projectGroves(axis,start,positions,crown,shade,sun)
+    const t=5/(h-slope*e)
+    const i=Math.round(50-t*e/.4),j=Math.round(50-t*n/.4)
+    assert.ok(shade[j*axis.length+i]>228,label+' crown projection')
+    const footprint=shade.slice()
+    projectGroves(axis,start,positions,[],shade,sun)
+    assert.ok(shade.every(v=>v===0),label+' removed woodland')
+    projectGroves(axis,start,positions,[...crown,...crown],shade,sun)
+    assert.deepEqual(shade,footprint,label+' overlapping crowns')
+  }
+}
 console.log(ids.length,'sites,',samples,'matching intersections under three sun angles and three camera positions.')

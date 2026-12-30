@@ -14,8 +14,9 @@ in the other hand. The [Morgan Psalter, M.106 fol. 3r](https://ica.themorgan.org
 gives a second example of the raised fist. These informed the pose.
 The [RSPB peregrine profile](https://www.rspb.org.uk/birds-and-wildlife/peregrine-falcon/)
 informed the dark cap, cheek marks, eye rings and yellow feet.
-The markings are deliberately a little larger than life to read in the
-lightweight model.
+The compact model retains a narrow ochre eye ring and the dark cheek
+mark. In the close model a shaded brow covers the top of the eye and
+the upper bill curves down over a separate moving lower bill.
 
 [Ubisoft Saguenay's account of animating birds](https://saguenay.ubisoft.com/en/one-of-ubisoft-saguenays-well-kept-secrets/)
 provided a game animation benchmark. Review the still silhouette first.
@@ -34,17 +35,48 @@ A second set of texture coordinates gives the breast its markings and
 the flight feathers a lighter central shaft with fine barbs. All nine
 birds share the same small generated pattern. Compact models keep
 their markings in the geometry and skip this texture.
-The eye, bill, tail and shoulder joints share the viewer clock. The two
-wrists lift together, keeping the end of the leathers in the right hand.
-The bird can look around, blink and ruffle its feathers. It stays on
-the glove throughout the encounter.
+The two wrists lift together. The bell of the left gauntlet follows
+the forearm while the folded fingers stay under the talons. The keeper
+holds the ends of the two leathers in the right glove. When the fist
+rises, the wings part unevenly and the tail shifts for balance.
+
+## What the bird sees
+
+The [attention cues](falcon-watch.mjs) follow the [existing
+routes](errands.mjs). Look for a short turn of the bird's head,
+then the keeper's eyes following the movement. A person may be outside
+the close camera's frame. Both performers use the passer's position
+on the viewer clock, even while the person is off screen.
+
+| Court | What to watch |
+| --- | --- |
+| Ogmore | The groom walks across the yard by the riding party. |
+| Dinefwr | The archer crosses the terrace as the glove comes down. |
+| Raglan | A porter passes the court with a load. |
+| Denbigh | The bird follows a rider on the near part of the circuit. |
+| Chepstow | A pilgrim crosses the lower court. |
+| Harlech | A porter walks by the gate. |
+| Llanblethian | An archer turns near the edge of the bird's view. |
+| White Castle | A groom walks through the outer ward. |
+| Laugharne | The paths are further away. Both look down at the straps. |
+
+These actions, the glove construction and the cuts of the folded caps
+and mantles are imagined. The positions and timings belong to the model.
+The bird stays on the glove throughout.
+
+## Checking the encounter
 
 Select **Falconry** in the [local gallery](http://127.0.0.1:8795/life/).
 At Ogmore the riding party remains in view. At Dinefwr inspect the
 talons and the folds at the cuff. Try both normal and lightweight
 rendering and use the motion control to pause and inspect the pose.
-Run `node scripts/living/falcon-test.mjs` to check the fit alongside
-the [other cast checks](README.md).
+Run `node scripts/living/falcon-test.mjs` for contact, framing, replay
+and the direction of the posed bill during each passage. The compact
+rig also runs for 42 seconds per court to catch the return journeys.
+`node scripts/living/clearance-test.mjs` casts rays from the glove
+to the paths against the shared courts' static architecture on both
+terrain profiles. This excludes Ogmore's separate viewer and does
+not test occlusion by other moving people.
 
 Codex assisted with the original geometry, animation, placement and
 tests. The keeper uses the existing Ogmore portrait library and its

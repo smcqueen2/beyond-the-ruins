@@ -2,7 +2,7 @@ import {plan,span,axis} from './model.js'
 
 // Illustrative vegetation and scree. Derive runs from the actual wall axes.
 // A separate stream keeps the original riverbank, trees and meadow stable.
-export function verges(height){
+export function verges(height,track){
  let seed=93251
  const pick=(lo,hi)=>lo+(hi-lo)*((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  const tufts=[],stones=[]
@@ -45,5 +45,29 @@ export function verges(height){
  run(keep[2],[-3.76,8.74],1,.47,.86,2)
  run(ward[9],ward[10],1,.76,7.9,10)
  run(ward[0],ward[1],1,.82,4.2,3)
+ // Append ungrazed patches outside the paling and at the house eaves.
+ // The two long elevations have central steps. Keep the treads, both
+ // gate approaches and the graded ends by the wing walls clear.
+ function fringe(a,b,house){
+  const [frame,length]=span(a,b)
+  const margin=house?.2:1.1
+  for(let j=0;j<length*(house?4:2);j++){
+   const u=pick(-.5,.5)*(length-2*margin)
+   const d=(house?.65:.8)+pick(0,1)**2*1.87
+   const scale=pick(.91,1.69),reach=pick(.22,.65)
+   for(let k=0;k<8;k++){
+    const along=u+reach*pick(-1,1)
+    if(house&&Math.abs(along)<1.84)continue
+    const {x,y}=frame.sub(along,-d+pick(-.19,.19))
+    if(height(x,y)<4.6||track(x,y)>.02)continue
+    tufts.push([x,y,scale*pick(.6,1.13)])
+   }
+  }
+ }
+ const {precursor,outer}=plan
+ // Leave the gables open. The grass stays when the conjectural house
+ // layer is off, so avoid outlining a rectangular foundation in the turf.
+ for(let i=0;i<4;i+=2)fringe(precursor[i],precursor[i+1],true)
+ for(let i=1;i<outer.length-2;i++)if(i!==5)fringe(outer[i],outer[i+1],false)
  return {tufts,stones}
 }

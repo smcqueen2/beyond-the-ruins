@@ -1,5 +1,6 @@
 import {falconry} from './falconry.mjs'
 import {peregrine} from './falcon.js'
+import {watchFrom} from './falcon-watch.mjs'
 import {duties,loadFor} from './duties.mjs'
 import {saddle} from './saddle.mjs'
 import {meetingCamera,patrols,attention,watchPoint} from './riding-party.mjs'
@@ -7,6 +8,7 @@ import {portraits} from './portraits.mjs'
 import {careCamera,careStart} from './horse-care.mjs'
 import {guilds} from './guilds.mjs'
 import {workstation} from './guild-work.js'
+import {draughtOrigin,roadCamera,roadPosition,railPoint} from './road.mjs'
 import {arrival,acrossBench} from './arrival.mjs'
 import {travelling} from './travelling.js'
 import {cast} from './cast.mjs'
@@ -14,10 +16,16 @@ import {craft} from './craft.mjs'
 import {kitchens} from './kitchens.mjs'
 import {hearth} from './hearth.js'
 import {cabinLight} from './cabin-light.js'
+import {stableLight} from './stable-light.js'
 import {forgeLight} from './forge-light.js'
 import {marketSubject} from './trade-market.js'
 import {work} from './work.mjs'
-import {errands,journey} from './errands.mjs'
+import {errands,journey,hash} from './errands.mjs'
+import {marketGlance,marketVisit} from './market-visit.mjs'
+import {rootVisit} from './root-visit.mjs'
+import {linenCamera,marketCamera,rootsCamera} from './market-view.mjs'
+import {linenContact} from './linen-contact.mjs'
+import {linenVisit,station as linenStation} from './linen-visit.mjs'
 import {person,eyeLevel} from './people.js'
 import {trade,stableRoom} from './trade.js'
 import {hounds} from './hounds.mjs'
@@ -25,6 +33,7 @@ import {hound} from './hound.js'
 import {poultry} from './poultry.js'
 import {makeHorse} from './stud.js'
 import {castleSound} from './sound.js'
+import {clipBehind} from './culling.mjs'
 
 const rad=Math.PI/180
 const names={
@@ -35,11 +44,6 @@ const names={
 }
 const coats=['bay','chestnut','grey','black','dun','roan','flaxen','seal']
 const hues=[0x755034,0x455846,0x984e33,0x4c6171,0xa47741,0x753943,0x6a6353,0x53645e]
-function hash(text){
-  let h=2166136261
-  for(const ch of text)h=Math.imul(h^ch.charCodeAt(0),16777619)
-  return h>>>0
-}
 
 // Scene layout, camera and feet share a single local coordinate frame.
 // Local +Z is the counter front, +X points to the viewer's right.
@@ -86,7 +90,8 @@ export function scenes(id,height){
     // stays out of the foreground.
     else if(bed&&id==='candleston')eye=at(3.6,1.8,1.83)
     else if(bed)eye=at(2.89,2.96,1.91)
-    else if(carriage&&['coity','skenfrith','kidwelly'].includes(id))eye=at(-2.12,7.07,1.82)
+    else if(carriage&&id==='coity')eye=at(-4.65,5.65,1.91)
+    else if(carriage&&['skenfrith','kidwelly'].includes(id))eye=at(-2.12,7.07,1.82)
     else if(carriage&&id==='raglan')eye=at(1.46,6.16,1.96)
     else if(id==='rhuddlan'&&kind==='talk')eye=at(1.59,3.14,1.55)
     else if(id==='harlech'&&kind==='mount')eye=at(.93,5.37,1.68)
@@ -136,6 +141,9 @@ export function viewpoints(plans){
   const eye=pair.at(-.48*sign,.96,1.58)
   const note=story+' The scene, clothes and features are imagined.'
   const views=plans.slice()
+  if(pair.id==='kenfig')views.push(marketCamera(pair.height))
+  if(pair.id==='coity')views.push(rootsCamera(pair.height))
+  if(pair.id==='chepstow')views.push(linenCamera(pair.height))
   for(const plan of plans){
     const care=careCamera(plan)
     if(care)views.push(care)
@@ -152,8 +160,11 @@ export function viewpoints(plans){
       eye:at(...near),look:at(-.022,-.087,1.196),
       note:task+' This work is imagined.'})
   }
-  const carriage=plans.find(p=>p.kind==='carriage')
-  if(carriage)views.push(acrossBench(carriage,horsePosition(carriage)))
+  const vehicle=plans.find(p=>p.carriage)
+  if(vehicle){
+    views.push(roadCamera(vehicle))
+    if(vehicle.kind==='carriage')views.push(acrossBench(vehicle,horsePosition(vehicle)))
+  }
   const kitchen=plans.find(p=>p.kind==='kitchen')
   if(kitchen){
     const {at,id}=kitchen
@@ -181,7 +192,22 @@ export function delivery(plans){
     const s=Math.sin(yaw),c=Math.cos(yaw)
     const h=height(x,n)+level-.025+.009*speed*Math.sin(2*beat)
     const eye=[x+c*sway,n+s*sway,h]
-    return {eye,look:[eye[0]+4*s,eye[1]-4*c,h-2.19]}
+    if(id==='kenfig'||id==='coity'){
+      // Glance towards the other person with the porter. Keep the horizon
+      // level and the nearer basket handle in the corner of the frame.
+      const cart=id==='coity'?rootVisit(time):null
+      const glance=cart?cart.glance:marketGlance(time)
+      const turn=yaw+(cart?.35:.18)*glance
+      // At the cart the porter turns further. Follow the lifting hands
+      // up from the lower corner of the frame to the onion plait.
+      const tilt=cart?-.36+.51*cart.basket:.23
+      return {eye,look:[eye[0]+4*Math.sin(turn),eye[1]-4*Math.cos(turn),h-2.19+tilt*glance]}
+    }
+    // Look up to the server across the lifting linen. The porter is
+    // already facing the other person and need not turn the camera.
+    const stop=id==='chepstow'?linenVisit(time):null
+    const raise=stop ? .48*stop.glance+.33*stop.far : 0
+    return {eye,look:[eye[0]+4*s,eye[1]-4*c,h-2.19+raise]}
   }
   return {key:'daily-errand',label,note:story+' This errand is imagined. Drag to look away.',carry,...carry(0)}
 }
@@ -197,9 +223,8 @@ export function marketFor({id:site,kind,ground},x,z,yaw){
 }
 
 function horsePosition({kind,carriage}){
-  const yaw=kind==='stable'?0:carriage?-1.11:-.95
-  const lead=carriage?1.49:0
-  return {yaw,x:lead*Math.sin(yaw),z:lead*Math.cos(yaw)}
+  if(carriage)return draughtOrigin()
+  return {yaw:kind==='stable'?0:-.95,x:0,z:0}
 }
 
 function company(T,group,plan,{urls,tex,lite,redraw,register}){
@@ -219,7 +244,8 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   const kitchen=kind==='kitchen'
   const forge=(kind==='smith'||kitchen)&&!lite?forgeLight(T,plan):null
   if(forge)actions.push(forge.update)
-  let index=0,care,mount
+  const stall=kind==='stable'?stableLight(T,group,plan,lite):null
+  let index=0,care,mount,team,watch,press
   function actor(role,x,z,yaw,coat,parent=group,partner){
     const number=++index
     const y=parent===group?ground(x,z):0
@@ -228,21 +254,28 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     const cook=role==='cook'?{site:plan.id,dy:-y}:undefined
     const seat=role==='passenger'?{site:plan.id}:undefined
     const cabin=seat&&!lite?cabinLight(T,parent,arrival[plan.id].light):null
-    const lighting=cabin||((cook||role==='smith')&&forge)
-    const detail=lighting?body=>{lighting.receive(body);register?.(body)}:register
+    const lighting=stall||cabin||((cook||role==='smith')&&forge)
+    const detail=body=>{
+      if(lighting)lighting.receive(body)
+      register?.(body)
+      clipBehind(T,body)
+    }
     // Ground in the actor's own right/forward frame, in world metres.
     const c=Math.cos(yaw),s=Math.sin(yaw)
     const floor=parent===group?(u,v)=>ground(x+c*u+s*v,z+c*v-s*u)-y:undefined
     const handler=care?{...care,x,y,z,yaw}:undefined
     const rider=mount&&(role==='rider'?mount:{id:plan.id,attendant:true,role})
-    const item=person(T,{role,seed:actorSeed(seed,number),rider,handler,partner,garden,cook,seat,artisan,coat,trim,urls,redraw,lite,ground:floor,
+    const road=team&&!seat?{...team,x,y,z,yaw}:undefined
+    const item=person(T,{role,seed:actorSeed(seed,number),rider,handler,road,partner,garden,cook,seat,artisan,coat,trim,urls,redraw,lite,ground:floor,
       forgeDy:role==='smith'?-y:undefined,register:detail})
     parent.add(item.group)
     if(lighting)lighting.receive(cabin?parent:item.group)
     item.group.position.set(x,y,z)
     item.group.rotation.y=yaw
-    const offset=rider||handler||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
-    actions.push((t,near)=>item.update(t+offset,near))
+    const offset=rider||handler||road||partner||cook||seat||artisan||role==='smith'||plan.tall?0:number*.521+(seed%173)*.103
+    const visiting=plan.id==='coity'&&(kind==='cart'||kind==='produce'&&role==='gardener')||
+      plan.id==='chepstow'&&kind==='produce'&&role==='merchant'
+    actions.push((t,near,visit)=>item.update(t+offset,near,watch?{watch}:visiting?{visit}:undefined))
     if(cabin)actions.push(()=>cabin.update(item))
     return item
   }
@@ -253,6 +286,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
       const dy=ground(u,v)-ground(x,z)+eyeLevel(mate,actorSeed(seed,side===1?2:1))
       actor(role,x,z,yaw,coat,group,{
         x:(u-x)*c-(v-z)*s,z:(u-x)*s+(v-z)*c,dy,beat:(seed%131)*.1,
+        portrait:kind==='talk'?plan.id:undefined,
         side,wares:kind!=='talk',mate,market:kind!=='talk'?marketFor(plan,x,z,yaw):undefined
       })
     }
@@ -266,17 +300,23 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     actions.push(hearth(T,group,plan,lite,tex,forge))
     actor(role,0,-.56,0,colour)
   }else if(kind==='falcon'){
+    const attend=watchFrom(plan)
+    actions.push(t=>{watch=attend(t)})
     const keeper=actor(role,0,0,0,colour)
     const bird=peregrine(T,{seed,site:plan.id,lite})
     group.add(bird.root)
     const glove=new T.Vector3()
-    actions.push(t=>bird.update(t,keeper.palm(glove)))
+    actions.push(t=>bird.update(t,keeper.palm(glove),watch))
   }else if(kind==='talk'){
     pair([role,-.73,-.08,1.11,colour],[guest,.72,.05,-1.26,accent])
   }else if(kind==='stable'||!horse){
     const wares=trade(T,{site:plan.id,key:plan.key,kind,seed,colour,tex,lite,ground,tall:plan.tall,indoors:plan.indoors})
     group.add(wares.root)
     forge?.receive(wares.root)
+    if(kind==='stable'){
+      stall?.receive(wares.root,true)
+      press=wares.press
+    }
     actions.push(wares.update)
     if(bed){
       // The two neighbours at Chepstow start on opposite beats and
@@ -294,7 +334,8 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
   }
   if(horse){
     const stable=kind==='stable'
-    const {yaw,x,z}=horsePosition(plan)
+    const location=horsePosition(plan)
+    const {yaw,x,z}=location
     const s=Math.sin(yaw),c=Math.cos(yaw),H=ground(x,z)
     const {indoors}=plan
     const side=indoors&&plan.key!=='daily-life'?-1:1
@@ -308,15 +349,24 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
       // The groom follows the current head position, even after seeking
       // straight to a still. Set the loose end only after posing the hand.
       care={id:plan.id,key:plan.key,kind,side:stable?side:-1,indoors,
-        cheek:animal.cheek,feeding:animal.feeding}
+        cheek:animal.cheek,muzzle:animal.muzzle,feeding:animal.feeding}
     }
     actions.push(t=>animal.update(t))
+    if(stable){
+      stall?.receive(animal.root)
+      if(press){
+        const lip=stall?.lip||new T.Vector3()
+        actions.push(()=>press(animal.muzzle(lip),animal.tug))
+      }
+    }
     if(kind==='mount'){
       mount={id:plan.id,patrol:false,role,turn:0,grip:animal.grip}
       actor('rider',0,0,0,colour,animal.saddle)
     }
+    if(carriage)team={id:plan.id,kind,keeper:animal.keeper,
+      rail:plan.id==='kidwelly'?railPoint(animal):undefined}
     const attendant=stable?actor(role,side*1.51,indoors?.03:.86,-side*(indoors?1.14:1.61),accent):
-      carriage?actor(role,-.46,1.37,-1.39,accent):
+      carriage?actor(role,...roadPosition(plan.id,location),accent):
       leadSide?actor(role,-1.47,.06,1.03,accent):actor(role,-1.69,-.12,1.04,accent)
     if(kind==='carriage'){
       const kit=travelling(T,{site:plan.id,colour,trim,seed,tex,lite})
@@ -329,7 +379,7 @@ function company(T,group,plan,{urls,tex,lite,redraw,register}){
     }
   }
   const start=kitchen?kitchens[plan.id].start:careStart(plan)
-  return (t,near)=>{for(const action of actions)action(t+start,near)}
+  return (t,near,visit)=>{for(const action of actions)action(t+start,near,visit)}
 }
 
 // Horizontal limits from the horse's muzzle to the back of the wagon,
@@ -392,12 +442,12 @@ function crossesRoute(shot,[role,x,n,u,v]){
   return false
 }
 
-function passing(T,root,plans,route,index,options){
+function passing(T,root,plans,route,index,options,post){
   const plan=plans[0]
   const {height,trim,colour}=plan
   const {urls,redraw,lite,register}=options
-  const seed=hash(plan.id+'/route/'+index)
-  const role=route[0],mounted=role==='rider'
+  const seed=hash(plan.id+(post?'/'+index:'/route/'+index))
+  const role=post?'villager':route[0],mounted=role==='rider'
   const target=mounted&&watchPoint(plans)
   const group=new T.Group()
   group.name=role+' · '+plan.id+' · '+index
@@ -406,10 +456,11 @@ function passing(T,root,plans,route,index,options){
   let personAtWork,horse,previous,close=false
   let mx,mn,base,c,s
   const ground=(u,v)=>height(mx+c*u+s*v,mn+s*u-c*v)-base
-  const blocked=options.shots.filter(shot=>crossesRoute(shot,route)).map(shot=>shot.key)
-  return (camera,frustum,t,compact,full,tracking)=>{
+  const blocked=options.shots.filter(shot=>post?crossing(shot,post.x,post.n,.55):crossesRoute(shot,route)).map(shot=>shot.key)
+  return (camera,frustum,t,compact,full,tracking,exchange)=>{
     if(tracking&&blocked.includes(tracking)){group.visible=false;return}
-    const pose=journey(route,t,seed)
+    const visit=post||route[6]===exchange?.site?exchange:undefined
+    const pose=visit?{...(role==='porter'?visit.porter:visit.partner),visit}:journey(route,t,seed)
     mx=pose.x;mn=pose.n;base=height(mx,mn)
     group.position.set(mx,base,-mn)
     bounds.center.copy(group.position)
@@ -429,7 +480,7 @@ function passing(T,root,plans,route,index,options){
       }
       personAtWork=person(T,{role,seed,rider,coat:mounted?colour:hues[(seed>>>7)%hues.length],
         duty:role==='porter'?loadFor(plan.id,index,errands[plan.id]):undefined,
-        trim,urls,redraw,lite,register,walking:!mounted})
+        trim,urls,redraw,lite,register,walking:!mounted&&!post,service:!!post,ground:post?ground:undefined})
       if(mounted){
         horse.saddle.add(personAtWork.group)
         group.add(horse.root)
@@ -462,11 +513,16 @@ export function settlement(T,scene,plans,options){
     room.position.set(29.3,1.896,-9.9)
     room.rotation.y=-Math.PI/18
     root.add(room)
+    stableLight(T,room,null,lite).receive(room)
     options.register?.(room)
   }
   const shots=options.shots||[]
+  const visit=plans[0].id==='kenfig'?marketVisit:plans[0].id==='coity'?rootVisit:
+    plans[0].id==='chepstow'?linenContact:null
+  let previousTime,exchange
   const routes=errands[plans[0].id]
     .map((route,index)=>passing(T,root,plans,route,index,{...options,lite,shots}))
+  if(plans[0].id==='chepstow')routes.push(passing(T,root,plans,null,'service',{...options,lite,shots},linenStation))
   const groups=plans.map(plan=>{
     const group=new T.Group(),[x,n,h]=plan.origin
     group.name=plan.label
@@ -476,7 +532,9 @@ export function settlement(T,scene,plans,options){
     const bounds=new T.Sphere(new T.Vector3(x,h+1.2,-n),plan.carriage?4.2:2.85)
     const reach=plan.carriage?3.65:plan.kind==='talk'?1.1:2.05
     const blocked=shots.filter(shot=>crossing(shot,x,n,reach)).map(shot=>shot.key)
-    return {plan,group,bounds,blocked}
+    const linked=plan.id==='coity'&&(plan.kind==='cart'||plan.kind==='produce')||
+      plan.id==='chepstow'&&plan.kind==='produce'
+    return {plan,group,bounds,blocked,linked}
   })
   const frustum=new T.Frustum(),vp=new T.Matrix4()
   const sound=castleSound(groups,enabled)
@@ -488,7 +546,11 @@ export function settlement(T,scene,plans,options){
     if(!root.visible)return
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-    for(const pass of routes)pass(camera,frustum,time,compact,full,tracking)
+    if(visit&&time!==previousTime){
+      exchange=visit(time,plans[0].height)
+      previousTime=time
+    }
+    for(const pass of routes)pass(camera,frustum,time,compact,full,tracking,exchange)
     for(const slot of groups){
       const {group,bounds,plan}=slot
       const range=camera.position.distanceTo(bounds.center)
@@ -500,9 +562,9 @@ export function settlement(T,scene,plans,options){
       }
       const near=full||range<(compact?10:15)+(slot.near?2:0)
       // Deterministic stepping for small, distant silhouettes only.
-      const t=near?time:Math.floor(time*12)/12
+      const t=near||slot.linked?time:Math.floor(time*12)/12
       if(t!==slot.time||near!==slot.near){
-        slot.perform(t,near)
+        slot.perform(t,near,slot.linked?exchange:undefined)
         slot.near=near
         slot.time=t
       }

@@ -14,9 +14,8 @@ export function exposure(camera){
   const beat=practiceTime((t+practiceDuration)%practiceDuration)
   const a=exercise(beat,root,hinge).sides
   points[i].copy(a[1].hand).applyMatrix4(root.matrix)
-  const tip=points[i+1].copy(a[1].tip).applyMatrix4(root.matrix)
-  const boss=a[0].boss.applyMatrix4(root.matrix)
-  const b=receive(beat,root,hinge,tip,boss).sides
+  points[i+1].copy(a[1].tip).applyMatrix4(root.matrix)
+  const b=receive(beat,root,hinge).sides
   points[i+2].copy(b[1].hand).applyMatrix4(root.matrix)
   points[i+3].copy(b[1].tip).applyMatrix4(root.matrix)
   for(let j=i;j<i+4;j++){

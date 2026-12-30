@@ -6,9 +6,9 @@ Each study has a cast, a palette, a set of working positions and routes.
 These are fictional people. No names, family arms, historic portraits or
 documented conversations are implied.
 
-The hosted tours offer [optional folk music and courtyard sounds](sound.md)
-in Settings. Each layer starts off. The anvil follows the smith’s hammer
-and horses call occasionally while the scene moves.
+The speaker beside Settings turns on [folk music and courtyard sounds](sound.md)
+in any of the 28 hosted tours. Use Settings to balance the layers. The anvil
+follows the smith’s hammer and horses call occasionally while the scene moves.
 
 ## Review images
 
@@ -43,12 +43,13 @@ node scripts/living/preview.mjs
 
 With `--activities` the camera follows the selected activity as you
 filter the gallery. Try **At work** for a close view of one craft at
-each castle. There are 276 matched views including ten workshops from two angles,
-five carriage interiors, seven stable attendants, ten pack handlers,
+each castle. There are 291 matched views including ten workshops from two angles,
+five carriage interiors, five greetings at the door, seven carters,
+seven stable attendants, ten pack handlers,
 seven cooking scenes from two angles, twelve hounds, nine falconers, 28 deliveries,
-28 portraits, six garden plots, eleven meetings with riders and eleven
+three market exchanges, 28 portraits, six garden plots, eleven meetings with riders and eleven
 patrols seen both from the side and from the saddle. The remaining
-stops have direct links on the cards, for 317 camera positions in all.
+stops have direct links on the cards, for 332 camera positions in all.
 Omit that option for a quicker preview with one pair of
 pictures per castle. When the extra pair is absent, the heading opens
 the activity and the image opens the scene it depicts.
@@ -77,15 +78,27 @@ standard build. The server binds to this machine's loopback interface.
   individual dogs. See the alert ear and raised paw at Dolforwyn,
   the dog by the packhorse at Dolwyddelan or the hound on the ridge at
   Castell y Bere. The selected activity is kept in the local gallery URL.
-- Under **Falconry**, watch the bird on a keeper's glove at Ogmore,
-  Dinefwr or seven other courts. Turn on motion to see it scan the
-  ground, look up and settle its wings.
-- Under **Stables**, watch the horses at Dinefwr. One will lower its
-  head to the crib and come up chewing. Follow the slack in the lead
-  from the rail ring back to the groom’s hand. For a closer look, choose
-  [Stable hands](http://127.0.0.1:8795/life/?activity=stable-hands).
-  Dinefwr has two stalls indoors and a third out on the terrace.
-  Their cameras share the same clock.
+- Under [Falconry](http://127.0.0.1:8795/life/?activity=falconry),
+  turn on motion at Dinefwr. As the keeper lowers the glove, the bird
+  turns to follow the archer crossing the terrace. At Ogmore it picks
+  out the groom and at Denbigh the rider. At Laugharne watch both
+  faces as the keeper inspects the [leather straps](falconry.md).
+- Under **Stables**, try both sides of the aisle at Dinefwr. Switch
+  between morning and afternoon to see light change along the shutters.
+  Find the buckled red saddle pad and the loose blue one, then step
+  out onto the terrace. The three cameras share the same clock.
+  In [Stable hands](http://127.0.0.1:8795/life/?activity=stable-hands),
+  watch the hay give under the horse’s lip. In the detailed view,
+  broken stems spring up as it pulls away. Follow the slack in the
+  lead from the rail ring to the groom’s hand.
+- Try [Carters](http://127.0.0.1:8795/life/?activity=carters) for
+  the workers beside seven carts. At Coity, look for the three onions.
+  At Flint a small handled jug echoes the pitchers in the straw.
+  At Skenfrith watch the grip move as the horse shifts its head.
+- [At the door](http://127.0.0.1:8795/life/?activity=at-the-door)
+  shows five visitors and their hosts together. At Kidwelly watch both
+  hands go up. At Laugharne look for the cutting beside the steward’s
+  apple. Keep motion on and switch to the cabin to see the reply.
 - Choose [Passengers](http://127.0.0.1:8795/life/?activity=passengers)
   to sit across from a visitor. Watch the lady at Kidwelly wave, or look
   at the Chepstow letter and the packet on the seat. Choose **Carriage**
@@ -97,6 +110,14 @@ standard build. The server binds to this machine's loopback interface.
   [Pack handlers](http://127.0.0.1:8795/life/?activity=pack-handlers)
   to see the pilgrim signal at Cilgerran, the porter cradle the jug at
   Pennard or the groom stroke a horse’s cheek at Montgomery.
+- Try [Exchanges](http://127.0.0.1:8795/life/?activity=exchanges) at
+  Kenfig. Watch a pilgrim lift an apple to the light and return it.
+  Follow the porter back to the stall or choose **Carry a load** for
+  the view over the basket. Both angles share the same people and fruit.
+  At Coity, compare a plait of onions with the porter's basket, then
+  follow the porter across the yard to see the gardener's reply.
+  At Chepstow, watch the server lift the striped linen to check the
+  fruit. Follow the porter back to the stall to see the merchant's sample.
 - From **Deliveries**, choose **Carry a load** to walk in the porter's
   shoes. Look down at the tray of fish at Harlech, carry vegetables at
   Coity or take a stack of linen through Ogmore. Use the motion control
@@ -149,9 +170,11 @@ The two routes at both Kenfig and Rhuddlan have different loads.
 draw call. The `#daily-errand` camera follows the first porter's actual
 path with a small fraction of the step motion and no roll. It shares
 the viewer clock and still frames the same yard when life is hidden.
-The optional last number on a foot route shifts the starting moment in
+The optional sixth entry on a foot route shifts the starting moment in
 seconds. Use this to frame the activity ahead without changing either
-endpoint, the speed or the turn.
+endpoint, the speed or the turn. A seventh entry selects the clock for
+the [Kenfig market](market-visit.md), [Coity delivery](root-visit.md)
+or [Chepstow household](linen-visit.md).
 
 [Company](company.js) places the groups and supplies the viewer's absolute
 scene clock. Progressive detail uses the four existing portrait sources,
@@ -162,13 +185,24 @@ immediately and remains during a failed portrait request. Existing
 tracking and practice views reserve space for their subject, including
 the path of a moving camera.
 
+For a close comparison, look at the porter's coif and the server's
+turned cap at Chepstow, the bare hands at Kenfig, the carter's hair
+at Coity and the open palm at Raglan. The coif follows the moving
+brow and gathers into two ties. The uncovered wrist rounds off inside
+the hand as the elbow bends. Finger creases, short nails and the
+shadows between fingers share the costume mesh. The plain disc in
+the court scenes has no attributed design, date or mint. These details
+are interpretations, using the existing figures and no added maps.
+
 The [tent and stall covers](ward-cloth.js) sit over eight tents and two
 market stalls at six sites. They reuse the workshop materials and keep
 the original meshes and light bakes. These are decorative treatments of
 existing scenery, so they stay on when hiding the new households. The
 ruin comparison removes them with the other restored fittings.
 
-Read the [people](people.md), [falconry](falconry.md), [horses](stud.md), [horse care](horse-care.md), [carriages](arrival.md), [riding parties](riding-party.md), [saddlecloths](trappings.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md),
+Read the [people](people.md), [portraits](portraits.md), [skin tones](complexion.md),
+[court dress](court-dress.md), [falconry](falconry.md), [horses](stud.md), [hoof placement](gait.md), [horse care](horse-care.md), [carriages](arrival.md), [carters and hosts](people-road.md),
+[goods](road-goods.md), [draught teams](draught.md), [riding parties](riding-party.md), [saddlecloths](trappings.md), [saddle camera](saddle.md), [poultry](poultry.md), [hounds](hounds.md), [cooking](cookfire.md), [table settings](scullery.md),
 [workshops](workshops.md) and [trade](trade.md) notes for anatomy, technical and artistic references,
 rights and limitations. The work is AI-assisted. The models are generated
 in Three.js and reuse the local Ogmore material, motion and geometry
@@ -179,13 +213,24 @@ libraries. No external game assets or Blender steps were added.
 ```sh
 node scripts/living/company-test.mjs
 node scripts/living/people-test.mjs
+node scripts/living/portrait-test.mjs
+node scripts/living/complexion-test.mjs
+node scripts/living/court-dress-test.mjs
+node scripts/living/culling-test.mjs
 node scripts/living/stud-test.mjs
+node scripts/living/gait-test.mjs
+node scripts/living/staff-test.mjs
+node scripts/living/coat-test.mjs
 node scripts/living/stud-feed-test.mjs
 node scripts/living/stud-care-test.mjs
 node scripts/living/handler-test.mjs
 node scripts/living/yard-test.mjs
+node castles/coity/threejs/tools/occupied-ground-test.mjs
 node scripts/living/wagon-seat-test.mjs
 node scripts/living/passenger-test.mjs
+node scripts/living/people-road-test.mjs
+node scripts/living/road-goods-test.mjs
+node scripts/living/draught-test.mjs
 node scripts/living/travelling-test.mjs
 node scripts/living/falcon-test.mjs
 node scripts/living/ward-cloth-test.mjs
@@ -195,6 +240,8 @@ node scripts/living/cook-test.mjs
 node scripts/living/cookfire-test.mjs
 node scripts/living/kitchen-site-test.mjs
 node scripts/living/coif-test.mjs
+node scripts/living/hair-test.mjs
+node scripts/living/workhand-test.mjs
 node scripts/living/scullery-test.mjs
 node scripts/living/shoulder-test.mjs
 node scripts/living/fish-test.mjs
@@ -203,6 +250,17 @@ node scripts/living/ridden-tack-test.mjs
 node scripts/living/trappings-test.mjs
 node scripts/living/saddle-test.mjs
 node scripts/living/delivery-test.mjs
+node scripts/living/market-clock-test.mjs
+node scripts/living/fruit-test.mjs
+node scripts/living/market-pose-test.mjs
+node scripts/living/market-reach-test.mjs
+node scripts/living/root-clock-test.mjs
+node scripts/living/root-step-test.mjs
+node scripts/living/roots-test.mjs
+node scripts/living/linen-clock-test.mjs
+node scripts/living/linen-test.mjs
+node scripts/living/linen-pose-test.mjs
+node scripts/living/linen-stall-test.mjs
 node scripts/living/headwear-test.mjs
 node scripts/living/trade-test.mjs
 node scripts/living/artisan-test.mjs
@@ -223,7 +281,7 @@ The cast check builds all 28 studies in both detail modes. The clearance
 sweep uses body and prop bounds and terrain samples from the 25 shared
 studies. The kitchen site check additionally tests the two hearth views
 and kitchen footprint against the architecture at Coity and Newcastle.
-It checks the rider's view across the eastern enclosure at Coity as well.
+It checks views of the carter and the rider across Coity’s eastern enclosure as well.
 These checks cannot prove freedom from contact at every point of a
 moving sleeve, wheel or rein. Review Ogmore, Coity and Newcastle in their
 individual viewers. A real handset check and human review of dress, location,

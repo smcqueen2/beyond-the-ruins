@@ -12,21 +12,29 @@ globalThis.ASSETS={land:readFileSync('assets/land.bin').toString('base64')}
 const source=buildSync({stdin:{contents:`
  export {household} from './src/household.js'
  export {fitGuard} from './src/watchman.js'
- export {observers} from './src/onlookers.js'
+ export {observers,attend} from './src/onlookers.js'
  export {surfaceHeight} from './src/land.js'
- export {practiceDuration} from './src/drill.js'
+ export {practiceDuration,openingHits} from './src/drill.js'
  export {supply} from './src/lodging.js'
  export {rangeFrame} from './src/offices.js'
 `,resolveDir:process.cwd()},platform:'node',bundle:true,packages:'external',write:false})
 const mod={}
 new Function('module','require',source.outputFiles[0].text)(mod,createRequire(import.meta.url))
-const {household,fitGuard,observers,surfaceHeight,practiceDuration,supply,rangeFrame}=mod.exports
+const {household,fitGuard,observers,attend,surfaceHeight,practiceDuration,openingHits,supply,rangeFrame}=mod.exports
 const scene=new T.Scene(),pose=household(scene),range=rangeFrame()
 const crates=Array.from({length:10},(_,i)=>supply(i,0)[0])
 const bytes=readFileSync('assets/watchman.glb')
 const model=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
 const actors={}
+const facing=new T.Object3D()
+facing.position.set(7.47,0,-6)
 for(const route of observers){
+ const delay=route.bow?.19:.09
+ for(const {t} of openingHits){
+  assert.ok(attend(route,facing,t+delay+.115).nod>.1,`${route.id} missed hit at ${t}`)
+ }
+ // No contact on the feint or the cut the pupil avoided.
+ for(const t of [14.1,16.1])assert.equal(attend(route,facing,t+delay+.115).nod,0)
  const group=clone(model.scene),rig=fitGuard(group,route)
  const mesh=group.getObjectByName('Watchman')
  const {position,skinIndex}=mesh.geometry.attributes,soles=[]
@@ -35,7 +43,7 @@ for(const route of observers){
  actors[route.id]={group,rig,mesh,soles}
 }
 const p=new T.Vector3(),previous=new Map()
-let blade,other,time,ground=0,speed=0
+let blade,other,time,ground=0,speed=0,clearance=Infinity
 const calls={},positions={},gaze={}
 function detail(id,root){
  const world=v=>v.clone().applyMatrix4(root.matrix)
@@ -52,7 +60,8 @@ function detail(id,root){
  assert.ok((pos.x-range.x)*-range.s+(-pos.z-range.y)*range.c>4.5)
  for(const edge of blade){
   pos.y=edge.start.y
-  assert.ok(edge.closestPointToPoint(pos,true,p).distanceTo(pos)>2.35)
+  clearance=Math.min(clearance,edge.closestPointToPoint(pos,true,p).distanceTo(pos))
+  assert.ok(clearance>2.35,`${id} within ${clearance} m of a blade at ${time} s`)
  }
  return {
   drape:rig.drape,
@@ -99,5 +108,5 @@ for(let i=0;i<=practiceDuration*60;i++){
 }
 pose(0)
 assert.deepEqual(scene.children.map(o=>o.count),original)
-console.log({calls,ground,speed})
+console.log({calls,ground,speed,clearance})
 assert.ok(calls.usher>calls.yeoman+.7&&speed<4&&ground<.009)
