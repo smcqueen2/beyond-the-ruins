@@ -1,11 +1,18 @@
+import { extendPlane } from './rings.mjs'
 import * as T from 'three'
+import { fractures } from './fractures.mjs'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { batchParts, castleFinish, daylight, waterReflection } from './finish.js'
+import { footings } from './footings.js'
+import { banks, heightAt } from './banks.js'
 
 // JSON uses local east, north, elevation. Three.js has Y up.
 export const position = ([x, y, z]) => new T.Vector3(x, z, -y)
 const defaults = {
-  stone:'#b4aa95', brick:'#a45b40', timber:'#654534', plaster:'#ead8b8',
-  slate:'#5b6970', glass:'#344e58', metal:'#50565a', earth:'#ceab77'
+  stone:'#b4aa95', coursed:'#b4aa95', brick:'#a45b40', timber:'#654534', plaster:'#ead8b8',
+  slate:'#5b6970', glass:'#344e58', metal:'#50565a', earth:'#ceab77',
+  water:'#3e6867', grass:'#879664', rock:'#878476'
 }
 
 function texture(name) {
@@ -54,15 +61,23 @@ function texture(name) {
   return map
 }
 
-function materials() {
+function materials(finish) {
   const textures = new Map(), cache = new Map()
-  return (name, colour = defaults[name]) => {
-    const key = name + colour
+  return (name, colour = defaults[name === 'path' ? 'earth' : name], variant = '') => {
+    if (!finish && (name === 'coursed' || name === 'dressing')) name = 'stone'
+    if (!finish && name === 'path') name = 'earth'
+    const key = name + colour + variant
     if (!cache.has(key)) {
-      const patterned = name !== 'glass' && name !== 'metal'
+      const scan = finish?.make(name,colour)
+      if (scan) {
+        cache.set(key,scan)
+        return scan
+      }
+      const patterned = !['glass','metal','grass','water','rock'].includes(name)
       if (patterned && !textures.has(name)) textures.set(name, texture(name))
       const map = textures.get(name)
       cache.set(key, new T.MeshStandardMaterial({
+        name,
         color: colour, map: map || null, bumpMap: map || null,
         bumpScale: name === 'soil' ? .05 : .026, roughness:name === 'glass' ? .14 : .87,
         metalness: name === 'metal' ? .45 : .035
@@ -73,23 +88,144 @@ function materials() {
 }
 
 // Map each face in metres, so a short wall and long wall share course sizes.
-function projectUV(g, scale = 3) {
+function projectUV(g, scale = 3, along = 0, across = 0, level = 0) {
   const {position:p, normal:n, uv} = g.attributes
   for (let i=0; i<p.count; i++) {
     const x = Math.abs(n.getX(i)), y = Math.abs(n.getY(i)), z = Math.abs(n.getZ(i))
     const side = x > y && x > z, flat = y > x && y > z
-    uv.setXY(i, (side ? p.getZ(i) : p.getX(i))/scale, (flat ? p.getZ(i) : p.getY(i))/scale)
+    uv.setXY(i, (side ? p.getZ(i)+across : p.getX(i)+along)/scale, (flat ? p.getZ(i)+across : p.getY(i)+level)/scale)
   }
   return g
 }
 
-function part(p, material) {
+// Radial profiles have their first vertex to the east. Unwrap the faces by arc
+// length so the stone courses follow a tower without mirroring at the diagonals.
+function tower(p,scale) {
+  const [w,d,h] = p.size, sides = p.sides || 32
+  const profile = offset => Array.from({length:sides},(_,i) => {
+    const a = 2*Math.PI*i/sides
+    return new T.Vector2((w/2-offset)*Math.cos(a),(d/2-offset)*Math.sin(a))
+  })
+  let g
+  if (p.type === 'cone') {
+    g = new T.ConeGeometry(.5,h,sides,1,false,Math.PI/2).scale(w,1,d).translate(0,h/2,0).toNonIndexed()
+    if (sides <= 16) g.computeVertexNormals()
+  } else {
+    const outline = new T.Shape(profile(0))
+    if (p.type === 'ring') outline.holes.push(new T.Path(profile(p.thickness).reverse()))
+    g = new T.ExtrudeGeometry(outline,{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2)
+  }
+  const {position:v, normal:n, uv} = projectUV(g,scale).attributes
+  const turns = Math.max(1,Math.round(Math.PI*(w+d)/(2*scale)))
+  for (let i=0; i<v.count; i+=3) {
+    if (Math.abs(n.getY(i)) > .999) continue
+    const a = [i,i+1,i+2].map(k => Math.atan2(-v.getZ(k)/d,v.getX(k)/w)/(2*Math.PI))
+    const mid = a.filter((_,j) => p.type !== 'cone' || v.getY(i+j)<h/2)
+    if (Math.max(...mid)-Math.min(...mid) > .5) {
+      for (let j=0;j<3;j++) if (a[j]<0) a[j]++
+    }
+    for (let j=0;j<3;j++) {
+      const apex = p.type === 'cone' && v.getY(i+j)>h/2
+      const u = apex ? (a[(j+1)%3]+a[(j+2)%3])/2 : a[j]
+      uv.setXY(i+j,turns*u,(p.at[2]+v.getY(i+j))/scale)
+    }
+  }
+  return g
+}
+
+// A shallow ring of individual facing stones follows the actual intrados.
+// The joints are illustrative. Keep them clear of the opening in both eras.
+function archFace(rx,ry,bed,d) {
+  const width = bed*.88
+  const count = 2*Math.min(24,Math.max(3,Math.round(Math.PI*(rx+ry)/1.44)))+1
+  const pos = []
+  const quad = (a,b,c,d) => pos.push(...a,...b,...c,...a,...c,...d)
+  for (let i=0; i<count; i++) {
+    const start = (i+.021)*Math.PI/count, end = (i+.979)*Math.PI/count
+    const depth = Math.min(.052,width*.2)*(.84+.13*Math.cos(i*4.1))
+    for (const side of [1,-1]) {
+      const point = (angle,offset,z) => [side*Math.cos(angle)*(rx+offset),
+        Math.sin(angle)*(ry+offset),side*(d*.5+z)]
+      const inner = (a,z) => point(a,.003,z)
+      const outer = (a,z) => point(a,width,z)
+      const a = inner(start,depth), b = outer(start,depth)
+      const c = outer(end,depth), e = inner(end,depth)
+      quad(a,b,c,e)
+      quad(inner(start,0),outer(start,0),b,a)
+      quad(outer(start,0),outer(end,0),c,b)
+      quad(outer(end,0),inner(end,0),e,c)
+      quad(inner(end,0),inner(start,0),a,e)
+    }
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2))
+  g.computeVertexNormals()
+  return g
+}
+
+// The scanned planks run along V. Align their grain to the actual member, in
+// local space, before pitching a brace or turning a gallery. Narrow members use
+// clear wood between the rows of studs. Broad leaves of doors keep their nails.
+function timberUV(geometry,along,across,level) {
+  const {width,height,depth} = geometry.parameters
+  const span = [width,height,depth]
+  const origin = [along,level,across]
+  const cut = Math.abs(Math.sin(along*17.37 + across*23.71 + level*5.13))
+  const strip = .052 + .089*Math.floor(10*cut)
+  const {uv,position,normal} = geometry.attributes
+  for (let i=0;i<uv.count;i++) {
+    let u = normal.getX(i) ? 2 : 0
+    let v = normal.getY(i) ? 2 : 1
+    if (span[u] > span[v]) [u,v] = [v,u]
+    const narrow = span[u] <= .48
+    const cross = position.getComponent(i,u)
+    const length = position.getComponent(i,v) + origin[v]
+    uv.setXY(i,narrow ? strip + .030*cross/span[u] : (cross+origin[u])/3,
+      narrow ? length/4.6 + cut : length/3)
+  }
+}
+
+function part(p, material, detailed) {
   const [w,d,h] = p.size
   const group = new T.Group()
-  const type = p.material || ({roof:'slate', window:'glass', door:'timber'}[p.type] || 'stone')
-  const surface = material(type, p.colour)
+  const type = p.material || ({roof:'slate', cone:'slate', window:'glass', door:'timber'}[p.type] || 'stone')
+  // Small jambs, sills and corbels read as cut pieces, without a whole
+  // wall texture running over them. Cut the arrises inside their bounds.
+  const small = type === 'coursed' && (p.type === 'wall' || p.type === 'box') &&
+    Math.max(w,d,h)<=2.42 && ((h<=1 && Math.min(w,d)<=.6) || Math.min(w,d)<=.3)
+  const surface = small ? material('dressing',p.colour || defaults.stone) : material(type,p.colour)
   function add(geometry, mat = surface, x=0, y=0, z=0) {
-    const mesh = new T.Mesh(projectUV(geometry, type === 'brick' ? 1.85 : 3), mat)
+    const scale = mat.name === 'coursed' ? 6 : type === 'brick' ? 1.85 : 3
+    if (!detailed || !p.broken) projectUV(geometry,scale)
+    if (mat.name === 'path') {
+      // Carry actual cross-track metres through rotation and batching. Keep
+      // the ends open so a track can run into a bridge or through a gate.
+      const points = geometry.attributes.position
+      const verge = new T.BufferAttribute(new Float32Array(points.count*2),2)
+      for (let i=0;i<points.count;i++) {
+        verge.setXY(i,w<d ? points.getX(i) : points.getZ(i), Math.min(w,d)/2)
+      }
+      geometry.setAttribute('verge',verge)
+    }
+    if (detailed) {
+      const {uv,normal} = geometry.attributes
+      const a = T.MathUtils.degToRad(p.rotate || 0)
+      const along = p.at[0]*Math.cos(a)+p.at[1]*Math.sin(a)+x
+      const across = p.at[0]*Math.sin(a)-p.at[1]*Math.cos(a)+z
+      if (p.broken) {
+        // Use one dominant axis for the projection and its origin on
+        // sloping faces. A near-vertical cutoff would split the texture.
+        projectUV(geometry,scale,along,across,p.at[2]+y)
+      } else if (mat.name === 'timber' && geometry.type === 'BoxGeometry' && p.type !== 'door') {
+        timberUV(geometry,along,across,p.at[2]+y)
+      } else for (let i=0;i<uv.count;i++) {
+        const u = Math.abs(normal.getX(i))>.9 ? across : along
+        const v = Math.abs(normal.getY(i))>.9 ? across : p.at[2]+y
+        uv.setXY(i,uv.getX(i)+u/scale,uv.getY(i)+v/scale)
+      }
+    }
+    const mesh = new T.Mesh(geometry, mat)
     mesh.position.set(x,y,z)
     group.add(mesh)
   }
@@ -102,6 +238,8 @@ function part(p, material) {
     const g = new T.ExtrudeGeometry(shape,{depth:w,bevelEnabled:false})
     g.translate(0,0,-w/2).rotateY(Math.PI/2)
     add(g)
+  } else if (p.type === 'ring' || p.type === 'cone' || (p.type === 'column' && (p.sides || detailed))) {
+    group.add(new T.Mesh(tower(p,surface.name === 'coursed' ? 6 : 3),surface))
   } else if (p.type === 'column') {
     add(new T.CylinderGeometry(.5,.5,h,32).scale(w,1,d),surface,0,h/2)
   } else if (p.type === 'arch') {
@@ -115,8 +253,24 @@ function part(p, material) {
     shape.absellipse(0,0,w/2-edge,h-edge,0,Math.PI,false)
     shape.closePath()
     add(new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:16}).translate(0,0,-d/2))
+    if (detailed && (type === 'stone' || type === 'coursed') && edge>.075) {
+      add(archFace(w/2-edge,h-edge,edge,d),material('rock',p.colour || defaults.stone))
+    }
   } else {
-    add(new T.BoxGeometry(w,h,d),surface,0,h/2)
+    if (p.broken) {
+      const {bed,positions} = fractures(p)
+      const chips = new T.BufferGeometry()
+      chips.setAttribute('position',new T.BufferAttribute(positions,3))
+      chips.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*positions.length/3),2))
+      chips.computeVertexNormals()
+      add(new T.BoxGeometry(w,bed,d),surface,0,bed/2)
+      add(chips,material('dressing',p.colour || defaults.stone))
+    } else if (surface.name === 'dressing') {
+      const radius = Math.min(.023,.075*Math.min(w,h,d))
+      const g = new RoundedBoxGeometry(w,h,d,1,radius)
+      g.computeVertexNormals()
+      add(g,surface,0,h/2)
+    } else add(new T.BoxGeometry(w,h,d),surface,0,h/2)
     if (p.type === 'window' || p.type === 'door') {
       const a = Math.min(w,h)*.075
       const frame = material('timber','#614637')
@@ -130,6 +284,7 @@ function part(p, material) {
       }
     }
   }
+  if (p.pitch) group.rotation.z = T.MathUtils.degToRad(p.pitch)
   return place(group,p)
 }
 
@@ -165,25 +320,49 @@ async function importedModel(model) {
   return place(group, model)
 }
 
-function ground(grid, colour, radius, material, center) {
+function ground(grid, colour, radius, material, center, detailed) {
   const size = grid?.size || 2
   const width = grid ? (size-1)*grid.step : radius*180
   const geometry = new T.PlaneGeometry(width,width,size-1,size-1).rotateX(-Math.PI/2)
   const p = geometry.attributes.position
   if (grid) {
     grid.heights.forEach((height, i) => p.setY(i, height))
-    geometry.computeVertexNormals()
+    if (grid.rings) {
+      const {positions,indices} = extendPlane(grid,p.array,geometry.index.array)
+      const count = positions.length/3
+      geometry.setAttribute('position',new T.BufferAttribute(positions,3))
+      geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(count*2),2))
+      const normal = new T.BufferAttribute(new Float32Array(count*3),3)
+      for (let i=0;i<count;i++) normal.setY(i,1)
+      geometry.setAttribute('normal',normal)
+      geometry.setIndex(new T.BufferAttribute(indices,1))
+    }
   } else geometry.translate(center.x,0,center.z)
-  const base = new T.Mesh(projectUV(geometry, 26), material('soil', colour || '#879664'))
+  // Project the entire grid while its normals still point up. Otherwise
+  // neighbours beside a steep cut can choose different texture axes and
+  // stretch a single triangle across many repeats. Rock uses world space.
+  const base = new T.Mesh(projectUV(geometry, detailed ? 3 : 26), material(detailed ? 'grass' : 'soil', colour || '#879664','base'))
+  if (grid) geometry.computeVertexNormals()
   base.receiveShadow = true
+  if (grid && detailed) {
+    // Extend the edge at datum without inserting a plate through low terrain.
+    const outer = new T.Shape()
+    const square = (path,s) => path.moveTo(-s,-s).lineTo(s,-s).lineTo(s,s).lineTo(-s,s).closePath()
+    const edge = grid.rings ? grid.rings[grid.rings.length-1].radius : width/2
+    square(outer,Math.max(edge*2,radius*90))
+    outer.holes.push(square(new T.Path(),edge))
+    const g = new T.ShapeGeometry(outer).rotateX(-Math.PI/2)
+    base.add(new T.Mesh(projectUV(g,3),base.material))
+  }
   return base
 }
 
-function sky(center, radius, horizon) {
+function sky(center, radius, horizon, panorama) {
   // Match the fog colour at the horizon. This backdrop is illustrative.
   const material = new T.ShaderMaterial({
     side:T.BackSide, depthWrite:false, toneMapped:false,
-    uniforms:{horizon:{value:horizon}},
+    uniforms:{horizon:{value:horizon},panorama:{value:panorama}},
+    defines:panorama ? {CLOUDS:1} : {},
     vertexShader:[
       'varying vec3 ray;',
       'void main() {',
@@ -194,12 +373,21 @@ function sky(center, radius, horizon) {
     fragmentShader:[
       'varying vec3 ray;',
       'uniform vec3 horizon;',
+      '#ifdef CLOUDS',
+      'uniform sampler2D panorama;',
+      '#endif',
       'void main() {',
       '  vec3 d = normalize(ray);',
+      '#ifdef CLOUDS',
+      '  vec2 uv = vec2(.5+atan(d.z,d.x)*.15915494,.5+asin(clamp(d.y,-1.,1.))*.31831);',
+      '  vec3 clouds = texture2D(panorama,uv).rgb;',
+      '  vec3 c = mix(horizon, clouds, smoothstep(0.,.174,d.y));',
+      '#else',
       '  vec3 blue = mix(vec3(.15, .43, .66), vec3(.05, .16, .34), max(d.y, 0.));',
       '  float sun = max(0., dot(d, normalize(vec3(-1.15, 1.7, 1.1))));',
       '  vec3 c = mix(horizon, blue, smoothstep(0., .36, d.y));',
       '  c += vec3(1., .91, .71) * (.42*pow(sun, 16.) + .87*pow(sun, 650.));',
+      '#endif',
       '  gl_FragColor = vec4(c, 1.);',
       '  #include <colorspace_fragment>',
       '}'
@@ -213,37 +401,66 @@ function sky(center, radius, horizon) {
 
 export async function architecture(scene, mobile) {
   const data = await localFile('scene.json','json')
-  const material = materials()
-  const building = new T.Group()
-  for (const p of data.parts || []) building.add(part(p, material))
-  if (data.model) building.add(await importedModel(data.model))
+  const detailed = data.finish === 'castle'
+  const parts = data.parts || []
   const grid = data.terrain ? await localFile('terrain.json','json') : null
+  const finish = detailed && !navigator.connection?.saveData && !new URLSearchParams(location.search).has('lite')
+    ? await castleFinish(parts,mobile,data.ground,grid).catch(() => null) : null
+  const material = materials(finish)
+  const raw = new T.Group()
+  for (const p of parts) {
+    if (p.pastColour) {
+      raw.add(part({...p,phase:'past',colour:p.pastColour},material,detailed))
+      raw.add(part({...p,phase:'present'},material,detailed))
+    } else raw.add(part(p,material,detailed))
+  }
+  const building = detailed ? batchParts(raw) : raw
+  const meshes = building.children.slice()
+  const fill = finish && daylight(meshes,mobile)
+  if (fill) for (const mesh of meshes) fill.shade(mesh.material)
+  if (data.model) building.add(await importedModel(data.model))
   const layers = []
   building.traverse(o => {
-    if (o.isMesh) o.castShadow = o.receiveShadow = true
+    if (o.isMesh) {
+      o.castShadow = !['water','path'].includes(o.material.name)
+      o.receiveShadow = true
+    }
     if (o.userData.phase && o.userData.phase !== 'both') layers.push(o)
   })
-  const bounds = new T.Box3().setFromObject(building)
+  const bounds = new T.Box3()
+  for (const obj of building.children) {
+    if (!detailed || !['water','earth','path','grass','rock'].includes(obj.material?.name)) bounds.expandByObject(obj)
+  }
+  if (bounds.isEmpty()) bounds.setFromObject(building)
   const {radius, center} = bounds.getBoundingSphere(new T.Sphere())
   if (!Number.isFinite(radius) || radius <= 0) throw new Error('The model has no finite bounds')
   const light = new T.DirectionalLight(0xffedd0,2.45)
   light.position.copy(center).addScaledVector(new T.Vector3(-1.15,1.7,1.1),radius*2)
   light.target.position.copy(center)
   light.castShadow = true
-  const res = mobile ? 1024 : 2048
+  const res = finish ? (mobile ? 1536 : 3072) : (mobile ? 1024 : 2048)
   light.shadow.mapSize.set(res,res)
-  const r = radius*1.5
+  const r = radius*(detailed ? 1.06 : 1.5)
   Object.assign(light.shadow.camera, {left:-r, right:r, top:r, bottom:-r, near:radius, far:radius*9})
   light.shadow.camera.updateProjectionMatrix()
   light.shadow.normalBias = radius/res*1.5
   light.shadow.bias = -.00015
-  scene.add(ground(grid,data.ground,radius,material,center), building,
+  const base = ground(grid,data.ground,radius,material,center,detailed)
+  if (finish && grid && data.groves) banks(scene,base,grid,data.groves,data.views || [],parts,mobile)
+  if (finish && grid && !data.model) footings(scene,base,grid,parts,data.views || [],mobile)
+  fill?.shade(base.material)
+  scene.add(base, building,
     new T.HemisphereLight(0xddecff,0xe4c89c,1.7),light,light.target)
-  scene.fog = new T.FogExp2(0xe5e7d9,.115/radius)
-  scene.add(sky(center,radius,scene.fog.color))
+  scene.fog = new T.FogExp2(finish ? 0xc6d3d5 : 0xe5e7d9,(finish ? .175 : .115)/radius)
+  scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {
-    center,radius,views:data.views || [],compare:layers.length > 0,
+    reflect:finish ? waterReflection(parts,meshes,mobile) : null,
+    shelter:fill?.shelter,
+    terrainHeight:detailed && grid ? eye => heightAt(grid,eye.x,-eye.z) : null,
+    center,radius,views:data.views || [],compare:layers.length > 0, detailed, textured:!!finish,
     era(phase) {
+      finish?.era(phase)
+      fill?.era(phase)
       for (const layer of layers) layer.visible = layer.userData.phase === phase
     }
   }

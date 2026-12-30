@@ -150,9 +150,14 @@ async function checkRuinActions(page) {
 async function communityChecks(page, record) {
   const links = await visit(page, record, 'site')
   const viewer = record.destination || record.preview
-  const expected = [record.destination, record.guide, !record.destination && record.preview, record.visit]
+  const withTour = record.preview && record.guide
+  const expected = [viewer, record.guide, withTour && record.preview+'?explore=1', record.visit]
     .filter(Boolean).map(path => new URL(path, origin).href)
   assert.deepEqual(links, expected, record.id + ' should link only to available resources')
+  if (withTour) {
+    assert.equal(await page.locator('#ruin-viewer.primary .viewer-label').innerText(),
+      record.destination ? 'Take the 3D tour' : 'Preview the 3D tour')
+  }
   if (!record.image) assert(await page.locator('#ruin-detail figure').isHidden())
   if (!record.location) assert.match(await page.locator('.site-facts').innerText(), /withheld or unknown/)
   if (record.guide) {
@@ -181,13 +186,13 @@ async function fallbacks(record) {
   const plain = await newPage(true, false)
   await plain.goto('/' + record.guide)
   assert(await plain.locator('article').first().isVisible())
-  await plain.goto('/' + record.destination)
+  await plain.goto('/' + (record.destination || record.preview))
   const count = await plain.locator('#reading article:visible').count()
   assert(count > 0)
   await plain.close()
   const unsupported = await newPage(true)
   await unsupported.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
-  await unsupported.goto('/' + record.destination)
+  await unsupported.goto('/' + (record.destination || record.preview))
   await unsupported.locator('#retry').waitFor()
   assert.equal(await unsupported.locator('#reading article:visible').count(), count)
   await unsupported.close()
@@ -229,8 +234,7 @@ try {
   }
   for (const record of community) await communityChecks(mobile, record)
   await mobile.close()
-  const ready = community.find(record => record.guide && record.destination)
-  if (ready) await fallbacks(ready)
+  for (const record of community) if (record.guide && record.preview) await fallbacks(record)
   assert.deepEqual(errors, [])
   console.log('PASS', basename(target), original.length, 'bookmark pairs and', community.length,
     'community sites, desktop and touch emulation, offline map, headers and links')

@@ -1,0 +1,341 @@
+{
+  "id": "oystermouth",
+  "name": "Oystermouth Castle",
+  "aliases": [
+    "Castell Ystumllwynarth",
+    "Ystumllwynarth"
+  ],
+  "country": "United Kingdom",
+  "area": "Swansea",
+  "type": "Castle",
+  "language": "en-GB",
+  "period": "Around 1350",
+  "phases": [
+    "Stone keep by the mid 1100s",
+    "Castle burned in 1215",
+    "Curtain walls and gate probably built in 1256–66",
+    "Chapel added in the early 1300s",
+    "Window repairs in the 1840s",
+    "Glass walk opened in 2011"
+  ],
+  "summary": "Two gates stood between a visitor and the hall of the lords of Gower. Climb the ridge above Mumbles to find a painted recess and a chapel window that became a pattern for others.",
+  "significance": "A stone keep grew into a residence overlooking Swansea Bay. Its changing floor levels, two sets of cellars and unusually well-preserved chapel reveal how a household made room for itself on a rocky hill.",
+  "condition": "Standing walls and vaulted cellars, restored chapel windows and a modern high walkway",
+  "purpose": "Fortified residence of the lords of Gower",
+  "contributors": [
+    "Beyond the Ruins"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 51.5769,
+    "lng": -4.0027
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Gatehouse of Oystermouth Castle",
+    "author": "Bill Boaden",
+    "source": "https://commons.wikimedia.org/wiki/File:Gatehouse_of_Oystermouth_Castle_-_geograph.org.uk_-_4903471.jpg",
+    "license": {
+      "label": "CC BY-SA 2.0",
+      "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Looking over the stone gatehouse towards the houses of Mumbles, with the Welsh flag above the parapet in 2016."
+  },
+  "visit": "https://oystermouthcastle.org.uk/",
+  "confidence": [
+    {
+      "feature": "A castle and a settlement",
+      "level": "documented",
+      "basis": "The first secure account describes the burning of both places in 1215. The stone keep belongs to the previous century. A timber foundation around 1107 remains a proposal.",
+      "sources": [
+        {
+          "label": "Royal Commission, NPRN 94508, Periods I–II",
+          "url": "https://coflein.gov.uk/en/sites/94508"
+        },
+        {
+          "label": "Cadw, GM007, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2860&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "A household around 1350",
+      "level": "inferred",
+      "basis": "The windows place the chapel early in the fourteenth century. Alina de Braose and her son John are both possible patrons. A 1335 order to strengthen the castle gives context without dating this room. The comparison allows time for the chapel and earlier ranges to be in use together.",
+      "sources": [
+        {
+          "label": "Cadw, GM007, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2860&lang=en"
+        },
+        {
+          "label": "Royal Commission, NPRN 94508, Period V",
+          "url": "https://coflein.gov.uk/en/sites/94508"
+        },
+        {
+          "label": "Black Mountains Archaeology, 2021 chapel survey, site plan and aerial",
+          "url": "https://blackmountainsarchaeology.com/2021/05/22/3d-photogrammetric-survey-of-alinas-chapel-oystermouth-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "The hill and the view",
+      "level": "inferred",
+      "basis": "A steep fall towards Castle Green and an uneven approach follow the excavators’ description. The trench samples do not fix a complete ditch profile. The slopes, coastal distance, rooflines in the village and belts of trees are illustrative.",
+      "sources": [
+        {
+          "label": "GGAT, 2009 interim report, pp. 7–9, figs. 9 and 12",
+          "url": "https://www.heneb.org.uk/archive/ggat/oystermouth_excav/downloads/Oystermouth%20Castle%20interim%20report%202009.pdf#page=5"
+        },
+        {
+          "label": "GGAT, 2010 project design, pp. 1–3",
+          "url": "https://heneb.org.uk/archive/ggat/oystermouth_excav/downloads/Oystermouth%20Castle%20Project%20Design%202010.pdf"
+        },
+        {
+          "label": "Swansea Council, Mumbles Conservation Area appraisal, Castle Area and fig. 4.2",
+          "url": "https://www.swansea.gov.uk/media/2883/Mumbles-Conservation-Area-Character-Appraisal-and-Management-Plan-SPG/pdf/0eMumbles_Conservation_Area_Character_Appraisal_and_Management_Plan_SPG.pdf?m=1630772800083#page=19"
+        },
+        {
+          "label": "Visit Wales, Oystermouth Castle, 553071",
+          "url": "https://www.visitwales.com/attraction/castle/oystermouth-castle-553071"
+        }
+      ]
+    },
+    {
+      "feature": "Room sizes and levels",
+      "level": "inferred",
+      "basis": "Published dimensions suggest an older keep about 16.8 by 10 metres and a lower chapel room about 12.5 by 5.5 metres inside. Floor heights are estimated to make the hall door work. The reported height of the visitor bridge has no stated starting level.",
+      "sources": [
+        {
+          "label": "Ancient and Medieval Architecture, Oystermouth, plan and sections",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/oystermouth-castle/"
+        },
+        {
+          "label": "Cadw, 11518, chapel block and access from the hall",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Visit Wales, Oystermouth Castle, 553071",
+          "url": "https://www.visitwales.com/attraction/castle/oystermouth-castle-553071"
+        }
+      ]
+    },
+    {
+      "feature": "The missing fronts of the towers",
+      "level": "inferred",
+      "basis": "The blocked doors and concave walls are visible. The western excavation exposed a foundation without either end of the wall. The listing and the Friends differ on completed towers. Both views leave their full outlines open.",
+      "sources": [
+        {
+          "label": "Cadw, 11518, curved walls and blocked doorways",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Friends of Oystermouth Castle, The Gatehouse",
+          "url": "https://oystermouthcastle.org.uk/virtual-tour"
+        },
+        {
+          "label": "Glamorgan-Gwent Archaeological Trust, 2009 interim report, pp. 4–6, fig. 4 and context 1022",
+          "url": "https://www.heneb.org.uk/archive/ggat/oystermouth_excav/downloads/Oystermouth%20Castle%20interim%20report%202009.pdf#page=5"
+        }
+      ]
+    },
+    {
+      "feature": "A gate that could be heated",
+      "level": "documented",
+      "basis": "The vaulted passage has a portcullis slot. A window seat and projecting fireplace survive upstairs. The stone steps and winding stair led to different parts of the gatehouse.",
+      "sources": [
+        {
+          "label": "Cadw, 11518, gate passage and portcullis chamber",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Friends of Oystermouth Castle, The Gatehouse",
+          "url": "https://oystermouthcastle.org.uk/virtual-tour"
+        }
+      ]
+    },
+    {
+      "feature": "Buildings beside the court",
+      "level": "inferred",
+      "basis": "The later medieval service ranges could have included a kitchen and accommodation. We place their surviving marks and the added latrine towers in the ruin alone. Their construction dates and uses remain open.",
+      "sources": [
+        {
+          "label": "Cadw, 11518, fireplaces against the east and west curtains",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Royal Commission, NPRN 94508, Period VI and subsequent use",
+          "url": "https://coflein.gov.uk/en/sites/94508"
+        }
+      ]
+    },
+    {
+      "feature": "A house enlarged to the north",
+      "level": "documented",
+      "basis": "The old keep and its addition share a dividing wall. Fireplaces, the seats in the windows, sockets for timber beams and the stone stair inserted after the Middle Ages record several arrangements.",
+      "sources": [
+        {
+          "label": "Cadw, 11518, hall and north range",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Friends of Oystermouth Castle, The South Keep",
+          "url": "https://oystermouthcastle.org.uk/virtual-tour"
+        },
+        {
+          "label": "Friends of Oystermouth Castle, The North Keep",
+          "url": "https://oystermouthcastle.org.uk/virtual-tour"
+        }
+      ]
+    },
+    {
+      "feature": "A higher block over the cellars",
+      "level": "inferred",
+      "basis": "Two adjacent cellars in the west contrast with the stacked pair at the northwest corner. The northwest building rose in the fourteenth century. Its new height and an extra pier under the upper vault are included by 1350 as a working choice.",
+      "sources": [
+        {
+          "label": "Cadw, 11518, passage and west block",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Cadw, 11518, vaulted cellars in the northwest block",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Ancient and Medieval Architecture, west range and cellar sections",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/oystermouth-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "A chapel over two heated rooms",
+      "level": "documented",
+      "basis": "The upper chamber had an entrance from the hall, five large windows, a stone basin and a cupboard. Projecting buttresses contain deep recesses. The room below and the basement each had a fireplace.",
+      "sources": [
+        {
+          "label": "Cadw, 11518, chapel block and access from the hall",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Friends of Oystermouth Castle, The Chapel Tower",
+          "url": "https://oystermouthcastle.org.uk/virtual-tour"
+        },
+        {
+          "label": "Friends of Oystermouth Castle, Alina’s Chapel",
+          "url": "https://oystermouthcastle.org.uk/virtual-tour"
+        }
+      ]
+    },
+    {
+      "feature": "Chapel colour",
+      "level": "speculative",
+      "basis": "Conservators identified fragments of painted decoration. A possible wing and halo, and geometric motifs recorded elsewhere, leave much unresolved. The marks, coloured glazing, altar furnishings and use of the recess are suggestions. No lost scene has been completed.",
+      "sources": [
+        {
+          "label": "Royal Commission, NPRN 94508, Period V",
+          "url": "https://coflein.gov.uk/en/sites/94508"
+        },
+        {
+          "label": "Swansea Council, discovery announcement, 16 June 2011, via Medievalists.net",
+          "url": "https://www.medievalists.net/2011/06/medieval-painting-discovered-at-oystermouth-castle-in-wales/"
+        },
+        {
+          "label": "Castle Studies Group Bulletin, summer 2021, p. 19",
+          "url": "https://castlestudiesgroup.org.uk/wp-content/uploads/2024/11/The-Castle-Studies-Group-Bulletin-June-2021.pdf#page=19"
+        }
+      ]
+    },
+    {
+      "feature": "Restoring the chapel windows",
+      "level": "inferred",
+      "basis": "The northwest window provided a pattern for nineteenth-century work. The number of lights is well supported. Using related tracery in the two views expresses that relationship. The original details and extent of individual repairs remain uncertain.",
+      "sources": [
+        {
+          "label": "Penelope Dransart, Château Gaillard 24, pp. 60–61, figs. 2–3",
+          "url": "https://www.academia.edu/37700396/Representing_and_reconstructing_castles_Oystermouth_and_Fetternear"
+        },
+        {
+          "label": "Cadw, 11518, chapel block and access from the hall",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Friends of Oystermouth Castle, Alina’s Chapel",
+          "url": "https://oystermouthcastle.org.uk/virtual-tour"
+        }
+      ]
+    },
+    {
+      "feature": "Roofs, fittings and possessions",
+      "level": "speculative",
+      "basis": "Corbels and sockets help place vanished floors and roof timbers. Roof pitches, shutters, portcullis gear, surface colours, casks, chests and the table setting demonstrate possible use and scale. They do not reproduce an inventory.",
+      "sources": [
+        {
+          "label": "Cadw, 11518, gate passage and portcullis chamber",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Cadw, 11518, hall and north range",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Ancient and Medieval Architecture, Oystermouth, plan and sections",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/oystermouth-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "A new way into the chapel",
+      "level": "documented",
+      "basis": "The glass bridge opened in 2011. Conservation continued afterwards, including protection of the painting and work on exposed wall heads. The model simplifies the bridge, railings and repairs.",
+      "sources": [
+        {
+          "label": "Royal Commission, NPRN 94508, Period VI and subsequent use",
+          "url": "https://coflein.gov.uk/en/sites/94508"
+        },
+        {
+          "label": "Davies Sutton Architects, conservation and new work",
+          "url": "https://www.davies-sutton.co.uk/oystermouthcastle"
+        },
+        {
+          "label": "Castle Studies Group Bulletin, summer 2021, p. 19",
+          "url": "https://castlestudiesgroup.org.uk/wp-content/uploads/2024/11/The-Castle-Studies-Group-Bulletin-June-2021.pdf#page=19"
+        }
+      ]
+    },
+    {
+      "feature": "Finding the castle",
+      "level": "documented",
+      "basis": "The pin marks the public monument at Mumbles, using a rounded position near the listed building reference point. Visitor arrangements are given by the Friends. The Welsh name follows Swansea’s bilingual programme.",
+      "sources": [
+        {
+          "label": "Cadw, Grade I listing 11518, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "British Listed Buildings, location for 11518",
+          "url": "https://britishlistedbuildings.co.uk/300011518-oystermouth-castle-mumbles"
+        },
+        {
+          "label": "Swansea, Carolau yn y Castell, programme p. 18",
+          "url": "https://assets.simpleviewinc.com/simpleview/image/upload/v1/clients/swansea/Xmas_2025_BROCHURE_A5_Dec_e12fa7b6-d65c-4f7e-b7c5-e4581e3d4a13.pdf#page=18"
+        }
+      ]
+    },
+    {
+      "feature": "The hill above the bay",
+      "level": "inferred",
+      "basis": "Look past the steep drop to the green. The slopes round the bay follow a modern laser survey, with the distant heights reduced to fit the scale of our hill. The medieval shore remains uncertain. Contains public sector information licensed under the Open Government Licence v3.0.",
+      "sources": [
+        {
+          "label": "DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model",
+          "url": "https://datamap.gov.wales/maps/lidar-data-download/"
+        },
+        {
+          "label": "Open Government Licence v3.0",
+          "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        }
+      ]
+    }
+  ]
+}

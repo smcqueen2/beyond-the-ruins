@@ -1,0 +1,350 @@
+{
+  "id": "aberystwyth",
+  "name": "Aberystwyth Castle",
+  "aliases": [
+    "Castell Aberystwyth"
+  ],
+  "country": "United Kingdom",
+  "area": "Ceredigion",
+  "type": "Castle",
+  "language": "en-GB",
+  "period": "Around 1290",
+  "phases": [
+    "Castle and borough founded in 1277",
+    "Unfinished castle captured in 1282",
+    "Main works complete by 1289",
+    "Castle besieged in 1294–95",
+    "Royal mint established in 1637",
+    "Defences dismantled after the Civil War",
+    "Gorsedd stones first erected in 1914"
+  ],
+  "summary": "Two ways into a royal castle on Cardigan Bay. Take the road from the Monday market, find the smaller passage to the sea and see the court fill with stones for a Welsh festival.",
+  "significance": "Edward I founded a stronghold and a trading borough together on Castle Point. Fallen masonry preserves pieces of the old stairs. The Gorsedd stones mark a later gathering in the open court.",
+  "condition": "Restored ruins in a public park, with parts of both circuits, the smaller inner gateway and large fallen pieces of towers",
+  "purpose": "Royal stronghold and seat of government beside a new walled borough",
+  "contributors": [
+    "Beyond the Ruins"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 52.4133,
+    "lng": -4.0898
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Aberystwyth Castle 2018 27.jpg",
+    "author": "Jopparn",
+    "source": "https://commons.wikimedia.org/wiki/File:Aberystwyth_Castle_2018_27.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "A tower with a cross-shaped loop at Aberystwyth Castle, with the Old College and the coast beyond in 2018."
+  },
+  "visit": "https://www.visitwales.com/attraction/castle/aberystwyth-castle-526431",
+  "confidence": [
+    {
+      "feature": "The royal building campaign",
+      "level": "documented",
+      "basis": "The Crown began the castle in 1277. The unfinished stronghold fell in 1282. Cadw dates completion to 1289. Around 1290 is a convenient moment before the siege during the rising of 1294–95.",
+      "sources": [
+        {
+          "label": "Cadw, CD008, Summary Description, paragraphs 2–4",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=764&lang=en"
+        },
+        {
+          "label": "Cadw, Grade I 10313, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10313"
+        },
+        {
+          "label": "Visit Wales, Aberystwyth Castle, About",
+          "url": "https://www.visitwales.com/attraction/castle/aberystwyth-castle-526431"
+        }
+      ]
+    },
+    {
+      "feature": "The market and its bounds",
+      "level": "documented",
+      "basis": "The charter granted on 28 December 1277 provided for a weekly market. The council describes the constable’s priority, merchant privileges and barriers to Welsh landholding, which changed within a generation.",
+      "sources": [
+        {
+          "label": "Aberystwyth Town Council, History, charter and burgesses",
+          "url": "https://aberystwyth.gov.uk/history/"
+        },
+        {
+          "label": "Ceredigion, Aberystwyth Conservation Area Appraisal, sections 6.1–6.3",
+          "url": "https://www.ceredigion.gov.uk/media/npucevo1/conservation_area_appraisal_aberystwyth.pdf#page=20"
+        }
+      ]
+    },
+    {
+      "feature": "Two enclosures",
+      "level": "inferred",
+      "basis": "The printed 200-foot scales in Hughes suggest roughly 136 metres north to south between the outer tower centres and 82 between the inner ones. Cadw’s 80 by 45 metres is closer to the inner span as far as the court entrance. Reconstructed corners remain uncertain.",
+      "sources": [
+        {
+          "label": "Hughes (1903), pp. 273–274, plan and explanation of the hatching",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Hughes (1904), pp. 318–320, fig. 1, exposed walls, trench and fallen masonry",
+          "url": "https://archive.org/details/archaeologiacam05powegoog"
+        },
+        {
+          "label": "Lilley, Lloyd and Trick, Queen’s University Belfast (2005), Aberystwyth, Core Map 2",
+          "url": "https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-433-1%2Fdissemination%2Fpdf%2Fcoremaps%2FAberystwyth_2.pdf"
+        },
+        {
+          "label": "Lilley, Lloyd and Trick, Queen’s University Belfast (2005), Aberystwyth, Core Map 3",
+          "url": "https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-433-1%2Fdissemination%2Fpdf%2Fcoremaps%2FAberystwyth_3.pdf"
+        },
+        {
+          "label": "Cadw, CD008, Summary Description, paragraphs 2–4",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=764&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Rock under the northern wall",
+      "level": "documented",
+      "basis": "In 1903 Hughes traced a straight 89-foot run from the north tower to a buttress 4 feet 2½ inches wide, projecting 3 feet 6 inches. A section 47 feet from the tower put the ditch floor about 4 feet 5 inches below the rock supporting the wall.",
+      "sources": [
+        {
+          "label": "Hughes (1904), pp. 318–320, fig. 1, exposed walls, trench and fallen masonry",
+          "url": "https://archive.org/details/archaeologiacam05powegoog"
+        },
+        {
+          "label": "Helen Burnham, Ceredigion 11.4 (1992), pp. 337–356, ADS abstract 3079988",
+          "url": "https://archaeologydataservice.ac.uk/library/browse/details.xhtml?recordId=3079988&recordType=Journal"
+        }
+      ]
+    },
+    {
+      "feature": "Two lines of defence at the town end",
+      "level": "documented",
+      "basis": "Hughes identified two gates at the east corner. At the inner one he recognised steps in both wings and the positions of a portcullis and two sets of doors. Cadw names the inner gateway Porth Mawr.",
+      "sources": [
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 272–274, gateways and stairs",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 273–276, towers and outer circuit",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Cadw, Grade I 10313, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10313"
+        }
+      ]
+    },
+    {
+      "feature": "Lost rooms over the entrance",
+      "level": "speculative",
+      "basis": "The rounded fronts and long rooms follow readings of the lower walls. Ashbee finds little support for a dividing wall like that at Harlech. The higher floors, chimneys, roofs, window patterns and the turn of the stairs remain uncertain.",
+      "sources": [
+        {
+          "label": "Jeremy Ashbee, The Great Gatehouse at Harlech Castle (2021), pp. 216–217, fig. 17",
+          "url": "https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-3493-1%2Fdissemination%2F169-170%2F08-Arch_Camb_170_Ashbee_193-229.pdf#page=24"
+        },
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 272–274, gateways and stairs",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Ancient and Medieval Architecture, Aberystwyth, Architecture",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/aberystwyth-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "The position of the hall",
+      "level": "inferred",
+      "basis": "Cadw mentions footings southwest of Porth Mawr. Hughes recorded building remains at the south end. A secondary account places a hall about 15 by 6 metres against the southeast curtain. We fit a single hall here and propose the fittings.",
+      "sources": [
+        {
+          "label": "Cadw, Grade I 10313, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10313"
+        },
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 273–276, towers and outer circuit",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Ancient and Medieval Architecture, Aberystwyth, Architecture",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/aberystwyth-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "A mint in the ruins",
+      "level": "documented",
+      "basis": "Cadw places Thomas Bushell’s royal mint in the hall in 1637. The record does not establish how much of an earlier building survived into the seventeenth century.",
+      "sources": [
+        {
+          "label": "Cadw, CD008, Summary Description, paragraphs 2–4",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=764&lang=en"
+        },
+        {
+          "label": "Cadw, Grade I 10313, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10313"
+        }
+      ]
+    },
+    {
+      "feature": "A broken western tower",
+      "level": "inferred",
+      "basis": "Hughes recognised remains of a stair and wall faces among scattered masonry around the western angle. These fragments suggest a room inside a drum tower. Individual masses, their falls and their heights are approximations.",
+      "sources": [
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 273–276, towers and outer circuit",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 277–278, later history",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Samantha Colcough, Image and Reality in Medieval Weaponry and Warfare (2015), pp. 52–54",
+          "url": "https://research.bangor.ac.uk/files/22766847/IColcough_SJ.pdf#page=63"
+        }
+      ]
+    },
+    {
+      "feature": "The second route",
+      "level": "documented",
+      "basis": "The smaller inner gateway in the northwest wall has evidence of an overhead opening, a portcullis and an inner closure. A projection to the north held a stair. A separate outer gate lay beyond it.",
+      "sources": [
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 272–274, gateways and stairs",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Cadw, Grade I 10313, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10313"
+        },
+        {
+          "label": "Cadw, CD008, Summary Description, paragraphs 2–4",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=764&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "The timber crossings",
+      "level": "speculative",
+      "basis": "A rock-cut hollow, two gate sequences and the documented modern bridges guide this interpretation. Hughes proposed further work on the bridge question. No identified medieval lifting gear or purpose-built quay is assumed.",
+      "sources": [
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 273–276, towers and outer circuit",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 59 (1904), pp. 318–320, northern wall and ditch",
+          "url": "https://archive.org/details/archaeologiacam05powegoog"
+        },
+        {
+          "label": "Royal Commission, NPRN 86, Description and Resources",
+          "url": "https://coflein.gov.uk/en/sites/86"
+        }
+      ]
+    },
+    {
+      "feature": "A well and the later Gorsedd stones",
+      "level": "inferred",
+      "basis": "The stones were erected in 1914. The festival went ahead in 1916 after a wartime delay. A changed setting served the 1952 National Eisteddfod and the stones were used again in 1992. The model approximates the later arrangement. Hughes marks a well in the court. Its early stone rim and lifting beam are imagined.",
+      "sources": [
+        {
+          "label": "Royal Commission, Gorsedd circle, NPRN 800608, Description",
+          "url": "https://coflein.gov.uk/en/sites/800608"
+        },
+        {
+          "label": "Royal Commission, Michael Freeman on the Gorsedd circle, changing arrangement",
+          "url": "https://rcahmw.gov.uk/the-intrigue-of-the-national-eisteddfod-gorsedd-stone-circle/"
+        },
+        {
+          "label": "Hughes (1903), pp. 273–274, plan and explanation of the hatching",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        },
+        {
+          "label": "Hughes (1904), pp. 318–320, fig. 1, exposed walls, trench and fallen masonry",
+          "url": "https://archive.org/details/archaeologiacam05powegoog"
+        },
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 277–278, later history",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        }
+      ]
+    },
+    {
+      "feature": "The north tower today",
+      "level": "inferred",
+      "basis": "The excavation account describes a spreading base and stepped ground nearby. A 2018 photograph shows the cross loop against the skyline. Its approximate position and aperture are interpreted here. Present wall heads are estimates.",
+      "sources": [
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 59 (1904), pp. 318–320, northern wall and ditch",
+          "url": "https://archive.org/details/archaeologiacam05powegoog"
+        },
+        {
+          "label": "Jopparn, Aberystwyth Castle 2018 27, 9 February 2018",
+          "url": "https://commons.wikimedia.org/wiki/File:Aberystwyth_Castle_2018_27.jpg"
+        },
+        {
+          "label": "Dyfed Archaeological Trust, Arfordir 2010–11, pp. 34–38, photographs 21–24",
+          "url": "https://heneb.org.uk/archive/dyfed/arfordir/reports/arfordirreport2010-11.pdf#page=43"
+        }
+      ]
+    },
+    {
+      "feature": "The public seafront",
+      "level": "inferred",
+      "basis": "The grounds acquired walks in the late eighteenth century. The memorial dates to 1923. The model condenses the coast and suggests the profile of the Old College and the shortened pier beyond it.",
+      "sources": [
+        {
+          "label": "Cadw, CD008, Summary Description, paragraphs 2–4",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=764&lang=en"
+        },
+        {
+          "label": "Imperial War Museums, War Memorials Register 6913, location and measurements",
+          "url": "https://memorials.iwm.org.uk/memorial/6913"
+        },
+        {
+          "label": "Cadw, Old College, Grade I 10251, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10251&lang=en"
+        },
+        {
+          "label": "Royal Commission, Aberystwyth Pier, NPRN 34175, Description",
+          "url": "https://coflein.gov.uk/en/sites/34175"
+        }
+      ]
+    },
+    {
+      "feature": "The buildings at the edge of town",
+      "level": "speculative",
+      "basis": "Short lengths of town wall, roofs, trees and approaches suggest the changing edge of a walled borough and seaside town. The footprints, individual buildings, tide and cliff line are illustrative.",
+      "sources": [
+        {
+          "label": "Lilley, Lloyd and Trick, Queen’s University Belfast (2005), Aberystwyth, Core Map 1",
+          "url": "https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-433-1%2Fdissemination%2Fpdf%2Fcoremaps%2FAberystwyth_1.pdf"
+        },
+        {
+          "label": "Lilley, Lloyd and Trick, Queen’s University Belfast (2005), Aberystwyth, Core Map 2",
+          "url": "https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-433-1%2Fdissemination%2Fpdf%2Fcoremaps%2FAberystwyth_2.pdf"
+        },
+        {
+          "label": "Lilley, Lloyd and Trick, Queen’s University Belfast (2005), Aberystwyth, Core Map 3",
+          "url": "https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-433-1%2Fdissemination%2Fpdf%2Fcoremaps%2FAberystwyth_3.pdf"
+        },
+        {
+          "label": "Aberystwyth Town Council, History, charter and burgesses",
+          "url": "https://aberystwyth.gov.uk/history/"
+        },
+        {
+          "label": "Dyfed Archaeological Trust, Arfordir 2010–11, pp. 34–38, photographs 21–24",
+          "url": "https://heneb.org.uk/archive/dyfed/arfordir/reports/arfordirreport2010-11.pdf#page=43"
+        }
+      ]
+    }
+  ]
+}

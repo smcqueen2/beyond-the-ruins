@@ -1,0 +1,311 @@
+{
+  "id": "abergavenny",
+  "name": "Abergavenny Castle",
+  "aliases": [
+    "Castell y Fenni"
+  ],
+  "type": "Castle",
+  "country": "United Kingdom",
+  "area": "Monmouthshire",
+  "period": "Around 1420",
+  "language": "en-GB",
+  "phases": [
+    "Late eleventh-century timber castle",
+    "An earlier hall and the killings of 1175",
+    "Destruction and rebuilding in the thirteenth century",
+    "Hall and western apartments from the late thirteenth century",
+    "Projecting gatehouse in the early fifteenth century",
+    "Civil War occupation and dismantling",
+    "Shooting lodge of 1818–19, public grounds and museum"
+  ],
+  "summary": "Climb above the town gate and follow the line of a lost wooden floor. It leads through the great hall to two towers where the household could withdraw in private.",
+  "significance": "A stronghold above the Usk and Gavenny grew into a substantial residence. Three passages between its western towers and a tiny vent through the outside wall reveal how people lived here.",
+  "condition": "Parts of the gate, the hall wall and the joined western towers stand in public grounds. Roofs and floors have gone. A nineteenth-century shooting lodge on the lowered mound houses the museum.",
+  "purpose": "Marcher stronghold and household above the Usk and Gavenny",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 51.8199,
+    "lng": -3.0178
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Ruins of Abergavenny Castle.jpg",
+    "author": "Ethan Doyle White",
+    "source": "https://commons.wikimedia.org/wiki/File:Ruins_of_Abergavenny_Castle.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "An arch framing the landscape between the broken inner walls of Abergavenny Castle in 2019."
+  },
+  "visit": "https://www.monlife.co.uk/heritage/abergavenny-museum-castle/",
+  "confidence": [
+    {
+      "feature": "The spur above the rivers",
+      "level": "documented",
+      "basis": "The castle stands at the edge of the medieval town above the Usk and Gavenny. MonLife supplies the Welsh name. The approximate public pin uses the listing point for the ruins.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, report 2970, early history and bailey",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Cadw, Grade I ruins 2376, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2376&lang=en"
+        },
+        {
+          "label": "British Listed Buildings, 2376, location of the ruins",
+          "url": "https://britishlistedbuildings.co.uk/300002376-abergavenny-castle-ruins-abergavenny"
+        },
+        {
+          "label": "MonLife, Amgueddfa a Chastell y Fenni",
+          "url": "https://www.monlife.co.uk/cy/heritage/abergavenny-museum-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "The earlier stronghold",
+      "level": "documented",
+      "basis": "Cadw places the foundation in the late eleventh century. The records differ a little over the date. A motte and an enclosure on the ridge preceded the western apartments.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, report 2970, early history and bailey",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Cadw, Grade I ruins 2376, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2376&lang=en"
+        },
+        {
+          "label": "Royal Commission, NPRN 94876, J. Wiles, September 2002",
+          "url": "https://coflein.gov.uk/en/sites/94876"
+        }
+      ]
+    },
+    {
+      "feature": "The deaths at Christmas 1175",
+      "level": "documented",
+      "basis": "Cadw puts the killings in an earlier hall. Davies discusses the Welsh chronicle which names Seisyll and his son Geoffrey. No surviving room fixes the spot. Accounts differ on responsibility and the dating tradition.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, report 2970, early history and bailey",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Cadw, Grade I ruins 2376, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2376&lang=en"
+        },
+        {
+          "label": "Thomas Davies, Bangor PhD, 2023, p.100, nn.454–456, quoting Brut y Tywysogyon",
+          "url": "https://pure.bangor.ac.uk/ws/portalfiles/portal/51856610/2023DaviesTLPhDAbridged.pdf#page=103"
+        },
+        {
+          "label": "Gerald of Wales, Itinerary through Wales, book I, chapter IV, pp.368–369",
+          "url": "https://www.melocki.org.uk/cambrensis/Works.html"
+        }
+      ]
+    },
+    {
+      "feature": "A household around 1420",
+      "level": "inferred",
+      "basis": "An early fifteenth-century gate makes this a plausible point of comparison. The museum dates the visible hall walls to 1233–95. The schedule associates the western rooms with work after 1295. The listing assigns much of the surviving fabric to a still later phase.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, gatehouse, western rebate and stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Cadw, Grade I ruins 2376, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2376&lang=en"
+        },
+        {
+          "label": "MonLife, Abergavenny Museum and Castle, History of the Castle",
+          "url": "https://www.monlife.co.uk/heritage/abergavenny-museum-castle/"
+        },
+        {
+          "label": "M. Salter, phased plan reproduced by Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-plan-11.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "Gate and upper chamber",
+      "level": "documented",
+      "basis": "Projecting side walls, the rebate for a raised bridge, a small opening on the west, remains of a hearth and access towards the hall survive. The bridge deck, means of lifting it and decoration are proposals.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, gatehouse, western rebate and stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Medieval Heritage, exterior view of the gatehouse",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-24.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "Floor of the great hall",
+      "level": "documented",
+      "basis": "The rear curtain preserves a long offset, substantial corbels higher up and a passage into the wall. Below the high end a doorway and a lancet survive. The front towards the court is largely lost.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, first-floor hall, corbels and west end",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Medieval Heritage, great hall from the low end",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-26.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "A room for eating together",
+      "level": "speculative",
+      "basis": "Reconstructed roof frames bear on the surviving wall. The high table, benches, pots, wall hanging, position of the hearth and the number of courtyard windows illustrate one possible arrangement.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, first-floor hall, corbels and west end",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Medieval Heritage, Abergavenny, Architecture and figure captions",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/abergavenny-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "Two joined western towers",
+      "level": "documented",
+      "basis": "Windows with seats, linked passages, latrines, hearth and roof walk survive in part. An added prop and a break through the base of the angular tower affect what can be seen now.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, solar block and angled windows",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Medieval Heritage, solar, view from the inner court",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-23.jpg"
+        },
+        {
+          "label": "Medieval Heritage, exterior of the western range and round tower",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-27.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "Lodgings beside the western wall",
+      "level": "inferred",
+      "basis": "A tower for latrines, traces of a window and a scarp suggest a range of rooms. Its length on the ground, the arrangement within it and the proposed pitched roof all need checking.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, inner ward, western range and curtain",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Medieval Heritage, exterior of the western range and round tower",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-27.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "The cross-wall",
+      "level": "inferred",
+      "basis": "The wall leads towards a medieval structure incorporated into the museum wing. Some of the low wall is later. The opening across the modelled route and the lost superstructure are conjectural.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, cross-wall and inner court",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Cadw, Abergavenny Museum, 86811, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=86811&lang=en"
+        },
+        {
+          "label": "Monmouthshire County Council, plan appendix, 2019, PDF p.25",
+          "url": "https://www.monmouthshire.gov.uk/app/uploads/2019/06/190627-Aber-Castle-App.pdf#page=25"
+        }
+      ]
+    },
+    {
+      "feature": "The cellar by Mill Street",
+      "level": "inferred",
+      "basis": "A deep room and lobby survive. Storage is a plausible use. The covering building is a trial volume. Maylan suggests the nearby tower was built during the Civil War and repaired in the nineteenth century.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, bailey, eastern revetment and undercroft",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Abergavenny Museum, Castle Trail, PDF p.15, cellars",
+          "url": "https://www.abergavennymuseum.co.uk/uploads/MediaRoot/EN_304_Castle%20Trail%20Sheets%20final%2031%20March%202011.pdf#page=15"
+        },
+        {
+          "label": "C. Maylan (1990), Excavations at the South East Tower of Abergavenny Castle, abstract in ADS series 10385",
+          "url": "https://archaeologydataservice.ac.uk/library/browse/series.xhtml?recordId=10385"
+        }
+      ]
+    },
+    {
+      "feature": "A stone keep on the motte",
+      "level": "speculative",
+      "basis": "A stone successor to the timber stronghold is likely. The museum trail suggests a round tower. The schedule leaves the shape open. Its entire elevation, the mound height and the southern circuit are conjectural.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, report 2970, early history and bailey",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "Abergavenny Museum, Castle Trail, PDF pp.16 and 19, motte",
+          "url": "https://www.abergavennymuseum.co.uk/uploads/MediaRoot/EN_304_Castle%20Trail%20Sheets%20final%2031%20March%202011.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "feature": "A shooting lodge and public grounds",
+      "level": "documented",
+      "basis": "The 1818–19 house, castellated corner turrets, pale bands in red masonry and lower slate-roofed wing distinguish the museum from the older ruins. The setting has been landscaped.",
+      "sources": [
+        {
+          "label": "Cadw, Abergavenny Museum, 86811, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=86811&lang=en"
+        },
+        {
+          "label": "Royal Commission, NPRN 406125, museum building",
+          "url": "https://coflein.gov.uk/en/sites/406125"
+        },
+        {
+          "label": "Cadw, registered grounds PGW(Gt)9, 264, Significant Views",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/parkgarden/FullReport?id=264&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Landscape and scale",
+      "level": "speculative",
+      "basis": "The site plan, published spans and surviving storeys guide the main relationships. Levels, distant roofs, vegetation and a compressed stretch of the Usk are illustrative. No survey or scan has been imported.",
+      "sources": [
+        {
+          "label": "Royal Commission, NPRN 94876, J. Wiles, September 2002",
+          "url": "https://coflein.gov.uk/en/sites/94876"
+        },
+        {
+          "label": "Monmouthshire County Council, plan appendix, 2019, PDF p.25",
+          "url": "https://www.monmouthshire.gov.uk/app/uploads/2019/06/190627-Aber-Castle-App.pdf#page=25"
+        },
+        {
+          "label": "Medieval Heritage, Abergavenny, Architecture and figure captions",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/abergavenny-castle/"
+        },
+        {
+          "label": "A.P.A.C., 2019 scan and 2021 excavation in the solar tower",
+          "url": "https://www.apac.ltd.uk/our-work/abergavenny-castle"
+        }
+      ]
+    }
+  ]
+}

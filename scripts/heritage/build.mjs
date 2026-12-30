@@ -4,6 +4,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadModel } from './model.mjs'
+import { surfaceCredits, packSurfaces } from './surfaces.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const deps = join(here, '../../castles/ogmore/threejs')
@@ -41,13 +42,15 @@ function viewerBundle() {
   return bundle
 }
 
-export async function buildViewer({site, dir, out, chapters = []}) {
+export async function buildViewer({site, dir, out, chapters = [], sharedSurfaces}) {
   assert(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(site.id), 'Invalid site id')
   const {scene, glb, terrain} = await loadModel(dir, chapters)
   await mkdir(out, {recursive:true})
+  const castle = scene.finish === 'castle'
+  if (castle) await (sharedSurfaces ? sharedSurfaces() : packSurfaces(join(out,'surfaces'),hasCourses(scene)))
   const put = (file, contents) => writeFile(join(out, file), contents)
   await Promise.all([
-    put('Explore.html', render(site, chapters, scene, terrain)),
+    put('Explore.html', render(site, chapters, scene, terrain, castle && sharedSurfaces)),
     put('viewer.js', await viewerBundle()),
     put('scene.json', JSON.stringify(scene)),
     copyFile(join(here, 'viewer.css'), join(out, 'viewer.css')),
@@ -57,9 +60,13 @@ export async function buildViewer({site, dir, out, chapters = []}) {
   ])
 }
 
-function render(site, chapters, scene, terrain) {
+function hasCourses(scene) {
+  return !!scene.parts?.some(p => p.material === 'coursed')
+}
+
+function render(site, chapters, scene, terrain, shared) {
   const hasGuide = chapters.length > 0
-  const compare = scene.model || scene.parts?.some(part => part.phase && part.phase !== 'both')
+  const compare = scene.model || scene.parts?.some(part => part.pastColour || part.phase && part.phase !== 'both')
   const stops = hasGuide ? chapters : [{key:'overview', title:site.name, text:site.summary}]
   const articles = stops.map(s => [
     '<article lang="' + escape(site.language || 'en-GB') + '" dir="auto" data-key="' + escape(s.key) + '">',
@@ -79,7 +86,7 @@ function render(site, chapters, scene, terrain) {
     '<title>' + escape(site.name) + ' · Explore in 3D | Beyond the Ruins</title>',
     '<link rel="icon" href="../../assets/gate.png" type="image/png">',
     '<link rel="stylesheet" href="viewer.css"><script defer src="viewer.js"></script></head>',
-    '<body><header><a href="../../ruin.html?site=' + site.id + '">← Site history</a>',
+    '<body' + (shared ? ' data-shared-surfaces' : '') + '><header><a href="../../ruin.html?site=' + site.id + '">← Site history</a>',
     '<h1>' + escape(site.name) + '</h1><span>' + escape(site.period) + '</span></header>',
     '<main><div id="fallback"><p id="message">Read the tour below or enable JavaScript and WebGL 2 to explore in 3D.</p>',
     '<button id="retry" hidden>Try again</button></div>',
@@ -90,13 +97,23 @@ function render(site, chapters, scene, terrain) {
     '<div id="pad" hidden>' + controls + '</div>',
     '<div id="help">Drag to orbit · Pinch or scroll to zoom</div></section>',
     '<section id="tour" aria-label="Guided tour"><div id="navigation" hidden>',
-    '<select id="jump" aria-label="Choose a stop">' + options + '</select>',
+    '<div class="choice"><select id="jump" aria-label="Choose a stop">' + options + '</select>',
+    scene.finish === 'castle' && chapters.length>1 ?
+      '<button id="listen" hidden aria-pressed="false" title="Read this stop aloud using a voice on this device">' +
+      '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="currentColor">' +
+      '<path d="M2 7h3l5-4v14l-5-4H2z"/><path d="M13 7q3 3 0 6M15.5 4Q21 10 15.5 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+      '</svg><span>Listen</span></button>' : '',
+    '</div>',
     '<div class="row"><button id="prev">← Prev</button><span id="position"></span><button id="next">Next →</button></div></div>',
+    scene.finish === 'castle' && chapters.length>1 ? '<p id="speech" role="status"></p>' : '',
     '<div id="reading" aria-live="polite" aria-atomic="true">' + articles + '</div>',
     '<details><summary>Controls and credits</summary>',
     '<p>Drag to orbit and pinch or scroll to zoom. In free flight drag to look around and pinch to travel. Use the six buttons or W A S D to travel, Q and E to descend and rise. Use the arrow keys on the model to look around. Escape returns to the tour.</p>',
     '<p>This model is an interpretation. See the site history for evidence and uncertainties.</p>',
     terrain ? '<p>Terrain · ' + escape(terrain.source) + ' · ' + escape(terrain.licence) + '</p>' : '',
+    hasCourses(scene) ? '<p>The courses and joints use a pattern generated for this model. Their sizes and positions are illustrative.</p>' : '',
+    scene.finish === 'castle' ? '<p>Illustrative surfaces and sky · <a href="https://polyhaven.com/license">Poly Haven, CC0 1.0</a>. Resized and recompressed from the Ogmore collection.</p><ul>' +
+      surfaceCredits.map(c => '<li><a href="'+escape(c.source)+'">'+escape(c.name.replaceAll('_',' '))+'</a> · '+escape(c.authors.join(', '))+'</li>').join('')+'</ul>' : '',
     '<a href="THREE-LICENSE.txt">Three.js licence</a></details></section></main></body></html>'
   ].join('\n')
 }

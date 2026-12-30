@@ -4,6 +4,7 @@ import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 import {legacy,root,source} from './content.mjs'
 import {validateModel,buildViewer} from '../heritage/build.mjs'
+import {packSurfaces} from '../heritage/surfaces.mjs'
 
 const require = createRequire(join(root,'castles/ogmore/threejs/package.json'))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -63,6 +64,8 @@ async function listCredits(records,output,isolated) {
   await writeFile(path,credits.replace('<!-- site-credits -->',()=>list))
 }
 export async function publish(records,output,{isolated=false}={}) {
+  let packed
+  const sharedSurfaces=()=>packed??=packSurfaces(join(output,'assets','castle-surfaces'))
   await verifyRecords(records)
   await listCredits(records,output,isolated)
   const periods={ogmore:'Around 1280',coity:'Around 1500',newcastle:'Around 1190'}
@@ -79,7 +82,7 @@ export async function publish(records,output,{isolated=false}={}) {
     for(const [file] of files) if(file!=='model.glb') await copyFile(join(dir,file),join(out,file))
     if(entry.guide) await writeFile(join(out,'Guide.html'),guide(r))
     if(entry.preview) {
-      await buildViewer({site,dir,out,chapters})
+      await buildViewer({site,dir,out,chapters,sharedSurfaces})
       if(files.has('model.glb')) {
         const viewer=join(out,'Explore.html')
         await writeFile(viewer,(await readFile(viewer,'utf8')).replace('</details>',()=>'<p>'+credit(files.get('model.glb'))+'</p></details>'))

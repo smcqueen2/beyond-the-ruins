@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {narration} from './narration.js'
 import {architecture, position} from './architecture.js'
 
 const $ = id => document.getElementById(id)
@@ -7,10 +8,12 @@ const articles = [...document.querySelectorAll('article')]
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 730
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let stopped = false
+let stopNarration = () => {}
 $('retry').onclick = () => location.reload()
 
 function fallback() {
   stopped = true
+  stopNarration()
   document.body.classList.remove('active')
   stage.hidden = true
   $('navigation').hidden = true
@@ -35,6 +38,7 @@ async function start() {
   const model = await architecture(scene, mobile)
   if (stopped) return
   const {center, radius, views} = model
+  if (model.detailed) document.body.dataset.finish = model.textured ? 'castle' : 'lite'
   const camera = new T.PerspectiveCamera(48,1,Math.max(.01, radius/3000),radius*140)
   const target = new T.Vector3()
   const keys = new Map(), pointers = new Map()
@@ -53,6 +57,8 @@ async function start() {
     }
     previous = now
     try {
+      if (model.shelter) renderer.toneMappingExposure = 1.1 + 1.26*model.shelter(era,camera.position)
+      model.reflect?.(renderer,scene,camera,era)
       renderer.render(scene,camera)
     } catch (error) {
       console.error(error)
@@ -94,6 +100,7 @@ async function start() {
     invalidate()
   }
   function mode(value) {
+    stopNarration()
     keys.clear()
     pointers.clear()
     flight = value
@@ -125,15 +132,42 @@ async function start() {
     navigate(Math.max(0,found),false)
   }
 
+  // A short upwards drag at the King's Gate used to send the eye under
+  // the approach. Raise the orbit angle just enough to keep the eye above
+  // the actual ground triangle. Preserve the bearing and orbit radius.
+  // Explicit viewpoints, below-ground starts and free flight stay authored.
+  function orbit(offset) {
+    const eye = target.clone().add(offset)
+    const terrain = model.terrainHeight
+    if (terrain && camera.position.y >= terrain(camera.position) && eye.y < terrain(eye)+.55) {
+      const angle = new T.Spherical().setFromVector3(offset)
+      const clear = phi => {
+        angle.phi = phi
+        eye.setFromSpherical(angle).add(target)
+        return eye.y >= terrain(eye)+.55
+      }
+      let low = .025, high = angle.phi
+      if (!clear(low)) return
+      for (let i=0;i<14;i++) {
+        const mid = (low+high)/2
+        if (clear(mid)) low=mid
+        else high=mid
+      }
+      clear(low)
+    }
+    camera.position.copy(eye)
+    camera.lookAt(target)
+  }
   function turn(dx,dy) {
     const offset = flight ? target.clone().sub(camera.position) : camera.position.clone().sub(target)
     const sphere = new T.Spherical().setFromVector3(offset)
     sphere.theta -= dx
     sphere.phi = T.MathUtils.clamp(sphere.phi + (flight ? dy : -dy),.025,Math.PI-.025)
     offset.setFromSpherical(sphere)
-    if (flight) target.copy(camera.position).add(offset)
-    else camera.position.copy(target).add(offset)
-    camera.lookAt(target)
+    if (flight) {
+      target.copy(camera.position).add(offset)
+      camera.lookAt(target)
+    } else orbit(offset)
     moved = true
     invalidate()
   }
@@ -152,12 +186,12 @@ async function start() {
     if (flight) return move(0,0,amount*radius*.75)
     const offset = camera.position.clone().sub(target)
     offset.setLength(T.MathUtils.clamp(offset.length()*Math.exp(-amount), .15, radius*48))
-    camera.position.copy(target).add(offset)
+    orbit(offset)
     moved = true
     invalidate()
   }
   function act(action, dt) {
-    const step = Math.max(radius*.42,2)*dt
+    const step = (model.detailed ? Math.min(radius*.42,8) : Math.max(radius*.42,2))*dt
     switch (action) {
       case 'ArrowLeft': turn(-dt*1.65,0); break
       case 'ArrowRight': turn(dt*1.65,0); break
@@ -227,6 +261,7 @@ async function start() {
     b.onclick = () => act(b.dataset.move,.06)
   }
 
+  stopNarration = narration($('listen'), $('speech'), articles)
   $('flight').onclick = () => mode(!flight)
   $('home').onclick = restore
   $('jump').onchange = e => navigate(Number(e.target.value))

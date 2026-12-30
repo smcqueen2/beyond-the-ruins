@@ -1,0 +1,307 @@
+{
+  "id": "dinas-bran",
+  "name": "Castell Dinas Brân",
+  "aliases": [
+    "Dinas Bran Castle",
+    "Castell Dinas Bran",
+    "Crow Castle"
+  ],
+  "country": "United Kingdom",
+  "area": "Denbighshire",
+  "type": "Castle",
+  "period": "Around 1270",
+  "language": "en-GB",
+  "phases": [
+    "An earlier hillfort, probably later prehistoric",
+    "Stone castle of the lords of Powys Fadog, probably built in the 1260s",
+    "Fire and English occupation in 1277",
+    "Transfer to John de Warenne in 1282",
+    "Visitors, a camera obscura and later conservation"
+  ],
+  "status": "in-progress",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted research and reconstruction"
+  ],
+  "summary": "Two ditches lead to the keep at Dinas Brân. Follow the approach over the rock above Llangollen, past a portcullis and into a court where two tall windows frame the valley.",
+  "significance": "The lords of Powys Fadog built a princely residence inside an earlier hillfort above the Dee. Its narrow gatehouse, projecting keep and curved south tower show how they made use of the summit.",
+  "condition": "Broken walls surround a grassy court. Parts of the keep, a vaulted gatehouse room, the south tower and the windows beside it survive above deep cuts in the rock.",
+  "purpose": "A stronghold and meeting place for the ruling family of Powys Fadog",
+  "location": {
+    "lat": 52.9792,
+    "lng": -3.1596
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Castell Dinas Bran.jpg",
+    "author": "Ultimax",
+    "source": "https://commons.wikimedia.org/wiki/File:Castell_Dinas_Bran.jpg",
+    "license": {
+      "label": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "A grassy ridge leading to the hilltop ruins of Castell Dinas Brân above wooded slopes in 2014."
+  },
+  "media": [
+    {
+      "path": "mist.webp",
+      "title": "Castell Dinas Brân.jpg",
+      "author": "Simon Harrod",
+      "source": "https://commons.wikimedia.org/wiki/File:Castell_Dinas_Br%C3%A2n.jpg",
+      "license": {
+        "label": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+      "alt": "The summit ruins of Castell Dinas Brân above mist filling the Vale of Llangollen at sunrise in 2012."
+    }
+  ],
+  "visit": "https://www.northeastwales.wales/castell-dinas-bran-a-walk-through-history-above-llangollen/",
+  "confidence": [
+    {
+      "feature": "Two enclosures, a single summit",
+      "level": "documented",
+      "basis": "A medieval court occupies the north-west corner of a much larger hillfort. A single main bank and ditch defend the gentler slopes. The probable south-west entrance and possible interior platforms need further study.",
+      "sources": [
+        {
+          "label": "Cadw · DE021, site and surviving masonry",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2300&lang=en"
+        },
+        {
+          "label": "RCAHMW · hillfort NPRN 93290, extent and outer earthwork",
+          "url": "https://coflein.gov.uk/en/sites/93290"
+        },
+        {
+          "label": "Nigel Jones · CPAT 1739, §§4.7–4.13, hillfort and masonry castle",
+          "url": "https://coflein.gov.uk/media/366/634/cpatp_144_001.pdf#page=8"
+        }
+      ]
+    },
+    {
+      "feature": "The earlier rampart",
+      "level": "inferred",
+      "basis": "The hillfort is probably later prehistoric. A slighter outer earthwork could belong to another phase. Sediment moved downhill, and some medieval debris may have been tipped against the older earthwork. Its magnetic signature cannot date the castle fire.",
+      "sources": [
+        {
+          "label": "M. J. Roseveare · TigerGeo DBL161, §§3.4.6–3.5, p. 7",
+          "url": "https://castlestudiestrust.org/docs/Dinas-Bran-Geophys-survey-report.pdf#page=11"
+        },
+        {
+          "label": "RCAHMW · hillfort NPRN 93290, extent and outer earthwork",
+          "url": "https://coflein.gov.uk/en/sites/93290"
+        },
+        {
+          "label": "Dee Valley Rangers · 2025 excavations, South Volunteer Programme, January–March 2026, p. 2",
+          "url": "https://www.clwydianrangeanddeevalleyaonb.org.uk/wp-content/uploads/2026/02/South-Vol-Prog-Jan-26-ENG.pdf#page=2"
+        }
+      ]
+    },
+    {
+      "feature": "A court in use around 1270",
+      "level": "inferred",
+      "basis": "The monument record places the castle in the 1260s. A meeting of the ruling family is recorded here in 1270. Heneb favours Gruffudd ap Madog as builder, while a Cadw booklet names Madog ap Llywelyn. The study uses the lords of Powys Fadog collectively.",
+      "sources": [
+        {
+          "label": "Cadw · DE021, site and surviving masonry",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2300&lang=en"
+        },
+        {
+          "label": "Nigel Jones · CPAT 1739, §§4.1–4.6, occupation and later visitors",
+          "url": "https://coflein.gov.uk/media/366/634/cpatp_144_001.pdf#page=7"
+        },
+        {
+          "label": "Heneb · HLCA 1150, historic background and character of the slopes",
+          "url": "https://heneb.org.uk/hcla/vale-of-llangollen-and-eglwyseg/dinas-bran-llangollen-community-denbighshirehlca-1150/"
+        },
+        {
+          "label": "Cadw · Castles of the Lords and Princes of Wales, Castell Dinas Brân entry, PDF p. 13",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-04/97194_CastlesLordsPrincesWales.pdf#page=13"
+        }
+      ]
+    },
+    {
+      "feature": "Court, great ditch and separate keep",
+      "level": "inferred",
+      "basis": "The scale on King’s plan supports a court of about 82 × 35 m. The keep projects beyond it. A smaller cut on the west of that tower may reflect an earlier stage of construction. The building sequence and wall heights remain uncertain.",
+      "sources": [
+        {
+          "label": "D. J. Cathcart King · plan of Castell Dinas Brân, 1974, reproduced by CPAT, p. 4",
+          "url": "https://heneb.org.uk/wp-content/uploads/2024/11/Clwyd-Powys-Archaeological-Trust-Education-Leaflets-Medieval-settlement-and-landscape.pdf#page=4"
+        },
+        {
+          "label": "RCAHMW · castle NPRN 307064, Wiles 2007 and Singer and Fielding 2017",
+          "url": "https://coflein.gov.uk/en/sites/307064"
+        },
+        {
+          "label": "Archaeology Data Service · Two castles in Northern Powys, 1974, abstract",
+          "url": "https://archaeologydataservice.ac.uk/library/browse/issue.xhtml?recordId=1075724&recordType=Journal"
+        },
+        {
+          "label": "Walter H. Tregellas · Archaeological Journal 21, 1864, pp. 114–120, survey plate after p. 114",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Archaeological_Journal_Vol.21_%28IA_in.ernet.dli.2015.55836%29.pdf#page=138"
+        }
+      ]
+    },
+    {
+      "feature": "The two gatehouse rooms",
+      "level": "documented",
+      "basis": "Round-ended towers flank the entrance. The southern room retains a barrel vault. Archaeologists found a kerb with a portcullis slot at the east end and a carved base at the west.",
+      "sources": [
+        {
+          "label": "Heneb · four trial trenches, August 2021, Results",
+          "url": "https://heneb.org.uk/project/castell-dinas-bran-llangollen/"
+        },
+        {
+          "label": "Nigel Jones · CPAT 1739, §§4.7–4.13, hillfort and masonry castle",
+          "url": "https://coflein.gov.uk/media/366/634/cpatp_144_001.pdf#page=8"
+        }
+      ]
+    },
+    {
+      "feature": "Making the gate work",
+      "level": "speculative",
+      "basis": "The bridge, its lifting section, open door leaves, raised grille and pillars illustrate one way to cross the ditch and control entry. The number of supports and the heights and profiles of the passage vaults are choices for the model.",
+      "sources": [
+        {
+          "label": "D. J. Cathcart King · plan of Castell Dinas Brân, 1974, reproduced by CPAT, p. 4",
+          "url": "https://heneb.org.uk/wp-content/uploads/2024/11/Clwyd-Powys-Archaeological-Trust-Education-Leaflets-Medieval-settlement-and-landscape.pdf#page=4"
+        },
+        {
+          "label": "Archaeology Data Service · Two castles in Northern Powys, 1974, abstract",
+          "url": "https://archaeologydataservice.ac.uk/library/browse/issue.xhtml?recordId=1075724&recordType=Journal"
+        },
+        {
+          "label": "Heneb · four trial trenches, August 2021, Results",
+          "url": "https://heneb.org.uk/project/castell-dinas-bran-llangollen/"
+        }
+      ]
+    },
+    {
+      "feature": "A stair to the upper chamber",
+      "level": "inferred",
+      "basis": "Surviving work places the approach along the keep’s west wall and a pair of latrine outlets on its south side. The short timber crossing, exact stair flight, upper entrance and bedchamber are interpretive.",
+      "sources": [
+        {
+          "label": "Nigel Jones · CPAT 1739, §§4.7–4.13, hillfort and masonry castle",
+          "url": "https://coflein.gov.uk/media/366/634/cpatp_144_001.pdf#page=8"
+        },
+        {
+          "label": "D. J. Cathcart King · plan of Castell Dinas Brân, 1974, reproduced by CPAT, p. 4",
+          "url": "https://heneb.org.uk/wp-content/uploads/2024/11/Clwyd-Powys-Archaeological-Trust-Education-Leaflets-Medieval-settlement-and-landscape.pdf#page=4"
+        },
+        {
+          "label": "Gatehouse Gazetteer · Dinas Bran Castle, stair and paired latrine outlets",
+          "url": "https://www.gatehouse-gazetteer.info/Welshsites/273.html"
+        },
+        {
+          "label": "Curious Clwyd · passage on the western flank of the keep and proposed stair",
+          "url": "https://www.mythslegendsodditiesnorth-east-wales.co.uk/castell-dinas-bran"
+        }
+      ]
+    },
+    {
+      "feature": "The projecting south tower",
+      "level": "documented",
+      "basis": "An apsidal tower stands along the south curtain. The condition survey identifies passages under two arches and wear at a nearby window. The present view simplifies the broken masonry.",
+      "sources": [
+        {
+          "label": "Cadw · DE021, site and surviving masonry",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2300&lang=en"
+        },
+        {
+          "label": "D. J. Cathcart King · plan of Castell Dinas Brân, 1974, reproduced by CPAT, p. 4",
+          "url": "https://heneb.org.uk/wp-content/uploads/2024/11/Clwyd-Powys-Archaeological-Trust-Education-Leaflets-Medieval-settlement-and-landscape.pdf#page=4"
+        },
+        {
+          "label": "Nigel Jones · CPAT 1739, gazetteer, D-shaped tower and hall window",
+          "url": "https://coflein.gov.uk/media/366/634/cpatp_144_001.pdf#page=77"
+        },
+        {
+          "label": "Mat Fascione · Ruined arch at Castell Dinas Brân, Geograph 7152892",
+          "url": "https://www.geograph.org.uk/photo/7152892"
+        }
+      ]
+    },
+    {
+      "feature": "Two tall windows",
+      "level": "inferred",
+      "basis": "The room east of the tower could have been a great hall or chapel. This interpretation tries a hall, with shutters and removable boards. The damaged openings no longer give a complete outline for either original window.",
+      "sources": [
+        {
+          "label": "Cadw · DE021, site and surviving masonry",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2300&lang=en"
+        },
+        {
+          "label": "Nigel Jones · CPAT 1739, §§4.7–4.13, hillfort and masonry castle",
+          "url": "https://coflein.gov.uk/media/366/634/cpatp_144_001.pdf#page=8"
+        },
+        {
+          "label": "Medieval Heritage · Architecture and photographs of the south wall and its two windows",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/dinas-bran-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "Materials and daily work",
+      "level": "speculative",
+      "basis": "Local shale and some sandstone dressings survive. Roof shapes and coverings, timberwork, glazing, tracks, stable fittings, vessels, furniture and the precise occupation of the western buildings are conjectural.",
+      "sources": [
+        {
+          "label": "Heneb · HLCA 1150, historic background and character of the slopes",
+          "url": "https://heneb.org.uk/hcla/vale-of-llangollen-and-eglwyseg/dinas-bran-llangollen-community-denbighshirehlca-1150/"
+        },
+        {
+          "label": "Cadw · DE021, site and surviving masonry",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2300&lang=en"
+        },
+        {
+          "label": "D. J. Cathcart King · plan of Castell Dinas Brân, 1974, reproduced by CPAT, p. 4",
+          "url": "https://heneb.org.uk/wp-content/uploads/2024/11/Clwyd-Powys-Archaeological-Trust-Education-Leaflets-Medieval-settlement-and-landscape.pdf#page=4"
+        }
+      ]
+    },
+    {
+      "feature": "Burning and brief occupation",
+      "level": "documented",
+      "basis": "Welsh defenders burnt the stronghold in 1277. English forces subsequently used it. The extent of repairs is uncertain. After 1282 Holt became the centre of the new lordship.",
+      "sources": [
+        {
+          "label": "RCAHMW · castle NPRN 307064, Wiles 2007 and Singer and Fielding 2017",
+          "url": "https://coflein.gov.uk/en/sites/307064"
+        },
+        {
+          "label": "Heneb · HLCA 1150, historic background and character of the slopes",
+          "url": "https://heneb.org.uk/hcla/vale-of-llangollen-and-eglwyseg/dinas-bran-llangollen-community-denbighshirehlca-1150/"
+        },
+        {
+          "label": "Llangollen Museum · Dinas Brân Castle, pp. 1–2, campaign and letter to Edward I",
+          "url": "https://llangollenmuseum.org.uk/wp-content/uploads/2025/10/DinasBranCastleEnglish.pdf"
+        },
+        {
+          "label": "Cadw · Castles of the Lords and Princes of Wales, Castell Dinas Brân entry, PDF p. 13",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-04/97194_CastlesLordsPrincesWales.pdf#page=13"
+        }
+      ]
+    },
+    {
+      "feature": "The ground in both eras",
+      "level": "speculative",
+      "basis": "Both eras share an illustrative terrain grid. Ditch sections, the spoil ridge, planting and distant slopes suggest the setting. The precise contours and woodland extent around 1270 remain uncertain.",
+      "sources": [
+        {
+          "label": "TigerGeo · interpretation sheet G05A, PDF p. 26",
+          "url": "https://castlestudiestrust.org/docs/Dinas-Bran-Geophys-survey-report.pdf#page=26"
+        },
+        {
+          "label": "Nigel Jones · CPAT 1739, figs. 5–7, earthworks and castle",
+          "url": "https://coflein.gov.uk/media/366/634/cpatp_144_001.pdf#page=84"
+        },
+        {
+          "label": "Heneb · HLCA 1150, historic background and character of the slopes",
+          "url": "https://heneb.org.uk/hcla/vale-of-llangollen-and-eglwyseg/dinas-bran-llangollen-community-denbighshirehlca-1150/"
+        }
+      ]
+    }
+  ]
+}

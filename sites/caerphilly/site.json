@@ -1,0 +1,222 @@
+{
+  "id": "caerphilly",
+  "name": "Caerphilly Castle",
+  "aliases": [
+    "Castell Caerffili"
+  ],
+  "country": "United Kingdom",
+  "area": "Caerphilly",
+  "type": "Castle",
+  "period": "Around 1326",
+  "language": "en-GB",
+  "phases": [
+    "Gilbert de Clare’s works from 1268",
+    "Despenser remodelling in the 1320s",
+    "Bute restoration and later conservation"
+  ],
+  "status": "in-progress",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted reconstruction"
+  ],
+  "summary": "Cross two moats to reach a great hall with four tall windows. On the way back to the water, look for the gate beneath the kitchens and the tower that tips out over the lake.",
+  "significance": "A Marcher lord turned the streams below the hills of Glamorgan into a defence against Llywelyn ap Gruffudd. The castle later sheltered Edward II during his flight in 1326.",
+  "condition": "Standing and reconstructed towers enclose a roofed hall, ruined chambers and the broken south-east tower. The lakes have been refilled.",
+  "purpose": "Fortress, household residence and administrative centre",
+  "location": {
+    "lat": 51.5761,
+    "lng": -3.2204
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Castell Caerffili o'r awyr - aerial (drone) view of Caerphilly Castle - 2023 30.jpg",
+    "author": "Llywelyn2000",
+    "source": "https://commons.wikimedia.org/wiki/File:Castell_Caerffili_o%27r_awyr_-_aerial_%28drone%29_view_of_Caerphilly_Castle_-_2023_30.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "A 2023 aerial view across the water and concentric walls at Caerphilly."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/caerphilly-castle?lang=en",
+  "confidence": [
+    {
+      "feature": "Beginnings and the Despenser hall",
+      "level": "documented",
+      "basis": "Gilbert de Clare began Caerphilly in 1268. The listing dates Hugh Despenser’s hall works to 1320. The Royal Commission’s sequence, recorded by Heneb, places them in 1325–26. The view imagines the remodelling complete around 1326.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        },
+        {
+          "label": "Heneb · GGAT00696m, RCAHMW’s five building campaigns and restoration",
+          "url": "https://archwilio.org.uk/her/chi3/report/page.php?watprn=GGAT00696m"
+        }
+      ]
+    },
+    {
+      "feature": "Dams, moats and western island",
+      "level": "documented",
+      "basis": "Two rectangular circuits occupied an island with a lower wall outside the taller court. Two dams protected the east, an earth bank separated the inner moat from the north lake, and a further island guarded the west.",
+      "sources": [
+        {
+          "label": "Cadw · GM002, scheduled monument description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2848&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        },
+        {
+          "label": "Black Mountains Archaeology · 128, reference plan, PDF p. 46",
+          "url": "https://coflein.gov.uk/media/362/578/bma_010.pdf#page=46"
+        }
+      ]
+    },
+    {
+      "feature": "Plan and proportions",
+      "level": "inferred",
+      "basis": "The plan follows the published relationships and Clark’s detailed ward and hall dimensions. His summary gives slightly different figures. Heights, individual offsets and local slopes need checking against a measured survey. The pin locates the monument approximately.",
+      "sources": [
+        {
+          "label": "G. T. Clark · Mediæval Military Architecture, vol. I, Caerphilly, pp. 319–326",
+          "url": "https://www.gutenberg.org/files/64187/64187-h/64187-h.htm"
+        },
+        {
+          "label": "Black Mountains Archaeology · 128, reference plan, PDF p. 46",
+          "url": "https://coflein.gov.uk/media/362/578/bma_010.pdf#page=46"
+        },
+        {
+          "label": "Wessex Archaeology · 228024.4, Central Eastern Platform, summary and figs 1–3",
+          "url": "https://docs.planning.org.uk/20211221/178/R45D1QDVL7Y00/hue2kg4ibth487ix.pdf"
+        },
+        {
+          "label": "British Listed Buildings · Caerphilly 13539, map coordinates",
+          "url": "https://gb.britishlistedbuildings.co.uk/300013539-caerphilly-castle-caerphilly/maps"
+        }
+      ]
+    },
+    {
+      "feature": "One gate behind another",
+      "level": "documented",
+      "basis": "The outermost gate has polygonal towers, the two further gates have rounded fronts. Circular staircase turrets face the inner court. Parts of the east fronts and both western corner towers were reconstructed.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        },
+        {
+          "label": "Cadw · GM002, scheduled monument description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2848&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Watermill and lake entrance",
+      "level": "documented",
+      "basis": "The listing records a corn mill with an overshot wheel pit and races. The south postern connects the lake to the domestic range. The kitchen annexe and nearby oven survive in part.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        },
+        {
+          "label": "Heneb · GGAT00696m, RCAHMW’s five building campaigns and restoration",
+          "url": "https://archwilio.org.uk/her/chi3/report/page.php?watprn=GGAT00696m"
+        }
+      ]
+    },
+    {
+      "feature": "The wheel, door fittings and bridges",
+      "level": "speculative",
+      "basis": "The model illustrates a wheel, timbers, grilles and planking. Their joinery, dimensions, working arrangements and dates cannot all be recovered from the masonry.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        },
+        {
+          "label": "G. T. Clark · Mediæval Military Architecture, vol. I, Caerphilly, pp. 319–326",
+          "url": "https://www.gutenberg.org/files/64187/64187-h/64187-h.htm"
+        }
+      ]
+    },
+    {
+      "feature": "The great hall’s windows and roof",
+      "level": "documented",
+      "basis": "Four windows in pairs flank the fireplace in the courtyard wall. The Bristol limestone finish differs from other dressings. The present hall roof dates from the nineteenth century.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        },
+        {
+          "label": "Heneb · GGAT00696m, RCAHMW’s five building campaigns and restoration",
+          "url": "https://archwilio.org.uk/her/chi3/report/page.php?watprn=GGAT00696m"
+        }
+      ]
+    },
+    {
+      "feature": "Household fittings",
+      "level": "speculative",
+      "basis": "The hall’s braces, simplified tracery, timber furniture and table settings illustrate a possible arrangement. The apartments’ upper floor, roof and stairs are estimates. Footing 206 could have served a stair or a threshold.",
+      "sources": [
+        {
+          "label": "Wessex Archaeology · 228026.1, §5.2, trench 2 and plates 4–5",
+          "url": "https://docs.planning.org.uk/20211221/178/R45D1QDVL7Y00/c13w0w7b1a7cknf3.pdf"
+        },
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "A broken corner",
+      "level": "documented",
+      "basis": "The scheduled description records a surviving fragment about 15 metres high and leaning about ten degrees. It leaves both subsidence and deliberate damage in the Civil Wars open as explanations.",
+      "sources": [
+        {
+          "label": "Cadw · GM002, scheduled monument description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2848&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Upright medieval tower",
+      "level": "inferred",
+      "basis": "The original drum follows the pattern of the corner towers. The direction of the lean, fracture edges and heights of individual surviving portions are approximations.",
+      "sources": [
+        {
+          "label": "Cadw · GM002, scheduled monument description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2848&lang=en"
+        },
+        {
+          "label": "G. T. Clark · Mediæval Military Architecture, vol. I, Caerphilly, pp. 319–326",
+          "url": "https://www.gutenberg.org/files/64187/64187-h/64187-h.htm"
+        }
+      ]
+    },
+    {
+      "feature": "Ground, planting and water levels",
+      "level": "speculative",
+      "basis": "Archaeologists found later landscaping on the eastern banks. The shorelines, height of the water, gravel surfaces, colours and groups of trees are artistic choices shared between the views. Modern visitor additions and surrounding buildings are omitted.",
+      "sources": [
+        {
+          "label": "Archaeology Wales · 2098, Caerphilly Castle Moat Banks, summary",
+          "url": "https://coflein.gov.uk/media/360/136/awp_373_001.pdf#page=5"
+        },
+        {
+          "label": "Cadw · Caerphilly conservation and regeneration timeline",
+          "url": "https://cadw.gov.wales/caerphilly-castle-regeneration-project"
+        }
+      ]
+    }
+  ]
+}

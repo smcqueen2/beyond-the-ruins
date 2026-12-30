@@ -1,0 +1,353 @@
+{
+  "id": "holt",
+  "name": "Holt Castle",
+  "aliases": [
+    "Castell Holt",
+    "Castrum Leonis",
+    "Chastellion"
+  ],
+  "country": "United Kingdom",
+  "area": "Wrexham",
+  "type": "Castle",
+  "language": "en-GB",
+  "period": "Around 1495",
+  "phases": [
+    "Lordship granted to John de Warenne in 1282",
+    "Probable mention of the castle in a confirmation of 1311",
+    "Richard II commissioned work in 1398",
+    "Sir William Stanley acquired the lordship in 1484",
+    "Crown inventory in 1495",
+    "Besieged and disabled during the Civil War",
+    "Stone taken for Eaton Hall from 1675",
+    "Excavations in 2012–14"
+  ],
+  "summary": "Cross two timber bridges into a house with five round towers. Follow the clues in Sir William Stanley’s household inventory, then look for a way in from the Dee.",
+  "significance": "Holt was the centre of a Marcher lordship. A channel connected the castle to the river. Centuries later the same river carried away the sandstone of its walls.",
+  "condition": "A five-sided core of sandstone and blockwork with a northern approach, steps and a surviving opening on the south",
+  "purpose": "Seat of the lordship of Bromfield and Yale, a fortified residence by a crossing into Cheshire",
+  "contributors": [
+    "Beyond the Ruins"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 53.0779,
+    "lng": -2.8802
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Holt Castle Ruins.jpg",
+    "author": "Gavin Platt",
+    "source": "https://commons.wikimedia.org/wiki/File:Holt_Castle_Ruins.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Red sandstone courses set directly on the rock at Holt Castle in 2023, with two dark openings and a rail along the top."
+  },
+  "visit": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/",
+  "confidence": [
+    {
+      "feature": "The new lordship",
+      "level": "documented",
+      "basis": "Edward I granted John de Warenne Bromfield and Yale in 1282. A charter confirmed in 1311 probably mentions Holt. Palmer considered a reference in 1316 secure. These dates do not establish when building began.",
+      "sources": [
+        {
+          "label": "Cadw, DE106, Summary Description, surviving court and causeway",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2940&lang=en"
+        },
+        {
+          "label": "Rick Turner, Castle Studies Trust, 2021, History, grant and castle site",
+          "url": "https://castlestudiestrust.org/blog/2021/04/20/reconstructing-holt-castle-denbighshire/"
+        },
+        {
+          "label": "North East Wales Trails, A new castle, both paragraphs",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/a-new-castle/"
+        },
+        {
+          "label": "Palmer (1907), pp. 9–11, the 1311 confirmation, doubts about place names and the Dee crossing",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        }
+      ]
+    },
+    {
+      "feature": "Around 1495",
+      "level": "documented",
+      "basis": "William Stanley acquired the lordship in 1484. His fall in 1495 occasioned a royal inventory. The view suggests an occupied house around that time without identifying a particular day or occasion.",
+      "sources": [
+        {
+          "label": "North East Wales Trails, Sir William Stanley, both paragraphs",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/sir-william-stanley/"
+        },
+        {
+          "label": "Michael K. Jones, Welsh History Review 14.1 (1988), p. 7 n. 21 and p. 22 n. 99, plate and inventories",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAJ015002.pdf#page=23"
+        },
+        {
+          "label": "Rick Turner, Castle Studies Trust, 2021, room sequence after the five sources",
+          "url": "https://castlestudiestrust.org/blog/2021/04/20/reconstructing-holt-castle-denbighshire/"
+        }
+      ]
+    },
+    {
+      "feature": "The surviving core",
+      "level": "documented",
+      "basis": "The irregular pentagon of masonry and natural rock spans roughly 20–24 metres. The quarried floor lies about ten metres below the surviving court. The approach comes from the north.",
+      "sources": [
+        {
+          "label": "Cadw, DE106, Summary Description, surviving court and causeway",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2940&lang=en"
+        },
+        {
+          "label": "Cadw, Grade II* 1595, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=1595"
+        },
+        {
+          "label": "Royal Commission, NPRN 307202, Description by J. Wiles, 2002",
+          "url": "https://coflein.gov.uk/en/sites/307202"
+        },
+        {
+          "label": "Gavin Platt, Holt Castle Ruins, 2023, masonry and sandstone contact",
+          "url": "https://commons.wikimedia.org/wiki/File:Holt_Castle_Ruins.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "The original footprint",
+      "level": "inferred",
+      "basis": "The modern remains fit the court, with rooms outside them. We test 51 feet as one side of a pentagon, and 22 feet as the depth of a room. The meaning of the first dimension, the width of the walls and several corner positions remain open.",
+      "sources": [
+        {
+          "label": "Palmer (1907), p. 396, Harley 2073, dimensions and basement rooms",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        },
+        {
+          "label": "Cadw, DE106, Summary Description, surviving court and causeway",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2940&lang=en"
+        },
+        {
+          "label": "Rick Turner, Castle Studies Trust, 2021, evidence hierarchy, points 1–5",
+          "url": "https://castlestudiestrust.org/blog/2021/04/20/reconstructing-holt-castle-denbighshire/"
+        }
+      ]
+    },
+    {
+      "feature": "Five drums and a wing",
+      "level": "inferred",
+      "basis": "Five round towers and a rectangular extension best reconcile the earlier description with the evidence for a river entrance. Norden and the listing suggest a square river corner. The profiles and heights are interpretations.",
+      "sources": [
+        {
+          "label": "Palmer (1907), pp. 313–314, Tidderley on hall, lower rooms, lead walks and river stairs",
+          "url": "https://archive.org/details/archaeologiacamb1907camb/page/n357/mode/1up"
+        },
+        {
+          "label": "Palmer (1907), pp. 396–398, Edward Owen’s objection and water door note",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        },
+        {
+          "label": "Cadw, Grade II* 1595, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=1595"
+        },
+        {
+          "label": "North East Wales Trails, A new castle, both paragraphs",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/a-new-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "Below ground",
+      "level": "documented",
+      "basis": "Excavation in 2012–14 found buried masonry by the northeast angle, cut rock at the southwest and southeast and part of the barbican. The finds of shot between courtyard cobbles suggest later use of that surface.",
+      "sources": [
+        {
+          "label": "North East Wales Trails, Archaeology, 2012–14 excavations, final two paragraphs",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/archaeology/"
+        },
+        {
+          "label": "Rick Turner, Castle Studies Trust, 2021, evidence hierarchy, points 1–5",
+          "url": "https://castlestudiestrust.org/blog/2021/04/20/reconstructing-holt-castle-denbighshire/"
+        }
+      ]
+    },
+    {
+      "feature": "Timber yard",
+      "level": "speculative",
+      "basis": "The court building and barn on one side, stalls and haylofts on the other and a dove house beyond come from later surveys. Their lengths, positions, timber frames and use in 1495 are proposals.",
+      "sources": [
+        {
+          "label": "Palmer (1907), pp. 311–313, Tidderley on the court and timber buildings",
+          "url": "https://archive.org/details/archaeologiacamb1907camb/page/n355/mode/1up"
+        },
+        {
+          "label": "Palmer (1907), pp. 399–401, yard, cattle and approach from the north",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        },
+        {
+          "label": "North East Wales Trails, A new castle, both paragraphs",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/a-new-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "The four gate lines",
+      "level": "inferred",
+      "basis": "A later survey allows 30 feet across the Chequers, 20 feet by 10 for the inner bridge and another 40 feet to the court. Iron and timber grilles are distinguished. The first crossing and the lifting arrangements remain uncertain.",
+      "sources": [
+        {
+          "label": "Palmer (1907), p. 313, Tidderley on gates, two bridges and the stair",
+          "url": "https://archive.org/details/archaeologiacamb1907camb/page/n356/mode/1up"
+        },
+        {
+          "label": "Palmer (1907), pp. 398–399, Norden in 1620, ranges and records",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        },
+        {
+          "label": "North East Wales Trails, Archaeology, 2012–14 excavations, final two paragraphs",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/archaeology/"
+        }
+      ]
+    },
+    {
+      "feature": "The lion",
+      "level": "speculative",
+      "basis": "There is evidence of a lion over the gate with its head facing the observer. Its carving here is a new geometric suggestion. No claim is made for the original relief’s precise pose, size or colouring.",
+      "sources": [
+        {
+          "label": "Palmer (1907), pp. 393–395, Harley 2073, towers and carving",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        },
+        {
+          "label": "North East Wales Trails, A new castle, both paragraphs",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/a-new-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "Stair and hall",
+      "level": "inferred",
+      "basis": "Tidderley records a straight stair seven feet wide, a turn and a large chimney. Norden puts the hall along the range east of the gate. The landing height, open stair, roof timber and glazing are estimates.",
+      "sources": [
+        {
+          "label": "Palmer (1907), p. 313, Tidderley on gates, two bridges and the stair",
+          "url": "https://archive.org/details/archaeologiacamb1907camb/page/n356/mode/1up"
+        },
+        {
+          "label": "Palmer (1907), pp. 398–399, Norden in 1620, ranges and records",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        },
+        {
+          "label": "Rick Turner, Castle Studies Trust, 2021, room sequence after the five sources",
+          "url": "https://castlestudiestrust.org/blog/2021/04/20/reconstructing-holt-castle-denbighshire/"
+        }
+      ]
+    },
+    {
+      "feature": "Household, appraisal and plate",
+      "level": "speculative",
+      "basis": "Stanley’s inventories support the presence of plate. The links between hall, chamber, counting house and chapel are interpretive. No inventory entry places the modelled vessels, paper or furniture in these positions.",
+      "sources": [
+        {
+          "label": "Michael K. Jones, Welsh History Review 14.1 (1988), p. 7 n. 21 and p. 22 n. 99, plate and inventories",
+          "url": "https://datasyllwr.llgc.org.uk/journals/pdf/AWJAJ015002.pdf#page=23"
+        },
+        {
+          "label": "North East Wales Trails, Sir William Stanley, both paragraphs",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/sir-william-stanley/"
+        },
+        {
+          "label": "Rick Turner, Castle Studies Trust, 2021, room sequence after the five sources",
+          "url": "https://castlestudiestrust.org/blog/2021/04/20/reconstructing-holt-castle-denbighshire/"
+        }
+      ]
+    },
+    {
+      "feature": "Stable below the hall",
+      "level": "inferred",
+      "basis": "There is evidence for stalls in the lower ranges and a reference to twenty horses. The view suggests part of a stable with a timber frame. The layout, floor level, exterior ramp and fittings remain uncertain.",
+      "sources": [
+        {
+          "label": "Palmer (1907), pp. 313–314, Tidderley on hall, lower rooms, lead walks and river stairs",
+          "url": "https://archive.org/details/archaeologiacamb1907camb/page/n357/mode/1up"
+        },
+        {
+          "label": "Palmer (1907), p. 396, Harley 2073, dimensions and basement rooms",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        },
+        {
+          "label": "Rick Turner, Castle Studies Trust, 2021, room sequence after the five sources",
+          "url": "https://castlestudiestrust.org/blog/2021/04/20/reconstructing-holt-castle-denbighshire/"
+        }
+      ]
+    },
+    {
+      "feature": "Chapel and river entrance",
+      "level": "inferred",
+      "basis": "A channel and accounts support an approach from the water. The works of 1398 may have included it. The opening, stair, iron barrier and chapel window are illustrative. The model tests 12 feet by 15 for the chapel.",
+      "sources": [
+        {
+          "label": "Rick Turner, Castle Studies Trust, 2021, History, Richard II and the river entrance",
+          "url": "https://castlestudiestrust.org/blog/2021/04/20/reconstructing-holt-castle-denbighshire/"
+        },
+        {
+          "label": "North East Wales Trails, King Richard II, July 1398 commission",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/king-richard-ii/"
+        },
+        {
+          "label": "Palmer (1907), p. 396, Harley 2073, dimensions and basement rooms",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        },
+        {
+          "label": "Palmer (1907), pp. 396–398, Edward Owen’s objection and water door note",
+          "url": "https://archive.org/details/archaeologiacamb1907camb"
+        }
+      ]
+    },
+    {
+      "feature": "Southern opening",
+      "level": "documented",
+      "basis": "The surviving southern wall has a doorway and steps. Observers report fittings and a small drain. The reconstruction proposes an adjoining lower room. The relationship to the original building remains unclear.",
+      "sources": [
+        {
+          "label": "Cadw, Grade II* 1595, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=1595"
+        },
+        {
+          "label": "John Northall, Holt photo tour, 2004, south opening, drain and southwest corner captions",
+          "url": "https://www.castlewales.com/holt.html"
+        },
+        {
+          "label": "Gavin Platt, Holt Castle Ruins, 2023, masonry and sandstone contact",
+          "url": "https://commons.wikimedia.org/wiki/File:Holt_Castle_Ruins.jpg"
+        }
+      ]
+    },
+    {
+      "feature": "Loss and landscape",
+      "level": "inferred",
+      "basis": "The Little Park lay south of the castle. After siege and deliberate damage, stone travelled down the Dee for Eaton Hall. The bank, fencing, altered quarry, wet and dry ground, houses and present tree cover are approximate.",
+      "sources": [
+        {
+          "label": "North East Wales Trails, The Little Park, location and uses",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/the-little-park/"
+        },
+        {
+          "label": "North East Wales Trails, The Civil War, siege and surrender",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/the-civil-war/"
+        },
+        {
+          "label": "North East Wales Trails, Sir Thomas Grosvenor, removal of stone in 1675",
+          "url": "https://www.northeastwalestrails.com/en/holt/explore-holt/holt-castle/sir-thomas-grosvenor/"
+        },
+        {
+          "label": "Cadw, Grade II* 1595, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=1595"
+        },
+        {
+          "label": "Cadw, DE106, Summary Description, surviving court and causeway",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2940&lang=en"
+        }
+      ]
+    }
+  ]
+}

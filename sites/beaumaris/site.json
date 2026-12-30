@@ -1,0 +1,344 @@
+{
+  "id": "beaumaris",
+  "name": "Beaumaris Castle",
+  "aliases": [
+    "Castell Biwmares",
+    "Biwmares"
+  ],
+  "country": "United Kingdom",
+  "area": "Isle of Anglesey",
+  "type": "Castle",
+  "language": "en-GB",
+  "period": "Around 1330",
+  "phases": [
+    "Begun in 1295",
+    "Work resumed in 1306",
+    "Main works ended around 1330",
+    "State care from 1925"
+  ],
+  "summary": "A tidal dock, two offset gates and a chapel hidden in a tower. Cross the moat at Beaumaris and discover how much of Edward I’s last castle in Wales was left unfinished.",
+  "significance": "Part of the Castles and Town Walls of King Edward in Gwynedd World Heritage Site. Its near-symmetrical defences and new borough helped the Crown control Anglesey at a great cost to nearby Llanfaes.",
+  "condition": "Roofless gatehouses, substantial standing walls and a partly reinstated moat",
+  "purpose": "Royal fortress, garrison and administrative centre",
+  "contributors": [
+    "Beyond the Ruins"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 53.2649,
+    "lng": -4.0896
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Beaumaris Castle 2015 003.jpg",
+    "author": "Photograph by Mike Peel (www.mikepeel.net).",
+    "source": "https://commons.wikimedia.org/wiki/File:Beaumaris_Castle_2015_003.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "The low outer towers of Beaumaris reflected in the moat in 2015."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/beaumaris-castle",
+  "confidence": [
+    {
+      "feature": "A fortress and a new borough",
+      "level": "documented",
+      "basis": "The Crown began building in 1295 and displaced inhabitants of Llanfaes to Newborough. A constable also served as mayor of the new town. The medieval view selects the end of the main building campaigns around 1330.",
+      "sources": [
+        {
+          "label": "Cadw, World Heritage Site management plan, section 3.2.1",
+          "url": "https://www.conwy.gov.uk/en/Resident/Planning-Building-Control-and-Conservation/Strategic-Planning-Policy/Supplementary-planning-guidance-documents/Assets/Cultural-heritage/LDP42-The-Castles-and-Town.pdf"
+        },
+        {
+          "label": "Cadw, scheduled monument AN001",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3319&lang=en"
+        },
+        {
+          "label": "Royal Commission, NPRN 95769",
+          "url": "https://coflein.gov.uk/en/sites/95769"
+        }
+      ]
+    },
+    {
+      "feature": "An incomplete castle",
+      "level": "documented",
+      "basis": "The two inner gatehouses reached different heights. The guard rooms on the courtyard side of the south gatehouse survive as footings. The main work stopped before the Llanfaes Gate gained the fronts of its towers.",
+      "sources": [
+        {
+          "label": "Cadw, listed building 5574, exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "Cadw, scheduled monument AN001",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3319&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Two circuits on level ground",
+      "level": "documented",
+      "basis": "The inner wall is described as about 11 metres high and 4.7 metres thick. Four round corner towers and two D-shaped towers interrupt it. The lower outer wall bends into eight facets, with twelve round towers apart from the gates.",
+      "sources": [
+        {
+          "label": "World Heritage Site management plan, B1.2.3, pp. 12–13",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=185"
+        },
+        {
+          "label": "Royal Commission, NPRN 95769",
+          "url": "https://coflein.gov.uk/en/sites/95769"
+        }
+      ]
+    },
+    {
+      "feature": "Setting out the walls",
+      "level": "inferred",
+      "basis": "The plan, the published wall dimensions and the relative positions of the buildings guide this simplified layout. The model regularises angles, openings and tower profiles. The scattered high stones avoid assuming that builders completed a continuous line of battlements.",
+      "sources": [
+        {
+          "label": "Cadw, plan A4.1, p. 179",
+          "url": "https://www.conwy.gov.uk/en/Resident/Planning-Building-Control-and-Conservation/Strategic-Planning-Policy/Supplementary-planning-guidance-documents/Assets/Cultural-heritage/LDP42-The-Castles-and-Town.pdf#page=181"
+        },
+        {
+          "label": "World Heritage Site management plan, B1.2.3, pp. 12–13",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=185"
+        },
+        {
+          "label": "Cadw, listed building 5574, exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        }
+      ]
+    },
+    {
+      "feature": "Supply by sea",
+      "level": "documented",
+      "basis": "The medieval moat encircled the castle. The dock had an unloading door and a projecting defensive wall. On the east side the moat has since been filled. The castle’s water no longer communicates with the sea.",
+      "sources": [
+        {
+          "label": "Cadw, scheduled monument AN001",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3319&lang=en"
+        },
+        {
+          "label": "Cadw, listed building 5574, exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "Cadw, visitor leaflet, stop 6",
+          "url": "https://cadw.gov.wales/sites/default/files/2025-05/Beaumaris%20Croeso%20leaflet%20v3%20AW.pdf#page=1"
+        }
+      ]
+    },
+    {
+      "feature": "A tide mill or a sluice",
+      "level": "inferred",
+      "basis": "Cadw’s listing describes a tide mill. A later account of a resurvey questions that reading. It reports a channel only 0.83 metres across and suggests that a sluice regulated the moat. The model adopts that width and leaves the machinery open to question.",
+      "sources": [
+        {
+          "label": "Royal Commission, Gunners Walk, NPRN 302767, J. Hill’s account of the 1980s resurvey",
+          "url": "https://coflein.gov.uk/en/sites/302767"
+        },
+        {
+          "label": "Cadw, listed building 5574, dock wall",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        }
+      ]
+    },
+    {
+      "feature": "A boat at the landing",
+      "level": "speculative",
+      "basis": "The excavation report on Magor Pill discusses the dock at Beaumaris. Its shorter reconstruction of the south Wales wreck, about 13.2 by 3.7 metres, guides this illustrative trader. No evidence places that particular boat here. The rig, load and mooring are guesses.",
+      "sources": [
+        {
+          "label": "N. Nayling, The Magor Pill medieval wreck, CBA Research Report 115, fig. 124 and pp. 137–139",
+          "url": "https://woolmerforest.org.uk/E-Library/M/Magor%20Pill%20medieval%20wreck.pdf"
+        },
+        {
+          "label": "Amgueddfa Cymru, 95.61H, surviving hull timbers from Magor Pill",
+          "url": "https://museum.wales/collections/online/object/fa0d980d-51c4-3156-a230-5544679a651c/Medieval-wooden-boat/"
+        },
+        {
+          "label": "R. Evans, Beaumaris Flood Alleviation Scheme, §4.3.1, p. 9, dock capacity",
+          "url": "https://www.walesher1974.org/her/groups/GAT/media/GAT_Reports/GATreport_1149_compressed.pdf"
+        }
+      ]
+    },
+    {
+      "feature": "A working waterfront",
+      "level": "speculative",
+      "basis": "A short channel is one interpretation of how vessels entered the dock. The water level, extent of the shore, vegetation, landing and cargo are illustrative. The borough and the later town wall lie outside this study.",
+      "sources": [
+        {
+          "label": "Cadw, plan A4.1, p. 179",
+          "url": "https://www.conwy.gov.uk/en/Resident/Planning-Building-Control-and-Conservation/Strategic-Planning-Policy/Supplementary-planning-guidance-documents/Assets/Cultural-heritage/LDP42-The-Castles-and-Town.pdf#page=181"
+        },
+        {
+          "label": "R. Evans, Gwynedd Archaeological Trust, Beaumaris Flood Alleviation Scheme, §4.3.1, pp. 8–10",
+          "url": "https://www.walesher1974.org/her/groups/GAT/media/GAT_Reports/GATreport_1149_compressed.pdf"
+        }
+      ]
+    },
+    {
+      "feature": "Barbican and gate passages",
+      "level": "documented",
+      "basis": "The entrance through the west side of the barbican, the sequence of bars and portcullises and the four arches in the southern passage are recorded in the listing. The north gate passage preserves only the starts of some arches.",
+      "sources": [
+        {
+          "label": "Cadw, listed building 5574, exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "Cadw, plan A4.1, p. 179",
+          "url": "https://www.conwy.gov.uk/en/Resident/Planning-Building-Control-and-Conservation/Strategic-Planning-Policy/Supplementary-planning-guidance-documents/Assets/Cultural-heritage/LDP42-The-Castles-and-Town.pdf#page=181"
+        }
+      ]
+    },
+    {
+      "feature": "Defensive fittings",
+      "level": "inferred",
+      "basis": "Slots and sockets suggest how the outer drawbridge, wooden doors and grilles worked. Open leaves and raised grilles show a possible arrangement. Their dimensions, fittings and finishes are conjectural.",
+      "sources": [
+        {
+          "label": "Cadw, listed building 5574, exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "World Heritage Site management plan, B1.2.3, pp. 12–13",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=185"
+        }
+      ]
+    },
+    {
+      "feature": "A hall facing the ward",
+      "level": "documented",
+      "basis": "Cadw identifies the high ground-floor lights, four hall windows, the surviving eastern transom, a western door and traces of an outside stair. The listing describes roof corbels and two fireplaces on the first floor.",
+      "sources": [
+        {
+          "label": "Cadw, 5574, north gatehouse south elevation and first-floor hall",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        }
+      ]
+    },
+    {
+      "feature": "North stair and lost joinery",
+      "level": "inferred",
+      "basis": "The stone stair follows Cadw’s interpretation. Others propose timber. The reconstructed window divisions draw on surviving stonework. The handrail, rise of each step, shutters, bridge chains, tracks and floor levels are estimates.",
+      "sources": [
+        {
+          "label": "Cadw, listed building 5574, exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "Castle Studies Group Journal 2017–18, Beaumaris guidebook review, PDF p. 20",
+          "url": "https://castlestudiesgroup.org.uk/wp-content/uploads/2024/11/CSGJournal2017-18-rev6-131-340-BookReviews.pdf#page=20"
+        }
+      ]
+    },
+    {
+      "feature": "A room behind the towers",
+      "level": "inferred",
+      "basis": "Two fireplaces and the comparison with the southern gatehouse suggest a hall and a smaller room. Independent access from the courtyard would have allowed business to continue here while people moved between the towers. The model leaves the division open. The hoods, furnishings and use of the space remain uncertain.",
+      "sources": [
+        {
+          "label": "Cadw, listed building 5574, first-floor hall and fireplace dressings",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "J. Ashbee, The Great Gatehouse at Harlech Castle, Archaeologia Cambrensis 170, pp. 216–219, figs. 18–19",
+          "url": "https://archaeologydataservice.ac.uk/archiveDS/archiveDownload?t=arch-3493-1%2Fdissemination%2F169-170%2F08-Arch_Camb_170_Ashbee_193-229.pdf#page=27"
+        }
+      ]
+    },
+    {
+      "feature": "Roofs and a working hearth",
+      "level": "speculative",
+      "basis": "The pitched roof, slate, truss design and low covers over some chambers illustrate how the rooms might have been sheltered. A small structure marks the possible kitchen near the western fireplace. The eastern range is left low because its extent and dates remain uncertain.",
+      "sources": [
+        {
+          "label": "Cadw, listed building 5574, exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "Cadw, plan A4.1, p. 179",
+          "url": "https://www.conwy.gov.uk/en/Resident/Planning-Building-Control-and-Conservation/Strategic-Planning-Policy/Supplementary-planning-guidance-documents/Assets/Cultural-heritage/LDP42-The-Castles-and-Town.pdf#page=181"
+        },
+        {
+          "label": "Royal Commission, NPRN 95769",
+          "url": "https://coflein.gov.uk/en/sites/95769"
+        }
+      ]
+    },
+    {
+      "feature": "The chapel in the eastern tower",
+      "level": "documented",
+      "basis": "The listing describes five tall windows, a many-sided apse, low arcading and a ribbed vault. Cadw identifies the present stained glass as modern.",
+      "sources": [
+        {
+          "label": "Cadw, listed building 5574, exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "Cadw, visitor leaflet, stop 3",
+          "url": "https://cadw.gov.wales/sites/default/files/2025-05/Beaumaris%20Croeso%20leaflet%20v3%20AW.pdf#page=1"
+        }
+      ]
+    },
+    {
+      "feature": "The chapel interior",
+      "level": "speculative",
+      "basis": "The plain medieval glass, altar, cross and colours are illustrative. The vault, arcading and modern glazing use simplified shapes. The model does not reproduce the modern artwork.",
+      "sources": [
+        {
+          "label": "Cadw, gallery, Chapel",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/beaumaris-castle"
+        }
+      ]
+    },
+    {
+      "feature": "The colour of the masonry",
+      "level": "inferred",
+      "basis": "Local limestone and sandstone dressings are recorded. Pale new stone and a darker weathered surface distinguish the eras. The exact colours, exposed stone and amount of surviving plaster are uncertain.",
+      "sources": [
+        {
+          "label": "Cadw, listed building 5574, exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "World Heritage Site management plan, B1.2.3, pp. 12–13",
+          "url": "https://coflein.gov.uk/media/310/730/629661.pdf#page=185"
+        }
+      ]
+    },
+    {
+      "feature": "Location of the monument",
+      "level": "documented",
+      "basis": "The pin marks the castle near the eastern end of Castle Street. It is approximate and does not indicate an entrance.",
+      "sources": [
+        {
+          "label": "Cadw, 5574, location",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "British Listed Buildings, 5574, coordinates",
+          "url": "https://britishlistedbuildings.co.uk/300005574-beaumaris-castle-beaumaris"
+        }
+      ]
+    },
+    {
+      "feature": "The coast beyond the marsh",
+      "level": "inferred",
+      "basis": "The ground rises inland from the strait. We use modern laser surveys to suggest this wider setting, but the strip of water leading into the dock is our interpretation. Its width and route remain open questions. Contains public sector information licensed under the Open Government Licence v3.0.",
+      "sources": [
+        {
+          "label": "DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model",
+          "url": "https://datamap.gov.wales/maps/lidar-data-download/"
+        },
+        {
+          "label": "Open Government Licence v3.0",
+          "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,309 @@
+{
+  "id": "dryslwyn",
+  "name": "Dryslwyn Castle",
+  "aliases": [
+    "Castell Dryslwyn"
+  ],
+  "country": "United Kingdom",
+  "area": "Carmarthenshire",
+  "type": "Castle",
+  "period": "About 1287, before the siege",
+  "language": "en-GB",
+  "phases": [
+    "The round tower and first enclosure in the 1220s",
+    "Expansion under Maredudd ap Rhys and Rhys ap Maredudd",
+    "Royal garrison after 1287",
+    "Closure and demolition in the fifteenth century",
+    "Excavation in 1980–95 and conservation"
+  ],
+  "status": "in-progress",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted reconstruction"
+  ],
+  "summary": "Climb through a lost hilltop town and three courts to a great hall over a cellar. Across the Tywi, the windows of a lord’s apartments still frame the sky.",
+  "significance": "At Dryslwyn the lords of Deheubarth built a castle and a town above a river crossing. Excavation has revealed how a household lived here before and after the royal siege of 1287.",
+  "condition": "A high stretch of the southern apartments and parts of the chapel survive above consolidated foundations. Grass covers the terraces and defences of the former town.",
+  "purpose": "Welsh lordly residence and seat of government, later a royal stronghold",
+  "location": {
+    "lat": 51.8631,
+    "lng": -4.1008
+  },
+  "approximate": true,
+  "image": {
+    "path": "castle.webp",
+    "title": "Dryslwyn Castle, closer look.jpg",
+    "author": "Natasha de Vere & Col Ford",
+    "source": "https://commons.wikimedia.org/wiki/File:Dryslwyn_Castle%2C_closer_look.jpg",
+    "license": {
+      "label": "CC BY 2.0",
+      "url": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "Broken walls and empty window openings on Dryslwyn’s grassy hilltop in 2010."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/castell-dryslwyn",
+  "confidence": [
+    {
+      "level": "documented",
+      "feature": "Three wards before the siege",
+      "basis": "The later excavation report places the outer ward and rebuilt domestic range in phase 4a–b. An earlier landscape account puts the outer ward after the siege. The model follows Caple’s excavation sequence.",
+      "sources": [
+        {
+          "label": "Caple · Excavations at Dryslwyn Castle 1980–1995, Summary",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=11"
+        },
+        {
+          "label": "Caple · §1.3 and fig. 1.5, pp. 7–8, phasing and dating",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=23"
+        },
+        {
+          "label": "Cadw · Grade I 10934, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10934&lang=en"
+        },
+        {
+          "label": "Dyfed Archaeological Trust · Towy Valley, historic landscape area 224",
+          "url": "https://www.heneb.org.uk/archive/dyfed/HLC/HLCTowy/area/area224.htm"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "Scale and position",
+      "basis": "The plans show a polygonal enclosure on the south-western summit and two further courts on a north-easterly axis. Local offsets are estimated against their scales and north arrows. The map pin locates the scheduled monument.",
+      "sources": [
+        {
+          "label": "Caple · §1.2 and fig. 1.2, pp. 3–4, castle and township",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=19"
+        },
+        {
+          "label": "Caple · fig. 1.3, p. 5, excavated castle plan",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=20"
+        },
+        {
+          "label": "Cadw · Grade I 10934, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10934&lang=en"
+        },
+        {
+          "label": "Cadw · CM030, Summary Description and Reason for Designation",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=445&lang=en"
+        },
+        {
+          "label": "Ancient Monuments · map for CM030, grid reference and coordinates",
+          "url": "https://ancientmonuments.uk/129440-dryslwyn-castle-llangathen/map"
+        }
+      ]
+    },
+    {
+      "level": "speculative",
+      "feature": "The land below the castle",
+      "basis": "The Tywi floodplain lies about 50 metres below the summit. The shape of the banks, river course, trees, rocks and exact terraces illustrate the setting. Modern roads and visitor facilities are omitted.",
+      "sources": [
+        {
+          "label": "Caple · §1.2 and fig. 1.2, pp. 3–4, castle and township",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=19"
+        },
+        {
+          "label": "Dyfed Archaeological Trust · report 2021-18, event 125663, pp. 1–3 and 5",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_DRYSLWYN.pdf"
+        },
+        {
+          "label": "Dyfed Archaeological Trust · Towy Valley, historic landscape area 224",
+          "url": "https://www.heneb.org.uk/archive/dyfed/HLC/HLCTowy/area/area224.htm"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "The town before 1287",
+      "basis": "A defended settlement preceded the siege. The date of the masonry town gate and wall is uncertain. The handful of buildings here represents possible houses, without projecting the later borough’s population back into Welsh rule.",
+      "sources": [
+        {
+          "label": "Dyfed Archaeological Trust · report 2021-18, event 125663, pp. 1–3 and 5",
+          "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_DRYSLWYN.pdf"
+        },
+        {
+          "label": "RCAHMW · NPRN 109584, Dryslwyn Medieval Borough, earthworks",
+          "url": "https://coflein.gov.uk/en/sites/109584"
+        },
+        {
+          "label": "Cadw · CM030, Summary Description and Reason for Designation",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=445&lang=en"
+        },
+        {
+          "label": "Caple · §1.3 and fig. 1.5, pp. 7–8, phasing and dating",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=23"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "Outer gate and inner entrance",
+      "basis": "Caple describes doors and grilles at both ends of the castle gate passage. The inner gate has cobbles and a portcullis slot. The gatehouse over that inner passage was later altered again.",
+      "sources": [
+        {
+          "label": "Caple · Excavation history, p. 1, gateways and household",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=16"
+        },
+        {
+          "label": "Cadw · Grade I 10934, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10934&lang=en"
+        },
+        {
+          "label": "Caple · fig. 1.3, p. 5, excavated castle plan",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=20"
+        },
+        {
+          "label": "Caple · §1.3 and fig. 1.5, pp. 7–8, phasing and dating",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=23"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "The middle court",
+      "basis": "The excavated fragment of a hall and the outline of the chamber against the wall inform its location. Wall heights, much of the circuit, proposed service buildings and gate machinery are conjectural.",
+      "sources": [
+        {
+          "label": "Caple · fig. 1.3, p. 5, excavated castle plan",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=20"
+        },
+        {
+          "label": "Cadw · CM030, Summary Description and Reason for Designation",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=445&lang=en"
+        },
+        {
+          "label": "Caple · §1.2 and fig. 1.2, pp. 3–4, castle and township",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=19"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "Two ways into the round tower",
+      "basis": "The first entry stood over a buttress. A passage to the base appears in the post-siege phase. The tower’s base walls were about three metres thick.",
+      "sources": [
+        {
+          "label": "Cadw · CM030, Summary Description and Reason for Designation",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=445&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 10934, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10934&lang=en"
+        },
+        {
+          "label": "Caple · §1.3 and fig. 1.5, pp. 7–8, phasing and dating",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=23"
+        }
+      ]
+    },
+    {
+      "level": "speculative",
+      "feature": "The missing tower",
+      "basis": "The reconstructed upper floors, timber steps, ladder, roof profile and parapet illustrate one way to reach and defend the high entrance. The ground plan is much better known than its height.",
+      "sources": [
+        {
+          "label": "Caple · fig. 1.3, p. 5, excavated castle plan",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=20"
+        },
+        {
+          "label": "Cadw · Grade I 10934, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10934&lang=en"
+        }
+      ]
+    },
+    {
+      "level": "inferred",
+      "feature": "A possible prison",
+      "basis": "The excavators identify a prison. Cadw notes that the sunken floor and doorway support that reading. Nothing in the reconstruction identifies a particular prisoner.",
+      "sources": [
+        {
+          "label": "Cadw · CM030, Summary Description and Reason for Designation",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=445&lang=en"
+        },
+        {
+          "label": "Caple · fig. 1.3, p. 5, excavated castle plan",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=20"
+        },
+        {
+          "label": "Caple · §1.3 and fig. 1.5, pp. 7–8, phasing and dating",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=23"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "Hall, chamber, chapel and apartments",
+      "basis": "The hall and chamber gained an additional floor. A chapel overlooked the valley beside the two-storey south apartments. The hall had a slate roof, a central hearth support and a cusped opening on the courtyard side.",
+      "sources": [
+        {
+          "label": "Cadw · CM030, Summary Description and Reason for Designation",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=445&lang=en"
+        },
+        {
+          "label": "Cadw · Grade I 10934, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10934&lang=en"
+        },
+        {
+          "label": "Caple · §1.3 and fig. 1.5, pp. 7–8, phasing and dating",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=23"
+        }
+      ]
+    },
+    {
+      "level": "speculative",
+      "feature": "Hospitality, light and colour",
+      "basis": "The excavated evidence includes plaster, glazing and food remains. The limewashed surfaces, arrangement of furnishings, window tracery, decorative bands and quantities of food shown are interpretations.",
+      "sources": [
+        {
+          "label": "Caple · Excavations at Dryslwyn Castle 1980–1995, Summary",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=11"
+        },
+        {
+          "label": "Caple · Excavation history, p. 1, gateways and household",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=16"
+        },
+        {
+          "label": "Cadw · CM030, Summary Description and Reason for Designation",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=445&lang=en"
+        }
+      ]
+    },
+    {
+      "level": "documented",
+      "feature": "From residence to ruin",
+      "basis": "After the 1287 siege the Crown repaired and occupied Dryslwyn. The castle surrendered in 1403. Excavation separates closure, plunder, burning and demolition from the thirteenth-century siege.",
+      "sources": [
+        {
+          "label": "Caple · Excavations at Dryslwyn Castle 1980–1995, Summary",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=11"
+        },
+        {
+          "label": "Caple · §1.3 and fig. 1.5, pp. 7–8, phasing and dating",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=23"
+        },
+        {
+          "label": "RCAHMW · NPRN 100682, Dryslwyn Castle, site description",
+          "url": "https://coflein.gov.uk/en/sites/100682"
+        },
+        {
+          "label": "Cadw · Grade I 10934, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10934&lang=en"
+        }
+      ]
+    }
+  ],
+  "media": [
+    {
+      "path": "tywi.webp",
+      "title": "Castell Dryslwyn 5.jpg",
+      "author": "Wadesnj001",
+      "source": "https://commons.wikimedia.org/wiki/File:Castell_Dryslwyn_5.jpg",
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "changes": "Resized, converted to WebP and stripped of metadata.",
+      "alt": "A bridge across the Tywi and fields beyond, seen from Dryslwyn Castle in 2016."
+    }
+  ]
+}

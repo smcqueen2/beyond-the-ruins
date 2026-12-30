@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { stoneLimit } from './fractures.mjs'
 
 const MiB = 1024 * 1024
 const phases = ['both', 'present', 'past']
-const kinds = ['box', 'floor', 'wall', 'roof', 'window', 'door', 'column', 'arch']
-const materials = ['stone', 'brick', 'slate', 'plaster', 'timber', 'glass', 'metal', 'earth']
+const kinds = ['box', 'floor', 'wall', 'roof', 'window', 'door', 'column', 'arch', 'ring', 'cone']
+const materials = ['stone', 'coursed', 'brick', 'slate', 'plaster', 'timber', 'glass', 'metal', 'earth', 'water', 'grass', 'rock', 'path']
 
 function fields(value, names, label) {
   assert(value && typeof value === 'object' && !Array.isArray(value), label + ' must be an object')
@@ -25,24 +26,56 @@ function placement(p, label) {
 }
 
 export function checkScene(scene, chapters = []) {
-  fields(scene, ['parts', 'views', 'model', 'terrain', 'ground'], 'scene.json')
+  fields(scene, ['parts', 'views', 'model', 'terrain', 'ground', 'finish', 'groves'], 'scene.json')
+  if (scene.finish !== undefined) assert.equal(scene.finish, 'castle', 'Unknown surface finish')
   colour(scene.ground, 'ground')
   if (scene.terrain !== undefined) assert.equal(typeof scene.terrain, 'boolean', 'Use terrain: true for terrain.json')
+  if (scene.groves !== undefined) {
+    assert(scene.terrain && scene.finish === 'castle' && Array.isArray(scene.groves) && scene.groves.length <= 48,
+      'Use up to 48 illustrative groves with castle finish and a terrain grid')
+    for (const g of scene.groves) assert(Array.isArray(g) && g.length === 4 && g.every(Number.isFinite) &&
+      Math.abs(g[0]) <= 100000 && Math.abs(g[1]) <= 100000 &&
+      g[2]>0 && g[2]<=100 && g[3]>0 && g[3]<=30, 'Supply east, north, spread and height for each grove')
+  }
   if (scene.model !== undefined) {
     fields(scene.model, ['at', 'rotate', 'phase'], 'model')
     placement(scene.model, 'model')
   }
   const parts = scene.parts === undefined ? [] : scene.parts
   assert(Array.isArray(parts) && parts.length <= 1500 && (parts.length || scene.model), 'Supply 1–1500 building parts or a model object for model.glb')
+  let stones = 0
   for (const [i, p] of parts.entries()) {
     const label = 'parts[' + i + ']'
-    fields(p, ['type', 'at', 'size', 'rotate', 'phase', 'colour', 'material'], label)
+    fields(p, ['type', 'at', 'size', 'rotate', 'pitch', 'phase', 'colour', 'pastColour', 'material', 'thickness', 'sides', 'broken'], label)
     assert(kinds.includes(p.type), label + ' type must be one of ' + kinds.join(', '))
     vector(p.at, label + '.at')
     vector(p.size, label + '.size', true)
     placement(p, label)
     if (p.material !== undefined) assert(materials.includes(p.material), label + ' material must be one of ' + materials.join(', '))
+    if (p.broken !== undefined) {
+      assert(p.broken === true && scene.finish === 'castle' && p.phase === 'present' &&
+        ['box','wall'].includes(p.type) && !p.pitch && ['stone','coursed'].includes(p.material) &&
+        p.size.every(n => n>=.1 && n<=4), label + ' broken course needs a level present-day masonry box or wall, 0.1–4 m per side')
+      stones += stoneLimit(p.size)
+      assert(stones <= 800, 'Broken courses exceed the 800 stone budget')
+    }
+    if (p.material === 'path') assert(scene.finish === 'castle' && ['floor','box'].includes(p.type),
+      label + ' path needs a castle floor or box')
+    if (p.material === 'coursed') assert(scene.finish === 'castle' && !['window','door'].includes(p.type),
+      label + ' coursed masonry needs a solid part with castle finish')
     colour(p.colour, label)
+    if (p.pitch !== undefined) assert(p.type === 'box' && Number.isFinite(p.pitch) &&
+      Math.abs(p.pitch) <= 90, label + ' pitch requires a box and an angle from -90 to 90')
+    if (p.sides !== undefined) assert(['ring','column','cone'].includes(p.type) &&
+      Number.isInteger(p.sides) && p.sides >= 5 && p.sides <= 32, label + ' needs 5–32 sides on a ring, column or cone')
+    if (p.type === 'ring') {
+      assert(Number.isFinite(p.thickness) && p.thickness > 0 && p.thickness * 2 < Math.min(p.size[0], p.size[1]),
+        label + ' needs a ring thickness smaller than both radii')
+    } else assert(p.thickness === undefined, 'Only rings have a thickness')
+    if (p.pastColour !== undefined) {
+      colour(p.pastColour, label + '.pastColour')
+      assert(!p.phase || p.phase === 'both', 'Use pastColour only on a shared part')
+    }
   }
   if (scene.views !== undefined) {
     assert(Array.isArray(scene.views) && scene.views.length <= 200, 'Use up to 200 views')
@@ -63,7 +96,7 @@ export function checkScene(scene, chapters = []) {
 }
 
 export function checkTerrain(t) {
-  fields(t, ['size', 'step', 'heights', 'crs', 'east', 'north', 'datum', 'source', 'licence'], 'terrain.json')
+  fields(t, ['size', 'step', 'heights', 'rings', 'crs', 'east', 'north', 'datum', 'source', 'licence'], 'terrain.json')
   assert(Number.isInteger(t.size) && t.size >= 3 && t.size <= 257 && t.size % 2 === 1, 'Terrain needs an odd grid size from 3 to 257')
   assert(Number.isFinite(t.step) && t.step > 0 && t.step <= 1000, 'Terrain spacing must be in metres')
   assert([t.east, t.north, t.datum].every(Number.isFinite), 'Terrain needs centre easting, northing and elevation datum')
@@ -73,6 +106,18 @@ export function checkTerrain(t) {
   }
   assert(Array.isArray(t.heights) && t.heights.length === t.size ** 2
     && t.heights.every(n => Number.isFinite(n) && Math.abs(n) <= 20000), 'Terrain has invalid or missing elevations')
+  if (t.rings !== undefined) {
+    assert(Array.isArray(t.rings) && t.rings.length && t.rings.length<=48, 'Use 1–48 outer terrain rings')
+    let last = (t.size-1)*t.step/2
+    for (const r of t.rings) {
+      fields(r,['radius','heights'],'Terrain ring')
+      assert(Number.isFinite(r.radius) && r.radius>=last+.1 && r.radius<=100000, 'Invalid terrain ring radius')
+      assert(Array.isArray(r.heights) && r.heights.length===4*(t.size-1)
+        && r.heights.every(h=>Number.isFinite(h) && Math.abs(h)<=20000), 'Invalid terrain ring heights')
+      last = r.radius
+    }
+    assert(t.rings.at(-1).heights.every(h=>h===0), 'End the terrain rings at datum')
+  }
   return t
 }
 
