@@ -87,6 +87,37 @@ ${look?.beard??`   float line=83.+.92*x+4.*sin(x*.08);
  }
 }
 
+// Both levels of detail use the same spacing and rear seam. Pieces
+// centred on their joint have a complete number of rings per turn.
+export const mailPattern=`
+     vec2 st=uvCloth*vec2(76.,123.);
+     if(mailRows>0.){
+      float bearing=atan(tailoring.x,tailoring.z);
+      st.x=bearing*mailRows/6.2831853;
+      st.y+=.28*sin(7.*bearing)+.11*cos(13.*bearing);
+     }
+     st.y+=.32*sin(30.*uvCloth.x+2.*sin(18.*uvCloth.y))+.14*dye;
+     vec2 dx=dFdx(st),dy=dFdy(st);
+     if(mailRows>0.){
+      dx.x-=mailRows*round(dx.x/mailRows);
+      dy.x-=mailRows*round(dy.x/mailRows);
+     }
+     float span=max(length(dx),length(dy));
+     float row=floor(st.y);`
+
+// Tangents of the blunted tip in the moving heater's frame, sampled
+// 1/120 s either side of each opening cut. Keep this shader independent
+// of the animation solver. The face is viewed from the opposite end of
+// the yard, so reverse the east coordinate of each contact.
+const tangents=['.2973,-.9548','.1327,.9912','.3478,-.9376',
+ '.9776,.2107','.2229,-.9748','.9712,-.2381']
+function shieldMarks(cuts){
+ return cuts.map(([,x,y],i)=>{
+  const direction=tangents[i%tangents.length]
+  return `damage+=nick(q-vec2(${-x},${y}),vec2(${direction}),dye+fuzz,px);`
+ }).join(' ')
+}
+
 // Keep one draw per garment. The exporter tags the panels before dye shading.
 // Use rest coordinates so the weave moves with the sleeves and loses contrast
 // below pixel size. No UV unwrap, maps or new requests are needed.
@@ -103,18 +134,20 @@ export function dress(mesh,look,cuts=[]){
   shader.uniforms.steelLight=steelLight
   shader.uniforms.woodFace={value:mesh.name==='Heater'?1:0}
   shader.uniforms.outfit={value:mesh.name==='Watchman'?1:mesh.name==='Garment'?2:0}
-  shader.uniforms.mailRows={value:mesh.name==='Mantle'?96:mesh.name==='Cowl'?66:mesh.name==='UpperSleeve'?38:mesh.name==='ArmGuard'?34:0}
+  if(!look?.jointMail)shader.uniforms.mailRows={value:mesh.name==='Mantle'?96:mesh.name==='Cowl'?66:mesh.name==='UpperSleeve'?38:mesh.name==='ArmGuard'?34:0}
   shader.uniforms.insignia={value:mesh.userData.arms?1:0}
   shader.uniforms.woolDye={value:mesh.userData.dye||new T.Vector3(1,1,1)}
   shader.vertexShader='attribute float _surface; varying vec4 tailoring;\n'+shader.vertexShader
    .replace('#include <begin_vertex>',`#include <begin_vertex>
     tailoring=vec4(${dynamic?'cutPattern':'position'},_surface);`)
   if(dynamic)shader.vertexShader='attribute vec3 cutPattern;\n'+shader.vertexShader
+  if(look?.jointMail)shader.vertexShader=look.jointMail(shader.vertexShader)
   shader.fragmentShader=(look?.header??`
    uniform sampler2D steelProbe;
    uniform float steelLight;`)+`
    uniform vec3 woolDye;
-   uniform float insignia,outfit,mailRows,woodFace;
+   uniform float insignia,outfit,woodFace;
+   ${look?.jointMail?'varying':'uniform'} float mailRows;
    varying vec4 tailoring;
    float fleck(vec2 p){
     vec3 h=fract(p.xyx*vec3(.1031,.1073,.1099));
@@ -204,22 +237,7 @@ ${look?.cloth??`    float glint=0.;
     }else if(kind<2.5){
 ${look?.hide??`     diffuseColor.rgb*=1.+.31*dye+.21*fuzz;`}
     }else if(kind>4.5 && kind<5.5){
-     // Wrap rows around the coif and shoulders in bind space. Use
-     // whole link counts and unwrap the derivative at the rear seam.
-     vec2 st=uvCloth*vec2(76.,123.);
-     if(mailRows>0.){
-      float bearing=atan(tailoring.x,tailoring.z);
-      st.x=bearing*mailRows/6.2831853;
-      st.y+=.28*sin(7.*bearing)+.11*cos(13.*bearing);
-     }
-     st.y+=.32*sin(30.*uvCloth.x+2.*sin(18.*uvCloth.y))+.14*dye;
-     vec2 dx=dFdx(st),dy=dFdy(st);
-     if(mailRows>0.){
-      dx.x-=mailRows*round(dx.x/mailRows);
-      dy.x-=mailRows*round(dy.x/mailRows);
-     }
-     float span=max(length(dx),length(dy));
-     float row=floor(st.y);
+${mailPattern}
 ${look?.mail??`     float aa=min(.18,.24*span);
      float weight=1.-smoothstep(.31,.81,span);
      glint=(max(links(st,row,aa),links(st,row+1.,aa))-.48)*weight;
@@ -238,8 +256,7 @@ ${look?.steel??`     diffuseColor.rgb*=.78+.34*dye+.18*fuzz+.37*scrape;`}
      vec2 q=tailoring.xy;
      float px=max(frequency.x,frequency.y);
      float damage=0.;
-     // Reflect the measured ward X into the instructor's local frame.
-     ${cuts.map(([,x,y],i)=>'damage+=nick(q-vec2('+(-x)+','+y+'),vec2('+['.57,-.82','.86,.51','.41,-.91','-.66,-.75'][i]+'),dye+fuzz,px);').join(' ')}
+     ${shieldMarks(cuts)}
      float split=fibre(vec2(q.x*184.,q.y*9.)+dye);
      float chip=smoothstep(.22,.56,split+.4*fuzz)*grainFade;
      diffuseColor.rgb*=1.+.27*split+.16*dye-.3*chip;

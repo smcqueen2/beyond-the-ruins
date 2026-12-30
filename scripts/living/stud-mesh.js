@@ -1,5 +1,6 @@
 // Build one skinned draw per horse, including tack, cargo and rotating wheels.
 // The profile sections and fibre map follow Ogmore's flock and fleece.
+import {coatField,hideVertex,hideFragment,undercoat,gloss} from './stud-coat.js'
 const {sin,cos,PI,exp}=Math
 const tau=PI*2
 const maps=new WeakMap()
@@ -37,28 +38,52 @@ function nap(T){
   return map
 }
 
-function surface(T,lite){
+function surface(T,lite,coat,seed){
   const material=new T.MeshStandardMaterial({roughness:.74,vertexColors:true})
-  if(lite)return material
-  material.normalMap=nap(T)
+  // Hounds, hawks and poultry borrow the same skinning builder.
+  // Only the horse carries the pigment map and per-vertex coverage.
+  if(lite&&!coat)return material
+  const uniforms=coat&&coatField(T,coat,seed)
+  if(!lite)material.normalMap=nap(T)
+  material.customProgramCacheKey=()=>!coat?'animal-nap-1':lite?'horse-compact-2':'horse-full-2'
   material.onBeforeCompile=shader=>{
-    shader.vertexShader='attribute float fibre; varying float nap;\n'+shader.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nnap=fibre;')
-    shader.fragmentShader='varying float nap;\n'+shader.fragmentShader
+    const shared='varying float nap;\n'
+    let fields='attribute float fibre;'+shared,values='nap=fibre;'
+    if(coat){
+      Object.assign(shader.uniforms,uniforms)
+      fields=(lite?'attribute vec2 brush;':'attribute float brush; attribute float fibre;')+hideVertex
+      values=lite?'nap=(brush.y-64.)/32.; coatPoint=vec4(position,brush.x/255.);':
+        'nap=fibre; coatPoint=vec4(position,brush/255.);'
+      values+='coatSide=smoothstep(.24,.79,abs(normal.x));'
+    }
+    shader.vertexShader=fields+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n'+values)
+    // The horse barrel stores its own roughness above the plank range.
+    // Dulling the shine mustn't also remove the fine direction of the hair.
+    shader.fragmentShader=(coat?hideFragment:shared)+shader.fragmentShader
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-        roughnessFactor=nap>1.5?.84:nap<0.?mix(.72,.19,min(1.,-nap)):mix(.88,.41,nap);`)
+        bool horseCoat=nap>3.;
+        bool boardGrain=!horseCoat&&nap>1.5;
+        roughnessFactor=horseCoat?nap-3.:boardGrain?.84:nap<0.?mix(.72,.19,min(1.,-nap)):mix(.88,.41,nap);
+        ${coat?undercoat:''}`)
       .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
         metalnessFactor=nap < -1.1?.36:0.;`)
+    if(coat)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',gloss)
+    if(lite)return
+    shader.fragmentShader=shader.fragmentShader
       .replace('#include <normal_fragment_maps>',`
         vec4 locks=texture2D(normalMap,vNormalMapUv);
-        float amount=nap>1.5?.24:max(0.,nap);
+        float amount=horseCoat?.81:boardGrain?.24:max(0.,nap);
         vec3 hairs=vec3((locks.xy-.5)*.77,locks.z*2.-1.);
         normal=normalize(mix(normal,tbn*hairs,amount*.48));
-        vec2 grainUv=nap>1.5?vNormalMapUv*vec2(1.,.27):vNormalMapUv*.281;
+        // Seven fine tiles and two broad ones meet at the back seam.
+        vec2 grainUv=vNormalMapUv*(boardGrain?vec2(1.,.27):vec2(horseCoat?2./7.:.281,.281));
         float whorl=texture2D(normalMap,grainUv).a-.5;
-        diffuseColor.rgb*=1.+(locks.a-.50)*(.33*amount+.09)+
-          whorl*(nap>1.5?.74:.14+amount*.53);
-        if(nap>1.5)diffuseColor.rgb*=.96+.079*sin(116.*vNormalMapUv.x+7.*whorl);`)
+        if(horseCoat)roughnessFactor+=.13*whorl;
+        float variation=(locks.a-.50)*(.33*amount+.09)+
+          whorl*(boardGrain?.74:.14+amount*.53);
+        diffuseColor.rgb*=1.+variation${coat?'*(1.-.64*coatPoint.w)':''};
+        if(boardGrain)diffuseColor.rgb*=.96+.079*sin(116.*vNormalMapUv.x+7.*whorl);`)
       .replace('#include <opaque_fragment>',`
         float rim=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
         outgoingLight+=diffuseColor.rgb*(.12*amount*rim*rim);
@@ -67,8 +92,9 @@ function surface(T,lite){
   return material
 }
 
-export function sculpt(T,lite){
+export function sculpt(T,lite,coat,seed){
   const pos=[],uv=[],colours=[],weights=[],joints=[],pile=[],indices=[],bones=[],seams=[]
+  const brush=[]
   const joins=[]
   let torsoCount=0
   function endTorso(){torsoCount=pos.length/3}
@@ -86,11 +112,17 @@ export function sculpt(T,lite){
     return b
   }
   // The second bone is optional. Its weight can vary across a single ring.
-  function vertex(x,y,z,colour,light,nap,u,v,a,b,k=0){
+  function vertex(x,y,z,colour,light,nap,u,v,a,b,k=0,hair=0){
     pos.push(x,y,z)
     tint.set(colour).multiplyScalar(light)
     colours.push(tint.r,tint.g,tint.b)
-    pile.push(nap);uv.push(u,v)
+    if(coat){
+      brush.push(Math.round(255*hair))
+      // Only two bytes for a compact horse. The second byte separates
+      // metal, wet skin, leather, boards and hair in the shared draw.
+      if(lite)brush.push(Math.max(0,Math.min(255,Math.round(64+32*nap))))
+    }
+    if(!lite){pile.push(nap);uv.push(u,v)}
     joints.push(a.userData.index,b?.userData.index??0,0,0)
     weights.push(1-k,k,0,0)
   }
@@ -161,6 +193,7 @@ export function sculpt(T,lite){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
     g.setAttribute('color',new T.Float32BufferAttribute(colours,3))
+    if(coat)g.setAttribute('brush',new T.Uint8BufferAttribute(brush,lite?2:1))
     if(!lite){
       g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
       g.setAttribute('fibre',new T.Float32BufferAttribute(pile,1))
@@ -197,7 +230,7 @@ export function sculpt(T,lite){
       point.fromBufferAttribute(col,i).lerp(axis.set(r/w,green/w,b/w),strength)
       col.setXYZ(i,point.x,point.y,point.z)
     }
-    const mesh=new T.SkinnedMesh(g,surface(T,lite))
+    const mesh=new T.SkinnedMesh(g,surface(T,lite,coat,seed))
     for(const b of bones)if(!b.parent)mesh.add(b)
     mesh.updateMatrixWorld(true)
     mesh.bind(new T.Skeleton(bones))

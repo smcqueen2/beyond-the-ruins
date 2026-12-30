@@ -317,7 +317,7 @@ function grassAtlas(compact) {
   return texture;
 }
 
-function addUnderstory(root,clock,compact,shadeRoot) {
+function addUnderstory(root,clock,compact,shadeRoot,beds) {
   const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,
     map:grassAtlas(compact),alphaTest:.28,alphaToCoverage:!compact});
   windMaterial(material,clock,true);
@@ -365,7 +365,10 @@ function addUnderstory(root,clock,compact,shadeRoot) {
     if(!samples.length)continue;
     const field=new THREE.InstancedMesh(geometry,material,samples.length);
     field.name="Breeze along the path and wall foot";
-    samples.forEach(([x,y,z,size,angle,shade],i)=>{
+    // Partition only after all seeded samples and neighbours are known.
+    // The furthest corner is .25 m from the root before scale and wind.
+    let kept=0, end=samples.length;
+    samples.forEach(([x,y,z,size,angle,shade])=>{
       q.rotation.y=angle;
       q.position.set(x,y-Math.min(.032,.063*size),z);
       // A patch grows together, with shorter, paler blades where the
@@ -387,9 +390,11 @@ function addUnderstory(root,clock,compact,shadeRoot) {
         m[13]=Math.min(m[13],(a+b)*.5-.014);
       }
       if(size>.37)shadeRoot(x,-z,.21+.37*size,.23);
+      const i=beds?.covered(x,z,.34*Math.max(q.scale.x,q.scale.z)) ? --end : kept++;
       field.setMatrixAt(i,q.matrix);
       field.setColorAt(i,tint.setRGB(shade*(1.09-.27*size+.54*straw),shade*(.92+.09*straw),shade*(.90+.19*straw)));
     });
+    beds?.field(field,kept);
     field.receiveShadow=true;
     root.add(field);
   }
@@ -474,7 +479,7 @@ function addStones(root, maps) {
 // The gate interiors and the short interpreted patch of paving do not
 // collect the open ward's standing water. Keep this mask on the viewer's
 // existing triangles, outside the geometry used by the daylight export.
-export function wornGround(scene, ground, maps, compact, lite) {
+export function wornGround(scene, ground, maps, compact, lite, beds) {
   const { material, geometry } = ground;
   const positions = geometry.attributes.position;
   const exposed = new Uint8Array(positions.count);
@@ -506,18 +511,20 @@ export function wornGround(scene, ground, maps, compact, lite) {
         Math.abs(e+13.1)<1.36 && Math.abs(n-.72)<.53) return 0;
     return wear<.37 ? -.52 : wear>.86 ? .48 : .86;
   }
+  const first = scene.children.length;
   groundScatter(scene,geometry,{ bounds:[-65,-28,74,15], seed:1500, density:compact?4:7,
     grain:maps.mineral ?? maps.grain, cover, lite });
+  if (beds) scene.children.slice(first).forEach(beds.scatter);
 }
 
-export function landscapeDetail(maps, ground, compact = false) {
+export function landscapeDetail(maps, ground, compact = false, beds) {
   const group = new THREE.Group();
   group.name = "Landscape planting and path surface details";
   const breeze = { value: 0 };
   const gravel = addStones(group,maps);
   const shade=rootShade(ground);
   addTrees(group,breeze,compact,shade);
-  addUnderstory(group,breeze,compact,shade);
+  addUnderstory(group,breeze,compact,shade,beds);
   return { group, breeze, gravel };
 }
 

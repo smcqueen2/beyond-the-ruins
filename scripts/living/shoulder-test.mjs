@@ -23,7 +23,7 @@ globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:512,height:512,close(){}})
 globalThis.ProgressEvent??=class extends Event{}
 const urls={}
-for(const source of ['carrier','walker','shepherd']){
+for(const source of ['carrier','walker','shepherd','watchman']){
   const bytes=await readFile(new URL('assets/'+source+'.glb',og))
   urls[source]='data:model/gltf-binary;base64,'+bytes.toString('base64')
 }
@@ -34,7 +34,8 @@ let fits=0,wraps=0,lines=0,sellers=0,highest=0,gap=1,overhang=0
 function fitting(body,shape,label){
   const {index,attributes}=body.geometry
   const {position,skinIndex:joint,_surface:material}=attributes
-  const wrap=shape==='hood'||shape==='mantle'
+  const court=shape==='court'
+  const wrap=shape==='hood'||shape==='mantle'||court
   // The first piece of linen on the chest is the shirt. Each strip
   // addresses a contiguous run of vertices without sharing an edge.
   const ends=new Uint32Array(position.count)
@@ -76,8 +77,16 @@ function fitting(body,shape,label){
   let k=0
   while(k<position.count&&(joint.getX(k)!==1||material.getX(k)!==1))k++
   assert(k<position.count,label+' missing shirt')
-  const shirt=strip(k),panel=strip(shirt.last+1)
-  const rows=wrap?9:7,columns=(panel.last-panel.first+1)/rows
+  const shirt=strip(k)
+  let start=shirt.last+1
+  if(court){
+    // A high linen collar follows the skull. The separate coloured
+    // binding comes first, with the main cloth sewn onto its top edge.
+    while(joint.getX(start)===2)start=strip(start).last+1
+    start=strip(start).last+1
+  }
+  const panel=strip(start)
+  const rows=court?8:wrap?9:7,columns=(panel.last-panel.first+1)/rows
   assert(Number.isInteger(columns)&&columns>=14)
   const ray=new T.Ray(),p=v()
   // Follow each seam inwards. It should enter the shirt exactly once,
@@ -90,8 +99,8 @@ function fitting(body,shape,label){
       if(p.y<.446)continue
       const d=Math.hypot(p.x,p.z)
       ray.origin.set(0,p.y,0)
-      // Offset by one micrometre to miss shared radial triangle edges.
-      ray.direction.set(p.x+.000001,0,p.z).normalize()
+      // Turn a microradian off each seam, including the two side axes.
+      ray.direction.set(p.x+.000001*p.z,0,p.z-.000001*p.x).normalize()
       const radius=shirt.outer(ray).distance
       const inside=radius>d
       assert(!covered||inside,label+' re-emerging cloth')
@@ -123,7 +132,7 @@ function fitting(body,shape,label){
       // A sleeve can emerge from under the narrow binding at the hem.
       // Report that separately. Above it, the shoulder cap must remain
       // behind the surface of the mantle throughout the gesture.
-      if(hit.start<panel.first+columns){
+      if(!court&&hit.start<panel.first+columns){
         overhang=Math.max(overhang,d-hit.distance)
         assert(d-hit.distance<.02,label+' broad overhang at binding')
       }else{
@@ -148,7 +157,8 @@ function partner(plan,i){
   if(wares&&!market)return
   const mate=i?role:guest,offset=v(u-x,0,w-z).applyAxisAngle(v(0,1,0),-yaw)
   const dy=eyeLevel(mate,(seed+(2-i)*7919)>>>0)
-  return {x:offset.x,z:offset.z,dy,beat:(seed%131)*.1,side:1-2*i,wares,mate,market}
+  return {x:offset.x,z:offset.z,dy,beat:(seed%131)*.1,side:1-2*i,wares,mate,market,
+    portrait:kind==='talk'?plan.id:undefined}
 }
 
 for(const site of Object.keys(cast))for(const plan of scenes(site,()=>0)){
@@ -156,10 +166,10 @@ for(const site of Object.keys(cast))for(const plan of scenes(site,()=>0)){
     if(!role||role==='smith')continue
     const seed=(plan.seed+(i+1)*7919)>>>0
     const look=identity(role,seed,plan.colour,plan.trim)
-    if(look.armour||look.rich)continue
+    if(look.armour||look.rich&&plan.kind!=='talk')continue
     const garden=plan.bed?{kind:plan.kind,tall:plan.tall,site,dy:0}:undefined
     if(garden&&role==='gardener'&&plan.kind==='glasshouse')look.hat=plan.tall?'coif':'turned'
-    const shape=neckline(look)
+    const shape=look.rich?'court':neckline(look)
     shapes[shape]=(shapes[shape]||0)+1
     if(role==='falconer')keepers.add(shape)
     if(role==='merchant'||role==='fishmonger'){
@@ -182,9 +192,11 @@ for(const site of Object.keys(cast))for(const plan of scenes(site,()=>0)){
     }
   }
 }
-assert.equal(Object.keys(shapes).length,6)
+assert.equal(Object.keys(shapes).length,7)
+assert.equal(shapes.court,11)
 assert.equal(keepers.size,5)
-assert(highest<.465&&highest>.43&&sellers>0)
+assert(highest<.465&&highest>.43,'Unexpected shoulder height '+highest)
+assert(sellers>0)
 const mm=m=>+(1000*m).toFixed(2)
 console.log({shapes,fits,lines,wraps,sellers,shoulderHeightMm:mm(highest),
   capClearanceMm:mm(gap),hemOverhangMm:mm(overhang)})

@@ -3,6 +3,9 @@ import {createRequire} from 'node:module'
 import {trade,stableRoom} from './trade.js'
 import {marketSubject} from './trade-market.js'
 import {cast} from './cast.mjs'
+import {linenPeriod} from './errands.mjs'
+import {linenCamera} from './market-view.mjs'
+import {linenVisit} from './linen-visit.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
@@ -11,6 +14,27 @@ const ground=(x,z)=>.013*Math.sin(x-z)
 const markets=['produce','bread','fish','cloth','pottery']
 const kinds=[...markets,'garden','glasshouse','smith','stable']
 let count=0,full=0,lighter=0
+
+function checkSample(solid){
+  // The screen, post and hanging produce can each hide the merchant.
+  // Cast rays in the stall frame from the return shot and both eyes
+  // of the approaching porter, testing the sample as well as the face.
+  const t=linenPeriod/2,{porter}=linenVisit(t)
+  const [,x,n,degrees]=cast.chepstow.slice(4).find(([line])=>line.startsWith('produce:'))
+  const c=Math.cos(degrees*Math.PI/180),s=Math.sin(degrees*Math.PI/180)
+  const origins=[linenCamera(()=>0).track(t).eye]
+  for(const d of [-.035,.035])origins.push([porter.x+d*Math.cos(porter.yaw),porter.n+d*Math.sin(porter.yaw),1.6])
+  for(const [e,v,y] of origins){
+    const eye=new T.Vector3(c*(e-x)+s*(v-n),y,s*(e-x)-c*(v-n))
+    for(const [u,h,z] of [[0,1.59,-.4],[.04,1.34,-.05]]){
+      for(const dx of [-.07,0,.07]){
+        const dir=new T.Vector3(u+dx,h,z).sub(eye),length=dir.length()
+        const ray=new T.Raycaster(eye,dir.normalize(),.075,length-.02)
+        assert.equal(ray.intersectObjects(solid,false).length,0,'Chepstow stall obstructs '+[e,v,u+dx,h])
+      }
+    }
+  }
+}
 
 function sample(actor,t){
   actor.update(t)
@@ -98,6 +122,7 @@ for(const [site,entries] of Object.entries(cast)){
         const {root}=trade(T,{site,kind,lite,seed,colour:entries[1],tex,ground})
         checkRoom(root,kind)
         const solid=root.children.filter(o=>!o.material.transparent)
+        if(site==='chepstow'&&kind==='produce')checkSample(solid)
         const hit=ray.intersectObjects(solid,false)[0]
         assert.ok(hit&&Math.abs(hit.point.y-y)<.025,site+' '+kind+' subject')
         assert.ok(root.children.length<=4,site+' '+kind+' draws')

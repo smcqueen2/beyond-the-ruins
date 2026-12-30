@@ -13,6 +13,10 @@ export function prepareHandler(T,look,handler,ground){
     const rail=point(side*(1.159+.021*size),1.1025+.030*size,indoors?(side>0?.44:-.226):1.045)
     const coil=point(side*1.36,.98,indoors?(side>0?-.212:.343):.594)
     look.handler={...handler,rail,coil}
+    if(!indoors){
+      look.handler.mouth=new T.Vector3()
+      look.handler.post=id==='coity'||id==='kidwelly'||id==='white-castle'
+    }
   }else if(role==='groom'){
     const v=()=>new T.Vector3()
     look.handler={...handler,aim:v(),up:v(),normal:v(),across:v(),wrist:v(),shoulder:v(),
@@ -22,6 +26,47 @@ export function prepareHandler(T,look,handler,ground){
     look.handler={...handler,staff}
     look.grips[1]=role==='archer'||id==='pennard'
   }
+}
+
+// Outside, follow the poll down to the manger. At the near post some
+// grooms check the fittings, others watch the lead slip through the ring.
+// Each uses the actor's seeded clock, including when seeking to a still.
+function atRail(h,t,size,cut,breath,dip,lift,left,right){
+  const {mouth,post,x,y,z,yaw}=h
+  const q=t%12.7,delay=.51*cut
+  const watch=a=>hold(q+a-delay,8.28,8.99,10.15,10.92)*(1-.52*dip)
+  const glance=watch(.174),check=watch(0)
+  const settle=hold(q,4.14,4.67,4.96,5.82)*lift
+  const nod=hold(q-delay,9.24,9.58,9.64,10.08)
+  const pay=post?0:check
+  // Rest the wrist after lifting clear of the timber. The loose end of
+  // the lead follows the opposite palm as the groom inspects the bight.
+  right[0]+=(post?.032:-.021)*settle
+  right[1]-=(post?.036:.019)*settle
+  right[3]+=.155*settle
+  right[5]+=(post?.17:-.09)*settle
+  left[1]+=.046*pay
+  left[2]+=.021*pay
+  left[3]-=.14*pay
+  let bearing=.352-.17*dip,pitch=.102+.172*dip
+  if(h.muzzle?.(mouth)){
+    const dx=mouth.x-x,dz=mouth.z-z,c=cos(yaw),s=sin(yaw)
+    const across=dx*c-dz*s,ahead=dx*s+dz*c
+    bearing=atan2(across,ahead)
+    pitch=atan2(1.59*size+y-mouth.y-.25+.16*dip,Math.hypot(across,ahead))
+  }
+  const pan=(post?.65:-.74)-bearing,lower=(post?.69:.85)-pitch
+  const turn=.79*(bearing+pan*check)+.024*breath+.072*settle
+  const look=.71*(pitch+lower*check)+.095*nod+.015*breath
+  const gaze={
+    yaw:(bearing+pan*glance-turn)/.36,down:(pitch+lower*glance-look)/.38,
+    blink:hold(q,2.54,2.615,2.661,2.78)+hold(q-delay,8.18,8.26,8.29,8.41),
+    focus:.19+.27*glance+.086*dip,lift:.084+.21*settle,smile:.033+.105*settle,speak:0
+  }
+  return {left,right,turn,dip:look,gaze,
+    lean:.077+.071*dip+.02*breath+.051*check-.026*settle,
+    twist:.153*turn-.042*dip-.044*pay,
+    roll:.013*sin(.76*t)+.033*pay-.024*settle}
 }
 
 function brace({handler:h,size,cut},t,breath){
@@ -37,6 +82,7 @@ function brace({handler:h,size,cut},t,breath){
     coil[2]+.016*dip,.065+.056*slack,-side*PI/2-yaw,.025+.042*breath]
   const right=[rail[0]+(.048-.118*cut)*loose,rail[1]+(.141+.093*cut)*lift,rail[2]-.118*loose,
     .026-.475*loose,-1.35+(side<0?PI:0)-yaw-.486*loose,PI/2-1.12*loose]
+  if(!indoors)return atRail(h,t,size,cut,breath,dip,lift,left,right)
   const check=hold(q,8.71,9.42,10.31,11.44)*(1-dip)
   const turn=side*(indoors?.302:.047)+.048*sin(.85*t)-.46*check+.112*lift
   return {left,right,turn,dip:.075+.181*dip+.431*check+.031*breath,

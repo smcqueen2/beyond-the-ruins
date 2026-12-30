@@ -16,7 +16,8 @@ import {yardDust} from './footfalls.js'
 import {contacts} from './contact.js'
 import {household} from './household.js'
 import {helmView} from './helm.js'
-import {cycle,recovery,nextContact} from './drill.js'
+import {cycle,nextContact} from './drill.js'
+import {followPair,practiceFraming} from './follow-pair.js'
 import {ramparts,walkerPath,progress as patrolProgress} from './patrols.js'
 import {tide} from './tide.js'
 import {flight} from './flight.js'
@@ -39,6 +40,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {load,flush,scene,tex,V,pi} from './model.js'
 import {castle} from './castle.js'
 import {scenes,delivery,viewpoints,settlement} from '../../../../scripts/living/company.js'
+import {sharePortrait} from '../../../../scripts/living/people.js'
 import {landscape,height,surfaceHeight} from './land.js'
 import {riverRange} from './river-range.js'
 const $=q=>document.querySelector(q)
@@ -164,7 +166,7 @@ async function start(){
   renderer.shadowMap.needsUpdate=true
   if(loaded&&session?.active)render()
   else request()
- })
+ },sharePortrait)
  const shade=contacts(scene,live),dust=yardDust(scene,live)
  window.addEventListener('pagehide',e=>{if(!e.persisted){shade.dispose();dust.dispose()}})
  let sceneTime=0,featured,portrait=false
@@ -286,11 +288,9 @@ async function start(){
   if(!force)drawnAt=stamp
   const p=camera.position
   let panning=false,bank=0
-  // An optional arc through the ward, returning to the same framing
-  // every 17 seconds, so the same cut appears from different angles. Drag, zoom and flight all release the camera.
+  // Drag, zoom and flight release the camera.
   // Leave the feet above the practice strip in landscape on a phone.
-  const safe=1+.14*(1-T.MathUtils.smoothstep(innerHeight,390,595))*T.MathUtils.smoothstep(camera.aspect,1.,1.55)
-  const room=safe+.18*(1-T.MathUtils.smoothstep(camera.aspect,.4,.72))
+  const {room,drop}=practiceFraming(innerHeight,camera.aspect,tracking==='exchange')
   const near=tracking===porter.carry?.29:rig.clips[0]
   if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
   if(tracking===porter.carry){
@@ -302,12 +302,8 @@ async function start(){
    bank=helmView(sceneTime,p,control.target)
    panning=true
   }else if(tracking==='exchange'){
-   const phase=Math.PI*sceneTime/recovery
-   const angle=.505*Math.cos(phase),radius=room*(3.45-.23*Math.sin(phase)**2)
-   const x=7.49-radius*Math.cos(angle),z=-2.67-radius*Math.sin(angle)
-   const y=9.82+.18*Math.cos(phase)+.087*Math.sin(phase*2)
-   panning=p.x!==x||p.y!==y||p.z!==z
-   p.set(x,y,z)
+   followPair(sceneTime,p,control.target,room,drop)
+   panning=true
   }else if(portrait&&(featured==='drill'||featured==='partner'||featured==='lesson')){
    const [eye,aim]=views[current].slice(1,3)
    // Fit the two shoulders on narrow screens. Leave the close lens

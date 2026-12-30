@@ -9,25 +9,54 @@ and costumes are illustrative. No SkillBay assets or code are included.
 
 ## Watch the finished sequence
 
-Open [the paired view](Ogmore.html?round=3&play=1#partner) in landscape
-or [watch through the helm](Ogmore.html?round=3&play=1#helm). Use the
-eye button to hide the controls. The explicit play link waits for the
-two fighters to load, with an eight-second fallback. Reduced motion
-keeps the viewer paused. Use Play to start it manually. A standalone
-offline copy needs `residents=full` for the detailed cast.
+Open [the paired view](Ogmore.html?play=1#partner) to see the footwork,
+[follow the pair](Ogmore.html?play=1#exchange) as they change direction
+or [watch through the helm](Ogmore.html?play=1#helm). The eye button hides
+the controls. The play link waits up to eight seconds for both detailed
+fighters. Reduced motion keeps the viewer paused until you select Play.
+A standalone offline copy needs `residents=full` for the detailed cast.
 
-| Time in the loop | What to look for |
+| Scene time | What to watch |
 | --- | --- |
-| 0–11.5 s | The pupil sets his feet, lowers his hips and covers with the buckler as he cuts. Watch the instructor's wrist on the reply at 7.51 s. |
-| 11.5–23 s | A feint changes the timing. Both blades slide together near the salute. |
-| 23–31 s | The instructor steps in. The high cut meets the buckler at 24.74 s. The edges meet at 26.30 s and the pupil answers low at 28.24 s. |
+| 0–4 s | Blue closes from a staggered stance. Red blocks at 1.54 s and returns the blow at 2.68 s. Both step across as their swords meet at 3.67 s. |
+| 4–11.5 s | Blue changes level twice, low at 5.78 s and high at 6.35 s. Red steps through to the buckler at 7.51 s. Red salutes first and Blue answers. |
+| [11.5–17 s](Ogmore.html?round=2&play=1#partner) | Red opens low, draws the buckler up with a feint, then cuts into space as Blue steps away around 16 s. |
+| 17–23 s | Blue comes back in. Watch the blades rise together at 18.14 s, separate for a low reply and cross again at 21.1 s. |
+| [23–31 s](Ogmore.html?round=3&play=1#partner) | Red presses forward. The high cut meets the buckler at 24.74 s. The edges meet at 26.30 s and Blue answers low at 28.24 s. |
 
-The first two rounds adapt captured motion. Shape-preserving curves
-smooth the 20 Hz samples. The final exchange is hand-authored. All three
-use the same time for sword position, eyes, cloth, heel lift and contact.
-The eyes pick up the opponent's hand before a strike and settle on the
-face between attacks. Blinks fall in the recovery. Pausing removes the
-short blade exposure so the actual contact is visible.
+**Next hit** pauses on each of the 15 contacts. Change the camera on a
+paused beat to check its position. At full speed, follow one supporting
+foot, the belt and then the weapon through the first two changes of lead.
+Use quarter speed to distinguish a brush across a shield from a frozen
+point. Pausing removes the short blade exposure.
+
+### Authoring the pair
+
+The first 23 seconds are one continuous piece of original choreography.
+In [measure.js](src/measure.js) the two bodies have independent positions,
+turns and changes of level. [steps.js](src/steps.js) locates each sole on
+the yard until the foot lifts. [exchange.js](src/exchange.js) sets separate
+guards, wrist paths and sword arcs. At a shield contact, the grip can
+move along the face while the point stays outside it. During a bind, the
+two blades follow the same moving crossing, accounting for the taper.
+The first slides down, the second rises, and the third starts high before
+Blue carries the swords down and to one side. In the helmet camera this
+last movement clears the line of sight to Red as the fighters separate.
+[pressure.js](src/pressure.js) supplies the final eight seconds. Both
+ends of that exchange use the same opening guard.
+
+[drill.js](src/drill.js) exposes the contact times to all five cameras,
+playback, expressions, the passing guards and blade vibration. The cloth
+and dust use the same absolute scene time. Sampling a pose never requires
+playing through a previous hit. The shared Welsh viewers with a Sword
+practice stop use this same performance in their own courtyards.
+
+The sequence, including the salute, is an AI-assisted artistic staging
+by Codex. It does not document a particular bout or a fencing method at
+Ogmore. The existing character, equipment and light assets retain their
+credits. No external animation clip is needed to rebuild the pair. Joint
+and equipment checks approximate the bodies and blades. They cannot
+establish full mesh clearance or judge the impression of weight.
 
 The camera can see a passing archer and spearman, with one observer on
 modest hardware by default. Their signals and reactions are scripted.
@@ -36,6 +65,23 @@ hold on the basket, the walker touches his cap and the shepherd looks
 toward the ewe. The original four character files are shared across the
 cast. Steel samples an additional 37,792-byte reflection atlas made by
 `tools/armour-light.mjs` from the ward and wall under four lighting setups.
+
+### Fitting the arms and camera
+
+The paired camera in [follow-pair.js](src/follow-pair.js) approaches as
+the swords meet and gives the fighters more space as they break apart.
+It stays on one side of the action. Its 31-second path is tied to the
+same clock as both figures and supports pausing and seeking.
+
+The hand and point define the sword line. [grip.js](src/grip.js) gives
+the elbow room to turn and rolls the hand around that line to keep
+the pommel clear of the vambrace. The bevel stays aligned during a bind.
+After changing the paths, run `node tools/fit-grip.mjs` to produce
+`work/grip-controls.json`. Compare that trial with the source table in
+`src/`, then test the selected controls. The optimizer runs offline.
+The geometry check measures the distance from the pommel centre to the
+forearm axis. It allows some very short close passes. Check them in the
+viewer, especially as Blue takes the sword back around three seconds.
 
 ### Regression checks
 
@@ -47,6 +93,9 @@ vertices, sleeve surfaces and the belt line.
 node tools/household-test.mjs
 node tools/guard-fit-test.mjs
 node tools/pressure-test.mjs
+node tools/pressure-flow-test.mjs
+node tools/elbow-test.mjs
+node tools/follow-pair-test.mjs
 node tools/shutter-test.mjs
 node tools/sleeve-test.mjs
 node tools/mantle-test.mjs
@@ -137,7 +186,12 @@ returns to the small household batches beyond 17 metres or outside the
 camera frustum. No additional download is required. The animals graze
 in place. Their motion is illustrative, without a roaming simulation.
 
-## Sword practice and the garrison
+## Earlier releases of sword practice and the garrison
+
+The release notes below describe the choreography at each stage of
+the project. The paired sequence above supersedes the solo recording,
+its second pass and the old playback timings. The capture importer and
+its credits are retained for rebuilding that earlier version.
 
 Open `?residents=full#drill` and select **Play scene motion**. The initial
 guard, extended cuts, low recovery around 5.4 seconds and return step are

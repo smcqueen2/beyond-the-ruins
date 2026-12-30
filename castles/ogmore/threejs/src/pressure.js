@@ -68,7 +68,7 @@ const teacher=track([
  [8,7.42,1.64,0,-.023,.056,-.19,0,-.065,0]
 ])
 const student=track([
- [0,7.551,3.735,-.926,.002,.038,.265,-.048,-.19,.03],
+ [0,7.551,3.735,-.33,-.055,.079,.18,-.048,-.10,.03],
  [.36,7.48,3.776,-.745,-.062,.084,.289,-.082,-.107,.046],
  [.96,7.622,3.601,-.39,-.09,.153,.277,.097,-.046,-.06],
  [1.38,7.573,3.69,-.147,-.055,.023,.235,.023,-.228,-.125],
@@ -86,26 +86,26 @@ const student=track([
  [6.07,7.396,3.472,-.094,-.066,.023,.275,-.042,-.067,-.042],
  [6.58,7.313,3.727,-.243,-.102,.128,.296,-.059,.009,.046],
  [7.16,7.56,3.669,-.366,-.061,.087,.143,.073,-.067,.035],
- [8,7.551,3.735,-.926,.002,.038,.265,-.048,-.19,.03]
+ [8,7.551,3.735,-.33,-.055,.079,.18,-.048,-.10,.03]
 ])
 export function pressureTrack(t){
  const [,x,n]=teacher(t)
  return {x,n}
 }
-export function pressureWaist(t){
- const [,,,yaw,lift]=student(t)
+export function pressureWaist(t,blue=true){
+ const [,,,yaw,lift]=(blue?student:teacher)(t)
  return {yaw,lift}
 }
 
 // Each foot travels between independent world-space marks only during
-// its swing. A final step without a mark returns to the captured stance.
+// its swing. A final step without a mark returns to the opening guard.
 const pass=[
  [[1.14,1.64,7.593,2.372,-.11],[3.4,3.91,7.387,2.135,.014],[4.72,5.163,7.367,1.836,.03],[6.43,6.89]],
- [[.49,1.04,7.19,1.86,.15],[3.96,4.5,7.037,1.514,.257],[6.98,7.46]]
+ [[.49,1.04,7.19,1.86,.15],[3.96,4.5,7.189,1.577,.257],[6.98,7.46]]
 ]
 const yieldSteps=[
- [[1.08,1.63,7.335,4.071,-.267],[3.59,4.07,7.152,3.844,-.358],[5.38,5.81,7.115,3.593,-.39],[6.24,6.66]],
- [[.38,.89,7.78,3.411,-.014],[1.84,2.31,7.68,3.706,.069],[2.88,3.36,7.633,3.488,.119],[4.61,5.19,7.535,3.089,-.014],[5.86,6.2,7.493,3.358,.03],[6.72,7.23]]
+ [[1.08,1.63,7.336,3.993,-.267],[3.59,4.07,7.218,3.734,-.358],[5.38,5.81,7.115,3.593,-.39],[6.24,6.66]],
+ [[.38,.89,7.703,3.487,-.014],[1.84,2.31,7.68,3.706,.069],[2.88,3.36,7.633,3.488,.119],[4.61,5.19,7.528,3.194,-.014],[5.86,6.2,7.48,3.479,.03],[6.72,7.23]]
 ]
 function stride(t,root,base,side,steps){
  const first=side.ankle.clone().applyMatrix4(base.matrix)
@@ -272,9 +272,9 @@ export function pressure(t,root,sign,start){
  const sides=pose.sides.map((side,i)=>stride(t,root,base,side,steps[i]))
  let lift=rise
  for(const {hip,ankle} of sides)
-  lift=below(lift,ankle.y+Math.sqrt((.773-.009*blend)**2-(hip.x-ankle.x)**2-ankle.z**2)-hip.y,sign>0?.047:.05*blend)
+  lift=below(lift,ankle.y+Math.sqrt(.764**2-(hip.x-ankle.x)**2-ankle.z**2)-hip.y,.054)
  const lean=lerp(pose.lean,pitch,blend),bank=lerp(pose.roll,roll,blend)
- const chest=new T.Euler(lean,twist,bank,sign>0?'ZXY':'XYZ')
+ const chest=new T.Euler(lean-.025,twist,bank)
  for(const side of sides){
   const {s,hip,ankle}=side
   const ref=pose.sides[s<0?0:1]
