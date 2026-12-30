@@ -1,12 +1,12 @@
 # Dolbadarn Castle · Castell Dolbadarn
 
-This study follows a visitor through a Welsh princely castle around 1260. The eleven stops ask who could control the route from the hall to the wall walk. The surviving stone tells us more about the climb from room to room than about the lost roof. This is an in-progress model for historical and visual review.
+This study follows a visitor through a Welsh princely castle around 1260. The eleven stops ask who could control the route from the hall to the wall walk. The surviving stone tells us more about the climb from room to room than about the lost roof.
 
 ## Ground and scale
 
 Use the north arrow, 10 m bar, 30 ft bar and coloured key in [Cadw’s ground plan, fig. 62, printed p. 176 in Charles Ryder’s 2011 thesis](https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=185). The [1954 HMSO plan by St J. O’Neill](https://commons.wikimedia.org/wiki/File:Dolbardarn_castle_plan.png) provides a second visual check of the irregular outline and stair position. The reproduction is rotated and lacks scale and north. Neither drawing has been traced or reproduced here.
 
-Local coordinates are metres east, north, elevation. The keep centre is (0, 0), with the courtyard at an illustrative 33.4 m above model datum. The terrain uses National Grid 258603, 359793 from [Cadw 21854, Location](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en) as a nominal origin. That record lies 12 m east and 13 m south of the scheduled monument point at 258591, 359806. Neither is demonstrably the centre of the tower. The approximate public map marker follows [CN066 as converted by Ancient Monuments](https://ancientmonuments.uk/129403-dolbadarn-castle-llanberis). For the point data see [the project’s Cadw attribution](../../docs/ruin-locations.md).
+Local coordinates are metres east, north, elevation. The keep centre is (0, 0), with the courtyard at an illustrative 33.4 m above model datum. The catalogue pin and the terrain’s nominal origin both use National Grid 258603, 359793 from [Cadw listing 21854, Location](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en). This point lies 12 m east and 13 m south of the [scheduled monument point, CN066](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en) at 258591, 359806. Both locate the castle. Neither is demonstrably the centre of the tower. See [coordinate conversion and Cadw attribution](../../docs/ruin-locations.md).
 
 | Check relative to the keep | Visual reading of fig. 62 in metres | Working centre in metres |
 | --- | --- | --- |

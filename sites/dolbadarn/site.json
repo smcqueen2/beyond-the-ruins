@@ -22,12 +22,11 @@
   "contributors": [
     "Beyond the Ruins · AI-assisted research and reconstruction"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
-    "lat": 53.1166,
-    "lng": -4.1143
+    "lat": 53.11653,
+    "lng": -4.11416
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Castell Dolbadarn - Welsh built castle near Llanberis, Gwynedd, Wales 30.jpg",

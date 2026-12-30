@@ -23,12 +23,11 @@
   "contributors": [
     "Beyond the Ruins · AI-assisted research and reconstruction"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
-    "lat": 51.5908,
-    "lng": -2.9951
+    "lat": 51.59067,
+    "lng": -2.99508
   },
-  "approximate": true,
   "image": {
     "path": "newport.webp",
     "title": "Newport Castle and Clouds.jpg",
