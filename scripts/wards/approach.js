@@ -2,7 +2,7 @@ import * as T from 'three'
 import {V,tex} from '@og/model.js'
 import {square} from './swansea.js'
 import {marram} from './dunes.js'
-import {bankSurface} from './banks.js'
+import {bankSurface,bankGrass} from './banks.js'
 
 // Temporary foreground details share a single set of instanced boxes.
 // Coordinates and contemporary surroundings are illustrative.
@@ -84,7 +84,7 @@ export function approach(site,scene,modest){
       }
     }
   }
-  let clearGrass
+  let clearGrass,outerBank
   if(parts.length){
     const map=id==='dolwyddelan'?tex['old_stone_wall-Diffuse']:null
     const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map,roughness:.86}),parts.length)
@@ -120,16 +120,22 @@ export function approach(site,scene,modest){
     }
     g.computeVertexNormals()
     g.setAttribute('color',new T.Float32BufferAttribute(colours,3))
-    const material=bankSurface(scene,g,id)??new T.MeshStandardMaterial({map:tex['leafy_grass-Diffuse'],
+    if(id==='skenfrith'){
+      const bridge=site.paths.find(p=>p[7]==='bridge')
+      if(bridge)outerBank=new T.Vector4(bridge[2],-bridge[3],bridge[4],1)
+    }
+    const material=bankSurface(scene,g,id,outerBank)??new T.MeshStandardMaterial({map:tex['leafy_grass-Diffuse'],
       vertexColors:id==='kenfig',color:id==='kenfig'?0xfffdca:0x9ab27a})
     const bank=new T.Mesh(g,material)
     bank.receiveShadow=true
     present.add(bank)
     if(site.terrain==='dunes')marram(site,bank,modest)
+    if(id==='skenfrith')bankGrass(site,bank,scene.getObjectByName('Meadow grass')?.material,modest)
   }
   return phase=>{
     present.visible=phase<.38
     present.position.y=-T.MathUtils.smoothstep(phase,.12,.38)*(id==='swansea'?37:3.5)
+    if(outerBank)outerBank.w=1-T.MathUtils.smoothstep(phase,.12,.2)
     clearGrass?.(present.position.y)
   }
 }

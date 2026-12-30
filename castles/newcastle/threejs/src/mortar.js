@@ -28,11 +28,75 @@ export function portalBeds(scene) {
   return receivers;
 }
 
+// carvedPanel emits the floor, a side and an end before the other rims
+// and pellets. Keep the dimensions local to each carving when detail()
+// combines the stonework. Heights and widths here are half-spans in metres.
+export function panelSeats(scene) {
+  const seats = new Map();
+  const portal = scene.getObjectByName('Romanesque south gateway');
+  for (const panel of portal.getObjectsByProperty('name', 'Recess and pellet rib')) {
+    const [floor, side, end] = panel.children;
+    for (const part of [floor, side, end]) part.geometry.computeBoundingBox();
+    const g = floor.geometry;
+    const x = Math.abs(side.position.x) - side.geometry.boundingBox.max.x;
+    const y = Math.abs(end.position.y) - end.geometry.boundingBox.max.y;
+    const depth = side.position.z + side.geometry.boundingBox.max.z - floor.position.z - g.boundingBox.max.z;
+    // A quarter-millimetre unit keeps both margins in two bytes per vertex.
+    const span = new Uint8Array(2 * g.attributes.position.count);
+    for (let i = 0; i < span.length; i += 2) {
+      span[i] = Math.round(x * 4000);
+      span[i+1] = Math.round(y * 4000);
+    }
+    g.setAttribute('panelSpan', new T.BufferAttribute(span, 2));
+    seats.set(floor.material, depth);
+  }
+  return seats;
+}
+
 const { clearWidth, rise, outerRadius, outerRing, spring, threshold, depth, recess } = gate;
 const radius = ((clearWidth / 2) ** 2 + rise ** 2) / (2 * rise);
 const surround = new T.Vector4(outerRadius, outerRing, spring, depth / 2);
 const gateInner = new T.Vector4(clearWidth / 2, radius, radius - rise, recess);
 const plan = new T.Vector4(...gate.position, Math.cos(gate.angle), Math.sin(gate.angle));
+
+// The standard shadow bias is comparable to the depth of the recess.
+// Test the ray through the modelled opening on the panel floors only.
+// Use the original extrusion UVs, which retain the local 2.7 m scale.
+export function panelContact(shader, depth) {
+  shader.uniforms.panelDepth = { value: depth };
+  shader.vertexShader = 'attribute vec2 panelSpan; varying vec2 halfPanel;\n' +
+    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nhalfPanel = panelSpan / 4000.;');
+  shader.fragmentShader = 'uniform float panelDepth; varying vec2 halfPanel;\n' +
+    shader.fragmentShader.replace('#include <aomap_fragment>', `
+      #include <aomap_fragment>
+      {
+        vec2 seat = clamp(2.7*vMapUv,-halfPanel,halfPanel);
+        // Approximate the cosine-weighted sky visible through a rectangle
+        // by the product of the two perpendicular openings.
+        vec4 gap = vec4(halfPanel-seat,halfPanel+seat);
+        vec4 openSide = gap*inversesqrt(gap*gap+panelDepth*panelDepth);
+        vec2 sky = .5*(openSide.xy+openSide.zw);
+        reflectedLight.indirectDiffuse *= sky.x*sky.y;
+        reflectedLight.indirectSpecular *= sky.x*sky.y;
+        #if NUM_DIR_LIGHTS > 0
+          // The panel axes follow the segmental arch and turn through a
+          // right angle at each jamb. Only the key light casts this shadow.
+          mat2 toGate = mat2(gatePlan.zw,-gatePlan.w,gatePlan.z);
+          vec2 atGate = toGate * (stonePosition.xz-gatePlan.xy);
+          float level = stonePosition.y - ${threshold.toFixed(5)} - gateOuter.z;
+          vec2 axis = level>0. ? normalize(vec2(atGate.x,level+gateInner.z)) : vec2(-sign(atGate.x),0.);
+          vec3 sun = directionalLights[0].direction*mat3(viewMatrix);
+          vec2 ray = toGate * sun.xz;
+          vec2 offset = panelDepth*vec2(ray.x,sun.y)/max(.03,ray.y);
+          vec2 shift = vec2(dot(vec2(axis.y,-axis.x),offset),dot(axis,offset));
+          vec2 band = max(vec2(.003),1.35*fwidth(vMapUv));
+          vec2 visible = smoothstep(-band,band,halfPanel-abs(seat+shift));
+          reflectedLight.directDiffuse *= visible.x*visible.y;
+          reflectedLight.directSpecular *= visible.x*visible.y;
+        #endif
+      }
+    `);
+}
 
 // Approximate the sky cut off by projecting dressings within a few
 // centimetres of a bed. The two orders are at different depths. Use the

@@ -33,7 +33,7 @@ export function groundFinish(scene,images,reconstruction){
  m.onBeforeCompile=(s,r)=>{
   prior.call(m,s,r)
   Object.assign(s.uniforms,traces,{builtPhase:reconstruction})
-  s.fragmentShader='uniform float builtPhase,yardPresent,roomsPresent;\n'+s.fragmentShader
+  s.fragmentShader='uniform float builtPhase,yardPresent,roomsPresent,housePresent;\n'+s.fragmentShader
   s.fragmentShader=s.fragmentShader
    // Continue the wheel tracks past the gate and let them fade into turf.
    .replace(/float trail=.*;\s*float rut=.*;/,`
@@ -61,7 +61,11 @@ export function groundFinish(scene,images,reconstruction){
    .replace('texture2D(contact,vMapUv*(3.7*7./1024.)+.5).r','contactLight')
    .replace('vec3 earth=mix(grass,soil,blend)',`
    vec3 traces=texture2D(contact,p*(7./1024.)+.5).rgb;
-   float contactLight=traces.r*mix(1.,traces.g,yardPresent);
+   // The outer house is west of the keep. Its eaves and threshold traces
+   // must follow the layer toggle and disappear with the reconstruction.
+   float byHouse=1.-smoothstep(-21.,-16.,p.x);
+   float built=smoothstep(.15,.85,builtPhase);
+   float contactLight=traces.r*mix(1.,traces.g,mix(yardPresent,housePresent*built,byHouse));
    // Long cool swathes of growth follow the steep sides of the ditch.
    // The narrow cuts between them catch darker grit and glancing light.
    vec2 bank=mat2(.799,-.602,.602,.799)*p;
@@ -91,10 +95,24 @@ export function groundFinish(scene,images,reconstruction){
    float court=1.-smoothstep(12.,19.,length(p-vec2(5.,8.)));
    float lawn=court*(1.-smoothstep(.02,.43,builtPhase));
    blend*=1.-lawn*mix(.51,.92,smoothstep(.07,.29,localCover+.19*tuft));
-   float trackWear=(1.-traces.b)*roomsPresent*smoothstep(.15,.85,builtPhase);
+   float trackWear=(1.-traces.b)*mix(roomsPresent,housePresent,byHouse)*built;
    blend=max(blend,smoothstep(.14,.88,trackWear*(.81+.55*tuft+.38*localCover)));
    contactLight*=1.-.24*cut-.13*trackWear;
    compacted=max(compacted,max(cut*.61,trackWear*.68));
+   // A coarse mip of the same grass scan gives patches of greener sward
+   // several metres across. Keep that scale as the viewpoint moves. The
+   // ground nearest the water and the working court have their own cover.
+   float upland=smoothstep(.75,1.,vColor.g)*(1.-court);
+   float pastureBed=textureLod(map,pasture*.39+.22,4.).r;
+   float straw=smoothstep(.31,.59,pastureBed+.16*tuft+.14*furrow+.07*dry);
+   grass*=mix(vec3(1.),mix(vec3(.4,.69,.94),vec3(1.05,1.03,.99),straw),upland);
+   // Where the turf thins at a path edge, let scattered clumps encroach.
+   // Follow the existing tread and keep its wheel runs open.
+   float walkedEdge=upland*smoothstep(.05,.54,vColor.r)*(1.-smoothstep(.63,1.,vColor.r));
+   float blades=smoothstep(.46,.74,localCover+.58*tuft+.28*furrow);
+   blend*=1.-.86*walkedEdge*blades*(1.-compacted);
+   float compression=smoothstep(.17,.76,vColor.r+.17*furrow);
+   soil*=mix(vec3(1.),vec3(.66,.69,.72)+.29*blades+.19*straw-.12*compression,upland*(1.-.68*closeUp));
    vec3 earth=mix(grass,soil,blend)`)
  }
  rainGround(m,images['ground-nor_gl'],{

@@ -3,6 +3,7 @@ import { insideFabric, surfaceHeight, terrainStyle } from "./ground.js";
 import { block, drum } from "./masonry.js";
 import { rainGround } from "../../../ogmore/threejs/src/rain-ground.js";
 import { groundScatter } from "../../../ogmore/threejs/src/ground-scatter.js";
+import { barkTexture } from "../../../ogmore/threejs/src/bark.js";
 import { crossing, post } from "./views.js";
 
 function seeded(seed) {
@@ -16,17 +17,6 @@ function buffers() {
   return { position: [], color: [], uv: [], wind: [] };
 }
 
-function polygon(batch, points, color, flexibility = 0) {
-  for (let i = 1; i < points.length - 1; i++) {
-    for (const [x, y, z] of [points[0], points[i], points[i + 1]]) {
-      batch.position.push(x, y, z);
-      batch.color.push(color.r, color.g, color.b);
-      batch.uv.push(x * .42 + y * .78, z * .42 + y * .47);
-      batch.wind.push(flexibility * Math.max(0, y - points[0][1] + .1));
-    }
-  }
-}
-
 function mesh(batch, material, name) {
   const geometry = new THREE.BufferGeometry();
   if (batch.indices) geometry.setIndex(batch.indices);
@@ -34,7 +24,8 @@ function mesh(batch, material, name) {
   geometry.setAttribute("color", new THREE.BufferAttribute(Uint8Array.from(batch.color,x=>Math.round(x*255)),3,true));
   if (material.map) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(batch.uv, 2));
   if (batch.wind.length) geometry.setAttribute("flex", new THREE.BufferAttribute(Uint8Array.from(batch.wind,x=>Math.round(x*255)),1,true));
-  geometry.computeVertexNormals();
+  if (batch.normal) geometry.setAttribute("normal",new THREE.Float32BufferAttribute(batch.normal,3));
+  else geometry.computeVertexNormals();
   const packed = Int8Array.from(geometry.attributes.normal.array,x=>Math.round(x*127));
   geometry.setAttribute("normal", new THREE.BufferAttribute(packed,3,true));
   const item = new THREE.Mesh(geometry, material);
@@ -45,7 +36,7 @@ function mesh(batch, material, name) {
 
 function windMaterial(material, clock, grass = false) {
   material.customProgramCacheKey = () => grass ? "coity-sward" : "coity-leaf-breeze";
-  material.onBeforeCompile = shader => {
+  material.onBeforeCompile = (shader, renderer) => {
     shader.uniforms.breezeClock = clock;
     shader.vertexShader = "attribute float flex; uniform float breezeClock;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", `
@@ -70,6 +61,17 @@ function windMaterial(material, clock, grass = false) {
       #include <normal_fragment_begin>
       normal = normalize(normal*${grass ? ".36" : ".98"}+viewMatrix[1].xyz);
     `);
+    // At walking distance several fine blades can fall in a pixel.
+    // Feed their filtered coverage into MSAA instead of thresholding
+    // the entire patch into a solid tuft. Retain the simple cutout
+    // where the output has no sample mask.
+    if (grass && material.alphaToCoverage &&
+        (renderer.getRenderTarget()?.samples ?? renderer.getContextAttributes().antialias)) {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <alphatest_fragment>", `
+        diffuseColor.a = smoothstep(.05,.79,diffuseColor.a);
+        if (diffuseColor.a < .08) discard;
+      `);
+    }
   };
 }
 
@@ -78,13 +80,21 @@ function branch(batch, from, to, low, high, color) {
   const direction = b.clone().sub(a).normalize();
   const side = new THREE.Vector3(1, 0, 0).cross(direction).normalize();
   const cross = direction.clone().cross(side);
-  function point(center, radius, t) {
-    return center.clone().addScaledVector(side, radius * Math.cos(t))
-      .addScaledVector(cross, radius * Math.sin(t)).toArray();
+  const u=a.x*.36+a.z*.23, v=a.y*.73, span=a.distanceTo(b)*.73;
+  const radial=new THREE.Vector3(), p=new THREE.Vector3();
+  batch.normal ??= [];
+  function point(j,top) {
+    const t=j*2*Math.PI/7;
+    radial.copy(side).multiplyScalar(Math.cos(t)).addScaledVector(cross,Math.sin(t));
+    p.copy(top?b:a).addScaledVector(radial,top?high:low);
+    batch.position.push(p.x,p.y,p.z);
+    batch.color.push(color.r,color.g,color.b);
+    batch.normal.push(radial.x,radial.y,radial.z);
+    batch.uv.push(u+j/7,top?v+span:v);
   }
   for (let j = 0; j < 7; j++) {
-    const p = j * 2 * Math.PI / 7, q = (j + 1) * 2 * Math.PI / 7;
-    polygon(batch, [point(a, low, q), point(b, high, q), point(b, high, p), point(a, low, p)], color);
+    point(j+1,false); point(j+1,true); point(j,true);
+    point(j+1,false); point(j,true); point(j,false);
   }
 }
 
@@ -123,8 +133,8 @@ function foliageMap() {
   return new THREE.CanvasTexture(canvas);
 }
 
-function addTrees(root, maps, clock, compact, shade) {
-  const bark=new THREE.MeshLambertMaterial({vertexColors:true,map:maps.wood,side:THREE.DoubleSide});
+function addTrees(root, clock, compact, shade) {
+  const bark=new THREE.MeshLambertMaterial({vertexColors:true,map:barkTexture(THREE),side:THREE.DoubleSide});
   const leaves=new THREE.MeshLambertMaterial({vertexColors:true,map:foliageMap(),alphaTest:.39,
     side:THREE.DoubleSide,alphaToCoverage:!compact});
   windMaterial(leaves,clock);
@@ -243,7 +253,7 @@ function addTrees(root, maps, clock, compact, shade) {
 // Two intersecting sprays replace the isolated triangular spikes. Draw
 // the blades once into a mipmapped atlas using a fixed local seed. Each
 // clump uses four triangles, including the taller flowering stems.
-function grassAtlas() {
+function grassAtlas(compact) {
   const canvas=document.createElement("canvas");
   canvas.width=512;
   canvas.height=256;
@@ -259,15 +269,15 @@ function grassAtlas() {
     const offset=128+side*256;
     // Open spaces between small fans keep the foot of a clump from
     // resolving into a solid horizontal bar on the smaller mip levels.
-    const fans=side ? [-34,-8,12,39] : [-41,-19,6,28,42];
-    for(let i=0;i<(side?43:54);i++) {
-      const stem=i<4, dry=stem||random()<.21;
-      const foot=fans[i%fans.length], x=offset+foot+12*(random()-.5);
+    const fans=side ? [-38,-17,-2,32] : [-42,-24,-2,14,38];
+    for(let i=0;i<(side?38:46);i++) {
+      const stem=i<(side?3:5), dry=stem||random()<.21;
+      const foot=fans[i%fans.length], x=offset+foot+13*(random()-.5);
       const spread=foot/46;
-      const y=stem ? 13+random()*53 : 42+random()*131+36*spread*spread;
-      const tip=x+spread*(side?45:32)+(random()-.5)*53;
-      const bend=x+(tip-x)*.29+19*(random()-.5);
-      const width=stem ? .74 : .79+random()*1.23;
+      const y=stem ? 18+random()*54 : 28+random()*131+47*spread*spread;
+      const tip=x+spread*(stem?26:48)+(random()-.5)*43;
+      const bend=x+(tip-x)*.23+35*(random()-.5);
+      const width=stem ? 0 : .71+random()*1.13;
       const tone=dry?35+random()*22:60+random()*28;
       const gradient=ctx.createLinearGradient(x,256,x,y);
       gradient.addColorStop(0,"hsl("+tone+" 33% 27%)");
@@ -275,14 +285,29 @@ function grassAtlas() {
       gradient.addColorStop(1,"hsl("+(tone-9)+" 46% "+(53+random()*25)+"%)");
       ctx.fillStyle=gradient;
       ctx.beginPath();
-      ctx.moveTo(x-width,256);
-      ctx.quadraticCurveTo(bend-width,87+y*.43,tip,y);
-      ctx.quadraticCurveTo(bend+width,87+y*.43,x+width,256);
-      ctx.fill();
       if(stem) {
-        ctx.fillStyle="#d7c08a";
-        ctx.beginPath();
-        ctx.ellipse(tip,y,1.66,7.3,(tip-x)*.004,0,Math.PI*2);
+        // A loose seed head on only the tallest stalks. Follow the
+        // tangent and retain a continuous stem through the mip levels.
+        ctx.moveTo(x,256);
+        ctx.quadraticCurveTo(bend,87+y*.43,tip,y);
+        ctx.strokeStyle=gradient;
+        ctx.lineWidth=compact ? 3.5 : 2.2;
+        ctx.stroke();
+        const angle=Math.atan2(tip-bend,87-.57*y);
+        ctx.save();
+        ctx.translate(tip,y);ctx.rotate(angle);
+        for(let k=0;k<6;k++) {
+          const sign=k%2 ? -1 : 1;
+          ctx.fillStyle=k<3 ? "#ac965d" : "#c9b271";
+          ctx.beginPath();
+          ctx.ellipse(sign*1.55,3-2.35*k,1.23,4.2,.43*sign,0,Math.PI*2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else {
+        ctx.moveTo(x-width,256);
+        ctx.quadraticCurveTo(bend-width,87+y*.43,tip,y);
+        ctx.quadraticCurveTo(bend+width,87+y*.43,x+width,256);
         ctx.fill();
       }
     }
@@ -294,10 +319,11 @@ function grassAtlas() {
 
 function addUnderstory(root,clock,compact,shadeRoot,beds) {
   const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,
-    map:grassAtlas(),alphaTest:.22,alphaToCoverage:!compact});
+    map:grassAtlas(compact),alphaTest:.28,alphaToCoverage:!compact});
   windMaterial(material,clock,true);
   const random=seeded(36421);
   const drift=seeded(6104);
+  const habit=seeded(17321);
   const tuft=buffers();
   for(let k=0;k<2;k++) {
     const a=k*Math.PI/2, dx=Math.cos(a), dz=Math.sin(a);
@@ -345,11 +371,18 @@ function addUnderstory(root,clock,compact,shadeRoot,beds) {
     samples.forEach(([x,y,z,size,angle,shade])=>{
       q.rotation.y=angle;
       q.position.set(x,y-Math.min(.032,.063*size),z);
-      q.scale.set(.47+size*1.11,size,.52+size*.94);
+      // A patch grows together, with shorter, paler blades where the
+      // turf has dried out. Keep this stream separate from plant positions.
+      const straw=THREE.MathUtils.smoothstep(
+        .46*Math.sin(x*.62+z*.39)+.28*Math.cos(x*.93-z*.85)+.46*habit()-.34*size,-.41,.71);
+      const spread=.86+.35*habit();
+      q.scale.set((.47+size*1.24)*spread,size*(.76+.38*habit()-.29*straw),.48+size*1.07);
       q.updateMatrix();
       // Follow the terrain across each spray without tilting its growth.
       // The visible roots occupy the inner 10 cm either side of its centre.
       const m=q.matrix.elements;
+      m[4]=size*(.09+.23*(habit()-.5));
+      m[6]=size*(.04+.23*(habit()-.5));
       for(const k of [0,8]) {
         const dx=m[k]*.10,dz=m[k+2]*.10;
         const a=surfaceHeight(x-dx,-z+dz),b=surfaceHeight(x+dx,-z-dz);
@@ -359,7 +392,7 @@ function addUnderstory(root,clock,compact,shadeRoot,beds) {
       if(size>.37)shadeRoot(x,-z,.21+.37*size,.23);
       const i=beds?.covered(x,z,.34*Math.max(q.scale.x,q.scale.z)) ? --end : kept++;
       field.setMatrixAt(i,q.matrix);
-      field.setColorAt(i,tint.setRGB(shade*(1.21-.34*size),shade,shade*.87));
+      field.setColorAt(i,tint.setRGB(shade*(1.09-.27*size+.54*straw),shade*(.92+.09*straw),shade*(.90+.19*straw)));
     });
     beds?.field(field,kept);
     field.receiveShadow=true;
@@ -490,7 +523,7 @@ export function landscapeDetail(maps, ground, compact = false, beds) {
   const breeze = { value: 0 };
   const gravel = addStones(group,maps);
   const shade=rootShade(ground);
-  addTrees(group,maps,breeze,compact,shade);
+  addTrees(group,breeze,compact,shade);
   addUnderstory(group,breeze,compact,shade,beds);
   return { group, breeze, gravel };
 }

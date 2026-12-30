@@ -54,7 +54,10 @@ export function facingMaterial(object,tex,washStrength){
   s.uniforms.baseStone={value:new T.Vector3(...mix.dry)}
   s.uniforms.shell={value:new T.Vector3(...mix.shell)}
   s.uniforms.mottling={value:mix.mottling}
-  const varying='varying vec4 stoneP,minerals,edgeMetres;\n'
+  // In a distant view a bevel can cover only a single MSAA sample.
+  // Interpolate inside that sample's triangle. Extrapolating the lip
+  // weight to the pixel centre otherwise throws white flecks in shade.
+  const varying='centroid varying vec4 stoneP,minerals,edgeMetres;\n'
   s.vertexShader='attribute vec4 mineral,bedEdges;\n'+varying+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    stoneP=vec4(position,mod(mineral.z,256.)/255.);

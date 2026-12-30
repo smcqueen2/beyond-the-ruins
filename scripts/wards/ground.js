@@ -2,6 +2,7 @@ import * as T from 'three'
 import {duneSurface,duneNormal} from './dunes.js'
 import {tussocks,cover,relief} from './heath.js'
 import {openEnd} from './margins.mjs'
+import {bendTracks,drift,driftLimit,wheelReach,wheelWear} from './track-bends.js'
 import {tex} from '@og/model.js'
 
 // Correlate the colour of the sward over patches of a few metres and
@@ -72,6 +73,12 @@ function tracks(site){
     const u=c-a,v=d-b,l2=u*u+v*v
     if(l2<1||w<1.45)continue
     const length=Math.sqrt(l2),startOpen=openEnd(site,road,a,b),endOpen=openEnd(site,road,c,d)
+    // Past the last junction, the shoulders grow over before the
+    // compacted wheel marks. Keep the short paths, street and dune
+    // crossings, whose surface treatments are separate, as they are.
+    const pasture=(startOpen||endOpen)&&length>9&&w>=2&&site.id!=='swansea'&&site.terrain!=='dunes'
+    const tail=Math.min(length*.72,21),runout=Math.min(12,length*.61)
+    const lane=Math.min(w*.24,.73),shoulder=w*.84+1
     const start=(m,h)=>Math.max(0,Math.floor((m-h-4)*scale))
     const end=(m,h)=>Math.min(n,Math.ceil((m-h+4)*scale))
     const i0=start(Math.min(a,c),x),i1=end(Math.max(a,c),x)
@@ -80,21 +87,32 @@ function tracks(site){
       const X=x+(i+.5)/scale-a,Y=y+(j+.5)/scale-b,t=(X*u+Y*v)/l2
       const along=t*length,remains=length-along
       if(along < -4||remains < -4)continue
-      const bend=.094*Math.sin(along*.63+b)+.052*Math.sin(along*1.04+a)
-      const distance=Math.abs((X*v-Y*u)/length+bend)
-      const lane=Math.min(w*.24,.73)
-      const ridge=T.MathUtils.smoothstep(Math.abs(distance-lane),.044,.32)
-      const k=2*(j*n+i)
       const stop=Math.min(startOpen?along:Infinity,endOpen?remains:Infinity)
-      const fade=1-T.MathUtils.smoothstep(stop,-1,Math.min(12,length*.61))
-      const falloff=1-T.MathUtils.smoothstep(distance,w*.52,w*.84+1)
+      // Most texels in a diagonal road's bounding box touch neither
+      // wheel. Only the open ends need a wider pass for both shoulders.
+      const side=(X*v-Y*u)/length
+      if(stop<(pasture?tail:runout)){
+        if(Math.abs(side)>shoulder+driftLimit)continue
+      }else if(Math.abs(Math.abs(side)-lane)>wheelReach)continue
+      const across=side+drift(a,b,along),distance=Math.abs(across)
+      const k=2*(j*n+i)
+      let fade=1-T.MathUtils.smoothstep(stop,-1,runout)
+      if(pasture&&stop<tail){
+        const edge=T.MathUtils.smoothstep(distance,.24*w,.52*w)
+        const wheel=1-T.MathUtils.smoothstep(Math.abs(distance-lane),.09,.54)
+        const fray=.081*Math.sin(4.43*across+.52*stop+a)+.063*Math.sin(7.2*across-.92*stop+b)
+        const reach=tail*Math.min(1,.78+.25*edge-.29*wheel+fray)
+        fade=1-T.MathUtils.smoothstep(stop,-.32,reach)
+      }
+      const falloff=1-T.MathUtils.smoothstep(distance,w*.52,shoulder)
       const mask=fade*falloff*T.MathUtils.smoothstep(stop,-4,-2)
       pixels[k+1]=Math.max(pixels[k+1],Math.round(255*mask))
       if(t<0||t>1)continue
-      const strength=(1-ridge)*Math.min(1,along,remains)
+      const strength=wheelWear(distance,lane)*Math.min(1,along,remains)
       pixels[k]=Math.max(pixels[k],Math.round(strength*255))
     }
   }
+  bendTracks(site,pixels,n,x,y,scale)
   const map=new T.DataTexture(pixels,n,n,T.RGFormat)
   map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter
@@ -102,13 +120,34 @@ function tracks(site){
   return {map,area:new T.Vector3(x,y,extent)}
 }
 
+// At walking distance resolve the smaller leaves, twigs and pale stalks
+// of the grass scan. Transfer their colour relative to the coarse scan
+// so the broad damp and dry patches keep their place. Green fragments
+// creep over the edge of the track, thinning as the dirt takes over.
+const clippings=`
+        vec3 carpet=mix(pasture,field,.27);
+        vec3 thread=clamp((thatch-carpet)/max(carpet,vec3(.086,.086,.043)),vec3(-.78),vec3(1.83));
+        vec3 closeLawn=lawn*(1.+thread+.14*chaff);
+        float sprig=clamp(7.72*(thatch.g-thatch.r),-.84,.96);
+        vec3 fleck=closeLawn-lawn+sprig*trodden*(closeLawn-earth);
+        verge+=nearCover*shortGrass*.96*fleck;
+        // Rotate the slope back into the ground frame. Replace the
+        // coarse grass relief only, leaving grit at the edge intact.
+        replaceGrass=.88*nearCover*shortGrass;
+        nearTilt+=1.16*(bladeTilt*rake)*shortGrass;
+`
+
 function closeGround(dunes){
   return `
     #ifdef USE_NORMALMAP_TANGENTSPACE
     // A second, close layer of the same meadow and gravel scans.
     float nearCover=(1.-smoothstep(2.,11.,length(vViewPosition)))*(1.-smoothstep(.06,.36,slope));
     ${dunes?'nearCover*=1.-rippled;':''}
-    vec2 lowUV=uv*.827+vec2(.09*swale,.028*blade);
+    ${dunes?'vec2 lowUV=uv*.827;':`
+    float replaceGrass=0.;
+    mat2 rake=mat2(.882,-.471,.471,.882);
+    vec2 lowUV=rake*uv*.413;`}
+    lowUV+=vec2(.09*swale,.028*blade);
     vec2 soilUV=p*.94;
     // Capture tile gradients outside the conditional. In the distance
     // the fine layer contributes nothing and needs no texture reads.
@@ -121,9 +160,10 @@ function closeGround(dunes){
         vec3 thatch=textureGrad(map,lowUV,du,dv).rgb;
         float pale=dot(thatch,vec3(.33,.53,.14));
         float chaff=clamp((pale-.241)*3.47,-.69,1.2);
-        pattern+=.7*chaff*shortGrass;
         vec2 bladeTilt=textureGrad(normalMap,lowUV,du,dv).xy*2.-1.;
-        nearTilt+=.93*bladeTilt*shortGrass;
+        ${dunes?`
+        pattern+=.7*chaff*shortGrass;
+        nearTilt+=.93*bladeTilt*shortGrass;`:clippings}
       }
       if(trodden>0.){
         vec3 gritMask=textureGrad(dirt,soilUV,ds,dt).rgb;
@@ -139,17 +179,127 @@ function closeGround(dunes){
   `
 }
 
+// A large broken face spans many of the small tilted plates. Read the
+// same slope field at ledge scale on both projections. Keep the long
+// cuts in metres so they continue over the separate outcrop meshes.
+const ledges=`
+  vec2 seamShift=vec2(.037*spur+.016*blade,.054*fault+.016*breakage);
+  float seamY=.092*(landPos.y+.126*landPos.x-.078*landPos.z);
+  vec3 slabZ=texture2D(sward,vec2(.029*landPos.z,seamY)+seamShift).gba;
+  vec3 slabX=texture2D(sward,vec2(.029*landPos.x,seamY)+seamShift).gba;
+  vec3 slab=mix(slabZ,slabX,axial);
+  float ledge=smoothstep(.055,.29,slope)*(1.-smoothstep(230.,415.,length(vViewPosition)));
+  float plane=slab.x+.31*(plates.x-.54)+.29*(outcrop.g-.23);
+  float cleft=1.-smoothstep(.27,.49,plane);
+  float jut=smoothstep(.53,.74,plane);
+  float exposedLip=ledge*(1.-smoothstep(.16,.42,slope));
+  bank=mix(bank,smoothstep(.13,.28,slope+.18*(plane-.5)+.082*(fault-.5)),exposedLip*.68);
+  // Keep the darkest joints discontinuous. Let fragments of the smaller
+  // scan show through on a weathered lip instead of outlining each slab.
+  float seam=smoothstep(.19,.77,.59*fault+.46*spur+.38*grain.r-.23*plates.x);
+  vec3 crust=mix(vec3(.50,.53,.56),vec3(1.26,1.20,1.13),smoothstep(.26,.71,plane));
+  crust*=1.-.23*cleft*seam+.15*jut;
+  scree*=mix(vec3(1.),crust,ledge*(.69+.31*seam));
+  scree+=ledge*jut*(.023+.039*spur)*detail*vec3(1.3,1.09,.91);
+  shelf*=1.-ledge*(.58*cleft+.87*jut);
+  // The chip normals already come from this projection. Reuse their
+  // mineral channel to break up the turf at the lip of a cut. A gentle
+  // ledge can hold soil in its joints, a steep face stays exposed.
+  vec3 chipFace=texture2D(sward,cliff*vec2(.39,.93)+fold).gba;
+  float faceRange=smoothstep(.048,.218,slope)*(1.-smoothstep(42.,96.,length(vViewPosition)));
+  if(faceRange>0.){
+    float chipScale=.83*(chipFace.x-.51)+.72*(outcrop.g-.22)+.42*(grain.r-.18);
+    float soilPocket=.42*(swale-.5)+.48*(grain.g-.18)+.36*(spur-.5);
+    float flake=mix(plates.x,slab.x,.16)+.38*chipScale-.19*soilPocket;
+    float shadeLine=(1.-smoothstep(.25,.46,flake))*(.46+.54*seam);
+    float face=smoothstep(.49,.72,flake);
+    float ledgeSoil=(1.-smoothstep(.18,.48,slope))*smoothstep(.21,.75,
+        .25*spur+.46*breakage+.39*seam+.25*cleft-.29*face-.21*chipScale+.84*soilPocket);
+    float crumb=smoothstep(.16,.77,bank+.38*chipScale+.13*(jut-cleft)-.37*soilPocket);
+    bank=mix(bank,crumb,faceRange*.69);
+    // Cooler cracks and warmer broken faces follow the same relief
+    // across both the continuous hill and separate rocky outcrops.
+    float scuff=clamp(.59*chipScale+.21*(face-.38)-.45*shadeLine-.21*joint,-.53,.46);
+    vec3 tint=mix(vec3(1.),vec3(.88,.97,1.07),shadeLine);
+    tint=mix(tint,vec3(1.08,1.028,.973),.73*face);
+    scree*=mix(vec3(1.),tint*(1.+scuff),faceRange);
+    float stain=faceRange*ledgeSoil;
+    shelf=max(shelf,.73*stain);
+    scree*=mix(vec3(1.),vec3(.62,.66,.41),stain);
+  }
+`
+
+const ledgeNormals=`
+  vec3 block=vec3(.51*axial*(slabX.y-.5),0.,.51*(1.-axial)*(slabZ.y-.5));
+  block+=vec3(.126,1.,-.078)*(.94*(slab.z-.5));
+  tilt+=block*ledge;
+  tilt+=faceRange*(.32*block+.19*vec3(chipsXY.x,chipsXY.y,.77*chipsXY.x));
+`
+
+// At landscape scale the original grass scan tends to break the
+// hillside into equally sized flecks. Dry exposed slopes together,
+// leaving deeper green in the hollows. Heights are relative to each
+// ward. These are visual variations, not reconstructed field boundaries.
+const hillside=`
+        float meadowHeight=landPos.y+14.*(cloud-.5)+3.6*(swale-.5);
+        float lowMeadow=1.-smoothstep(-14.,4.,meadowHeight);
+        float drainage=smoothstep(.006,.104,slope);
+        float dry=smoothstep(.34,.86,.61*cloud+.18*swale+.19*drainage+.17*(1.-lowMeadow));
+        float slopeCover=leaRange*meadowBank*(1.-trodden);
+        vec3 hillTint=mix(vec3(.76,.93,.98),vec3(1.29,1.057,.89),dry);
+        hillTint*=mix(vec3(1.),vec3(.88,.95,1.035),lowMeadow*(1.-drainage));
+        lawn*=mix(vec3(1.),hillTint,slopeCover);
+`
+
+// Short paths to the conjectural timber ranges revealed by supported-edges.
+// Keep the established routes through each ward. Only the last part
+// of each spur grows over, leaving the wear at the junction untouched.
+function doorTrails(site){
+  // Path index and blend radius in plan metres. The west fork at White
+  // Castle needs a short blend to avoid the adjoining path. Its eastern
+  // counterpart already tapers via openEnd().
+  const ends=site.id==='rhuddlan'?[[12,7],[13,7],[14,7],[15,10]]:
+    site.id==='white-castle'?[[16,3.1],[17,14]]:[]
+  return ends.map(([i,r])=>{
+    const [,,x,y]=site.paths[i]
+    return new T.Vector3(x,-y,1/(r*r))
+  })
+}
+
 export function ground(site,land,lite=false){
   const dunes=site.terrain==='dunes'
+  const cliffs=!lite&&!dunes
+  const drip=!dunes&&site.id!=='swansea'
   const {map,area}=tracks(site),m=land.material,sward=pasture()
-  const heath=dunes?null:tussocks()
+  const heath=dunes?null:tussocks(),ends=doorTrails(site)
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')+(lite?'-lite':'')
+  m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')+(lite?'-lite':'')+(drip?'-drip':'')+(ends.length?'-ends'+ends.length:'')
   m.onBeforeCompile=function(s,r){
     compile.call(this,s,r)
     if(heath){
       s.uniforms.heath={value:heath}
       s.fragmentShader='uniform sampler2D heath;\n'+s.fragmentShader
+    }
+    if(drip)s.fragmentShader='#define WARD_WALL_GRIT\n'+s.fragmentShader
+    if(ends.length){
+      s.uniforms.trackPhase={value:1}
+      s.uniforms.pathEnds={value:ends}
+      // Share the original restoration uniform, finishing before the
+      // timber ranges rise out of the turf at either site.
+      s.vertexShader=`
+        uniform vec3 pathEnds[${ends.length}];
+        uniform float trackPhase;
+        varying float regrowth;
+      `+s.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        float nearDoor=1.;
+        for(int i=0;i<${ends.length};i++){
+          vec2 d=position.xz-pathEnds[i].xy;
+          nearDoor=min(nearDoor,dot(d,d)*pathEnds[i].z);
+        }
+        regrowth=(1.-sqrt(nearDoor))*(1.-smoothstep(.01,.39,trackPhase));
+      `)
+      s.fragmentShader='varying float regrowth;\n'+s.fragmentShader
     }
     Object.assign(s.uniforms,{lanes:{value:map},sward:{value:sward},boundsXY:{value:area},grit:{value:tex['stony_dirt_path-nor_gl']}})
     s.fragmentShader='uniform sampler2D lanes,grit,sward;uniform vec3 boundsXY;\n'+s.fragmentShader
@@ -159,6 +309,7 @@ export function ground(site,land,lite=false){
         float dust=smoothstep(.025,.35,humus+.24*patchiness);
         float chips=texture2D(crag,uv*.82).r;
         float edge=smoothstep(.28,.93,trace.x+.37*grain.g+.43*tuft-.55*chips-.20*meadow);
+        ${ends.length?'wearRG.g=max(wearRG.g,regrowth*(.95+1.04*tuft+.46*grain.g-.23*track));':''}
         float endWear=1.-smoothstep(.02,1.24,wearRG.g*(1.07+.45*tuft+.33*grain.r));
         float trodden=max(track*.93,edge)*endWear;
         vec3 earth=mix(gravel,texture2D(dirt,uv*.132).rgb,.18)*vec3(1.52,1.19,.84);
@@ -172,12 +323,14 @@ export function ground(site,land,lite=false){
         float cloud=texture2D(sward,uv*.00018+.005*swale).r;
         float dampness=smoothstep(.27,.73,.44*swale+.22*blade+.34*cloud);
         float rangeFade=smoothstep(9.,142.,length(vViewPosition));
+        ${cliffs?'dampness=mix(dampness,.5,.42*smoothstep(.1,1.,rangeFade));':''}
         vec3 lawn=mix(grass*(.81+.23*dust+.32*chips),
           mix(pasture,field,.5)*vec3(.76,.91,.75),rangeFade*.59);
         lawn*=mix(vec3(.43,.66,.71),vec3(1.36,1.11,.88),dampness);
         lawn*=mix(vec3(1.),vec3(.82,.97,1.15),rangeFade);
         ${dunes?duneSurface(site):`
         ${cover}
+        ${lite?'':hillside}
         vec3 verge=mix(lawn,earth,trodden);
         verge=mix(verge,mix(path,earth,.37),trace.y*(1.-trodden));
         `}
@@ -210,6 +363,8 @@ export function ground(site,land,lite=false){
         float bank=smoothstep(.086,.33,slope+.16*grain.r+.13*coarse-.12*chips+.107*(spur-.58));
         float shelf=(1.-smoothstep(.09,.59,slope))*.62*smoothstep(.22,.68,tuft+chips*.16+fault*.44);
         ${dunes?'bank*=1.-.78*rippled;':''}
+        ${cliffs?ledges:''}
+        float wallGrit=0.;
         vec2 nearTilt=vec2(0.);
         ${lite?'':closeGround(dunes)}
         vec3 bankRock=mix(scree,lawn*.51,shelf);
@@ -219,18 +374,23 @@ export function ground(site,land,lite=false){
       .replace('#include <normal_fragment_maps>',`
         #ifdef USE_NORMALMAP_TANGENTSPACE
           // Both scans face +Z. The mesh stores its bitangent toward -Z.
-          vec3 bedNormal=mix(texture2D(normalMap,uv*.25).xyz,texture2D(grit,p*.36).xyz,trodden);
+          vec3 grassBed=texture2D(normalMap,uv*.25).xyz;
+          // stone-contact.js washes loose grains out of the turf. Keep
+          // the colour and relief registered without wearing a path.
+          vec3 bedNormal=mix(grassBed,texture2D(grit,p*.36).xyz,mix(trodden,1.,wallGrit));
           bedNormal=bedNormal*2.-1.;
-          bedNormal.xy+=nearTilt;
+          bedNormal.xy+=nearTilt*(1.-wallGrit);
+          ${lite||dunes?'':'bedNormal.xy-=(grassBed.xy*2.-1.)*replaceGrass*(1.-wallGrit);'}
           bedNormal.xy*=normalScale*vec2(1.,-1.);
           ${dunes?duneNormal:relief}
           // The plate normals live in metres, independent of pixel quads.
           // Project the two cross sections and fine chips onto the hillside.
           float cliffMix=bank*smoothstep(.035,.21,slope);
-          vec2 chipsXY=texture2D(sward,cliff*vec2(.39,.93)+fold).ba-.5;
+          vec2 chipsXY=${cliffs?'chipFace.yz':'texture2D(sward,cliff*vec2(.39,.93)+fold).ba'}-.5;
           vec3 tilt=vec3((cutX.y-.5)*axial,0.,(cutZ.y-.5)*(1.-axial));
           tilt+=vec3(.27,1.,-.37)*(plates.z-.5);
           tilt+=.40*vec3(chipsXY.x, chipsXY.y,.77*chipsXY.x);
+          ${cliffs?ledgeNormals:''}
           vec3 bend=mat3(viewMatrix)*tilt;
           bend-=normal*dot(normal,bend);
           vec3 surface=normalize(tbn*bedNormal);

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {profile} from './tower.mjs'
+import {authoredCorners} from './stone.js'
 
 // A keep's silhouette rectangle can also cover the end of a much lower
 // curtain. Match only the axial boxes in that curtain, including the trim.
@@ -144,6 +145,15 @@ export function supportedEdges(site,model){
     mark(0,REBUILD,ring(tower,false))
     mark(20,REBUILD,ring(tower,true))
   }
+  // fabric.js seats each hall on a solid four-metre-deep box. Where a
+  // timber range is lost, that support should return with the building.
+  function footing([x,y,w,d,,degrees=0,z=0,kind]){
+    if(kind!=='timber')return
+    const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+    const loop=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+      [x+u*w*c/2-v*d*s/2,y+v*d*c/2+u*w*s/2])
+    mark(0,REBUILD,slab([loop,z-4,z]))
+  }
   if(id==='dinefwr'){
     guard(site.walls[6],entrance.areas[4][5])
   }else if(id==='harlech'){
@@ -153,6 +163,14 @@ export function supportedEdges(site,model){
     // The high sill loses its frame. Do not leave isolated lime chips in the sky.
     const sill=site.solids.find(([,z,h,m])=>m==='lime'&&z===8.73&&Math.abs(h-8.93)<.001)
     if(sill)mark(1,REBUILD,slab(sill))
+  }else if(id==='skenfrith'){
+    // Cadw ground plan, People's Collection Wales 575302, English sheet.
+    // The kitchen walls south of the water gate are buried or lost.
+    for(const hall of site.halls)if(hall[0]>0)footing(hall)
+  }else if(id==='white-castle'){
+    // Cadw MM006 describes probable timber quarters in the outer ward.
+    // Radford's 1962 plan shows the enclosure open. Keep the inner range.
+    for(const i of [7,8,9])footing(site.halls[i])
   }else if(id==='chepstow'){
     for(const i of [0,3])guard(site.walls[i],entrance.areas[0][5])
     for(const i of [0,1])drum(site.towers[i])
@@ -177,6 +195,9 @@ export function supportedEdges(site,model){
     guard(site.walls[8],entrance.areas.at(-1)[5])
     mark(0,LOW,gatePartitions(site))
   }else if(id==='rhuddlan'){
+    // Cadw 14977, Exterior, and ground plan 575215 do not show complete
+    // floors in the lost timber ranges of either ward.
+    for(const hall of site.halls)footing(hall)
     // The reconstructed bucket uses the rock finish for its two 42 mm
     // hoops. Reveal their 14 segments with the wooden staves.
     for(const [type,x,y] of site.details||[])if(type==='well')mark(20,REBUILD,(p,i,j)=>{
@@ -191,13 +212,13 @@ export function supportedEdges(site,model){
   for(const mesh of model){
     const rulesFor=rules.get(mesh.material.surfaceId),spans=mesh.material.userData.timberSpans
     if((!rulesFor&&!spans)||mesh.userData.option)continue
-    const g=mesh.geometry,p=g.attributes.position,index=g.index.array
+    const g=mesh.geometry,p=g.attributes.position,index=g.index.array,plan=authoredCorners(p)
     let codes
     if(rulesFor)for(let i=0;i<index.length;){
       const start=index[i]
       do{i+=3}while(i<index.length&&index[i]===start)
       const last=index[i-1]
-      for(const {code,test} of rulesFor)if(test(p,start,last)){
+      for(const {code,test} of rulesFor)if(test(plan,start,last)){
         codes??=new Uint8Array(p.count)
         codes.fill(code,start,last+1)
         break

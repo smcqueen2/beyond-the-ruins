@@ -5,12 +5,13 @@ import {water} from './water.js'
 import {moatBoundary} from './margins.mjs'
 import {rushes} from './rushes.js'
 import {stonework} from './stone.js'
-import {glazing} from './glazing.js'
+import {glazing,slateWindows} from './glazing.js'
 import {wardCloth} from '../living/ward-cloth.js'
 import {trestles} from './trestles.js'
 import {timber} from './timber.js'
 import {roofs} from './roofs.js'
-import {countryside,horizon} from './countryside.js'
+import {countryside} from './countryside.js'
+import {horizon} from './aerial.js'
 import {headland,stacks,summitCover} from './tenby.js'
 import {teifiBank} from './teifi.js'
 import {riverBanks} from './river-banks.js'
@@ -42,6 +43,8 @@ import {stoneContact} from './stone-contact.js'
 import {construct} from './fabric.js'
 import {relief} from './relief.mjs'
 import {landscape} from './landscape.js'
+import {towerBanks} from './tower-banks.js'
+import {greenstone} from './greenstone.js'
 import {landing} from './landing.js'
 import {keepBank,keepStair} from './skenfrith.js'
 import {craft} from '../living/craft.mjs'
@@ -142,7 +145,7 @@ async function main(){
   // The sky dome belongs outside the static lightmap receiver list.
   const alignSky=atmosphere(scene,sky)
   clouds(scene)
-  horizon(site)
+  horizon(T.ShaderChunk,site)
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
   $('#context').textContent=sample?'The surrounding hills use modern LiDAR. The yards, approaches and water levels are interpretations.':'The terrain data could not load. An illustrative landscape is shown.'
@@ -157,13 +160,15 @@ async function main(){
   if(!lite)cloudLight(T.ShaderChunk,site.entrance.look,land.land,sun)
   treeShade(land.land)
   if(!lite)rushes(site,land.land,modest)
-  if(!lite)countryside(site,scene,land,modest)
+  const shadeGroves=lite?null:countryside(site,scene,land,modest)
   const saddle=headland(site,scene,land,sample)
   const cliffs=!lite&&outcrops(site,scene,land)
   const ledges=!lite&&stacks(site,scene,land,modest)
   const summit=site.id==='tenby'&&fixed.find(m=>m.material.surfaceId===20)
   if(summit)summitCover(summit.material,tex)
-  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),keepBank(site,land),sample&&teifiBank(site,scene,land))
+  const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),
+    keepBank(site,land),towerBanks(site,land.land),greenstone(site,land,modest),
+    sample&&teifiBank(site,scene,land))
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
   glazing(site,scene,model)
@@ -221,11 +226,12 @@ async function main(){
   const post=!lite&&renderer.extensions.has('EXT_color_buffer_float')?finish(renderer,scene,camera,sun,air):null
   if(post)post.mist.value=0
   rainOnTracks(site,scene,land.land,fixed,tex,{shadedCourt,modest,lite,screen:!!post})
-  const tide=water(site,scene,saddle||land.land,tex,modest,post)
+  const tide=water(site,scene,saddle||land.land,tex,modest,post,lite?null:skyAccess)
   let frame=0,paused=true,last=0,time=0,index=0,until=0,touring=false,fly=false,open=1,desired=1,moving=false
   const route=passage(site),shut=doors(route)
   timber(site,scene,furnished,tex,modest)
   roofs(site,model,tex,modest)
+  slateWindows(site,scene,model)
   const {tick:animate,tracks,rehearsal}=population(site,land,request,route)
   const life=scenes(site.id,land.height),porter=delivery(life)
   const falconer=life.find(plan=>plan.kind==='falcon')
@@ -267,6 +273,7 @@ async function main(){
     const [,dir,col,power,skyPower]=rig.lights[mode]
     sun.position.copy(V(...dir)).normalize().multiplyScalar(length*2.1)
     sun.color.setHex(col);sun.intensity=power
+    if(power)shadeGroves?.(sun.position)
     steelLight.value=mode
     alignSky(mode,sun.position.clone().normalize())
     // Broad sites such as Kenfig need a longer clear foreground.

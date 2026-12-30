@@ -70,6 +70,39 @@ export function arrises(g){
       distances[4*j+side]=Math.min(65535,Math.round(inv*d))
     }
   }
+  // A storey may be one solid below the windows and several narrower
+  // ones beside them. Its top edge then pairs with its own lid but
+  // has no exact endpoint match on the wall above. Collect those
+  // horizontal rims by height and check the overlap in plan. The
+  // chart has one distance per side, so leave a shared
+  // rim flat instead of drawing a bevel through the adjoining masonry.
+  const rows=new Map(),columns=new Map()
+  // Keep short details such as individual blocks and window trim. A
+  // shared span must be longer than two of the widest lighting bevels.
+  const minSpan=.15
+  function rim(face,cap){
+    const a=3*face,b=3*next[face]
+    if(norm[a+1]!==0||Math.abs(norm[3*cap+1])!==1||pos[a+1]!==pos[b+1])return false
+    const x=pos[a],z=pos[a+2],u=pos[b],v=pos[b+2],height=pos[a+1]
+    if((x-u)**2+(z-v)**2<minSpan**2)return false
+    if(!rows.has(height))rows.set(height,[])
+    rows.get(height).push({face,cap,left:Math.min(x,u),right:Math.max(x,u),
+      near:Math.min(z,v),far:Math.max(z,v),joined:false})
+    return true
+  }
+  // The jamb of a hall window is one continuous pier. Short pieces
+  // close the wall below the sill and above the arch. At this kind of
+  // junction only the wall face is flush. Keep the exposed return's
+  // bevel inside the opening.
+  function upright(i,k,rise){
+    const a=3*i,b=3*next[i]
+    if(rise<minSpan||norm[a+1]!==0||norm[3*k+1]!==0||
+        pos[a]!==pos[b]||pos[a+2]!==pos[b+2])return false
+    const key=pos[a]+','+pos[a+2]
+    if(!columns.has(key))columns.set(key,[])
+    columns.get(key).push({i,k,lo:Math.min(pos[a+1],pos[b+1]),hi:Math.max(pos[a+1],pos[b+1])})
+    return true
+  }
   for(let i=0;i<count;i++){
     const k=pair[i]
     if(k<0||!match(i,next[k])||!match(next[i],k))continue
@@ -79,8 +112,40 @@ export function arrises(g){
     if(Math.abs(rise-.62)<.0001||Math.abs(rise-1.08)<.0001)continue
     const dot=norm[3*i]*norm[3*k]+norm[3*i+1]*norm[3*k+1]+norm[3*i+2]*norm[3*k+2]
     if(Math.abs(dot)>.68||!behind(i,next[next[k]])||!behind(k,next[next[i]]))continue
+    if(!rise&&(rim(i,k)||rim(k,i)))continue
+    if(upright(i,k,rise))continue
     record(i)
     record(k)
+  }
+  for(const list of rows.values()){
+    list.sort((a,b)=>a.left-b.left)
+    for(let i=0;i<list.length;i++){
+      const a=list[i],u=3*a.face
+      for(let j=i+1;j<list.length;j++){
+        const b=list[j],v=3*b.face
+        if(b.left>a.right+.001)break
+        if(norm[3*a.cap+1]===norm[3*b.cap+1])continue
+        const x=Math.min(a.right,b.right)-b.left,z=Math.min(a.far,b.far)-Math.max(a.near,b.near)
+        if(Math.min(x,z)<-.001||x*x+z*z<minSpan**2)continue
+        if(norm[u]*norm[v]+norm[u+2]*norm[v+2]<.99999)continue
+        const offset=t=>(pos[t]-pos[u])*norm[u]+(pos[t+2]-pos[u+2])*norm[u+2]
+        if(Math.abs(offset(v))<.001&&Math.abs(offset(3*next[b.face]))<.001)a.joined=b.joined=true
+      }
+      if(!a.joined){record(a.face);record(a.cap)}
+    }
+  }
+  const dot=(i,j)=>norm[3*i]*norm[3*j]+norm[3*i+2]*norm[3*j+2]
+  for(const list of columns.values())for(const a of list){
+    let front=true,side=true
+    for(const b of list){
+      if(a===b||Math.min(a.hi,b.hi)-Math.max(a.lo,b.lo)<minSpan)continue
+      if(dot(a.i,b.i)>.99999&&dot(a.k,b.k)<-.99999||
+         dot(a.i,b.k)>.99999&&dot(a.k,b.i)<-.99999)front=false
+      if(dot(a.k,b.k)>.99999&&dot(a.i,b.i)<-.99999||
+         dot(a.k,b.i)>.99999&&dot(a.i,b.k)<-.99999)side=false
+    }
+    if(front)record(a.i)
+    if(side)record(a.k)
   }
   return distances
 }

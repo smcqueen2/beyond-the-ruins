@@ -6,9 +6,22 @@ import {steelLight} from '@og/watchman.js'
 // uv is a signed distance from the middle of a face, along its two edges.
 function measure({geometry:g,userData,material:m}){
   const {position:p,uv,normal}=g.attributes,index=g.index.array
-  // Each corner has the same absolute uv. Derive the half extents there
-  // and store only the joinery type and a per-face seed (two bytes).
-  const stock=new T.BufferAttribute(new Uint8Array(2*p.count),2)
+  // Type and colour seed fit in two bytes. On oak, reserve two more
+  // for the half gap to the next plank, measured in the leaf's frame.
+  const size=m.surfaceId===3?4:2
+  const stock=new T.BufferAttribute(new Uint8Array(size*p.count),size)
+  let previous
+  function join(a,b){
+    const x=p.getX(b)-p.getX(a),z=p.getZ(b)-p.getZ(a)
+    const encode=d=>Math.max(-127,Math.min(127,Math.round(d*(127/.008))))
+    const u=encode(x),v=encode(z)
+    stock.setZ(a,128+u);stock.setW(a,128+v)
+    stock.setZ(b,128-u);stock.setW(b,128-v)
+  }
+  function adjacent(a,b){
+    return Math.abs(p.getY(a)-p.getY(b))<.0001&&
+      Math.abs(Math.hypot(p.getX(a)-p.getX(b),p.getZ(a)-p.getZ(b))-.008)<.00005
+  }
   const a=new T.Vector3(),b=a.clone(),c=a.clone()
   const grille=userData.option?.startsWith('grille')
   for(let i=0;i<index.length;){
@@ -45,6 +58,19 @@ function measure({geometry:g,userData,material:m}){
     uv.setXY(first+2,x,y)
     uv.setXY(last,transpose?x:-x,transpose?-y:y)
     for(let j=first;j<=last;j++)stock.setXY(j,kind,salt)
+    if(kind===4){
+      // Consecutive treads in props.js are parallel. Both endpoints
+      // must meet the next board across the same 8 mm opening. Never
+      // cross an open end, a step, or a separate drawbridge mesh.
+      const next=transpose?last:first+1,opposite=transpose?first+1:last
+      for(let j=first;j<=last;j++){stock.setZ(j,128);stock.setW(j,128)}
+      if(previous){
+        const [a,b,c,d]=previous
+        if(adjacent(c,first)&&adjacent(d,opposite)){join(c,first);join(d,opposite)}
+        else if(adjacent(a,next)&&adjacent(b,first+2)){join(a,next);join(b,first+2)}
+      }
+      previous=[first,opposite,next,first+2]
+    }
   }
   g.setAttribute('stock',stock)
 }
@@ -54,7 +80,7 @@ function measure({geometry:g,userData,material:m}){
 const varying='varying vec4 board; varying vec2 detail;\n'
 const measured=`
   board=vec4(uv,abs(uv));
-  detail=stock*vec2(1.,1./256.);
+  detail=stock.xy*vec2(1.,1./256.);
 `
 const dimensions=`
   vec3 size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -83,6 +109,39 @@ const instanceWood=`
   vec3 colour=mix(grainA,grainB,.39);
   float ash=dot(colour,vec3(.32,.60,.08));
   diffuseColor.rgb*=mix(colour,vec3(ash),.32);
+`
+// An exposed tread dries and wears through the middle. Use the original
+// grain to break up the boundary of the darker, less travelled ends.
+// Local face coordinates stay attached when the drawbridge swings up.
+const tread=`
+  float footprint=max(.0001,fwidth(board.x));
+  float resolved=1.-smoothstep(.32,1.1,footprint/max(.001,board.z));
+  if(kind==4.||kind==7.){
+    float fibre=clamp((grainA.g-grainB.g)*5.,-1.,1.);
+    float edge=abs(board.x)/board.z;
+    float spread=abs(board.y)/board.w;
+    float traffic=1.-smoothstep(.27,.81,spread+.082*fibre+.07*(salt-.5));
+    float worn=traffic*min(1.,.61+.32*grain+.17*fibre);
+    float rimWet=mix(.245,smoothstep(.51,1.,edge+.11*fibre),resolved)*(.84-.39*worn);
+    if(kind==4.){
+      // Integrate a dark 8 mm joint over a screen pixel. Point sampling
+      // the actual gap produced isolated black dashes on long decks.
+      float r=.5*footprint;
+      float seam=max(0.,min(.004,rim.x+r)-max(-.004,rim.x-r))/footprint;
+      plankJoint=mix(.004/board.z,seam,smoothstep(.5,1.65,board.z/footprint));
+    }
+    float damp=max(rimWet,foot);
+    // The grain catches a cooler sheen on the path, with a slightly
+    // raised lip on the sheltered side of each board. Stop resolving
+    // the cupping once a tread is less than a few pixels wide.
+    vec3 dry=mix(vec3(.86,.91,.96),vec3(1.15,1.21,1.34),worn);
+    diffuseColor.rgb*=dry*(1.+.18*fibre+.17*(salt-.5));
+    diffuseColor.rgb*=1.-vec3(.36,.31,.22)*rimWet;
+    roughnessFactor-=.11*damp;
+    float cup=.16*sign(board.x)*edge*edge*resolved;
+    normal=normalize(normal-tbn[0]*cup);
+    polish=worn;
+  }
 `
 const wear=(modest,mode)=>`
   vec2 rim=board.zw-abs(board.xy);
@@ -114,7 +173,6 @@ const wear=(modest,mode)=>`
   if(kind==4.) {
     // The deck is polished where feet cross it. Damp collects alongside
     // the rails and around the two square nails already on every tread.
-    polish=1.-smoothstep(.34,.84,abs(board.y/board.w)+.13*grain);
     foot=1.-smoothstep(.08,.36,rim.y+.061*grain);
     float nail=length(vec2(board.x,rim.y-.27));
     mark= .53+.47*smoothstep(.018,.061,nail);
@@ -133,7 +191,6 @@ const wear=(modest,mode)=>`
     float screw=length(vec2(abs(board.x)-.047,rim.y-.148));
     mark=1.-.82*(1.-smoothstep(.006,.013,screw))*fade;
     foot=1.-smoothstep(.08,.34,rim.y+.066*grain);
-    polish=1.-smoothstep(.35,.78,abs(board.y/board.w));
   }
   if(kind==9.&&abs(board.w-.61)<.002){
     float joint=abs(mod(board.y+.381,.3)-.15);
@@ -151,6 +208,7 @@ const wear=(modest,mode)=>`
     float gap=min(min(dy.x,dy.y),dy.z);
     mark=(.73+.27*smoothstep(.006,.069,rim.x))*(.31+.69*smoothstep(.03,.106,gap));
   }`}
+  ${mode==='door'?'':tread}
   ${modest?'':`
     // A finer offset patch gives the close faces some rough fibres. The
     // split starts at the cut end and tapers out along the grain.
@@ -232,7 +290,7 @@ function finish(m,tex,modest,mode,count,straps){
       s.uniforms.keepRelief={value:tex['relief-nor_gl']}
     }
     if(straps)s.uniforms.straps={value:straps}
-    s.vertexShader=varying+(instance?'':'attribute vec2 stock;\n')+s.vertexShader
+    s.vertexShader=varying+(instance?'':'attribute vec4 stock;\n')+s.vertexShader
       .replace('#include <uv_vertex>',`
         #include <uv_vertex>
         ${instance?dimensions:measured}
@@ -243,6 +301,15 @@ function finish(m,tex,modest,mode,count,straps){
         `:instance?'if(size.y>1.)detail.x=8.;':''}
         if(detail.x>0.){ ${woodUV} }
       `)
+    if(!instance&&m.surfaceId===3){
+      // Join only the top samples. Undersides, side faces, source
+      // positions, shadow casters and the hinge remain unchanged.
+      // Allow 0.05 mm per edge for rounding the two offset bytes.
+      s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        if(stock.x==4.)transformed.xz+=(stock.zw-128.)*(.00405/127.);
+      `)
+    }
     if(instance){
       s.fragmentShader='vec2 oakUV(vec2 p){return '+strip+';}\n'+s.fragmentShader
         .replace('#include <map_fragment>',instanceWood)
@@ -256,7 +323,14 @@ function finish(m,tex,modest,mode,count,straps){
         .replace('vMapUv*vec2(2.65,.43)+.317','vMapUv*vec2(1.,1.57)+vec2(.40,.31)')
     }
     s.fragmentShader=varying+(stone?'uniform sampler2D keepMap,keepNormal,keepRelief;\n':'')+(straps?'uniform vec3 straps;\n':'')+s.fragmentShader
+      // oakUV mirrors the clear length of the board. Reverse the slope
+      // with the grain while keeping the tangent basis for the bevels.
+      .replace('mapN.xy *= normalScale;',`
+        mapN.y*=sign(fract(vNormalMapUv.y)-.5);
+        mapN.xy *= normalScale;
+      `)
       .replace('#include <clearcoat_normal_fragment_begin>',`
+        float plankJoint=0.;
         ${stone?`
           if(detail.x==0.){
             ${coping}
@@ -276,6 +350,14 @@ function finish(m,tex,modest,mode,count,straps){
         }
         #include <clearcoat_normal_fragment_begin>
       `)
+    if(!instance&&m.surfaceId===3){
+      // A recessed joint interrupts the sky highlight as well as the
+      // wood beneath it. This matters most looking towards the sun.
+      s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+        outgoingLight*=1.-.89*plankJoint;
+        #include <opaque_fragment>
+      `)
+    }
   }
 }
 

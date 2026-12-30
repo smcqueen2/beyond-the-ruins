@@ -116,13 +116,13 @@ function mirror(level,planes,uniforms){
   }
 }
 
-function surface(mesh,uniforms,openSea,mirrored,enclosed){
+function surface(mesh,uniforms,openSea,mirrored,enclosed,shelter,sandy){
   const surf=openSea&&!enclosed
   const m=mesh.material
   m.metalness=0
   m.roughness=openSea ? .24 : .221
   m.color.setHex(openSea?0x366572:0x3b4d46)
-  m.customProgramCacheKey=()=> 'shore-'+openSea+'-'+mirrored+'-'+surf
+  m.customProgramCacheKey=()=> 'shore-'+openSea+'-'+mirrored+'-'+surf+'-'+shelter+'-'+sandy
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,uniforms)
     s.vertexShader='varying vec3 lakePoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
@@ -172,27 +172,69 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed){
       diffuseColor.rgb*=1.-fringe*.45;
       diffuseColor.rgb*=mix(vec3(1.17,1.04,.93),vec3(.73,.91,.98),smoothstep(.08,2.2,depthM+.55*wind.z));
       float pebbles=clamp(dot(grit,vec3(1.,.61,.31)),.12,1.);
+      ${shelter?`
+        // Use a quieter surface in sheltered water. The stony bed stays
+        // in world coordinates, displaced only by the rippling surface.
+        vec3 bottom=texture2D(shoreGrit,mat2(.061,-.034,.028,.046)*plan+.12*slope).rgb;
+        float silt=smoothstep(.10,.37,bottom.r+.35*bottom.g+.13*wind.z);
+        float clearBed=1.-smoothstep(.12,2.76,depthM+.41*c.z);
+        float bedWeight=clearBed*(.17+.32*silt);
+        diffuseColor.rgb=mix(diffuseColor.rgb,min(bottom,vec3(.39))*vec3(.47,.58,.37),bedWeight);
+        diffuseColor.rgb*=mix(vec3(.69,.87,.94),vec3(1.21,1.12,.89),silt);
+        slope*=.78+.24*gust;
+      `:''}
       ${surf?`
         // Distance along the breaking front changes with the local
         // shallows. Long swells bunch as they approach the foreshore.
         float coastM=mix(bottomProfile.g,64.,offshore);
         float lip=coastM+.63*a.z+.37*b.z+.77*c.y;
-        float washing=1.-smoothstep(1.1,11.6,lip);
-        float shoal=1.-smoothstep(2.,33.,lip+3.8*c.z+5.*wind.y);
-        float wash=smoothstep(-.29,.18,c.z+.5*wind.z+.93*swell.x+.25*swell.y);
-        float curl=lip*(1.22-.036*min(13.,coastM))+.72*c.x+wind.x*1.5+waterClock*1.28;
+        // Surges arrive in groups. Keep the white of a breaking crest
+        // separate from the thin patches left behind it. A deep rock
+        // ledge gives less room for incoming waves than a shallow shelf.
+        float shelf=1.-smoothstep(1.,5.,depthM);
+        // The swell bends the normal map. Advect the froth separately
+        // so it doesn't stretch out along those bends at a headland.
+        vec3 eddy=texture2D(waveField,mat2(.0084,.0061,-.0052,.0089)*plan+.017*wind.xy-drift*.09).rgb-.5;
+        float spread=clamp(.73+.44*shelf+.72*wind.z+.6*swell.y,.47,1.42);
+        float washing=1.-smoothstep(.38,14.6*spread,lip);
+        float shoal=1.-smoothstep(1.5,39.,lip+6.8*eddy.z+11.*wind.y);
+        float wash=smoothstep(-.17,.22,eddy.z+.72*wind.z+.93*swell.x+.25*swell.y);
+        float curl=lip*(1.39-.044*min(11.,coastM))+1.65*c.x+wind.x*3.1+waterClock*1.28;
         float phase=sin(curl)+.33*sin(.55*curl+4.6*c.y+.42*waterClock);
         float bubbles=.43*a.y+.52*b.y+.47*shortWave.z+.17*wind.y;
-        float tongues=smoothstep(.43,1.27,phase+.8*bubbles)*washing;
-        float strand=1.-smoothstep(.22,1.16,lip+.34*phase+1.66*bubbles);
-        float lace=smoothstep(.016,.5,bubbles+.31*tongues+.22*strand+.05);
-        float spume=clamp((strand*.46+tongues*.64+washing*.18)*(.23+.77*lace),0.,1.)*coastForce*(.16+.84*wash);
-        diffuseColor.rgb*=mix(vec3(.74,.88,.91),vec3(.98,1.48,1.21),shoal)*(.97+.17*phase*washing+.56*swell.z);
-        slope*=1.-.48*spume;`:''}
+        float tongues=smoothstep(.61,1.13,phase+1.23*bubbles)*washing;
+        float strand=1.-smoothstep(.0,1.42,lip+.53*phase+2.7*bubbles+.62*c.x);
+        float lace=smoothstep(-.1,.22,bubbles+.18*c.x+.13*a.z);
+        float froth=clamp(.74*strand+.94*tongues+.39*lace*washing,0.,1.);
+        float spume=froth*(.29+.71*lace)*coastForce*(.08+.92*wash);
+        // Light from entrained air persists beyond the bright crest.
+        // Use the wave field already sampled for normals, in world space.
+        float plume=shoal*smoothstep(-.34,.39,eddy.x+.71*eddy.y+.67*swell.z+.61*wind.x+.61*b.x);
+        diffuseColor.rgb*=mix(vec3(.64,.76,.79),vec3(.93,1.24,1.04),shoal)*(.97+.17*phase*washing+.56*swell.z);
+        diffuseColor.rgb+=vec3(.04,.096,.084)*coastForce*(plume+.74*wash*washing);
+        slope*=1.-.48*spume;
+        // As a pixel spans more of the sea, individual crests cease
+        // to be resolvable. Keep the long swell, and transfer the
+        // fine slopes to a broader specular highlight in its place.
+        float footprint=max(length(dFdx(plan)),length(dFdy(plan)));
+        float unresolved=smoothstep(.13,1.64,footprint)*(1.-washing);
+        // Interleaving the crossing swell avoids uniformly spaced
+        // streaks where the projected footprint spans a whole crest.
+        vec2 groupSlope=.09*c.xy+.039*wind.xy+.055*eddy.xy+.043*swell.yx;
+        slope=mix(slope,groupSlope,.84*unresolved);`:''}
       slope*=mix(.72,1.,smoothstep(.03,.47,depthM));
       diffuseColor.rgb*=1.-.38*(1.-pebbles)*smoothstep(.03,.17,depthM)*(1.-smoothstep(.11,.59,depthM));
+      ${sandy?`
+        // Wet sand continues below the water in the shallow hollows.
+        // Carry that bed up to the contact and attenuate the glints
+        // where only a thin film covers the grit.
+        float wetSand=1.-smoothstep(.006,.32,depthM+.14*(pebbles-.36));
+        vec3 sandBed=mix(grit*vec3(.69,.81,.53),vec3(.092,.079,.044),.43);
+        diffuseColor.rgb=mix(diffuseColor.rgb,sandBed,wetSand*.91);
+      `:''}
     `).replace('#include <normal_fragment_maps>',`
       vec3 waveNormal=normalize(vec3(slope.x,1.,slope.y));
+      ${surf?'roughnessFactor=sqrt(roughnessFactor*roughnessFactor+.056*unresolved);':''}
       normal=mat3(viewMatrix)*waveNormal;
     `).replace('#include <opaque_fragment>',`
       vec3 sight=normalize(cameraPosition-lakePoint);
@@ -200,9 +242,10 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed){
       float fresnel=pow(1.-clamp(dot(sight,waveNormal),0.,1.),4.);
       vec2 skyUV=cloudUV(ray,skyKey);
       // Keep the panorama's longitude seam out of the reflected sky.
-      vec3 sky=textureLod(skyMap,skyUV,3.5).rgb*skyGain*skyTint;
+      vec3 sky=textureLod(skyMap,skyUV,3.5${surf?'+1.65*unresolved':''}).rgb*skyGain*skyTint;
       sky=mix(sky,skyAir,.52*skySoft);
       vec3 reflected=mix(skyAir*.68,sky,smoothstep(.01,.24,ray.y));
+      ${shelter?'float skyOnly=1.;':''}
       vec4 pos=lakeProjection*vec4(lakePoint,1.);
       if(lakeWeight>0.&&pos.w>.001){
         vec2 uv=.5+.5*pos.xy/pos.w;
@@ -224,14 +267,24 @@ function surface(mesh,uniforms,openSea,mirrored,enclosed){
         // At the edge of a bank the mirror's lower-resolution pixels can
         // catch the sky just behind the near clip. Shade the shallow bed.
         float edgeVisibility=smoothstep(.012,.29,depthM);
-        reflected=mix(reflected,sampleLight,lakeWeight*(1.-smoothstep(.454,.51,border)));
+        float traced=lakeWeight*(1.-smoothstep(.454,.51,border));
+        reflected=mix(reflected,sampleLight,traced);
+        ${shelter?'skyOnly=1.-traced;':''}
         reflected=mix(min(reflected,totalDiffuse*1.34),reflected,edgeVisibility);
       }
       float amount=(.116+.76*fresnel)*(1.-.45*fringe);
+      ${shelter?`
+        // The zenith is often blocked at the base of a high wall.
+        // Only attenuate the approximate sky. A traced reflection
+        // already includes the wall or bridge that blocks the sky.
+        reflected*=1.-.68*occluded*skyOnly;
+        amount*=.59+.41*smoothstep(.03,.69,fresnel);
+      `:''}
       outgoingLight=mix(totalDiffuse,reflected*vec3(.86,.93,.98),amount)+min(totalSpecular,vec3(3.));
+      ${sandy?'outgoingLight=mix(outgoingLight,totalDiffuse,.88*wetSand);':''}
       ${surf?`// Aerated water has a broad diffuse response under the same sun and sky.
-      vec3 white=vec3(.69,.79,.81)*clamp(.38+totalDiffuse.g*2.2,.46,1.35);
-      outgoingLight=mix(outgoingLight,white,spume*.91);`:openSea?`float breakWater=(1.-smoothstep(.04,.66,depthM))*smoothstep(.05,.5,.9*a.z+.75*b.z+.5*c.z);
+      vec3 white=vec3(.73,.83,.84)*clamp(.43+totalDiffuse.g*2.2,.52,1.35);
+      outgoingLight=mix(outgoingLight,white,spume);`:openSea?`float breakWater=(1.-smoothstep(.04,.66,depthM))*smoothstep(.05,.5,.9*a.z+.75*b.z+.5*c.z);
       outgoingLight=mix(outgoingLight,vec3(.49,.56,.58),breakWater*.78);`:''}
       #include <opaque_fragment>
     `)
@@ -254,7 +307,7 @@ export function fitBanks(mesh,cuts){
   g.computeBoundingSphere()
 }
 
-export function water(site,scene,land,tex,modest,post){
+export function water(site,scene,land,tex,modest,post,skyAccess){
   if(!site.water&&!site.pool)return ()=>{}
   const planes=scene.children.filter(o=>o.isMesh&&(o.material.userData.clock||
     (site.pool&&o.geometry.type==='ShapeGeometry'&&o.position.y===site.pool[1])))
@@ -274,7 +327,11 @@ export function water(site,scene,land,tex,modest,post){
     // The flooded cuts at Flint share the tidal datum and mirror.
     // They remain sheltered. At Tenby the polygon *is* the sea.
     const sheltered=!!site.water&&mesh.geometry.type==='ShapeGeometry'
-    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked,!!reflect&&linked,sheltered)
+    const shelter=!!skyAccess&&linked&&(sheltered||site.terrain!=='coast')
+    surface(mesh,linked?common:{...common,lakeWeight:{value:0}},site.terrain==='coast'&&linked,!!reflect&&linked,sheltered,shelter,site.id==='kenfig'&&linked)
+    // Reuse the ward's existing sky visibility field. It follows the
+    // cutaway and era controls and is already resident on the GPU.
+    if(shelter)skyAccess.add(mesh)
     if(!reflect||!linked)continue
     mesh.onBeforeRender=(renderer,scene,camera)=>{
       if(rendered)return

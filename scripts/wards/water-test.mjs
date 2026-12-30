@@ -5,15 +5,15 @@ import {fileURLToPath} from 'node:url'
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
 const {outputFiles}=await require('esbuild').build({
-  entryPoints:[fileURLToPath(new URL('./water.js',import.meta.url))],
+  stdin:{contents:"export {water} from './water.js';export {lightField} from './daylight.js'",resolveDir:fileURLToPath(new URL('./',import.meta.url))},
   platform:'node',bundle:true,write:false,format:'cjs',external:['three']
 })
 const lib={}
 new Function('module','require',outputFiles[0].text)(lib,require)
-const {water}=lib.exports
+const {water,lightField}=lib.exports
 const V=T.Vector3,P=T.Vector4
 const level=-1.8
-function channel(modest,post,terrain='valley',id='',cut=false){
+function channel(modest,post,terrain='valley',id='',cut=false,skyAccess){
   const scene=new T.Scene()
   const mesh=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial())
   if(cut)mesh.geometry.type='ShapeGeometry'
@@ -25,7 +25,7 @@ function channel(modest,post,terrain='valley',id='',cut=false){
   scene.add(mesh,sky)
   scene.updateMatrixWorld()
   const land=new T.Mesh(new T.PlaneGeometry(2,2,100,100).rotateX(-Math.PI/2))
-  const step=water({terrain,id,water:[0,0,0,level,14]},scene,land,{},modest,post)
+  const step=water({terrain,id,water:[0,0,0,level,14]},scene,land,{},modest,post,skyAccess)
   const pass={...T.ShaderLib.standard,uniforms:{}}
   mesh.material.onBeforeCompile(pass)
   return {scene,mesh,step,pass}
@@ -34,8 +34,25 @@ for(const flags of [[true,true],[false,false],[true,false]]){
   const {pass}=channel(...flags)
   assert.equal(pass.uniforms.bedHeight.value.format,T.RedFormat)
   assert(!pass.fragmentShader.includes('float spume='))
+  assert(!pass.fragmentShader.includes('float unresolved='))
+  assert(!pass.fragmentShader.includes('vec3 eddy='))
+  assert(!pass.fragmentShader.includes('float bedWeight='))
   assert.equal(pass.uniforms.lakeDepth,undefined)
   assert(!pass.fragmentShader.includes('lakeDepth'))
+}
+// The wet sand is local to Kenfig and uses the existing depth and grit.
+for(const modest of [true,false]){
+  const sandy=channel(modest,true,'dunes','kenfig')
+  const control=channel(modest,true,'dunes','pennard')
+  assert.notEqual(sandy.mesh.material.customProgramCacheKey(),control.mesh.material.customProgramCacheKey())
+  assert.deepEqual(Object.keys(sandy.pass.uniforms),Object.keys(control.pass.uniforms))
+  assert.equal(sandy.pass.uniforms.bedHeight.value.format,T.RedFormat)
+  assert.deepEqual(sandy.pass.uniforms.bedHeight.value.image.data,control.pass.uniforms.bedHeight.value.image.data)
+  const {fragmentShader:shader}=sandy.pass
+  assert.ok(!control.pass.fragmentShader.includes('wetSand'))
+  assert.match(shader,/float wetSand=.*depthM/)
+  assert.match(shader,/sandBed=mix\(grit/)
+  assert.equal(shader.match(/texture2D\(/g).length,control.pass.fragmentShader.match(/texture2D\(/g).length)
 }
 for(const id of ['tenby','criccieth','harlech','flint','laugharne']){
   for(const modest of [true,false]){
@@ -44,6 +61,15 @@ for(const id of ['tenby','criccieth','harlech','flint','laugharne']){
     assert.equal(bed.format,T.RGFormat)
     assert.equal(pass.uniforms.coastForce.value,['flint','laugharne'].includes(id) ? .32:1)
     assert(pass.fragmentShader.includes('float spume='))
+    assert(pass.fragmentShader.includes('float footprint=max(length(dFdx(plan)),length(dFdy(plan)))'))
+    assert(pass.fragmentShader.includes('float unresolved=smoothstep(.13,1.64,footprint)*(1.-washing)'))
+    const rough=pass.fragmentShader.indexOf('#include <roughnessmap_fragment>')
+    assert.ok(rough>=0&&pass.fragmentShader.indexOf('roughnessFactor=sqrt(')>rough)
+    assert.ok(pass.fragmentShader.includes('textureLod(skyMap,skyUV,3.5+1.65*unresolved)'))
+    assert(pass.fragmentShader.includes('vec3 eddy='))
+    assert.match(pass.fragmentShader,/vec3 eddy=[^;]+\*plan\+[^;]+drift/)
+    assert.equal(pass.uniforms.waveField.value.generateMipmaps,true)
+    assert.equal(pass.uniforms.waveField.value.minFilter,T.LinearMipmapLinearFilter)
     assert(pass.fragmentShader.includes('mix(bottomProfile.g,64.,offshore)'))
     assert.equal(bed.image.data.length,101*101*2)
   }
@@ -53,7 +79,27 @@ for(const id of ['tenby','criccieth','harlech','flint','laugharne']){
 const ditch=channel(false,true,'coast','flint',true)
 assert(ditch.pass.uniforms.lakeDepth.value.isDepthTexture)
 assert(!ditch.pass.fragmentShader.includes('float spume='))
+assert(!ditch.pass.fragmentShader.includes('unresolved'))
+assert(!ditch.pass.fragmentShader.includes('vec3 eddy='))
 assert(ditch.pass.fragmentShader.includes('float breakWater='))
+// Reuse a single sky field at the foot of the walls. The restored
+// castle and the cutaway share a program but change the light weight.
+const tower=new T.Mesh(new T.BoxGeometry(6,12,6),new T.MeshStandardMaterial())
+const sky=lightField([tower],true)
+const masonry={...T.ShaderLib.standard,uniforms:{}}
+tower.material.onBeforeCompile(masonry)
+for(const [coast,cut] of [[false,false],[true,true],[true,false]]){
+  for(const modest of [true,false]){
+    const {pass}=channel(modest,true,coast?'coast':'valley',coast?'flint':'',cut,sky)
+    const sheltered=!coast||cut
+    assert.equal(pass.fragmentShader.includes('float bedWeight='),sheltered)
+    assert.equal(pass.fragmentShader.includes('float occluded='),sheltered)
+    if(!sheltered)continue
+    assert.equal(pass.uniforms.access.value,masonry.uniforms.access.value)
+    assert.equal(pass.uniforms.skyFill,sky.strength)
+    assert.ok(pass.fragmentShader.indexOf('float occluded=')<pass.fragmentShader.indexOf('float skyOnly='))
+  }
+}
 const {scene,mesh,step,pass}=channel(false,true)
 assert(pass.uniforms.lakeDepth.value.isDepthTexture)
 assert(pass.fragmentShader.includes('lakeDepth'))

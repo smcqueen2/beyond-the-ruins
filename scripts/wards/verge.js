@@ -36,28 +36,39 @@ export function verge(site,grade,modest){
       lobes.push(Math.round(a*127),Math.round(b*127),type*127)
       return batch.pt(u,v,k,[col.r*light,col.g*light,col.b*light],phase,k-z+.04)
     }
-    leaf.setHSL(r(.186,.259),r(.42,.77),r(.137,.209))
-    // Folded leaves spring from the same buried crown. Taper the base
-    // and tip to a point and lift a midrib to catch low sunlight.
+    leaf.setHSL(r(.203,.286),r(.36,.68),r(.121,.198))
+    // Arch out of the buried crown and relax towards the tip. Two
+    // narrow cross sections give the stalk and blade different pitches
+    // without increasing the four triangles available for each leaf.
     for(let j=0;j<6;j++){
       const a=face+j*2.4,b=Math.cos(a),d=Math.sin(a)
       const length=size*r(.112,.229),width=length*r(.166,.282),rise=size*r(.108,.25)
-      const vertex=(l,w,t,k)=>pt([x+b*l*length-d*w*width,y+d*l*length+b*w*width,z-.035+rise*t],leaf,k,w,l,1)
-      const p=vertex(0,0,0,.31),q=vertex(.50,-1,.75,.68)
-      const root=vertex(.50,0,.88,.95),tip=vertex(1,0,r(.48,1.23),1.23),beyond=vertex(.50,1,.81,.99)
-      batch.indices.push(p,q,root,q,tip,root,root,tip,beyond,root,beyond,p)
+      const end=r(.48,1.23),twist=.23*Math.sin(3*a+phase)
+      const vertex=(l,w,k)=>{
+        const t=l*end+4*l*(1-l)*(.82-.5*end),tilt=w*twist*(2*l-1)
+        const side=width*(w+twist*l*l)
+        return pt([x+b*l*length-d*side,y+d*l*length+b*side,z-.035+rise*t+width*tilt],leaf,k,w,l,1)
+      }
+      const root=vertex(0,0,.28),p=vertex(.32,-1,.62),q=vertex(.32,1,.76)
+      const u=vertex(.68,-1,.89),v=vertex(.68,1,1.01),tip=vertex(1,0,1.14)
+      batch.indices.push(root,p,q,p,u,q,q,u,v,u,tip,v)
     }
     plants++
     if(!kind)return
-    for(const a of [face,face+Math.PI/2]){
-      const u=.0048*size*Math.cos(a),v=.0048*size*Math.sin(a)
-      const edge=(t,k)=>{
-        const [x,y,z]=stem(t)
-        return pt([x+u*k,y+v*k,z],leaf,.65+.58*t)
+    // A tapering stalk shares its ring vertices so the lit side rounds
+    // into the shade, including in the close view below a bloom.
+    let previous
+    for(const t of [0,.5,1]){
+      const [x,y,z]=stem(t),radius=(.0051-.0024*t)*size,ring=[]
+      for(let i=0;i<3;i++){
+        const a=face+i*tau/3
+        ring.push(pt([x+radius*Math.cos(a),y+radius*Math.sin(a),z],leaf,.53+.62*t))
       }
-      const l=edge(.5,-1),m=edge(.5,1)
-      batch.quad(edge(0,-1),edge(0,1),m,l)
-      batch.quad(l,m,edge(1,1),edge(1,-1))
+      if(previous)for(let i=0;i<3;i++){
+        const j=(i+1)%3
+        batch.quad(previous[i],previous[j],ring[j],ring[i])
+      }
+      previous=ring
     }
     const [X,Y,Z]=stem(1)
     if(kind===1){
@@ -81,8 +92,8 @@ export function verge(site,grade,modest){
       let old
       for(let j=0;j<=10;j++){
         const a=face+j*tau/10,u=Math.cos(a),v=Math.sin(a),cusp=j%2
-        const m=size*(cusp ? .041:.033)
-        const i=pt([X+u*m,Y+v*m,Z+size*(.006+.007*cusp)+m*(c*u+s*v)*.49],cap,cusp?1.35:1.07,cusp,1-cusp,-1)
+        const m=size*(cusp ? .041:.033)*(1+.087*Math.sin(3*a+phase))
+        const i=pt([X+u*m,Y+v*m,Z+size*(.005+.012*cusp)+m*(c*u+s*v)*.49],cap,cusp?1.31:.94,cusp,1-cusp,-1)
         if(j)batch.indices.push(centre,old,i)
         old=i
       }
@@ -130,30 +141,46 @@ export function verge(site,grade,modest){
         #include <color_fragment>
         vec2 part=vLobe.xy;
         vec2 width=fwidth(part);
+        // The vector across a leaf, in view space. Evaluate derivatives
+        // before the edge test so uncovered samples remain available.
+        vec3 across=dFdx(vViewPosition)*dFdy(part.y)-dFdy(vViewPosition)*dFdx(part.y);
+        float fold=0.;
         if(vLobe.z>.5){
           float u=abs(part.x),t=clamp(part.y,0.,1.);
-          // Curve the two widest corners of each leaf into a tapered
-          // blade. Fade serrations and veins when they get too small.
           float teeth=1.-smoothstep(.018,.078,width.y);
-          float edge=2.95*t*(1.-t)+.032*teeth*sin(83.*t);
+          float edge=(2.11+.78*t)*t*(1.-t)+.029*teeth*sin(83.*t);
           if(u>edge+.011)discard;
           float fine=1.-smoothstep(.086,.43,width.x);
-          float spine=(1.-smoothstep(.006,.098,u))*fine;
-          float line=abs(fract(7.*t-u*.98)-.5);
-          float rib=(1.-smoothstep(.02,.22,line))*teeth;
+          float spine=(1.-smoothstep(.003,.055,u))*fine;
+          float line=abs(fract(7.*t-u*(1.28-.56*u))-.5);
+          float rib=(1.-smoothstep(.001,.126,line))*teeth;
           float rim=(1.-smoothstep(0.,.09,edge-u))*fine;
-          diffuseColor.rgb*=.958+vec3(.53,.34,.22)*spine+.15*rib+.24*rim;
+          float vein=smoothstep(.03,.51,u);
+          fold=sign(part.x)*fine*(.35+.19*vein-.42*spine-.11*rib);
+          diffuseColor.rgb*=.93+vec3(.48,.42,.24)*spine+.23*rib+.25*rim;
         }else if(vLobe.z<-.5){
           // Each pair of wedges is a cupped petal with a rounded lip.
           float x=part.x,y=part.y;
           float ring=x*x+2.65*y*y+.84*x*y;
           if(ring>.885)discard;
-          float radial=x+.71*y;
+          float radial=length(vec2(x+.65*y,.48*y));
           float closeUp=1.-smoothstep(.10,.34,width.x+width.y);
-          float heart=(1.-smoothstep(.19,.32,radial))*closeUp;
+          float heart=(1.-smoothstep(.17,.29,radial))*closeUp;
           float throat=(1.-smoothstep(.28,.51,radial))*closeUp;
-          diffuseColor.rgb*=1.+vec3(.27,-.09,-.48)*throat+.16*ring;
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.36,.025)*(.82+radial),heart);
+          float furrow=smoothstep(.021,.24,y)*(1.-smoothstep(.17,.59,y))*closeUp;
+          diffuseColor.rgb*=1.+vec3(.27,-.09,-.48)*throat+.14*ring-.19*furrow;
+          // A ring of pollen-bearing tips shares the ten mirrored
+          // petal wedges. Lose the tiny glints before they alias.
+          float fine=1.-smoothstep(.014,.059,width.x+width.y);
+          float pollen=1.-smoothstep(.011,.051,length(vec2(x-.084,y*.72-.075)));
+          float seeds=.72+radial+fine*(.62*pollen-.29*smoothstep(.05,.16,radial));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.27,.019)*seeds,heart);
+        }
+      `).replace('#include <normal_fragment_begin>',`
+        #include <normal_fragment_begin>
+        if(fold!=0.){
+          vec3 side=across*inversesqrt(max(1e-17,dot(across,across)));
+          normal=normalize(normal-side*fold);
         }
       `)
   }

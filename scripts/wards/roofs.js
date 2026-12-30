@@ -93,11 +93,12 @@ function boxes(g,depth,height,decorate){
   for(let k=0;k<I.length;){
     const i=I[k]
     do{k+=3}while(k<I.length&&I[k]===i)
-    if(i<20||I[k-1]!==i+3||normal.getY(i)<.99||
-       Math.abs(p.getY(i)-p.getY(i-20)-height)>.0001)continue
+    if(i<20||I[k-1]!==i+3||normal.getY(i)<.99)continue
+    const rise=p.getY(i)-p.getY(i-20)
+    if(height!=null&&Math.abs(rise-height)>.0001)continue
     a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+3)
     if(Math.abs(a.distanceTo(b)-depth)>.0001)continue
-    decorate(i,a.distanceTo(b.fromBufferAttribute(p,i+1)))
+    decorate(i,a.distanceTo(b.fromBufferAttribute(p,i+1)),rise)
   }
 }
 
@@ -113,18 +114,28 @@ function eaves({geometry:g}){
   })
 }
 
-function flues({material:m,geometry:g},tex){
+function recesses({material:m,geometry:g},tex,modest){
   const corners=new T.BufferAttribute(new Uint8Array(2*g.attributes.position.count),2)
-  let mouths=0
+  let mouths=0,windows=0
   boxes(g,.54,.035,(i,width)=>{
     if(Math.abs(width-.61)>.0001)return
     mouths++
-    // Zero belongs to the untouched window and doorway recesses.
+    // Zero belongs to all untouched faces, including doorways.
     for(let j=i-20;j<i-4;j++)corners.setXY(j,3,0)
     corners.setXY(i,1,0);corners.setXY(i+1,2,0)
     corners.setXY(i+2,2,1);corners.setXY(i+3,1,1)
   })
-  if(!mouths)return
+  // In architecture.opening the rear of the window is a thin box
+  // behind the sill and lime returns. Only mark its inward face.
+  // Open apertures, narrow loops and dark doorway panels stay intact.
+  if(!modest)boxes(g,.09,null,(i,width,rise)=>{
+    if(rise<1||rise>3.05||Math.min(Math.abs(width-3.7*.321),Math.abs(width-3.7*.406))>.0001)return
+    windows++
+    const j=i-20
+    corners.setXY(j,4,0);corners.setXY(j+1,5,0)
+    corners.setXY(j+2,5,1);corners.setXY(j+3,4,1)
+  })
+  if(!mouths&&!windows)return
   g.setAttribute('flueCorner',corners)
   const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+'-flue'
@@ -141,13 +152,21 @@ function flues({material:m,geometry:g},tex){
         if(throat.x>.5){
           vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
           vec3 grit=texture2D(flueStone,at.xz*1.4+at.y*.9).rgb;
-          lip=smoothstep(.392,.468,opening+.033*(grit.g-.33));
-          diffuseColor.rgb=mix(diffuseColor.rgb,grit*vec3(.21,.28,.36),lip);
+          if(throat.x<3.5){
+            lip=smoothstep(.392,.468,opening+.033*(grit.g-.33));
+            diffuseColor.rgb=mix(diffuseColor.rgb,grit*vec3(.21,.28,.36),lip);
+          }else{
+            // A muted return under the joists. Daylight and the baked
+            // sky still light this face in the same way as the walls.
+            vec2 bay=(throat-vec2(4.5,.33))*vec2(1.39,1.75);
+            float reach=1./(1.+dot(bay,bay));
+            diffuseColor.rgb=vec3(.39,.338,.254)*reach*reach*(.83+.5*grit.g);
+          }
         }
         #include <color_fragment>
       `).replace('#include <opaque_fragment>',`
         // Keep the dark inset from reflecting the sky like a polished slab.
-        if(throat.x>.5){
+        if(throat.x>.5&&throat.x<3.5){
           float interior=.004+.059*smoothstep(.20,.39,opening);
           outgoingLight=mix(min(outgoingLight,vec3(.18))*interior,outgoingLight,lip);
         }
@@ -197,37 +216,61 @@ const stone=`
 
 const weather=modest=>`
   vec2 tilt=vec2(0.);
+  float lapFade=0.;
   if(type>0.){
     vec2 footprint=fwidth(vMapUv);
     float nearDetail=1.-smoothstep(.05,.36,max(footprint.x,footprint.y));
     float relief=.71*grain+.29*patinaLevel;
     float width=min(joint.x,1.-joint.x);
-    float crack=1.-smoothstep(.002,.019+.49*footprint.x,width);
+    // Average the joint across one screen pixel. Widening a dark cut
+    // without reducing its peak made distant slates look perforated.
+    float radius=max(.004,.5*footprint.x);
+    float crack=max(0.,min(.012,width+radius)-max(-.012,width-radius))/(2.*radius);
     float nick=.009+.127*smoothstep(.34,.66,relief+.09*variation.g);
     float exposed=1.-smoothstep(.0,nick,joint.y);
     float under=smoothstep(.84,1.,joint.y);
     float edgeWear=1.-smoothstep(.0,1.71,min(endGap,vMapUv.y));
-    float soot=0.;
+    float soot=0.,ridgeShade=0.;
     if(type<3.){
+      // The half-width of a ridge stone is .175 m. Its overhang
+      // shelters most of the top course, depending on the pitch.
+      float toPeak=slatePart.z-vMapUv.y;
+      ridgeShade=1.-smoothstep(.41,1.21,toPeak+.12*(grain-.34));
       float side=mod(slatePart.w,4.);
       if(side>0.){
         float along=vMapUv.x-slatePart.y*.5;
         float stack=(side==1.?1.:-1.)*.32*(slatePart.y-1.7);
-        vec2 gap=vec2(abs(along-stack)-1.15,slatePart.z-vMapUv.y-2.);
+        vec2 gap=vec2(abs(along-stack)-1.15,toPeak-2.);
         soot=1.-smoothstep(.0,2.2,length(max(gap,0.))+.73*grain);
+        // Runoff concentrates at the two corners of the actual stack.
+        float trail=1.-smoothstep(.07,.65,abs(gap.x+.71*(grain-.34)));
+        soot=max(soot,.56*trail*(1.-smoothstep(.34,4.83,gap.y)));
       }
+    }else if(type==3.){
+      ridgeShade=1.-smoothstep(.015,.33,joint.y);
+      edgeWear*=.23+.77*ridgeShade;
     }
     float sheltered=max(edgeWear,soot*.68);
     float moss=sheltered*smoothstep(.367,.581,relief+.08*variation.x);
     vec3 tint=mix(vec3(.71,.80,.93),vec3(1.19,1.13,1.09),variation.z);
     float intensity=1.-nearDetail*(.69*crack+.33*under);
     intensity+=nearDetail*exposed*(.14+.59*grain);
-    if(type==2.)intensity*=.82+.36*grain;
+    if(type==2.){
+      // The exposed 42 mm lip occupies .134 of a texture row. Once
+      // smaller than a few pixels it should read as part of the slope,
+      // without a row of dark, stair-stepped stripes against the sun.
+      lapFade=smoothstep(.034,.14,footprint.y);
+      intensity*=mix(.82+.36*grain,1.42,lapFade);
+    }
     if(type==4.)intensity*=1.-.61*nearDetail*smoothstep(.87,1.,joint.y);
+    intensity*=1.-.38*ridgeShade*(1.-smoothstep(.22,.74,footprint.y));
     diffuseColor.rgb*=tint*intensity*(1.-.51*soot-.14*sheltered);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.126,.055),.48*moss);
     tilt=(variation.xy-.5)*.058;
     tilt+=nearDetail*vec2(sign(joint.x-.5)*crack*.61,-.46*exposed);
+    // The top face falls 28 mm below its neighbour over one 262 mm
+    // course. When the lip is lost, shade the mean pitch of both.
+    if(type==1.)tilt.y-=.107*smoothstep(.08,.29,footprint.y);
     ${modest?'':`
       float speck=texture2D(patina,point.xz*2.87+point.y*.41).g;
       diffuseColor.rgb*=.92+.22*speck;
@@ -247,7 +290,7 @@ export function roofs(site,model,tex,modest){
   const shadow=model.find(o=>o.material.surfaceId===8)
   if(fascia)eaves(fascia)
   gables(site,model,fascia)
-  if(shadow&&site.halls.length)flues(shadow,tex)
+  if(shadow&&site.halls.length)recesses(shadow,tex,modest)
   const m=mesh.material,prior=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+'-pitched-'+modest
   m.onBeforeCompile=function(s,r){
@@ -260,7 +303,13 @@ export function roofs(site,model,tex,modest){
       .replace('#include <color_fragment>',weather(modest)+'\n#include <color_fragment>')
       .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps
         .replaceAll('texture2D( normalMap, vNormalMapUv )','textureGrad(normalMap,tileUV,du,dv)')
-        .replace('mapN.xy *= normalScale;','mapN.xy=mapN.xy*normalScale+tilt;'))
+        .replace('mapN.xy *= normalScale;','mapN.xy=mapN.xy*normalScale+tilt;')+`
+          // On the lip, increasing V runs out from beneath the slate
+          // to its top. This direction is normal to the roof pitch.
+          #ifdef USE_NORMALMAP_TANGENTSPACE
+            if(lapFade>0.)normal=normalize(mix(normal,tbn[1],.92*lapFade));
+          #endif
+        `)
       .replace('#include <metalnessmap_fragment>',`
         if(type>0.)roughnessFactor=clamp(roughnessFactor+.08*variation.y,.53,.91);
         #include <metalnessmap_fragment>

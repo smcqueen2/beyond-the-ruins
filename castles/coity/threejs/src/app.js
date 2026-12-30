@@ -11,8 +11,8 @@ import { coitySky } from "./sky.js";
 import { gateStoneFinish } from "./facing.js";
 import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
 import { contactPass, settleCorners } from "./finish.js";
-import { finishes, jointWidth, crossingGrain } from "./surfaces.js";
-import { fittings } from "./fittings.js";
+import { finishes, jointWidth, cutEdges, crossingGrain, slatePitch } from "./surfaces.js";
+import { fittings, fittingUV } from "./fittings.js";
 import { flight } from "../../../ogmore/threejs/src/flight.js";
 import { guide } from "./tour.js";
 import { restoration } from "./restoration.js";
@@ -214,13 +214,20 @@ async function start() {
   await milestone(.42,"Building the walls and gatehouses");
   const layers = castle(palette, (group, source, geometry) => {
     gateCoordinates.attach(group, source, geometry);
+    if (finish && source.material === palette.slateFace) slatePitch(geometry);
     if (finish && source.material === palette.gate.rubble) jointWidth(geometry, compact);
+    if (finish && (palette.gate.ashlar.includes(source.material) || palette.gate.lining.includes(source.material))) {
+      cutEdges(source,geometry);
+    }
     if (finish && group.name.startsWith("C05-crossing") && palette.gate.timber.includes(source.material)) {
       crossingGrain(source,geometry,maps.wood.repeat);
     }
+    if (finish && (group.name.startsWith("C04-fittings") || group.name.startsWith("C05-fittings"))) {
+      fittingUV(palette,source,geometry);
+    }
   });
   if (finish) settleCorners(layers, palette.gate.rubble);
-  if (finish) fittings(layers, palette, compact);
+  if (finish) fittings(layers, palette, compact, maps, steelLight);
   const rebuild = restoration(scene,layers,palette,finish && (geometry => jointWidth(geometry,compact)));
   const store = new THREE.Group();
   store.name = "C12 · Interpreted supplies beside the barn";
@@ -497,6 +504,14 @@ async function start() {
       originalMaterials.set(mesh, original);
       if (!highlightedMaterials.has(original)) {
         const marked = original.clone();
+        // Three.js clones omit onBeforeCompile. Decode the packed
+        // board UVs for the ochre view too. The iron's mineral map
+        // stores normal data, not a colour to multiply into the tint.
+        if (finish && original.map===maps.wood) {
+          marked.onBeforeCompile=original.onBeforeCompile;
+          marked.customProgramCacheKey=original.customProgramCacheKey;
+        }
+        if (finish && original.map===maps.mineral) marked.map=null;
         marked.color.set(0xd39050);
         marked.emissive.set(0x562704);
         marked.emissiveIntensity = .35;

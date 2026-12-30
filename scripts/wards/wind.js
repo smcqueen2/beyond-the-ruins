@@ -50,6 +50,29 @@ const sprays=`
     return shift+strength*stem.w*.067*vec3(gust.x,-.19*flutter,-gust.y);
   }
 `
+// A spray seen edge-on can leave a solid stripe through a shrub.
+// The UV area divided by the sum of squared slopes falls towards
+// zero at grazing angles. Its product with the area approximates
+// the inverse square of the longer projected axis. Leave distant
+// silhouettes alone and let lighter leaves persist a little longer.
+const leafCoverage=`
+  vec2 cardX=dFdx(vMapUv),cardY=dFdy(vMapUv);
+  float cardArea=abs(cardX.x*cardY.y-cardX.y*cardY.x);
+  float cardLength=max(1.e-9,dot(cardX,cardX)+dot(cardY,cardY));
+  float sliver=cardArea/cardLength;
+  float exposedLeaf=max(smoothstep(.012,.206,sliver),smoothstep(.00011,.00059,sliver*cardArea));
+  float leafOpacity=mix(.21+.19*sampledDiffuseColor.g,1.,exposedLeaf);
+  #ifdef ALPHA_TO_COVERAGE
+    // The tilt already uses derivatives. Measure the edge before
+    // applying it so a multisampled pass needs only first derivatives.
+    float leafWidth=max(.00001,leafOpacity*fwidth(diffuseColor.a));
+  #endif
+  diffuseColor.a*=leafOpacity;
+  ${T.ShaderChunk.alphatest_fragment.replace('fwidth( diffuseColor.a )','leafWidth')}
+`
+export function leafEdges(shader){
+  shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',leafCoverage)
+}
 function bind(mesh,kind,source){
   mesh.geometry.boundingSphere.radius+=kind==='blade' ? .63 : .24
   function patch(m){
@@ -89,6 +112,7 @@ function bind(mesh,kind,source){
       }else{
         const offset=kind==='leaf'?'movement(position)':'limb(uv)'
         s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+'+offset+';')
+        if(kind==='leaf'&&m.map)leafEdges(s)
       }
     }
   }

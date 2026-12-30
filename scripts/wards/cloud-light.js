@@ -39,11 +39,13 @@ export function cloudLight(chunks,look,land,sun){
   // small and identical across the different entrance bearings.
   if(!land)return
   const m=land.material,before=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>key+'-ground-sun'
+  // Rock shelves share this material but have no woodland grid.
+  m.defaultAttributeValues={...m.defaultAttributeValues,groveShade:[0]}
+  m.customProgramCacheKey=()=>key+'-ground-sun-groves'
   m.onBeforeCompile=function(s,r){
     before.call(this,s,r)
     s.uniforms.cloudSun={value:sun.position}
-    s.vertexShader='uniform vec3 cloudSun;varying float cloudCover;\n'+s.vertexShader
+    s.vertexShader='attribute float groveShade;uniform vec3 cloudSun;varying float cloudCover;\n'+s.vertexShader
       .replace('#include <begin_vertex>',`
         #include <begin_vertex>
         {
@@ -51,6 +53,7 @@ export function cloudLight(chunks,look,land,sun){
           vec3 pointM=position;
           ${patch}
           cloudCover=amount;
+          cloudCover*=1.-groveShade;
         }
       `)
     const lights=input.replace(tag,tag+'\n directLight.color*='+colour.replace('amount','cloudCover')+';')

@@ -198,13 +198,15 @@ export function surfaces(scene,tex,filterLaps=false){
    m.normalScale.setScalar(.87);m.color.setHex(0xabbcd0)
    m.customProgramCacheKey=()=>filterLaps?'slate-laps':'slates'
    m.onBeforeCompile=s=>{
-    // A course is ~260 mm up the slope. At grazing angles use the
-    // photographed lap instead of stacking subpixel edges on top of it.
+    // A course runs ~260 mm up the slope. Its thin lip needs more
+    // room than the photographed joints. Blend from the scan to full
+    // relief across roughly 3–27 px per course at 720p, so the undersides
+    // don't form solid black rules between the slates at eye level.
     if(filterLaps)s.vertexShader='attribute vec4 slateLift; varying float courseFade;\n'+s.vertexShader.replace('#include <begin_vertex>',`
      #include <begin_vertex>
      vec3 toEye=cameraPosition-position;
      float span=.13*projectionMatrix[1][1]*abs(dot(toEye,slateLift.xyz))/max(dot(toEye,toEye),.01);
-     courseFade=(1.-smoothstep(.0032,.0085,span))*min(1.,dot(slateLift.xyz,slateLift.xyz));
+     courseFade=(1.-smoothstep(.004,.038,span))*min(1.,dot(slateLift.xyz,slateLift.xyz));
      transformed-=slateLift.xyz*(.028*slateLift.w-.011)*courseFade*.91;
     `)
     s.uniforms.patina={value:tex['rock_pitted_mossy-Diffuse']}

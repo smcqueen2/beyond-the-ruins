@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { gate, gateOffset, gatePoint, groundCover, height, point, towerAngle } from './site.js';
 import layout from './Layout.json';
-import { portalBeds, portalContact } from './mortar.js';
+import { portalBeds, portalContact, panelSeats, panelContact } from './mortar.js';
 import { shade, shelter } from './shelter.js';
 import { randomStream } from './habitat.js';
 import { rainGround } from '../../../ogmore/threejs/src/rain-ground.js';
@@ -21,6 +21,44 @@ const walls = layout.plan.curtain.flatMap((line, chain) => line.slice(1).map((p,
   return { x, z, length, head, foot, c: (endX - x) / length, s: (endZ - z) / length,
     projection: bluff ? bluff.projection : chain === 2 ? .2 : .94 };
 }));
+
+// The comparison includes narrow cross walls as well as curved runs.
+// Measure out from their individual faces, leaving openings clear.
+const traces = layout.plan.footings.flatMap(building => building.runs.flatMap(run => {
+  const points = run.axis.map(point);
+  return points.slice(1).map(([u,v],i) => {
+    const [x,z] = points[i], dx = u-x, dz = v-z, r = run.width/2;
+    const grade = height(x,z);
+    return {x,z,dx,dz,r, inv:1/(dx*dx+dz*dz),
+      top:grade+run.height, rise:height(u,v)-grade,
+      left:Math.min(x,u)-r-.65, right:Math.max(x,u)+r+.65,
+      first:Math.min(z,v)-r-.65, last:Math.max(z,v)+r+.65};
+  });
+}));
+export function footingContact(x,y,z) {
+  let strength = 0;
+  for (const t of traces) {
+    if (x<t.left || x>t.right || z<t.first || z>t.last) continue;
+    const u = x-t.x, v = z-t.z, f = clamp((u*t.dx+v*t.dz)*t.inv,0,1);
+    const distance = Math.hypot(u-f*t.dx,v-f*t.dz)-t.r;
+    // The southeast return dips below the sampled ground. Follow
+    // the same end grades as foundations() so buried courses leave no stripe.
+    const exposed = smoothstep(t.top+f*t.rise-y,.01,.16);
+    strength = Math.max(strength, exposed*(1-smoothstep(distance,-.31,.65)));
+  }
+  return strength;
+}
+
+// Keep the recorded eastern foundations clear. The straight section of
+// the east batter faces across the gate axis. Plant beyond its widest toe
+// and avoid the two mitred returns in both the core and facing views.
+const east = layout.plan.bluffCurtain.find(profile => profile.side === 'east');
+const limits = layout.plan.curtain[0].slice(east.edge,east.edge+2).map(p=>gateOffset(...point(p)));
+export const bluff = {
+  toe: limits[0][0]+gate.depth/2+east.projection,
+  start: limits[1][1]+2.3,
+  end: limits[0][1]-2.3,
+};
 
 // A soft contact mask for the turf. Use the local batter at the sampled
 // elevation. Measuring only to the centre lines misses the tower corners.
@@ -89,8 +127,14 @@ function mottling() {
       }
     }
   }
-  const bytes = Uint8Array.from(tile, t=>Math.round(clamp(t+.5,0,1)*255));
-  const map = new T.DataTexture(bytes,n,n,T.RedFormat);
+  // Keep the existing low-frequency field and add a fine gravel
+  // channel. At the court's scale one texel spans about 2 cm.
+  const bytes=new Uint8Array(n*n*2);
+  for (let i=0;i<tile.length;i++) {
+    bytes[2*i]=Math.round(clamp(tile[i]+.5,0,1)*255);
+    bytes[2*i+1]=Math.round(rand()*255);
+  }
+  const map = new T.DataTexture(bytes,n,n,T.RGFormat);
   map.wrapS = map.wrapT = T.RepeatWrapping;
   map.generateMipmaps = true;
   map.minFilter = T.LinearMipMapLinearFilter;
@@ -120,6 +164,50 @@ function contactMap(contacts) {
   return map;
 }
 
+// The inferred tower tops already have recessed decks. Reuse the ward's
+// weathered timber on those two surfaces only. Their metric UVs follow the
+// tower frames, but the wall thickness differs on every side.
+function deckFinish(completion, wood, drift) {
+  for (const {name, width, length, wallDepths} of towers) {
+    const upper = completion.children.find(group => group.name.startsWith(name+' '));
+    const deck = upper?.children.find(mesh => mesh.geometry?.type === 'BoxGeometry' &&
+      mesh.geometry.parameters.width === width - .66 && mesh.geometry.parameters.depth === length - .66);
+    if (!deck) continue;
+    const {position} = deck.geometry.attributes, edges = [];
+    const [south,east,north,west] = wallDepths;
+    for (let i=0;i<position.count;i++) {
+      const x=position.getX(i), z=position.getZ(i);
+      edges.push(width/2-west+x, width/2-east-x, length/2-north+z, length/2-south-z);
+    }
+    deck.geometry.setAttribute('deckMargin',new T.Float32BufferAttribute(edges,4));
+    const m = deck.material;
+    m.map = wood;
+    m.color.set('#e9dfd3');
+    m.onBeforeCompile = shader => {
+      shader.uniforms.drift = {value:drift};
+      const margin = 'varying vec4 vDeck;\n';
+      shader.vertexShader = margin + 'attribute vec4 deckMargin;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeck = deckMargin;');
+      shader.fragmentShader = margin + 'uniform sampler2D drift;\n' +
+        shader.fragmentShader.replace('#include <map_fragment>', `
+          #include <map_fragment>
+          // Skip the three bands of studs in medieval_wood. Take
+          // replacement grain along the same boards, preserving their seams.
+          float y = fract(1.-vMapUv.y);
+          vec3 rows = abs(y-vec3(.110,.466,.803))-vec3(.042,.042,.084);
+          float strip = 1.-smoothstep(.016,.030,min(min(rows.x,rows.y),rows.z));
+          vec3 clearWood = texture2D(map,vMapUv+vec2(0.,y < .625 ? .491 : .516)).rgb;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuse*clearWood, strip);
+          float edge = min(min(vDeck.x,vDeck.y),min(vDeck.z,vDeck.w));
+          float wash = texture2D(drift,vMapUv*.61).r;
+          float dry = smoothstep(.01,.16+.32*wash,edge);
+          diffuseColor.rgb *= mix(vec3(.47,.51,.45),vec3(.78+.44*wash),dry)
+            * (.66+.34*smoothstep(-.01,.08,edge));
+        `);
+    };
+  }
+}
+
 // Wrap the material callbacks before the light charts clone them. The two
 // world-space projections meet across separate lower and upper wall meshes.
 export function finish(scene, maps, today, layers, compact, contacts, lite = false, yardLayer) {
@@ -127,9 +215,11 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
   const volume = shelter(scene, layers, today, compact);
   const grade = gradeTexture();
   const drift = mottling();
+  deckFinish(layers.completion, maps.bark, drift);
   const contact = contactMap(contacts);
   const treads = new Set(today.stairs.children.map(stone=>stone.material));
   const receivers = portalBeds(scene);
+  const seats = panelSeats(scene);
   const materials = new Map();
   scene.traverse(mesh => {
     if (!mesh.isMesh || mesh.material.map !== maps.gateStone || mesh.isInstancedMesh) return;
@@ -139,7 +229,8 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
   });
   for (const [m, rough] of materials) {
     const previous = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.customProgramCacheKey = () => key + '|limestone-v5';
+    const depth = seats.get(m);
+    m.customProgramCacheKey = () => key + '|limestone-v6' + (depth ? '|panel' : '');
     m.onBeforeCompile = (shader, renderer) => {
       previous.call(m, shader, renderer);
       shader.uniforms.hillGrade = { value: grade };
@@ -159,11 +250,13 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
           float grade = texture2D(hillGrade, (p.xz * 2. + 80.5) / 161.).r * 25.5 - 16.;
           // Continuous washes across courses and independent grain on each
           // stone. Carry the same pale mineral through adjacent mortar joints.
-          float seam = texture2D(map, vec2(.127*p.x+.08*p.z, .19*p.y-.09*p.z)).r;
+          // Keep the bed approximately level. A steep Z ramp used to
+          // drag long diagonal bands across the west tower in both lights.
+          float wash = texture2D(drift,vec2(.034*p.x-.055*p.z,.038*p.y+.006*p.z)).r;
+          float seam = texture2D(map, vec2(.108*p.x+.124*p.z,.19*p.y-.011*p.z)+.081*(wash-.5)).r;
           float veil = texture2D(map, vec2(.44*p.z-.36*p.x, .117*p.y) + .41 + seam*.059).r;
           float shell = texture2D(poreMap, vec2(.48*p.x+.71*p.z, .81*p.y-.23*p.x) + .12*grain).r;
-          float stain = texture2D(drift, vec2(.16*p.x+.12*p.z, .038*p.y-.01*p.z) + (veil-.3)*.05).r;
-          float wash = texture2D(drift, vec2(.034*p.x-.055*p.z, .041*p.y+.03*p.z)).r;
+          float stain = texture2D(drift, vec2(.16*p.x+.12*p.z, .038*p.y-.01*p.z) + vec2(.035*(wash-.5),.05*(veil-.3))).r;
           float strata = smoothstep(.16, .49, seam*.65 + veil*.22 + grain*.13);
           float chalk = smoothstep(.25, .51, .43*seam + .33*veining + .15*shell + .22*pores);
           float wet = rainfall * (1. - smoothstep(.04, 1.17, p.y-grade + 1.13*(veil-.31) + .76*(grain-.31) + 1.6*(stain-.5)));
@@ -210,20 +303,28 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
           reflectedLight.indirectDiffuse *= vec3(.81,.91,1.12);
         `);
       portalContact(shader, receivers.has(m));
+      if (depth) panelContact(shader, depth);
       shade(shader, volume, 'stonePosition');
     };
   }
   const ground = scene.getObjectByName('2022 LiDAR terrain with illustrative approach');
   ground.renderOrder = 2;
   const pos = ground.geometry.attributes.position;
-  const yard = new Uint8Array(pos.count*2);
+  const yard = new Uint8Array(pos.count*3);
   for (let i=0; i<pos.count; i++) {
     const x=pos.getX(i), z=pos.getZ(i);
     if (Math.abs(x)>34 || Math.abs(z)>36) continue;
-    yard[i*2] = Math.round(255*(1-smoothstep(toWall(x,pos.getY(i),z),-.05,1.06)));
-    yard[i*2+1] = Math.round(255*yardWear(...gateOffset(x,z)));
+    const [u,v]=gateOffset(x,z);
+    const face = 1-smoothstep(toWall(x,pos.getY(i),z),-.05,1.06);
+    // The hill falls sharply at the bluff. Use the retaining toe rather
+    // than the level at the centre line to carry the scree onto the slope.
+    const apron = (1-smoothstep(Math.abs(u-bluff.toe),.17,1.55)) *
+      smoothstep(Math.min(v-bluff.start,bluff.end-v),-1.5,.45);
+    yard[i*3] = Math.round(255*Math.max(face,apron));
+    yard[i*3+1] = Math.round(255*yardWear(u,v));
+    yard[i*3+2] = Math.round(255*footingContact(x,pos.getY(i),z));
   }
-  ground.geometry.setAttribute('yard', new T.BufferAttribute(yard,2,true));
+  ground.geometry.setAttribute('yard', new T.BufferAttribute(yard,3,true));
   const turf = ground.material;
   const original = turf.onBeforeCompile;
   turf.onBeforeCompile = (shader, renderer) => {
@@ -232,8 +333,8 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
     shader.uniforms.drift = {value: drift};
     shader.uniforms.contactMap = {value: contact};
     shader.uniforms.gatePlan = { value: new T.Vector4(...gate.position,Math.cos(gate.angle),Math.sin(gate.angle)) };
-    const varyings = 'varying vec2 vYard; varying vec3 hill; varying float vCanopy;\n';
-    shader.vertexShader = varyings + 'attribute vec2 yard; attribute float canopy;\n' +
+    const varyings = 'varying vec3 vYard; varying vec3 hill; varying float vCanopy;\n';
+    shader.vertexShader = varyings + 'attribute vec3 yard; attribute float canopy;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvYard = yard; hill = position; vCanopy = canopy;');
     shader.fragmentShader = varyings + 'uniform float age; uniform sampler2D drift, contactMap; uniform vec4 gatePlan;\n' +
       shader.fragmentShader.replace('float scree =', `
@@ -241,7 +342,8 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
         float wash = smoothstep(.04,.28, fleck*.64 + clods*.32);
         float heath = texture2D(drift, hill.xz*.0097 + .71).r;
         float meadow = texture2D(drift, hill.xz*.046 + .12).r;
-        float lump = texture2D(drift, hill.xz*.194).r;
+        vec2 gritField = texture2D(drift, hill.xz*.194).rg;
+        float lump = gritField.r;
         float scatter = .55*(gravel.r-.19) + .62*(lump-.5) + .55*(meadow-.5) + .16*(wash-.5);
         vec2 lane = mat2(gatePlan.zw,-gatePlan.w,gatePlan.z) * (hill.xz-gatePlan.xy);
         float mid = max(0.,lane.y-6.)*.032 + min(0.,lane.y+3.)*.424;
@@ -262,6 +364,16 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
       diffuseColor.rgb *= 1. + .19*(wash-.5) - .46*vYard.x;
       diffuseColor.rgb += vec3(.004,.011,.014)*(1.-aggregate)*(1.-vYard.x);
       diffuseColor.rgb *= 1.-texture2D(contactMap,hill.xz/64.+.5).r*(1.-age)*(1.-showComparison);
+      // The foundation photograph cited in the evidence shows warm
+      // gravel against darker stone. The original modern floor masks
+      // control its extent, and the contact follows the footings toggle.
+      if (showComparison>0.) {
+        float chip = clamp(2.16*(gritField.g-.5)+.76*(grit.g-.23),-.86,.86);
+        float contact = smoothstep(.17,.87,vYard.z+.11*chip+.16*(lump-.5));
+        vec3 flecks = vec3(1.49,1.24,1.02)*(1.+.42*chip);
+        diffuseColor.rgb *= mix(vec3(1.),flecks,vCover.w*showComparison);
+        diffuseColor.rgb *= 1.-vec3(.71,.63,.62)*contact*showComparison;
+      }
       roughnessFactor -= .22 * track * wear;
     `);
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `
