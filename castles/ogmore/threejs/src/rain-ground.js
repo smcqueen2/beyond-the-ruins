@@ -116,7 +116,7 @@ export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moi
      roughnessFactor=mix(roughnessFactor,.16,earthPool);
     }
     ${hook}`)
-   .replace('#include <opaque_fragment>',reflection(trackPools)+'\n#include <opaque_fragment>\n'+
+   .replace('#include <opaque_fragment>',reflection(trackPools,lite)+'\n#include <opaque_fragment>\n'+
      (screen?'gl_FragColor.a+=earthPool;':''))
  }
 }
@@ -139,7 +139,7 @@ const helpers=`
 
 // Approximate the reflected hemisphere in linear light. Shallow water
 // picks up the brightest sky when viewed across it and facing the sun.
-const reflection=trackPools=>`
+const reflection=(trackPools,lite)=>`
  if(earthFilm+earthPool>.001){
   vec3 viewer=normalize(vViewPosition);
   vec3 bounce=reflect(-viewer,normal);
@@ -161,6 +161,13 @@ const reflection=trackPools=>`
   float openSky=.24+.76*earthSky;
   float visibleSky=smoothstep(-.07,.29,dot(bounce,viewMatrix[1].xyz));
   float windowLight=openSky*(.23+.77*visibleSky);
-  float sheen=earthFilm*.23+earthPool*.77;
+  float sheen=earthFilm*.23+earthPool*.77;${trackPools&&lite?`
+  // The lightweight viewer has no shadow map. Wet ridges facing the
+  // sun can wash out a whole lane, even at a sheltered gate. Roll off
+  // only the strongest direct glints and retain the pool reflection.
+  vec3 glint=reflectedLight.directSpecular;
+  float peak=max(glint.r,max(glint.g,glint.b));
+  float ridges=smoothstep(0.,.78,earthFilm)*(1.-.82*earthPool);
+  outgoingLight-=glint*ridges*(peak/(.25+peak));`:''}
   outgoingLight=mix(outgoingLight,skyLight*windowLight,sheen*fresnel);
  }`

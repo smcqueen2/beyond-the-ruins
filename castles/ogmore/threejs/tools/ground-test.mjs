@@ -30,6 +30,7 @@ for(const lite of [true,false]){
  assert.notEqual(road.customProgramCacheKey(),material.customProgramCacheKey())
  assert.equal(track.uniforms.roadAir.value,air)
  assert.ok(track.fragmentShader.includes('smoothstep(-.037,lip,hollow)'))
+ assert.equal(track.fragmentShader.includes('vec3 glint=reflectedLight.directSpecular'),lite)
  assert.equal(track.fragmentShader.includes('gl_FragColor.a+=earthPool'),!lite)
  // Height broadening uses the footprint computed outside the branch.
  for(const token of [/texture\w*\(/g,/dFdx|dFdy|fwidth/g,/sampler2D/g]){
