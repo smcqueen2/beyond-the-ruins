@@ -362,11 +362,32 @@ async function main(){
         key==='provisions'?[.29,.48]:key==='household-walk'?[.32,.45]:
         key==='watch'?[.42,.35]:radius?[1.55/radius,1.65/radius]:[.33,.36]
       const h=innerHeight,top=$('#timeline').getBoundingClientRect().bottom
-      const bottom=(phone?sheet:$('footer')).getBoundingClientRect().top
+      let bottom=(phone?sheet:$('footer')).getBoundingClientRect().top
       if(bottom>top+50){
-        const fit=Math.min(zoom,(bottom-top-18)/((above+below)*h))
+        let fit=Math.min(zoom,(bottom-top-18)/((above+below)*h))
+        let x=phone?shift*fit:handler?-.087:-.184
+        if(key==='practice-yard'&&!phone){
+          // The two guards reach .49 frame heights left and .56 right
+          // of the target at unit zoom. Keep the rear boot off the text.
+          const panel=sheet.getBoundingClientRect()
+          const centre=(.5-x)*innerWidth
+          if(panel.right>0&&(centre-.49*fit*h<panel.right+12||centre+.56*fit*h>innerWidth-12)){
+            const beside=(innerWidth-panel.right-24)/(1.05*h)
+            const over=(panel.top-top-18)/((above+below)*h)
+            // If neither area fits the margins, keep the original lens.
+            if(over>0&&over>beside){
+              // Square windows often have more room above the panel.
+              bottom=panel.top
+              fit=Math.min(fit,over)
+              x=0
+            }else if(beside>0){
+              fit=Math.min(fit,beside)
+              x=(.07*fit*h-panel.right)/(2*innerWidth)
+            }
+          }
+        }
         const low=.5+below*fit-(bottom-8)/h,high=.5-above*fit-(top+8)/h
-        return [fit,phone?shift*fit:handler?-.087:-.184,T.MathUtils.clamp(phone?.12:.012,low,high)]
+        return [fit,x,T.MathUtils.clamp(phone?.12:.012,low,high)]
       }
     }
     return [zoom,phone?shift*zoom:handler?-.087:people?-.184:-.134,phone?.12:people?.012:.036]
