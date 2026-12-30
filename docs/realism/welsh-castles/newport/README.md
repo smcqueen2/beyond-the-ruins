@@ -41,6 +41,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Pause on the garden route** · Imagined scene
+
+You’ve delivered a letter at the castle. If the guard sent you back this way, could you reach the river without passing beneath the rooms over the dock? Try tracing a way round in free flight.
+
+[![Newport Castle · Pause on the garden route on desktop and emulated phone](gate-visit.webp)](gate-visit.webp)
+
 ## 04 · Who kept the keys?
 
 [![Newport Castle · 04 · Who kept the keys? · Around 1450 and present day · desktop](steward-desktop.webp)](steward-desktop.webp)
@@ -51,6 +57,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Newport Castle · 04 · Who kept the keys? · Around 1450 and present day · phone](steward-phone.webp)](steward-phone.webp)
 
 </details>
+
+**Balance the accounts** · Imagined scene
+
+One person calls out the goods as they arrive. The other checks the list. Even this little table takes space. Think how much more room you would need for the delivery at our next stop.
+
+[![Newport Castle · Balance the accounts on desktop and emulated phone](steward-visit.webp)](steward-visit.webp)
 
 ## 05 · A thousand fish
 
@@ -129,6 +141,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Compare a loaf with the oven** · Imagined scene
+
+Start with a loaf beside the basket. Turn to the mouth of the oven and try to picture it filled with bread for the household. What would you use to reach the last loaf at the back?
+
+[![Newport Castle · Compare a loaf with the oven on desktop and emulated phone](kitchen-visit.webp)](kitchen-visit.webp)
+
 ## 12 · When the duke was due
 
 [![Newport Castle · 12 · When the duke was due · Around 1450 and present day · desktop](lodgings-desktop.webp)](lodgings-desktop.webp)
@@ -139,6 +157,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Newport Castle · 12 · When the duke was due · Around 1450 and present day · phone](lodgings-phone.webp)](lodgings-phone.webp)
 
 </details>
+
+**Prepare for a visit** · Imagined scene
+
+Leave the first chest here and imagine the others following. How would you bring them up from the water without disturbing a meal in the hall? Look for the gallery you passed on the way.
+
+[![Newport Castle · Prepare for a visit on desktop and emulated phone](lodgings-visit.webp)](lodgings-visit.webp)
 
 ## 13 · Above and below the bridge
 
@@ -155,4 +179,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Newcastle Emlyn Castle](../newcastle-emlyn/README.md) · [All castles](../README.md) · [Next · Oystermouth Castle](../oystermouth/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

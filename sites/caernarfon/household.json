@@ -1,0 +1,5 @@
+[
+  {"key":"kings-gate","at":[1.802,39.735,6.13],"rotate":-145,"task":"watch","label":"Ask to enter","text":"A messenger from the town has stopped on the bridge. From beside the watchman, look up at the stonework above the entrance. Which parts would still need finishing before this could be the grand approach the builders intended?"},
+  {"key":"kitchens","at":[-20.51,8.126,6.08],"rotate":6,"task":"provisions","label":"Bring food to the kitchen","text":"Stand with the basket carrier and find the two round bases. Imagine making the same journey with water instead. Every step saved between the well and the cauldrons would matter."},
+  {"key":"hall","at":[-15.245,-4.811,6.08],"rotate":-117,"task":"counsel","goods":"writing","offset":0.43,"label":"Consider a roof","text":"Two people disagree over the cost of covering the hall. Trace its length from here. Lift your eyes from the foundations to the windows and decide what evidence you would ask for before ordering the timber."}
+]

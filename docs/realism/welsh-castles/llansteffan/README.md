@@ -63,6 +63,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Stand over the passage** · Imagined scene
+
+A voice calls up from the gateway. Which of the long slots would the watchman have to reach to close the route behind someone already inside? Look down and try to match this room to the passage below.
+
+[![Llansteffan Castle · Stand over the passage on desktop and emulated phone](lifting-room-visit.webp)](lifting-room-visit.webp)
+
 ## 06 · The other face of the gate
 
 [![Llansteffan Castle · 06 · The other face of the gate · Around 1300 and present day · desktop](wicket-desktop.webp)](wicket-desktop.webp)
@@ -84,6 +90,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Llansteffan Castle · 07 · Two doors into the North Tower · Around 1300 and present day · phone](chambers-phone.webp)](chambers-phone.webp)
 
 </details>
+
+**Find the right door** · Imagined scene
+
+Two visitors and a chest arrive at the North Tower. If one door leads straight to the room you want and the other takes you to a different level, which would you try with the heavier load?
+
+[![Llansteffan Castle · Find the right door on desktop and emulated phone](chambers-visit.webp)](chambers-visit.webp)
 
 ## 08 · A roof over the east wall
 
@@ -140,6 +152,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Look for passing room** · Imagined scene
+
+Use the space between these two men as a measure. Could they pass each other on the old wall with room to spare? Look up to see how the arches could make a difference.
+
+[![Llansteffan Castle · Look for passing room on desktop and emulated phone](vaults-visit.webp)](vaults-visit.webp)
+
 ## 13 · The court above the tide
 
 [![Llansteffan Castle · 13 · The court above the tide · Around 1300 and present day · desktop](well-desktop.webp)](well-desktop.webp)
@@ -151,8 +169,14 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Carry water across the court** · Imagined scene
+
+A jug waits to be filled. Pick out the circle of masonry and imagine crossing the yard with a full vessel. How would your route change if the low lines in the grass were walls again?
+
+[![Llansteffan Castle · Carry water across the court on desktop and emulated phone](well-visit.webp)](well-visit.webp)
+
 ---
 
 [Previous · Llandovery Castle](../llandovery/README.md) · [All castles](../README.md) · [Next · Llawhaden Castle](../llawhaden/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

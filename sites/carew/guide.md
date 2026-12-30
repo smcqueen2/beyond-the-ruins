@@ -97,6 +97,8 @@ Stand where an upper floor once belonged and look along the north range. A firep
 
 An inventory mentions glass ready to go into the new building. Centuries later a visitor still saw fragments of glass and lead in the windows. How far had the work progressed? We have tried a roof, floors and some glazing, with other openings left empty. Even with all the stonework before us, it is hard to know how close this room came to being lived in.
 
+Return to the opening view across the millpond. From the far bank even an empty window can catch the sky. Would you have guessed how much of this house was still in question?
+
 - [Cadw PE001 · castle, grounds and surviving earthworks](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2078)
 - [Cadw 5937 · Elizabethan North Range, 1588–92](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5937&lang=en)
 - [Cobb · pp. 35–36 and 39–40, gallery and evidence of glazing](https://upload.wikimedia.org/wikipedia/commons/9/90/Archaeologia_cambrensis_%28IA_archaeologiacamb1886camb%29.pdf#page=42)

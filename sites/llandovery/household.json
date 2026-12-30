@@ -1,0 +1,5 @@
+[
+  {"key":"yard","at":[-23.574,20.399,1.422],"rotate":-156,"task":"provisions","goods":"pottery","offset":0.43,"label":"Bring goods from the market","text":"Find the two people in the yard, then join them for a closer look. Imagine taking a basket from the market up over that rock. Where would you stop to put it down?"},
+  {"key":"rise","at":[3.109,0.688,15.121],"rotate":-233,"task":"archery","goods":"arrows","offset":0.43,"label":"Look up from the last step","text":"The bowman gives us a measure for the height of the masonry. Compare his reach with the openings above. Now switch to the ruin and find the same ragged edges again."},
+  {"key":"gap","at":[-3.438,0.575,15.18],"rotate":110,"task":"watch","label":"Test the open doors","text":"If the messenger and the watchman stood here together, how far could the doors swing? There may be room between these walls for an entrance. That still leaves us with the question of whether there was one."}
+]

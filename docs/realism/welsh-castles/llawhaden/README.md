@@ -41,6 +41,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Ask for admission** · Imagined scene
+
+A messenger waits at the bishop’s gate. Before the guard offers him a way through, look at the teeth overhead. How far would they have to fall before even a letter could barely pass beneath them?
+
+[![Llawhaden Castle · Ask for admission on desktop and emulated phone](bar-visit.webp)](bar-visit.webp)
+
 ## 04 · Thirty metres of rope
 
 [![Llawhaden Castle · 04 · Thirty metres of rope · Around 1405 and present day · desktop](draw-desktop.webp)](draw-desktop.webp)
@@ -63,6 +69,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Break a loaf** · Imagined scene
+
+Picture a loaf changing hands in the yard. Start here and trace the journey of a meal to the hall. At which stair would you expect to meet the people waiting to eat it?
+
+[![Llawhaden Castle · Break a loaf on desktop and emulated phone](flour-visit.webp)](flour-visit.webp)
+
 ## 06 · A door worth barring
 
 [![Llawhaden Castle · 06 · A door worth barring · Around 1405 and present day · desktop](cellar-desktop.webp)](cellar-desktop.webp)
@@ -84,6 +96,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Llawhaden Castle · 07 · A place at the board · Around 1405 and present day · phone](company-phone.webp)](company-phone.webp)
 
 </details>
+
+**Bring business to dinner** · Imagined scene
+
+A sealed letter arrives just as everyone sits down. Look along the board and decide how far the bearer might have to walk to put it before the most important person in the room.
+
+[![Llawhaden Castle · Bring business to dinner on desktop and emulated phone](company-visit.webp)](company-visit.webp)
 
 ## 08 · A window over the ditch
 
@@ -166,4 +184,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Llansteffan Castle](../llansteffan/README.md) · [All castles](../README.md) · [Next · Loughor Castle](../loughor/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

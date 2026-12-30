@@ -1,0 +1,66 @@
+// Use the existing grass scan at the scale of individual leaves, small
+// patches and broad sweeps of pasture. Use the same world-space projection
+// where grass returns through an authored path, including at a turn.
+export const pasture = /* glsl */ `
+  vec2 swath = mat2(.84,-.54,.54,.84)*patchPos;
+  float mip = log2(max(.05,pixelSize)*98.);
+  float longGrass = textureLod(turf,swath*vec2(.013,.008),max(4.,mip-3.)).r;
+  float stem = textureLod(turf,patchPos*.089+swath*.019,max(3.,mip)).g;
+  float growth = smoothstep(.19,.48,longGrass+.31*(stem-.23)+.068*(tuft-.5));
+  vec3 coverTint = mix(vec3(.46,.74,.8),vec3(1.16,1.09,.98),growth);
+  coverTint *= mix(.81,1.15,smoothstep(.13,.32,stem));
+  vec2 grassUv = patchPos/3.;
+  vec3 green = texture2D(turf,grassUv).rgb;
+  vec3 blades = texture2D(turf,grassUv.yx*vec2(-1.,1.)*1.61+.29).rgb;
+  green = mix(green,blades,.76*smoothstep(.1,.86,sweep))*fieldTint*coverTint;
+`
+
+// Bend the beds around the slope in world space. One geological motif
+// would be misleading across sites, so the palette, scale and coverage
+// follow the actual slope, the rock scan and the site's own turf.
+export const strata = /* glsl */ `
+  // Avoid pulling lawn textures up an escarpment. Preserve the direction
+  // of each face across the projection blend. Never use grass normals to
+  // decide whether this is rock.
+  vec3 plane = normalize(vNormal) * mat3(viewMatrix);
+  vec3 slope = abs(plane);
+  float breakup = .39*(sweep-.5)+.26*(tuft-.5)+.13*(fine-.5);
+  float rockCover = smoothstep(.072,.395,1.-slope.y + breakup*min(1.,9.*(1.-slope.y)));
+  float reach = grainNoise(worldPos.xz*.042+vec2(4.15,-2.98));
+  float crest = worldPos.y+.063*worldPos.x-.148*worldPos.z
+    +1.92*reach+.46*sweep+.125*tuft;
+  vec2 yz = vec2(worldPos.z,crest), xy = vec2(worldPos.x,crest);
+  float projection = smoothstep(.18,.86,slope.x);
+  vec3 face = mix(texture2D(scarp,xy*.21).rgb,texture2D(scarp,yz*.21).rgb,projection);
+  float grit = dot(face,vec3(.24,.62,.14));
+  float tilt = .29*grit + .068*fine;
+  float broad = crest*.62 + tilt + .55*grainNoise(vec2(.27*worldPos.y,.09*worldPos.z+.14*worldPos.x));
+  float band = fract(broad);
+  float joint = smoothstep(.66,.96,band)*(1.-smoothstep(.975,1.,band));
+  float lip = 1.-smoothstep(.02,.24,band);
+  float ridge = grainNoise(vec2(crest*2.45+tilt+1.04*sweep, .29*worldPos.x+.23*worldPos.z));
+  float end = grainNoise(vec2(.63*(worldPos.x-worldPos.z)+.31*tuft,.28*crest));
+  float depth = 1.-smoothstep(.03,.66,fwidth(broad));
+  float fracture = smoothstep(.35,.74,end+.34*(grit-.32));
+  float split = (1.-smoothstep(.006,.055,abs(end-.41)))*smoothstep(.28,.67,sweep);
+  float exposed = smoothstep(.31,.68,.48*end+.34*sweep+.18*reach);
+  fracture *= exposed;
+  float shelf = depth * ((.49*joint-.34*lip)*fracture+.38*split+.45*(ridge-.5)*exposed);
+  vec3 ledge = mix(vec3(grit),face,.17)*mix(vec3(.27,.34,.39),vec3(.69,.67,.61),reach);
+  ledge *= (.25+.57*sweep+.35*tuft+.14*mottling) * (1.-shelf);
+  float gritHeight = grit*.073 + depth*(.052*ridge*exposed-.022*joint*fracture);
+  layer.rgb = mix(layer.rgb,ledge/max(diffuseColor.rgb,vec3(.01)),rockCover);
+`
+
+// Derive the relief of the slope from the same height variations as the
+// diffuse surface. Clamp the deflection along the skyline at grazing angles.
+export const outcropNormal = /* glsl */ `
+  #include <normal_fragment_maps>
+  vec3 along = -dFdx(vViewPosition), rise = -dFdy(vViewPosition);
+  vec3 uFace = cross(rise,nonPerturbedNormal), vFace = cross(nonPerturbedNormal,along);
+  float footprint = dot(along,uFace);
+  vec3 relief = (dFdx(gritHeight)*uFace+dFdy(gritHeight)*vFace)
+                *sign(footprint)/max(abs(footprint),1.e-7);
+  vec3 weathered = normalize(nonPerturbedNormal - clamp(relief,vec3(-.43),vec3(.43)));
+  normal = normalize(mix(normal,weathered,rockCover));
+`

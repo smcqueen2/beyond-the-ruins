@@ -1,0 +1,5 @@
+[
+  {"key":"yard","at":[-3.03,70.481,11.84],"rotate":-186,"task":"counsel","goods":"writing","offset":0.43,"label":"Hear a case","text":"Two people are quietly agreeing what they will say when they go before the judges. The letter and seal are our additions. Turn and look for a place to wait away from the traffic of the yard."},
+  {"key":"barriers","at":[0.381,11.645,12.057],"rotate":-5,"task":"watch","label":"Count the thresholds","text":"A visitor has stopped to speak with the guard. Look back from here and count how many times that same conversation might have taken place between the outer yard and the court."},
+  {"key":"stalls","at":[14.936,3.689,6.237],"rotate":-166,"task":"provisions","goods":"casks","offset":0.43,"label":"Bring supplies below stairs","text":"Picture a delivery arriving just as someone leads a horse out. Judge the width of the way in by the two people standing here. How would you manage to get the larger cask through?"}
+]

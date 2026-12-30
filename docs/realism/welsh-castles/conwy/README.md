@@ -30,6 +30,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Round the bend** · Imagined scene
+
+A messenger has to slow down to take the turn. Stand beside the guard and watch where the approach slips out of sight. At what point would the two of them first see one another?
+
+[![Conwy Castle · Round the bend on desktop and emulated phone](approach-visit.webp)](approach-visit.webp)
+
 ## 03 · Above the threshold
 
 [![Conwy Castle · 03 · Above the threshold · Around 1350 and present day · desktop](passage-desktop.webp)](passage-desktop.webp)
@@ -51,6 +57,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Conwy Castle · 04 · Timber against stone · Around 1350 and present day · phone](service-phone.webp)](service-phone.webp)
 
 </details>
+
+**Follow the bread** · Imagined scene
+
+Think of the shortest route from this small table to a meal in the great hall. Turn towards the wall, where even a timber building could leave a lasting mark in stone.
+
+[![Conwy Castle · Follow the bread on desktop and emulated phone](service-visit.webp)](service-visit.webp)
 
 ## 05 · Lead over the hall
 
@@ -96,6 +108,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Wait for the household** · Imagined scene
+
+Picture the first chest arriving before its owner. Who has the easier journey to these rooms, someone coming from the great hall or a traveller coming up from the water? We’ll take the second route home.
+
+[![Conwy Castle · Wait for the household on desktop and emulated phone](court-visit.webp)](court-visit.webp)
+
 ## 09 · A private view
 
 [![Conwy Castle · 09 · A private view · Around 1350 and present day · desktop](chapel-desktop.webp)](chapel-desktop.webp)
@@ -122,6 +140,6 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [All castles](../README.md) · [Next · Caernarfon Castle](../caernarfon/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).
 
 [Modern ground data and adjustments](../../../../scripts/reconstructions/relief/README.md) · Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).

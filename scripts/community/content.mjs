@@ -107,6 +107,30 @@ export function siteRecord(dir, {draft=false}={}) {
     assert(chapters.length || confidence.some(n=>n.sources.length), 'Add at least one verifiable source')
   }
   const model=has('scene.json')||has('model.glb')
+  if (has('household.json')) {
+    const scenes=readJSON(dir,'household.json')
+    const scene=has('scene.json') && readJSON(dir,'scene.json')
+    assert(scene.finish==='castle' && scene.terrain && scene.parts?.length && chapters.length>1 &&
+      Array.isArray(scenes) && scenes.length>0 && scenes.length<=6,
+      'Supply 1–6 encounters in a guided castle with terrain and building parts')
+    for (const item of scenes) {
+      assert(item && Object.keys(item).every(k=>['key','at','rotate','task','goods','offset','label','text'].includes(k)),
+        'Unexpected household field')
+      const chapter=chapters.find(c=>c.key===item.key)
+      assert(chapter && !chapter.encounter && scene.views?.some(v=>v.key===item.key),
+        'Each household scene needs a different guide stop and camera')
+      assert(Array.isArray(item.at) && item.at.length===3 && item.at.every(n=>Number.isFinite(n)&&Math.abs(n)<=100000)
+        && Number.isFinite(item.rotate),'Invalid household location')
+      assert(['watch','provisions','archery','counsel'].includes(item.task),'Unknown household activity')
+      if(item.goods!==undefined || item.offset!==undefined) assert(
+        ['casks','writing','bread','pottery','arrows','chest'].includes(item.goods) &&
+        Number.isFinite(item.offset) && item.offset>=.42 && item.offset<=1.5,'Invalid household objects')
+      words(item.label,'encounter label')
+      words(item.text,'encounter text')
+      assert(item.label.length<=48 && item.text.length<=850,'Keep encounter text short')
+      chapter.encounter=item
+    }
+  }
   assert(status!=='ready' || (model && chapters.length), 'Ready sites need both a guide and reconstruction')
   const showModel=model && (draft || status==='ready' || status==='in-progress')
   const media=site.media??[]
@@ -129,7 +153,7 @@ export function siteRecord(dir, {draft=false}={}) {
   for(const name of readdirSync(dir)) {
     const stat=lstatSync(join(dir,name))
     assert(stat.isFile() && stat.size<=25*1024*1024, 'No subfolders, linked files or large assets in '+dir)
-    assert(['site.json','guide.md','scene.json','terrain.json','README.md'].includes(name) || files.has(name), 'Unregistered asset '+name)
+    assert(['site.json','guide.md','scene.json','terrain.json','household.json','README.md'].includes(name) || files.has(name), 'Unregistered asset '+name)
   }
   const base='sites/'+id+'/'
   const entry={...site,community:true,image:image?{...image,path:base+image.path}:null}

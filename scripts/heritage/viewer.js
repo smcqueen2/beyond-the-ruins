@@ -1,6 +1,9 @@
 import * as T from 'three'
-import {narration} from './narration.js'
+import {guidedTour} from './tour.js'
 import {architecture, position} from './architecture.js'
+import {household} from './household.js'
+import {visits} from './visits.js'
+import {furnish} from './objects.js'
 
 const $ = id => document.getElementById(id)
 const stage = $('stage'), canvas = stage.querySelector('canvas')
@@ -8,12 +11,16 @@ const articles = [...document.querySelectorAll('article')]
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 730
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let stopped = false
+let visit
 let stopNarration = () => {}
 $('retry').onclick = () => location.reload()
 
 function fallback() {
   stopped = true
   stopNarration()
+  visit?.stop()
+  for (const note of document.querySelectorAll('[data-encounter]')) note.hidden=false
+  $('explore')?.close()
   document.body.classList.remove('active')
   stage.hidden = true
   $('navigation').hidden = true
@@ -44,22 +51,40 @@ async function start() {
   const keys = new Map(), pointers = new Map()
   let flight = false, index = 0, drag = null, dirty = true, frame = 0
   let previous = 0, era = 'past', moved = false
+  let time = 0, timer
+  const placements = [...document.querySelectorAll('[data-encounter]')].map(note=>JSON.parse(note.dataset.encounter))
+  const cast = model.textured && placements.length && household(scene,placements,model.terrainHeight,mobile,invalidate,model.decks)
+  const furniture = cast && furnish(scene,placements)
+  for (const note of document.querySelectorAll('[data-encounter]')) note.hidden=true
+  if (cast) {
+    visit = visits(placements,reduced,invalidate,restore,()=>stopNarration())
+    document.addEventListener('visibilitychange',invalidate)
+  }
 
   function invalidate() {
     if (!frame && !stopped) frame = requestAnimationFrame(draw)
   }
   function draw(now) {
     frame = 0
+    clearTimeout(timer)
     if (stopped) return
     if (keys.size) {
       const amount = Math.min(.05, (now-previous)/1000 || .016)
       for (const action of new Set(keys.values())) act(action, amount)
     }
-    previous = now
     try {
+      const animate = visit?.frame(camera.position,era) && !document.hidden && !document.body.hasAttribute('data-reading')
+      if (animate) time += Math.min(.12,(now-previous)/1000)
+      previous = now
+      if (model.time) model.time.value=time
+      const moving = cast && cast.update(camera,era,time,animate)
+      if (cast?.shadowDirty) renderer.shadowMap.needsUpdate = true
       if (model.shelter) renderer.toneMappingExposure = 1.1 + 1.26*model.shelter(era,camera.position)
-      model.reflect?.(renderer,scene,camera,era)
+      if (model.contact) model.contact(renderer,scene,camera,era,model.reflect)
+      else model.reflect?.(renderer,scene,camera,era)
       renderer.render(scene,camera)
+      // Keep distant views idle and leave time for input between poses.
+      if (moving && !frame) timer=setTimeout(invalidate,mobile ? 68 : 38)
     } catch (error) {
       console.error(error)
       fallback()
@@ -77,8 +102,17 @@ async function start() {
   }
   function restore() {
     const key = articles[index].dataset.key
-    const view = views.find(v => v.key === key) || views.filter(v => !v.key)[index]
-    const bias = Math.max(1,1/camera.aspect)
+    const close = visit?.view()
+    // Widen the lens for a full-height portrait or short landscape stage.
+    // Backing away to fit both people can put the camera through a wall.
+    const height = Math.max(1,stage.clientHeight)
+    const minAspect = placements.length ? .91 : 0
+    const padding = close ? Math.max(1,.8/camera.aspect,
+      Math.min(1.75,Math.max(450/height,.8*height/Math.max(1,height-140)))) : Math.max(1,minAspect/camera.aspect)
+    camera.fov = T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(24))*padding))
+    camera.updateProjectionMatrix()
+    const view = close || views.find(v => v.key === key) || views.filter(v => !v.key)[index]
+    const bias = close ? 1 : Math.max(1,1/Math.max(minAspect,camera.aspect))
     if (view) {
       target.copy(position(view.look))
       camera.position.copy(position(view.eye)).sub(target).multiplyScalar(bias).add(target)
@@ -93,17 +127,24 @@ async function start() {
     invalidate()
   }
   function compare(value) {
+    const leaving = visit?.view() && value!==era
+    if (leaving) stopNarration()
     era = value
     model.era(era)
+    if (furniture) furniture.visible = era==='past'
+    if (!visit?.view() || leaving) visit?.update(articles[index],era,flight)
+    if (leaving) restore()
     renderer.shadowMap.needsUpdate = true
     if ($('eras')) for (const id of ['present','past']) $(id).setAttribute('aria-pressed',id === era)
     invalidate()
   }
   function mode(value) {
     stopNarration()
+    tour?.mode(value)
     keys.clear()
     pointers.clear()
     flight = value
+    visit?.update(articles[index],era,flight)
     $('pad').hidden = !flight
     $('flight').textContent = flight ? 'Back to tour' : 'Free flight'
     $('flight').setAttribute('aria-pressed',flight)
@@ -121,6 +162,7 @@ async function start() {
     $('prev').disabled = index === 0
     $('next').textContent = index+1 < articles.length ? 'Next →' : 'Restart'
     $('tour').scrollTop = 0
+    tour?.visit(index)
     if (write) history.replaceState(null,'','#'+encodeURIComponent(articles[index].dataset.key))
     if (!reduced.matches && canvas.animate && !dirty) {
       canvas.animate([{opacity:.5},{opacity:1}], {duration:250, easing:'ease-out'})
@@ -240,7 +282,8 @@ async function start() {
 
   const controls = {KeyW:'forward', KeyS:'back', KeyA:'left', KeyD:'right', KeyE:'up', KeyQ:'down'}
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return
+    if (stopped || $('explore')?.open || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return
+    if (e.key === 'Escape' && document.body.hasAttribute('data-clean')) return
     if (e.key === 'Escape' && flight) return mode(false)
     const action = flight && controls[e.code] || (e.target === canvas &&
       (e.key.startsWith('Arrow') ? e.key : {'+':'in','=':'in','-':'out'}[e.key]))
@@ -261,12 +304,13 @@ async function start() {
     b.onclick = () => act(b.dataset.move,.06)
   }
 
-  stopNarration = narration($('listen'), $('speech'), articles)
+  const tour = guidedTour(articles, navigate, () => mode(true), invalidate)
+  if (tour) stopNarration = tour.stop
   $('flight').onclick = () => mode(!flight)
   $('home').onclick = restore
   $('jump').onchange = e => navigate(Number(e.target.value))
   $('prev').onclick = () => navigate(Math.max(0,index-1))
-  $('next').onclick = () => navigate((index+1)%articles.length)
+  $('next').onclick = tour?.next ?? (() => navigate((index+1)%articles.length))
   if ($('eras')) {
     $('present').onclick = () => compare('present')
     $('past').onclick = () => compare('past')

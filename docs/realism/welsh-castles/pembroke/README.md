@@ -30,6 +30,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Turn with the messenger** · Imagined scene
+
+Follow the messenger’s approach from the town. Look for the point where the gateway first comes squarely into view. How close would you have to come before you could look someone in the eye?
+
+[![Pembroke Castle · Turn with the messenger on desktop and emulated phone](oblique-gate-visit.webp)](oblique-gate-visit.webp)
+
 ## 03 · What lies under the grass
 
 [![Pembroke Castle · 03 · What lies under the grass · Around 1310 and present day · desktop](outer-green-desktop.webp)](outer-green-desktop.webp)
@@ -40,6 +46,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Pembroke Castle · 03 · What lies under the grass · Around 1310 and present day · phone](outer-green-phone.webp)](outer-green-phone.webp)
 
 </details>
+
+**Judge the size of the ward** · Imagined scene
+
+Stand at ground level beside the bowman. Looking across the grass, imagine filling this space with buildings. How much room would you leave clear to see who was coming through the gate?
+
+[![Pembroke Castle · Judge the size of the ward on desktop and emulated phone](outer-green-visit.webp)](outer-green-visit.webp)
 
 ## 04 · A gate with its back turned
 
@@ -85,6 +97,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Choose a hall** · Imagined scene
+
+A basket of food has reached the inner court. Look from one roof to the other and try to choose the right entrance for someone bringing the bread in. In a moment we’ll find the high table.
+
+[![Pembroke Castle · Choose a hall on desktop and emulated phone](paired-halls-visit.webp)](paired-halls-visit.webp)
+
 ## 08 · A place in the light
 
 [![Pembroke Castle · 08 · A place in the light · Around 1310 and present day · desktop](high-table-desktop.webp)](high-table-desktop.webp)
@@ -122,4 +140,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Oystermouth Castle](../oystermouth/README.md) · [All castles](../README.md) · [Next · Tretower Castle](../tretower/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

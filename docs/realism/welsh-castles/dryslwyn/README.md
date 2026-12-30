@@ -41,6 +41,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Wait at the outer gate** · Imagined scene
+
+Picture the messenger halting here. If the far end of the passage stays shut, whose permission does he still need to go further? Look for the point where each doorway interrupts the climb.
+
+[![Dryslwyn Castle · Wait at the outer gate on desktop and emulated phone](outer-gate-visit.webp)](outer-gate-visit.webp)
+
 ## 04 · The turn in the ridge
 
 [![Dryslwyn Castle · 04 · The turn in the ridge · About 1287, before the siege and present day · desktop](elbow-desktop.webp)](elbow-desktop.webp)
@@ -63,6 +69,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Bring a meal to a guest** · Imagined scene
+
+A visitor waiting here might be hungry after the climb. Stand beside the basket and look towards the lord’s rooms. How much of the ridge could you leave to your guests while keeping your own household apart?
+
+[![Dryslwyn Castle · Bring a meal to a guest on desktop and emulated phone](guest-hall-visit.webp)](guest-hall-visit.webp)
+
 ## 06 · A groove in the stone
 
 [![Dryslwyn Castle · 06 · A groove in the stone · About 1287, before the siege and present day · desktop](slot-desktop.webp)](slot-desktop.webp)
@@ -73,6 +85,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Dryslwyn Castle · 06 · A groove in the stone · About 1287, before the siege and present day · phone](slot-phone.webp)](slot-phone.webp)
 
 </details>
+
+**Take a turn on duty** · Imagined scene
+
+The bowman has orders to wait by the gate. Follow the groove from the lowest stone upwards. What would drop across his path if the gate closed?
+
+[![Dryslwyn Castle · Take a turn on duty on desktop and emulated phone](slot-visit.webp)](slot-visit.webp)
 
 ## 07 · The door above your head
 
@@ -107,6 +125,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Come in from the valley** · Imagined scene
+
+A chest, a warm room and a little privacy. Imagine arriving here after a night on the road. Now take away the floor and find the level where the two people were standing.
+
+[![Dryslwyn Castle · Come in from the valley on desktop and emulated phone](hearth-visit.webp)](hearth-visit.webp)
+
 ## 10 · Three lights over the valley
 
 [![Dryslwyn Castle · 10 · Three lights over the valley · About 1287, before the siege and present day · desktop](three-lights-desktop.webp)](three-lights-desktop.webp)
@@ -133,4 +157,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Dolbadarn Castle](../dolbadarn/README.md) · [All castles](../README.md) · [Next · Ewloe Castle](../ewloe/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

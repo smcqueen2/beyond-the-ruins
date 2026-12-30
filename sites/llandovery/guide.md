@@ -122,6 +122,8 @@ Fly north from the hill and look down between the roofs. Follow the lane to the 
 
 Those plots help explain the shape of the streets around the market. The castle had a different fate. After a fire in 1532 people took away much of its stone. Imagine how far those stones might have travelled down the lanes below.
 
+Choose a roof near the market and look back towards the castle. If you had only the rocky summit to go on, where would you put the way in?
+
 - [K. Murphy, Llandovery, 2021, p. 1, Location and History](https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=3)
 - [Murphy, p. 2, History and Morphology](https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=4)
 - [Murphy, p. 3, market, plots and Nant Bawddwr](https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=5)

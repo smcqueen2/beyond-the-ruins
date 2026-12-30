@@ -30,6 +30,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Bring goods from the market** · Imagined scene
+
+Find the two people in the yard, then join them for a closer look. Imagine taking a basket from the market up over that rock. Where would you stop to put it down?
+
+[![Llandovery Castle · Bring goods from the market on desktop and emulated phone](yard-visit.webp)](yard-visit.webp)
+
 ## 03 · A castle in two stages
 
 [![Llandovery Castle · 03 · A castle in two stages · Around 1300 and present day · desktop](bailey-desktop.webp)](bailey-desktop.webp)
@@ -51,6 +57,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Llandovery Castle · 04 · Above the last step · Around 1300 and present day · phone](rise-phone.webp)](rise-phone.webp)
 
 </details>
+
+**Look up from the last step** · Imagined scene
+
+The bowman gives us a measure for the height of the masonry. Compare his reach with the openings above. Now switch to the ruin and find the same ragged edges again.
+
+[![Llandovery Castle · Look up from the last step on desktop and emulated phone](rise-visit.webp)](rise-visit.webp)
 
 ## 05 · A question of dates
 
@@ -84,6 +96,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Llandovery Castle · 07 · A way through · Around 1300 and present day · phone](gap-phone.webp)](gap-phone.webp)
 
 </details>
+
+**Test the open doors** · Imagined scene
+
+If the messenger and the watchman stood here together, how far could the doors swing? There may be room between these walls for an entrance. That still leaves us with the question of whether there was one.
+
+[![Llandovery Castle · Test the open doors on desktop and emulated phone](gap-visit.webp)](gap-visit.webp)
 
 ## 08 · Stone on a slope
 
@@ -144,4 +162,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Holt Castle](../holt/README.md) · [All castles](../README.md) · [Next · Llansteffan Castle](../llansteffan/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

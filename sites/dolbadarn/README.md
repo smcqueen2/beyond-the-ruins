@@ -39,6 +39,8 @@ The 257 × 257 working grid has 1.26 m spacing. The model holds a flat shelf und
 
 ## Review, rights and limits
 
+At `turn` the tread edges used to disappear in the shade. Two lighter tints suggest wear in both eras. These colours are illustrative. The upper seven treads appear only in the reconstruction. Check the break in the shell with the missing steps switched off.
+
 From the project root use Node.js 24.
 
 ```sh

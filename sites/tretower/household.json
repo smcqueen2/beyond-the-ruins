@@ -1,0 +1,5 @@
+[
+  {"key":"angle","at":[43.698,-23.346,4.86],"rotate":-137,"task":"watch","label":"Stand by the pointed door","text":"Stand beside the watchman and let your eye travel from this corner back to the mound. The doorway is small enough to miss from a distance. It makes a useful place to test how much of the yard one person could see."},
+  {"key":"pit","at":[9.653,-5.454,8.144],"rotate":72.9,"task":"provisions","label":"Follow a basket over the ditch","text":"You’ve brought supplies as far as the ditch. Count the steps between leaving one bridge and starting over the next. Where would the basket have to wait if the last stretch of timber went up?"},
+  {"key":"hood","at":[-1.002,0.195,9.78],"rotate":90,"task":"counsel","label":"Come in by the fire","text":"Two people linger by the fire as the light fades outside. Watch how quickly the wall curves away behind them. A single lamp might light both faces, yet leave the opposite side of the room in shadow."}
+]

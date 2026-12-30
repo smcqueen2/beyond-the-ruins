@@ -1,0 +1,6 @@
+[
+  {"key":"outer-gate","at":[65.725,73.914,45.082],"rotate":-199,"task":"watch","label":"Wait at the outer gate","text":"Picture the messenger halting here. If the far end of the passage stays shut, whose permission does he still need to go further? Look for the point where each doorway interrupts the climb."},
+  {"key":"guest-hall","at":[20.363,23.173,48.966],"rotate":93,"task":"provisions","label":"Bring a meal to a guest","text":"A visitor waiting here might be hungry after the climb. Stand beside the basket and look towards the lord’s rooms. How much of the ridge could you leave to your guests while keeping your own household apart?"},
+  {"key":"slot","at":[8.589,11.704,50.212],"rotate":-259,"task":"archery","goods":"arrows","offset":0.43,"label":"Take a turn on duty","text":"The bowman has orders to wait by the gate. Follow the groove from the lowest stone upwards. What would drop across his path if the gate closed?"},
+  {"key":"hearth","at":[-21.408,-7.131,50.79],"rotate":41,"task":"counsel","goods":"chest","offset":0.43,"label":"Come in from the valley","text":"A chest, a warm room and a little privacy. Imagine arriving here after a night on the road. Now take away the floor and find the level where the two people were standing."}
+]

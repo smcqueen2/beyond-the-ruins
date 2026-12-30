@@ -30,6 +30,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Start with a loaf** · Imagined scene
+
+Break a loaf here in your imagination. Trace the work backwards from the bread to the flour, the mill and the head of water behind the dam. How much of the castle depends on the level of that lake?
+
+[![Caerphilly Castle · Start with a loaf on desktop and emulated phone](mill-visit.webp)](mill-visit.webp)
+
 ## 03 · Where the dams meet
 
 [![Caerphilly Castle · 03 · Where the dams meet · Around 1326 and present day · desktop](platform-desktop.webp)](platform-desktop.webp)
@@ -52,6 +58,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Cross with a messenger** · Imagined scene
+
+Another pause, another explanation of your errand. Turn round from the watchman and try to count how many gates a visitor has already passed.
+
+[![Caerphilly Castle · Cross with a messenger on desktop and emulated phone](second-bridge-visit.webp)](second-bridge-visit.webp)
+
 ## 05 · The gatekeeper’s view
 
 [![Caerphilly Castle · 05 · The gatekeeper’s view · Around 1326 and present day · desktop](constable-desktop.webp)](constable-desktop.webp)
@@ -62,6 +74,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Caerphilly Castle · 05 · The gatekeeper’s view · Around 1326 and present day · phone](constable-phone.webp)](constable-phone.webp)
 
 </details>
+
+**Take up the watch** · Imagined scene
+
+The men on duty are at ground level. Compare what they can see with the view from the windows over the gate. Which approach would be hardest to keep in sight from below?
+
+[![Caerphilly Castle · Take up the watch on desktop and emulated phone](constable-visit.webp)](constable-visit.webp)
 
 ## 06 · Four windows for a feast
 
@@ -84,6 +102,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Caerphilly Castle · 07 · Look above the tables · Around 1326 and present day · phone](rafters-phone.webp)](rafters-phone.webp)
 
 </details>
+
+**Set out the dishes** · Imagined scene
+
+Set a jug down and listen for a conversation at the far end of the hall. Imagine the same room full of people. Look up at the height of the roof over this one small table.
+
+[![Caerphilly Castle · Set out the dishes on desktop and emulated phone](rafters-visit.webp)](rafters-visit.webp)
 
 ## 08 · A puzzle at the foot of the stairs
 
@@ -133,4 +157,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Aberystwyth Castle](../aberystwyth/README.md) · [All castles](../README.md) · [Next · Carew Castle](../carew/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

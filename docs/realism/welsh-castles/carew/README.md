@@ -30,6 +30,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Arrive with luggage** · Imagined scene
+
+Suppose you have come to stay. Leave your chest here for a moment and choose the door that looks most inviting. Keep that choice in mind as we cross the grass.
+
+[![Carew Castle · Arrive with luggage on desktop and emulated phone](grassy-courts-visit.webp)](grassy-courts-visit.webp)
+
 ## 03 · The entrance that went nowhere
 
 [![Carew Castle · 03 · The entrance that went nowhere · Around 1592 and present day · desktop](wrong-door-desktop.webp)](wrong-door-desktop.webp)
@@ -62,6 +68,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Carew Castle · 05 · Six metres of stone overhead · Around 1592 and present day · phone](undercroft-phone.webp)](undercroft-phone.webp)
 
 </details>
+
+**Go below the hall** · Imagined scene
+
+The basket will fit through a much smaller gap than either of these casks. Try to picture the turn with the heavier load and look at the great mass of stone above your head.
+
+[![Carew Castle · Go below the hall on desktop and emulated phone](undercroft-visit.webp)](undercroft-visit.webp)
 
 ## 06 · A missing side of the court
 
@@ -118,8 +130,14 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Read the inventory** · Imagined scene
+
+Picture two people comparing a list of glass with the openings still to fill. Count just one window, then let your eye run down the range. A list of materials can leave a great deal unsaid.
+
+[![Carew Castle · Read the inventory on desktop and emulated phone](glass-in-waiting-visit.webp)](glass-in-waiting-visit.webp)
+
 ---
 
 [Previous · Caerphilly Castle](../caerphilly/README.md) · [All castles](../README.md) · [Next · Castell Dinas Brân](../dinas-bran/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

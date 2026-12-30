@@ -17,6 +17,7 @@ function guide({site,entry,chapters,files}) {
     '<article id="'+c.key+'"><h2>'+esc(c.title)+'</h2>',
     ...c.pictures.map(p=>'<figure><img loading="lazy" src="'+p.path+'" alt="'+esc(p.alt)+'"><figcaption>'+credit(files.get(p.path))+'</figcaption></figure>'),
     ...c.text.split(/\n\s*\n/).map(p=>'<p>'+esc(p)+'</p>'),
+    c.encounter ? '<aside><h3>'+esc(c.encounter.label)+' · Imagined scene</h3><p>'+esc(c.encounter.text)+'</p></aside>' : '',
     '<details><summary>Sources for this stop</summary><ul>'+c.sources.map(s=>'<li>'+link(s.url,s.label)+'</li>').join('')+'</ul></details>',
     entry.preview?'<a class="scene" href="Explore.html#'+c.key+'">Explore this stop in 3D →</a>':'',
     '</article>'

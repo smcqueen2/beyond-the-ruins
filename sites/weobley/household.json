@@ -1,0 +1,6 @@
+[
+  {"key":"gate","at":[-17.83,-2.75,49.074],"rotate":-71,"task":"watch","label":"Ask to ride through","text":"Put the messenger back in the saddle. Start at the height of his head here on foot, then look up towards the arch. Would he have had to duck? Where could the watchman step aside?"},
+  {"key":"stores","at":[-6.044,2.907,48.938],"rotate":52,"task":"provisions","goods":"casks","offset":0.43,"label":"Follow the larger cask","text":"Roll the wider cask towards the house. Which opening is close enough to the ground to admit it? Compare the height of the window with the shoulders of the people beside it."},
+  {"key":"dais","at":[-1.28,11.681,51.52],"rotate":64,"task":"counsel","goods":"writing","offset":0.43,"label":"Put a price on the house","text":"Suppose the two people here had to put a value on the room. What could they take away with them, and what would remain part of the building? Try the same exercise when the floor has disappeared."},
+  {"key":"guest","at":[11.51,3.081,52.085],"rotate":11,"task":"counsel","goods":"chest","offset":0.43,"label":"Unpack in the guest room","text":"Suppose this chest has come all the way from the gate. Follow the last part of its journey back towards the hall and notice how many people a guest could leave behind before reaching this fire."}
+]

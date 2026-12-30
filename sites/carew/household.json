@@ -1,0 +1,5 @@
+[
+  {"key":"grassy-courts","at":[68.947,5.882,-0.045],"rotate":-251,"task":"counsel","goods":"chest","offset":0.43,"label":"Arrive with luggage","text":"Suppose you have come to stay. Leave your chest here for a moment and choose the door that looks most inviting. Keep that choice in mind as we cross the grass."},
+  {"key":"undercroft","at":[18.413,15.457,0],"rotate":-196,"task":"provisions","goods":"casks","offset":0.43,"label":"Go below the hall","text":"The basket will fit through a much smaller gap than either of these casks. Try to picture the turn with the heavier load and look at the great mass of stone above your head."},
+  {"key":"glass-in-waiting","at":[3.378,23.544,9.17],"rotate":-254,"task":"counsel","goods":"writing","offset":0.43,"label":"Read the inventory","text":"Picture two people comparing a list of glass with the openings still to fill. Count just one window, then let your eye run down the range. A list of materials can leave a great deal unsaid."}
+]
