@@ -12,7 +12,7 @@ The entries for 1435 and 1447–48 in [Trett’s chronological chart](https://ww
 
 ## Map point
 
-[Cadw schedule MM009, location](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2344&lang=en) gives National Grid 331161, 188461. The catalogue uses the rounded WGS 84 conversion [published by Ancient Monuments](https://www.ancientmonuments.uk/130736-newport-castle-stow-hill). The listed building point is 1 m east and 12 m south of the scheduled point. The Coflein reference ST3116188460 is 1 m south of the scheduled point. They identify the site approximately, with no claim to locate the centre of a particular tower or a visitor entrance. See [Cadw data attribution](../../docs/ruin-locations.md).
+The catalogue pin marks the surviving riverside castle at National Grid 331162, 188449 from [Cadw listing 2997, Location](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en). This point lies 1 m east and 12 m south of the [scheduled monument point, MM009](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2344&lang=en) at 331161, 188461. The [Coflein reference ST3116188460](https://coflein.gov.uk/en/sites/93389) used for the model’s nominal origin is 1 m south of the scheduled point. The pin identifies the ruins, with no claim to locate a visitor entrance. See [coordinate conversion and Cadw attribution](../../docs/ruin-locations.md).
 
 ## How to check the tour
 
