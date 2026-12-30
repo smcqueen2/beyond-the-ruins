@@ -1,6 +1,6 @@
 # Welsh castle studies
 
-[Compare the two eras at all 21 castles](../../docs/realism/welsh-castles/README.md) · [See the models before and after refinement](../../docs/realism/welsh-finish/README.md) · [Run the interactive review](#rebuild-and-review)
+[Compare the two eras at all 22 castles](../../docs/realism/welsh-castles/README.md) · [See the original 21 models before and after refinement](../../docs/realism/welsh-finish/README.md) · [Run the interactive review](#rebuild-and-review)
 
 Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in the [Gwynedd World Heritage inscription](https://whc.unesco.org/en/list/374/). Dolbadarn, Caerphilly and Pembroke follow different Welsh princely and Marcher households. Harlech and the 27 other founding tours retain their own viewers. Each new tour is an interpretation in progress, subject to independent review.
 
@@ -27,6 +27,7 @@ Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in t
 | [Llandovery](../../sites/llandovery/README.md) | Around 1300 | A rock under a small stone summit, a disputed way through the wall, a well and the market below |
 | [Loughor](../../sites/loughor/README.md) | Around 1300 | A tidal crossing, an earlier pitcher repaired with lead and a spiral stair brought down with the corner of a tower |
 | [Newcastle Emlyn](../../sites/newcastle-emlyn/README.md) | Around 1532 | A covered passage into a cellar, a stair of thirteen steps and a glazed gallery above the stable on the Teifi |
+| [Newport · Castell Casnewydd](../../sites/newport/README.md) | Around 1450 | A dock beneath a vaulted chamber on the Usk, a gallery inside the wall and the duke’s private rooms |
 
 ## Rebuild and review
 
@@ -56,6 +57,7 @@ node scripts/reconstructions/llawhaden.mjs --check
 node scripts/reconstructions/llandovery.mjs --check
 node scripts/reconstructions/loughor.mjs --check
 node scripts/reconstructions/newcastle-emlyn.mjs --check
+node scripts/reconstructions/newport.mjs --check
 npm run check
 npm run build
 node scripts/heritage/test.mjs --browser
@@ -68,7 +70,16 @@ node scripts/reconstructions/compare/serve.mjs
 
 Open [the comparison](http://127.0.0.1:8920/castle-review/compare.html) while the last command runs. Drag the divider or use the arrow keys. Choose a stop to see its sources and switch between browser sizes. The 3D and guide links use the same stop. Press Ctrl+C to stop. The server binds to this computer only.
 
-The comparison build takes a complete capture set and copies the staged site to `_build/overnight-preview`. It leaves the deployable output unchanged. Rebuild the site and run the entire capture again after changing the models or renderer. To refresh the GitHub plates after reviewing the local comparison, run `node scripts/reconstructions/compare/plates.mjs` and inspect the diff under `docs/realism/welsh-castles/`. Keep the full browser captures in `_build/`.
+The comparison build takes a complete capture set and copies the staged site to `_build/overnight-preview`. It leaves the deployable output unchanged. Rebuild the site and run the entire capture again after changing the shared renderer or to update the interactive comparison. To refresh all GitHub plates after reviewing the local comparison, run `node scripts/reconstructions/compare/plates.mjs` and inspect the diff under `docs/realism/welsh-castles/`. Keep the full browser captures in `_build/`.
+
+For changes confined to individual castles, run `npm run build`, then capture just those castles. Inspect `_build/castle-review/index.html` before running the second command.
+
+```sh
+node scripts/reconstructions/review.mjs dolbadarn newport
+node scripts/reconstructions/compare/plates.mjs dolbadarn newport
+```
+
+Use the same site ids in both commands. The first replaces the local capture index with just the selected castles. The second checks those captures against the staged models and stop keys, requires existing plates for the other castles and refreshes the GitHub gallery index and links. The interactive comparison still needs a complete capture.
 
 Open the local `_build/castle-review/index.html`. The script captures the stage at every stop under the same light in both eras, with browser sizes of 1280 × 800 and 390 × 844, pixel ratio 1 and reduced motion. It also checks the lighter model, chapter keys, control activation and free flight. These are repeatable study views. Browser emulation leaves physical phone speed, battery and touch feel open. Check each gate at eye height. Inspect the other side of every facade before extending it.
 
@@ -115,7 +126,7 @@ At Oystermouth compare `hall` and `porch` before and after the present-day rubbl
 
 Use `rock` and `river` at Conwy, `seiont` at Caernarfon, `marsh` and `rings` at Beaumaris and `ridge` at Oystermouth. Check that the shore extends beyond the close grid. The waterway from the Beaumaris dock should open out into the strait in the earlier view. Keep the later dry portion of the moat clear of the sea. Compare these slopes with revision `f137a6a`. The positions of the near trees should stay fixed as the new groups follow the relief behind them. Check the contact shade on the steepest slopes at both sizes.
 
-These four studies use the [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/) beyond their interpreted local levels. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Welsh Government and Natural Resources Wales. See the [extracts and adjustments](relief/README.md) for coordinates, scale and limitations.
+At Dolbadarn use `pass` to check the ridge against the slopes beyond the lakes. These five studies use the [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/) beyond their interpreted local levels. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Welsh Government and Natural Resources Wales. See the [extracts and adjustments](relief/README.md) for coordinates, scale and limitations.
 
 ### Scope
 
@@ -123,7 +134,7 @@ The dates are representative. Check individual feature notes before interpreting
 
 The [viewer notes](../heritage/README.md#castle-studies) cover the shared CC0 surface maps and derived images. Each photograph has its own Wikimedia Commons record, author, licence, changes and descriptive text in `site.json` and the relevant evidence note.
 
-- The first six studies, Carew, Llansteffan, Aberystwyth, Holt, Abergavenny and Newcastle Emlyn use photographs under CC BY-SA 4.0.
+- The first six studies, Carew, Llansteffan, Aberystwyth, Holt, Abergavenny, Newcastle Emlyn and Newport use photographs under CC BY-SA 4.0.
 - Ewloe, Oystermouth, Llawhaden, Llandovery and Loughor use CC BY-SA 2.0.
 - Dryslwyn uses CC BY 2.0 for the castle and CC BY-SA 4.0 for the valley.
 - At Dinas Brân the photograph by Ultimax retains CC BY-SA 3.0 and the mist view by Simon Harrod retains CC BY 2.0.

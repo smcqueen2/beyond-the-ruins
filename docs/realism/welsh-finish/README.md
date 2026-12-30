@@ -2,7 +2,7 @@
 
 Compare the **same stop in the same era**. The merged catalogue is on the left. The revised model is on the right. Open any image at full size or expand the phone view beneath it.
 
-[Compare the two eras at all 248 stops](../welsh-castles/README.md) · [Lighting and moving camera tests](#lighting-and-moving-camera-tests) · [Rebuild and review](../../../scripts/reconstructions/README.md#rebuild-and-review)
+[Compare the two eras at all 263 stops across 22 castles](../welsh-castles/README.md) · [Lighting and moving camera tests](#lighting-and-moving-camera-tests) · [Rebuild and review](../../../scripts/reconstructions/README.md#rebuild-and-review)
 
 ## What to look for
 
@@ -140,7 +140,7 @@ Around 1260 · [All stops](../welsh-castles/dolbadarn/README.md) · [Evidence an
 
 Check that each tread remains legible as the stair turns away from the narrow opening. In a first trial the upper steps disappeared into shadow in the present-day view. Adjusting their stone tints preserved the existing rise and the daylight entering through the opening.
 
-In the [present-day view at this stop](../welsh-castles/dolbadarn/turn-desktop.webp), dark pixels covered 33% of the upper stair crop in the merged model, 84% in the first trial and 19% after the correction. This check used a 132 × 301 pixel crop starting at (399, 164) in the 884 × 734 desktop JPEG. It counted pixels where `0.2126 R + 0.7152 G + 0.0722 B < 32` on an eight-bit scale.
+In the [present-day view from the original nine-stop tour](https://github.com/smcqueen2/beyond-the-ruins/blob/349b3bb964f6e3862ddc834d2fc423990425fecc/docs/realism/welsh-castles/dolbadarn/turn-desktop.webp), dark pixels covered 33% of the upper stair crop in the merged model, 84% in the first trial and 19% after the correction. This check used a 132 × 301 pixel crop starting at (399, 164) in the 884 × 734 desktop JPEG. It counted pixels where `0.2126 R + 0.7152 G + 0.0722 B < 32` on an eight-bit scale.
 
 [![Dolbadarn Castle · Two staircases in one wall · Around 1260 · desktop before and after](dolbadarn-desktop.webp)](dolbadarn-desktop.webp)
 
