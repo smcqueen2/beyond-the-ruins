@@ -2,9 +2,9 @@ import {inspect} from '../community/policy.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import {buildRoot} from '../community/content.mjs'
 
-const root = fileURLToPath(new URL('../../_build/pages/', import.meta.url))
+const root = join(buildRoot,'pages')
 const files = inspect(root,true)
 
 for (const name of ['404.html', 'index.html', 'ruin.html', 'about.html', 'credits.html']) {

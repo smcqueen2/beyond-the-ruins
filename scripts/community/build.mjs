@@ -1,9 +1,10 @@
 import {spawnSync} from 'node:child_process'
-import {existsSync,lstatSync,mkdirSync,cpSync,readdirSync,renameSync} from 'node:fs'
-import {join} from 'node:path'
+import {lstatSync,mkdirSync,cpSync,readdirSync} from 'node:fs'
+import {basename,join} from 'node:path'
 import assert from 'node:assert/strict'
 import {root,records} from './content.mjs'
 import {publish,linkGuides,verifyRecords} from './publish.mjs'
+import {buildOutputs} from './retention.mjs'
 
 export function run(file,args=[],cwd=root,env={}) {
   console.log('→',file,...args)
@@ -22,21 +23,8 @@ export async function check(items=records()) {
   run('scripts/community/policy.mjs')
   await verifyRecords(items)
   run('scripts/community/test.mjs')
+  run('scripts/community/retention-test.mjs')
   run('scripts/heritage/test.mjs')
-}
-export function outputDir(name) {
-  const base=join(root,'_build'),out=join(base,name)
-  mkdirSync(base,{recursive:true})
-  assert(lstatSync(base).isDirectory(),'Expected a local _build directory')
-  if(existsSync(out)) {
-    assert(lstatSync(out).isDirectory(),'Linked output not supported')
-    // Keep pre-existing files intact. This also prevents stale files shipping.
-    const old=join(base,name+'-previous-'+Date.now())
-    renameSync(out,old)
-    console.log('Previous output saved at',old)
-  }
-  mkdirSync(out,{recursive:true})
-  return out
 }
 export function copy(target,file,source=file) {
   cpSync(join(root,source),join(target,file),{recursive:true,filter:src=>{
@@ -53,8 +41,13 @@ export function shell(out) {
 export async function build() {
   const items=records()
   await check(items)
-  const output=outputDir('pages'),built=outputDir('viewers')
-  const env={BTR_STAGING:built}
+  const output=await buildOutputs(join(root,'_build'),['pages','viewers','github-redirects'],
+    stage=>stageSite(items,stage))
+  console.log('Staged site at',output)
+}
+async function stageSite(items,stage) {
+  const output=join(stage,'pages')
+  const env={BTR_STAGING:join(stage,'viewers'),BTR_BUILD_STAGE:basename(stage),PAGES_DIR:output}
   for (const id of ['ogmore','coity','newcastle']) {
     const folder=join(root,'castles',id,'threejs')
     mkdirSync(join(folder,'work'),{recursive:true})
@@ -72,14 +65,12 @@ export async function build() {
     copy(output,co+f)
   for(const f of ['castles/coity/README.md','castles/coity/evidence','castles/newcastle/threejs/THREE-LICENSE.txt']) copy(output,f)
   run('scripts/stage-viewers.mjs',[],root,env)
-  run('scripts/wards/build.mjs')
-  run('scripts/readers/build.mjs')
+  run('scripts/wards/build.mjs',[],root,env)
+  run('scripts/readers/build.mjs',[],root,env)
   await linkGuides(output)
   await publish(items,output)
-  run('scripts/cloudflare/check.mjs')
-  run('scripts/cloudflare/verify.mjs',['--local'])
-  outputDir('github-redirects')
-  run('scripts/cloudflare/github-redirects.mjs')
-  run('scripts/cloudflare/github-redirects-test.mjs')
-  console.log('Staged site at',output)
+  run('scripts/cloudflare/check.mjs',[],root,env)
+  run('scripts/cloudflare/verify.mjs',['--local'],root,env)
+  run('scripts/cloudflare/github-redirects.mjs',[],root,env)
+  run('scripts/cloudflare/github-redirects-test.mjs',[],root,env)
 }

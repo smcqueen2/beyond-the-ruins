@@ -1,13 +1,12 @@
-import {records,routesFor} from '../community/content.mjs'
+import {buildRoot,records,routesFor} from '../community/content.mjs'
 // The old project URL belongs to GitHub. Publish only small redirect pages there.
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 
 const site = 'https://beyond-the-ruins.pages.dev/'
-const output = fileURLToPath(new URL('../../_build/github-redirects/', import.meta.url))
+const output = join(buildRoot, 'github-redirects')
 const catalogue = readFileSync(new URL('../../assets/ruins.js', import.meta.url), 'utf8')
 const { ruins } = runInNewContext(catalogue + '\n;catalogue', {}, { timeout: 2000 })
 

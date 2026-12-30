@@ -5,6 +5,11 @@ import {fileURLToPath} from 'node:url'
 import {runInNewContext} from 'node:vm'
 
 export const root = fileURLToPath(new URL('../../', import.meta.url))
+// Standalone tools use the current build. The full build passes only the
+// temporary directory name to its child processes, never a free-form path.
+const stage=process.env.BTR_BUILD_STAGE
+if(stage) assert(/^build-[a-zA-Z0-9]{6}$/.test(stage),'Invalid build stage')
+export const buildRoot=stage?join(root,'_build/.history/pages',stage):join(root,'_build')
 export const source = readFileSync(join(root,'assets/ruins.js'),'utf8')
 export const legacy = runInNewContext(source + '\n;catalogue.ruins', {}, {timeout: 1500})
 export const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/

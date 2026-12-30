@@ -56,8 +56,10 @@ the activity and the image opens the scene it depicts.
 
 The capture script needs local Microsoft Edge with WebGL and the existing
 Ogmore Playwright Core and Sharp dependencies. The gallery and stills
-are written only to `_build/pages/life/` on demand. Neither is part of the
-standard build. The server binds to this machine's loopback interface.
+appear in `_build/pages/life/` on demand. A successful rebuild moves the
+local gallery to `_build/.history/pages/gallery/` to keep it out of the public
+site. Run `node scripts/living/preview.mjs` again to restore the stills and
+refresh the index. The server binds to this machine's loopback interface.
 
 - Choose **Compare** on a picture to slide between the original cast and
   the expanded cast in the same restored view. Drag the divider or use

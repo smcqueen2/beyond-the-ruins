@@ -21,7 +21,7 @@ deployment stays live.
 
 ## Build and check a release
 
-Use a fresh checkout of the commit under test. The build compiles all three dedicated viewers from source under `_build/viewers` and stages only visitor files in `_build/pages`. It keeps previous output in timestamped folders inside `_build`. Review the [maintenance checklist](../../docs/operations.md) before releasing.
+Use a fresh checkout of the commit under test. A successful build puts the three dedicated viewers in `_build/viewers` and visitor files in `_build/pages`. The [local build history](../../docs/operations.md#local-build-history) keeps one previous successful set under `_build/.history/pages/previous/`. Only deploy `_build/pages`. Review the [maintenance checklist](../../docs/operations.md) before releasing.
 
 ```bash
 bash scripts/build-pages.sh

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFile, writeFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
+import {pathToFileURL} from 'node:url'
+import {buildRoot} from '../community/content.mjs'
 import {runInNewContext} from 'node:vm'
 import {chapters as coity} from '../../castles/coity/threejs/src/stories.js'
 import {chapters as newcastle} from '../../castles/newcastle/threejs/src/chapters.mjs'
@@ -9,7 +11,7 @@ import {drawing} from './plans.mjs'
 // Build after the standalone and shared 3D viewers. The reader uses the
 // exact same words and links, but needs no JS, renderer, audio or network API.
 const root = new URL('../../', import.meta.url)
-const output = new URL('_build/pages/', root)
+const output = new URL('pages/', pathToFileURL(buildRoot+'/'))
 const sharp = createRequire(new URL('castles/ogmore/threejs/package.json',root))('sharp')
 const read = url => readFile(url,'utf8')
 const {ruins} = runInNewContext(await read(new URL('assets/ruins.js',root))+';catalogue',{})

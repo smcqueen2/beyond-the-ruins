@@ -2,12 +2,13 @@
 // the prepared offline bundles. Build Ogmore before staging changes to its source.
 import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
-import { resolve, join } from 'node:path'
+import { join } from 'node:path'
+import {buildRoot} from './community/content.mjs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 
 const root=fileURLToPath(new URL('../', import.meta.url))
-const output=resolve(root,'_build/pages')
+const output=join(buildRoot,'pages')
 for(const name of ['Ogmore','Coity','Newcastle']){
   const dir='castles/'+name.toLowerCase()+'/threejs'
   const built=process.env.BTR_STAGING || join(root,dir)
