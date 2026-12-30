@@ -10,17 +10,54 @@ function leafSpray(random) {
   for (let i=0;i<160;i++) {
     const a = random()*Math.PI*2, r = Math.sqrt(random())*90
     const x = 128+Math.cos(a)*r, y = 128+Math.sin(a)*r
-    const shade = Math.min(255,Math.floor(291-random()*62-y*.43))
-    ctx.fillStyle = 'rgb('+shade+','+shade+','+shade+')'
+    const shade = Math.min(255,Math.floor(278-random()*90-y*.43))
+    ctx.fillStyle = 'rgb('+shade+','+Math.min(255,shade+8)+','+Math.max(0,shade-14)+')'
     for (let j=0;j<30;j++) {
       ctx.beginPath()
-      ctx.ellipse(x+(random()-.5)*44,y+(random()-.5)*39,2+random()*7,2.8,random()*Math.PI,0,Math.PI*2)
+      ctx.ellipse(x+(random()-.5)*41,y+(random()-.5)*34,1.7+random()*5.1,2.3,random()*Math.PI,0,Math.PI*2)
       ctx.fill()
     }
   }
-  const map = new T.CanvasTexture(canvas)
+  // Carry leaf colour into clear texels. On a distant crown linear mip
+  // filtering otherwise brings a black border into every visible clump.
+  const pixels = ctx.getImageData(0,0,256,256).data
+  for (let i=0;i<pixels.length;i+=4) {
+    if (!pixels[i+3]) pixels.set([173,184,160],i)
+  }
+  const map = new T.DataTexture(new Uint8Array(pixels.buffer),256,256)
   map.colorSpace = T.SRGBColorSpace
+  map.flipY = true
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.generateMipmaps = map.needsUpdate = true
   return map
+}
+
+// Share a flared bole across the stand. The lowest ring stays buried on
+// the same triangle as the old root, the upper rings taper into the spray.
+function trunk() {
+  const g = new T.CylinderGeometry(1,1,1,6,2,true)
+  const {position:p,uv} = g.attributes
+  for (let i=0;i<p.count;i++) {
+    const level = Math.round(uv.getY(i)*2), angle = uv.getX(i)*Math.PI*2
+    const radius = [.054,.029,.01][level]*(1+.15*Math.cos(angle*3))
+    p.setXYZ(i,p.getX(i)*radius+[0,0,-.024][level],
+      [-.5,-.35,.5][level],p.getZ(i)*radius)
+  }
+  g.computeVertexNormals()
+  const bark = new T.MeshLambertMaterial({color:0x514133})
+  bark.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec2 barkUV;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nbarkUV=uv;')
+    shader.fragmentShader = 'varying vec2 barkUV;\n'+shader.fragmentShader
+      .replace('#include <map_fragment>',`
+        float ridges = barkUV.x*17.+.17*sin(120.*barkUV.x+7.*barkUV.y);
+        float crack = smoothstep(.25,.5,abs(fract(ridges)-.5));
+        float resolved = 1.-smoothstep(.1,.55,fwidth(ridges));
+        diffuseColor.rgb *= (.55+.61*smoothstep(.04,.4,barkUV.y))*(1.+resolved*(.22-.61*crack));
+      `)
+  }
+  return [g,bark]
 }
 
 // Sample the triangle under each trunk. A bilinear sample can float on a steep bank.
@@ -93,18 +130,24 @@ export function banks(scene,land,grid,groves,views,parts,mobile) {
   }
   if (!roots.length) return
   groundShade(land,grid,roots)
-  const logs = new T.InstancedMesh(new T.CylinderGeometry(.012,.037,1,5),
-    new T.MeshLambertMaterial({color:0x524333}),roots.length)
+  const logs = new T.InstancedMesh(...trunk(),roots.length)
   const cards = mobile ? 5 : 9
   // Shade each clump by its place on the crown. Lighting each flat sheet in
   // isolation exposed the planes, especially when seen from above. The map
   // keeps colour detail within the spray and uses alpha for the silhouette.
-  const leaves = new T.InstancedMesh(new T.PlaneGeometry(),
-    new T.MeshBasicMaterial({map:leafSpray(random),side:T.DoubleSide,alphaTest:.46}),roots.length*cards)
+  // A shallow convex spray has a silhouette even when seen edge-on.
+  const spray = new T.BufferGeometry()
+  spray.setAttribute('position',new T.Float32BufferAttribute([
+    -.5,-.5,-.11, .5,-.5,-.11, .5,.5,-.11, -.5,.5,-.11, 0,0,.095
+  ],3))
+  spray.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1,.5,.5],2))
+  spray.setIndex([0,1,4,1,2,4,2,3,4,3,0,4])
+  const leaves = new T.InstancedMesh(spray,
+    new T.MeshBasicMaterial({map:leafSpray(random),side:T.DoubleSide,alphaTest:.36}),roots.length*cards)
   const obj = new T.Object3D(), tint = new T.Color()
   for (const [i,[x,y,z,h]] of roots.entries()) {
     obj.position.set(x,z+h*.31,-y)
-    obj.rotation.set(0,0,0)
+    obj.rotation.set(0,i*2.4,0)
     obj.scale.set(h,h*.7,h)
     obj.updateMatrix()
     logs.setMatrixAt(i,obj.matrix)
@@ -120,7 +163,7 @@ export function banks(scene,land,grid,groves,views,parts,mobile) {
       const k = i*cards+j
       leaves.setMatrixAt(k,obj.matrix)
       const sun = .5+.3535*(Math.sin(a)-Math.cos(a))
-      const shade = .38+.53*rise+.41*sun
+      const shade = .37+.86*rise+.42*sun
       leaves.setColorAt(k,tint.setHSL(hue,.31+random()*.23,density*shade*(.88+random()*.24)))
     }
   }
