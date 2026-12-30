@@ -1,18 +1,22 @@
 // Export reviewed *model views*, never guide photographs or publisher output.
-// Run after compare/build.mjs. No upload or deployment is involved.
+// Run after compare/build.mjs, or pass the same ids as a focused review.mjs run.
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {lstat, mkdir, readFile, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {records, root} from '../../community/content.mjs'
+import {captures, checkCaptures} from './build.mjs'
 
 const sharp = createRequire(join(root,'castles/ogmore/threejs/package.json'))('sharp')
-const from = join(root,'_build/overnight-preview/castle-review')
-const {sites, views} = JSON.parse(await readFile(join(from,'compare.json'),'utf8'))
+const selected = process.argv.slice(2)
+const refresh = id => !selected.length || selected.includes(id)
 const gallery = join(root,'docs/realism/welsh-castles')
 const source = new Map(records().map(row => [row.site.id,row]))
+const from = selected.length ? captures : join(root,'_build/overnight-preview/castle-review')
+const {sites, views} = selected.length ? await checkCaptures(source.values(), selected)
+  : JSON.parse(await readFile(join(from,'compare.json'),'utf8'))
 const detail = 'scripts/reconstructions/README.md'
-const relief = new Set(['conwy','caernarfon','beaumaris','oystermouth'])
+const relief = new Set(['conwy','caernarfon','beaumaris','dolbadarn','oystermouth'])
 const xml = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const md = s => xml(s).replace(/([\\[\]|*_])/g,'\\$1').replace(/\s+/g,' ')
 const number = n => String(n).padStart(2,'0')
@@ -20,10 +24,22 @@ const order = ['conwy','caernarfon','beaumaris']
 const rank = s => order.includes(s.id) ? order.indexOf(s.id) : order.length
 sites.sort((a,b)=>rank(a)-rank(b) || a.id.localeCompare(b.id,'en'))
 assert(sites.length && sites.reduce((n,s)=>n+s.chapters.length,0)===views)
+let kept = 0
+await folder(gallery)
 for (const {id,name,period,chapters} of sites) {
   const row = source.get(id)
   assert(row && row.site.name===name && row.site.period===period, 'Refresh comparison for '+id)
   assert.deepEqual(chapters.map(c=>[c.key,c.title]),row.chapters.map(c=>[c.key,c.title]))
+  // Verify the retained plates before writing any image, link or index.
+  if (refresh(id)) continue
+  const dir = join(gallery,id)
+  assert((await lstat(dir)).isDirectory(), 'Missing or linked review directory for '+id)
+  for (const {key} of chapters) for (const mode of ['desktop','phone']) {
+    const path = join(dir,key+'-'+mode+'.webp')
+    const info = await lstat(path)
+    assert(info.isFile() && info.size, 'Missing or empty review plate '+path)
+    kept++
+  }
 }
 
 async function folder(dir) {
@@ -33,6 +49,7 @@ async function folder(dir) {
 async function save(path, data) {
   const old = await lstat(path).catch(error => {if(error.code!=='ENOENT') throw error})
   if (old) assert(old.isFile() && old.nlink===1,'Refusing linked review file')
+  if (old && typeof data==='string' && await readFile(path,'utf8')===data) return
   await writeFile(path,data)
 }
 
@@ -72,7 +89,6 @@ const index = [
   '| Castle | Earlier view | Stops | Opening view |','| --- | --- | ---: | --- |'
 ]
 let count=0, bytes=0
-await folder(gallery)
 for (const [i,{id,name,summary,period,chapters}] of sites.entries()) {
   const dir=join(gallery,id)
   await folder(dir)
@@ -91,26 +107,29 @@ for (const [i,{id,name,summary,period,chapters}] of sites.entries()) {
     for (const mode of ['desktop','phone']) {
       const phone=mode==='phone'
       const filename=key+'-'+mode+'.webp'
-      const data=await pair(id,period,key,mode)
-      await save(join(dir,filename),data)
+      if (refresh(id)) {
+        const data=await pair(id,period,key,mode)
+        await save(join(dir,filename),data)
+        bytes+=data.length
+        count++
+      }
       if(phone)page.push('<details>','<summary>Phone comparison</summary>','')
       page.push('[!['+md(name)+' · '+label+' · '+md(period)+' and present day · '+mode+']('+filename+')]('+filename+')','')
       if(phone)page.push('</details>','')
-      bytes+=data.length
-      count++
     }
   }
   page.push('---','',navigation,'',credit(prefix),'')
   if(relief.has(id))page.push(terrain(prefix),'')
   await save(join(dir,'README.md'),page.join('\n'))
   index.push('| [**'+md(name)+'**]('+id+'/README.md) | '+md(period)+' | '+chapters.length+' | '+md(chapters[0].title)+' |')
-  console.log(name, chapters.length, 'paired stops at both sizes')
+  if (refresh(id)) console.log(name, chapters.length, 'paired stops at both sizes')
 }
-assert.equal(count,2*views)
+assert.equal(count+kept,2*views)
 index.push('','## How to review','',
   'Desktop captures use a 1280 × 800 browser window. Phone captures use a 390 × 844 viewport with touch emulation. The plates show the 3D stage resized for GitHub. Select a pair to see the larger version.','',
   '[Run the interactive comparison locally](../../../'+detail+'#rebuild-and-review) for a draggable divider, the guide text, citations and links into each 3D stop.','',
   credit('../../../'),'',
-  '**Conwy, Caernarfon, Beaumaris and Oystermouth**','',terrain('../../../'),'')
+  '**Conwy, Caernarfon, Beaumaris, Dolbadarn and Oystermouth**','',terrain('../../../'),'')
 await save(join(gallery,'README.md'),index.join('\n'))
 console.log(count,'review plates from',count*2,'frames,',(bytes/1048576).toFixed(2),'MiB')
+if (kept) console.log(kept,'existing plates retained')

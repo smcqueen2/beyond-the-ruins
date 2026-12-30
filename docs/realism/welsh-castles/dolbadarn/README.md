@@ -2,9 +2,9 @@
 
 # Dolbadarn Castle
 
-At Dolbadarn a door high above the ground leads to a stair that changes direction inside the wall. Follow it through the rooms of a Welsh prince’s tower.
+Follow a visitor from the hearth of a Welsh prince’s hall to the tower above Llyn Peris. Who could lower the grille and bar the door behind them?
 
-**Around 1260 and present day** · 9 matched stops · [Guide and sources](../../../../sites/dolbadarn/guide.md) · [Research notes and credits](../../../../sites/dolbadarn/README.md)
+**Around 1260 and present day** · 11 matched stops · [Guide and sources](../../../../sites/dolbadarn/guide.md) · [Research notes and credits](../../../../sites/dolbadarn/README.md)
 
 Open a pair to enlarge it. These are rendered interpretations. Phone views use browser emulation.
 
@@ -63,47 +63,69 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
-## 06 · The missing floor
+## 06 · Who could let you out?
 
-[![Dolbadarn Castle · 06 · The missing floor · Around 1260 and present day · desktop](sockets-desktop.webp)](sockets-desktop.webp)
+[![Dolbadarn Castle · 06 · Who could let you out? · Around 1260 and present day · desktop](drawbar-desktop.webp)](drawbar-desktop.webp)
 
 <details>
 <summary>Phone comparison</summary>
 
-[![Dolbadarn Castle · 06 · The missing floor · Around 1260 and present day · phone](sockets-phone.webp)](sockets-phone.webp)
+[![Dolbadarn Castle · 06 · Who could let you out? · Around 1260 and present day · phone](drawbar-phone.webp)](drawbar-phone.webp)
 
 </details>
 
-## 07 · Two staircases in one wall
+## 07 · The missing floor
 
-[![Dolbadarn Castle · 07 · Two staircases in one wall · Around 1260 and present day · desktop](turn-desktop.webp)](turn-desktop.webp)
+[![Dolbadarn Castle · 07 · The missing floor · Around 1260 and present day · desktop](sockets-desktop.webp)](sockets-desktop.webp)
 
 <details>
 <summary>Phone comparison</summary>
 
-[![Dolbadarn Castle · 07 · Two staircases in one wall · Around 1260 and present day · phone](turn-phone.webp)](turn-phone.webp)
+[![Dolbadarn Castle · 07 · The missing floor · Around 1260 and present day · phone](sockets-phone.webp)](sockets-phone.webp)
 
 </details>
 
-## 08 · Beside a high window
+## 08 · Two staircases in one wall
 
-[![Dolbadarn Castle · 08 · Beside a high window · Around 1260 and present day · desktop](seats-desktop.webp)](seats-desktop.webp)
+[![Dolbadarn Castle · 08 · Two staircases in one wall · Around 1260 and present day · desktop](turn-desktop.webp)](turn-desktop.webp)
 
 <details>
 <summary>Phone comparison</summary>
 
-[![Dolbadarn Castle · 08 · Beside a high window · Around 1260 and present day · phone](seats-phone.webp)](seats-phone.webp)
+[![Dolbadarn Castle · 08 · Two staircases in one wall · Around 1260 and present day · phone](turn-phone.webp)](turn-phone.webp)
 
 </details>
 
-## 09 · What travelled to Caernarfon
+## 09 · Beside a high window
 
-[![Dolbadarn Castle · 09 · What travelled to Caernarfon · Around 1260 and present day · desktop](timber-desktop.webp)](timber-desktop.webp)
+[![Dolbadarn Castle · 09 · Beside a high window · Around 1260 and present day · desktop](seats-desktop.webp)](seats-desktop.webp)
 
 <details>
 <summary>Phone comparison</summary>
 
-[![Dolbadarn Castle · 09 · What travelled to Caernarfon · Around 1260 and present day · phone](timber-phone.webp)](timber-phone.webp)
+[![Dolbadarn Castle · 09 · Beside a high window · Around 1260 and present day · phone](seats-phone.webp)](seats-phone.webp)
+
+</details>
+
+## 10 · Ten steps above the roof
+
+[![Dolbadarn Castle · 10 · Ten steps above the roof · Around 1260 and present day · desktop](watch-desktop.webp)](watch-desktop.webp)
+
+<details>
+<summary>Phone comparison</summary>
+
+[![Dolbadarn Castle · 10 · Ten steps above the roof · Around 1260 and present day · phone](watch-phone.webp)](watch-phone.webp)
+
+</details>
+
+## 11 · What travelled to Caernarfon
+
+[![Dolbadarn Castle · 11 · What travelled to Caernarfon · Around 1260 and present day · desktop](timber-desktop.webp)](timber-desktop.webp)
+
+<details>
+<summary>Phone comparison</summary>
+
+[![Dolbadarn Castle · 11 · What travelled to Caernarfon · Around 1260 and present day · phone](timber-phone.webp)](timber-phone.webp)
 
 </details>
 
@@ -112,3 +134,5 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [Previous · Castell Dinas Brân](../dinas-bran/README.md) · [All castles](../README.md) · [Next · Dryslwyn Castle](../dryslwyn/README.md)
 
 AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+
+[Modern ground data and adjustments](../../../../scripts/reconstructions/relief/README.md) · Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).

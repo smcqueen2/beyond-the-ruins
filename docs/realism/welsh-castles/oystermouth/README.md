@@ -1,4 +1,4 @@
-[Previous · Newcastle Emlyn Castle](../newcastle-emlyn/README.md) · [All castles](../README.md) · [Next · Pembroke Castle](../pembroke/README.md)
+[Previous · Newport Castle](../newport/README.md) · [All castles](../README.md) · [Next · Pembroke Castle](../pembroke/README.md)
 
 # Oystermouth Castle
 
@@ -142,7 +142,7 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 ---
 
-[Previous · Newcastle Emlyn Castle](../newcastle-emlyn/README.md) · [All castles](../README.md) · [Next · Pembroke Castle](../pembroke/README.md)
+[Previous · Newport Castle](../newport/README.md) · [All castles](../README.md) · [Next · Pembroke Castle](../pembroke/README.md)
 
 AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
 

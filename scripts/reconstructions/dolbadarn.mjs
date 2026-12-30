@@ -3,12 +3,13 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {checkScene,checkTerrain} from '../heritage/model.mjs'
 import {parseGuide,siteRecord} from '../community/content.mjs'
+import {setting} from './relief/setting.mjs'
 import {fileURLToPath} from 'node:url'
 
 const dir = new URL('../../sites/dolbadarn/',import.meta.url)
 const path = name=>new URL(name,dir)
 const parts = [], rad=Math.PI/180, round=n=>Math.round(n*1000)/1000
-const base = 24, hearthFloor = 3.6, upper = 7.59, roof = 13.36
+const base = 33.4, hearthFloor = 3.6, upper = 7.59, roof = 13.36
 const cos = a=>Math.cos(a*rad), sin=a=>Math.sin(a*rad)
 const at = ([x,y],u,v,a=0)=>[x+u*cos(a)-v*sin(a),y+u*sin(a)+v*cos(a)]
 const radial = (a,r)=>[r*cos(a),r*sin(a)]
@@ -18,7 +19,9 @@ const addZ = ([x,y,z])=>[x,y,z+base].map(round)
 let seed = 1260
 const rand = ()=>((seed = Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
 
-const slate = {material:'stone',colour:'#89888e'}
+// Cadw 21854 distinguishes the tight courses of the drum from the dry curtain.
+const slate = {material:'coursed',colour:'#87858c'}
+const ashlar = {material:'coursed',colour:'#a6a19a'}
 const dry = {material:'stone',colour:'#7c7d7c'}
 const grey = {material:'stone',colour:'#a39e94'}
 const greyRoof = {material:'slate',colour:'#586376',phase:'past'}
@@ -65,73 +68,66 @@ function distanceToSpur(x,y) {
   }
   return inside ? 0 : nearest
 }
-// A folded valley side with a handful of distinct shoulders. Break up the
-// surface in world space without repeating a regular pattern on the skyline.
-function field(x,y) {
-  const hash=(i,j)=>{
-    const h=Math.imul(i,0x9e3779b9)^Math.imul(j,0x5bd1e995)
-    const m=Math.imul(h^(h>>>16),0x85ebca6b)
-    return ((m^(m>>>13))|0)/2147483648
-  }
-  const i=Math.floor(x),j=Math.floor(y)
-  const mix=(a,b,u)=>a+(b-a)*u*u*(3-2*u)
-  return mix(mix(hash(i,j),hash(i+1,j),x-i),mix(hash(i,j+1),hash(i+1,j+1),x-i),y-j)
-}
-function height(x,y) {
-  const edge=distanceToSpur(x,y)
-  const rough=Math.sin(.42*x+.29*y)+Math.sin(.27*x-.35*y)
-  const crease=Math.cos(x/16+y/29)+Math.sin(.025*x+.107*y)
-  const spur=base-Math.max(0,edge-1.6)*(1.16+.18*rough+.11*crease)
-  const along=.82*x-.57*y, across=.57*x+.82*y
-  const saddle=8.1-.19*Math.abs(along+.25*across)+.64*rough+1.32*crease
-  const flanks=Math.abs(across)+13*field(along/60,across/120)+.145*Math.abs(along)
-  const ridge=clamp((flanks-65)/145)
-  const crest=102+27*field(x/84,y/81)+18*field(along/38,across/71)
-  const gully=8*field((along+.14*across)/20,across/30)+3*field(x/12,y/15)+field(x/4,y/4)
-  const valley=Math.max(-3,saddle,ridge*crest+clamp(ridge*2.5)*gully-4)
-  return Math.max(spur,valley)
+// Use an interpreted flat crest under the castle and join the flank to the
+// generalised Welsh DTM. A nominal shift puts the lakes just above low returns.
+// The modern surface includes quarrying, roads and altered water margins.
+function shoulder(x,y) {
+  const edge=Math.max(0,distanceToSpur(x,y)-1.8)
+  const grain=.12*Math.sin(.68*x+.39*y)+.14*Math.cos(.35*x-.27*y)
+  return base-edge*(.68+grain)
 }
 const terrain={
-  size:257,step:1.9,crs:'EPSG:27700',east:258603,north:359793,datum:0,
-  source:'Beyond the Ruins · illustrative contours centred near Cadw 21854, no survey or historic water-level measurements.',
-  licence:'CC BY-SA 4.0',heights:[]
+  size:257,step:1.26,crs:'EPSG:27700',east:258603,north:359793,datum:0,
+  source:'Beyond the Ruins · interpreted crest centred near Cadw 21854. Nominal 104 m shift, no historic level implied.'
 }
-for(let row=0;row<terrain.size;row++) for(let col=0;col<terrain.size;col++) {
-  const x=(col-128)*terrain.step, y=(128-row)*terrain.step
-  terrain.heights.push(round(clamp((243.2-Math.max(Math.abs(x),Math.abs(y)))/29)*height(x,y)))
-}
-make('floor',[0,0],-base-.62,484,484,.37,0,{material:'water',colour:'#416977'})
+setting(terrain,'dolbadarn',shoulder,{
+  start:14,end:54,level:104,
+  shape(x,y,h) {
+    const t=clamp((distanceToSpur(x,y)-1.8)/16)
+    return shoulder(x,y)+(h-shoulder(x,y))*t*t*(3-2*t)
+  }
+})
+terrain.source=terrain.source.replace('shore and tidal levels','lake margins')
+make('floor',[0,0],-base-.62,2278,2278,.37,0,{material:'water',colour:'#416977'})
 const groves=[
   [-43,26,8,6],[-34,54,7,7],[-27,68,9,7],[-59,24,7,5],[-65,19,9,9],
   [-47,10,7,5],[-34,-10,5,4],[-39,-24,5,8],[-30,-42,9,5],[-23,-46,6,7],
   [-13,-52,7,8],[1,-38,6,5],[10,-26,7,6],[15,-15,6,5],[25,9,7,7],[23,22,6,6],
   [16,42,7,9],[12,54,9,8],[1,66,9,6],[0,81,9,10],[12,87,9,7],[26,83,8,6],
   [-98,-29,12,11],[-109,3,9,8],[-117,7,11,9],[-87,-71,10,7],[-51,-78,12,9],
-  [-6,-115,10,7],[-19,-105,12,9],[94,43,11,8],[111,26,9,10],[62,60,10,7]
+  [-6,-115,10,7],[-19,-105,12,9],[83,-13,11,8],[111,-31,9,10],[51,29,10,7],
+  [-132,81,34,10],[-152,91,29,12],[-183,106,45,10],[-131,29,27,11],
+  [-199,-42,39,11],[-98,-132,33,9],[61,-93,28,9],[128,-141,39,10],
+  [59,201,31,9],[145,214,41,11],[281,204,40,10],[376,217,43,10],
+  [-201,242,52,12],[-313,235,62,11],[-418,140,60,11],[-354,-132,66,10]
 ]
 
 // Each surviving wall has uneven top courses. A gap interrupts every layer.
 function run(a,b,top,d=.98,passages=[],later=false) {
   const {length,point,rotation}=span(a,b)
   let start=0
-  function solid(lo,hi) {
+  function solid(lo,hi,ceiling=top) {
     if(hi-lo<.05)return
     const mid=point((lo+hi)/2), full=hi-lo
     box(mid,-.48,full,d,.81,rotation,later?now:dry)
+    // A continuous lost upper wall leaves space in the mobile budget for
+    // individual stones in the ruin, without coincident faces in either era.
+    if(!later) box(mid,.33,full,d,ceiling-.33,rotation,before)
     const n=Math.ceil(full/1.28)
     for(let i=0;i<n;i++) {
       const rise=.12+.34*rand()
       const p=point(lo+full*(i+.5)/n)
-      box(p,.33,full/n,d*(.91+.06*rand()),rise,rotation,later?now:dry)
-      if(!later) box(p,.33+rise,full/n,d,top-.33-rise,rotation,before)
-      if(rand()<.51) box(at(p,0,.08*(rand()-.5),rotation),.33+rise,full/n*.9,d*.82,.103,rotation-4+rand()*8,now)
+      box(p,.33,full/n,d*(.91+.06*rand()),rise,rotation,now)
+      if(rand()<.51) box(at(p,0,.08*(rand()-.5),rotation),.33+rise,full/n*.9,d*.82,.155,rotation-4+rand()*8,
+        {...now,broken:true})
     }
-    if(!later) box(mid,top,full,d+.09,.14,rotation,oldTrim)
+    if(!later && ceiling===top)box(mid,top,full,d+.09,.14,rotation,oldTrim)
   }
-  for(const [u,w,h] of passages) {
+  for(const [u,w,h,sill=0] of passages) {
     const lo=u-w/2,hi=u+w/2
     assert(lo>start && hi<length,'Gap outside wall '+a)
     solid(start,lo)
+    if(sill)solid(lo,hi,sill)
     if(!later) {
       box(point(u),h,w+.36,d+.13,.24,rotation,beam)
       box(point(u),h+.24,w,d,top-h-.24,rotation,before)
@@ -156,13 +152,28 @@ function lodge(center,w,d,rot,level) {
   run(p(-dx,-dy),p(dx,-dy),level)
   run(p(dx,-dy),p(dx,dy),level)
   run(p(-dx,dy),p(dx,dy),level,.98,[[dx,1.46,2.12]])
-  run(p(-dx,-dy),p(-dx,dy),level)
+  // These small lights in the upper rooms are conjectural. Pierce the
+  // lost wall only. Preserve an unbroken low course beneath each opening.
+  run(p(-dx,-dy),p(-dx,dy),level,.98,[[dy,.45,level-.39,level-1.37]])
+  box(p(-dx-.04,0),level-1.49,1.32,.79,.12,rot,oldTrim)
   make('roof',center,level+.14,w+1.43,d+1.36,1.72,rot,greyRoof)
   box(center,level+1.81,w+1.51,.22,.19,rot,beam)
   box(center,2.58,w,d,.19,rot,oak)
 }
 lodge([-18.36,-21.34],8.5,4.96,-15,4.77)
 lodge([-16.45,18.47],6.94,7.96,-12,5.16)
+
+// Proposed patterns of wear inside the ridge. Keep the routes off the
+// cliff edge and away from the later east building. Vary the joins in height.
+const pathMaterial={material:'path',colour:'#b59e7a',phase:'past'}
+const track=[[-24.4,-6.5],[-16.8,-5.8],[-10.23,-2.1],[-8.65,2.6],[-8.66,11.5],
+  [-8.17,20.73],[-6.19,28.21],at([-10.85,37.92],3.64,-4.17,21)]
+for (let i=1;i<track.length;i++)
+  lintel(track[i-1],track[i],-.048,2.47-.04*i,.073+.002*(i%2),pathMaterial,.7)
+// Bury the low end just below the sloping ground. The wear fades into grass.
+incline([-26.6,-7.14],track[0],-1.06,-.534,2.36,.58,pathMaterial)
+lintel([-10.33,-1.87],[-16.48,-18.88],-.048,1.71,.071,pathMaterial)
+lintel([-8.22,19.95],[-15.54,22.28],-.048,1.65,.071,pathMaterial)
 
 // Restore an unpierced stretch underneath the later eastern range. Its exact
 // junctions with the low field walls remain an interpretation.
@@ -207,7 +218,8 @@ for (const v of [-2.28,2.28]) {
     for(const leg of [-4.87,.35])box(hall(leg,v+end*.77),.044,.19,.3,.37,21,beam)
   }
   for(const u of [-4.9,-3.7,-2.1,-.96,.32]) {
-    roundel(hall(u,v),.837,.153,.044,clay)
+    roundel(hall(u,v),.837,.129,.026,clay)
+    make('ring',hall(u,v),.863,.313,.313,.046,21,{...clay,thickness:.029})
     roundel(hall(u+.21,v-.14),.837,.075,.144,oak)
   }
 }
@@ -215,6 +227,28 @@ const fire=hall(-1.77,0)
 roundel(fire,.05,.85,.11,{...dark,phase:'past'})
 for(let n=0;n<12;n++)box(at(fire,.84,0,n*30),.08,.24,.45,.15,n*30,oldTrim)
 for(const a of [12,77,114])box(fire,.16+a*.0012,1.03,.13,.15,a,beam)
+// A removable dining arrangement, including a pot on three iron legs,
+// serving board and earthenware, gives a scale to the proposed hall.
+for(const a of [32,151,273])incline(at(fire,.59,0,a),fire,.15,1.61,.049,.054,iron)
+roundel(fire,.87,.017,.76,iron)
+make('arch',fire,.67,.58,.046,.25,21,iron)
+roundel(fire,.48,.246,.09,iron)
+make('ring',fire,.57,.57,.57,.172,0,{...iron,thickness:.052})
+box(hall(-6.99,.12),.86,.83,3.25,.103,21,oak)
+for(const side of [-1,1]) {
+  box(hall(-6.99,side*1.25),.046,.68,.19,.82,21,beam)
+  incline(hall(-6.99,side*1.25),hall(-6.99,side*.64),.26,.85,.105,.107,beam)
+  for(let i=0;i<4;i++)roundel(hall(-6.86,.92*side),.96+i*.048,.198,.051,clay)
+}
+function jug(p,z) {
+  roundel(p,z,.138,.184,clay)
+  roundel(p,z+.184,.106,.074,clay)
+  make('ring',p,z+.258,.148,.148,.074,0,{...clay,thickness:.018})
+  make('arch',at(p,.12,0,21),z+.095,.204,.033,.158,21,clay)
+}
+jug(hall(-6.77,-.05),.963)
+jug(hall(.96,2.32),.837)
+jug(hall(-3.03,-2.23),.837)
 console.log('Hall and enclosure',parts.length)
 
 // Keep base and storeys. Every pierced sector includes separate outer and inner
@@ -258,12 +292,22 @@ for(let a=0;a<360;a+=15) {
     pierce(a,throat,4.29,a===150?[[roof-.32,.83,1.06]]:voids)
     continue
   }
+  if(a===90) {
+    // A slot between the two arches lets a raised grille enter the upper
+    // recess without projecting through a solid lintel.
+    pierce(a,throat,4.79,cuts)
+    pierce(a,4.79,5.53,cuts)
+    pierce(a,5.53,5.77,[[hearthFloor,upper+1.8-hearthFloor,1.34,1.29]])
+    pierce(a,5.77,outside,cuts)
+    continue
+  }
   if(cuts || [15,45,75,105,165,195,240,270,300,330].includes(a)) {
     for (const [lo,hi] of [[throat,4.79],[4.79,5.53],[5.53,outside]])pierce(a,lo,hi,cuts || [])
   } else {
     pierce(a,throat,outside,[])
   }
 }
+const parapet={...slate,phase:'past'}
 for(let a=0;a<360;a+=15) {
   const top = 14.12 + .92*rand()
   const p=radial(a,5.42)
@@ -272,8 +316,12 @@ for(let a=0;a<360;a+=15) {
     box(p,top,1.672,1.66,15.74-top,a+90,{...slate,phase:'past'})
   }
   const edge=radial(a,5.93)
-  if(a!==150)box(edge,15.74,1.69,.68,.6,a+90,before)
-  if(a%30===0&&a!==150)box(edge,16.34,1.64,.72,.92,a+90,before)
+  if(a!==150)box(edge,15.74,1.69,.68,.6,a+90,parapet)
+  if(a%30===0&&a!==150) {
+    box(radial(a,5.47),top,1.03,.86,.17,a+90,{...slate,broken:true,phase:'present'})
+    box(edge,16.34,1.64,.72,.82,a+90,parapet)
+    box(edge,17.16,1.71,.79,.1,a+90,{...ashlar,phase:'past'})
+  }
 }
 // An inset weather roof. No evidence for a tall conical cap.
 make('cone',[0,0],roof,9.49,9.49,1.69,0,greyRoof)
@@ -287,7 +335,7 @@ console.log('Keep shell',parts.length)
 // Dress the lower stair entrance with narrow jambs, a stone sill and lintel.
 const stairWall=(r,t)=>at(radial(120,r),0,t,120)
 for(const s of [-1,1])for(let k=0;k<5;k++)
-  box(stairWall(4.1,s*.629),hearthFloor+k*.442,.25,.206,.433,120,k%2?grey:slate)
+  box(stairWall(4.1,s*.629),hearthFloor+k*.442,.25,.206,.433,120,k%2?ashlar:slate)
 box(stairWall(4.1,0),hearthFloor+2.21,.33,1.59,.19,120,grey)
 box(stairWall(4.31,0),hearthFloor-.22,1.03,1.45,.22,120,grey)
 roundel([0,0],-.04,4.16,.12,{material:'earth',colour:'#90846c'})
@@ -295,7 +343,7 @@ const lowerPivot=radial(120,5.12), higherPivot=radial(150,5.12)
 const lowerCount=19, upperCount=32
 for(let i=0;i<lowerCount;i++) {
   const a=299+i*15
-  box(at(lowerPivot,.441,0,a),hearthFloor+.19*i,.85,.243,.19,a,i%3===0?grey:dry)
+  box(at(lowerPivot,.441,0,a),hearthFloor+.19*i,.85,.243,.19,a,i%3===0?grey:ashlar)
 }
 for(let i=0;i<5;i++) {
   const dz=i<2 ? hearthFloor+.19*(19+i) : upper+(i-2)*.2
@@ -303,7 +351,11 @@ for(let i=0;i<5;i++) {
 }
 for(let i=0;i<upperCount;i++) {
   const a=45-i*20
-  box(at(higherPivot,.343,0,a),upper+.6+i*.235,.64,.253,.235,a,i%4===0?grey:dry)
+  // The ruined flight ends at the broken shell in this interpretation.
+  // The number of lost treads is uncertain. No free-standing steps in the sky.
+  const tread=i%4===0?grey:ashlar
+  box(at(higherPivot,.343,0,a),upper+.6+i*.235,.64,.253,.235,a,
+    i<25?tread:{...tread,phase:'past'})
 }
 
 // The projected latrine forms a two-storey chamber off the northern approach.
@@ -359,9 +411,32 @@ box([0,7.82],hearthFloor+.86,1.81,.11,.1,0,{...iron,phase:'present'})
 for(const skin of [oak,{...iron,phase:'present'}])
   lintel(radial(167-20*treadAngle,7.83),[-.81,7.82],hearthFloor+1.01,.13,.13,skin,.19)
 for(const x of [-.62,.62])box([x,5.6],hearthFloor,.09,.16,2.58,0,beam)
-for(let i=-3;i<=3;i++)box([i*.164,5.66],hearthFloor+1.98,.067,.08,1.25,0,iron)
-for(const h of [2.21,2.54,2.88])box([0,5.66],hearthFloor+h,1.23,.081,.062,0,iron)
+for(let i=-3;i<=3;i++)box([i*.164,5.66],hearthFloor+1.98,.067,.08,2.95,0,iron)
+for(let j=0;j<7;j++)box([0,5.66],hearthFloor+2.21+j*.42,1.23,.081,.062,0,iron)
 box([0,5.66],hearthFloor-.14,1.66,2.89,.14,0,grey)
+
+// View back through the entrance. The bar is stowed to one side of the
+// opening and the door is folded against the opposite reveal. Ryder p.177
+// records a drawbar. Brackets, boarded leaf, ironwork and storage are guesses.
+const leaf=(x,y)=>[.46+x,4.65+y]
+for(let i=-2;i<=2;i++)box(leaf(0,i*.214),hearthFloor+.012,.071,.209,2.091,0,oak)
+for(const lift of [.27,1.71]) {
+  box(leaf(-.043,0),hearthFloor+lift,.046,1.06,.12,0,iron)
+  roundel(leaf(-.042,.54),hearthFloor+lift-.06,.045,.24,iron)
+}
+incline(leaf(-.068,-.46),leaf(-.068,.46),hearthFloor+1.71,hearthFloor+.26,.068,.104,beam)
+const bar=radial(105,3.86)
+box(bar,hearthFloor,.18,.165,1.82,105,oak)
+for(const lift of [.53,1.51]) {
+  for(const side of [-1,1])box(at(bar,.062,side*.12,105),hearthFloor+lift,.48,.055,.064,105,iron)
+  box(at(bar,-.155,0,105),hearthFloor+lift,.058,.29,.064,105,iron)
+}
+box([0,5.66],upper+1.39,1.84,.196,.2,0,beam)
+for(const x of [-.39,.39])box([x,5.66],upper+.82,.048,.052,.58,0,iron)
+for (const [z,height,w] of [[hearthFloor,2.16,.77],[upper+.32,1.48,.75]]) {
+  for(const dir of [-1,1])for(let j=0;j<5;j++)
+    box([dir*(w+.11),6.233],z+height*j/5,.28+(j%2)*.105,.205,height/5-.012,0,ashlar)
+}
 
 // Two independent floor structures. A central void cuts the lower boards and
 // the beams beneath them so the trap and its ladder can be seen from below.
@@ -406,7 +481,7 @@ for(const [a,openings] of keepSectors.entries()) {
     for(const side of [-1,1]) {
       box(c(-.27,.66*side),floor-.22,.98,.4,.22,a,slate)
       box(c(-.41,.66*side),floor,1.23,.44,.401,a,slate)
-      box(c(-.41,.66*side),floor+.4,1.31,.51,.112,a,grey)
+      box(c(-.41,.66*side),floor+.4,1.31,.51,.112,a,ashlar)
       box(c(-.13,side*.697),sill,.084,.44,h,a,oak)
       for(const lift of [.28,1.4]) box(c(-.186,side*.697),sill+lift,.033,.42,.068,a,iron)
     }
@@ -462,7 +537,7 @@ for(const v of [-.47,.47]) {
   box(chest(0,v),upper+.637,.86,.085,.021,208,iron)
 }
 for(const z of [hearthFloor,upper]) {
-  for(const a of [75,106,281]) {
+  for(const a of [75,141,281]) {
     box(radial(a,4.04),z+.69,.23,.14,.72,a,beam)
     box(radial(a,3.81),z+1.33,.54,.19,.11,a,beam)
     roundel(radial(a,3.62),z+1.44,.081,.22,{material:'plaster',colour:'#c6b080',phase:'past'})
@@ -470,9 +545,10 @@ for(const z of [hearthFloor,upper]) {
 }
 // A short open stair hood on the western rim, where the last steps turn onto
 // the wall walk. No claim about the exact profile of the original tower roof.
-for (const a of [142,158]) {
-  box(radial(a,5.35),15.71,1.67,.23,1.56,a,before)
-}
+// Leave a side exit onto the walk. Close the outer face of the hood.
+box(radial(158,5.35),15.71,1.67,.23,1.56,158,parapet)
+box(radial(142,5.35),17.09,1.67,.23,.18,142,beam)
+box(radial(150,6.13),14.06,.26,1.91,3.21,150,parapet)
 make('roof',radial(150,5.35),17.27,1.96,2.19,.76,150,greyRoof)
 // Low piles of slate follow surviving wall heads on the western approach.
 for (let i=0;i<26;i++) {
@@ -505,19 +581,50 @@ for(const [a,b,side] of [
 for(const a of [142,158])box(radial(a,5.23),14.03,1.52,.331,1.7,a,before)
 box(radial(150,6.05),15.48,.55,1.81,.22,150,before)
 
+// Low shelves of exposed rock at the grass margin of the approach.
+// Position in the flat part of the shoulder so all bases are embedded.
+for(const [x,y,a] of [[-22.37,-11.49,35],[-19.7,-3.22,12],[-21.44,3.24,7],[3.27,-5.19,41],[14.34,14.75,33]]) {
+  for(let i=0;i<4;i++)make('column',at([x,y],.68*i-.86,rand()*.48,a),-.32,
+    .68+rand()*1.21,.5+rand()*.58,.36+.31*rand(),a+rand()*17,{material:'rock',sides:6,colour:'#898680'})
+}
+
 const camera=(key,eye,look)=>({key,eye:addZ(eye),look:addZ(look)})
 const views=[
-  camera('pass',[-79,-51,51],[-7.2,12,3.5]),
-  camera('slabs',[-23.24,-4.67,2.31],[-13.15,7.65,3.41]),
+  camera('pass',[-63,-47,38],[-6.8,12,-.4]),
+  camera('slabs',[-23,-8.23,1.9],[-11,4.18,3.2]),
   camera('hall',[...hall(5.34,.22),1.76],[...hall(-3.87,-.2),2.19]),
   camera('thread',[-8.27,30.24,5.65],[-2.4,1.37,7.21]),
-  camera('threshold',[-7.94,16.82,3.42],[-.41,5.64,5.22]),
+  camera('threshold',[-8.79,19.2,1.84],[-.42,5.32,5.26]),
+  camera('drawbar',[-1.32,.09,5.17],[-.35,4.79,5.12]),
   camera('sockets',[2.12,.54,5.88],[-.63,-.2,3.56]),
   camera('turn',[...stairWall(1.65,.4),5.02],[...stairWall(4.95,-.16),4.61]),
   camera('seats',[-1.36,1.78,9.11],[2.12,-2.1,9.24]),
+  camera('watch',[...radial(315,5.01),19.13],[8.57,3.14,15.22]),
   camera('timber',[47,54,37],[-5.42,11.35,3.3])
 ]
 const scene={finish:'castle',terrain:true,ground:'#859668',parts,views,groves}
+
+// Interpolate the same two triangles per cell as the viewer. Check the
+// edges and centre of the supports, including the pitched approach.
+function ground(x,y) {
+  const {size,step,heights:h}=terrain
+  const col=(size-1)/2+x/step,row=(size-1)/2-y/step
+  const i=Math.floor(row)*size+Math.floor(col),a=col%1,b=row%1
+  return a+b<1 ? h[i]*(1-a-b)+h[i+1]*a+h[i+size]*b :
+    h[i+size+1]*(a+b-1)+h[i+1]*(1-b)+h[i+size]*(1-a)
+}
+for (const {type,material,at:p,size:[w,d],rotate,pitch=0} of parts) {
+  if (p[2]>base || material==='water')continue
+  if(type==='ring') {
+    for(let a=0;a<360;a+=5)assert(ground(...radial(a,w/2))>=p[2]-.001,'Unsupported drum')
+    continue
+  }
+  for(let i=0;i<=24;i++)for(const v of [-d/2,0,d/2]) {
+    const u=w*(i/24-.5)
+    const foot=at(p,u*cos(pitch),v,rotate)
+    assert(ground(...foot)>=p[2]+u*sin(pitch)-.001,'Unsupported '+material+' at '+foot)
+  }
+}
 
 // Test passage clearance in the real rotated parts, conservatively treating each
 // arch as solid above springing height. No external renderer is needed.
@@ -527,8 +634,7 @@ function atPoint(part,[x,y,z]) {
   const [X,Z]=at([0,0],u,z-cz,-(part.pitch||0))
   if(Z<=.001 || Z>=h-.001 || Math.abs(X)>w/2 || Math.abs(v)>d/2) return false
   if(part.type==='column' || part.type==='ring') {
-    const r=Math.hypot(X,v)
-    return r<w/2 && r>w/2-(part.thickness||w)
+    return Math.hypot(2*X/w,2*v/d)<1 && (!part.thickness || Math.hypot(X,v)>w/2-part.thickness)
   }
   return true
 }
@@ -541,13 +647,31 @@ for(const key of ['past','present']) {
       assert(!hit,key+' camera '+view.key+' at '+k+' in '+JSON.stringify(hit))
     }
   }
-  for(const [a,b,z] of [[[0,3.8],[0,7.47],hearthFloor+1.58],[hall(3.64,-5),hall(3.64,5),1.58]]) {
+  // Keep the way to the stair clear of the stowed bar. Check the centre
+  // and both sides of each passage at three heights.
+  for(const [a,b,z] of [
+    [[0,2.87],[0,7.47],hearthFloor],
+    [stairWall(2.14,0),stairWall(4.27,0),hearthFloor],
+    [hall(3.64,-5),hall(3.64,5),0]
+  ]) {
     const {point,length}=span(a,b)
-    for(const side of [-.28,0,.28])for(let u=0;u<length;u+=.08) {
-      const eye=addZ([...point(u,side),z])
+    for(const side of [-.28,0,.28])for(const h of [.7,1.58,1.86])for(let u=0;u<length;u+=.08) {
+      const eye=addZ([...point(u,side),z+h])
       const hit=phase.find(p=>atPoint(p,eye))
       assert(!hit,key+' obstruction at '+eye+' in '+JSON.stringify(hit))
     }
+  }
+  for(const side of [-1,1]) {
+    const jamb=addZ([side*.86,6.21,hearthFloor+1.58])
+    assert(phase.some(p=>atPoint(p,jamb)),key+' missing door jamb')
+  }
+  // Test the two west-facing lights above the low course in the lost walls.
+  if(key==='past') for(const [center,w,a,z] of [
+    [[-18.36,-21.34],8.5,-15,3.88],
+    [[-16.45,18.47],6.94,-12,4.29]
+  ])for(let d=-.72;d<=.72;d+=.04) {
+    const eye=addZ([...at(center,-w/2+d,0,a),z])
+    assert(!phase.some(p=>atPoint(p,eye)),'Blocked upper light at '+eye)
   }
 }
 const chapters=parseGuide(readFileSync(path('guide.md'),'utf8'))
@@ -560,4 +684,4 @@ for(const [file,content] of [['terrain.json',terrain],['scene.json',scene]]) {
   else writeFileSync(path(file),json)
 }
 siteRecord(fileURLToPath(path('site.json')).replace(/[/\\]site\.json$/,''))
-console.log('Dolbadarn ·',parts.length,'parts,',views.length,'views, camera and through-opening checks passed in both eras')
+console.log('Dolbadarn ·',parts.length,'parts,',views.length,'views, support, camera and through-opening checks passed in both eras')

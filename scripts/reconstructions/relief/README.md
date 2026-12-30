@@ -1,6 +1,6 @@
 # The wider landscape
 
-Conwy, Caernarfon, Beaumaris and Oystermouth use the modern [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/) to place their immediate surroundings in a wider valley, coast or estuary. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Welsh Government and Natural Resources Wales. The data credit applies to the extracts here and to the relief derived from them in each site’s terrain.
+Conwy, Caernarfon, Beaumaris, Oystermouth and Dolbadarn use the modern [DataMapWales ground model](https://datamap.gov.wales/maps/lidar-data-download/) to place their immediate surroundings in a wider valley, coast or estuary. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Welsh Government and Natural Resources Wales. The data credit applies to the extracts here and to the relief derived from them in each site’s terrain.
 
 Both eras share this broad landform. Even bare-earth data can contain later embankments, quays, roads, reclamation and false returns over water. The water surface, vegetation, buildings, offsets and blends are original interpretations. They cannot establish a medieval tide, a surveyed building level or the safety of a route.
 
@@ -10,6 +10,7 @@ Both eras share this broad landform. Even bare-earth data can contain later emba
 | [Caernarfon](../../../sites/caernarfon/README.md) · 247787, 362663 | 145–280 m | Subtract 2 m. Preserve the interpretation of the Seiont against the castle in the near field. |
 | [Beaumaris](../../../sites/beaumaris/README.md) · 260712, 376238 | 138–268 m | Subtract 2.5 m. Keep the supply channel and two different treatments of the moat. |
 | [Oystermouth](../../../sites/oystermouth/README.md) · 261325, 188367 | 72–236 m | Subtract 2.5 m and scale the vertical range by 0.49 to suit the locally modelled knoll. |
+| [Dolbadarn](../../../sites/dolbadarn/README.md) · 258603, 359793 | 14–54 m, also constrained by distance from the summit | Subtract 104 m. Keep the interpreted crest beneath the walls. Blend from 1.8 to 17.8 m beyond the crest polygon to retain support at its narrow ends. Both lakes share an illustrative level. |
 
 Distances measure the greater of the absolute easting and northing offsets. Placement assumes grid north for the backdrop. Alignment of the castle to its surroundings remains approximate. Heights use the DTM with a chosen shift and a minimum of −2 model metres. The generator interpolates between samples and takes half the central value with the rest shared between four samples 14 m away. Smooth transitions keep the authored ground underneath masonry, soften narrow modern features and return the far edge to datum between 970 and 1,140 m in the haze. Illustrative woodland and its shade follow the outer relief in both eras. Foam, structure contact and close-up scatter stay on the regular inner grid.
 
