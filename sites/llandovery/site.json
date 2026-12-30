@@ -26,10 +26,9 @@
   ],
   "status": "in-progress",
   "location": {
-    "lat": 51.9928,
-    "lng": -3.7963
+    "lat": 51.99277,
+    "lng": -3.79638
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Llandovery Castle · Geograph 8415250",
@@ -47,19 +46,15 @@
     {
       "feature": "The outcrop in the Brân valley",
       "level": "documented",
-      "basis": "The castle occupies a rocky knoll above the river near the junction of three valleys. The pin rounds the listed building location. The town website gives the Welsh name.",
+      "basis": "The castle occupies a rocky knoll above the river near the junction of three valleys. The pin marks the surviving walls. The town website gives the Welsh name.",
       "sources": [
         {
-          "label": "Cadw, Grade II* 10965, History and Exterior",
+          "label": "Cadw, Grade II* 10965, Location, History and Exterior",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10965&lang=en"
         },
         {
           "label": "K. Murphy, Llandovery, 2021, p. 1, Location and History",
           "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=3"
-        },
-        {
-          "label": "British Listed Buildings, 10965, public map point",
-          "url": "https://britishlistedbuildings.co.uk/300010965-llandovery-castle-llandovery/maps/os"
         },
         {
           "label": "Llandovery Town, Places of interest, Castell Llanymddyfri",

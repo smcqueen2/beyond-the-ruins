@@ -27,10 +27,9 @@
   "condition": "Two broken towers frame a partly restored entrance. To the south, two tall fragments stand apart. Low walls and grassy banks mark the narrowing court and the defences towards the town.",
   "purpose": "A defended seat for the commote of Emlyn Uwch Cych and later a residence and centre of estate business",
   "location": {
-    "lat": 52.0391,
-    "lng": -4.4635
+    "lat": 52.03915,
+    "lng": -4.46337
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Newcastle Emlyn Castle",

@@ -25,10 +25,9 @@
   "condition": "A high stretch of the southern apartments and parts of the chapel survive above consolidated foundations. Grass covers the terraces and defences of the former town.",
   "purpose": "Welsh lordly residence and seat of government, later a royal stronghold",
   "location": {
-    "lat": 51.8631,
-    "lng": -4.1008
+    "lat": 51.86239,
+    "lng": -4.10155
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Dryslwyn Castle, closer look.jpg",
@@ -69,7 +68,7 @@
     {
       "level": "inferred",
       "feature": "Scale and position",
-      "basis": "The plans show a polygonal enclosure on the south-western summit and two further courts on a north-easterly axis. Local offsets are estimated against their scales and north arrows. The map pin locates the scheduled monument.",
+      "basis": "The plans show a polygonal enclosure on the south-western summit and two further courts on a north-easterly axis. Local offsets are estimated against their scales and north arrows. The pin marks the castle ruins on the summit. The scheduled area also includes the settlement on the hillside.",
       "sources": [
         {
           "label": "Caple · §1.2 and fig. 1.2, pp. 3–4, castle and township",
@@ -88,8 +87,8 @@
           "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=445&lang=en"
         },
         {
-          "label": "Ancient Monuments · map for CM030, grid reference and coordinates",
-          "url": "https://ancientmonuments.uk/129440-dryslwyn-castle-llangathen/map"
+          "label": "RCAHMW · Dryslwyn Castle, NPRN 100682, grid reference",
+          "url": "https://coflein.gov.uk/en/sites/100682"
         }
       ]
     },

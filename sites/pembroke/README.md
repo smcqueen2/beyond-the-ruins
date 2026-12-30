@@ -7,7 +7,7 @@ Proposed interpretation **around 1310**. The Marshal keep and the Valence family
 - [Meek and Ludlow, Pembroke Castle archaeological evaluation 2018][D], §§2.1–2.3, 3, fig. 2 printed p. 11 and §§8.1.2–4. The north-up total-station plan of ward interiors informs the overall layout. The plan supplements unmeasured widths and edges from Ordnance Survey. Only the exterior from Westgate Tower towards the barbican was surveyed. The plateau is about 20 m above OD. The ground falls gently to the west and southwest, then more steeply towards the postern north of Monkton Tower. A uniform 20 m cliff would misrepresent this.
 - [Day and Ludlow, geophysical survey, DAT 2016/27][G], summary, figs. 42a–d and outer ward discussion. The broad controls are roughly one hectare overall, about 2,400 m² in the inner ward. Outer coverage of 6,192 m² at 81.5% implies a working area near 7,600 m². These are area checks. Preserve the compact inner enclosure at the head of the peninsula and the much larger, asymmetrical outer court towards the town.
 - [Coflein, NPRN 94945][R] gives 24.6 m to the top of the tower and two tiers of battlements. [Cadw, Pembroke, Understanding Urban Character, castle section][C] gives over 22 m high with walls about 6 m thick. [Pembroke Castle information pack, stop 5][P] gives 25 m by 16 m diameter. We take 24.6 m to the upper crown and 16 m provisionally across the drum above the batter. The wall section uses decreasing thicknesses to allow clear embrasures. Cadw counts four floors, the pack five storeys. Our three divisions omit an extra attic. Counting conventions and the precise section still need checking.
-- [Grade I entry 6314][L], grid 198164, 201620, lies about 4 m from the Royal Commission's point. [British Listed Buildings, 6314 map][B] gives 51.677, −4.9207 for a public pin. This is an approximate map location only.
+- [Grade I entry 6314][L], grid 198164, 201620, lies about 4 m from the Royal Commission's point. The pin uses the listed building point inside the castle.
 
 ## Chapter and camera keys
 
@@ -46,7 +46,6 @@ OpenAI Codex assisted with research on 28 December 2026, writing, geometry and g
 
 [M]: https://medievalheritage.eu/en/main-page/heritage/wales/pembroke-castle/
 [A]: https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3013&lang=en
-[B]: https://gb.britishlistedbuildings.co.uk/300006314-pembroke-castle-pembroke/maps
 [C]: https://cadw.gov.wales/sites/default/files/2019-05/Pembroke-%20Understanding%20Urban%20Character_0.pdf#page=26
 [D]: https://castlestudiestrust.org/docs/Pembroke_Castle_Evaluation_2018_FINAL.pdf
 [G]: https://castlestudiestrust.org/docs/Pembroke_Castle_Geophysical%20_Survey_FINAL.pdf

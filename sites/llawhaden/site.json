@@ -26,10 +26,9 @@
   "condition": "The roofs and much of the courtyard frontage have gone. The high face of the gate, the hall undercrofts and the outer wall of the southern rooms preserve doors, hearths and window seats.",
   "purpose": "A defended residence, centre of estate business and place of custody for the bishops of St Davids",
   "location": {
-    "lat": 51.8224,
-    "lng": -4.7976
+    "lat": 51.8225,
+    "lng": -4.79749
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Llawhaden Castle",

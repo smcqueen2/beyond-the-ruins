@@ -27,10 +27,9 @@
   ],
   "status": "in-progress",
   "location": {
-    "lat": 51.5769,
+    "lat": 51.57695,
     "lng": -4.0027
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Gatehouse of Oystermouth Castle",
@@ -306,15 +305,11 @@
     {
       "feature": "Finding the castle",
       "level": "documented",
-      "basis": "The pin marks the public monument at Mumbles, using a rounded position near the listed building reference point. Visitor arrangements are given by the Friends. The Welsh name follows Swansea’s bilingual programme.",
+      "basis": "The pin marks the castle at Mumbles. Visitor arrangements are given by the Friends. The Welsh name follows Swansea’s bilingual programme.",
       "sources": [
         {
-          "label": "Cadw, Grade I listing 11518, History and Exterior",
+          "label": "Cadw, Grade I listing 11518, Location, History and Exterior",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
-        },
-        {
-          "label": "British Listed Buildings, location for 11518",
-          "url": "https://britishlistedbuildings.co.uk/300011518-oystermouth-castle-mumbles"
         },
         {
           "label": "Swansea, Carolau yn y Castell, programme p. 18",

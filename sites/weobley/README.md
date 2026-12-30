@@ -4,7 +4,7 @@
 
 **In progress.** We show the household about 1500, after the addition of a more imposing entrance to the hall. Crossing the western gate only gets you into the yard. The question to follow is who could go through the next few doors, and what they could see, eat or hear. A guest could have a fire, a fine window and a privy. A servant might see the same tide through a barred opening below the hall.
 
-The approximate pin follows [Cadw, directions and overview][visit], rounded to 51.6128, −4.1992 in Swansea. Compare [GM010, report 137][sam], [Grade I, 11534][lb] and [RCAHMW, NPRN 27996][cof]. The designations agree within a metre and the Commission point is about ten metres further north. [Cadw in Welsh][cy] uses Castell Weble. This is the Gower site. Private holdings are omitted. All views are virtual, including those at lost floor levels. Consult Cadw about access.
+The pin marks the castle above Llandimore Marsh using the [Grade I listing, 11534][lb] at E247820 N192730. Compare [Cadw’s directions and overview][visit], [GM010, report 137][sam] and [RCAHMW, NPRN 27996][cof]. The designations agree within a metre and the Commission point is about ten metres further north. [Cadw in Welsh][cy] uses Castell Weble. This is the Gower site. Private holdings are omitted. All views are virtual, including those at lost floor levels. Consult Cadw about access.
 
 ## What we can date
 

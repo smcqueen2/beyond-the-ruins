@@ -24,10 +24,9 @@
   ],
   "status": "in-progress",
   "location": {
-    "lat": 53.2,
-    "lng": -3.0672
+    "lat": 53.20001,
+    "lng": -3.06703
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Ewloe Castle, Flintshire (1).jpg",

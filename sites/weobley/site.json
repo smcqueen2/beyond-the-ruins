@@ -26,10 +26,9 @@
   ],
   "status": "in-progress",
   "location": {
-    "lat": 51.6128,
-    "lng": -4.1992
+    "lat": 51.61278,
+    "lng": -4.1993
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Weobley Castle, Gower.JPG",
@@ -47,7 +46,7 @@
     {
       "feature": "A house on the scarp",
       "level": "documented",
-      "basis": "Cadw locates the public monument and uses Castell Weble in Welsh. The rounded pin marks the site. The coast here has an extensive belt of marsh between the ridge and the estuary.",
+      "basis": "Cadw locates the public monument and uses Castell Weble in Welsh. The pin marks the ruins above the marsh. The coast here has an extensive belt of marsh between the ridge and the estuary.",
       "sources": [
         {
           "label": "Cadw, Weobley Castle, overview, visitor information and directions",
@@ -58,7 +57,7 @@
           "url": "https://cadw.llyw.cymru/ymweld/lleoedd-i-ymweld/castell-weble"
         },
         {
-          "label": "Cadw, Grade I listing 11534, History and Exterior",
+          "label": "Cadw, Grade I listing 11534, Location, History and Exterior",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
         },
         {

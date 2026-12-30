@@ -21,7 +21,7 @@ This is a study of the castle at the end of a long campaign, with both great gat
 
 ## Geometry and uncertainty
 
-The [generator](../../scripts/reconstructions/caernarfon.mjs) uses local metres. The long axis runs approximately 16° north of east. The nominal centre follows the CN079 reference point at 247787, 362663 in British National Grid. The public map pin follows [the listed building coordinates](https://britishlistedbuildings.co.uk/300003814-caernarfon-castle-caernarfon/maps) and is approximate. The relief grid is an original illustration on a 1.78 m sample interval. Its zero is local to the model and has no connection to an Ordnance Datum height.
+The [generator](../../scripts/reconstructions/caernarfon.mjs) uses local metres. The long axis runs approximately 16° north of east. The nominal centre follows the CN079 reference point at 247787, 362663 in British National Grid. The map pin uses [Cadw listing 3814, Location](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en) at 247796, 362683. The relief grid is an original illustration on a 1.78 m sample interval. Its zero is local to the model and has no connection to an Ordnance Datum height.
 
 The management plan’s 175 by 71 m describes the available site, not measured outside faces. The model occupies roughly 160 by 60 m along its own axes. A 4.1 m river curtain allows for the published minimum of 3.7 m. Its parapet reaches about 18 m above the model foreground. The Eagle Tower’s three projections rise to different heights, the tallest reaching about 39 m. The 30.5 m hall length and approximate tower heights follow secondary estimates. No control-point residuals can be reported without a registered survey.
 

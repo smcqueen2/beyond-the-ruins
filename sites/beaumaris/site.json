@@ -25,10 +25,9 @@
   ],
   "status": "in-progress",
   "location": {
-    "lat": 53.2649,
-    "lng": -4.0896
+    "lat": 53.26488,
+    "lng": -4.08966
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Beaumaris Castle 2015 003.jpg",
@@ -313,15 +312,11 @@
     {
       "feature": "Location of the monument",
       "level": "documented",
-      "basis": "The pin marks the castle near the eastern end of Castle Street. It is approximate and does not indicate an entrance.",
+      "basis": "The pin marks the castle near the eastern end of Castle Street. Check the visitor information for the entrance.",
       "sources": [
         {
           "label": "Cadw, 5574, location",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
-        },
-        {
-          "label": "British Listed Buildings, 5574, coordinates",
-          "url": "https://britishlistedbuildings.co.uk/300005574-beaumaris-castle-beaumaris"
         }
       ]
     },

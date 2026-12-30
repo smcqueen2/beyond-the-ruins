@@ -26,9 +26,8 @@
   "status": "in-progress",
   "location": {
     "lat": 51.677,
-    "lng": -4.9207
+    "lng": -4.92073
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Pembroke Castle November 2016.jpg",
@@ -46,15 +45,15 @@
     {
       "feature": "Survey plan and map point",
       "level": "documented",
-      "basis": "Ward interiors and breaks in the walls are surveyed. The public pin is approximate. The model interprets the plan at reduced detail.",
+      "basis": "Ward interiors and breaks in the walls are surveyed. The map pin uses the listed castle’s location. The model interprets the plan at reduced detail.",
       "sources": [
         {
           "label": "Meek and Ludlow 2018 · Figure 2, survey plan",
           "url": "https://castlestudiestrust.org/docs/Pembroke_Castle_Evaluation_2018_FINAL.pdf#page=22"
         },
         {
-          "label": "British Listed Buildings · 6314, map pin",
-          "url": "https://gb.britishlistedbuildings.co.uk/300006314-pembroke-castle-pembroke/maps"
+          "label": "Cadw · Pembroke Castle, listing 6314, Location",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6314&lang=en"
         }
       ]
     },

@@ -26,10 +26,9 @@
   ],
   "status": "in-progress",
   "location": {
-    "lat": 51.7656,
-    "lng": -4.3905
+    "lat": 51.76568,
+    "lng": -4.39049
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Llansteffan Castle (5961).jpg",
@@ -108,7 +107,7 @@
     {
       "feature": "Plan, dimensions and terrain origin",
       "level": "inferred",
-      "basis": "Two published plans give independent scale bars for the whole castle and its great gatehouse. The roughly 17 by 10.5 metre gatehouse, 6.5 metre square inner gate, tower centres and wall thicknesses are approximate. The grid and public marker use representative monument positions. There is no survey registration.",
+      "basis": "Two published plans give independent scale bars for the whole castle and its great gatehouse. The roughly 17 by 10.5 metre gatehouse, 6.5 metre square inner gate, tower centres and wall thicknesses are approximate. The pin uses the listed castle’s location. The terrain grid uses the Royal Commission reference. There is no survey registration.",
       "sources": [
         {
           "label": "Castle plan attributed to Cadw · ten-metre scale and phase key, via Medieval Heritage",
@@ -127,8 +126,8 @@
           "url": "https://coflein.gov.uk/en/sites/95725"
         },
         {
-          "label": "Gatehouse Gazetteer · Llansteffan Castle, location and grid reference",
-          "url": "https://gatehouse-gazetteer.info/Welshsites/237.html"
+          "label": "Cadw · Llansteffan Castle, listing 9405, Location",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
         }
       ]
     },
