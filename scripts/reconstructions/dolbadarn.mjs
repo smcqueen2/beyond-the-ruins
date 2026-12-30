@@ -292,18 +292,22 @@ box(stairWall(4.1,0),hearthFloor+2.21,.33,1.59,.19,120,grey)
 box(stairWall(4.31,0),hearthFloor-.22,1.03,1.45,.22,120,grey)
 roundel([0,0],-.04,4.16,.12,{material:'earth',colour:'#90846c'})
 const lowerPivot=radial(120,5.12), higherPivot=radial(150,5.12)
+// Separate the leading edges from the shaded stair pocket. These shades
+// suggest wear underfoot. The colours are illustrative in both eras.
+const tread = {material:'stone',colour:'#bcbab5'}
+const paleTread = {material:'stone',colour:'#ccc8bf'}
 const lowerCount=19, upperCount=32
 for(let i=0;i<lowerCount;i++) {
   const a=299+i*15
-  box(at(lowerPivot,.441,0,a),hearthFloor+.19*i,.85,.243,.19,a,i%3===0?grey:dry)
+  box(at(lowerPivot,.441,0,a),hearthFloor+.19*i,.85,.243,.19,a,i%3===0?paleTread:tread)
 }
 for(let i=0;i<5;i++) {
   const dz=i<2 ? hearthFloor+.19*(19+i) : upper+(i-2)*.2
-  box(at(lowerPivot,.972+i*.193,0,225),dz,.229,.75,i<2 ? .19 : .2,225,grey)
+  box(at(lowerPivot,.972+i*.193,0,225),dz,.229,.75,i<2 ? .19 : .2,225,paleTread)
 }
 for(let i=0;i<upperCount;i++) {
   const a=45-i*20
-  box(at(higherPivot,.343,0,a),upper+.6+i*.235,.64,.253,.235,a,i%4===0?grey:dry)
+  box(at(higherPivot,.343,0,a),upper+.6+i*.235,.64,.253,.235,a,i%4===0?paleTread:tread)
 }
 
 // The projected latrine forms a two-storey chamber off the northern approach.

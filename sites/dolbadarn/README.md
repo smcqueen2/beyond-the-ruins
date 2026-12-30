@@ -31,6 +31,8 @@ These are drawing estimates within several metres. Decimal detail supports const
 
 ## Review, rights and limits
 
+Check `turn` under the same light in both eras. In the first shading trial the upper steps merged into the dark stair pocket, particularly in the present-day model. The two lighter tints on the treads suggest wear and help separate the leading edges. Their colours and the pattern of wear are artistic choices. The change leaves the layout, levels and rise of each step in the interpretation above intact.
+
 From the project root use Node.js 24.
 
 ```sh
