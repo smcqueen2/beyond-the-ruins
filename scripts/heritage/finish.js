@@ -385,6 +385,31 @@ function water(colour, sky, shore) {
   return mat
 }
 
+// Small changes in reflectance break up large sheets of metal. Work in
+// metres across the assembled object and fade fine marks at a distance.
+// The joints and raised rolls, where present, come from the model.
+function metal(colour) {
+  const mat = new T.MeshStandardMaterial({name:'metal',color:colour,metalness:.45,roughness:.8})
+  mat.customProgramCacheKey = () => 'castle-metal'
+  mat.onBeforeCompile = shader => {
+    shader.fragmentShader = variation + shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      vec3 place = cameraPosition - vViewPosition * mat3(viewMatrix);
+      vec2 sheet = place.xz + place.y * vec2(.31,-.53);
+      float footprint = length(fwidth(sheet));
+      float wash = grainNoise(sheet * .82) - .5;
+      float bloom = grainNoise(sheet * 4.6 + .38*wash) - .5;
+      bloom *= 1. - smoothstep(.085,.28,footprint);
+      float stain = grainNoise(sheet * 22.5 + bloom) - .5;
+      stain *= 1. - smoothstep(.014,.056,footprint);
+      float weather = .18*wash + .22*bloom + .16*stain;
+      diffuseColor.rgb *= 1. + weather;
+      roughnessFactor = clamp(roughnessFactor - .46*weather,.5,.98);
+    `)
+  }
+  return mat
+}
+
 export async function castleFinish(parts,mobile,ground,grid) {
   const names = new Set(['sky','grass','rock'])
   for (const p of parts) {
@@ -428,6 +453,7 @@ export async function castleFinish(parts,mobile,ground,grid) {
     ruin.value = phase==='present' ? 1 : 0
     shore?.coastPhase.value.set(phase==='past' ? 1 : 0, phase==='present' ? 1 : 0)
   }, make(name,colour) {
+    if (name === 'metal') return metal(colour)
     if (name === 'water') return water(colour,sky,shore)
     if (maps[name] || name === 'path' || name === 'dressing') return surface(name,colour,maps,ground,shore,groundLevels,ruin)
   }}

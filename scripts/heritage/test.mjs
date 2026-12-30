@@ -132,6 +132,7 @@ const broken = {type:'box',at:[3,-2,1.2],size:[1.8,1.21,.56],material:'stone',ph
 const castle = {finish:'castle',parts:[
   broken,
   {...drum,material:'coursed'}, {type:'cone',at:[0,0,6],size:[7.6,7.6,3],sides:8,phase:'past'},
+  {type:'ring',material:'metal',at:[0,0,5.79],size:[7.14,7.14,.2],thickness:.16,sides:8},
   {type:'wall',material:'coursed',at:[3,0,2],size:[.8,.55,.45]},
   {type:'arch',material:'coursed',at:[.3,-4,2],size:[2,.35,1.3]},
   {type:'floor',material:'path',at:[5,0,.01],size:[7,1.5,.08],rotate:15},
