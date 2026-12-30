@@ -113,3 +113,47 @@ for(const options of work){
 assert.equal(steps,294)
 assert(furthest<.06)
 console.log({steps,points,seams,closestMm:mm(closest),maxMm:mm(furthest)})
+
+// Sample the actual held object in its wrist frame. A hand pointing
+// along the wrong axis can look plausible from the front while the
+// shaft passes straight through the palm. Check both costume levels.
+const grips=[
+  ['scribe',5,1,0],['scribe',8,7,1],['groom',5,1,0],
+  ['weaver',5,7,1],['fishmonger',5,7,1],['gardener',8,7,1]
+]
+for(const [role,bone,material,axis] of grips){
+  const partner=role==='weaver'?{
+    market:{kind:'cloth',subject:[0,1,.4]},wares:true,side:1,mate:'lady',x:.17,z:1.4,dy:1.56
+  }:undefined
+  const item=person(T,{role,partner,seed:83,urls})
+  item.update(0,true)
+  assert(await item.ready)
+  for(const detail of [false,true]){
+    item.update(0,detail)
+    const label=role+' · '+(detail?'portrait':'distance')
+    const body=item.group.getObjectByName(label)
+    const {skin}=inspect(body,bone)
+    const {position,skinIndex,_surface}=body.geometry.attributes
+    let gap=Infinity,samples=0
+    const {index}=body.geometry,p=v(),a=v(),b=v(),near=v()
+    for(let k=0;k<index.count;k+=3){
+      const i=index.getX(k)
+      if(skinIndex.getX(i)!==bone||_surface.getX(i)!==material)continue
+      for(let j=0;j<3;j++){
+        a.fromBufferAttribute(position,index.getX(k+j))
+        b.fromBufferAttribute(position,index.getX(k+(j+1)%3))
+        const start=a.getComponent(axis),length=b.getComponent(axis)-start
+        if(Math.abs(length)<1e-6)continue
+        for(let d=-.03;d<=.03;d+=.005){
+          const t=(d-start)/length
+          if(t<0||t>1)continue
+          p.lerpVectors(a,b,t)
+          for(const tri of skin)gap=Math.min(gap,tri.closestPointToPoint(p,near).distanceTo(p))
+          samples++
+        }
+      }
+    }
+    console.log(label,bone,{samples,gapMm:mm(gap)})
+    assert(samples>0&&gap<.004,label+' hand contact')
+  }
+}

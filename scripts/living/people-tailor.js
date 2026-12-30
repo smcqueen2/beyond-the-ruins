@@ -10,6 +10,9 @@ import {headwear} from './headwear.js'
 import {seatedHose,lap,fastening,handLuggage} from './people-passenger.js'
 import {handTools} from './people-tools.js'
 import {packWares,strokingPalm,carryingPalm} from './handler-props.js'
+import {workingGlove} from './working-glove.js'
+import {newsHand} from './news-hand.js'
+import {turnedGrip,writingSet} from './work-grip.js'
 import {saddleSeat,riderShoulders,ridingHood,gloveEdge} from './rider-clothes.js'
 import {dress} from '../../castles/ogmore/threejs/src/resident-materials.js'
 import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
@@ -1028,7 +1031,7 @@ function ridingGlove(strip,hand,s,rider,compact=false){
 // Bare hands at the counter. Start inside the cuff and carry a single
 // taper through to the knuckles. A pointing hand keeps the index finger
 // clear, a cupped hand takes the sample's weight across all four.
-function bareHand(strip,look,hand,s,grip,compact=false){
+function bareHand(strip,look,hand,s,grip,compact=false,shaft=0){
   const {role,skin,partner}=look
   const pinch=look.service&&s>0
   const tray=!!look.duty
@@ -1036,7 +1039,7 @@ function bareHand(strip,look,hand,s,grip,compact=false){
   const greet=look.seat?.kind==='greeting'&&s<0||look.road?.id==='kidwelly'&&s>0
   const resting=compact&&look.seat?.kind==='guest'
   const folded=compact&&partner?.portrait&&!grip&&!coin&&(role==='noble'||role==='lady'||role==='archer')
-  const stave=compact&&grip&&!look.handler&&(role==='archer'||role==='pilgrim')
+  const stave=shaft>0
   const side=partner?.side,kind=partner?.market?.kind
   const point=kind&&side>0&&!grip&&kind!=='bread'&&(s<0?role==='merchant':role!=='merchant')
   const cup=coin||kind&&side>0&&!grip&&!point||s>0&&look.seat?.kind==='apple'
@@ -1050,7 +1053,7 @@ function bareHand(strip,look,hand,s,grip,compact=false){
   // Thicken the pad behind the fingers against the spoon. Eight facets
   // otherwise leave daylight on the far side of the wrapped shaft.
   if(compact&&look.cook&&grip)palm[6]=[1,31,16,38]
-  if(stave&&role==='archer')palm[6]=[1,31,15,38]
+  if(stave&&shaft<1)palm[6]=[1,31,15,38]
   // A bare wrist needs a rounded root where the palm turns across
   // the forearm. The longer taper of a sleeved hand belongs inside a cuff.
   if(look.service||look.cook||look.artisan||look.road?.rolled)
@@ -1113,13 +1116,16 @@ function bareHand(strip,look,hand,s,grip,compact=false){
     digit(arc.map(([x,z],j)=>{
       const f=j/11
       const scale=grip?1:length/80
-      const bend=grip||pinch?0:point?(i===3?-4:0):tray?9-1.5*i:cup?22:greet?17-4*i:13
+      // Leave the inner fingers room to settle over the apple in
+      // Kenfig. Its centre stays fixed through the whole wrist turn.
+      const bend=grip||pinch?0:point?(i===3?-4:0):tray?9-1.5*i:cup?22:greet?17-4*i:
+        role==='pilgrim'&&look.walking?8:13
       const spread=grip?-i*f*.71:(i-1.5)*(point?1.5:greet?5.37:2.83)*f
       const radius=r*[1.2,1.14,1.06,.98,1.025,.95,.91,.94,.83,.78,.57,.06][j]
       if(stave){
-        // The pilgrim's thicker staff holds the knuckles further open.
-        // Set each fingertip against the wood according to its thickness.
-        const reach=(role==='pilgrim'?1.08:.98)-[0,.01,.01,.03][i]
+        // Thicker handles open the knuckles further. Bring the long
+        // forefinger back to the wood before the thumb folds across.
+        const reach=shaft-[0,.01,.01,.03][i]
         return [x*reach,y+spread,z*reach+(i-1)*.6,radius]
       }
       if(resting||folded){
@@ -1242,7 +1248,7 @@ function hawkingGlove(strip,hand,s,close){
   })
 }
 
-function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
+function sleeve({strip,medium,close},look,s,upper){
   const {armour,rich,coat,trim,skin,grips,lady}=look
   const grip=grips[s>0?1:0],hand=upper+2
   // Straight sleeve in bind pose. The elbow moves on the intersection of
@@ -1309,40 +1315,18 @@ function sleeve({strip,oval,rod,medium,fine,close},look,s,upper){
     const flat=!grip&&(s<0||look.road.id!=='kidwelly'&&look.road.id!=='laugharne')
     return bareHand(flat?carryingPalm(strip,s):strip,look,hand,s,grip,!close)
   }
-  if(!close&&(look.role==='archer'&&(grip||look.partner?.portrait)||look.role==='pilgrim'&&grip))
-    return bareHand(strip,look,hand,s,grip,true)
-  if(look.service||look.artisan||look.seat||look.duty||look.cook||rich&&look.partner?.portrait||
-    close&&look.partner?.market)return bareHand(strip,look,hand,s,grip,!close)
-  const glove=armour||look.role==='smith'
-  const colour=glove?leather:skin,kind=glove?2:4
-  // The grip is centred on the object, knuckles outwards. A second
-  // profile extends the fingers when bartering or proffering wares.
-  const side=grip?.023:.006
-  oval(hand,colour,kind,s*side,0,-.033,.026,.044,.058,medium)
-  oval(hand,colour,kind,s*.012,0,-.067,.028,.032,.03)
-  if(!close){
-    oval(hand,colour,kind,s*side,0,.024,.023,.042,grip?.022:.055)
-    return
+  if(look.service||look.artisan||look.seat||look.duty||look.cook||rich&&look.partner?.portrait)
+    return bareHand(strip,look,hand,s,grip,!close)
+  if(armour||look.role==='smith')return workingGlove(strip,look,hand,s,grip,!close)
+  if(!grip){
+    const open=newsHand(strip,look,hand,s)
+    return bareHand(open,look,hand,s,false,!close)
   }
-  for(let i=0;i<4;i++){
-    const h=(i-1.5)*.019,r=[.0086,.0093,.01,.0098][i]
-    const length=[.068,.082,.089,.081][i]
-    const path=grip?[[.032,-.012],[.036,.012],[.028,.026],[.014,.035],[-.006,.035],
-      [-.02,.028],[-.025,.019],[-.026,.011]]:[[.007,.007],[.008,.018],[.006,.032],
-      [.001,.038],[-.008,length*.71],[-.014,length*.89],[-.027,length],[-.031,length+.002]]
-    strip(hand,colour,kind,fine,path.length,(a,j)=>{
-      const [x,z]=path[j],p=path[Math.max(0,j-1)],q=path[Math.min(j+1,path.length-1)]
-      const angle=Math.atan2(q[0]-p[0],q[1]-p[1]),rad=r*(j===7?.17:j===6?.83:1)
-      return [s*(x+rad*cos(a)*cos(angle)),h+rad*sin(a),z-rad*cos(a)*sin(angle),
-        .86+.13*cos(a)-(j===2||j===5?.17:0)]
-    })
-  }
-  const thumb=[-s*.025,.042,-.012]
-  rod(hand,colour,kind,[.01*s,.024,-.045],thumb,.019,.014)
-  oval(hand,colour,kind,...thumb,.014,.014,.014)
-  const tip=[-s*(grip?.021:.048),.034,.016]
-  rod(hand,colour,kind,thumb,tip,.014,.01)
-  oval(hand,colour,kind,...tip,.01,.01,.01)
+  const {role}=look
+  if(role==='scribe'&&s>0)return bareHand(strip,look,hand,s,true,!close)
+  const across=role==='scribe'||role==='groom'
+  const broad=role==='pilgrim'||role==='scribe'||role==='gardener'&&!look.garden
+  return bareHand(across?turnedGrip(strip,role):strip,look,hand,s,true,!close,broad?1.08:.98)
 }
 
 // Small wares in the hand frame. The open right palm faces local -X.
@@ -1443,7 +1427,7 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
     rod(left,iron,6,[0,-.017,.237],[0,.017,.237],.013)
   }else if(role==='gardener'&&look.garden){
     const {sash,length,hook}=look.garden
-    rod(right,wood,7,[0,-length+.098,0],[0,sash?.095:.263,0],.014,.016)
+    rod(right,wood,7,[0,-length+.098,0],[0,sash?.095:.263,0],.014,.016,medium)
     rod(right,0x4c4741,6,[0,-length+.145,0],[0,-length+.085,0],.017,.014)
     const width=sash?[.008,.029,.031,.024,.015,.002]:[.013,.014,.021,.036,.044,.045]
     strip(right,0x66615b,6,7,6,(a,j,u)=>{
@@ -1452,7 +1436,7 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
     },true)
     if(close)rod(right,0x82603d,7,[0,.045,0],[0,.052,0],.0165)
   }else if(role==='gardener'){
-    rod(right,wood,7,[0,-1.03,0],[0,.25,0],.018)
+    rod(right,wood,7,[0,-1.03,0],[0,.25,0],.018,.018,medium)
     rod(right,0x55544a,6,[0,-1.02,0],[0,-1.111,.12],.022,.045)
   }else if(role==='porter'){
     // Dark ticking gathers at both ends. The hands share one lift curve.
@@ -1479,25 +1463,28 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
       })
     }else oval(right,gold,3,-.02,.013,.026,.006,.018,.018,medium)
   }else if(role==='fishmonger'){
-    rod(left,wood,7,[0,-.071,0],[0,.082,0],.017)
+    rod(left,wood,7,[0,-.071,0],[0,.082,0],.017,.017,medium)
     rod(left,iron,6,[0,.068,0],[0,.205,0],.025,.002,8)
   }else if(role==='scribe'){
-    rod(left,linen,1,[-.053,0,0],[.226,0,0],.031,.031,medium)
-    for(const x of [.051,.065])rod(left,0x7e2c20,0,[x,0,0],[x+.008,0,0],.033)
-    rod(right,0xa5976d,7,[0,-.109,0],[0,.208,0],.002,.003)
-    strip(right,0xeadaad,1,8,10,(a,j)=>{
-      const w=.021*sin(j*PI/9)
-      return [w*sin(a)+.00043*j*j,.078+.018*j,.004*cos(a)]
-    })
+    writingSet({strip,rod,close,medium},linen)
   }else if(role==='groom'){
     for(let i=0;i<(close?5:2);i++)strip(left,i%2?0x927041:0xb9945e,1,close?36:14,7,(a,j)=>{
       const t=j*PI/3,r=.006*cos(t)
+      if(!look.handler){
+        // Gather the hanging loops into one bound grip. The other
+        // end of a live lead still meets the hand at the origin.
+        const hold=Math.max(0,Math.min(1,(cos(a)-.62)/.27)),q=i/(close?4:1)
+        return [.01*i*(1-hold)+(.117+r)*sin(a),
+          -.17+(.18+r)*cos(a)+hold*(.005*cos(2*PI*q)-.006+.18*(1-cos(a))),
+          .006*sin(t)+.017*(1-hold)*sin(2*a+i*.3)+.007*hold*sin(2*PI*q)]
+      }
       return [.01*i+(.117+r)*sin(a),-.17+(.18+r)*cos(a),.006*sin(t)+.017*sin(2*a+i*.3)]
     })
+    if(!look.handler)rod(left,0x78502d,1,[-.042,.004,0],[.042,.004,0],.015,.015,medium)
   }else if(role==='weaver'&&look.partner?.market){
     // Leave a slim turned grip below the wrapped yarn.
     const wool=look.cut<.35?0x8d3042:look.cut<.68?0x304f6b:0x45654a
-    rod(left,wood,7,[0,-.097,0],[0,.174,0],.017,.012)
+    rod(left,wood,7,[0,-.097,0],[0,.174,0],.017,.012,medium)
     for(const h of [.044,.142])rod(left,wood,7,[0,h,0],[0,h+.008,0],.037)
     const n=close?29:7
     strip(left,wool,0,medium,n,(a,j)=>{
