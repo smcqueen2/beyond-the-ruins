@@ -30,6 +30,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Ask to ride through** · Imagined scene
+
+Put the messenger back in the saddle. Start at the height of his head here on foot, then look up towards the arch. Would he have had to duck? Where could the watchman step aside?
+
+[![Weobley Castle · Ask to ride through on desktop and emulated phone](gate-visit.webp)](gate-visit.webp)
+
 ## 03 · Keeping the rain
 
 [![Weobley Castle · 03 · Keeping the rain · Around 1500 and present day · desktop](rain-desktop.webp)](rain-desktop.webp)
@@ -62,6 +68,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Weobley Castle · 05 · What the window gives away · Around 1500 and present day · phone](stores-phone.webp)](stores-phone.webp)
 
 </details>
+
+**Follow the larger cask** · Imagined scene
+
+Roll the wider cask towards the house. Which opening is close enough to the ground to admit it? Compare the height of the window with the shoulders of the people beside it.
+
+[![Weobley Castle · Follow the larger cask on desktop and emulated phone](stores-visit.webp)](stores-visit.webp)
 
 ## 06 · The invitation
 
@@ -96,6 +108,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Put a price on the house** · Imagined scene
+
+Suppose the two people here had to put a value on the room. What could they take away with them, and what would remain part of the building? Try the same exercise when the floor has disappeared.
+
+[![Weobley Castle · Put a price on the house on desktop and emulated phone](dais-visit.webp)](dais-visit.webp)
+
 ## 09 · Five leaves in the stone
 
 [![Weobley Castle · 09 · Five leaves in the stone · Around 1500 and present day · desktop](leaves-desktop.webp)](leaves-desktop.webp)
@@ -117,6 +135,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Weobley Castle · 10 · A fire of your own · Around 1500 and present day · phone](guest-phone.webp)](guest-phone.webp)
 
 </details>
+
+**Unpack in the guest room** · Imagined scene
+
+Suppose this chest has come all the way from the gate. Follow the last part of its journey back towards the hall and notice how many people a guest could leave behind before reaching this fire.
+
+[![Weobley Castle · Unpack in the guest room on desktop and emulated phone](guest-visit.webp)](guest-visit.webp)
 
 ## 11 · A wall waiting for more
 
@@ -155,4 +179,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Tretower Castle](../tretower/README.md) · [All castles](../README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

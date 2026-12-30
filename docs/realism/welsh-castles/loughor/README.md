@@ -41,6 +41,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Wait under the tower** · Imagined scene
+
+You’ve brought a message from the crossing. Stand beside the guard and look up. Would someone high in the tower have seen you long before the people here could make out your face?
+
+[![Loughor Castle · Wait under the tower on desktop and emulated phone](gate-visit.webp)](gate-visit.webp)
+
 ## 04 · How a hollow became a hill
 
 [![Loughor Castle · 04 · How a hollow became a hill · Around 1300 and present day · desktop](yard-desktop.webp)](yard-desktop.webp)
@@ -51,6 +57,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Loughor Castle · 04 · How a hollow became a hill · Around 1300 and present day · phone](yard-phone.webp)](yard-phone.webp)
 
 </details>
+
+**Look inside a delivery** · Imagined scene
+
+Picture a jug slipping from someone’s hands in the yard. Would you throw it away if it could still be mended? The vessels on this table are imagined. At the next stop we have a much better clue to what happened to one real pitcher.
+
+[![Loughor Castle · Look inside a delivery on desktop and emulated phone](yard-visit.webp)](yard-visit.webp)
 
 ## 05 · Three feet and a patch of lead
 
@@ -84,6 +96,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Loughor Castle · 07 · The stair that fell · Around 1300 and present day · phone](turn-phone.webp)](turn-phone.webp)
 
 </details>
+
+**Measure a difficult turn** · Imagined scene
+
+Leave the chest outside and follow the stair with your eye. Where would the corners catch if two people tried to lift it upstairs? Change eras to see just how little of the way up is still in place.
+
+[![Loughor Castle · Measure a difficult turn on desktop and emulated phone](turn-visit.webp)](turn-visit.webp)
 
 ## 08 · Fire on the north side
 
@@ -144,4 +162,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Llawhaden Castle](../llawhaden/README.md) · [All castles](../README.md) · [Next · Newcastle Emlyn Castle](../newcastle-emlyn/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

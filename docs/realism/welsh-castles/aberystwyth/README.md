@@ -63,6 +63,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Stop between the doors** · Imagined scene
+
+A messenger asks to pass. Look past the spear and judge how far he could go if the next set of doors stayed shut. Here the length of the passage matters just as much as its width.
+
+[![Aberystwyth Castle · Stop between the doors on desktop and emulated phone](leaves-visit.webp)](leaves-visit.webp)
+
 ## 06 · The winding stair
 
 [![Aberystwyth Castle · 06 · The winding stair · Around 1290 and present day · desktop](stairs-desktop.webp)](stairs-desktop.webp)
@@ -73,6 +79,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Aberystwyth Castle · 06 · The winding stair · Around 1290 and present day · phone](stairs-phone.webp)](stairs-phone.webp)
 
 </details>
+
+**Carry a basket upstairs** · Imagined scene
+
+You’ve got a basket against your hip and someone is coming down the winding stair. Where would you put it down? The broad space at the foot of the tower suddenly seems useful.
+
+[![Aberystwyth Castle · Carry a basket upstairs on desktop and emulated phone](stairs-visit.webp)](stairs-visit.webp)
 
 ## 07 · At the end of the table
 
@@ -129,6 +141,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Watch the seaward approach** · Imagined scene
+
+Stand with the bowman and follow the narrow line of the crossing. If a boat put someone ashore below this gate, how long would they be in view? Try the view from the other end in free flight.
+
+[![Aberystwyth Castle · Watch the seaward approach on desktop and emulated phone](crossing-visit.webp)](crossing-visit.webp)
+
 ## 12 · A cross against the bay
 
 [![Aberystwyth Castle · 12 · A cross against the bay · Around 1290 and present day · desktop](parade-desktop.webp)](parade-desktop.webp)
@@ -144,4 +162,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Abergavenny Castle](../abergavenny/README.md) · [All castles](../README.md) · [Next · Caerphilly Castle](../caerphilly/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

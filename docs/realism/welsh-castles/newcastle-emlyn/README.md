@@ -30,6 +30,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Stop on the market road** · Imagined scene
+
+Put the chest on a cart and take the road up from the market. Look towards the river on either side of the road. How far back would you need to go if someone else blocked your way?
+
+[![Newcastle Emlyn Castle · Stop on the market road on desktop and emulated phone](neck-visit.webp)](neck-visit.webp)
+
 ## 03 · A window without a head
 
 [![Newcastle Emlyn Castle · 03 · A window without a head · Around 1532 and present day · desktop](face-desktop.webp)](face-desktop.webp)
@@ -73,6 +79,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Newcastle Emlyn Castle · 06 · Up the outside · Around 1532 and present day · phone](stair-phone.webp)](stair-phone.webp)
 
 </details>
+
+**Take stock of the rooms** · Imagined scene
+
+Suppose you have been sent to list the contents of the gatehouse. Would you think to come outside again to look for a room upstairs? Try following the rail from the foot of the stair.
+
+[![Newcastle Emlyn Castle · Take stock of the rooms on desktop and emulated phone](stair-visit.webp)](stair-visit.webp)
 
 ## 07 · A tower in two pieces
 
@@ -151,6 +163,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Collect the bread** · Imagined scene
+
+Give the first loaf to someone on their way up to the hall. Keep another here for the people working by the river. How far apart could two members of the same household spend their morning?
+
+[![Newcastle Emlyn Castle · Collect the bread on desktop and emulated phone](thatch-visit.webp)](thatch-visit.webp)
+
 ## 14 · Ten windows over the horses
 
 [![Newcastle Emlyn Castle · 14 · Ten windows over the horses · Around 1532 and present day · desktop](glass-desktop.webp)](glass-desktop.webp)
@@ -166,4 +184,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Loughor Castle](../loughor/README.md) · [All castles](../README.md) · [Next · Newport Castle](../newport/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

@@ -30,6 +30,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Wait at the drawbridge** · Imagined scene
+
+You’ve walked up from the town. Just as you reach the gate, the watch changes. The man with the spear needs only a few steps to clear the moving part of the bridge. Look back at the recess and judge how much timber would rise between you.
+
+[![Abergavenny Castle · Wait at the drawbridge on desktop and emulated phone](rebate-visit.webp)](rebate-visit.webp)
+
 ## 03 · A fire over the gateway
 
 [![Abergavenny Castle · 03 · A fire over the gateway · Around 1420 and present day · desktop](chamber-desktop.webp)](chamber-desktop.webp)
@@ -63,6 +69,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Find a place at table** · Imagined scene
+
+In the hush before a meal, imagine two people settling who will sit where. Now follow the line of their shoulders up to the corbels. The stone gives us a clue to the great height of the room above them.
+
+[![Abergavenny Castle · Find a place at table on desktop and emulated phone](corbels-visit.webp)](corbels-visit.webp)
+
 ## 06 · A doorway below the tables
 
 [![Abergavenny Castle · 06 · A doorway below the tables · Around 1420 and present day · desktop](stores-desktop.webp)](stores-desktop.webp)
@@ -73,6 +85,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Abergavenny Castle · 06 · A doorway below the tables · Around 1420 and present day · phone](stores-phone.webp)](stores-phone.webp)
 
 </details>
+
+**Follow a delivery** · Imagined scene
+
+Suppose the basket is bound for the high table and the casks for the room below. Start at the same threshold with each load. Which would you want to carry up the winding stair?
+
+[![Abergavenny Castle · Follow a delivery on desktop and emulated phone](stores-visit.webp)](stores-visit.webp)
 
 ## 07 · An open tower
 
@@ -166,4 +184,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Beaumaris Castle](../beaumaris/README.md) · [All castles](../README.md) · [Next · Aberystwyth Castle](../aberystwyth/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

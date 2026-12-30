@@ -41,6 +41,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Ask to enter** · Imagined scene
+
+A messenger from the town has stopped on the bridge. From beside the watchman, look up at the stonework above the entrance. Which parts would still need finishing before this could be the grand approach the builders intended?
+
+[![Caernarfon Castle · Ask to enter on desktop and emulated phone](kings-gate-visit.webp)](kings-gate-visit.webp)
+
 ## 04 · Water for two cauldrons
 
 [![Caernarfon Castle · 04 · Water for two cauldrons · Around 1325 and present day · desktop](kitchens-desktop.webp)](kitchens-desktop.webp)
@@ -52,6 +58,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Bring food to the kitchen** · Imagined scene
+
+Stand with the basket carrier and find the two round bases. Imagine making the same journey with water instead. Every step saved between the well and the cauldrons would matter.
+
+[![Caernarfon Castle · Bring food to the kitchen on desktop and emulated phone](kitchens-visit.webp)](kitchens-visit.webp)
+
 ## 05 · Was there a roof over the hall?
 
 [![Caernarfon Castle · 05 · Was there a roof over the hall? · Around 1325 and present day · desktop](hall-desktop.webp)](hall-desktop.webp)
@@ -62,6 +74,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Caernarfon Castle · 05 · Was there a roof over the hall? · Around 1325 and present day · phone](hall-phone.webp)](hall-phone.webp)
 
 </details>
+
+**Consider a roof** · Imagined scene
+
+Two people disagree over the cost of covering the hall. Trace its length from here. Lift your eyes from the foundations to the windows and decide what evidence you would ask for before ordering the timber.
+
+[![Caernarfon Castle · Consider a roof on desktop and emulated phone](hall-visit.webp)](hall-visit.webp)
 
 ## 06 · A seat beside the wall
 
@@ -122,6 +140,6 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Conwy Castle](../conwy/README.md) · [All castles](../README.md) · [Next · Beaumaris Castle](../beaumaris/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).
 
 [Modern ground data and adjustments](../../../../scripts/reconstructions/relief/README.md) · Welsh Government and Natural Resources Wales. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).

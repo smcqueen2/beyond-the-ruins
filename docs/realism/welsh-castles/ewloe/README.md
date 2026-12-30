@@ -63,6 +63,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Find the warmest seat** · Imagined scene
+
+You’ve opened the chest and found a damp cloak. Where would you sit to dry it? Take away the boards and see whether your choice lines up with the stonework below.
+
+[![Ewloe Castle · Find the warmest seat on desktop and emulated phone](hearth-visit.webp)](hearth-visit.webp)
+
 ## 06 · Two shapes for one window
 
 [![Ewloe Castle · 06 · Two shapes for one window · Around 1270 and present day · desktop](daylight-desktop.webp)](daylight-desktop.webp)
@@ -96,6 +102,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Ask for the way up** · Imagined scene
+
+A message has to reach the upper room. Stand in the lower court and look along the join in the stonework. Where would you send the messenger if there were no way through the wall?
+
+[![Ewloe Castle · Ask for the way up on desktop and emulated phone](seam-visit.webp)](seam-visit.webp)
+
 ## 09 · A bucket to carry uphill
 
 [![Ewloe Castle · 09 · A bucket to carry uphill · Around 1270 and present day · desktop](well-desktop.webp)](well-desktop.webp)
@@ -106,6 +118,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Ewloe Castle · 09 · A bucket to carry uphill · Around 1270 and present day · phone](well-phone.webp)](well-phone.webp)
 
 </details>
+
+**Fill a jug at the well** · Imagined scene
+
+Start with the smallest bowl on the table. How many journeys would it take to carry a bucketful up to the Welsh Tower? Look for the turn where you would most want a hand free.
+
+[![Ewloe Castle · Fill a jug at the well on desktop and emulated phone](well-visit.webp)](well-visit.webp)
 
 ## 10 · The seat inside the wall
 
@@ -122,4 +140,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Dryslwyn Castle](../dryslwyn/README.md) · [All castles](../README.md) · [Next · Holt Castle](../holt/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).

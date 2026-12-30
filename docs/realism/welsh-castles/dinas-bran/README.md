@@ -52,6 +52,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Sight along the crossing** · Imagined scene
+
+Stand with the bowman and pick out the base of the keep. Now imagine coming up the slope with someone watching you from that height. Where does the bridge leave you most exposed?
+
+[![Castell Dinas Brân · Sight along the crossing on desktop and emulated phone](bridge-visit.webp)](bridge-visit.webp)
+
 ## 05 · A groove in the threshold
 
 [![Castell Dinas Brân · 05 · A groove in the threshold · Around 1270 and present day · desktop](slot-desktop.webp)](slot-desktop.webp)
@@ -62,6 +68,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 [![Castell Dinas Brân · 05 · A groove in the threshold · Around 1270 and present day · phone](slot-phone.webp)](slot-phone.webp)
 
 </details>
+
+**Pause at the groove** · Imagined scene
+
+Picture the messenger waiting for a signal to go on. Find the cut in the stone underfoot and follow its line. How much room would the guard have to step back if the way suddenly closed?
+
+[![Castell Dinas Brân · Pause at the groove on desktop and emulated phone](slot-visit.webp)](slot-visit.webp)
 
 ## 06 · The room beside the gate
 
@@ -107,6 +119,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Share the view** · Imagined scene
+
+Listen in your mind to two voices carrying across the room. Are they talking over a meal or speaking quietly before a service? Both stories can be made to fit those windows. Try taking away the floor and asking the same question again.
+
+[![Castell Dinas Brân · Share the view on desktop and emulated phone](lights-visit.webp)](lights-visit.webp)
+
 ## 10 · Through the curve
 
 [![Castell Dinas Brân · 10 · Through the curve · Around 1270 and present day · desktop](bow-desktop.webp)](bow-desktop.webp)
@@ -129,6 +147,12 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 </details>
 
+**Finish the climb** · Imagined scene
+
+Think back to the ascent. Carrying a basket changes the feel of it. In this imagined delivery the casks have reached the yard too. Try tracing a route wide enough for a load all the way back to the gate.
+
+[![Castell Dinas Brân · Finish the climb on desktop and emulated phone](service-visit.webp)](service-visit.webp)
+
 ## 12 · What the fire left
 
 [![Castell Dinas Brân · 12 · What the fire left · Around 1270 and present day · desktop](threshold-desktop.webp)](threshold-desktop.webp)
@@ -144,4 +168,4 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 [Previous · Carew Castle](../carew/README.md) · [All castles](../README.md) · [Next · Dolbadarn Castle](../dolbadarn/README.md)
 
-AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.
+AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0. [Character sources and notices](../../../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt).
