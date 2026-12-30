@@ -1,4 +1,4 @@
-[Previous · Loughor Castle](../loughor/README.md) · [All castles](../README.md) · [Next · Oystermouth Castle](../oystermouth/README.md)
+[Previous · Loughor Castle](../loughor/README.md) · [All castles](../README.md) · [Next · Newport Castle](../newport/README.md)
 
 # Newcastle Emlyn Castle
 
@@ -164,6 +164,6 @@ Open a pair to enlarge it. These are rendered interpretations. Phone views use b
 
 ---
 
-[Previous · Loughor Castle](../loughor/README.md) · [All castles](../README.md) · [Next · Oystermouth Castle](../oystermouth/README.md)
+[Previous · Loughor Castle](../loughor/README.md) · [All castles](../README.md) · [Next · Newport Castle](../newport/README.md)
 
 AI-assisted studies by Beyond the Ruins, awaiting human review. [Original model content and renders](../../../../LICENSE-CONTENT.md) · CC BY-SA 4.0. [Surface maps and sky](../../../../scripts/heritage/README.md#castle-studies) · Poly Haven, CC0 1.0.

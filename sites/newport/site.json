@@ -1,0 +1,339 @@
+{
+  "id": "newport",
+  "name": "Newport Castle",
+  "aliases": [
+    "Castell Casnewydd"
+  ],
+  "country": "United Kingdom",
+  "area": "Newport",
+  "type": "Castle",
+  "period": "Around 1450",
+  "phases": [
+    "Fourteenth-century riverfront",
+    "Emergency repairs in 1405",
+    "Humphrey Stafford’s alterations in the fifteenth century",
+    "Brewery in the nineteenth century",
+    "Conservation and road building in the twentieth century"
+  ],
+  "language": "en-GB",
+  "summary": "At high tide a boat could slip beneath the room where a duke might receive his guests. Follow the River Usk into the heart of Castell Casnewydd.",
+  "significance": "The lords of Newport ran their estates from a castle beside the town’s river crossing. The best rooms faced the water. Even the moat depended on the tide.",
+  "condition": "Three towers and the walls between them survive beside the Usk. Roads cover much of the former court. Cadw advises viewing the castle from outside the fence or from the bridge.",
+  "purpose": "Guarding the river crossing, keeping the lordship’s accounts and housing the duke and his household on visits.",
+  "contributors": [
+    "Beyond the Ruins · AI-assisted research and reconstruction"
+  ],
+  "status": "in-progress",
+  "location": {
+    "lat": 51.5908,
+    "lng": -2.9951
+  },
+  "approximate": true,
+  "image": {
+    "path": "newport.webp",
+    "title": "Newport Castle and Clouds.jpg",
+    "author": "WelshDave",
+    "source": "https://commons.wikimedia.org/wiki/File:Newport_Castle_and_Clouds.jpg",
+    "license": {
+      "label": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "changes": "Resized, converted to WebP and stripped of metadata. Display crop varies.",
+    "alt": "The narrow stair turret to the left of a broad arch in Newport’s red stone river tower. Blue sky shows through the window beyond."
+  },
+  "visit": "https://cadw.gov.wales/visit/places-to-visit/newport-castle",
+  "confidence": [
+    {
+      "feature": "Three towers beside the Usk",
+      "level": "documented",
+      "basis": "The central tower projects towards the river. Turrets flank the arch of the dock. At each end of the range a many-sided tower rises from a base with projecting stone spurs.",
+      "sources": [
+        {
+          "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
+          "url": "https://coflein.gov.uk/en/sites/93389"
+        },
+        {
+          "label": "Cadw · listed building 2997, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
+        },
+        {
+          "label": "Cadw · Newport Castle, riverfront, moat and external viewing",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/newport-castle"
+        }
+      ]
+    },
+    {
+      "feature": "Newport around 1450",
+      "level": "inferred",
+      "basis": "Cadw dates work for Humphrey Stafford to 1436–47. The Royal Commission gives 1430–45 for extensive alterations. Accounts record more work in 1447–48. We show the improved rooms in use without assigning them to a particular visit.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 2997, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
+        },
+        {
+          "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
+          "url": "https://coflein.gov.uk/en/sites/93389"
+        },
+        {
+          "label": "Bob Trett · William Kemeys’s account, 1447–48, and repairs in 1452",
+          "url": "https://www.newportpast.com/early/castle/refs.htm"
+        }
+      ]
+    },
+    {
+      "feature": "A court with two land gates",
+      "level": "documented",
+      "basis": "The main way in faced the town near the bridge. Another gate gave access to a garden on the north side. The Usk fed the moat on the landward sides.",
+      "sources": [
+        {
+          "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
+          "url": "https://coflein.gov.uk/en/sites/93389"
+        },
+        {
+          "label": "Cadw · Newport Castle, riverfront, moat and external viewing",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/newport-castle"
+        },
+        {
+          "label": "Bob Trett · 1970, junction of north wall, tower and gate",
+          "url": "https://www.newportpast.com/early/castle/refs.htm"
+        }
+      ]
+    },
+    {
+      "feature": "The lost landward defences",
+      "level": "speculative",
+      "basis": "The 1885 plan combines surviving walls, an earlier plan and conjecture. Cadw questions how much of the town side was finished. The gate openings, crossings, battlements and much of the wall line are proposals.",
+      "sources": [
+        {
+          "label": "Octavius Morgan and F. J. Mitchell · ground plan, October 1885",
+          "url": "https://www.newportpast.com/gallery/maps/castleplan2.htm"
+        },
+        {
+          "label": "Cadw · listed building 2997, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
+        },
+        {
+          "label": "Bob Trett · Newport Castle, description of the east range",
+          "url": "https://www.newportpast.com/early/castle/"
+        }
+      ]
+    },
+    {
+      "feature": "The north tower and the accounts",
+      "level": "inferred",
+      "basis": "An official may have occupied this tower. The castle had a treasury, but we cannot put the accounts in any particular room. Cadw describes two storeys here while the Royal Commission counts three tiers in the end towers.",
+      "sources": [
+        {
+          "label": "Bob Trett · Newport Castle, description of the east range",
+          "url": "https://www.newportpast.com/early/castle/"
+        },
+        {
+          "label": "Peter Brown · Maritime History of Newport, The later Middle Ages, fair and treasury, note 9",
+          "url": "https://www.newportpast.com/maritime/02later_middle_ages.php"
+        },
+        {
+          "label": "Cadw · listed building 2997, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
+        },
+        {
+          "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
+          "url": "https://coflein.gov.uk/en/sites/93389"
+        }
+      ]
+    },
+    {
+      "feature": "Hall windows and hearth",
+      "level": "documented",
+      "basis": "Two windows opened towards the river with a fireplace between them. A further window lit a smaller adjoining room.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 2997, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
+        },
+        {
+          "label": "Octavius Morgan and F. J. Mitchell · ground plan, October 1885",
+          "url": "https://www.newportpast.com/gallery/maps/castleplan2.htm"
+        }
+      ]
+    },
+    {
+      "feature": "A vaulted cellar below the hall",
+      "level": "inferred",
+      "basis": "A first-floor hall over a stone vault follows Trett’s reading of the east range. Storage would make sense under a hall. The form of the vault and what was kept here remain uncertain.",
+      "sources": [
+        {
+          "label": "Bob Trett · Newport Castle, description of the east range",
+          "url": "https://www.newportpast.com/early/castle/"
+        },
+        {
+          "label": "Medieval Heritage · Newport, Architecture, river towers and hall",
+          "url": "https://medievalheritage.eu/en/main-page/heritage/wales/newport-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "The water gate and the room above",
+      "level": "documented",
+      "basis": "The central tower housed a dock beneath a chamber with stone ribs and carved flowers at their junctions. Barber describes a groove for the portcullis. A much-restored turret housed the winding stair.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 2997, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
+        },
+        {
+          "label": "Elisabeth Whittle · Newport Castle, central tower and apartments",
+          "url": "https://www.castlewales.com/newportg.html"
+        },
+        {
+          "label": "Peter Brown · The later Middle Ages, dock and river traffic, notes 10–11, 20–22 and 36",
+          "url": "https://www.newportpast.com/maritime/02later_middle_ages.php"
+        },
+        {
+          "label": "J. T. Barber · A Tour throughout South Wales and Monmouthshire, 1803, p. 191, portcullis groove",
+          "url": "https://www.gutenberg.org/files/36643/36643-h/36643-h.htm#page191"
+        }
+      ]
+    },
+    {
+      "feature": "Receiving guests",
+      "level": "inferred",
+      "basis": "The scale and finish of the vaulted room suggest an audience chamber. A chapel may have occupied an upper floor. The model simplifies the carving, window openings and geometry of the vault.",
+      "sources": [
+        {
+          "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
+          "url": "https://coflein.gov.uk/en/sites/93389"
+        },
+        {
+          "label": "Elisabeth Whittle · Newport Castle, central tower and apartments",
+          "url": "https://www.castlewales.com/newportg.html"
+        },
+        {
+          "label": "Bob Trett · Newport Castle, description of the east range",
+          "url": "https://www.newportpast.com/early/castle/"
+        }
+      ]
+    },
+    {
+      "feature": "A passage inside the wall",
+      "level": "documented",
+      "basis": "Small windows light a gallery to the south of the central tower. A narrow room lies beside it. The raised south tower contained the lord’s lodgings and retains fireplaces and projecting stone supports.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 2997, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
+        },
+        {
+          "label": "Bob Trett · Newport Castle, description of the east range",
+          "url": "https://www.newportpast.com/early/castle/"
+        }
+      ]
+    },
+    {
+      "feature": "An oven in the kitchens",
+      "level": "speculative",
+      "basis": "The kitchens lay in the south. In 1885 Morgan described the discovery of an unusually large oven near the south tower. Neither its date nor the layout of the working kitchen is secure.",
+      "sources": [
+        {
+          "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
+          "url": "https://coflein.gov.uk/en/sites/93389"
+        },
+        {
+          "label": "Bob Trett · 1885, Morgan’s account of the oven, p. 276",
+          "url": "https://www.newportpast.com/early/castle/refs.htm"
+        },
+        {
+          "label": "Octavius Morgan and F. J. Mitchell · ground plan, October 1885",
+          "url": "https://www.newportpast.com/gallery/maps/castleplan2.htm"
+        }
+      ]
+    },
+    {
+      "feature": "Building stone and roofing slate",
+      "level": "documented",
+      "basis": "The standing walls combine red sandstone and paler stone. The receiver recorded purchases of stone from Dundry and Penarth and 18,000 Cornish slates. Blue roofing slate later came to light near the north tower.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 2997, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
+        },
+        {
+          "label": "Bob Trett · building purchases, 1447–48, and finds in 1970",
+          "url": "https://www.newportpast.com/early/castle/refs.htm"
+        }
+      ]
+    },
+    {
+      "feature": "Roofs, fittings and daily life",
+      "level": "speculative",
+      "basis": "The roof pitches, framing, furnishings and arrangement of stalls in the yard are artistic choices. The annual fair and an expected visit are recorded. We can only imagine how busy the court would have been on any given day.",
+      "sources": [
+        {
+          "label": "Bob Trett · stores in 1403, building works in 1447–48 and the expected visit of 1456–57",
+          "url": "https://www.newportpast.com/early/castle/refs.htm"
+        },
+        {
+          "label": "Bob Trett · Newport Castle, description of the east range",
+          "url": "https://www.newportpast.com/early/castle/"
+        },
+        {
+          "label": "Peter Brown · Maritime History of Newport, The later Middle Ages, fair and treasury, note 9",
+          "url": "https://www.newportpast.com/maritime/02later_middle_ages.php"
+        }
+      ]
+    },
+    {
+      "feature": "A bridge beside the castle",
+      "level": "inferred",
+      "basis": "A bridge appears in the 1434–35 accounts. The lordship drew revenue from traffic across and beneath it in 1464–65. A timber crossing near the town gate fits the surviving descriptions of its successors.",
+      "sources": [
+        {
+          "label": "Peter Brown · History of the Timber Bridges, the 1434–35 roll and the structure of the timber bridges",
+          "url": "https://www.newportpast.com/bridges/town_bridge/timber.php"
+        },
+        {
+          "label": "Bob Trett · Newport Bridge, location of the crossing",
+          "url": "https://www.newportpast.com/early/bridge/index.htm"
+        },
+        {
+          "label": "Peter Brown · The later Middle Ages, bridge revenue, note 36",
+          "url": "https://www.newportpast.com/maritime/02later_middle_ages.php"
+        }
+      ]
+    },
+    {
+      "feature": "The trestles and the boat",
+      "level": "speculative",
+      "basis": "The form of the crossing draws on eighteenth-century views and earlier parallels elsewhere. Its angle, supports and height are uncertain. The small craft suggests the scale of the water gate. We have no evidence of a particular boat using it.",
+      "sources": [
+        {
+          "label": "Peter Brown · History of the Timber Bridges, the 1434–35 roll and the structure of the timber bridges",
+          "url": "https://www.newportpast.com/bridges/town_bridge/timber.php"
+        },
+        {
+          "label": "Wales Coast Path · Newport, Finish at the castle",
+          "url": "https://walescoastpath.gov.uk/plan-your-visit/itineraries/cadw/newport/?lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "The riverside in each era",
+      "level": "speculative",
+      "basis": "The banks, ground levels and height of the tide are illustrative. The ruin view uses turf and trees in place of modern streets and bridges so that the surviving walls are easier to see. The virtual route goes inside areas closed to visitors.",
+      "sources": [
+        {
+          "label": "Cadw · Newport Castle, riverfront, moat and external viewing",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/newport-castle"
+        },
+        {
+          "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
+          "url": "https://coflein.gov.uk/en/sites/93389"
+        },
+        {
+          "label": "Peter Brown · The later Middle Ages, dock and river traffic, notes 10–11, 20–22 and 36",
+          "url": "https://www.newportpast.com/maritime/02later_middle_ages.php"
+        }
+      ]
+    }
+  ]
+}

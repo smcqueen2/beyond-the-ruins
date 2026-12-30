@@ -15,7 +15,7 @@
     "Later east building and modern repairs"
   ],
   "language": "en-GB",
-  "summary": "At Dolbadarn a door high above the ground leads to a stair that changes direction inside the wall. Follow it through the rooms of a Welsh prince’s tower.",
+  "summary": "Follow a visitor from the hearth of a Welsh prince’s hall to the tower above Llyn Peris. Who could lower the grille and bar the door behind them?",
   "significance": "From a crag by the Llanberis Pass, the rulers of Gwynedd could watch a mountain route and the grazing lands that helped sustain their power.",
   "condition": "The round tower survives without its roof or timber floors. Most of the enclosing walls and other buildings stand only a few courses high.",
   "purpose": "Control of the pass, defence of pasture and accommodation for a princely household.",
@@ -132,7 +132,7 @@
     {
       "feature": "Tower scale and masonry",
       "level": "inferred",
-      "basis": "Cadw gives about 2 m for the wall thickness. Two Cadw accounts give surviving heights of about 14.5 m and 15.2 m. The plan and published descriptions suggest a diameter of roughly 12–13 m. The exact shape of the broken top is estimated.",
+      "basis": "Cadw gives about 2 m for the wall thickness. Two Cadw accounts give surviving heights of about 14.5 m and 15.2 m. The plan and published descriptions suggest a diameter of roughly 12–13 m. The exact shape of the broken top is estimated. The listing describes close courses of slate. We’ve used a regular pattern to distinguish the keep from the dry outer wall. Joint spacing, individual blocks, arch dressings and chips are illustrative.",
       "sources": [
         {
           "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
@@ -172,6 +172,40 @@
         {
           "label": "Charles Ryder · The Spiral Stair or Vice, p. 178, fig. 63 and the entrance floor",
           "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=187"
+        }
+      ]
+    },
+    {
+      "feature": "The door behind the portcullis",
+      "level": "inferred",
+      "basis": "Ryder describes a door secured by a drawbar and a mechanism above the entrance to raise the grille. The arch aligned above the door gives us a place to show the top of the grille.",
+      "sources": [
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 177–78, exterior and entrance",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=186"
+        },
+        {
+          "label": "Cadw · listed building 21854, History, Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en"
+        },
+        {
+          "label": "Cadw · scheduled monument CN066, crag, enclosure and tower",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2428&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Door fittings and the household at work",
+      "level": "speculative",
+      "basis": "We show a board door folded back, a bar stowed upright and a beam carrying the portcullis. The fittings and dimensions are guesses. The worn tracks, two small upper openings in the rectangular towers, tables, bowls and suspended pot help us picture people using the castle. Their positions are invented.",
+      "sources": [
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 177–78, exterior and entrance",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=186"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 179–80, upper stair, defences and hall",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=188"
         }
       ]
     },
@@ -250,7 +284,7 @@
     {
       "feature": "The skyline and the valley",
       "level": "speculative",
-      "basis": "The medieval roof, parapets, colours, woodland and contours are visual proposals. The lakes suggest the valley setting. This study does not reconstruct historic water levels or the modern industrial landscape.",
+      "basis": "Ryder traces the stair beyond the roof and suggests battlements. We have chosen the shape of the roof, the number of openings along the parapet, where the surviving steps break off, the colours and the planting. The worn edges of the walls are illustrative.",
       "sources": [
         {
           "label": "Cadw · Castell Dolbadarn, siting, slate and tower height",
@@ -263,6 +297,25 @@
         {
           "label": "Cadw · site plan, Charles Ryder, The Spiral Stair or Vice, fig. 62, p. 176",
           "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=185"
+        },
+        {
+          "label": "Charles Ryder · The Spiral Stair or Vice, pp. 179–80, upper stair, defences and hall",
+          "url": "https://castellscatalans.cat/documents/The_spiral_stair_origins_and_role.pdf#page=188"
+        }
+      ]
+    },
+    {
+      "feature": "The sides of the valley",
+      "level": "inferred",
+      "basis": "Modern laser surveys give the slopes beyond the crag. Later engineering and quarrying may still affect their shape. The crest under the castle and the levels of the lakes are estimates. Contains public sector information licensed under the Open Government Licence v3.0.",
+      "sources": [
+        {
+          "label": "DataMapWales · Welsh Government and Natural Resources Wales, 32-bit ground model",
+          "url": "https://datamap.gov.wales/maps/lidar-data-download/"
+        },
+        {
+          "label": "Open Government Licence v3.0",
+          "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
         }
       ]
     }

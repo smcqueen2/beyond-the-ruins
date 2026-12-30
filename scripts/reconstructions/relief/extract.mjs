@@ -1,4 +1,4 @@
-// Optional one-time public DTM extract for the four Welsh landscapes.
+// Optional one-time public DTM extract for the Welsh landscapes.
 // DataMapWales Welsh Government 2020–23 DTM. OGL v3, see README.md.
 // Use explicit partial responses only. The source COG is over 48 GB.
 import assert from 'node:assert/strict'
@@ -17,7 +17,7 @@ function range(start,count) {
   assert.equal(buf.toString('ascii',count),'206')
   return buf.subarray(0,count)
 }
-const sites={conwy:[278376,377455],caernarfon:[247787,362663],beaumaris:[260712,376238],oystermouth:[261325,188367]}
+const sites={conwy:[278376,377455],caernarfon:[247787,362663],beaumaris:[260712,376238],oystermouth:[261325,188367],dolbadarn:[258603,359793]}
 const site=process.argv[2]
 assert(Object.hasOwn(sites,site),'Choose a castle: '+Object.keys(sites).join(', '))
 const head=range(0,16384)

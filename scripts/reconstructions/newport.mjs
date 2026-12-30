@@ -1,0 +1,590 @@
+// Castell Casnewydd, about 1450. See sites/newport/README.md for the plan
+// comparisons, limits of the fabric model and reasons for the two water levels.
+import assert from 'node:assert/strict'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {siteRecord,parseGuide} from '../community/content.mjs'
+import {checkScene,checkTerrain} from '../heritage/model.mjs'
+import {ringPoint} from '../heritage/rings.mjs'
+
+const folder=new URL('../../sites/newport/',import.meta.url)
+const file=name=>new URL(name,folder)
+const {cos,sin,hypot,atan2,abs,min,max,PI}=Math
+const rad=PI/180, round=n=>Math.round(1000*n)/1000
+// The plan runs along the river, upstream positive. Turn into grid axes once.
+const bearing=32
+function move([x,y],u,v,a) {
+  return [x+u*cos(a*rad)-v*sin(a*rad),y+u*sin(a*rad)+v*cos(a*rad)]
+}
+const world=([x,y,z])=>[...move([0,0],x,y,bearing),z].map(round)
+const parts=[]
+const finish=(material,colour,pastColour)=>({material,colour,...pastColour && {pastColour}})
+const lost=({material,colour,pastColour})=>({material,colour:pastColour||colour,phase:'past'})
+const stone=finish('stone','#9a8a7e','#af927e'), trim=finish('coursed','#baad95','#e1c8a0')
+const red=finish('coursed','#957f72','#b18b78'), dark=finish('stone','#574a42')
+const rubble=lost(stone), cream=lost(trim), russet=lost(red)
+const ruin={material:'stone',colour:stone.colour,phase:'present',broken:true}
+const oak=lost(finish('timber','#95613b')), beam=lost(finish('timber','#643e2c'))
+const lead=lost(finish('metal','#4e5353')), brass=lost(finish('metal','#dfae59'))
+const slate=lost(finish('slate','#586878')), tile=lost(finish('earth','#b96242'))
+const linen=lost(finish('plaster','#f0dbac')), dye=lost(finish('plaster','#9c3432'))
+const path=lost(finish('path','#af8760'))
+function solid(type,p,z,w,d,h,a,s) {
+  assert(min(w,d,h)>.001,'Invalid dimensions at '+p)
+  parts.push({type,at:world([...p,z]),size:[w,d,h].map(round),rotate:round(bearing+a),...s})
+}
+const box=(x,y,z,w,d,h,s=stone,a=0)=>solid('box',[x,y],z,w,d,h,a,s)
+function drum(x,y,z,r,h,s,sides=12,a=0) {
+  solid('column',[x,y],z,r*2,r*2,h,a,{sides,...s})
+}
+function span([x,y],[u,v]) {
+  const a=atan2(v-y,u-x)/rad
+  return {a,len:hypot(u-x,v-y),at:(i,j=0)=>move([x,y],i,j,a)}
+}
+// The ends of a sloping beam are at the centres of its end faces.
+function timber(p,q,w,h,s=beam) {
+  const {a,len,at}=span(p,q), dz=q[2]-p[2],t=atan2(dz,len)
+  box(...at((len+h*sin(t))/2),(p[2]+q[2]-h*cos(t))/2,hypot(len,dz),w,h,{...s,pitch:round(t/rad)},a)
+}
+function barrel(x,y,z,r=.39,h=.95) {
+  drum(x,y,z,r,h,oak,14)
+  for(const t of [.12,.8])drum(x,y,z+h*t,r+.013,h*.075,lead,14)
+}
+function table(x,y,z,w,d) {
+  box(x,y,z+.73,w,d,.1,oak)
+  for(const yy of [y-d*.36,y+d*.36]) {
+    box(x,yy,z,w*.7,.15,.74,beam)
+    box(x,yy,z,w*.97,.22,.1,beam)
+  }
+  box(x,y,z+.23,.12,d*.88,.13,oak)
+}
+function hearth(x,y,z,w,shared=true) {
+  const dress=shared?trim:cream
+  box(x,y,z,.1,w,1.68,shared?dark:lost(dark))
+  box(x-.37,y,z,w+.32,1.05,.1,dress)
+  for(const sign of [-1,1]) {
+    box(x-.18,y+sign*w/2,z,.52,.26,1.55,dress)
+    box(x-.24,y+sign*w/2,z+1.43,.66,.38,.21,dress)
+  }
+  box(x-.25,y,z+1.63,.71,w+.54,.26,dress)
+  box(x-.19,y,z+1.89,.59,w+.14,.93,russet)
+  for(let i=-1;i<=1;i++)box(x-.28+i*.15,y,z+.13,.16,w*.73,.14,beam,i*7+90)
+}
+
+// Usk, tidal margin, the dock cut and three landward arms of the ditch.
+// The river banks and the distant hills are sketches, not survey elevations.
+const smooth=t=>(t=min(1,max(0,t)),t*t*(3-2*t))
+const north=x=>28.4+.155*(x+14)
+function ground(e,n) {
+  const [x,y]=move([0,0],e,n,-bearing)
+  const f=sin(.31*x+.22*y)+.6*sin(.46*y-.19*x)+.31*cos(.91*x-1.2*y)
+  const far=smooth((max(abs(x),abs(y))-65)/90)
+  const bank=3.8+far*(14*sin(.023*y)+25*sin(.008*y))+.45*f
+  const river=min(x-bank,134+17*sin(.025*y)-x)
+  const channel=smooth((x+2.7)/2.6)*smooth((4.1-abs(y))/1.65)
+  const low=max(channel,smooth((river+3.2)/6.5))
+  const outside=max(-65.8-x,y-max(north(min(-14,x)),33.9-1.1*abs(x)),
+    min(-25.7-y,-31.9-y+1.1*abs(x)),(-x-y-81)*.707)
+  const ditch=smooth((outside-1)/4)*smooth((16-outside)/4)*smooth((-1.75-x)/4.1)
+  const hills=far*(1.9+1.2*f+(14+10*sin(.033*y+.022*x)+6*cos(.014*y-.024*x))
+    *smooth((abs(x-59)-75)/110))
+  const z=-.12+.046*f + hills - 4.9*max(low,ditch)
+  const r=max(abs(e),abs(n))
+  return round((1-smooth((r-530)/165))*z)
+}
+const grid={crs:'EPSG:27700',east:331161,north:188460,datum:0,
+  source:'Original illustration of the Usk and castle ditch, nominal centre at Coflein 93389. Relative levels, planting and both tides are conjectural.',
+  licence:'CC BY-SA 4.0',size:257,step:1,heights:[],rings:[]}
+for(let row=128;row>=-128;row--)for(let col=-128;col<=128;col++)grid.heights.push(ground(col,row))
+for(let radius=136;radius<700;radius+=16) {
+  grid.rings.push({radius,heights:Array.from({length:1024},(_,i)=>ground(...ringPoint(256,i,radius)))})
+}
+const groves=[
+  [-29,62,10,8],[-30,48,7,6],[-43,56,13,10],[-61,47,9,11],[-83,39,14,9],
+  [-96,21,10,8],[-110,6,15,11],[-97,-12,8,9],[-85,-31,9,9],[-70,-55,10,6],
+  [-41,-62,7,10],[-16,-68,8,7],[-20,-65,6,7],[-8,79,13,9],[-22,99,19,10],
+  [-69,95,26,12],[-97,79,21,9],[-123,34,18,12],[-133,-36,20,8],[-85,-90,15,11],
+  [163,-77,18,11],[153,-24,17,8],[171,4,22,9],[171,39,16,9],[171,77,26,14],
+  [159,127,30,13],[143,-130,17,9],[-60,150,35,12],[-156,110,28,13],[-135,-126,34,12],
+  [-184,16,37,16],[-213,93,39,15],[-202,-102,35,14],[215,-11,32,13],[264,116,53,16],
+  [204,-136,40,17],[-180,204,51,15],[-112,-197,38,13],[165,218,32,15]
+].map(([x,y,r,h])=>[...move([0,0],x,y,bearing).map(round),r,h])
+// The two water sheets meet the terrain below datum, behind the bends.
+for(const [phase,z] of [['past',-1.65],['present',-3.45]]) {
+  box(44,0,z-.16,270,1200,.16,{material:'water',colour:'#476969',phase})
+}
+// Simplify the later infill to turf, without reconstructing the road system.
+box(-43,1,-5.1,82,89,4.97,{phase:'present',material:'grass',colour:'#87915f'})
+
+// Wall sections in a local frame. Openings run through the full thickness.
+// Each cut has a centre, overall width, sill, springing, rise and optional
+// mullions. One part spans the distance between consecutive bays.
+function wall(p,q,bottom,top,d,cuts=[],mat=stone) {
+  const {at,len,a}=span(p,q)
+  const dress=mat.phase?cream:trim
+  const add=(x,z,w,h,s=mat,depth=d)=>box(...at(x),z,w,depth,h,s,a)
+  let end=0
+  for(const [x,w,sill,spring,rise,bars=0] of cuts) {
+    const left=x-w/2
+    assert(left>=end && spring+rise<=top && bottom<=sill,'Bad opening on '+p+' to '+q)
+    if(left>end)add((end+left)/2,bottom,left-end,top-bottom)
+    if(bottom<sill)add(x,bottom,w,sill-bottom)
+    if(spring+rise<top)add(x,spring+rise,w,top-spring-rise)
+    const jamb=rise?min(.1*w,.24*rise):min(.22,w*.14)
+    if(rise)solid('arch',at(x),spring,w,d+.066,rise,a,dress)
+    else add(x,spring-.19,w+.15,.19,dress,d+.095)
+    for(const side of [-1,1])add(x+side*(w-jamb)/2,sill,jamb,spring-sill,dress,d+.071)
+    if(sill>bottom+.15)add(x,sill-.14,w+.25,.14,dress,d+.21)
+    if(bars) {
+      // The missing stone tracery is suggested by inset pairs of cusped lights.
+      const aperture=w-2*jamb, n=bars+1
+      for(let i=1;i<n;i++)add(x+aperture*(i/n-.5),sill,.11,spring-sill+.09,cream,.34)
+      for(let i=0;i<n;i++)solid('arch',at(x+aperture*((i+.5)/n-.5)),spring-.41,
+        aperture/n,.32,.49,a,cream)
+    }
+    end=x+w/2
+  }
+  if(end<len)add((len+end)/2,bottom,len-end,top-bottom)
+}
+function band(p,q,z,d,h,s=trim) {
+  const {len,at,a}=span(p,q)
+  box(...at(len/2),z,len,d,h,s,a)
+}
+function crest(p,q,z,d,n) {
+  const {len,at,a}=span(p,q)
+  for(let i=0;i<n;i++)box(...at(len*(i+.5)/n),z,len*.56/n,d,.78,russet,a)
+}
+function chimney(x,y,z,h) {
+  box(x,y,z,1.28,1.76,h,rubble)
+  box(x,y,z+h-.36,1.4,1.9,.16,cream)
+  for(const side of [-1,1]) {
+    drum(x,y+.42*side,z+h,.41,.71,russet,8)
+    drum(x,y+.42*side,z+h+.59,.46,.19,cream,8)
+  }
+}
+
+// The two terminal towers. A square foot narrows into the angled faces.
+// Sloping strips over steps give the projecting corner spurs a sharp ridge.
+function endTower(y,south) {
+  const centre=[0,y], r=4.28, base=-4.9, standing=south?13.3:9.18, high=14.25
+  box(0,y,base,10,10,-base,red)
+  for(const sign of [-1,1]) {
+    for(let j=0;j<5;j++) {
+      const width=2.87-.28*j
+      box(...move(centre,5.05-j*.186,0,45*sign),0,width,width,1.4+j*1.27,red)
+    }
+    timber([5.18,y+5.18*sign,.04],[3.54,y+3.54*sign,7.8],.39,.36,trim)
+  }
+  for(let i=0;i<8;i++) {
+    const a=i*45, at=(u,v)=>move(centre,u,v,a)
+    const p=at(r,south&&i===3?-1.17:-2.03), q=at(r,2.03)
+    const outer=i===0||i===2||i===6, entry=i===4
+    // Inward openings interrupt the two stair connections. Leave clear air
+    // within the chamber rather than stacking solid cylinders.
+    const opening=south&&i===2?[3.04,1.85,4.05,6.1,.71]:south?[2.03,1.84,5.12,6.78,1.04,1]:[2.03,1.53,5.14,6.95,.58,1]
+    wall(p,q,0,4.05,1.48,entry?[[2.03,1.58,0,2.12,.65]]:i===0?[[2.03,.86,1.2,2.45,.48]]:[],red)
+    wall(p,q,4.05,8.6,1.48,outer?[opening]:entry?[[2.03,1.58,4.05,6.1,.68]]:[],red)
+    const upper=i===0||i===2||i===4||(south&&i===6)
+    wall(p,q,8.6,standing,1.48,upper&&south&&i!==0?[[2.03,1.76,9.33,11.19,.93,1]]:[],red)
+    wall(p,q,standing,high,1.48,!south&&upper?[[2.03,1.7,9.66,11.28,.91,1]]:[],russet)
+    band(at(4.99,-2.08),at(4.99,2.08),3.82,.1,.17)
+    band(at(4.99,-2.1),at(4.99,2.1),8.31,.1,.14)
+    band(at(4.7,-2.17),at(4.7,2.17),high-.27,.95,.32,cream)
+    band(at(4.84,-2.15),at(4.84,2.15),high+.05,.64,.63,russet)
+    crest(at(4.84,-2.15),at(4.84,2.15),high+.68,.64,2)
+    if(south) {
+      box(...at(3.49,0),11.81,.57,.46,.66,trim,a)
+      box(...at(3.42,0),12.36,.65,.57,.18,trim,a)
+      timber([...at(3.24,0),12.47],[0,y,13.74],.23,.29)
+    }
+  }
+  for(const z of [4.05,8.6,13.87]) {
+    solid('column',centre,z-.18,8.6,8.6,.18,22.5,{...oak,sides:8})
+    for(const t of [-1.85,0,1.85])box(0,y+t,z-.45,t?6.86:7.5,.22,.28,beam)
+  }
+  solid('cone',centre,high-.21,9.25,9.25,2.34,22.5,{...slate,sides:8})
+  if(south) {
+    // The fireplace and the household staged round it are separate phases.
+    hearth(3.53,y+.21,8.6,1.68)
+    box(3.48,y+.21,10.49,.2,1.28,2.8,red)
+    box(3.48,y+.21,13.29,.41,1.19,2.59,russet)
+    box(3.48,y+.21,15.87,.6,1.4,.19,cream)
+    table(.07,y-.41,8.6,1.01,2.86)
+    box(.07,y-.41,9.43,1.04,1.54,.025,dye)
+    box(.07,y-.41,9.46,.53,.43,.025,linen,-15)
+    drum(.22,y-.75,9.46,.102,.18,brass)
+    for(const t of [-1.04,1.13]) {
+      box(t,y-.42,9.03,.37,2,.11,oak)
+      for(const k of [-1,1])box(t,y-.42+k*.78,8.6,.32,.18,.43,beam)
+    }
+    // Small stair projection on the north-west return.
+    drum(-5.47,y+2.45,-.54,1.73,12.17,stone,8,22.5)
+    drum(-5.47,y+2.45,11.63,1.73,2.82,rubble,8,22.5)
+    solid('cone',[-5.47,y+2.45],14.45,3.94,3.94,1.73,22.5,{...slate,sides:8})
+  } else {
+    box(-6.16,y,-.54,3.1,5.08,6.58,rubble)
+    solid('roof',[-6.16,y],6.04,5.44,3.76,1.52,90,slate)
+  }
+}
+endTower(30.25,false)
+endTower(-29.25,true)
+
+// Hall and ante-room. The hearth occupies the pier between the tall lights.
+// Set the transverse arch bed just below the level of the hall boards.
+const hallCuts=[[2.01,1.9,4.92,7.12,1.19,1],[8.72,2.26,4.85,7.23,1.38,1],
+  [16.72,2.26,4.85,7.23,1.38,1]]
+wall([0,5.3],[0,25.97],-4.94,9.18,1.48,hallCuts)
+for(const z of [-.85,2.22,3.97])box(0,15.66,z,1.51,20.69,.21,trim)
+for(let i=0;i<10;i++)box(0,6.33+i*2.06,9.18,2.06,1.38,.28+.28*abs(sin(i*3.8)),ruin,90)
+box(0,15.65,9.18,1.48,20.7,.56,rubble)
+crest([.34,5.35],[.34,25.9],9.74,.58,10)
+hearth(-.78,18.03,4.05,2.26)
+chimney(.07,18.03,8.7,4.42)
+for(const y of [14.02,22.02])for(const s of [-1,1])
+  box(-.98,y+s*.93,4.05,1.36,.44,.45,trim)
+const courtWall=-10.15
+wall([courtWall,5.03],[courtWall,25.94],-.52,4.05,1.02,[
+  [4,1.75,.03,2.23,.58],[10.51,1.07,.96,1.94,.47],[17.6,1.92,.03,2.22,.71]],rubble)
+wall([courtWall,5.03],[courtWall,25.94],4.05,9.69,1.02,[
+  [3.88,1.48,4.94,6.04,.72],[9.71,2.37,4.94,7.03,1.32,1],
+  [14.25,2.37,4.94,7.03,1.32,1],[18.49,1.51,4.94,6.09,.58]],rubble)
+for(const y of [5.23,10.86,25.6]) {
+  wall([-10.52,y],[-.45,y],-.51,4.04,.74,y===25.6?[]:[[5,1.8,0,2.1,.8]],rubble)
+  wall([-10.52,y],[-.45,y],4.04,9.66,.74,y===25.6?[]:[[3,1.64,4.05,6.12,.65]],rubble)
+}
+box(-5.22,15.5,-.32,10.37,21,.33,cream)
+solid('arch',[-5.19,18.21],1.58,9.84,14.81,2.28,0,rubble)
+box(-5.1,15.51,3.86,9.93,20.95,.19,oak)
+box(-5.21,7.85,3.51,9.33,5.89,.35,beam)
+for(const y of [12.62,16.48,20.34,24.2]) {
+  box(-5.17,y,9.01,10.23,.28,.33,beam)
+  box(-5.17,y,9.34,.25,.25,3.39,oak)
+  for(const s of [-1,1]) {
+    timber([-5.17+4.8*s,y,9.24],[-5.17,y,12.64],.23,.27)
+    timber([-5.17+4.61*s,y,7.73],[-5.17+2.94*s,y,9.1],.19,.2,oak)
+  }
+}
+// Two inclined surfaces leave the timber roof open to the hall below.
+for(const s of [-1,1])timber([-5.17+5.92*s,15.47,9.29],[-5.17,15.47,13.28],21.56,.22,slate)
+box(-5.17,15.47,13.3,.29,21.57,.19,tile)
+for(const y of [5.16,25.59])solid('roof',[-5.17,y],9.52,.75,10.6,3.56,90,rubble)
+// Stores visible past the barrel-vault springing. Keep the middle aisle clear.
+for(const y of [13.3,14.34,15.38,20.4,21.39,22.38,23.37])barrel(-2.51,y,.015,.45,1.13)
+for(const y of [13.39,14.32,15.25,18.89,19.82]) {
+  box(-7.92,y,.02,1.15,.88,.75,oak)
+  for(const x of [-8.34,-7.5])box(x,y,.015,.09,.926,.79,beam)
+}
+for(const x of [-3.55,-6.61]) {
+  table(x,18.08,4.05,1.04,9.22)
+  box(x,18.08,4.88,1.085,8.51,.046,linen)
+  for(const s of [-1,1]) {
+    box(x+s*1.09,18.08,4.46,.38,8.56,.1,oak)
+    for(const y of [14.29,18.07,21.87])box(x+s*1.09,y,4.05,.28,.19,.43,beam)
+  }
+  for(let i=0;i<5;i++) {
+    const y=14.73+i*1.67
+    drum(x-.14,y,4.93,.23,.038,oak)
+    drum(x+.23,y+.18,4.93,.074,.15,tile)
+  }
+}
+
+// The water gate projects beyond both flanking ranges. Model the recessed
+// arch, a channel beneath it and a second, much taller opening overhead.
+for(const s of [-1,1]) {
+  const y=5.05*s
+  box(1.62,y,-5.32,9.87,1.47,8.53,red)
+  box(1.62,y,3.21,10.32,1.65,.24,trim)
+  wall([-3.33,y],[6.57,y],3.45,11.53,1.48,[[6.08,2.41,4.15,7.12,1.47]],stone)
+  for(const z of [.59,9.21,10.92])box(1.62,y,z,9.93,1.51,.17,trim)
+  wall([-3.33,y],[6.57,y],11.53,16.35,1.28,[[5.9,1.71,12.35,14.22,.94]],rubble)
+  band([-3.42,y],[6.7,y],16.35,1.46,.24,cream)
+  crest([-3.45,y],[6.69,y],16.59,.75,5)
+  const yy=4.12*s
+  box(6.05,yy,-5.19,2.98,2.94,5.95,red)
+  drum(6.05,yy,.76,1.64,2.46,red,8,22.5)
+  drum(6.05,yy,3.22,1.81,.25,trim,8,22.5)
+  drum(6.05,yy,3.47,1.73,8.44,stone,8,22.5)
+  drum(6.05,yy,11.91,1.73,5.61,rubble,8,22.5)
+  drum(6.05,yy,17.51,1.85,.24,cream,8,22.5)
+  solid('cone',[6.05,yy],17.75,3.69,3.69,1.89,22.5,{...slate,sides:8})
+  for(const z of [4.68,13.82]) {
+    const srf=z<10?trim:cream
+    box(7.66,yy,z,.11,.62,1.47,srf)
+    box(7.73,yy,z+.12,.046,.28,1.24,z<10?dark:lost(dark))
+  }
+  for(const z of [-.14,6.91,10.79])drum(6.05,yy,z,1.75,.17,trim,8,22.5)
+  // Springing piers terminate beside the channel, clear of the boat.
+  box(1.92,3.32*s,-5.17,7.76,2.45,8.3,stone)
+  box(5.3,2.13*s,-2.76,.22,.17,5.13,dark)
+}
+wall([5.97,-4.31],[5.97,4.31],-5.21,3.39,1.23,[[4.31,4.93, -5.21,.69,2.17]],red)
+solid('arch',[1.54,0],.66,5.12,7.74,2.33,90,stone)
+box(-2.32,0,-5.34,1.06,10,8.79,stone)
+box(1.61,0,2.99,9.75,10.48,.46,trim)
+wall([5.87,-4.32],[5.87,4.32],3.45,11.53,1.27,[[4.32,3.72,4.11,7.85,2.27,2]])
+wall([-2.72,-4.83],[-2.72,4.83],3.45,11.53,1.23,[[4.83,5.34,3.45,7.59,2.44]])
+for(const x of [-2.72,5.87]) {
+  wall([x,-5.09],[x,5.09],11.53,16.35,1.22,[[5.09,2.27,12.38,14.16,1.41,1]],rubble)
+  box(x,0,16.35,1.38,10.33,.24,cream)
+  crest([x,-5.1],[x,5.1],16.59,.78,5)
+}
+solid('roof',[1.58,0],15.68,10.34,9.78,2.83,90,slate)
+for(const y of [-4.99,4.99])solid('roof',[1.58,y],15.73,1.13,9.41,2.71,90,rubble)
+box(1.58,0,18.52,.29,10.37,.21,tile)
+// West gable scar visible in the catalogue photograph. The adjoining
+// roof and chamber vanish, leaving the arch and its weathering behind.
+for(const s of [-1,1])timber([-3.36,4.49*s,10.33],[-3.36,0,11.35],.23,.2,trim)
+drum(-3.21,4.49,-.55,1.52,12.26,red,8,22.5)
+drum(-3.21,4.49,11.71,1.52,5.78,russet,8,22.5)
+for(const z of [3.11,7.26,11.39,17.24])drum(-3.21,4.49,z,1.59,.22,z<12?trim:cream,8,22.5)
+for(const z of [1.09,5.47,9.42,13.73])box(-4.62,4.49,z,.064,.33,1.17,z<11?dark:lost(dark))
+solid('cone',[-3.21,4.49],17.49,3.64,3.64,2.43,22.5,{...slate,sides:8})
+wall([-10.25,-5.25],[-10.25,5.22],-.58,9.85,1.13,[[1.83,1.79,3.45,5.68,.89],
+  [5.25,2.79,.01,2.05,1.14],[8.22,1.59,4.46,6.41,.96,1]],rubble)
+box(-6.6,0,3.21,7.5,10.28,.24,oak)
+box(-6.5,0,-.28,8.35,10.38,.31,cream)
+// A timber stair to the westward extension. Posts land in the yard, and
+// a pair of raking strings carry the treads up to the doorway sill.
+const rise=3.45/18
+for(let i=0;i<18;i++)box(-17.92+.31*i,-3.42,rise*(i+1)-.09,.33,1.78,.09,oak)
+box(-11.39,-3.42,3.28,1.77,1.82,.17,oak)
+for(const side of [-1,1]) {
+  const y=-3.42+side*.81
+  timber([-18.14,y,-.12],[-12.17,y,3.38],.18,.25)
+  timber([-17.92,y,1.12],[-12.65,y,4.39],.13,.11,oak)
+  for(const i of [0,8,17])box(-17.92+.31*i,y,-.31,.15,.15,1.5+rise*i,beam)
+  box(-12.38,y,-.31,.21,.21,4.76,beam)
+  box(-11.6,y,4.32,2.17,.13,.12,oak)
+  timber([-12.38,y,2.13],[-11.27,y,3.28],.14,.18)
+  solid('door',[-10.85,side*1.69],.05,1.18,.12,2.18,side*26,oak)
+  for(const z of [.49,1.87])box(-10.9,side*1.69,z,1.14,.17,.097,lead,side*26)
+}
+// Open boarded shutters at the upper lights.
+for(const [y,z] of [[2.97,4.46],[8.91,4.94],[14.74,4.94]])for(const s of [-1,1]) {
+  const x=y<5?-10.91:-10.78
+  const v=y+s*(y===14.74?1.64:1.16)
+  solid('door',[x,v],z,.73,.087,1.87,90,oak)
+  for(const h of [.31,1.54])box(x,v,z+h,.143,.74,.09,beam)
+}
+for(const [x,y] of [[-11.27,3.44],[-11.38,4.31],[-12.07,3.92]])barrel(x,y,-.03)
+solid('roof',[-6.98,0],9.85,7.86,11.58,1.52,0,slate)
+for(const s of [-1,1])wall([-10.61,5.07*s],[-2.94,5.07*s],-.47,9.88,.76,[[3.07,1.49,3.45,6,.63]],rubble)
+
+// Bridge the 0.6 m change from the west lobby to the adjoining chambers.
+for(const side of [-1,1]) {
+  box(-7.54,side*4.17,3.45,1.46,.37,.2,cream)
+  box(-7.54,side*4.52,3.45,1.46,.36,.4,cream)
+  box(-7.54,side*5.08,3.45,1.46,.8,.6,cream)
+}
+
+// Stone vault over the dock. A barrel-shaped web supports a simplified
+// star of ribs. Fit each rib to the same elliptical intrados as the arch.
+const centre=1.56
+solid('arch',[centre,0],8.48,9.31,7.87,2.51,90,stone)
+box(centre,0,10.99,8.93,9.19,.54,stone)
+function intrados(y) {
+  return 8.48+2.51*.76*Math.sqrt(max(0,1-(y/(4.655-2.51*.24))**2))
+}
+function rib(a,b,n) {
+  const {len,at}=span(a,b)
+  const points=Array.from({length:n+1},(_,i)=>{
+    const [x,y]=at(len*(1-cos(i*PI/n))/2)
+    return [x,y,intrados(y)-.08]
+  })
+  for(let i=1;i<=n;i++)timber(points[i-1],points[i],.19,.27,trim)
+}
+for(const side of [-1,1]) {
+  for(const sign of [-1,1]) {
+    const corner=[centre+3.55*side,4.04*sign]
+    rib(corner,[centre,0],5)
+    rib(corner,[centre+side*1.95,0],5)
+    drum(...corner,8.11,.33,.59,trim,8)
+  }
+  drum(centre+side*1.95,0,9.93,.28,.51,trim,8)
+}
+box(centre,0,10.14,7.89,.19,.29,trim)
+drum(centre,0,9.78,.56,.69,red,16)
+for(let j=0;j<9;j++) {
+  const a=40*j
+  solid('column',move([centre,0],.368,0,a),9.69,.49,.24,.18,a,{sides:10,...trim})
+}
+drum(centre,0,9.6,.21,.26,trim)
+box(-.03,0,3.46,1.32,6.5,.027,dye)
+for(const sign of [-1,1])box(-.03+.53*sign,0,3.49,.046,6.5,.014,linen)
+// Raised grille and a small open boat, at a high tide chosen for the tour.
+for(let i=-5;i<=5;i++)box(5.22,i*.369,1.87,.124,.112,1.08,beam)
+box(5.22,0,2.14,.18,4.05,.13,lead)
+box(9.76,.3,-1.91,4.3,1.13,.44,beam)
+for(const s of [-1,1]) {
+  box(9.76,.3+s*.57,-1.77,4.31,.12,.54,oak)
+  for(const dir of [-1,1]) {
+    const x=9.76+dir*2.12
+    timber([x,.3+s*.57,-1.56],[x+dir*1.3,.3,-1.42],.145,.74,oak)
+  }
+}
+for(const x of [8.23,9.77,11.3])box(x,.3,-1.39,.27,1.11,.09,oak)
+
+// The gallery between the central tower and the south lodging. Preserve a
+// clear passage behind three lights and interrupt the west wall for access.
+wall([0,-24.84],[0,-5.23],-5.21,7.95,1.04,[[4.99,.87,4.93,6.59,.44],
+  [9.57,.87,4.93,6.59,.44],[14.27,.87,4.93,6.59,.44]],red)
+for(const z of [.42,1.06,3.89,7.36])box(0,-15.01,z,1.08,19.57,.17,trim)
+for(let i=0;i<9;i++)box(0,-23.73+2.18*i,7.95,2.18,1,.21+.23*abs(cos(i*2)),ruin,90)
+box(-1.25,-15.06,3.83,2.73,19.48,.22,rubble)
+wall([-2.34,-24.85],[-2.34,-5.32],-.58,7.86,.48,[[16.26,1.67,4.05,6.14,.63]],rubble)
+box(-1.07,-15.03,7.49,2.99,19.51,.3,beam)
+box(-1.08,-15.03,7.79,3.16,19.51,.18,slate)
+for(let i=0;i<10;i++)box(-1.21,-23.97+i*1.94,7.24,2.14,.2,.25,oak)
+crest([.15,-25.1],[.15,-5.3],7.95,.61,9)
+wall([-10.43,-25.22],[-10.43,-5.19],-.47,7.46,.83,[
+  [3.18,1.88,0,2.16,.62],[8.55,2.12,1.13,2.59,.71],[12.31,2.15,.02,2.48,.92],
+  [17.1,1.61,4.15,5.97,.73,1]],rubble)
+wall([-10.67,-10.65],[-2.41,-10.65],-.49,7.46,.73,[[3.41,1.74,0,2.12,.69]],rubble)
+box(-6.34,-15.21,-.39,8.44,20.3,.41,cream)
+box(-6.34,-7.9,3.84,8.44,5.39,.21,oak)
+solid('roof',[-6.36,-15.15],7.46,20.58,9.15,2.66,90,slate)
+box(-6.36,-15.15,10.12,.2,20.58,.18,tile)
+for(const y of [-23,-19,-15,-11])box(-6.34,y,6.86,8.52,.29,.39,beam)
+// A low oven beside a preparation table. The stacked rings suggest a dome
+// whose historical relationship to the kitchen remains unresolved.
+const oven=[-5.11,-18.67]
+drum(...oven,.02,1.97,.96,rubble,20)
+for(let i=0;i<6;i++)drum(...oven,.98+i*.15,1.9*Math.sqrt(1-(i/6)**2),.156,russet,20)
+box(-5.11,-16.85,.97,1.02,.35,.41,lost(dark))
+solid('arch',[-5.11,-16.75],1.29,1.19,.38,.51,0,cream)
+box(-5.11,-16.76,.87,1.39,.87,.15,cream)
+for(const x of [-5.64,-4.58])box(x,-16.75,1.02,.18,.33,.27,cream)
+table(-8.53,-16.81,.02,1.16,5.26)
+for(let j=0;j<7;j++)solid('column',[-8.68+.41*(j%2),-16.35-j*.33],.85,.41,.32,.13,j*13,{sides:9,...lost(finish('earth','#bf843b'))})
+for(const x of [-4.17,-5.06,-5.93])barrel(x,-12.22,.02)
+chimney(-3.48,-18.9,5.84,5.64)
+box(-3.48,-18.9,.02,1.28,1.76,5.82,rubble)
+
+// Lost landward envelope. The clipped corner and splayed north wall follow
+// the plan's approximate geometry. No extra flanking towers are assumed.
+const outline=[[-13.3,north(-13.3)],[-65.8,north(-65.8)],[-65.8,-15.2],[-55.3,-25.7],[-24.9,-25.7]]
+for(let i=1;i<outline.length;i++) {
+  const p=outline[i-1],q=outline[i],h=i===1?7.12:6.45
+  band(p,q,-1.03,1.84,h+1.03,rubble)
+  band(p,q,h-.19,1.93,.23,cream)
+  crest(p,q,h+.04,.81,Math.round(span(p,q).len/2.46))
+}
+box(-7.96,27.87,-.51,1.53,2.31,7.64,rubble)
+box(-12.57,-25.7,-.54,14.61,2.06,6.99,rubble)
+crest([-19.91,-25.7],[-5.37,-25.7],6.45,.84,6)
+function entry(x,y,s) {
+  const at=d=>y+s*d
+  wall([x-3.42,y],[x+3.42,y],-.68,7.57,2.22,[[3.42,4.12,0,3.36,1.58]],russet)
+  box(x,y,7.57,7.14,2.41,.23,cream)
+  crest([x-3.45,y],[x+3.45,y],7.8,1.21,3)
+  box(x,at(8.43),-.31,3.21,18.87,.35,oak)
+  for(const sign of [-1,1]) {
+    const side=x+sign*1.49
+    box(side,at(9.48),-.65,.23,16.94,.36,beam)
+    box(side,at(9.48),.88,.16,16.97,.15,oak)
+    for(const d of [1.26,4.48,7.67,10.86,14.05,17.39])
+      box(side,at(d),d<3?-.7:-5.3,.22,.22,d<3?1.75:6.35,beam)
+    for(const d of [4.48,10.86])timber([side,at(d),-2.26],[side,at(d+2.1),-.39],.2,.25)
+    solid('door',[x+sign*1.64,at(-.89)],.07,1.67,.14,3.35,90,oak)
+    for(const z of [.73,2.59])box(x+sign*1.64,at(-.89),z,.19,1.31,.13,lead)
+  }
+  box(x,at(21.7),-.28,4.53,8.57,.285,path)
+}
+entry(-11.53,28.6,1)
+entry(-22.36,-25.7,-1)
+band([-11.53,28.57],[-17.12,2],-.24,4.61,.26,path)
+band([-17.12,2],[-22.36,-25.7],-.24,4.59,.25,path)
+band([-17,2],[-9.9,.1],-.22,3.2,.23,path)
+// Town crossing downstream. This rhythm of timber bays is conjecture.
+// Divide the road and rails at the same stations as the transverse frames.
+const crossing=span([-7,-53],[157,-93])
+box(...crossing.at(crossing.len/2),.39,crossing.len,5.9,.58,beam,crossing.a)
+box(...crossing.at(crossing.len/2),.97,crossing.len,5.37,.15,lost(finish('earth','#bf9c74')),crossing.a)
+for(const side of [-1,1])box(...crossing.at(crossing.len/2,side*2.71),2,
+  crossing.len,.18,.16,oak,crossing.a)
+for(let j=0;j<14;j++) {
+  const u=j*crossing.len/13
+  box(...crossing.at(u),.11,.44,6.23,.32,oak,crossing.a)
+  for(const s of [-1,1]) {
+    box(...crossing.at(u,2.72*s),-5.86,.43,.42,8.05,beam,crossing.a)
+    timber([...crossing.at(u,2.72*s),-2.18],[...crossing.at(u+2.68*s,2.72*s),.26],.31,.31)
+  }
+}
+for(const [u,v] of [[-8,0],[crossing.len+8,crossing.len]]) {
+  timber([...crossing.at(u),-.38],[...crossing.at(v),.83],5.9,.44,oak)
+}
+band([-22.36,-48.4],crossing.at(-7),-.32,5.38,.34,path)
+// A few temporary stalls leave a clear route across the inner court.
+for(const [x,y,t] of [[-29,10,9],[-32,1,6],[-32,-8,-10]]) {
+  for(const i of [-1,1])for(const j of [-1,1])
+    box(...move([x,y],i*1.39,j*2.17,t),-.27,.14,.14,2.51,beam,t)
+  solid('roof',[x,y],2.21,5.42,3.64,.81,t+90,y===1?dye:linen)
+  box(x,y,.72,2.09,4.52,.17,oak,t)
+  for(const s of [-1,1])box(...move([x,y],0,s*1.56,t),-.25,1.48,.16,1.02,beam,t)
+}
+
+const camera=(key,eye,look)=>({key,eye:world(eye),look:world(look)})
+const views=[
+  camera('usk',[72,-41,17.6],[.7,-3,5.97]),
+  camera('tide',[-108,62,87],[-28,1,1.44]),
+  camera('gate',[-14.92,46.54,2.87],[-9.84,27.63,3.88]),
+  camera('steward',[25.17,48.85,6.32],[0,29.7,6.8]),
+  camera('undercroft',[-6.27,12.87,1.62],[-3.04,22.76,1.75]),
+  camera('hall',[-8.44,12.57,5.94],[-.89,18.04,6.38]),
+  camera('stair',[-34.78,7.12,7.63],[-4.82,1.15,8.1]),
+  camera('dock',[26.18,-8.84,3.9],[5.92,0,3.21]),
+  camera('vault',[-3.04,.55,4.52],[1.67,0,9.29]),
+  camera('gallery',[-1.72,-8.18,5.62],[-.74,-14.59,5.7]),
+  camera('kitchen',[-5.61,-12.04,1.68],[-6.44,-18.23,1.33]),
+  camera('lodgings',[-2.23,-30.78,10.03],[2.23,-27.97,10.86]),
+  camera('crossing',[63,-97,84],[-5,-25.74,3.65])
+]
+const scene={finish:'castle',terrain:true,ground:'#839063',parts,views,groves}
+
+// Use the viewer's actual rotation order, arch cut and pitch. Conservative
+// bounding cylinders cover all of the polygonal turrets and conical roofs.
+function inside(part,[x,y,z]) {
+  const [px,py,pz]=part.at,[w,d,h]=part.size
+  const [u,v]=move([0,0],x-px,y-py,-part.rotate)
+  const [i,k]=move([0,0],u,z-pz,-(part.pitch||0))
+  if(k<=0||k>=h||abs(i)>=w/2||abs(v)>=d/2)return false
+  if(part.type==='column'||part.type==='cone')return hypot(i/w,v/d)<.5
+  if(part.type==='arch') {
+    const edge=min(w*.1,h*.24)
+    return hypot(i/(w/2-edge),k/(h-edge))>=1
+  }
+  return true
+}
+for(const era of ['past','present']) {
+  const solids=parts.filter(p=>!p.phase||p.phase===era)
+  function clear(pt,label) {
+    const hit=solids.find(p=>inside(p,pt))
+    assert(!hit,era+' '+label+' at '+pt+' obstructed by '+JSON.stringify(hit))
+  }
+  for(const {key,eye,look} of views)for(const k of [1,1.08,1.13]) {
+    clear(eye.map((x,i)=>look[i]+k*(x-look[i])),key)
+  }
+  for(const [name,p,q,z] of [
+    ['garden gate',[-11.53,31],[-11.53,22],1.66],
+    ['town gate',[-22.36,-28],[-22.36,-23],1.66],
+    ['water gate',[7.77,0],[.08,0],.11],
+    ['gallery',[-1.29,-7],[-1.29,-27.4],5.6],
+    ['cellar',[-5.16,11.57],[-5.16,24.6],1.61],
+    ['western arch',[-4.26,0],[.04,0],5.12]
+  ]) {
+    const {len,at}=span(p,q)
+    for(const off of [-.3,0,.3])for(let i=0;i<=len;i+=.12)clear(world([...at(i,off),z]),name)
+  }
+}
+const chapters=parseGuide(readFileSync(file('guide.md'),'utf8'))
+assert.deepEqual(views.map(v=>v.key),chapters.map(c=>c.key))
+checkScene(scene,chapters)
+checkTerrain(grid)
+for(const [name,data] of [['terrain.json',grid],['scene.json',scene]]) {
+  const json=JSON.stringify(data)+'\n'
+  if(process.argv.includes('--check')) {
+    assert(readFileSync(file(name),'utf8').replaceAll('\r\n','\n')===json,name+' needs regenerating')
+  } else writeFileSync(file(name),json)
+}
+siteRecord(fileURLToPath(folder).slice(0,-1))
+console.log('Newport ·',parts.length,'parts,',views.length,'views, camera and passage checks passed in both eras')
