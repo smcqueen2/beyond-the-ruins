@@ -372,10 +372,10 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
       ${jointed ? `
         // Roll a few millimetres off a split lip. Use the unfiltered
         // profile for derivatives and fade the result once unresolved.
-        float height = -${rubble ? ".0065" : ".0032"}*(1.-smoothstep(-.004,.023,lip));
+        float lipHeight = -${rubble ? ".0065" : ".0032"}*(1.-smoothstep(-.004,.023,lip));
         vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);
-        vec3 slope = dx*(dFdx(height)/max(.000001,dot(dx,dx)))+
-                     dy*(dFdy(height)/max(.000001,dot(dy,dy)));
+        vec3 slope = dx*(dFdx(lipHeight)/max(.000001,dot(dx,dx)))+
+                     dy*(dFdy(lipHeight)/max(.000001,dot(dy,dy)));
         normal = normalize(normal+clamp(slope,vec3(-.33),vec3(.33))*fade);
       ` : ""}
     `: "").replace("#include <lights_fragment_end>", `
