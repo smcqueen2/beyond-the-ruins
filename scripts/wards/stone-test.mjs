@@ -393,8 +393,8 @@ for(const [id,lite,other] of [[12,false,false],[13,false,false],[12,true,false],
 }
 
 // Three complete texture periods along each type of drainage course.
-// Face, top and underside join. Shorter stones and other profiles retain
-// their own coordinates, as does the entire lightweight path.
+// Face, top and underside join. The separate battlement ends advance
+// from bay to bay. Leave unrelated profiles and the lite path untouched.
 for(const [surfaceId,scaleM,h,d] of [[12,1.7,.113,.21],[13,1.36,.174,.18]])for(const lite of [false,true]){
   const pos=[],uv=[],index=[],length=scaleM*3
   function bed(y,z,dy,dz,l=length){
@@ -407,6 +407,10 @@ for(const [surfaceId,scaleM,h,d] of [[12,1.7,.113,.21],[13,1.36,.174,.18]])for(c
   }
   bed(2,1,h,0);bed(2+h,1,0,-d);bed(2,1-d,0,d)
   bed(2,1,h,0,scaleM);bed(2,1,h+.01,0)
+  const ends=surfaceId===12?[[.586,.78],[.607,.076]]:[[.682,.144]]
+  for(const [w,rise] of ends)bed(2,1,rise,0,w+.001)
+  const first=pos.length/3
+  for(const [w,rise] of ends)for(const z of [1,3])bed(2,z,rise,0,w)
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
@@ -414,8 +418,18 @@ for(const [surfaceId,scaleM,h,d] of [[12,1.7,.113,.21],[13,1.36,.174,.18]])for(c
   const map=tex['rock_pitted_mossy-Diffuse'],m=new T.MeshStandardMaterial({map,bumpMap:map})
   const attr=g.attributes.uv,original=attr.array.slice()
   stonework({},[new T.Mesh(g,Object.assign(m,{surfaceId,scaleM}))],tex,lite)
-  assert.deepEqual(attr.array.slice(lite?0:24),original.slice(lite?0:24))
-  if(lite)continue
+  if(lite){
+    assert.deepEqual(attr.array,original)
+    continue
+  }
+  assert.deepEqual(attr.array.slice(24,2*first),original.slice(24,2*first))
+  for(let i=first;i<attr.count;i+=8){
+    assert.ok(Math.abs(attr.getX(i+4)-attr.getX(i)-.62)<1e-6)
+    for(let j=i;j<i+8;j++){
+      assert.equal(attr.getY(j),original[j*2+1])
+      assert.ok(Math.abs(attr.getX(j)-original[j*2]-(j<i+4?.31:.93))<1e-6)
+    }
+  }
   const span=(i,j)=>Math.hypot(attr.getX(i)-attr.getX(j),attr.getY(i)-attr.getY(j))
   assert.ok(span(3,4)<1e-6&&span(2,5)<1e-6&&span(0,11)<1e-6&&span(1,10)<1e-6)
   assert.ok(Math.abs(span(0,1)-3)<1e-6&&Math.abs(span(4,7)*scaleM-d)<1e-6)

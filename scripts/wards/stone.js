@@ -338,12 +338,26 @@ function turnBands(g,m){
   const {position:p,normal:n,uv}=g.attributes,I=g.index?.array
   if(!I||!m.scaleM)return
   const [rise,depth]=m.surfaceId===12?[.113,.21]:[.174,.18]
+  // Width and height of the dressed ends in fabric.js parapet().
+  const ends=m.surfaceId===12?[[.586,.78],[.607,.076]]:[[.682,.144]]
   const c=Math.cos(.377),s=Math.sin(.377)
   for(let j=0;j<I.length;){
     const i=I[j]
     do{j+=3}while(j<I.length&&I[j]===i)
-    if(I[j-1]!==i+3||uv.getX(i+1)-uv.getX(i)<2)continue
+    if(I[j-1]!==i+3)continue
     const face=n.getY(i),flat=Math.abs(face)>.999
+    const span=uv.getX(i+1)-uv.getX(i)
+    if(span<2){
+      if(Math.abs(face)>.00001)continue
+      const width=span*m.scaleM,height=p.getY(i+3)-p.getY(i)
+      if(!ends.some(([w,h])=>Math.abs(width-w)<.00005&&Math.abs(height-h)<.00001))continue
+      // All the returns on a straight walk otherwise sample the same
+      // strip. Advance about .62 of the scan per two-metre bay, leaving
+      // the bed heights and the shared colour and bump scale unchanged.
+      const phase=.31*(p.getX(i)*n.getX(i)+p.getZ(i)*n.getZ(i))
+      for(let k=i;k<i+4;k++)uv.setX(k,uv.getX(k)+phase)
+      continue
+    }
     if(Math.abs((uv.getY(i+3)-uv.getY(i))*m.scaleM-(flat?depth:rise))>.0001)continue
     const hinge=flat?p.getY(i)/m.scaleM-uv.getY(face>0?i:i+3):0
     for(let k=i;k<i+4;k++){
