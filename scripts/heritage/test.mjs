@@ -235,6 +235,7 @@ try {
     await buildViewer({site,dir,out,chapters})
     const html = await readFile(join(out,'Explore.html'),'utf8')
     assert(html.includes('ruin.html?site='+id) && html.includes('Guide.html#detail'))
+    assert(html.includes('id="castle-sound"'))
     assert(html.includes(site.period))
   }
   const src = join(temp,'src')
@@ -252,6 +253,7 @@ try {
   await buildViewer({site,dir:src,out})
   const html = await readFile(join(out,'Explore.html'),'utf8')
   assert(!html.includes('Guide.html') && !html.includes('<script>doNotRun'))
+  assert(!html.includes('id="castle-sound"'))
   assert(html.includes('Test raster'))
   console.log('PASS four original models, chapter links, escaped text, GLB validation and local raster import')
   if (process.argv.includes('--browser')) {
@@ -285,7 +287,7 @@ async function browserChecks() {
   const require = createRequire(join(root,'castles/ogmore/threejs/package.json'))
   const {chromium} = require('playwright-core')
   const sharp = require('sharp')
-  // Serve only files emitted by the fixture builds.
+  // Serve fixture builds and the two shared site assets they request.
   const fixtures = new Map()
   for (const id of [...ids, 'glb','castle','bank']) {
     for (const file of await readdir(join(temp,id), {withFileTypes:true,recursive:true})) {
@@ -298,6 +300,7 @@ async function browserChecks() {
   const server = createServer(async (req,res) => {
     const path = req.url.split('?')[0]
     if (path === '/assets/gate.png') return res.writeHead(200, {'Content-Type':'image/png'}).end(await readFile(join(root,'assets/gate.png')))
+    if (path === '/assets/audio/folk.mp3') return res.writeHead(200, {'Content-Type':'audio/mpeg'}).end(await readFile(join(root,'assets/audio/folk.mp3')))
     const file = fixtures.get(path)
     if (!file) return res.writeHead(404).end()
     const content = await readFile(file).catch(()=>null)
@@ -324,13 +327,21 @@ async function browserChecks() {
       const before = await canvas.screenshot()
       const stats = await sharp(before).stats()
       assert(stats.channels[0].stdev>12,id+' appears blank')
-      if (id === 'glb') break
+      if (id === 'glb') {
+        assert.equal(await page.locator('#sound-toggle').count(),0)
+        break
+      }
+      const speaker = page.locator('#sound-toggle')
+      assert.equal(await speaker.getAttribute('aria-pressed'),'true')
+      await speaker.press('Enter')
       const pos = page.locator('#position')
       assert.equal(await pos.textContent(),'1 / 3')
       await page.click('#present')
       assert.notDeepEqual(await canvas.screenshot(),before)
       await page.click('#next')
       assert(page.url().endsWith('#detail'))
+      assert.equal(await speaker.getAttribute('aria-pressed'),'false')
+      assert(await page.locator('#castle-score').evaluate(score=>score.paused))
       assert.equal(await page.locator('article:visible h2').innerText(),'A closer look')
       await page.click('#flight')
       assert(await page.locator('#eras').isHidden())
@@ -346,6 +357,11 @@ async function browserChecks() {
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.getElementById('tour').scrollWidth<=document.getElementById('tour').clientWidth))
       await page.tap('#prev')
       assert(page.url().endsWith('#detail'))
+      // The new fragment is still the same visit. Keep the keyboard mute
+      // until the visitor turns the music back on with a tap.
+      assert.equal(await speaker.getAttribute('aria-pressed'),'false')
+      await speaker.tap()
+      await page.waitForFunction(()=>document.getElementById('castle-score').currentTime>0)
       await page.setViewportSize({width:1280,height:800})
     }
     await page.addInitScript(mockSpeech)
@@ -382,6 +398,7 @@ async function browserChecks() {
     await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext = () => null})
     await page.goto(base+'valley-abbey/Explore.html')
     await page.locator('#retry').waitFor()
+    assert.equal(await page.locator('#sound-toggle').count(),0)
     assert.equal(await page.locator('article:visible').count(),3)
     const noJS = await browser.newPage({javaScriptEnabled:false})
     await noJS.goto(base+'terrace-house/Explore.html')

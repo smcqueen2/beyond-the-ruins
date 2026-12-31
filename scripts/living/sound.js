@@ -1,10 +1,8 @@
 import {sinceStrike} from './forge-clock.mjs'
 
-const base='../../../assets/audio/'
-
 // Each web viewer provides a slot in its own settings panel. Standalone
 // downloads have no neighbouring audio library and must work disconnected.
-export function castleSound(groups,enabled){
+export function castleSound(groups,enabled,{base='../../../assets/audio/',toolbar}={}){
   const panel=document.getElementById?.('castle-sound')
   if(!panel||!window.AudioContext||window.WARD_ARCHIVE||!/^https?:$/.test(location.protocol))return
   const settings=panel.closest('details')
@@ -17,7 +15,8 @@ export function castleSound(groups,enabled){
     <path class="muted-icon" d="M16 9.5l5 5m0-5l-5 5"/>
     <path class="playing-icon" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/>
   </svg>`
-  settings.before(button)
+  if(toolbar)toolbar.append(button)
+  else settings.before(button)
   const row=(id,label,volume)=>`
     <label><input type="checkbox" id="castle-${id}" autocomplete="off">${label}</label>
     <input id="${id}-volume" type="range" min="0" max="100" value="${volume}" aria-label="${label} volume" disabled>`
@@ -99,7 +98,22 @@ export function castleSound(groups,enabled){
       notice.textContent='Some castle sounds could not load. Switch ambience off and on to retry.'
     }
   }
-  let player
+  let player,retry
+  // A browser may reject play() or leave resume() pending until a gesture.
+  // Keep music selected in either case. A first tap on Mute must stay quiet.
+  function waitForGesture(){
+    retry?.abort()
+    retry=new AbortController()
+    const resume=event=>{
+      if(!event.isTrusted||document.hidden||button.contains(event.target)||
+        music.labels[0].contains(event.target))return
+      toggle(music)
+    }
+    for(const type of ['pointerup','keydown','click']){
+      document.addEventListener(type,resume,{capture:true,signal:retry.signal})
+    }
+    return retry
+  }
   function musicError(){
     music.checked=false
     score.pause()
@@ -113,16 +127,14 @@ export function castleSound(groups,enabled){
       player.connect(song)
     }
     if(!score.src||score.error)score.src=base+'folk.mp3'
-    score.play().catch(error=>{
-      if(!music.checked||document.hidden||error.name==='AbortError')return
-      musicError()
-    })
+    return score.play()
   }
   function mix(){
     const active=layers.some(box=>box.checked)
     button.setAttribute('aria-pressed',String(active))
     button.title=active?'Mute background sound':'Play background sound'
     volume.disabled=!music.checked
+    if(!music.checked||document.hidden)retry?.abort()
     if(level)level.disabled=!ambience.checked
     if(!ctx)return
     const audible=ambience?.checked&&occupied
@@ -158,10 +170,14 @@ export function castleSound(groups,enabled){
       mix()
       return
     }
+    let attempt
     try{
       // Resume and start the media element within the same user gesture.
-      const ready=unlock()
-      if(box===music)playMusic()
+      let ready=unlock()
+      if(box===music){
+        attempt=waitForGesture()
+        ready=Promise.all([ready,playMusic()])
+      }
       else{
         sample('court')
         if(horses.length)sample('horse')
@@ -170,17 +186,26 @@ export function castleSound(groups,enabled){
       }
       mix()
       await ready
-    }catch{
+      attempt?.abort()
+    }catch(error){
+      if(box===music){
+        if(attempt?.signal.aborted)return
+        if(attempt&&error.name==='NotAllowedError'){
+          notice.textContent='Interact with the tour to start the music.'
+          return
+        }
+        return musicError()
+      }
       box.checked=false
-      if(box===music)score.pause()
       mix()
       notice.textContent='Sound unavailable. Select it again to retry.'
     }
   }
   // The shortcut remembers a custom mix for this visit. Clearing both
   // checkboxes in Settings makes the next press start both layers again.
-  let restore=layers
+  let restore=layers,chosen=false
   button.onclick=()=>{
+    chosen=true
     const playing=layers.filter(box=>box.checked)
     if(playing.length)restore=playing
     for(const box of restore){
@@ -189,6 +214,7 @@ export function castleSound(groups,enabled){
     }
   }
   for(const box of layers)box.onchange=()=>{
+    chosen=true
     restore=layers
     toggle(box)
   }
@@ -196,13 +222,13 @@ export function castleSound(groups,enabled){
   volume.oninput=mix
   if(level)level.oninput=mix
   document.addEventListener('visibilitychange',()=>{
-    if(!ctx)return
     if(document.hidden){
       score.pause()
-      ctx.suspend().catch(()=>{})
-    }else if(music.checked||ambience?.checked){
-      ctx.resume().catch(()=>{})
-      if(music.checked)playMusic()
+      ctx?.suspend().catch(()=>{})
+    }else if(music.checked){
+      toggle(music)
+    }else if(ambience?.checked){
+      ctx?.resume().catch(()=>{})
     }
     mix()
   })
@@ -239,7 +265,7 @@ export function castleSound(groups,enabled){
     }else source.connect(speaker)
     source.start()
   }
-  return (view,time,visible,tracking)=>{
+  function update(view,time,visible,tracking){
     camera=view
     const dt=time-lastTime
     lastTime=time
@@ -263,4 +289,18 @@ export function castleSound(groups,enabled){
       }
     }
   }
+  update.startTour=()=>{
+    if(chosen)return
+    chosen=true
+    music.checked=true
+    if(document.hidden)mix()
+    else toggle(music)
+  }
+  update.stop=()=>{
+    chosen=true
+    for(const box of layers)box.checked=false
+    score.pause()
+    mix()
+  }
+  return update
 }

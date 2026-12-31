@@ -34,7 +34,9 @@ Gate attendants and iron-bound timber leaves are interpretations. The doors fold
 
 ## Life at the castle
 
-Choose **All stops** and scroll to the **Life** entries. **Crossing the ward** follows the walker at every shared site. **Sword practice**, **Bringing provisions** and **On watch** appear where the plan has enough clear space. Turn on scene motion to follow the walk, parries or delivery. Try the end of the walk at Harlech, the wall at Pennard and the basket at Kenfig. Check that the controls leave room for the cap, feet and basket on a narrow screen.
+Guided tours start with [folk music](../living/sound.md) and scene motion enabled, including in lighter graphics. The household starts moving when the castle is restored. Reduced motion keeps the scene paused. Use the speaker or motion button to change either setting. **Autoplay** still controls whether the tour advances on its own.
+
+Choose **All stops** and scroll to the **Life** entries. **Crossing the ward** follows the walker at every shared site. **Sword practice**, **Bringing provisions** and **On watch** appear where the plan has enough clear space. Try the end of the walk at Harlech, the wall at Pennard and the basket at Kenfig. Check that the controls leave room for the cap, feet and basket on a narrow screen.
 
 The ward tours use Ogmore’s detailed figures, including the eyes, layered cloth, linked mail and moving equipment. The reflection texture is an approximation shared across the sites. A second set of simpler figures follows the same animation during loading, at distance or if a model fails. For a direct comparison use `?tour=1&residents=lite#household-walk` and `?tour=1&residents=full#household-walk`. Check that the people disappear when you switch to the ruins.
 
