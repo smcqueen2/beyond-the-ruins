@@ -54,7 +54,7 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig','pennard','candl
   light.onBeforeCompile(small)
   for(const shader of [full,small.fragmentShader]){
     const cliff=site.terrain!=='dunes'&&shader===full
-    const flakes='texture2D(sward,cliff*vec2(.39,.93)+fold)'
+    const flakes='sampleSward(cliff*vec2(.39,.93)+fold)'
     assert.equal(shader.split(flakes).length,2,'one shared chip texture sample')
     assert.equal(shader.includes('vec2 chipsXY=chipFace.yz-.5'),cliff)
     assert.equal(shader.includes('float faceRange='),cliff)
@@ -83,17 +83,27 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig','pennard','candl
   assert.ok(!small.fragmentShader.includes('nearCover'))
   assert.doesNotMatch(small.fragmentShader,/slabX|slabZ|tilt\+=block|replaceGrass|sprig|rake|hillTint|slopeCover/)
   assert.notEqual(light.customProgramCacheKey(),material.customProgramCacheKey())
-  const {image:{data,width,height},magFilter,minFilter,wrapS,wrapT,generateMipmaps}=s.uniforms.sward.value
-  assert.equal(width,128)
-  assert.equal(height,128)
-  assert.equal(data.byteLength,width*height*4)
+  const {image:{data,width,height,depth},magFilter,minFilter,wrapS,wrapT,generateMipmaps}=s.uniforms.sward.value
+  const dune=site.terrain==='dunes'
+  assert.equal(width,dune?128:256)
+  assert.equal(height,width)
+  assert.equal(depth,dune?1:2)
+  assert.equal(data.byteLength,width*height*4*depth)
+  assert.ok(full.includes(dune?'texture(sward,vec3(uv,0.))':'texture(sward,vec3(uv*.5,0.))'))
   assert.equal(wrapS,T.RepeatWrapping)
   assert.equal(wrapT,T.RepeatWrapping)
   assert.equal(magFilter,T.LinearFilter)
   assert.equal(minFilter,T.LinearMipmapLinearFilter)
   assert.ok(generateMipmaps)
-  if(previous)assert.deepEqual(data,previous)
-  previous=data
+  // Every copy of the tile must match the original 128-square dune field.
+  const tile=new Uint8Array(128*128*4)
+  for(let y=0;y<128;y++)tile.set(data.subarray(4*y*width,4*(y*width+128)),4*y*128)
+  for(let y=0;y<height;y++)for(let x=0;x<width;x+=128){
+    const start=4*(y*width+x),row=4*(y%128)*128
+    assert.deepEqual(data.subarray(start,start+512),tile.subarray(row,row+512))
+  }
+  if(previous)assert.deepEqual(tile,previous)
+  previous=tile
   assert.doesNotMatch(s.fragmentShader,/dFd[xy]\(shoulder\)/)
   assert.match(s.fragmentShader,/bend-=normal\*dot\(normal,bend\)/)
   assert.equal(s.fragmentShader.includes('rippleTilt'),site.terrain==='dunes')
@@ -116,7 +126,7 @@ for(const channel of [2,3]){
   assert.ok(Math.abs(sum/16384)<.01)
   assert.ok(ss/16384>.002&&ss/16384<.09)
 }
-console.log('Ground relief shares 64 KiB with the unchanged 16,384 pasture samples.')
+console.log('Ground relief and pasture repeat the same 16,384 samples with and without the heath layer.')
 
 // The abandonment mask fills in from either shoulder before the wheel
 // tracks. It must have no effect on a road that reaches a bridge or gate.

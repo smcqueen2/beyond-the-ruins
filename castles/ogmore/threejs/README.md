@@ -120,7 +120,7 @@ The late medieval courthouse is omitted. The earlier outer building, palisade, t
 
 Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Welsh Government and Natural Resources Wales [LiDAR](https://datamap.gov.wales/maps/lidar-data-download/) and Cadw [scheduled monuments](https://datamap.gov.wales/layers/geonode:cadw_sam_constraints/metadata_detail) via DataMapWales.
 
-Three.js r180, OrbitControls and Water are under the MIT licence. See THREE-LICENSE.txt. Surface maps and sky come from [Poly Haven under CC0](https://polyhaven.com/license). The download URLs, authors and checksums are in assets/credits.json.
+Three.js r188, OrbitControls and Water are under the MIT licence. See THREE-LICENSE.txt. Surface maps and sky come from [Poly Haven under CC0](https://polyhaven.com/license). The download URLs, authors and checksums are in assets/credits.json.
 
 - Charlotte Baglioni — [Old Stone Wall](https://polyhaven.com/a/old_stone_wall) and [Leafy Grass](https://polyhaven.com/a/leafy_grass)
 - Rob Tuytel — [Medieval Wood](https://polyhaven.com/a/medieval_wood), [Roof Slates 03](https://polyhaven.com/a/roof_slates_03) and [White Plaster Rough 01](https://polyhaven.com/a/white_plaster_rough_01)

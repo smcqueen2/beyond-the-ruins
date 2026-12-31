@@ -144,7 +144,7 @@ async function browserCheck() {
     renderer.toneMapping = T.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.1
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = T.PCFSoftShadowMap
+    renderer.shadowMap.type = T.PCFShadowMap
     document.body.appendChild(renderer.domElement)
     const camera = new T.PerspectiveCamera(48,720/566,.01,200)
     const scene = new T.Scene()
@@ -168,8 +168,18 @@ async function browserCheck() {
       sun.position.x = i*5-4
       cast.update(camera,era,t,true)
       renderer.render(scene,camera)
+      // r188 counts shadow draws in renderer.info. Measure the original
+      // camera-pass budget with the same pose and freshly rendered shadow.
+      let shadow
+      if (t===0 && document.body.dataset.household==='detailed') {
+        const {calls,triangles} = renderer.info.render
+        renderer.shadowMap.autoUpdate = false
+        renderer.render(scene,camera)
+        renderer.shadowMap.autoUpdate = true
+        shadow = {calls:calls-renderer.info.render.calls,triangles:triangles-renderer.info.render.triangles}
+      }
       return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
-        gl:renderer.getContext().getError(),state:document.body.dataset.household}
+        shadow,gl:renderer.getContext().getError(),state:document.body.dataset.household}
     }
     window.draw = draw
     // Isolate skinning targets and fabric simulation from GPU execution.
@@ -215,6 +225,7 @@ async function browserCheck() {
         assert.equal(stats.state,'detailed')
         if (t===0) {
           assert(stats.calls<=16 && stats.triangles<=58000)
+          assert(stats.shadow.calls>0 && stats.shadow.triangles>0)
           const times = await page.evaluate(()=>window.poseTimes())
           console.log(task,stats,'CPU pose median/p95 in ms',times)
         }

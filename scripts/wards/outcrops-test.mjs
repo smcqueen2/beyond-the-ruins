@@ -61,15 +61,15 @@ for(const [id,shots] of Object.entries(profiles)){
       const shader={uniforms:{},vertexShader:'',fragmentShader:''}
       terrain.land.material.onBeforeCompile(shader)
       const map=shader.uniforms.sward.value
-      assert.equal(map.image.data.length,128*128*4)
+      assert.equal(map.image.data.length,256*256*4*2)
       assert.equal(map.wrapS,T.RepeatWrapping)
       assert.equal(map.wrapT,T.RepeatWrapping)
       assert.ok(map.generateMipmaps)
       // Packing the rock detail must leave the original pasture unchanged.
       let seed=37127
-      for(let i=0;i<map.image.data.length;i+=4){
+      for(let y=0;y<128;y++)for(let x=0;x<128;x++){
         seed=(Math.imul(1664525,seed)+1013904223)>>>0
-        assert.equal(map.image.data[i],seed>>>24)
+        assert.equal(map.image.data[4*(y*256+x)],seed>>>24)
       }
     }
     const positions=p.array.slice(),faces=g.index.array.slice()

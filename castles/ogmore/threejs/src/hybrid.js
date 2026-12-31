@@ -107,7 +107,7 @@ function decorate(material,probe=null){
   }else s.uniforms.coeff={value:probe}
   const head=probe?'uniform vec3 coeff[6];':'uniform float skyGain,sunGain; uniform sampler2D energyMap,bounced; varying vec2 vBake;'
   const value=probe?`
-    vec3 axisN=inverseTransformDirection(normal,viewMatrix);
+    vec3 axisN=transformNormalByInverseViewMatrix(normal,viewMatrix);
     vec3 energy=(axisN.x>0.?coeff[0]:coeff[1])*axisN.x*axisN.x+
        (axisN.z<0.?coeff[2]:coeff[3])*axisN.z*axisN.z+
        (axisN.y>0.?coeff[4]:coeff[5])*axisN.y*axisN.y;

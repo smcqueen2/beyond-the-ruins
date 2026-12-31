@@ -25,9 +25,8 @@ export function finish(renderer,scene,camera,sun,interior=null){
   uniform mat4 projectionInv,fromView,toSun;
   uniform float grade,mist,beam,edgeFilter,focus,helm;
   uniform vec3 sunward;
-  uniform sampler2D shadow;
+  uniform highp sampler2DShadow shadow;
   ${castShader}
-  #include <packing>
   ${interior?interior.shader(lower):''}
   float passage(vec3 p){
    vec3 eye=fromView[3].xyz;
@@ -42,8 +41,7 @@ export function finish(renderer,scene,camera,sun,interior=null){
     vec3 d=q-gate;
     float r=length(vec3(dot(d.xz,vec2(.602,.799))*.82,d.y*.51,dot(d.xz,vec2(.799,-.602))*.24));
     vec3 uv=(toSun*vec4(q,1.)).xyz;
-    float z=unpackRGBAToDepth(texture2D(shadow,uv.xy));
-    sum+=smoothstep(-.0002,.0002,z-uv.z)*(1.-smoothstep(.46,1.51,r));
+    sum+=texture(shadow,uv)*(1.-smoothstep(.46,1.51,r));
    }
    return sum*(hi-lo)*${lower?".0019075":".00109"}*(1.-smoothstep(22.,39.,distance(eye,gate)));
   }
@@ -253,8 +251,10 @@ export function finish(renderer,scene,camera,sun,interior=null){
    renderer.setRenderTarget(target)
    if(live)live(target)
    else renderer.render(scene,camera)
-   shadow.value=sun.shadow.map?.texture||null
-   beam.value=live&&camera.position.distanceToSquared(gate)>39*39?0:sun.intensity/4.14
+   // A null comparison sampler gets Three's always-lit placeholder.
+   // Skip shaft integration until the sun has a real depth pass.
+   shadow.value=renderer.shadowMap.enabled&&sun.castShadow?sun.shadow.map?.depthTexture??null:null
+   beam.value=!shadow.value||live&&camera.position.distanceToSquared(gate)>39*39?0:sun.intensity/4.14
    sunward.value.copy(sun.position).normalize()
    if(aa)m.uniforms.image.value=temporal.resolve(target)
    reduced.uniforms.source.value=target.texture
