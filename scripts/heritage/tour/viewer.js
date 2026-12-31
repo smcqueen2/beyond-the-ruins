@@ -49,7 +49,6 @@ function fallback(error) {
 
 async function start(environment,visits,activity) {
   body.classList.add('loading')
-  $('message').textContent = 'Building '+name+'…'
   $('fallback').querySelector('progress').hidden = false
   const context = canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'})
   if (!context) return fallback()
