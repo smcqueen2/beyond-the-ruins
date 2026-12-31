@@ -8,6 +8,14 @@
 <script defer src="viewer.js"></script>
 </head>
 <body data-tour="{{id}}" data-route="{{route}}" {{newport}} {{shared}} data-residents="{{residents}}" data-visits="{{visits}}">
+<script>
+  // Cover the reader while viewer.js downloads. If the deferred script never
+  // starts the progress bar, restore the reader when deferred scripts finish.
+  document.body.classList.add('loading')
+  document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('#fallback progress').hidden) document.body.classList.remove('loading')
+  })
+</script>
 <div id="stage" hidden>
   <canvas tabindex="0" aria-label="{{name}} in 3D" aria-describedby="help"></canvas>
 </div>
@@ -52,6 +60,7 @@
 <button id="reveal" aria-label="Show controls" title="Show controls (H)" hidden><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
 <main>
   <div id="fallback">
+    <h2 id="building" role="status">Building {{name}}…</h2>
     <h2 id="message" role="status">Read the tour below or enable JavaScript and WebGL 2 to explore in 3D.</h2>
     <progress aria-label="Preparing the castle" hidden></progress>
     <button id="retry" hidden>Try again</button>

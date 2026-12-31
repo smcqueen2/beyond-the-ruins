@@ -271,6 +271,34 @@ async function communityChecks(page, record) {
   }
 }
 
+async function checkTourLoading(mobile) {
+  const page = await newPage(mobile)
+  // Stall each cold-load stage independently, then exercise its failure path.
+  for (const file of ['viewer.js', 'scene.json']) {
+    const gate = Promise.withResolvers()
+    await page.route('**/' + file, async route => {
+      await gate.promise
+      await route.abort()
+    }, { times: 1 })
+    try {
+      await page.goto('/sites/aberystwyth/Explore.html', { waitUntil: 'commit' })
+      const loading = page.locator('body.loading #fallback')
+      await loading.locator(file === 'viewer.js' ? '#building' : 'progress').waitFor()
+      assert.deepEqual(await loading.boundingBox(), { x: 0, y: 0, ...page.viewportSize() }, file)
+      assert(await page.locator('header').isHidden())
+      assert(await page.locator('#tour').isHidden())
+      await page.keyboard.press('Tab')
+      assert(await loading.locator('a:focus').isVisible())
+    } finally {
+      gate.resolve()
+    }
+    await page.locator('#reading article').first().waitFor()
+    assert(await page.locator('header').isVisible())
+    assert(await page.locator('#building').isHidden())
+  }
+  await page.close()
+}
+
 async function fallbacks(record) {
   const plain = await newPage(true, false)
   await plain.goto('/' + record.guide)
@@ -340,6 +368,8 @@ try {
     assert(await mobile.locator('#ruin-map').isHidden())
   } else {
     assert(!community.some(record => record.draft), 'Draft on the production site')
+    await checkTourLoading(false)
+    await checkTourLoading(true)
     for (const id of ['ogmore', 'harlech', 'coity', 'newcastle']) {
       await mobile.goto('/castles/' + id + '/threejs/Guide.html')
       await checkWidth(mobile)
