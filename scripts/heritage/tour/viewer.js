@@ -81,10 +81,14 @@ async function start(environment,visits,activity) {
   function request() {
     if (!frame && !failed && !document.hidden) frame = requestAnimationFrame(draw)
   }
+  // The lighter Newport renderer still has traffic in the present. Other
+  // lighter scenes have no ambient movement and can rest between inputs.
+  const presentMotion = ()=>era==='present' && demo?.animatePresent
   function paint(amount) {
     // Keep the same close-up during an era comparison. Only the residents leave.
     restored = amount
     era = amount>=.5 ? 'past' : 'present'
+    $('motion').hidden = !model.time && !household && !presentMotion()
     model.era(era,amount,demo?.state)
     demo?.show(stops[index].key,amount===1)
     renderer.shadowMap.needsUpdate = true
@@ -126,7 +130,7 @@ async function start(environment,visits,activity) {
       const animate = motion && !dialog.open
       if (animate) clock += dt
       if (model.time) model.time.value = clock
-      demo?.animate(clock,restored)
+      if (presentMotion()) demo.animatePresent(clock)
       const occupied = restored===1 && people.checked
       const moving = household?.update(camera,era,clock,animate,occupied)
       if (household?.shadowDirty) renderer.shadowMap.needsUpdate = true
@@ -148,7 +152,7 @@ async function start(environment,visits,activity) {
         link.click()
         capture = false
       }
-      if (journey || moving || animate && model.time) request()
+      if (journey || moving || animate && (model.time || presentMotion())) request()
     } catch (error) { fallback(error) }
   }
 
@@ -388,7 +392,6 @@ async function start(environment,visits,activity) {
     $('motion').setAttribute('aria-label',$('motion').title)
     request()
   }
-  $('motion').hidden = !model.time && !household
   $('motion').onclick = ()=>play(!motion)
   function syncMotion() {
     if (lastReduced===reduced.matches) return

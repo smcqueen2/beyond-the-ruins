@@ -60,13 +60,13 @@ export function streetscape(lite=false) {
     indices.push(i,i+1,i+2)
     if (d) indices.push(i,i+2,i+3)
   }
-  function batch(name,shadow=true) {
+  function batch(name,shadow=true,count=0) {
     const geometry = new T.BufferGeometry()
     geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
     geometry.setAttribute('color',new T.Uint8BufferAttribute(coloursRGB,3,true))
     geometry.setIndex(indices)
     geometry.computeVertexNormals()
-    const mesh = new T.Mesh(geometry,material)
+    const mesh = count ? new T.InstancedMesh(geometry,material,count) : new T.Mesh(geometry,material)
     mesh.name = name
     mesh.castShadow = shadow
     mesh.receiveShadow = true
@@ -118,22 +118,5 @@ export function streetscape(lite=false) {
       }
     }
   }
-  function car(x,y,z,angle,colour) {
-    const c=Math.cos(angle),s=Math.sin(angle)
-    const at=(u,v,h)=>[x+c*u-s*v,y+s*u+c*v,z+h]
-    const panel=(u,v,h,l,w,d,tint)=>box(...at(u,v,h),l,w,d,tint,angle)
-    panel(0,0,.19,4.18,1.83,.63,colour)
-    const ring=(a,b,w,h)=>[at(a,-w,h),at(b,-w,h),at(b,w,h),at(a,w,h)]
-    solid(ring(-1.86,1.31,.86,.81),ring(-1.32,.52,.72,1.41),'#314455')
-    panel(-.4,0,1.405,1.9,1.5,.086,colour)
-    if(lite) return
-    for(const side of [-1,1]) {
-      for(const u of [-1.3,1.33]) panel(u,side*.84,.01,.61,.24,.53,'#23272a')
-      panel(-2.1,side*.6,.57,.06,.39,.17,'#c53322')
-      panel(2.09,side*.6,.58,.06,.48,.15,'#ebe8ce')
-      beam(at(-.48,side*.86,.81),at(-.48,side*.73,1.43),.09,.09,colour)
-    }
-    panel(-2.1,0,.32,.04,.5,.14,'#e7b442')
-  }
-  return {city,batch,box,beam,quad:face,cylinder,tree,car,random,lite}
+  return {city,batch,box,beam,quad:face,cylinder,tree,solid,random,lite}
 }

@@ -9,9 +9,7 @@ runTour(newportEnvironment,newportHousehold,(reduced,request,model)=>{
   model.addCity(city)
   return {
     ...dock(document.getElementById('tide'),document.getElementById('boat'),reduced,request),
-    animate(clock,restored) {
-      if (restored<.5 && model.time) city.traffic.rotation.y = -clock*.196
-    },
+    animatePresent:city.traffic,
     deferMirror:true
   }
 })

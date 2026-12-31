@@ -11,6 +11,12 @@ The visit opens above Newport Bridge. Find the three towers, the railway and the
 | Stop 1 around 1450 | [![Restored riverfront on desktop](1440-usk.webp)](1440-usk.webp) | [![Restored riverfront on phone](390-usk.webp)](390-usk.webp) |
 | Stop 13 today | [![Newport Bridge and the railway](1440-bridges.webp)](1440-bridges.webp) | [![The two bridges on phone](390-bridges.webp)](390-bridges.webp) |
 
+## Traffic at Old Green
+
+[Watch 12 seconds of traffic](old-green.webp) or open the introduction in the viewer. Follow the red bus out of the roundabout and onto Newport Bridge. Watch for cars joining from the slip roads while two streams of through traffic pass below the footbridge.
+
+Compare the [desktop](1440-traffic.webp) and [emulated phone](390-traffic.webp) views at the start of the loop with the earlier introduction above. The silent animation uses 120 frames captured in Edge at 100 ms of scene time per frame, with the controls hidden. The clip restarts after 12 seconds. The viewer runs a full minute before the pattern repeats.
+
 ## The tidal moat
 
 Open `/sites/newport/Explore.html#tide` or select **When the Usk rose** in the tour. Follow the water under both timber bridges, from one end of the river frontage to the other. Lower the tide and check that the banks emerge without cutting off the water. Switch to today to compare the old courtyard with Old Green.
@@ -30,7 +36,7 @@ The close views use the same 428 × 844 emulated screen, lens, daylight and posi
 
 ## Inspect the tour
 
-- Play the scene and pause it again. The cars and bus should move clockwise and stop with the river. With reduced motion selected, they should start still. Expand the introduction and follow the links to the evidence.
+- Play the scene and pause it again. Traffic should stop on the bridge, the roundabout and the roads below. Try this with lighter graphics too. With reduced motion selected, vehicles should start still. Expand the introduction and follow the links to the evidence.
 - Switch stop 2 to **Present day**. Find the A4042 under the roundabout, the footway across it and the two bridges beside the towers. Compare where the landward walls and moat stood. At stop 4, check the sightline to the north tower beside the railway.
 - Check the [plan and all stops](1440-stops.webp). Compare the [two eras at all 13 stops](../../realism/welsh-castles/newport/README.md) at both sizes.
 - At stop 8, select **Lower tide**, then **Dock boat**. Watch the hull clear the arch. Use **Cast off** and **Raise tide** to repeat at high water.
