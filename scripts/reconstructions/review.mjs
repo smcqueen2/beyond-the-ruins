@@ -68,8 +68,8 @@ try {
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
         document.getElementById('tour').scrollWidth<=document.getElementById('tour').clientWidth))
       const card = {id,mode,viewport,loadMs,files:downloads.size,pairs:[]}
-      // The full-screen Newport tour opens with a present-day invitation.
-      const immersive = await page.locator('body[data-newport]').count()
+      // A full-screen tour opens with a present-day invitation.
+      const immersive = await page.locator('body[data-tour]').count()
       if (immersive) {
         assert.equal(await page.locator('article:visible').getAttribute('data-key'),'entrance')
         await press('#next')

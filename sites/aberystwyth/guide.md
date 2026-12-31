@@ -123,6 +123,8 @@ Look for the little cross cut through the round tower. In the photograph its arm
 
 The towers and steep gables along the seafront belong to the Old College. Turn back towards the point for the high war memorial, unveiled in 1923. Between the college and the memorial, people come to look out to sea from ground laid out for walkers over two centuries ago.
 
+Go back to Castle Point and take the two routes in reverse. From the sea and from the town, the last few steps into the court feel very different.
+
 ![A tower with a cross-shaped loop at Aberystwyth Castle, with the Old College and the coast beyond in 2018.](castle.webp)
 
 - [Jopparn, Aberystwyth Castle 2018 27, 9 February 2018](https://commons.wikimedia.org/wiki/File:Aberystwyth_Castle_2018_27.jpg)

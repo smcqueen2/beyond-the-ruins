@@ -1,4 +1,6 @@
-import { ringHeight, shadeRings } from './rings.mjs'
+import { shadeRings } from './rings.mjs'
+import { heightAt } from './groves.mjs'
+export { heightAt }
 import * as T from 'three'
 
 // Low-cost distant foliage for the authored parts of the landscape. Keep a repeatable
@@ -60,17 +62,6 @@ function trunk() {
   return [g,bark]
 }
 
-// Sample the triangle under each trunk. A bilinear sample can float on a steep bank.
-export function heightAt(grid,x,y) {
-  const {size,heights,step} = grid
-  const a = (size-1)/2+x/step, b = (size-1)/2-y/step
-  const col = Math.floor(a), row = Math.floor(b)
-  if (col<0 || row<0 || col>=size-1 || row>=size-1) return grid.rings ? ringHeight(grid,x,y) : -Infinity
-  const i = row*size+col, u = a-col, v = b-row
-  if (u+v<1) return heights[i]*(1-u-v)+heights[i+1]*u+heights[i+size]*v
-  return heights[i+size+1]*(u+v-1)+heights[i+1]*(1-v)+heights[i+size]*(1-u)
-}
-
 function groundShade(land,grid,roots) {
   // The finite sun map ends at the castle. Bake soft contact and canopy shade
   // into terrain vertices, preserving the underlying ground texture and normals.
@@ -98,6 +89,16 @@ function groundShade(land,grid,roots) {
 }
 
 export function banks(scene,land,grid,groves,views,parts,mobile,woodland) {
+  // Full tours supply their own planting and branching. Keep the original
+  // tree shapes and placement sequence for Newport and simple viewers.
+  if (woodland?.planting) {
+    const roots = woodland.planting(grid,groves,views,parts,mobile)
+    if (roots.length) {
+      groundShade(land,grid,roots)
+      woodland.draw(scene,roots,mobile)
+    }
+    return
+  }
   // Give the optional background its own placement sequence so appending
   // a distant stand leaves the foreground crowns and colour variation alone.
   const sequence = seed => () => ((seed = Math.imul(seed,1664525)+1013904223)>>>0)/4294967296

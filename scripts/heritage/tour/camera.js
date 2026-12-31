@@ -1,14 +1,13 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {position} from '../architecture.js'
-import {entrance,portraitDistance,approaches} from './entrance.mjs'
 
-export function viewpoint(canvas,model,invalidate) {
+export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,approaches}) {
   const camera = new T.PerspectiveCamera(48,1,.045,model.radius*100)
   const control = new OrbitControls(camera,canvas)
   control.enablePan = false
   control.minDistance = .28
-  control.maxDistance = 310
+  control.maxDistance = Math.max(310,model.radius*6)
   const views = new Map(model.views.map(v=>[v.key,v]))
   views.set('entrance',entrance)
   let key, visit, moved = false, orbiting = false
@@ -32,7 +31,7 @@ export function viewpoint(canvas,model,invalidate) {
     const look = position(view.look), from = position(view.eye)
     const portrait = camera.aspect < .94
     // Widen the lens inside instead of pulling the eye through a wall.
-    const horizontal = close ? .84 : name==='kitchen' ? 1.05 : .87
+    const horizontal = close ? .84 : name==='kitchen' || name==='entrance' ? 1.05 : .87
     const scale = Math.max(1,horizontal/(camera.aspect*(1-2*margin(close))))
     const fov = 2*Math.atan(Math.tan(Math.PI*24/180)*scale)*180/Math.PI
     if (portrait && !close) {

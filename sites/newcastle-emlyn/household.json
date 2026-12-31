@@ -1,0 +1,5 @@
+[
+  {"key":"neck","at":[-68.016,0.431,23.932],"rotate":-106,"task":"counsel","goods":"chest","offset":0.43,"label":"Stop on the market road","text":"Put the chest on a cart and take the road up from the market. Look towards the river on either side of the road. How far back would you need to go if someone else blocked your way?"},
+  {"key":"stair","at":[-5.464,6.756,23.783],"rotate":66,"task":"counsel","goods":"writing","offset":0.43,"label":"Take stock of the rooms","text":"Suppose you have been sent to list the contents of the gatehouse. Would you think to come outside again to look for a room upstairs? Try following the rail from the foot of the stair."},
+  {"key":"thatch","at":[-11.202,43.27,15.68],"rotate":-174,"task":"provisions","goods":"bread","offset":0.43,"label":"Collect the bread","text":"Give the first loaf to someone on their way up to the hall. Keep another here for the people working by the river. How far apart could two members of the same household spend their morning?"}
+]

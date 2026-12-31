@@ -7,6 +7,19 @@ export function local({at:[x,y,z],rotate}, u, v, h=0) {
   return [x+c*u-s*v, y+s*u+c*v, z+h]
 }
 
+// A guard needs headroom for a spear. Step closer for a conversation
+// over a load or a letter. Keep both boots and the tabletop in view.
+export function meeting(p) {
+  const armed = p.task==='watch' || p.task==='archery'
+  // At the table in Caerphilly an oblique view clears the near bench.
+  const bench = p.key==='rafters' && p.goods==='pottery'
+  const seats = p.key==='seats' && p.task==='counsel'
+  return {
+    eye:seats ? local(p,.24,-3.28,1.58) : bench ? local(p,.3,-3.42,1.48) : local(p,0,armed ? -3.65 : -3.58,1.48),
+    look:local(p,0,0,armed ? 1.11 : 1.07)
+  }
+}
+
 export function court(scene,grid) {
   const {size,step,heights} = grid
   const cells = new Map()

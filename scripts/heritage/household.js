@@ -150,12 +150,13 @@ function pose(actor,rig,clock,task) {
   const bow = role.bow ? cue(t,1.55,2.3,4.5,5.37) : 0
   const inspect = role.bow ? cue(t,2.34,2.96,3.99,4.47) : 0
   const study = task === 'provisions' || task === 'archery'
-  const lean = .03+.017*speak+(carrier ? .105+.04*pick : .065*hear)
+  const offer = role.inspect ? cue(t,role.inspect-1.72,role.inspect-.61,role.inspect+.83,role.inspect+1.86) : 0
+  const lean = .03+.017*speak+(carrier ? .105+.04*pick : .065*hear)+.037*offer
   const twist = side*(.083+.18*point-.15*speak)+.11*check
   const sway = .015*sin(clock*.93+side)+side*(.024*hear+.021*point)
   const roll = -.02*side*speak+.016*pick
   const lift = stance-.014+.005*sin(clock*1.9+side)-.023*hear
-  const focus = (study ? .31*cue(t,1.9,2.7,6.4,7.8) : 0)+.12*bow
+  const focus = (study ? .31*cue(t,1.9,2.7,6.4,7.8) : 0)+.12*bow+.29*offer
   // A glance towards the visitor precedes the raised arm. Acknowledge the
   // other speaker at different times rather than turning in unison.
   const visitor = first ? cue(t,8.47,9.5,11.02,12.18) : cue(t,9.4,10.48,12.5,13.73)
@@ -218,7 +219,8 @@ function pose(actor,rig,clock,task) {
     } else {
       // Let the visible arm describe a shallow arc across the front of
       // the tunic while the other rests against the chest in reply.
-      if (s===side) {
+      if (role.offer && s===side) role.offer(frame,hand,side,offer,lift,sway)
+      else if (s===side) {
         hand.lerp(v(s*.135,1.1+.085*sin(clock*3.3),.49),speak)
         hand.y += .09*sin(PI*speak)
         hand.lerp(v(s*.37,1.26,.52),point)
@@ -253,7 +255,8 @@ function deckBelow([x,n,z],decks) {
   }
 }
 
-function company(scene,{at,rotate=0,task},terrainHeight,index,decks) {
+function company(scene,row,terrainHeight,index,decks,stage) {
+  const {at,rotate=0,task} = row
   const centre = v(at[0],at[2],-at[1]), angle = T.MathUtils.degToRad(rotate)
   const deck = deckBelow(at,decks)
   const onLand = terrainHeight && Math.abs(terrainHeight(centre)-centre.y)<.008
@@ -268,6 +271,7 @@ function company(scene,{at,rotate=0,task},terrainHeight,index,decks) {
   group.visible = false
   scene.add(group)
   const roles = clothes(task,at)
+  const start = stage?.(group,row,roles,ground) ?? index*2.73
   const doubles = standIns(group,roles)
   const shade = contacts(group,ground)
   const stamp = shade.route(v())
@@ -286,7 +290,7 @@ function company(scene,{at,rotate=0,task},terrainHeight,index,decks) {
       // Contact opacity still follows the distance to each grounded shoe.
       if (actor.time!==clock || actor.rig!==rig) {
         replaced ||= actor.rig!==rig
-        pose(actor,rig,clock+index*2.73,task)
+        pose(actor,rig,clock+start,task)
         actor.time = clock
         actor.rig = rig
       }
@@ -299,8 +303,8 @@ function company(scene,{at,rotate=0,task},terrainHeight,index,decks) {
   }}
 }
 
-export function household(scene,placements,terrainHeight,mobile,invalidate,decks=[]) {
-  const companies = placements.map((row,i) => company(scene,row,terrainHeight,i,decks))
+export function household(scene,placements,terrainHeight,mobile,invalidate,decks=[],stage) {
+  const companies = placements.map((row,i) => company(scene,row,terrainHeight,i,decks,stage))
   const data = globalThis.document?.body.dataset
   const options = new URLSearchParams(globalThis.location?.search)
   const files = data?.residents && JSON.parse(data.residents)

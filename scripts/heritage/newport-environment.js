@@ -1,49 +1,10 @@
 import * as T from 'three'
-import { daylight } from '../../castles/ogmore/threejs/src/daylight.js'
+import { restoration } from './restoration.js'
+import { skyLight, mirrorView, reflectedSky } from './atmosphere.js'
 import { lights, skyColor, groundColor } from '../../castles/ogmore/threejs/src/rig.json'
 import { steelLight } from '../../castles/ogmore/threejs/src/resident-materials.js'
 import { heightAt } from './banks.js'
-import { cloudLight } from '../wards/cloud-light.js'
 import {onBoat,drift} from './newport/river.mjs'
-
-// A local bundle per viewer keeps Ogmore's atmospheric scattering and
-// the breaks in the clouds out of the standard heritage materials.
-function skyLight(scene, panorama) {
-  const align = daylight(scene,panorama)
-  const dome = scene.getObjectByName('Sky').material
-  // Ogmore does its final exposure in a separate post-processing pass.
-  // Apply it here on screen, leaving the mirror texture in linear light.
-  dome.fragmentShader = dome.fragmentShader.replace(/}\s*$/, `
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }`)
-  cloudLight(T.ShaderChunk,[82,3])
-  return {align,uniforms:dome.uniforms}
-}
-
-// Reflector reverses the eye's right vector. Mirror the horizontal
-// principal point too and include a small margin for wave distortion.
-// Reuse the still reflection while the water shader moves independently.
-function mirrorView(mobile,time) {
-  const lens = new T.PerspectiveCamera(), saved = new T.Matrix4()
-  let era,level,stamp
-  return (eye,target,dirty,phase,height) => {
-    if (!dirty && era===phase && level===height && time.value-stamp<.34 &&
-        lens.matrixWorld.equals(eye.matrixWorld) && saved.equals(eye.projectionMatrix)) return
-    era = phase
-    level = height
-    stamp = time.value
-    saved.copy(eye.projectionMatrix)
-    lens.copy(eye,false)
-    const p = lens.projectionMatrix.elements
-    p[0] *= .92
-    p[5] *= .92
-    p[8] *= -.92
-    p[9] *= .92
-    if (mobile) target.setSize(...(eye.aspect<1 ? [224,384] : [384,224]))
-    return lens
-  }
-}
 
 // The tidal range comes from Newport's two authored water surfaces.
 // Run short waves and longer swells at different speeds. Keep the
@@ -53,20 +14,6 @@ const ripples = /* glsl */ `
   float swell = grainNoise(q*vec2(.78,2.46)+riverSeconds*vec2(-.13,.85))-.5;
   float ripple = .77+chop*detail+.43*body*swell;
   float rim = .5+body*(grainNoise(q*vec2(.34,1.03)+riverSeconds*vec2(.07,.43))-.5);
-`
-
-const reflectedSky = /* glsl */ `
-  uniform float riverSeconds,soft,gain;
-  uniform vec3 keyDir,tint,air;
-  vec3 cloudReflection(vec3 ray, sampler2D panorama) {
-    float turn = atan(ray.z,ray.x)-atan(keyDir.z,keyDir.x);
-    float tilt = 1.59*length(keyDir.xz)/max(.15,keyDir.y);
-    float rise = atan(max(.001,ray.y)*tilt,length(ray.xz));
-    vec3 c = texture2D(panorama,vec2(.596+turn/6.2831853,.5+rise/3.1415926)).rgb;
-    float l = dot(c,vec3(.213,.715,.072));
-    c = mix(c,vec3(.76,.84,.92)*(.23+.66*l),soft);
-    return mix(air,c*tint*gain,smoothstep(.012,.195,ray.y));
-  }
 `
 
 // Keep the landmark red stone. Cooler silt, a dark wicking margin at
@@ -125,53 +72,20 @@ function dress(material, time, uniforms, high) {
   }
 }
 
-// The model has explicit layers for each period. Exchange those alone,
-// leaving the surviving fabric intact. Three clips the shadow, main and
-// reflected draws at the same height, including on a reversed transition.
-function restoration(meshes,low,high) {
-  const bounds = new T.Box3()
-  const sunken = new T.Plane(new T.Vector3(0,-1,0))
-  const exposed = new T.Plane(new T.Vector3(0,1,0))
-  const moving = [], water = []
-  for (const mesh of meshes) {
-    const phase = mesh.userData.phase
-    if (!phase || phase==='both') continue
-    const original = mesh.material
-    if (original.name==='water') {
-      water.push(mesh)
-      continue
-    }
-    // Batches of the same stone can share a material across the three
-    // phases. Preserve the shader hooks and textures, isolate their cut.
-    const local = mesh.material = original.clone()
-    local.onBeforeCompile = original.onBeforeCompile
-    local.customProgramCacheKey = original.customProgramCacheKey
-    local.clippingPlanes = [phase==='past' ? sunken : exposed]
-    local.clipShadows = true
-    bounds.expandByObject(mesh)
-    moving.push(mesh)
-  }
-  // The contact pass uses a plain depth override without clipping.
-  // During the reveal it can safely sample the unchanged masonry only.
-  const contact = moving.filter(m=>m.layers.isEnabled(1))
-  const hull = moving.filter(m=>m.name==='skiff')
+function restoreTide(meshes,low,high) {
+  const reveal = restoration(meshes)
+  const water = meshes.filter(m=>m.material.name==='water' && m.userData.phase!=='both')
+  const hull = meshes.filter(m=>m.name==='skiff')
   return (phase,t = phase==='past' ? 1 : 0,{waterLevel=1,berth=0}={}) => {
-    const y = T.MathUtils.lerp(bounds.min.y-.05,bounds.max.y+.05,t)
-    sunken.constant = y
-    exposed.constant = -y
+    const {y,base} = reveal(phase,t)
     // Reach high water before the boat appears. The two levels represent
     // different tides, not an inferred change across the centuries.
-    const tide = waterLevel*T.MathUtils.smoothstep(y,bounds.min.y,high-.3)
+    const tide = waterLevel*T.MathUtils.smoothstep(y,base,high-.3)
     const level = T.MathUtils.lerp(low,high,tide)
     for (const mesh of hull) mesh.position.set(drift[0]*berth,level-high,drift[1]*berth)
     for (const mesh of water) {
       mesh.position.y = level-(mesh.userData.phase==='past' ? high : low)
     }
-    for (const mesh of contact) {
-      if (t>0 && t<1) mesh.layers.disable(1)
-      else mesh.layers.enable(1)
-    }
-    for (const mesh of moving) mesh.visible = mesh.userData.phase==='past' ? t>0 : t<1
     return tide
   }
 }
@@ -179,7 +93,7 @@ function restoration(meshes,low,high) {
 export function newportEnvironment({scene,light:sun,ambient,center,radius,finish,parts,meshes,base,grid,mobile}) {
   const levels = parts.filter(p=>p.material==='water').map(p=>p.at[2]+p.size[2])
   const low = Math.min(...levels), high = Math.max(...levels)
-  const sky = finish && skyLight(scene,finish.sky)
+  const sky = finish && skyLight(scene,finish.sky,[82,3])
   const time = finish ? {value:0} : undefined
   if (finish) {
     const surfaces = new Set([base.material,...meshes.map(m=>m.material)])
@@ -207,7 +121,7 @@ export function newportEnvironment({scene,light:sun,ambient,center,radius,finish
     }
   }
   light(1)
-  return {light,time,sky,restore:restoration(meshes,low,high),mirror:mirrorView(mobile,time)}
+  return {light,time,sky,restore:restoreTide(meshes,low,high),mirror:mirrorView(mobile,time)}
 }
 
 newportEnvironment.assembly = ({position:{x,y,z},children}) =>
