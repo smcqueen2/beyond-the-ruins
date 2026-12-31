@@ -34,6 +34,56 @@ function noise(x,y) {
     v*((1-u)*hash(i,j+1)+u*hash(i+1,j+1))
 }
 
+// The eight generators below close their far slopes down to zero over
+// a short strip. Start the backdrop from a contour just inland of it.
+// Widths come from scripts/reconstructions/<id>.mjs in cells or model metres.
+const closure = {
+  abergavenny:{cells:9,trees:'WNE'}, aberystwyth:{metres:12,trees:'E'},
+  'dinas-bran':{metres:48}, ewloe:{metres:14,trees:'WES'},
+  llansteffan:{cells:18,trees:'W'}, llawhaden:{metres:27,trees:'WNE'},
+  tretower:{metres:27,trees:'WNE'}, weobley:{cells:16,trees:'WE'}
+}
+
+// Break up the longest straight banks in high views. Let irregular
+// groups straddle the edge, keeping away from exposed coasts and the
+// open summit at Dinas Brân. Ewloe has its own denser northern wood.
+export function outlyingGroves(id,{size,step}) {
+  const strip = closure[id], groves = []
+  if (!strip?.trees) return groves
+  const edge = (size-1)*step/2, width = strip.metres || strip.cells*step
+  for (const side of strip.trees) {
+    const offset = side.charCodeAt(0)+step
+    for (let t=-.9;t<1;t+=.275) {
+      const a = noise(t*5,offset), b = noise(t*7,offset+10)
+      const across = (t+.23*(b-.5))*edge
+      const along = (edge+width*(3.2*a-1.88))*(side==='W'||side==='S' ? -1 : 1)
+      const [x,y] = side==='W'||side==='E' ? [along,across] : [across,along]
+      if (inland(id,x,y,0)>.64) groves.push([x,y,edge*(.12+.29*b),12+7*a])
+    }
+  }
+  return groves
+}
+
+function continuation(id,{size,step,heights}) {
+  const strip = closure[id]
+  if (!strip) return
+  const n = size-1, margin = strip.metres || strip.cells*step
+  const r = n/2-Math.ceil(margin/step)-1
+  const ring = Array.from({length:4*n},(_,i)=>{
+    const [x,y] = ringPoint(n,i,r)
+    return heights[Math.round(n/2-y)*size+Math.round(x+n/2)]
+  })
+  // Average around the entire closed contour, including the four
+  // corners. Vary the width of the rise to break up a uniform ridge.
+  return ring.map((_,i)=>{
+    const at = j=>ring[(j+4*n)%(4*n)]
+    const level = .4*at(i)+.2*(at(i-5)+at(i+5))+.1*(at(i-11)+at(i+11))
+    const [x,y] = ringPoint(n,i,r*step)
+    const sway = noise(x/42,y/42)
+    return {level:Math.max(0,level)*(.84+.38*sway),width:margin*(.55+.65*sway)}
+  })
+}
+
 export function horizon(id,grid,mobile) {
   if (grid.rings || !Number.isFinite(relief[id])) return grid
   const {heights,size,step} = grid
@@ -45,6 +95,7 @@ export function horizon(id,grid,mobile) {
     const [x,y] = ringPoint(n,i,n/2)
     return heights[Math.round(n/2-y)*size+Math.round(x+n/2)]
   })
+  const bank = continuation(id,grid)
   const rings = offsets.map(d=>{
     const radius = edge+d
     const start = fade(d/114), end = 1-fade((d-530)/294)
@@ -56,7 +107,9 @@ export function horizon(id,grid,mobile) {
       const fold = .68*noise(u,v)+.23*noise(u*2.4,v*2.4)+.09*noise(u*5.8,v*5.8)
       const rise = fade((d+20)/280)
       const rough = (.81*fold+.12*drift)*(.57+.43*rise)
-      return end*(base*(1-start)+start*inland(id,x,y,61*drift)*relief[id]*rough)
+      const dry = inland(id,x,y,61*drift)
+      const shoulder = bank ? bank[i].level*fade(d/bank[i].width)*dry : base
+      return end*(shoulder*(1-start)+start*dry*relief[id]*rough)
     })
     return {radius,heights:z}
   })

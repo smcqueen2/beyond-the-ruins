@@ -83,8 +83,14 @@ async function start(environment,visits,activity) {
     model.era(era,amount,demo?.state)
     demo?.show(stops[index].key,amount===1)
     renderer.shadowMap.needsUpdate = true
-    $('visit').hidden = !visiting && !(amount===1 && household && people.checked &&
-      placements.some(p=>p.key===stops[index].key))
+    // A few chapters explicitly ask for the ruin first. Make the visit
+    // discoverable there without placing a historical figure in the ruin.
+    const key = stops[index].key
+    const invite = amount===0 && route.present.includes(key)
+    $('visit').hidden = !visiting && !((amount===1 || invite) && household &&
+      people.checked && placements.some(p=>p.key===key))
+    if (!visiting && !$('visit').hidden)
+      $('visit').textContent = invite ? 'Meet in the past' : 'Meet the household'
     request()
   }
   const comparison = tourEra($('eras'),paint)
@@ -167,7 +173,17 @@ async function start(environment,visits,activity) {
     const key = stops[index].key
     lens.set(key,visiting && household.view(key))
   }
-  $('visit').onclick = ()=>{stopSpeech(); expand(false); visit(!visiting); reset(); paint(restored)}
+  $('visit').onclick = ()=>{
+    stopSpeech()
+    expand(false)
+    if (!visiting && restored===0) {
+      comparison.show(false)
+      paint(1)
+    }
+    visit(!visiting)
+    reset()
+    paint(restored)
+  }
   people.onchange = ()=>{
     if (visiting) {stopSpeech(); visit(false); reset()}
     paint(restored)
@@ -367,14 +383,16 @@ async function start(environment,visits,activity) {
   $('hide').onclick = ()=>clean(true)
   $('reveal').onclick = ()=>clean(false)
   document.addEventListener('pointerdown',e=>{if (!menu.contains(e.target)) menu.open=false})
+  document.addEventListener('focusin',e=>{if (!menu.contains(e.target)) menu.open=false})
   addEventListener('keydown',e=>{
-    if (failed || dialog.open || e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input,select,textarea')) return
+    if (failed || dialog.open || e.ctrlKey || e.altKey || e.metaKey) return
+    if (e.key==='Escape' && menu.open) {menu.open=false;menu.querySelector('summary').focus();return}
+    if (e.target.matches('input,select,textarea')) return
     if (journey) {
       if (e.key==='Escape') finish()
       else if (['1','2','4'].includes(e.key)) speed(+e.key)
       return
     }
-    if (e.key==='Escape' && menu.open) {menu.open=false;menu.querySelector('summary').focus();return}
     if (e.repeat) return
     if (e.key.toLowerCase()==='h' || e.key==='Escape' && $('reveal').hidden===false) clean($('reveal').hidden)
     if (flying || menu.open || body.classList.contains('clean')) return

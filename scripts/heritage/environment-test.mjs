@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { routes } from './tour/routes.mjs'
 import { margin } from './margin.mjs'
 import { heightAt, planting } from './groves.mjs'
+import { horizon, outlyingGroves } from './horizon.mjs'
 import { tracks } from './tracks.mjs'
 
 // Diagonal courses have opposing slopes. Keep the roots on the same
@@ -31,6 +32,23 @@ for (const [i,[x,y,z,h]] of trees.entries()) {
   assert(Math.abs(x+19)>=4+h*.46 || Math.abs(y)>=25+h*.46)
   assert(Math.abs(y-8-x)>Math.SQRT2*2)
   for (const [a,b,,k] of trees.slice(0,i)) assert(Math.hypot(a-x,b-y)>=.155*(k+h))
+}
+
+// A level contour behind Ewloe's closing strip. Changing the inland
+// level must move the next rise without changing the supplied slope,
+// the seam or any point towards the distant horizon.
+for (const compact of [false,true]) {
+  const flat = {...terrain,heights:terrain.heights.map(()=>0)}
+  const model = {...flat,heights:flat.heights.map((_,i)=>
+    Math.min(14,i%101,100-i%101,Math.floor(i/101),100-Math.floor(i/101)))}
+  const raised = horizon('ewloe',model,compact), low = horizon('ewloe',flat,compact)
+  assert.equal(raised.heights,model.heights)
+  assert.equal(heightAt(raised,50,0),0)
+  assert.ok(heightAt(raised,68,0)>heightAt(low,68,0)+8)
+  assert.deepEqual(raised.rings.filter(r=>r.radius>=164),low.rings.filter(r=>r.radius>=164))
+  assert.deepEqual(outlyingGroves('dinas-bran',model),[])
+  const scarp = {...terrain,heights:terrain.heights.map((_,i)=>(i%101)*2)}
+  assert.deepEqual(planting(scarp,groves,[],[],compact,0),[])
 }
 
 // A T-junction across eras and a pitched, diagonal track. Where a route
@@ -109,6 +127,17 @@ for (const [id,{entrance}] of Object.entries(routes)) {
     if (original.rings) assert.equal(grid,original,id)
     assert.equal(grid.heights,original.heights,id)
     assert.ok(grid.rings.at(-1).heights.every(h=>h===0),id)
+    if (outlyingGroves(id,grid).length) {
+      const roots = env.woodland.planting(grid,data.groves,data.views,data.parts,mobile)
+      const extra = roots.filter(r=>r[4]>=data.groves.length*34)
+      assert.ok(extra.length>0 && extra.length<=(mobile ? 420 : 580),id)
+      for (const [x,y,z,h] of extra) {
+        const r = .052*h
+        assert.equal(heightAt(grid,x,y),z,id)
+        for (const [u,v] of [[r,0],[-r,0],[0,r],[0,-r]])
+          assert.ok(heightAt(grid,x+u,y+v)>=z-.055*h,id)
+      }
+    }
     const r = (grid.size-1)*grid.step/2
     for (const x of [-r,r]) for (const y of [-r,r]) {
       const edge = heightAt(grid,x,y)

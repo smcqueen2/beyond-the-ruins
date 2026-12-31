@@ -5,7 +5,7 @@ import { skyLight, mirrorView, reflectedSky } from './atmosphere.js'
 import { planting } from './groves.mjs'
 import { woodland } from './woodland.js'
 import { foreshore } from './foreshore.js'
-import { horizon } from './horizon.mjs'
+import { horizon, outlyingGroves } from './horizon.mjs'
 
 // Artistic lighting studies. The raking light favours one face of the
 // approach. Wind, colour and mist suggest the setting, never a dated
@@ -127,8 +127,10 @@ export function welshEnvironment(id,entrance) {
   }
   environment.fabric = true
   environment.woodland = {
-    planting:(grid,groves,views,parts,mobile)=>planting(grid,
-      id==='ewloe' ? groves.concat(ewloeBank) : groves,cameras(views),parts,mobile),
+    planting(grid,groves,views,parts,mobile) {
+      const stands = groves.concat(id==='ewloe' ? ewloeBank : [],outlyingGroves(id,grid))
+      return planting(grid,stands,cameras(views),parts,mobile,groves.length)
+    },
     draw:(scene,roots,mobile)=>woodland(scene,roots,mobile,hue)
   }
   environment.surround = (grid,mobile)=>horizon(id,grid,mobile)

@@ -1,6 +1,6 @@
 # From 3D preview to guided tour
 
-[Building details and close-ups](masonry.md) · [Landscape and light comparisons](setting.md)
+[Building details and close-ups](masonry.md) · [Landscape and light comparisons](setting.md) · [Household encounters and sources](households.md)
 
 Compare against [Ogmore](../../../castles/ogmore/threejs/README.md) in the same browser, aspect ratio, motion preference and input mode. Use the original viewer at `a9187c0` for before and after comparisons. Ogmore sets the standard for legibility, detail and exploration. Each site has its own surviving fabric, date, evidence and unanswered questions.
 
@@ -27,4 +27,8 @@ Abergavenny, Aberystwyth, Beaumaris, Caernarfon, Caerphilly, Carew, Conwy, Caste
 
 ## Review status
 
-Work in progress. AI-assisted implementation and review by Codex. Owner review of the visual result, historical interpretation, rights and physical phone behaviour is outstanding. No publication is part of this review.
+All 21 sites now use the full tour and have a tour destination in the branch catalogue. Newport retains its river activities. The first Edge sweep covered both eras of the 250 numbered stops at 1280 × 800 and 390 × 844, the end and replay, free flight and the lighter viewer. The mobile checks use emulated touch. The [household review](households.md) covers all 71 visits at two sizes. The [landscape review](setting.md) records the remaining limitations from high overhead.
+
+Follow-up work includes checking changes to the opening frames, the chapter evidence links and controls on very short screens. The original research and the individual guides remain the basis of each tour. Local device speech varies by browser. Timed reading works without a voice.
+
+AI-assisted implementation and review by Codex. Owner review of the visual result, historical interpretation, rights and physical phone behaviour is outstanding. No publication is part of this review.

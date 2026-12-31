@@ -22,11 +22,11 @@ export const routes = {
       chamber: "Gate and upper chamber",
       memory: "The deaths at Christmas 1175",
       corbels: "Floor of the great hall",
-      stores: "The cellar by Mill Street",
+      stores: "Floor of the great hall",
       arches: "Two joined western towers",
       seat: "Two joined western towers",
       passage: "Two joined western towers",
-      flue: "Lodgings beside the western wall",
+      flue: "Two joined western towers",
       outlets: "Lodgings beside the western wall",
       angle: "The cross-wall",
       steps: "The cellar by Mill Street",
@@ -47,8 +47,8 @@ export const routes = {
       text: "Look among the broken stones for a piece of tower lying on its side. Can you work out which way was up?\n\nGo back to about 1290 and try the journey from the town. On the way out we’ll take a second route towards the sea."
     },
     entrance: {
-      eye: [-14, 10, 16],
-      look: [-27, 1, 15.6]
+      eye: [-16, 7.5, 16.3],
+      look: [-27, 1, 15]
     },
     features: {
       entrance: "A broken western tower",
@@ -56,7 +56,7 @@ export const routes = {
       borough: "The market and its bounds",
       bend: "Rock under the northern wall",
       porth: "Two lines of defence at the town end",
-      leaves: "Lost rooms over the entrance",
+      leaves: "Two lines of defence at the town end",
       stairs: "Lost rooms over the entrance",
       board: "The position of the hall",
       gathering: "A well and the later Gorsedd stones",
@@ -99,7 +99,7 @@ export const routes = {
       hearths: "Roofs and a working hearth",
       chapel: "The chapel in the eastern tower",
       llanfaes: "A fortress and a new borough",
-      rings: "Two circuits on level ground"
+      rings: "Supply by sea"
     },
     conclusion: "An unfinished fortress",
     reflection: "Trace the two circuits again. Which parts do you think a small household could have used while building work went on?",
@@ -116,8 +116,8 @@ export const routes = {
       text: "Follow a band of stone round the face of the tower. At every corner the light changes. Now try following it along the river wall.\n\nCome down to the Seiont around 1325. We’ll follow the changing colours of the stone up to the King’s Gate and look for the lost rooms behind it."
     },
     entrance: {
-      eye: [-107, -57, 7],
-      look: [-60, -14, 19]
+      eye: [-127, -77, 8],
+      look: [-60, -14, 21.5]
     },
     features: {
       entrance: "River front and colour bands",
@@ -160,7 +160,7 @@ export const routes = {
       hall: "Beginnings and the Despenser hall",
       rafters: "The great hall’s windows and roof",
       apartments: "Household fittings",
-      "water-door": "Dams, moats and western island",
+      "water-door": "Watermill and lake entrance",
       lean: "A broken corner",
       hornwork: "Dams, moats and western island"
     },
@@ -181,8 +181,8 @@ export const routes = {
       text: "Look across the millpond at the long rows of windows. How much light could you bring into a house that began as a stronghold?\n\nVisit Carew around 1592. The rooms behind those windows are among the hardest parts of the house to put back. Watch for the places where the evidence runs out."
     },
     entrance: {
-      eye: [4, 84, -0.35],
-      look: [-1, 20, 5.2]
+      eye: [5, 97, 0.45],
+      look: [-1, 20, 4.6]
     },
     features: {
       entrance: "Long Gallery fit-out",
@@ -212,8 +212,8 @@ export const routes = {
       text: "Look up at the towers, then down at the narrow way between them. Picture bringing a full cart to this bend. Where would you need to turn?\n\nCome inside around 1350. We’ll follow the turn of the rock to a great hall and see why the builders gave it such an unusual shape."
     },
     entrance: {
-      eye: [-56, 39, 16.7],
-      look: [-53, 14, 21]
+      eye: [-57, 46, 17.5],
+      look: [-53, 14, 22.7]
     },
     features: {
       entrance: "Two ways into the inner ward",
@@ -276,8 +276,8 @@ export const routes = {
       text: "Look for the doorway high in the round tower. The climb starts outside. How could the people inside decide who was allowed any further?\n\nClimb the ridge around 1260. We’ll cross the hall of a Welsh prince and follow the stairs towards a view over the Llanberis Pass."
     },
     entrance: {
-      eye: [-10, 26, 35.45],
-      look: [0, 1, 40.9]
+      eye: [-11, 29, 35.7],
+      look: [0, 1, 41.2]
     },
     features: {
       entrance: "An entrance above the ground",
@@ -293,7 +293,7 @@ export const routes = {
       watch: "The skyline and the valley",
       timber: "A princely castle around 1260"
     },
-    conclusion: "Back at the foot of the tower",
+    conclusion: "Above the roofs of Dolbadarn",
     reflection: "Follow the steps down in your mind. Where would a single person have had the best chance of stopping someone coming up?",
     present: ["slabs"],
     portraitDistance: {},
@@ -318,7 +318,7 @@ export const routes = {
       "outer-gate": "Outer gate and inner entrance",
       elbow: "Outer gate and inner entrance",
       "guest-hall": "The middle court",
-      slot: "The middle court",
+      slot: "Outer gate and inner entrance",
       "round-tower": "Two ways into the round tower",
       "low-room": "A possible prison",
       hearth: "Hall, chamber, chapel and apartments",
@@ -327,9 +327,7 @@ export const routes = {
     },
     conclusion: "Above the Tywi",
     reflection: "Look down the terraces towards the valley. Where does the evidence for a castle end and the evidence for a town begin?",
-    present: [
-      "return-wall"
-    ],
+    present: ["hearth", "return-wall"],
     portraitDistance: {},
     approaches: {
       "entrance-tywi": [[-10, -90, 75]]
@@ -342,8 +340,8 @@ export const routes = {
       text: "Trace the curve of the Welsh Tower through the trees. Walk round it in your mind. What shape would you expect the room inside to be?\n\nGo back to about 1270 and cross the ditch. A high doorway and a difficult change of level stand between us and the hearth."
     },
     entrance: {
-      eye: [18, 7, 25.4],
-      look: [4, -3, 27.3]
+      eye: [21, 9, 25.9],
+      look: [3, -3, 28]
     },
     features: {
       entrance: "The two courts",
@@ -351,16 +349,16 @@ export const routes = {
       crossing: "Crossing the eastern ditch",
       crescent: "Scale and sandstone",
       landing: "The high door and stair",
-      hearth: "The principal room",
-      daylight: "The hearth and fittings",
+      hearth: "The hearth and fittings",
+      daylight: "The principal room",
       gutter: "An uneven roof",
-      seam: "Paths between the courts",
+      seam: "The two courts",
       well: "The well and West Tower",
-      change: "A date around 1270"
+      change: "The well and West Tower"
     },
     conclusion: "A hollow in the woods",
     reflection: "Take a flight over the straight wall and the curved one. Can you fit the hearth, the stair and the high doorway into that outline?",
-    present: [],
+    present: ["crossing", "gutter", "change"],
     portraitDistance: {},
     approaches: {
       "entrance-hollow": [[17, 2, 42], [6, -38, 64]]
@@ -383,7 +381,7 @@ export const routes = {
       chequers: "The four gate lines",
       lion: "The lion",
       barriers: "The four gate lines",
-      cobbles: "The original footprint",
+      cobbles: "Five drums and a wing",
       steps: "Stair and hall",
       plate: "Household, appraisal and plate",
       account: "Household, appraisal and plate",
@@ -394,7 +392,7 @@ export const routes = {
       quarry: "Loss and landscape"
     },
     conclusion: "What the stone can hold",
-    reflection: "Return to the southern opening. If you had to put back just one part of the route from the river, where would you start?",
+    reflection: "Return to the cobbles. Which room would have stood furthest beyond the edge of the surviving stone?",
     present: [
       "quarry"
     ],
@@ -417,9 +415,9 @@ export const routes = {
       entrance: "The western tower",
       valley: "The outcrop in the Brân valley",
       yard: "Lower enclosure and former banks",
-      bailey: "Lower enclosure and former banks",
+      bailey: "Two distinct elevations",
       rise: "Sheds and steps",
-      wall: "The well and curtain",
+      wall: "The choice of about 1300",
       well: "The well and curtain",
       gap: "A gate in the break",
       batter: "The western tower",
@@ -430,7 +428,7 @@ export const routes = {
     },
     conclusion: "The view from the market",
     reflection: "Face the summit again. How would you get a load of supplies from the market to the top without losing sight of the gate?",
-    present: [],
+    present: ["rise", "wall"],
     portraitDistance: {},
     approaches: {
       "entrance-valley": [[-36, -19, 27]]
@@ -447,9 +445,9 @@ export const routes = {
       look: [5, 33, 47]
     },
     features: {
-      entrance: "Defence below the chambers",
-      estuary: "Life on a defended headland",
-      banks: "The castle around 1300",
+      entrance: "The entrance moves east",
+      estuary: "The castle around 1300",
+      banks: "Life on a defended headland",
       "two-ways": "The entrance moves east",
       "ten-holes": "Defence below the chambers",
       "lifting-room": "Defence below the chambers",
@@ -459,7 +457,7 @@ export const routes = {
       "broken-vault": "North Tower and West Tower",
       crossing: "The bridge and the inner ditch",
       "inner-gate": "Two courts and a square gate",
-      vaults: "Upper court and well",
+      vaults: "Two courts and a square gate",
       well: "Upper court and well"
     },
     conclusion: "Finding another way in",
@@ -485,21 +483,21 @@ export const routes = {
       crest: "A castle on the crest",
       spur: "The high gate",
       bar: "The high gate",
-      draw: "The house around 1405",
+      draw: "A castle on the crest",
       flour: "A hall over a vaulted store",
       cellar: "A hall over a vaulted store",
       company: "Levels of hospitality",
       garden: "Levels of hospitality",
       guests: "Levels of hospitality",
       heads: "An entrance rising above the roofs",
-      lights: "Levels of hospitality",
+      lights: "An entrance rising above the roofs",
       altar: "Custody and the chapel tower",
       below: "Custody and the chapel tower",
       accounts: "Separate stairs and separate business"
     },
     conclusion: "Who held the keys?",
     reflection: "Set out once more from the gate. At which turn would a guest and a prisoner have parted company?",
-    present: [],
+    present: ["below"],
     portraitDistance: {},
     approaches: {
       "entrance-crest": [[-49, -49, 54]]
@@ -509,42 +507,40 @@ export const routes = {
     opening: {
       key: "entrance",
       title: "Loughor Castle today",
-      text: "Find the fallen corner at the foot of the tower. A stair once turned through that stone. Can you put it back against the standing wall?\n\nStep back to about 1300. We’ll start at a crossing that depended on the tide and finish with the last few steps inside the tower."
+      text: "Find the fallen corner at the foot of the tower. A stair once turned through that stone. Can you put it back against the standing wall?\n\nStep back to about 1300. We’ll start at a crossing that depended on the tide and finish beside the fallen stair."
     },
     entrance: {
-      eye: [-16, 9, 24.6],
-      look: [-3, 2, 25.6]
+      eye: [17, -3.1, 25.7],
+      look: [5, -0.8, 24.5]
     },
     features: {
       entrance: "Fallen stair",
       tide: "A crossing at low tide",
-      rim: "How the yard rose",
-      gate: "Which wall and when",
+      rim: "Which wall and when",
+      gate: "A house on the edge",
       yard: "How the yard rose",
       pitcher: "A repaired vessel",
-      store: "A house on the edge",
+      store: "Lost masonry",
       turn: "Fallen stair",
       hearth: "A house on the edge",
       west: "Tower dimensions and lights",
       privy: "A house on the edge",
-      upper: "Lost masonry",
+      upper: "A household around 1300",
       fall: "Fallen stair"
     },
     conclusion: "A tower in pieces",
     reflection: "Try climbing the stair in reverse. Where would you step off to reach the hearth and where would you have to keep going?",
-    present: [
-      "fall"
-    ],
+    present: ["rim", "fall"],
     portraitDistance: {},
     approaches: {
-      "entrance-tide": [[-16, 11, 34], [7, 28, 46]]
+      "entrance-tide": [[20, 6, 36], [27, 20, 48]]
     }
   },
   "newcastle-emlyn": {
     opening: {
       key: "entrance",
       title: "Newcastle Emlyn Castle today",
-      text: "Look between the two broken towers. The court narrows beyond them. How could a great hall, lodgings and a stable all fit here?\n\nVisit the bend in the Teifi in 1532. A survey from that year gives us a way to match written descriptions to the buildings that have disappeared."
+      text: "Look between the two broken towers. The court narrows beyond them. Which buildings would you put down by the river?\n\nVisit the bend in the Teifi in 1532. A survey from that year gives us a way to match written descriptions to the buildings that have disappeared."
     },
     entrance: {
       eye: [-55, -3, 26.5],
@@ -554,22 +550,22 @@ export const routes = {
       entrance: "The earlier gate and hall",
       river: "A castle inside a bend",
       neck: "Reading the banks",
-      face: "The earlier gate and hall",
-      water: "Which room was which",
+      face: "Which room was which",
+      water: "The earlier gate and hall",
       porter: "Which room was which",
-      stair: "A stair next to the hall",
+      stair: "Which room was which",
       stone: "The earlier gate and hall",
       roof: "Height and light",
-      store: "Which room was which",
+      store: "A stair next to the hall",
       thirteen: "A stair next to the hall",
       board: "The survey of 1532",
-      point: "What lay by the water",
-      thatch: "An unexpectedly long stable",
-      glass: "What lay by the water"
+      point: "The survey of 1532",
+      thatch: "What lay by the water",
+      glass: "An unexpectedly long stable"
     },
     conclusion: "Inside the river bend",
     reflection: "From the water, trace the longest roof back towards the court. Would you have guessed what lay beneath that gallery?",
-    present: [],
+    present: ["face", "stone"],
     portraitDistance: {},
     approaches: {
       "entrance-river": [[-55, -3, 57], [-13, 55, 109]]
@@ -587,24 +583,22 @@ export const routes = {
     },
     features: {
       entrance: "The missing fronts of the towers",
-      ridge: "A castle and a settlement",
-      knoll: "The hill and the view",
-      grille: "The missing fronts of the towers",
+      ridge: "The hill above the bay",
+      knoll: "The missing fronts of the towers",
+      grille: "A gate that could be heated",
       winch: "A gate that could be heated",
       court: "Buildings beside the court",
       porch: "Buildings beside the court",
       hearth: "A house enlarged to the north",
-      alley: "A house enlarged to the north",
+      alley: "A higher block over the cellars",
       vaults: "A higher block over the cellars",
-      hall: "A higher block over the cellars",
+      hall: "A chapel over two heated rooms",
       paint: "Chapel colour",
       tracery: "Restoring the chapel windows"
     },
     conclusion: "Windows above the court",
     reflection: "Find the chapel from outside, then look down at the gate. Which of the two would you feel more confident drawing from the surviving stone?",
-    present: [
-      "tracery"
-    ],
+    present: ["court", "tracery"],
     portraitDistance: {},
     approaches: {
       "entrance-ridge": [[24, -60, 33]]
@@ -635,7 +629,7 @@ export const routes = {
     },
     conclusion: "From the keep to the cave",
     reflection: "Try to find a line of sight from the wall walk to the water. How close can you get before the cliff hides the cavern beneath you?",
-    present: [],
+    present: ["wall-walk"],
     portraitDistance: {},
     approaches: {
       "entrance-tidal-spur": [[78, -99, 30], [-21, -97, 80], [-119, 2, 92]]
@@ -648,28 +642,28 @@ export const routes = {
       text: "The round tower looks as though it belongs inside this broken ring of stone. Look down at its foot. What had to be cut away to make it fit?\n\nVisit the tower around 1250. Follow the line of an older room until you reach a window where a stair takes an unexpected turn."
     },
     entrance: {
-      eye: [-25, 5, 10],
-      look: [-1, 0, 14]
+      eye: [-34, 7, 11],
+      look: [-1, 0, 15.5]
     },
     features: {
       entrance: "An older house in the wall",
       green: "The castle and its setting",
-      angle: "An older house in the wall",
+      angle: "Outer ward and valley",
       pit: "A timber crossing and a pit",
-      bend: "An older house in the wall",
+      bend: "A timber crossing and a pit",
       vents: "An older house in the wall",
       scars: "An older house in the wall",
       hood: "Four levels in the tower",
-      down: "A vault over the store",
+      down: "Four levels in the tower",
       store: "A vault over the store",
       crossing: "The high crossing",
-      parapet: "The top of the tower",
-      overhead: "The top of the tower",
+      parapet: "An older house in the wall",
+      overhead: "Four levels in the tower",
       crown: "The top of the tower"
     },
     conclusion: "The older house",
     reflection: "Trace the wall of the earlier hall until it meets the tower. How much of the older room can you still imagine on the other side?",
-    present: [],
+    present: ["angle", "vents", "crown"],
     portraitDistance: {},
     approaches: {
       "entrance-green": [[-23, 5, 29], [19, -32, 58]]
@@ -682,28 +676,28 @@ export const routes = {
       text: "Look through the gate towards the house. The view over the salt marsh is still hidden. Which room would you choose to see the furthest?\n\nCome inside around 1500. We’ll climb from the kitchen to the hall and find out how the view changes on the way to the private rooms."
     },
     entrance: {
-      eye: [-26, -8, 51.3],
-      look: [-11, -2, 53]
+      eye: [-31, -9, 51.8],
+      look: [-11, -2, 53.5]
     },
     features: {
       entrance: "A gate without a portcullis",
       marsh: "A house on the scarp",
       gate: "A gate without a portcullis",
       rain: "Rain and the two towers",
-      watch: "Rain and the two towers",
+      watch: "A gate without a portcullis",
       stores: "The private room and the stores",
       porch: "A porch for Sir Rhys",
       kitchen: "A hall over a kitchen",
-      dais: "A hall over a kitchen",
+      dais: "A castle and a manor",
       leaves: "A hall over a kitchen",
-      guest: "The private room and the stores",
+      guest: "Heat and privacy",
       kiln: "The shortened east range",
       chapel: "A south chapel",
       tide: "A changing shore"
     },
-    conclusion: "The view from the hall",
+    conclusion: "Above the salt marsh",
     reflection: "Go back to the gate and turn towards the marsh. When did the household first allow a visitor to share its view?",
-    present: [],
+    present: ["rain"],
     portraitDistance: {},
     approaches: {
       "entrance-marsh": [[-28, -8, 72]]

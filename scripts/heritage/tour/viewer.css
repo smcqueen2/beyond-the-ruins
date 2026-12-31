@@ -207,11 +207,19 @@ figure circle.highlight{fill:#ffad41;stroke:#ffeace;stroke-width:1;opacity:1}
  .active.expanded .chapter{max-height:none}
 }
 @media(max-width:700px) and (max-height:510px){
- .brand h1{display:none}.brand{padding:0 5px}nav{position:static;transform:none}nav button{font-size:12px;padding:0 7px}
+ .active .brand h1{display:none}.brand{padding:0 5px}nav{position:static;transform:none}nav button{font-size:12px;padding:0 7px}
  .tools>button,#layers>summary{width:30px}
- .navigation{flex-wrap:wrap;justify-content:end;max-width:161px}
+ .navigation{flex-wrap:wrap;justify-content:end;gap:5px}
+ #all{margin:0;font-size:13px;gap:5px;padding-inline:9px}
+ #next{font-size:13px;padding-inline:11px}
  #next svg{display:none}
  .extras button{padding:0 3px;font-size:12px}
+}
+@media(max-height:510px){
+ .active.visiting:not(.expanded) article h2{display:none}
+ .active.visiting:not(.expanded) .chapter{max-height:clamp(78px,23dvh,98px)}
+ .active .encounter h3{font-size:18px}
+ .active.visiting:not(.expanded) #eras{right:auto;left:var(--edge)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -233,3 +241,6 @@ figure circle.highlight{fill:#ffad41;stroke:#ffeace;stroke-width:1;opacity:1}
  .active:not(.expanded) .extras{margin-top:3px;padding-top:2px}
  .active.visiting:not(.expanded) article h2{display:none}
 }
+body:not(.active) :is(header,main,.brand){padding:0;background:none}
+body:not(.active) .brand{max-width:none}
+body:not(.active) h1{font-size:clamp(24px,6vw,36px)}

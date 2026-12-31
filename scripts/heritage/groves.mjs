@@ -30,7 +30,7 @@ function stand(candidates,mobile) {
   return selected
 }
 
-export function planting(grid,groves,views,parts,mobile) {
+export function planting(grid,groves,views,parts,mobile,bankStart=groves.length) {
   // Give the optional background its own placement sequence so appending
   // a distant stand leaves the foreground crowns and colour variation alone.
   const sequence = seed => () => ((seed = Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
@@ -75,6 +75,14 @@ export function planting(grid,groves,views,parts,mobile) {
       const y = cy+v*Math.cos(angle)+u*Math.sin(angle)
       const z = heightAt(grid,x,y), h = height*(.47+.68*place())
       if (!Number.isFinite(z) || water.some(wet=>wet(x,y,z))) continue
+      if (grove>=bankStart) {
+        // A new stand can cross the steep closing slope. The underside
+        // of a trunk there would stick out below the bank.
+        const r = .052*h
+        const dx = z-Math.min(z,heightAt(grid,x+r,y),heightAt(grid,x-r,y))
+        const dy = z-Math.min(z,heightAt(grid,x,y+r),heightAt(grid,x,y-r))
+        if (Math.hypot(dx,dy)>r) continue
+      }
       if (views.some(({eye:[a,b,c],look:[d,e,f]})=>{
         const t = clamp(((x-a)*(d-a)+(y-b)*(e-b))/Math.max(.01,(d-a)**2+(e-b)**2),0,1)
         return Math.hypot(a+(d-a)*t-x,b+(e-b)*t-y)<h*.8+3 && c+(f-c)*t<z+h+2

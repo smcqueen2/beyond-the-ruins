@@ -64,16 +64,18 @@ Edge 159.0.4402.78 rendered each pair on a fresh page. The figures below show th
 | --- | --- | --- | --- |
 | Dolbadarn desktop | 36 → 39 | 391,183 → 471,988 | 14.5 → 30.6 s |
 | Carew desktop | 48 → 50 | 278,387 → 414,760 | 7.8 → 16.8 s |
-| Ewloe desktop | 31 → 33 | 279,224 → 377,555 | 4.8 → 8.1 s |
+| Ewloe desktop | 31 → 33 | 279,224 → 395,810 | 4.8 → 20.9 s |
 | Dolbadarn phone | 36 → 38 | 307,917 → 341,616 | 9.5 → 30.5 s |
 
 The terrain, meadow and lighting checks passed on Node 24.22.3. I inspected the opening and first two stops for all 21 settings in Edge at 832 × 468. At Ewloe a tree shadow ended abruptly across the grass. Fading the outer edge of the shadow map on the ground removed the cut. At both Ewloe and Dolbadarn, switching from raking light to high sun, overcast and back to raking light returned the same fixed frame byte for byte.
+
+Eight models taper to zero near the edge of the grid. The [backdrop](../../../scripts/heritage/horizon.mjs) now follows the last full contour beyond that edge. Scattered trees break up the longest straight banks at seven of them. Dinas Brân keeps its open summit. I checked each of the 21 settings at its first stop and from high above the south side with only ground, water and trees visible. I recaptured the full Ewloe view in a fresh browser session. The wooded slope now covers the abrupt corner at the top left.
 
 I also stepped from the introduction to the first stop with Enter in the full viewer at Dolbadarn, Carew and Ewloe. The checks used reduced motion at 1280 × 800 and emulated touch at 390 × 844.
 
 ## Review limits and credits
 
-The shadows beyond the castle soften into fixed canopy shade. Distant slopes can still show the limits of the terrain, especially above the hollow at Ewloe. A device without floating-point render targets uses sky reflections. The lightweight viewer omits the detailed surfaces, planting and reflective pass.
+The shadows beyond the castle soften into fixed canopy shade. High free-flight views can still expose some straight banks and water margins. A device without floating-point render targets uses sky reflections. The lightweight viewer omits the detailed surfaces, planting and reflective pass.
 
 These are local renders of the project's [CC BY-SA 4.0](../../../LICENSE-CONTENT.md) interpretations. They use [Ogmore's Poly Haven material and sky maps](../../../castles/ogmore/threejs/assets/credits.json), resized and recompressed under [CC0](https://polyhaven.com/license). Dolbadarn contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) from Welsh Government and Natural Resources Wales via [DataMapWales](https://datamap.gov.wales/maps/lidar-data-download/).
 
