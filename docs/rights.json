@@ -546,13 +546,27 @@
       "id": "audio",
       "use": "review",
       "author": "Project team using Sound",
-      "scope": "Ogmore synthetic narration and ambient audio",
+      "scope": "Ogmore riverside ambience between stops",
       "terms": "Confirm applicable generation and redistribution terms",
-      "source": "https://github.com/smcqueen2/beyond-the-ruins/tree/main/castles/ogmore/threejs/audio",
-      "changes": "Edited into chapter tracks. Confirm provenance and rights before reissuing under any project licence.",
+      "source": "https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/threejs/audio/riverbank.mp3",
+      "changes": "The player loops the MP3 and fades it in during travel. Confirm provenance and rights before reissuing under any project licence.",
       "records": [
         "castles/ogmore/threejs/README.md",
+        "castles/ogmore/threejs/audio/riverbank.mp3"
+      ]
+    },
+    {
+      "id": "ogmore-narration",
+      "use": "included",
+      "author": "Beyond the Ruins contributors using Qwen3-TTS CustomVoice (Ryan)",
+      "scope": "The way across, Ogmore Castle introduction and eight narrated stops",
+      "terms": "CC BY-SA 4.0 for the project script and contributor-held rights in the adaptation. Apache-2.0 for the model, which is not distributed.",
+      "source": "https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16",
+      "changes": "Synthesised locally by paragraph with a preset voice, edited for pauses and pace, level matched and encoded to MP3. No reference recording or voice clone.",
+      "records": [
+        "castles/ogmore/evidence/README.md",
         "castles/ogmore/threejs/Voice-script.md",
+        "castles/ogmore/threejs/audio/placeholder-sha256.json",
         "castles/ogmore/threejs/audio/timing.json"
       ]
     },
