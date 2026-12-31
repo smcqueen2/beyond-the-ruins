@@ -1,3 +1,5 @@
+import {evidenceURL} from './evidence.mjs'
+
 // The viewer supplies the first stop's reading position, and owns travel,
 // narration and era changes. Keep this aside out of the spoken paragraphs.
 export function household(anchor, pause, entry = embedded()) {
@@ -38,8 +40,10 @@ export function household(anchor, pause, entry = embedded()) {
     : 'The evidence points to a family, but leaves the head of the household uncertain.'
   const evidence = panel.querySelector('details')
   evidence.append('The shield identifies a connection to this castle. Ownership alone cannot tell us who lived here.')
-  for (const [label,href] of [...sources,['Illustrations and credits · Beyond the Ruins',
+  for (const [label,source] of [...sources,['Illustrations and credits · Beyond the Ruins',
     'https://github.com/smcqueen2/beyond-the-ruins/tree/main/scripts/households']]) {
+    const href = evidenceURL(source)
+    if (!href) continue
     const a = document.createElement('a')
     a.href = href
     a.textContent = label + ' ↗'

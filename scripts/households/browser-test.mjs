@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import {serve} from '../community/server.mjs'
 import {legacy, records} from '../community/content.mjs'
+import {entries} from './build.mjs'
 
 const require = createRequire(new URL('../../castles/ogmore/threejs/package.json', import.meta.url))
 const {chromium} = require('playwright-core')
@@ -70,7 +71,13 @@ async function check(id,path) {
     assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     await capture('detail')
     await press('#household-detail summary')
-    assert(await panel.locator('a').count()>=3)
+    const links = await panel.locator('a').evaluateAll(anchors=>anchors.map(a=>({
+      href:a.href, text:a.textContent, target:a.target, rel:a.rel
+    })))
+    assert.deepEqual(links.slice(0,-1),entries[id].sources.map(([label,href])=>({
+      href:new URL(href).href, text:label+' ↗', target:'_blank', rel:'noopener noreferrer'
+    })),id+' evidence links')
+    assert.equal(links.at(-1).href,'https://github.com/smcqueen2/beyond-the-ruins/tree/main/scripts/households')
     const position = page.url()
     await page.keyboard.press('ArrowRight')
     assert.equal(page.url(),position)

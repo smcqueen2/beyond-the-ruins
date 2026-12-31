@@ -3,6 +3,7 @@ import {createRequire} from 'node:module'
 import {readFileSync,readdirSync} from 'node:fs'
 import {dirname,join} from 'node:path'
 import {entries,householdFor,withHousehold} from './build.mjs'
+import {evidenceURL} from './evidence.mjs'
 import {legacy,records,root} from '../community/content.mjs'
 
 const require = createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
@@ -13,6 +14,12 @@ const built = process.argv.includes('--built')
 const tours = new Map([...legacy.map(s=>[s.id,(s.preview || s.destination).split(/[?#]/)[0]]),
   ...records().filter(({entry})=>entry.guide && entry.preview).map(({entry})=>[entry.id,entry.preview])])
 const portraits = new Set(), shields = new Set()
+const citation = 'https://example.org/guide.pdf?id=12&lang=en#page=5'
+assert.equal(evidenceURL(citation),citation)
+for (const invalid of [null,[citation],'guide.pdf','//example.org','https://','http://example.org',
+  'data:text/plain,example','javascript:','https://user@example.org/']) {
+  assert.equal(evidenceURL(invalid),undefined)
+}
 let illustrated = 0, citations = 0
 for (const [id,entry] of Object.entries(entries)) {
   const file = tours.get(id)
@@ -21,7 +28,7 @@ for (const [id,entry] of Object.entries(entries)) {
   for (const field of ['name','story','role','blazon']) assert(record[field]?.trim(),id+' '+field)
   assert(record.sources.length>=2,id+' needs evidence for the household and arms')
   for (const [label,href] of record.sources) {
-    assert(label.trim() && new URL(href).protocol==='https:',id+' source '+href)
+    assert(label.trim() && evidenceURL(href),id+' needs a public HTTPS source')
     citations++
   }
   shields.add(entry.arms)
