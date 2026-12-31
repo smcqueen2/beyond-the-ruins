@@ -1,5 +1,6 @@
 import { chapterNarrator } from "../../../../scripts/narration/chapters.js";
 import { tourEra } from "../../../../scripts/tour-era.js";
+import { tourActions } from "../../../../scripts/tour-actions.js";
 
 import { cadw, monument, stops } from "./stories.js";
 
@@ -166,8 +167,11 @@ export function guide({ select, restore, compare, leaveFlight, views, travel, on
   $("later").onclick = next;
   $("earlier").onclick = () => move(Math.max(0,current-1));
   $("explore").onclick = () => explore($("view").value || "overview");
-  $("replay").onclick = () => { $("finish").close(); visit(0); };
-  $("end").onclick = () => { $("finish").close(); explore("overview"); };
+  $("finish").append(tourActions({
+    exploreLabel: "Explore the wards",
+    explore: () => explore("overview"),
+    replay: () => visit(0)
+  }));
   $("view").onchange = () => explore($("view").value);
   window.addEventListener("hashchange",open);
   document.addEventListener("keydown", e => {

@@ -143,7 +143,8 @@ try {
   await page.evaluate(()=>location.hash="tour-portal");
   await page.waitForFunction(()=>document.querySelector("#later").textContent==="Finish tour");
   await click("later");
-  await click("replay");
+  assert.equal(await page.locator("#finish a.primary").getAttribute("href"),"https://beyond-the-ruins.pages.dev/#explore");
+  await click("finishReplay");
   assert.equal(await state("era"),"ruin");
   assert.equal(await get("year"),"Present day");
   assert.equal(await mode(),"live");

@@ -4,6 +4,7 @@ import {listing,monument,linkTitle} from './citations.js'
 import {listening} from './listening.js'
 import {chapters} from './reading.js'
 import {tourEra} from '../../../../scripts/tour-era.js'
+import {tourActions} from '../../../../scripts/tour-actions.js'
 import plan from './Layout.json'
 
 const $=id=>document.getElementById(id)
@@ -121,10 +122,12 @@ export function createTour(select,era,walk,onTour){
   $('guide').title=guided&&!flying?'Reset this stop':'Return to '+currentStop().title
   $('layers').open=false
  }
+ const actions=tourActions({explore:()=>$('fly').click(),replay:()=>go(-1)})
+ $('endTour').append(actions)
  function show(all,point=null,finish=false){
   $('endTour').hidden=!finish
   $('history').hidden=all||finish
-  $('readNext').textContent=finish?'Tour again':nextLabel()
+  $('readNext').textContent=nextLabel()
   if(finish)voice.stop()
   const s=currentStop()
   $('list').hidden=!all
@@ -145,8 +148,10 @@ export function createTour(select,era,walk,onTour){
   voice.highlight()
   $('sourcePlan').hidden=!planUrl
   if(planUrl)$('sourcePlan').href=planUrl
+  // Finish can also be selected from the already open reading panel.
   if(!dialog.open)dialog.showModal()
-  dialog.scrollTop=0
+  else if(finish)actions.querySelector('a').focus()
+  if(!finish)dialog.scrollTop=0
  }
  drawPlan()
  const introButton=document.createElement('button')
@@ -199,7 +204,7 @@ export function createTour(select,era,walk,onTour){
  }
  const previous=()=>{if(index>0)travel(index-1);else if(index===0)go(-1)}
  $('later').onclick=next
- $('readNext').onclick=()=>$('endTour').hidden?next():go(-1)
+ $('readNext').onclick=next
  $('earlier').onclick=previous
  $('depart').onclick=()=>{dialog.close();$('fly').click()}
 

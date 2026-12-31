@@ -137,6 +137,11 @@
     dialog::backdrop{background:#0008}
     .dialog-head{justify-content:space-between}
     .dialog-head button{font-size:24px}
+    #finish{width:min(600px,94vw)}
+    #finish small{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    #finish h2{font-size:clamp(26px,5vw,34px);margin:4px 0 0}
+    #finish p{color:var(--cream)}
+    #finish .tour-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px}
     .view-list,#chapters{display:grid;gap:4px}
     .view-list{grid-template-columns:1fr 1fr}
     dialog button{justify-content:start;text-align:left;border-radius:8px}
@@ -383,6 +388,17 @@
             <button type="button" data-view="attendant" aria-pressed="false" disabled>Meet the gate guard</button>
           </div>
           <button class="walk" type="button" id="walk" disabled>Fly over the south gate →</button>
+  </dialog>
+  <dialog id="finish" aria-labelledby="finish-title">
+    <div class="dialog-head">
+      <div><small>End of the tour</small><h2 id="finish-title">Back on Newcastle Hill</h2></div>
+      <button aria-label="Close" title="Return to the castle overview">×</button>
+    </div>
+    <p>From above, can you trace the wall from the south gate to the west tower?</p>
+    <div class="tour-links">
+      <a href="../../../ruin.html?castle=newcastle#historical-confidence">Explore the evidence</a>
+      <a href="https://cadw.gov.wales/visit/places-to-visit/newcastle-castle" target="_blank" rel="noopener noreferrer">Cadw visitor guide ↗</a>
+    </div>
   </dialog>
   <dialog id="notes" class="notes" aria-labelledby="notes-title">
     <div class="dialog-head"><h2 id="notes-title">Sources and interpretation</h2><button aria-label="Close" autofocus>×</button></div>

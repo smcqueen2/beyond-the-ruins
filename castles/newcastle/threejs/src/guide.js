@@ -3,6 +3,7 @@ import layout from './Layout.json';
 import { Vector3 } from 'three';
 import { chapters } from './chapters.mjs';
 import { chapterNarrator } from '../../../../scripts/narration/chapters.js';
+import { tourActions } from '../../../../scripts/tour-actions.js';
 
 const west = layout.plan.towers[1];
 const [x, z] = point([716, 840]);
@@ -36,7 +37,7 @@ function paragraph(parts) {
 export function guide({ show, transition, stage, comparison }) {
   const get = id => document.getElementById(id);
   const panel = get('tour'), button = get('guide'), listen = get('listen'), marker = get('marker');
-  const previous = get('previous'), next = get('next');
+  const previous = get('previous'), next = get('next'), finish = get('finish');
   const projected = new Vector3();
   let index = -1, pin;
   const opening = get('opening'), expand = get('expand'), reader = get('reader');
@@ -59,6 +60,7 @@ export function guide({ show, transition, stage, comparison }) {
     get('chapter').scrollTop=get('chapter').scrollHeight;
   };
   function select(i) {
+    finish.close();
     index = i;
     get('count').textContent=i<0?'Introduction':
       'Stop '+String(i+1).padStart(2,'0')+' / '+String(stops.length).padStart(2,'0');
@@ -113,6 +115,7 @@ export function guide({ show, transition, stage, comparison }) {
     get('field-note').replaceChildren(...parts.at(-1).map(inline));
     evidence(chapter);
     next.textContent = i === stops.length - 1 ? 'Finish' : 'Next stop';
+    next.setAttribute('aria-haspopup', i === stops.length - 1 ? 'dialog' : 'false');
     get('sources').hidden = i !== stops.length - 1;
     show(view, 'tour-' + view, i === 0);
     const [anchor, label] = pins[view];
@@ -144,11 +147,16 @@ export function guide({ show, transition, stage, comparison }) {
     }
   };
   previous.onclick = () => index === 0 ? get('replay').click() : travel(index - 1);
+  finish.append(tourActions({
+    explore: () => get('fly').click(),
+    replay: () => get('replay').click()
+  }));
   next.onclick = () => {
     if (index === stops.length - 1) {
       close();
       show('overview', 'overview');
       button.focus({ preventScroll: true });
+      finish.showModal();
     } else travel(index + 1);
   };
   return {

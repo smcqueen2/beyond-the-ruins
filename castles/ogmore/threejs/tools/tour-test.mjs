@@ -95,7 +95,7 @@ await launch(async({page:p,get})=>{
   }))
   await click('later')
  }
- await click('readNext')
+ await click('finishReplay')
  await p.setViewportSize({width:1600,height:900})
  await opening()
  console.log('Silent mobile reading, expansion, reset and all nine chapters passed')
@@ -110,7 +110,9 @@ await launch(async({page:p,get})=>{
  await shot('stones')
  await click('later')
  assert.ok(await $('#endTour').isVisible())
- await click('readNext')
+ assert.equal(await $('#endTour a.primary').getAttribute('href'),'https://beyond-the-ruins.pages.dev/#explore')
+ assert.ok(await $('#readNext').isHidden())
+ await click('finishReplay')
  await opening()
  await click('later')
  await current(0)
@@ -161,7 +163,7 @@ await launch(async({page:p,get})=>{
   }else if(i%2)await click('readNext')
   else{await click('close');await click('later')}
  }
- await click('readNext')
+ await click('finishReplay')
  await opening()
  await click('later')
  await current(0)
@@ -223,7 +225,7 @@ await launch(async({page:p,get})=>{
    assert.ok(await $('#pad').isVisible())
    await $('[data-fly="e"]').click()
    await click('guide');await current(7)
-   await click('later');await click('readNext')
+   await click('later');await click('finishReplay')
   }
  }
  await $('#layers>summary').click();await $('#viewpoint').selectOption('55');await mode('view')
