@@ -1,6 +1,6 @@
 # From 3D preview to guided tour
 
-[Building details and close-ups](masonry.md) · [Landscape and light comparisons](setting.md) · [Household encounters and sources](households.md)
+[All 21 castles before and after](openings.md) · [Building details](masonry.md) · [Landscapes and light](setting.md) · [Households and sources](households.md)
 
 Compare against [Ogmore](../../../castles/ogmore/threejs/README.md) in the same browser, aspect ratio, motion preference and input mode. Use the original viewer at `a9187c0` for before and after comparisons. Ogmore sets the standard for legibility, detail and exploration. Each site has its own surviving fabric, date, evidence and unanswered questions.
 
@@ -38,9 +38,19 @@ From the project root, use Node.js 24 and run `npm run setup`, then `npm run sit
 3. At Oystermouth, compare the two hollows beside the gate with the proposed towers. Read the uncertainty in the evidence. At Pembroke, inspect the openings above the Wogan doorway. Follow the windows along the millpond at Carew and check how much of the glazing changes.
 4. Try **Free flight**. Look back from the opposite side, switch lighting, and return to the tour. Finish the last stop and test replay and the link back to the homepage. Try the lighter graphics link from settings on a slower device.
 
-## Review status
+## Verification
 
-All 21 sites now use the full tour and have a tour destination in the branch catalogue. Newport retains its river activities. The first Edge sweep covered both eras of the 250 numbered stops at 1280 × 800 and 390 × 844, the end and replay, free flight and the lighter viewer. The mobile checks use emulated touch. The [household review](households.md) covers all 71 visits at two sizes. The [landscape review](setting.md) records the remaining limitations from high overhead.
+| Test | Result on the draft branch |
+| --- | --- |
+| Node.js 24.22.3 | `npm run check`, `npm run build` and `node scripts/check-rights.mjs` passed. The local production build has 983 files totalling 353,480,896 bytes. The largest file is 22,036,716 bytes. Existing module-type and material-map warnings in the founding builds remain. |
+| Site folders | All 22 passed `npm run site:check`, their generators’ `--check` and a loopback `npm run site:preview` inspection. The catalogue has 50 ready entries with destinations. |
+| Existing experiences | `node scripts/readers/test.mjs` passed for 27 illustrated guides. `node scripts/community/browser.mjs` verified 28 bookmark pairs, all 22 site folders and the offline map. The separate `_build/samples` run passed seven mixed publication fixtures. |
+| Tour controls | `node scripts/heritage/test.mjs --browser` and `node scripts/heritage/tour/controls-test.mjs` passed. `node scripts/heritage/newport/review.mjs` checked Newport’s boat, tide, plan and tour at 1440 × 900, 390 × 844 and 844 × 390. |
+| Screen review | `node scripts/reconstructions/review.mjs` captured 1,052 views for the 263 numbered stops at both sizes, including Newport. No blank frames or identical pairs in the 21 upgrades. The [local comparison tool](../../../scripts/reconstructions/README.md#rebuild-and-review) passed its keyboard, citation and deep link tests at 1366, 390 and 320 pixels wide. |
+
+All 21 sites now use the full tour and have a tour destination in the branch catalogue. Newport retains its river activities. The final Edge sweep covered both eras of the 250 numbered stops at 1280 × 800 and 390 × 844, the end and replay, free flight and the lighter viewer. The mobile checks use emulated touch. The [household review](households.md) covers all 71 visits at two sizes. The [landscape review](setting.md) records the remaining limitations from high overhead.
+
+On the final loopback run, the median time from navigation to visible controls for the 21 upgrades was 2.92 seconds at desktop size and 2.26 seconds at phone size. The first site, Abergavenny, took 13.26 and 10.13 seconds respectively. Another run with concurrent browser checks took over 20 seconds on the first site. The catalogue test reports loads over 12 seconds and allows up to 60 seconds for graphics to start. The loading screen links to lighter graphics and the illustrated guide. These numbers describe the Windows test setup. They do not predict mobile network or device performance.
 
 The opening approaches and 36 additional outdoor journeys use camera paths checked against both phases of the model. All 36 new links passed an in-motion test at 640 × 384 in the lighter viewer. Five of them also passed at full detail in both directions at Dolbadarn, Carew and Holt. We inspected 230 frames from these trips at 2× and 4× speed. Changes of era in lighter graphics switch at the midpoint. The remaining transitions fade to avoid travelling through walls, across missing floors or through a sharp turn. Press **Skip** during a move or choose **Skip camera journeys** in settings.
 
