@@ -89,11 +89,14 @@ Imagine rowing up to the arch on a rising tide. You need enough water to float o
 
 Judge the gap against the little boat we’ve put here. Would you keep your oars out as you passed between those walls? Look up at the window over the arch. From the room above, someone could lower a heavy grille called a portcullis to close the dock.
 
+Dock the boat and look for daylight at the far end. On the left, steps lead up to the courtyard. Lower the tide. How many more steps would you have to climb?
+
 Switch to the ruins. Mud has built up inside the dock and a modern wall blocks the way.
 
 - [Wales Coast Path · Newport, Finish at the castle](https://walescoastpath.gov.uk/plan-your-visit/itineraries/cadw/newport/?lang=en)
 - [J. T. Barber · A Tour throughout South Wales and Monmouthshire, 1803, p. 191, portcullis groove](https://www.gutenberg.org/files/36643/36643-h/36643-h.htm#page191)
 - [Jeremy K. Knight · Newport Castle, p. 34, the portcullis, mud and flood wall](https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=36)
+- [Octavius Morgan · Newport Castle, 1885, p. 277, steps and store at the inner end of the dock](https://archive.org/details/archaeologiacamb1885camb/page/277/mode/1up)
 - [Elisabeth Whittle · Newport Castle, central tower and apartments](https://www.castlewales.com/newportg.html)
 - [Peter Brown · Maritime History of Newport, The later Middle Ages, dock and supplies, notes 10–11 and 20–22](https://www.newportpast.com/maritime/02later_middle_ages.php)
 

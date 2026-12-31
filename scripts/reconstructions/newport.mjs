@@ -8,7 +8,7 @@ import {siteRecord,parseGuide} from '../community/content.mjs'
 import {checkScene,checkTerrain} from '../heritage/model.mjs'
 import {ringHeight,ringPoint} from '../heritage/rings.mjs'
 import {entrance,portraitDistance,approaches} from '../heritage/newport/entrance.mjs'
-import {bearing,onBoat,dockTravel} from '../heritage/newport/river.mjs'
+import {bearing,onBoat,approach,dockTravel} from '../heritage/newport/river.mjs'
 
 const {CatmullRomCurve3,Vector3}=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))('three')
 const folder=new URL('../../sites/newport/',import.meta.url)
@@ -80,13 +80,15 @@ function hearth(x,y,z,w,a=0) {
 // The river banks and the distant hills are sketches, not survey elevations.
 const smooth=t=>(t=min(1,max(0,t)),t*t*(3-2*t))
 const north=x=>28.4+.155*(x+14)
+// Morgan, p. 277. About 46 ft from the Usk arch to the inner landing.
+const landing=-7.4
 function ground(e,n) {
   const [x,y]=move([0,0],e,n,-bearing)
   const f=sin(.31*x+.22*y)+.6*sin(.46*y-.19*x)+.31*cos(.91*x-1.2*y)
   const far=smooth((max(abs(x),abs(y))-65)/90)
   const bank=3.8+far*(14*sin(.023*y)+25*sin(.008*y))+.45*f
   const river=min(x-bank,134+17*sin(.025*y)-x)
-  const channel=smooth((x+2.7)/2.6)*smooth((4.1-abs(y))/1.65)
+  const channel=smooth((x-landing+1.4)/1.8)*smooth((4.1-abs(y))/1.65)
   const low=max(channel,smooth((river+3.2)/6.5))
   // Knight fig. 1 shows the ditch returning to the Usk on both sides.
   // Bend the inner bank around the foot of each tower, and flare the
@@ -405,7 +407,7 @@ for(const s of [-1,1]) {
   box(6.51,1.77*s,4.11,.31,.43,3.74,trim)
   box(6.51,1.77*s,7.65,.43,.57,.2,trim)
   // Springing piers terminate beside the channel, clear of the boat.
-  box(1.92,3.32*s,-5.17,7.76,2.45,8.3,stone)
+  box(1.48,3.32*s,-5.17,8.64,2.45,8.3,stone)
   box(5.3,2.13*s,-2.76,.22,.17,5.13,dark)
 }
 wall([5.97,-4.31],[5.97,4.31],-5.21,3.39,1.23,[[4.31,4.93, -5.21,.69,2.17]],red)
@@ -414,8 +416,12 @@ wall([5.97,-4.31],[5.97,4.31],-5.21,3.39,1.23,[[4.31,4.93, -5.21,.69,2.17]],red)
 box(5.01,0,-5.32,.54,4.3,5.19,remnantStone)
 box(1.55,0,-5.32,6.64,4.28,4.1,{...remnantStone,material:'earth',colour:'#645345'})
 for(const z of [3.14,3.76,10.82])box(6.53,0,z,.23,5.48,.18,trim)
-solid('arch',[1.54,0],.66,5.12,7.74,2.33,90,stone)
-box(-2.32,0,-5.34,1.06,10,8.79,stone)
+// The axial passage continues west (Knight fig. 2 and pp. 34–35).
+// Carry the surviving vault through the piers, then into the lost range.
+solid('arch',[1.28,0],.66,5.12,8.26,2.33,90,stone)
+// Spring the wider inner bay from the side walls. A narrow tunnel here
+// would leave the arch unsupported above the steps and the store.
+solid('arch',[-6.48,0],.03,10.1,7.28,3.18,90,rubble)
 box(1.61,0,2.99,9.75,10.48,.46,trim)
 wall([5.87,-4.32],[5.87,4.32],3.45,11.53,1.27,[[4.32,3.72,4.11,7.85,2.27,2]])
 wall([-2.72,-4.83],[-2.72,4.83],3.45,11.53,1.23,[[4.83,5.34,3.45,7.59,2.44]])
@@ -440,7 +446,14 @@ solid('cone',[-3.21,4.49],17.49,3.64,3.64,2.43,22.5,{...slate,sides:8})
 wall([-10.25,-5.25],[-10.25,5.22],-.58,9.85,1.13,[[1.83,1.79,3.45,5.68,.89],
   [5.25,2.79,.01,2.05,1.14],[8.22,1.59,4.46,6.41,.96,1]],rubble)
 box(-6.6,0,3.21,7.5,10.28,.24,oak)
-box(-6.5,0,-.28,8.35,10.38,.31,cream)
+// Morgan pp. 277–279, S. Keep the court dry behind the landing. A low
+// store opens to the north, opposite the stair on the south side. The
+// position of the treads against each tide is an interpretation.
+box((landing-10.675)/2,0,-5.3,10.675+landing,10.38,5.33,cream)
+for(const s of [-1,1])box((landing-2.8)/2,3.64*s,-5.29,-2.8-landing,3.1,5.32,rubble)
+solid('arch',[-6.55,3.49],1.98,3.72,7.45,1.23,90,rubble)
+for(let i=0;i<16;i++)
+  box(landing+.36*(i+.5),-1.51,-5.28,.36,1.2,5.31-(i+1)*.212,cream)
 // A timber stair to the westward extension. Posts land in the yard, and
 // a pair of raking strings carry the treads up to the doorway sill.
 const rise=3.45/18
@@ -484,10 +497,13 @@ box(centre,0,10.99,8.93,9.19,.54,stone)
 function intrados(y) {
   return 8.48+2.51*.76*Math.sqrt(max(0,1-(y/(4.655-2.51*.24))**2))
 }
-function rib(a,b,n) {
+function rib(a,b) {
   const {len,at}=span(a,b)
+  // Step by angle around the ellipse so the steep springing gets short
+  // segments and the flatter crown needs fewer joints.
+  const n=3,angle=Math.asin(a[1]/(4.655-2.51*.24))
   const points=Array.from({length:n+1},(_,i)=>{
-    const [x,y]=at(len*(1-cos(i*PI/n))/2)
+    const [x,y]=at(len*(1-sin(angle*(1-i/n))/sin(angle)))
     return [x,y,intrados(y)-.08]
   })
   for(let i=1;i<=n;i++)timber(points[i-1],points[i],.19,.27,trim)
@@ -495,8 +511,8 @@ function rib(a,b,n) {
 for(const side of [-1,1]) {
   for(const sign of [-1,1]) {
     const corner=[centre+3.55*side,4.04*sign]
-    rib(corner,[centre,0],5)
-    rib(corner,[centre+side*1.95,0],5)
+    rib(corner,[centre,0])
+    rib(corner,[centre+side*1.95,0])
     drum(...corner,8.11,.33,.59,trim,8)
   }
   drum(centre+side*1.95,0,9.93,.28,.51,trim,8)
@@ -514,24 +530,27 @@ drum(centre,0,9.51,.127,.27,red)
 box(-.03,0,3.45,1.32,6.5,.027,dye)
 for(const sign of [-1,1])box(-.03+.53*sign,0,3.477,.046,6.5,.014,linen)
 // Raised grille and a small open boat, at a high tide chosen for the tour.
-for(let i=-5;i<=5;i++)box(5.22,i*.369,1.87,.124,.112,1.08,beam)
+for(let i=-4;i<=4;i++)box(5.22,i*.369,1.87,.124,.112,1.08,beam)
 box(5.22,0,2.14,.18,4.05,.13,lead)
 const startHull=parts.length
-box(9.76,.3,-1.91,4.3,1.13,.44,beam)
+// Two overlapping hexagonal boards follow the tapered planking all the
+// way to bow and stern. Offset their surfaces to avoid coplanar faces.
+const boat=(x,y,z,w,d,h,s)=>box(approach+x,y,z,w,d,h,s)
 for(const s of [-1,1]) {
-  box(9.76,.3+s*.57,-1.77,4.31,.12,.54,oak)
+  solid('column',[approach+s*.82,0],-1.91+s*.004,5.2,1.31,.44,0,{...beam,sides:6})
+  boat(0,s*.57,-1.77,4.31,.12,.54,oak)
   for(const dir of [-1,1]) {
-    const x=9.76+dir*2.12
-    timber([x,.3+s*.57,-1.56],[x+dir*1.3,.3,-1.42],.145,.74,oak)
+    const x=approach+dir*2.12
+    timber([x,s*.57,-1.56],[x+dir*1.3,0,-1.42],.145,.74,oak)
   }
 }
-for(const x of [8.23,9.77,11.3])box(x,.3,-1.39,.27,1.11,.09,oak)
+for(const x of [-1.53,0,1.53])boat(x,0,-1.39,.27,1.11,.09,oak)
 // A scale cue in the dock view. Stow two oars across the thwarts so
 // neither crosses the line of the stone jambs.
 for(const s of [-1,1]) {
-  box(9.76,.3+s*.57,-1.26,4.31,.16,.08,beam)
-  box(9.68,.3+s*.29,-1.30,3.65,.054,.056,oak)
-  box(11.5,.3+s*.29,-1.30,.68,.13,.05,oak)
+  boat(0,s*.57,-1.26,4.31,.16,.08,beam)
+  boat(-.08,s*.29,-1.30,3.65,.054,.056,oak)
+  boat(1.74,s*.29,-1.30,.68,.13,.05,oak)
 }
 const hull=parts.slice(startHull)
 
@@ -666,7 +685,7 @@ const views=[
   camera('undercroft',[-6.27,12.87,1.62],[-3.04,22.76,1.75]),
   camera('hall',[-8.44,12.57,5.94],[-.89,18.04,6.38]),
   camera('stair',[-34.78,7.12,7.63],[-4.82,1.15,8.1]),
-  camera('dock',[26.18,-8.84,3.9],[5.92,0,3.21]),
+  camera('dock',[27.6,2.1,.93],[5.92,0,1.18]),
   camera('vault',[-3.04,.55,4.52],[1.67,0,9.29]),
   camera('gallery',[-1.72,-8.18,5.62],[-.74,-14.59,5.7]),
   camera('kitchen',[-6.32,-12.04,1.68],[-6.17,-18.23,1.33]),
@@ -718,25 +737,49 @@ function inside(part,[x,y,z]) {
   return true
 }
 assert.deepEqual(parts.filter(p=>onBoat(...p.at,p.material)),hull)
-// Sweep a conservative envelope all the way from the skiff’s approach
-// to the end of its travel. Check the low tide keel against the bed.
+// Check the whole hull, including the inclined stems, from the approach
+// to the berth. The flood wall belongs only to the modern view.
 const dockWalls=parts.filter(p=>p.phase!=='present' && p.material!=='water' && !hull.includes(p))
-for(let i=0;i<=128;i++)for(const y of [-.4,.3,1]) {
-  const x=6.28-dockTravel+(dockTravel+6.96)*i/128
+const bow=approach-3.49, stern=approach+3.49
+// Bound the authored parts after pitch and rotation, including both
+// tips. Any later change in hull shape must still fit the swept volume.
+for(const p of hull) {
+  const [w,d,h]=p.size
+  for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])for(const k of [0,h]) {
+    const [i,z]=move([0,p.at[2]],u,k,p.pitch||0)
+    const [x,y]=move([0,0],...move(p.at,i,v,p.rotate),-bearing)
+    assert(x>=bow && x<=stern && abs(y)<=.67 && z>=-1.95 && z<=-1.02,'Boat exceeds clearance envelope')
+  }
+}
+assert(bow>7.54 && stern-dockTravel<5.22 && bow-dockTravel>landing,'Boat must clear the turrets and berth inside the grille')
+for(let i=0;i<=192;i++)for(const y of [-.67,0,.67]) {
+  const x=bow-dockTravel+(dockTravel+stern-bow)*i/192
   const [e,n]=world([x,y,0])
   const cell=Math.floor(128-n)*grid.size+Math.floor(e+128)
   for(const offset of [0,1,grid.size,grid.size+1])
-    assert(grid.heights[cell+offset]<-3.71,'Not enough water under the boat')
-  for(const z of [-3.71,-2.8,-1.91,-1.02])
+    assert(grid.heights[cell+offset]<-3.75,'Not enough water under the boat')
+  for(const z of [-3.75,-2.8,-1.91,-1.02])
     assert(!dockWalls.some(p=>inside(p,world([x,y,z]))),'Boat meets the dock')
 }
 for(const era of ['past','present']) {
   const solids=parts.filter(p=>!p.phase||p.phase===era)
-  function clear(pt,label) {
-    const hit=solids.find(p=>inside(p,pt))
+  function clear(pt,label,obstacles=solids) {
+    const hit=obstacles.find(p=>inside(p,pt))
     assert(!hit,era+' '+label+' at '+pt+' obstructed by '+JSON.stringify(hit))
   }
   for(const [point,key] of routes)clear(point,key)
+  if(era==='past') {
+    // A boat fitting beneath the outer arch does not prove a usable
+    // landing. Check tread support and headroom right up to the yard.
+    for(let i=0;i<16;i++) {
+      const x=landing+.36*(i+.5), z=.03-(i+1)*.212
+      const tread=world([x,-1.51,z-.04])
+      assert(dockWalls.some(p=>inside(p,tread)),'Missing dock step')
+      for(const h of [.07,.9,1.8])clear(world([x,-1.51,z+h]),'dock step',dockWalls)
+    }
+  } else {
+    assert(solids.some(p=>inside(p,world([5.01,0,-.65]))),'Missing modern flood wall')
+  }
   for(const {key,eye,look} of shots) {
     for(const k of [.965,1,1.08,1.13,portraitDistance[key]].filter(Boolean)) {
       clear(eye.map((x,i)=>look[i]+k*(x-look[i])),key)
@@ -745,7 +788,9 @@ for(const era of ['past','present']) {
   for(const [name,p,q,z] of [
     ['garden gate',[-11.53,31],[-11.53,22],1.66],
     ['town gate',[-22.36,-28],[-22.36,-23],1.66],
-    ['water gate',[7.77,0],[.08,0],.11],
+    ['water gate',[7.77,0],[-2.96,0],1.38],
+    ...(era==='past' ? [['dock to court',[-2.96,0],[-12,0],1.38],
+      ['dock channel',[7.77,0],[landing+.1,0],-.75]] : []),
     ['north chamber',[-2.1,24],[-2.1,28],5.56],
     ['cellar entrance',[-12,22.63],[-8.6,22.63],1.85],
     ['gallery',[-1.1,-7],[-1.1,-27.65],1.55],
