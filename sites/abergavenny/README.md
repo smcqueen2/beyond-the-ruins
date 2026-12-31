@@ -16,7 +16,7 @@ An in-progress, AI-assisted study of the house around 1420 and the surviving mon
 
 The [2019 council plan appendix, PDF p.25][plan] shows the present disposition at a printed 1:200. North points down and a little right in portrait. The [phased plan credited to M. Salter][salter] on [Medieval Heritage][mh] has a 20 m scale and a different orientation. Use its caption and the Architecture section as secondary evidence. The site lists Salter’s 2002 *The Castles of Gwent, Glamorgan & Gower*. No particular page of that book has been verified. The illustrations provided orientation and broad comparisons only. All geometry has been constructed independently from described relationships and approximate spans.
 
-In the generator, x runs along the hall from the high end towards the gate, approximately 36° north of east. Positive y faces out across the north-west curtain. The high end of that curtain is an approximate origin near the [public listing point for 2376][pin]. The catalogue pin is rounded. The schedule and museum use other reference points.
+In the generator, x runs along the hall from the high end towards the gate, approximately 36° north of east. Positive y faces out across the north-west curtain. The high end of that curtain is an approximate origin near the [listed ruins][ruins]. The pin uses the location in that record, E329944 N213962. The schedule and museum use other reference points.
 
 | Element | Published constraint | Working interpretation |
 | --- | --- | --- |
@@ -62,7 +62,6 @@ The only supplied photograph is [Ruins of Abergavenny Castle.jpg](https://common
 [plan]: https://www.monmouthshire.gov.uk/app/uploads/2019/06/190627-Aber-Castle-App.pdf#page=25
 [salter]: https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-plan-11.jpg
 [mh]: https://medievalheritage.eu/en/main-page/heritage/wales/abergavenny-castle/
-[pin]: https://britishlistedbuildings.co.uk/300002376-abergavenny-castle-ruins-abergavenny
 [cof]: https://coflein.gov.uk/en/sites/94876
 [facade]: https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-24.jpg
 [back]: https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-26.jpg

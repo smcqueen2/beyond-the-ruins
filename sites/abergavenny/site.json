@@ -27,10 +27,9 @@
   ],
   "status": "ready",
   "location": {
-    "lat": 51.8199,
-    "lng": -3.0178
+    "lat": 51.81988,
+    "lng": -3.01779
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Ruins of Abergavenny Castle.jpg",
@@ -48,19 +47,15 @@
     {
       "feature": "The spur above the rivers",
       "level": "documented",
-      "basis": "The castle stands at the edge of the medieval town above the Usk and Gavenny. MonLife supplies the Welsh name. The approximate public pin uses the listing point for the ruins.",
+      "basis": "The castle stands at the edge of the medieval town above the Usk and Gavenny. MonLife supplies the Welsh name. The pin uses Cadw’s reference for the ruins.",
       "sources": [
         {
           "label": "Cadw, MM056, report 2970, early history and bailey",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
         },
         {
-          "label": "Cadw, Grade I ruins 2376, History and Exterior",
+          "label": "Cadw, Grade I ruins 2376, Location, History and Exterior",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2376&lang=en"
-        },
-        {
-          "label": "British Listed Buildings, 2376, location of the ruins",
-          "url": "https://britishlistedbuildings.co.uk/300002376-abergavenny-castle-ruins-abergavenny"
         },
         {
           "label": "MonLife, Amgueddfa a Chastell y Fenni",

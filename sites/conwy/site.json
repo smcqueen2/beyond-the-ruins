@@ -25,10 +25,9 @@
   ],
   "status": "ready",
   "location": {
-    "lat": 53.2801,
-    "lng": -3.8256
+    "lat": 53.28009,
+    "lng": -3.82562
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Conwy Castle Full.jpg",

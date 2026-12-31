@@ -28,9 +28,8 @@
   "status": "ready",
   "location": {
     "lat": 52.4133,
-    "lng": -4.0898
+    "lng": -4.08987
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Aberystwyth Castle 2018 27.jpg",

@@ -27,10 +27,9 @@
   "condition": "Broken walls surround a grassy court. Parts of the keep, a vaulted gatehouse room, the south tower and the windows beside it survive above deep cuts in the rock.",
   "purpose": "A stronghold and meeting place for the ruling family of Powys Fadog",
   "location": {
-    "lat": 52.9792,
-    "lng": -3.1596
+    "lat": 52.97924,
+    "lng": -3.15957
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Castell Dinas Bran.jpg",

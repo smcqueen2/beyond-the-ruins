@@ -27,10 +27,9 @@
   "condition": "The tower stands roofless inside a broken stone shell. Its high doorways, window seats and two hearths survive above the lost floors. Parts of the outer defences stand among farm buildings.",
   "purpose": "A defended residence and centre of Picard lordship in Ystrad Yw",
   "location": {
-    "lat": 51.8839,
-    "lng": -3.1862
+    "lat": 51.88394,
+    "lng": -3.18618
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Tretower Castle",

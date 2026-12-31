@@ -21,7 +21,7 @@ An in-progress interpretation of the castle around 1350, with the surviving fabr
 
 ## Registration and scale
 
-The catalogue point uses [British Listed Buildings, Conwy Castle, coordinates](https://britishlistedbuildings.co.uk/300003250-conwy-castle-conwy/maps/os) checked against the eastings and northings on [Cadw 3250, Location](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250). The rounded position is 53.2801, −3.8256. The model uses local metres centred approximately at National Grid 278376, 377455 in EPSG:27700. This is a public reference point for the castle. The pin is not an entrance.
+The pin uses National Grid 278376, 377455 from [Cadw listing 3250, Location](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250&lang=en). The model uses local metres centred approximately on this point. The pin is not an entrance.
 
 The [30 m scale and north arrow on p. 2](https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=2) support a working estimate of the main relationships. I used the plan for reference only. No tracing or image forms part of the geometry. The long local axis rises about 5° towards the north as it goes east. The generator rotates parts and cameras together. North-west to Chapel Tower is about 85 m by eye, 84.5 m eastward in the model. Stockhouse to Bakehouse is about 29 m north to south and the model gives 29.5 m. The towers are about 12 m across. Differences below a metre are inside the uncertainty of this reading. There is no independently registered third control or survey residual.
 

@@ -25,10 +25,9 @@
   ],
   "status": "ready",
   "location": {
-    "lat": 53.1395,
-    "lng": -4.2768
+    "lat": 53.13952,
+    "lng": -4.27687
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Caernarfon Castle 20160826-4.jpg",
@@ -110,8 +109,8 @@
           "url": "https://medievalheritage.eu/en/main-page/heritage/wales/caernarfon-castle/"
         },
         {
-          "label": "British Listed Buildings · Caernarfon Castle 3814, coordinates",
-          "url": "https://britishlistedbuildings.co.uk/300003814-caernarfon-castle-caernarfon/maps"
+          "label": "Cadw · Caernarfon Castle, listing 3814, Location",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
         }
       ]
     },

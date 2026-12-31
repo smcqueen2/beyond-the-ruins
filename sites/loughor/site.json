@@ -30,10 +30,9 @@
   ],
   "status": "ready",
   "location": {
-    "lat": 51.6621,
-    "lng": -4.0774
+    "lat": 51.6622,
+    "lng": -4.07747
   },
-  "approximate": true,
   "image": {
     "path": "castle.webp",
     "title": "Loughor Castle · Geograph 6672889",
