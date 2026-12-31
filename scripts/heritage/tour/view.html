@@ -96,9 +96,12 @@
   <div id="history"></div>
   <div id="endTour" hidden>
     <p>{{reflection}}</p>
-    <p><a href="../../ruin.html?site={{id}}#historical-confidence">Explore the evidence</a> · {{visit}}</p>
+    <p class="tour-links">
+      <a href="../../ruin.html?site={{id}}#historical-confidence">Explore the evidence</a>
+      {{visit}}
+    </p>
     <div class="tour-actions">
-      <a class="primary" href="../../index.html#explore">← Back to homepage</a>
+      <a class="primary" href="../../index.html#explore"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>Back to homepage</a>
       <button id="depart">Free flight</button>
       <button id="replay">Take the tour again</button>
     </div>

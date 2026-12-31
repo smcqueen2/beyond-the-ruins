@@ -10,7 +10,7 @@ h3{font-size:24px}
 small,#stop{display:block;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:600;color:var(--gold)}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button,summary,select{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button,summary{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;padding:0;gap:9px;min-height:40px;font-size:14px;font-weight:600;border-radius:32px;color:var(--gold)}
+button,summary,.primary{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;padding:0;gap:9px;min-height:40px;font-size:14px;font-weight:600;border-radius:32px;color:var(--gold)}
 button:hover,summary:hover,details[open]>summary{background:#ffffff21}
 :focus-visible{outline:3px solid #ffe29f;outline-offset:2px}
 progress,input{accent-color:var(--gold)}
@@ -103,6 +103,10 @@ dialog{width:min(760px,94vw);max-height:88dvh;color:inherit;border:1px solid var
 dialog::backdrop{background:#04120fb3;backdrop-filter:blur(6px)}
 #close{float:right;position:sticky;top:0;font:30px Georgia;z-index:2}
 #heading{clear:none;margin:4px 0 22px;font-size:clamp(28px,3vw,40px)}
+#endTour p{text-wrap:pretty}
+.tour-links,.tour-actions{display:flex;flex-wrap:wrap;gap:6px 16px}
+.tour-actions{align-items:center;justify-content:space-evenly;column-gap:24px}
+.tour-actions a{margin-right:auto;text-decoration:none}
 #history li{margin-bottom:8px}
 #history h3{margin-top:8px}
 #history ul{padding-left:20px}
@@ -159,6 +163,9 @@ figure circle.highlight{fill:#ffad41;stroke:#ffeace;stroke-width:1;opacity:1}
  figure{display:flex;align-items:center;gap:12px;grid-row:1;position:static}
  figure svg{width:44%;max-width:130px}
 }
+@media(max-width:520px){
+ .tour-actions a{width:100%}
+}
 @media(max-width:375px){
  .extras:has(#boat:not([hidden])) svg{display:none}
  .extras:has(#boat:not([hidden])) button{font-size:12px;padding-inline:3px}
@@ -208,9 +215,6 @@ figure circle.highlight{fill:#ffad41;stroke:#ffeace;stroke-width:1;opacity:1}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-.tour-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px}
-.tour-actions .primary{display:inline-flex;align-items:center;border-radius:32px;text-decoration:none;font-weight:600}
-.tour-actions button{padding-inline:10px}
 .tools{flex:none;position:relative}
 .brand{max-width:calc(50% - 174px)}
 .brand h1{line-height:1.05;text-wrap:balance}

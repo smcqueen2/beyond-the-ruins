@@ -21,6 +21,15 @@ The visit opens beside the surviving water gate. Select **Step beyond the ruins*
 | Boat inside, lower water | [![Boat under the tower](1440-berth.webp)](1440-berth.webp) | [![Boat inside on phone](390-berth.webp)](390-berth.webp) |
 | Imagined kitchen visit | [![Kitchen on desktop](1440-kitchen.webp)](1440-kitchen.webp) | [![Kitchen on phone](390-kitchen.webp)](390-kitchen.webp) |
 
+## Finish the tour
+
+Open `/sites/newport/Explore.html#crossing` and select **Finish tour**. **Back to homepage** returns to **Explore the collection**. Try **Free flight** to stay at the crossing or **Take the tour again** to return to the water gate.
+
+| View | Before · `a9187c0` | After |
+| --- | --- | --- |
+| Emulated touch · 390 × 844 | [Phone before](390-finish-before.webp) | [Phone after](390-finish.webp) |
+| Keyboard · 1440 × 900 | [Desktop before](1440-finish-before.webp) | [Desktop after](1440-finish.webp) |
+
 ## Reproduce the review
 
 Use Node.js 24 and Edge. Run the preview in a separate terminal and follow its local link to `/sites/newport/Explore.html`.
