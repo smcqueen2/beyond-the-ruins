@@ -20,7 +20,9 @@ const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 const dialog = $('explore')
 let failed = false, stopSpeech = ()=>{}
 $('retry').onclick = ()=>location.reload()
-$('lite').href = '?lite'+location.hash
+const liteURL = ()=>'?lite'+(queries.has('explore') ? '&explore=1' : '')+location.hash
+$('lite').href = liteURL()
+$('lite').hidden = queries.has('lite')
 
 function fallback(error) {
   if (failed) return
@@ -35,7 +37,7 @@ function fallback(error) {
   for (const id of ['stage','passage','pad','reveal']) $(id).hidden = true
   $('fallback').hidden = $('retry').hidden = false
   $('lite').hidden = queries.has('lite')
-  $('lite').href = '?lite'+location.hash
+  $('lite').href = liteURL()
   $('fallback').querySelector('progress').hidden = true
   $('message').textContent = 'The 3D view is unavailable. Read the tour below or try again.'
   for (const a of articles) {
@@ -159,6 +161,7 @@ async function start(environment,visits,activity) {
     $('expand').querySelector('span').textContent = on ? 'Collapse' : 'Expand'
     body.classList.toggle('expanded',on)
     more()
+    if (visiting && !on && !flying) {lens.resize(false);request()}
   }
   $('expand').onclick = ()=>expand(!body.classList.contains('expanded'))
   function visit(on) {
@@ -257,6 +260,13 @@ async function start(environment,visits,activity) {
   $('depart').onclick = ()=>{dialog.close(); $('fly').click()}
 
   function opensInRuins(i) { return !i || route.present.includes(stops[i].key) }
+  function qualityLink() {
+    const params = []
+    if (!queries.has('lite')) params.push('lite')
+    if (flying) params.push('explore=1')
+    $('quality').href = 'Explore.html'+(params.length ? '?'+params.join('&') : '')+'#'+stops[index].key
+    $('quality').textContent = queries.has('lite') ? 'Use full graphics' : 'Use lighter graphics'
+  }
   function arrive(i) {
     index = i
     const {key} = stops[i]
@@ -273,8 +283,7 @@ async function start(environment,visits,activity) {
     $('next').querySelector('span').textContent = !i ? 'Step beyond the ruins' :
       i===stops.length-1 ? 'Finish tour' : 'Next stop'
     if (location.hash!=='#'+key) history.replaceState(null,'','#'+key)
-    $('quality').href = 'Explore.html'+(queries.has('lite') ? '' : '?lite')+'#'+key
-    $('quality').textContent = queries.has('lite') ? 'Use full graphics' : 'Use lighter graphics'
+    qualityLink()
     visit(false)
     const ruin = opensInRuins(i)
     comparison.show(ruin,!i ? ()=>go(1) : undefined)
@@ -295,6 +304,7 @@ async function start(environment,visits,activity) {
   }
   function go(to,done,instant=false) {
     if (to<0 || to>=stops.length || failed) return
+    const origin = document.activeElement
     if (!done) stopSpeech()
     if (dialog.open) dialog.close()
     menu.open = false
@@ -303,6 +313,8 @@ async function start(environment,visits,activity) {
     expand(false)
     if (instant || reduced.matches || $('instant').checked || to===index) {
       arrive(to)
+      if (origin?.matches('button') && !origin.getClientRects().length)
+        $('next').focus({preventScroll:true})
       done?.()
       return
     }
@@ -337,10 +349,11 @@ async function start(environment,visits,activity) {
   const floor = Math.min(-.85,...model.views.map(v=>v.eye[2]-.75),route.entrance.eye[2]-.75)
   const leaveFlight = flight({camera,control,canvas,request,floor,
     height:(x,north)=>model.terrainHeight({x,z:-north}),
-    busy:()=>!!journey || dialog.open || failed,
+    busy:()=>!!journey || dialog.open || menu.open || failed,
     mode(on) {
       stopSpeech()
       flying = on
+      qualityLink()
       menu.open = false
       $('guide').setAttribute('aria-pressed',!on)
       expand(false)
@@ -353,7 +366,12 @@ async function start(environment,visits,activity) {
     resume:()=>arrive(index)
   })
   $('resume').onclick = $('guide').onclick = ()=>go(index)
-  $('home').onclick = ()=>{menu.open=false;go(index)}
+  $('home').onclick = ()=>{
+    const returnToFlight = flying
+    menu.open = false
+    go(index)
+    if (returnToFlight) $('fly').click()
+  }
   $('save').onclick = ()=>{menu.open=false;capture=true;request()}
   $('light').onchange = e=>{model.light(+e.target.value);renderer.shadowMap.needsUpdate=true;request()}
   function play(on) {
@@ -387,7 +405,10 @@ async function start(environment,visits,activity) {
     $('reveal').hidden = !hide
     menu.open = false
     if (hide) canvas.focus()
-    else $('hide').focus()
+    else {
+      $('hide').focus()
+      if (visiting && !flying) {lens.resize(false);request()}
+    }
   }
   $('hide').onclick = ()=>clean(true)
   $('reveal').onclick = ()=>clean(false)

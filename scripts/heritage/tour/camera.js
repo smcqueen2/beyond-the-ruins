@@ -33,6 +33,10 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
   function visitWindow() {
     const {clientWidth:w,clientHeight:h} = canvas
     const card = w<=780 && h>510 ? '#tour' : '.navigation'
+    // Hidden controls have no bounds during a rotation. Frame the whole
+    // canvas until the visitor restores the reader.
+    if (!document.querySelector(card).clientHeight || !document.querySelector('header').clientHeight)
+      return {scale:1,y:0}
     // In a short landscape view the era controls sit above the text column.
     const top = document.querySelector(h<=510 ? '.tools' : '#eras').getBoundingClientRect().bottom+10
     const bottom = document.querySelector(card).getBoundingClientRect().top-10

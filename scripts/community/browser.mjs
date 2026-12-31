@@ -219,9 +219,16 @@ async function communityChecks(page, record) {
     assert.equal(await page.locator('a.scene').count(), viewer ? await page.locator('article').count() : 0)
   }
   if (!viewer) return
+  const start = performance.now()
   if (record.guide) await page.locator('a.scene').first().click()
   else await page.goto('/' + viewer)
-  await page.locator('body.active #stage').waitFor()
+  // Initial shader compilation on software WebGL can take longer than an
+  // ordinary interaction. Fail on the fallback immediately, and report
+  // slow loads without extending the timeout for navigation or controls.
+  await page.locator('body.active #stage:visible,#retry:visible').first().waitFor({timeout:60000})
+  assert(await page.locator('body.active #stage').isVisible(),record.id+' 3D viewer failed to start')
+  const elapsed = Math.round(performance.now()-start)
+  if (elapsed>12000) console.warn(record.id+' took '+elapsed+' ms to reach the stage')
   await checkWidth(page)
   assert.equal(new URL(page.url()).pathname, '/' + viewer)
   if (record.guide) {

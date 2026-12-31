@@ -82,7 +82,7 @@ export const routes = {
     opening: {
       key: "entrance",
       title: "Beaumaris Castle today",
-      text: "Stand outside the first gateway and look past it. How many more walls would a cart have to cross before it could unload in the court?\n\nTravel back to about 1330. There’s a landing place by the walls and a household to supply, even though work on the castle is still unfinished."
+      text: "Stand outside the first gateway and look past it. How many more walls would a cart have to cross before it could unload in the court?\n\nTravel back to about 1330. There’s a dock by the walls and a garrison to supply, even though work on the castle is still unfinished."
     },
     entrance: {
       eye: [-20, -83, 4.5],
@@ -115,7 +115,7 @@ export const routes = {
     opening: {
       key: "entrance",
       title: "Caernarfon Castle today",
-      text: "Follow a band of stone round the face of the tower. At every corner the light changes. Now try following it along the river wall.\n\nCome down to the Seiont around 1325. We’ll follow the changing colours of the stone up to the King’s Gate and look for the lost rooms behind it."
+      text: "Follow a band of stone round the face of the tower. At every corner the light changes. Now try following it along the river wall.\n\nCome down to the Seiont around 1325. We’ll turn from the striped river wall to the King’s Gate and look for clues to a hall that may never have been finished."
     },
     entrance: {
       eye: [-127, -77, 8],
@@ -343,7 +343,7 @@ export const routes = {
     opening: {
       key: "entrance",
       title: "Ewloe Castle today",
-      text: "Trace the curve of the Welsh Tower through the trees. Walk round it in your mind. What shape would you expect the room inside to be?\n\nGo back to about 1270 and cross the ditch. A high doorway and a difficult change of level stand between us and the hearth."
+      text: "Trace the curve at the foot of the Welsh Tower. Walk round it in your mind. What shape would you expect the room inside to be?\n\nGo back to about 1270 and cross the ditch. A high doorway and a steep climb stand between us and the room where a fire might have burned."
     },
     entrance: {
       eye: [21, 9, 25.9],
@@ -434,7 +434,7 @@ export const routes = {
       market: "The market and its plots"
     },
     conclusion: "The view from the market",
-    reflection: "Face the summit again. How would you get a load of supplies from the market to the top without losing sight of the gate?",
+    reflection: "Face the summit again. Where would you put a gate if you had to bring supplies up from the market?",
     present: ["rise", "wall"],
     portraitDistance: {room:1.14},
     portraitWidth: {room:1.05},
@@ -516,7 +516,7 @@ export const routes = {
     opening: {
       key: "entrance",
       title: "Loughor Castle today",
-      text: "Find the fallen corner at the foot of the tower. A stair once turned through that stone. Can you put it back against the standing wall?\n\nStep back to about 1300. We’ll start at a crossing that depended on the tide and finish beside the fallen stair."
+      text: "Find the fallen corner at the foot of the tower. A stair once turned through that stone. Can you put it back against the standing wall?\n\nStep back to about 1300. We’ll start at a crossing that depended on the tide and finish below the tower’s broken outer wall."
     },
     entrance: {
       eye: [17, -3.1, 25.7],
@@ -538,7 +538,7 @@ export const routes = {
       fall: "Fallen stair"
     },
     conclusion: "A tower in pieces",
-    reflection: "Try climbing the stair in reverse. Where would you step off to reach the hearth and where would you have to keep going?",
+    reflection: "Put the stair back in your mind. Where would you step off to reach the hearth and where would you have to keep going?",
     present: ["rim", "fall"],
     portraitDistance: {hearth:1.3},
     portraitWidth: {hearth:1.08},
@@ -574,7 +574,7 @@ export const routes = {
       glass: "An unexpectedly long stable"
     },
     conclusion: "Inside the river bend",
-    reflection: "From the water, trace the longest roof back towards the court. Would you have guessed what lay beneath that gallery?",
+    reflection: "Look along the upper windows from the water. Would you have guessed what lay beneath that gallery?",
     present: ["face", "stone"],
     portraitDistance: {},
     approaches: {
@@ -585,7 +585,7 @@ export const routes = {
     opening: {
       key: "entrance",
       title: "Oystermouth Castle today",
-      text: "Look at the gap where the towers meet the entrance. How far out should they project? Even a gateway this tall can leave a large part of its story missing.\n\nWalk up from Mumbles around 1350. We’ll follow an older stronghold into a much larger house and look for colour in the chapel."
+      text: "Look at the two hollows beside the gateway. Did round towers once stand here? Even the excavation left that question open.\n\nWalk up from Mumbles around 1350. We’ll follow an older stronghold into a much larger house and look for colour in the chapel."
     },
     entrance: {
       eye: [25, -56, 14.5],
@@ -650,7 +650,7 @@ export const routes = {
     opening: {
       key: "entrance",
       title: "Tretower Castle today",
-      text: "The round tower looks as though it belongs inside this broken ring of stone. Look down at its foot. What had to be cut away to make it fit?\n\nVisit the tower around 1250. Follow the line of an older room until you reach a window where a stair takes an unexpected turn."
+      text: "The round tower rises behind a broken ring of stone. What had to be cut away to make it fit?\n\nVisit the tower around 1250. Follow the line of an older room until you reach a window where a stair takes an unexpected turn."
     },
     entrance: {
       eye: [-34, 7, 11],
@@ -707,7 +707,7 @@ export const routes = {
       tide: "A changing shore"
     },
     conclusion: "Above the salt marsh",
-    reflection: "Go back to the gate and turn towards the marsh. When did the household first allow a visitor to share its view?",
+    reflection: "Go back to the gate. How far into the house might a visitor have had to go before they saw the marsh?",
     present: ["rain"],
     portraitDistance: {},
     approaches: {
