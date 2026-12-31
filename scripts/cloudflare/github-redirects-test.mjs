@@ -1,13 +1,11 @@
-import {records,routesFor} from '../community/content.mjs'
+import {buildRoot,records,routesFor} from '../community/content.mjs'
 // Run after github-redirects.mjs. No network or browser is required.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 
-const build = fileURLToPath(new URL('../../_build/', import.meta.url))
-const output = join(build, 'github-redirects')
+const output = join(buildRoot, 'github-redirects')
 const site = 'https://beyond-the-ruins.pages.dev/'
 const old = 'https://smcqueen2.github.io/beyond-the-ruins/'
 const files = dir => readdirSync(dir, {recursive: true, withFileTypes: true})
@@ -21,7 +19,7 @@ const expected=routesFor([...ruins, ...records().map(r=>r.entry)])
 assert.equal(redirects.length, 11+expected.length)
 for (const page of expected) assert(redirects.includes(page),page)
 // Also check parity when testing alongside a full production build locally.
-const pages = join(build, 'pages')
+const pages = join(buildRoot, 'pages')
 if (existsSync(pages)) {
   assert.deepEqual(redirects, files(pages).filter(file => file.endsWith('.html')))
 }

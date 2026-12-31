@@ -25,7 +25,21 @@ node scripts/community/browser.mjs _build/samples
 node scripts/heritage/test.mjs --browser
 ```
 
-The build runs the local checks, rebuilds the dedicated bundles, checks shared geometry and lighting, prepares readers and drafts a separate set of GitHub redirects. The public files are only in `_build/pages`. The fictional examples are excluded. Run `npm run dev` and use the printed URL for a human check. Set `SITE_URL` to the same address when running the map or mobile flight tests. Keep an offline copy of irreplaceable project sources and large releases. Old builds accumulate in timestamped folders in `_build`. Inspect them before removing obsolete local copies.
+The build runs the local checks, rebuilds the dedicated bundles, checks shared geometry and lighting, prepares readers and drafts a separate set of GitHub redirects. The public files are only in `_build/pages`. The fictional examples are excluded. Run `npm run dev` and use the printed URL for a human check. Set `SITE_URL` to the same address when running the map or mobile flight tests. Keep an offline copy of irreplaceable project sources and large releases.
+
+## Local build history
+
+Each checkout keeps the current output and one previous successful build per group. A full build stages the site, viewers and redirects together. Only after the final redirect test passes does it replace the current set. A failed generation leaves both successful sets alone. Allow room for the temporary build while it runs.
+
+| Command | Previous successful output |
+|---|---|
+| `npm run build`, `npm run dev` and full Welsh tour previews | `_build/.history/pages/previous/` contains `pages`, `viewers` and `github-redirects` |
+| `node scripts/community/samples.mjs` | `_build/.history/samples/previous/` contains `samples` and `sample-sources` |
+| Individual community site previews and bakes | `_build/.history/preview-<id>/previous/preview-<id>/` |
+
+To inspect the last website, serve `_build/.history/pages/previous/pages` locally. Keep the whole history folder outside any upload. The first run sets aside existing output under `unverified` in the group's history. Older timestamped folders are left for manual review. The [optional gallery](../scripts/living/README.md#local-review) stays outside the published site.
+
+If a checksum fails, inspect and save the local edits before replacing anything. After a forced stop, check that no build is running. An abandoned `build-*` folder holds temporary output. A leftover `switch` folder can contain a partially moved set. Preserve it and compare the current, previous and interrupted files against `state.json` before proceeding. If in doubt, keep that checkout for recovery and build in a clean one.
 
 ## Keep operation free
 

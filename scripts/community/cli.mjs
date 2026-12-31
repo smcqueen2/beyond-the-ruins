@@ -1,7 +1,8 @@
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {root,checkID,siteRecord,legacy} from './content.mjs'
-import {build,setup,check,run,outputDir,shell} from './build.mjs'
+import {build,setup,check,run,shell} from './build.mjs'
+import {buildOutputs} from './retention.mjs'
 import {verifyRecords,publish} from './publish.mjs'
 import {exampleModel} from '../heritage/build.mjs'
 import {serve} from './server.mjs'
@@ -50,9 +51,12 @@ if (command.startsWith('site:')) {
     await verifyRecords([item])
     if(command==='site:check') console.log(id+' passed source, rights and geometry checks.')
     else {
-      const output=outputDir('preview-'+id)
-      shell(output)
-      await publish([item],output,{isolated:true})
+      const name='preview-'+id
+      const output=await buildOutputs(join(root,'_build'),[name],async stage=>{
+        const dir=join(stage,name)
+        shell(dir)
+        await publish([item],dir,{isolated:true})
+      })
       if(command==='site:preview') {
         await serve(output,previewPort)
         console.log('Single-site preview · http://127.0.0.1:'+previewPort+'/ruin.html?site='+id)

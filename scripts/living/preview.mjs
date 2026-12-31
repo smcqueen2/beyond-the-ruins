@@ -3,6 +3,7 @@ import {readFile,mkdir,writeFile,readdir} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {restoreGallery} from '../community/retention.mjs'
 import {filters,plateKey,subjects} from './plates.mjs'
 import {work} from './work.mjs'
 import {portraits} from './portraits.mjs'
@@ -18,6 +19,7 @@ import {craft} from './craft.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue')
 const pages=join(root,'_build/pages')
+restoreGallery(join(root,'_build'))
 const out=join(pages,'life')
 const labels={carter:'With the carter',welcome:'At the door',meeting:'Beside the rider',rail:'By the manger',bridle:'Beside the pack',workshop:'Workshop',mallet:'Under the mallet',passenger:'Inside the carriage',pot:'Over the pot',kitchen:'Cooking fire',hound:'Hound',falcon:'Falconer',poultry:'Farmyard birds',pack:'Packhorse',mount:'Mounted knight',carriage:'Carriage',cart:'Horse and cart',stable:'Horses at the rails',
   smith:'Forge',fish:'Fish seller',bread:'Baker',cloth:'Cloth merchant',pottery:'Potter',produce:'Greengrocer',

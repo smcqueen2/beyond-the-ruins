@@ -1,4 +1,5 @@
 import {bundleViewer} from './bundle.mjs'
+import {buildRoot} from '../community/content.mjs'
 import {evidence} from './evidence.mjs'
 import {chapters} from './chapters.mjs'
 import {entranceFor} from './entrances.mjs'
@@ -19,7 +20,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 const og=join(root,'castles/ogmore/threejs')
 const sharp=createRequire(join(og,'package.json'))('sharp')
 const local=process.argv.includes('--local')
-const pages=join(root,'_build/pages')
+const pages=join(buildRoot,'pages')
 const out=local?root:pages
 const runtime=join(out,'assets/ward-runtime')
 await mkdir(runtime,{recursive:true})
