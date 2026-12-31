@@ -2,7 +2,7 @@
 
 [See all 50 shields and the imagined portraits together](households.webp) · [Read the evidence and art notes](../../../scripts/households/README.md)
 
-Open a guided tour and choose **Step beyond the ruins**. Look below the first restored heading. The simpler previews open in this period already. Select the name or the shield to read the story, then open **Evidence and artwork**. On a keyboard, use Enter to open and Escape to return. Compare the same stop with the present day or move on to see the card disappear.
+Open a guided tour and choose **Step beyond the ruins**. Look below the first restored heading. Select the name or the shield to read the story, then open **Evidence and artwork**. On a keyboard, use Enter to open and Escape to return. Compare the same stop with the present day or move on to see the card disappear.
 
 ## Ogmore at the drawbridge
 
@@ -26,7 +26,7 @@ Look for the little black birds on Patrick de Chaworth’s shield, then look up 
 | Newport | Dolbadarn |
 | --- | --- |
 | [![Stafford after the introduction over the Usk](newport-phone-after.jpg)](newport-phone-after.jpg) | [![Llywelyn in the opening view beside the lakes](dolbadarn-phone-after.jpg)](dolbadarn-phone-after.jpg) |
-| The riverside stop follows the modern city. | The tour opens in the reconstruction. |
+| The riverside stop follows the modern city. | The first stop takes you back to the road between the lakes. |
 
 These local production captures use Microsoft Edge 159 on Windows, reduced motion, a 1366 × 850 desktop with keyboard input and an emulated 390 × 844 touch viewport with lighter graphics. The Ogmore baseline predates the household feature. Compare the same stops and camera angles. The project owner should check on a physical phone, review how much of the scene remains visible and confirm each source, image and attribution before publication.
 

@@ -3,18 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="../../assets/gate.png" type="image/png">
-<title>Newport Castle · Guided tour &amp; free flight · Around 1450</title>
+<title>{{name}} · Guided tour &amp; free flight · {{period}}</title>
 <link rel="stylesheet" href="viewer.css">
 <script defer src="viewer.js"></script>
 </head>
-<body data-newport {{shared}} data-residents="{{residents}}" data-visits="{{visits}}">
+<body data-tour="{{id}}" data-route="{{route}}" {{newport}} {{shared}} data-residents="{{residents}}" data-visits="{{visits}}">
 <div id="stage" hidden>
-  <canvas tabindex="0" aria-label="Newport Castle in 3D" aria-describedby="help"></canvas>
+  <canvas tabindex="0" aria-label="{{name}} in 3D" aria-describedby="help"></canvas>
 </div>
 <header>
   <div class="brand">
     <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 15V2c5-3 7 4 14 1l-3 4 3 3c-7 3-10-4-14-1M13 27V15h5v4h8v-4h5v12M4 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M31 46V32l-2-2v-7h4v4h5v-4h4v7l-2 2v14M14 30h16M8.5 35v4M35.5 35v4M22 23v3M1 46h42M18 46v-7q4-8 8 0v7M7 50h30"/></svg>
-    <div><h1>Newport Castle</h1><a href="../../index.html#explore">← All ruins</a></div>
+    <div><h1>{{name}}</h1><a href="../../index.html#explore">← All ruins</a></div>
   </div>
   <nav aria-label="Explore the castle">
     <button id="guide" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15M16 6v15"/></svg>Guided tour</button>
@@ -26,16 +26,16 @@
       <div class="settings">
         <h2>Scene settings</h2>
         <div id="castle-sound" hidden></div>
-        <label>Light <select id="light"><option value="1">Morning</option><option value="2">High sun</option><option value="0">Afternoon</option><option value="3">Overcast</option></select></label>
+        <label>Light <select id="light"><option value="1">{{firstLight}}</option><option value="2">High sun</option><option value="0">Afternoon</option><option value="3">Overcast</option></select></label>
         <label><input id="people" type="checkbox" checked> Show the household</label>
         <label><input id="continuous" type="checkbox"> Continue after each stop</label>
         <label><input id="instant" type="checkbox"> Skip camera journeys</label>
         <div class="row"><button id="home">Reset view</button><button id="save">Save view</button></div>
         <p id="help">Drag to orbit and pinch or scroll to zoom. Use ← and → to change stops. Press F for free flight and H to hide controls.</p>
         <p>In flight, drag to look. Spread two fingers to fly forward or pinch to go back. Move with WASD, rise or descend with E and Q, and hold Shift to move faster. Escape returns to the tour.</p>
-        <p><a id="quality" href="Explore.html?lite">Use lighter graphics</a> · <a href="../../ruin.html?site=newport">Site history</a></p>
+        <p><a id="quality" href="Explore.html?lite">Use lighter graphics</a> · <a href="../../ruin.html?site={{id}}">Site history</a></p>
         <details class="credits"><summary>Credits and interpretation</summary>
-          <p>The modern streets and buildings are approximate. The lost roofs, interiors and household are interpretations. The two water levels illustrate the tide.</p>
+          <p>{{credits}}</p>
           <p>Terrain · {{terrain}}</p>
           <p>Faces adapted from Microsoft Rocketbox via bassem chagra and Google GNM. {{notice}}</p>
           <p>Illustrative surfaces and sky · <a href="https://polyhaven.com/license">Poly Haven, CC0 1.0</a>, resized and recompressed from the Ogmore collection.</p>
@@ -68,8 +68,7 @@
       <button id="read" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Sources</button>
       <button id="listen" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M4 2l14 8L4 18z"/><path d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg><span>Listen</span></button>
       <button id="visit" aria-pressed="false" hidden>Meet the household</button>
-      <button id="tide" title="Compare two illustrative water levels on the Usk" hidden>Lower tide</button>
-      <button id="boat" title="Try the boat beneath the arch" hidden>Dock boat</button>
+      {{activities}}
     </div>
     <div id="speech" role="status"></div>
   </section>
@@ -96,10 +95,10 @@
   {{plan}}
   <div id="history"></div>
   <div id="endTour" hidden>
-    <p>From Newport Bridge, look for the arch again. How much of the castle would you have missed if you’d only looked from the town?</p>
+    <p>{{reflection}}</p>
     <p class="tour-links">
-      <a href="../../ruin.html?site=newport#historical-confidence">Explore the evidence</a>
-      <a href="https://cadw.gov.wales/visit/places-to-visit/newport-castle">Cadw visitor guide ↗</a>
+      <a href="../../ruin.html?site={{id}}#historical-confidence">Explore the evidence</a>
+      {{visit}}
     </p>
     <div class="tour-actions">
       <a class="primary" href="../../index.html#explore"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>Back to homepage</a>

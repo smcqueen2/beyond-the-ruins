@@ -63,9 +63,10 @@ mixing and reduced motion in four household tours. Add `--all` for all 28,
 `--phone` for touch or `--capture` to save the settings view.
 Use `npm run dev` to listen locally.
 
-These matched views use Edge with reduced motion. Abergavenny shows
-the new speaker beside Free flight. The earlier Llanblethian examples
-show the two speaker states in the household viewer.
+These matched views use Edge with reduced motion. They show the speaker
+in the previous Abergavenny layout and the two speaker states at
+Llanblethian. In the [full-screen Abergavenny tour](../../docs/review/preview-tours/screens/abergavenny-phone.webp)
+the speaker sits next to Settings.
 
 | View | Before | With the speaker on |
 | --- | --- | --- |

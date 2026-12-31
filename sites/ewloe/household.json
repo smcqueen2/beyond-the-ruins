@@ -1,0 +1,5 @@
+[
+  {"key":"hearth","at":[0.061,-1.277,26.39],"rotate":-149,"task":"counsel","goods":"chest","offset":0.43,"label":"Find the warmest seat","text":"Imagine turning the key and finding a damp cloak inside. Where would you sit to dry it? Take away the boards and see whether your choice lines up with the stonework below."},
+  {"key":"seam","at":[-19.72,-1.902,17.8],"rotate":-95,"task":"watch","label":"Ask for the way up","text":"A message has to reach the upper room. Stand in the lower court and look along the join in the stonework. Where would you send the messenger if there were no way through the wall?"},
+  {"key":"well","at":[-34.483,-3.058,17.8],"rotate":-221,"task":"provisions","goods":"pottery","offset":0.43,"label":"Fill a jug at the well","text":"Start with the smallest bowl on the table. How many journeys would it take to carry a bucketful up to the Welsh Tower? Look for the turn where you would most want a hand free."}
+]

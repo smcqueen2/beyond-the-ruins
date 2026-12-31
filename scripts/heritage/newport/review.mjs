@@ -146,6 +146,17 @@ async function review(width,height) {
   await press('#hide')
   assert(await page.locator('header').isHidden())
   await press('#reveal')
+  // Retain the bridge railing, sloping spear and bench in the camera
+  // checks. A clear face alone cannot catch an obstruction at boot level.
+  for (const key of ['gate','steward','lodgings']) {
+    await page.evaluate(k=>location.hash=k,key)
+    await active(key)
+    await press('#visit')
+    await page.waitForSelector('body.visiting[data-household=detailed]')
+    await layout()
+    await capture(key+'-visit')
+    await press('#visit')
+  }
   await press('#layers>summary')
   await page.selectOption('#light','3')
   await press('#home')
@@ -190,6 +201,10 @@ async function review(width,height) {
   await page.waitForSelector('body.flying[data-finish=lite]')
   assert(await page.locator('#motion').isHidden())
   await silent()
+  await press('#layers>summary')
+  await press('#home')
+  await pressed('#fly')
+  await silent()
   assert(!downloads.some(path=>path.endsWith('.mp3')))
   await press('#resume')
   await active('dock')
@@ -206,6 +221,27 @@ async function review(width,height) {
   await press('#motion')
   await page.waitForSelector('#motion[aria-pressed=false]')
   if (!phone) {
+    // The button alone cannot tell us whether the lighter scene redraws.
+    // Check Old Green clear of the controls with reduced motion still set.
+    await page.evaluate(()=>location.hash='entrance')
+    await active('entrance')
+    await pressed('#present')
+    const road = async()=>{
+      await page.evaluate(async()=>{
+        for (let i=0;i<8;i++) await new Promise(requestAnimationFrame)
+      })
+      return page.screenshot({clip:{x:326,y:185,width:531,height:278}})
+    }
+    const still = await road()
+    assert(still.equals(await road()),'Traffic moved under reduced motion')
+    await press('#motion')
+    const moving = await road()
+    assert(!moving.equals(await road()),'Traffic stalled during playback')
+    await press('#motion')
+    const parked = await road()
+    assert(parked.equals(await road()),'Traffic continued after pause')
+    await page.evaluate(()=>location.hash='dock')
+    await active('dock')
     await page.emulateMedia({reducedMotion:'no-preference'})
     await press('#next')
     await page.locator('#passage').waitFor()

@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import {serve} from '../community/server.mjs'
 import {legacy, records} from '../community/content.mjs'
+import {routes} from '../heritage/tour/routes.mjs'
 import {entries} from './build.mjs'
 
 const require = createRequire(new URL('../../castles/ogmore/threejs/package.json', import.meta.url))
@@ -19,13 +20,13 @@ const size = landscape ? 'landscape' : phone ? 'phone' : 'desktop'
 const folder = '_build/household-review/'
 mkdirSync(folder,{recursive:true})
 const tours = [...legacy.map(({id,destination})=>[id,destination]),
-  ...records().filter(({entry})=>entry.guide && entry.preview).map(({entry})=>[entry.id,entry.preview])]
+  ...records().filter(({entry})=>entry.guide && entry.preview).map(({entry,chapters})=>[entry.id,entry.preview,chapters])]
 const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'msedge',headless:true,
   args:['--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--mute-audio']})
 const server = await serve(fileURLToPath(new URL('../../_build/pages/',import.meta.url)),0)
 const host = 'http://127.0.0.1:' + server.address().port
 
-async function check(id,path) {
+async function check(id,path,chapters) {
   const page = await browser.newPage({viewport,hasTouch:phone,isMobile:phone,
     reducedMotion:args.includes('--motion')?'no-preference':'reduce',serviceWorkers:'block'})
   page.setDefaultTimeout(65000)
@@ -45,19 +46,18 @@ async function check(id,path) {
   }
   const url = new URL(path,host)
   if (phone) url.searchParams.set('lite','1')
-  const community = path.startsWith('sites/') && id!=='newport'
-  const next = {ogmore:'#later',coity:'#later',newport:'#next'}[id] || (community?'#next':'#step')
-  const era = choice=>community ? choice==='ruin' ? '#present' : '#past' : '#tour-era [data-era='+choice+']'
+  const route = routes[id]
+  const next = route ? '#next' : ['ogmore','coity'].includes(id) ? '#later' : '#step'
+  const era = choice=>'#tour-era [data-era='+choice+']'
   const button = get('#household-card')
   const panel = get('#household-detail')
   try {
     await page.goto(url.href)
-    await get(era(community?'castle':'ruin')+'[aria-pressed=true]').waitFor()
-    if (!community) {
-      assert(await button.isHidden(),id+' introduction')
-      await press(next)
-      await get(era('castle')+'[aria-pressed=true]').waitFor()
-    }
+    await get(era('ruin')+'[aria-pressed=true]').waitFor()
+    assert(await button.isHidden(),id+' introduction')
+    await press(next)
+    await get(era('castle')+'[aria-pressed=true]').waitFor()
+    if (route) assert.equal(new URL(page.url()).hash,'#'+chapters[0].key,id+' first stop')
     if (!before) {
       await button.waitFor()
       await button.evaluate(el=>Promise.all([...el.querySelectorAll('img')].map(i=>i.decode())))
@@ -99,14 +99,21 @@ async function check(id,path) {
       return
     }
     if (args.includes('--flight')) {
-      await press(community?'#flight':'#fly')
+      await press('#fly')
       await button.waitFor({state:'hidden'})
       assert.deepEqual(errors,[])
       return
     }
     await press(id==='newcastle'?'#next':next)
     await button.waitFor({state:'hidden'})
+    // Some guides ask visitors to inspect the present-day ruin at stop two.
+    if (route?.present.includes(chapters[1].key)) {
+      await get(era('ruin')+'[aria-pressed=true]').waitFor()
+      await press(era('castle'))
+    }
     await get(era('castle')+'[aria-pressed=true]').waitFor()
+    if (route) assert.equal(new URL(page.url()).hash,'#'+chapters[1].key,id+' second stop')
+    assert(await button.isHidden(),id+' later stop')
     assert(await panel.isHidden())
     assert.deepEqual(errors,[])
   } catch (e) {
@@ -119,10 +126,10 @@ async function check(id,path) {
 }
 try {
   for (const id of ids) assert(tours.some(([key])=>key===id),'Unknown tour '+id)
-  for (const [id,path] of tours) {
+  for (const [id,path,chapters] of tours) {
     if (ids.length && !ids.includes(id)) continue
     console.log('Checking',id,size)
-    await check(id,path)
+    await check(id,path,chapters)
   }
   console.log('Passed',ids.length || tours.length,size)
 } finally {

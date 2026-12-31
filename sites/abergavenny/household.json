@@ -1,0 +1,5 @@
+[
+  {"key":"rebate","at":[21.873,36.167,21.057],"rotate":-133,"task":"watch","label":"Wait at the drawbridge","text":"You’ve walked up from the town. Just as you reach the gate, the watch changes. The man with the spear needs only a few steps to clear the moving part of the bridge. Look back at the recess and judge how much timber would rise between you."},
+  {"key":"corbels","at":[16.208,6.948,24.529],"rotate":-269,"task":"counsel","goods":"writing","offset":0.43,"label":"Find a place at table","text":"Two people are settling who will sit where. Look up from the little table to the stones that carried the roof. How many people standing on each other’s shoulders would it take to reach one?"},
+  {"key":"stores","at":[2.297,-7.639,20.912],"rotate":-66,"task":"provisions","goods":"casks","offset":0.43,"label":"Follow a delivery","text":"Suppose the basket is bound for the high table and the casks for the room below. Start at the same threshold with each load. Which would you want to carry up the winding stair?"}
+]

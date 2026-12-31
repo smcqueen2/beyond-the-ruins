@@ -113,8 +113,9 @@ async function check(page,host,id,viewer,stop){
     await get('#sound-toggle[aria-pressed=true]').waitFor()
     assert(await get('#castle-music').isChecked(),id)
     if(await get('#castle-ambience').count())assert(!await get('#castle-ambience').isChecked())
+    const fullTour=await get('body[data-tour]').count()>0
     if(id==='coity')assert(await get('#wind').isChecked())
-    else if(cast[id]||id==='newport')assert.equal(await get('#motion').getAttribute('aria-pressed'),'true',id)
+    else if(cast[id]||fullTour)assert.equal(await get('#motion').getAttribute('aria-pressed'),'true',id)
     // Desktop permits autoplay. Touch needs a gesture anywhere in the tour.
     if(phone){
       assert(await page.evaluate(()=>window.blocked&&document.querySelector('#castle-score').paused))
@@ -125,7 +126,16 @@ async function check(page,host,id,viewer,stop){
     await sound()
     assert.equal(await get('#sound-toggle').getAttribute('aria-pressed'),'false')
     assert(await get('#castle-score').evaluate(score=>score.paused))
-    if(!cast[id]&&id!=='newport'){
+    if(fullTour){
+      // Lighter graphics can omit the animated scenery. The first camera
+      // journey should still move, and skipping it must preserve mute.
+      await press('#next')
+      await page.waitForFunction(()=>document.querySelector('#distance').value>0)
+      await press('#skipWalk')
+      await get('body.active:not(.travelling):not([data-stop=entrance])').waitFor()
+      assert.equal(await get('#sound-toggle').getAttribute('aria-pressed'),'false')
+      assert(await get('#castle-score').evaluate(score=>score.paused))
+    }else if(!cast[id]){
       // These models animate the transition between stops. Observe it in
       // the click handler so the short fade cannot finish before the check.
       await get('#next').evaluate(next=>next.addEventListener('click',()=>{

@@ -9,6 +9,8 @@ export function visitView(p) {
   // Step back along the bridge, inside the rail. Keep the raised spear
   // just left of the era switch in landscape on a phone.
   if (p.key==='gate') return {eye:local(p,-.26,-4.28,1.48), look:local(p,.26,0,1.22)}
+  // Look past the end of the oak bench to both pairs of boots.
+  if (p.key==='lodgings') return {eye:local(p,-.5,-3.35,1.48), look:local(p,0,0,1.07)}
   return {eye:local(p,0,-3.65,1.48), look:local(p,0,0,1.11)}
 }
 

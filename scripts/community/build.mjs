@@ -23,6 +23,7 @@ export async function check(items=records()) {
   await verifyRecords(items)
   run('scripts/community/test.mjs')
   run('scripts/heritage/test.mjs')
+  run('scripts/heritage/tour/listen-test.mjs')
   run('scripts/households/test.mjs')
 }
 export function outputDir(name) {

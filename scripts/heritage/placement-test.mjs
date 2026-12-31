@@ -2,21 +2,29 @@ import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {join} from 'node:path'
 import {readJSON,records,root} from '../community/content.mjs'
-import {court,local} from './placement.mjs'
+import {routes} from './tour/routes.mjs'
+import {court,local,meeting,householdWidth} from './placement.mjs'
 import {visitView} from './newport/entrance.mjs'
 
 const T=createRequire(join(root,'castles/ogmore/threejs/package.json'))('three')
 const position=([x,n,z])=>new T.Vector3(x,z,-n)
-// The chapter should show both people before the visitor chooses to zoom
-// in. Exercise the camera at the two review sizes and in full-height portrait.
-function framing(view,p,ray,label) {
+// Project both figures through the regular chapter camera before the
+// visit, including a portrait tablet that keeps the desktop layout.
+function framing(view,p,ray,label,id) {
   const target=position(view.look)
-  for(const aspect of [1.196,.91,.48]) {
-    const padding=Math.max(1,.91/aspect)
+  for(const [w,height] of [[1120,680],[390,804],[844,390],[820,930]]) {
+    const aspect=w/height, portrait=w<=780 && height>510
+    const shift=portrait ? 0 : height<=510 ? -.085 : -.08
+    const width=aspect<.94 && routes[id]?.portraitWidth?.[view.key]
+    const horizontal=Math.max(view.key==='kitchen' ? 1.05 : .87,householdWidth(view,p,shift),width || 0)
+    const padding=Math.max(1,horizontal/aspect)
     const fov=2*Math.atan(Math.tan(24*Math.PI/180)*padding)*180/Math.PI
-    const camera=new T.PerspectiveCamera(fov,aspect,.01,2000)
-    camera.position.copy(position(view.eye)).sub(target)
-      .multiplyScalar(Math.max(1,1/Math.max(.91,aspect))).add(target)
+    const camera=new T.PerspectiveCamera(fov,aspect,.045,2000)
+    camera.position.copy(position(view.eye))
+    const distance=routes[id]?.portraitDistance[view.key]
+    if (aspect<.94 && distance) camera.position.sub(target).multiplyScalar(distance).add(target)
+    const vertical=portrait ? .105 : height<=510 ? -.02 : .007
+    camera.setViewOffset(w,height,w*shift,height*vertical,w,height)
     camera.lookAt(target)
     camera.updateMatrixWorld()
     const {x,y,z}=camera.position
@@ -43,10 +51,15 @@ for(const {site,dir,chapters} of records()) {
     assert(fits(p),label+' needs clear foot positions and an unobstructed eye line')
     const view=scene.views.find(v=>v.key===p.key)
     assert(view,label+' needs an authored camera')
-    framing(view,p,ray,label)
-    const eye=site.id==='newport'?visitView(p).eye:local(p,0,-3.65,1.48)
-    for(const u of [-.68,.68]) for(const h of [.18,1,1.55,1.72])
-      assert(ray(eye,local(p,u,0,h)),label+' obscured figure')
+    framing(view,p,ray,label,site.id)
+    const eye=site.id==='newport' ? visitView(p).eye : meeting(p).eye
+    for(const u of [-.9,-.68,-.48,.48,.68,.9]) for(const h of [.08,.18,.8,1,1.55,1.72,1.88]) {
+      assert(ray(eye,local(p,u,0,h)),label+' obscured figure at '+u+' / '+h)
+    }
+    if (p.task==='provisions' && ['kitchens','cargo'].includes(p.key)) {
+      for (const u of [-.9,-.68,-.48,.48,.68,.9]) for (const n of [-.15,0,.2])
+        assert(ray(eye,local(p,u,n,.02)),label+' foreground obscures feet')
+    }
     for(const other of cast.slice(0,i))
       assert(Math.hypot(...other.at.map((x,j)=>x-p.at[j]))>2.65,label+' overlaps '+other.key)
     if (p.goods) for(const x of [-.5,-.25,0,.25,.5]) for(const y of [.05,.42,.72])

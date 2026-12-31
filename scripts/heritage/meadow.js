@@ -110,9 +110,30 @@ function clearings(grid,parts) {
   }
 }
 
+// A few individual curved blades carry the silhouette after the fine
+// fan texture disappears. Each root starts below the accepted fan at
+// its centre, including on the steepest slope allowed by meadow().
+function stems(batch,x,y,z,h,angle,tint,shade,straw) {
+  for (let j=0;j<6;j++) {
+    const a = angle+2.4*j, u = Math.cos(a), v = Math.sin(a)
+    const reach = h*(.22+.19*Math.cos(7*a))
+    const tip = h*(.64+.23*Math.sin(19*a))
+    const start = batch.points.length/3
+    for (const [t,d] of [[0,-1],[0,1],[.54,-.73],[.54,.73],[1,0]]) {
+      const r = .023+t*t*reach, w = .021*d*h
+      batch.points.push(x+r*u-w*v+.072*h*t,z-.018+t*tip,-y+r*v+w*u)
+      batch.uv.push(-1,t)
+      const l = (.18+.71*t)*shade
+      batch.colours.push(l*tint.r*(.75+.59*straw),l*tint.g*(.89-.05*straw),l*tint.b*.67)
+    }
+    const i = start
+    batch.indices.push(i,i+1,i+2,i+1,i+3,i+2,i+2,i+3,i+4)
+  }
+}
+
 // Beyond the short stubble and chips at the wall feet, gather the sward
 // into irregular patches. Reuse each fan in both views wherever possible.
-export function meadow(scene,grid,parts,views,mobile,layers,ground) {
+export function meadow(scene,grid,parts,views,mobile,layers,ground,detailed = false) {
   if (grid.step<.5 || grid.step>4) return
   const clear = clearings(grid,parts)
   if (!clear) return
@@ -149,16 +170,17 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground) {
       // halfway along either side, even when both endpoints are level.
       if (heightAt(grid,a-u/2,b-v/2)<(l+z)/2-.012 ||
           heightAt(grid,a+u/2,b+v/2)<(right+z)/2-.012) continue
-      const h = (.168+rand()*.161)*scale, lean = (rand()-.5)*.68
+      const h = (.168+rand()*.161)*scale*(detailed ? 1.16 : 1), lean = (rand()-.5)*.68
       const tile = Math.floor(rand()*4)
       const i = batch.points.length/3
       for (const side of [-1,1]) for (const top of [0,1]) {
         batch.points.push(a+u*side+top*lean*v,(side<0 ? l : right)-.026+top*h,-b-v*side+top*lean*u)
         batch.uv.push((tile%2)*.5+(side<0 ? .005 : .495),(tile>>1)*.5+.005+top*.49)
-        const gain = shade*(top ? 1.18 : .62)
+        const gain = shade*(detailed ? (top ? .85 : .29) : (top ? 1.18 : .62))
         batch.colours.push(gain*tint.r*(.91+.39*straw),gain*tint.g*(.92-.08*straw),gain*tint.b)
       }
       batch.indices.push(i,i+1,i+2,i+1,i+3,i+2)
+      if (detailed && count%7===0) stems(batch,a,b,z,h,angle,tint,shade,straw)
       count++
     }
   }
@@ -168,7 +190,23 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground) {
   const material = new T.MeshLambertMaterial({map:fans(mobile),vertexColors:true,
     side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true})
   material.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',`
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',detailed ? `
+      vec4 blade = texture2D(map,vMapUv);
+      float footprint = length(vec2(dFdx(vMapUv.y),dFdy(vMapUv.y)));
+      if (vMapUv.x<0.) {
+        diffuseColor.a *= 1.-smoothstep(.067,.22,footprint);
+      } else {
+        // Narrow leaves otherwise turn into a translucent green blur
+        // in the mip levels between a close view and the skyline.
+        diffuseColor.rgb *= blade.rgb;
+        // Keep the clipped silhouette of nearby stalks. Once the fan is
+        // only a few pixels high, use the coverage stored in its mipmap
+        // and fade the clump before it resolves to a single bright speck.
+        float clump = smoothstep(.018,.057,footprint);
+        float leaves = mix(smoothstep(.11,.72,blade.a),min(1.,1.45*blade.a),clump);
+        diffuseColor.a *= leaves*(1.-smoothstep(.049,.115,footprint));
+      }
+    ` : `
       #include <map_fragment>
       // Fade fans below about sixteen pixels tall, before the last
       // isolated seed heads and stems collapse to single bright dots.

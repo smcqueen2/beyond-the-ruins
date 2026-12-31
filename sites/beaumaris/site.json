@@ -23,7 +23,7 @@
   "contributors": [
     "Beyond the Ruins"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
     "lat": 53.2649,
     "lng": -4.0896
@@ -337,6 +337,17 @@
         {
           "label": "Open Government Licence v3.0",
           "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The landing gives us a setting for unloading supplies. The cargo, the exchange on the way through the gates and the people using the unfinished hall are imagined. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "N. Nayling, The Magor Pill medieval wreck, CBA Research Report 115, fig. 124 and pp. 137–139",
+          "url": "https://woolmerforest.org.uk/E-Library/M/Magor%20Pill%20medieval%20wreck.pdf"
         }
       ]
     }

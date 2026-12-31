@@ -23,7 +23,7 @@
   "contributors": [
     "Beyond the Ruins · AI-assisted reconstruction"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
     "lat": 53.1395,
     "lng": -4.2768
@@ -256,6 +256,17 @@
         {
           "label": "Open Government Licence v3.0",
           "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "We imagine an arrival at the King’s Gate, a kitchen delivery and a discussion about a roof. Neither the visitors nor their actions establish the position or appearance of the lost hall. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Heneb · Historic Environment Record GAT3095, contrasting descriptions of the hall",
+          "url": "https://archwilio.org.uk/her/chi3/report/page.php?watprn=GAT3095"
         }
       ]
     }

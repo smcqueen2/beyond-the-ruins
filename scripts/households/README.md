@@ -1,6 +1,6 @@
 # Arms at the first restored stop
 
-Choose a guided tour, step through the entrance and open the shield beside the household’s name. The 21 simpler previews already open in the reconstructed period. Switch to the present, move on or leave the tour to put the shield away. The article and its sources sit outside the spoken introduction. The viewer keeps its existing stop keys and chapter text.
+Choose a guided tour, step through the entrance and open the shield beside the household’s name. All 50 tours introduce the household at the first reconstructed stop. Switch to the present, move on or leave the tour to put the shield away. The article and its sources sit outside the spoken introduction. The viewer keeps its existing stop keys and chapter text.
 
 ## What the evidence supports
 

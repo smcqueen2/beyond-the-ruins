@@ -1,14 +1,15 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {position} from '../architecture.js'
-import {entrance,portraitDistance,approaches} from './entrance.mjs'
+import {householdWidth} from '../placement.mjs'
 
-export function viewpoint(canvas,model,invalidate) {
+export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,portraitWidth={},approaches},placements) {
+  const newport = document.body.hasAttribute('data-newport')
   const camera = new T.PerspectiveCamera(48,1,.045,model.radius*100)
   const control = new OrbitControls(camera,canvas)
   control.enablePan = false
   control.minDistance = .28
-  control.maxDistance = 310
+  control.maxDistance = Math.max(310,model.radius*6)
   const views = new Map(model.views.map(v=>[v.key,v]))
   views.set('entrance',entrance)
   let key, visit, moved = false, orbiting = false
@@ -27,13 +28,32 @@ export function viewpoint(canvas,model,invalidate) {
   })
   control.addEventListener('end',()=>{orbiting = false; invalidate()})
 
+  // Reserve the unobstructed space between era controls and the reader.
+  // Zoom out optically in small rooms rather than placing a camera through
+  // the wall. Leave space over hats and below boots on short phone screens.
+  function visitWindow() {
+    const {clientWidth:w,clientHeight:h} = canvas
+    const card = w<=780 && h>510 ? '#tour' : '.navigation'
+    // Hidden controls have no bounds during a rotation. Frame the whole
+    // canvas until the visitor restores the reader.
+    if (!document.querySelector(card).clientHeight || !document.querySelector('header').clientHeight)
+      return {scale:1,y:0}
+    // In a short landscape view the era controls sit above the text column.
+    const top = document.querySelector(h<=510 ? '.tools' : '#eras').getBoundingClientRect().bottom+10
+    const bottom = document.querySelector(card).getBoundingClientRect().top-10
+    const extent = Math.max(.23,(bottom-top)/h)
+    return {scale:2.48/(3.25*2*Math.tan(24*Math.PI/180)*extent),y:.5-(top+bottom)/(2*h)}
+  }
   function shot(name,close) {
     const view = close || views.get(name)
     const look = position(view.look), from = position(view.eye)
     const portrait = camera.aspect < .94
     // Widen the lens inside instead of pulling the eye through a wall.
-    const horizontal = close ? .84 : name==='kitchen' ? 1.05 : .87
-    const scale = Math.max(1,horizontal/(camera.aspect*(1-2*margin(close))))
+    const cast = placements.find(p=>p.key===name)
+    const minimum = name==='kitchen' || name==='entrance' && !newport ? 1.05 : .87
+    const span = householdWidth(view,cast,shift(name,false).x)
+    const horizontal = close ? .84 : Math.max(minimum,span,portrait ? portraitWidth[name] || 0 : 0)
+    const scale = Math.max(1,close ? visitWindow().scale : 0,horizontal/(camera.aspect*(1-2*margin(close))))
     const fov = 2*Math.atan(Math.tan(Math.PI*24/180)*scale)*180/Math.PI
     if (portrait && !close) {
       const distance = portraitDistance[name]
@@ -48,12 +68,13 @@ export function viewpoint(canvas,model,invalidate) {
   }
   function shift(name,close) {
     const {clientWidth:w,clientHeight:h} = canvas
-    if (w<=780 && h>510) return new T.Vector2(0,close ? .115 : .105)
-    if (name==='entrance') return new T.Vector2(-.082,.066)
-    // Keep the southern mouth left of the era switch on a landscape phone.
-    if (name==='tide' && h<=510) return new T.Vector2(-.035,-.02)
-    const x = close ? -margin(close) : h<=510 ? -.085 : name==='usk' ? -.035 : -.08
-    return new T.Vector2(x,h<=510 && !close ? -.02 : .007)
+    if (close) return new T.Vector2(-margin(close),visitWindow().y)
+    if (w<=780 && h>510) return new T.Vector2(0,.105)
+    if (newport && name==='entrance') return new T.Vector2(-.082,.066)
+    // Keep the southern mouth of Newport's moat left of the era switch.
+    if (newport && name==='tide' && h<=510) return new T.Vector2(-.035,-.02)
+    const x = h<=510 ? -.085 : name==='usk' ? -.035 : -.08
+    return new T.Vector2(x,h<=510 ? -.02 : .007)
   }
   function frame(fov,offset=shift(key,visit)) {
     camera.fov = fov
@@ -88,7 +109,8 @@ export function viewpoint(canvas,model,invalidate) {
     const ease = x => x*x*(3-2*x)
     const arrive = from.clone().lerp(look,.035)
     const leave = first.clone().lerp(focus,.035)
-    const duration = !route ? 1150 : 4100
+    // The long straight descent from Newport Bridge needs the full journey.
+    const duration = !route ? 1150 : nodes.length || newport ? 4100 : 2450
     return {duration, tick(t) {
       const u = ease(t)
       if (route) {

@@ -1,0 +1,5 @@
+[
+  {"key":"leaves","at":[27.693,-4.459,12.094],"rotate":-271,"task":"watch","label":"Stop between the doors","text":"The messenger has shown his seal and the first door has opened. But the next one stays shut. How much room does he have to turn back? What could the guard above see?"},
+  {"key":"stairs","at":[12.27,6.992,11.961],"rotate":-59,"task":"provisions","goods":"bread","offset":0.43,"label":"Carry a basket upstairs","text":"You’ve got a basket against your hip and someone is coming down the winding stair. Where would you put it down? The broad space at the foot of the tower suddenly seems useful."},
+  {"key":"crossing","at":[-33.678,25.358,10.261],"rotate":-135,"task":"archery","label":"Watch the seaward approach","text":"Stand with the bowman and follow the narrow line of the crossing. If a boat put someone ashore below this gate, how long would they be in view? Try the view from the other end in free flight."}
+]

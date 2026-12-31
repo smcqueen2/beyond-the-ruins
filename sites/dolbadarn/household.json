@@ -1,0 +1,6 @@
+[
+  {"key":"slabs","at":[-15.384,-4.709,33.425],"rotate":-10,"task":"archery","label":"Watch the slope","text":"Stand with the bowman on this suggested approach and find a place to hide from someone on the wall. Try the same exercise with just the low stones left in place."},
+  {"key":"hall","at":[-9.071,37.58,33.448],"rotate":-259,"task":"provisions","goods":"pottery","offset":0.43,"label":"Carry a basket past the fire","text":"Find the bowls beside the basket. With both hands full, try to trace a route to the far bench. Which side of the hearth leaves the most room to pass?"},
+  {"key":"threshold","at":[-5.967,9.68,33.4],"rotate":-161,"task":"watch","label":"Call up to the doorway","text":"A messenger has brought a letter from the hall. The guard can see the seal. Could anyone at the high door make it out? Take away the steps and think how the letter might get upstairs."},
+  {"key":"seats","at":[2.053,-0.926,40.99],"rotate":-101,"task":"counsel","label":"Borrow the window light","text":"Imagine passing the message on beside the window. Would anyone in the yard hear you? Compare the view from the seat with the spot where the messenger had to wait."}
+]

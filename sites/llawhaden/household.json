@@ -1,0 +1,5 @@
+[
+  {"key":"bar","at":[-21.937,-18.009,38.074],"rotate":-37,"task":"watch","label":"Ask for admission","text":"A messenger waits at the bishop’s gate. Before the guard offers him a way through, look at the teeth overhead. How far would they have to fall before even a letter could barely pass beneath them?"},
+  {"key":"flour","at":[-11.688,16.628,37.975],"rotate":-52,"task":"provisions","goods":"bread","offset":0.43,"label":"Break a loaf","text":"Picture a loaf changing hands in the yard. Start here and trace the journey of a meal to the hall. At which stair would you expect to meet the people waiting to eat it?"},
+  {"key":"company","at":[9.954,18.706,43.46],"rotate":-128,"task":"counsel","goods":"writing","offset":0.43,"label":"Bring business to dinner","text":"A sealed letter arrives as everyone sits down. Start at the door and trace the bearer’s path to the raised table. How many diners might get a glimpse of that seal?"}
+]

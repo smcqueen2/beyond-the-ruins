@@ -1,3 +1,31 @@
+// Use the existing grass scan at the scale of individual leaves, small
+// patches and broad sweeps of pasture. Use the same world-space projection
+// where grass returns through an authored path, including at a turn.
+export const pasture = /* glsl */ `
+  vec2 swath = mat2(.84,-.54,.54,.84)*patchPos;
+  // Warp the larger repeats along the existing swathes of heath.
+  // Fade their fine stems before distant slopes reveal a diagonal grid.
+  swath += vec2(13.*heath,8.*mottling);
+  float mip = log2(max(.05,pixelSize)*98.);
+  float longGrass = textureLod(turf,swath*vec2(.013,.008),max(4.,mip-3.)).r;
+  float stem = textureLod(turf,patchPos*.089+swath*.019,max(3.,mip)).g;
+  float growth = smoothstep(.19,.48,longGrass+.31*(stem-.23)+.068*(tuft-.5));
+  vec3 coverTint = mix(vec3(.46,.74,.8),vec3(1.16,1.09,.98),growth);
+  coverTint *= mix(.81,1.15,smoothstep(.13,.32,stem));
+  coverTint = mix(coverTint,vec3(.83,.93,.89),smoothstep(.21,1.22,pixelSize));
+  vec2 grassUv = patchPos/3.;
+  vec3 green = texture2D(turf,grassUv).rgb;
+  vec3 blades = texture2D(turf,grassUv.yx*vec2(-1.,1.)*1.61+.29).rgb;
+  green = mix(green,blades,.76*smoothstep(.1,.86,sweep))*fieldTint*coverTint*vec3(.71,.72,.75);
+  // Low light catches the dry ends of the sward. Break the smooth wash
+  // at the scale of hand-sized clumps, fading to the hill colour in the
+  // distance. Use the same variation at the frayed edges of paths.
+  float stubble = .54*fine+.32*tuft+.14*grainNoise(patchPos*8.7);
+  float closeCover = 1.-smoothstep(.12,.61,pixelSize);
+  green *= mix(vec3(1.),mix(vec3(.56,.67,.73),vec3(1.38,1.19,.94),
+    smoothstep(.2,.84,stubble)),closeCover);
+`
+
 // Bend the beds around the slope in world space. One geological motif
 // would be misleading across 21 sites, so the palette, scale and coverage
 // follow the actual slope, the rock scan and the site's own turf.

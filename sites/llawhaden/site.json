@@ -17,7 +17,7 @@
     "Garrisoned in 1402, later used for administration and imprisonment",
     "Partial dismantling in the sixteenth century, quarrying and conservation"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "contributors": [
     "Beyond the Ruins · AI-assisted research and reconstruction"
   ],
@@ -252,6 +252,17 @@
         {
           "label": "Medieval Heritage · Current state, N Kaye, views of gatehouse and south and north wings",
           "url": "https://medievalheritage.eu/en/main-page/heritage/wales/llawhaden-castle/"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "We imagine the bishop’s visitors waiting at the gate, sharing bread and bringing business to dinner. The model does not portray a named bishop or a recorded visit. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 6065, Exterior, Great Hall, vaults and doorway",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
         }
       ]
     }

@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadModel } from './model.mjs'
 import { surfaceCredits, packSurfaces } from './surfaces.mjs'
-import { newportTour } from './newport/build.mjs'
+import { guidedTour } from './tour/build.mjs'
+import { routes } from './tour/routes.mjs'
 import { householdPlugin } from './household-assets.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -36,12 +37,11 @@ export async function validateModel(dir, site, chapters = []) {
 }
 
 const bundles = new Map()
-function viewerBundle(newport) {
+function viewerBundle(entry) {
   const { build } = createRequire(join(deps, 'package.json'))('esbuild')
-  const entry = newport ? 'newport/viewer.js' : 'viewer.js'
   if (!bundles.has(entry)) bundles.set(entry,build({
     entryPoints:[join(here,entry)], bundle:true, minify:true, write:false,
-    plugins:newport ? [householdPlugin] : [],
+    plugins:entry !== 'viewer.js' ? [householdPlugin] : [],
     legalComments:'inline', target:'es2020', nodePaths:[join(deps,'node_modules')]
   }).then(result => result.outputFiles[0].contents))
   return bundles.get(entry)
@@ -54,18 +54,20 @@ export async function buildViewer({site, dir, out, chapters = [], sharedSurfaces
   const castle = scene.finish === 'castle'
   if (castle) await (sharedSurfaces ? sharedSurfaces() : packSurfaces(join(out,'surfaces'),hasCourses(scene)))
   const put = (file, contents) => writeFile(join(out, file), contents)
-  const newport = site.id === 'newport' && castle && chapters.length > 0
-  const html = newport ? await newportTour({site,chapters,scene,terrain,out,shared:!!sharedSurfaces,escape})
+  const tour = castle && chapters.length && Object.hasOwn(routes,site.id)
+  const entry = !tour ? 'viewer.js' : site.id === 'newport' ? 'newport/viewer.js' : 'tour/welsh.js'
+  const html = tour ? await guidedTour({site,chapters,scene,terrain,out,shared:!!sharedSurfaces,escape})
     : render(site, chapters, scene, terrain, castle && sharedSurfaces)
   await Promise.all([
     put('Explore.html', chapters.length ? withHousehold(html,site.id) : html),
-    put('viewer.js', await viewerBundle(newport)),
+    put('viewer.js', await viewerBundle(entry)),
     put('scene.json', JSON.stringify(scene)),
-    copyFile(join(here, newport ? 'newport/viewer.css' : 'viewer.css'), join(out, 'viewer.css')),
+    copyFile(join(here, tour ? 'tour/viewer.css' : 'viewer.css'), join(out, 'viewer.css')),
     copyFile(join(deps, 'THREE-LICENSE.txt'), join(out, 'THREE-LICENSE.txt')),
     glb && put('model.glb', glb),
     terrain && put('terrain.json', JSON.stringify(terrain))
   ])
+  return tour ? routes[site.id] : undefined
 }
 
 function hasCourses(scene) {
