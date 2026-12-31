@@ -106,6 +106,31 @@ async function check(page,host,id,viewer,stop){
     const score=document.querySelector('#castle-score')
     return score&&!score.paused&&score.currentTime>.15&&window.mix().music>0
   })
+  async function checkNarration(layers){
+    // Let the volume and distance fades settle before measuring the mix.
+    const clock=()=>get('#castle-score').evaluate(score=>score.currentTime)
+    await page.waitForFunction(t=>document.querySelector('#castle-score').currentTime>t+1,await clock())
+    const before=await page.evaluate(()=>window.mix())
+    for(const layer of layers)assert(before[layer]>0,id+' missing '+layer)
+    await press('#listen')
+    await page.waitForFunction(()=>document.querySelector('#narration').currentTime>.2)
+    const start=await clock()
+    await page.waitForFunction(t=>{
+      const voice=document.querySelector('#narration'),score=document.querySelector('#castle-score')
+      return !voice.paused&&voice.currentTime>.6&&!score.paused&&score.currentTime>t+.4
+    },start)
+    const during=await page.evaluate(()=>window.mix())
+    for(const layer of layers){
+      const ratio=during[layer]/before[layer]
+      assert(Math.abs(ratio-.5)<.05,id+' '+layer+' during narration: '+ratio)
+    }
+    await press('#listen')
+    await page.waitForFunction(({before,layers})=>{
+      const after=window.mix()
+      return document.querySelector('#narration').paused&&!document.querySelector('#castle-score').paused&&
+        layers.every(layer=>Math.abs(after[layer]/before[layer]-1)<.05)
+    },{before,layers})
+  }
   if(defaults){
     const url=new URL(viewer,host)
     if(phone)url.searchParams.set('lite','1')
@@ -123,6 +148,7 @@ async function check(page,host,id,viewer,stop){
     }
     await playing()
     assert.deepEqual([...files],['/assets/audio/folk.mp3'],id)
+    if(cast[id]||fullTour)await checkNarration(['music'])
     await sound()
     assert.equal(await get('#sound-toggle').getAttribute('aria-pressed'),'false')
     assert(await get('#castle-score').evaluate(score=>score.paused))
@@ -213,16 +239,8 @@ async function check(page,host,id,viewer,stop){
     await audible()
   }
   await settings()
-  if(id==='ogmore'){
-    const volume=await page.evaluate(()=>window.mix().music)
-    await press('#listen')
-    await page.waitForFunction(v=>{
-      const voice=document.querySelector('#narration')
-      return !voice.paused&&voice.currentTime>.2&&window.mix().music<v*.8
-    },volume)
-    await press('#listen')
-    await page.waitForFunction(v=>document.querySelector('#narration').paused&&window.mix().music>v*.9,volume)
-  }
+  // The shared daily-life views use an optional device voice, not a recording.
+  if(stop!=='daily-life')await checkNarration(['music','ambience'])
   await press('#tour-era [data-era=ruin]')
   await quiet()
   await press('#tour-era [data-era=castle]')

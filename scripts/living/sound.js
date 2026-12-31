@@ -48,6 +48,8 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
   const volume=get('music-volume'),level=get('ambience-volume')
   const score=get('castle-score'),notice=panel.querySelector('[role=status]')
   const narration=document.getElementById('narration')
+  let synth
+  try{ synth=window.speechSynthesis }catch{ /* Recorded guides still work. */ }
   const smith=groups.find(g=>g.plan.kind==='smith')
   const horses=groups.filter(g=>g.plan.horse)
   const voices=groups.filter(g=>g.plan.guest)
@@ -66,12 +68,15 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
   function fade(node,value,seconds=.06){
     node.gain.setTargetAtTime(value,ctx.currentTime,seconds)
   }
-  // Speech can start or finish without another draw, e.g. reduced motion.
+  // Lower both layers together, leaving the visitor's mix and playback intact.
+  // Ogmore also uses this element for the river loop between spoken stops.
   function duck(){
-    const speaking=!!(window.speechSynthesis?.speaking||narration&&!narration.paused)
+    const recording=narration&&!narration.loop&&!narration.paused&&!narration.ended&&
+      !narration.error&&narration.readyState>=HTMLMediaElement.HAVE_FUTURE_DATA
+    const speaking=!!(recording||synth?.speaking&&!synth.paused)
     if(speaking===ducked)return
     ducked=speaking
-    fade(master,speaking ? .2 : 1,speaking ? .045 : .38)
+    fade(master,speaking ? .5 : 1,speaking ? .045 : .38)
   }
   function unlock(){
     if(!ctx){
@@ -80,6 +85,9 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
       song=gain(master)
       life=gain(master)
       crowd=gain(life)
+      for(const event of ['playing','waiting','pause','ended','emptied','error']){
+        narration?.addEventListener(event,duck)
+      }
     }
     return ctx.resume()
   }
@@ -157,7 +165,8 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
     }
     if(!document.hidden&&active){
       duck()
-      watch??=setInterval(duck,150)
+      // Device voices have no media element and may speak without another draw.
+      if(synth)watch??=setInterval(duck,150)
     }else{
       clearInterval(watch)
       watch=null
