@@ -20,7 +20,7 @@ const queries = new URLSearchParams(location.search)
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth<730
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 const dialog = $('explore')
-let failed = false, sound, stopSpeech = ()=>{}
+let failed = false, sound, comparison, stopSpeech = ()=>{}
 $('retry').onclick = ()=>location.reload()
 $('lite').href = '?lite'+location.hash
 
@@ -29,6 +29,7 @@ function fallback(error) {
   failed = true
   if (error) console.error(error)
   stopSpeech()
+  comparison?.hide()
   sound?.stop()
   dialog.close()
   body.className = ''
@@ -92,7 +93,7 @@ async function start() {
       placements.some(p=>p.key===stops[index].key))
     request()
   }
-  const comparison = tourEra($('eras'),paint)
+  comparison = tourEra($('eras'),paint,{after:articles[1].querySelector('h2'),pause:()=>stopSpeech()})
   $('eras').querySelector('[data-era=ruin]').id = 'present'
   $('eras').querySelector('[data-era=castle]').id = 'past'
 
@@ -255,7 +256,7 @@ async function start() {
     visit(false)
     reset()
     const ruin = opensInRuins(i)
-    comparison.show(ruin,!i ? ()=>go(1) : undefined)
+    comparison.show(ruin,!i ? ()=>go(1) : undefined,i===1)
     paint(ruin ? 0 : 1)
   }
   function finish() {

@@ -255,7 +255,7 @@ async function start() {
       showWalker(false);
       updateGateLight();
     }
-  });
+  }, { after: document.querySelector('#story-title'), entry: TOUR_HOUSEHOLD, pause: () => tour.silence() });
   const controls = new OrbitControls(camera, canvas);
   controls.minDistance = 0.75;
   controls.maxDistance = 155;
@@ -486,12 +486,12 @@ async function start() {
     stage,
     comparison,
     transition,
-    show(view, hash) {
+    show(view, hash, first) {
       // The last chapter describes recorded remains from several periods.
       // It starts on the surveyed layer, just as it did before comparison.
       const ruins = !tourChapter.hidden && view === 'foundations';
       showEra(!ruins);
-      if (!tourChapter.hidden) comparison.show(ruins);
+      if (!tourChapter.hidden) comparison.show(ruins, undefined, first);
       setView(view, false);
       history.replaceState(null, '', '#' + hash);
     },

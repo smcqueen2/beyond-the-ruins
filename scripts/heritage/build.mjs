@@ -1,3 +1,4 @@
+import {withHousehold} from '../households/build.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { copyFile, mkdir, writeFile } from 'node:fs/promises'
@@ -57,7 +58,7 @@ export async function buildViewer({site, dir, out, chapters = [], sharedSurfaces
   const html = newport ? await newportTour({site,chapters,scene,terrain,out,shared:!!sharedSurfaces,escape})
     : render(site, chapters, scene, terrain, castle && sharedSurfaces)
   await Promise.all([
-    put('Explore.html', html),
+    put('Explore.html', chapters.length ? withHousehold(html,site.id) : html),
     put('viewer.js', await viewerBundle(newport)),
     put('scene.json', JSON.stringify(scene)),
     copyFile(join(here, newport ? 'newport/viewer.css' : 'viewer.css'), join(out, 'viewer.css')),

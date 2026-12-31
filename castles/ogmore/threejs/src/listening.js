@@ -212,6 +212,10 @@ export function listening(advance){
  window.addEventListener('pagehide',stopAudio)
  return {
   highlight,stop:stopAudio,
+  pause(){
+   clearTimeout(auto)
+   if(state==='playing')toggle()
+  },
   visit(next){
    cancel()
    releaseTrack()

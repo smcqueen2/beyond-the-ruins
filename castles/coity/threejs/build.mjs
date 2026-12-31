@@ -1,3 +1,4 @@
+import {householdFor} from '../../../scripts/households/build.mjs'
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -89,7 +90,7 @@ const result = await build({
   minify: true,
   write: false,
   target: "es2022",
-  define: { TEXTURES: JSON.stringify(maps), GROUND: JSON.stringify(land), GATE_BAKE: JSON.stringify(bake) },
+  define: { TOUR_HOUSEHOLD: JSON.stringify(householdFor('coity')), TEXTURES: JSON.stringify(maps), GROUND: JSON.stringify(land), GATE_BAKE: JSON.stringify(bake) },
 });
 const licence = await readFile(here("THREE-LICENSE.txt"), "utf8") + "\n" +
   await readFile(here("../../ogmore/threejs/WATCHMAN-LICENSE.txt"), "utf8");

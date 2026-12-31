@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {household} from '../households/card.js'
 import {castleSound} from '../living/sound.js'
 import {narration} from './narration.js'
 import {architecture, position} from './architecture.js'
@@ -11,10 +12,12 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let stopped = false
 let stopNarration = () => {}
 let sound
+const display = household(articles[0].querySelector('h2'),()=>stopNarration())
 $('retry').onclick = () => location.reload()
 
 function fallback() {
   stopped = true
+  display(false)
   stopNarration()
   sound?.stop()
   sound = undefined
@@ -100,6 +103,7 @@ async function start() {
   }
   function compare(value) {
     era = value
+    display(!flight && !index && era === 'past')
     model.era(era)
     renderer.shadowMap.needsUpdate = true
     if ($('eras')) for (const id of ['present','past']) $(id).setAttribute('aria-pressed',id === era)
@@ -116,8 +120,10 @@ async function start() {
     $('flight').setAttribute('aria-pressed',flight)
     if ($('eras')) $('eras').hidden = flight || !model.compare
     $('help').textContent = flight ? 'Drag to look · Pinch to travel' : 'Drag to orbit · Pinch or scroll to zoom'
-    if (!flight) restore()
-    else compare('past')
+    if (!flight) {
+      display(!index && era === 'past')
+      restore()
+    } else compare('past')
   }
   function navigate(number, write = true) {
     index = number
