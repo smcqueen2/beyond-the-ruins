@@ -131,8 +131,14 @@ export function countryside(site,scene,land,modest){
     const w=size*(.42+.24*r()),t=size*(.34+.13*r())
     const crown=h+size*.63
     tone.setHSL(hue+.029*r(),.32+.25*r(),.085+.099*r())
-    for(let i=0;i<3;i++)light(x,y,crown,a+2.094*i,w,t,.24)
-    light(x,y,crown+t*.38,a,w*.93,t*.24,.95)
+    // Stagger the forks within the original footprint. Varying the
+    // height of the leader breaks up the repeated domes on the skyline.
+    for(let i=0;i<3;i++){
+      const b=a+2.094*i
+      light(x+.13*w*Math.cos(b),y+.13*w*Math.sin(b),crown+.12*t*Math.sin(b),
+        b,w*(.86+.14*Math.cos(3*b+y)),t*(.92+.14*Math.sin(b+x)),.24)
+    }
+    light(x,y,crown+t*(.41+.16*Math.sin(a)),a,w*.85,t*.27,.95)
     const trunk=(u,v)=>trunks.pt(x+u*size*.024*Math.cos(a),y+u*size*.024*Math.sin(a)+v*.12,h-.26+v*size*.74,[.052,.039,.024])
     trunks.quad(trunk(-1,0),trunk(1,0),trunk(.42,1),trunk(-.42,1))
     field.shadow(x,y,w*1.64)

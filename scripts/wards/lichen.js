@@ -38,4 +38,10 @@ export function lichen(source){
       roughnessFactor=mix(roughnessFactor,.97,mossCover);
       #include <metalnessmap_fragment>
     `)
+    .replace('#include <clearcoat_normal_fragment_begin>',`
+      // A soft cushion fills the small pits without changing the cut or
+      // the authored corners. Follow the same phase as the colour mask.
+      normal=normalize(mix(normal,nonPerturbedNormal,.39*mossCover));
+      #include <clearcoat_normal_fragment_begin>
+    `)
 }

@@ -33,10 +33,12 @@ const target=new T.Vector3()
 const check=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' vs '+b)
 const ground=(x,n)=>.006*x-.009*n
 
-// Vertices of the helm, mantle, clasps and chain have a single joint.
-// Measure their maximum depth in view space against the clipping plane.
+// Measure the helm, mantle, clasps and chain against the clipping plane.
+// Both shoulder joints translate relative to the chest. Include the
+// weighted depth of the moving cloth, even at the edge of the binding.
 function obstruction(mesh){
   const {skinIndex,skinWeight,position}=mesh.geometry.attributes
+  const bones=mesh.skeleton.bones
   const points=[]
   for(const id of [1,2]){
     const xyz=[]
@@ -44,18 +46,23 @@ function obstruction(mesh){
       if(skinIndex.getX(i)!==id)continue
       const y=position.getY(i)
       if(id===1&&y<.25)continue
-      assert.equal(skinWeight.getX(i),1)
-      xyz.push(position.getX(i),y,position.getZ(i))
+      const other=skinIndex.getY(i),w=skinWeight.getY(i)
+      check(skinWeight.getX(i)+w,1)
+      assert(w===0||id===1&&(other===10||other===11))
+      xyz.push(position.getX(i),y,position.getZ(i),other,w)
     }
     assert.ok(xyz.length)
-    points.push({bone:mesh.skeleton.bones[id],xyz})
+    points.push({bone:bones[id],xyz})
   }
   return ()=>{
     let max=0
+    const left=view.multiplyMatrices(camera.matrixWorldInverse,bones[10].matrixWorld).elements[14]
+    const right=view.multiplyMatrices(camera.matrixWorldInverse,bones[11].matrixWorld).elements[14]
     for(const {bone,xyz} of points){
       const m=view.multiplyMatrices(camera.matrixWorldInverse,bone.matrixWorld).elements
-      for(let i=0;i<xyz.length;i+=3){
-        const depth=-(xyz[i]*m[2]+xyz[i+1]*m[6]+xyz[i+2]*m[10]+m[14])
+      for(let i=0;i<xyz.length;i+=5){
+        const pull=xyz[i+4]*((xyz[i+3]===10?left:right)-m[14])
+        const depth=-(xyz[i]*m[2]+xyz[i+1]*m[6]+xyz[i+2]*m[10]+m[14]+pull)
         if(depth>max)max=depth
       }
     }

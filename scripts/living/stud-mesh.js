@@ -45,7 +45,7 @@ function surface(T,lite,coat,seed){
   if(lite&&!coat)return material
   const uniforms=coat&&coatField(T,coat,seed)
   if(!lite)material.normalMap=nap(T)
-  material.customProgramCacheKey=()=>!coat?'animal-nap-1':lite?'horse-compact-2':'horse-full-2'
+  material.customProgramCacheKey=()=>!coat?'animal-nap-1':lite?'horse-compact-3':'horse-full-3'
   material.onBeforeCompile=shader=>{
     const shared='varying float nap;\n'
     let fields='attribute float fibre;'+shared,values='nap=fibre;'

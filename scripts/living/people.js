@@ -159,8 +159,8 @@ function fitFace(source,look,f,visit){
   face.geometry=source.geometry.clone()
   // The cropped GLB carries unit weights on every target, including
   // blinks and the four mutually exclusive watchman identities. Start
-  // this dialogue fit at rest before applying its two chosen profiles.
-  if(look.partner?.portrait)face.morphTargetInfluences.fill(0)
+  // each private fit at rest before applying its chosen profiles.
+  face.morphTargetInfluences.fill(0)
   if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road||look.service||look.linen||visit)speakingJaw(face,f.lip)
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
@@ -235,10 +235,10 @@ function exchange({partner,role,size},time,t,near){
     const syllable=.46+.3*sin(21.5*t+.83*sin(7*t))+.18*cos(15*t)+.06*sin(37*t)
     const smile=first?cue(p,5.42,6.11,6.89,7.54):cue(p,15.63,16.28,17.4,18.19)
     gaze={
-      yaw:(bearing+(goods-bearing)*glance-turn)/.34+.025*sin(t*6.5),
+      yaw:(bearing+(goods-bearing)*glance-turn)/.34,
       down:(pitch+(down-pitch)*glance-dip+.041*nod)/.35,
-      blink:cue(blink,2.46,2.53,2.55,2.67)+cue(blink,7.25,7.32,7.35,7.48),
-      lift:.085+.23*gesture+.11*nod,focus:.09+.21*glance,
+      blink:max(cue(q,6.71,6.78,6.81,6.94),cue(blink,2.46,2.53,2.55,2.67),cue(blink,7.25,7.32,7.35,7.48)),
+      lift:.085+.23*gesture+.11*nod+.079*smile,focus:.09+.21*glance+.093*nod,
       smile:.048+.19*smile+.061*gesture,speak:Math.max(0,syllable)*speech
     }
   }
@@ -550,7 +550,7 @@ function actions(look,time,near,route){
   return pose
 }
 
-function articulate(T,look,{bones},time,animate,near,route,shade){
+function articulate(T,look,{bones,clavicles},time,animate,near,route,shade){
   const pose=actions(look,time,!!animate,route)
   const walk=look.walking?stride(T,look,bones,pose,route):null
   if(walk&&route?.visit?.site==='kenfig')visitMarket(look,pose,route.visit,walk.lift)
@@ -613,6 +613,7 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
     shade.move(walk.feet)
   }
   const down=new T.Vector3(0,-1,0)
+  const local=clavicles?chest.matrix.clone().invert():null
   for(const sign of [-1,1]){
     const i=sign<0?3:6,hand=bones[i+2]
     const [x,y,z,pitch=0,yaw=0,bank=0]=sign<0?left:right
@@ -627,6 +628,20 @@ function articulate(T,look,{bones},time,animate,near,route,shade){
     if(reach.length()>.561){
       end.copy(start).add(reach.setLength(.561))
       hand.position.copy(end).sub(wrist)
+    }
+    if(clavicles){
+      // Solve from the same grip as before, then move the shoulder under
+      // the cloth. Use the wrist in torso space so a turn or lean alone
+      // doesn't raise the sleeve. The translation keeps a pin's weighted
+      // attachment to the underlying triangle exact, even on a coarse cut.
+      const bone=bones[sign<0?10:11],p=bone.position.copy(end).applyMatrix4(local)
+      const lift=ease((p.y-.031)/.232),reach=ease((p.z-.124)/.29)
+      const load=look.mounted?(pose.gather||0)*(sign<0?1:.38):0
+      p.set(-sign*.0035*reach,.016*lift+.003*reach+.006*load,.019*reach+.004*lift+.009*load)
+        .applyQuaternion(chest.quaternion)
+      start.add(p)
+      p.add(chest.position)
+      bone.quaternion.copy(chest.quaternion)
     }
     const elbow=hinge(start,end,.303,.259,new T.Vector3((look.seat?.353:.43)*sign,-1,-.61))
     const upper=bones[i],lower=bones[i+1]

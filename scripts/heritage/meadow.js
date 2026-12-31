@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { heightAt } from './banks.js'
+import { thinLeaves } from '../../castles/ogmore/threejs/src/leaf-light.js'
 
 const sequence = seed => () => ((seed = Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
 
@@ -123,6 +124,7 @@ function stems(batch,x,y,z,h,angle,tint,shade,straw) {
       const r = .023+t*t*reach, w = .021*d*h
       batch.points.push(x+r*u-w*v+.072*h*t,z-.018+t*tip,-y+r*v+w*u)
       batch.uv.push(-1,t)
+      batch.bend.push(Math.round(255*t*t*tip))
       const l = (.18+.71*t)*shade
       batch.colours.push(l*tint.r*(.75+.59*straw),l*tint.g*(.89-.05*straw),l*tint.b*.67)
     }
@@ -140,7 +142,7 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground,detailed = fa
   const rand = sequence(4707)
   const tint = new T.Color(ground || '#879664')
   const batches = [null,...['past','present','both'].map(phase=>({
-    phase, points:[], uv:[], colours:[], indices:[]
+    phase, points:[], uv:[], colours:[], indices:[], bend:[]
   }))]
   const low = views.slice(0,20).filter(({eye:[x,y,z]})=>Math.abs(z-heightAt(grid,x,y))<13)
   const limit = mobile ? 2300 : 7200
@@ -176,6 +178,7 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground,detailed = fa
       for (const side of [-1,1]) for (const top of [0,1]) {
         batch.points.push(a+u*side+top*lean*v,(side<0 ? l : right)-.026+top*h,-b-v*side+top*lean*u)
         batch.uv.push((tile%2)*.5+(side<0 ? .005 : .495),(tile>>1)*.5+.005+top*.49)
+        batch.bend.push(Math.round(255*top*h))
         const gain = shade*(detailed ? (top ? .85 : .29) : (top ? 1.18 : .62))
         batch.colours.push(gain*tint.r*(.91+.39*straw),gain*tint.g*(.92-.08*straw),gain*tint.b)
       }
@@ -190,6 +193,7 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground,detailed = fa
   const material = new T.MeshLambertMaterial({map:fans(mobile),vertexColors:true,
     side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true})
   material.onBeforeCompile = shader => {
+    thinLeaves(shader)
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',detailed ? `
       vec4 blade = texture2D(map,vMapUv);
       float footprint = length(vec2(dFdx(vMapUv.y),dFdy(vMapUv.y)));
@@ -220,6 +224,7 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground,detailed = fa
     const g = new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(batch.points,3))
     g.setAttribute('uv',new T.Float32BufferAttribute(batch.uv,2))
+    g.setAttribute('plantBend',new T.Uint8BufferAttribute(batch.bend,1,true))
     g.setAttribute('color',new T.Float32BufferAttribute(batch.colours,3))
     g.setIndex(batch.indices)
     g.computeVertexNormals()
@@ -234,4 +239,5 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground,detailed = fa
     }
     scene.add(grass)
   }
+  return material
 }

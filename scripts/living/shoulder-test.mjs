@@ -44,7 +44,7 @@ function fitting(body,shape,label){
     const start=Math.min(a,b,c)
     ends[start]=Math.max(ends[start],a,b,c)
   }
-  function strip(first){
+  function strip(first,chest){
     let last=first
     for(let i=first;i<=last;i++)last=Math.max(last,ends[i])
     // The origin is on the vertical axis. Only compare a radial ray
@@ -55,6 +55,11 @@ function fitting(body,shape,label){
       const a=index.getX(k)
       if(a<first||a>last)continue
       const tri=new T.Triangle().setFromAttributeAndIndices(position,a,index.getX(k+1),index.getX(k+2))
+      if(chest){
+        body.getVertexPosition(a,tri.a).applyMatrix4(chest)
+        body.getVertexPosition(index.getX(k+1),tri.b).applyMatrix4(chest)
+        body.getVertexPosition(index.getX(k+2),tri.c).applyMatrix4(chest)
+      }
       const anchor=bin(tri.a)
       const diff=p=>(bin(p)-anchor+1.5*sectors)%sectors-sectors/2
       const b=diff(tri.b),c=diff(tri.c)
@@ -122,12 +127,13 @@ function fitting(body,shape,label){
   ray.origin.set(0,.359,0)
   return ()=>{
     const chest=new T.Matrix4().copy(bones[1].matrix).invert()
+    const cloth=court?strip(start,chest):panel
     let tested=0
     for(const [bone,point] of sleeves){
       p.copy(point).applyMatrix4(bone.matrix).applyMatrix4(chest)
       const d=p.distanceTo(ray.origin)
       ray.direction.copy(p).sub(ray.origin).normalize()
-      const hit=panel.outer(ray)
+      const hit=cloth.outer(ray)
       if(!hit.distance)continue
       // A sleeve can emerge from under the narrow binding at the hem.
       // Report that separately. Above it, the shoulder cap must remain
@@ -184,11 +190,28 @@ for(const site of Object.keys(cast))for(const plan of scenes(site,()=>0)){
       const label=[site,role,shape,mode].join(' ')
       const body=item.group.getObjectByName(role+' · '+mode)
       const check=fitting(body,shape,label)
-      if(check)for(const t of [0,1.5,2.6,3.3,4.5,5.2,6.8,8.3,9.8,11.6,12.9,14.3,16.4,18]){
+      let low=Infinity,high=-Infinity
+      const poses=shape==='court'?Array.from({length:94},(_,j)=>j/5):
+        [0,1.5,2.6,3.3,4.5,5.2,6.8,8.3,9.8,11.6,12.9,14.3,16.4,18]
+      if(check)for(const t of poses){
         item.update(t,mode==='portrait')
         item.group.updateMatrixWorld(true)
+        if(shape==='court'){
+          const bones=body.skeleton.bones,local=bones[1].matrix.clone().invert()
+          // Both controls must carry the actual sleeve roots. Check
+          // motion relative to the chest, excluding the actor's lean.
+          for(const side of [-1,1]){
+            const arm=bones[side<0?3:6],control=bones[side<0?10:11]
+            const root=v(side*.18*look.broad,.381,0).applyMatrix4(control.matrix)
+            assert(root.distanceTo(arm.position)<1e-7,label+' detached shoulder')
+          }
+          const h=bones[11].position.clone().applyMatrix4(local).y
+          low=Math.min(low,h)
+          high=Math.max(high,h)
+        }
         check()
       }
+      if(shape==='court')assert(high-low>.008&&high<=.019001,label+' shoulder travel '+(high-low))
     }
   }
 }

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { masonry } from './masonry.js'
+import { pointing } from './rubble.js'
 import { finishJoinery } from './carpentry.js'
 import { strata, outcropNormal, pasture } from './landscape.js'
 import { tracks } from './tracks.mjs'
@@ -196,15 +197,20 @@ function contact(shader, field) {
   ` + shader.fragmentShader
 }
 
-function surface(name, colour, maps, ground, shore, field, ruin, fabric, paths) {
+function surface(name, colour, maps, ground, shore, field, ruin, fabric, paths, mobile) {
   const wall = name === 'stone' || name === 'coursed' || name==='facing'
   const followsGround = field && (wall || name === 'path')
   const kind = name === 'path' ? 'earth' : name === 'dressing' || name==='facing' ? 'rock' : name
   const map = maps[kind]
   const normalMap = maps[kind+'-n'] || null
   const colourScale = adjust(colour,kind)
-  const mat = new T.MeshStandardMaterial({color:colourScale, map, normalMap,
-    roughness:name === 'slate' ? .63 : .93})
+  // r188's rough diffuse lobes retain colour in raking light. A dressed
+  // return scatters less than a torn rubble core. Reuse the existing maps.
+  const mineral = fabric && !mobile && (wall || name==='dressing' || name==='plaster')
+  const params = {color:colourScale,map,normalMap,roughness:name==='slate' ? .63 : .93}
+  const mat = mineral
+    ? new T.MeshPhysicalMaterial({...params,diffuseRoughness:name==='stone' ? .61 : .39})
+    : new T.MeshStandardMaterial(params)
   mat.name = name
   if (fabric && wall && name!=='facing') mat.userData.fabricColour = new T.Color(colour)
   if (name==='facing') mat.vertexColors = true
@@ -366,7 +372,7 @@ function surface(name, colour, maps, ground, shore, field, ruin, fabric, paths) 
       `}
       diffuseColor *= layer;
     `)
-    if (wall || name === 'dressing' || name==='facing') masonry(shader,name,fabric)
+    if (wall || name==='dressing' || (fabric && name==='plaster')) masonry(shader,name,fabric)
     if (name === 'grass') shader.fragmentShader = shader.fragmentShader
       .replace('#include <normal_fragment_maps>',outcropNormal)
     if (name === 'timber' || name === 'slate') finishJoinery(shader,name,fabric)
@@ -459,6 +465,7 @@ function water(colour, sky, shore, field, rock) {
         float rim = .5+body*(grainNoise(q*vec2(.34,1.03))-.5);`}
         float reach = grainNoise((mat2(.75,.66,-.66,.75)*q)*vec2(.072,.22))-.5;
         vec3 n = normalize(vec3((rim-.5)*.06+.055*reach,1.,(ripple-.77)*.16+(rim-.5)*.059));
+        ${mat.userData.wake || ''}
         normal = mat3(viewMatrix)*n;
         vec3 sight = normalize(point-cameraPosition);
         vec3 mirror = reflect(sight,n);
@@ -512,6 +519,10 @@ function water(colour, sky, shore, field, rock) {
           outgoingLight *= 1.-.32*smoothstep(.63,.96,cove);
           `}
         ` : ''}
+        ${mat.userData.wake ? `
+          outgoingLight *= 1.-.46*hullShade;
+          outgoingLight += vec3(.29,.34,.32)*crest*(1.-.8*poolShade);
+        ` : ''}
         #include <opaque_fragment>
       `)
   }
@@ -526,22 +537,35 @@ function glazing(colour,sky) {
   mat.onBeforeCompile = shader => {
     shader.uniforms.glassSky = {value:sky}
     shader.fragmentShader = 'uniform sampler2D glassSky;\n'+variation+shader.fragmentShader
-      .replace('#include <opaque_fragment>',`
+      .replace('#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
         vec3 place = cameraPosition - vViewPosition * mat3(viewMatrix);
-        vec3 sight = normalize(place-cameraPosition);
-        vec3 paneNormal = normalize(normal) * mat3(viewMatrix);
         vec2 glass = vec2(place.x+.81*place.z,place.y);
         float ripple = grainNoise(glass*vec2(5.1,1.4))-.5;
-        vec3 ray = reflect(sight,normalize(paneNormal+vec3(.029,.052,.023)*ripple));
+        float clarity = 1.-smoothstep(.02,.12,length(fwidth(glass)));
+        float flow = (grainNoise(glass*vec2(2.3,13.2)+.57*ripple)-.5)*clarity;
+        roughnessFactor = .23+.16*abs(ripple)+.08*flow;
+      `)
+      .replace('#include <normal_fragment_maps>',`
+        #include <normal_fragment_maps>
+        // Sun glints and the reflected sky follow the same shallow waviness.
+        vec3 rippleNormal = vec3(.058*ripple,.044*flow,.047*ripple+.016*flow);
+        normal = normalize(normal+mat3(viewMatrix)*rippleNormal);
+      `)
+      .replace('#include <opaque_fragment>',`
+        vec3 sight = normalize(place-cameraPosition);
+        vec3 paneNormal = normal * mat3(viewMatrix);
+        vec3 ray = reflect(sight,paneNormal);
         vec2 uvGlass = vec2(.5+atan(ray.z,ray.x)*.159155,.5+asin(clamp(ray.y,-1.,1.))*.31831);
         float open = 1.;
         #ifdef CASTLE_SKY
           open = smoothstep(.055,.74,1.-shade);
         #endif
-        float tilt = pow(1.-abs(clamp(dot(paneNormal,sight),-1.,1.)),3.);
-        float returnLight = (.09+.31*tilt)*smoothstep(-.07,.38,ray.y)*open;
+        float tilt = pow(1.-abs(clamp(dot(paneNormal,sight),-1.,1.)),5.);
+        float returnLight = (.08+.72*tilt)*smoothstep(-.07,.31,ray.y)*open;
         vec3 cloud = texture2D(glassSky,uvGlass).rgb;
-        outgoingLight = mix(outgoingLight*(.87+.22*ripple),cloud,returnLight);
+        vec3 body = outgoingLight*vec3(.84+.21*ripple,.91+.18*ripple,.88+.2*ripple);
+        outgoingLight = mix(body,cloud,returnLight);
         #include <opaque_fragment>
       `)
   }
@@ -566,8 +590,12 @@ function metal(colour) {
       float stain = grainNoise(sheet * 22.5 + bloom) - .5;
       stain *= 1. - smoothstep(.014,.056,footprint);
       float weather = .18*wash + .22*bloom + .16*stain;
-      diffuseColor.rgb *= 1. + weather;
-      roughnessFactor = clamp(roughnessFactor - .46*weather,.5,.98);
+      float oxide = smoothstep(-.12,.32,bloom+.36*wash+.41*stain);
+      diffuseColor.rgb *= (1.+weather)*mix(vec3(1.),vec3(.89,.94,1.03),oxide);
+      roughnessFactor = mix(.49,.86,oxide)-.17*weather;
+    `).replace('#include <metalnessmap_fragment>',`
+      #include <metalnessmap_fragment>
+      metalnessFactor = mix(.66,.18,oxide);
     `)
   }
   return mat
@@ -587,7 +615,18 @@ export async function castleFinish(parts,mobile,ground,grid,fabric = false) {
   for (const name of ['grass','stone','coursed','earth','slate','timber']) if (names.has(name)) names.add(name+'-n')
   const base = document.body.hasAttribute('data-shared-surfaces') ? '../../assets/castle-surfaces/' : 'surfaces/'
   const maps = {}, loader = new T.TextureLoader()
+  // Fetch the small CPU relief field alongside the textures. A missing
+  // field leaves flat rubble faces and the rest of the finish intact.
+  let joints
+  if (fabric && names.has('stone')) names.add('pointing')
   await Promise.all([...names].map(async name => {
+    if (name==='pointing') {
+      const path = base+name+(mobile ? '-small' : '')+'.bin'
+      const response = await fetch(path,{credentials:'omit',redirect:'error',mode:'same-origin'}).catch(()=>null)
+      const bytes = response?.ok && await response.arrayBuffer().catch(()=>null)
+      if (bytes?.byteLength===192*192) joints = pointing(new Uint8Array(bytes))
+      return
+    }
     const t = await loader.loadAsync(base+name+(mobile ? '-small' : '')+'.jpg')
     if (!name.endsWith('-n')) t.colorSpace = T.SRGBColorSpace
     t.wrapS = t.wrapT = T.RepeatWrapping
@@ -621,13 +660,13 @@ export async function castleFinish(parts,mobile,ground,grid,fabric = false) {
     shore = {coast:{value:coast},coastPhase:{value:new T.Vector2(1,0)},
       coastWidth:{value:grid.step*grid.size}}
   }
-  return {sky, era(phase,progress = phase==='past' ? 1 : 0,tide = progress) {
+  return {sky, joints, era(phase,progress = phase==='past' ? 1 : 0,tide = progress) {
     ruin.value = 1-progress
     shore?.coastPhase.value.set(tide,1-tide)
   }, make(name,colour) {
     if (name === 'metal') return metal(colour)
     if (name === 'glass') return glazing(colour,sky)
     if (name === 'water') return water(colour,sky,shore,fabric && groundLevels,maps.rock)
-    if (maps[name] || name === 'path' || name === 'dressing' || name === 'facing') return surface(name,colour,maps,ground,shore,groundLevels,ruin,fabric,paths)
+    if (maps[name] || name === 'path' || name === 'dressing' || name === 'facing') return surface(name,colour,maps,ground,shore,groundLevels,ruin,fabric,paths,mobile)
   }}
 }

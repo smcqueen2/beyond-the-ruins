@@ -9,6 +9,7 @@ import { banks, heightAt } from './banks.js'
 import { recesses } from './recesses.js'
 import { dressJoinery } from './carpentry.js'
 import { meadow } from './meadow.js'
+import { movePlants } from './plant-wind.js'
 import { restoration } from './restoration.js'
 import { facing } from './facing.js'
 import { arrises } from './arrises.js'
@@ -432,7 +433,7 @@ export async function architecture(scene, mobile, environment) {
   // The present-day opening has its own foreground and sightlines. Include
   // it in the existing detail budgets without adding a numbered chapter.
   const detailViews = environment?.detailViews?.(data.views || []) || data.views || []
-  if (finish && fabric) facing(raw,detailViews,mobile,material)
+  if (finish && fabric) facing(raw,detailViews,mobile,material,finish.joints)
   if (finish) dressJoinery(raw,fabric)
   const building = detailed ? batchParts(raw,environment?.assembly) : raw
   const meshes = building.children.slice()
@@ -467,9 +468,9 @@ export async function architecture(scene, mobile, environment) {
   light.shadow.bias = -.00015
   const base = ground(grid,data.ground,radius,material,center,detailed)
   const landscape = environment ? new T.Group() : scene
-  if (finish && grid && data.groves) banks(landscape,base,grid,data.groves,data.views || [],parts,mobile,environment?.woodland)
+  const canopy = finish && grid && data.groves && banks(landscape,base,grid,data.groves,data.views || [],parts,mobile,environment?.woodland)
   if (finish && grid && !data.model) footings(landscape,base,grid,parts,detailViews,mobile)
-  if (finish && grid && !data.model) meadow(landscape,grid,parts,detailViews,mobile,layers,data.ground,fabric)
+  const grass = finish && grid && !data.model && meadow(landscape,grid,parts,detailViews,mobile,layers,data.ground,fabric)
   fill?.shade(base.material)
   const contact = finish && !data.model ? recesses(meshes,base,mobile) : null
   const ambient = new T.HemisphereLight(0xddecff,0xe4c89c,1.7)
@@ -478,6 +479,7 @@ export async function architecture(scene, mobile, environment) {
   scene.add(building,ambient,light,light.target)
   scene.fog = new T.FogExp2(finish ? 0xc3d1d7 : 0xe5e7d9,(finish ? .194 : .115)/radius)
   const climate = environment?.({scene,light,ambient,center,radius,finish,parts,meshes,base,mobile,grid,landscape,views:data.views || []})
+  if (climate?.time) movePlants(grass,canopy,climate.time,climate.wind)
   const reveal = fabric && restoration(meshes)
   if (!climate?.sky) scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {

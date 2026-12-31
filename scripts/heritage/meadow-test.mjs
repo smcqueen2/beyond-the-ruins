@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {T,meadow} from './geometry-fixture.mjs'
+import {T,meadow,movePlants,woodland} from './geometry-fixture.mjs'
 
 // A closed court, a diagonal track, one pool in each era, and a steep bank.
 const surface = x => .075*x + Math.max(0,x-27)
@@ -17,7 +17,7 @@ const parts = [
 
 function inspect(mobile,detailed = false) {
   const scene = new T.Scene(), layers = []
-  meadow(scene,grid,parts,views,mobile,layers,undefined,detailed)
+  const grass = meadow(scene,grid,parts,views,mobile,layers,undefined,detailed)
   assert.deepEqual(layers.map(o=>o.userData.phase),['past','present'])
   assert.equal(scene.children.length,3)
   const roots = new Set()
@@ -25,7 +25,10 @@ function inspect(mobile,detailed = false) {
   for (const mesh of scene.children) {
     assert(mesh.receiveShadow && !mesh.castShadow)
     assert(mesh.material.transparent && !mesh.material.depthWrite && mesh.material.forceSinglePass)
-    const {position:p,uv} = mesh.geometry.attributes
+    assert.equal(mesh.material,grass)
+    const {position:p,uv,plantBend} = mesh.geometry.attributes
+    assert.equal(plantBend.array.byteLength,p.count)
+    assert.ok(plantBend.normalized)
     for (let i=0;i<p.count;) {
       if (uv.getX(i)<0) {
         assert.ok(detailed)
@@ -33,6 +36,10 @@ function inspect(mobile,detailed = false) {
           assert.equal(uv.getX(j+4),-1)
           assert.ok(p.getY(j)<surface(p.getX(j)))
           assert.ok(p.getY(j+4)>surface(p.getX(j+4)))
+          assert.equal(plantBend.getX(j),0)
+          assert.equal(plantBend.getX(j+1),0)
+          assert.ok(plantBend.getX(j+2)>0 && plantBend.getX(j+2)<plantBend.getX(j+4))
+          assert.equal(plantBend.getX(j+2),plantBend.getX(j+3))
         }
         sprays++
         i+=30
@@ -47,6 +54,8 @@ function inspect(mobile,detailed = false) {
       for (const foot of [i,i+2]) {
         assert(p.getY(foot)<surface(p.getX(foot)))
         assert(p.getY(foot+1)>surface(p.getX(foot+1)))
+        assert.equal(plantBend.getX(foot),0)
+        assert.ok(Math.abs(plantBend.getX(foot+1)-(p.getY(foot+1)-p.getY(foot)))<.002)
       }
       roots.add([x,y,mesh.userData.phase].join(','))
       i+=4
@@ -54,6 +63,39 @@ function inspect(mobile,detailed = false) {
   }
   assert(roots.size>100 && roots.size<=(mobile ? 2300 : 7200))
   assert.equal(sprays,detailed ? Math.ceil(roots.size/7) : 0)
+  if (detailed) {
+    const canopy = woodland(scene,[[4,9,1,8,17],[148,120,23,14,132]],mobile,.22)
+    assert.equal(canopy.count,mobile ? 11 : 17)
+    assert.ok(canopy.instanceMatrix.array.every(Number.isFinite))
+    const {map,alphaTest} = canopy.material
+    const {data,width:n} = map.image
+    assert.equal(n,384)
+    assert.equal(map.colorSpace,T.SRGBColorSpace)
+    // Keep holes between the shoots without losing the outline at a
+    // distance. Sample a box-filtered mip at each of three scales.
+    for (const step of [1,16,64]) {
+      let area = 0
+      for (let y=0;y<n;y+=step) for (let x=0;x<n;x+=step) {
+        let alpha = 0
+        for (let i=0;i<step;i++) for (let j=0;j<step;j++) alpha += data[4*(x+i+(y+j)*n)+3]
+        if (alpha>step*step*255*alphaTest) area += step*step
+      }
+      assert.ok(area>n*n*.3 && area<n*n*.55)
+    }
+    const time = {value:0}
+    movePlants(grass,canopy,time,.73)
+    const compile = material=>{
+      const pass = {...T.ShaderLib.lambert,uniforms:{}}
+      material.onBeforeCompile(pass)
+      assert.equal(pass.uniforms.plantSeconds,time)
+      assert.equal(pass.uniforms.plantStrength.value,.73)
+      return pass
+    }
+    const blades = compile(grass), leaves = compile(canopy.material)
+    assert.match(blades.vertexShader,/plantBend\*sway/)
+    assert.match(leaves.vertexShader,/sway\(instanceMatrix/)
+    assert.match(leaves.fragmentShader,/scatter\)\*directLight.color/)
+  }
   return roots
 }
 
@@ -61,4 +103,4 @@ const full = inspect(false), small = inspect(true)
 assert.deepEqual(inspect(false,true),full)
 assert.deepEqual(inspect(true,true),small)
 for (const root of small) assert(full.has(root))
-console.log('PASS meadow ground contact, slope, angled track, closed court, both water levels and phone placement')
+console.log('PASS meadow ground contact, slope, angled track, closed court, both water levels, phone placement, shared gusts and crown mip coverage')

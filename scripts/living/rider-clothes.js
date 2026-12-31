@@ -1,5 +1,7 @@
 // Cut in the same joint frames as people-tailor.js. All fittings remain
 // in the single skinned costume draw, including the moving cuff borders.
+import {shoulderPanel} from './court-dress.mjs'
+
 const {PI,sin,cos,sqrt,abs,min,max}=Math
 const mail=0x77746e,leather=0x523324,brass=0xc5974e,iron=0x969899
 const linen=0xd4bd93,body=1,skull=2
@@ -133,10 +135,13 @@ export function riderShoulders(kit,look,seam){
     const rise=cloth?(.022+.017*s)*s*s*sin(PI*j/7):0
     const tuck=narrow?0:low
     const weight=(cloth?.021:.014)*c*c+.009*gather
-    return [(w-widths+loose+r+.4*rise-.017*tuck)*s,
+    // Keep the pin, chain and collar on the chest while lifting the
+    // outer cloth and binding with the arm that gathers the reins.
+    const pull=s*max(0,1-2*c*c)*min(1,drop*2.6)
+    return shoulderPanel((w-widths+loose+r+.4*rise-.017*tuck)*s,
       y+hem*drop+.01*fold*drop+.014*s*s+rise-weight*tuck,
       (d+(narrow?-.021*drop:0)+.036*s*s+loose+r-.013*tuck)*c-.007*s*s,
-      .88+.14*fold-.144*gather*drop-.217*(1-drop)**4-.094*(j===1)]
+      .88+.14*fold-.144*gather*drop-.217*(1-drop)**4-.094*(j===1),pull)
   }
   strip(body,colour,cut==='mantle'?0:5,wide,8,(a,j)=>collar(a,j))
   strip(body,cut==='mail'?leather:binding,cut==='mail'?2:1,wide,2,(a,j)=>collar(a,j,.002))

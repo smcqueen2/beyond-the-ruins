@@ -4,7 +4,7 @@ import {compactCloth,jointMail} from './cloth-compact.js'
 import {linenJoints} from './linen.mjs'
 import {roadGoods} from './road-goods.js'
 import {shoulders} from './people-collar.js'
-import {courtCut,courtMantle} from './court-dress.mjs'
+import {courtCut,courtMantle,shoulderPanel} from './court-dress.mjs'
 import {rolledSleeve,spoon,tiltSpoon} from './people-kitchen.js'
 import {headwear} from './headwear.js'
 import {seatedHose,lap,fastening,handLuggage} from './people-passenger.js'
@@ -27,7 +27,7 @@ const fixed=0,chest=1,skull=2,hem=9
 const leather=0x533224,linen=0xe1cbaa,gold=0xc89342,iron=0x989c9d,mail=0x767471
 const garmentLook={...residentLook,jointMail,roughness:residentLook.roughness+`
     if(kind<1.5){
-      float dust=fibre(uvCloth*46.)+.53*fibre(uvCloth*113.);
+      float dust=fibre(uvCloth*46.)+.53*fibre(uvCloth*113.)*grainFade;
       float weather=1.-smoothstep(.05,.26,abs(tailoring.y)+.041*dust);
       // A sleeve's origin is the shoulder joint. Keep the earth
       // staining near the elbow, well below the tunic seam.
@@ -35,6 +35,7 @@ const garmentLook={...residentLook,jointMail,roughness:residentLook.roughness+`
       float bleach=smoothstep(.18,.49,dust+.28*fuzz)*grainFade;
       diffuseColor.rgb*=1.-.15*weather+.23*bleach;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.145,.078,.032),weather*(.11+.32*bleach));
+      roughnessFactor+=.063*weather-.082*bleach+.054*dye;
     }
     // Fractional wool tags distinguish the two patterned cuts. Sample
     // the cloth before skinning so the raised thread bends with the hem.
@@ -186,7 +187,7 @@ function tailor(T,close,skin){
     body.name=name
     if(close){
       dress(body,garmentLook)
-      m.customProgramCacheKey=()=>'living-garment-5'
+      m.customProgramCacheKey=()=>'living-garment-6'
     }else compactCloth(T,m,face?.fit)
     body.add(...bones)
     body.bind(new T.Skeleton(bones))
@@ -439,6 +440,7 @@ function bodice(kit,look){
     [.452,.129,.079],[.462,.084,.071],[.466,.068,.06]
   ]
   const court=courtCut(look)
+  kit.clavicles=!!(court||mounted&&look.rider)
   const plainWool=court&&['stud','braid'].includes(court[6])
   const motif=plainWool||look.seat?.kind==='greeting'||mounted&&look.rider?.cut==='strap'?0:
     rich||mounted&&look.rider?.cut==='mantle'?.08+.14*look.cut:armour?(look.cut<.5?.28:.38):0
@@ -463,7 +465,9 @@ function bodice(kit,look){
       r+=.0032*slack*pull
       light*=.97+.19*pull*slack-.21*gather-(padded?.29:.056)*shade
     }
-    return [(broad*w+r)*sin(a),y+.003*sin(a*7+5*t)*(1-.82*pressed)+shoulder,bust+(d+r)*cos(a),light]
+    const p=[(broad*w+r)*sin(a),y+.003*sin(a*7+5*t)*(1-.82*pressed)+shoulder,bust+(d+r)*cos(a),light]
+    if(kit.clavicles&&j>6&&j<13)return shoulderPanel(...p,sin(a)**3*Math.min(1,(j-6)/3,(13-j)/2))
+    return p
   }
   strip(chest,coat,motif,wide,rows.length,seam)
   // Tuck the upper rings inside the portrait's tapered neck. The first
@@ -1512,9 +1516,9 @@ export function costume(T,look,close,traits){
   sleeve(kit,look,1,6)
   tools(kit,look)
   const fruit=look.walking&&look.role==='porter'&&look.duty?.kind==='fruit'&&look.duty.site
-  const count=fruit==='chepstow'?16+linenJoints:look.stance||fruit==='kenfig'?17:
+  const count=kit.clavicles?12:fruit==='chepstow'?16+linenJoints:look.stance||fruit==='kenfig'?17:
     look.walking||look.garden||look.artisan?16:look.road||look.service?11:10
   const bones=Array.from({length:count},()=>new T.Bone())
   const body=kit.finish(look.role+(close?' · portrait':' · distance'),bones,face)
-  return {body,bones,respond:face?.bind(T,body.geometry)}
+  return {body,bones,clavicles:kit.clavicles,respond:face?.bind(T,body.geometry)}
 }

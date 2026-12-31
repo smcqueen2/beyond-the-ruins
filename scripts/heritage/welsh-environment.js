@@ -124,7 +124,7 @@ export function welshEnvironment(id,entrance) {
       }
     }
     light(1)
-    return {light,time,sky,mirror:time && mirrorView(mobile,time)}
+    return {light,time,wind,sky,mirror:time && mirrorView(mobile,time)}
   }
   environment.fabric = true
   if (id==='pembroke') environment.outcrop = limestone

@@ -61,10 +61,28 @@ for (let i=0;i<joinery.count;i++) {
 }
 assert.deepEqual(uv.array,brace(36).uv.array)
 assert.deepEqual(joinery.array,brace(-36).joinery.array)
+assert.deepEqual(brace(36).section.array,brace(-36).section.array)
+// A pitched board keeps one centre on every face, including at the sawn
+// ends. Plank fields and non-box stock must not acquire concentric rings.
+for (const sizes of [[3,.14,.24],[.14,3,.24],[.14,.24,3]]) {
+  const {position,section} = dressed(new T.BoxGeometry(...sizes),'timber').attributes
+  const axis = sizes.indexOf(3)
+  assert.equal(section.itemSize,2)
+  assert.equal(section.array.byteLength,4*position.count)
+  for (let c=0;c<2;c++) {
+    const offset = i=>position.getComponent(i,(axis+c+1)%3)-section.getComponent(i,c)
+    for (let i=1;i<position.count;i++) assert(Math.abs(offset(i)-offset(0))<=1/32767)
+  }
+}
+for (const g of [new T.BoxGeometry(6,.2,4),new T.CylinderGeometry(.1,.1,2)]) {
+  assert(dressed(g,'timber').attributes.section.array.every(x=>x===0))
+}
 for (const name of ['timber','slate']) {
   const shader = {...T.ShaderLib.standard}
   finishJoinery(shader,name)
   assert(shader.vertexShader.includes('vCut = joinery'))
+  assert.equal(shader.vertexShader.includes('vSection = section'),name==='timber')
+  assert.equal(shader.fragmentShader.includes('fwidth(ring)'),name==='timber')
   assert(shader.fragmentShader.includes(name==='timber' ? 'float polish' : 'textureGrad(normalMap'))
   if (name==='slate') {
     const [,row,texture] = shader.fragmentShader.match(/rowHeight = ([\d.]+)\/([\d.]+);/)

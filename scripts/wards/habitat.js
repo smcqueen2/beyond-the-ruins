@@ -90,6 +90,12 @@ export function habitat(site,grade,modest){
   function spray(batch,p,a,r,tilt,colour,swing,phase,shrub,root,size){
     wind.push(phase,swing,angleByte(a+.59*p.y),Math.min(127,Math.round(r*(shrub?-63:31))))
     const s=Math.sin(a)*r,c=Math.cos(a)*r
+    // Roll each spray in its own plane. Opposite corners still average
+    // exactly to the branch tip, so the depth and wind passes agree.
+    // Leave the grounded sprays upright with their feet buried.
+    const roll=root?0:.53*Math.sin(2.47*a+.81*p.x-.39*p.z)
+    const cosine=Math.cos(roll),sine=Math.sin(roll)
+    const taper=root?1:1+.16*Math.sin(1.31*a+p.y)
     const points=[]
     for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
       // One low spray fans from the foot of each shrub to the existing
@@ -99,9 +105,10 @@ export function habitat(site,grade,modest){
           [colour.r*.31,colour.g*.26,colour.b*.24],(u+1)*.5,0))
         continue
       }
-      const h=v>0?1.18:.53
-      points.push(batch.pt(p.x+u*c-v*s*tilt,-p.z+u*s+v*c*tilt,p.y+v*r*(1-.41*tilt),
-        [colour.r*h,colour.g*h,colour.b*h],(u+1)*.5,(v+1)*.5))
+      const across=(u*cosine-v*sine)*taper,up=(u*sine+v*cosine)/taper
+      const h=.86+.31*up
+      points.push(batch.pt(p.x+across*c-up*s*tilt,-p.z+across*s+up*c*tilt,p.y+up*r*(1-.41*tilt),
+        [colour.r*h,colour.g*h,colour.b*(1.02-.067*up)*h],(u+1)*.5,(v+1)*.5))
     }
     batch.quad(...points)
   }
@@ -115,12 +122,14 @@ export function habitat(site,grade,modest){
     }
     const count=shrub?5:modest?7:11
     const phase=R(0,pi),hue=R(.178,.284),green=R(.097,.201)
+    const lean=shrub?0:.71*size*Math.sin(.37*x-.13*y)
     const centre=V(x,y,h+(shrub?.06:2.36)*size)
     for(let j=0;j<count;j++){
       const angle=phase+j*2.39996
       const dist=(shrub?R(.32,.93):R(.28,2.13))*size
       const z=shrub?R(.45,.91)*size:R(4.1,6.8)*size-.48*dist
-      const tip=V(x+Math.cos(angle)*dist,y+Math.sin(angle)*dist,z+h)
+      const offset=lean*Math.max(0,z/size-3.3)*.29
+      const tip=V(x+Math.cos(angle)*dist+offset,y+Math.sin(angle)*dist,z+h)
       const gust=angleByte(.041*tip.x+.23*tip.z),swing=shrub?0:Math.round(34*size)
       if(!shrub){
         const v=V(-Math.sin(angle)*.061,Math.cos(angle)*.061,0).multiplyScalar(size)

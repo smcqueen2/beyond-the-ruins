@@ -1,6 +1,7 @@
 import {cutBank} from './shore.js'
 import {verges} from './verges.js'
 import {animatePlants} from './breeze.js'
+import {thinLeaves} from './leaf-light.js'
 import * as T from 'three'
 import {V,pi,scene,tex,clamp,Frame,surface,plan} from './model.js'
 let seed=0
@@ -26,25 +27,6 @@ class Batch{
 }
 const tint=(c,v)=>[c[0]*v,c[1]*v,c[2]*v]
 const lambert=props=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,...props})
-// Thin leaf transmission belongs in the direct-light loop, after the
-// shadow test. A leaf in the shade of the keep cannot glow in backlight.
-function thinLeaves(shader){
- // A blade can cover a single MSAA subsample. Evaluate colour inside
- // the covered portion so a steep gradient cannot extrapolate to white.
- for(const stage of ['vertex','fragment']){
-  const key='color_pars_'+stage
-  shader[stage+'Shader']=shader[stage+'Shader'].replace('#include <'+key+'>',
-   T.ShaderChunk[key].replaceAll('varying ','centroid varying '))
- }
- const lambert=T.ShaderChunk.lights_lambert_pars_fragment
- shader.fragmentShader=shader.fragmentShader.replace('#include <lights_lambert_pars_fragment>',
-  lambert.replace('vec3 irradiance = dotNL * directLight.color;',`
-   float through=saturate(dot(-geometryViewDir,directLight.direction));
-   float grazing=1.-abs(dot(geometryViewDir,geometryNormal));
-   float scatter=(.11+.49*through*through*through)*(.36+.64*grazing);
-   vec3 irradiance=(.88*dotNL+vec3(1.,.93,.62)*scatter)*directLight.color;
-  `))
-}
 // scripts/wards injects an export of brush() for the lightweight tours.
 function brush({fineLeaves=false}={}){
  const c=document.createElement('canvas');c.width=c.height=384

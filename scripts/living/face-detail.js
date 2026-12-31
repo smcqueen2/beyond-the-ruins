@@ -112,7 +112,7 @@ export function shape(face,look,f){
   // The watchman's static profiles displace vertices without normals.
   // Before animating, sample the final profile once for the lighting.
   // Restore the private rest positions so the GPU applies the blend once.
-  const profile=look.partner?.portrait&&look.source==='watchman'
+  const profile=look.source==='watchman'
   if(profile){
     const fitted=p.clone(),point=face.position.clone()
     for(let i=0;i<p.count;i++){
@@ -219,6 +219,6 @@ export function reactions(face,f,motion){
     weights[keys.Lift]=min(.65,response*weights[keys.Lift]+.069*(1-f.reserve))
     const smile=gaze?.smile??weights[keys.Smile]
     weights[keys.Smile]=min(.65,.122*f.warmth+smile*(.46+.79*f.warmth))
-    if(gaze)weights[keys.Speak]=min(1,gaze.speak*(.84+.25*f.response))
+    if(keys.Speak!==undefined)weights[keys.Speak]=gaze?min(1,gaze.speak*(.84+.25*f.response)):0
   }
 }

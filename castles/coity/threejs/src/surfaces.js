@@ -328,8 +328,13 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
         diffuseColor.rgb *= mix(vec3(1.04),vec3(.66,.72,.79),dark);
         diffuseColor.rgb = mix(diffuseColor.rgb,lime,.29*chalk);
       ` : ""}
-      float moss = smoothstep(.2,.85,damp+1.37*(crust-.38)-.28*rain)*exposed;
-      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.091,.115,.052)*fleck,.54*moss);
+      // Only the open ruin has cushions on the tops of broken walls.
+      // Leave floors, sheltered linings and the underside of vaults clear.
+      float crown = smoothstep(.47,.94,outward.y)*smoothstep(.64,1.54,above)
+        *(1.-level.g)*(1.-enclosed);
+      float colony = smoothstep(.23,.55,.64*crust+.33*sand+.24*vein+.14*seep-.19*rain);
+      float moss = max(crown*colony,damp*exposed*colony*mix(1.,.41,enclosed));
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.084,.113,.041)*fleck,.71*moss);
       ${jointed ? `
         // Old lime clings at bed edges, particularly at chopped corners.
         // Stay inside the real block, even where a slit trims the course.
@@ -357,7 +362,9 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
       ` : ""}
     `).replace("#include <roughnessmap_fragment>", `
       #include <roughnessmap_fragment>
-      roughnessFactor=clamp(roughnessFactor-.16*damp-.12*(1.-rain)+.20*(crust-.36),.52,.99);
+      float film=max(damp,exposed*wash*(1.-rain));
+      roughnessFactor=clamp(roughnessFactor-.28*film+.22*(crust-.36),.49,.99);
+      roughnessFactor=mix(roughnessFactor,.96,moss);
     `).replace("#include <normal_fragment_maps>", maps.mineral.userData.coityRelief ? `
       // Use the same world projection as the pits. A second, broader
       // layer follows the tilted mineral beds across adjoining faces.
@@ -368,7 +375,7 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
       relief += .39*vec3(.312*tilt.x+.074*tilt.y,tilt.y,.229*tilt.x-.101*tilt.y);
       relief -= outward*dot(outward,relief);
       vec3 bump = mat3(viewMatrix)*relief;
-      normal = normalize(normal + bump*(1.15-.31*level.g)*erosion);
+      normal = normalize(normal + bump*(1.15-.31*level.g)*erosion*(1.-.38*moss));
       ${jointed ? `
         // Roll a few millimetres off a split lip. Use the unfiltered
         // profile for derivatives and fade the result once unresolved.
@@ -474,7 +481,7 @@ export function finishes(m, maps, compact, shelter) {
         }
       `).replace("#include <roughnessmap_fragment>", `
         #include <roughnessmap_fragment>
-        roughnessFactor-=.12*rimWet;
+        roughnessFactor=clamp(roughnessFactor-.17*rimWet-.10*smoothstep(.1,.4,timber.g),.49,.97);
       `);
     };
   }

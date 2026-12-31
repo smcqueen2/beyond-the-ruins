@@ -83,6 +83,7 @@ export const hideFragment=hideVertex+`
   uniform vec4 horseDye;
 `
 export const undercoat=`
+  float cheekNap=0.;
   {
     vec3 p=coatPoint.xyz;
     float layer=coatPoint.w;
@@ -90,6 +91,10 @@ export const undercoat=`
     // Down the sides and across the front. Use the rest normals to
     // cross-fade at the shoulders so the breast never gets long stripes.
     vec2 side=vec2(p.z+.13*p.x+.18*p.y-.08*shoulder,p.y-.13*p.z);
+    // The hair below the eye lies along the muzzle. Redirect the same
+    // mip-filtered strokes there, leaving the wet lips and tack alone.
+    float cheek=smoothstep(.87,1.12,p.z)*smoothstep(1.44,1.64,p.y);
+    side+=cheek*vec2(.61*(p.y-1.68),.31*(p.z-1.11));
     vec2 chest=vec2(p.x-.07*p.y,.87*p.y+.68*p.z);
     vec4 coat=mix(texture2D(horseHair,chest+horseDye.yx),
                   texture2D(horseHair,side+horseDye.xy),coatSide)-.5;
@@ -97,7 +102,8 @@ export const undercoat=`
     float fibreDetail=coat.g*horseDye.w;
     float colour=coat.r*dapple*1.24+coat.b*.31+fibreDetail;
     diffuseColor.rgb*=1.+layer*max(-.65,colour);
-    roughnessFactor+=layer*(coat.b*.13+coat.a*.09);
+    cheekNap=layer*cheek*(coat.g+.52*coat.a);
+    roughnessFactor+=layer*(coat.b*.13+coat.a*.09)+.19*cheekNap;
   }
 `
 
@@ -114,6 +120,7 @@ export const gloss=`
     float dark=1.-smoothstep(.025,.089,diffuseColor.r);
     float shoulder=smoothstep(.14,1.04,coatPoint.y);
     returnLight+=dark*shoulder*(.016+.024*rim+.125*high*high);
+    returnLight*=1.+.86*cheekNap;
     vec3 incident=reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(.009));
     outgoingLight+=incident*vec3(.77,.86,1.)*(returnLight*coatPoint.w);
   }

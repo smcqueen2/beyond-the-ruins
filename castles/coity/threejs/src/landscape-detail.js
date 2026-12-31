@@ -4,6 +4,7 @@ import { block, drum } from "./masonry.js";
 import { rainGround } from "../../../ogmore/threejs/src/rain-ground.js";
 import { groundScatter } from "../../../ogmore/threejs/src/ground-scatter.js";
 import { barkTexture } from "../../../ogmore/threejs/src/bark.js";
+import { thinLeaves } from "../../../ogmore/threejs/src/leaf-light.js";
 import { crossing, post } from "./views.js";
 
 function seeded(seed) {
@@ -37,6 +38,7 @@ function mesh(batch, material, name) {
 function windMaterial(material, clock, grass = false) {
   material.customProgramCacheKey = () => grass ? "coity-sward" : "coity-leaf-breeze";
   material.onBeforeCompile = (shader, renderer) => {
+    thinLeaves(shader);
     shader.uniforms.breezeClock = clock;
     shader.vertexShader = "attribute float flex; uniform float breezeClock;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", `
@@ -45,10 +47,18 @@ function windMaterial(material, clock, grass = false) {
         #ifdef USE_INSTANCING
           root = instanceMatrix[3].xyz;
         #endif
-        float pulse = sin(breezeClock*2.6+.18*root.x+.41*root.z);
-        float tremor = sin(breezeClock*5.4+.91*root.x+.52*position.y);
+        float phase = breezeClock*1.52-.24*root.x-.14*root.z;
+        float pulse = sin(phase)+.31*sin(1.97*phase+.31*root.z);
+        float tremor = sin(breezeClock*4.72-.91*root.x+.52*position.y);
         float ease = smoothstep(0.,.38,breezeClock);
-        transformed.xz += vec2(.73,.34) * (.32*pulse + .15*tremor + .23) * flex * ease;
+        vec2 gust = vec2(.73,.34)*(.29*pulse+.11*tremor+.23);
+        gust += vec2(-.34,.73)*.11*sin(.78*phase+.32*root.z);
+        #ifdef USE_INSTANCING
+          // Each tuft has its own random yaw. Rotate the breeze back
+          // into local axes so neighbouring tips bend the same way.
+          gust *= mat2(normalize(instanceMatrix[0].xz),normalize(instanceMatrix[2].xz));
+        #endif
+        transformed.xz += gust * flex * ease;
         ${grass ? `
           // Fold sprays into the sward before individual leaves become
           // subpixel flecks. Root positions are stable in wind and flight.
@@ -59,7 +69,7 @@ function windMaterial(material, clock, grass = false) {
     // sheet carrying them. Keep the two sides of a spray similarly lit.
     shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_begin>", `
       #include <normal_fragment_begin>
-      normal = normalize(normal*${grass ? ".36" : ".98"}+viewMatrix[1].xyz);
+      normal = normalize(normal*${grass ? ".36" : "(-.92*faceDirection)"}+viewMatrix[1].xyz);
     `);
     // At walking distance several fine blades can fall in a pixel.
     // Feed their filtered coverage into MSAA instead of thresholding

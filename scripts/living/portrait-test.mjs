@@ -13,19 +13,19 @@ const require=createRequire(new URL('package.json',og)),T=require('three')
 const built=await require('esbuild').build({
   stdin:{resolveDir:fileURLToPath(here),contents:`
     export {company,scenes,actorSeed} from './company.js'
-    export {identity,head} from './people.js'
-    export {features,shape} from './face-detail.js'
+    export {identity,head,fitFace} from './people.js'
+    export {features,shape,matchSkin} from './face-detail.js'
   `},
   platform:'node',bundle:true,write:false,format:'cjs',external:['three'],
   plugins:[{name:'portraits',setup(build){
     build.onLoad({filter:/[\\/](company|people)\.js$/},async({path})=>({
-      contents:await readFile(path,'utf8')+'\nexport {'+(path.endsWith('company.js')?'company,actorSeed':'identity,head')+'}'
+      contents:await readFile(path,'utf8')+'\nexport {'+(path.endsWith('company.js')?'company,actorSeed':'identity,head,fitFace')+'}'
     }))
   }}]
 })
 const lib={}
 new Function('module','require',built.outputFiles[0].text)(lib,require)
-const {company,scenes,identity,actorSeed,head,features,shape}=lib.exports
+const {company,scenes,identity,actorSeed,head,fitFace,features,shape,matchSkin}=lib.exports
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:512,height:512,close(){}})
 globalThis.ProgressEvent??=class extends Event{}
@@ -43,15 +43,16 @@ const profiles=['lookout','archer','bowman','sentry']
 const weight=(face,name)=>face.morphTargetInfluences[face.morphTargetDictionary[name]]
 let repairs=0,steepest=0,pairs=0,newSources=0
 
-function checkProfile(label,face,look,rest){
+function checkProfile(label,face,look,rest,dialogue=false){
   // Guard is the base with the residual weight. All four other identities
   // are relative displacements. Exclude blink, smile, speech and eye motion.
   const w=Object.fromEntries(profiles.map(k=>[k,weight(face,k)]))
   w.guard=1-Object.values(w).reduce((sum,x)=>sum+x,0)
-  assert.equal(Object.values(w).filter(x=>x>1e-6).length,2,label+' repeated profile')
-  assert(abs(w[look.profile]-(1-look.blend))<1e-6,label+' lost primary')
-  if(look.profile===look.second)repairs++
-  else assert(abs(w[look.second]-look.blend)<1e-6,label+' lost secondary')
+  const same=look.profile===look.second,single=same&&!dialogue
+  assert.equal(Object.values(w).filter(x=>x>1e-6).length,single?1:2,label+' profile count')
+  assert(abs(w[look.profile]-(single?1:1-look.blend))<1e-6,label+' lost primary')
+  if(same&&dialogue)repairs++
+  if(!same)assert(abs(w[look.second]-look.blend)<1e-6,label+' lost secondary')
 
   // Independently add static offsets to the base, then compute normals
   // from the displaced triangles. The renderer still needs the rest mesh.
@@ -90,11 +91,12 @@ function checkSpeaker({id,colour,trim},role,seed,body){
   assert.equal(g.attributes.position.count,original.attributes.position.count,label+' base')
   assert.notEqual(g.attributes.position,base.geometry.attributes.position)
   const neutral=base.clone()
+  neutral.morphTargetInfluences.fill(0)
   neutral.geometry=original.clone()
   shape(neutral,look,features(look))
   const rest=neutral.geometry
   assert(g.attributes.position.array.every((n,i)=>n===rest.attributes.position.array[i]),label+' changed rest shape')
-  if(source==='watchman')checkProfile(label,face,look,rest)
+  if(source==='watchman')checkProfile(label,face,look,rest,true)
   else assert.deepEqual(g.attributes.normal.array,rest.attributes.normal.array,label+' changed normals')
   const {position,cornea}=g.attributes
   let left=0,right=0
@@ -145,6 +147,24 @@ for(const id of Object.keys(cast)){
   pairs++
 }
 
+// A non-dialogue actor can legitimately draw the same identity twice.
+// Exercise both orders of the neutral blend, including a covered face.
+for(const [profile,second] of [['guard','guard'],['bowman','bowman'],['lookout','sentry'],
+  ['guard','archer'],['archer','guard']]){
+  const look={...identity('rider',11),profile,second,rider:{},visor:profile==='guard'}
+  const base=sources.watchman.face,f=matchSkin(T,look)
+  const {face,animate}=fitFace(base,look,f)
+  const neutral=base.clone()
+  neutral.morphTargetInfluences.fill(0)
+  neutral.geometry=base.geometry.clone()
+  shape(neutral,look,f)
+  animate(2,0,0,{blink:1,speak:.8,smile:.5,yaw:0,down:0,focus:0,lift:0})
+  assert.equal(weight(face,'Blink'),1)
+  assert(weight(face,'Smile')>0&&weight(face,'Speak')>0)
+  checkProfile(profile+' '+second,face,look,neutral.geometry)
+  animate(0)
+  assert.equal(weight(face,'Speak'),0)
+}
 for(const {face,original,weights} of Object.values(sources)){
   assert.deepEqual(face.morphTargetInfluences,weights)
   for(const k of ['position','normal'])assert.deepEqual(face.geometry.attributes[k].array,original.attributes[k].array)

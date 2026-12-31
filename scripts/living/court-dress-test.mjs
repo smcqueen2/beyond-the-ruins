@@ -1,5 +1,5 @@
 // Check the actual triangles below each fastening, including the coarse
-// cut. All distances here are in the chest bone's rest frame, in metres.
+// cut. Apply the shoulder offsets in the chest frame, in metres.
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {cast} from './cast.mjs'
@@ -21,7 +21,7 @@ for(const [portrait,data] of Object.entries(cast)){
       assert.equal(courtCut({...look,...other}),undefined)
     cuts.add(cut.join(','))
     fasteners.add(cut[6])
-    for(const close of [false,true])for(const phase of [0,.25,.5,.75,1]){
+    for(const close of [false,true])for(const phase of [0,.25,.5,.75,1])for(const raised of [0,10,11]){
       const wide=close?48:14,panels=[]
       let count=0
       function strip(joint,dye,kind,n,rows,sample){
@@ -31,8 +31,12 @@ for(const [portrait,data] of Object.entries(cast)){
         for(let j=0;j<rows;j++)for(let i=0;i<n;i++){
           const p=sample(2*Math.PI*i/n,j,i/n,i)
           assert(p.every(Number.isFinite)&&p[3]>0)
+          assert((p[4]===10||p[4]===11)&&p[5]>=0&&p[5]<=1)
+          if(kind===0&&rows===8&&j===7)assert.equal(p[5],0,portrait+' unpinned neck')
           if(kind===0)assert(p[1]>.19&&p[1]<.48)
-          points.push(v(...p))
+          const point=v(...p)
+          if(p[4]===raised)point.addScaledVector(v(raised===10?.0035:-.0035,.019,.023),p[5])
+          points.push(point)
         }
         for(let j=1;j<rows;j++)for(let i=0;i<n;i++){
           const k=n*j+i,l=n*j+(i+1)%n

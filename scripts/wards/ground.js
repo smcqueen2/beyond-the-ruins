@@ -236,9 +236,17 @@ const ledges=`
     vec3 tint=mix(vec3(1.),vec3(.88,.97,1.07),shadeLine);
     tint=mix(tint,vec3(1.08,1.028,.973),.73*face);
     scree*=mix(vec3(1.),tint*(1.+scuff),faceRange);
+    // Warm crumbled soil at the ragged edge of the cut. The joints
+    // retain moss only on sheltered shelves, leaving the lips bare.
+    float shoulder=4.*bank*(1.-bank)*faceRange*(1.-trodden);
     float stain=faceRange*ledgeSoil;
-    shelf=max(shelf,.73*stain);
-    scree*=mix(vec3(1.),vec3(.62,.66,.41),stain);
+    float moss=stain*smoothstep(.26,.7,.49*cleft+.28*shadeLine+.41*(1.-dampness)
+        +.23*soilPocket+.38*chips-.22*jut);
+    shelf=max(shelf,.49*stain);
+    vec3 crumbSoil=earth*(.51+.46*plates.x+.27*chips);
+    scree=mix(scree,crumbSoil,.53*shoulder);
+    scree=mix(scree,vec3(.049,.069,.021)*(.42+2.12*grain.g+.61*chipFace.x),.79*moss);
+    scree*=1.-.17*stain;
   }
 `
 

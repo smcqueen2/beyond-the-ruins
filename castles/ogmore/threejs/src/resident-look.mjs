@@ -116,14 +116,23 @@ export const residentLook={
      // Smaller diagonal puckers over the large modelled folds. Real
      // metres in the cutting pattern keep their size during a bend.
      float bias=uvCloth.y+.31*uvCloth.x+.014*dye;
+     // Bias-cut linen takes shorter creases. Suppress thread bundles
+     // independently of the broader folds as the fabric turns away.
+     float span=max(frequency.x,frequency.y);
+     float rate=kind<.5?35.:63.;
      float slub=fibre(vec2(uvCloth.x*39.,bias*113.));
-     float crease=fibre(vec2(uvCloth.x*9.,bias*41.));
+     float crease=fibre(vec2(uvCloth.x*9.,bias*rate));
      float nap=kind<.5?1.:.52;
+     // The normal gradient differentiates relief. Apply footprint
+     // filters separately to avoid taking a derivative of fwidth.
      relief=nap*(.0013*crease+.00052*slub+.00075*dye);
+     slub*=1.-smoothstep(.003,.009,span);
+     crease*=1.-smoothstep(.32,.96,span*rate);
      diffuseColor.rgb*=max(.28,1.+yarn+.25*dye+.23*fuzz+nap*(.21*crease+.20*slub));
 `,
- hide:`     relief=.00092*dye;
-     diffuseColor.rgb*=1.+.36*dye+.24*fuzz;`,
+ hide:`     float scuff=fibre(vec2(uvCloth.x*42.,uvCloth.y*137.+1.7*dye));
+     relief=.00092*dye+.00043*scuff;
+     diffuseColor.rgb*=1.+.36*dye+.24*fuzz+.21*scuff*grainFade;`,
  mail:`     float aa=min(.15,.32*span);
      float weight=1.-smoothstep(.27,.76,span);
      vec2 link=max(links(st,row,aa),links(st,row+1.,aa));

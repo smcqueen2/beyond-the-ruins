@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
@@ -20,6 +20,17 @@ export async function packSurfaces(out, includeCourses = true) {
   // The CLI also imports this module before setup has installed dependencies.
   const sharp = createRequire(join(ogmore, 'package.json'))('sharp')
   await mkdir(out, {recursive:true})
+  // Frozen CC0 Old Stone Wall samples. Never derive geometry from a
+  // future texture grade or codec. See pointing-reference.mjs.
+  for (const [file,digest] of [
+    ['pointing.bin','1a79170a4f700ec0b72aa4500e84f114fd8d1ab5cf007a2266784468a6ecce0c'],
+    ['pointing-small.bin','33fdabd6674be7b8144697648d7edbb7d70cd54c76fa2b25119309773e58d6c9']
+  ]) {
+    const data = await readFile(new URL('./pointing/'+file,import.meta.url))
+    assert.equal(data.length,192*192)
+    assert.equal(createHash('sha256').update(data).digest('hex'),digest,file)
+    await writeFile(join(out,file),data)
+  }
   if (includeCourses) {
     // Generate once for a catalogue. Only views using this material request it.
     const width = 1280

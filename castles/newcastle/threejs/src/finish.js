@@ -203,6 +203,18 @@ function deckFinish(completion, wood, drift) {
           float dry = smoothstep(.01,.16+.32*wash,edge);
           diffuseColor.rgb *= mix(vec3(.47,.51,.45),vec3(.78+.44*wash),dry)
             * (.66+.34*smoothstep(-.01,.08,edge));
+        `).replace('#include <roughnessmap_fragment>', `
+          #include <roughnessmap_fragment>
+          roughnessFactor = clamp(roughnessFactor-.15*(1.-dry)-.11*smoothstep(.08,.3,diffuseColor.g),.52,.98);
+        `).replace('#include <normal_fragment_maps>', `
+          #include <normal_fragment_maps>
+          // Apply a shallow relief to the repaired wood as well. Sample
+          // the same grain as the colour, including the de-studded strips.
+          vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition);
+          float relief = .0034*diffuseColor.g;
+          vec3 fibres = dx*dFdx(relief)/max(.000006,dot(dx,dx))
+                      + dy*dFdy(relief)/max(.000006,dot(dy,dy));
+          normal = normalize(normal+clamp(fibres,vec3(-.21),vec3(.21)));
         `);
     };
   }
@@ -276,15 +288,23 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
           diffuseColor.rgb *= mix(vec3(1.), vec3(.56,.64,.67), rain*(.53+.47*age)*weathering);
           diffuseColor.rgb *= 1. + (wash-.5)*.66*weathering;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.41,.399,.344), lime*weathering*.49);
+          // Keep growth attached to the actual crowns and wet foundations.
+          // The age control exposes these as the rebuilt walls recede.
+          float ledge = smoothstep(.41,.94,(normalize(vNormal)*mat3(viewMatrix)).y);
+          float crown = ledge*smoothstep(.43,1.31,p.y-grade);
+          float colony = smoothstep(.32,.65,.62*shell+.39*grain+.38*stain+.19*rain-.14*chalk);
+          float moss = age*rainfall*weathering*max(wet,crown)*colony;
+          diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.071,.101,.035)*(.67+1.12*shell),.72*moss);
         `).replace('#include <normal_fragment_begin>', `
-          roughnessFactor = clamp(roughnessFactor + .16*(.5-chalk)*weathering - .19*wet, .55, 1.);
+          float rainFilm = max(wet,rain*weathering*rainfall*(.54+.46*age));
+          roughnessFactor = clamp(roughnessFactor + .16*(.5-chalk)*weathering - .29*rainFilm, .51, 1.);
           #include <normal_fragment_begin>
         `).replace('#include <normal_fragment_maps>', `
           #ifdef USE_NORMALMAP_TANGENTSPACE
             // Normal and crevice response share the registered stone sample.
             vec4 relief = texture2D(normalMap, vNormalMapUv);
             vec3 facets = relief.xyz*2.-1.;
-            facets.xy *= normalScale * mix(.51,.84,weathering);
+            facets.xy *= normalScale * mix(.51,.84,weathering)*(1.-.33*moss);
             normal = normalize(tbn * facets);
             float recess = (relief.a-.50196) * weathering * .69;
             diffuseColor.rgb *= 1.+clamp(1.16*recess,-.37,.21);
@@ -292,6 +312,7 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
           #else
             #include <normal_fragment_maps>
           #endif
+          roughnessFactor = mix(roughnessFactor,.97,moss);
           // A shallow flaked surface on top of the photo normal. Compute
           // slope in metres so distant stone stays quiet in motion.
           float chip = (.0024*grain + .0012*shell + .001*pores) * weathering;

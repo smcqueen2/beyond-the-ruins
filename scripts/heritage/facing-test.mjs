@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
+import {readFileSync} from 'node:fs'
 
 const require = createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T = require('three')
 const bundle = require('esbuild').buildSync({
   stdin:{contents:`export {facing} from './facing.js'
+    export {pointing} from './rubble.js'
     export {dressJoinery} from './carpentry.js'
     export {restoration} from './restoration.js'`, resolveDir:import.meta.dirname},
   bundle:true,write:false,platform:'node',format:'cjs',external:['three']
 })
 const library = {}
 new Function('module','require',bundle.outputFiles[0].text)(library,require)
-const {facing,dressJoinery,restoration} = library.exports
+const {facing,pointing,dressJoinery,restoration} = library.exports
 
 function wall(name,x=0,phase='both',turn=false) {
   const group = new T.Group()
@@ -27,10 +29,20 @@ function wall(name,x=0,phase='both',turn=false) {
 }
 
 const material = name=>new T.MeshStandardMaterial({name})
-const sample = ()=> (u,v)=>.23+.11*Math.cos(21*u+9*v)
+function joints(mobile) {
+  const bytes=readFileSync(new URL('./pointing/pointing'+(mobile ? '-small' : '')+'.bin',import.meta.url))
+  const sample=pointing(bytes)
+  for (let y=0;y<192;y++) for (let x=0;x<192;x++) {
+    const green=Math.fround(((bytes[192*y+x]/255+.055)/1.055)**2.4)
+    assert.equal(sample((x+.5)/192-1,1-(y+.5)/192),green)
+  }
+  return sample
+}
+const fields=[joints(false),joints(true)]
+assert.throws(()=>pointing(new Uint8Array(0)),/Invalid pointing/)
 function dress(raw,turn=false,mobile=false) {
   const views = [-1,1].map(s=>({eye:turn ? [s*3,0,1.5] : [0,s*3,1.5],look:[0,0,1.5]}))
-  facing(raw,views,mobile,material,sample)
+  facing(raw,views,mobile,material,fields[Number(mobile)])
   raw.updateMatrixWorld()
   return raw
 }
@@ -66,9 +78,11 @@ for (const name of ['stone','coursed']) for (const turn of [true,false]) for (co
 
 // A surviving doorway must remain open right to the corner of each reveal.
 // Both copies of a recoloured wall receive identical relief in both eras.
-for (const name of ['stone','coursed']) {
+for (const name of ['stone','coursed']) for (const mobile of [true,false]) {
   const left=wall(name,-1.5), right=wall(name,1.5,'present'), past=wall(name,1.5,'past')
-  const raw=dress(new T.Group().add(left,right,past))
+  past.children[0].material.userData.fabricColour.set('#f7ecd4')
+  past.children[0].material.map = new T.CompressedTexture()
+  const raw=dress(new T.Group().add(left,right,past),false,mobile)
   for (const x of [-.499,0,.499]) for (const z of [-1,1]) {
     const ray=new T.Raycaster(new T.Vector3(x,1,z*3),new T.Vector3(0,0,-z))
     assert.equal(ray.intersectObject(raw).length,0)

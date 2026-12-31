@@ -59,7 +59,18 @@ export const strata = /* glsl */ `
   float shelf = depth * ((.49*joint-.34*lip)*fracture+.38*split+.45*(ridge-.5)*exposed);
   vec3 ledge = mix(vec3(grit),face,.17)*mix(vec3(.27,.34,.39),vec3(.69,.67,.61),reach);
   ledge *= (.25+.57*sweep+.35*tuft+.14*mottling) * (1.-shelf);
-  float gritHeight = grit*.073 + depth*(.052*ridge*exposed-.022*joint*fracture);
+  // A broken shoulder of soil, flecked with the same chips as the rock.
+  // Moss prefers fine, sheltered pockets and stops at the sheer faces.
+  float pocket = .41*ridge+.28*tuft+.25*(1.-sweep)+.16*split+.18*joint*fracture;
+  float moss = smoothstep(.32,.84,bankNormal.y)*smoothstep(.46,.69,pocket-.26*(grit-.3));
+  float crumble = .39*(ridge-.5)+.23*(fine-.5)+.62*(grit-.3);
+  float shoulder = 4.*rockCover*(1.-rockCover)*depth;
+  rockCover = clamp(rockCover+shoulder*crumble,0.,1.);
+  vec3 soil = vec3(.136,.088,.05)*(.37+1.43*grit+.49*tuft);
+  ledge = mix(ledge,soil,.57*shoulder);
+  vec3 carpet = vec3(.061,.081,.025)*(.41+1.29*grit+.64*fine);
+  ledge = mix(ledge,carpet,.73*moss);
+  float gritHeight = .052*ridge*exposed-.022*joint*fracture+.018*moss;
   layer.rgb = mix(layer.rgb,ledge/max(diffuseColor.rgb,vec3(.01)),rockCover);
 `
 
@@ -70,7 +81,10 @@ export const outcropNormal = /* glsl */ `
   vec3 along = -dFdx(vViewPosition), rise = -dFdy(vViewPosition);
   vec3 uFace = cross(rise,nonPerturbedNormal), vFace = cross(nonPerturbedNormal,along);
   float footprint = dot(along,uFace);
-  vec3 relief = (dFdx(gritHeight)*uFace+dFdy(gritHeight)*vFace)
+  // Fade the fine gradient after differentiation. The footprint already
+  // contains fwidth and must stay outside the height derivatives.
+  vec2 heights = vec2(grit,gritHeight), weights = vec2(.073,depth);
+  vec3 relief = (dot(dFdx(heights),weights)*uFace+dot(dFdy(heights),weights)*vFace)
                 *sign(footprint)/max(abs(footprint),1.e-7);
   vec3 weathered = normalize(nonPerturbedNormal - clamp(relief,vec3(-.43),vec3(.43)));
   normal = normalize(mix(normal,weathered,rockCover));

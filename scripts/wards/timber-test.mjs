@@ -32,7 +32,8 @@ function checkTread(material){
   const shader={...T.ShaderLib.standard,uniforms:{}}
   material.onBeforeCompile(shader)
   const f=shader.fragmentShader
-  assert.ok(f.includes('mapN.y*=sign(fract(vNormalMapUv.y)-.5)'))
+  assert.equal(f.split('mapN.y*=sign(fract(vNormalMapUv.y)-.5)').length-1,1,
+    'Apply the mirrored grain slope once, including inherited Ogmore timber')
   assert.ok(f.includes('if(kind==4.||kind==7.)'))
   assert.ok(f.includes('float rimWet=')&&f.includes('normal-tbn[0]*cup'))
   assert.ok(!f.slice(f.indexOf('float traffic='),f.indexOf('polish=worn;')).includes('texture'))

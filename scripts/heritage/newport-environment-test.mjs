@@ -1,6 +1,44 @@
 import assert from 'node:assert/strict'
+import {mock} from 'node:test'
 import { createRequire } from 'node:module'
-import {bearing,dockTravel} from './newport/river.mjs'
+import {approach,bearing,dockTravel} from './newport/river.mjs'
+import {dock} from './newport/dock.js'
+
+// Use a controlled click time so the reversal and zero-duration cases
+// are reproducible even under a slow build.
+{
+  const tide = {}, boat = {}, motion = {matches:false}
+  const demo = dock(tide,boat,motion,()=>{})
+  const {state} = demo
+  let now=0
+  const clock = mock.method(performance,'now',()=>now)
+  try {
+    tide.onclick()
+    demo.update(now+=1200)
+    assert.equal(state.hullSpeed,0)
+    boat.onclick()
+    demo.update(now+=2800)
+    assert.equal(state.berth,.5)
+    assert(Math.abs(state.hullSpeed+1.5*dockTravel/5.6)<1e-8)
+    boat.onclick()
+    demo.update(now+=1400)
+    assert(state.berth===.25 && state.hullSpeed>0)
+    demo.update(now+=1400)
+    assert.equal(state.hullSpeed,0)
+    assert.equal(state.berth,0)
+    boat.onclick()
+    boat.onclick()
+    demo.update(now)
+    assert.equal(state.hullSpeed,0)
+    motion.matches = true
+    boat.onclick()
+    demo.update(now)
+    assert.equal(state.berth,1)
+    assert.equal(state.hullSpeed,0)
+  } finally {
+    clock.mock.restore()
+  }
+}
 
 const require = createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T = require('three')
@@ -146,6 +184,21 @@ for (const lite of [true,false]) {
     for (const m of river) assert(Math.abs(level(m.userData.phase)+m.position.y-y-high)<1e-8)
   }
   if (lite) continue
+  const shader = {uniforms:{},fragmentShader:''}
+  river[0].material.onBeforeCompile(shader)
+  const skiffState = shader.uniforms.skiff.value
+  climate.restore('past',1,{berth:.25,hullSpeed:-2,waterLevel:0})
+  assert.deepEqual(skiffState.toArray(),[approach-.25*dockTravel,-2,1])
+  climate.restore('present',0)
+  assert.deepEqual(skiffState.toArray(),[approach,0,0])
+  // The mock reveal spans the 24 m test wall centred at y=6.
+  const crossing = (high+.075+6.05)/24.1
+  climate.restore('present',crossing)
+  assert(Math.abs(skiffState.z-.5)<1e-6)
+  climate.restore('present',crossing+.02)
+  assert.equal(skiffState.z,1)
+  climate.restore('present',crossing)
+  assert(Math.abs(skiffState.z-.5)<1e-6)
   const camera = new T.PerspectiveCamera(48,1,.04,12000), target = new T.WebGLRenderTarget()
   for (const [w,h,dx,dy] of [[1280,800,-.08,.007],[390,844,0,.105],[844,390,-.13,.007]]) {
     camera.setViewOffset(w,h,w*dx,h*dy,w,h)
