@@ -40,8 +40,12 @@ try {
     if (id==='newport') {
       assert(introduction.includes('Old Green roundabout'))
       assert.equal((introduction.match(/<a href=/g)||[]).length,4)
-      assert.deepEqual([...introduction.matchAll(/<p>(.*?)<\/p>/g)].map(m=>m[1].replace(/<[^>]+>/g,'')),
-        scripts[0].parts.slice(1).map(escape),'Newport opening narration must include link labels')
+      // Newport's opening contains plain text and inline links. Compare
+      // each run of visible text, including the words inside each link.
+      const paragraphs = [...introduction.matchAll(/<p>(.*?)<\/p>/g)].map(([,body])=>
+        [...body.matchAll(/(?:^|>)([^<>]+)(?=<|$)/g)].map(([,text])=>text).join(''))
+      assert.deepEqual(paragraphs,scripts[0].parts.slice(1).map(escape),
+        'Newport opening narration must include link labels')
     }
     assert.equal(html.includes('id="boat"'),id==='newport')
     assert(!html.includes('{{') && !html.includes('undefined'),id+' unresolved template')
