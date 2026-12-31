@@ -3,7 +3,7 @@ import {atlas} from './atlas.js'
 import {V} from '@og/model.js'
 
 // One photograph and one confidence register per castle, shared with
-// the public history page. Browser speech remains opt-in.
+// the public history page. Narration remains opt-in.
 export function guide(site,camera,go,replay,stop){
   const $=s=>document.querySelector(s)
   const history=$('.back').href

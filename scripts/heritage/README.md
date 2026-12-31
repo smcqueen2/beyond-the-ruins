@@ -58,7 +58,7 @@ The viewer renders a smaller depth image of the active architecture and ground f
 
 Run `node scripts/heritage/test.mjs` for geometry, placement and depth projection checks. Add `--browser` to exercise the viewer and fallbacks. The [full comparison procedure](../reconstructions/README.md#rebuild-and-review) tests the authored stops.
 
-On guided castle tours, **Listen** reads the heading and text of the current stop. It appears when the browser reports a local voice for the language of the guide. The viewer prefers an exact locale match and can use another local accent of the same language. The device supplies the pronunciation, so check local names with a speaker. Changing the era keeps the reading going. Select **Stop**, change stops, enter free flight or switch away to end it. The text remains available independently of speech.
+On guided castle tours, **Listen** plays the Storyteller recording for the heading and text of the current stop. Household visits have separate recordings that identify imagined scenes. The tour loads each track only when needed. If the recording is missing, out of date or cannot play, the viewer tries an installed English voice. Without either, choose **Play tour** for timed reading. Changing the era keeps the reading going. Select **Stop**, change stops, enter free flight or switch away to end it. The text remains available independently of speech.
 
 Where broad level water crosses the terrain, the detailed viewer shades wet banks and shallows. It checks the rectangle and the terrain edges separately for each era. The margin is an illustration of the join. Its width, colour and surface imply no measured tide, sediment or historical shoreline. Water sheets narrower than 12 metres, nonrectangular pools, tilted surfaces and scenes with more than 16 broad reaches omit this treatment. Check a drying moat in both eras and compare the original terrain with `?lite`.
 
@@ -86,7 +86,7 @@ After building, run `node scripts/reconstructions/review.mjs` to capture paired 
 
 ### Guided Welsh castles
 
-Try `npm run site:preview -- dolbadarn` and enter the tour. Use **All stops** to find an activity, **Sources** for the transcript and **Free flight** to explore independently. **Present day** and **Beyond the ruins** compare the same viewpoint in the guided tour. **Listen** uses an installed English voice. With no local voice **Play tour** advances with time to read each stop. Add `?lite` to the viewer URL for simpler graphics without characters.
+Try `npm run site:preview -- dolbadarn` and enter the tour. Use **All stops** to find an activity, **Sources** for the transcript and **Free flight** to explore independently. **Present day** and **Beyond the ruins** compare the same viewpoint in the guided tour. To hear the following stops too, select **Continue after each stop** in Settings before pressing **Listen**. Add `?lite` to the viewer URL for simpler graphics without characters.
 
 Keep the chapter key, transcript and sources in the site’s `guide.md`. Put the optional, imagined visits in `household.json`. The [tour routes](tour/routes.mjs) connect those keys to named features in `site.json`, add a present-day introduction and closing reflection, and specify which chapters start in the present. The introduction is separate from the numbered stops so old links still work. Keep an entry for each feature, including the opening. The existing [Newport route](newport/build.mjs) retains its own river, boat and tide controls.
 

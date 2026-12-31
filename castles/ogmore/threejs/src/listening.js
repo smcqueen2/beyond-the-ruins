@@ -1,4 +1,5 @@
 import {paragraphs} from './stories.js'
+import {localEnglish} from '../../../../scripts/narration/player.js'
 
 const $=id=>document.getElementById(id)
 const recordings=window.GUIDE_RECORDINGS??{}
@@ -67,7 +68,10 @@ export function listening(advance){
   clip.onended=clip.ontimeupdate=clip.ondurationchange=clip.onplaying=clip.onerror=null
   clip.pause()
   clip.loop=false
-  if(utterance){utterance=null;window.speechSynthesis.cancel()}
+  if(utterance){
+   utterance=null
+   try{window.speechSynthesis.cancel()}catch{ /* The browser closed the speech service. */ }
+  }
  }
  function stopAudio(){
   enabled=false
@@ -106,18 +110,22 @@ export function listening(advance){
  // A broken or unsupported recording still has the same, linked transcript.
  // On devices without native pause, resume at the current sentence.
  function speak(){
-  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){fail();return}
-  const current=utterance=new SpeechSynthesisUtterance(sentences[line].text)
-  current.lang='en-GB'
-  current.rate=.94
-  current.onend=()=>{
-   if(current!==utterance)return
-   utterance=null
-   if(++line===sentences.length)ended()
-   else{paint();speak()}
-  }
-  current.onerror=()=>{if(current===utterance)fail()}
-  window.speechSynthesis.speak(current)
+  try{
+   const synth=window.speechSynthesis,voice=localEnglish(synth)
+   if(!voice||!window.SpeechSynthesisUtterance){fail();return}
+   const current=utterance=new SpeechSynthesisUtterance(sentences[line].text)
+   current.voice=voice
+   current.lang=voice.lang
+   current.rate=.94
+   current.onend=()=>{
+    if(current!==utterance)return
+    utterance=null
+    if(++line===sentences.length)ended()
+    else{paint();speak()}
+   }
+   current.onerror=()=>{if(current===utterance)fail()}
+   synth.speak(current)
+  }catch{fail()}
  }
  function fallback(){
   track=null

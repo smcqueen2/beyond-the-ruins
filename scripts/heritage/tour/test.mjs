@@ -5,8 +5,10 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {records,readJSON,root} from '../../community/content.mjs'
+import {hasNarration} from '../../narration.mjs'
 import {court} from '../placement.mjs'
 import {guidedTour} from './build.mjs'
+import {readings} from './readings.mjs'
 import {routes} from './routes.mjs'
 
 const {CatmullRomCurve3,Vector3} = createRequire(join(root,'castles/ogmore/threejs/package.json'))('three')
@@ -28,11 +30,18 @@ try {
     const encounters = chapters.filter(c=>c.encounter)
     assert(encounters.length>=3,id+' needs three household visits')
     const html = await guidedTour({site,chapters,scene,terrain,out:tmp,shared:false,escape})
+    const scripts = readings(site,chapters)
+    assert.equal(new Set(scripts.map(s=>s.key)).size,1+chapters.length+encounters.length,id+' recording keys')
+    const tracks = scripts.filter(s=>hasNarration(id,s.key,s.parts))
+    assert.deepEqual([...html.matchAll(/ data-narration="([^"]+)"/g)].map(m=>m[1]),
+      tracks.map(s=>'../../assets/narration/'+id+'/'+s.key+'.mp3'),id+' recordings')
     const introduction = html.split('data-key="entrance"')[1].split('<a class="guide"')[0]
     assert((introduction.match(/<p>/g)||[]).length>=2,id+' opening')
     if (id==='newport') {
       assert(introduction.includes('Old Green roundabout'))
       assert.equal((introduction.match(/<a href=/g)||[]).length,4)
+      assert.deepEqual([...introduction.matchAll(/<p>(.*?)<\/p>/g)].map(m=>m[1].replace(/<[^>]+>/g,'')),
+        scripts[0].parts.slice(1).map(escape),'Newport opening narration must include link labels')
     }
     assert.equal(html.includes('id="boat"'),id==='newport')
     assert(!html.includes('{{') && !html.includes('undefined'),id+' unresolved template')

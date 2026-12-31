@@ -44,6 +44,12 @@ The following [Poly Haven CC0 assets](https://polyhaven.com/license) are include
 - [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) by Greg Zaal and Jarod Guest
 - [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky) by Dimitrios Savva, Greg Zaal and Jarod Guest
 
+## Narration
+
+Beyond the Ruins contributors wrote [The way across](../threejs/src/stories.js). The nine MP3s listed in the [recording script](../threejs/Voice-script.md) use the [Storyteller](../../../docs/narration.md) setting for Uncle Fu, a preset synthetic voice from [Qwen3-TTS CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice). Codex used the [MLX conversion](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16) locally, without a reference voice. The model is licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) and is absent from the site. The script and contributor-held rights in the adaptation follow the [project’s CC BY-SA 4.0 terms](../../../LICENSE-CONTENT.md).
+
+The 41 transcript paragraphs were synthesised by passage, with pronunciation cues for some names, then trimmed, paced and level matched for mono MP3 playback. [MP3 hashes](../threejs/audio/placeholder-sha256.json) identify the synthetic takes that match the [paragraph end times](../threejs/audio/timing.json). A local listener should check the Welsh names before release. The separate riverbank ambience is unchanged.
+
 ## Present-day entrance and household · 24 December 2026
 
 **Documented.** Read the plan and [Cadw's description of the surviving fabric](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793) alongside [Joseph French's bridge photograph](https://commons.wikimedia.org/wiki/File:Bridge_over_the_moat,_Ogmore_Castle_-_geograph.org.uk_-_8414469.jpg). Compare the rails, modern timber deck and supports with the [oblique crossing](https://commons.wikimedia.org/wiki/File:Ogmore_Castle_(4841).jpg). Look at the [opposite aspect](https://commons.wikimedia.org/wiki/File:Ogmore_Castle_-_geograph.org.uk_-_1019353.jpg), [upper windows and broken piers](https://commons.wikimedia.org/wiki/File:Ogmore_Castle_-_geograph.org.uk_-_104114.jpg), [low ranges](https://commons.wikimedia.org/wiki/File:Ogmore_Castle_(4842).jpg) and [inner face](https://commons.wikimedia.org/wiki/File:Ogmore_Castle_(4840).jpg). Photos are visual references only. The comparison gallery contains renders of the model.

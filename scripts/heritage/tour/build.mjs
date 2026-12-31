@@ -3,6 +3,8 @@ import {readFile} from 'node:fs/promises'
 import {householdAssets} from '../household-assets.mjs'
 import {tourPlan} from '../plan.mjs'
 import {surfaceCredits} from '../surfaces.mjs'
+import {hasNarration} from '../../narration.mjs'
+import {readings} from './readings.mjs'
 import {routes} from './routes.mjs'
 
 // Both readers share the same text and links. Only a route defined here in
@@ -21,17 +23,20 @@ export async function guidedTour({site,chapters,scene,terrain,out,shared,escape:
   const residents = await householdAssets(out,shared)
   const link = (url,label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`
   const household = site.confidence.find(c=>c.feature==='Imagined household visits')
+  const tracks = new Set(readings(site,chapters)
+    .filter(({key,parts})=>hasNarration(id,key,parts)).map(s=>s.key))
+  const recording = key=>tracks.has(key) ? ` data-narration="../../assets/narration/${id}/${esc(key)}.mp3"` : ''
   const articles = [opening,...chapters].map(({key,title,text,sources,encounter}) => {
     const note = site.confidence.find(c=>c.feature===features[key])
     assert(note,'Missing '+id+' evidence for '+key)
     const links = [...(sources || [])]
     for (const s of note.sources) if (!links.some(link=>link.url===s.url)) links.push(s)
     const guide = 'Guide.html#'+key
-    return `<article lang="en-GB" data-key="${esc(key)}">
+    return `<article lang="en-GB" data-key="${esc(key)}"${recording(key)}>
       <h2 id="title-${esc(key)}">${esc(title)}</h2>
       <div class="chapter" tabindex="0" role="region" aria-labelledby="title-${esc(key)}">
         ${chapterParagraphs(site,route,{key,text},esc)}
-        ${encounter ? `<section class="encounter"><h3>${esc(encounter.label)}</h3>
+        ${encounter ? `<section class="encounter"${recording(key+'-visit')}><h3>${esc(encounter.label)}</h3>
           <small>Imagined scene</small><p>${esc(encounter.text)}</p></section>` : ''}
         <a class="guide" href="${esc(guide)}">Read the illustrated guide →</a>
         <details class="evidence"><summary>Sources for this stop</summary>
