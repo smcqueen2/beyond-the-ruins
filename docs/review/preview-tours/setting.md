@@ -80,3 +80,13 @@ The shadows beyond the castle soften into fixed canopy shade. High free-flight v
 These are local renders of the project's [CC BY-SA 4.0](../../../LICENSE-CONTENT.md) interpretations. They use [Ogmore's Poly Haven material and sky maps](../../../castles/ogmore/threejs/assets/credits.json), resized and recompressed under [CC0](https://polyhaven.com/license). Dolbadarn contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) from Welsh Government and Natural Resources Wales via [DataMapWales](https://datamap.gov.wales/maps/lidar-data-download/).
 
 OpenAI Codex assisted with the renderer, image checks and this review. A human should inspect the historical interpretation, rights and visual quality on a real phone.
+
+## Pembroke · The Wogan
+
+Both captures show the full tour around 1310 from the same water-level camera at 1280 × 800. Look at the ledges above the doorway and the two outer slits in the upper row. The [revised cliff](../../../scripts/reconstructions/pembroke.mjs) exposes both slits. The individual beds and wet margin are illustrative. The [date of the wall across the cave](../../../sites/pembroke/README.md#reading-the-model) remains uncertain.
+
+| Earlier cliff | Revised cliff |
+| --- | --- |
+| [![Upright columns partly conceal the outer slits](setting/pembroke-wogan-desktop-before.webp)](setting/pembroke-wogan-desktop-before.webp) | [![Overlapping limestone ledges frame all eight slits](setting/pembroke-wogan-desktop-after.webp)](setting/pembroke-wogan-desktop-after.webp) |
+
+The [full renderer](../../../scripts/heritage/wogan.js) cuts facets into 64 pieces without extending their profiles. The lightweight viewer keeps the same ledges with straight edges. The facets alone added 12,382 triangles and no draw calls to the final colour pass. All 87 rock pieces remained connected. I checked both periods at desktop and emulated phone sizes (390 × 844). All eight slits, the paired lights and the arch stayed in view.

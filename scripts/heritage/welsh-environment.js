@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { limestone } from './wogan.js'
 import { lights, skyColor, groundColor } from '../../castles/ogmore/threejs/src/rig.json'
 import { steelLight } from '../../castles/ogmore/threejs/src/resident-materials.js'
 import { skyLight, mirrorView, reflectedSky } from './atmosphere.js'
@@ -126,6 +127,7 @@ export function welshEnvironment(id,entrance) {
     return {light,time,sky,mirror:time && mirrorView(mobile,time)}
   }
   environment.fabric = true
+  if (id==='pembroke') environment.outcrop = limestone
   environment.detailViews = cameras
   environment.woodland = {
     planting(grid,groves,views,parts,mobile) {

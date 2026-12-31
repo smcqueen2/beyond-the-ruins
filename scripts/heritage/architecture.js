@@ -192,7 +192,7 @@ function timberUV(geometry,along,across,level) {
   }
 }
 
-function part(p, material, detailed, edges, fabric) {
+function part(p, material, detailed, edges, fabric, outcrop) {
   const [w,d,h] = p.size
   const group = new T.Group()
   const type = p.material || ({roof:'slate', cone:'slate', window:'glass', door:'timber'}[p.type] || 'stone')
@@ -236,7 +236,9 @@ function part(p, material, detailed, edges, fabric) {
     mesh.position.set(x,y,z)
     group.add(mesh)
   }
-  if (p.type === 'roof') {
+  const rock = fabric && type==='rock' && outcrop?.(p)
+  if (rock) group.add(new T.Mesh(rock,surface))
+  else if (p.type === 'roof') {
     const shape = new T.Shape()
     shape.moveTo(-d/2,0)
     shape.lineTo(0,h)
@@ -420,7 +422,7 @@ export async function architecture(scene, mobile, environment) {
   const material = materials(finish)
   const raw = new T.Group()
   const edges = finish ? arrises(parts) : null
-  const build = p=>part(p,material,detailed,edges,finish && fabric)
+  const build = p=>part(p,material,detailed,edges,finish && fabric,environment?.outcrop)
   for (const p of parts) {
     if (p.pastColour) {
       raw.add(build({...p,phase:'past',colour:p.pastColour}))

@@ -112,11 +112,43 @@ const library = {}
 new Function('module','require',bundle.outputFiles[0].text)(library,require)
 const {welshEnvironment} = library.exports
 
+// Check each exposed bed before the renderer applies the part's tilt
+// and placement. The polygonal ledges must fit all original faces, even
+// at the narrowing tip of a cone. Leave the cave supports untouched.
+function checkWogan(parts,outcrop) {
+  let triangles = 0
+  for (const p of parts.filter(p=>p.material==='rock')) {
+    const g = outcrop(p)
+    if (p.type==='box' && !p.pitch) {
+      assert.equal(g,undefined)
+      continue
+    }
+    const {position,normal,uv} = g.attributes
+    assert.deepEqual(position.array,outcrop(p).attributes.position.array)
+    assert.ok(normal.array.every(Number.isFinite) && uv.array.every(Number.isFinite))
+    triangles += position.count/3
+    const [w,d,h] = p.size
+    for (let i=0;i<position.count;i++) {
+      const x = 2*position.getX(i)/w, y = position.getY(i)/h, z = 2*position.getZ(i)/d
+      assert.ok(y>=0 && y<=1.00001)
+      if (p.type==='box') assert.ok(Math.max(Math.abs(x),Math.abs(z))<=1.00001)
+      else for (let k=0;k<p.sides;k++) {
+        const angle = (2*k+1)*Math.PI/p.sides
+        const limit = Math.cos(Math.PI/p.sides)*(p.type==='cone' ? 1-y : 1)
+        assert.ok(x*Math.cos(angle)-z*Math.sin(angle)<=limit+.00001)
+      }
+    }
+  }
+  assert.ok(triangles>0 && triangles<=14000)
+}
+
 for (const [id,{entrance}] of Object.entries(routes)) {
   if (id==='newport') continue
   const data = require('../../../sites/'+id+'/scene.json')
   const original = require('../../../sites/'+id+'/terrain.json')
   const env = welshEnvironment(id,entrance)
+  assert.equal(!!env.outcrop,id==='pembroke',id)
+  if (env.outcrop) checkWogan(data.parts,env.outcrop)
   const scene = new T.Scene(), light = new T.DirectionalLight(), ambient = new T.HemisphereLight()
   const args = {scene,light,ambient,center:new T.Vector3(),radius:96,
     meshes:[],base:{material:new T.MeshStandardMaterial()},parts:data.parts,views:data.views,mobile:true,grid:original}
@@ -165,4 +197,4 @@ for (const [id,{entrance}] of Object.entries(routes)) {
     Object.assign(T.ShaderChunk,chunks)
   }
 }
-console.log('PASS shoreline clearance, terrain continuity, lite fallback and repeated lighting across Welsh tours')
+console.log('PASS Wogan rock profiles, shoreline clearance, terrain continuity, lite fallback and repeated lighting across Welsh tours')
