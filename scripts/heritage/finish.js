@@ -8,22 +8,24 @@ import { Reflector } from 'three/addons/objects/Reflector.js'
 import { cover, envelope, skylight } from '../wards/daylight.js'
 import { reflectionView } from '../wards/reflection-view.js'
 
-// Keep a single draw per finish and phase. Do not merge GLB nodes or lose their hierarchy.
-export function batchParts(parts) {
+// Keep a single draw per finish and phase, isolating any moving assembly.
+export function batchParts(parts, assembly) {
   const batches = new Map()
   parts.updateMatrixWorld(true)
   for (const group of parts.children) {
     const phase = group.userData.phase
+    const name = assembly?.(group) || ''
     for (const mesh of group.children) {
-      const key = phase + mesh.material.uuid
-      if (!batches.has(key)) batches.set(key, {phase, material:mesh.material, geometry:[]})
+      const key = phase + name + mesh.material.uuid
+      if (!batches.has(key)) batches.set(key, {phase, name, material:mesh.material, geometry:[]})
       const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry
       batches.get(key).geometry.push(geometry.applyMatrix4(mesh.matrixWorld))
     }
   }
   const result = new T.Group()
-  for (const {phase,material,geometry} of batches.values()) {
+  for (const {phase,name,material,geometry} of batches.values()) {
     const mesh = new T.Mesh(mergeGeometries(geometry), material)
+    mesh.name = name
     mesh.userData.phase = phase
     result.add(mesh)
   }
@@ -31,7 +33,7 @@ export function batchParts(parts) {
 }
 
 // Build one sky-visibility field per era, so missing roofs let light into the ruins.
-export function daylight(parts, mobile) {
+export function daylight(parts, mobile, animate = false) {
   const n = mobile ? 112 : 188, depth = 16
   const fields = {}
   for (const phase of ['past','present']) {
@@ -50,6 +52,11 @@ export function daylight(parts, mobile) {
     fields[phase] = {map,span,origin,grid}
   }
   const access = {value:null}, skySpan = {value:null}, skyOrigin = {value:null}
+  // Each field has its own bounds. Cross-fade world-space samples, never
+  // the raw voxels, as the roof opens and closes during a restoration.
+  const otherMap = {value:null}, otherSpan = {value:null}, otherOrigin = {value:null}
+  const skyBlend = {value:0}
+  const opposite = phase => phase==='present' ? 'past' : 'present'
   const seen = new Set()
   function shade(material) {
     if (seen.has(material)) return
@@ -60,10 +67,16 @@ export function daylight(parts, mobile) {
     material.onBeforeCompile = function(shader, renderer) {
       previous.call(this,shader,renderer)
       Object.assign(shader.uniforms,{access,skySpan,skyOrigin})
+      if (animate) Object.assign(shader.uniforms,{otherMap,otherSpan,otherOrigin,skyBlend})
       shader.fragmentShader = `
         #define CASTLE_SKY
         uniform highp sampler3D access;
         uniform vec3 skySpan,skyOrigin;
+        ${animate ? `
+          uniform highp sampler3D otherMap;
+          uniform vec3 otherSpan,otherOrigin;
+          uniform float skyBlend;
+        ` : ''}
       ` + shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
         #include <clipping_planes_fragment>
         // Share one reading between weathering and indirect lighting.
@@ -72,6 +85,14 @@ export function daylight(parts, mobile) {
         vec3 cell = ((facade + offset * .82).xzy - skyOrigin)/skySpan;
         float edge = min(min(cell.x,cell.y),min(1.-cell.x,1.-cell.y));
         float shade = (1.-texture(access,cell).r) * smoothstep(0.,.03,edge);
+        ${animate ? `
+          if (skyBlend>0.) {
+            vec3 across = ((facade + offset * .82).xzy - otherOrigin)/otherSpan;
+            float border = min(min(across.x,across.y),min(1.-across.x,1.-across.y));
+            float alternate = (1.-texture(otherMap,across).r) * smoothstep(0.,.03,border);
+            shade = mix(shade,alternate,skyBlend);
+          }
+        ` : ''}
       `).replace('#include <aomap_fragment>',`
         #include <aomap_fragment>
         reflectedLight.indirectDiffuse *= 1.-shade*vec3(.605,.65,.692);
@@ -81,7 +102,19 @@ export function daylight(parts, mobile) {
   }
   // Each phase has its own roof silhouette. Keep the exposure deterministic
   // for the same eye position and smooth across a doorway, even in free flight.
-  return {shade, shelter:(phase,eye) => cover(fields[phase].grid,eye), era(phase) {
+  function shelter(phase,eye) {
+    const here = cover(fields[phase].grid,eye)
+    if (!skyBlend.value) return here
+    return T.MathUtils.lerp(here,cover(fields[opposite(phase)].grid,eye),skyBlend.value)
+  }
+  return {shade, shelter, era(phase,progress = phase==='past' ? 1 : 0) {
+    if (animate) {
+      const other = fields[opposite(phase)]
+      otherMap.value = other.map
+      otherSpan.value = other.span
+      otherOrigin.value = other.origin
+      skyBlend.value = phase==='past' ? 1-progress : progress
+    }
     const {map,span,origin} = fields[phase]
     access.value = map
     skySpan.value = span
@@ -291,10 +324,11 @@ function surface(name, colour, maps, ground, shore, field, ruin) {
 }
 
 // One reflection for the largest open reach of water. High cisterns and small pools
-// keep their own sky reflection. No extra render on phones or on the light path.
-export function waterReflection(parts, meshes, mobile) {
+// keep their own sky reflection. Phones use sky only unless the environment
+// provides a compact, cached projection. The light path never loads a mirror.
+export function waterReflection(parts, meshes, mobile, projection) {
   const water = meshes.filter(m => m.material.name === 'water')
-  if (mobile || !water.length) return
+  if ((mobile && !projection) || !water.length) return
   const reaches = parts.filter(p => p.material === 'water')
     .sort((a,b) => b.size[0]*b.size[1] - a.size[0]*a.size[1])
   const mirror = new Reflector(new T.PlaneGeometry(),{textureWidth:640,textureHeight:448,multisample:0})
@@ -315,16 +349,22 @@ export function waterReflection(parts, meshes, mobile) {
     reflection.basinWeight.value = 0
     const surface = reaches.find(p => !p.phase || p.phase === 'both' || p.phase === phase)
     if (!surface || !renderer.extensions.has('EXT_color_buffer_float')) return
-    const level = surface.at[2] + surface.size[2]
+    const shown = water.filter(obj => obj.visible)
+    for (const mesh of shown) mesh.updateMatrixWorld()
+    const level = surface.at[2] + surface.size[2] + (shown[0]?.position.y || 0)
     if (camera.position.y < level + .08) return
     camera.updateMatrixWorld()
     if (!visible[phase](camera)) return
     mirror.position.y = level
     mirror.updateMatrixWorld()
-    const shown = water.filter(obj => obj.visible)
+    const lens = projection ? projection(camera,mirror.getRenderTarget(),renderer.shadowMap.needsUpdate,phase,level) : camera
+    if (!lens) {
+      reflection.basinWeight.value = 1
+      return
+    }
     try {
       for (const mesh of shown) mesh.visible = false
-      mirror.onBeforeRender(renderer,scene,camera)
+      mirror.onBeforeRender(renderer,scene,lens)
       reflection.basinLevel.value = level
       reflection.basinWeight.value = 1
     } finally {
@@ -358,16 +398,16 @@ function water(colour, sky, shore) {
         float body = 1.-smoothstep(.23,2.2,stepAt);
         vec2 q = mat2(.91,.41,-.41,.91)*point.xz;
         q.y += 2.7*grainNoise(q*.082);
-        float chop = grainNoise(q*vec2(2.1,8.4))-.5;
+        ${mat.userData.ripples || `float chop = grainNoise(q*vec2(2.1,8.4))-.5;
         float ripple = .77+chop*detail+.38*body*(grainNoise(q*vec2(.78,2.46))-.5);
-        float rim = .5+body*(grainNoise(q*vec2(.34,1.03))-.5);
+        float rim = .5+body*(grainNoise(q*vec2(.34,1.03))-.5);`}
         float reach = grainNoise((mat2(.75,.66,-.66,.75)*q)*vec2(.072,.22))-.5;
         vec3 n = normalize(vec3((rim-.5)*.06+.055*reach,1.,(ripple-.77)*.16+(rim-.5)*.059));
         normal = mat3(viewMatrix)*n;
         vec3 sight = normalize(point-cameraPosition);
         vec3 mirror = reflect(sight,n);
         vec2 st = vec2(.5+atan(mirror.z,mirror.x)*.15915494,.5+asin(clamp(mirror.y,-1.,1.))*.31831);
-        vec3 reflectedSky = texture2D(castleSky,st).rgb;
+        vec3 reflectedSky = ${mat.userData.skySample || 'texture2D(castleSky,st).rgb'};
         ${mat.userData.reflection ? `
           vec4 reflected = basinMatrix * vec4(point.x,-point.z,0.,1.);
           vec2 sampleAt = reflected.xy/max(.001,reflected.w) + n.xz*.139;
@@ -498,9 +538,9 @@ export async function castleFinish(parts,mobile,ground,grid) {
     shore = {coast:{value:coast},coastPhase:{value:new T.Vector2(1,0)},
       coastWidth:{value:grid.step*grid.size}}
   }
-  return {sky, era(phase) {
-    ruin.value = phase==='present' ? 1 : 0
-    shore?.coastPhase.value.set(phase==='past' ? 1 : 0, phase==='present' ? 1 : 0)
+  return {sky, era(phase,progress = phase==='past' ? 1 : 0,tide = progress) {
+    ruin.value = 1-progress
+    shore?.coastPhase.value.set(tide,1-tide)
   }, make(name,colour) {
     if (name === 'metal') return metal(colour)
     if (name === 'glass') return glazing(colour,sky)

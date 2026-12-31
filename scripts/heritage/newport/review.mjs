@@ -1,0 +1,174 @@
+// Run after npm run build. Keep generated captures in _build for inspection.
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {mkdir} from 'node:fs/promises'
+import {join} from 'node:path'
+import {root} from '../../community/content.mjs'
+import {serve} from '../../community/server.mjs'
+
+const require = createRequire(join(root,'castles/ogmore/threejs/package.json'))
+const {chromium} = require('playwright-core')
+const sharp = require('sharp')
+const server = await serve(join(root,'_build',process.argv[2] || 'pages'),0)
+const baseURL = 'http://127.0.0.1:'+server.address().port
+const url = '/sites/newport/Explore.html'
+const out = join(root,'_build','newport-review')
+const errors = []
+let browser
+
+async function review(width,height) {
+  const phone = width<960
+  const page = await browser.newPage({baseURL,viewport:{width,height},hasTouch:phone,
+    isMobile:phone,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'})
+  page.setDefaultTimeout(45000)
+  const downloads = []
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',e=>{if(e.type()==='error') errors.push(e.text())})
+  page.on('response',r=>{if(r.status()>=400) errors.push(r.url())})
+  await page.route('**/*',route=>{
+    const link = new URL(route.request().url())
+    if (link.origin!==baseURL) {errors.push(link.origin);return route.abort()}
+    downloads.push(link.pathname)
+    return route.continue()
+  })
+  const press = selector=>phone ? page.tap(selector) : page.locator(selector).press('Enter')
+  const active = key=>page.locator('body.active[data-stop="'+key+'"] #tour').waitFor()
+  const pressed = async selector=>assert.equal(await page.locator(selector).getAttribute('aria-pressed'),'true',selector)
+  const capture = async name=>{
+    const bytes = await page.screenshot()
+    await sharp(bytes).webp({quality:89}).toFile(join(out,width+'-'+name+'.webp'))
+  }
+  async function layout() {
+    const issues = await page.evaluate(()=>{
+      const visible = [...document.querySelectorAll('header, nav, .tools, #eras, #tour, .navigation, #visit, #expand, #next, #all, #listen')]
+        .filter(e=>e.clientHeight && e.clientWidth)
+      const bad = visible.filter(e=>{
+        const r = e.getBoundingClientRect()
+        return r.left<-.5 || r.right>innerWidth+.5 || r.bottom>innerHeight+.5 || r.top<-.5 || e.scrollWidth>e.clientWidth+1
+      }).map(e=>e.id || e.className || e.tagName)
+      const box = s=>document.querySelector(s).getBoundingClientRect()
+      for (const [a,b] of [['nav','.tools'],['nav','.brand'],['#eras','#tour'],['#tour','.navigation']]) {
+        const x=box(a), y=box(b)
+        if (x.left<y.right && x.right>y.left && x.top<y.bottom && x.bottom>y.top) bad.push(a+' overlaps '+b)
+      }
+      if (box('canvas').width!==innerWidth || box('canvas').height!==innerHeight) bad.push('canvas')
+      return bad
+    })
+    assert.deepEqual(issues,[],width+' × '+height+' '+page.url()+': '+issues)
+  }
+  await page.goto(url)
+  await active('entrance')
+  await pressed('#present')
+  assert.equal(await page.locator('#motion').getAttribute('aria-pressed'),'false')
+  assert(!downloads.some(path=>/\.(mp3|glb)$/.test(path)))
+  await layout()
+  await capture('entrance')
+  await press('#next')
+  await active('usk')
+  await pressed('#past')
+  await layout()
+  await capture('usk')
+  await press('#present')
+  await pressed('#present')
+  await capture('usk-present')
+  await press('#past')
+  await press('#expand')
+  await press('#expand')
+  await press('#read')
+  assert(await page.locator('#history a[href*="id=2997"]').count())
+  await page.keyboard.press('Escape')
+  await press('#all')
+  assert.equal(await page.locator('#stops button').count(),14)
+  await capture('stops')
+  await press('#stops button:nth-child(12)')
+  await active('kitchen')
+  await page.waitForSelector('body[data-household=detailed]')
+  await layout()
+  await press('#visit')
+  await capture('kitchen')
+  await press('#present')
+  await page.waitForSelector('body[data-household=hidden]')
+  await press('#visit')
+  assert(await page.locator('#visit').isHidden())
+  await press('#past')
+  await press('#fly')
+  assert(await page.locator('#eras').isHidden())
+  assert(await page.locator('#tour').isHidden())
+  if (phone) await press('[data-fly=w]')
+  else await page.keyboard.press('w')
+  await page.keyboard.press('Escape')
+  await active('kitchen')
+  await press('#hide')
+  assert(await page.locator('header').isHidden())
+  await press('#reveal')
+  await press('#layers>summary')
+  await page.selectOption('#light','3')
+  await press('#home')
+  await press('#sound-toggle')
+  await page.waitForFunction(()=>document.getElementById('castle-score').readyState>=2)
+  assert(downloads.some(f=>f.endsWith('folk.mp3')))
+  await pressed('#sound-toggle')
+  await press('#sound-toggle')
+  await page.evaluate(()=>location.hash='dock')
+  await active('dock')
+  await layout()
+  await capture('river')
+  await press('#tide')
+  await press('#boat')
+  assert.equal(await page.locator('#tide').textContent(),'Raise tide')
+  assert.equal(await page.locator('#boat').textContent(),'Cast off')
+  await capture('berth')
+  await press('#present')
+  assert(await page.locator('#boat').isHidden())
+  assert(await page.locator('#tide').isHidden())
+  await press('#past')
+  await press('#tide')
+  await press('#boat')
+  await page.evaluate(()=>location.hash='crossing')
+  await active('crossing')
+  await press('#next')
+  await page.locator('#endTour').waitFor()
+  await press('#replay')
+  await active('entrance')
+  await page.goto(url+'?lite&explore=1#dock')
+  await page.waitForSelector('body.flying[data-finish=lite]')
+  await press('#resume')
+  await active('dock')
+  await press('#boat')
+  await press('#tide')
+  await press('#present')
+  await pressed('#present')
+  assert(await page.locator('#visit').isHidden())
+  if (!phone) {
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await press('#next')
+    await page.locator('#passage').waitFor()
+    await page.keyboard.press('4')
+    await pressed('[data-speed="4"]')
+    await page.keyboard.press('Escape')
+    await active('vault')
+    await page.evaluate(()=>location.hash='entrance')
+    await active('entrance')
+    await press('#past')
+    await active('usk')
+    await pressed('#past')
+    await press('#present')
+    await press('#past')
+    await pressed('#past')
+    await page.evaluate(()=>document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext())
+    await page.locator('#retry').waitFor()
+    assert.equal(await page.locator('#reading article:visible').count(),14)
+  }
+  assert.deepEqual(errors,[])
+  console.log('PASS Newport',width,height,'tour, layout, source, plan, visit, flight, settings, lighter graphics')
+  await page.close()
+}
+try {
+  await mkdir(out,{recursive:true})
+  browser = await chromium.launch({channel:process.env.CHANNEL || 'msedge',args:['--enable-unsafe-swiftshader']})
+  for (const [w,h] of [[1440,900],[390,844],[844,390]]) await review(w,h)
+} finally {
+  await browser?.close()
+  server.closeAllConnections()
+  server.close()
+}

@@ -7,7 +7,7 @@ for (const compact of [false,true]) {
   const render = recesses([wall,water],base,compact)
   const shader = {...T.ShaderLib.standard,uniforms:{}}
   wall.material.onBeforeCompile(shader)
-  const {courtDepth,courtLens,courtPass} = shader.uniforms
+  const {courtDepth,courtLens,courtCentre,courtPass} = shader.uniforms
   assert(!water.layers.isEnabled(1))
   assert(wall.layers.isEnabled(1) && base.layers.isEnabled(1))
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(48,1.5,.04,12000)
@@ -41,7 +41,9 @@ for (const compact of [false,true]) {
     assert.equal(scene.overrideMaterial,material)
     assert.equal(target,previous)
   }
-  for (const era of ['past','present']) {
+  for (const [dx,dy] of [[0,0],[-.08,0],[0,.11]]) {
+    camera.setViewOffset(width,height,dx*width,dy*height,width,height)
+    const era = dy ? 'present' : 'past'
     render(renderer,scene,camera,era,reflect)
     restored()
     assert(courtPass.value)
@@ -49,15 +51,15 @@ for (const compact of [false,true]) {
     const point = new T.Vector3(.26,.52,-4.3)
     const projected = point.clone().project(camera)
     const d = z/(w-(projected.z+1)/2)
-    assert(new T.Vector3(projected.x*d/(2*x),projected.y*d/(2*y),-d).distanceTo(point)<1e-9)
-    width=390
-    height=450
-    camera.aspect=width/height
-    camera.updateProjectionMatrix()
+    const u = (projected.x+1)/2-courtCentre.value.x
+    const v = (projected.y+1)/2-courtCentre.value.y
+    assert(new T.Vector3(u*d/x,v*d/y,-d).distanceTo(point)<1e-9)
+    width=compact ? 390 : 1280
+    height=compact ? 844 : 800
   }
-  assert.equal(count,2)
+  assert.equal(count,3)
   shouldFail = true
   assert.throws(()=>render(renderer,scene,camera,'present',reflect),/test failure/)
   restored()
 }
-console.log('PASS depth projection, reflection isolation, size bounds and state restoration')
+console.log('PASS centred and shifted depth projection, reflection isolation, size bounds and state restoration')

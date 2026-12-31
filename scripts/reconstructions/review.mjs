@@ -68,6 +68,12 @@ try {
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
         document.getElementById('tour').scrollWidth<=document.getElementById('tour').clientWidth))
       const card = {id,mode,viewport,loadMs,files:downloads.size,pairs:[]}
+      // The full-screen Newport tour opens with a present-day invitation.
+      const immersive = await page.locator('body[data-newport]').count()
+      if (immersive) {
+        assert.equal(await page.locator('article:visible').getAttribute('data-key'),'entrance')
+        await press('#next')
+      }
       for (const [i,{key}] of chapters.entries()) {
         if (i) await press('#next')
         assert.equal(await page.locator('article:visible').getAttribute('data-key'),key)
@@ -90,14 +96,15 @@ try {
         // Some historically unchanged views can legitimately match.
         card.pairs.push({key,identical:pair[0].equals(pair[1])})
       }
-      await press('#flight')
+      await press(immersive ? '#fly' : '#flight')
       assert(await page.locator('#eras').isHidden())
-      await press('[data-move="forward"]')
+      if (immersive && !phone) await page.keyboard.press('w')
+      else await press(immersive ? '[data-fly="w"]' : '[data-move="forward"]')
       await page.keyboard.press('Escape')
       assert(await page.locator('#pad').isHidden())
       assert.deepEqual(errors,[])
       await page.goto('/'+entry.preview+'?lite&explore=1#'+chapters.at(-1).key)
-      await page.locator('body.active[data-finish="lite"] #pad').waitFor()
+      await page.locator(immersive ? 'body.active.flying[data-finish="lite"]' : 'body.active[data-finish="lite"] #pad').waitFor()
       await page.keyboard.press('Escape')
       assert.equal(await page.locator('article:visible').getAttribute('data-key'),chapters.at(-1).key)
       assert.deepEqual(errors,[])

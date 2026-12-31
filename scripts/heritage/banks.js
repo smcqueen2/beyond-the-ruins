@@ -97,7 +97,7 @@ function groundShade(land,grid,roots) {
   land.material.vertexColors = true
 }
 
-export function banks(scene,land,grid,groves,views,parts,mobile) {
+export function banks(scene,land,grid,groves,views,parts,mobile,woodland) {
   // Give the optional background its own placement sequence so appending
   // a distant stand leaves the foreground crowns and colour variation alone.
   const sequence = seed => () => ((seed = Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
@@ -131,7 +131,7 @@ export function banks(scene,land,grid,groves,views,parts,mobile) {
   if (!roots.length) return
   groundShade(land,grid,roots)
   const logs = new T.InstancedMesh(...trunk(),roots.length)
-  const cards = mobile ? 5 : 9
+  const cards = woodland ? (mobile ? 9 : 16) : (mobile ? 5 : 9)
   // Shade each clump by its place on the crown. Lighting each flat sheet in
   // isolation exposed the planes, especially when seen from above. The map
   // keeps colour detail within the spray and uses alpha for the silhouette.
@@ -167,6 +167,7 @@ export function banks(scene,land,grid,groves,views,parts,mobile) {
       leaves.setColorAt(k,tint.setHSL(hue,.31+random()*.23,density*shade*(.88+random()*.24)))
     }
   }
+  woodland?.(leaves,logs,roots,cards)
   logs.castShadow = leaves.castShadow = leaves.receiveShadow = true
   scene.add(logs,leaves)
 }

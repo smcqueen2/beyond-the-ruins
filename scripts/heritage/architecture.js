@@ -403,7 +403,7 @@ function sky(center, radius, horizon, panorama) {
   return dome
 }
 
-export async function architecture(scene, mobile) {
+export async function architecture(scene, mobile, environment) {
   const data = await localFile('scene.json','json')
   const detailed = data.finish === 'castle'
   const parts = data.parts || []
@@ -420,9 +420,9 @@ export async function architecture(scene, mobile) {
     } else raw.add(part(p,material,detailed,edges))
   }
   if (finish) dressJoinery(raw)
-  const building = detailed ? batchParts(raw) : raw
+  const building = detailed ? batchParts(raw,environment?.assembly) : raw
   const meshes = building.children.slice()
-  const fill = finish && daylight(meshes,mobile)
+  const fill = finish && daylight(meshes,mobile,!!environment)
   if (fill) for (const mesh of meshes) fill.shade(mesh.material)
   if (data.model) building.add(await importedModel(data.model))
   const layers = []
@@ -452,25 +452,28 @@ export async function architecture(scene, mobile) {
   light.shadow.normalBias = radius/res*1.5
   light.shadow.bias = -.00015
   const base = ground(grid,data.ground,radius,material,center,detailed)
-  if (finish && grid && data.groves) banks(scene,base,grid,data.groves,data.views || [],parts,mobile)
+  if (finish && grid && data.groves) banks(scene,base,grid,data.groves,data.views || [],parts,mobile,environment?.woodland)
   if (finish && grid && !data.model) footings(scene,base,grid,parts,data.views || [],mobile)
   if (finish && grid && !data.model) meadow(scene,grid,parts,data.views || [],mobile,layers,data.ground)
   fill?.shade(base.material)
   const contact = finish && !data.model ? recesses(meshes,base,mobile) : null
-  scene.add(base, building,
-    new T.HemisphereLight(0xddecff,0xe4c89c,1.7),light,light.target)
+  const ambient = new T.HemisphereLight(0xddecff,0xe4c89c,1.7)
+  scene.add(base,building,ambient,light,light.target)
   scene.fog = new T.FogExp2(finish ? 0xc3d1d7 : 0xe5e7d9,(finish ? .194 : .115)/radius)
-  scene.add(sky(center,radius,scene.fog.color,finish?.sky))
+  const climate = environment?.({scene,light,ambient,center,radius,finish,parts,meshes,base,mobile,grid})
+  if (!climate?.sky) scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {
-    reflect:finish ? waterReflection(parts,meshes,mobile) : null,
+    time:climate?.time, light:climate?.light,
+    reflect:finish ? waterReflection(parts,meshes,mobile,climate?.mirror) : null,
     contact,
     shelter:fill?.shelter,
     terrainHeight:detailed && grid ? eye => heightAt(grid,eye.x,-eye.z) : null,
     center,radius,views:data.views || [],compare:layers.length > 0, detailed, textured:!!finish,
-    era(phase) {
-      finish?.era(phase)
-      fill?.era(phase)
+    era(phase, progress, controls) {
       for (const layer of layers) layer.visible = layer.userData.phase === phase
+      const tide = climate?.restore(phase,progress,controls)
+      finish?.era(phase,progress,tide)
+      fill?.era(phase,progress)
     }
   }
 }

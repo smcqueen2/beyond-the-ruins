@@ -17,6 +17,9 @@ import './arrises-test.mjs'
 import './carpentry-test.mjs'
 import './meadow-test.mjs'
 import './recesses-test.mjs'
+import './newport-environment-test.mjs'
+import './placement-test.mjs'
+import './household-test.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here,'../..')

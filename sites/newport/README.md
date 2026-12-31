@@ -50,7 +50,21 @@ The [generator](../../scripts/reconstructions/newport.mjs) works in metres from 
 
 The east elevation, the stair and the course of the river help orientate both views. Compare the banding and end spurs with the [east view accompanying the plan](https://medievalheritage.eu/en/main-page/heritage/wales/newport-castle/). The end towers use regularised facets. The arch profiles, cut stones, red and grey courses, open shutters, gallery doors and suggested tracery simplify the fabric. The vault uses a curved web with intersecting ribs and a rosette. The stair turrets indicate volumes only. The new wooden approach to the first floor is a conjectural reading of the stair near S on the 1885 plan. The tables, stalls, stores and boat suggest scale and daily activity. No claim is made for particular fittings or for a complete walking route through the buildings.
 
+### What to look for in the river approach
+
+- **Standing stonework.** [Cadw 2997, Exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en) describes red sandstone with pale grey bands. [John Wiles, Coflein 93389, Description](https://coflein.gov.uk/en/sites/93389) identifies spurred bases beneath the two polygonal end towers. The model uses sloping facets and continuous octagonal courses to show how the wall changes shape. The exact colours, joints and weathering are artistic choices.
+- **Missing masonry.** Compare [Whittle’s description of the upper storey](https://www.castlewales.com/newportg.html) and [the river view on Castles of Wales](https://www.castlewales.com/newport3.jpg) with the broken wall above the dock. From the yard, compare the low wall south of the arch in [Irma Hale’s photograph](https://www.castlewales.com/newport2.jpg) and the [catalogue photograph](newport.webp) with the kitchen block on the [1885 plan](https://www.newportpast.com/gallery/maps/castleplan2.htm). Assigning that wall to the courtyard side of the block is an inference. Its returns, openings and height are tentative. The irregular wall tops throughout are illustrative. The linked photographs by Irma Hale were consulted as evidence only.
+- **The chamber above the dock.** Cadw records floral bosses. The two tiers of petals on the central boss follow the double rosette described in [Medieval Heritage, Architecture](https://medievalheritage.eu/en/main-page/heritage/wales/newport-castle/). The number of petals and depth of relief are guesses. The same account attributes the present east window to modern repairs. The model uses that opening as a guide to the medieval one, with conjectural tracery.
+
 The local grid, more distant slopes and trees are original scenery. The Usk is shown at two illustrative water levels, 1.65 m and 3.45 m below the model yard, so you can compare a boat approaching the gate with more of the dock exposed. The difference represents two moments in a tidal cycle. It implies no long-term change in river level. The inlet between river and ditch is omitted. A simple surface covers the lost moat in the later view. The historic borough, present roads, railway and replacement bridges are outside this study.
+
+## Inside the tour
+
+The [Newport viewer](../../scripts/heritage/newport/) opens on the arch from the river. Its introduction follows [Cadw’s visitor description](https://cadw.gov.wales/visit/places-to-visit/newport-castle) and the History and Exterior sections of [listed building 2997](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en). Each of the 13 chapter links still opens its own view. The stair stop begins in the ruins to match the guide. The other numbered stops begin around 1450.
+
+At stops 2 and 8 you can lower the water without removing the castle. At stop 8 you can also bring the boat beneath the vault. The distance, speed, water levels, hull and stowed oars are illustrative. The [generator](../../scripts/reconstructions/newport.mjs) checks the hull against the channel bed and masonry along its travel. This lets visitors judge how much headroom a boat might have had inside the gate.
+
+The gate, steward, kitchen and lodgings each have a [short imagined visit](household.json). The people, clothing, gestures, tasks and furnishings are speculative. The texts draw on the activities discussed in the corresponding guide chapters. They do not identify particular people present in Newport. The plan marks the subjects of the views on a projection of the model. It is unsuitable for wayfinding.
 
 ## Rights and review
 
@@ -58,11 +72,15 @@ The local grid, more distant slopes and trees are original scenery. The Usk is s
 
 The model uses [shared castle surfaces](../../scripts/heritage/README.md#castle-studies). See the [texture credits](../../castles/ogmore/threejs/assets/credits.json). Original creative work follows [CC BY-SA 4.0](../../LICENSE-CONTENT.md) and code [MIT](../../LICENSE).
 
-OpenAI Codex assisted with comparing sources and plans, interpreting uncertain fabric, writing the tour, preparing the photograph and building the scene. The AI-assisted source and credit review took place on 30 December 2026. Human verification of the history, permissions and rendering is outstanding.
+The household reuses [Ogmore’s four figures and notices](../../castles/ogmore/threejs/WATCHMAN-LICENSE.txt), with faces adapted from Microsoft Rocketbox via bassem chagra and Google GNM. The viewer reuses the existing optional [CC0 music and crowd recording](../../scripts/living/sound.md). Listen reads the visible guide using an installed English voice. The timed reading option works without a voice. No voice recording is distributed with Newport.
+
+OpenAI Codex assisted with comparing sources and plans, interpreting uncertain fabric, writing the tour, preparing the photograph and building the scene. The AI-assisted source and credit review took place on 30 December 2026. On 31 December 2026 Codex compared the riverfront and courtyard views with the records above, refined the model, framing and camera paths, and implemented and tested the viewer. Human verification of the history, permissions and rendering is outstanding.
 
 ## Local review
 
-From the project root with Node.js 24, run the generator without `--check` only when updating the scene and terrain. It tests three camera distances and parallel lines through both land gates, the dock, cellar, gallery into the south tower and west arch in both eras. The samples check clearance at a chosen height. Inspect the [matched desktop and emulated phone views](../../docs/realism/welsh-castles/newport/README.md) for the raised hall, boat clearance, vault ribs and sightlines along the gallery.
+See the [before and after views, tide and household checks](../../docs/review/newport/README.md) for a walkthrough of the full-screen viewer.
+
+From the project root with Node.js 24, run `npm run setup` once, then use the checks below. Omit `--check` only when updating the scene and terrain. The generator tests the river approach, all 13 stops and five camera paths in both orientations and eras. Each path has 121 samples along the same Three.js curve as the viewer. Checks cover the camera centre against model parts and terrain, excluding people and vegetation. Parallel lines test both land gates, the dock, cellar, gallery into the south tower and west arch at a chosen height. Inspect the [matched desktop and emulated phone views](../../docs/realism/welsh-castles/newport/README.md) for the raised hall, boat clearance, vault ribs and sightlines along the gallery.
 
 ```sh
 node scripts/reconstructions/newport.mjs --check
