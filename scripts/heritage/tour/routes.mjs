@@ -216,8 +216,8 @@ export const routes = {
       text: "Look up at the towers, then down at the narrow way between them. Picture bringing a full cart to this bend. Where would you need to turn?\n\nCome inside around 1350. We’ll follow the turn of the rock to a great hall and see why the builders gave it such an unusual shape."
     },
     entrance: {
-      eye: [-57, 46, 17.5],
-      look: [-53, 14, 22.7]
+      eye: [-58, 53, 17],
+      look: [-53, 14, 25.1]
     },
     features: {
       entrance: "Two ways into the inner ward",
@@ -235,7 +235,7 @@ export const routes = {
     conclusion: "From the river to the rock",
     reflection: "Start at the river and find a way to the private rooms. How much of the busy outer court would you have to cross?",
     present: [],
-    portraitDistance: {entrance:1.14},
+    portraitDistance: {},
     approaches: {
       "entrance-rock": [[-68, 25, 38], [-55, -48, 75]]
     }
@@ -347,7 +347,7 @@ export const routes = {
     },
     entrance: {
       eye: [21, 9, 25.9],
-      look: [3, -3, 28]
+      look: [3, -3, 28.94]
     },
     features: {
       entrance: "The two courts",
@@ -654,7 +654,7 @@ export const routes = {
     },
     entrance: {
       eye: [-34, 7, 11],
-      look: [-1, 0, 15.5]
+      look: [-1, 0, 17.25]
     },
     features: {
       entrance: "An older house in the wall",
@@ -688,7 +688,7 @@ export const routes = {
     },
     entrance: {
       eye: [-31, -9, 51.8],
-      look: [-11, -2, 53.5]
+      look: [-11, -2, 54.75]
     },
     features: {
       entrance: "A gate without a portcullis",

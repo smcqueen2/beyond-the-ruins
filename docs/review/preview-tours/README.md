@@ -29,12 +29,29 @@ From left to right, **Dolbadarn before**, **Dolbadarn today** and **Ogmore today
 
 Abergavenny, Aberystwyth, Beaumaris, Caernarfon, Caerphilly, Carew, Conwy, Castell Dinas Brân, Dolbadarn, Dryslwyn, Ewloe, Holt, Llandovery, Llansteffan, Llawhaden, Loughor, Newcastle Emlyn, Oystermouth, Pembroke, Tretower and Weobley.
 
+## Inspect a tour
+
+From the project root, use Node.js 24 and run `npm run setup`, then `npm run site:preview -- dolbadarn`. Follow the printed address and choose **Take the 3D tour**. Repeat with a different site id to inspect another castle.
+
+1. At Dolbadarn, find the upper entrance from below. Step back to around 1260 and look for the two lakes. Select **All stops** and choose **A roof across the ridge**. Check the basket, fire and benches in the household scene. Switch to today while keeping the same eye position.
+2. Open **Sources** and follow the illustrated guide link. Its introduction and numbered stops should match the viewer. Return through the link beneath a stop. Try the controls in portrait and landscape with reduced motion enabled.
+3. At Oystermouth, compare the two hollows beside the gate with the proposed towers. Read the uncertainty in the evidence. At Pembroke, inspect the openings above the Wogan doorway. Follow the windows along the millpond at Carew and check how much of the glazing changes.
+4. Try **Free flight**. Look back from the opposite side, switch lighting, and return to the tour. Finish the last stop and test replay and the link back to the homepage. Try the lighter graphics link from settings on a slower device.
+
 ## Review status
 
 All 21 sites now use the full tour and have a tour destination in the branch catalogue. Newport retains its river activities. The first Edge sweep covered both eras of the 250 numbered stops at 1280 × 800 and 390 × 844, the end and replay, free flight and the lighter viewer. The mobile checks use emulated touch. The [household review](households.md) covers all 71 visits at two sizes. The [landscape review](setting.md) records the remaining limitations from high overhead.
 
-The opening approaches and 36 additional outdoor journeys use camera paths checked against both phases of the model. The remaining transitions fade to avoid moving through walls, across missing floors or through a sharp turn. Press **Skip** during a move or choose instant transitions in settings.
+The opening approaches and 36 additional outdoor journeys use camera paths checked against both phases of the model. All 36 new links passed an in-motion test at 640 × 384 in the lighter viewer. Five of them also passed at full detail in both directions at Dolbadarn, Carew and Holt. We inspected 230 frames from these trips at 2× and 4× speed. Changes of era in lighter graphics switch at the midpoint. The remaining transitions fade to avoid travelling through walls, across missing floors or through a sharp turn. Press **Skip** during a move or choose **Skip camera journeys** in settings.
 
-The original research and the individual guides remain the basis of each tour. Local device speech varies by browser. Timed reading works without a voice. The [browser controls test](../../../scripts/heritage/tour/controls-test.mjs) exercises the voice selection, silent reading, reduced motion, keyboard focus, very short displays and unsupported WebGL.
+The 861 references in the 250 numbered chapters point to 301 distinct URLs. The guide and viewer keep the same text, chapter ids, source links and imagined visits. Each new introduction links to the relevant confidence note. We checked these against the project records. We have not independently verified every external source. The proposed gate towers at Oystermouth, the hall at Caernarfon and the hearth at Ewloe are examples where uncertainty matters.
+
+The [browser controls test](../../../scripts/heritage/tour/controls-test.mjs) exercises local voice selection, silent reading, reduced motion, keyboard focus, short displays and unsupported WebGL. A local English voice started and stopped in Edge. Other devices may offer only timed reading. The [playback test](../../../scripts/heritage/tour/listen-test.mjs) uses simulated speech errors, late voice availability and interrupted playback.
+
+### Limits and owner review
+
+- The four reused character models and the surface scans retain their [notices and credits](households.md#implementation-and-verification). Clothing and gestures recur. The sixteenth-century scenes need particular attention. No external models, voices, photographs or recordings were added.
+- Realistic styling can make a conjectural wall or roof look certain. Compare the interpretation with the referenced record and the site’s confidence notes. High viewpoints can reveal the edge of a bank or a simplified water margin. Some surviving details, such as Pembroke’s dome, vary little between periods.
+- Compare startup, battery use, voice playback, gestures and the speed of the camera moves on a physical phone. Check screen reader behaviour separately. The WebGL tests ran on this computer and the phone views use emulation.
 
 AI-assisted implementation and review by Codex. Owner review of the visual result, historical interpretation, rights and physical phone behaviour is outstanding. No publication is part of this review.
