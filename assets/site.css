@@ -6,6 +6,7 @@
   --ink: #243a35;
   --muted: #58685f;
   --card-border: #d8ddcf;
+  --featured-border: #ac803b;
   --good: #316348;
   --inferred: #89551f;
   --speculative: #8d3d32;
@@ -31,6 +32,7 @@
   --ink: #f1efe3;
   --muted: #b8c5b9;
   --card-border: #55685c;
+  --featured-border: #dfba73;
   --good: #a0ceb0;
   --inferred: #efc280;
   --speculative: #f2a494;
@@ -446,6 +448,25 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ruin-card:hover { border-color: var(--focus); background: var(--surface-hover); }
+
+.ruin-card.featured {
+  border-color: var(--featured-border);
+  box-shadow: 0 0 0 1px var(--featured-border), var(--card-shadow);
+}
+
+.featured-label {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 4px;
+  background: #fae9bf;
+  color: #3e3019;
+  box-shadow: 0 1px 4px #2d200b30;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
 
 .ruin-media {
   display: grid;

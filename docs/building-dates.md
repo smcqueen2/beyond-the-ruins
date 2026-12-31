@@ -54,7 +54,7 @@ Links to local research point to the relevant building sequence or the source no
 | Oystermouth | [The keep probably dates to the mid-12th century](../sites/oystermouth/README.md#why-this-moment). The proposed timber phase around 1107 is uncertain. |
 | Pembroke | [Pembroke Castle, *A Brief History*, p. 3](https://pembrokecastle.co.uk/blocks/download/20190213035045Pembroke%20Castle%20Information%20pack.pdf#page=3) dates the first castle to 1093. |
 | Pennard | [The ringwork](../castles/pennard/evidence/README.md#building-sequence) dates to the 12th century. |
-| Raglan | [The Great Tower](../assets/ruins.js#L948) dates to about 1435, after [the 1432 purchase of the manor](../castles/raglan/evidence/README.md#building-sequence). |
+| Raglan | [The Great Tower](../assets/ruins.js#L949) dates to about 1435, after [the 1432 purchase of the manor](../castles/raglan/evidence/README.md#building-sequence). |
 | Rhuddlan | [The present castle](../castles/rhuddlan/evidence/README.md#building-sequence) began in 1277. |
 | Swansea | [The first recorded attack](../castles/swansea/evidence/README.md#building-sequence) came in 1116. The New Castle occupies part of that earlier site. |
 | Tenby | [The early fort](../castles/tenby/evidence/README.md#building-sequence) was taken in 1153. |
