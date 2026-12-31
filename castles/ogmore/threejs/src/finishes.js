@@ -72,7 +72,7 @@ export function finishes(scene,sky){
      #include <metalnessmap_fragment>
      metalnessFactor*=1.-.84*oxide;
     `).replace('#include <opaque_fragment>',`
-     vec3 dir=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+     vec3 dir=transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition),normal),viewMatrix);
      vec3 reflection=texture2D(highSky,equirectUv(dir),5.).rgb;
      float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
      outgoingLight+=reflection*(.043+.20*edge)*(.24+.76*smoothstep(-.3,.6,dir.y))*(1.-.85*oxide);

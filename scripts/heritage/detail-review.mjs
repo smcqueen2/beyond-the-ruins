@@ -32,7 +32,7 @@ const code = require('esbuild').buildSync({
       const renderer = new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
       renderer.localClippingEnabled = true
       renderer.shadowMap.enabled = true
-      renderer.shadowMap.type = T.PCFSoftShadowMap
+      renderer.shadowMap.type = T.PCFShadowMap
       renderer.toneMapping = T.ACESFilmicToneMapping
       renderer.setSize(innerWidth,innerHeight)
       const scene = new T.Scene()

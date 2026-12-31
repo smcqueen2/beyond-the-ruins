@@ -1,4 +1,4 @@
-// Optional Three r180 WebGL finish for static, uninstanced wall panels.
+// Optional Three r188 WebGL finish for static, uninstanced wall panels.
 // Install after final transforms, before first draw. Use dedicated materials.
 export function wallFinish(T, meshes, heightAt, mask) {
   if (!meshes.length) throw Error('No wall meshes selected')

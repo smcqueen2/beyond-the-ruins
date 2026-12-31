@@ -140,6 +140,18 @@ Serve the root over HTTP as described in the [main guide](../../README.md). The 
 
 ## Repeatable checks
 
+Both viewer installs pin [Three.js r188](https://github.com/mrdoob/three.js/releases/tag/r188). After a dependency change run `npm run setup` from the project root. The checks compare the two installed revisions, lockfiles and MIT notices. See the [migration guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide#187--188) before changing the shader hooks. Earlier review images document the renderer used at capture time.
+
+After `npm run build`, run these WebGL 2 checks with Edge or set `CHANNEL=chrome` for Chrome.
+
+```sh
+node castles/ogmore/threejs/tools/live-shadows-test.mjs
+node scripts/wards/sampler-test.mjs
+node scripts/heritage/test.mjs --browser
+```
+
+The shadow check compares cached and freshly rendered PCF depth at both resolutions, including a moving door and a changed wall. The Harlech check draws the staged viewer and counts active texture samplers. The grass and rock patterns share an array texture to leave room for Three's lighting lookup on GPUs with 16 fragment texture units. Check Kenfig's sand and Harlech's rock faces in full and lighter graphics when changing those layers.
+
 When a stop or the architecture changes, run `node scripts/wards/routes.mjs --write` and review the affected flights before committing `routes.json`. The route check samples the camera path against the static scene. Check sightlines, moving objects and vegetation in the viewer. The reader build runs after the viewer builds and uses the same chapter data. Omit `--local` to write the readers only to `_build/pages`.
 
 ```sh

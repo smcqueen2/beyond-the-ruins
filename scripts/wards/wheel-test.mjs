@@ -12,7 +12,7 @@ const source=await readFile(new URL('./viewer.js',import.meta.url),'utf8')
 const lens=source.slice(source.indexOf('  let wheel='),source.indexOf('  let steering='))
 const orbit=source.slice(source.indexOf("  control.addEventListener('change'"),source.indexOf("  $('#tour').onclick"))
 const travel=source.match(/const travelling=.*/)[0]
-const canvas=Object.assign(new EventTarget(),{style:{},getRootNode(){return this}})
+const canvas=Object.assign(new EventTarget(),{style:{},ownerDocument:new EventTarget()})
 const camera=new PerspectiveCamera()
 camera.position.z=12
 const control=new OrbitControls(camera,canvas),timers=new Map()

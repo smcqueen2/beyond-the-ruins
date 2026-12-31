@@ -57,7 +57,7 @@ async function start(environment,visits,activity) {
   const renderer = new T.WebGLRenderer({canvas,context,antialias:true})
   renderer.localClippingEnabled = true
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.toneMapping = T.ACESFilmicToneMapping
   const scene = new T.Scene()

@@ -115,7 +115,7 @@ export function shade(shader, volume, point) {
   shader.fragmentShader = 'uniform highp sampler3D shelterMap;\n' + shader.fragmentShader
     .replace('#include <aomap_fragment>', `
       #include <aomap_fragment>
-      vec3 N = inverseTransformDirection(nonPerturbedNormal, viewMatrix);
+      vec3 N = transformNormalByInverseViewMatrix(nonPerturbedNormal, viewMatrix);
       vec3 loc = (${point}).xzy + vec3(32.,32.,3.);
       vec3 grid = vec3(1./64.,1./64.,1./16.);
       vec2 closeWall = texture(shelterMap, (loc + N.xzy * 1.24) * grid).rg;

@@ -1,45 +1,40 @@
-import * as T from 'three'
-
-// Three r180 uses a nearest-filtered RGBA packed depth texture with a
-// depth attachment for PCF. Reuse the architecture and seed the moving
-// casters with both attachments, preserving depth ordering at the join.
+// Let Three allocate every PCF target, including the compact live map.
+// Each has a comparison depth texture. Seed moving casters with the
+// architecture's depth so they can pass both in front of and behind it.
 export function liveShadows(renderer,sun,scene,compact){
- const map=renderer.shadowMap,shadow=sun.shadow,gl=renderer.getContext()
+ const map=renderer.shadowMap,shadow=sun.shadow
  const render=map.render.bind(map)
  const casters=scene.children.filter(o=>o.castShadow&&o.isMesh)
  const moving=o=>o.name==='Household'||o.geometry.userData.panels||o.geometry.hasAttribute('leverage')
  const fixed=casters.filter(o=>!moving(o)),flex=casters.filter(moving)
  const fullSize=shadow.mapSize.x,size=compact?fullSize/2:fullSize
- const reduced=compact?new T.WebGLRenderTarget(size,size,{minFilter:T.NearestFilter,magFilter:T.NearestFilter}):null
- let full,radius
+ let reduced=null,full,radius
  let active=false,rebuild=true,source=null,visible,updates=0,ready=false
  map.render=function(lights,world,eye){
   if(!active)return render(lights,world,eye)
-  if(!map.needsUpdate||!lights.includes(sun))return
-  const original=shadow.map
-  if(!original){render(lights,world,eye);return}
+  if(!map.enabled||!map.needsUpdate||!lights.includes(sun))return
   const clear=renderer.clear
   const enabled=flex.filter(o=>o.castShadow)
   try{
    // Restore true visibility when the camera pass is drawing one layer only.
    for(const o of casters)o.visible=visible.has(o)
    if(rebuild){
-    for(const o of enabled)o.castShadow=false
-    shadow.map=source??new T.WebGLRenderTarget(size,size,{minFilter:T.NearestFilter,magFilter:T.NearestFilter})
-    render(lights,world,eye)
-    source=shadow.map
-    shadow.map=original
+    const original=shadow.map
+    try{
+     for(const o of enabled)o.castShadow=false
+     shadow.map=source
+     render(lights,world,eye)
+     source=shadow.map
+    }finally{shadow.map=original}
     for(const o of enabled)o.castShadow=true
     rebuild=false
    }
-   const src=renderer.properties.get(source).__webglFramebuffer
-   if(!src){map.needsUpdate=true;render(lights,world,eye);return}
    for(const o of fixed)o.castShadow=false
    renderer.clear=function(...args){
-    if(renderer.getRenderTarget()!==original)return clear.apply(renderer,args)
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,src)
-    gl.blitFramebuffer(0,0,size,size,0,0,size,size,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST)
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,renderer.properties.get(original).__webglFramebuffer)
+    if(renderer.getRenderTarget()!==shadow.map)return clear.apply(renderer,args)
+    renderer.copyTextureToTexture(source.depthTexture,shadow.map.depthTexture)
+    // The depth blit unbinds both framebuffers. Resume the same pass.
+    renderer.setRenderTarget(shadow.map)
    }
    map.needsUpdate=true
    render(lights,world,eye)
@@ -47,7 +42,6 @@ export function liveShadows(renderer,sun,scene,compact){
    ready=true
   }finally{
    renderer.clear=clear
-   shadow.map=original
    for(const o of fixed)o.castShadow=true
    for(const o of enabled)o.castShadow=true
    for(const o of casters)o.visible=layer.has(o)
@@ -79,6 +73,7 @@ export function liveShadows(renderer,sun,scene,compact){
   remember(){layer.clear();for(const o of casters)if(o.visible)layer.add(o)},
   end(){
    if(compact){
+    reduced=shadow.map
     shadow.map=full;shadow.mapSize.setScalar(fullSize)
     shadow.radius=radius
    }

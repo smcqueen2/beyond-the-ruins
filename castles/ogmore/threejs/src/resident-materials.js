@@ -277,7 +277,7 @@ ${look?.roughness??`    roughnessFactor=kind<.5?.88:kind<1.5?.76:kind<2.5?.54:ki
   shader.fragmentShader=shader.fragmentShader
    .replace('#include <opaque_fragment>',`
     if(kind>5.5 && kind<6.5){
-     vec3 skyRay=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+     vec3 skyRay=transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition),normal),viewMatrix);
      // Two local panoramas per light, captured inside the ward and
      // above the wall. Filter horizontally across the longitude seam
      // but leave enough vertical margin to exclude the adjacent strip.

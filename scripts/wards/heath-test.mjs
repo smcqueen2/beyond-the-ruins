@@ -13,15 +13,8 @@ const {outputFiles}=await require('esbuild').build({
 const mod={}
 new Function('module','require',outputFiles[0].text)(mod,require)
 const {ground,tussocks}=mod.exports
-const map=tussocks(),{data,width:n,height}=map.image
-assert.equal(n,height)
-assert.equal(n,256)
-assert.equal(map.wrapS,T.RepeatWrapping)
-assert.equal(map.wrapT,T.RepeatWrapping)
-assert.ok(map.generateMipmaps)
-assert.equal(map.magFilter,T.LinearFilter)
-assert.equal(map.minFilter,T.LinearMipmapLinearFilter)
-assert.equal(data.byteLength,4*n*n)
+const n=256,data=new Uint8Array(4*n*n)
+tussocks(data)
 // Differentiate across the seam as well as within the tile. The opposite
 // edges must be adjacent texels, with no cliff normal at a tile boundary.
 const read=(x,y)=>data[4*((x+n)%n+n*((y+n)%n))]
@@ -43,8 +36,16 @@ for(const id of ['raglan','tenby','kenfig']){
   mesh.material.onBeforeCompile(shader)
   assert.deepEqual(position,mesh.geometry.attributes.position.array)
   const enabled=site.terrain!=='dunes'
-  assert.equal(!!shader.uniforms.heath,enabled)
-  assert.equal(shader.fragmentShader.includes('texture2D(heath,'),enabled)
-  if(enabled)assert.deepEqual(shader.uniforms.heath.value.image.data,data)
+  const map=shader.uniforms.sward.value
+  assert.ok(map.isDataArrayTexture)
+  assert.equal(map.image.depth,enabled?2:1)
+  assert.equal(map.wrapS,T.RepeatWrapping)
+  assert.equal(map.wrapT,T.RepeatWrapping)
+  assert.ok(map.generateMipmaps)
+  assert.equal(map.magFilter,T.LinearFilter)
+  assert.equal(map.minFilter,T.LinearMipmapLinearFilter)
+  assert.ok(!shader.uniforms.heath)
+  assert.equal(shader.fragmentShader.includes('texture(sward,vec3(lea*vec2(.027,.033),1.))'),enabled)
+  if(enabled)assert.deepEqual(map.image.data.subarray(n*n*4),data)
 }
 console.log('Rough grass repeats seamlessly with deterministic normals. Dune treatment unchanged.')

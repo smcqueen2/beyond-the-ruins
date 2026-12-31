@@ -41,8 +41,8 @@ export function duneSurface(site){
     vec2 drift=vec2(dot(uv,vec2(.819,-.574)),dot(uv,vec2(.574,.819)));
     vec3 slopeNormal=normalize(vNormal)*mat3(viewMatrix);
     float aspect=-dot(slopeNormal.xz,duneWind);
-    float fetch=texture2D(sward,drift*vec2(.00034,.00091)+.004*swale).r;
-    float wisp=texture2D(sward,drift*vec2(.0027,.0072)+.006*blade).r;
+    float fetch=sampleSward(drift*vec2(.00034,.00091)+.004*swale).r;
+    float wisp=sampleSward(drift*vec2(.0027,.0072)+.006*blade).r;
     float waterline=landPos.y-(${level.toFixed(2)});
     float rise=smoothstep(0.,2.1,waterline);
     float bankFill=smoothstep(.03,.95,-trace.x);
@@ -55,7 +55,7 @@ export function duneSurface(site){
     `:''}
     float openGround=smoothstep(.75,1.26,length(uv/vec2(${rx.toFixed(2)},${ry.toFixed(2)})));
     float cover=${kenfig?'.646-.137*bankFill-.075*openGround':pennard?'.666-.095*bankFill-.091*openGround':'.733-.139*openGround'};
-    float gust=texture2D(sward,drift*vec2(.0014,.003)+vec2(.18,.32)+vec2(.003*blade,.002*fetch)).r;
+    float gust=sampleSward(drift*vec2(.0014,.003)+vec2(.18,.32)+vec2(.003*blade,.002*fetch)).r;
     float scour=.26*fetch+.16*swale+.21*wisp+.16*blade+.21*gust;
     scour+=.15*aspect+.104*(grain.r-.25)+.11*(tuft-.17)-.14*(1.-rise);
     scour+=.034*smoothstep(-.1,1.2,landPos.y)-.22*smoothstep(5.,26.,landPos.y);

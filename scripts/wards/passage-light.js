@@ -22,7 +22,7 @@ export function passageLight(modest){
   return {
     uniforms:{shelter},
     set(amount){shelter.value=amount},
-    // The packed shadow map already includes the moving doors. Integrate
+    // The sun's comparison texture includes the moving doors. Integrate
     // single scattering only in sunlit air before the first solid surface.
     // Work in metres, with sample spacing independent of the far plane.
     shader(fast){
@@ -45,8 +45,7 @@ export function passageLight(modest){
             vec3 at=start+t*along;
             vec3 bound=abs(at-.5);
             if(max(max(bound.x,bound.y),bound.z)<.499){
-              float z=unpackRGBAToDepth(texture2D(shadow,at.xy));
-              sum+=smoothstep(-.0002,.0002,z-at.z)*(1.-smoothstep(8.,18.,t));
+              sum+=texture(shadow,at)*(1.-smoothstep(8.,18.,t));
             }
           }
           float key=max(dot(dir,sunward),0.);

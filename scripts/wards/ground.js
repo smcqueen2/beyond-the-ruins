@@ -8,7 +8,7 @@ import {tex} from '@og/model.js'
 // Correlate the colour of the sward over patches of a few metres and
 // across entire slopes. This very small mip chain keeps the broad pattern
 // independent of the specks in the ground scans and of viewing distance.
-function pasture(){
+function pasture(dunes){
   let seed=37127
   const noise=Uint8Array.from({length:128*128},()=>{
     seed=(Math.imul(1664525,seed)+1013904223)>>>0
@@ -50,7 +50,20 @@ function pasture(){
     pixels[i*4+2]=encode((left-right)*64*.062)
     pixels[i*4+3]=encode((low-high)*64*.31)
   }
-  const map=new T.DataTexture(pixels,128,128,T.RGBAFormat)
+  // Three's DFG lookup leaves one sampler for both these periodic RGBA8
+  // fields on 16-unit GPUs. Tile the smaller one twice along each axis,
+  // then halve its UVs below to preserve texel spacing and mip selection.
+  const n=dunes?128:256,depth=dunes?1:2
+  const data=dunes?pixels:new Uint8Array(n*n*depth*4)
+  if(!dunes){
+    for(let y=0;y<n;y++){
+      const start=(y%128)*128*4,row=pixels.subarray(start,start+128*4)
+      data.set(row,y*n*4)
+      data.set(row,(y*n+128)*4)
+    }
+    tussocks(data.subarray(n*n*4))
+  }
+  const map=new T.DataArrayTexture(data,n,n,depth)
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter
@@ -185,8 +198,8 @@ function closeGround(dunes){
 const ledges=`
   vec2 seamShift=vec2(.037*spur+.016*blade,.054*fault+.016*breakage);
   float seamY=.092*(landPos.y+.126*landPos.x-.078*landPos.z);
-  vec3 slabZ=texture2D(sward,vec2(.029*landPos.z,seamY)+seamShift).gba;
-  vec3 slabX=texture2D(sward,vec2(.029*landPos.x,seamY)+seamShift).gba;
+  vec3 slabZ=sampleSward(vec2(.029*landPos.z,seamY)+seamShift).gba;
+  vec3 slabX=sampleSward(vec2(.029*landPos.x,seamY)+seamShift).gba;
   vec3 slab=mix(slabZ,slabX,axial);
   float ledge=smoothstep(.055,.29,slope)*(1.-smoothstep(230.,415.,length(vViewPosition)));
   float plane=slab.x+.31*(plates.x-.54)+.29*(outcrop.g-.23);
@@ -205,7 +218,7 @@ const ledges=`
   // The chip normals already come from this projection. Reuse their
   // mineral channel to break up the turf at the lip of a cut. A gentle
   // ledge can hold soil in its joints, a steep face stays exposed.
-  vec3 chipFace=texture2D(sward,cliff*vec2(.39,.93)+fold).gba;
+  vec3 chipFace=sampleSward(cliff*vec2(.39,.93)+fold).gba;
   float faceRange=smoothstep(.048,.218,slope)*(1.-smoothstep(42.,96.,length(vViewPosition)));
   if(faceRange>0.){
     float chipScale=.83*(chipFace.x-.51)+.72*(outcrop.g-.22)+.42*(grain.r-.18);
@@ -270,16 +283,12 @@ export function ground(site,land,lite=false){
   const dunes=site.terrain==='dunes'
   const cliffs=!lite&&!dunes
   const drip=!dunes&&site.id!=='swansea'
-  const {map,area}=tracks(site),m=land.material,sward=pasture()
-  const heath=dunes?null:tussocks(),ends=doorTrails(site)
+  const {map,area}=tracks(site),m=land.material,sward=pasture(dunes)
+  const ends=doorTrails(site)
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+'-tracks'+(dunes?'-'+site.id:'')+(lite?'-lite':'')+(drip?'-drip':'')+(ends.length?'-ends'+ends.length:'')
   m.onBeforeCompile=function(s,r){
     compile.call(this,s,r)
-    if(heath){
-      s.uniforms.heath={value:heath}
-      s.fragmentShader='uniform sampler2D heath;\n'+s.fragmentShader
-    }
     if(drip)s.fragmentShader='#define WARD_WALL_GRIT\n'+s.fragmentShader
     if(ends.length){
       s.uniforms.trackPhase={value:1}
@@ -302,7 +311,12 @@ export function ground(site,land,lite=false){
       s.fragmentShader='varying float regrowth;\n'+s.fragmentShader
     }
     Object.assign(s.uniforms,{lanes:{value:map},sward:{value:sward},boundsXY:{value:area},grit:{value:tex['stony_dirt_path-nor_gl']}})
-    s.fragmentShader='uniform sampler2D lanes,grit,sward;uniform vec3 boundsXY;\n'+s.fragmentShader
+    s.fragmentShader=`
+      uniform sampler2D lanes,grit;
+      uniform vec3 boundsXY;
+      uniform highp sampler2DArray sward;
+      vec4 sampleSward(vec2 uv){return texture(sward,vec3(${dunes?'uv':'uv*.5'},0.));}
+    `+s.fragmentShader
       .replace('#include <color_fragment>',`
         vec2 wearRG=texture2D(lanes,(vec2(landPos.x,-landPos.z)-boundsXY.xy)/boundsXY.z).rg;
         float track=wearRG.r;
@@ -318,9 +332,9 @@ export function ground(site,land,lite=false){
         // Cool damp grass and warmer dry patches over the whole hillside.
         // Broad swathes survive at the plan camera. The close scale retains
         // the original individual blades and the texture of the track.
-        float blade=texture2D(sward,mat2(.005,-.002,.002,.005)*uv).r;
-        float swale=texture2D(sward,mat2(.00057,.00071,-.00071,.00057)*uv+.004*blade).r;
-        float cloud=texture2D(sward,uv*.00018+.005*swale).r;
+        float blade=sampleSward(mat2(.005,-.002,.002,.005)*uv).r;
+        float swale=sampleSward(mat2(.00057,.00071,-.00071,.00057)*uv+.004*blade).r;
+        float cloud=sampleSward(uv*.00018+.005*swale).r;
         float dampness=smoothstep(.27,.73,.44*swale+.22*blade+.34*cloud);
         float rangeFade=smoothstep(9.,142.,length(vViewPosition));
         ${cliffs?'dampness=mix(dampness,.5,.42*smoothstep(.1,1.,rangeFade));':''}
@@ -338,9 +352,9 @@ export function ground(site,land,lite=false){
         // bedding with a warp in metres so vertical faces never reduce
         // to a horizontal stretch of the meadow scan.
         vec2 cliff=vec2(landPos.x+.77*landPos.z,landPos.y);
-        float spur=texture2D(sward,mat2(.0038,.0014,-.0014,.0038)*cliff+.006*swale).r;
-        float fault=texture2D(sward,cliff*vec2(.0012,.006)+spur*.003).r;
-        float breakage=texture2D(sward,cliff*.013+.018*blade).r;
+        float spur=sampleSward(mat2(.0038,.0014,-.0014,.0038)*cliff+.006*swale).r;
+        float fault=sampleSward(cliff*vec2(.0012,.006)+spur*.003).r;
+        float breakage=sampleSward(cliff*.013+.018*blade).r;
         float bed=landPos.y+.117*landPos.x-.089*landPos.z+.79*spur+.74*fault+.28*breakage;
         float fissure=abs(fract(.53*bed+.32*blade+.19*outcrop.r)-.5);
         float joint=(1.-smoothstep(.01,.096,fissure))*smoothstep(.26,.76,spur);
@@ -350,8 +364,8 @@ export function ground(site,land,lite=false){
         vec2 fold=vec2(.076*spur+.031*breakage+.031*outcrop.r,.087*fault+.04*grain.r+.024*blade);
         float dip=landPos.y+.27*landPos.x-.37*landPos.z;
         float axial=smoothstep(-.38,.38,facing.z-facing.x);
-        vec3 cutZ=texture2D(sward,vec2(.062*landPos.z,.31*dip)+fold).gba;
-        vec3 cutX=texture2D(sward,vec2(.062*landPos.x,.31*dip)+fold).gba;
+        vec3 cutZ=sampleSward(vec2(.062*landPos.z,.31*dip)+fold).gba;
+        vec3 cutX=sampleSward(vec2(.062*landPos.x,.31*dip)+fold).gba;
         vec3 plates=mix(cutZ,cutX,axial);
         float exposed=smoothstep(.15,.48,slope)*smoothstep(.05,.51,spall+.33*grain.g);
         float fracture=exposed*(1.-smoothstep(.17,.44,plates.x))*smoothstep(.19,.79,.76*breakage+.41*spur-.34*outcrop.g);
@@ -386,7 +400,7 @@ export function ground(site,land,lite=false){
           // The plate normals live in metres, independent of pixel quads.
           // Project the two cross sections and fine chips onto the hillside.
           float cliffMix=bank*smoothstep(.035,.21,slope);
-          vec2 chipsXY=${cliffs?'chipFace.yz':'texture2D(sward,cliff*vec2(.39,.93)+fold).ba'}-.5;
+          vec2 chipsXY=${cliffs?'chipFace.yz':'sampleSward(cliff*vec2(.39,.93)+fold).ba'}-.5;
           vec3 tilt=vec3((cutX.y-.5)*axial,0.,(cutZ.y-.5)*(1.-axial));
           tilt+=vec3(.27,1.,-.37)*(plates.z-.5);
           tilt+=.40*vec3(chipsXY.x, chipsXY.y,.77*chipsXY.x);

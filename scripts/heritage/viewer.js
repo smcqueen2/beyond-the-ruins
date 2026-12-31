@@ -37,7 +37,7 @@ async function start() {
   canvas.addEventListener('webglcontextlost', fallback)
   const renderer = new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
   renderer.toneMapping = T.ACESFilmicToneMapping

@@ -1,11 +1,10 @@
-import * as T from 'three'
 import {breeze} from '@og/breeze.js'
 
 // A periodic height field for tussocks seen from above. A shared axis
 // per patch gathers the tall blades into irregular streaks. Offset the
 // seed heads slightly downwind of their darker, broader roots.
-export function tussocks(){
-  const n=256,mask=n-1,pixels=new Uint8Array(n*n*4)
+export function tussocks(pixels){
+  const n=256,mask=n-1
   let seed=14258
   const r=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
   const base=(x,y)=>4*((x&mask)+n*(y&mask))
@@ -36,12 +35,6 @@ export function tussocks(){
     pixels[i+2]=Math.round(127.5+.5*(pixels[base(x-1,y)]-pixels[base(x+1,y)]))
     pixels[i+3]=Math.round(127.5+.5*(pixels[base(x,y-1)]-pixels[base(x,y+1)]))
   }
-  const map=new T.DataTexture(pixels,n,n,T.RGBAFormat)
-  map.wrapS=map.wrapT=T.RepeatWrapping
-  map.magFilter=T.LinearFilter
-  map.minFilter=T.LinearMipmapLinearFilter
-  map.generateMipmaps=map.needsUpdate=true
-  return map
 }
 
 const heading=breeze.heading.value
@@ -52,7 +45,7 @@ export const cover=`
   const vec2 lay=vec2(${heading.x.toFixed(5)},${(-heading.y).toFixed(5)});
   mat2 flow=mat2(lay.x,-lay.y,lay.y,lay.x);
   vec2 lea=flow*uv+vec2(7.3*cloud-.72*landPos.y,4.1*cloud+.93*swale+.84*landPos.y);
-  vec4 tuftField=texture2D(heath,lea*vec2(.027,.033));
+  vec4 tuftField=texture(sward,vec3(lea*vec2(.027,.033),1.));
   float leaRange=smoothstep(24.,83.,length(vViewPosition));
   float meadowBank=(1.-smoothstep(.063,.24,slope))*(1.-smoothstep(.02,.47,trace.y));
   float density=smoothstep(.26,.68,.39*swale+.46*cloud+.15*blade);

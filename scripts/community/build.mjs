@@ -19,6 +19,7 @@ export function setup(){
 export async function check(items=records()) {
   run('scripts/check-catalogue.mjs')
   run('scripts/check-rights.mjs')
+  run('scripts/check-three.mjs')
   run('scripts/community/policy.mjs')
   await verifyRecords(items)
   run('scripts/community/test.mjs')
@@ -29,6 +30,8 @@ export async function check(items=records()) {
   run('scripts/wards/listen-test.mjs')
   run('scripts/narration/catalogue.mjs')
   run('scripts/households/test.mjs')
+  for(const name of ['wheel','ground-relief','heath','cloud-light'])
+    run('scripts/wards/'+name+'-test.mjs')
 }
 export function outputDir(name) {
   const base=join(root,'_build'),out=join(base,name)

@@ -101,7 +101,7 @@ async function main(){
   }).catch(error=>{console.warn(error);return null})
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.shadowMap.enabled=!lite
-  renderer.shadowMap.type=T.PCFSoftShadowMap
+  renderer.shadowMap.type=T.PCFShadowMap
   const camera=new T.PerspectiveCamera(48,1,.08,2000)
   const control=new OrbitControls(camera,canvas)
   control.minDistance=.46
