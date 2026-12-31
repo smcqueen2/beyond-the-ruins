@@ -127,7 +127,7 @@ function locationLabel(ruin) {
 }
 
 function showCatalogue(grid) {
-  const { ruins, origins = {} } = catalogue;
+  const { ruins, origins = {}, featuredId } = catalogue;
   const names = new Intl.Collator("en-GB", { numeric: true });
   const params = new URLSearchParams(location.search);
   // Preserve shared links from before the Bridgend label was shortened.
@@ -177,6 +177,15 @@ function showCatalogue(grid) {
 
   const entries = ruins.map(ruin => {
     const card = createCard(ruin);
+    const featured = ruin.id === featuredId;
+    if (featured) {
+      const link = card.querySelector(".ruin-card");
+      const label = document.createElement("span");
+      label.className = "featured-label";
+      label.textContent = "Featured";
+      link.classList.add("featured");
+      link.prepend(label);
+    }
     const origin = origins[ruin.id];
     const date = document.createElement("span");
     date.textContent = (origin?.label || "Date unknown") + " · ";
@@ -184,13 +193,14 @@ function showCatalogue(grid) {
     const searchable = searchText([
       ruin.name, ...(ruin.aliases || []), ruin.country, ruin.area, ruin.type, ruin.period,
     ].join(" "));
-    return { ruin, card, date, year: origin?.sortYear, searchable };
+    return { ruin, card, featured, date, year: origin?.sortYear, searchable };
   });
 
   function orderCards() {
     const byAge = sort.value === "oldest" || sort.value === "newest";
     // Sort a copy so the map keeps its own marker order and current bounds.
     const ordered = [...entries].sort((a, b) => {
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
       if (byAge) {
         if (a.year == null && b.year != null) return 1;
         if (b.year == null && a.year != null) return -1;
