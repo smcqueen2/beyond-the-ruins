@@ -3,6 +3,7 @@ import {createRequire} from 'node:module'
 import {join} from 'node:path'
 import {readJSON,records,root} from '../community/content.mjs'
 import {court,local} from './placement.mjs'
+import {visitView} from './newport/entrance.mjs'
 
 const T=createRequire(join(root,'castles/ogmore/threejs/package.json'))('three')
 const position=([x,n,z])=>new T.Vector3(x,z,-n)
@@ -43,8 +44,9 @@ for(const {site,dir,chapters} of records()) {
     const view=scene.views.find(v=>v.key===p.key)
     assert(view,label+' needs an authored camera')
     framing(view,p,ray,label)
-    const eye=local(p,0,-3.65,1.48)
-    for(const u of [-.68,.68]) assert(ray(eye,local(p,u,0,1.55)),label+' obscured face')
+    const eye=site.id==='newport'?visitView(p).eye:local(p,0,-3.65,1.48)
+    for(const u of [-.68,.68]) for(const h of [.18,1,1.55,1.72])
+      assert(ray(eye,local(p,u,0,h)),label+' obscured figure')
     for(const other of cast.slice(0,i))
       assert(Math.hypot(...other.at.map((x,j)=>x-p.at[j]))>2.65,label+' overlaps '+other.key)
     if (p.goods) for(const x of [-.5,-.25,0,.25,.5]) for(const y of [.05,.42,.72])

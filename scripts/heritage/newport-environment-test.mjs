@@ -107,6 +107,28 @@ for (const lite of [true,false]) {
   assert.deepEqual(heights,heights.toReversed())
   assert.equal(heights[0][1],low)
   assert.equal(heights[steps.length-1][1],high)
+  // Trace water from the Usk under the garden bridge, around the west
+  // curtain and back under the town gate bridge. Check the actual terrain
+  // triangles and clipping at both tides, including the two river mouths.
+  const circuit = [[13,39],[-4,39],[-12,37],[-65,29],[-74,28],[-74,-18],
+    [-57,-34],[-14,-34],[-4,-38],[13,-38]]
+  for (const waterLevel of [0,1]) {
+    climate.restore('past',1,{waterLevel})
+    const surface = low+(high-low)*waterLevel
+    for (let i=1;i<circuit.length;i++) {
+      const [x,y] = circuit[i-1], [u,v] = circuit[i]
+      const length = Math.hypot(u-x,v-y), count = Math.ceil(4*length)
+      for (let j=0;j<=count;j++) for (const offset of [-1,0,1]) {
+        const p = site(x+(u-x)*j/count-(v-y)*offset/length,
+          y+(v-y)*j/count+(u-x)*offset/length)
+        assert(wet(p) && climate.terrainHeight(p)<surface-.1,
+          'Moat interrupted near '+p.toArray()+' at water level '+surface)
+      }
+    }
+  }
+  for (const [x,y] of [[-11.53,46],[-22.36,-43],[-6,-52],[-23,0]]) {
+    assert(climate.terrainHeight(site(x,y))>high,'Flooded approach or court')
+  }
   assert(heights[1][1]>low && heights[1][1]<high)
   for (const berth of [0,.5,1]) for (const waterLevel of [0,.5,1]) {
     climate.restore('past',1,{waterLevel,berth})
@@ -145,4 +167,4 @@ for (const t of [0,.29,.499,.501,.81,1,.64,.19,0]) {
   fill.era(phase,t)
   assert(Math.abs(fill.shelter(phase,eye)-t)<1e-6)
 }
-console.log('PASS Newport urban banks, underpass, lighting, exposure, reversible reveal, tide, off-axis reflection and cache')
+console.log('PASS Newport urban banks, underpass, lighting, exposure, reversible reveal, tidal moat, off-axis reflection and cache')

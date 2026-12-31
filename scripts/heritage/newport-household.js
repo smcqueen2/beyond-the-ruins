@@ -2,6 +2,7 @@ import * as T from 'three'
 import {household} from './household.js'
 import {furnish} from './objects.js'
 import {local} from './placement.mjs'
+import {visitView} from './newport/entrance.mjs'
 
 // A broad contact under each trestle or chest. Follow the ground outside
 // the tower, while respecting the raised timber floor inside the lodgings.
@@ -65,7 +66,7 @@ export function newportHousehold(scene, model, mobile, invalidate, placements) {
   return {
     view(key) {
       const p = placements.find(p => p.key === key)
-      if (p) return {eye:local(p,0,-3.65,1.48), look:local(p,0,0,1.11)}
+      if (p) return visitView(p)
     },
     get shadowDirty() { return !!cast?.shadowDirty },
     update(camera, era, seconds, animate, visible = true) {

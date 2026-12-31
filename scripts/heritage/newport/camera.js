@@ -50,6 +50,8 @@ export function viewpoint(canvas,model,invalidate) {
     const {clientWidth:w,clientHeight:h} = canvas
     if (w<=780 && h>510) return new T.Vector2(0,close ? .115 : .105)
     if (name==='entrance') return new T.Vector2(-.082,.066)
+    // Keep the southern mouth left of the era switch on a landscape phone.
+    if (name==='tide' && h<=510) return new T.Vector2(-.035,-.02)
     const x = close ? -margin(close) : h<=510 ? -.085 : name==='usk' ? -.035 : -.08
     return new T.Vector2(x,h<=510 && !close ? -.02 : .007)
   }
