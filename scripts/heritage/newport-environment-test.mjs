@@ -1,18 +1,21 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import {bearing} from './newport/river.mjs'
 
 const require = createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T = require('three')
 const bundle = require('esbuild').buildSync({
   stdin:{
-    contents:"export {newportEnvironment} from './newport-environment.js'; export {daylight} from './finish.js'",
+    contents:`export {newportEnvironment} from './newport-environment.js'
+      export {daylight} from './finish.js'
+      export {heightAt} from './banks.js'`,
     resolveDir:import.meta.dirname
   },
   bundle:true,write:false,platform:'node',format:'cjs',external:['three','three/*']
 })
 const library = {}
 new Function('module','require',bundle.outputFiles[0].text)(library,require)
-const {newportEnvironment,daylight} = library.exports
+const {newportEnvironment,daylight,heightAt} = library.exports
 const {parts} = require('../../../sites/newport/scene.json')
 const grid = require('../../../sites/newport/terrain.json')
 const water = parts.filter(p=>p.material==='water')
@@ -22,6 +25,8 @@ const level = phase => {
 }
 const low = level('present'), high = level('past')
 assert(high>low)
+const turn = new T.Matrix4().makeRotationY(T.MathUtils.degToRad(bearing))
+const site = (x,y) => new T.Vector3(x,10,-y).applyMatrix4(turn)
 for (const lite of [true,false]) {
   const stone = new T.MeshStandardMaterial({name:'stone'})
   function make(phase,material) {
@@ -41,8 +46,32 @@ for (const lite of [true,false]) {
   const river = water.map(p=>make(p.phase,new T.MeshStandardMaterial({name:'water'})))
   const ambient = new T.HemisphereLight(), light = new T.DirectionalLight()
   const scene = new T.Scene(), base = make('both',new T.MeshStandardMaterial({name:'grass'}))
-  const climate = newportEnvironment({scene,light,ambient,center:new T.Vector3(),radius:130,
-    finish:lite ? null : {sky:new T.Texture()},parts,grid,mobile:true,meshes:[past,present,both,skiff,...river],base})
+  const landscape = new T.Group()
+  landscape.add(base)
+  scene.add(landscape)
+  const climate = newportEnvironment({scene,landscape,light,ambient,center:new T.Vector3(),radius:130,
+    finish:lite ? null : {sky:new T.Texture(),make:()=>new T.MeshStandardMaterial()},parts,grid,mobile:true,
+    meshes:[past,present,both,skiff,...river],base})
+  const group = new T.Group(), road = make('present',new T.MeshStandardMaterial())
+  group.add(road)
+  climate.addCity(group)
+  const streets = scene.getObjectByName('Present-day banks')
+  assert.equal(group.parent,streets.parent)
+  assert(road.material.clipShadows && base.material.clipShadows)
+  const cut = site(-54,-42)
+  const wet = eye => river.every(({material})=>material.clipIntersection &&
+    material.clippingPlanes.some(plane=>plane.distanceToPoint(eye)>=0))
+  // Check the actual indexed surface against the camera sampler. A
+  // fall-through near the underpass or a filled dock breaks the tour.
+  scene.updateMatrixWorld()
+  for (const [x,y,h] of [[-105,-42,0],[-70,-42,0],[-66,-171,-4.4],[-54,-42,-4.4],
+    [-42,101,-4.4],[-38,82,0],[0,10,0],[2,0,-5.04],[101,7,-5.04],[138,32,0],[3.23,-8.91]]) {
+    const eye = site(x,y)
+    const ray = new T.Raycaster(eye,new T.Vector3(0,-1,0))
+    const hit = ray.intersectObject(streets)[0].point.y
+    if (h!==undefined) assert(Math.abs(hit-h)<1e-5)
+    assert(Math.abs(hit-climate.terrainHeight(eye))<1e-5)
+  }
   for (let i=0;i<4;i++) {
     climate.light(i)
     assert.equal(light.intensity>0,i!==3)
@@ -52,6 +81,18 @@ for (const lite of [true,false]) {
   const steps = [0,.07,.26,.5,.92,1], heights = []
   for (const t of steps.concat(steps.toReversed())) {
     climate.restore(t<.5 ? 'present':'past',t)
+    assert.equal(landscape.visible,t>0)
+    assert.equal(streets.parent.visible,t<.5)
+    assert(wet(site(1,0)) && wet(site(75,0)))
+    const citySide = road.material.clippingPlanes[0].distanceToPoint(cut)
+    const oldSide = base.material.clippingPlanes[0].distanceToPoint(cut)
+    assert(Math.abs(citySide+oldSide)<1e-7)
+    assert.equal(wet(cut),oldSide>=0)
+    if (!t) assert(!wet(cut))
+    if (t===1) {
+      assert(wet(cut))
+      assert.equal(climate.terrainHeight(cut),heightAt(grid,cut.x,-cut.z))
+    }
     assert.equal(past.visible,t>0)
     assert.equal(present.visible,t<1)
     assert(both.visible && !both.material.clippingPlanes)
@@ -61,11 +102,33 @@ for (const lite of [true,false]) {
     assert.equal(present.material.clippingPlanes[0].constant,-y)
     const sheets = river.map(m=>level(m.userData.phase)+m.position.y)
     assert(Math.abs(sheets[0]-sheets[1])<1e-8)
-    heights.push([y,sheets[0]])
+    heights.push([y,sheets[0],citySide,climate.terrainHeight(cut)])
   }
   assert.deepEqual(heights,heights.toReversed())
   assert.equal(heights[0][1],low)
   assert.equal(heights[steps.length-1][1],high)
+  // Trace water from the Usk under the garden bridge, around the west
+  // curtain and back under the town gate bridge. Check the actual terrain
+  // triangles and clipping at both tides, including the two river mouths.
+  const circuit = [[13,39],[-4,39],[-12,37],[-65,29],[-74,28],[-74,-18],
+    [-57,-34],[-14,-34],[-4,-38],[13,-38]]
+  for (const waterLevel of [0,1]) {
+    climate.restore('past',1,{waterLevel})
+    const surface = low+(high-low)*waterLevel
+    for (let i=1;i<circuit.length;i++) {
+      const [x,y] = circuit[i-1], [u,v] = circuit[i]
+      const length = Math.hypot(u-x,v-y), count = Math.ceil(4*length)
+      for (let j=0;j<=count;j++) for (const offset of [-1,0,1]) {
+        const p = site(x+(u-x)*j/count-(v-y)*offset/length,
+          y+(v-y)*j/count+(u-x)*offset/length)
+        assert(wet(p) && climate.terrainHeight(p)<surface-.1,
+          'Moat interrupted near '+p.toArray()+' at water level '+surface)
+      }
+    }
+  }
+  for (const [x,y] of [[-11.53,46],[-22.36,-43],[-6,-52],[-23,0]]) {
+    assert(climate.terrainHeight(site(x,y))>high,'Flooded approach or court')
+  }
   assert(heights[1][1]>low && heights[1][1]<high)
   for (const berth of [0,.5,1]) for (const waterLevel of [0,.5,1]) {
     climate.restore('past',1,{waterLevel,berth})
@@ -104,4 +167,4 @@ for (const t of [0,.29,.499,.501,.81,1,.64,.19,0]) {
   fill.era(phase,t)
   assert(Math.abs(fill.shelter(phase,eye)-t)<1e-6)
 }
-console.log('PASS Newport lighting, exposure, reversible reveal, tide, off-axis reflection and cache')
+console.log('PASS Newport urban banks, underpass, lighting, exposure, reversible reveal, tidal moat, off-axis reflection and cache')

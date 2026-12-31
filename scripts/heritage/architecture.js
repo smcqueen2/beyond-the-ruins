@@ -466,25 +466,28 @@ export async function architecture(scene, mobile, environment) {
   light.shadow.normalBias = radius/res*1.5
   light.shadow.bias = -.00015
   const base = ground(grid,data.ground,radius,material,center,detailed)
-  if (finish && grid && data.groves) banks(scene,base,grid,data.groves,data.views || [],parts,mobile,environment?.woodland)
-  if (finish && grid && !data.model) footings(scene,base,grid,parts,detailViews,mobile)
-  if (finish && grid && !data.model) meadow(scene,grid,parts,detailViews,mobile,layers,data.ground,fabric)
+  const landscape = environment ? new T.Group() : scene
+  if (finish && grid && data.groves) banks(landscape,base,grid,data.groves,data.views || [],parts,mobile,environment?.woodland)
+  if (finish && grid && !data.model) footings(landscape,base,grid,parts,detailViews,mobile)
+  if (finish && grid && !data.model) meadow(landscape,grid,parts,detailViews,mobile,layers,data.ground,fabric)
   fill?.shade(base.material)
   const contact = finish && !data.model ? recesses(meshes,base,mobile) : null
   const ambient = new T.HemisphereLight(0xddecff,0xe4c89c,1.7)
-  scene.add(base,building,ambient,light,light.target)
+  landscape.add(base)
+  if (landscape!==scene) scene.add(landscape)
+  scene.add(building,ambient,light,light.target)
   scene.fog = new T.FogExp2(finish ? 0xc3d1d7 : 0xe5e7d9,(finish ? .194 : .115)/radius)
-  const climate = environment?.({scene,light,ambient,center,radius,finish,parts,meshes,base,mobile,grid,views:data.views || []})
+  const climate = environment?.({scene,light,ambient,center,radius,finish,parts,meshes,base,mobile,grid,landscape,views:data.views || []})
   const reveal = fabric && restoration(meshes)
   if (!climate?.sky) scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {
-    time:climate?.time, light:climate?.light,
+    time:climate?.time, light:climate?.light, addCity:climate?.addCity,
     reflect:finish ? waterReflection(parts,meshes,mobile,climate?.mirror) : null,
     contact,
     shelter:fill?.shelter,
     decks:parts.filter(p=>p.type==='box' && p.material==='timber' && p.pitch &&
       Math.abs(p.pitch)<30 && p.phase!=='present'),
-    terrainHeight:detailed && grid ? eye => heightAt(grid,eye.x,-eye.z) : null,
+    terrainHeight:climate?.terrainHeight ?? (detailed && grid ? eye => heightAt(grid,eye.x,-eye.z) : null),
     center,radius,views:data.views || [],compare:layers.length > 0, detailed, textured:!!finish,
     era(phase, progress, controls) {
       for (const layer of layers) layer.visible = layer.userData.phase === phase

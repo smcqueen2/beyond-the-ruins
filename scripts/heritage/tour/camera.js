@@ -4,6 +4,7 @@ import {position} from '../architecture.js'
 import {householdWidth} from '../placement.mjs'
 
 export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,portraitWidth={},approaches},placements) {
+  const newport = document.body.hasAttribute('data-newport')
   const camera = new T.PerspectiveCamera(48,1,.045,model.radius*100)
   const control = new OrbitControls(camera,canvas)
   control.enablePan = false
@@ -49,7 +50,7 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
     const portrait = camera.aspect < .94
     // Widen the lens inside instead of pulling the eye through a wall.
     const cast = placements.find(p=>p.key===name)
-    const minimum = name==='kitchen' || name==='entrance' && !document.body.hasAttribute('data-newport') ? 1.05 : .87
+    const minimum = name==='kitchen' || name==='entrance' && !newport ? 1.05 : .87
     const span = householdWidth(view,cast,shift(name,false).x)
     const horizontal = close ? .84 : Math.max(minimum,span,portrait ? portraitWidth[name] || 0 : 0)
     const scale = Math.max(1,close ? visitWindow().scale : 0,horizontal/(camera.aspect*(1-2*margin(close))))
@@ -69,6 +70,9 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
     const {clientWidth:w,clientHeight:h} = canvas
     if (close) return new T.Vector2(-margin(close),visitWindow().y)
     if (w<=780 && h>510) return new T.Vector2(0,.105)
+    if (newport && name==='entrance') return new T.Vector2(-.082,.066)
+    // Keep the southern mouth of Newport's moat left of the era switch.
+    if (newport && name==='tide' && h<=510) return new T.Vector2(-.035,-.02)
     const x = h<=510 ? -.085 : name==='usk' ? -.035 : -.08
     return new T.Vector2(x,h<=510 ? -.02 : .007)
   }
@@ -105,7 +109,8 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
     const ease = x => x*x*(3-2*x)
     const arrive = from.clone().lerp(look,.035)
     const leave = first.clone().lerp(focus,.035)
-    const duration = !route ? 1150 : nodes.length ? 4100 : 2450
+    // The long straight descent from Newport Bridge needs the full journey.
+    const duration = !route ? 1150 : nodes.length || newport ? 4100 : 2450
     return {duration, tick(t) {
       const u = ease(t)
       if (route) {

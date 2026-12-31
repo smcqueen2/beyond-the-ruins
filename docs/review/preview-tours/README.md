@@ -44,10 +44,10 @@ From the project root, use Node.js 24 and run `npm run setup`, then `npm run sit
 
 | Test | Result on the draft branch |
 | --- | --- |
-| Node.js 24.22.3 | `npm run check`, `npm run build` and `node scripts/check-rights.mjs` passed. The local production build has 983 files totalling 353,500,350 bytes. The largest file is 22,036,716 bytes. Existing module-type and material-map warnings in the founding builds remain. |
+| Node.js 24.22.3 | `npm run check`, `npm run build` and `node scripts/check-rights.mjs` passed. The local production build has 983 files totalling 353,550,795 bytes. The largest file is 22,036,716 bytes. Existing module-type and material-map warnings in the founding builds remain. |
 | Site folders | All 22 passed `npm run site:check`, their generators’ `--check` and a loopback `npm run site:preview` inspection. The catalogue has 50 ready entries with destinations. |
 | Existing experiences | `node scripts/readers/test.mjs` passed for 27 illustrated guides. `node scripts/community/browser.mjs` verified 28 bookmark pairs, all 22 site folders and the offline map. The separate `_build/samples` run passed seven mixed publication fixtures. |
-| Tour controls | `node scripts/heritage/test.mjs --browser` and `node scripts/heritage/tour/controls-test.mjs` passed. `node scripts/heritage/newport/review.mjs` checked Newport’s boat, tide, plan and tour at 1440 × 900, 390 × 844 and 844 × 390. |
+| Tour controls | `node scripts/heritage/test.mjs --browser` and `node scripts/heritage/tour/controls-test.mjs` passed. `node scripts/heritage/newport/review.mjs` checked [Newport’s city and bridges](../newport/README.md), linked introduction, boat, tide, plan and [all four visits](households.md#checking-the-existing-newport-tour) at 1440 × 900, 390 × 844 and 844 × 390. |
 | Default music and motion | `node scripts/living/sound-browser-test.mjs --defaults` passed for all 50 destinations, both with and without `--phone`. The tests checked the browser audio path and mute at 1280 × 800 and 390 × 844. In all 22 site tours, the camera moved on the first journey and the music stayed muted after Skip. The phone test used lighter graphics and blocked autoplay until a tap. |
 | Screen review | `node scripts/reconstructions/review.mjs` captured 1,052 views for the 263 numbered stops at both sizes, including Newport. No blank frames or identical pairs in the 21 upgrades. The [local comparison tool](../../../scripts/reconstructions/README.md#rebuild-and-review) passed its keyboard, citation and deep link tests at 1366, 390 and 320 pixels wide. |
 

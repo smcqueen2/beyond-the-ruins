@@ -71,7 +71,8 @@ async function start(environment,visits,activity) {
   const guests = placements.map(p=>({plan:{guest:true},bounds:{center:position(p.at)}}))
   sound = castleSound(guests,!!household,{base:'../../assets/audio/'})
   const people = $('people'), menu = $('layers')
-  const demo = activity?.(reduced,request)
+  const demo = activity?.(reduced,request,model)
+  let reflect = model.reflect
   people.parentElement.hidden = !household
   let index = 0, flying = false, visiting = false, motion = !reduced.matches
   let lastReduced = reduced.matches
@@ -125,6 +126,7 @@ async function start(environment,visits,activity) {
       const animate = motion && !dialog.open
       if (animate) clock += dt
       if (model.time) model.time.value = clock
+      demo?.animate(clock,restored)
       const occupied = restored===1 && people.checked
       const moving = household?.update(camera,era,clock,animate,occupied)
       if (household?.shadowDirty) renderer.shadowMap.needsUpdate = true
@@ -136,8 +138,8 @@ async function start(environment,visits,activity) {
       if (Math.floor(w*ratio)!==canvas.width || Math.floor(h*ratio)!==canvas.height)
         renderer.setDrawingBufferSize(w,h,ratio)
       renderer.toneMappingExposure = exposure + 1.1*(model.shelter?.(era,camera.position) || 0)
-      if (model.contact) model.contact(renderer,scene,camera,era,model.reflect)
-      else model.reflect?.(renderer,scene,camera,era)
+      if (model.contact) model.contact(renderer,scene,camera,era,reflect)
+      else reflect?.(renderer,scene,camera,era)
       renderer.render(scene,camera)
       if (capture) {
         const link = document.createElement('a')
@@ -450,6 +452,15 @@ async function start(environment,visits,activity) {
   if (queries.has('explore')) $('fly').click()
   play(motion)
   cancelAnimationFrame(frame)
+  // A direct link to medieval Newport would compile the full range twice.
+  // Paint the sky reflection first, then add the mirror after first paint.
+  if (demo?.deferMirror && restored===1 && reflect) {
+    reflect = null
+    requestAnimationFrame(()=>setTimeout(()=>{
+      reflect = model.reflect
+      request()
+    },350))
+  }
   draw(performance.now())
   if (failed) return
   $('fallback').hidden = true

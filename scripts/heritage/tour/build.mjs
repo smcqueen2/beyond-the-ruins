@@ -5,6 +5,13 @@ import {tourPlan} from '../plan.mjs'
 import {surfaceCredits} from '../surfaces.mjs'
 import {routes} from './routes.mjs'
 
+// Both readers share the same text and links. Only a route defined here in
+// the project can supply an introduction with links to its source records.
+export function chapterParagraphs(site,route,{key,text},esc) {
+  if (key==='entrance' && route?.introductionText) return route.introductionText(site,esc)
+  return text.split(/\n\s*\n/).map(p=>'<p>'+esc(p)+'</p>').join('')
+}
+
 export async function guidedTour({site,chapters,scene,terrain,out,shared,escape:esc}) {
   const {id,name,period} = site
   const route = routes[id]
@@ -23,7 +30,7 @@ export async function guidedTour({site,chapters,scene,terrain,out,shared,escape:
     return `<article lang="en-GB" data-key="${esc(key)}">
       <h2 id="title-${esc(key)}">${esc(title)}</h2>
       <div class="chapter" tabindex="0" role="region" aria-labelledby="title-${esc(key)}">
-        ${text.split(/\n\s*\n/).map(p=>'<p>'+esc(p)+'</p>').join('')}
+        ${chapterParagraphs(site,route,{key,text},esc)}
         ${encounter ? `<section class="encounter"><h3>${esc(encounter.label)}</h3>
           <small>Imagined scene</small><p>${esc(encounter.text)}</p></section>` : ''}
         <a class="guide" href="${esc(guide)}">Read the illustrated guide →</a>

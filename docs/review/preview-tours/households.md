@@ -46,6 +46,14 @@ The castle names link to every placement and prompt. The stop keys link to the w
 | [Tretower Castle](../../../sites/tretower/household.json) | 3 | [pit](../../../sites/tretower/guide.md) · Take the basket across two bridges in turn. Where could it wait if the final span were raised? | [Cadw, Grade I, 20662, History and Exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20662&lang=en) |
 | [Weobley Castle](../../../sites/weobley/household.json) | 4 | [guest](../../../sites/weobley/guide.md) · Follow the chest to a smaller room. Try to recover the route when the floors disappear. | [Cadw, 11534, Exterior, passage and east rooms](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en) |
 
+## Checking the existing Newport tour
+
+Newport keeps its [opening above the Usk](../newport/README.md) and four visits. Look past the bench in the lodgings at stop 12. The previous close view hid a boot. We shifted the camera slightly forward and to one side so the two visitors and the chest stay in view. The room and bench are unchanged.
+
+| Desktop · 1440 × 900 | Emulated phone · 390 × 844 | Rotated · 844 × 390 |
+| --- | --- | --- |
+| [![Two visitors and the chest beside the bench](households/1440-newport-lodgings.webp)](households/1440-newport-lodgings.webp) | [![Both figures in the narrow view](households/390-newport-lodgings.webp)](households/390-newport-lodgings.webp) | [![Boots above the lower controls](households/844-newport-lodgings.webp)](households/844-newport-lodgings.webp) |
+
 ## Implementation and verification
 
 The local browser review covered all 71 visits at both sizes. All 142 views loaded the detailed cast with the matching caption. The first pass exposed gaps in headroom and foreground obstructions. After changing the framing, we raised the camera again at the Beaumaris landing and Caernarfon kitchens so a crate and a low wall would leave the boots visible. The follow-up on these two sites confirmed that switching to the present hides the cast, **Back to stop** works in both eras and turning off people removes the visit button. A separate WebGL test covered all four pairings in both levels of character detail, including an unavailable carrier model.

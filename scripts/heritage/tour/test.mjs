@@ -19,15 +19,21 @@ try {
   for (const [id,route] of Object.entries(routes)) {
     const {site,chapters,dir} = byId.get(id)
     const scene = readJSON(dir,'scene.json'), terrain = readJSON(dir,'terrain.json')
-    const {opening,entrance,approaches,features,present} = route
+    const {entrance,approaches,features,present} = route
     const keys = chapters.map(c=>c.key)
     assert.deepEqual(scene.views.map(v=>v.key),keys,id+' needs a camera at every stop')
     assert.deepEqual(Object.keys(features).sort(),['entrance',...keys].sort(),id+' evidence map')
     assert(present.every(key=>keys.includes(key)),id+' unknown present-day stop')
-    assert(opening.text.includes('\n\n') && route.reflection && route.conclusion,id+' opening and ending')
+    assert(route.reflection && route.conclusion,id+' ending')
     const encounters = chapters.filter(c=>c.encounter)
     assert(encounters.length>=3,id+' needs three household visits')
     const html = await guidedTour({site,chapters,scene,terrain,out:tmp,shared:false,escape})
+    const introduction = html.split('data-key="entrance"')[1].split('<a class="guide"')[0]
+    assert((introduction.match(/<p>/g)||[]).length>=2,id+' opening')
+    if (id==='newport') {
+      assert(introduction.includes('Old Green roundabout'))
+      assert.equal((introduction.match(/<a href=/g)||[]).length,4)
+    }
     assert.equal(html.includes('id="boat"'),id==='newport')
     assert(!html.includes('{{') && !html.includes('undefined'),id+' unresolved template')
     assert.deepEqual([...html.matchAll(/<article [^>]*data-key="([^"]+)"/g)].map(m=>m[1]),['entrance',...keys])

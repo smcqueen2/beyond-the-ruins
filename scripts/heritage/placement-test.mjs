@@ -4,6 +4,7 @@ import {join} from 'node:path'
 import {readJSON,records,root} from '../community/content.mjs'
 import {routes} from './tour/routes.mjs'
 import {court,local,meeting,householdWidth} from './placement.mjs'
+import {visitView} from './newport/entrance.mjs'
 
 const T=createRequire(join(root,'castles/ogmore/threejs/package.json'))('three')
 const position=([x,n,z])=>new T.Vector3(x,z,-n)
@@ -51,8 +52,8 @@ for(const {site,dir,chapters} of records()) {
     const view=scene.views.find(v=>v.key===p.key)
     assert(view,label+' needs an authored camera')
     framing(view,p,ray,label,site.id)
-    const eye=site.id==='newport' ? local(p,0,-3.65,1.48) : meeting(p).eye
-    for(const u of [-.9,-.68,-.48,.48,.68,.9]) for(const h of [.08,.8,1.55,1.88]) {
+    const eye=site.id==='newport' ? visitView(p).eye : meeting(p).eye
+    for(const u of [-.9,-.68,-.48,.48,.68,.9]) for(const h of [.08,.18,.8,1,1.55,1.72,1.88]) {
       assert(ray(eye,local(p,u,0,h)),label+' obscured figure at '+u+' / '+h)
     }
     if (p.task==='provisions' && ['kitchens','cargo'].includes(p.key)) {
