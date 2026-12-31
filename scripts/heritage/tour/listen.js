@@ -1,27 +1,35 @@
-// The visible transcript is the only speech source. Do not send text
-// to a remote synthesiser if the device has no installed English voice.
-export function listening(button,notice,continuous,transcript,advance) {
-  let synth,voice,current,timer,playing=false
+import {localEnglish} from '../../narration/player.js'
+
+// A recording, local speech and timed reading all follow the same visible
+// transcript. Never send guide text to a remote voice.
+export function listening(button,notice,continuous,transcript,advance,player,track) {
+  let synth,voice,current,timer,session,failed
   try { synth = window.speechSynthesis } catch { /* Timed reading is still available. */ }
+  function recording() {
+    const url = track()
+    return url!==failed && url
+  }
   function label() {
+    const playing = !!session, url = recording(), audible = url || voice
     button.setAttribute('aria-pressed',playing)
-    button.querySelector('span').textContent = playing ? 'Stop' : voice ? 'Listen' : 'Play tour'
-    button.title = playing ? 'Stop playback' : voice ?
+    button.querySelector('span').textContent = playing ? 'Stop' : audible ? 'Listen' : 'Play tour'
+    button.title = playing ? 'Stop playback' : url ? 'Listen to the Storyteller recording' : voice ?
       'Listen using an installed voice on this device' : 'Advance automatically without speech'
-    continuous.parentElement.hidden = !voice
+    continuous.parentElement.hidden = !audible || !!session?.timed
+  }
+  function update() {
+    // A transient failure applies to this view only. Returning can retry it.
+    failed = null
+    label()
   }
   function voices() {
-    let installed = []
-    try {
-      if (window.SpeechSynthesisUtterance)
-        installed = synth?.getVoices().filter(v=>v.localService && /^en(-|$)/i.test(v.lang)) || []
-    } catch { /* Some browsers restrict enumeration. */ }
-    voice = installed.find(v=>v.lang.toLowerCase()==='en-gb') || installed[0]
+    voice = window.SpeechSynthesisUtterance && localEnglish(synth)
     label()
   }
   function stop() {
     clearTimeout(timer)
-    playing = false
+    session = null
+    player.stop()
     notice.textContent = ''
     if (current) {
       current = null
@@ -29,17 +37,35 @@ export function listening(button,notice,continuous,transcript,advance) {
     }
     label()
   }
-  function start(speaker) {
+  function start(run) {
     const text = transcript()
-    playing = true
     label()
     function next() {
-      if (!playing) return
-      if (!advance(()=>{if (playing) start(speaker)})) stop()
+      if (session!==run) return
+      if (!advance(()=>{if (session===run) start(run)})) stop()
     }
-    if (!speaker) {
-      notice.textContent = 'Timed reading · No local voice available'
+    if (run.timed) {
+      notice.textContent = 'Timed reading'
       timer = setTimeout(next,Math.max(8000,2000+text.split(/\s+/).length*450))
+      return
+    }
+    function ended() {
+      if (session!==run) return
+      if (continuous.checked) timer = setTimeout(()=>continuous.checked ? next() : stop(),1250)
+      else stop()
+    }
+    const url = recording()
+    if (!url) return read(text,ended)
+    player.play(url,ended,()=>{
+      if (session!==run) return
+      failed = url
+      read(text,ended)
+    })
+  }
+  function read(text,ended) {
+    if (!voice) {
+      stop()
+      notice.textContent = 'Narration unavailable. Choose Play tour for timed reading.'
       return
     }
     let item
@@ -53,13 +79,12 @@ export function listening(button,notice,continuous,transcript,advance) {
     try {
       item = current = new SpeechSynthesisUtterance(text)
       item.onerror = unavailable
-      item.voice = speaker
-      item.lang = speaker.lang
+      item.voice = voice
+      item.lang = voice.lang
       item.onend = ()=>{
         if (current!==item) return
         current = null
-        if (continuous.checked) timer = setTimeout(()=>continuous.checked ? next() : stop(),1250)
-        else stop()
+        ended()
       }
       synth.speak(item)
     } catch {
@@ -67,11 +92,16 @@ export function listening(button,notice,continuous,transcript,advance) {
       unavailable()
     }
   }
-  // A tour started as timed reading stays silent if voices arrive later.
-  button.onclick = ()=>playing ? stop() : start(voice || null)
+  // A timed reading stays silent even if later stops have recordings.
+  button.onclick = ()=>{
+    if (session) return stop()
+    notice.textContent = ''
+    session = {timed:!voice && !recording()}
+    start(session)
+  }
   synth?.addEventListener?.('voiceschanged',voices)
   addEventListener('pagehide',stop)
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop() })
   voices()
-  return stop
+  return {stop,update}
 }

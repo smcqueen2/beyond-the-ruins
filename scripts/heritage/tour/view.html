@@ -44,6 +44,7 @@
         <p><a id="quality" href="Explore.html?lite">Use lighter graphics</a> · <a href="../../ruin.html?site={{id}}">Site history</a></p>
         <details class="credits"><summary>Credits and interpretation</summary>
           <p>{{credits}}</p>
+          <p>Storyteller narration uses a synthetic voice generated with Qwen3-TTS.</p>
           <p>Terrain · {{terrain}}</p>
           <p>Faces adapted from Microsoft Rocketbox via bassem chagra and Google GNM. {{notice}}</p>
           <p>Illustrative surfaces and sky · <a href="https://polyhaven.com/license">Poly Haven, CC0 1.0</a>, resized and recompressed from the Ogmore collection.</p>
@@ -80,6 +81,7 @@
       {{activities}}
     </div>
     <div id="speech" role="status"></div>
+    <audio id="narration" preload="none" hidden></audio>
   </section>
   <div class="navigation">
     <button id="all" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 6h.5M4 12h.5M4 18h.5M9 6h12M9 12h12M9 18h12"/></svg>All stops</button>

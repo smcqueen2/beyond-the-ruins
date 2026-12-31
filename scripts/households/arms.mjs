@@ -55,12 +55,24 @@ const label=colour=>path('M3 9H117V14H3ZM20 13H30L34 36H16ZM55 13H65L69 36H51ZM9
 const france=repeat(lily,[[12,13,.65],[30,13,.65],[48,13,.65],[21,33,.65],[39,33,.65],[12,53,.65],[30,53,.65],[48,53,.65]])
 const royal=quarters(blue,red)+at(60,0,.48,lions(gold))+at(17,67,.39,lion(gold),.44)+at(24,83,.32,lion(gold),.4)+at(35,99,.22,lion(gold),.37)
 const threeLilies=repeat(lily,[[17,21,.86],[43,21,.86],[30,46,.9]])
+const franceAndEngland=royal+threeLilies+at(58,65,.82,threeLilies)
+// Humphrey's 1442 seal. The Northampton bend has three stars. Its lower
+// row of lions follows the curved edge of the shield.
+const star=path('M0-5L1-1.5L5-1.5L2 1L3 5L0 2.5L-3 5L-2 1L-5-1.5L-1-1.5Z',red)
+const lioncel=at(-5,-6,.12,rampant(gold))
+const bends='M56 0L120 66M8 64L68 128'
+const bohun=path(bends,'none',gold,18)
+  +path(bends,'none',blue,14)
+  +path(bends,'none',silver,11)
+  +repeat(lioncel,[[91,14],[107,14],[107,31],[69,36],[69,56],[87,56],
+    [35,75,.9],[51,75],[51,90,.85],[16,92,.68],[25,105,.73],[38,118,.72]])
+  +repeat(star,[[21,78],[36,94],[51,110]])
 const arms = {
   england:['Three gold lions walking on red, facing outwards.',rect(red)+lions(gold)],
   'black-prince':['Gold lilies on blue quartered with the English lions, under a white three-pointed label.',
     royal+france+at(60,66,.8,france)+at(0,0,1,label(silver),.61)],
   'france-modern-england':['Three gold lilies on blue quartered with the English lions.',
-    royal+threeLilies+at(58,65,.82,threeLilies)],
+    franceAndEngland],
   gwynedd:['Four lions on alternating quarters of gold and red.',
     quarters(gold,red)+at(6,15,.51,lion(red),1.08)+at(64,15,.51,lion(gold),1.08)
     +at(19,72,.39,lion(gold),.86)+at(63,72,.39,lion(red),.86)],
@@ -82,7 +94,9 @@ const arms = {
   chaworth:['Eight black martlets, little birds shown without feet, around silver and red stripes.',bars(red,7)+repeat(martlet(black),birds)],
   clare:['Three red chevrons on gold.',rect(gold)+[10,43,76].map(y=>chevron(red,y)).join('')],
   avene:['Three silver chevrons on red.',rect(red)+[10,43,76].map(y=>chevron(silver,y)).join('')],
-  stafford:['One red chevron on gold.',rect(gold)+chevron(red,35)],
+  stafford:['Royal arms in a silver border at top left and the red Stafford chevron on gold at bottom right. The two blue quarters have gold lions and silver bands, one with three red stars.',
+    rect(blue)+bohun+rect(silver,0,0,60,66)+at(8,8,.4,franceAndEngland,.37)
+    +rect(gold,60,66,60,78)+at(60,66,.46,chevron(red,29),.46)],
   gamage:['Five red diamonds running diagonally across silver, with three gold scallop shells on blue above.',
     rect(silver)+[0,1,2,3,4].map(i=>at(14+16*i,43+17*i,1,path('M-8-8.5L6-6L8 8.5L-6 6Z',red))).join('')
     +rect(blue,0,0,120,34)+repeat(shell(gold),[[22,20,.82],[60,20,.82],[98,20,.82]])],
@@ -93,8 +107,8 @@ const arms = {
     +path('M0 0L31 40H0ZM32 0H48V40H32ZM72 0H88V40H72ZM120 0L89 40H120Z',gold)+at(36,36,.4,path(outline,silver,black,2))],
   beauchamp:['A gold band between six gold crosses on red, with a black crescent.',
     rect(red)+rect(gold,0,38,120,31)+repeat(cross(gold),threeTwoOne)+path('M49 44Q60 63 71 44A12 12 0 1 1 49 44Z',black)],
-  despenser:['Silver and red quarters with gold knots and a black diagonal stripe.',
-    quarters(silver,red)+fret(60,0,60,66)+fret(0,66,60,69)+path('M0-19L122 115L103 141L0 25Z',black)],
+  despenser:['Silver and red quarters with gold knots, a black diagonal stripe and a blue label.',
+    quarters(silver,red)+fret(60,0,60,66)+fret(0,66,60,69)+path('M0-19L122 115L103 141L0 25Z',black)+label(blue)],
   audley:['A gold lattice on red.',rect(red)+fret(3,6,114,111)],
   picard:['A gold band between three silver scallop shells on red.',rect(red)+rect(gold,0,46,120,26)+repeat(shell(silver),[[32,25],[88,25],[60,99]])],
   'rhys-ap-thomas':['A black chevron and three black ravens on silver.',rect(silver)+chevron(black,40)+repeat(raven,twoOne)],

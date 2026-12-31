@@ -2,6 +2,8 @@ import { gatePoint, point, towerPoint } from './site.js';
 import layout from './Layout.json';
 import { Vector3 } from 'three';
 import { chapters } from './chapters.mjs';
+import { chapterNarrator } from '../../../../scripts/narration/chapters.js';
+import { tourActions } from '../../../../scripts/tour-actions.js';
 
 const west = layout.plan.towers[1];
 const [x, z] = point([716, 840]);
@@ -16,7 +18,6 @@ const pins = {
   foundations: [new Vector3(x, 1.1, z), 'Rounded foundations'],
 };
 const [intro, ...stops] = chapters;
-const plain = parts => parts.map(part => part.text ?? part).join('');
 function inline(part) {
   if (typeof part === 'string') return part;
   const link = document.createElement('a');
@@ -36,11 +37,15 @@ function paragraph(parts) {
 export function guide({ show, transition, stage, comparison }) {
   const get = id => document.getElementById(id);
   const panel = get('tour'), button = get('guide'), listen = get('listen'), marker = get('marker');
-  const previous = get('previous'), next = get('next');
-  const voice = window.speechSynthesis;
+  const previous = get('previous'), next = get('next'), finish = get('finish');
   const projected = new Vector3();
-  let index = -1, speech, pin;
+  let index = -1, pin;
   const opening = get('opening'), expand = get('expand'), reader = get('reader');
+  const { stop: silence } = chapterNarrator({
+    buttons: [listen],
+    chapter: () => index < 0 ? intro : stops[index],
+    short: () => !reader.classList.contains('expanded'),
+  });
   const bars = stops.map(() => get('bars').appendChild(document.createElement('i')));
   function reading(expanded) {
     reader.classList.toggle('expanded',expanded);
@@ -55,6 +60,7 @@ export function guide({ show, transition, stage, comparison }) {
     get('chapter').scrollTop=get('chapter').scrollHeight;
   };
   function select(i) {
+    finish.close();
     index = i;
     get('count').textContent=i<0?'Introduction':
       'Stop '+String(i+1).padStart(2,'0')+' / '+String(stops.length).padStart(2,'0');
@@ -84,28 +90,6 @@ export function guide({ show, transition, stage, comparison }) {
     };
     get('chapters').append(item);
   }
-  function silence() {
-    if (!speech) return;
-    speech = null;
-    voice.cancel();
-    listen.setAttribute('aria-pressed', 'false');
-    listen.textContent = 'Listen';
-  }
-  listen.hidden = !voice || !window.SpeechSynthesisUtterance;
-  listen.onclick = () => {
-    if (speech) return silence();
-    const current = index < 0 ? intro : stops[index];
-    const parts = reader.classList.contains('expanded') ? current.paragraphs : current.paragraphs.slice(0, -2);
-    const text = [current.title, ...parts.map(plain)].join('. ').replaceAll('..', '.');
-    const line = new SpeechSynthesisUtterance(text);
-    line.lang = 'en-GB';
-    speech = line;
-    line.onend = line.onerror = () => { if (speech === line) silence(); };
-    listen.setAttribute('aria-pressed', 'true');
-    listen.textContent = 'Stop voice';
-    voice.speak(line);
-  };
-  window.addEventListener('pagehide', silence);
   function close() {
     silence();
     panel.hidden = marker.hidden = true;
@@ -131,6 +115,7 @@ export function guide({ show, transition, stage, comparison }) {
     get('field-note').replaceChildren(...parts.at(-1).map(inline));
     evidence(chapter);
     next.textContent = i === stops.length - 1 ? 'Finish' : 'Next stop';
+    next.setAttribute('aria-haspopup', i === stops.length - 1 ? 'dialog' : 'false');
     get('sources').hidden = i !== stops.length - 1;
     show(view, 'tour-' + view, i === 0);
     const [anchor, label] = pins[view];
@@ -162,11 +147,16 @@ export function guide({ show, transition, stage, comparison }) {
     }
   };
   previous.onclick = () => index === 0 ? get('replay').click() : travel(index - 1);
+  finish.append(tourActions({
+    explore: () => get('fly').click(),
+    replay: () => get('replay').click()
+  }));
   next.onclick = () => {
     if (index === stops.length - 1) {
       close();
       show('overview', 'overview');
       button.focus({ preventScroll: true });
+      finish.showModal();
     } else travel(index + 1);
   };
   return {

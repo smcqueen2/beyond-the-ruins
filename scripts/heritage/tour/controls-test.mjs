@@ -1,6 +1,6 @@
 // After npm run build: node scripts/heritage/tour/controls-test.mjs [pages]
 // Complement the chapter image sweep and Newport review with three awkward
-// layouts, both speech paths, and changes in preference during a journey.
+// layouts, recordings, speech fallbacks and preference changes during a journey.
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {join} from 'node:path'
@@ -66,6 +66,16 @@ async function playing(page) {
   })
 }
 
+async function narrating(page,track) {
+  await page.waitForFunction(()=>{
+    const voice = document.getElementById('narration')
+    return !voice.paused && voice.currentTime>0
+  })
+  const path = await page.locator('#narration').evaluate(el=>new URL(el.currentSrc).pathname)
+  assert.equal(path,'/assets/narration/'+track+'.mp3')
+  assert(await page.evaluate(()=>!speechSynthesis.current))
+}
+
 async function keyboard() {
   const page = await screen(1120,680,false)
   const press = selector=>page.locator(selector).press('Enter')
@@ -76,7 +86,11 @@ async function keyboard() {
   assert.equal(await page.locator('#music-volume').inputValue(),'35')
   assert.equal(await page.locator('#listen').getAttribute('aria-pressed'),'false')
   assert(!await page.locator('#continuous').isChecked())
+  assert(!await page.locator('#narration').getAttribute('src'))
+  await press('#listen')
+  await narrating(page,'abergavenny/entrance')
   await press('#next')
+  assert(await page.locator('#narration').evaluate(el=>el.paused))
   assert(await page.locator('#skipWalk:focus-visible').isVisible())
   await key('2')
   assert(await page.locator('[data-speed="2"][aria-pressed=true]').isVisible())
@@ -97,7 +111,9 @@ async function keyboard() {
   await key('ArrowRight')
   await page.locator('body[data-stop=rebate] #visit').waitFor()
   await press('#visit')
+  await page.route('**/assets/narration/abergavenny/rebate-visit.mp3',route=>route.abort())
   await press('#listen')
+  await page.waitForFunction(()=>!!speechSynthesis.current)
   const spoken = await page.evaluate(()=>[speechSynthesis.current.voice.localService,speechSynthesis.current.text])
   const lines = await page.locator('article:visible :is(h2,.encounter h3,.encounter small,.encounter p)').allTextContents()
   assert.deepEqual(spoken,[true,lines.join('\n\n')])
@@ -174,6 +190,14 @@ async function landscape() {
   await page.tap('#expand')
   await reachable(page,['#visit','#expand','.encounter:visible small','#present'])
   await page.tap('#listen')
+  await narrating(page,'dolbadarn/slabs-visit')
+  await page.tap('#listen')
+  await page.locator('#narration').evaluate(el=>{
+    el.play = ()=>Promise.reject(new DOMException('Unavailable','NotSupportedError'))
+  })
+  await page.tap('#listen')
+  await page.locator('#listen').filter({hasText:'Play tour'}).waitFor()
+  await page.tap('#listen')
   assert.match(await page.locator('#speech').innerText(),/Timed reading/)
   assert(await page.evaluate(()=>!speechSynthesis.current))
   await page.tap('#listen')
@@ -232,9 +256,9 @@ async function narrow() {
 }
 
 try {
-  browser = await chromium.launch({channel:process.env.CHANNEL || 'msedge',args:['--enable-unsafe-swiftshader']})
+  browser = await chromium.launch({channel:process.env.CHANNEL || 'msedge',args:['--enable-unsafe-swiftshader','--mute-audio']})
   await keyboard()
-  console.log('PASS keyboard, focus, motion preference, music defaults, mute and local speech')
+  console.log('PASS keyboard, focus, motion preference, music defaults, mute, Storyteller and local speech')
   await landscape()
   console.log('PASS short landscape, blocked autoplay, visit from the present, silent reading and long heading')
   await narrow()

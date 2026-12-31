@@ -41,7 +41,9 @@ dialog.feature::backdrop{background:#06100ed4}
 .feature h3{font-size:16px;margin-bottom:5px;color:var(--gold)}
 .feature p{margin:8px 0 15px}
 .feature a{color:var(--gold)}
-.feature button:first-of-type{background:var(--gold);color:var(--ink)}
+.feature:where(:not(#finish)) button:first-of-type{background:var(--gold);color:var(--ink)}
+#finish form{float:right}
+#finish .tour-links{display:flex;flex-wrap:wrap;gap:6px 16px}
 .feature .attribution{font-size:12px}
 .feature button{margin:3px 3px 3px 0}
 @media(max-height:540px){dialog#photo[open]{display:grid;grid-template-columns:35% 1fr;width:94vw}#photo>img{height:100%;min-height:220px}#photo>div{padding:12px}}
@@ -270,6 +272,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
 }
 </style>
 <canvas aria-label="Interactive castle reconstruction"></canvas>
+<audio id="narration" hidden preload="none"></audio>
 <div id="points" hidden></div>
 <header>
 <div class="brand">
@@ -292,7 +295,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
 <p>This cut shows the proposed buildings at different heights. The surviving masonry may differ.</p>
 </div>
 <label>Daylight <select id="light" aria-label="Daylight"></select></label>
-<label><input id="voices" type="checkbox">Listen to the tour</label>
+<label><input id="voices" type="checkbox" autocomplete="off">Listen to the tour</label>
 <label><input id="pins" type="checkbox" checked>Numbered viewpoints</label>
 <label><input id="people" type="checkbox" checked>Household</label>
 <label><input id="notes" type="checkbox" checked>View captions</label>
@@ -321,6 +324,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
     <section id="caption" aria-live="polite"><h1></h1><p></p><div class="detail"></div></section>
     <a id="book">Read the illustrated guide →</a>
   </div>
+  <small id="speech" role="status"></small>
   <div class="reading">
     <button id="sources"><svg viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 0-5-2-10 0zM12 6v14"/></svg>Sources</button>
     <button id="listen" aria-pressed="false">Listen</button>
@@ -337,7 +341,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
   <button id="map" aria-label="All stops and plan"><svg viewBox="0 0 24 24"><path d="M4 6h.1M4 12h.1M4 18h.1M9 6h12M9 12h12M9 18h12"/></svg><span>All stops</span></button>
   <label id="quick" title="Choose a view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><select id="stops" aria-label="Castle views"></select></label>
   <button id="prev" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-  <button id="next" aria-label="Next view"><span>Next stop</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  <button id="next"><span>Next stop</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 </footer>
 <div id="journey" hidden role="group" aria-label="Camera transition">
   <div class="destination" role="status"><small>Next view</small><span id="remaining" aria-hidden="true"></span><div id="destination"></div></div>

@@ -22,7 +22,7 @@ The geometry used by Cycles, survey alignment, terrain heights, mapped receiver 
 
 ## Reading the site
 
-Seven stops contrast the two faces of the south gateway, explain the west slit and its splay, and close on the mixed-period foundations. The ruins view is a cutback. The modern door, steps, later Tudor changes and possible earlier keep have not been reconstructed. Listen uses device speech and is hidden when the browser has no speech API.
+Seven stops contrast the two faces of the south gateway, explain the west slit and its splay, and close on the mixed-period foundations. The ruins view is a cutback. The modern door, steps, later Tudor changes and possible earlier keep have not been reconstructed. **Listen** plays the synthetic Storyteller recording of the visible paragraphs. Choose **Expand** before listening to include the evidence notes. The website loads the recording on demand. The standalone HTML includes it for offline listening. If a recording is unavailable, the browser can use an installed English voice.
 
 The walker, his clothing, his gestures and his route are AI-assisted interpretations for scale. His route stays inside the ward, with shoe heights and soft contact shadows fitted to the terrain triangles.
 

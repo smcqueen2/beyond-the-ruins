@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {serve} from '../community/server.mjs'
 import {legacy, records} from '../community/content.mjs'
 import {routes} from '../heritage/tour/routes.mjs'
-import {entries} from './build.mjs'
+import {householdFor} from './build.mjs'
 
 const require = createRequire(new URL('../../castles/ogmore/threejs/package.json', import.meta.url))
 const {chromium} = require('playwright-core')
@@ -69,12 +69,37 @@ async function check(id,path,chapters) {
     await press('#household-card')
     await panel.waitFor()
     assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    const entry = householdFor(id)
+    const art = entry.portraitSource ? [entry.portrait,entry.shield] : [entry.shield]
+    for (const container of [button,panel]) {
+      const images = await container.locator('.insignia img').evaluateAll(list=>list.map(img=>img.src))
+      assert.deepEqual(images,art,id+' household artwork')
+    }
+    assert.equal(await button.locator('small').textContent(),entry.portraitSource ? 'AI impression & arms' : 'Coat of arms')
+    assert.equal(await panel.locator('.biography').textContent(),entry.story)
+    assert.equal(await panel.locator('.arms p').textContent(),entry.provenance)
+    assert.equal(await panel.locator('.blazon').textContent(),entry.blazon)
+    const imageLink = panel.locator('.credit a')
+    assert.equal(await imageLink.count(),entry.portraitSource ? 1 : 0,id+' portrait reference')
+    if (entry.portraitNote) assert((await panel.locator('.credit').textContent()).includes(entry.portraitNote))
+    if (entry.portraitSource) {
+      assert.equal(await panel.locator('.credit h3').textContent(),'AI impression from a historical image')
+      assert.deepEqual(await imageLink.evaluate(a=>[a.href,a.target,a.rel]),
+        [new URL(entry.portraitSource[1]).href,'_blank','noopener noreferrer'],id+' image page')
+    } else {
+      assert.equal(await panel.locator('.credit h3').count(),0,id+' no portrait credit')
+    }
     await capture('detail')
+    if (entry.portraitSource && args.includes('--capture')) {
+      await panel.evaluate(el=>{ el.scrollTop=el.scrollHeight })
+      await capture('source')
+    }
     await press('#household-detail summary')
-    const links = await panel.locator('a').evaluateAll(anchors=>anchors.map(a=>({
+    await panel.locator('details[open]').waitFor()
+    const links = await panel.locator('details a').evaluateAll(anchors=>anchors.map(a=>({
       href:a.href, text:a.textContent, target:a.target, rel:a.rel
     })))
-    assert.deepEqual(links.slice(0,-1),entries[id].sources.map(([label,href])=>({
+    assert.deepEqual(links.slice(0,-1),entry.sources.map(([label,href])=>({
       href:new URL(href).href, text:label+' ↗', target:'_blank', rel:'noopener noreferrer'
     })),id+' evidence links')
     assert.equal(links.at(-1).href,'https://github.com/smcqueen2/beyond-the-ruins/tree/main/scripts/households')

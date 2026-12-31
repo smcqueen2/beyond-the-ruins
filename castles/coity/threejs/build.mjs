@@ -6,6 +6,8 @@ import { build } from "esbuild";
 import sharp from "sharp";
 import { gateBakeKey } from "./tools/gate-bake-key.mjs";
 import { loader } from "../../../scripts/journey-loader.mjs";
+import { standaloneNarration } from "../../../scripts/narration/standalone.mjs";
+import { chapters } from "./src/stories.js";
 
 const here = path => new URL(path, import.meta.url);
 const ogmore = file => here("../../ogmore/threejs/assets/" + file);
@@ -96,6 +98,7 @@ const licence = await readFile(here("THREE-LICENSE.txt"), "utf8") + "\n" +
   await readFile(here("../../ogmore/threejs/WATCHMAN-LICENSE.txt"), "utf8");
 const template = await readFile(here("src/view.html"), "utf8");
 const script = "window.RESIDENTS="+JSON.stringify(actors)+";\n"+
+  standaloneNarration("coity", chapters) +
   result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 await writeFile(process.env.BTR_STAGING ? process.env.BTR_STAGING+"/Coity.html" : here("Coity.html"), template.replace("/* BUNDLE */", () => script)
   .replace("<body>", () => "<body>\n"+loader("Coity Castle","coity"))

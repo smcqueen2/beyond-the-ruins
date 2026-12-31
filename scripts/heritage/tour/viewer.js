@@ -2,6 +2,7 @@ import * as T from 'three'
 import {architecture,position} from '../architecture.js'
 import {tourEra} from '../../tour-era.js'
 import {castleSound} from '../../living/sound.js'
+import {narration} from '../../narration/player.js'
 import {flight} from '../../../castles/ogmore/threejs/src/flight.js'
 import {viewpoint} from './camera.js'
 import {listening} from './listen.js'
@@ -18,7 +19,7 @@ const queries = new URLSearchParams(location.search)
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth<730
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 const dialog = $('explore')
-let failed = false, sound, comparison, stopSpeech = ()=>{}
+let failed = false, sound, comparison, playback
 $('retry').onclick = ()=>location.reload()
 const liteURL = ()=>'?lite'+(queries.has('explore') ? '&explore=1' : '')+location.hash
 $('lite').href = liteURL()
@@ -28,7 +29,7 @@ function fallback(error) {
   if (failed) return
   failed = true
   if (error) console.error(error)
-  stopSpeech()
+  playback?.stop()
   comparison?.hide()
   sound?.stop()
   dialog.close()
@@ -103,7 +104,7 @@ async function start(environment,visits,activity) {
     request()
   }
   // Article 0 is the modern introduction. The first guide chapter follows it.
-  comparison = tourEra($('eras'),paint,{after:articles[1].querySelector('h2'),pause:()=>stopSpeech()})
+  comparison = tourEra($('eras'),paint,{after:articles[1].querySelector('h2'),pause:()=>playback?.stop()})
   $('eras').querySelector('[data-era=ruin]').id = 'present'
   $('eras').querySelector('[data-era=castle]').id = 'past'
 
@@ -182,6 +183,7 @@ async function start(environment,visits,activity) {
     $('visit').setAttribute('aria-pressed',on)
     $('visit').textContent = on ? 'Back to stop' : 'Meet the household'
     chapter().scrollTop = 0
+    playback.update()
     more()
   }
   function reset() {
@@ -189,7 +191,7 @@ async function start(environment,visits,activity) {
     lens.set(key,visiting && household.view(key))
   }
   $('visit').onclick = ()=>{
-    stopSpeech()
+    playback.stop()
     expand(false)
     if (!visiting && restored===0) {
       comparison.show(false)
@@ -200,7 +202,7 @@ async function start(environment,visits,activity) {
     paint(restored)
   }
   people.onchange = ()=>{
-    if (visiting) {stopSpeech(); visit(false); reset()}
+    if (visiting) {playback.stop(); visit(false); reset()}
     paint(restored)
   }
   const advance = done=>{
@@ -208,10 +210,13 @@ async function start(environment,visits,activity) {
     go(index+1,done)
     return true
   }
-  stopSpeech = listening($('listen'),$('speech'),$('continuous'),()=>{
+  playback = listening($('listen'),$('speech'),$('continuous'),()=>{
     const paragraphs = current().querySelectorAll(visiting ? '.encounter :is(h3,small,p)' : '.chapter>p')
     return [stops[index].title,...[...paragraphs].map(p=>p.textContent)].join('\n\n')
-  },advance)
+  },advance,narration($('narration')),()=>{
+    const section = visiting ? current().querySelector('.encounter') : current()
+    return section.dataset.narration
+  })
 
   const bars = [], choices = []
   const markers = [...$('itinerary').querySelectorAll('circle')]
@@ -242,7 +247,7 @@ async function start(environment,visits,activity) {
     choices.push(choice)
   }
   function openDialog(panel) {
-    stopSpeech()
+    playback.stop()
     menu.open = false
     $('kicker').textContent = panel==='history' ? 'Sources and transcript' : name
     $('heading').textContent = {history:stops[index].title,itinerary:'All stops',endTour:route.conclusion}[panel]
@@ -313,7 +318,7 @@ async function start(environment,visits,activity) {
   function go(to,done,instant=false) {
     if (to<0 || to>=stops.length || failed) return
     const origin = document.activeElement
-    if (!done) stopSpeech()
+    if (!done) playback.stop()
     if (dialog.open) dialog.close()
     menu.open = false
     if (flying) leaveFlight()
@@ -359,7 +364,7 @@ async function start(environment,visits,activity) {
     height:(x,north)=>model.terrainHeight({x,z:-north}),
     busy:()=>!!journey || dialog.open || menu.open || failed,
     mode(on) {
-      stopSpeech()
+      playback.stop()
       flying = on
       qualityLink()
       menu.open = false

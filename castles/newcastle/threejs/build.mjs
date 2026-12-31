@@ -6,6 +6,8 @@ import { resolve } from 'node:path';
 import { hillPayload } from './tools/hill-payload.mjs';
 import { readGateBake } from './tools/gate-bake-files.mjs';
 import { loader } from '../../../scripts/journey-loader.mjs';
+import { standaloneNarration } from '../../../scripts/narration/standalone.mjs';
+import { chapters } from './src/chapters.mjs';
 
 const root = new URL('./', import.meta.url);
 const ogmore = new URL('../../ogmore/threejs/', root);
@@ -84,6 +86,7 @@ for (const id of ['walker','carrier','watchman','shepherd']) {
   models[id] = 'data:model/gltf-binary;base64,' + bytes.toString('base64');
 }
 const output = 'window.RESIDENTS=' + JSON.stringify(models) + ';\n/*! ' + licence + ' */\n' +
+  standaloneNarration('newcastle', chapters) +
   bundle.outputFiles[0].text.replace(/^ +(?=\t)|[ \t]+$/gm, '').replaceAll('</script', '<\\/script');
 await writeFile(reviewOutput ? resolve(reviewOutput) : process.env.BTR_STAGING ? resolve(process.env.BTR_STAGING,'Newcastle.html') : new URL('Newcastle.html', root),
   template.replace('/*BUNDLE*/', () => output));

@@ -1,5 +1,6 @@
-import { narrator } from "../../../ogmore/threejs/src/guide.js";
+import { chapterNarrator } from "../../../../scripts/narration/chapters.js";
 import { tourEra } from "../../../../scripts/tour-era.js";
+import { tourActions } from "../../../../scripts/tour-actions.js";
 
 import { cadw, monument, stops } from "./stories.js";
 
@@ -21,10 +22,13 @@ function paragraph(parts) {
 
 export function guide({ select, restore, compare, leaveFlight, views, travel, onTour }) {
   const $ = id => document.getElementById(id);
-  const voice = narrator($("listen"), $("listen-more"));
+  let current = 0;
+  const voice = chapterNarrator({
+    buttons: [$("listen"), $("listen-more")],
+    chapter: () => stops[current], follow: true
+  });
   const comparison = tourEra($("era-slot"), compare, { after: $("stop-title"), entry: TOUR_HOUSEHOLD, pause: voice.stop });
   const last = stops.length-1;
-  let current = 0;
   let guided = false;
   const chapter = $("chapter"), settings = $("settings");
   // The text-only companion is generated for Pages beside the hosted viewer.
@@ -121,7 +125,7 @@ export function guide({ select, restore, compare, leaveFlight, views, travel, on
     comparison.show(!i, i ? undefined : next, i === 1);
     select(s.view || s.id,false);
     if (update) history.replaceState(null,"",i ? "#tour-"+s.id : "#entrance");
-    voice.visit(s);
+    voice.visit();
   }
   function explore(id, update = true) {
     travel.cancel();
@@ -163,8 +167,11 @@ export function guide({ select, restore, compare, leaveFlight, views, travel, on
   $("later").onclick = next;
   $("earlier").onclick = () => move(Math.max(0,current-1));
   $("explore").onclick = () => explore($("view").value || "overview");
-  $("replay").onclick = () => { $("finish").close(); visit(0); };
-  $("end").onclick = () => { $("finish").close(); explore("overview"); };
+  $("finish").append(tourActions({
+    exploreLabel: "Explore the wards",
+    explore: () => explore("overview"),
+    replay: () => visit(0)
+  }));
   $("view").onchange = () => explore($("view").value);
   window.addEventListener("hashchange",open);
   document.addEventListener("keydown", e => {

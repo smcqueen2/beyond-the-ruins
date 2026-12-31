@@ -1,10 +1,9 @@
 import {householdFor} from '../households/build.mjs'
 import {bundleViewer} from './bundle.mjs'
-import {evidence} from './evidence.mjs'
-import {chapters} from './chapters.mjs'
-import {entranceFor} from './entrances.mjs'
+import {readings,wardSite} from './readings.mjs'
+import {hasNarration} from '../narration.mjs'
 import {createRequire} from 'node:module'
-import {fileURLToPath,pathToFileURL} from 'node:url'
+import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {readFile,mkdir,writeFile,copyFile,readdir} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
@@ -55,9 +54,8 @@ const profiles=JSON.parse(await readFile(join(input,'routes.json'),'utf8'))
 const pack=process.argv.find(arg=>arg.startsWith('--offline='))?.slice(10)
 let count=0,packed=0
 for(const {id,name,preview,summary,image,confidence,status,destination} of ruins){
-  const file=join(root,'castles',id,'scene.mjs')
   if(!preview?.endsWith('/Explore.html'))continue
-  const site=(await import(pathToFileURL(file))).default
+  const site=await wardSite({id,name,summary,status})
   validate(id,site)
   const terrain=join(root,'castles',id,'evidence/terrain')
   const grid=JSON.parse(await readFile(join(terrain,'grid.json'),'utf8'))
@@ -97,8 +95,10 @@ for(const {id,name,preview,summary,image,confidence,status,destination} of ruins
       await writeFile(join(runtime,entry.url),bytes)
     }
   }
-  const notes=status==='ready'?await evidence(id,site.views):null
-  const record={notes,bounce,id,name,summary,image,confidence,grid,landmarks:site.views.length,...site,entrance:entranceFor(id)}
+  const record={...site,bounce,image,confidence,grid,landmarks:site.views.length}
+  record.recordings=site.chapters?readings(site)
+    .filter(({key,parts})=>hasNarration(id,key,parts))
+    .map(({key})=>key):[]
   const {objects}=generate(record,grid,heights)
   record.arrises=edgeMap(objects)
   if(site.courts?.length&&id!=='skenfrith'){
@@ -106,7 +106,6 @@ for(const {id,name,preview,summary,image,confidence,status,destination} of ruins
     const {courtMap}=await import('./court-map.mjs')
     record.courtLight=courtMap(record,heights,objects)
   }
-  if(notes)record.chapters=chapters(record)
   record.household=householdFor(id)
   record.shots=profiles[id]
   assert.deepEqual(Object.keys(record.shots),site.views.map(view=>view[0]),id+' camera itinerary')

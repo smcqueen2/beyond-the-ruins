@@ -1,4 +1,5 @@
 import {paragraphs} from './stories.js'
+import {localEnglish} from '../../../../scripts/narration/player.js'
 
 const $=id=>document.getElementById(id)
 const recordings=window.GUIDE_RECORDINGS??{}
@@ -13,7 +14,7 @@ export const duration=stop=>{
 
 // One reusable media element keeps the user's playback gesture across
 // stops. No recording or device voice is requested until Listen is pressed.
-export function listening(advance){
+export function listening(advance,walkSound){
  const clip=$('narration'),seek=$('seek'),buttons=[$('listen'),$('readListen')]
  const note=document.querySelector('.recordingNote')
  let stop,track,enabled=false,state='idle',section=-1,token=0,auto,fade
@@ -59,6 +60,7 @@ export function listening(advance){
  }
  function cancel(){
   clearTimeout(auto)
+  walkSound?.()
   cancelAnimationFrame(fade)
   ++token
   pendingSeek?.controller.abort()
@@ -67,7 +69,10 @@ export function listening(advance){
   clip.onended=clip.ontimeupdate=clip.ondurationchange=clip.onplaying=clip.onerror=null
   clip.pause()
   clip.loop=false
-  if(utterance){utterance=null;window.speechSynthesis.cancel()}
+  if(utterance){
+   utterance=null
+   try{window.speechSynthesis.cancel()}catch{ /* The browser closed the speech service. */ }
+  }
  }
  function stopAudio(){
   enabled=false
@@ -106,18 +111,22 @@ export function listening(advance){
  // A broken or unsupported recording still has the same, linked transcript.
  // On devices without native pause, resume at the current sentence.
  function speak(){
-  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){fail();return}
-  const current=utterance=new SpeechSynthesisUtterance(sentences[line].text)
-  current.lang='en-GB'
-  current.rate=.94
-  current.onend=()=>{
-   if(current!==utterance)return
-   utterance=null
-   if(++line===sentences.length)ended()
-   else{paint();speak()}
-  }
-  current.onerror=()=>{if(current===utterance)fail()}
-  window.speechSynthesis.speak(current)
+  try{
+   const synth=window.speechSynthesis,voice=localEnglish(synth)
+   if(!voice||!window.SpeechSynthesisUtterance){fail();return}
+   const current=utterance=new SpeechSynthesisUtterance(sentences[line].text)
+   current.voice=voice
+   current.lang=voice.lang
+   current.rate=.94
+   current.onend=()=>{
+    if(current!==utterance)return
+    utterance=null
+    if(++line===sentences.length)ended()
+    else{paint();speak()}
+   }
+   current.onerror=()=>{if(current===utterance)fail()}
+   synth.speak(current)
+  }catch{fail()}
  }
  function fallback(){
   track=null
@@ -231,6 +240,9 @@ export function listening(advance){
    state='idle'
    paint()
    if(enabled&&walking&&recordings.riverbank){
+    // On the web the river shares the background mixer with the music.
+    // The standalone tour keeps its own embedded river recording.
+    if(walkSound)return walkSound(recordings.riverbank.url)
     clip.src=recordings.riverbank.url
     clip.loop=true
     clip.volume=0

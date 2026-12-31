@@ -399,12 +399,15 @@
       "id": "tour-households",
       "use": "included",
       "author": "Beyond the Ruins project with OpenAI Codex and ImageGen",
-      "scope": "Household arms and imagined portraits at the first reconstructed stop",
+      "scope": "Household arms, portrait interpretations and short histories at the first reconstructed stop",
       "terms": "Original project illustrations and text under CC BY-SA 4.0 where eligible. https://creativecommons.org/licenses/by-sa/4.0/",
       "source": "https://github.com/smcqueen2/beyond-the-ruins/tree/main/scripts/households",
-      "changes": "New SVG shields drawn from descriptions. New speculative portraits generated in grids, separated and encoded as WebP. Reference artwork is linked only.",
+      "changes": "Original SVG shields drawn from descriptions. Eighteen ImageGen miniatures interpret historical depictions and were separated and encoded as WebP. Each portrait links to its credited source image. The other tours display the shield alone. The distribution contains no copies of the reference pictures.",
       "records": [
         "scripts/households/README.md",
+        "scripts/households/portrait-review.md",
+        "scripts/households/portrait-sources.mjs",
+        "scripts/households/provenance.mjs",
         "scripts/households/arms.mjs",
         "scripts/households/castles.mjs",
         "scripts/households/sites.mjs"
@@ -546,13 +549,30 @@
       "id": "audio",
       "use": "review",
       "author": "Project team using Sound",
-      "scope": "Ogmore synthetic narration and ambient audio",
+      "scope": "Ogmore riverside ambience between stops",
       "terms": "Confirm applicable generation and redistribution terms",
-      "source": "https://github.com/smcqueen2/beyond-the-ruins/tree/main/castles/ogmore/threejs/audio",
-      "changes": "Edited into chapter tracks. Confirm provenance and rights before reissuing under any project licence.",
+      "source": "https://github.com/smcqueen2/beyond-the-ruins/blob/main/castles/ogmore/threejs/audio/riverbank.mp3",
+      "changes": "The player loops the MP3 and fades it in during travel. Confirm provenance and rights before reissuing under any project licence.",
       "records": [
         "castles/ogmore/threejs/README.md",
+        "castles/ogmore/threejs/audio/riverbank.mp3"
+      ]
+    },
+    {
+      "id": "castle-narration",
+      "use": "included",
+      "author": "Beyond the Ruins contributors using Qwen3-TTS CustomVoice (Uncle Fu)",
+      "scope": "Storyteller recordings for the Welsh castle tours, including entrances and imagined household visits",
+      "terms": "CC BY-SA 4.0 for the project script and contributor-held rights in the adaptation. Apache-2.0 for the model, which is not distributed.",
+      "source": "https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16",
+      "changes": "Synthesised locally with a preset voice, directed by passage, adjusted for pitch and pace, level matched and encoded to MP3. No reference speaker or cloned voice.",
+      "records": [
+        "docs/narration.md",
+        "docs/narration.json",
+        "scripts/narration/catalogue.mjs",
+        "castles/ogmore/evidence/README.md",
         "castles/ogmore/threejs/Voice-script.md",
+        "castles/ogmore/threejs/audio/placeholder-sha256.json",
         "castles/ogmore/threejs/audio/timing.json"
       ]
     },

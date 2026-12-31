@@ -5,6 +5,7 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
+import { hostedNarration } from './narration/standalone.mjs'
 
 const root=fileURLToPath(new URL('../', import.meta.url))
 const output=resolve(root,'_build/pages')
@@ -82,6 +83,8 @@ for(const name of ['Ogmore','Coity','Newcastle']){
       bundle=bundle.replace(guide[0],'window.GUIDE_RECORDINGS='+JSON.stringify(tracks)+';')
     }
   }else{
+    bundle=hostedNarration(name.toLowerCase(),bundle)
+    assert.ok(!bundle.includes('data:audio/mpeg;base64,'),name+' should stream the narration')
     // Preserve existing offline releases without a household, and only
     // extract the actors actually selected for this castle.
     const manifest=/window\.RESIDENTS=(\{[^}\n]+\});/.exec(bundle)

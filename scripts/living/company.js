@@ -573,5 +573,6 @@ export function settlement(T,scene,plans,options){
     }
   }
   update.startTour=()=>sound?.startTour()
+  update.walkSound=sound?.walkSound
   return update
 }

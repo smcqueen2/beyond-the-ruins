@@ -41,6 +41,18 @@ try {
     assert.equal(page.url(),url);
   }
   const shot = name => page.screenshot({path:dir+name+".jpg",quality:85});
+  // Exercise the local fallback both offline and on a missing hosted track.
+  await page.addInitScript(() => {
+    window.lines=[];
+    const local={lang:"en-GB",localService:true};
+    window.SpeechSynthesisUtterance=class { constructor(text){this.text=text;} };
+    Object.defineProperty(window,"speechSynthesis",{ configurable:true,
+      value:{getVoices:()=>[local],speak:u=>lines.push(u.text),cancel:()=>lines.push("cancel")} });
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function() {
+      return this.id==="narration" ? Promise.reject(Error("Offline")) : play.call(this);
+    };
+  });
   await page.goto(process.argv[2] || root.href);
   await page.waitForSelector("#status[hidden],#loading[data-error]",{state:"attached"});
   assert.equal(await page.locator("#loading").count(),0,errors.join("\n"));
@@ -65,11 +77,6 @@ try {
   assert.equal(await comparison.isVisible(),false);
   await page.locator("#hide").tap();
   assert.equal(await page.locator("#guide").isVisible(),true);
-  await page.evaluate(() => {
-    window.lines=[];
-    Object.defineProperty(window,"speechSynthesis",{ configurable:true,
-      value:{speak:u=>lines.push(u.text),cancel:()=>lines.push("cancel")} });
-  });
   await click("listen");
   await page.locator("#later").tap();
   assert.equal(await state("era"),"castle");
@@ -136,7 +143,8 @@ try {
   await page.evaluate(()=>location.hash="tour-portal");
   await page.waitForFunction(()=>document.querySelector("#later").textContent==="Finish tour");
   await click("later");
-  await click("replay");
+  assert.equal(await page.locator("#finish a.primary").getAttribute("href"),"https://beyond-the-ruins.pages.dev/#explore");
+  await click("finishReplay");
   assert.equal(await state("era"),"ruin");
   assert.equal(await get("year"),"Present day");
   assert.equal(await mode(),"live");

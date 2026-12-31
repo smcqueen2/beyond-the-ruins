@@ -1,9 +1,5 @@
 // Keep the opening outside the numbered stops. The same linked paragraphs
-// feed the reader, the 3D tour, its transcript and the local voice.
-export const introduction = {
-  key:'entrance', title:'Newport Castle today', feature:'Newport between the bridges'
-}
-
+// feed the reader, the 3D tour, its transcript and the recording.
 const paragraphs = [
   ['Here stands what remains of ',['Newport Castle','/places-to-visit/newport-castle'],', once the heart of a medieval lordship. Step beyond the ruins and sail up the Usk to the castle as it might have looked around 1450.'],
   ['Look between the two bridges. Can you pick out the three towers along the river? Now follow the road from ',['Newport Bridge','id=23139'],' to ',['Old Green roundabout','/photo/3800380'],'. Where would you put the rest of the castle?'],
@@ -11,6 +7,11 @@ const paragraphs = [
   ['For now, look at the middle tower. Why would anyone put a doorway so low down that the river could come in?'],
   ['We’ll take a boat through that arch. On the way, we’ll find out who kept the keys and what it took to get the castle ready for a duke.']
 ]
+
+export const introduction = {
+  key:'entrance', title:'Newport Castle today', feature:'Newport between the bridges',
+  text:paragraphs.map(parts=>parts.map(part=>typeof part==='string' ? part : part[0]).join('')).join('\n\n')
+}
 
 export function introductionText(site,esc) {
   const note=site.confidence.find(n=>n.feature===introduction.feature)

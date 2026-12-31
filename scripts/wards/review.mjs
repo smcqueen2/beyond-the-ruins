@@ -18,14 +18,45 @@ const server=createServer(async (req,res)=>{
     assert.ok(file.startsWith(pages+sep))
     if(path.startsWith('assets/photos/'))file=join(root,path)
     const data=await readFile(file)
-    res.setHeader('Content-Type',({'.html':'text/html;charset=utf-8','.js':'text/javascript','.jpg':'image/jpeg','.json':'application/json','.webp':'image/webp'})[extname(file)]||'application/octet-stream')
+    res.setHeader('Content-Type',({'.html':'text/html;charset=utf-8','.js':'text/javascript','.jpg':'image/jpeg','.json':'application/json','.webp':'image/webp','.mp3':'audio/mpeg'})[extname(file)]||'application/octet-stream')
     res.end(data)
   }catch{res.writeHead(404);res.end()}
 })
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base=process.env.SITE_URL||'http://127.0.0.1:'+server.address().port+'/'
-const browser=await chromium.launch({channel:process.env.CHANNEL||'msedge',headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-timer-throttling']})
+const browser=await chromium.launch({channel:process.env.CHANNEL||'msedge',headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-timer-throttling','--mute-audio']})
 const failures=[]
+async function checkNarration(p,id,mobile){
+  const sound=p.locator('#narration'),listen=p.locator('#listen')
+  const playing=key=>p.waitForFunction(({id,key})=>{
+    const audio=document.querySelector('#narration')
+    const src=window.WARD_ARCHIVE?.recordings[key]||'../../../assets/narration/'+id+'/'+key+'.mp3'
+    return audio.getAttribute('src')===src&&!audio.paused&&audio.currentTime>.05
+  },{id,key},{timeout:15000})
+  await p.emulateMedia({reducedMotion:'reduce'})
+  assert.equal(await sound.getAttribute('src'),null,id+' loaded audio before opt-in')
+  if(mobile)await listen.tap()
+  else await listen.press('Enter')
+  await playing('ruins')
+  await p.click('#step')
+  await playing('restored')
+  await p.click('#walk')
+  await playing('inside')
+  await p.click('#step')
+  const [first,second]=await p.locator('#stops option').evaluateAll(list=>list.map(o=>o.value))
+  await playing(first)
+  await p.click('#tour')
+  await playing(first)
+  // Simulate completion after real playback starts instead of waiting a
+  // minute at every site. The next stop must start its own recording.
+  await sound.dispatchEvent('ended')
+  await playing(second)
+  await listen.click()
+  assert.equal(await sound.getAttribute('src'),null)
+  assert.equal(await listen.getAttribute('aria-pressed'),'false')
+  await p.click('#tour')
+  console.log(id,'narration, entrance, autoplay and mute')
+}
 async function checkEras(p,id,motion){
   const choice=era=>p.locator('#tour-era [data-era='+era+']')
   const change=async era=>{
@@ -100,20 +131,21 @@ try{
   p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){console.error(m.text().slice(-1500));failures.push(m.text().slice(0,110))}})
   p.on('requestfailed',r=>console.warn('Request failed',r.url().slice(-65)))
   p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('gate.png'))failures.push([r.status(),r.url()])})
-  const eras=process.argv.includes('--eras'),routes=process.argv.includes('--routes')
+  const eras=process.argv.includes('--eras'),routes=process.argv.includes('--routes'),listen=process.argv.includes('--listen')
   const ids=process.argv.slice(2).filter(s=>!s.startsWith('--'))
-  if((eras||routes)&&!ids.length){
+  if((eras||routes||listen)&&!ids.length){
     const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+'\n;catalogue')
     ids.push(...ruins.filter(r=>r.preview?.endsWith('/Explore.html')).map(r=>r.id))
   }
   for(const id of ids){
-    const guided=eras||routes||process.argv.includes('--guided')
+    const guided=eras||routes||listen||process.argv.includes('--guided')
     const url=offline?pathToFileURL(join(root,'_build/offline',id+'.html')).href:base+'castles/'+id+'/threejs/Explore.html'
     if(routes)await p.emulateMedia({reducedMotion:'reduce'})
     await p.goto(url+(guided?'?tour=1':terrain?'':'?explore=1')+(process.argv.includes('--lite')?'&lite=1':''),{waitUntil:'domcontentloaded'})
     await p.waitForFunction(()=>document.body.dataset.ready||document.querySelector('#loading p')?.textContent.includes('could not'),null,{timeout:75000})
     assert.equal(await p.getAttribute('body','data-ready'),'yes',id)
     assert.equal(await p.getAttribute('body','data-context'),'lidar',id)
+    if(listen){await checkNarration(p,id,mobile);continue}
     if(routes){
       // Exercise all historical chapters with real controls. Jumping by
       // menu and reduced motion should never start an animated journey.

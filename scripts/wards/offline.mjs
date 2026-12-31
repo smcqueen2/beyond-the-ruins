@@ -24,7 +24,11 @@ export async function offline({root,pages,media,site,heights,template,code}){
   }
   const stills={}
   for(const era of ['ruin','castle'])stills[era]=await inline(join(root,'assets/entrances',site.id+'-'+era+'.webp'),'image/webp')
-  const json=JSON.stringify({site,bounce,home,media:resources,notices,photo,terrain,stills}).replaceAll('<','\\u003c')
+  const recordings={}
+  for(const key of site.recordings){
+    recordings[key]=await inline(join(root,'assets/narration',site.id,key+'.mp3'),'audio/mpeg')
+  }
+  const json=JSON.stringify({site,bounce,home,media:resources,notices,photo,terrain,stills,recordings}).replaceAll('<','\\u003c')
   const icon=await inline(join(root,'assets/gate.png'),'image/png')
   const source=Buffer.from(code).toString('utf8').replace(/<\/script/gi,'<\\/script')
   const html=template.replace('../../../assets/gate.png',icon)
