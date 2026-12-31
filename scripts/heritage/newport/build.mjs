@@ -25,7 +25,7 @@ export async function newportTour({site,chapters,scene,terrain,out,shared,escape
     const note = site.confidence.find(c=>c.feature===features[key])
     assert(note,'Missing Newport evidence for '+key)
     const links = sources || note.sources
-    const guide = key==='entrance' ? 'Guide.html' : 'Guide.html#'+key
+    const guide = 'Guide.html#'+key
     return `<article lang="en-GB" data-key="${esc(key)}">
       <h2 id="title-${esc(key)}">${esc(title)}</h2>
       <div class="chapter" tabindex="0" role="region" aria-labelledby="title-${esc(key)}">

@@ -30,7 +30,8 @@ function guide({site,entry,chapters,files}) {
     '<header><a href="../../ruin.html?site='+site.id+'">← Site history</a><p>'+esc(site.area)+' · '+esc(site.period)+'</p>',
     '<h1>'+esc(site.name)+'</h1><p>'+esc(site.summary)+'</p></header>',
     '<nav aria-label="Chapters"><ol>'+chapters.map(c=>'<li>'+link('#'+c.key,c.title)+'</li>').join('')+'</ol></nav>',
-    site.id==='newport' ? '<section id="entrance"><h2>'+esc(introduction.title)+'</h2>'+introductionText(site,esc)+'</section>' : '',
+    site.id==='newport' ? '<article id="entrance"><h2>'+esc(introduction.title)+'</h2>'+introductionText(site,esc)+
+      (entry.preview ? '<a class="scene" href="Explore.html#entrance">See Newport today in 3D →</a>' : '')+'</article>' : '',
     parts,'<footer>',esc((site.contributors||[]).join(' · ')),'<p>'+correction(site.id)+' · '+link(repo+'/blob/main/LICENSE-CONTENT.md','Credits and reuse')+'</p></footer>',
     '</main></body></html>'
   ].join('\n')

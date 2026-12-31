@@ -72,6 +72,7 @@ async function start() {
   const sound = castleSound(placements.map(p=>({plan:{guest:true},bounds:{center:position(p.at)}})),!!household)
   const people = $('people'), menu = $('layers')
   const river = dock($('tide'),$('boat'),reduced,request)
+  let reflect = model.reflect
   people.parentElement.hidden = !household
   let index = 0, flying = false, visiting = false, motion = !reduced.matches
   let frame = 0, previous, clock = 0, era, restored, journey, rate = 1, capture = false
@@ -126,8 +127,8 @@ async function start() {
       if (Math.floor(w*ratio)!==canvas.width || Math.floor(h*ratio)!==canvas.height)
         renderer.setDrawingBufferSize(w,h,ratio)
       renderer.toneMappingExposure = 1 + 1.1*(model.shelter?.(era,camera.position) || 0)
-      if (model.contact) model.contact(renderer,scene,camera,era,model.reflect)
-      else model.reflect?.(renderer,scene,camera,era)
+      if (model.contact) model.contact(renderer,scene,camera,era,reflect)
+      else reflect?.(renderer,scene,camera,era)
       renderer.render(scene,camera)
       if (capture) {
         const link = document.createElement('a')
@@ -387,6 +388,16 @@ async function start() {
   if (queries.has('explore')) $('fly').click()
   play(motion)
   cancelAnimationFrame(frame)
+  // On a direct link into 1450 the main view and its reflection each
+  // compile the whole medieval range. Show the castle with the existing
+  // sky reflection first, then fill the mirror after the first paint.
+  if (restored===1 && model.reflect) {
+    reflect = null
+    requestAnimationFrame(()=>setTimeout(()=>{
+      reflect = model.reflect
+      request()
+    },350))
+  }
   draw(performance.now())
   if (failed) return
   $('fallback').hidden = true
