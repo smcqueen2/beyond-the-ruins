@@ -6,6 +6,10 @@ Compare against [Ogmore](../../../castles/ogmore/threejs/README.md) in the same 
 
 The baseline has 20 previews and one more castle, Dolbadarn, with the same split viewer despite a ready badge. These 21 castles have 250 numbered stops and 861 chapter source links, counting repeated references. Keep the 28 founding experiences and Newport's tidal tour intact.
 
+![From left to right, the previous Dolbadarn viewer, the new Dolbadarn opening and the existing Ogmore tour](screens/reference.webp)
+
+From left to right, **Dolbadarn before**, **Dolbadarn today** and **Ogmore today**. These are browser renders at 390 × 844 with reduced motion, the default lighting and emulated touch. The new introduction starts at the foot of the round tower. The former opening view is still the first numbered stop.
+
 ## Acceptance criteria for each castle
 
 | Check | What the reviewer should see |
@@ -29,6 +33,8 @@ Abergavenny, Aberystwyth, Beaumaris, Caernarfon, Caerphilly, Carew, Conwy, Caste
 
 All 21 sites now use the full tour and have a tour destination in the branch catalogue. Newport retains its river activities. The first Edge sweep covered both eras of the 250 numbered stops at 1280 × 800 and 390 × 844, the end and replay, free flight and the lighter viewer. The mobile checks use emulated touch. The [household review](households.md) covers all 71 visits at two sizes. The [landscape review](setting.md) records the remaining limitations from high overhead.
 
-Follow-up work includes checking changes to the opening frames, the chapter evidence links and controls on very short screens. The original research and the individual guides remain the basis of each tour. Local device speech varies by browser. Timed reading works without a voice.
+The opening approaches and 36 additional outdoor journeys use camera paths checked against both phases of the model. The remaining transitions fade to avoid moving through walls, across missing floors or through a sharp turn. Press **Skip** during a move or choose instant transitions in settings.
+
+The original research and the individual guides remain the basis of each tour. Local device speech varies by browser. Timed reading works without a voice. The [browser controls test](../../../scripts/heritage/tour/controls-test.mjs) exercises the voice selection, silent reading, reduced motion, keyboard focus, very short displays and unsupported WebGL.
 
 AI-assisted implementation and review by Codex. Owner review of the visual result, historical interpretation, rights and physical phone behaviour is outstanding. No publication is part of this review.

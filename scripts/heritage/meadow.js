@@ -170,7 +170,7 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground,detailed = fa
       // halfway along either side, even when both endpoints are level.
       if (heightAt(grid,a-u/2,b-v/2)<(l+z)/2-.012 ||
           heightAt(grid,a+u/2,b+v/2)<(right+z)/2-.012) continue
-      const h = (.168+rand()*.161)*scale, lean = (rand()-.5)*.68
+      const h = (.168+rand()*.161)*scale*(detailed ? 1.16 : 1), lean = (rand()-.5)*.68
       const tile = Math.floor(rand()*4)
       const i = batch.points.length/3
       for (const side of [-1,1]) for (const top of [0,1]) {
@@ -199,7 +199,12 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground,detailed = fa
         // Narrow leaves otherwise turn into a translucent green blur
         // in the mip levels between a close view and the skyline.
         diffuseColor.rgb *= blade.rgb;
-        diffuseColor.a *= smoothstep(.115,.73,blade.a)*(1.-smoothstep(.011,.043,footprint));
+        // Keep the clipped silhouette of nearby stalks. Once the fan is
+        // only a few pixels high, use the coverage stored in its mipmap
+        // and fade the clump before it resolves to a single bright speck.
+        float clump = smoothstep(.018,.057,footprint);
+        float leaves = mix(smoothstep(.11,.72,blade.a),min(1.,1.45*blade.a),clump);
+        diffuseColor.a *= leaves*(1.-smoothstep(.049,.115,footprint));
       }
     ` : `
       #include <map_fragment>

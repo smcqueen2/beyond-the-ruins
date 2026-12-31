@@ -71,6 +71,7 @@ async function start(environment,visits,activity) {
   const demo = activity?.(reduced,request)
   people.parentElement.hidden = !household
   let index = 0, flying = false, visiting = false, motion = !reduced.matches
+  let lastReduced = reduced.matches
   let frame = 0, previous, clock = 0, era, restored, journey, rate = 1, capture = false
 
   function request() {
@@ -103,11 +104,14 @@ async function start(environment,visits,activity) {
     const dt = previous ? Math.min(.12,(now-previous)/1000) : 0
     previous = now
     try {
+      // Edge can expose a new motion preference to the animation frame
+      // before the media query change event. Honour it in the same frame.
+      syncMotion()
       if (journey) {
         const j = journey
         j.elapsed += dt*1000*rate
         const t = Math.min(1,j.elapsed/j.duration)
-        if (t===1 || reduced.matches) finish()
+        if (t===1) finish()
         else {
           $('distance').value = t
           j.tick(t)
@@ -361,7 +365,12 @@ async function start(environment,visits,activity) {
   }
   $('motion').hidden = !model.time && !household
   $('motion').onclick = ()=>play(!motion)
-  reduced.addEventListener('change',()=>{if (reduced.matches) {play(false);finish()}})
+  function syncMotion() {
+    if (lastReduced===reduced.matches) return
+    lastReduced = reduced.matches
+    if (lastReduced) {play(false); finish()}
+  }
+  reduced.addEventListener('change',syncMotion)
   $('full').hidden = !document.fullscreenEnabled
   $('full').onclick = async()=>{
     try {

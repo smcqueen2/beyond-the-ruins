@@ -14,7 +14,8 @@ function framing(view,p,ray,label,id) {
   for(const [w,height] of [[1120,680],[390,804],[844,390],[820,930]]) {
     const aspect=w/height, portrait=w<=780 && height>510
     const shift=portrait ? 0 : height<=510 ? -.085 : -.08
-    const horizontal=Math.max(view.key==='kitchen' ? 1.05 : .87,householdWidth(view,p,shift))
+    const width=aspect<.94 && routes[id]?.portraitWidth?.[view.key]
+    const horizontal=Math.max(view.key==='kitchen' ? 1.05 : .87,householdWidth(view,p,shift),width || 0)
     const padding=Math.max(1,horizontal/aspect)
     const fov=2*Math.atan(Math.tan(24*Math.PI/180)*padding)*180/Math.PI
     const camera=new T.PerspectiveCamera(fov,aspect,.045,2000)

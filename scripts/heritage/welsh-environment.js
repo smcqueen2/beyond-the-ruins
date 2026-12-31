@@ -126,6 +126,7 @@ export function welshEnvironment(id,entrance) {
     return {light,time,sky,mirror:time && mirrorView(mobile,time)}
   }
   environment.fabric = true
+  environment.detailViews = cameras
   environment.woodland = {
     planting(grid,groves,views,parts,mobile) {
       const stands = groves.concat(id==='ewloe' ? ewloeBank : [],outlyingGroves(id,grid))

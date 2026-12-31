@@ -17,6 +17,13 @@ export const pasture = /* glsl */ `
   vec3 green = texture2D(turf,grassUv).rgb;
   vec3 blades = texture2D(turf,grassUv.yx*vec2(-1.,1.)*1.61+.29).rgb;
   green = mix(green,blades,.76*smoothstep(.1,.86,sweep))*fieldTint*coverTint*vec3(.71,.72,.75);
+  // Low light catches the dry ends of the sward. Break the smooth wash
+  // at the scale of hand-sized clumps, fading to the hill colour in the
+  // distance. Use the same variation at the frayed edges of paths.
+  float stubble = .54*fine+.32*tuft+.14*grainNoise(patchPos*8.7);
+  float closeCover = 1.-smoothstep(.12,.61,pixelSize);
+  green *= mix(vec3(1.),mix(vec3(.56,.67,.73),vec3(1.38,1.19,.94),
+    smoothstep(.2,.84,stubble)),closeCover);
 `
 
 // Bend the beds around the slope in world space. One geological motif

@@ -41,7 +41,7 @@ export async function guidedTour({site,chapters,scene,terrain,out,shared,escape:
     firstLight:id==='newport' ? 'Morning' : 'Raking light',
     credits:esc(credits || 'Rooflines, weathering, vegetation, distant scenery and lighting are illustrative. Both views simplify the modern surroundings. Clothes and tools illustrate imagined scenes. The same garments appear at different dates and are especially uncertain for sixteenth-century households.'),
     visit:site.visit ? link(site.visit,site.visit.includes('cadw.gov.wales/') ? 'Cadw visitor guide' : 'Visitor information') : '',
-    route:esc(JSON.stringify({entrance,portraitDistance,approaches,present,conclusion})),
+    route:esc(JSON.stringify({entrance,portraitDistance,portraitWidth:route.portraitWidth,approaches,present,conclusion})),
     newport:id==='newport' ? 'data-newport' : '',
     activities:id==='newport' ? '<button id="tide" title="Compare two illustrative water levels on the Usk" hidden>Lower tide</button><button id="boat" title="Try the boat beneath the arch" hidden>Dock boat</button>' : '',
     articles, plan:tourPlan({...scene,views:[{...entrance,key:'entrance'},...scene.views]},[opening,...chapters]),

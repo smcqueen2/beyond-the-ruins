@@ -3,7 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {position} from '../architecture.js'
 import {householdWidth} from '../placement.mjs'
 
-export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,approaches},placements) {
+export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,portraitWidth={},approaches},placements) {
   const camera = new T.PerspectiveCamera(48,1,.045,model.radius*100)
   const control = new OrbitControls(camera,canvas)
   control.enablePan = false
@@ -46,7 +46,8 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,app
     // Widen the lens inside instead of pulling the eye through a wall.
     const cast = placements.find(p=>p.key===name)
     const minimum = name==='kitchen' || name==='entrance' && !document.body.hasAttribute('data-newport') ? 1.05 : .87
-    const horizontal = close ? .84 : Math.max(minimum,householdWidth(view,cast,shift(name,false).x))
+    const span = householdWidth(view,cast,shift(name,false).x)
+    const horizontal = close ? .84 : Math.max(minimum,span,portrait ? portraitWidth[name] || 0 : 0)
     const scale = Math.max(1,close ? visitWindow().scale : 0,horizontal/(camera.aspect*(1-2*margin(close))))
     const fov = 2*Math.atan(Math.tan(Math.PI*24/180)*scale)*180/Math.PI
     if (portrait && !close) {

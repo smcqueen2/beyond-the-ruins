@@ -13,7 +13,7 @@ const {CatmullRomCurve3,Vector3} = createRequire(join(root,'castles/ogmore/three
 const point = v=>new Vector3(...v)
 const escape = v=>v.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const tmp = await mkdtemp(join(tmpdir(),'guided-'))
-let chaptersSeen=0,visits=0
+let chaptersSeen=0,visits=0,travels=0
 try {
   const byId = new Map(records().map(r=>[r.site.id,r]))
   for (const [id,route] of Object.entries(routes)) {
@@ -44,19 +44,43 @@ try {
     // Both eras can be visible during restoration. Include every piece in
     // the conservative clearance check and explicitly sample the curved path.
     const {column} = court({...scene,parts:scene.parts.map(p=>({...p,phase:'both'}))},terrain)
-    const first = scene.views[0], nodes=approaches['entrance-'+first.key]
-    assert(Array.isArray(nodes),id+' needs a route out of the opening')
-    const curve = new CatmullRomCurve3([entrance.eye,...nodes,first.eye].map(point))
-    for(let step=0;step<=200;step++) {
-      const eye = curve.getPointAt(step/200)
-      const look = point(entrance.look).lerp(point(first.look),step/200)
-      assert(eye.distanceTo(look)>2,id+' camera crosses its target')
+    const views=[{...entrance,key:'entrance'},...scene.views]
+    const {portraitDistance,portraitWidth={}}=route
+    for(const [key,value] of [...Object.entries(portraitDistance),...Object.entries(portraitWidth)]) {
+      assert(views.some(v=>v.key===key) && Number.isFinite(value) && value>0,id+' lens '+key)
+    }
+    function position(view,portrait) {
+      const eye=point(view.eye)
+      const distance=portrait && portraitDistance[view.key]
+      return distance ? eye.sub(point(view.look)).multiplyScalar(distance).add(point(view.look)) : eye
+    }
+    for (const view of views) if (portraitDistance[view.key]) {
+      const eye = position(view,true)
       for(const [low,high,material] of column(eye.x,eye.y))
-        assert(eye.z>high+.3 || eye.z<low-.3,id+' approach intersects '+material+' at sample '+step)
+        assert(eye.z>high+.12 || eye.z<low-.12,id+' '+view.key+' portrait camera intersects '+material)
+    }
+    assert(Array.isArray(approaches['entrance-'+keys[0]]),id+' needs a route out of the opening')
+    for (const [link,nodes] of Object.entries(approaches)) {
+      const n=views.findIndex((v,i)=>i && views[i-1].key+'-'+v.key===link)
+      assert(n>0,id+' journey must join consecutive stops at '+link)
+      const start=views[n-1], end=views[n]
+      travels++
+      for (const portrait of [false,true]) {
+        const curve=new CatmullRomCurve3([position(start,portrait),...nodes.map(point),position(end,portrait)])
+        const count=Math.max(200,Math.ceil(curve.getLength()/.1))
+        for(let step=0;step<=count;step++) {
+          const eye=curve.getPointAt(step/count)
+          const look=point(start.look).lerp(point(end.look),step/count)
+          const label=id+' '+link+(portrait?' portrait':'')+' at sample '+step
+          assert(eye.distanceTo(look)>2,label+' camera crosses its target')
+          for(const [low,high,material] of column(eye.x,eye.y))
+            assert(eye.z>high+.3 || eye.z<low-.3,label+' intersects '+material)
+        }
+      }
     }
   }
   await readFile(join(tmp,'WATCHMAN-LICENSE.txt'))
 } finally {
   await rm(tmp,{recursive:true,force:true})
 }
-console.log('Guided tours ·',Object.keys(routes).length,'openings,',chaptersSeen,'keyed stops,',visits,'visits, sources, transcripts and approach clearance')
+console.log('Guided tours ·',Object.keys(routes).length,'openings,',chaptersSeen,'keyed stops,',visits,'visits, sources, transcripts and',travels,'paths in both orientations')

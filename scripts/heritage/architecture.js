@@ -427,7 +427,10 @@ export async function architecture(scene, mobile, environment) {
       raw.add(build({...p,phase:'present'}))
     } else raw.add(build(p))
   }
-  if (finish && fabric) facing(raw,data.views || [],mobile,material)
+  // The present-day opening has its own foreground and sightlines. Include
+  // it in the existing detail budgets without adding a numbered chapter.
+  const detailViews = environment?.detailViews?.(data.views || []) || data.views || []
+  if (finish && fabric) facing(raw,detailViews,mobile,material)
   if (finish) dressJoinery(raw,fabric)
   const building = detailed ? batchParts(raw,environment?.assembly) : raw
   const meshes = building.children.slice()
@@ -462,8 +465,8 @@ export async function architecture(scene, mobile, environment) {
   light.shadow.bias = -.00015
   const base = ground(grid,data.ground,radius,material,center,detailed)
   if (finish && grid && data.groves) banks(scene,base,grid,data.groves,data.views || [],parts,mobile,environment?.woodland)
-  if (finish && grid && !data.model) footings(scene,base,grid,parts,data.views || [],mobile)
-  if (finish && grid && !data.model) meadow(scene,grid,parts,data.views || [],mobile,layers,data.ground,fabric)
+  if (finish && grid && !data.model) footings(scene,base,grid,parts,detailViews,mobile)
+  if (finish && grid && !data.model) meadow(scene,grid,parts,detailViews,mobile,layers,data.ground,fabric)
   fill?.shade(base.material)
   const contact = finish && !data.model ? recesses(meshes,base,mobile) : null
   const ambient = new T.HemisphereLight(0xddecff,0xe4c89c,1.7)

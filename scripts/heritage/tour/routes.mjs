@@ -1,4 +1,5 @@
 import {newport} from '../newport/build.mjs'
+import {paths} from './paths.mjs'
 
 // Each opening is a separate view of the surviving fabric. East, north and
 // elevation use the local scene grid. Feature names bind the guide to the
@@ -35,7 +36,8 @@ export const routes = {
     conclusion: "Looking back from the mound",
     reflection: "From the lodge, try to pick out the gate again. Where would you have had to stand to watch someone arrive without being seen?",
     present: ["arches", "passage", "lodge"],
-    portraitDistance: {},
+    portraitDistance: {flue:1.18, outlets:1.5},
+    portraitWidth: {corbels:1.16},
     approaches: {
       "entrance-spur": [[-9, 41, 49], [-60, 3, 78]]
     }
@@ -104,7 +106,7 @@ export const routes = {
     conclusion: "An unfinished fortress",
     reflection: "Trace the two circuits again. Which parts do you think a small household could have used while building work went on?",
     present: ["llanfaes"],
-    portraitDistance: {},
+    portraitDistance: {rings:1.14},
     approaches: {
       "entrance-marsh": [[-37, -98, 28]]
     }
@@ -135,7 +137,7 @@ export const routes = {
     conclusion: "Two courts above the Seiont",
     reflection: "Find the kink between the two courts. Which route to the higher ground would bring a visitor into view soonest?",
     present: [],
-    portraitDistance: {},
+    portraitDistance: {seiont:1.28},
     approaches: {
       "entrance-seiont": [[-114, -112, 34]]
     }
@@ -169,7 +171,8 @@ export const routes = {
     present: [
       "lean"
     ],
-    portraitDistance: {},
+    portraitDistance: {hall:1.17},
+    portraitWidth: {"second-bridge":1.02},
     approaches: {
       "entrance-lakes": [[-1, -91, 36]]
     }
@@ -201,6 +204,7 @@ export const routes = {
     reflection: "Look back across the water. What can the stone frames tell you about the gallery, and what would you still need to know about the glass?",
     present: [],
     portraitDistance: {},
+    portraitWidth: {undercroft:1.12},
     approaches: {
       "entrance-millpond": []
     }
@@ -231,7 +235,7 @@ export const routes = {
     conclusion: "From the river to the rock",
     reflection: "Start at the river and find a way to the private rooms. How much of the busy outer court would you have to cross?",
     present: [],
-    portraitDistance: {},
+    portraitDistance: {entrance:1.14},
     approaches: {
       "entrance-rock": [[-68, 25, 38], [-55, -48, 75]]
     }
@@ -296,7 +300,8 @@ export const routes = {
     conclusion: "Above the roofs of Dolbadarn",
     reflection: "Follow the steps down in your mind. Where would a single person have had the best chance of stopping someone coming up?",
     present: ["slabs"],
-    portraitDistance: {},
+    portraitDistance: {turn:1.4},
+    portraitWidth: {hall:1.22},
     approaches: {
       "entrance-pass": [[-10, 23, 49], [-33, 7, 63]]
     }
@@ -329,6 +334,7 @@ export const routes = {
     reflection: "Look down the terraces towards the valley. Where does the evidence for a castle end and the evidence for a town begin?",
     present: ["hearth", "return-wall"],
     portraitDistance: {},
+    portraitWidth: {"guest-hall":1.02},
     approaches: {
       "entrance-tywi": [[-10, -90, 75]]
     }
@@ -397,6 +403,7 @@ export const routes = {
       "quarry"
     ],
     portraitDistance: {},
+    portraitWidth: {park:1.39},
     approaches: {
       "entrance-dee": [[44, -45, 29]]
     }
@@ -429,7 +436,8 @@ export const routes = {
     conclusion: "The view from the market",
     reflection: "Face the summit again. How would you get a load of supplies from the market to the top without losing sight of the gate?",
     present: ["rise", "wall"],
-    portraitDistance: {},
+    portraitDistance: {room:1.14},
+    portraitWidth: {room:1.05},
     approaches: {
       "entrance-valley": [[-36, -19, 27]]
     }
@@ -463,7 +471,7 @@ export const routes = {
     conclusion: "Finding another way in",
     reflection: "From the upper court, try tracing a visitor’s route back out. Which doorway would have been easiest to overlook from below?",
     present: [],
-    portraitDistance: {},
+    portraitDistance: {"inner-gate":1.28, crossing:1.13},
     approaches: {
       "entrance-estuary": [[-5, 83, 68]]
     }
@@ -498,7 +506,8 @@ export const routes = {
     conclusion: "Who held the keys?",
     reflection: "Set out once more from the gate. At which turn would a guest and a prisoner have parted company?",
     present: ["below"],
-    portraitDistance: {},
+    portraitDistance: {guests:1.25, lights:1.14},
+    portraitWidth: {guests:1.18},
     approaches: {
       "entrance-crest": [[-49, -49, 54]]
     }
@@ -531,7 +540,8 @@ export const routes = {
     conclusion: "A tower in pieces",
     reflection: "Try climbing the stair in reverse. Where would you step off to reach the hearth and where would you have to keep going?",
     present: ["rim", "fall"],
-    portraitDistance: {},
+    portraitDistance: {hearth:1.3},
+    portraitWidth: {hearth:1.08},
     approaches: {
       "entrance-tide": [[20, 6, 36], [27, 20, 48]]
     }
@@ -599,7 +609,8 @@ export const routes = {
     conclusion: "Windows above the court",
     reflection: "Find the chapel from outside, then look down at the gate. Which of the two would you feel more confident drawing from the surviving stone?",
     present: ["court", "tracery"],
-    portraitDistance: {},
+    portraitDistance: {alley:1.26},
+    portraitWidth: {vaults:1.22},
     approaches: {
       "entrance-ridge": [[24, -60, 33]]
     }
@@ -703,4 +714,10 @@ export const routes = {
       "entrance-marsh": [[-28, -8, 72]]
     }
   }
+}
+
+// The approaches from today's ruins belong to the invitations above.
+// Paths between existing chapters are reviewed separately for clearance.
+for (const [id,links] of Object.entries(paths)) {
+  Object.assign(routes[id].approaches,links)
 }
