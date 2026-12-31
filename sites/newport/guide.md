@@ -15,11 +15,12 @@ From the landward side, follow the water round the walls. At high tide the river
 
 In 1405, during Owain Glyndŵr’s revolt, the captain heard rumours that rebels were near. On 8 May he put extra hands to work clearing bushes from the ditch. Picture trying to keep watch across a thicket in the dark.
 
-Switch to the ruins. The grass and trees stand in for a busy part of Newport. A road now crosses the western part of the court.
+Switch to the ruins. Find Old Green roundabout beside the castle. Can you follow the line of the old courtyard beneath the roads? In 1970 a road was built across the western part of the castle.
 
 - [Cadw · Newport Castle, riverfront, moat and external viewing](https://cadw.gov.wales/visit/places-to-visit/newport-castle)
 - [RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire](https://coflein.gov.uk/en/sites/93389)
 - [Bob Trett · emergency repairs in 1405, summarising Jeremy Knight, p. 24](https://www.newportpast.com/early/castle/refs.htm)
+- [Jaggery · The footbridge at Old Green roundabout, with the castle to the left](https://www.geograph.org.uk/photo/3800380)
 
 ## gate | The way to the garden
 

@@ -43,6 +43,37 @@
   "visit": "https://cadw.gov.wales/visit/places-to-visit/newport-castle",
   "confidence": [
     {
+      "feature": "Newport between the bridges",
+      "level": "documented",
+      "basis": "The riverfront stands between Newport Bridge and the railway. Road building cut across the western part of the castle in 1970. At Old Green, a footbridge crosses the A4042 in the hollow centre of the roundabout. The model shows this junction before any proposed replacement. Its dimensions, traffic and wider townscape are illustrative.",
+      "sources": [
+        {
+          "label": "Cadw · Newport Castle, riverfront and views from the bridge",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/newport-castle"
+        },
+        {
+          "label": "RCAHMW · Coflein NPRN 93389, the lordship and the road built in 1970",
+          "url": "https://coflein.gov.uk/en/sites/93389"
+        },
+        {
+          "label": "Jaggery · Footbridge over the A4042 in the middle of the Old Green Roundabout, 2013",
+          "url": "https://www.geograph.org.uk/photo/3800380"
+        },
+        {
+          "label": "Cadw · Newport Bridge, listed building 23139, Location and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=23139&lang=en"
+        },
+        {
+          "label": "RCAHMW · Coflein NPRN 308394, railway viaduct across the Usk",
+          "url": "https://coflein.gov.uk/en/sites/308394"
+        },
+        {
+          "label": "Transport for Wales · Newport city centre proposals, highway revisions at Old Green",
+          "url": "https://news.tfw.wales/news/progress-update-on-sustainable-travel-proposals-for-newport-city-centre"
+        }
+      ]
+    },
+    {
       "feature": "Three towers beside the Usk",
       "level": "documented",
       "basis": "The central tower projects towards the river. Turrets flank the arch of the dock. At each end of the range a many-sided tower rises from a base with projecting stone spurs.",
@@ -318,7 +349,7 @@
     {
       "feature": "The riverside in each era",
       "level": "speculative",
-      "basis": "The banks, ground levels and height of the tide are illustrative. The ruin view uses turf and trees in place of modern streets and bridges so that the surviving walls are easier to see. The virtual route goes inside areas closed to visitors.",
+      "basis": "The present-day streets, bridges and buildings show how the city wraps around the ruins. Their outlines, levels and finishes are approximate. The banks, tides, trees and vehicles are illustrative. The virtual route goes inside areas closed to visitors.",
       "sources": [
         {
           "label": "Cadw · Newport Castle, riverfront, moat and external viewing",

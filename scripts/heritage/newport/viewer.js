@@ -8,6 +8,7 @@ import {flight} from '../../../castles/ogmore/threejs/src/flight.js'
 import {viewpoint} from './camera.js'
 import {listening} from './listen.js'
 import {dock} from './dock.js'
+import {newportCity} from './city.js'
 
 const $ = id=>document.getElementById(id)
 const {body} = document
@@ -61,6 +62,8 @@ async function start() {
   const scene = new T.Scene()
   const model = await architecture(scene,mobile,newportEnvironment)
   if (failed) return
+  const city = newportCity(!model.textured)
+  model.addCity(city)
   body.dataset.finish = model.textured ? 'castle' : 'lite'
   $('stage').hidden = false
   const lens = viewpoint(canvas,model,request)
@@ -111,6 +114,7 @@ async function start() {
       const animate = motion && !dialog.open
       if (animate) clock += dt
       if (model.time) model.time.value = clock
+      if (restored<.5 && model.time) city.traffic.rotation.y = -clock*.196
       const occupied = restored===1 && people.checked
       const moving = household?.update(camera,era,clock,animate,occupied)
       if (household?.shadowDirty) renderer.shadowMap.needsUpdate = true

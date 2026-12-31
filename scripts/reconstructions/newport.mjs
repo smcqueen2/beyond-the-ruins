@@ -118,8 +118,6 @@ const groves=[
 for(const [phase,z] of [['past',-1.65],['present',-3.45]]) {
   box(44,0,z-.16,270,1200,.16,{material:'water',colour:'#476969',phase})
 }
-// Simplify the later infill to turf, without reconstructing the road system.
-box(-43,1,-5.1,82,89,4.87,{phase:'present',material:'grass',colour:'#87915f'})
 
 // Wall sections in a local frame. Openings run through the full thickness.
 // Each cut has a centre, overall width, sill, springing, rise and optional
@@ -593,7 +591,8 @@ const views=[
   camera('usk',[54,-23,4],[2,-1,5.78]),
   camera('tide',[-108,62,87],[-28,1,1.44]),
   camera('gate',[-14.92,46.54,2.35],[-10.74,27.63,3.62]),
-  camera('steward',[25.17,48.85,6.32],[0,29.7,6.8]),
+  // The same eye in both eras must clear the modern railway viaduct.
+  camera('steward',[25.17,34.2,6.32],[0,29.7,6.8]),
   camera('undercroft',[-6.27,12.87,1.62],[-3.04,22.76,1.75]),
   camera('hall',[-8.44,12.57,5.94],[-.89,18.04,6.38]),
   camera('stair',[-34.78,7.12,7.63],[-4.82,1.15,8.1]),
