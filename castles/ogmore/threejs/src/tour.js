@@ -40,9 +40,9 @@ function drawPlan(){
    '<path d="M7 11L20 5L23 11L10 17Z"/><polyline class="stones" points="'+points(plan.stones)+'"/>'
 }
 
-export function createTour(select,era,walk,onTour){
+export function createTour(select,era,walk,onTour,walkSound){
  const dialog=$('explore'),body=document.body
- const voice=listening(()=>{if(index<stops.length-1)next()})
+ const voice=listening(()=>{if(index<stops.length-1)next()},walkSound)
  const mark=annotations(point=>show(false,point))
  const comparison=tourEra($('timeline'),era.compare,{after:$('title'),entry:TOUR_HOUSEHOLD,pause:voice.pause})
  let index=-1,guided=true

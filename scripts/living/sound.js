@@ -48,12 +48,15 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
   const volume=get('music-volume'),level=get('ambience-volume')
   const score=get('castle-score'),notice=panel.querySelector('[role=status]')
   const narration=document.getElementById('narration')
+  let synth
+  try{ synth=window.speechSynthesis }catch{ /* Recorded guides still work. */ }
   const smith=groups.find(g=>g.plan.kind==='smith')
   const horses=groups.filter(g=>g.plan.horse)
   const voices=groups.filter(g=>g.plan.guest)
   const hint=enabled?'Ambience follows the household in the rebuilt castle.':''
   notice.textContent=hint
   let ctx,master,song,life,crowd,loop,watch,ducked,release
+  let walkUrl,walk
   let occupied=false,camera,lastTime,horseIn=9
   const samples=new Map()
 
@@ -66,12 +69,14 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
   function fade(node,value,seconds=.06){
     node.gain.setTargetAtTime(value,ctx.currentTime,seconds)
   }
-  // Speech can start or finish without another draw, e.g. reduced motion.
+  // Lower both layers together, leaving the visitor's mix and playback intact.
   function duck(){
-    const speaking=!!(window.speechSynthesis?.speaking||narration&&!narration.paused)
+    const recording=narration&&!narration.loop&&!narration.paused&&!narration.ended&&
+      !narration.error&&narration.readyState>=HTMLMediaElement.HAVE_FUTURE_DATA
+    const speaking=!!(recording||synth?.speaking&&!synth.paused)
     if(speaking===ducked)return
     ducked=speaking
-    fade(master,speaking ? .2 : 1,speaking ? .045 : .38)
+    fade(master,speaking ? .55 : 1,speaking ? .045 : .38)
   }
   function unlock(){
     if(!ctx){
@@ -80,22 +85,53 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
       song=gain(master)
       life=gain(master)
       crowd=gain(life)
+      for(const event of ['playing','waiting','pause','ended','emptied','error']){
+        narration?.addEventListener(event,duck)
+      }
     }
     return ctx.resume()
   }
 
-  async function sample(name){
+  async function sample(name,url=base+name+'.mp3'){
     if(samples.has(name))return
     samples.set(name,null)
     try{
-      const response=await fetch(base+name+'.mp3')
+      const response=await fetch(url)
       if(!response.ok)throw Error()
       const buffer=await ctx.decodeAudioData(await response.arrayBuffer())
       samples.set(name,buffer)
-      if(name==='court')mix()
+      if(name==='court'||name==='walk')mix()
     }catch{
       samples.delete(name)
-      notice.textContent='Some castle sounds could not load. Switch ambience off and on to retry.'
+      if(name!=='walk')notice.textContent='Some castle sounds could not load. Switch ambience off and on to retry.'
+    }
+  }
+  function playLoop(buffer,output){
+    const source=ctx.createBufferSource()
+    source.buffer=buffer
+    source.loop=true
+    source.connect(output)
+    source.start()
+    return source
+  }
+  // Ogmore's river accompanies a narrated walk even without the household.
+  // Keep it below the music and recheck the walk after an asynchronous load.
+  function mixWalk(musicGain){
+    if(walkUrl&&(musicGain||ambience?.checked)){
+      const buffer=samples.get('walk')
+      if(!buffer)return sample('walk',walkUrl)
+      if(!walk){
+        const channel=gain(master)
+        walk={channel,source:playLoop(buffer,channel)}
+      }
+      // Retain the listener's ambience level even when the courtyard is off.
+      const water=level ? .55*level.value/100 : .25
+      const ceiling=musicGain ? .7*musicGain : .25
+      fade(walk.channel,Math.min(.25,water,ceiling),.15)
+    }else if(walk){
+      fade(walk.channel,0,.035)
+      walk.source.stop(ctx.currentTime+.2)
+      walk=null
     }
   }
   let player,retry
@@ -138,15 +174,13 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
     if(level)level.disabled=!ambience.checked
     if(!ctx)return
     const audible=ambience?.checked&&occupied
-    fade(song,music.checked?volume.value/100:0)
+    const musicGain=music.checked?volume.value/100:0
+    fade(song,musicGain)
     fade(life,audible?level.value/100:0)
+    mixWalk(musicGain)
     clearTimeout(release)
     if(audible&&!loop&&samples.get('court')){
-      loop=ctx.createBufferSource()
-      loop.buffer=samples.get('court')
-      loop.loop=true
-      loop.connect(crowd)
-      loop.start()
+      loop=playLoop(samples.get('court'),crowd)
     }else if(!audible){
       // Reuse the same source if the visitor switches back during the fade.
       release=setTimeout(()=>{
@@ -157,7 +191,8 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
     }
     if(!document.hidden&&active){
       duck()
-      watch??=setInterval(duck,150)
+      // Device voices have no media element and may speak without another draw.
+      if(synth)watch??=setInterval(duck,150)
     }else{
       clearInterval(watch)
       watch=null
@@ -296,8 +331,14 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
     if(document.hidden)mix()
     else toggle(music)
   }
+  update.walkSound=url=>{
+    if(walkUrl===url)return
+    walkUrl=url
+    mix()
+  }
   update.stop=()=>{
     chosen=true
+    walkUrl=undefined
     for(const box of layers)box.checked=false
     score.pause()
     mix()

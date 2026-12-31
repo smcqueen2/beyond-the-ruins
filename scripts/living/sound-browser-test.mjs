@@ -33,18 +33,22 @@ if(defaults){
 function observeMix(){
   const links=new WeakMap()
   const connect=AudioNode.prototype.connect,start=AudioBufferSourceNode.prototype.start
-  let score,court,blows=0,calls=0
+  let score,pauses=0,blows=0,calls=0
+  const loops=new Set()
   AudioNode.prototype.connect=function(target,...args){
     const result=connect.call(this,target,...args)
     links.set(this,target)
-    if(this.mediaElement?.id==='castle-score')score=this
+    if(this.mediaElement?.id==='castle-score'){
+      score=this
+      this.mediaElement.addEventListener('pause',()=>pauses++)
+    }
     return result
   }
   AudioBufferSourceNode.prototype.start=function(...args){
     start.apply(this,args)
     if(this.loop){
-      court=this
-      this.addEventListener('ended',()=>{if(court===this)court=null})
+      loops.add(this)
+      this.addEventListener('ended',()=>loops.delete(this))
     }else if(this.buffer){
       if(this.buffer.duration<1.5)blows++
       else calls++
@@ -59,7 +63,11 @@ function observeMix(){
     }
     return 0
   }
-  window.mix=()=>({music:level(score),ambience:level(court),blows,calls})
+  window.mix=()=>{
+    // The mixing test starts the courtyard before taking Ogmore's river walk.
+    const [court,river]=loops
+    return {music:level(score),ambience:level(court),river:level(river),pauses,blows,calls}
+  }
 }
 
 // Some headless browsers allow audio even under a restrictive autoplay
@@ -106,6 +114,51 @@ async function check(page,host,id,viewer,stop){
     const score=document.querySelector('#castle-score')
     return score&&!score.paused&&score.currentTime>.15&&window.mix().music>0
   })
+  async function checkNarration(layers){
+    // Let the volume and distance fades settle before measuring the mix.
+    const clock=()=>get('#castle-score').evaluate(score=>score.currentTime)
+    await page.waitForFunction(t=>document.querySelector('#castle-score').currentTime>t+1,await clock())
+    const before=await page.evaluate(()=>window.mix())
+    for(const layer of layers)assert(before[layer]>0,id+' missing '+layer)
+    await press('#listen')
+    await page.waitForFunction(()=>document.querySelector('#narration').currentTime>.2)
+    const start=await clock()
+    await page.waitForFunction(t=>{
+      const voice=document.querySelector('#narration'),score=document.querySelector('#castle-score')
+      return !voice.paused&&voice.currentTime>.6&&!score.paused&&score.currentTime>t+.4
+    },start)
+    const during=await page.evaluate(()=>window.mix())
+    for(const layer of layers){
+      const ratio=during[layer]/before[layer]
+      assert(Math.abs(ratio-.55)<.04,id+' '+layer+' during narration: '+ratio)
+    }
+    await press('#listen')
+    await page.waitForFunction(({before,layers})=>{
+      const after=window.mix()
+      return document.querySelector('#narration').paused&&!document.querySelector('#castle-score').paused&&
+        layers.every(layer=>Math.abs(after[layer]/before[layer]-1)<.05)
+    },{before,layers})
+  }
+  async function checkWalk(){
+    const music=Number(await get('#music-volume').inputValue())/100
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await press('#listen')
+    await page.waitForFunction(v=>!document.querySelector('#narration').paused&&window.mix().music<v*.58,music)
+    const pauses=await page.evaluate(()=>window.mix().pauses)
+    await press('#later')
+    await page.waitForFunction(()=>window.mix().river>.2)
+    const start=await get('#castle-score').evaluate(score=>score.currentTime)
+    await page.waitForFunction(t=>document.querySelector('#castle-score').currentTime>t+.8,start)
+    const during=await page.evaluate(()=>window.mix())
+    assert(during.music>.95*music&&during.ambience>0,'Music and courtyard during the walk')
+    assert(during.river>.2&&during.river<=.251&&during.river<during.music,'River below the music')
+    await page.waitForFunction(v=>document.body.dataset.stop==='hall'&&
+      !document.querySelector('#narration').paused&&window.mix().river===0&&
+      Math.abs(window.mix().music/v-.55)<.04,music)
+    assert.equal(await page.evaluate(()=>window.mix().pauses),pauses,'Score paused on the walk')
+    await press('#listen')
+    await page.emulateMedia({reducedMotion:'reduce'})
+  }
   if(defaults){
     const url=new URL(viewer,host)
     if(phone)url.searchParams.set('lite','1')
@@ -123,6 +176,7 @@ async function check(page,host,id,viewer,stop){
     }
     await playing()
     assert.deepEqual([...files],['/assets/audio/folk.mp3'],id)
+    if(cast[id]||fullTour)await checkNarration(['music'])
     await sound()
     assert.equal(await get('#sound-toggle').getAttribute('aria-pressed'),'false')
     assert(await get('#castle-score').evaluate(score=>score.paused))
@@ -213,16 +267,9 @@ async function check(page,host,id,viewer,stop){
     await audible()
   }
   await settings()
-  if(id==='ogmore'){
-    const volume=await page.evaluate(()=>window.mix().music)
-    await press('#listen')
-    await page.waitForFunction(v=>{
-      const voice=document.querySelector('#narration')
-      return !voice.paused&&voice.currentTime>.2&&window.mix().music<v*.8
-    },volume)
-    await press('#listen')
-    await page.waitForFunction(v=>document.querySelector('#narration').paused&&window.mix().music>v*.9,volume)
-  }
+  // The shared daily-life views use an optional device voice, not a recording.
+  if(stop!=='daily-life')await checkNarration(['music','ambience'])
+  if(id==='ogmore')await checkWalk()
   await press('#tour-era [data-era=ruin]')
   await quiet()
   await press('#tour-era [data-era=castle]')
