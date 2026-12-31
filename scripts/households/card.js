@@ -4,7 +4,7 @@ import {evidenceURL} from './evidence.mjs'
 // narration and era changes. Keep this aside out of the spoken paragraphs.
 export function household(anchor, pause, entry = embedded()) {
   if (!entry || !anchor) return () => {}
-  const {name, role, story, shield, blazon, portrait, sources} = entry
+  const {name, role, story, shield, blazon, provenance, portrait, portraitNote, portraitSource, sources} = entry
   const style = document.createElement('style')
   style.textContent = css
   document.head.append(style)
@@ -16,41 +16,57 @@ export function household(anchor, pause, entry = embedded()) {
   button.setAttribute('aria-haspopup','dialog')
   button.innerHTML = '<span class="insignia"></span><span><b></b><small></small></span><span aria-hidden="true">›</span>'
   button.querySelector('b').textContent = name
-  button.querySelector('small').textContent = portrait ? 'Arms & imagined portrait' : 'View coat of arms'
+  button.querySelector('small').textContent = portrait
+    ? (portraitSource ? 'AI impression & arms' : 'Imagined portrait & arms')
+    : 'Family & coat of arms'
   anchor.after(button)
 
   const panel = document.createElement('dialog')
   panel.id = 'household-detail'
   panel.setAttribute('aria-labelledby','household-name')
   panel.innerHTML = `
-    <button type="button" aria-label="Close household" autofocus>×</button>
+    <div class="dismiss"><button type="button" aria-label="Close household" autofocus>×</button></div>
     <div class="insignia"></div>
     <h2 id="household-name"></h2>
     <div class="role"></div>
-    <p></p>
-    <div class="arms"><b>Coat of arms</b> <span></span></div>
+    <p class="biography"></p>
+    <section class="arms" aria-labelledby="household-arms">
+      <h3 id="household-arms">Origins of the coat of arms</h3>
+      <div class="blazon"></div>
+      <p></p>
+    </section>
     <div class="credit"></div>
-    <details><summary>Evidence and artwork</summary></details>`
+    <details><summary>Sources and credits</summary></details>`
   panel.querySelector('h2').textContent = name
   panel.querySelector('.role').textContent = role
-  panel.querySelector('p').textContent = story
-  panel.querySelector('.arms span').textContent = blazon
-  panel.querySelector('.credit').textContent = portrait
-    ? 'Imagined portrait made with AI. The face and clothing are speculative.'
-    : 'The evidence points to a family, but leaves the head of the household uncertain.'
-  const evidence = panel.querySelector('details')
-  evidence.append('The shield identifies a connection to this castle. Ownership alone cannot tell us who lived here.')
-  for (const [label,source] of [...sources,['Illustrations and credits · Beyond the Ruins',
-    'https://github.com/smcqueen2/beyond-the-ruins/tree/main/scripts/households']]) {
+  panel.querySelector('.biography').textContent = story
+  panel.querySelector('.blazon').textContent = blazon
+  panel.querySelector('.arms p').textContent = provenance
+
+  function link(parent, [label,source]) {
     const href = evidenceURL(source)
-    if (!href) continue
+    if (!href) return
     const a = document.createElement('a')
     a.href = href
     a.textContent = label + ' ↗'
     a.target = '_blank'
     a.rel = 'noopener noreferrer'
-    evidence.append(a)
+    parent.append(a)
   }
+  const credit = panel.querySelector('.credit')
+  if (portrait) {
+    const heading = document.createElement('h3')
+    heading.textContent = portraitSource ? 'AI impression from a historical image' : 'Imagined AI portrait'
+    credit.append(heading,portraitNote)
+    if (portraitSource) link(credit,['View source image · '+portraitSource[0],portraitSource[1]])
+  } else {
+    credit.textContent = 'The evidence points to a family, but leaves the head of the household uncertain.'
+  }
+  const evidence = panel.querySelector('details')
+  evidence.append('The shield identifies a connection to this castle. Ownership alone cannot tell us who lived here.')
+  for (const source of sources) link(evidence,source)
+  link(evidence,['Illustrations and credits · Beyond the Ruins',
+    'https://github.com/smcqueen2/beyond-the-ruins/tree/main/scripts/households'])
   function illustrate(src, alt) {
     const image = new Image()
     image.alt = alt
@@ -60,7 +76,7 @@ export function household(anchor, pause, entry = embedded()) {
     thumbnail.alt = ''
     button.querySelector('.insignia').append(thumbnail)
   }
-  if (portrait) illustrate(portrait, 'Imagined portrait of ' + name)
+  if (portrait) illustrate(portrait, (portraitSource ? 'AI impression of ' : 'Imagined portrait of ') + name)
   illustrate(shield, blazon)
   document.body.append(panel)
   button.onclick = () => {
@@ -117,37 +133,46 @@ const css = `
     box-sizing:border-box; width:46px; border:1px solid #dabb77; border-radius:50%; margin-right:-10px
   }
   dialog#household-detail {
-    position:fixed; inset:0; width:min(448px,94vw); max-width:none; height:fit-content;
+    position:fixed; inset:0; width:min(536px,94vw); max-width:none; height:fit-content;
     max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
-    margin:auto; padding:26px clamp(18px,5vw,30px) 20px; border:1px solid #ccad71; border-radius:18px;
+    --inset:clamp(18px,5vw,30px);
+    margin:auto; padding:20px var(--inset) 10px; border:1px solid #ccad71; border-radius:18px;
     background:radial-gradient(ellipse at top,#315449,transparent 65%),#102a24;
     box-shadow:0 24px 80px #0007; color-scheme:dark; pointer-events:auto
   }
   #household-detail::backdrop { background:#05140fc2 }
+  #household-detail .dismiss { position:sticky; top:0; height:0; z-index:1 }
   #household-detail button {
-    position:absolute; top:6px; right:6px; display:grid; place-items:center; justify-content:center;
-    color:#f9daa4; background:transparent; border:none; border-radius:50%; cursor:pointer;
+    position:absolute; top:-14px; right:calc(6px - var(--inset)); display:grid; place-items:center; justify-content:center;
+    color:#f9daa4; background:#112d27f5; border:1px solid #ccad7159; border-radius:50%; cursor:pointer;
     width:44px; height:44px; min-height:44px; font:28px/1 system-ui; padding:0
   }
   #household-detail :focus-visible { outline:2px solid #ffdf9d; outline-offset:1px }
-  #household-detail .insignia { gap:16px; margin:8px 0 16px }
-  #household-detail .insignia img { height:min(128px,31vw,30vh) }
+  #household-detail .insignia { gap:20px; margin:4px 0 12px }
+  #household-detail .insignia img { height:min(154px,31vw,30vh) }
   #household-detail .insignia img:first-child:not(:only-child) {
-    width:min(128px,31vw,30vh); border-radius:50% 50% 5px 5px; margin-right:0; border:2px solid #dabb77
+    width:min(154px,31vw,30vh); border-radius:50% 50% 5px 5px; margin-right:0; border:2px solid #dabb77
   }
   #household-detail h2 { color:#fff5dc; font:normal 30px/1.08 Georgia,serif; margin:0; text-align:center }
   #household-detail .role { color:#f7d59d; font-weight:600; font-size:15px; margin-top:6px; text-align:center }
-  #household-detail p { margin:18px 0 14px; font:normal 17px/1.48 Georgia,serif; color:inherit }
-  #household-detail .arms { padding-top:12px; border-top:1px solid #daba795c; font-size:15px }
-  #household-detail .arms b { color:#f7d59d; margin-right:5px }
-  #household-detail .credit { font-size:14px; color:#c2d3c9; margin:10px 0 3px }
+  #household-detail p { margin:8px 0 0; font:normal 17px/1.44 Georgia,serif; color:inherit }
+  #household-detail .biography { margin-top:14px }
+  #household-detail .arms, #household-detail .credit {
+    display:block; text-align:left; margin:14px 0 0; padding:12px 0 0; border-top:1px solid #daba795c
+  }
+  #household-detail h3 { font:normal 22px/1.2 Georgia,serif; margin:0 0 5px; color:#f7d59d; letter-spacing:normal }
+  #household-detail .blazon { font:italic 16px/1.4 Georgia,serif; color:#f3e1bb }
+  #household-detail .credit { font-size:14px; color:#d1e0d7 }
+  #household-detail .credit h3 { font:600 15px/1.4 "Segoe UI",system-ui,sans-serif; margin-bottom:3px }
   #household-detail details { position:static; padding:0; margin:0; background:none; border:none; color:#f7d59d; font-size:15px }
   #household-detail summary, #household-detail a {
     position:static; display:block; box-sizing:border-box; width:auto; height:auto; min-height:44px;
     border:0; border-radius:0; background:none; color:#f7d59d; font:inherit; padding:10px 2px; cursor:pointer; overflow-wrap:anywhere
   }
   #household-detail summary { display:list-item; list-style:revert; font-weight:bold }
-  #household-detail a { border-top:1px solid #daba7940; text-decoration:underline; text-underline-offset:3px }
+  #household-detail a { color:#f7d59d; text-decoration:underline; text-underline-offset:3px }
+  #household-detail details a { border-top:1px solid #daba7940 }
+  #household-detail .credit a { padding-bottom:6px }
   /* Keep the gate in view on compact screens with a separate scrollable reading. */
   @media(max-width:780px),(max-height:510px) {
     .narrative:has(#expand[aria-expanded=false]) #household-card:not([hidden]) + #chapter {
