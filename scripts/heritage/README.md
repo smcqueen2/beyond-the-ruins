@@ -52,6 +52,12 @@ The following `scene.json` represents one surviving wall and a possible roof. It
 
 ## Castle studies
 
+See the [before and after views](../../docs/realism/welsh-finish/README.md) for the 21 Welsh studies. At full detail, small exposed stone edges slope inwards while adjoining faces stay flush. Sloping slate roofs can have stepped overlaps and timber grain follows each member. Procedural variation uses the same colour and normal maps at each point on a wall. These effects illustrate construction and wear. Keep dimensions, evidence and phasing in each study’s source.
+
+The viewer renders a smaller depth image of the active architecture and ground for contact shade inside reveals. The sky, foliage, paths and water stay out of that image. On desktop, the reflected view renders first with contact shading disabled. It has a different camera. The depth image targets 465,000 pixels with nine samples per fragment or 181,000 pixels with six samples on compact displays. Fine relief and ripples fade with distance. Trees use a tapered trunk and curved sprays of leaves. A separate meadow layer grows in patches on gentle slopes outside the walls, with a maximum of 7,200 fans on desktop and 2,300 on compact displays. It checks each phase for water and occupied ground.
+
+Run `node scripts/heritage/test.mjs` for geometry, placement and depth projection checks. Add `--browser` to exercise the viewer and fallbacks. The [full comparison procedure](../reconstructions/README.md#rebuild-and-review) tests the authored stops.
+
 On guided castle tours, **Listen** reads the heading and text of the current stop. It appears when the browser reports a local voice for the language of the guide. The viewer prefers an exact locale match and can use another local accent of the same language. The device supplies the pronunciation, so check local names with a speaker. Changing the era keeps the reading going. Select **Stop**, change stops, enter free flight or switch away to end it. The text remains available independently of speech.
 
 Where broad level water crosses the terrain, the detailed viewer shades wet banks and shallows. It checks the rectangle and the terrain edges separately for each era. The margin is an illustration of the join. Its width, colour and surface imply no measured tide, sediment or historical shoreline. Water sheets narrower than 12 metres, nonrectangular pools, tilted surfaces and scenes with more than 16 broad reaches omit this treatment. Check a drying moat in both eras and compare the original terrain with `?lite`.
@@ -77,6 +83,16 @@ Use `material: "coursed"` on solid parts where the evidence supports stone laid 
 The first studies are [Conwy](../../sites/conwy/README.md), [Caernarfon](../../sites/caernarfon/README.md) and [Beaumaris](../../sites/beaumaris/README.md). Their input files in [scripts/reconstructions](../reconstructions) are offline authoring tools. The viewer only reads validated data. Regenerate using the corresponding script and use its `--check` option to compare both JSON files. Do not edit those files manually.
 
 After building, run `node scripts/reconstructions/review.mjs` to capture paired frames and check keyboard, emulated touch, reduced motion, camera links, free flight and the lighter mode. Inspect `_build/castle-review/index.html` and compare each frame with the evidence and a real device. A matching chapter key or a nonblank image cannot establish the quality of a view.
+
+### Guided Welsh castles
+
+Try `npm run site:preview -- dolbadarn` and enter the tour. Use **All stops** to find an activity, **Sources** for the transcript and **Free flight** to explore independently. **Present day** and **Beyond the ruins** compare the same viewpoint in the guided tour. **Listen** uses an installed English voice. With no local voice **Play tour** advances with time to read each stop. Add `?lite` to the viewer URL for simpler graphics without characters.
+
+Keep the chapter key, transcript and sources in the site’s `guide.md`. Put the optional, imagined visits in `household.json`. The [tour routes](tour/routes.mjs) connect those keys to named features in `site.json`, add a present-day introduction and closing reflection, and specify which chapters start in the present. The introduction is separate from the numbered stops so old links still work. Keep an entry for each feature, including the opening. The existing [Newport route](newport/build.mjs) retains its own river, boat and tide controls.
+
+Use `portraitWidth` to widen the lens inside a room and `portraitDistance` to move the camera away from its target where there is space. Check the result with the reader visible. Only connect adjacent stops with [camera paths](tour/paths.mjs) where there is a clear route in both eras. An empty array gives a straight glide. Omit the link to fade between views on different floors or where the route is uncertain.
+
+Run `node scripts/heritage/tour/test.mjs` to check that the camera clears the buildings and terrain, and `node scripts/heritage/placement-test.mjs` for the figures. After a production build, run `node scripts/heritage/tour/controls-test.mjs`, `node scripts/heritage/newport/review.mjs` and [the all-stop browser review](../reconstructions/README.md#rebuild-and-review). Check the [criteria and comparison views](../../docs/review/preview-tours/README.md). A physical phone and a human review are still needed.
 
 ## Bring a Blender model
 

@@ -6,6 +6,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { batchParts, castleFinish, daylight, waterReflection } from './finish.js'
 import { footings } from './footings.js'
 import { banks, heightAt } from './banks.js'
+import { recesses } from './recesses.js'
+import { dressJoinery } from './carpentry.js'
+import { meadow } from './meadow.js'
+import { restoration } from './restoration.js'
+import { facing } from './facing.js'
+import { arrises } from './arrises.js'
 
 // JSON uses local east, north, elevation. Three.js has Y up.
 export const position = ([x, y, z]) => new T.Vector3(x, z, -y)
@@ -68,7 +74,7 @@ function materials(finish) {
     if (!finish && name === 'path') name = 'earth'
     const key = name + colour + variant
     if (!cache.has(key)) {
-      const scan = finish?.make(name,colour)
+      const scan = finish?.make(variant === 'voussoir' ? 'dressing' : name,colour)
       if (scan) {
         cache.set(key,scan)
         return scan
@@ -186,14 +192,15 @@ function timberUV(geometry,along,across,level) {
   }
 }
 
-function part(p, material, detailed) {
+function part(p, material, detailed, edges, fabric, outcrop) {
   const [w,d,h] = p.size
   const group = new T.Group()
   const type = p.material || ({roof:'slate', cone:'slate', window:'glass', door:'timber'}[p.type] || 'stone')
   // Small jambs, sills and corbels read as cut pieces, without a whole
   // wall texture running over them. Cut the arrises inside their bounds.
   const small = type === 'coursed' && (p.type === 'wall' || p.type === 'box') &&
-    Math.max(w,d,h)<=2.42 && ((h<=1 && Math.min(w,d)<=.6) || Math.min(w,d)<=.3)
+    Math.max(w,d,h)<=2.42 && ((h<=1 && Math.min(w,d)<=.6) || Math.min(w,d)<=.3) &&
+    (!fabric || h<=.42 || (h<=.86 && w*d*h<=.47))
   const surface = small ? material('dressing',p.colour || defaults.stone) : material(type,p.colour)
   function add(geometry, mat = surface, x=0, y=0, z=0) {
     const scale = mat.name === 'coursed' ? 6 : type === 'brick' ? 1.85 : 3
@@ -229,7 +236,9 @@ function part(p, material, detailed) {
     mesh.position.set(x,y,z)
     group.add(mesh)
   }
-  if (p.type === 'roof') {
+  const rock = fabric && type==='rock' && outcrop?.(p)
+  if (rock) group.add(new T.Mesh(rock,surface))
+  else if (p.type === 'roof') {
     const shape = new T.Shape()
     shape.moveTo(-d/2,0)
     shape.lineTo(0,h)
@@ -239,7 +248,9 @@ function part(p, material, detailed) {
     g.translate(0,0,-w/2).rotateY(Math.PI/2)
     add(g)
   } else if (p.type === 'ring' || p.type === 'cone' || (p.type === 'column' && (p.sides || detailed))) {
-    group.add(new T.Mesh(tower(p,surface.name === 'coursed' ? 6 : 3),surface))
+    const geometry = tower(p,surface.name === 'coursed' ? 6 : 3)
+    if (fabric && p.type==='cone') geometry.userData.cone = p
+    group.add(new T.Mesh(geometry,surface))
   } else if (p.type === 'column') {
     add(new T.CylinderGeometry(.5,.5,h,32).scale(w,1,d),surface,0,h/2)
   } else if (p.type === 'arch') {
@@ -254,7 +265,7 @@ function part(p, material, detailed) {
     shape.closePath()
     add(new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:16}).translate(0,0,-d/2))
     if (detailed && (type === 'stone' || type === 'coursed') && edge>.075) {
-      add(archFace(w/2-edge,h-edge,edge,d),material('rock',p.colour || defaults.stone))
+      add(archFace(w/2-edge,h-edge,edge,d),material('rock',p.colour || defaults.stone,'voussoir'))
     }
   } else {
     if (p.broken) {
@@ -270,7 +281,7 @@ function part(p, material, detailed) {
       const g = new RoundedBoxGeometry(w,h,d,1,radius)
       g.computeVertexNormals()
       add(g,surface,0,h/2)
-    } else add(new T.BoxGeometry(w,h,d),surface,0,h/2)
+    } else add(edges?.(p) || new T.BoxGeometry(w,h,d),surface,0,h/2)
     if (p.type === 'window' || p.type === 'door') {
       const a = Math.min(w,h)*.075
       const frame = material('timber','#614637')
@@ -399,24 +410,33 @@ function sky(center, radius, horizon, panorama) {
   return dome
 }
 
-export async function architecture(scene, mobile) {
+export async function architecture(scene, mobile, environment) {
   const data = await localFile('scene.json','json')
   const detailed = data.finish === 'castle'
   const parts = data.parts || []
-  const grid = data.terrain ? await localFile('terrain.json','json') : null
+  let grid = data.terrain ? await localFile('terrain.json','json') : null
+  const fabric = !!environment?.fabric
   const finish = detailed && !navigator.connection?.saveData && !new URLSearchParams(location.search).has('lite')
-    ? await castleFinish(parts,mobile,data.ground,grid).catch(() => null) : null
+    ? await castleFinish(parts,mobile,data.ground,grid,fabric).catch(() => null) : null
+  if (finish && grid && environment?.surround) grid = environment.surround(grid,mobile)
   const material = materials(finish)
   const raw = new T.Group()
+  const edges = finish ? arrises(parts) : null
+  const build = p=>part(p,material,detailed,edges,finish && fabric,environment?.outcrop)
   for (const p of parts) {
     if (p.pastColour) {
-      raw.add(part({...p,phase:'past',colour:p.pastColour},material,detailed))
-      raw.add(part({...p,phase:'present'},material,detailed))
-    } else raw.add(part(p,material,detailed))
+      raw.add(build({...p,phase:'past',colour:p.pastColour}))
+      raw.add(build({...p,phase:'present'}))
+    } else raw.add(build(p))
   }
-  const building = detailed ? batchParts(raw) : raw
+  // The present-day opening has its own foreground and sightlines. Include
+  // it in the existing detail budgets without adding a numbered chapter.
+  const detailViews = environment?.detailViews?.(data.views || []) || data.views || []
+  if (finish && fabric) facing(raw,detailViews,mobile,material)
+  if (finish) dressJoinery(raw,fabric)
+  const building = detailed ? batchParts(raw,environment?.assembly) : raw
   const meshes = building.children.slice()
-  const fill = finish && daylight(meshes,mobile)
+  const fill = finish && daylight(meshes,mobile,!!environment)
   if (fill) for (const mesh of meshes) fill.shade(mesh.material)
   if (data.model) building.add(await importedModel(data.model))
   const layers = []
@@ -446,22 +466,35 @@ export async function architecture(scene, mobile) {
   light.shadow.normalBias = radius/res*1.5
   light.shadow.bias = -.00015
   const base = ground(grid,data.ground,radius,material,center,detailed)
-  if (finish && grid && data.groves) banks(scene,base,grid,data.groves,data.views || [],parts,mobile)
-  if (finish && grid && !data.model) footings(scene,base,grid,parts,data.views || [],mobile)
+  const landscape = environment ? new T.Group() : scene
+  if (finish && grid && data.groves) banks(landscape,base,grid,data.groves,data.views || [],parts,mobile,environment?.woodland)
+  if (finish && grid && !data.model) footings(landscape,base,grid,parts,detailViews,mobile)
+  if (finish && grid && !data.model) meadow(landscape,grid,parts,detailViews,mobile,layers,data.ground,fabric)
   fill?.shade(base.material)
-  scene.add(base, building,
-    new T.HemisphereLight(0xddecff,0xe4c89c,1.7),light,light.target)
-  scene.fog = new T.FogExp2(finish ? 0xc6d3d5 : 0xe5e7d9,(finish ? .175 : .115)/radius)
-  scene.add(sky(center,radius,scene.fog.color,finish?.sky))
+  const contact = finish && !data.model ? recesses(meshes,base,mobile) : null
+  const ambient = new T.HemisphereLight(0xddecff,0xe4c89c,1.7)
+  landscape.add(base)
+  if (landscape!==scene) scene.add(landscape)
+  scene.add(building,ambient,light,light.target)
+  scene.fog = new T.FogExp2(finish ? 0xc3d1d7 : 0xe5e7d9,(finish ? .194 : .115)/radius)
+  const climate = environment?.({scene,light,ambient,center,radius,finish,parts,meshes,base,mobile,grid,landscape,views:data.views || []})
+  const reveal = fabric && restoration(meshes)
+  if (!climate?.sky) scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {
-    reflect:finish ? waterReflection(parts,meshes,mobile) : null,
+    time:climate?.time, light:climate?.light, addCity:climate?.addCity,
+    reflect:finish ? waterReflection(parts,meshes,mobile,climate?.mirror) : null,
+    contact,
     shelter:fill?.shelter,
-    terrainHeight:detailed && grid ? eye => heightAt(grid,eye.x,-eye.z) : null,
+    decks:parts.filter(p=>p.type==='box' && p.material==='timber' && p.pitch &&
+      Math.abs(p.pitch)<30 && p.phase!=='present'),
+    terrainHeight:climate?.terrainHeight ?? (detailed && grid ? eye => heightAt(grid,eye.x,-eye.z) : null),
     center,radius,views:data.views || [],compare:layers.length > 0, detailed, textured:!!finish,
-    era(phase) {
-      finish?.era(phase)
-      fill?.era(phase)
+    era(phase, progress, controls) {
       for (const layer of layers) layer.visible = layer.userData.phase === phase
+      if (reveal) reveal(phase,progress)
+      const tide = climate?.restore?.(phase,progress,controls)
+      finish?.era(phase,progress,tide)
+      fill?.era(phase,progress)
     }
   }
 }

@@ -120,6 +120,8 @@ Look back across the long court to the gate. In 1277 Welsh defenders set fire to
 
 After 1282 the new lordship looked to Holt. Centuries later people made the climb for the view. A shop sold refreshments up here, and visitors could watch the landscape appear on a screen inside a camera obscura. Today the hill can stand clear of the mist while the valley disappears.
 
+Return to the summit view and find the much older bank again. Even with the castle walls restored, they occupy only a corner of the story written across this hill.
+
 ![The summit ruins of Castell Dinas Brân above mist filling the Vale of Llangollen at sunrise in 2012.](mist.webp)
 
 - [Heneb · HLCA 1150, historic background and character of the slopes](https://heneb.org.uk/hcla/vale-of-llangollen-and-eglwyseg/dinas-bran-llangollen-community-denbighshirehlca-1150/)

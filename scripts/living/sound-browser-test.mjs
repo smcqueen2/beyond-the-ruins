@@ -1,14 +1,17 @@
-// After npm run build, run with and without --phone. Add --capture for
-// matched views in _build/sound-review/ or --all for every Welsh site.
+// After npm run build, use --defaults to check all guided entrances.
+// Without it, test mixing in four household tours or --all for all 28.
+// Add --phone for touch emulation and blocked autoplay.
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {serve} from '../community/server.mjs'
+import {legacy,records} from '../community/content.mjs'
 import {cast} from './cast.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const {chromium}=require('playwright-core')
 const phone=process.argv.includes('--phone')
+const defaults=process.argv.includes('--defaults')
 const viewport=phone?{width:390,height:844}:{width:1280,height:800}
 const build=path=>fileURLToPath(new URL('../../_build/'+path,import.meta.url))
 const tours=[
@@ -17,7 +20,11 @@ const tours=[
   ['coity','Coity','tour-west'],
   ['ogmore','Ogmore','tour-ward']
 ]
-if(process.argv.includes('--all')){
+if(defaults){
+  tours.length=0
+  for(const {id,destination} of legacy)tours.push([id,destination])
+  for(const {entry} of records())if(entry.guide&&entry.preview)tours.push([entry.id,entry.preview])
+}else if(process.argv.includes('--all')){
   for(const id in cast)if(!tours.some(t=>t[0]===id))tours.push([id,'Explore','daily-life'])
 }
 
@@ -55,8 +62,24 @@ function observeMix(){
   window.mix=()=>({music:level(score),ambience:level(court),blows,calls})
 }
 
+// Some headless browsers allow audio even under a restrictive autoplay
+// policy. Reject early play calls until an actual input reaches the page.
+function blockAutoplay(){
+  let activated=false
+  for(const type of ['pointerup','click','keydown']){
+    window.addEventListener(type,event=>{if(event.isTrusted)activated=true},true)
+  }
+  const play=HTMLMediaElement.prototype.play
+  HTMLMediaElement.prototype.play=function(){
+    if(this.id==='castle-score'&&!activated){
+      window.blocked=true
+      return Promise.reject(new DOMException('Waiting for input','NotAllowedError'))
+    }
+    return play.call(this)
+  }
+}
+
 async function check(page,host,id,viewer,stop){
-  const smith=cast[id].slice(4).some(([kind])=>kind.startsWith('smith:'))
   const files=new Set(),errors=[]
   page.on('pageerror',error=>errors.push(error.message))
   page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+new URL(r.url()).pathname)})
@@ -66,6 +89,7 @@ async function check(page,host,id,viewer,stop){
   })
   await page.route('**/*',r=>new URL(r.request().url()).origin===host?r.continue():r.abort())
   await page.addInitScript(observeMix)
+  if(phone)await page.addInitScript(blockAutoplay)
   const get=selector=>page.locator(selector)
   const press=async(selector,key='Enter')=>{
     const el=get(selector)
@@ -78,6 +102,55 @@ async function check(page,host,id,viewer,stop){
   const settings=()=>press('summary[aria-label="Settings"],summary[aria-label="Scene settings"]')
   const toggle=layer=>press('#castle-'+layer,'Space')
   const sound=()=>press('#sound-toggle')
+  const playing=()=>page.waitForFunction(()=>{
+    const score=document.querySelector('#castle-score')
+    return score&&!score.paused&&score.currentTime>.15&&window.mix().music>0
+  })
+  if(defaults){
+    const url=new URL(viewer,host)
+    if(phone)url.searchParams.set('lite','1')
+    await page.goto(url.href)
+    await get('#sound-toggle[aria-pressed=true]').waitFor()
+    assert(await get('#castle-music').isChecked(),id)
+    if(await get('#castle-ambience').count())assert(!await get('#castle-ambience').isChecked())
+    const fullTour=await get('body[data-tour]').count()>0
+    if(id==='coity')assert(await get('#wind').isChecked())
+    else if(cast[id]||fullTour)assert.equal(await get('#motion').getAttribute('aria-pressed'),'true',id)
+    // Desktop permits autoplay. Touch needs a gesture anywhere in the tour.
+    if(phone){
+      assert(await page.evaluate(()=>window.blocked&&document.querySelector('#castle-score').paused))
+      await page.touchscreen.tap(viewport.width/2,viewport.height*.32)
+    }
+    await playing()
+    assert.deepEqual([...files],['/assets/audio/folk.mp3'],id)
+    await sound()
+    assert.equal(await get('#sound-toggle').getAttribute('aria-pressed'),'false')
+    assert(await get('#castle-score').evaluate(score=>score.paused))
+    if(fullTour){
+      // Lighter graphics can omit the animated scenery. The first camera
+      // journey should still move, and skipping it must preserve mute.
+      await press('#next')
+      await page.waitForFunction(()=>document.querySelector('#distance').value>0)
+      await press('#skipWalk')
+      await get('body.active:not(.travelling):not([data-stop=entrance])').waitFor()
+      assert.equal(await get('#sound-toggle').getAttribute('aria-pressed'),'false')
+      assert(await get('#castle-score').evaluate(score=>score.paused))
+    }else if(!cast[id]){
+      // These models animate the transition between stops. Observe it in
+      // the click handler so the short fade cannot finish before the check.
+      await get('#next').evaluate(next=>next.addEventListener('click',()=>{
+        window.animated=document.querySelector('canvas').getAnimations().length>0
+      }))
+      await press('#next')
+      assert(await page.evaluate(()=>window.animated),id+' stop transition')
+      assert.equal(await get('#jump').inputValue(),'1')
+      assert(await get('#castle-score').evaluate(score=>score.paused))
+    }
+    assert.deepEqual(errors,[])
+    console.log(id,'guided defaults, playback and mute passed')
+    return
+  }
+  const smith=cast[id].slice(4).some(([kind])=>kind.startsWith('smith:'))
   const states=async(music,ambience)=>{
     assert.equal(await get('#sound-toggle').getAttribute('aria-pressed'),String(music||ambience),id+' sound')
     for(const [layer,on] of Object.entries({music,ambience})){
@@ -105,6 +178,9 @@ async function check(page,host,id,viewer,stop){
   await page.goto(host+'/castles/'+id+'/threejs/'+viewer+'.html?tour=1'+(phone?'&lite=1&residents=lite':'')+'#'+stop)
   await restored()
   await get('#loading').waitFor({state:'hidden'})
+  await states(true,false)
+  if(id==='coity')assert(!await get('#wind').isChecked())
+  else assert.equal(await get('#motion').getAttribute('aria-pressed'),'false',id+' reduced motion')
   if(id==='llanblethian'){
     assert.equal(await get('body').getAttribute('data-view'),stop)
     if(await get('#motion').getAttribute('aria-pressed')!=='true')await press('#motion')
@@ -114,14 +190,8 @@ async function check(page,host,id,viewer,stop){
   await settings()
   assert.equal(await get('#castle-sound [role=status]').isVisible(),true)
   assert.equal(await get('#castle-sound a[href*="castle-audio"]').count(),0)
-  await states(false,false)
-  assert.deepEqual([...files],[],id+' requested audio before opt-in')
-  await toggle('music')
   await states(true,false)
-  await page.waitForFunction(()=>{
-    const score=document.querySelector('#castle-score')
-    return score&&!score.paused&&score.currentTime>.15&&window.mix().music>0
-  })
+  await playing()
   const track=await get('#castle-score').evaluate(s=>new URL(s.currentSrc).pathname)
   assert.equal(track,'/assets/audio/folk.mp3')
   assert.deepEqual([...files],[track],id+' should stream only the score')
@@ -189,11 +259,12 @@ async function check(page,host,id,viewer,stop){
   assert(files.has('/assets/audio/horse.mp3'))
   assert.equal(files.has('/assets/audio/anvil.mp3'),smith,id+' smith audio')
   assert.deepEqual(errors,[])
-  console.log(id,phone?'touch lite':'keyboard','opt-in, playback, volume, era and toolbar passed',files.size,'audio files')
+  console.log(id,phone?'touch lite':'keyboard','playback, volume, era and toolbar passed',files.size,'audio files')
 }
 
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true,
-  args:['--enable-webgl','--ignore-gpu-blocklist']})
+  args:['--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader',
+    '--autoplay-policy='+(defaults&&!phone?'no-user-gesture-required':'document-user-activation-required')]})
 let server
 try{
   server=await serve(build('pages/'),0)
@@ -202,7 +273,7 @@ try{
   for(const id of ids)assert(tours.some(tour=>tour[0]===id),'Unknown tour '+id)
   for(const tour of tours){
     if(ids.length&&!ids.includes(tour[0]))continue
-    const page=await browser.newPage({viewport,hasTouch:phone,isMobile:phone,reducedMotion:'reduce',serviceWorkers:'block'})
+    const page=await browser.newPage({viewport,hasTouch:phone,isMobile:phone,reducedMotion:defaults?'no-preference':'reduce',serviceWorkers:'block'})
     page.setDefaultTimeout(60000)
     console.log('Checking',tour[0],viewport)
     await check(page,host,...tour)

@@ -18,7 +18,7 @@
     "A mansion around 1500, surveyed after the forfeiture of 1531",
     "Civil War earthworks, dereliction and partial repair"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "contributors": [
     "Beyond the Ruins · AI-assisted research and reconstruction"
   ],
@@ -253,6 +253,17 @@
         {
           "label": "K Murphy · Dyfed Archaeological Trust 2021-31, p. 14, fig. 7, schematic town around 1320",
           "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_NEWCASTLE_EMLYN.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "We use an imagined inspection and a delivery of bread to explore the buildings described in 1532. The figures are not portraits. Their clothing is particularly uncertain for this date. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Evans · p. 145, Appendix A, rooms 2–10, roofs and waterside buildings",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Y_Cymmrodor_%28IA_ycymmrodor32cymmuoft%29.pdf#page=165"
         }
       ]
     }

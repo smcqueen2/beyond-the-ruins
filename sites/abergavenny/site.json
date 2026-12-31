@@ -25,7 +25,7 @@
   "contributors": [
     "Beyond the Ruins · AI-assisted reconstruction"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
     "lat": 51.81988,
     "lng": -3.01779
@@ -299,6 +299,17 @@
         {
           "label": "A.P.A.C., 2019 scan and 2021 excavation in the solar tower",
           "url": "https://www.apac.ltd.uk/our-work/abergavenny-castle"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The surviving gate gives us a place to imagine an arrival. The group at the drawbridge, the seating arrangements in the hall and the delivery to the stores are invented. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, gatehouse, western rebate and stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
         }
       ]
     }

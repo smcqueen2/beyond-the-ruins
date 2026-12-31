@@ -127,30 +127,23 @@ function locationLabel(ruin) {
 }
 
 function showCatalogue(grid) {
-  const priority = ruin => {
-    if (ruin.id === "ogmore") return -1;
-    if (ruin.status === "ready") return 0;
-    return ruin.preview ? 1 : 2;
-  };
-  const ruins = [...catalogue.ruins].sort((a, b) => priority(a) - priority(b));
-  const searchable = ruins.map(ruin => searchText([
-    ruin.name, ...(ruin.aliases || []), ruin.country, ruin.area, ruin.type, ruin.period,
-  ].join(" ")));
+  const { ruins, origins = {}, featuredId } = catalogue;
+  const names = new Intl.Collator("en-GB", { numeric: true });
   const params = new URLSearchParams(location.search);
   // Preserve shared links from before the Bridgend label was shortened.
   if (params.get("area") === "Bridgend area, South Wales") params.set("area", "Bridgend");
   const search = document.querySelector("#q");
   search.value = (params.get("q") || "").slice(0, search.maxLength);
-  const filters = [...document.querySelectorAll(".catalogue-filters select")];
+  const area = document.querySelector("#area");
+  const sort = document.querySelector("#sort");
   const clear = document.querySelector("#clear-filters");
   const result = document.querySelector("#filter-result");
   const template = document.querySelector("#ruin-card");
-  for (const filter of filters) {
-    const choices = [...new Set(ruins.map(ruin => ruin[filter.id]).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b, "en-GB", { numeric: true }));
-    for (const value of choices) filter.add(new Option(value, value));
-    if (choices.includes(params.get(filter.id))) filter.value = params.get(filter.id);
-    filter.parentElement.hidden = choices.length === 0;
+  const areas = [...new Set(ruins.map(ruin => ruin.area).filter(Boolean))].sort(names.compare);
+  for (const value of areas) area.add(new Option(value, value));
+  for (const control of [area, sort]) {
+    const value = params.get(control.id);
+    if ([...control.options].some(option => option.value === value)) control.value = value;
   }
   document.querySelector(".catalogue-filters").hidden = false;
 
@@ -182,8 +175,45 @@ function showCatalogue(grid) {
     return card;
   }
 
-  const cards = ruins.map(createCard);
-  grid.replaceChildren(...cards);
+  const entries = ruins.map(ruin => {
+    const card = createCard(ruin);
+    const featured = ruin.id === featuredId;
+    if (featured) {
+      const link = card.querySelector(".ruin-card");
+      const label = document.createElement("span");
+      label.className = "featured-label";
+      label.textContent = "Featured";
+      link.classList.add("featured");
+      link.prepend(label);
+    }
+    const origin = origins[ruin.id];
+    const date = document.createElement("span");
+    date.textContent = (origin?.label || "Date unknown") + " · ";
+    card.querySelector(".card-area").prepend(date);
+    const searchable = searchText([
+      ruin.name, ...(ruin.aliases || []), ruin.country, ruin.area, ruin.type, ruin.period,
+    ].join(" "));
+    return { ruin, card, featured, date, year: origin?.sortYear, searchable };
+  });
+
+  function orderCards() {
+    const byAge = sort.value === "oldest" || sort.value === "newest";
+    // Sort a copy so the map keeps its own marker order and current bounds.
+    const ordered = [...entries].sort((a, b) => {
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
+      if (byAge) {
+        if (a.year == null && b.year != null) return 1;
+        if (b.year == null && a.year != null) return -1;
+        if (a.year !== b.year) return sort.value === "oldest" ? a.year - b.year : b.year - a.year;
+      }
+      const byName = names.compare(a.ruin.name, b.ruin.name);
+      return sort.value === "name-desc" ? -byName : byName;
+    });
+    for (const entry of ordered) entry.date.hidden = !byAge;
+    grid.replaceChildren(...ordered.map(entry => entry.card));
+    grid.dataset.sort = sort.value;
+  }
+
   const panel = document.querySelector("#ruin-map");
   const listButton = document.querySelector("#view-list");
   const mapButton = document.querySelector("#view-map");
@@ -192,17 +222,18 @@ function showCatalogue(grid) {
   let pending;
 
   function render() {
+    if (grid.dataset.sort !== sort.value) orderCards();
     const words = searchText(search.value).split(" ").filter(Boolean);
-    const selected = filters.filter(filter => filter.value);
-    clear.hidden = !search.value && !selected.length;
-    const matches = ruins.filter((ruin, i) => {
-      cards[i].hidden = !selected.every(filter => ruin[filter.id] === filter.value)
-        || !words.every(word => searchable[i].includes(word));
-      return !cards[i].hidden;
-    });
+    clear.hidden = !search.value && !area.value;
+    const matches = [];
+    for (const { ruin, card, searchable } of entries) {
+      card.hidden = (area.value && ruin.area !== area.value) || !words.every(word => searchable.includes(word));
+      if (!card.hidden) matches.push(ruin);
+    }
     const mapped = matches.filter(ruin => ruin.location);
     grid.hidden = mapping && mapped.length > 0;
     panel.hidden = !mapping || !mapped.length;
+    sort.parentElement.hidden = !panel.hidden;
     listButton.setAttribute("aria-pressed", String(!mapping));
     mapButton.setAttribute("aria-pressed", String(mapping));
     result.textContent = `${matches.length} ${matches.length === 1 ? "site" : "sites"}`;
@@ -230,9 +261,10 @@ function showCatalogue(grid) {
     const url = new URL(location.href);
     if (mapping) url.searchParams.set("view", "map");
     else url.searchParams.delete("view");
-    for (const filter of [search, ...filters]) {
-      if (filter.value) url.searchParams.set(filter.id, filter.value);
-      else url.searchParams.delete(filter.id);
+    for (const key of ["country", "type", "period"]) url.searchParams.delete(key);
+    for (const control of [search, area, sort]) {
+      if (control.value) url.searchParams.set(control.id, control.value);
+      else url.searchParams.delete(control.id);
     }
     url.hash = "explore";
     history.replaceState(history.state, "", url);
@@ -246,14 +278,15 @@ function showCatalogue(grid) {
   render();
   listButton.addEventListener("click", () => update(false));
   mapButton.addEventListener("click", () => update(true));
-  for (const filter of filters) filter.addEventListener("change", () => update(mapping));
+  for (const control of [area, sort]) control.addEventListener("change", () => update(mapping));
   let typing;
   search.addEventListener("input", () => {
     clearTimeout(typing);
     typing = setTimeout(() => update(mapping), 220);
   });
   clear.addEventListener("click", () => {
-    for (const filter of [search, ...filters]) filter.value = "";
+    search.value = "";
+    area.value = "";
     update(mapping);
     search.focus({ preventScroll: true });
   });

@@ -6,7 +6,7 @@ Each ruin page has **Historical confidence** notes that explain which features a
 
 [Explore the live site](https://beyond-the-ruins.pages.dev/) · [Map of the ruins](https://beyond-the-ruins.pages.dev/?view=map#explore) · [Fly through Ogmore Castle](https://beyond-the-ruins.pages.dev/castles/ogmore/threejs/Ogmore.html?fly=1#entrance)
 
-Choose **List** or **Map** to browse the same collection by area. On the map, select a number to separate nearby sites, then choose a castle pin for its photograph. In either view, select the card to open the ruin’s page. The top map button brings all matching sites back into view.
+Search by name or place and choose an area in **List** or **Map**. The featured ruin comes first whenever it matches your search and area. Other results start in A–Z order. Choose **Oldest first** or **Newest first** to see [when each building began](docs/building-dates.md). On the map, select a number to separate nearby sites, then choose a castle pin for its photograph. In either view, select the card to open the ruin’s page. The top map button brings all matching sites back into view.
 
 On a touch screen, choose **Free flight** at any of the original Welsh castles. Drag one finger to look around in place through a full 360°. Spread two fingers to fly straight forward or pinch them together to fly backwards. Tap or hold the arrows to move. Use + to rise and − to descend.
 
@@ -54,7 +54,7 @@ Eligible original software uses [MIT](LICENSE). Original writing, documentation 
 | --- | --- |
 | [index.html](index.html), [ruin.html](ruin.html), [about.html](about.html) and [credits.html](credits.html) | Homepage, site details, project story, credits and privacy |
 | `sites/<id>/` and [examples](examples/) | Community records, guides and optional scenes. See [authoring](docs/authoring.md) |
-| [assets/ruins.js](assets/ruins.js) | Original Welsh catalogue entries, [locations and sources](docs/ruin-locations.md), areas, statuses and destinations |
+| [assets/ruins.js](assets/ruins.js) | Original Welsh catalogue entries, [locations and sources](docs/ruin-locations.md), areas, statuses and destinations. Set `catalogue.featuredId` to one site ID to feature it on the homepage, or omit it to turn the feature off. |
 | [assets/map/](assets/map/) | Interactive map, [terrain credits](docs/map-relief.md) and [maintenance notes](scripts/map/README.md) |
 | [assets/photos/](assets/photos/) | Photographs used on the site |
 | [assets/video/](assets/video/) | Desktop and phone editions of the homepage film, its poster and the About page still |

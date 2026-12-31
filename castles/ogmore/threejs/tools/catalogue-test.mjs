@@ -31,11 +31,14 @@ try{
  await open(base)
  assert.equal(await p.locator('.hero .button').getAttribute('href'),'#explore')
  assert.ok(await p.locator('#explore').isVisible())
- const results=await p.evaluate(()=>catalogue.ruins.map(({id,name,area,status,destination,preview})=>({id,name,area,status,destination,preview})))
+ const {ruins:results,featuredId}=await p.evaluate(()=>catalogue)
  const links=await p.locator('#ruin-grid a.ruin-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
  assert.equal(await p.locator('#ruin-grid a, #ruin-grid button').count(),results.length)
  assert.equal(await p.locator('a[href^="castles/"]').count(),0)
- assert.equal(links[0],'ruin.html?site=ogmore')
+ const sorted=results.filter(r=>r.id!==featuredId).sort((a,b)=>a.name.localeCompare(b.name,'en-GB',{numeric:true}))
+ const featured=results.find(r=>r.id===featuredId)
+ if(featured)sorted.unshift(featured)
+ assert.deepEqual(links,sorted.map(r=>'ruin.html?site='+r.id))
  assert.equal(links.length,results.length)
  assert.equal(new Set(links).size,links.length)
  const models=results.filter(r=>r.preview||r.status==='ready').map(r=>r.id)
@@ -49,6 +52,12 @@ try{
   const slug=href.split('=')[1]
   const entry=results.find(r=>r.id===slug)
   assert.equal(await p.locator('#ruin-name').textContent(),entry.name)
+  if(entry.community){
+   assert.equal(await p.locator('#ruin-area').textContent(),entry.area+' · '+entry.country)
+   assert.equal(await p.locator('#ruin-viewer').getAttribute('href'),entry.preview)
+   assert.equal(await p.locator('#ruin-guide').getAttribute('href'),entry.guide)
+   continue
+  }
   assert.equal(await p.locator('#ruin-area').textContent(),entry.area)
   assert.equal(await p.locator('#credits').isVisible(),models.includes(slug))
   if(models.includes(slug)){

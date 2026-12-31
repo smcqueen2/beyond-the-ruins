@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {household} from '../households/card.js'
+import {castleSound} from '../living/sound.js'
 import {narration} from './narration.js'
 import {architecture, position} from './architecture.js'
 
@@ -9,11 +11,17 @@ const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 730
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let stopped = false
 let stopNarration = () => {}
+let sound
+const display = household(articles[0].querySelector('h2'),()=>stopNarration())
 $('retry').onclick = () => location.reload()
 
 function fallback() {
   stopped = true
+  display(false)
   stopNarration()
+  sound?.stop()
+  sound = undefined
+  if ($('castle-sound')) $('castle-sound').hidden = true
   document.body.classList.remove('active')
   stage.hidden = true
   $('navigation').hidden = true
@@ -58,7 +66,8 @@ async function start() {
     previous = now
     try {
       if (model.shelter) renderer.toneMappingExposure = 1.1 + 1.26*model.shelter(era,camera.position)
-      model.reflect?.(renderer,scene,camera,era)
+      if (model.contact) model.contact(renderer,scene,camera,era,model.reflect)
+      else model.reflect?.(renderer,scene,camera,era)
       renderer.render(scene,camera)
     } catch (error) {
       console.error(error)
@@ -94,6 +103,7 @@ async function start() {
   }
   function compare(value) {
     era = value
+    display(!flight && !index && era === 'past')
     model.era(era)
     renderer.shadowMap.needsUpdate = true
     if ($('eras')) for (const id of ['present','past']) $(id).setAttribute('aria-pressed',id === era)
@@ -103,14 +113,17 @@ async function start() {
     stopNarration()
     keys.clear()
     pointers.clear()
+    if (flight && !value) sound?.startTour()
     flight = value
     $('pad').hidden = !flight
     $('flight').textContent = flight ? 'Back to tour' : 'Free flight'
     $('flight').setAttribute('aria-pressed',flight)
     if ($('eras')) $('eras').hidden = flight || !model.compare
     $('help').textContent = flight ? 'Drag to look · Pinch to travel' : 'Drag to orbit · Pinch or scroll to zoom'
-    if (!flight) restore()
-    else compare('past')
+    if (!flight) {
+      display(!index && era === 'past')
+      restore()
+    } else compare('past')
   }
   function navigate(number, write = true) {
     index = number
@@ -281,6 +294,8 @@ async function start() {
   if (new URLSearchParams(location.search).has('explore')) mode(true)
   addEventListener('hashchange',bookmark)
   new ResizeObserver(size).observe(stage)
+  sound = castleSound([],false,{base:'../../assets/audio/',toolbar:$('bar')})
+  if (!flight) sound?.startTour()
 }
 
 start().catch(error => {

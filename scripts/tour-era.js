@@ -1,6 +1,9 @@
-// Shared by the three standalone tours and the ward viewer. The viewer owns
-// the camera, narration, entrance sequence and the two ends of its 3D reveal.
-export function tourEra(host, paint) {
+import {household} from './households/card.js'
+
+// The viewer owns the camera, narration, entrance and the two ends of its 3D reveal.
+export function tourEra(host, paint, {after, pause, entry} = {}) {
+  const display = household(after, pause, entry)
+  let first = false
   const style = document.createElement('style')
   style.textContent = `
     #tour-era[hidden] { display:none!important }
@@ -50,6 +53,7 @@ export function tourEra(host, paint) {
     if (value && enter) return enter()
     cancel()
     select(value)
+    display(false)
     // Reverse from the current height, without jumping to a completed model.
     const start = performance.now(), from = progress
     const duration = 1550 * Math.abs(target - from)
@@ -58,12 +62,15 @@ export function tourEra(host, paint) {
       progress = t === 1 ? target : from + (target - from) * t * t * (3 - 2 * t)
       frame = t === 1 ? 0 : requestAnimationFrame(tick)
       paint(progress, t === 1)
+      if (t === 1) display(first && target === 1)
     }
     tick(start)
   }
   for (const button of group.children) button.onclick = () => toggle(+(button.dataset.era === 'castle'))
   return {
-    show(ruin = false, onEnter) {
+    show(ruin = false, onEnter, firstStop = false) {
+      first = firstStop
+      display(first && !ruin)
       cancel()
       enter = onEnter
       progress = ruin ? 0 : 1
@@ -72,6 +79,7 @@ export function tourEra(host, paint) {
     },
     hide() {
       cancel()
+      display(false)
       group.hidden = true
       enter = undefined
     },

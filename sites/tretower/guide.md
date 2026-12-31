@@ -139,6 +139,8 @@ At the broken rim, look for the places where beams could project beyond the ston
 
 Six oaks granted in 1245 might belong to this story. We cannot put a single one in this roof. By 1403 the records give us something firmer, an order to supply the castle and put men here to hold it. Far below, the wide yard still had work to do.
 
+Trace the triangle of the yard again. In free flight, move over the tower and look straight down at its foot and try to put back the rooms that had to go to make space for it.
+
 - [Cadw · BR014, scheduled monument 1708, Description](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=1708&lang=en)
 - [Radford · Brycheiniog 6, pp. 7–8 and n. 38, Picards and the oaks](https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=8)
 - [Radford · Brycheiniog 6, p. 14 and n. 79, the order in 1403](https://datasyllwr.llgc.org.uk/journals/pdf/AWJAT006004.pdf#page=15)

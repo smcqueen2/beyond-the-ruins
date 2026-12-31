@@ -42,6 +42,78 @@ async function checkWidth(page) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow on ' + page.url())
 }
 
+async function checkSorting(page, records) {
+  const area = page.getByRole('combobox', { name: 'Area', exact: true })
+  const sort = page.getByRole('combobox', { name: 'Sort by' })
+  const cards = page.locator('#ruin-grid .ruin:visible')
+  const names = () => cards.locator('h3').allTextContents()
+  const collator = new Intl.Collator('en-GB', { numeric: true })
+  const featuredId = await page.evaluate(() => catalogue.featuredId)
+  const featured = records.find(r => r.id === featuredId)
+  if (featuredId && !samples) assert(featured, 'Unknown featured site ' + featuredId)
+  function pin(list) {
+    const index = list.indexOf(featured?.name)
+    return index < 0 ? list : [featured.name, ...list.toSpliced(index, 1)]
+  }
+  const alphabetical = records.map(r => r.name).sort(collator.compare)
+  assert.equal(await page.getByRole('combobox').count(), 2)
+  assert.deepEqual(await names(), pin(alphabetical))
+  const badge = cards.locator('.featured-label')
+  assert.equal(await badge.count(), featured ? 1 : 0)
+  if (featured) {
+    assert.equal(await cards.first().locator('.featured-label').innerText(), 'Featured')
+    const link = cards.first().locator('a.ruin-card')
+    assert.equal(await link.getAttribute('href'), 'ruin.html?site=' + featured.id)
+    const border = card => card.locator('a.ruin-card').evaluate(el => getComputedStyle(el).borderColor)
+    assert.notEqual(await border(cards.first()), await border(cards.nth(1)))
+  }
+  await area.focus()
+  await page.keyboard.press('Tab')
+  assert(await sort.evaluate(control => control === document.activeElement))
+  await page.keyboard.press('Tab')
+  assert(await cards.first().locator('a.ruin-card:focus-visible').isVisible())
+  await sort.press('ArrowDown')
+  assert.deepEqual(await names(), pin(alphabetical.toReversed()))
+  const origins = await page.evaluate(() => catalogue.origins)
+  const dated = records.filter(r => origins[r.id]).sort((a, b) => collator.compare(a.name, b.name))
+  const undated = records.filter(r => !origins[r.id]).map(r => r.name).sort(collator.compare)
+  if (samples) assert(undated.includes('sample-planned'))
+  else for (const [id, { sortYear, label }] of Object.entries(origins)) {
+    assert(records.some(record => record.id === id), 'Unknown building date id ' + id)
+    assert(Number.isInteger(sortYear) && label.trim(), 'Invalid building date for ' + id)
+  }
+  for (const [order, direction] of [['oldest', 1], ['newest', -1]]) {
+    await sort.selectOption(order)
+    const expected = dated.toSorted((a, b) => direction * (origins[a.id].sortYear - origins[b.id].sortYear))
+    assert.deepEqual(await names(), pin([...expected.map(r => r.name), ...undated]))
+    const first = featured || expected[0]
+    assert((await cards.first().locator('.card-area').innerText()).startsWith(origins[first.id]?.label || 'Date unknown'))
+    assert(await page.locator('#clear-filters').isHidden())
+    await checkWidth(page)
+  }
+  if (featured) {
+    const other = records.find(r => r.area !== featured.area).area
+    await area.selectOption(other)
+    assert.equal(await badge.count(), 0)
+    assert.equal(await cards.count(), records.filter(r => r.area === other).length)
+  }
+  await area.selectOption('Bridgend')
+  await page.reload()
+  assert.equal(await sort.inputValue(), 'newest')
+  assert.equal(await area.inputValue(), 'Bridgend')
+  const bridgend = await names()
+  assert.equal(bridgend.length, records.filter(r => r.area === 'Bridgend').length)
+  const local = ['Candleston Castle', 'Kenfig Castle', 'Newcastle Castle', 'Coity Castle', 'Ogmore Castle']
+  assert.deepEqual(bridgend.filter(name => local.includes(name)), pin(local))
+  await page.locator('#clear-filters').click()
+  assert.equal(await sort.inputValue(), 'newest')
+  assert.equal(await cards.count(), records.length)
+  await page.goto('/?country=old&type=old&period=old&sort=invalid#explore')
+  assert.deepEqual(await names(), pin(alphabetical))
+  await sort.selectOption('oldest')
+  assert.equal(new URL(page.url()).search, '?sort=oldest')
+}
+
 async function catalogueChecks(page, mobile) {
   const home = await page.goto('/')
   assert.match(home.headers()['content-security-policy'], /default-src 'self'/)
@@ -65,13 +137,17 @@ async function catalogueChecks(page, mobile) {
   assert.equal(await page.locator('.site-footer a').first().getAttribute('href'), 'https://github.com/smcqueen2/beyond-the-ruins')
   assert.match(await page.locator('#contribute .button').getAttribute('href'), /template=propose\.yml/)
   await checkWidth(page)
-  await page.locator('#country').selectOption('United Kingdom')
-  await page.locator('#type').selectOption('Castle')
+  await checkSorting(page, records)
   await page.locator('#area').selectOption('Bridgend')
-  await page.locator('#period').selectOption(records.find(record => record.id === 'ogmore').period)
   await page.locator('#q').fill('ogmore')
   await page.waitForURL(url => url.searchParams.get('q') === 'ogmore')
   const select = locator => mobile ? locator.tap() : locator.press('Enter')
+  await select(page.locator('#view-map'))
+  assert(await page.locator('#sort').isHidden())
+  assert.equal(new URL(page.url()).searchParams.get('sort'), 'oldest')
+  await select(page.locator('#view-list'))
+  assert.equal(await page.locator('#sort').inputValue(), 'oldest')
+  assert.equal(await page.locator('#ruin-grid .ruin:visible h3').innerText(), 'Ogmore Castle')
   await select(page.locator('#view-map'))
   await page.getByText(/Map detail unavailable/).waitFor()
   await select(page.locator('[data-ruin="ogmore"]'))
@@ -168,12 +244,25 @@ async function communityChecks(page, record) {
     assert.equal(await page.locator('a.scene').count(), viewer ? await page.locator('article').count() : 0)
   }
   if (!viewer) return
+  const opening = record.guide && await page.locator('article#entrance > p').allTextContents()
+  const start = performance.now()
   if (record.guide) await page.locator('a.scene').first().click()
   else await page.goto('/' + viewer)
-  await page.locator('body.active #stage').waitFor()
+  // Initial shader compilation on software WebGL can take longer than an
+  // ordinary interaction. Fail on the fallback immediately, and report
+  // slow loads without extending the timeout for navigation or controls.
+  await page.locator('body.active #stage:visible,#retry:visible').first().waitFor({timeout:60000})
+  assert(await page.locator('body.active #stage').isVisible(),record.id+' 3D viewer failed to start')
+  const elapsed = Math.round(performance.now()-start)
+  if (elapsed>12000) console.warn(record.id+' took '+elapsed+' ms to reach the stage')
   await checkWidth(page)
   assert.equal(new URL(page.url()).pathname, '/' + viewer)
   if (record.guide) {
+    if (await page.locator('body[data-tour]').count()) {
+      assert.equal(new URL(page.url()).hash,'#entrance')
+      assert.deepEqual(await page.locator('article:visible .chapter > p').allTextContents(),opening)
+      assert.equal(await page.locator('article:visible a.guide').getAttribute('href'),'Guide.html#entrance')
+    }
     if (await page.locator('#next').isVisible()) await page.locator('#next').tap()
     const key = await page.locator('#reading article:visible').getAttribute('data-key')
     await page.locator('#reading article:visible a.guide').tap()
@@ -182,13 +271,67 @@ async function communityChecks(page, record) {
   }
 }
 
+async function checkTourLoading(mobile) {
+  const page = await newPage(mobile)
+  // Stall each cold-load stage independently, then exercise its failure path.
+  for (const file of ['viewer.js', 'scene.json']) {
+    const gate = Promise.withResolvers()
+    await page.route('**/' + file, async route => {
+      await gate.promise
+      await route.abort()
+    }, { times: 1 })
+    try {
+      await page.goto('/sites/aberystwyth/Explore.html', { waitUntil: 'commit' })
+      const loading = page.locator('body.loading #fallback')
+      await loading.locator(file === 'viewer.js' ? '#building' : 'progress').waitFor()
+      assert.deepEqual(await loading.boundingBox(), { x: 0, y: 0, ...page.viewportSize() }, file)
+      assert(await page.locator('header').isHidden())
+      assert(await page.locator('#tour').isHidden())
+      await page.keyboard.press('Tab')
+      assert(await loading.locator('a:focus').isVisible())
+    } finally {
+      gate.resolve()
+    }
+    await page.locator('#reading article').first().waitFor()
+    assert(await page.locator('header').isVisible())
+    assert(await page.locator('#building').isHidden())
+  }
+  await page.close()
+}
+
 async function fallbacks(record) {
   const plain = await newPage(true, false)
   await plain.goto('/' + record.guide)
   assert(await plain.locator('article').first().isVisible())
+  const guide = await plain.locator('article').evaluateAll(items=>items.map(a=>({
+    key:a.id, title:a.querySelector('h2')?.textContent,
+    paragraphs:[...a.querySelectorAll(':scope > p')].map(p=>p.textContent),
+    visit:a.querySelector('aside p')?.textContent,
+    scene:a.querySelector('a.scene')?.getAttribute('href'),
+    links:[...a.querySelectorAll('details a')].map(link=>link.getAttribute('href'))
+  })))
   await plain.goto('/' + (record.destination || record.preview))
   const count = await plain.locator('#reading article:visible').count()
   assert(count > 0)
+  if (await plain.locator('body[data-tour]').count()) {
+    assert.equal(guide.length,count,record.id+' incomplete script-free reader')
+    const tour = await plain.locator('#reading article:visible').evaluateAll(items=>items.map(a=>({
+      key:a.dataset.key, title:a.querySelector('h2').textContent,
+      paragraphs:[...a.querySelectorAll('.chapter > p')].map(p=>p.textContent),
+      visit:a.querySelector('.encounter p')?.textContent,
+      guide:a.querySelector('a.guide').getAttribute('href'),
+      links:[...a.querySelectorAll('details a')].map(link=>link.getAttribute('href'))
+    })))
+    for (const [i,chapter] of guide.entries()) {
+      const {scene,links,...text}=chapter
+      const {guide:back,links:references,...transcript}=tour[i]
+      const label=record.id+'#'+chapter.key
+      assert.deepEqual(text,transcript,label+' transcript')
+      assert.equal(scene,'Explore.html#'+chapter.key,label)
+      assert.equal(back,'Guide.html#'+chapter.key,label)
+      assert(links.length && links.every(href=>references.includes(href)),label+' missing evidence')
+    }
+  }
   await plain.close()
   const unsupported = await newPage(true)
   await unsupported.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
@@ -225,6 +368,8 @@ try {
     assert(await mobile.locator('#ruin-map').isHidden())
   } else {
     assert(!community.some(record => record.draft), 'Draft on the production site')
+    await checkTourLoading(false)
+    await checkTourLoading(true)
     for (const id of ['ogmore', 'harlech', 'coity', 'newcastle']) {
       await mobile.goto('/castles/' + id + '/threejs/Guide.html')
       await checkWidth(mobile)

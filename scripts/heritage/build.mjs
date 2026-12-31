@@ -1,3 +1,4 @@
+import {withHousehold} from '../households/build.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { copyFile, mkdir, writeFile } from 'node:fs/promises'
@@ -5,6 +6,9 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadModel } from './model.mjs'
 import { surfaceCredits, packSurfaces } from './surfaces.mjs'
+import { guidedTour } from './tour/build.mjs'
+import { routes } from './tour/routes.mjs'
+import { householdPlugin } from './household-assets.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const deps = join(here, '../../castles/ogmore/threejs')
@@ -32,14 +36,15 @@ export async function validateModel(dir, site, chapters = []) {
   return (await loadModel(dir, chapters)).scene
 }
 
-let bundle
-function viewerBundle() {
+const bundles = new Map()
+function viewerBundle(entry) {
   const { build } = createRequire(join(deps, 'package.json'))('esbuild')
-  bundle ??= build({
-    entryPoints:[join(here,'viewer.js')], bundle:true, minify:true, write:false,
+  if (!bundles.has(entry)) bundles.set(entry,build({
+    entryPoints:[join(here,entry)], bundle:true, minify:true, write:false,
+    plugins:entry !== 'viewer.js' ? [householdPlugin] : [],
     legalComments:'inline', target:'es2020', nodePaths:[join(deps,'node_modules')]
-  }).then(result => result.outputFiles[0].contents)
-  return bundle
+  }).then(result => result.outputFiles[0].contents))
+  return bundles.get(entry)
 }
 
 export async function buildViewer({site, dir, out, chapters = [], sharedSurfaces}) {
@@ -49,15 +54,20 @@ export async function buildViewer({site, dir, out, chapters = [], sharedSurfaces
   const castle = scene.finish === 'castle'
   if (castle) await (sharedSurfaces ? sharedSurfaces() : packSurfaces(join(out,'surfaces'),hasCourses(scene)))
   const put = (file, contents) => writeFile(join(out, file), contents)
+  const tour = castle && chapters.length && Object.hasOwn(routes,site.id)
+  const entry = !tour ? 'viewer.js' : site.id === 'newport' ? 'newport/viewer.js' : 'tour/welsh.js'
+  const html = tour ? await guidedTour({site,chapters,scene,terrain,out,shared:!!sharedSurfaces,escape})
+    : render(site, chapters, scene, terrain, castle && sharedSurfaces)
   await Promise.all([
-    put('Explore.html', render(site, chapters, scene, terrain, castle && sharedSurfaces)),
-    put('viewer.js', await viewerBundle()),
+    put('Explore.html', chapters.length ? withHousehold(html,site.id) : html),
+    put('viewer.js', await viewerBundle(entry)),
     put('scene.json', JSON.stringify(scene)),
-    copyFile(join(here, 'viewer.css'), join(out, 'viewer.css')),
+    copyFile(join(here, tour ? 'tour/viewer.css' : 'viewer.css'), join(out, 'viewer.css')),
     copyFile(join(deps, 'THREE-LICENSE.txt'), join(out, 'THREE-LICENSE.txt')),
     glb && put('model.glb', glb),
     terrain && put('terrain.json', JSON.stringify(terrain))
   ])
+  return tour ? routes[site.id] : undefined
 }
 
 function hasCourses(scene) {
@@ -108,6 +118,7 @@ function render(site, chapters, scene, terrain, shared) {
     scene.finish === 'castle' && chapters.length>1 ? '<p id="speech" role="status"></p>' : '',
     '<div id="reading" aria-live="polite" aria-atomic="true">' + articles + '</div>',
     '<details><summary>Controls and credits</summary>',
+    hasGuide ? '<div id="castle-sound" hidden></div>' : '',
     '<p>Drag to orbit and pinch or scroll to zoom. In free flight drag to look around and pinch to travel. Use the six buttons or W A S D to travel, Q and E to descend and rise. Use the arrow keys on the model to look around. Escape returns to the tour.</p>',
     '<p>This model is an interpretation. See the site history for evidence and uncertainties.</p>',
     terrain ? '<p>Terrain · ' + escape(terrain.source) + ' · ' + escape(terrain.licence) + '</p>' : '',

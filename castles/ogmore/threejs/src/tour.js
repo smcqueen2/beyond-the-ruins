@@ -39,11 +39,11 @@ function drawPlan(){
    '<path d="M7 11L20 5L23 11L10 17Z"/><polyline class="stones" points="'+points(plan.stones)+'"/>'
 }
 
-export function createTour(select,era,walk){
+export function createTour(select,era,walk,onTour){
  const dialog=$('explore'),body=document.body
  const voice=listening(()=>{if(index<stops.length-1)next()})
  const mark=annotations(point=>show(false,point))
- const comparison=tourEra($('timeline'),era.compare)
+ const comparison=tourEra($('timeline'),era.compare,{after:$('title'),entry:TOUR_HOUSEHOLD,pause:voice.pause})
  let index=-1,guided=true
  const currentStop=()=>stops[index]??opening
  const chapter=$('chapter'),expand=$('expand')
@@ -74,7 +74,7 @@ export function createTour(select,era,walk){
   if(!guided){leaveEra();return}
   if(index===-1)era.show()
   else era.reset()
-  comparison.show(index===-1,index===-1?next:undefined)
+  comparison.show(index===-1,index===-1?next:undefined,index===0)
  }
  function go(i,link=true){
   if(dialog.open)dialog.close()
@@ -116,6 +116,7 @@ export function createTour(select,era,walk){
   $('fly').title=flying?(guided?'Return to the tour (F)':'Return to orbit (F)'):'Fly from here (F)'
   if(flying||!guided)voice.stop()
   body.dataset.mode=flying?'flight':guided?'tour':'view'
+  if(guided&&!flying)onTour()
   $('guide').setAttribute('aria-pressed',String(guided&&!flying))
   $('guide').title=guided&&!flying?'Reset this stop':'Return to '+currentStop().title
   $('layers').open=false

@@ -23,7 +23,7 @@
   "contributors": [
     "Beyond the Ruins · AI-assisted research and reconstruction"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
     "lat": 53.28009,
     "lng": -3.82562
@@ -251,6 +251,17 @@
         {
           "label": "Open Government Licence v3.0",
           "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The arrival at the barbican and the movement of bread through the working court suggest different ways through the castle. We cannot identify the people or say who waited for whom. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw · Conwy Castle teachers’ notes, p. 2, measured scale, plan and west entrance",
+          "url": "https://cadw.gov.wales/sites/default/files/2019-05/Conwyteachersnotes_EN.pdf#page=2"
         }
       ]
     }

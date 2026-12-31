@@ -28,7 +28,7 @@
   "contributors": [
     "Beyond the Ruins"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
     "lat": 53.07791,
     "lng": -2.88023
@@ -345,6 +345,17 @@
         {
           "label": "Cadw, DE106, Summary Description, surviving court and causeway",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2940&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The people hearing a case, waiting at the barriers and bringing supplies to the stable are imagined. They suggest how different parts of the castle might have worked together. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Palmer (1907), pp. 313–314, Tidderley on hall, lower rooms, lead walks and river stairs",
+          "url": "https://archive.org/details/archaeologiacamb1907camb/page/n357/mode/1up"
         }
       ]
     }

@@ -1,0 +1,5 @@
+[
+  {"key":"gate","at":[1.804,-5.387,21.868],"rotate":-72,"task":"watch","label":"Wait under the tower","text":"You’ve brought a letter from the crossing. Look up from the guard’s shoulder. Could someone high in the tower have seen you coming long before anyone down here recognised your face?"},
+  {"key":"yard","at":[9.198,8.52,21.899],"rotate":-267,"task":"provisions","goods":"pottery","offset":0.43,"label":"Look inside a delivery","text":"Picture a jug slipping from someone’s hands in the yard. Would you throw it away if it could still be mended? The vessels on this table are imagined. At the next stop we have a much better clue to what happened to one real pitcher."},
+  {"key":"turn","at":[8.473,-0.46,21.879],"rotate":73,"task":"counsel","goods":"chest","offset":0.43,"label":"Measure a difficult turn","text":"Leave the chest outside and follow the stair with your eye. Where would the corners catch if two people tried to lift it upstairs? Change eras to see just how little of the way up is still in place."}
+]

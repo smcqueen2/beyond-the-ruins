@@ -23,6 +23,8 @@ export async function check(items=records()) {
   await verifyRecords(items)
   run('scripts/community/test.mjs')
   run('scripts/heritage/test.mjs')
+  run('scripts/heritage/tour/listen-test.mjs')
+  run('scripts/households/test.mjs')
 }
 export function outputDir(name) {
   const base=join(root,'_build'),out=join(base,name)
@@ -76,6 +78,7 @@ export async function build() {
   run('scripts/readers/build.mjs')
   await linkGuides(output)
   await publish(items,output)
+  run('scripts/households/test.mjs',['--built'])
   run('scripts/cloudflare/check.mjs')
   run('scripts/cloudflare/verify.mjs',['--local'])
   outputDir('github-redirects')

@@ -1,6 +1,6 @@
 # Welsh castle studies
 
-[Compare all 22 castles on GitHub](../../docs/realism/welsh-castles/README.md) · [Run the interactive review](#rebuild-and-review)
+[Review the full guided tours](../../docs/review/preview-tours/README.md) · [Earlier paired views of all 22 castles](../../docs/realism/welsh-castles/README.md) · [Original 21 models before and after refinement](../../docs/realism/welsh-finish/README.md) · [Run the interactive review](#rebuild-and-review)
 
 Conwy, Caernarfon and Beaumaris join Harlech to complete the set of castles in the [Gwynedd World Heritage inscription](https://whc.unesco.org/en/list/374/). Dolbadarn, Caerphilly and Pembroke follow different Welsh princely and Marcher households. Harlech and the 27 other founding tours retain their own viewers. Each new tour is an interpretation in progress, subject to independent review.
 
@@ -69,6 +69,8 @@ node scripts/reconstructions/compare/serve.mjs
 ```
 
 Open [the comparison](http://127.0.0.1:8920/castle-review/compare.html) while the last command runs. Drag the divider or use the arrow keys. Choose a stop to see its sources and switch between browser sizes. The 3D and guide links use the same stop. Press Ctrl+C to stop. The server binds to this computer only.
+
+The review waits for any nearby portraits requested by the new camera to finish loading before capturing the reconstruction. Each JSON file in `_build/castle-review` records the scene’s `household` state at each numbered stop. A distant group normally uses the compact figures. Check a close view marked `compact` for missing models. The review also checks that the present-day comparison hides the household.
 
 The comparison build takes a complete capture set and copies the staged site to `_build/overnight-preview`. It leaves the deployable output unchanged. Rebuild the site and run the entire capture again after changing the shared renderer or to update the interactive comparison. To refresh all GitHub plates after reviewing the local comparison, run `node scripts/reconstructions/compare/plates.mjs` and inspect the diff under `docs/realism/welsh-castles/`. Keep the full browser captures in `_build/`.
 

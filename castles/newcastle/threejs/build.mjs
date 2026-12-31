@@ -1,3 +1,4 @@
+import {householdFor} from '../../../scripts/households/build.mjs'
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -70,7 +71,7 @@ const bundle = await build({
   minify: true,
   write: false,
   legalComments: 'inline',
-  define: { ASSETS: JSON.stringify(images), CLAY_REVIEW: String(mode === '--clay'), GATE_BAKE: JSON.stringify(gateBake) },
+  define: { TOUR_HOUSEHOLD: JSON.stringify(householdFor('newcastle')), ASSETS: JSON.stringify(images), CLAY_REVIEW: String(mode === '--clay'), GATE_BAKE: JSON.stringify(gateBake) },
 });
 const icon = await readFile(new URL('../../../assets/gate.png', root));
 const template = (await readFile(new URL('src/view.html', root), 'utf8'))

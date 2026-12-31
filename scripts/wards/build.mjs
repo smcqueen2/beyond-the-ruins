@@ -1,3 +1,4 @@
+import {householdFor} from '../households/build.mjs'
 import {bundleViewer} from './bundle.mjs'
 import {evidence} from './evidence.mjs'
 import {chapters} from './chapters.mjs'
@@ -106,6 +107,7 @@ for(const {id,name,preview,summary,image,confidence,status,destination} of ruins
     record.courtLight=courtMap(record,heights,objects)
   }
   if(notes)record.chapters=chapters(record)
+  record.household=householdFor(id)
   record.shots=profiles[id]
   assert.deepEqual(Object.keys(record.shots),site.views.map(view=>view[0]),id+' camera itinerary')
   await writeFile(join(runtime,id+'.json'),JSON.stringify(record))

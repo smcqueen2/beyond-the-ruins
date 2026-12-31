@@ -185,11 +185,14 @@ async function main(){
     era.compare(t,settled)
     $('#section').disabled=!settled||t!==1
     if(settled&&t===1)advance()
-  })
+  },{after:$('#arrival h1'),pause:stop,entry:site.household})
   function compareStop(intro=false){
     $('#section').disabled=false
     $('#guide').setAttribute('aria-pressed',String(guided&&!fly))
-    if(guided&&!fly)comparison.show(intro,intro?step:undefined)
+    if(guided&&!fly){
+      if(document.body.dataset.ready)daily.startTour()
+      comparison.show(intro,intro?step:undefined,entrance)
+    }
     else comparison.hide()
   }
   $('#name').textContent=site.name
@@ -510,6 +513,7 @@ async function main(){
         return journey.fail(Error('Could not render the first frame'),'graphics')
       document.body.dataset.ready='yes'
       journey.ready()
+      if(guided&&!fly)daily.startTour()
     }
   }
   function stop(){
@@ -609,7 +613,7 @@ async function main(){
     touring=true
     $('#tour').textContent='Pause tour';$('#tour').setAttribute('aria-pressed','true')
     visit(index>=site.landmarks-1?0:index)
-    if(!reduced)motion(true)
+    playLife()
   }
   function previous(){stop();travel(index-1)}
   function next(){
@@ -623,15 +627,15 @@ async function main(){
     if(fly||walking||!guided){
       guided=true
       if(entrance)atGate(document.body.dataset.view!=='ruins')
-      else{build.reset();manual(index)}
+      else{build.reset();manual(index);playLife()}
     }else if(entrance)step()
     else $('#map').click()
   }
-  // Start the occupied scene when the restoration completes. A visitor's
-  // explicit pause survives view changes and repeat visits to the gate.
+  // Enable motion from the introduction, including lightweight tours.
+  // The clock itself waits for the restoration. Keep explicit pauses.
   let intent
   function playLife(){
-    if(!preference.matches&&!lite&&(intent??(params.get('play')!=='0')))motion(true)
+    motion(intent??(!preference.matches&&(guided||!lite)&&params.get('play')!=='0'))
   }
   $('#motion').onclick=()=>{intent=paused;motion(intent)}
   select.onchange=()=>manual(select.selectedIndex)
@@ -696,7 +700,6 @@ async function main(){
     index=0;track=null
     open=desired=1
     $('#gate').textContent=gateLabel()
-    motion(false)
     build.reset()
     era.reset(!restored)
     camera.position.copy(V(...site.entrance.eye))
@@ -704,7 +707,7 @@ async function main(){
     control.enabled=true
     control.update()
     arrival(restored)
-    if(restored)playLife()
+    playLife()
   }
   function showRuins(){atGate(false)}
   function step(){
@@ -815,6 +818,7 @@ async function main(){
   preference.addEventListener('change',()=>{
     if(preference.matches){
       if(walking)$('#skip').click()
+      intent=false
       motion(false)
     }
   })
@@ -861,7 +865,7 @@ async function main(){
   journey.progress(.94,'Lighting the first view')
   $('.kicker small').dataset.period='c. '+site.entrance.year
   lens();daylight();hash()
-  if(!entrance&&location.hash.startsWith('#daily-'))playLife()
+  if(!entrance&&(guided||location.hash.startsWith('#daily-')))playLife()
   if(!entrance&&params.get('section')==='1')$('#section').click()
   if(!entrance&&params.get('fly')==='1')$('#fly').click()
 }

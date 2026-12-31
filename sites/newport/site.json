@@ -43,10 +43,45 @@
   "visit": "https://cadw.gov.wales/visit/places-to-visit/newport-castle",
   "confidence": [
     {
+      "feature": "Newport between the bridges",
+      "level": "documented",
+      "basis": "The riverfront stands between Newport Bridge and the railway. Road building cut across the western part of the castle in 1970. At Old Green, a footbridge crosses the A4042 in the hollow centre of the roundabout. The model shows this junction before any proposed replacement. Its dimensions, traffic and wider townscape are illustrative.",
+      "sources": [
+        {
+          "label": "Cadw · Newport Castle, riverfront and views from the bridge",
+          "url": "https://cadw.gov.wales/visit/places-to-visit/newport-castle"
+        },
+        {
+          "label": "RCAHMW · Coflein NPRN 93389, the lordship and the road built in 1970",
+          "url": "https://coflein.gov.uk/en/sites/93389"
+        },
+        {
+          "label": "Jaggery · Footbridge over the A4042 in the middle of the Old Green Roundabout, 2013",
+          "url": "https://www.geograph.org.uk/photo/3800380"
+        },
+        {
+          "label": "Cadw · Newport Bridge, listed building 23139, Location and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=23139&lang=en"
+        },
+        {
+          "label": "RCAHMW · Coflein NPRN 308394, railway viaduct across the Usk",
+          "url": "https://coflein.gov.uk/en/sites/308394"
+        },
+        {
+          "label": "Transport for Wales · Newport city centre proposals, highway revisions at Old Green",
+          "url": "https://news.tfw.wales/news/progress-update-on-sustainable-travel-proposals-for-newport-city-centre"
+        }
+      ]
+    },
+    {
       "feature": "Three towers beside the Usk",
       "level": "documented",
-      "basis": "The central tower projects towards the river. Turrets flank the arch of the dock. At each end of the range a many-sided tower rises from a base with projecting stone spurs.",
+      "basis": "Turrets flank the water gate on the projecting central tower. Both end towers have square bases with stone spurs. Their upper walls turn through a series of angles on the river side. The south tower rises higher than the north.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, p. 31 and fig. 2, plans of the towers at different levels",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=33"
+        },
         {
           "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
           "url": "https://coflein.gov.uk/en/sites/93389"
@@ -82,9 +117,17 @@
     },
     {
       "feature": "A court with two land gates",
-      "level": "documented",
-      "basis": "The main way in faced the town near the bridge. Another gate gave access to a garden on the north side. The Usk fed the moat on the landward sides.",
+      "level": "inferred",
+      "basis": "The Usk fed the moat at high tide. Knight’s plan takes both arms of the ditch to the riverbank. The mouths shown here are guesses. A gate led north to the garden. Coflein places the main entrance near the town bridge, but Knight questions which gate had the gatehouse.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, fig. 1, the ditch and the riverbank",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=24"
+        },
+        {
+          "label": "Jeremy K. Knight · Newport Castle, p. 37, the uncertain position of the gatehouse",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=39"
+        },
         {
           "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
           "url": "https://coflein.gov.uk/en/sites/93389"
@@ -102,8 +145,12 @@
     {
       "feature": "The lost landward defences",
       "level": "speculative",
-      "basis": "The 1885 plan combines surviving walls, an earlier plan and conjecture. Cadw questions how much of the town side was finished. The gate openings, crossings, battlements and much of the wall line are proposals.",
+      "basis": "Excavation at the north gate revealed a pit, possibly for a drawbridge. The 1885 plan combines surviving walls, an earlier plan and conjecture. Cadw questions how much of the town side was finished. The crossings and much of the wall line are proposals.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, pp. 33–34, excavation of the north gate",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=35"
+        },
         {
           "label": "Octavius Morgan and F. J. Mitchell · ground plan, October 1885",
           "url": "https://www.newportpast.com/gallery/maps/castleplan2.htm"
@@ -121,8 +168,16 @@
     {
       "feature": "The north tower and the accounts",
       "level": "inferred",
-      "basis": "An official may have occupied this tower. The castle had a treasury, but we cannot put the accounts in any particular room. Cadw describes two storeys here while the Royal Commission counts three tiers in the end towers.",
+      "basis": "Knight describes two storeys above a solid base. He dates the upper river window with its four lights to the sixteenth century. A steward may have lodged here. We’ve imagined a clerk at work. A survey in 1522 places the accounts office over a gate.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, p. 33, the north tower and its later windows",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=35"
+        },
+        {
+          "label": "Jeremy K. Knight · Newport Castle, p. 27, the Exchequer chamber in the survey of 1522",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=29"
+        },
         {
           "label": "Bob Trett · Newport Castle, description of the east range",
           "url": "https://www.newportpast.com/early/castle/"
@@ -144,8 +199,12 @@
     {
       "feature": "Hall windows and hearth",
       "level": "documented",
-      "basis": "Two windows opened towards the river with a fireplace between them. A further window lit a smaller adjoining room.",
+      "basis": "Two windows with deep seats flanked the hall fireplace. Stone uprights and crossbars divided the openings. A third window lit the adjoining room. The original line of the partition is uncertain.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, pp. 31–34, hall windows and adjoining room",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=33"
+        },
         {
           "label": "Cadw · listed building 2997, History and Exterior",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
@@ -159,8 +218,12 @@
     {
       "feature": "A vaulted cellar below the hall",
       "level": "inferred",
-      "basis": "A first-floor hall over a stone vault follows Trett’s reading of the east range. Storage would make sense under a hall. The form of the vault and what was kept here remain uncertain.",
+      "basis": "Knight places the first-floor hall over a vaulted cellar. The curve of the vault and the use of the space for provisions are interpretations.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, p. 31 and fig. 2, the hall and its vaulted cellar",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=33"
+        },
         {
           "label": "Bob Trett · Newport Castle, description of the east range",
           "url": "https://www.newportpast.com/early/castle/"
@@ -174,8 +237,16 @@
     {
       "feature": "The water gate and the room above",
       "level": "documented",
-      "basis": "The central tower housed a dock beneath a chamber with stone ribs and carved flowers at their junctions. Barber describes a groove for the portcullis. A much-restored turret housed the winding stair.",
+      "basis": "The central tower housed a dock beneath a vaulted chamber. The portcullis was worked from above. A winding stair led to a further room over the vault. Morgan describes steps to the yard opposite a store at the inner end of the dock. Their shape and levels are conjectural. Knight records mud and a modern flood wall. Their extent in the model is approximate.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, pp. 34–35, the stair, vaulted dock and flood wall",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=36"
+        },
+        {
+          "label": "Octavius Morgan · Newport Castle, 1885, pp. 277–279, steps, store and passage S",
+          "url": "https://archive.org/details/archaeologiacamb1885camb/page/277/mode/1up"
+        },
         {
           "label": "Cadw · listed building 2997, History and Exterior",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
@@ -197,8 +268,12 @@
     {
       "feature": "Receiving guests",
       "level": "inferred",
-      "basis": "The scale and finish of the vaulted room suggest an audience chamber. A chapel may have occupied an upper floor. The model simplifies the carving, window openings and geometry of the vault.",
+      "basis": "A double rose survives at the centre of the vault. Knight suggests that the lord sat under it while visitors waited in the adjoining room beneath a timber roof. The room above the vault may have been a chapel.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, p. 35 and plate 4, the vaulted chamber and the lost room to the west",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=37"
+        },
         {
           "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
           "url": "https://coflein.gov.uk/en/sites/93389"
@@ -216,8 +291,12 @@
     {
       "feature": "A passage inside the wall",
       "level": "documented",
-      "basis": "Small windows light a gallery to the south of the central tower. A narrow room lies beside it. The raised south tower contained the lord’s lodgings and retains fireplaces and projecting stone supports.",
+      "basis": "Four narrow windows lit the gallery. At the south end only one side of the last window survives. The adjoining room may be the withdrawing room in the accounts. The south tower retains corner fireplaces and eight stone supports high in the upper room.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, pp. 35–36, the gallery and south tower",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=37"
+        },
         {
           "label": "Cadw · listed building 2997, History and Exterior",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
@@ -231,8 +310,12 @@
     {
       "feature": "An oven in the kitchens",
       "level": "speculative",
-      "basis": "The kitchens lay in the south. In 1885 Morgan described the discovery of an unusually large oven near the south tower. Neither its date nor the layout of the working kitchen is secure.",
+      "basis": "Morgan recorded a round oven near the south tower. Knight describes a square masonry platform beneath it. Its date and the layout of the working kitchen remain uncertain.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, p. 37, the kitchen and oven platform",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=39"
+        },
         {
           "label": "RCAHMW · John Wiles, Coflein NPRN 93389, Newport Castle, Monmouthshire",
           "url": "https://coflein.gov.uk/en/sites/93389"
@@ -253,6 +336,10 @@
       "basis": "The standing walls combine red sandstone and paler stone. The receiver recorded purchases of stone from Dundry and Penarth and 18,000 Cornish slates. Blue roofing slate later came to light near the north tower.",
       "sources": [
         {
+          "label": "Jeremy K. Knight · Newport Castle, p. 26, purchases of stone and slate, and p. 34, slate from the latrine pit",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=28"
+        },
+        {
           "label": "Cadw · listed building 2997, History and Exterior",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2997&lang=en"
         },
@@ -267,6 +354,10 @@
       "level": "speculative",
       "basis": "The roof pitches, framing, furnishings and arrangement of stalls in the yard are artistic choices. The annual fair and an expected visit are recorded. We can only imagine how busy the court would have been on any given day.",
       "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, p. 26, preparations for a visit in 1457",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=28"
+        },
         {
           "label": "Bob Trett · stores in 1403, building works in 1447–48 and the expected visit of 1456–57",
           "url": "https://www.newportpast.com/early/castle/refs.htm"
@@ -318,7 +409,7 @@
     {
       "feature": "The riverside in each era",
       "level": "speculative",
-      "basis": "The banks, ground levels and height of the tide are illustrative. The ruin view uses turf and trees in place of modern streets and bridges so that the surviving walls are easier to see. The virtual route goes inside areas closed to visitors.",
+      "basis": "The present-day streets, bridges and buildings show how the city wraps around the ruins. Their outlines, levels and finishes are approximate. The banks, tides, trees and vehicles are illustrative. The virtual route goes inside areas closed to visitors.",
       "sources": [
         {
           "label": "Cadw · Newport Castle, riverfront, moat and external viewing",

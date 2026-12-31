@@ -1,0 +1,6 @@
+[
+  {"key":"gate","at":[-30.334,27.07,0.04],"rotate":-125,"task":"watch","label":"Pause on the garden route","text":"You’ve delivered a letter at the castle. If the guard sent you back this way, could you reach the river without passing beneath the rooms over the dock? Try tracing a way round in free flight."},
+  {"key":"steward","at":[-16.205,24.424,4.05],"rotate":8,"task":"counsel","goods":"writing","offset":0.43,"label":"Balance the accounts","text":"One person calls out the goods as they arrive. The other checks the list. Even this little table takes space. Think how much more room you would need for the delivery at our next stop."},
+  {"key":"kitchen","at":[2.489,-16.439,0.02],"rotate":-162,"task":"provisions","goods":"bread","offset":0.43,"label":"Compare a loaf with the oven","text":"Start with a loaf beside the basket. Turn to the mouth of the oven and try to picture it filled with bread for the household. What would you use to reach the last loaf at the back?"},
+  {"key":"lodgings","at":[17.414,-23.433,8.6],"rotate":-112,"task":"counsel","goods":"chest","offset":0.43,"label":"Prepare for a visit","text":"Leave the first chest here and imagine the others following. How would you bring them up from the water without disturbing a meal in the hall? Look for the gallery you passed on the way."}
+]

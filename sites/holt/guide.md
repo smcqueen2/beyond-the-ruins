@@ -142,6 +142,8 @@ Find the line where the blocks of the wall meet the bedrock. Look for a small da
 
 In 1675 Sir Thomas Grosvenor received permission to take stone from Holt for a new house at Eaton Hall. The river carried the stone downstream. Look back across the grass and try to fit the five towers round the piece of rock that was left behind.
 
+Now return to the cobbles and change eras without moving. Much of the house we have visited lay beyond the edge of the surviving masonry. Which room would you have missed altogether?
+
 ![Red sandstone courses set directly on the rock at Holt Castle in 2023, with two dark openings and a rail along the top.](castle.webp)
 
 - [Gavin Platt, Holt Castle Ruins, 2023, masonry and sandstone contact](https://commons.wikimedia.org/wiki/File:Holt_Castle_Ruins.jpg)

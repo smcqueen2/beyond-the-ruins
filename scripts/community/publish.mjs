@@ -4,6 +4,7 @@ import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 import {legacy,root,source} from './content.mjs'
 import {validateModel,buildViewer} from '../heritage/build.mjs'
+import {chapterParagraphs} from '../heritage/tour/build.mjs'
 import {packSurfaces} from '../heritage/surfaces.mjs'
 
 const require = createRequire(join(root,'castles/ogmore/threejs/package.json'))
@@ -12,11 +13,19 @@ const link=(href,label)=>'<a href="'+esc(href)+'" rel="noopener noreferrer">'+es
 const credit=c=>link(c.source,c.title)+' · '+esc(c.author)+' · '+link(c.license.url,c.license.label)+' · '+esc(c.changes)
 const repo='https://github.com/smcqueen2/beyond-the-ruins'
 const correction=id=>link(repo+'/issues/new?template=correction.yml&site='+id,'Suggest a correction').replace('<a ', '<a target="_blank" ')
-function guide({site,entry,chapters,files}) {
-  const parts=chapters.map(c=>[
+function guide({site,entry,chapters,files},route) {
+  // The invitation is part of the transcript but has no chapter number.
+  // Only include it when the viewer was built with the matching camera.
+  const articles = [...chapters]
+  if (route) {
+    const note=site.confidence.find(n=>n.feature===route.features.entrance)
+    articles.unshift({...route.opening,pictures:[],sources:note.sources})
+  }
+  const parts=articles.map(c=>[
     '<article id="'+c.key+'"><h2>'+esc(c.title)+'</h2>',
     ...c.pictures.map(p=>'<figure><img loading="lazy" src="'+p.path+'" alt="'+esc(p.alt)+'"><figcaption>'+credit(files.get(p.path))+'</figcaption></figure>'),
-    ...c.text.split(/\n\s*\n/).map(p=>'<p>'+esc(p)+'</p>'),
+    chapterParagraphs(site,route,c,esc),
+    c.encounter ? '<aside><h3>'+esc(c.encounter.label)+' · Imagined scene</h3><p>'+esc(c.encounter.text)+'</p></aside>' : '',
     '<details><summary>Sources for this stop</summary><ul>'+c.sources.map(s=>'<li>'+link(s.url,s.label)+'</li>').join('')+'</ul></details>',
     entry.preview?'<a class="scene" href="Explore.html#'+c.key+'">Explore this stop in 3D →</a>':'',
     '</article>'
@@ -27,8 +36,11 @@ function guide({site,entry,chapters,files}) {
     '<link rel="stylesheet" href="../../assets/reading.css"></head><body><main>',
     '<header><a href="../../ruin.html?site='+site.id+'">← Site history</a><p>'+esc(site.area)+' · '+esc(site.period)+'</p>',
     '<h1>'+esc(site.name)+'</h1><p>'+esc(site.summary)+'</p></header>',
-    '<nav aria-label="Chapters"><ol>'+chapters.map(c=>'<li>'+link('#'+c.key,c.title)+'</li>').join('')+'</ol></nav>',
-    parts,'<footer>',esc((site.contributors||[]).join(' · ')),'<p>'+correction(site.id)+' · '+link(repo+'/blob/main/LICENSE-CONTENT.md','Credits and reuse')+'</p></footer>',
+    '<nav aria-label="Chapters">'+(route ? '<p>'+link('#entrance','Introduction · '+route.opening.title)+'</p>' : '')+
+      '<ol>'+chapters.map(c=>'<li>'+link('#'+c.key,c.title)+'</li>').join('')+'</ol></nav>',
+    parts,
+    route ? '<section><h2>'+esc(route.conclusion)+'</h2><p>'+esc(route.reflection)+'</p></section>' : '',
+    '<footer>',esc((site.contributors||[]).join(' · ')),'<p>'+correction(site.id)+' · '+link(repo+'/blob/main/LICENSE-CONTENT.md','Credits and reuse')+'</p></footer>',
     '</main></body></html>'
   ].join('\n')
 }
@@ -80,14 +92,15 @@ export async function publish(records,output,{isolated=false}={}) {
     const out=join(output,'sites',site.id)
     await mkdir(out,{recursive:true})
     for(const [file] of files) if(file!=='model.glb') await copyFile(join(dir,file),join(out,file))
-    if(entry.guide) await writeFile(join(out,'Guide.html'),guide(r))
+    let route
     if(entry.preview) {
-      await buildViewer({site,dir,out,chapters,sharedSurfaces})
+      route=await buildViewer({site,dir,out,chapters,sharedSurfaces})
       if(files.has('model.glb')) {
         const viewer=join(out,'Explore.html')
         await writeFile(viewer,(await readFile(viewer,'utf8')).replace('</details>',()=>'<p>'+credit(files.get('model.glb'))+'</p></details>'))
       }
     }
+    if(entry.guide) await writeFile(join(out,'Guide.html'),guide(r,route))
   }
 }
 

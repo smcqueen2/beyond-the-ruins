@@ -18,7 +18,7 @@
     "An order to provision and garrison the castle in 1403",
     "Farming in the outer ward and conservation of the inner castle"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "contributors": [
     "Beyond the Ruins · AI-assisted research and reconstruction"
   ],
@@ -268,6 +268,17 @@
         {
           "label": "Cadw · access guide, Inside the monument, the castle",
           "url": "https://cadw.gov.wales/tretower-court-and-castle-access-guide"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "We imagine a visitor at the pointed doorway and a basket carried over the ditch towards the fire. The people and load are illustrative, as is the woodwork that carried them. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I, 20662, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20662&lang=en"
         }
       ]
     }

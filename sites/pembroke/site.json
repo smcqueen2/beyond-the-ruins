@@ -23,7 +23,7 @@
   "contributors": [
     "Beyond the Ruins"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
     "lat": 51.677,
     "lng": -4.92073
@@ -137,6 +137,17 @@
         {
           "label": "Meek and Ludlow 2018 · Figure 2, survey plan",
           "url": "https://castlestudiestrust.org/docs/Pembroke_Castle_Evaluation_2018_FINAL.pdf#page=22"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The messenger and the people choosing between the halls illustrate the approach and the size of the court. They do not represent a known visit or a particular household inventory. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Day and Ludlow 2016 · p. 68, hall ranges and curtain",
+          "url": "https://castlestudiestrust.org/docs/Pembroke_Castle_Geophysical%20_Survey_FINAL.pdf#page=78"
         }
       ]
     }

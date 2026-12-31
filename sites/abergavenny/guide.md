@@ -138,6 +138,8 @@ Come back out and look up at the mound, the motte. A timber tower probably stood
 
 Change to the present and watch the skyline. Round turrets and pale bands of stone belong to a shooting lodge built in 1818 and 1819. The builders cut down the summit and set the lower wing into the hillside. In 1959 the house opened as Abergavenny Museum.
 
+In free flight, rise above the mound and pick out those two western towers once more. A doorway, a window seat and a sideways flue have brought us closer to life in this house than the whole outline of the lost keep can.
+
 - [Cadw, Abergavenny Museum, 86811, History and Exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=86811&lang=en)
 - [Royal Commission, NPRN 406125, museum building](https://coflein.gov.uk/en/sites/406125)
 - [Abergavenny Museum, Castle Trail, PDF pp.16 and 19, motte](https://www.abergavennymuseum.co.uk/uploads/MediaRoot/EN_304_Castle%20Trail%20Sheets%20final%2031%20March%202011.pdf#page=16)

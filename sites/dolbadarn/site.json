@@ -317,6 +317,17 @@
           "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
         }
       ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The raised doorway makes a useful place to ask who could pass. We have imagined the message, the guard, the activity by the hearth and the use of a window seat. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 21854, History, Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21854&lang=en"
+        }
+      ]
     }
   ]
 }

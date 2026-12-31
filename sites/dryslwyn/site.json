@@ -16,7 +16,7 @@
     "Closure and demolition in the fifteenth century",
     "Excavation in 1980–95 and conservation"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "contributors": [
     "Beyond the Ruins · AI-assisted reconstruction"
   ],
@@ -287,6 +287,17 @@
         {
           "label": "Cadw · Grade I 10934, History and Exterior",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10934&lang=en"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The meal for a guest, the guards on the climb and the gathering at the hearth suggest how the hilltop might have felt before the siege. No particular day is depicted. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Caple · fig. 1.3, p. 5, excavated castle plan",
+          "url": "https://api.pageplace.de/preview/DT0400.9781351194860_A31870569/preview-9781351194860_A31870569.pdf#page=20"
         }
       ]
     }

@@ -1,0 +1,6 @@
+[
+  {"key":"bridge","at":[61.413,36.584,75.148],"rotate":-251,"task":"archery","label":"Sight along the crossing","text":"Stand with the bowman and pick out the base of the keep. Now imagine coming up the slope with someone watching you from that height. Where does the bridge leave you most exposed?"},
+  {"key":"slot","at":[29.918,23.209,76.11],"rotate":-238,"task":"watch","label":"Pause at the groove","text":"The messenger waits with his letter. Find the break in the stone kerb. How far would both people have to step back if the grille came down between them?"},
+  {"key":"lights","at":[22.416,-2.963,76.133],"rotate":-164,"task":"counsel","label":"Share the view","text":"Listen in your mind to two voices carrying across the room. Are they talking over a meal or speaking quietly before a service? Both stories can be made to fit those windows. Try taking away the floor and asking the same question again."},
+  {"key":"service","at":[-19.857,-12.207,76.043],"rotate":54,"task":"provisions","goods":"casks","offset":0.43,"label":"Finish the climb","text":"Think back to the ascent. Carrying a basket changes the feel of it. In this imagined delivery the casks have reached the yard too. Try tracing a route wide enough for a load all the way back to the gate."}
+]

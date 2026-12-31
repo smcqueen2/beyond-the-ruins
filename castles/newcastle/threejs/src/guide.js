@@ -132,7 +132,7 @@ export function guide({ show, transition, stage, comparison }) {
     evidence(chapter);
     next.textContent = i === stops.length - 1 ? 'Finish' : 'Next stop';
     get('sources').hidden = i !== stops.length - 1;
-    show(view, 'tour-' + view);
+    show(view, 'tour-' + view, i === 0);
     const [anchor, label] = pins[view];
     pin = anchor;
     marker.setAttribute('aria-label', label);
@@ -170,6 +170,7 @@ export function guide({ show, transition, stage, comparison }) {
     } else travel(index + 1);
   };
   return {
+    silence,
     close, begin: () => travel(0),
     route(hash) {
       const i = stops.findIndex(({key}) => 'tour-' + key === hash);

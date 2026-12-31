@@ -744,7 +744,7 @@ const views=[
   view('stalls',from(hall,13.52,-5.13,-4.09),from(hall,7.52,-3.53,-4.44)),
   view('channel',from(watergate,-1.09,-17.18,-6.52),from(watergate,.11,.21,-7.04)),
   view('door',from(south,9.37,-4.58,-2.46),from(south,10.32,-1.66,-2.42)),
-  view('park',from(park,-3.21,-22.13,-4.91),from(park,1.56,-8.07,-3.63)),
+  view('park',from(park,-8.46,-43.8,2.8),from(park,1.56,-14.9,.55)),
   view('quarry',from(south,8.87,-42.81,1.49),from(south,7.49,-2.74,-.21))
 ]
 

@@ -396,6 +396,21 @@
   ],
   "groups": [
     {
+      "id": "tour-households",
+      "use": "included",
+      "author": "Beyond the Ruins project with OpenAI Codex and ImageGen",
+      "scope": "Household arms and imagined portraits at the first reconstructed stop",
+      "terms": "Original project illustrations and text under CC BY-SA 4.0 where eligible. https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://github.com/smcqueen2/beyond-the-ruins/tree/main/scripts/households",
+      "changes": "New SVG shields drawn from descriptions. New speculative portraits generated in grids, separated and encoded as WebP. Reference artwork is linked only.",
+      "records": [
+        "scripts/households/README.md",
+        "scripts/households/arms.mjs",
+        "scripts/households/castles.mjs",
+        "scripts/households/sites.mjs"
+      ]
+    },
+    {
       "id": "three",
       "use": "included",
       "author": "Three.js authors",
