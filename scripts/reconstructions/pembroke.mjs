@@ -245,28 +245,99 @@ for(const s of [-1,1]){
   box([-24+s*.99,33.17],3.04,8.02,.15,.15,90,past,wood,{pitch:-31})
 }
 for(let i=0;i<20;i++)box([-24,36.49-.35*i],.08+.21*i,2,.36,.15,0,past,wood)
-// Wogan. Cut the terrain back from the water for the undercroft, roof the
-// opening with limestone, then insert a second wall across the cave mouth.
-box(c(0,.7),-6.5,21.66,22.6,6.39,ca,undefined,rock)
-box(c(0,.62),-16.4,21.1,20.12,3.87,ca,undefined,rock)
-for(let i=-5;i<=5;i++){
-  const y=10+.8*Math.cos(i*1.28)
-  add('column',c(i*1.65,y),-16.5,3.8,3.5,3.74+.28*Math.sin(i*1.8),ca+i*13,undefined,rock,{sides:7,colour:'#706d65'})
-}
-box(c(0,-8.83),-13,19.51,1.65,7.1,ca,undefined,rock)
+// Wogan. Retain the solid roof, floor, back and stepped sides supporting
+// the hall. The wall across the opening is the same in both periods.
+const wet='#525e68', shade='#707b88', grey='#7d8894', pale='#8a96a6', seam='#66727e'
+const bed=(x,y,z,w,d,h,a=0)=>box(c(x,y),z,w,d,h,ca+a,undefined,rock,{colour:shade})
+bed(0,.7,-6.5,21.66,22.6,6.39)
+bed(0,.62,-16.4,21.1,20.12,3.87)
+bed(0,-8.83,-13,19.51,1.65,7.1)
 for(const s of [-1,1]){
   for(let j=0;j<5;j++){
     const x=s*(9.44-j*.54)
-    box(c(x,1.45),-13+j*1.32,4.32,20.1-j*.71,7-j*1.26,ca+s*(j-2)*2,undefined,rock)
-    box(c(s*(10.8+j*1.48),6.8-j*.79),-16.33,4,12,15.9-j*.87,ca+s*(j-2)*4,undefined,rock)
+    // The upper shoulders meet the back of the screen. End their
+    // returns short of its front so both outer loops remain visible.
+    const cut=j>=3 ? 1.62 : 0
+    bed(x,1.45-cut/2,-13+j*1.32,4.32,20.1-j*.71-cut,7-j*1.26,s*(j-2)*2)
+    bed(s*(10.8+j*1.48),4.65-j*.79,-16.33,4,12,15.9-j*.87,s*(j-2)*4)
   }
 }
 passage(c(0,8),ca,15,2.55,-12.59,3.34,2.76,6.31)
 for(const s of [-1,1])for(const x of [3.55,5.4])for(const z of [-11.46,-8.51])box(c(s*x,9.3),z,.21,.09,1.12,ca,undefined,wood,{colour:'#25231f'})
 for(const x of [-.49,.49])add('window',c(x,9.32),-8.14,.78,.14,1.06,ca)
-for(let i=-7;i<=7;i++){
-  add('column',c(i*1.39,11.4+Math.sin(i)*.62),-6.65+.52*Math.cos(i*1.2),3.4,3.85,6.1+.27*Math.sin(i),ca+i*13,undefined,rock,{sides:7,colour:'#807869'})
+// Broken beds in front of the solid section. Their dips and jointing
+// are illustrative, as are the higher ledges and the dark wet margin.
+// A slab pivots about its lower face. Keep its centre fixed as it tips.
+function slab(x,y,z,w,d,h,yaw,dip,colour){
+  const p=off(c(x,y),ca+yaw,h*.5*Math.sin(dip*rad))
+  box(p,z-h*.5*Math.cos(dip*rad),w,d,h,ca+yaw,undefined,rock,{pitch:dip,colour})
 }
+function ledge(x,y,z,w,d,h,yaw,sides,colour){
+  add('column',c(x,y),z,w,d,h,ca+yaw,undefined,rock,{sides,colour})
+}
+// Low talus at the waterline, interlocking with the ledges.
+function face(x,y,z,w,d,h,yaw,sides,colour){
+  add('cone',c(x,y),z,w,d,h,ca+yaw,undefined,rock,{sides,colour})
+}
+// Cover the wedge of grassy terrain where the grid crosses the rear
+// wall of the recess. Leave the threshold and cave floor at their levels.
+ledge(-1.79,-8.12,-13.16,3.02,1.82,5.51,-5,7,seam)
+// Vary the lip of the overhang without obscuring the openings below it.
+ledge(-8.7,11.6,-6.94,8.3,5.1,3.87,12,6,grey)
+ledge(-4.9,11.55,-6.27,11.4,5.1,3.42,-9,6,grey)
+slab(-3.7,11.52,-6.02,6.4,3.84,.66,4,9,shade)
+ledge(1.3,11.76,-6.44,7.6,4.8,1.01,-6,7,seam)
+ledge(4.4,11.5,-6.85,5.8,4.3,2.56,-7,5,grey)
+ledge(8.4,11.56,-6.6,8.4,4.86,2.73,6,6,shade)
+slab(8.2,11.76,-6.07,5.5,3.2,.48,9,-2,pale)
+slab(-9.65,11.79,-4.71,3.65,5.92,1.62,107,31,shade)
+ledge(-5.1,11.41,-4.94,6.1,5.4,2.4,-4,7,pale)
+slab(-2.61,11.55,-3.65,8.47,4.61,.39,6,11,shade)
+slab(.6,11.63,-4.37,4.02,7.28,1.69,78,21,grey)
+ledge(4.6,11.39,-5.21,8.96,5.43,1.53,-8,6,grey)
+ledge(9.76,11.1,-4.95,8.3,5.28,3.3,-16,6,grey)
+ledge(-9.46,11.06,-3.62,10.67,5.95,2.54,5,7,grey)
+ledge(-5.62,11.37,-2.86,8.8,5.28,2.01,10,5,pale)
+slab(-2.28,11.07,-1.46,8.61,3.43,1.03,-7,7,grey)
+ledge(1.63,11.62,-2.63,5.5,4.61,2.12,9,5,grey)
+ledge(7.93,11.46,-2.62,9.45,5.63,2.31,2,7,pale)
+slab(6.77,11.97,-2.18,7.66,4.03,.49,3,-11,shade)
+ledge(-7.41,11.18,-1.18,8.31,4.42,.86,7,6,seam)
+slab(-2.85,11.6,-.76,6.28,3.46,.82,5,4,seam)
+ledge(4.27,11.39,-.89,9.5,3.92,.74,-4,7,grey)
+
+// The ends turn back into the headland. Offset the joints on opposing
+// sides and tuck the inner edges behind the jambs and the narrow loops.
+for(const s of [-1,1]){
+  const y=10.43+s*.42
+  ledge(s*12.3,y,-16.5,8.17,7.51,5.21,-s*22,6,wet)
+  ledge(s*9.91,y,-13.52,6.1,5.68,5.48,-s*19,7,grey)
+  slab(s*10.86,y+.49,-12.32+s*.21,4.76,6.82,2.34,90-s*16,-18,shade)
+  ledge(s*10.63,y+.29,-10.26,7.01,6.29,2.43,-s*9,6,grey)
+  ledge(s*13.38,y-1.39,-10.66,8.01,6.99,6.28,-s*28,5,shade)
+  ledge(s*12.36,y-.43,-8.23,9.7,6.88,2.11,-s*21,5,grey)
+  slab(s*13.32,y-1.74,-4.74+s*.55,6.84,6.02,2.37,90-s*32,-29,pale)
+  ledge(s*16.26,6.34,-16.74,8.74,10.48,5.64,-s*19,7,shade)
+  ledge(s*15.04,8.24,-14.96,9.41,8.32,2.59,-s*39,6,grey)
+  ledge(s*17.03,5.39,-11.72,7.35,7.9,5.75,-s*17,6,grey)
+  slab(s*15.74,6.89,-10.81,5.7,5.01,.61,-s*21,-9,pale)
+  slab(s*16.01,6.44,-7.17,7.42,4.42,3.66,90-s*31,-19,grey)
+  face(s*12.94,y-.23,-16.65,9.96,9.58,4.89,-s*26,6,wet)
+  slab(s*11.41,y+.18,-8.07+s*.47,6.81,5.98,.44,-s*16,-9,shade)
+  slab(s*13.81,y-1.32,-11.67+s*.62,7.62,5.22,.61,-s*22,-9,grey)
+}
+// Low shelves and separate spalls run into the water below the threshold.
+ledge(-7.83,11.42,-16.61,7.06,6.49,3.14,-17,6,wet)
+ledge(-6.28,10.01,-14.84,8.54,6.26,2.36,17,5,grey)
+slab(-3.13,10.55,-15.37,5.66,7.4,3.12,86,-21,wet)
+slab(-1.24,10.91,-13.34,7.59,3.32,1.41,-8,-3,shade)
+slab(3.16,10.03,-15.36,5.97,7.25,3.11,99,-18,wet)
+ledge(5.26,10.39,-14.28,7.31,5.91,1.82,8,7,grey)
+ledge(8.54,10.88,-16.62,6.67,5.91,4.25,12,5,shade)
+face(-8.22,12.79,-16.35,10.51,7.96,3.35,12,6,wet)
+face(-3.81,11.45,-16.25,6.05,7.54,2.42,18,7,wet)
+face(2.9,11.86,-16.46,7.4,8.8,3.12,-21,5,wet)
+face(11.05,12.16,-16.44,7.17,9.7,4.23,-7,6,wet)
 
 // The two halls share a long wall. A pitched pair of shallow roof planes
 // sits behind a parapet. The window recesses remain open in the modern form.
@@ -345,13 +416,6 @@ for(let i=0;i<24;i++){
   box(off(K,a,8.09),20.66,.45,.54,.22,a)
 }
 for(const z of [4.05,9.93,15.1])ring(K,z,8.12,.17,1.03)
-// Thin limestone ledges above the waterline, staggered to avoid a level plinth.
-for(const s of [-1,1])for(let j=0;j<6;j++){
-  for(let k=0;k<3;k++){
-    const p=c(s*(9.45+j*1.72),9.32-j*.97+.86*Math.cos(j))
-    box(p,-14.32+k*2.5+Math.sin(j*.73+k),3.67,3.9,2.89,ca+j*8,undefined,rock,{colour:['#737470','#858079','#79756d'][k]})
-  }
-}
 // Braced square shutters and dressed jambs on the inner returns of the hall.
 for(let i=0;i<5;i++){
   const x=.6+4.96*(i-2)
