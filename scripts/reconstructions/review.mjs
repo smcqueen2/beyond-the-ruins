@@ -56,11 +56,21 @@ try {
       return route.continue()
     })
     const press = selector=>phone ? page.tap(selector) : page.locator(selector).press('Enter')
+    async function settle() {
+      // Give the new camera one draw to cull distant groups and request
+      // nearby faces. A paused scene can redraw again as they arrive.
+      const state = await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>
+        requestAnimationFrame(()=>done(document.body.dataset.household)))))
+      if (state!=='loading') return state
+      await page.locator('body:not([data-household=loading])').waitFor()
+      const loaded = await page.locator('body').getAttribute('data-household')
+      assert.equal(loaded,'detailed',page.url()+' lost a nearby portrait')
+      return loaded
+    }
     const image = async immersive => {
       // A full-window stage has controls over it. Keep an unoccluded render
       // for the matched plates and save the actual guided layout separately.
       if (!immersive) return page.locator('#stage').screenshot({type:'jpeg',quality:90,animations:'disabled'})
-      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
       return page.screenshot({type:'jpeg',quality:90,animations:'disabled',style:'body.active :is(header,main){visibility:hidden!important}'})
     }
     for (const {site,chapters,entry} of jobs) {
@@ -86,12 +96,20 @@ try {
         if (i) await press('#next')
         assert.equal(await page.locator('article:visible').getAttribute('data-key'),key)
         if (i || immersive) assert.equal(new URL(page.url()).hash,'#'+key)
-        if (immersive && i===0)
+        if (immersive && i===0) {
+          await settle()
           await writeFile(join(out,id+'-'+mode+'-guided.jpg'),await page.screenshot({type:'jpeg',quality:91}))
+        }
         const pair = []
+        let household
         for (const era of ['past','present']) {
           if (await page.locator('#'+era).getAttribute('aria-pressed')!=='true') await press('#'+era)
           assert.equal(await page.locator('#'+era).getAttribute('aria-pressed'),'true')
+          if (immersive) {
+            const state = await settle()
+            if (era==='past') household = state
+            else assert(!state || state==='hidden',id+'/'+key+' residents visible in present')
+          }
           const jpg = await image(immersive)
           const name = [id,mode,key,era].join('-')+'.jpg'
           const meta = await sharp(jpg).metadata()
@@ -104,7 +122,7 @@ try {
           pair.push(jpg)
         }
         // Some historically unchanged views can legitimately match.
-        card.pairs.push({key,identical:pair[0].equals(pair[1])})
+        card.pairs.push({key,household,identical:pair[0].equals(pair[1])})
       }
       if (immersive) {
         await press('#next')

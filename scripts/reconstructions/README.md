@@ -70,6 +70,8 @@ node scripts/reconstructions/compare/serve.mjs
 
 Open [the comparison](http://127.0.0.1:8920/castle-review/compare.html) while the last command runs. Drag the divider or use the arrow keys. Choose a stop to see its sources and switch between browser sizes. The 3D and guide links use the same stop. Press Ctrl+C to stop. The server binds to this computer only.
 
+The review waits for any nearby portraits requested by the new camera to finish loading before capturing the reconstruction. Each JSON file in `_build/castle-review` records the scene’s `household` state at each numbered stop. A distant group normally uses the compact figures. Check a close view marked `compact` for missing models. The review also checks that the present-day comparison hides the household.
+
 The comparison build takes a complete capture set and copies the staged site to `_build/overnight-preview`. It leaves the deployable output unchanged. Rebuild the site and run the entire capture again after changing the shared renderer or to update the interactive comparison. To refresh all GitHub plates after reviewing the local comparison, run `node scripts/reconstructions/compare/plates.mjs` and inspect the diff under `docs/realism/welsh-castles/`. Keep the full browser captures in `_build/`.
 
 For changes confined to individual castles, run `npm run build`, then capture just those castles. Inspect `_build/castle-review/index.html` before running the second command.
