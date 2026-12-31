@@ -115,6 +115,7 @@ function render(site, chapters, scene, terrain, shared) {
     scene.finish === 'castle' && chapters.length>1 ? '<p id="speech" role="status"></p>' : '',
     '<div id="reading" aria-live="polite" aria-atomic="true">' + articles + '</div>',
     '<details><summary>Controls and credits</summary>',
+    hasGuide ? '<div id="castle-sound" hidden></div>' : '',
     '<p>Drag to orbit and pinch or scroll to zoom. In free flight drag to look around and pinch to travel. Use the six buttons or W A S D to travel, Q and E to descend and rise. Use the arrow keys on the model to look around. Escape returns to the tour.</p>',
     '<p>This model is an interpretation. See the site history for evidence and uncertainties.</p>',
     terrain ? '<p>Terrain · ' + escape(terrain.source) + ' · ' + escape(terrain.licence) + '</p>' : '',

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {castleSound} from '../living/sound.js'
 import {narration} from './narration.js'
 import {architecture, position} from './architecture.js'
 
@@ -9,11 +10,15 @@ const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 730
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let stopped = false
 let stopNarration = () => {}
+let sound
 $('retry').onclick = () => location.reload()
 
 function fallback() {
   stopped = true
   stopNarration()
+  sound?.stop()
+  sound = undefined
+  if ($('castle-sound')) $('castle-sound').hidden = true
   document.body.classList.remove('active')
   stage.hidden = true
   $('navigation').hidden = true
@@ -104,6 +109,7 @@ async function start() {
     stopNarration()
     keys.clear()
     pointers.clear()
+    if (flight && !value) sound?.startTour()
     flight = value
     $('pad').hidden = !flight
     $('flight').textContent = flight ? 'Back to tour' : 'Free flight'
@@ -282,6 +288,8 @@ async function start() {
   if (new URLSearchParams(location.search).has('explore')) mode(true)
   addEventListener('hashchange',bookmark)
   new ResizeObserver(size).observe(stage)
+  sound = castleSound([],false,{base:'../../assets/audio/',toolbar:$('bar')})
+  if (!flight) sound?.startTour()
 }
 
 start().catch(error => {

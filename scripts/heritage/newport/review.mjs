@@ -19,7 +19,7 @@ let browser
 async function review(width,height) {
   const phone = width<960
   const page = await browser.newPage({baseURL,viewport:{width,height},hasTouch:phone,
-    isMobile:phone,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'})
+    isMobile:phone,deviceScaleFactor:1,reducedMotion:phone?'reduce':'no-preference',serviceWorkers:'block'})
   page.setDefaultTimeout(45000)
   const downloads = []
   page.on('pageerror',e=>errors.push(e.message))
@@ -34,6 +34,19 @@ async function review(width,height) {
   const press = selector=>phone ? page.tap(selector) : page.locator(selector).press('Enter')
   const active = key=>page.locator('body.active[data-stop="'+key+'"] #tour').waitFor()
   const pressed = async selector=>assert.equal(await page.locator(selector).getAttribute('aria-pressed'),'true',selector)
+  const playing = async()=>{
+    await pressed('#sound-toggle')
+    await page.waitForFunction(()=>{
+      const score = document.getElementById('castle-score')
+      return !score.paused && score.currentTime>.1
+    })
+    assert(downloads.includes('/assets/audio/folk.mp3'))
+    assert(!downloads.some(path=>path.endsWith('.mp3') && !path.endsWith('/folk.mp3')))
+  }
+  const silent = async()=>{
+    assert.equal(await page.locator('#sound-toggle').getAttribute('aria-pressed'),'false')
+    assert(await page.locator('#castle-score').evaluate(score=>score.paused))
+  }
   const capture = async name=>{
     const bytes = await page.screenshot()
     await sharp(bytes).webp({quality:89}).toFile(join(out,width+'-'+name+'.webp'))
@@ -59,12 +72,20 @@ async function review(width,height) {
   await page.goto(url)
   await active('entrance')
   await pressed('#present')
-  assert.equal(await page.locator('#motion').getAttribute('aria-pressed'),'false')
-  assert(!downloads.some(path=>/\.(mp3|glb)$/.test(path)))
+  if (!phone) {
+    await pressed('#motion')
+    await page.emulateMedia({reducedMotion:'reduce'})
+  }
+  await page.waitForSelector('#motion[aria-pressed=false]')
+  await pressed('#sound-toggle')
+  assert(await page.locator('#castle-music').isChecked())
+  assert(!await page.locator('#castle-ambience').isChecked())
+  assert(!downloads.some(path=>path.endsWith('.glb')))
   await layout()
   await capture('entrance')
   await press('#next')
   await active('usk')
+  await playing()
   await pressed('#past')
   await layout()
   await capture('usk')
@@ -91,6 +112,8 @@ async function review(width,height) {
   await press('#visit')
   assert(await page.locator('#visit').isHidden())
   await press('#past')
+  await press('#sound-toggle')
+  await silent()
   await press('#fly')
   assert(await page.locator('#eras').isHidden())
   assert(await page.locator('#tour').isHidden())
@@ -98,6 +121,7 @@ async function review(width,height) {
   else await page.keyboard.press('w')
   await page.keyboard.press('Escape')
   await active('kitchen')
+  await silent()
   await press('#hide')
   assert(await page.locator('header').isHidden())
   await press('#reveal')
@@ -105,9 +129,7 @@ async function review(width,height) {
   await page.selectOption('#light','3')
   await press('#home')
   await press('#sound-toggle')
-  await page.waitForFunction(()=>document.getElementById('castle-score').readyState>=2)
-  assert(downloads.some(f=>f.endsWith('folk.mp3')))
-  await pressed('#sound-toggle')
+  await playing()
   await press('#sound-toggle')
   await page.evaluate(()=>location.hash='dock')
   await active('dock')
@@ -132,16 +154,21 @@ async function review(width,height) {
   await capture('finish')
   await press('#replay')
   await active('entrance')
+  await silent()
   await page.evaluate(()=>location.hash='crossing')
   await active('crossing')
   await press('#next')
   await press('#endTour .primary')
   await page.waitForURL('/index.html#explore')
   await page.locator('h2#explore').waitFor()
+  downloads.length = 0
   await page.goto(url+'?lite&explore=1#dock')
   await page.waitForSelector('body.flying[data-finish=lite]')
+  await silent()
+  assert(!downloads.some(path=>path.endsWith('.mp3')))
   await press('#resume')
   await active('dock')
+  await playing()
   await press('#boat')
   await press('#tide')
   await press('#present')
@@ -165,6 +192,7 @@ async function review(width,height) {
     await pressed('#past')
     await page.evaluate(()=>document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext())
     await page.locator('#retry').waitFor()
+    await silent()
     assert.equal(await page.locator('#reading article:visible').count(),14)
   }
   assert.deepEqual(errors,[])

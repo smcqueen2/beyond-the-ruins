@@ -538,7 +538,9 @@ export function settlement(T,scene,plans,options){
   })
   const frustum=new T.Frustum(),vp=new T.Matrix4()
   const sound=castleSound(groups,enabled)
-  return function update(camera,time,visible,tracking=false){
+  // A graphics failure can replace the tour with the still-image fallback.
+  if(sound)document.addEventListener('webglcontextlost',sound.stop,true)
+  function update(camera,time,visible,tracking=false){
     root.visible=enabled&&!!visible
     sound?.(camera,time,root.visible,tracking)
     const state=root.visible?'castle':'off'
@@ -570,4 +572,6 @@ export function settlement(T,scene,plans,options){
       }
     }
   }
+  update.startTour=()=>sound?.startTour()
+  return update
 }
