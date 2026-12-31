@@ -197,6 +197,7 @@ const flintCadw = {
 };
 
 const catalogue = {
+  featuredId: "ogmore",
   overview: [[51.36, -5.35], [53.45, -2.62]],
   // Earliest castle phases across both collections. See docs/building-dates.md.
   // Broad periods have approximate sort keys. Only the label is for display.

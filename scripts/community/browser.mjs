@@ -48,14 +48,32 @@ async function checkSorting(page, records) {
   const cards = page.locator('#ruin-grid .ruin:visible')
   const names = () => cards.locator('h3').allTextContents()
   const collator = new Intl.Collator('en-GB', { numeric: true })
+  const featuredId = await page.evaluate(() => catalogue.featuredId)
+  const featured = records.find(r => r.id === featuredId)
+  if (featuredId && !samples) assert(featured, 'Unknown featured site ' + featuredId)
+  function pin(list) {
+    const index = list.indexOf(featured?.name)
+    return index < 0 ? list : [featured.name, ...list.toSpliced(index, 1)]
+  }
   const alphabetical = records.map(r => r.name).sort(collator.compare)
   assert.equal(await page.getByRole('combobox').count(), 2)
-  assert.deepEqual(await names(), alphabetical)
+  assert.deepEqual(await names(), pin(alphabetical))
+  const badge = cards.locator('.featured-label')
+  assert.equal(await badge.count(), featured ? 1 : 0)
+  if (featured) {
+    assert.equal(await cards.first().locator('.featured-label').innerText(), 'Featured')
+    const link = cards.first().locator('a.ruin-card')
+    assert.equal(await link.getAttribute('href'), 'ruin.html?site=' + featured.id)
+    const border = card => card.locator('a.ruin-card').evaluate(el => getComputedStyle(el).borderColor)
+    assert.notEqual(await border(cards.first()), await border(cards.nth(1)))
+  }
   await area.focus()
   await page.keyboard.press('Tab')
   assert(await sort.evaluate(control => control === document.activeElement))
+  await page.keyboard.press('Tab')
+  assert(await cards.first().locator('a.ruin-card:focus-visible').isVisible())
   await sort.press('ArrowDown')
-  assert.deepEqual(await names(), alphabetical.toReversed())
+  assert.deepEqual(await names(), pin(alphabetical.toReversed()))
   const origins = await page.evaluate(() => catalogue.origins)
   const dated = records.filter(r => origins[r.id]).sort((a, b) => collator.compare(a.name, b.name))
   const undated = records.filter(r => !origins[r.id]).map(r => r.name).sort(collator.compare)
@@ -67,10 +85,17 @@ async function checkSorting(page, records) {
   for (const [order, direction] of [['oldest', 1], ['newest', -1]]) {
     await sort.selectOption(order)
     const expected = dated.toSorted((a, b) => direction * (origins[a.id].sortYear - origins[b.id].sortYear))
-    assert.deepEqual(await names(), [...expected.map(r => r.name), ...undated])
-    assert((await cards.first().locator('.card-area').innerText()).startsWith(origins[expected[0].id].label))
+    assert.deepEqual(await names(), pin([...expected.map(r => r.name), ...undated]))
+    const first = featured || expected[0]
+    assert((await cards.first().locator('.card-area').innerText()).startsWith(origins[first.id]?.label || 'Date unknown'))
     assert(await page.locator('#clear-filters').isHidden())
     await checkWidth(page)
+  }
+  if (featured) {
+    const other = records.find(r => r.area !== featured.area).area
+    await area.selectOption(other)
+    assert.equal(await badge.count(), 0)
+    assert.equal(await cards.count(), records.filter(r => r.area === other).length)
   }
   await area.selectOption('Bridgend')
   await page.reload()
@@ -79,12 +104,12 @@ async function checkSorting(page, records) {
   const bridgend = await names()
   assert.equal(bridgend.length, records.filter(r => r.area === 'Bridgend').length)
   const local = ['Candleston Castle', 'Kenfig Castle', 'Newcastle Castle', 'Coity Castle', 'Ogmore Castle']
-  assert.deepEqual(bridgend.filter(name => local.includes(name)), local)
+  assert.deepEqual(bridgend.filter(name => local.includes(name)), pin(local))
   await page.locator('#clear-filters').click()
   assert.equal(await sort.inputValue(), 'newest')
   assert.equal(await cards.count(), records.length)
   await page.goto('/?country=old&type=old&period=old&sort=invalid#explore')
-  assert.deepEqual(await names(), alphabetical)
+  assert.deepEqual(await names(), pin(alphabetical))
   await sort.selectOption('oldest')
   assert.equal(new URL(page.url()).search, '?sort=oldest')
 }
