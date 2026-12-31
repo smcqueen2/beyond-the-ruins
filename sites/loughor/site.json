@@ -264,6 +264,17 @@
           "url": "https://www.uksouthwest.net/swansea/loughor-castle/"
         }
       ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The delivery and the meeting beside the tower ask how people and goods might pass through a tight turn. The route and the people carrying the load are illustrative. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw, GM046, Summary Description, paragraphs 4–5, west tower and fallen stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=142&lang=en"
+        }
+      ]
     }
   ]
 }

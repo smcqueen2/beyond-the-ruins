@@ -1,29 +1,14 @@
 // A repeatable relief for coursed masonry. This is an illustrative arrangement
 // of beds and joints, not a record of individual stones or their dimensions.
-// The square repeats after six model metres. Both maps use the same relief.
-export function courses(size = 1280) {
+// The square repeats after six model metres. Both maps and the cut geometry
+// use the same bed heights. Skip storage of the noise grids in the viewer.
+export function courseLayout(makeGrid) {
   let state = 20937
   const random = () => (state = (Math.imul(1664525,state)+1013904223)>>>0)/4294967296
-  const clamp = t => Math.max(0,Math.min(1,t))
-  const cubic = t => t*t*(3-2*t)
-  const mix = (a,b,t) => a+(b-a)*t
-  const wrap = x => x-Math.floor(x)
-  const byte = x => Math.max(0,Math.min(255,Math.round(x)))
-  const diffuse = new Uint8Array(size*size*3), normal = new Uint8Array(diffuse.length)
-  const relief = new Float32Array(size*size)
-
-  // Periodic noise, evaluated at pixel centres. Use a different grid for
-  // the warping, uneven beds, small edge losses and surface grain.
-  function noise(n) {
-    const a = Float32Array.from({length:n*n},()=>2*random()-1)
-    return (u,v) => {
-      const x=u*n,y=v*n,i=x|0,j=y|0,k=(i+1)%n,l=(j+1)%n
-      const t=cubic(x-i)
-      return mix(mix(a[j*n+i],a[j*n+k],t),mix(a[l*n+i],a[l*n+k],t),cubic(y-j))
-    }
-  }
-  const seam = noise(26), roll = noise(15), flake = noise(75)
-  const pit = noise(221), sand = noise(531)
+  const grids = [26,15,75,221,531].map(n=>{
+    if (makeGrid) return makeGrid(n,random)
+    for (let i=0;i<n*n;i++) random()
+  })
   function divide(count,variation) {
     let total=0
     const marks=[0]
@@ -42,6 +27,28 @@ export function courses(size = 1280) {
     }))
     return {joints,blocks,offset:random()}
   })
+  return {beds,rows,grids,random}
+}
+
+export function courses(size = 1280) {
+  const clamp = t => Math.max(0,Math.min(1,t))
+  const cubic = t => t*t*(3-2*t)
+  const mix = (a,b,t) => a+(b-a)*t
+  const wrap = x => x-Math.floor(x)
+  const byte = x => Math.max(0,Math.min(255,Math.round(x)))
+  const diffuse = new Uint8Array(size*size*3), normal = new Uint8Array(diffuse.length)
+  const relief = new Float32Array(size*size)
+  // Periodic noise, evaluated at pixel centres. Use a different grid for
+  // the warping, uneven beds, small edge losses and surface grain.
+  function noise(n,random) {
+    const a = Float32Array.from({length:n*n},()=>2*random()-1)
+    return (u,v) => {
+      const x=u*n,y=v*n,i=x|0,j=y|0,k=(i+1)%n,l=(j+1)%n
+      const t=cubic(x-i)
+      return mix(mix(a[j*n+i],a[j*n+k],t),mix(a[l*n+i],a[l*n+k],t),cubic(y-j))
+    }
+  }
+  const {beds,rows,grids:[seam,roll,flake,pit,sand],random}=courseLayout(noise)
   for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
     const i=y*size+x,u=(x+.5)/size,v=(y+.5)/size
     const a=seam(u,v), b=roll(u,v), c=flake(u,v), f=pit(u,v), g=sand(u,v)

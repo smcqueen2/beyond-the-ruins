@@ -345,6 +345,17 @@
           "url": "https://heneb.org.uk/archive/dyfed/arfordir/reports/arfordirreport2010-11.pdf#page=43"
         }
       ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "We have imagined people arriving by the town gate and keeping watch at the seaward crossing. The positions of the guards and the load carried up the stairs are our choices. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Harold Hughes, Archaeologia Cambrensis 58 (1903), pp. 273–276, towers and outer circuit",
+          "url": "https://archive.org/details/archaeologiacam07assogoog"
+        }
+      ]
     }
   ]
 }

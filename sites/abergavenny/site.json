@@ -306,6 +306,17 @@
           "url": "https://www.apac.ltd.uk/our-work/abergavenny-castle"
         }
       ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The surviving gate gives us a place to imagine an arrival. The group at the drawbridge, the seating arrangements in the hall and the delivery to the stores are invented. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, gatehouse, western rebate and stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        }
+      ]
     }
   ]
 }

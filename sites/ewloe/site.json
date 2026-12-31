@@ -277,6 +277,17 @@
           "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2827&lang=en"
         }
       ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "A jug beside the well and a seat by the fire suggest daily tasks. The meeting between the courts does not establish which path was used. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "W. J. Hemp · The Castle of Ewloe, pp. 15–17, well, curtain and West Tower",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Y_Cymmrodor_%28IA_ycymmrodor39cymmuoft%29.pdf#page=50"
+        }
+      ]
     }
   ]
 }

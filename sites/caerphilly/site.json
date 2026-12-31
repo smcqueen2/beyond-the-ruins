@@ -217,6 +217,17 @@
           "url": "https://cadw.gov.wales/caerphilly-castle-regeneration-project"
         }
       ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "We connect a loaf with the mill, then follow an imagined messenger and a meal in preparation. The people provide scale. The scenes do not settle the date of the hall alterations. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        }
+      ]
     }
   ]
 }

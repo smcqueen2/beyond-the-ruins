@@ -13,6 +13,7 @@ export async function guidedTour({site,chapters,scene,terrain,out,shared,escape:
   const template = await readFile(new URL('view.html',import.meta.url),'utf8')
   const residents = await householdAssets(out,shared)
   const link = (url,label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`
+  const household = site.confidence.find(c=>c.feature==='Imagined household visits')
   const articles = [opening,...chapters].map(({key,title,text,sources,encounter}) => {
     const note = site.confidence.find(c=>c.feature===features[key])
     assert(note,'Missing '+id+' evidence for '+key)
@@ -23,11 +24,12 @@ export async function guidedTour({site,chapters,scene,terrain,out,shared,escape:
       <h2 id="title-${esc(key)}">${esc(title)}</h2>
       <div class="chapter" tabindex="0" role="region" aria-labelledby="title-${esc(key)}">
         ${text.split(/\n\s*\n/).map(p=>'<p>'+esc(p)+'</p>').join('')}
-        ${encounter ? `<section class="encounter" hidden><h3>${esc(encounter.label)}</h3>
+        ${encounter ? `<section class="encounter"><h3>${esc(encounter.label)}</h3>
           <small>Imagined scene</small><p>${esc(encounter.text)}</p></section>` : ''}
         <a class="guide" href="${esc(guide)}">Read the illustrated guide →</a>
         <details class="evidence"><summary>Sources for this stop</summary>
           <small>${esc(note.level)}</small><h3>${esc(note.feature)}</h3><p>${esc(note.basis)}</p>
+          ${encounter && household ? `<small>Imagined scene</small><p>${esc(household.basis)}</p>` : ''}
           <ul>${links.map(s=>'<li>'+link(s.url,s.label)+'</li>').join('')}</ul>
           <a href="../../ruin.html?site=${id}#historical-confidence">All evidence and uncertainties →</a>
         </details>

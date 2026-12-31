@@ -1,5 +1,7 @@
 # From 3D preview to guided tour
 
+[Building details and close-ups](masonry.md) · [Landscape and light comparisons](setting.md)
+
 Compare against [Ogmore](../../../castles/ogmore/threejs/README.md) in the same browser, aspect ratio, motion preference and input mode. Use the original viewer at `a9187c0` for before and after comparisons. Ogmore sets the standard for legibility, detail and exploration. Each site has its own surviving fabric, date, evidence and unanswered questions.
 
 The baseline has 20 previews and one more castle, Dolbadarn, with the same split viewer despite a ready badge. These 21 castles have 250 numbered stops and 861 chapter source links, counting repeated references. Keep the 28 founding experiences and Newport's tidal tour intact.

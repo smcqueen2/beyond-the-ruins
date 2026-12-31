@@ -7,17 +7,39 @@ export function local({at:[x,y,z],rotate}, u, v, h=0) {
   return [x+c*u-s*v, y+s*u+c*v, z+h]
 }
 
+// Minimum horizontal span in units of the unscaled 48° lens. Widen
+// only the chapters whose figures would fall outside the regular shot.
+// Keep the camera in its room. The offset moves the principal point by
+// twice the screen fraction in normalised device coordinates.
+export function householdWidth({eye,look},placement,shiftX) {
+  let width = .87
+  if (!placement) return width
+  const [dx,dy,dz] = look.map((n,i)=>n-eye[i])
+  const plan = Math.hypot(dx,dy), length = Math.hypot(dx,dy,dz)
+  if (!plan) return width
+  for (const u of [-.68,.68]) for (const h of [1.2,1.62]) {
+    const [x,y,z] = local(placement,u,0,h).map((n,i)=>n-eye[i])
+    const depth = (x*dx+y*dy+z*dz)/length
+    if (depth<=0) continue
+    const side = (x*dy-y*dx)/plan
+    const room = .94+2*Math.sign(side)*shiftX
+    width = Math.max(width,(Math.abs(side)+.12)/(depth*Math.tan(Math.PI*24/180)*room))
+  }
+  return width
+}
+
 // A guard needs headroom for a spear. Step closer for a conversation
 // over a load or a letter. Keep both boots and the tabletop in view.
 export function meeting(p) {
   const armed = p.task==='watch' || p.task==='archery'
-  // At the table in Caerphilly an oblique view clears the near bench.
-  const bench = p.key==='rafters' && p.goods==='pottery'
-  const seats = p.key==='seats' && p.task==='counsel'
-  return {
-    eye:seats ? local(p,.24,-3.28,1.58) : bench ? local(p,.3,-3.42,1.48) : local(p,0,armed ? -3.65 : -3.58,1.48),
-    look:local(p,0,0,armed ? 1.11 : 1.07)
-  }
+  let eye = local(p,0,armed ? -3.65 : -3.58,1.48)
+  // Oblique views clear furniture at the window in Dolbadarn and
+  // the near bench in Caerphilly's great hall.
+  if (p.key==='seats' && p.task==='counsel') eye = local(p,.24,-3.28,1.58)
+  if (p.key==='rafters' && p.goods==='pottery') eye = local(p,.3,-3.42,1.48)
+  // Look over the low kitchen wall and the quayside load to the shoes.
+  if (p.task==='provisions' && ['kitchens','cargo'].includes(p.key)) eye = local(p,0,-3.35,1.74)
+  return {eye,look:local(p,0,0,armed ? 1.11 : 1.07)}
 }
 
 export function court(scene,grid) {

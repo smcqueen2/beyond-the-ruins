@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {position} from '../architecture.js'
+import {householdWidth} from '../placement.mjs'
 
-export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,approaches}) {
+export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,approaches},placements) {
   const camera = new T.PerspectiveCamera(48,1,.045,model.radius*100)
   const control = new OrbitControls(camera,canvas)
   control.enablePan = false
@@ -26,13 +27,26 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,app
   })
   control.addEventListener('end',()=>{orbiting = false; invalidate()})
 
+  // Reserve the unobstructed space between era controls and the reader.
+  // Zoom out optically in small rooms rather than placing a camera through
+  // the wall. Leave space over hats and below boots on short phone screens.
+  function visitWindow() {
+    const {clientWidth:w,clientHeight:h} = canvas
+    const card = w<=780 && h>510 ? '#tour' : '.navigation'
+    const top = document.getElementById('eras').getBoundingClientRect().bottom+10
+    const bottom = document.querySelector(card).getBoundingClientRect().top-10
+    const extent = Math.max(.23,(bottom-top)/h)
+    return {scale:2.48/(3.25*2*Math.tan(24*Math.PI/180)*extent),y:.5-(top+bottom)/(2*h)}
+  }
   function shot(name,close) {
     const view = close || views.get(name)
     const look = position(view.look), from = position(view.eye)
     const portrait = camera.aspect < .94
     // Widen the lens inside instead of pulling the eye through a wall.
-    const horizontal = close ? .84 : name==='kitchen' || name==='entrance' ? 1.05 : .87
-    const scale = Math.max(1,horizontal/(camera.aspect*(1-2*margin(close))))
+    const cast = placements.find(p=>p.key===name)
+    const minimum = name==='kitchen' || name==='entrance' && !document.body.hasAttribute('data-newport') ? 1.05 : .87
+    const horizontal = close ? .84 : Math.max(minimum,householdWidth(view,cast,shift(name,false).x))
+    const scale = Math.max(1,close ? visitWindow().scale : 0,horizontal/(camera.aspect*(1-2*margin(close))))
     const fov = 2*Math.atan(Math.tan(Math.PI*24/180)*scale)*180/Math.PI
     if (portrait && !close) {
       const distance = portraitDistance[name]
@@ -47,9 +61,10 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,app
   }
   function shift(name,close) {
     const {clientWidth:w,clientHeight:h} = canvas
-    if (w<=780 && h>510) return new T.Vector2(0,close ? .115 : .105)
-    const x = close ? -margin(close) : h<=510 ? -.085 : name==='usk' ? -.035 : -.08
-    return new T.Vector2(x,h<=510 && !close ? -.02 : .007)
+    if (close) return new T.Vector2(-margin(close),visitWindow().y)
+    if (w<=780 && h>510) return new T.Vector2(0,.105)
+    const x = h<=510 ? -.085 : name==='usk' ? -.035 : -.08
+    return new T.Vector2(x,h<=510 ? -.02 : .007)
   }
   function frame(fov,offset=shift(key,visit)) {
     camera.fov = fov

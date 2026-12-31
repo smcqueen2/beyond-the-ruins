@@ -26,9 +26,19 @@ function contacts(pair, p, ground) {
   pair.add(new T.Mesh(patch,material))
 }
 
-// A representative still for visitors who prefer reduced motion. Keep
-// the carrier's apple above the rim and the bowman's hand at the string.
+// Start on the exchange of the letter or key, the fruit held up for
+// inspection, or the string check. Give a route, task or delivery its
+// own moment in the gesture when the visitor prefers a still scene.
 const starts = {provisions:6.1,archery:3.22,counsel:2.8,watch:6.25}
+function still({task,goods,key}) {
+  if (task==='watch' && ['turn','rebate','second-bridge','oblique-gate','barriers'].includes(key)) return 2.62
+  if (task==='archery' && ['rise','vaults','bridge','outer-green'].includes(key)) return 9.83
+  if (task==='provisions' && (goods==='bread' || key==='pit')) return 2.43
+  if (task==='provisions' && goods==='casks') return 9.12
+  if (task==='counsel' && ['dais','grassy-courts','hearth','stair','rafters'].includes(key)) return 6.28
+  if (task==='counsel' && !goods) return 9.6
+  return starts[task]
+}
 
 function arrange(model) {
   return (pair,p,roles,ground) => {
@@ -54,7 +64,7 @@ function arrange(model) {
       roles[1].portrait = ['lookout','sentry','lookout'][index]
     }
     exchange(pair,p,roles)
-    return starts[p.task]+.16*Math.sin(x+n)
+    return still(p)+.16*Math.sin(x+n)
   }
 }
 

@@ -63,7 +63,7 @@ async function start(environment,visits,activity) {
   if (failed) return
   body.dataset.finish = model.textured ? 'castle' : 'lite'
   $('stage').hidden = false
-  const lens = viewpoint(canvas,model,request,route)
+  const lens = viewpoint(canvas,model,request,route,placements)
   const {camera,control} = lens
   const household = visits(scene,model,mobile,request,placements)
   const sound = castleSound(placements.map(p=>({plan:{guest:true},bounds:{center:position(p.at)}})),!!household)
@@ -77,7 +77,7 @@ async function start(environment,visits,activity) {
     if (!frame && !failed && !document.hidden) frame = requestAnimationFrame(draw)
   }
   function paint(amount) {
-    if (visiting && amount<1) {stopSpeech(); visit(false); reset()}
+    // Keep the same close-up during an era comparison. Only the residents leave.
     restored = amount
     era = amount>=.5 ? 'past' : 'present'
     model.era(era,amount,demo?.state)
@@ -153,6 +153,7 @@ async function start(environment,visits,activity) {
   $('expand').onclick = ()=>expand(!body.classList.contains('expanded'))
   function visit(on) {
     visiting = on
+    body.classList.toggle('visiting',on)
     const el = current()
     for (const p of el.querySelectorAll('.chapter>p')) p.hidden = on
     const extra = el.querySelector('.encounter')
@@ -166,7 +167,7 @@ async function start(environment,visits,activity) {
     const key = stops[index].key
     lens.set(key,visiting && household.view(key))
   }
-  $('visit').onclick = ()=>{stopSpeech(); visit(!visiting); reset(); paint(restored)}
+  $('visit').onclick = ()=>{stopSpeech(); expand(false); visit(!visiting); reset(); paint(restored)}
   people.onchange = ()=>{
     if (visiting) {stopSpeech(); visit(false); reset()}
     paint(restored)
@@ -196,6 +197,14 @@ async function start(environment,visits,activity) {
     bars.push(bar)
     const choice = document.createElement('button')
     choice.textContent = label
+    // Keep the activity title readable in the itinerary. The numbered
+    // destination and guide URL remain intact even on lighter graphics.
+    const encounter = articles[i].querySelector('.encounter h3')
+    if (encounter && household) {
+      const hint = document.createElement('span')
+      hint.textContent = 'Meet the household · '+encounter.textContent
+      choice.append(hint)
+    }
     choice.onclick = ()=>{ dialog.close(); go(i) }
     choice.onfocus = choice.onpointerenter = ()=>mark(i)
     $('stops').append(choice)
@@ -247,9 +256,9 @@ async function start(environment,visits,activity) {
     $('quality').href = 'Explore.html'+(queries.has('lite') ? '' : '?lite')+'#'+key
     $('quality').textContent = queries.has('lite') ? 'Use full graphics' : 'Use lighter graphics'
     visit(false)
-    reset()
     const ruin = opensInRuins(i)
     comparison.show(ruin,!i ? ()=>go(1) : undefined)
+    reset()
     paint(ruin ? 0 : 1)
   }
   function finish() {
@@ -277,6 +286,7 @@ async function start(environment,visits,activity) {
       done?.()
       return
     }
+    if (visiting) visit(false)
     comparison.hide()
     journey = {...lens.journey(stops[to].key),to,done,elapsed:0,start:restored,end:opensInRuins(to) ? 0 : 1,
       focus:document.activeElement.matches('button')}
@@ -302,7 +312,10 @@ async function start(environment,visits,activity) {
     go(Math.max(0,i),undefined,true)
   }
 
-  const leaveFlight = flight({camera,control,canvas,request,floor:-.85,
+  // Each model has its own datum. A lower limit above the Pembroke
+  // cavern or Carew waterline would jump the eye on the first key press.
+  const floor = Math.min(-.85,...model.views.map(v=>v.eye[2]-.75),route.entrance.eye[2]-.75)
+  const leaveFlight = flight({camera,control,canvas,request,floor,
     height:(x,north)=>model.terrainHeight({x,z:-north}),
     busy:()=>!!journey || dialog.open || failed,
     mode(on) {

@@ -334,6 +334,17 @@
           "url": "https://www.heneb.org.uk/archive/ggat/cadw/historic_landscape/gower/english/Gower_015.htm"
         }
       ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "An arrival at the gate, a cask in the stores and a guest unpacking suggest the work of a manor. The visitors, goods and decisions about value are imaginary. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw, 11534, Exterior, solar and restored roofs",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        }
+      ]
     }
   ]
 }

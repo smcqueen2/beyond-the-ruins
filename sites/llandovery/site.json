@@ -322,6 +322,17 @@
           "url": "https://heneb.org.uk/wp-content/uploads/2025/08/EPRN_125663_LLANDOVERY.pdf#page=6"
         }
       ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "We follow a possible delivery from the market to the summit. The people by the doors illustrate one proposed way in. They add no evidence for a gate in that gap. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw, CM015, schedule 2095, Description",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2095&lang=en"
+        }
+      ]
     }
   ]
 }

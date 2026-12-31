@@ -101,7 +101,7 @@ for (const [id,{entrance}] of Object.entries(routes)) {
   const env = welshEnvironment(id,entrance)
   const scene = new T.Scene(), light = new T.DirectionalLight(), ambient = new T.HemisphereLight()
   const args = {scene,light,ambient,center:new T.Vector3(),radius:96,
-    meshes:[],parts:data.parts,views:data.views,mobile:true,grid:original}
+    meshes:[],base:{material:new T.MeshStandardMaterial()},parts:data.parts,views:data.views,mobile:true,grid:original}
   const lite = env(args)
   assert.ok(!lite.sky && !lite.time && !lite.mirror && !scene.children.length,id)
   for (const mobile of [false,true]) {

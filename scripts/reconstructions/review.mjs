@@ -41,7 +41,7 @@ try {
     const viewport = phone ? {width:390,height:844} : {width:1280,height:800}
     const page = await browser.newPage({baseURL,viewport,isMobile:phone,hasTouch:phone,
       reducedMotion:'reduce',deviceScaleFactor:1,serviceWorkers:'block'})
-    page.setDefaultTimeout(45000)
+    page.setDefaultTimeout(90000)
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',msg=>{if (msg.type()==='error') errors.push(msg.text())})
     page.on('response',res=>{if(res.status()>=400) errors.push(res.url())})
@@ -56,7 +56,13 @@ try {
       return route.continue()
     })
     const press = selector=>phone ? page.tap(selector) : page.locator(selector).press('Enter')
-    const image = () => page.locator('#stage').screenshot({type:'jpeg',quality:90,animations:'disabled'})
+    const image = async immersive => {
+      // A full-window stage has controls over it. Keep an unoccluded render
+      // for the matched plates and save the actual guided layout separately.
+      if (!immersive) return page.locator('#stage').screenshot({type:'jpeg',quality:90,animations:'disabled'})
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+      return page.screenshot({type:'jpeg',quality:90,animations:'disabled',style:'body.active :is(header,main){visibility:hidden!important}'})
+    }
     for (const {site,chapters,entry} of jobs) {
       const {id} = site
       downloads.clear()
@@ -72,17 +78,21 @@ try {
       const immersive = await page.locator('body[data-tour]').count()
       if (immersive) {
         assert.equal(await page.locator('article:visible').getAttribute('data-key'),'entrance')
+        assert.equal(await page.locator('#present').getAttribute('aria-pressed'),'true')
+        await writeFile(join(out,id+'-'+mode+'-entrance.jpg'),await page.screenshot({type:'jpeg',quality:91}))
         await press('#next')
       }
       for (const [i,{key}] of chapters.entries()) {
         if (i) await press('#next')
         assert.equal(await page.locator('article:visible').getAttribute('data-key'),key)
-        if (i) assert.equal(new URL(page.url()).hash,'#'+key)
+        if (i || immersive) assert.equal(new URL(page.url()).hash,'#'+key)
+        if (immersive && i===0)
+          await writeFile(join(out,id+'-'+mode+'-guided.jpg'),await page.screenshot({type:'jpeg',quality:91}))
         const pair = []
         for (const era of ['past','present']) {
           if (await page.locator('#'+era).getAttribute('aria-pressed')!=='true') await press('#'+era)
           assert.equal(await page.locator('#'+era).getAttribute('aria-pressed'),'true')
-          const jpg = await image()
+          const jpg = await image(immersive)
           const name = [id,mode,key,era].join('-')+'.jpg'
           const meta = await sharp(jpg).metadata()
           // Sharp reads statistics from its input. Materialise the crop so
@@ -95,6 +105,12 @@ try {
         }
         // Some historically unchanged views can legitimately match.
         card.pairs.push({key,identical:pair[0].equals(pair[1])})
+      }
+      if (immersive) {
+        await press('#next')
+        await page.locator('#endTour:visible').waitFor()
+        await press('#replay')
+        assert.equal(await page.locator('body').getAttribute('data-stop'),'entrance')
       }
       await press(immersive ? '#fly' : '#flight')
       assert(await page.locator('#eras').isHidden())

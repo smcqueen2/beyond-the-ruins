@@ -336,6 +336,17 @@
           "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
         }
       ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "A change of watch, a meeting by the fire and a chest being brought upstairs suggest ways to use the rooms. The figures and their belongings are invented. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw, 11518, passage and west block",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        }
+      ]
     }
   ]
 }

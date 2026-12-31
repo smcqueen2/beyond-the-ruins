@@ -34,9 +34,7 @@ export const routes = {
     },
     conclusion: "Looking back from the mound",
     reflection: "From the lodge, try to pick out the gate again. Where would you have had to stand to watch someone arrive without being seen?",
-    present: [
-      "lodge"
-    ],
+    present: ["arches", "passage", "lodge"],
     portraitDistance: {},
     approaches: {
       "entrance-spur": [[-9, 41, 49], [-60, 3, 78]]
@@ -61,11 +59,11 @@ export const routes = {
       leaves: "Lost rooms over the entrance",
       stairs: "Lost rooms over the entrance",
       board: "The position of the hall",
-      gathering: "The position of the hall",
+      gathering: "A well and the later Gorsedd stones",
       fragments: "A broken western tower",
       smallgate: "The second route",
       crossing: "The timber crossings",
-      parade: "A well and the later Gorsedd stones"
+      parade: "The north tower today"
     },
     conclusion: "Two ways in",
     reflection: "Which entrance would you use if you arrived from the town? Turn towards the sea and try to trace the other route through the walls.",
@@ -105,7 +103,7 @@ export const routes = {
     },
     conclusion: "An unfinished fortress",
     reflection: "Trace the two circuits again. Which parts do you think a small household could have used while building work went on?",
-    present: [],
+    present: ["llanfaes"],
     portraitDistance: {},
     approaches: {
       "entrance-marsh": [[-37, -98, 28]]
@@ -225,10 +223,10 @@ export const routes = {
       service: "The household at work",
       hall: "Re-roofing in 1346–47",
       arches: "Re-roofing in 1346–47",
-      well: "Two courts above the crossing",
+      well: "Two ways into the inner ward",
       court: "Two ways into the inner ward",
       chapel: "Roofs and glazing",
-      river: "Between the town and the estuary"
+      river: "Two ways into the inner ward"
     },
     conclusion: "From the river to the rock",
     reflection: "Start at the river and find a way to the private rooms. How much of the busy outer court would you have to cross?",
@@ -254,10 +252,10 @@ export const routes = {
       bank: "The earlier rampart",
       quarry: "Court, great ditch and separate keep",
       bridge: "Court, great ditch and separate keep",
-      slot: "Making the gate work",
+      slot: "The two gatehouse rooms",
       vault: "The two gatehouse rooms",
       stair: "A stair to the upper chamber",
-      chutes: "Court, great ditch and separate keep",
+      chutes: "A stair to the upper chamber",
       lights: "Two tall windows",
       bow: "The projecting south tower",
       service: "Materials and daily work",
@@ -284,7 +282,7 @@ export const routes = {
     features: {
       entrance: "An entrance above the ground",
       pass: "The castle and the pass",
-      slabs: "Tower scale and masonry",
+      slabs: "A break in the defences",
       hall: "A long northern hall",
       thread: "Which walls came first?",
       threshold: "An entrance above the ground",
@@ -293,11 +291,11 @@ export const routes = {
       turn: "The stair changes direction",
       seats: "Owain’s imprisonment",
       watch: "The skyline and the valley",
-      timber: "The skyline and the valley"
+      timber: "A princely castle around 1260"
     },
     conclusion: "Back at the foot of the tower",
     reflection: "Follow the steps down in your mind. Where would a single person have had the best chance of stopping someone coming up?",
-    present: [],
+    present: ["slabs"],
     portraitDistance: {},
     approaches: {
       "entrance-pass": [[-10, 23, 49], [-33, 7, 63]]

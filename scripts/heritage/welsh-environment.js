@@ -42,7 +42,10 @@ const ewloeBank = [
   [-72,73,29,16],[-49,81,21,15],[-24,89,36,17],[3,77,25,15],
   [32,82,30,14],[53,78,26,17],[79,77,33,15],[104,86,19,16],
   [-84,100,31,14],[-41,106,38,16],[-9,102,33,15],[22,107,26,14],
-  [45,97,30,18],[69,110,28,17],[91,102,25,15],[102,61,24,12]
+  [45,97,30,18],[69,110,28,17],[91,102,25,15],[102,61,24,12],
+  [-98,69,24,18],[-94,43,28,13],[-109,99,33,16],[-117,53,19,16],
+  [-145,95,36,18],[-111,147,57,17],[-66,139,38,16],[9,151,54,17],
+  [61,143,33,15],[137,121,39,16],[143,44,41,19],[96,47,27,14]
 ]
 
 // Apply the same cloud alignment to the moving water and the dome.
@@ -67,13 +70,32 @@ function water(material,time,uniforms,wind) {
   }
 }
 
+// Trunks near the edge of the sun's shadow map can leave a sharp
+// rectangular cut across a slope. Let the last strip of the ground
+// return smoothly to the soft shade baked beneath the canopies.
+function fadeDistantShadows(material) {
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey()
+  material.customProgramCacheKey = () => key+'-woodland-edge'
+  material.onBeforeCompile = function(shader,renderer) {
+    before.call(this,shader,renderer)
+    const fade = T.ShaderChunk.shadowmap_pars_fragment.replace(
+      'return mix( 1.0, shadow, shadowIntensity );', `
+        vec2 edge = min(shadowCoord.xy,1.-shadowCoord.xy);
+        float strength = smoothstep(.002,.065,min(edge.x,edge.y));
+        return mix(1.,shadow,shadowIntensity*strength);
+      `)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',fade)
+  }
+}
+
 export function welshEnvironment(id,entrance) {
   const cameras = views => entrance ? [entrance,...views] : views
   const [bearing,wind,haze,hue] = settings[id]
-  function environment({scene,light:sun,ambient,center,radius,finish,parts,meshes,mobile,views,grid}) {
+  function environment({scene,light:sun,ambient,center,radius,finish,parts,meshes,base,mobile,views,grid}) {
     const sky = finish && skyLight(scene,finish.sky,[74,-31],true)
     const time = finish && wind ? {value:0} : undefined
     if (finish) {
+      fadeDistantShadows(base.material)
       for (const material of new Set(meshes.map(m=>m.material))) {
         if (material.name==='water') water(material,time,sky.uniforms,wind)
       }

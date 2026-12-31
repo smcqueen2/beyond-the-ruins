@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { pointing, rubblePanel } from './rubble.js'
+import { courseLayout } from './coursed.mjs'
 
 // Sample a coarse fan of sightlines from the recorded cameras before batching.
 // A wide block behind a slit must not take the entire detail budget from the
@@ -47,22 +48,22 @@ function rank(panels,views) {
 // Leave the silhouette, both returns, sills and lintels in place. Recess
 // only the selected four box vertices, closing the cut back to the original
 // edges. Never build out into an opening. All lengths here are decorative.
-function cutPanel({mesh,axis,side,w,d,h,center},remaining) {
+function cutPanel({mesh,axis,side,w,d,h,center},remaining,beds) {
   let seed = Math.round(35161*center.x+2783*center.y+1937*center.z+259*side)
   const rand = () => ((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
   const depth = .023
   const edge = .009
   const left = -w/2+edge, right = w/2-edge
   const blocks = []
-  const step = .217
   // Match bedding across adjacent cut sections, including a curved wall
   // modelled as separate chords. Short partial courses end at the join.
   const level = center.y-h/2
-  const bed = i => i*step + Math.sin(i*1.73)*.024-level
-  let row = Math.floor(level/step)
+  const n = beds.length-1
+  const bed = i => 6*(Math.floor(i/n)+beds[(i%n+n)%n])-level
+  let row = Math.floor(level/6)*n
   for (let y=edge;y<h-edge;) {
-    while (bed(row)<y+.10) row++
-    const top = bed(row)>h-edge-.10 ? h-edge : bed(row)
+    while (bed(row)<y+.081) row++
+    const top = bed(row)>h-edge-.081 ? h-edge : bed(row)
     for (let x=left;x<right;) {
       const cut = x+.26+.37*rand()
       const end = cut>right-.15 ? right : cut
@@ -98,14 +99,16 @@ function cutPanel({mesh,axis,side,w,d,h,center},remaining) {
   for (const [x,y,end,top] of blocks) {
     u=rand()
     v=rand()
-    light = .84 + .31*rand()
+    light = .89 + .33*rand()
     warmth = (rand()-.5)*.12
     const flake = .021
     const setback = .001+rand()*depth*.33
     const chip = flake*(.36+.64*rand())
     const nip = flake*(.36+.64*rand())
-    const contour = (l,b,r,t,z) => [[l,b,z],[r-chip,b,z],[r,b+chip,z],
-      [r,t,z],[l+nip,t,z],[l,t-nip,z]]
+    const reverse = rand()<.5
+    const contour = (l,b,r,t,z) => reverse
+      ? [[l+chip,b,z],[r,b,z],[r,t-nip,z],[r-nip,t,z],[l,t,z],[l,b+chip,z]]
+      : [[l,b,z],[r-chip,b,z],[r,b+chip,z],[r,t,z],[l+nip,t,z],[l,t-nip,z]]
     const rim = contour(x+.002,y+.002,end-.002,top-.002,depth)
     const inset = () => .004+rand()*flake*.39
     const face = contour(x+inset(),y+inset(),end-inset(),top-inset(),setback)
@@ -142,7 +145,7 @@ export function facing(raw,views,mobile,material,scan=pointing) {
     }
   }
   let remaining = mobile ? 28500 : 72000
-  let sample
+  let sample, beds
   for (const panel of rank(panels,views)) {
     if (remaining<24) break
     if (panel.mesh.material.name==='stone') {
@@ -153,7 +156,8 @@ export function facing(raw,views,mobile,material,scan=pointing) {
       panel.group.add(result.panel)
     } else {
       if (panel.w*panel.h>remaining*.012) continue
-      const result = cutPanel(panel,remaining)
+      beds ??= courseLayout().beds
+      const result = cutPanel(panel,remaining,beds)
       if (!result) continue
       remaining-=result.count
       panel.group.add(new T.Mesh(result.geometry,material('facing','#ffffff')))

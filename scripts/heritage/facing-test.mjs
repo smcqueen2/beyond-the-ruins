@@ -11,7 +11,7 @@ const bundle = require('esbuild').buildSync({
 })
 const library = {}
 new Function('module','require',bundle.outputFiles[0].text)(library,require)
-const {facing,restoration} = library.exports
+const {facing,dressJoinery,restoration} = library.exports
 
 function wall(name,x=0,phase='both',turn=false) {
   const group = new T.Group()
@@ -91,4 +91,52 @@ for (const name of ['stone','coursed']) {
     assert(right.children.every(m=>m.layers.isEnabled(1)===(t===0 || t===1)))
   }
 }
-console.log('PASS coursed and rubble relief, both axes, extents, opening rays, reversible phases and compact geometry')
+function joinery(g,name,fabric=true) {
+  const beam=new T.Mesh(g,material(name))
+  const raw=new T.Group().add(new T.Group().add(beam))
+  dressJoinery(raw,fabric)
+  const {position,normal,joinery}=beam.geometry.attributes
+  assert.equal(position.count,joinery.count)
+  for (const attr of Object.values(beam.geometry.attributes)) assert(attr.array.every(Number.isFinite))
+  if (beam.geometry!==g) {
+    const at=i=>new T.Vector3().fromBufferAttribute(position,i)
+    for (let i=0;i<position.count;i+=3) {
+      const cross=at(i+1).sub(at(i)).cross(at(i+2).sub(at(i)))
+      assert(cross.dot(new T.Vector3().fromBufferAttribute(normal,i))>0)
+    }
+  }
+  return beam.geometry
+}
+
+for (const size of [[3,.14,.22],[.21,3,.22],[.21,.21,3]]) {
+  const g=new T.BoxGeometry(...size)
+  assert.equal(joinery(g,'timber',false),g)
+  const shaped=joinery(g,'timber')
+  g.computeBoundingBox()
+  shaped.computeBoundingBox()
+  assert.deepEqual(g.boundingBox,shaped.boundingBox)
+  assert.equal(shaped.attributes.position.count,28*3)
+  const {position,normal}=shaped.attributes
+  for (let i=0;i<position.count;i++) {
+    assert(new T.Vector3().fromBufferAttribute(position,i).dot(
+      new T.Vector3().fromBufferAttribute(normal,i))>0)
+  }
+}
+
+for (const h of [1.4,3.7]) {
+  const g=new T.ConeGeometry(5,h,32)
+  g.userData.cone={size:[10,10,h]}
+  const slate=joinery(g,'slate')
+  if (h===1.4) {
+    assert.equal(slate,g,'Leave the shallow sheet profile intact')
+    continue
+  }
+  const {position,normal,joinery:rows}=slate.attributes
+  for (let i=0;i<position.count;i++) {
+    const p=new T.Vector3().fromBufferAttribute(position,i)
+    assert(Math.hypot(p.x,p.z)<=5*(1-p.y/h)+.00001)
+    if (rows.getX(i)===1) assert(normal.getY(i)>0 && rows.getY(i)<0)
+    else assert(normal.getY(i)<0)
+  }
+}
+console.log('PASS rubble and course bounds, opening rays, phases, compact geometry, beam cuts and closed roof laps')
