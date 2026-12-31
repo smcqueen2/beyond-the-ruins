@@ -3,7 +3,8 @@ import {local} from '../placement.mjs'
 // East, north, elevation in metres, using the same local grid as scene.json.
 // Above Newport Bridge, then down to the water as the city gives way.
 export const entrance = {eye:[97.2,-25.33,77],look:[-9.22,-30.53,1.2]}
-export const portraitDistance = {entrance:1.34,usk:1.72,tide:1.55,crossing:1.42}
+// Keep the cast-off stern above the reader at low water on short phones.
+export const portraitDistance = {entrance:1.34,usk:1.72,tide:1.55,dock:1.34,crossing:1.42}
 
 export function visitView(p) {
   // Step back along the bridge, inside the rail. Keep the raised spear

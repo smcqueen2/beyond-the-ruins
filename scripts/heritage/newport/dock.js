@@ -16,7 +16,7 @@ export function dock(tide,boat,reduced,request) {
     label()
   }
   control(tide,'waterLevel','Raise tide','Lower tide',2400)
-  control(boat,'berth','Dock boat','Cast off',3300)
+  control(boat,'berth','Dock boat','Cast off',5600)
   return {
     state,
     show(key,restored) {

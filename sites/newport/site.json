@@ -237,11 +237,15 @@
     {
       "feature": "The water gate and the room above",
       "level": "documented",
-      "basis": "The central tower housed a dock beneath a vaulted chamber. The portcullis was worked from above. A winding stair led to a further room over the vault. Knight records mud in the dock and a modern flood wall. Their extent in the model is approximate.",
+      "basis": "The central tower housed a dock beneath a vaulted chamber. The portcullis was worked from above. A winding stair led to a further room over the vault. Morgan describes steps to the yard opposite a store at the inner end of the dock. Their shape and levels are conjectural. Knight records mud and a modern flood wall. Their extent in the model is approximate.",
       "sources": [
         {
           "label": "Jeremy K. Knight · Newport Castle, pp. 34–35, the stair, vaulted dock and flood wall",
           "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=36"
+        },
+        {
+          "label": "Octavius Morgan · Newport Castle, 1885, pp. 277–279, steps, store and passage S",
+          "url": "https://archive.org/details/archaeologiacamb1885camb/page/277/mode/1up"
         },
         {
           "label": "Cadw · listed building 2997, History and Exterior",

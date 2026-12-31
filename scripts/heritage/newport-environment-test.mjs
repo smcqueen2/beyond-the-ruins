@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import {bearing} from './newport/river.mjs'
+import {bearing,dockTravel} from './newport/river.mjs'
 
 const require = createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T = require('three')
@@ -41,7 +41,7 @@ for (const lite of [true,false]) {
   const pieces = parts.filter(p=>newportEnvironment.assembly({
     position:new T.Vector3(p.at[0],p.at[2],-p.at[1]),children:[{material:{name:p.material}}]
   })==='skiff')
-  assert.equal(pieces.length,16)
+  assert.equal(pieces.length,17)
   skiff.name = 'skiff'
   const river = water.map(p=>make(p.phase,new T.MeshStandardMaterial({name:'water'})))
   const ambient = new T.HemisphereLight(), light = new T.DirectionalLight()
@@ -115,6 +115,13 @@ for (const lite of [true,false]) {
   for (const waterLevel of [0,1]) {
     climate.restore('past',1,{waterLevel})
     const surface = low+(high-low)*waterLevel
+    // The landing is well inland of the modern water mask. Check the
+    // rendered triangles and clipping planes, including the inner bay.
+    for (let x=15;x>=-7;x-=.25) for (const y of [-.65,0,.65]) {
+      const p = site(x,y)
+      assert(wet(p) && climate.terrainHeight(p)<surface-.35,
+        'Dock interrupted at '+[x,y]+' at water level '+surface)
+    }
     for (let i=1;i<circuit.length;i++) {
       const [x,y] = circuit[i-1], [u,v] = circuit[i]
       const length = Math.hypot(u-x,v-y), count = Math.ceil(4*length)
@@ -126,14 +133,15 @@ for (const lite of [true,false]) {
       }
     }
   }
-  for (const [x,y] of [[-11.53,46],[-22.36,-43],[-6,-52],[-23,0]]) {
+  for (const [x,y] of [[-11.53,46],[-22.36,-43],[-6,-52],[-23,0],[-10.25,0]]) {
     assert(climate.terrainHeight(site(x,y))>high,'Flooded approach or court')
   }
   assert(heights[1][1]>low && heights[1][1]<high)
   for (const berth of [0,.5,1]) for (const waterLevel of [0,.5,1]) {
     climate.restore('past',1,{waterLevel,berth})
     const {x,y,z} = skiff.position
-    assert(Math.abs(Math.hypot(x,z)-5.5*berth)<1e-8)
+    const target = site(-dockTravel*berth,0)
+    assert(Math.hypot(x-target.x,z-target.z)<1e-8)
     assert(Math.abs(y-(1-waterLevel)*(low-high))<1e-8)
     for (const m of river) assert(Math.abs(level(m.userData.phase)+m.position.y-y-high)<1e-8)
   }
