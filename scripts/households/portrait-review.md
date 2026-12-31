@@ -1,6 +1,6 @@
 # Portrait references, 31 December 2026
 
-Select a name to see the project miniature. The source links lead to an image with its collection information. Some show the sitter during their lifetime. Others show how a later artist pictured them or how a sculptor dressed a figure on a tomb. Even the name on a print can be disputed.
+In the first table, select a name to see the project miniature or a source link to see the historical picture and its collection information. Some pictures show the sitter during their lifetime. Others show how a later artist pictured them or how a sculptor dressed a figure on a tomb. Even the name on a print can be disputed.
 
 ## Historical images behind 29 tour cards
 
@@ -29,28 +29,28 @@ The 17 Wikimedia Commons file pages below identify their works as public domain.
 | [William Herbert](portraits/william-herbert.webp)<br>Raglan | [William Herbert and Anne Devereux · anonymous, 1457–60](https://www.hist.cam.ac.uk/wars-roses-2)<br>Troy Book · British Library, Royal MS 18 D II, folio 6r, source 2 | William kneels on the left, opposite his wife Anne. The manuscript dates from his lifetime. His upward gaze and dark gown inspired this portrait. [British Library · Herbert and Anne Devereux, 1457–60](https://searcharchives.bl.uk/catalog/040-002107554) |
 | [Aymer de Valence](portraits/aymer-de-valence.webp)<br>Pembroke | [Tomb of Aymer de Valence · The Monumental Remains of Noble and Eminent Persons](https://commons.wikimedia.org/wiki/File:Aymer_de_Valence_tomb.jpg)<br>Edward Blore · Aymer’s tomb at Westminster Abbey, 1826 | The effigy on Aymer’s tomb wears mail under a surcoat. The engraving shows the monument from a distance, so we have imagined his face. [Westminster Abbey · Aymer’s tomb and armour](https://www.westminster-abbey.org/abbey-commemorations/commemorations/william-and-aymer-de-valence/) |
 
-## Imagined portraits in 18 tours
+## 18 tours with a named person and no portrait
 
-The following 16 earlier miniatures were generated from text prompts with ImageGen, separated and encoded as 264 × 264 WebP. We found no suitable image for these portraits in this review. The links below document the limits of the evidence. Further identifications are welcome.
+These 16 people appear in 18 tours. We found no suitable historical image for a portrait. Their cards show the shield alone and explain the limits of the evidence. The links below include disputed identifications. Further identifications are welcome.
 
-| Project portrait and tours | Reason for caution |
+| Person and tours | Why we show the shield alone |
 | --- | --- |
-| [Mathew Cradock](portraits/mathew-cradock.webp)<br>Candleston | Mathew’s tomb at St Mary’s in Swansea was badly damaged in 1941. We have no reliable likeness to work from here. [St Mary’s, Swansea · the Cradock tomb](https://historystmarys.wordpress.com/2009/11/30/the-cradock-tomb/) |
-| [John Giffard the younger](portraits/john-giffard-the-younger.webp)<br>Carreg Cennen | The knight at Leckhampton may be another John Giffard. We have left the identification open. [St Peter’s, Leckhampton · the Giffard effigies](https://stpetersleck.org/wp-content/uploads/2020/08/Giffard-effigies.pdf) |
-| [Roger Bigod](portraits/roger-bigod.webp)<br>Chepstow | Roger’s seal helps us draw the lion on his shield. It gives us little idea of his face. |
-| [John de Hastings](portraits/john-de-hastings.webp)<br>Cilgerran | The wooden knight at Abergavenny is associated with John’s son, who shared his name. [Monastic Wales · John of Hastings, second Lord Hastings](https://www.monasticwales.org/person/74) |
-| [Edmund Mortimer](portraits/edmund-mortimer.webp)<br>Denbigh | Edmund was still a boy in the 1360s. We found no secure portrait of him at this age. |
-| [Morgan ap Caradog](portraits/morgan-ap-caradog.webp)<br>Newcastle | Morgan’s seals show a rider on horseback. They offer little detail of his face. [Calon Afan · the seals of the lords of Afan](https://calonafan.org/en/our-projects/princes-of-afan/chapter-2-seals-of-office/) |
-| [Patrick de Chaworth](portraits/patrick-de-chaworth.webp)<br>Ogmore | Heralds recorded Patrick’s colours and birds. We found no portrait we could confidently identify as him. |
-| [William de Braose](portraits/william-de-braose.webp)<br>Loughor, Pennard | William’s heraldic seal tells us about his arms. We found no reliable likeness of this lord of Gower. |
-| [John de Mowbray](portraits/john-de-mowbray.webp)<br>Oystermouth, Swansea | Several generations bore the name John de Mowbray. We found no secure likeness of the lord who died in 1361. |
-| [Joan de Valence](portraits/joan-de-valence.webp)<br>Tenby | Joan’s seal shows the arms of two families. It gives us no likeness of the countess. |
-| [Joan Beauchamp](portraits/joan-beauchamp.webp)<br>Abergavenny | We found no portrait securely identified as the Joan who held Abergavenny in the early fifteenth century. |
-| [Rhys ap Maredudd](portraits/rhys-ap-maredudd.webp)<br>Dryslwyn | Accounts of the siege tell us how Rhys resisted Edward I. We found no reliable likeness of him. |
-| [Sir William Stanley](portraits/sir-william-stanley.webp)<br>Holt | A print once labelled Sir William Stanley is now identified by the National Portrait Gallery as Robert Dudley. We have left it out. [National Portrait Gallery · the Stanley misidentification, D50141](https://www.npg.org.uk/collections/search/portrait/mw308567/Robert-Dudley-Earl-of-Leicester-engraved-as-Sir-William-Stanley) |
-| [Katherine de Audley](portraits/katherine-de-audley.webp)<br>Llandovery | Katherine’s charter preserves her decisions about Llandovery. We found no secure likeness of her. |
-| [Geoffrey de Camville](portraits/geoffrey-de-camville.webp)<br>Llansteffan | The rolls record Geoffrey’s shield, but we found no portrait securely identified as this lord of Llansteffan. |
-| [Guy Mone](portraits/guy-mone.webp)<br>Llawhaden | We found no secure likeness of Guy. His clothes are an interpretation of a bishop’s dress. |
+| Mathew Cradock<br>Candleston | Mathew’s tomb at St Mary’s in Swansea was badly damaged in 1941. We have no reliable likeness to work from here. [St Mary’s, Swansea · the Cradock tomb](https://historystmarys.wordpress.com/2009/11/30/the-cradock-tomb/) |
+| John Giffard the younger<br>Carreg Cennen | The knight at Leckhampton may be another John Giffard. We have left the identification open. [St Peter’s, Leckhampton · the Giffard effigies](https://stpetersleck.org/wp-content/uploads/2020/08/Giffard-effigies.pdf) |
+| Roger Bigod<br>Chepstow | Roger’s seal helps us draw the lion on his shield. It gives us little idea of his face. |
+| John de Hastings<br>Cilgerran | The wooden knight at Abergavenny is associated with John’s son, who shared his name. [Monastic Wales · John of Hastings, second Lord Hastings](https://www.monasticwales.org/person/74) |
+| Edmund Mortimer<br>Denbigh | Edmund was still a boy in the 1360s. We found no secure portrait of him at this age. |
+| Morgan ap Caradog<br>Newcastle | Morgan’s seals show a rider on horseback. They offer little detail of his face. [Calon Afan · the seals of the lords of Afan](https://calonafan.org/en/our-projects/princes-of-afan/chapter-2-seals-of-office/) |
+| Patrick de Chaworth<br>Ogmore | Heralds recorded Patrick’s colours and birds. We found no portrait we could confidently identify as him. |
+| William de Braose<br>Loughor, Pennard | William’s heraldic seal tells us about his arms. We found no reliable likeness of this lord of Gower. |
+| John de Mowbray<br>Oystermouth, Swansea | Several generations bore the name John de Mowbray. We found no secure likeness of the lord who died in 1361. |
+| Joan de Valence<br>Tenby | Joan’s seal shows the arms of two families. It gives us no likeness of the countess. |
+| Joan Beauchamp<br>Abergavenny | We found no portrait securely identified as the Joan who held Abergavenny in the early fifteenth century. |
+| Rhys ap Maredudd<br>Dryslwyn | Accounts of the siege tell us how Rhys resisted Edward I. We found no reliable likeness of him. |
+| Sir William Stanley<br>Holt | A print once labelled Sir William Stanley is now identified by the National Portrait Gallery as Robert Dudley. We have left it out. [National Portrait Gallery · the Stanley misidentification, D50141](https://www.npg.org.uk/collections/search/portrait/mw308567/Robert-Dudley-Earl-of-Leicester-engraved-as-Sir-William-Stanley) |
+| Katherine de Audley<br>Llandovery | Katherine’s charter preserves her decisions about Llandovery. We found no secure likeness of her. |
+| Geoffrey de Camville<br>Llansteffan | The rolls record Geoffrey’s shield, but we found no portrait securely identified as this lord of Llansteffan. |
+| Guy Mone<br>Llawhaden | We found no secure likeness of Guy. |
 
 ## Three family shields
 

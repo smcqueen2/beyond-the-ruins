@@ -4,7 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {dirname,join} from 'node:path'
 import {entries,householdFor,withHousehold} from './build.mjs'
 import {evidenceURL} from './evidence.mjs'
-import {portraits as depictions} from './portrait-sources.mjs'
+import {sitters} from './portrait-sources.mjs'
 import provenance, {extraSources} from './provenance.mjs'
 import {legacy,records,root} from '../community/content.mjs'
 
@@ -25,7 +25,8 @@ for (const invalid of [null,[citation],'guide.pdf','//example.org','https://','h
   'data:text/plain,example','javascript:','https://user@example.org/']) {
   assert.equal(evidenceURL(invalid),undefined)
 }
-let illustrated = 0, referenced = 0, citations = 0
+const named = new Set()
+let illustrated = 0, citations = 0
 for (const [id,entry] of Object.entries(entries)) {
   const file = tours.get(id)
   assert(file, 'No tour for '+id)
@@ -41,23 +42,24 @@ for (const [id,entry] of Object.entries(entries)) {
   }
   shields.add(entry.arms)
   const images = [record.shield]
-  if (entry.portrait) {
+  const depiction = sitters[entry.sitter]
+  if (entry.sitter !== null) {
+    assert(Object.hasOwn(sitters,entry.sitter),id+' needs a known sitter or null for a family')
+    named.add(entry.sitter)
+    assert(record.portraitNote?.trim() && record.portraitNote===depiction.note,id+' portrait evidence')
+  } else {
+    assert.equal(record.portraitNote,undefined)
+  }
+  if (depiction?.image) {
     illustrated++
-    const depiction = depictions[entry.portrait]
-    assert(record.portraitNote?.trim() && record.portraitNote===depiction.note,id+' portrait caption')
     assert.deepEqual(record.portraitSource,depiction.image,id+' source image')
-    if (record.portraitSource) {
-      const [label,url] = record.portraitSource
-      assert(label.trim() && evidenceURL(url),id+' needs a public image page')
-      referenced++
-    }
-    portraits.add(entry.portrait+'.webp')
+    const [label,url] = record.portraitSource
+    assert(label.trim() && evidenceURL(url),id+' needs a public image page')
+    portraits.add(entry.sitter+'.webp')
     images.push(record.portrait)
   } else {
-    assert.equal(entry.portrait,null,id+' must explicitly opt out of a portrait')
-    assert.equal(record.portrait,undefined)
+    assert.equal(record.portrait,undefined,id+' must show only the shield')
     assert.equal(record.portraitSource,undefined)
-    assert.equal(record.portraitNote,undefined)
   }
   for (const uri of images) {
     const bytes = Buffer.from(uri.split(',')[1],'base64')
@@ -82,10 +84,11 @@ for (const [id,entry] of Object.entries(entries)) {
   }
 }
 assert.deepEqual([...portraits].sort(),readdirSync(new URL('./portraits/',import.meta.url)).sort())
-assert.deepEqual([...portraits].sort(),Object.keys(depictions).map(key=>key+'.webp').sort())
+assert.deepEqual([...named].sort(),Object.keys(sitters).sort())
 assert.match(householdFor('newport').portraitSource[0],/Bond.*1798/)
-assert.equal(householdFor('holt').portraitSource,undefined,'A rejected attribution is not a source image')
+assert.equal(householdFor('holt').portrait,undefined,'A rejected attribution cannot supply a portrait')
+assert.equal(householdFor('ogmore').portrait,undefined,'Use only the Chaworth arms at Ogmore')
 assert.equal(withHousehold('<head></head>','unknown'),'<head></head>')
 assert.equal(householdFor('constructor'),undefined)
-console.log(Object.keys(entries).length+' households, '+illustrated+' illustrated, '+shields.size+' shields, '+
-  portraits.size+' portraits, '+referenced+' tours with source images and '+citations+' other references'+(built?' checked in production files':''))
+console.log(tours.size+' households, '+(tours.size-illustrated)+' shield only, '+shields.size+' shields, '+
+  portraits.size+' portraits, '+illustrated+' tours with source images and '+citations+' other references'+(built?' checked in production files':''))

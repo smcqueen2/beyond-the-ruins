@@ -70,19 +70,24 @@ async function check(id,path,chapters) {
     await panel.waitFor()
     assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     const entry = householdFor(id)
+    const art = entry.portraitSource ? [entry.portrait,entry.shield] : [entry.shield]
+    for (const container of [button,panel]) {
+      const images = await container.locator('.insignia img').evaluateAll(list=>list.map(img=>img.src))
+      assert.deepEqual(images,art,id+' household artwork')
+    }
+    assert.equal(await button.locator('small').textContent(),entry.portraitSource ? 'AI impression & arms' : 'Coat of arms')
     assert.equal(await panel.locator('.biography').textContent(),entry.story)
     assert.equal(await panel.locator('.arms p').textContent(),entry.provenance)
     assert.equal(await panel.locator('.blazon').textContent(),entry.blazon)
     const imageLink = panel.locator('.credit a')
     assert.equal(await imageLink.count(),entry.portraitSource ? 1 : 0,id+' portrait reference')
-    if (entry.portrait) {
-      assert((await panel.locator('.credit').textContent()).includes(entry.portraitNote))
-      assert.equal(await panel.locator('.credit h3').textContent(),entry.portraitSource ?
-        'AI impression from a historical image' : 'Imagined AI portrait')
-    }
+    if (entry.portraitNote) assert((await panel.locator('.credit').textContent()).includes(entry.portraitNote))
     if (entry.portraitSource) {
+      assert.equal(await panel.locator('.credit h3').textContent(),'AI impression from a historical image')
       assert.deepEqual(await imageLink.evaluate(a=>[a.href,a.target,a.rel]),
         [new URL(entry.portraitSource[1]).href,'_blank','noopener noreferrer'],id+' image page')
+    } else {
+      assert.equal(await panel.locator('.credit h3').count(),0,id+' no portrait credit')
     }
     await capture('detail')
     if (entry.portraitSource && args.includes('--capture')) {

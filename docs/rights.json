@@ -402,7 +402,7 @@
       "scope": "Household arms, portrait interpretations and short histories at the first reconstructed stop",
       "terms": "Original project illustrations and text under CC BY-SA 4.0 where eligible. https://creativecommons.org/licenses/by-sa/4.0/",
       "source": "https://github.com/smcqueen2/beyond-the-ruins/tree/main/scripts/households",
-      "changes": "Original SVG shields drawn from descriptions. ImageGen miniatures separated and encoded as WebP. Eighteen portraits interpret historical depictions and sixteen are imagined. The external reference pictures are linked and credited, with no copies in the distribution.",
+      "changes": "Original SVG shields drawn from descriptions. Eighteen ImageGen miniatures interpret historical depictions and were separated and encoded as WebP. Each portrait links to its credited source image. The other tours display the shield alone. The distribution contains no copies of the reference pictures.",
       "records": [
         "scripts/households/README.md",
         "scripts/households/portrait-review.md",

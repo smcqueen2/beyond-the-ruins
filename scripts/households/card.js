@@ -5,6 +5,7 @@ import {evidenceURL} from './evidence.mjs'
 export function household(anchor, pause, entry = embedded()) {
   if (!entry || !anchor) return () => {}
   const {name, role, story, shield, blazon, provenance, portrait, portraitNote, portraitSource, sources} = entry
+  const showPortrait = portrait && portraitSource?.[0] && evidenceURL(portraitSource[1])
   const style = document.createElement('style')
   style.textContent = css
   document.head.append(style)
@@ -16,9 +17,7 @@ export function household(anchor, pause, entry = embedded()) {
   button.setAttribute('aria-haspopup','dialog')
   button.innerHTML = '<span class="insignia"></span><span><b></b><small></small></span><span aria-hidden="true">›</span>'
   button.querySelector('b').textContent = name
-  button.querySelector('small').textContent = portrait
-    ? (portraitSource ? 'AI impression & arms' : 'Imagined portrait & arms')
-    : 'Family & coat of arms'
+  button.querySelector('small').textContent = showPortrait ? 'AI impression & arms' : 'Coat of arms'
   anchor.after(button)
 
   const panel = document.createElement('dialog')
@@ -54,13 +53,13 @@ export function household(anchor, pause, entry = embedded()) {
     parent.append(a)
   }
   const credit = panel.querySelector('.credit')
-  if (portrait) {
+  if (showPortrait) {
     const heading = document.createElement('h3')
-    heading.textContent = portraitSource ? 'AI impression from a historical image' : 'Imagined AI portrait'
+    heading.textContent = 'AI impression from a historical image'
     credit.append(heading,portraitNote)
-    if (portraitSource) link(credit,['View source image · '+portraitSource[0],portraitSource[1]])
+    link(credit,['View source image · '+portraitSource[0],portraitSource[1]])
   } else {
-    credit.textContent = 'The evidence points to a family, but leaves the head of the household uncertain.'
+    credit.textContent = portraitNote || 'The evidence points to a family, but leaves the head of the household uncertain.'
   }
   const evidence = panel.querySelector('details')
   evidence.append('The shield identifies a connection to this castle. Ownership alone cannot tell us who lived here.')
@@ -76,7 +75,7 @@ export function household(anchor, pause, entry = embedded()) {
     thumbnail.alt = ''
     button.querySelector('.insignia').append(thumbnail)
   }
-  if (portrait) illustrate(portrait, (portraitSource ? 'AI impression of ' : 'Imagined portrait of ') + name)
+  if (showPortrait) illustrate(portrait, 'AI impression of ' + name)
   illustrate(shield, blazon)
   document.body.append(panel)
   button.onclick = () => {

@@ -2,7 +2,7 @@
 // Link the file page (with its credits) rather than a hotlinked thumbnail.
 const commons = file => 'https://commons.wikimedia.org/wiki/File:' + file
 
-export const portraits = {
+export const sitters = {
   'humphrey-stafford': {
     image: ['William Bond after Joseph Allen · 1798', commons('Humphrey_Stafford,_Duke_of_Buckingham_by_William_Bond,_after_Joseph_Allen.jpg')],
     note: 'The cap, beard and fur collar come from a print made 338 years after Humphrey died. Its caption reads “Humphrey Stafford or Bagot”. His appearance remains uncertain.',
@@ -80,8 +80,7 @@ export const portraits = {
     record: ['Westminster Abbey · Aymer’s tomb and armour', 'https://www.westminster-abbey.org/abbey-commemorations/commemorations/william-and-aymer-de-valence/']
   },
 
-  // These pictures are wholly imagined. A record here explains the gap or
-  // a rejected attribution and must never be displayed as a portrait source.
+  // Shield only. These records explain the gap or a rejected attribution.
   'mathew-cradock': {
     note: 'Mathew’s tomb at St Mary’s in Swansea was badly damaged in 1941. We have no reliable likeness to work from here.',
     record: ['St Mary’s, Swansea · the Cradock tomb', 'https://historystmarys.wordpress.com/2009/11/30/the-cradock-tomb/']
@@ -114,5 +113,5 @@ export const portraits = {
   },
   'katherine-de-audley': {note: 'Katherine’s charter preserves her decisions about Llandovery. We found no secure likeness of her.'},
   'geoffrey-de-camville': {note: 'The rolls record Geoffrey’s shield, but we found no portrait securely identified as this lord of Llansteffan.'},
-  'guy-mone': {note: 'We found no secure likeness of Guy. His clothes are an interpretation of a bishop’s dress.'}
+  'guy-mone': {note: 'We found no secure likeness of Guy.'}
 }

@@ -18,7 +18,7 @@ const threeCastles = ['Woolhope Club · The Three Castles, HAN 68, p. 50',
 export default {
   candleston: {
     name: 'Mathew Cradock', role: 'Cradock household · c. 1510',
-    arms: 'cradock', portrait: 'mathew-cradock',
+    arms: 'cradock', sitter: 'mathew-cradock',
     story: 'Mathew’s mother, Jennet Horton, came from Candleston. Mathew became steward of Gower and once imprisoned the poet Iorwerth Fynglwyd in Swansea. Iorwerth wrote one poem in prison and another to make peace with him.',
     sources: [
       ['Dictionary of Welsh Biography · Mathew Cradock', 'https://biography.wales/article/s-CRAD-MAT-1468.html'],
@@ -29,7 +29,7 @@ export default {
   },
   'carreg-cennen': {
     name: 'John Giffard the younger', role: 'Lord of Carreg Cennen · c. 1320',
-    arms: 'giffard', portrait: 'john-giffard-the-younger',
+    arms: 'giffard', sitter: 'john-giffard-the-younger',
     story: 'Edward I rewarded John’s father with Carreg Cennen for fighting on his side. Father and son rebuilt the castle on this crag. The younger John was executed for joining a revolt against Hugh Despenser, Edward II’s favourite.',
     sources: [
       listing(20923),
@@ -39,7 +39,7 @@ export default {
   },
   'castell-y-bere': {
     name: 'Edward I', role: 'King of England · c. 1290',
-    arms: 'england', portrait: 'edward-i',
+    arms: 'england', sitter: 'edward-i',
     story: 'Edward’s forces took this stronghold of the princes of Gwynedd in 1283. The king hoped an English town would grow beside it. The town never took shape and his men abandoned the castle during the Welsh rising of 1294.',
     sources: [
       ['Cadw · More about Castell y Bere', 'https://cadw.gov.wales/more-about-castell-y-bere'],
@@ -48,7 +48,7 @@ export default {
   },
   chepstow: {
     name: 'Roger Bigod', role: 'Earl of Norfolk · c. 1300',
-    arms: 'marshal', portrait: 'roger-bigod',
+    arms: 'marshal', sitter: 'roger-bigod',
     story: 'Roger, Earl of Norfolk, set his builders to work on both sides of the castle gate. They built a wall around Chepstow and added a great hall and private rooms above the Wye. His officers and guests may have slept upstairs.',
     sources: [
       listing(2475),
@@ -59,7 +59,7 @@ export default {
   },
   cilgerran: {
     name: 'John de Hastings', role: 'Lord of Cilgerran · late 1200s',
-    arms: 'hastings', portrait: 'john-de-hastings',
+    arms: 'hastings', sitter: 'john-de-hastings',
     story: 'John held Cilgerran by 1287. A few years later he claimed a share of Scotland through his grandmother Ada, arguing that the kingdom could be divided like a family estate. The commissioners rejected his claim.',
     sources: [
       ['Dyfed Archaeological Trust · CILG/CAST, p. 3', 'https://www.walesher1974.org/her/groups/DAT/media/Digitised%20sources/1176_Cilgerran%20Castle.pdf#page=3'],
@@ -70,7 +70,7 @@ export default {
   },
   coity: {
     name: 'The Gamage family', role: 'Lords of Coity · c. 1500',
-    arms: 'gamage', portrait: null,
+    arms: 'gamage', sitter: null,
     story: 'The Gamages inherited Coity through Sarah Turberville’s family and rebuilt the castle after a siege. Morgan Gamage drew income from the estate in 1488. The poet Rhisiart ap Rhys wrote an elegy for Morgan and two poems for his son Thomas.',
     sources: [
       listing(11254),
@@ -80,7 +80,7 @@ export default {
   },
   criccieth: {
     name: 'Llywelyn ap Gruffudd', role: 'Prince of Wales · c. 1275',
-    arms: 'gwynedd', portrait: 'llywelyn-ap-gruffudd',
+    arms: 'gwynedd', sitter: 'llywelyn-ap-gruffudd',
     story: 'Llywelyn declared himself Prince of Wales in 1258. Nine years later Henry III recognised his title at Montgomery. Here on the coast, Llywelyn added an outer enclosure to the castle his grandfather probably began.',
     sources: [
       listing(4396), gwynedd,
@@ -89,7 +89,7 @@ export default {
   },
   denbigh: {
     name: 'Edmund Mortimer', role: 'Earl of March · c. 1363',
-    arms: 'mortimer', portrait: 'edmund-mortimer',
+    arms: 'mortimer', sitter: 'edmund-mortimer',
     story: 'Edmund was only eight when his father died in 1360, leaving him Earl of March and lord of Denbigh. In 1368 he married Philippa, a granddaughter of Edward III. Generations later their descendants used that royal connection to claim the English throne.',
     sources: [
       ['W. J. Hemp · Denbigh Castle, pp. 70 and 100, note 1', 'https://upload.wikimedia.org/wikipedia/commons/6/60/Y_Cymmrodor_%28IA_ycymmrodor36cymmuoft%29.pdf#page=132'],
@@ -100,7 +100,7 @@ export default {
   },
   dinefwr: {
     name: 'Edward I', role: 'King of England · c. 1300',
-    arms: 'england', portrait: 'edward-i',
+    arms: 'england', sitter: 'edward-i',
     story: 'In 1280 Edward’s officials had orders to establish a weekly market and an annual fair at Dinefwr. The garrison needed local supplies of grain, honey and livestock. The king himself visited in June 1295.',
     sources: [
       ['Cadw · Castell Dinefwr', 'https://cadw.gov.wales/visit/places-to-visit/castell-dinefwr'],
@@ -110,7 +110,7 @@ export default {
   },
   dolforwyn: {
     name: 'Llywelyn ap Gruffudd', role: 'Prince of Wales · c. 1276',
-    arms: 'gwynedd', portrait: 'llywelyn-ap-gruffudd',
+    arms: 'gwynedd', sitter: 'llywelyn-ap-gruffudd',
     story: 'Edward I tried to stop Llywelyn building Dolforwyn in 1273. The prince replied that he needed no permission to build on his own land and carried on. Four years later Roger Mortimer took the castle after a fortnight’s siege.',
     sources: [
       ['Cadw · Castell Dolforwyn, the siege of 1277', 'https://cadw.gov.wales/visit/places-to-visit/castell-dolforwyn'],
@@ -119,7 +119,7 @@ export default {
   },
   dolwyddelan: {
     name: 'Edward I', role: 'King of England · c. 1290',
-    arms: 'england', portrait: 'edward-i',
+    arms: 'england', sitter: 'edward-i',
     story: 'Edward fought two wars against Llywelyn ap Gruffudd, who had made Dolwyddelan one of his homes. In January 1283, shortly after the prince’s death, Edward’s forces took the castle. The new garrison gained a second tower on the west.',
     sources: [
       listing(18253),
@@ -130,7 +130,7 @@ export default {
   },
   flint: {
     name: 'Edward I', role: 'King of England · c. 1300',
-    arms: 'england', portrait: 'edward-i',
+    arms: 'england', sitter: 'edward-i',
     story: 'Edward began his campaign of castle building in north Wales here in 1277. He founded a fortified market town alongside the castle. In 1294 his castle commander, also mayor of Flint, set the town alight to keep it from Welsh hands.',
     sources: [
       listing(16403),
@@ -140,7 +140,7 @@ export default {
   },
   grosmont: {
     name: 'Henry of Grosmont', role: 'Earl of Lancaster · c. 1350',
-    arms: 'lancaster', portrait: 'henry-of-grosmont',
+    arms: 'lancaster', sitter: 'henry-of-grosmont',
     story: 'Henry served Edward III as a soldier and diplomat. In 1351 the king made him the first Duke of Lancaster. Either Henry or his father had already given Grosmont’s private rooms their distinctive eight-sided chimney.',
     sources: [
       listing(1949),
@@ -152,7 +152,7 @@ export default {
   },
   harlech: {
     name: 'Edward III', role: 'King of England · c. 1330',
-    arms: 'england', portrait: 'edward-iii',
+    arms: 'england', sitter: 'edward-iii',
     story: 'Edward was fourteen when he became king. By 1330 he had begun to govern in his own right. At Harlech he inherited a fortress his grandfather Edward I had built after conquering Gwynedd.',
     sources: [
       listing(25500),
@@ -163,7 +163,7 @@ export default {
   },
   kenfig: {
     name: 'Joan of Acre', role: 'Countess of Gloucester · c. 1300',
-    arms: 'clare', portrait: 'joan-of-acre',
+    arms: 'clare', sitter: 'joan-of-acre',
     story: 'Joan, a daughter of Edward I, held the Clare estates after the death of her husband Gilbert. She may have ordered the stone wall around Kenfig’s keep. Her husband and their son, also called Gilbert, are the other candidates.',
     sources: [
       ['R. L. Penrose · The Clare estates, pp. 56–57, and Kenfig, note 41', 'https://pure.southwales.ac.uk/ws/portalfiles/portal/2267104/R._L._Penrose_1997_1767450.pdf#page=130'],
@@ -173,7 +173,7 @@ export default {
   },
   kidwelly: {
     name: 'Henry VI', role: 'King of England · c. 1430',
-    arms: 'lancaster', portrait: 'henry-vi',
+    arms: 'lancaster', sitter: 'henry-vi',
     story: 'Henry was still a baby when he inherited the English throne in 1422, the year the builders finished Kidwelly’s great gatehouse. The Duchy of Lancaster drew income here from farms, woodland and mills.',
     sources: [
       ['Carmarthenshire County Council · Kidwelly, section 3', 'https://www.carmarthenshire.gov.wales/media/1229136/kidwelly-ca-appraisal.pdf#page=9'],
@@ -184,7 +184,7 @@ export default {
   },
   laugharne: {
     name: 'Sir John Perrot', role: 'Elizabethan courtier · 1592',
-    arms: 'perrot', portrait: 'sir-john-perrot',
+    arms: 'perrot', sitter: 'sir-john-perrot',
     story: 'Sir John was a courtier of Elizabeth I who turned a crumbling fortress into a home. He gave his great hall wide windows over the Taf. Convicted of treason, he died in the Tower of London in 1592 while awaiting execution.',
     sources: [
       ['Cadw · Laugharne Castle and Sir John Perrot', 'https://cadw.gov.wales/visit/places-to-visit/laugharne-castle'],
@@ -193,7 +193,7 @@ export default {
   },
   llanblethian: {
     name: 'Gilbert de Clare', role: 'Lord of Glamorgan · 1314',
-    arms: 'clare', portrait: 'gilbert-de-clare',
+    arms: 'clare', sitter: 'gilbert-de-clare',
     story: 'Gilbert, a grandson of Edward I, probably began Llanblethian’s twin-towered gatehouse around 1312. Two years later he died at Bannockburn, aged twenty-three.',
     sources: [
       ['Cadw · St Quintin’s Castle, listing 13146', 'https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13146'],
@@ -203,7 +203,7 @@ export default {
   },
   montgomery: {
     name: 'Edward I', role: 'King of England · c. 1290',
-    arms: 'england', portrait: 'edward-i',
+    arms: 'england', sitter: 'edward-i',
     story: 'Edward was still a teenager when his father Henry III gave him Montgomery in 1254. As king, Edward ordered a new great hall here. The kitchen, bakehouse and granary give a sense of how many mouths there were to feed.',
     sources: [
       ['Cadw · The foundation of Montgomery Castle', 'https://cadw.gov.wales/visit/places-to-visit/montgomery-castle'],
@@ -215,7 +215,7 @@ export default {
   },
   newcastle: {
     name: 'Morgan ap Caradog', role: 'Lord of Afan · c. 1190',
-    arms: 'avene', portrait: 'morgan-ap-caradog',
+    arms: 'avene', sitter: 'morgan-ap-caradog',
     story: 'Morgan ruled Afan on the western edge of Norman Glamorgan. In 1183 he joined other Welsh leaders in attacks that included Newcastle. Just six years later John, the future king of England, gave him the very castle he had helped attack.',
     sources: [
       ['Calon Afan · Newcastle in 1183 and 1189', 'https://calonafan.org/en/our-projects/princes-of-afan/chapter-8-time-line-of-events-relating-to-the-princes-of-afan/'],
@@ -224,7 +224,7 @@ export default {
   },
   ogmore: {
     name: 'Patrick de Chaworth', role: 'Lord of Ogmore · c. 1280',
-    arms: 'chaworth', portrait: 'patrick-de-chaworth',
+    arms: 'chaworth', sitter: 'patrick-de-chaworth',
     story: 'Patrick inherited Ogmore from his brother Payn in 1278. He held it for only a few years before his infant daughter Matilda became his heir. In 1297 she married Henry of Lancaster, beginning Ogmore’s long association with his family.',
     sources: [
       ['Department of the Environment · Ogmore Castle, p. 2', 'https://casgliadywerin.cymru/sites/default/files/chs02965OgmoreCastlehistory1974_0.pdf#page=2'],
@@ -233,7 +233,7 @@ export default {
   },
   pennard: {
     name: 'William de Braose', role: 'Lord of Gower · 1317',
-    arms: 'braose', portrait: 'william-de-braose',
+    arms: 'braose', sitter: 'william-de-braose',
     story: 'William ruled Gower, and even the rabbits in Pennard’s dunes came under his authority. In 1317 he gave his huntsmen the right to hunt here, except in his rabbit warren. That small exception gives us an early record of the drifting sand.',
     sources: [
       ['Coflein · Pennard Castle, section 2.1.6', 'https://coflein.gov.uk/media/363/954/bma_057.pdf#page=7'],
@@ -242,7 +242,7 @@ export default {
   },
   raglan: {
     name: 'William Herbert', role: 'Earl of Pembroke · 1468–69',
-    arms: 'herbert', portrait: 'william-herbert',
+    arms: 'herbert', sitter: 'william-herbert',
     story: 'William inherited Raglan’s great tower from his father, Sir William ap Thomas, and built a grand new gatehouse. In 1468 Edward IV made him Earl of Pembroke for taking Harlech. Less than a year later he was captured and executed.',
     sources: [
       ['Cadw · Raglan Castle, listing 2101', 'https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2101'],
@@ -253,7 +253,7 @@ export default {
   },
   rhuddlan: {
     name: 'Edward I', role: 'King of England · c. 1290',
-    arms: 'england', portrait: 'edward-i',
+    arms: 'england', sitter: 'edward-i',
     story: 'Edward wanted ships to supply his castle several miles inland. He forced hundreds of men to dig a deeper, straighter course for the Clwyd. In 1284 his Statute of Rhuddlan imposed a new system of government on the lands he had conquered.',
     sources: [
       ['Cadw · Edward I and the River Clwyd', 'https://cadw.gov.wales/visit/places-to-visit/castell-rhuddlan'],
@@ -263,7 +263,7 @@ export default {
   },
   skenfrith: {
     name: 'Henry III', role: 'King of England · c. 1250',
-    arms: 'england', portrait: 'henry-iii',
+    arms: 'england', sitter: 'henry-iii',
     story: 'Henry inherited the throne at nine. After Hubert de Burgh fell from royal favour, one of Henry’s officers took charge of Skenfrith. In 1244 this officer, Walerund, had a chapel built here and the castle roof repaired.',
     sources: [
       ['Cadw · Skenfrith Castle', 'https://cadw.gov.wales/visit/places-to-visit/skenfrith-castle'],
@@ -274,7 +274,7 @@ export default {
   },
   swansea: {
     name: 'John de Mowbray', role: 'Lord of Gower · c. 1350',
-    arms: 'mowbray', portrait: 'john-de-mowbray',
+    arms: 'mowbray', sitter: 'john-de-mowbray',
     story: 'John inherited Gower from his mother Alina in 1331. His family helped rebuild Swansea Castle, but the lordship also came with military duties. In 1337, as war with France loomed, John received orders to arm his tenants.',
     sources: [
       ['Cadw · Lords of the Southern March, Gower castles', 'https://cadw.gov.wales/sites/default/files/2019-04/InterpplanlordsSouthernMarch_EN_CY.pdf#page=64'],
@@ -284,7 +284,7 @@ export default {
   },
   tenby: {
     name: 'Joan de Valence', role: 'Countess of Pembroke · c. 1300',
-    arms: 'valence', portrait: 'joan-de-valence',
+    arms: 'valence', sitter: 'joan-de-valence',
     story: 'Joan and her husband William granted Tenby a fair each August. We even know a little about what the countess bought for her own household. In 1302 her treasurer, Ralph de Sutton, paid for almonds and figs from Bristol.',
     sources: [
       ['Institute of Historical Research · Tenby fair charter', 'https://archives.history.ac.uk/gazetteer/wales.html'],
@@ -295,7 +295,7 @@ export default {
   },
   'white-castle': {
     name: 'Edmund of Lancaster', role: 'Earl of Lancaster · c. 1290',
-    arms: 'lancaster', portrait: 'edmund-of-lancaster',
+    arms: 'lancaster', sitter: 'edmund-of-lancaster',
     story: 'Edmund was Henry III’s second son and the first Earl of Lancaster. He received White Castle, Grosmont and Skenfrith in 1267. Historians still debate whether he or his elder brother Edward paid for the great round towers here.',
     sources: [
       threeCastles,
