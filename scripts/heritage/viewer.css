@@ -70,6 +70,12 @@ canvas:active {cursor:grabbing}
 }
 #bar, #eras, #pad {position:absolute; display:flex; gap:.45rem}
 #bar {top:1.1rem; right:1.1rem}
+#bar #sound-toggle {width:44px; padding:0; border-radius:.45rem; color:var(--ink)}
+#bar #sound-toggle:is(:hover,[aria-pressed=true]) {color:var(--paper); background:var(--ink)}
+#bar #sound-toggle:focus-visible {outline:3px solid var(--focus); outline-offset:3px}
+#sound-toggle svg {display:block; width:22px; height:22px; margin:auto; fill:none; stroke:currentColor; stroke-width:2}
+#tour #castle-sound {--gold:var(--accent); color:var(--ink); border-color:var(--line); margin-bottom:1rem}
+#tour #castle-sound small {color:var(--muted)}
 #eras {
   bottom:1.25rem; left:50%; transform:translateX(-50%); gap:0;
   width:max-content; background:var(--card); padding:3px; border-radius:.62rem; box-shadow:0 4px 14px #182f2033

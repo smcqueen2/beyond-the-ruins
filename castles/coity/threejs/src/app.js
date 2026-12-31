@@ -381,6 +381,7 @@ async function start() {
     frames = 0;
   }
   let breezeFrame = 0;
+  let motionChosen = false;
   let breezeStart;
   let elapsed = 0;
   function moveFoliage(now) {
@@ -392,6 +393,7 @@ async function start() {
     breezeFrame = requestAnimationFrame(moveFoliage);
   }
   wind.addEventListener("change", () => {
+    motionChosen = true;
     cancelAnimationFrame(breezeFrame);
     breezeStart = undefined;
     if (wind.checked) breezeFrame = requestAnimationFrame(moveFoliage);
@@ -716,7 +718,17 @@ async function start() {
     },
     resume:() => guidebook.resume()
   });
-  const guidebook = guide({ select, restore, compare, leaveFlight, views, travel });
+  function startMotion() {
+    if (motionChosen || wind.checked || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    wind.checked = true;
+    breezeFrame = requestAnimationFrame(moveFoliage);
+  }
+  function onTour() {
+    if (!ready) return;
+    daily.startTour();
+    startMotion();
+  }
+  const guidebook = guide({ select, restore, compare, leaveFlight, views, travel, onTour });
   tour.addEventListener("click", playTour);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && running) playTour();
@@ -734,10 +746,8 @@ async function start() {
   viewer.querySelector("#status").hidden = true;
   viewer.removeAttribute("inert");
   window.journey.ready();
-  if (!lite && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    wind.checked = true;
-    breezeFrame = requestAnimationFrame(moveFoliage);
-  }
+  if (document.body.classList.contains("guided")) onTour();
+  else if (!lite) startMotion();
 }
 
 start().catch(error => {

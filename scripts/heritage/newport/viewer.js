@@ -19,7 +19,7 @@ const queries = new URLSearchParams(location.search)
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth<730
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 const dialog = $('explore')
-let failed = false, stopSpeech = ()=>{}
+let failed = false, sound, stopSpeech = ()=>{}
 $('retry').onclick = ()=>location.reload()
 $('lite').href = '?lite'+location.hash
 
@@ -28,7 +28,7 @@ function fallback(error) {
   failed = true
   if (error) console.error(error)
   stopSpeech()
-  if ($('sound-toggle')?.getAttribute('aria-pressed')==='true') $('sound-toggle').click()
+  sound?.stop()
   dialog.close()
   body.className = ''
   $('layers').open = false
@@ -66,7 +66,8 @@ async function start() {
   const lens = viewpoint(canvas,model,request)
   const {camera,control} = lens
   const household = newportHousehold(scene,model,mobile,request,placements)
-  const sound = castleSound(placements.map(p=>({plan:{guest:true},bounds:{center:position(p.at)}})),!!household)
+  const guests = placements.map(p=>({plan:{guest:true},bounds:{center:position(p.at)}}))
+  sound = castleSound(guests,!!household,{base:'../../assets/audio/'})
   const people = $('people'), menu = $('layers')
   const river = dock($('tide'),$('boat'),reduced,request)
   people.parentElement.hidden = !household
@@ -314,7 +315,7 @@ async function start() {
         comparison.hide()
         lens.resize(true)
         paint(1)
-      }
+      } else sound?.startTour()
     },
     resume:()=>arrive(index)
   })
@@ -388,6 +389,7 @@ async function start() {
   $('fallback').hidden = true
   body.classList.remove('loading')
   more()
+  if (!flying) sound?.startTour()
 }
 
 start().catch(fallback)

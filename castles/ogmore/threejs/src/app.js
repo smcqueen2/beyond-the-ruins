@@ -256,7 +256,8 @@ async function start(){
   $('#motion').setAttribute('aria-label',$('#motion').title)
   resize();resume()
  }
- $('#motion').onclick=toggle
+ let motionChosen=false
+ $('#motion').onclick=()=>{motionChosen=true;toggle()}
  const practiceViews=['drill','partner','exchange','lesson','helm']
  let speed=1,outside='lesson'
  function setSpeed(rate){
@@ -437,7 +438,12 @@ async function start(){
   },
   end(){control.enabled=true}
  })
- const tour=createTour(select,era,walk)
+ function onTour(){
+  if(!document.body.dataset.ready)return
+  daily.startTour()
+  if(!motionChosen&&!playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+ }
+ const tour=createTour(select,era,walk,onTour)
  // Show the appropriate feature markers again after closing the reading pane,
  // even when the camera is stationary and scene motion has been turned off.
  new ResizeObserver(request).observe($('.narrative'))
@@ -648,6 +654,7 @@ async function start(){
  if(!session.active&&!location.hash.startsWith('#tour-')&&new URLSearchParams(location.search).get('fly')==='1')$('#fly').click()
  performance.mark('ogmore-ready')
  document.body.dataset.ready='yes';$('#loading').remove()
+ if(!session.active&&document.body.dataset.mode==='tour')onTour()
 }
 start().catch(e=>{
  console.error(e)

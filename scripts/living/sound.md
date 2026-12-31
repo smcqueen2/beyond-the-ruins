@@ -1,12 +1,16 @@
 # Sound in the Welsh 3D tours
 
-Select the speaker beside Settings to start the music and ambience together.
-Select it again to mute them. In Settings you can enable each layer separately
-and adjust its volume. The speaker restores that mix when you unmute. Clearing
-both choices in Settings lets the speaker start both again. Narration keeps
-its own Listen control.
+Guided tours start with folk music enabled at 35% volume. If your browser
+blocks autoplay, the music starts when you tap, click or use the keyboard.
+Select the speaker to mute or unmute. Muting works even before the music
+starts and lasts through stop changes and replays in the same visit.
 
-Each visit starts silent. Nothing is requested until you enable sound.
+Adjust the volume under Settings or Controls and credits. Where available,
+Ambience is a separate option for courtyard sounds. The speaker restores
+your mix when you unmute. Clearing both choices in Settings lets the speaker
+start both again. Narration keeps its own Listen control.
+
+Opening Explore freely leaves sound off until you choose it or enter the tour.
 The audio comes from the same site as the tour. No player library,
 account or subscription is needed. The standalone HTML downloads and reading
 guides keep their existing behaviour.
@@ -52,20 +56,26 @@ bb206370e92c628992c99da4c065b4831487481f22d0c34e17575425fcfd7bdf  horse.mp3
 ## Listening check
 
 Run `npm run build`, then `node scripts/living/sound-browser-test.mjs`.
-Repeat with `--phone` for touch emulation and lighter graphics. Add
-`--capture` to save the settings view and `--all` to exercise every site.
+Use `--defaults` to check the entrance, music and motion in every guided
+viewer. Repeat with `--defaults --phone` for touch emulation, lighter graphics
+and a browser that requires a gesture. Without `--defaults`, the test checks
+mixing and reduced motion in four household tours. Add `--all` for all 28,
+`--phone` for touch or `--capture` to save the settings view.
 Use `npm run dev` to listen locally.
 
-The Llanblethian examples use the same camera in Edge with reduced motion.
-The second image in each pair shows the speaker enabled.
+These matched views use Edge with reduced motion. Abergavenny shows
+the new speaker beside Free flight. The earlier Llanblethian examples
+show the two speaker states in the household viewer.
 
 | View | Before | With the speaker on |
 | --- | --- | --- |
-| Keyboard, 1280 × 800 | [Desktop](../../docs/review/Speaker-desktop-before.webp) | [Desktop](../../docs/review/Speaker-desktop-after.webp) |
-| Emulated touch, 390 × 844 | [Phone](../../docs/review/Speaker-phone-before.webp) | [Phone](../../docs/review/Speaker-phone-after.webp) |
+| Abergavenny, 1280 × 800 | [Desktop](../../docs/review/Abergavenny-sound-desktop-before.webp) | [Desktop](../../docs/review/Abergavenny-sound-desktop-after.webp) |
+| Abergavenny, 390 × 844 emulated touch | [Phone](../../docs/review/Abergavenny-sound-phone-before.webp) | [Phone](../../docs/review/Abergavenny-sound-phone-after.webp) |
+| Llanblethian, 1280 × 800 | [Desktop](../../docs/review/Speaker-desktop-before.webp) | [Desktop](../../docs/review/Speaker-desktop-after.webp) |
+| Llanblethian, 390 × 844 emulated touch | [Phone](../../docs/review/Speaker-phone-before.webp) | [Phone](../../docs/review/Speaker-phone-after.webp) |
 
 - Open `/castles/llanblethian/threejs/Explore.html?tour=1#daily-life`.
-  Use the speaker and play scene motion. Listen for the three blows
+  Enable Ambience and check that scene motion is playing. Listen for the three blows
   as the hammer drops. The nearest horse can call after nine seconds of
   nearby motion. The next call waits 48 to 93 seconds.
 - Fly away from the courtyard and turn back. Chatter falls away with

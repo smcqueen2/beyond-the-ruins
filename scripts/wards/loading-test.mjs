@@ -25,7 +25,7 @@ const mobile=!args.includes('--desktop')
 const viewport=mobile?{width:390,height:844}:{width:1100,height:720}
 const pages=join(root,'_build/pages')
 const mime={'.html':'text/html;charset=utf-8','.js':'text/javascript','.json':'application/json',
-  '.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary'}
+  '.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary','.mp3':'audio/mpeg'}
 
 async function serve(){
   const server=createServer(async (req,res)=>{
@@ -151,12 +151,15 @@ async function enter(page,id,stepThrough=true){
 async function contextLoss(page,url,id){
   await page.goto(url,{waitUntil:'domcontentloaded'})
   await enter(page,id,false)
+  assert.equal(await page.locator('#sound-toggle').getAttribute('aria-pressed'),'true')
   await page.locator('canvas:visible').first().evaluate(canvas=>{
     const extension=canvas.getContext('webgl2').getExtension('WEBGL_lose_context')
     if(!extension)throw Error('Context loss simulation is not supported')
     extension.loseContext()
   })
   await failure(page,id,'graphics')
+  assert.equal(await page.locator('#sound-toggle').getAttribute('aria-pressed'),'false')
+  assert(await page.locator('#castle-score').evaluate(score=>score.paused))
   const light=page.locator('#loading .light')
   const navigation=page.waitForEvent('domcontentloaded')
   await Promise.all([navigation,mobile?light.tap():light.click()])
