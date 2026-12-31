@@ -174,6 +174,15 @@ try {
     assert.ok(await get('#tour').isHidden());
     assert.ok(await get('#tour-era').isHidden());
     assert.equal(await lighting(), 'baked');
+    const home = get('#finish a.primary');
+    assert.equal(await home.textContent(), 'Back to homepage');
+    assert.equal(await home.getAttribute('href'), 'https://beyond-the-ruins.pages.dev/#explore');
+    assert.ok(await get('#finish a.primary:focus').isVisible());
+    await capture('finish');
+    if (mobile) await get('#finish .dialog-head button').tap();
+    else await page.keyboard.press('Escape');
+    await get('#finish').waitFor({ state: 'hidden' });
+    await page.waitForURL('**#overview');
     await choose('[data-view=attendant]');
     await page.waitForURL('**#attendant');
     await page.waitForSelector('body[data-attendant=ready][data-walker=paused]');

@@ -16,6 +16,8 @@ export function panel() {
       dialog.showModal();
       dialog.scrollTop=0;
     };
+  }
+  for (const dialog of [stops,notes,get('finish')]) {
     dialog.querySelector('.dialog-head button').onclick=()=>dialog.close();
     dialog.addEventListener('click',event=>{
       if(event.target===dialog){

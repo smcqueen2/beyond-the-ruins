@@ -1,5 +1,6 @@
 import {write,guideURL} from './reading.js'
 import {atlas} from './atlas.js'
+import {tourActions} from '../tour-actions.js'
 import {V} from '@og/model.js'
 
 // One photograph and one confidence register per castle, shared with
@@ -86,19 +87,26 @@ export function guide(site,camera,go,replay,stop){
     body.querySelector(':scope > a').href=history+'#historical-confidence'
     el.append(body);el.showModal()
   }
+  const actions=tourActions({
+    home:window.WARD_ARCHIVE ? window.WARD_ARCHIVE.home+'#explore' : undefined,
+    explore:()=>$('#fly').click(),
+    replay
+  })
   function finish(){
     const el=dialog()
-    el.innerHTML='<div><small>End of the tour</small><h2></h2><p>Explore on your own, or check which features survive and where the reconstruction fills a gap.</p><button>Replay</button> <button>Free flight</button> <button>Close</button><p><a>Read the evidence</a> · <a href="../../../index.html#explore">All ruins</a></p></div>'
+    el.id='finish'
+    el.setAttribute('aria-labelledby','finish-title')
+    el.innerHTML=`<div>
+      <form method="dialog"><button>Close</button></form>
+      <small>End of the tour</small><h2 id="finish-title"></h2>
+      <p>Explore on your own, or check which features survive and where the reconstruction fills a gap.</p>
+      <p class="tour-links"><a>Read the evidence</a><a>Read the illustrated guide</a></p>
+    </div>`
     el.querySelector('h2').textContent=site.name
-    const book=document.createElement('a')
-    book.href=guideURL('ruins');book.textContent='Read the illustrated guide'
-    el.querySelector('div').append(book)
-    el.querySelector('a').href=history+'#historical-confidence'
-    if(window.WARD_ARCHIVE)el.querySelectorAll('a')[1].href=window.WARD_ARCHIVE.home+'#explore'
-    const [again,fly,back]=el.querySelectorAll('button')
-    again.onclick=()=>{el.close();replay()}
-    fly.onclick=()=>{el.close();$('#fly').click()}
-    back.onclick=()=>el.close()
+    const [evidence,book]=el.querySelectorAll('.tour-links a')
+    evidence.href=history+'#historical-confidence'
+    book.href=guideURL('ruins')
+    el.querySelector('div').append(actions)
     el.showModal()
   }
   const markers=$('#points')
