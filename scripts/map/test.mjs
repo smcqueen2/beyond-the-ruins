@@ -59,8 +59,10 @@ async function check(page, touch) {
   await activate(page.locator("#view-map"));
   await checkFit(page);
   // Keep this traversal deterministic when two new sites share a point abroad.
-  if (ruins.some(site => site.community)) {
-    await page.locator("#country").selectOption("United Kingdom");
+  const restrictToUK = ruins.some(site => site.location && site.country && site.country !== "United Kingdom");
+  if (restrictToUK) {
+    await page.locator("#q").fill("United Kingdom");
+    await page.waitForURL(url => url.searchParams.get("q") === "United Kingdom");
     await checkFit(page, "", "United Kingdom");
   }
   const oldPins = await page.locator(".ruin-pin").evaluateAll(nodes => nodes.map(n => n.dataset.ruin));
@@ -108,7 +110,7 @@ async function check(page, touch) {
       new URL("Guide.html", tour).href);
   }
   await page.goBack();
-  if (ruins.some(site => site.community)) await page.locator("#country").selectOption("");
+  if (restrictToUK) await activate(page.locator("#clear-filters"));
   await area.selectOption("");
   await activate(page.locator("#map-reset"));
   await checkFit(page);
@@ -131,8 +133,9 @@ async function check(page, touch) {
   await activate(page.locator("#view-list"));
   assert.equal(new URL(page.url()).searchParams.get("area"), "Bridgend");
   assert.equal(await cards.count(), ruins.filter(r => r.area === "Bridgend").length);
-  assert.equal(await cards.first().locator(".card-area").textContent(), "Bridgend");
-  await activate(touch ? cards.first().locator("img") : cards.first().locator(".ruin-card"));
+  const ogmore = cards.locator('a[href="ruin.html?site=ogmore"]');
+  assert.equal(await ogmore.locator(".card-area").innerText(), "Bridgend");
+  await activate(touch ? ogmore.locator("img") : ogmore);
   await page.locator("#ruin-detail").waitFor();
   assert.equal(await page.locator("#ruin-area").textContent(), "Bridgend");
   assert.equal(await page.locator("#ruin-name").textContent(), "Ogmore Castle");
@@ -191,9 +194,7 @@ async function checkExpansion(page) {
   await page.locator('.ruin-cluster[data-count="2"]').click();
   await page.locator(".map-choices").waitFor();
   assert.equal(await page.locator(".map-choices a.ruin-card").count(), 2);
-  await page.locator("#country").selectOption("Sample");
-  await page.locator("#type").selectOption("Mill");
-  await page.locator("#period").selectOption("19th century");
+  assert.ok(await page.locator("#sort").isHidden());
   assert.match(await page.locator("#filter-result").textContent(), /5 sites · 4 mapped/);
   await page.locator("#q").fill("moulin a vent");
   await page.getByText(/No public map locations/).waitFor();
