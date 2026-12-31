@@ -11,12 +11,13 @@ const require = createRequire(join(ogmore,'package.json'))
 const { build } = require('esbuild')
 const T = require('three')
 const args = {bundle:true,write:false,plugins:[householdPlugin],nodePaths:[join(ogmore,'node_modules')]}
-const bundle = await build({...args,entryPoints:[join(import.meta.dirname,'household.js')],
+const bundle = await build({...args,stdin:{resolveDir:import.meta.dirname,
+  contents:"export {household} from './household.js'; export {visits} from './visits.js'"},
   platform:'node',format:'cjs',metafile:true,external:['three','three/*']})
 assert(!Object.keys(bundle.metafile.inputs).some(path => /\/(land\.js|household-motion\.json|drill\.json)$/.test(path)))
 const library = {}
 new Function('module','require',bundle.outputFiles[0].text)(library,require)
-const {household} = library.exports
+const {household,visits} = library.exports
 const tasks = ['provisions','watch','archery','counsel']
 const placements = tasks.map((task,i) => ({task,at:[i*5,0,0],rotate:30*i}))
 const camera = new T.PerspectiveCamera(48,1,.01,250)
@@ -70,6 +71,64 @@ for (const {task,rotate} of placements) {
   assert(mesh.parent.visible)
 }
 console.log('Household · 4 encounters, 560 poses on sloping ground, stationary boots, reduced motion, culling and eras')
+// Test the full-screen visits independently of Newport's original cast.
+// On the compact rig the visible hands are the first figure's left and
+// the second's right. A late portrait uses the same target in world space.
+for (const [task,goods,held,hand] of [
+  ['watch',null,'Sealed roll',33], ['counsel','writing','Sealed roll',10],
+  ['counsel','chest','Key',10], ['provisions','casks'], ['provisions','bread'],
+  ['provisions','pottery'], ['archery','arrows']
+]) {
+  const scene = new T.Scene()
+  const rows = [{key:'stop',task,goods,offset:.43,rotate:44,at:[0,0,0]}]
+  const terrainHeight = p=>p.x*.018-p.z*.023
+  const model = {textured:true,terrainHeight,shelter:()=>.42}
+  assert.equal(visits(scene,{...model,textured:false},false,null,rows),null)
+  const cast = visits(scene,model,false,null,rows)
+  assert.equal(cast.view('elsewhere'),undefined)
+  const {eye,look} = cast.view('stop')
+  camera.position.set(eye[0],eye[2],-eye[1])
+  camera.lookAt(look[0],look[2],-look[1])
+  assert(!cast.update(camera,'present',0,true))
+  assert(!cast.update(camera,'past',0,true,false))
+  assert.equal(scene.children.length,0)
+  assert(!cast.update(camera,'past',0,false))
+  const pair = scene.getObjectByName('Household · '+task)
+  assert(pair.visible)
+  if (goods) {
+    const {craft,position} = pair.getObjectByName('Household · '+goods).geometry.attributes
+    const point = new T.Vector3()
+    let grounded = 0
+    for (let i=0;i<position.count;i++) {
+      point.fromBufferAttribute(position,i)
+      assert(Number.isFinite(point.lengthSq()))
+      if (Math.abs(craft.getY(i))<.001) {
+        assert(Math.abs(point.y-terrainHeight(point))<.001,goods+' floating')
+        grounded++
+      }
+    }
+    assert(grounded>2,goods+' missing feet')
+  }
+  if (held) {
+    const bone = pair.getObjectByName('Household').skeleton.bones[hand]
+    const prop = pair.getObjectByName(held)
+    const initial = prop.position.clone()
+    for (let i=0;i<140;i++) {
+      cast.update(camera,'past',i/10,true)
+      const palm = new T.Vector3().setFromMatrixPosition(bone.matrixWorld)
+      assert(palm.distanceTo(prop.position)<.0001,held+' detached from hand')
+    }
+    cast.update(camera,'past',6,false)
+    assert(prop.position.distanceTo(initial)>.17,held+' never offered')
+    cast.update(camera,'past',0,false)
+    assert.deepEqual(prop.position,initial)
+  }
+  for (const era of ['present','past']) {
+    cast.update(camera,era,1,true,era==='present')
+    assert(!pair.visible)
+  }
+}
+console.log('Visits · letter and key grips, 6 kinds of goods seated on a slope, partial and present views empty')
 if (import.meta.main && process.argv.includes('--browser')) await browserCheck()
 
 async function browserCheck() {

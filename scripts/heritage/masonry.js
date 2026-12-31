@@ -93,11 +93,39 @@ const relief = /* glsl */ `
   diffuseColor.rgb *= 1.+clamp(dot(normal-nonPerturbedNormal,viewMatrix[1].xyz)*.32,-.12,.09);
 `
 
-export function masonry(shader,name) {
-  const cutStone = name === 'dressing'
+// The tinted rock scan has a warm cast and flecks of blue. Keep its fine
+// pits in the normals, but let the authored stone carry the colour of the
+// block. The three scales tie a cut return back to the longer wall.
+const cutGrain = /* glsl */ `
+  vec3 quarryMean = vec3(.552,.337,.184);
+  vec3 mineral = layer.rgb / quarryMean;
+  float luminance = dot(mineral,vec3(.26,.61,.13));
+  float toolingLight = clamp(tooling.g/.337-.98,-.61,.61);
+  vec3 flecked = mix(vec3(luminance),min(mineral,vec3(1.65)),.25);
+  layer.rgb = quarryMean*(mix(vec3(1.),flecked,.47)+.13*toolingLight*nearStone);
+`
+
+// Tie long runs together with patches of exposed mineral and traces of
+// growth in open, damp joints. The same model in use has no such growth.
+const patina = /* glsl */ `
+  float exposure = openSky * smoothstep(.10,.77,.41*span+.36*streak+.23*patchiness);
+  float deposits = smoothstep(.40,.83,.55*wash+.34*span+.21*flecks);
+  float algae = ruin*exposure*smoothstep(.52,.86,.67*patchiness+.48*flecks)
+    *(.62*pavingFace+.35*damp+.31*wet+.36*joint);
+  layer.rgb *= mix(vec3(.83,.87,.92),vec3(1.18,1.13,1.07),deposits);
+  layer.rgb *= mix(vec3(1.),vec3(.38,.62,.32),min(.86,algae));
+  // Retain the colour break across ashlar bands at a distance without
+  // turning the pointing into bright stripes in low, grazing light.
+  layer.rgb *= 1.+.16*(1.-nearStone)*(deposits-.5)+.16*runOff;
+`
+
+export function masonry(shader,name,fabric = false) {
+  const cutStone = name === 'dressing' || name==='facing'
+  const cut = dressing + (fabric ? cutGrain : '') + (name==='facing' ? ' float joint=0.;' : '')
+  const weather = name==='dressing' ? '' : rainfall + (fabric ? patina : '')
   shader.fragmentShader = shader.fragmentShader
-    .replace('vec4 layer = texture2D(map, vMapUv);',cutStone ? dressing : courses(name === 'stone'))
-    .replace('diffuseColor *= layer;', (cutStone ? '' : rainfall)+'\n diffuseColor *= layer;')
+    .replace('vec4 layer = texture2D(map, vMapUv);',cutStone ? cut : courses(name === 'stone'))
+    .replace('diffuseColor *= layer;', weather+'\n diffuseColor *= layer;')
     .replace('#include <normal_fragment_maps>',cutStone ? relief : normals)
     .replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>

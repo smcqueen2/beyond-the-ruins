@@ -1,12 +1,13 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three'
+import { hew, slateCone } from './roof-beams.js'
 
 // Measure in the member's frame before rotation, pitching or batching.
 // The fourth component is negative on sawn ends. The third is negative
 // for broad faces, where the original scan supplies the plank joints.
 function boards(g, cut, seed) {
-  if (g.type !== 'BoxGeometry') return
+  if (g.type !== 'BoxGeometry' && !g.userData.stock) return
   const {position:p,normal:n,uv} = g.attributes
-  const {width,height,depth} = g.parameters
+  const {width,height,depth} = g.userData.stock || g.parameters
   const size = [width,height,depth]
   const long = size.indexOf(Math.max(...size))
   for (let i=0;i<p.count;i++) {
@@ -105,13 +106,24 @@ function pitchedPanel(g, cut, seed, angle) {
   }
 }
 
-export function dressJoinery(raw) {
+export function dressJoinery(raw,fabric = false) {
   for (const group of raw.children) for (const mesh of group.children) {
-    const {geometry:g, material:{name}} = mesh
+    const {name} = mesh.material
     if (name!=='timber' && name!=='slate') continue
     const {x,y,z} = group.position
     const salt = Math.sin(17.37*x+5.13*y-23.71*z+mesh.position.x*2.43+mesh.position.y)*381.73
     const seed = salt-Math.floor(salt)
+    if (fabric && name==='timber' && mesh.geometry.type==='BoxGeometry') {
+      mesh.geometry = hew(mesh.geometry,seed)
+    }
+    const g = mesh.geometry
+    if (fabric && name==='slate' && g.userData.cone) {
+      const cone = slateCone(g.userData.cone,seed)
+      if (cone) {
+        mesh.geometry = cone
+        continue
+      }
+    }
     if (name==='slate' && g.type==='ExtrudeGeometry' && g.attributes.position.count===24) {
       const roof = pitch(g,seed)
       if (roof) {
@@ -193,6 +205,7 @@ const slate = `
     float slip = grainHash(vec2(row,vCut.w*103.));
     vec2 laid = vMapUv + vec2(.5*mod(row,2.)+.18*(slip-.5),0.);
     vec2 cell = floor(laid)+vCut.w*79.;
+    if (vCut.y<0.) cell.x = mod(floor(laid.x),-vCut.y)+vCut.w*79.;
     vec2 joint = fract(laid);
     float selection = grainHash(cell);
     float tone = grainHash(cell+vec2(16.,.5));
@@ -214,7 +227,7 @@ const slate = `
     float under = smoothstep(.79,1.,joint.y);
     float edge = 1.-smoothstep(.07,.18+.08*selection,joint.y);
     float lap = 1.+finishFade*(.23*edge-.43*under-.71*seam);
-    float verge = 1.-smoothstep(0.,1.36,min(vMapUv.x,vCut.y-vMapUv.x));
+    float verge = vCut.y<0. ? 0. : 1.-smoothstep(0.,1.36,min(vMapUv.x,vCut.y-vMapUv.x));
     float crest = 1.-smoothstep(0.,.81,vCut.z-vMapUv.y);
     float rain = 1.-smoothstep(.0,1.83,vMapUv.y);
     if (faceType>1.5) {
@@ -240,12 +253,35 @@ const slate = `
   }
 `
 
-export function finishJoinery(shader,name) {
+// Quiet the strong orange of the oak scan. Bring the silvery end grain
+// forward where the sun catches an upper member. Break up the eaves and
+// darken downward-facing returns so a tile scan never lights the soffit.
+const weatheredOak = `
+  float boardLuma = dot(diffuseColor.rgb,vec3(.25,.62,.13));
+  float fleck = grainNoise(vMapUv*vec2(35.,3.7)+.26*salt);
+  float scoured = (.12+.24*polish+.14*fleck)*smoothstep(.015,.17,boardLuma);
+  diffuseColor.rgb = mix(diffuseColor.rgb,vec3(boardLuma)*vec3(.94,1.,1.06),scoured);
+  diffuseColor.rgb *= .99+.14*(wash-.5)-.17*max(0.,boardLuma-.16);
+`
+const weatheredSlate = `
+  float up = (normalize(vNormal)*mat3(viewMatrix)).y;
+  float underside = 1.-smoothstep(-.85,-.21,up);
+  float exposedTile = smoothstep(.22,.74,up)*smoothstep(.28,.83,.59*wash+.42*streak);
+  float undersideGrain = grainNoise(vMapUv*vec2(2.8,11.5));
+  vec3 soffit = diffuse*vec3(.186,.139,.107)*(.48+.32*wash+.24*patchiness+.26*undersideGrain);
+  diffuseColor.rgb = mix(diffuseColor.rgb,soffit,underside);
+  diffuseColor.rgb *= mix(vec3(.86,.88,.94),vec3(1.22,1.17,1.13),exposedTile);
+  finishFade *= 1.-underside;
+  roughnessFactor += .12*underside-.07*exposedTile;
+`
+
+export function finishJoinery(shader,name,fabric = false) {
   shader.vertexShader = 'attribute vec4 joinery; varying vec4 vCut;\n' +
     shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCut = joinery;')
   const wood = name==='timber'
+  const weather = fabric ? (wood ? weatheredOak : weatheredSlate) : ''
   shader.fragmentShader = 'varying vec4 vCut;\n' + shader.fragmentShader
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n'+(wood ? oak : slate))
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n'+(wood ? oak : slate)+weather)
     .replace('#include <normal_fragment_maps>',wood ? `
       #include <normal_fragment_maps>
       #ifdef USE_NORMALMAP_TANGENTSPACE

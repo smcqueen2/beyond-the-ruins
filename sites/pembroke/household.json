@@ -1,0 +1,5 @@
+[
+  {"key":"oblique-gate","at":[52.258,-76.986,-0.028],"rotate":34,"task":"watch","label":"Turn with the messenger","text":"The messenger has come from the town. Look back past the spear. When would the two people have come face to face? Trace the last change of direction between the doorways."},
+  {"key":"outer-green","at":[-6.356,-34.226,-0.1],"rotate":-152,"task":"archery","goods":"arrows","offset":0.43,"label":"Judge the size of the ward","text":"Stand at ground level beside the bowman. Looking across the grass, imagine filling this space with buildings. How much room would you leave clear to see who was coming through the gate?"},
+  {"key":"paired-halls","at":[-10.504,22.924,-0.1],"rotate":-103,"task":"provisions","goods":"bread","offset":0.43,"label":"Choose a hall","text":"A basket of food has reached the inner court. Look from one roof to the other and try to choose the right entrance for someone bringing the bread in. In a moment we’ll find the high table."}
+]

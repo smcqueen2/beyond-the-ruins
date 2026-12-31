@@ -5,7 +5,7 @@ import {local} from './placement.mjs'
 
 // Conjectural moveable furnishings. The small components share one draw
 // per site, with colours and wear baked into the vertices in local metres.
-export function furnish(scene, placements) {
+export function furnish(scene, placements, fit) {
   const work = []
   for (const p of placements) {
     if (!p.goods) continue
@@ -22,7 +22,16 @@ export function furnish(scene, placements) {
         colors.push(base.r*fade,base.g*fade,base.b*fade)
       }
       g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-      g.rotateY(angle).translate(u,h,v).applyMatrix4(transform)
+      g.rotateY(angle).translate(u,h,v)
+      if (fit) {
+        const metal = colour===iron || colour===0xa98550
+        const ceramic = colour===clay || colour===0x7c452b
+        const timber = [oak,dark,0x985835,0x723e23,0x985a36,0x814929].includes(colour)
+        const upright = p.goods==='casks' || p.goods==='arrows' || (Math.abs(u)>.33 && h<.6)
+        const kind = metal ? 2 : ceramic ? 3 : colour===0xcc863f ? 4 : timber ? Number(upright) : 5
+        fit(g,kind,p,u,h,v)
+      }
+      g.applyMatrix4(transform)
       work.push(g.index ? g.toNonIndexed() : g)
     }
     function board(u,h,v,w,t,d,colour=oak,angle=0) {
@@ -47,7 +56,7 @@ export function furnish(scene, placements) {
       cask(-.211,.046,.93)
       cask(.277,-.066,.7)
     } else if (p.goods==='chest') {
-      for(const s of [-1,1]) board(.34*s,.085,0,.118,.19,.47,dark)
+      for(const s of [-1,1]) board(.34*s,fit ? .095 : .085,0,.118,.19,.47,dark)
       for(let i=0;i<4;i++) board(0,.207+i*.109,0,.918,.11,.486,i%2 ? oak : 0x814929)
       board(0,.665,0,.97,.072,.529,dark)
       for(const u of [-.338,0,.338]) {
@@ -55,6 +64,13 @@ export function furnish(scene, placements) {
         for(const s of [-1,1]) board(u,u?.432:.555,s*.25,.05,u?.556:.286,.032,iron)
       }
       add(new T.TorusGeometry(.045,.007,5,16),0xa98550,0,.474,.278)
+      if (fit) {
+        board(0,.512,.266,.139,.161,.022,iron)
+        for (const s of [-1,1]) for (const h of [.212,.406,.614]) {
+          add(new T.SphereGeometry(.014,8,6),0xa98550,.338*s,h,.267)
+        }
+        for (const s of [-1,1]) add(new T.SphereGeometry(.014,8,6),0xa98550,.045*s,.565,.279)
+      }
     } else if(p.goods==='arrows') {
       vessel(0,0,0,[[.144,0],[.155,.52],[.133,.52],[.12,.4],[0,.39]],dark)
       for(let i=0;i<13;i++) {
@@ -86,6 +102,9 @@ export function furnish(scene, placements) {
         }
         vessel(.313,.816,-.03,[[.065,0],[.104,.078],[.102,.15],[.055,.204],[.067,.263],[.052,.263],[.046,.2],[0,.181]],0x7c452b)
         add(new T.TorusGeometry(.064,.013,6,16).scale(.79,1,1),0x7c452b,.404,.976,-.03)
+        if (fit) for (const h of [.915,.931]) {
+          add(new T.TorusGeometry(.104,.004,5,24).rotateX(Math.PI/2),0x7c452b,.313,h,-.03)
+        }
       }
     }
   }

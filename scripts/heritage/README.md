@@ -84,6 +84,16 @@ The first studies are [Conwy](../../sites/conwy/README.md), [Caernarfon](../../s
 
 After building, run `node scripts/reconstructions/review.mjs` to capture paired frames and check keyboard, emulated touch, reduced motion, camera links, free flight and the lighter mode. Inspect `_build/castle-review/index.html` and compare each frame with the evidence and a real device. A matching chapter key or a nonblank image cannot establish the quality of a view.
 
+### Guided Welsh castles
+
+Try `npm run site:preview -- dolbadarn` and enter the tour. Use **All stops** to find an activity, **Sources** for the transcript and **Free flight** to explore independently. **Present day** and **Beyond the ruins** compare the same viewpoint in the guided tour. **Listen** uses an installed English voice. With no local voice **Play tour** advances with time to read each stop. Add `?lite` to the viewer URL for simpler graphics without characters.
+
+Keep the chapter key, transcript and sources in the site’s `guide.md`. Put the optional, imagined visits in `household.json`. The [tour routes](tour/routes.mjs) connect those keys to named features in `site.json`, add a present-day introduction and closing reflection, and specify which chapters start in the present. The introduction is separate from the numbered stops so old links still work. Keep an entry for each feature, including the opening. The existing [Newport route](newport/build.mjs) retains its own river, boat and tide controls.
+
+Use `portraitWidth` to widen the lens inside a room and `portraitDistance` to move the camera away from its target where there is space. Check the result with the reader visible. Only connect adjacent stops with [camera paths](tour/paths.mjs) where there is a clear route in both eras. An empty array gives a straight glide. Omit the link to fade between views on different floors or where the route is uncertain.
+
+Run `node scripts/heritage/tour/test.mjs` to check that the camera clears the buildings and terrain, and `node scripts/heritage/placement-test.mjs` for the figures. After a production build, run `node scripts/heritage/tour/controls-test.mjs`, `node scripts/heritage/newport/review.mjs` and [the all-stop browser review](../reconstructions/README.md#rebuild-and-review). Check the [criteria and comparison views](../../docs/review/preview-tours/README.md). A physical phone and a human review are still needed.
+
 ## Bring a Blender model
 
 Export a static **glTF 2.0 binary** file named `model.glb`. Use metres, apply transforms, place the origin at local ground level, and export with the usual glTF Y-up convention. The viewer maps glTF +X to east and −Z to north. Remove unnecessary metadata. Add a `model.glb` credit under `media` in `site.json` with author, title, source, licence and changes.

@@ -15,17 +15,29 @@ const parts = [
   {type:'floor',at:[19,0,3],size:[10,46,.5],material:'water',phase:'present'}
 ]
 
-function inspect(mobile) {
+function inspect(mobile,detailed = false) {
   const scene = new T.Scene(), layers = []
-  meadow(scene,grid,parts,views,mobile,layers)
+  meadow(scene,grid,parts,views,mobile,layers,undefined,detailed)
   assert.deepEqual(layers.map(o=>o.userData.phase),['past','present'])
   assert.equal(scene.children.length,3)
   const roots = new Set()
+  let sprays = 0
   for (const mesh of scene.children) {
     assert(mesh.receiveShadow && !mesh.castShadow)
     assert(mesh.material.transparent && !mesh.material.depthWrite && mesh.material.forceSinglePass)
-    const {position:p} = mesh.geometry.attributes
-    for (let i=0;i<p.count;i+=4) {
+    const {position:p,uv} = mesh.geometry.attributes
+    for (let i=0;i<p.count;) {
+      if (uv.getX(i)<0) {
+        assert.ok(detailed)
+        for (let j=i;j<i+30;j+=5) {
+          assert.equal(uv.getX(j+4),-1)
+          assert.ok(p.getY(j)<surface(p.getX(j)))
+          assert.ok(p.getY(j+4)>surface(p.getX(j+4)))
+        }
+        sprays++
+        i+=30
+        continue
+      }
       const x = (p.getX(i)+p.getX(i+2))/2, y = -(p.getZ(i)+p.getZ(i+2))/2
       assert(x<27 && (Math.abs(x)>8 || Math.abs(y)>8))
       if (Math.abs(x+y+17)<18*Math.SQRT2) assert(Math.abs(y+17-x)>Math.SQRT2)
@@ -37,12 +49,16 @@ function inspect(mobile) {
         assert(p.getY(foot+1)>surface(p.getX(foot+1)))
       }
       roots.add([x,y,mesh.userData.phase].join(','))
+      i+=4
     }
   }
   assert(roots.size>100 && roots.size<=(mobile ? 2300 : 7200))
+  assert.equal(sprays,detailed ? Math.ceil(roots.size/7) : 0)
   return roots
 }
 
 const full = inspect(false), small = inspect(true)
+assert.deepEqual(inspect(false,true),full)
+assert.deepEqual(inspect(true,true),small)
 for (const root of small) assert(full.has(root))
 console.log('PASS meadow ground contact, slope, angled track, closed court, both water levels and phone placement')

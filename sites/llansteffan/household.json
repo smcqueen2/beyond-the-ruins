@@ -1,0 +1,6 @@
+[
+  {"key":"lifting-room","at":[-2.205,32.795,45.66],"rotate":-77,"task":"watch","label":"Stand over the passage","text":"A voice calls up from the gateway. Which of the long slots would the watchman have to reach to close the route behind someone already inside? Look down and try to match this room to the passage below."},
+  {"key":"chambers","at":[21.14,10.144,40.613],"rotate":-52,"task":"counsel","goods":"chest","offset":0.43,"label":"Find the right door","text":"The chest is bound for the heated room. One door is level with the court and the other is upstairs. Which would you try first? What would happen if you chose the wrong one?"},
+  {"key":"vaults","at":[-40.194,-13.24,47.615],"rotate":-226,"task":"archery","label":"Look for passing room","text":"Use the space between these two men as a measure. Could they pass each other on the old wall with room to spare? Look up to see how the arches could make a difference."},
+  {"key":"well","at":[-27.837,-27.56,47.681],"rotate":-193,"task":"provisions","goods":"pottery","offset":0.43,"label":"Carry water across the court","text":"A jug waits to be filled. Pick out the circle of masonry and imagine crossing the yard with a full vessel. How would your route change if the low lines in the grass were walls again?"}
+]

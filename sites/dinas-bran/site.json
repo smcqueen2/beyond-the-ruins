@@ -18,7 +18,7 @@
     "Transfer to John de Warenne in 1282",
     "Visitors, a camera obscura and later conservation"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "contributors": [
     "Beyond the Ruins · AI-assisted research and reconstruction"
   ],
@@ -300,6 +300,17 @@
         {
           "label": "Heneb · HLCA 1150, historic background and character of the slopes",
           "url": "https://heneb.org.uk/hcla/vale-of-llangollen-and-eglwyseg/dinas-bran-llangollen-community-denbighshirehlca-1150/"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "We imagine the crossing in use and two people standing by the windows. Their presence cannot tell us whether the room was a hall or a chapel. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw · DE021, site and surviving masonry",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2300&lang=en"
         }
       ]
     }

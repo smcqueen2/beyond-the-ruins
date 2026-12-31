@@ -25,7 +25,7 @@
   "contributors": [
     "Beyond the Ruins"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
     "lat": 51.6985,
     "lng": -4.8304
@@ -179,6 +179,17 @@
         {
           "label": "Heneb DAT62928 · 1993 excavation areas",
           "url": "https://archwilio.org.uk/her/chi3/report/page.php?watprn=DAT62928"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The people with luggage, the meeting below the hall and the reading of an inventory are invented. The clothing is especially uncertain for a household of the 1590s. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Cadw 5937, exterior · construction phases",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5937&lang=en"
         }
       ]
     }

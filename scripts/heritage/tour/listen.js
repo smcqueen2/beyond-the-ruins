@@ -29,7 +29,7 @@ export function listening(button,notice,continuous,transcript,advance) {
     }
     label()
   }
-  function start(speaker=voice) {
+  function start(speaker) {
     const text = transcript()
     playing = true
     label()
@@ -42,24 +42,33 @@ export function listening(button,notice,continuous,transcript,advance) {
       timer = setTimeout(next,Math.max(8000,2000+text.split(/\s+/).length*450))
       return
     }
-    const item = current = new SpeechSynthesisUtterance(text)
-    item.voice = speaker
-    item.lang = speaker.lang
-    item.onend = ()=>{
+    let item
+    function unavailable() {
       if (current!==item) return
       current = null
-      if (continuous.checked) timer = setTimeout(next,1250)
-      else stop()
-    }
-    item.onerror = ()=>{
-      if (current!==item) return
-      current = null
+      voice = null
       stop()
-      notice.textContent = 'The voice is unavailable. You can still read this stop.'
+      notice.textContent = 'Voice unavailable. Choose Play tour for timed reading.'
     }
-    try { synth.speak(item) } catch { item.onerror() }
+    try {
+      item = current = new SpeechSynthesisUtterance(text)
+      item.onerror = unavailable
+      item.voice = speaker
+      item.lang = speaker.lang
+      item.onend = ()=>{
+        if (current!==item) return
+        current = null
+        if (continuous.checked) timer = setTimeout(()=>continuous.checked ? next() : stop(),1250)
+        else stop()
+      }
+      synth.speak(item)
+    } catch {
+      if (!item) item = current
+      unavailable()
+    }
   }
-  button.onclick = ()=>playing ? stop() : start()
+  // A tour started as timed reading stays silent if voices arrive later.
+  button.onclick = ()=>playing ? stop() : start(voice || null)
   synth?.addEventListener?.('voiceschanged',voices)
   addEventListener('pagehide',stop)
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop() })

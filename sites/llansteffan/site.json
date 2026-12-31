@@ -24,7 +24,7 @@
   "contributors": [
     "Beyond the Ruins · AI-assisted reconstruction"
   ],
-  "status": "in-progress",
+  "status": "ready",
   "location": {
     "lat": 51.7656,
     "lng": -4.3905
@@ -269,6 +269,17 @@
         {
           "label": "Heneb · Llansteffan historic landscape area, landscape character",
           "url": "https://heneb.org.uk/hcla/taf-and-tywi-estuary/llansteffan/"
+        }
+      ]
+    },
+    {
+      "feature": "Imagined household visits",
+      "level": "speculative",
+      "basis": "The guards over the passage, the meetings in the chambers and vaults and the task of carrying water are invented. They show how much space was available on the route. The scenes, gestures and props were developed with AI assistance.",
+      "sources": [
+        {
+          "label": "Castle plan attributed to Cadw · ten-metre scale and phase key, via Medieval Heritage",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2025/09/Llansteffan-plan-11.jpg"
         }
       ]
     }
