@@ -9,8 +9,13 @@ Adjust the volume under Settings or Controls and credits. Where available,
 Ambience is a separate option for courtyard sounds. The speaker restores
 your mix when you unmute. Clearing both choices in Settings lets the speaker
 start both again. Narration keeps its own Listen control. While the guide
-speaks, music and ambience keep playing at half their selected gain. They
+speaks, music and ambience keep playing at 55% of their selected gain. They
 fade back up when speech pauses or ends. Muted layers stay muted.
+
+At Ogmore, the river fades in under the music as the camera moves between
+narrated stops. It plays even if you leave the courtyard sounds off. The
+speaker mutes the whole background, including the river. The next reading
+brings the music and courtyard sounds down again.
 
 Opening Explore freely leaves sound off until you choose it or enter the tour.
 The audio comes from the same site as the tour. No player library,
@@ -88,5 +93,5 @@ the speaker sits next to Settings.
   out. The music continues. Switch tabs to pause both.
 - At Ogmore try Listen, Pause and seeking in the rebuilt ward. Listen for
   the same tune and courtyard chatter continuing under the voice. Check
-  that the river between stops leaves the mix at its usual level. Try a
+  that the music stays clear above the river between stops. Try a
   device voice in a shared tour as well.

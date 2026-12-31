@@ -443,7 +443,7 @@ async function start(){
   daily.startTour()
   if(!motionChosen&&!playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
  }
- const tour=createTour(select,era,walk,onTour)
+ const tour=createTour(select,era,walk,onTour,daily.walkSound)
  // Show the appropriate feature markers again after closing the reading pane,
  // even when the camera is stationary and scene motion has been turned off.
  new ResizeObserver(request).observe($('.narrative'))
