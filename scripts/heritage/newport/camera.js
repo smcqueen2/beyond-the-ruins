@@ -49,6 +49,9 @@ export function viewpoint(canvas,model,invalidate) {
   function shift(name,close) {
     const {clientWidth:w,clientHeight:h} = canvas
     if (w<=780 && h>510) return new T.Vector2(0,close ? .115 : .105)
+    if (name==='entrance') return new T.Vector2(-.082,.066)
+    // Keep the southern mouth left of the era switch on a landscape phone.
+    if (name==='tide' && h<=510) return new T.Vector2(-.035,-.02)
     const x = close ? -margin(close) : h<=510 ? -.085 : name==='usk' ? -.035 : -.08
     return new T.Vector2(x,h<=510 && !close ? -.02 : .007)
   }
@@ -85,7 +88,7 @@ export function viewpoint(canvas,model,invalidate) {
     const ease = x => x*x*(3-2*x)
     const arrive = from.clone().lerp(look,.035)
     const leave = first.clone().lerp(focus,.035)
-    const duration = !route ? 1150 : nodes.length ? 4100 : 2450
+    const duration = !route ? 1150 : 4100
     return {duration, tick(t) {
       const u = ease(t)
       if (route) {

@@ -8,6 +8,7 @@ import {flight} from '../../../castles/ogmore/threejs/src/flight.js'
 import {viewpoint} from './camera.js'
 import {listening} from './listen.js'
 import {dock} from './dock.js'
+import {newportCity} from './city.js'
 
 const $ = id=>document.getElementById(id)
 const {body} = document
@@ -61,6 +62,8 @@ async function start() {
   const scene = new T.Scene()
   const model = await architecture(scene,mobile,newportEnvironment)
   if (failed) return
+  const city = newportCity(!model.textured)
+  model.addCity(city)
   body.dataset.finish = model.textured ? 'castle' : 'lite'
   $('stage').hidden = false
   const lens = viewpoint(canvas,model,request)
@@ -70,6 +73,7 @@ async function start() {
   sound = castleSound(guests,!!household,{base:'../../assets/audio/'})
   const people = $('people'), menu = $('layers')
   const river = dock($('tide'),$('boat'),reduced,request)
+  let reflect = model.reflect
   people.parentElement.hidden = !household
   let index = 0, flying = false, visiting = false, motion = !reduced.matches
   let frame = 0, previous, clock = 0, era, restored, journey, rate = 1, capture = false
@@ -112,6 +116,7 @@ async function start() {
       const animate = motion && !dialog.open
       if (animate) clock += dt
       if (model.time) model.time.value = clock
+      if (restored<.5 && model.time) city.traffic.rotation.y = -clock*.196
       const occupied = restored===1 && people.checked
       const moving = household?.update(camera,era,clock,animate,occupied)
       if (household?.shadowDirty) renderer.shadowMap.needsUpdate = true
@@ -123,8 +128,8 @@ async function start() {
       if (Math.floor(w*ratio)!==canvas.width || Math.floor(h*ratio)!==canvas.height)
         renderer.setDrawingBufferSize(w,h,ratio)
       renderer.toneMappingExposure = 1 + 1.1*(model.shelter?.(era,camera.position) || 0)
-      if (model.contact) model.contact(renderer,scene,camera,era,model.reflect)
-      else model.reflect?.(renderer,scene,camera,era)
+      if (model.contact) model.contact(renderer,scene,camera,era,reflect)
+      else reflect?.(renderer,scene,camera,era)
       renderer.render(scene,camera)
       if (capture) {
         const link = document.createElement('a')
@@ -384,6 +389,16 @@ async function start() {
   if (queries.has('explore')) $('fly').click()
   play(motion)
   cancelAnimationFrame(frame)
+  // On a direct link into 1450 the main view and its reflection each
+  // compile the whole medieval range. Show the castle with the existing
+  // sky reflection first, then fill the mirror after the first paint.
+  if (restored===1 && model.reflect) {
+    reflect = null
+    requestAnimationFrame(()=>setTimeout(()=>{
+      reflect = model.reflect
+      request()
+    },350))
+  }
   draw(performance.now())
   if (failed) return
   $('fallback').hidden = true

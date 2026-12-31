@@ -4,7 +4,8 @@ import { lights, skyColor, groundColor } from '../../castles/ogmore/threejs/src/
 import { steelLight } from '../../castles/ogmore/threejs/src/resident-materials.js'
 import { heightAt } from './banks.js'
 import { cloudLight } from '../wards/cloud-light.js'
-import {onBoat,drift} from './newport/river.mjs'
+import {onBoat,drift,bearing} from './newport/river.mjs'
+import {cityGround} from './newport/city-ground.js'
 
 // A local bundle per viewer keeps Ogmore's atmospheric scattering and
 // the breaks in the clouds out of the standard heritage materials.
@@ -176,7 +177,7 @@ function restoration(meshes,low,high) {
   }
 }
 
-export function newportEnvironment({scene,light:sun,ambient,center,radius,finish,parts,meshes,base,grid,mobile}) {
+export function newportEnvironment({scene,light:sun,ambient,center,radius,finish,parts,meshes,base,grid,mobile,landscape}) {
   const levels = parts.filter(p=>p.material==='water').map(p=>p.at[2]+p.size[2])
   const low = Math.min(...levels), high = Math.max(...levels)
   const sky = finish && skyLight(scene,finish.sky)
@@ -185,7 +186,7 @@ export function newportEnvironment({scene,light:sun,ambient,center,radius,finish
     const surfaces = new Set([base.material,...meshes.map(m=>m.material)])
     for (const material of surfaces) dress(material,time,sky.uniforms,high)
     base.material.color.multiply(new T.Color(.68,.71,.76))
-    margin(scene,grid,low,high,mobile)
+    margin(landscape,(x,y)=>heightAt(grid,x,y),low,high,mobile)
   }
   ambient.color.setHex(skyColor)
   ambient.groundColor.setHex(groundColor)
@@ -207,7 +208,19 @@ export function newportEnvironment({scene,light:sun,ambient,center,radius,finish
     }
   }
   light(1)
-  return {light,time,sky,restore:restoration(meshes,low,high),mirror:mirrorView(mobile,time)}
+  const rebuild = restoration(meshes,low,high)
+  const {addCity,terrainHeight,reveal} = cityGround(scene,landscape,base,grid,meshes,high,finish)
+  if (finish) {
+    const bank = new T.Group()
+    margin(bank,(x,y)=>terrainHeight({x,z:-y}),low,high,mobile)
+    addCity(bank)
+  }
+  return {light,time,sky,addCity,terrainHeight,mirror:mirrorView(mobile,time),
+    restore(phase,t = phase==='past' ? 1 : 0,controls) {
+      reveal(t)
+      return rebuild(phase,t,controls)
+    }
+  }
 }
 
 newportEnvironment.assembly = ({position:{x,y,z},children}) =>
@@ -235,8 +248,8 @@ newportEnvironment.woodland = (leaves,logs,roots,cards) => {
 // A sparse silt and shingle fringe on the two exposed banks either side
 // of the dock. Work in the generator's across-river/upstream frame. Sample
 // the actual triangles and keep the projected towers and channel clear.
-function margin(scene,grid,low,high,mobile) {
-  const c = Math.cos(32*Math.PI/180), s = Math.sin(32*Math.PI/180)
+function margin(scene,surface,low,high,mobile) {
+  const c = Math.cos(bearing*Math.PI/180), s = Math.sin(bearing*Math.PI/180)
   let seed = 52891
   const rand = () => ((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
   const tint = new T.Color(), obj = new T.Object3D()
@@ -248,7 +261,7 @@ function margin(scene,grid,low,high,mobile) {
     const along = (6.7+rand()*16.5)*(rand()<.5 ? 1 : -1)
     const across = 1.38+rand()*4.94
     const x = across*c-along*s, y = along*c+across*s
-    const z = heightAt(grid,x,y)
+    const z = surface(x,y)
     if (!(z>low-.12 && z<-.1)) continue
     const group = .5+.24*Math.sin(along*1.26)+.26*Math.cos(along*2.9+across*1.64)
     if (rand()>group+.15) continue
