@@ -54,8 +54,10 @@ function checkSite(id, entry, keys, scene, terrain, completed) {
   if (terrain) assert.deepEqual(json(join(staged, 'terrain.json')), terrain, id+' preview terrain is stale')
   const guide = read(join(pages, entry.guide))
   const viewer = read(join(pages, entry.preview))
-  assert.deepEqual(Array.from(guide.matchAll(/<article id="([^"]+)"/g), m => m[1]), keys, id+' guide stops')
+  // Newport shares its unnumbered introduction between guide and viewer.
+  // Only the numbered chapters have pairs of camera captures.
   const expected = viewer.includes('data-newport') ? ['entrance',...keys] : keys
+  assert.deepEqual(Array.from(guide.matchAll(/<article id="([^"]+)"/g), m => m[1]), expected, id+' guide stops')
   assert.deepEqual(Array.from(viewer.matchAll(/<article [^>]*data-key="([^"]+)"/g), m => m[1]), expected, id+' viewer stops')
 
   // The viewer writes the inputs at build time. A review writes each

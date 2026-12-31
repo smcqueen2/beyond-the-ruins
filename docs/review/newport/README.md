@@ -11,12 +11,30 @@ The visit opens above Newport Bridge. Find the three towers, the railway and the
 | Stop 1 around 1450 | [![Restored riverfront on desktop](1440-usk.webp)](1440-usk.webp) | [![Restored riverfront on phone](390-usk.webp)](390-usk.webp) |
 | Stop 13 today | [![Newport Bridge and the railway](1440-bridges.webp)](1440-bridges.webp) | [![The two bridges on phone](390-bridges.webp)](390-bridges.webp) |
 
+## The tidal moat
+
+Open `/sites/newport/Explore.html#tide` or select **When the Usk rose** in the tour. Follow the water under both timber bridges, from one end of the river frontage to the other. Lower the tide and check that the banks emerge without cutting off the water. Switch to today to compare the old courtyard with Old Green.
+
+| Camera | Before · `225b695` | High water | Lower water |
+| --- | --- | --- | --- |
+| Garden gate | [![Strip of grass closing the northern ditch](north-before.webp)](north-before.webp) | [![Northern channel open](north-high.webp)](north-high.webp) | [![North bank at lower water](north-low.webp)](north-low.webp) |
+| Town gate | [![Strip of grass closing the southern ditch](south-before.webp)](south-before.webp) | [![Southern channel open](south-high.webp)](south-high.webp) | [![South bank at lower water](south-low.webp)](south-low.webp) |
+
+The close views use the same 428 × 844 emulated screen, lens, daylight and positions on each side of the change, with controls hidden. In the [generator’s local coordinates](../../../scripts/reconstructions/newport.mjs) the northern view looks from `[-25,59,23]` to `[-3,36,1]` and the southern view from `[-34,-72,35]` to `[-4,-33,1]`. These are inspection positions, outside the numbered tour. The [castle notes](../../../sites/newport/README.md#checking-the-castle-against-knights-plans) explain the evidence and interpretation.
+
+| Guided overview | High water | Lower water |
+| --- | --- | --- |
+| Desktop | [1440 × 900](1440-moat.webp) | [1440 × 900](1440-moat-low.webp) |
+| Portrait touch | [390 × 844](390-moat.webp) | [390 × 844](390-moat-low.webp) |
+| Landscape touch | [844 × 390](844-moat.webp) | [844 × 390](844-moat-low.webp) |
+
 ## Inspect the tour
 
 - Play the scene and pause it again. The cars and bus should move clockwise and stop with the river. With reduced motion selected, they should start still. Expand the introduction and follow the links to the evidence.
 - Switch stop 2 to **Present day**. Find the A4042 under the roundabout, the footway across it and the two bridges beside the towers. Compare where the landward walls and moat stood. At stop 4, check the sightline to the north tower beside the railway.
 - Check the [plan and all stops](1440-stops.webp). Compare the [two eras at all 13 stops](../../realism/welsh-castles/newport/README.md) at both sizes.
 - At stop 8, select **Lower tide**, then **Dock boat**. Watch the hull clear the arch. Use **Cast off** and **Raise tide** to repeat at high water.
+- In the gallery at stop 10, enter free flight and follow the windows south. Look down the [steps into the south tower](gallery-steps.webp). Check that the stone course outside the tower stops at the doorway. In the upper room at stop 12 the timbers should now rest on the corbels between the windows.
 - Open the kitchen visit. Check the figure's feet and the oven, switch to the present day, then return. Use **Free flight** to look behind the camera. The era switch belongs to the guided tour.
 - Rotate an emulated phone to 844 × 390. Compare the [original introduction](844-river-entrance.webp) with [the new view](844-entrance.webp), [the riverfront](844-usk-present.webp), [the two bridges](844-bridges.webp) and [the kitchen](844-kitchen.webp).
 
@@ -39,6 +57,7 @@ The first browser check uses the isolated preview. The paired frames use the com
 
 ```sh
 node scripts/heritage/newport/review.mjs preview-newport
+node scripts/heritage/newport-environment-test.mjs
 node scripts/reconstructions/newport.mjs --check
 npm run build
 node scripts/reconstructions/review.mjs newport
