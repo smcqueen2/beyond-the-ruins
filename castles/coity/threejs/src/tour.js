@@ -19,7 +19,7 @@ function paragraph(parts) {
   return p;
 }
 
-export function guide({ select, restore, compare, leaveFlight, views, travel }) {
+export function guide({ select, restore, compare, leaveFlight, views, travel, onTour }) {
   const $ = id => document.getElementById(id);
   const voice = narrator($("listen"), $("listen-more"));
   const comparison = tourEra($("era-slot"), compare);
@@ -75,6 +75,7 @@ export function guide({ select, restore, compare, leaveFlight, views, travel }) 
     return b;
   });
   function display(on) {
+    if (on && !guided) onTour();
     guided = on;
     expand(false);
     clean(false);

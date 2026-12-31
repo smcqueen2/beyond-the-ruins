@@ -50,12 +50,32 @@ async function reachable(page,selectors) {
   }
 }
 
+// Selected music may still be waiting for a trusted gesture. Ambience and
+// chapter narration are separate controls, even when music starts by default.
+async function music(page,on) {
+  assert.equal(await page.locator('#sound-toggle').getAttribute('aria-pressed'),String(on))
+  assert.equal(await page.locator('#castle-music').isChecked(),on)
+  assert.equal(await page.locator('#castle-ambience:checked').count(),0)
+  if (!on) assert(await page.locator('#castle-score').evaluate(score=>score.paused))
+}
+async function playing(page) {
+  await music(page,true)
+  await page.waitForFunction(()=>{
+    const score = document.getElementById('castle-score')
+    return !score.paused && score.currentTime>0
+  })
+}
+
 async function keyboard() {
   const page = await screen(1120,680,false)
   const press = selector=>page.locator(selector).press('Enter')
   const key = k=>page.keyboard.press(k)
   await page.goto('/sites/abergavenny/Explore.html')
   await page.locator('body.active #motion[aria-pressed=true]').waitFor()
+  await music(page,true)
+  assert.equal(await page.locator('#music-volume').inputValue(),'35')
+  assert.equal(await page.locator('#listen').getAttribute('aria-pressed'),'false')
+  assert(!await page.locator('#continuous').isChecked())
   await press('#next')
   assert(await page.locator('#skipWalk:focus-visible').isVisible())
   await key('2')
@@ -65,6 +85,9 @@ async function keyboard() {
   await page.waitForURL('/sites/abergavenny/Explore.html#spur')
   assert.equal(await page.locator('#motion').getAttribute('aria-pressed'),'false')
   assert(await page.locator('#next:focus-visible').isVisible())
+  await playing(page)
+  await press('#sound-toggle')
+  await music(page,false)
   await press('#motion')
   assert(await page.getByRole('button',{name:'Pause scene motion'}).isVisible())
   await press('#motion')
@@ -78,6 +101,7 @@ async function keyboard() {
   const spoken = await page.evaluate(()=>[speechSynthesis.current.voice.localService,speechSynthesis.current.text])
   const lines = await page.locator('article:visible :is(h2,.encounter h3,.encounter small,.encounter p)').allTextContents()
   assert.deepEqual(spoken,[true,lines.join('\n\n')])
+  await music(page,false)
   await press('#read')
   assert(await page.evaluate(()=>speechSynthesis.current===null))
   await key('Escape')
@@ -104,6 +128,8 @@ async function keyboard() {
   assert(await page.locator('body.flying #resume').isVisible())
   await press('#resume')
   assert(await page.locator('#next:focus-visible').isVisible())
+  await music(page,false)
+  assert.equal(await page.locator('#motion').getAttribute('aria-pressed'),'false')
   assert.equal(await page.locator('#quality').getAttribute('href'),'Explore.html?lite#rebate')
   await press('#prev')
   await press('#prev')
@@ -113,8 +139,24 @@ async function keyboard() {
 
 async function landscape() {
   const page = await screen(568,320)
+  // Simulate blocked autoplay. A first tap on Mute must cancel the retry
+  // before either the gesture handler or a later stop can start the score.
+  await page.addInitScript(()=>{
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function() {
+      if (this.id==='castle-score') {
+        this.attempts = (this.attempts || 0)+1
+        if (this.attempts===1) return Promise.reject(new DOMException('Gesture required','NotAllowedError'))
+      }
+      return play.call(this)
+    }
+  })
   await page.goto('/sites/dolbadarn/Explore.html#slabs')
   await page.locator('body.active #present[aria-pressed=true]').waitFor()
+  assert.equal(await page.locator('#motion').getAttribute('aria-pressed'),'false')
+  await music(page,true)
+  await page.tap('#sound-toggle')
+  await music(page,false)
   const visit = page.locator('#visit')
   assert.equal(await visit.innerText(),'Meet in the past')
   await visit.tap()
@@ -147,6 +189,8 @@ async function landscape() {
   await page.tap('#depart')
   await page.tap('#resume')
   assert.equal(new URL(page.url()).hash,'#timber')
+  await music(page,false)
+  assert.equal(await page.locator('#castle-score').evaluate(score=>score.attempts),1)
   await page.goto('/sites/abergavenny/Explore.html?lite#seat')
   await page.locator('body.active[data-stop=seat]').waitFor()
   await reachable(page,['#expand','#listen','#next','#past','article:visible h2'])
@@ -161,8 +205,12 @@ async function landscape() {
 async function narrow() {
   const page = await screen(320,568)
   const url = '/sites/newcastle-emlyn/Explore.html'
-  await page.goto(url+'?lite#glass')
-  await page.locator('body.active[data-stop=glass]').waitFor()
+  await page.goto(url+'?lite&explore=1#glass')
+  await page.locator('body.active.flying[data-stop=glass]').waitFor()
+  await music(page,false)
+  assert(!await page.locator('#castle-score').getAttribute('src'))
+  await page.tap('#resume')
+  await playing(page)
   await reachable(page,['h1','#guide','#fly','#hide','#next'])
   await page.tap('#next')
   const home = page.getByRole('link',{name:'Back to homepage'})
@@ -186,12 +234,12 @@ async function narrow() {
 try {
   browser = await chromium.launch({channel:process.env.CHANNEL || 'msedge',args:['--enable-unsafe-swiftshader']})
   await keyboard()
-  console.log('PASS keyboard, focus, change of motion preference and local speech')
+  console.log('PASS keyboard, focus, motion preference, music defaults, mute and local speech')
   await landscape()
-  console.log('PASS short landscape, visit from the present, silent reading and long heading')
+  console.log('PASS short landscape, blocked autoplay, visit from the present, silent reading and long heading')
   await narrow()
   assert.deepEqual(errors,[])
-  console.log('PASS narrow screen, homepage action and fallback')
+  console.log('PASS narrow screen, silent flight, guided music, homepage action and fallback')
 } finally {
   await browser?.close()
   server.closeAllConnections()

@@ -8,7 +8,7 @@ The 21 castles have 71 visits. A basket gives scale to a doorway, a chest tests 
 
 ## Selected views
 
-These full browser frames show the space around the guide, the figures and their equipment. Both sizes use Edge on Windows with the opening light and reduced motion.
+These full browser frames show the space around the guide, the figures and their equipment. Both sizes use Edge on Windows with the opening light and reduced motion. They were captured before the guided tours began with music selected. The [opening views](openings.md) show the current speaker control.
 
 | Castle | Keyboard, 1120 × 680 | Emulated touch, 390 × 804 |
 | --- | --- | --- |

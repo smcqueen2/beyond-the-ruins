@@ -18,7 +18,7 @@ const queries = new URLSearchParams(location.search)
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth<730
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 const dialog = $('explore')
-let failed = false, stopSpeech = ()=>{}
+let failed = false, sound, stopSpeech = ()=>{}
 $('retry').onclick = ()=>location.reload()
 const liteURL = ()=>'?lite'+(queries.has('explore') ? '&explore=1' : '')+location.hash
 $('lite').href = liteURL()
@@ -29,7 +29,7 @@ function fallback(error) {
   failed = true
   if (error) console.error(error)
   stopSpeech()
-  if ($('sound-toggle')?.getAttribute('aria-pressed')==='true') $('sound-toggle').click()
+  sound?.stop()
   dialog.close()
   body.className = ''
   $('layers').open = false
@@ -68,7 +68,8 @@ async function start(environment,visits,activity) {
   const lens = viewpoint(canvas,model,request,route,placements)
   const {camera,control} = lens
   const household = visits(scene,model,mobile,request,placements)
-  const sound = castleSound(placements.map(p=>({plan:{guest:true},bounds:{center:position(p.at)}})),!!household)
+  const guests = placements.map(p=>({plan:{guest:true},bounds:{center:position(p.at)}}))
+  sound = castleSound(guests,!!household,{base:'../../assets/audio/'})
   const people = $('people'), menu = $('layers')
   const demo = activity?.(reduced,request)
   people.parentElement.hidden = !household
@@ -361,6 +362,10 @@ async function start(environment,visits,activity) {
         comparison.hide()
         lens.resize(true)
         paint(1)
+      } else {
+        // Reset view briefly leaves flight to rebase the controls. Start
+        // the music only if the visitor actually returned to the tour.
+        queueMicrotask(()=>{if (!flying && !failed) sound?.startTour()})
       }
     },
     resume:()=>arrive(index)
@@ -450,6 +455,7 @@ async function start(environment,visits,activity) {
   $('fallback').hidden = true
   body.classList.remove('loading')
   more()
+  if (!flying) sound?.startTour()
 }
 
 export function runTour(environment,visits,activity) {

@@ -420,6 +420,7 @@ async function start() {
     controls.enabled = !step.disabled;
     controls.update();
     select(view);
+    if (started && (!opening.hidden || !tourChapter.hidden)) daily.startTour();
     if (recordHash) history.replaceState(null, '', '#' + view);
     requestRender();
   }
@@ -589,6 +590,7 @@ async function start() {
   new ResizeObserver(resize).observe(stage);
   journey.ready();
   document.body.dataset.ready = 'true';
+  if (!opening.hidden || !tourChapter.hidden) daily.startTour();
 }
 
 start().catch(error => {

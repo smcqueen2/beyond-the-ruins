@@ -20,6 +20,7 @@ From left to right, **Dolbadarn before**, **Dolbadarn today** and **Ogmore today
 | Setting | The topography, approach and relationship to water or land make sense in the site's evidence. Check the horizon, shore, vegetation, paths and wall bases in both eras and more than one light. No vegetation through buildings or across the visitor's sightline. |
 | People | At least three optional, clearly imagined encounters tied to a place and activity. Check faces, clothing, hands, scale, feet, tools and framing. Residents leave when disabled or in the present. Pause and reduced motion work. |
 | Interpretation | Each chapter has an identifiable subject, matching camera and transcript, working source links and access to confidence notes. Keep the original keys and distinguish surviving evidence from inferred reconstructions and imagined lives. Test local speech and the silent reading alternative. |
+| Sound and motion | The guided tour starts with music selected and, unless reduced motion is requested, movement enabled. A first tap on mute stays quiet even when the browser blocks autoplay. Check mute through stops and replay, independent narration, and silent entry and reset in free flight. |
 | Access and resilience | Check keyboard, touch portrait and landscape, focus, resizing, reduced motion, lighter graphics, no WebGL and a script-free reader. Keep textures and people local, retain credits, and verify requests, missing files, console errors, first-frame behaviour and the size of the build. |
 | Decision | Require site checks, browser evidence and an inspectable before/after record. Passing code checks alone cannot certify visual or historical parity. Record residual issues, real-device coverage and human review separately. |
 
@@ -37,12 +38,13 @@ From the project root, use Node.js 24 and run `npm run setup`, then `npm run sit
 2. Open **Sources** and follow the illustrated guide link. Its introduction and numbered stops should match the viewer. Return through the link beneath a stop. Try the controls in portrait and landscape with reduced motion enabled.
 3. At Oystermouth, compare the two hollows beside the gate with the proposed towers. Read the uncertainty in the evidence. At Pembroke, inspect the openings above the Wogan doorway. Follow the windows along the millpond at Carew and check how much of the glazing changes.
 4. Try **Free flight**. Look back from the opposite side, switch lighting, and return to the tour. Finish the last stop and test replay and the link back to the homepage. Try the lighter graphics link from settings on a slower device.
+5. Use the speaker to mute the [existing folk music](../../../scripts/living/sound.md). Choose **Listen** and check that you can still hear the guide if your device has a local English voice. The separate ambience option in Settings follows the household in the reconstruction.
 
 ## Verification
 
 | Test | Result on the draft branch |
 | --- | --- |
-| Node.js 24.22.3 | `npm run check`, `npm run build` and `node scripts/check-rights.mjs` passed. The local production build has 983 files totalling 353,480,896 bytes. The largest file is 22,036,716 bytes. Existing module-type and material-map warnings in the founding builds remain. |
+| Node.js 24.22.3 | `npm run check`, `npm run build` and `node scripts/check-rights.mjs` passed. The local production build has 983 files totalling 353,500,350 bytes. The largest file is 22,036,716 bytes. Existing module-type and material-map warnings in the founding builds remain. |
 | Site folders | All 22 passed `npm run site:check`, their generators’ `--check` and a loopback `npm run site:preview` inspection. The catalogue has 50 ready entries with destinations. |
 | Existing experiences | `node scripts/readers/test.mjs` passed for 27 illustrated guides. `node scripts/community/browser.mjs` verified 28 bookmark pairs, all 22 site folders and the offline map. The separate `_build/samples` run passed seven mixed publication fixtures. |
 | Tour controls | `node scripts/heritage/test.mjs --browser` and `node scripts/heritage/tour/controls-test.mjs` passed. `node scripts/heritage/newport/review.mjs` checked Newport’s boat, tide, plan and tour at 1440 × 900, 390 × 844 and 844 × 390. |
