@@ -36,6 +36,8 @@ Thank you to the [contributors](https://github.com/smcqueen2/beyond-the-ruins/gr
 
 Special thanks to **u/thepoorestmaninqarth** on Reddit for suggesting [Castell Dolbadarn](sites/dolbadarn/guide.md) and [Castell Casnewydd (Newport Castle)](sites/newport/guide.md).
 
+Choose **Listen** in a castle tour to hear the Storyteller, a synthetic narrator created locally with Qwen3-TTS. The [recording notes](docs/narration.md) cover the source scripts, voice, edits and checks.
+
 The Welsh castle tours use music and courtyard sounds shared under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 - **RandomMind** composed [The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn) and [Exploration](https://opengameart.org/content/medieval-exploration).

@@ -33,7 +33,9 @@ viewer bundles. It stages the website with a root 404 page so a missing
 model or terrain file returns a genuine error. The browser decompresses
 the UV data itself. Do not add a gzip header to those files.
 
-The live check downloads about 140 MiB before HTTP compression. It checks
+The live check downloads every asset, including all tour recordings. Run
+`node scripts/cloudflare/verify.mjs --local` to see the total size in MiB
+before HTTP compression. The live check covers
 guide links, scene resources, response types, redirects, indexing headers
 and missing routes. Some Linux and Windows gzip headers differ, so the
 comparison checks the actual pixels in compressed court lighting maps.

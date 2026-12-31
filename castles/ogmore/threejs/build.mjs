@@ -4,6 +4,7 @@ import fs from 'node:fs/promises'
 import sharp from 'sharp'
 import {createHash} from 'node:crypto'
 import {opening,stops,paragraphs} from './src/stories.js'
+import {hasNarration} from '../../../scripts/narration.mjs'
 const hash=b=>createHash('sha256').update(b).digest('hex')
 let extra='window.GATE_LIGHT=null;'
 if(!process.argv.includes('--no-bake')){
@@ -55,6 +56,7 @@ for(const stop of [opening,...stops,{key:'riverbank'}]){
  const id=stop.key,bytes=await optionalAudio(id+'.mp3')
  if(!bytes?.length)continue
  const digest=hash(bytes),synthetic=placeholders[id]===digest
+ if(synthetic && !hasNarration('ogmore',id,paragraphs(stop)))continue
  const track=recordings[id]={synthetic,ends:[],url:'data:audio/mpeg;base64,'+bytes.toString('base64')}
  if(id==='riverbank')continue
  // The supplied timing arrays belong only to the original recordings.

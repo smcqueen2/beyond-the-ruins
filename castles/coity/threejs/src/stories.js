@@ -1,4 +1,4 @@
-// The 3D reader, device narration and illustrated guide share one script.
+// The 3D reader, narration and illustrated guide share one script.
 // Keep the evidence separate so a visitor can listen without hearing URLs.
 export const cadw = "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254&lang=en";
 export const monument = "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2853&lang=en";
@@ -153,8 +153,6 @@ for (const chapter of chapters) {
   chapter.sources = Array.from(refs, href => [records.get(href),href]);
 }
 
-const plain = parts => parts.map(part => part.text ?? part).join("");
 export const stops = chapters.map(chapter => ({
-  ...chapter, id:chapter.key, view:chapter.key === "entrance" ? "west" : chapter.key,
-  intro:plain(chapter.paragraphs[0]), story:chapter.paragraphs.slice(1).map(plain).join(" ")
+  ...chapter, id:chapter.key, view:chapter.key === "entrance" ? "west" : chapter.key
 }));

@@ -30,7 +30,7 @@ import {flight} from '@og/flight.js'
 import {finish} from '@og/finish.js'
 import rig from '@og/rig.json'
 import {guide} from './guide.js'
-import {caption,write,guideURL} from './reading.js'
+import {caption,write,guideURL,listening} from './reading.js'
 import {marks,shot,ease} from './shots.mjs'
 import {lighting,bindBounce} from './bounce.js'
 import {lightField} from './daylight.js'
@@ -82,7 +82,7 @@ async function main(){
   let site=archive?.site
   if(!site){
     try{
-      const response=await fetch(base+id+'.json?entrance=5')
+      const response=await fetch(base+id+'.json?entrance=6')
       if(!response.ok)throw Error('Scene unavailable ('+response.status+')')
       site=await response.json()
     }catch(error){return journey.fail(error,'assets')}
@@ -200,6 +200,7 @@ async function main(){
   let walkSeconds,playBeforeWalk,move
   const points=marks(site)
   const chapters=new Map(site.chapters.map(item=>[item.key,item]))
+  const narrator=listening(site,archive,$,advance)
   const ticks=$('.ticks'),sheet=$('#sheet')
   function expand(on){
     sheet.classList.toggle('expanded',on)
@@ -207,7 +208,7 @@ async function main(){
     $('#expand').textContent=on?'Collapse':'Expand'
     request()
   }
-  $('#expand').onclick=()=>{expand(!sheet.classList.contains('expanded'));stop()}
+  $('#expand').onclick=()=>{expand(!sheet.classList.contains('expanded'));pauseTour()}
   function counter(number){
     const bonus=number>site.landmarks+1
     $('.kicker small').textContent=bonus?'Life at the castle':number?'Stop '+String(number).padStart(2,'0')+' / '+String(site.landmarks+1).padStart(2,'0'):'Introduction'
@@ -516,34 +517,31 @@ async function main(){
       if(guided&&!fly)daily.startTour()
     }
   }
-  function stop(){
+  function pauseTour(){
     touring=false;clearTimeout(until)
     $('#tour').setAttribute('aria-pressed','false');$('#tour').textContent='Autoplay'
-    if(window.speechSynthesis)speechSynthesis.cancel()
+  }
+  function stop(){
+    pauseTour()
+    narrator.stop()
   }
   function transcript(){
-    if(entrance)return [$('#arrival h1'),$('#arrival p'),$('#arrival .detail')].map(e=>e.textContent).join(' ')
-    const [key,title,,,note]=views[index]
-    return [title+'.',note,site.history?.[key]].filter(Boolean).join(' ')
+    const panel=$(entrance?'#arrival':'#caption')
+    return [panel.querySelector('h1').textContent+'.',panel.querySelector('p').textContent,
+      panel.querySelector('.detail').textContent].filter(Boolean).join(' ')
   }
   function narrate(){
-    const active=$('#voices').checked
-    $('#listen').textContent=active?'Mute':'Listen'
-    $('#listen').setAttribute('aria-pressed',String(active))
-    if(!window.speechSynthesis)return
-    speechSynthesis.cancel()
-    if(!$('#voices').checked)return
-    const item=new SpeechSynthesisUtterance(transcript())
-    item.lang='en-GB';speechSynthesis.speak(item)
-  }
-  function advance(){
     clearTimeout(until)
-    if(!touring)return
+    narrator.read(entrance&&arrived?'inside':document.body.dataset.view,transcript())
+  }
+  function advance(delay){
+    clearTimeout(until)
+    if(!touring||narrator.busy)return
     until=setTimeout(()=>{
-      if(document.hidden||!era.whole||comparison.moving||$('details').open||$('dialog[open]')||window.speechSynthesis?.speaking){advance();return}
+      if(document.hidden||!era.whole||comparison.moving||$('details').open||$('dialog[open]')){advance(600);return}
       if(index===site.landmarks-1)story.finish()
       else travel(index+1)
-    },Math.max(8400,(site.history?.[views[index][0]]?transcript().length:views[index][4].length)*66))
+    },delay??Math.max(8400,transcript().length*66))
   }
   function frameStop(){
     const [key,,eye,look]=views[index]
@@ -572,13 +570,12 @@ async function main(){
     $('#next span').textContent=index===site.landmarks-1||index===views.length-1?'Finish':'Next stop'
     $('#caption h1').textContent=name
     $('#more').hidden=!site.history?.[key]
-    $('#listen').hidden=!window.speechSynthesis
     document.body.dataset.view=key
     if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)
     if(tracks.has(key)||key.startsWith('daily-')||['practice-yard','provisions'].includes(key))build.reset()
     frameStop()
     narrate()
-    advance();request()
+    request()
   }
   function manual(i){
     stop()
@@ -647,7 +644,6 @@ async function main(){
     lens()
     request()
   }
-  $('#voices').disabled=!window.speechSynthesis
   $('#voices').onchange=narrate
   $('#listen').onclick=()=>{$('#voices').checked=!$('#voices').checked;narrate()}
   $('#wash').onchange=request
@@ -680,7 +676,6 @@ async function main(){
     $('#arrival .detail').textContent=restored&&!arrived?site.summary:''
     $('#walk').hidden=!restored
     $('#walk').textContent=arrived?'Replay entry':'Enter gate'
-    $('#listen').hidden=!window.speechSynthesis
     $('#gate').disabled=walking
     narrate()
     $('#step span').textContent=restored?'Next stop':'Step beyond the ruins'
@@ -713,6 +708,7 @@ async function main(){
   function step(){
     if(walking||fly||$('#step').disabled)return
     if(document.body.dataset.view==='restored'){travel(0);return}
+    narrator.stop()
     comparison.hide()
     $('#step').disabled=true
     control.enabled=false
@@ -755,7 +751,7 @@ async function main(){
   function playMove(to,title,clip,finish){
     if(walking)return
     clearTimeout(until)
-    window.speechSynthesis?.cancel()
+    narrator.stop()
     comparison.hide()
     build.reset()
     era.reset()
@@ -847,7 +843,12 @@ async function main(){
     if(e.key.toLowerCase()==='b'&&(site.gates.length||bridge))$('#gate').click()
   })
   addEventListener('resize',()=>{if(!walking&&!entrance&&!fly&&!moving)frameStop();else lens();request()})
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();request()}})
+  addEventListener('pagehide',stop)
+  canvas.addEventListener('webglcontextlost',stop)
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){if(narrator.busy)stop()}
+    else{last=performance.now();request()}
+  })
   const opening=key=>['entrance','ruins','tour-ruins'].includes(key)||(!key&&!direct)
   const hash=()=>{
     const key=location.hash.slice(1)
