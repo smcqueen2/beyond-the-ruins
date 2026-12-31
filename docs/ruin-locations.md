@@ -16,7 +16,7 @@ Designated Historic Asset GIS Data, The Welsh Historic Environment Service (Cadw
 
 Castell Dinas Brân, Dryslwyn and Loughor use the grid references from the castle records in Coflein. This site data is from the [National Monuments Record of Wales (NMRW)](https://datamap.gov.wales/layers/geonode%3Arcahmw_nmrw_terrestrialsites_rcahmw_bng/metadata_detail), produced by the Royal Commission on the Ancient and Historical Monuments of Wales (RCAHMW). © Crown Database Right: RCAHMW, licensed under the [Open Government Licence 3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
-The table gives British National Grid metres (EPSG:27700). The conversion used PROJ with the OSTN15 grid and rounded the result to five decimal places. This preserves the reference points without implying survey accuracy. The 22 site folders were checked on 30 December 2026 against the Location sections of Cadw’s records and the Grid Reference fields in Coflein where indicated.
+The table gives British National Grid metres (EPSG:27700). The conversion used PROJ with the OSTN15 grid and rounded the result to five decimal places. This preserves the reference points without implying survey accuracy. On 31 December 2026 we checked all 50 pins against the sources below. For Cadw, see the Location section of the report. For Coflein, see the Grid Reference field. Kenfig’s eight-figure grid reference identifies a 10 m square.
 
 ### Choosing a point within the ruins
 
@@ -38,7 +38,7 @@ The table gives British National Grid metres (EPSG:27700). The conversion used P
 | Carew Castle | 204500 | 203769 | [Cadw listing 5937](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5937&lang=en) |
 | Carreg Cennen Castle | 266814 | 219093 | [Cadw listing 20923](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=20923&lang=en) |
 | Castell Dinas Brân | 322240 | 343060 | [Coflein NPRN 307064](https://coflein.gov.uk/en/sites/307064) |
-| Castell y Bere | 266779 | 308550 | [Cadw monument 2458](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2458&lang=en) |
+| Castell y Bere | 266779 | 308550 | [Cadw ME023, report 2458](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2458&lang=en) |
 | Chepstow Castle | 353330 | 194113 | [Cadw listing 2475](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2475&lang=en) |
 | Cilgerran Castle | 219498 | 243135 | [Cadw listing 14491](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=14491&lang=en) |
 | Coity Castle | 292310 | 181503 | [Cadw listing 11254](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254&lang=en) |
