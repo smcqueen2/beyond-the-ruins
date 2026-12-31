@@ -5,8 +5,8 @@ export const strata = /* glsl */ `
   // Avoid pulling lawn textures up an escarpment. Preserve the direction
   // of each face across the projection blend. Never use grass normals to
   // decide whether this is rock.
-  vec3 plane = normalize(vNormal) * mat3(viewMatrix);
-  vec3 slope = abs(plane);
+  vec3 bankNormal = normalize(vNormal) * mat3(viewMatrix);
+  vec3 slope = abs(bankNormal);
   float breakup = .39*(sweep-.5)+.26*(tuft-.5)+.13*(fine-.5);
   float rockCover = smoothstep(.072,.395,1.-slope.y + breakup*min(1.,9.*(1.-slope.y)));
   float reach = grainNoise(worldPos.xz*.042+vec2(4.15,-2.98));

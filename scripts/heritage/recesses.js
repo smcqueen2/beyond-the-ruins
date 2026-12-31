@@ -13,7 +13,7 @@ export function recesses(meshes, base, mobile) {
   const plain = new T.MeshBasicMaterial({colorWrite:false, fog:false})
   const spokes = mobile ? 6 : 9
   const size = new T.Vector2()
-  const lens = {value:new T.Vector4()}
+  const lens = {value:new T.Vector4()}, principal = {value:new T.Vector2()}
   const enabled = {value:false}
   const seen = new Set()
   for (const {material} of [...meshes,base]) {
@@ -23,10 +23,11 @@ export function recesses(meshes, base, mobile) {
     material.customProgramCacheKey = () => key + '-recess-' + spokes
     material.onBeforeCompile = function(shader,renderer) {
       previous.call(this,shader,renderer)
-      Object.assign(shader.uniforms,{courtDepth:{value:depth}, courtLens:lens, courtPass:enabled})
+      Object.assign(shader.uniforms,{courtDepth:{value:depth}, courtLens:lens, courtCentre:principal, courtPass:enabled})
       shader.fragmentShader = `
         uniform highp sampler2D courtDepth;
         uniform vec4 courtLens;
+        uniform vec2 courtCentre;
         uniform bool courtPass;
 
         // Reconstruct in view space. Use the actual texel centre, including
@@ -34,7 +35,7 @@ export function recesses(meshes, base, mobile) {
         float enclosure(vec3 p, vec3 face) {
           if (!courtPass || p.z < -245.) return 0.;
           vec2 gridSize = vec2(textureSize(courtDepth,0));
-          vec2 uv = .5 - p.xy * courtLens.xy / p.z;
+          vec2 uv = courtCentre - p.xy * courtLens.xy / p.z;
           float span = clamp(.46 - p.z * .016,.48,3.);
           vec2 extent = min(span * courtLens.xy / -p.z,vec2(.061));
           float sum = 0.;
@@ -50,7 +51,7 @@ export function recesses(meshes, base, mobile) {
             ivec2 pixel = ivec2(sampleUV * gridSize);
             float z = texelFetch(courtDepth,pixel,0).r;
             float distanceToEye = courtLens.z / (courtLens.w - z);
-            vec2 at = (vec2(pixel)+.5)/gridSize-.5;
+            vec2 at = (vec2(pixel)+.5)/gridSize-courtCentre;
             vec3 diff = vec3(at / courtLens.xy,-1.)*distanceToEye - p;
             float gap = length(diff);
             float sky = max(0.,dot(face,diff)-(.006 + .00014 * -p.z))/max(.01,gap);
@@ -83,6 +84,9 @@ export function recesses(meshes, base, mobile) {
     const factor = Math.min(1,Math.sqrt(limit/(size.x*size.y)))
     pass.setSize(Math.ceil(size.x*factor),Math.ceil(size.y*factor))
     const {near,far,projectionMatrix:{elements:p}} = camera
+    // The tour may offset the projection to leave a clear reading area.
+    // Use its principal point for both projection and unprojection.
+    principal.value.set(.5-.5*p[8],.5-.5*p[9])
     lens.value.set(p[0]*.5,p[5]*.5,near*far/(far-near),far/(far-near))
     try {
       camera.layers.set(1)

@@ -2,17 +2,20 @@
 // comparisons, limits of the fabric model and reasons for the two water levels.
 import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
+import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {siteRecord,parseGuide} from '../community/content.mjs'
 import {checkScene,checkTerrain} from '../heritage/model.mjs'
-import {ringPoint} from '../heritage/rings.mjs'
+import {ringHeight,ringPoint} from '../heritage/rings.mjs'
+import {entrance,portraitDistance,approaches} from '../heritage/newport/entrance.mjs'
+import {bearing,onBoat,dockTravel} from '../heritage/newport/river.mjs'
 
+const {CatmullRomCurve3,Vector3}=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))('three')
 const folder=new URL('../../sites/newport/',import.meta.url)
 const file=name=>new URL(name,folder)
 const {cos,sin,hypot,atan2,abs,min,max,PI}=Math
 const rad=PI/180, round=n=>Math.round(1000*n)/1000
 // The plan runs along the river, upstream positive. Turn into grid axes once.
-const bearing=32
 function move([x,y],u,v,a) {
   return [x+u*cos(a*rad)-v*sin(a*rad),y+u*sin(a*rad)+v*cos(a*rad)]
 }
@@ -20,8 +23,8 @@ const world=([x,y,z])=>[...move([0,0],x,y,bearing),z].map(round)
 const parts=[]
 const finish=(material,colour,pastColour)=>({material,colour,...pastColour && {pastColour}})
 const lost=({material,colour,pastColour})=>({material,colour:pastColour||colour,phase:'past'})
-const stone=finish('stone','#9a8a7e','#af927e'), trim=finish('coursed','#baad95','#e1c8a0')
-const red=finish('coursed','#957f72','#b18b78'), dark=finish('stone','#574a42')
+const stone=finish('stone','#9e8276','#b28c76'), trim=finish('coursed','#bab7a8','#e4d6b6')
+const red=finish('coursed','#907b71','#b69580'), dark=finish('stone','#574a42')
 const rubble=lost(stone), cream=lost(trim), russet=lost(red)
 const ruin={material:'stone',colour:stone.colour,phase:'present',broken:true}
 const oak=lost(finish('timber','#95613b')), beam=lost(finish('timber','#643e2c'))
@@ -88,7 +91,9 @@ function ground(e,n) {
   const ditch=smooth((outside-1)/4)*smooth((16-outside)/4)*smooth((-1.75-x)/4.1)
   const hills=far*(1.9+1.2*f+(14+10*sin(.033*y+.022*x)+6*cos(.014*y-.024*x))
     *smooth((abs(x-59)-75)/110))
-  const z=-.12+.046*f + hills - 4.9*max(low,ditch)
+  // Do not carry the noise from the distant hills into the channel.
+  // Otherwise their peaks break through the broad water sheet as islands.
+  const z=-.12+.046*f + hills*(1-low) - 4.9*max(low,ditch)
   const r=max(abs(e),abs(n))
   return round((1-smooth((r-530)/165))*z)
 }
@@ -114,7 +119,7 @@ for(const [phase,z] of [['past',-1.65],['present',-3.45]]) {
   box(44,0,z-.16,270,1200,.16,{material:'water',colour:'#476969',phase})
 }
 // Simplify the later infill to turf, without reconstructing the road system.
-box(-43,1,-5.1,82,89,4.97,{phase:'present',material:'grass',colour:'#87915f'})
+box(-43,1,-5.1,82,89,4.87,{phase:'present',material:'grass',colour:'#87915f'})
 
 // Wall sections in a local frame. Openings run through the full thickness.
 // Each cut has a centre, overall width, sill, springing, rise and optional
@@ -164,33 +169,43 @@ function chimney(x,y,z,h) {
 }
 
 // The two terminal towers. A square foot narrows into the angled faces.
-// Sloping strips over steps give the projecting corner spurs a sharp ridge.
+// Incline each spur into the squared foot below and the angled face above.
 function endTower(y,south) {
   const centre=[0,y], r=4.28, base=-4.9, standing=south?13.3:9.18, high=14.25
   box(0,y,base,10,10,-base,red)
   for(const sign of [-1,1]) {
-    for(let j=0;j<5;j++) {
-      const width=2.87-.28*j
-      box(...move(centre,5.05-j*.186,0,45*sign),0,width,width,1.4+j*1.27,red)
-    }
-    timber([5.18,y+5.18*sign,.04],[3.54,y+3.54*sign,7.8],.39,.36,trim)
+    const corner=(r,z)=>[...move(centre,r,0,45*sign),z]
+    timber(corner(5.26,-.23),corner(4.33,7.59),2.12,1.43,stone)
   }
+  // A single octagonal course per level keeps the string continuous at
+  // the corners. Measure its radius normal to the flat face.
+  const course=(z,r,t,h,s)=>{
+    const diameter=2*r/cos(PI/8)
+    solid('ring',centre,z,diameter,diameter,h,22.5,{...s,thickness:t,sides:8})
+  }
+  course(3.82,5.09,.19,.17,trim)
+  course(8.31,5.07,.16,.14,trim)
+  course(high-.27,5.18,1.02,.32,cream)
+  course(high+.05,5.16,.69,.63,russet)
+  const crown=south?[.28,.64,.42,.29,.21,.37,.24,.19]:[.65,.33,.44,.18,.22,.29,.35,.91]
   for(let i=0;i<8;i++) {
     const a=i*45, at=(u,v)=>move(centre,u,v,a)
-    const p=at(r,south&&i===3?-1.17:-2.03), q=at(r,2.03)
+    const half=2.08
+    const p=at(r,south&&i===3?-1.17:-half), q=at(r,half)
     const outer=i===0||i===2||i===6, entry=i===4
     // Inward openings interrupt the two stair connections. Leave clear air
     // within the chamber rather than stacking solid cylinders.
-    const opening=south&&i===2?[3.04,1.85,4.05,6.1,.71]:south?[2.03,1.84,5.12,6.78,1.04,1]:[2.03,1.53,5.14,6.95,.58,1]
-    wall(p,q,0,4.05,1.48,entry?[[2.03,1.58,0,2.12,.65]]:i===0?[[2.03,.86,1.2,2.45,.48]]:[],red)
-    wall(p,q,4.05,8.6,1.48,outer?[opening]:entry?[[2.03,1.58,4.05,6.1,.68]]:[],red)
+    const opening=south&&i===2?[half+1.01,1.85,4.05,6.1,.71]:south?[half,1.84,5.12,6.78,1.04,1]:[half,1.53,5.14,6.95,.58,1]
     const upper=i===0||i===2||i===4||(south&&i===6)
-    wall(p,q,8.6,standing,1.48,upper&&south&&i!==0?[[2.03,1.76,9.33,11.19,.93,1]]:[],red)
-    wall(p,q,standing,high,1.48,!south&&upper?[[2.03,1.7,9.66,11.28,.91,1]]:[],russet)
-    band(at(4.99,-2.08),at(4.99,2.08),3.82,.1,.17)
-    band(at(4.99,-2.1),at(4.99,2.1),8.31,.1,.14)
-    band(at(4.7,-2.17),at(4.7,2.17),high-.27,.95,.32,cream)
-    band(at(4.84,-2.15),at(4.84,2.15),high+.05,.64,.63,russet)
+    // Storeys with no openings can share a single face.
+    if(!outer&&!entry)wall(p,q,0,standing,1.48,[],red)
+    else {
+      wall(p,q,0,4.05,1.48,entry?[[half,1.58,0,2.12,.65]]:i===0?[[half,.86,1.2,2.45,.48]]:[],red)
+      wall(p,q,4.05,8.6,1.48,outer?[opening]:[[half,1.58,4.05,6.1,.68]],red)
+      wall(p,q,8.6,standing,1.48,upper&&south&&i!==0?[[half,1.76,9.33,11.19,.93,1]]:[],red)
+    }
+    wall(p,q,standing,high,1.48,!south&&upper?[[half,1.7,9.66,11.28,.91,1]]:[],russet)
+    box(...at(4.48,0),standing,3.74,.9,crown[i],ruin,a+90)
     crest(at(4.84,-2.15),at(4.84,2.15),high+.68,.64,2)
     if(south) {
       box(...at(3.49,0),11.81,.57,.46,.66,trim,a)
@@ -235,7 +250,7 @@ const hallCuts=[[2.01,1.9,4.92,7.12,1.19,1],[8.72,2.26,4.85,7.23,1.38,1],
   [16.72,2.26,4.85,7.23,1.38,1]]
 wall([0,5.3],[0,25.97],-4.94,9.18,1.48,hallCuts)
 for(const z of [-.85,2.22,3.97])box(0,15.66,z,1.51,20.69,.21,trim)
-for(let i=0;i<10;i++)box(0,6.33+i*2.06,9.18,2.06,1.38,.28+.28*abs(sin(i*3.8)),ruin,90)
+for(let i=0;i<10;i++)box(.11,6.33+i*2.06,9.18,2.06,1.19,.24+.46*abs(sin(i*3.8)),ruin,90)
 box(0,15.65,9.18,1.48,20.7,.56,rubble)
 crest([.34,5.35],[.34,25.9],9.74,.58,10)
 hearth(-.78,18.03,4.05,2.26)
@@ -290,6 +305,18 @@ for(const x of [-3.55,-6.61]) {
 
 // The water gate projects beyond both flanking ranges. Model the recessed
 // arch, a channel beneath it and a second, much taller opening overhead.
+// The broken profile of the storey above the vault is illustrative. Use
+// the sill as a limit on the lowest stretch of each former opening.
+function remnant(p,q,heights) {
+  const {len,at,a}=span(p,q)
+  const w=len/heights.length
+  for(const [i,h] of heights.entries())box(...at((i+.5)*w),11.53,w,.88,h,ruin,a)
+}
+remnant([5.97,-2.77],[5.97,2.77],[1.92,1.36,.71,.46,.29,.73,1.17])
+remnant([-2.84,-5.37],[-2.84,3.16],[.49,.61,.95,.75,.62,1.27,.81,.72])
+remnant([-3.39,-5.22],[4.77,-5.22],[.44,1.49,2.26,1.62,1.31,.73,.48,1.36])
+remnant([-2.19,5.22],[4.77,5.22],[1.42,.71,.97,.59,.57,.48,.29])
+const remnantStone={material:'stone',colour:stone.colour,phase:'present'}
 for(const s of [-1,1]) {
   const y=5.05*s
   box(1.62,y,-5.32,9.87,1.47,8.53,red)
@@ -304,6 +331,14 @@ for(const s of [-1,1]) {
   drum(6.05,yy,.76,1.64,2.46,red,8,22.5)
   drum(6.05,yy,3.22,1.81,.25,trim,8,22.5)
   drum(6.05,yy,3.47,1.73,8.44,stone,8,22.5)
+  // The two corners survive to different heights. A ragged lip on the
+  // upstream side leaves a lower line than the broad turret downstream.
+  const rise=s<0?1.73:.42
+  drum(6.05,yy,11.91,1.73,rise,remnantStone,8,22.5)
+  for(const [i,h] of (s<0?[.17,.49,.37,.15]:[.31,.22,.62,.74]).entries()) {
+    const a=i*90+45
+    box(...move([6.05,yy],.96,0,a),11.91+rise,1.42,.79,h,remnantStone,a+90)
+  }
   drum(6.05,yy,11.91,1.73,5.61,rubble,8,22.5)
   drum(6.05,yy,17.51,1.85,.24,cream,8,22.5)
   solid('cone',[6.05,yy],17.75,3.69,3.69,1.89,22.5,{...slate,sides:8})
@@ -313,11 +348,18 @@ for(const s of [-1,1]) {
     box(7.73,yy,z+.12,.046,.28,1.24,z<10?dark:lost(dark))
   }
   for(const z of [-.14,6.91,10.79])drum(6.05,yy,z,1.75,.17,trim,8,22.5)
+  // Returned courses and inset jambs leave the passage through to the
+  // dock clear. Run pale string mouldings up to each projecting turret.
+  box(6.57,2.39*s,-4.99,.32,.34,5.68,trim)
+  box(6.57,2.33*s,.5,.44,.59,.19,trim)
+  box(6.51,1.77*s,4.11,.31,.43,3.74,trim)
+  box(6.51,1.77*s,7.65,.43,.57,.2,trim)
   // Springing piers terminate beside the channel, clear of the boat.
   box(1.92,3.32*s,-5.17,7.76,2.45,8.3,stone)
   box(5.3,2.13*s,-2.76,.22,.17,5.13,dark)
 }
 wall([5.97,-4.31],[5.97,4.31],-5.21,3.39,1.23,[[4.31,4.93, -5.21,.69,2.17]],red)
+for(const z of [3.14,3.76,10.82])box(6.53,0,z,.23,5.48,.18,trim)
 solid('arch',[1.54,0],.66,5.12,7.74,2.33,90,stone)
 box(-2.32,0,-5.34,1.06,10,8.79,stone)
 box(1.61,0,2.99,9.75,10.48,.46,trim)
@@ -335,6 +377,8 @@ box(1.58,0,18.52,.29,10.37,.21,tile)
 // roof and chamber vanish, leaving the arch and its weathering behind.
 for(const s of [-1,1])timber([-3.36,4.49*s,10.33],[-3.36,0,11.35],.23,.2,trim)
 drum(-3.21,4.49,-.55,1.52,12.26,red,8,22.5)
+drum(-3.21,4.49,11.71,1.52,1.49,remnantStone,8,22.5)
+drum(-3.21,4.49,13.08,1.57,.19,{...remnantStone,colour:trim.colour},8,22.5)
 drum(-3.21,4.49,11.71,1.52,5.78,russet,8,22.5)
 for(const z of [3.11,7.26,11.39,17.24])drum(-3.21,4.49,z,1.59,.22,z<12?trim:cream,8,22.5)
 for(const z of [1.09,5.47,9.42,13.73])box(-4.62,4.49,z,.064,.33,1.17,z<11?dark:lost(dark))
@@ -403,17 +447,21 @@ for(const side of [-1,1]) {
   drum(centre+side*1.95,0,9.93,.28,.51,trim,8)
 }
 box(centre,0,10.14,7.89,.19,.29,trim)
+// Stagger the two whorls of petals within the same boss. The outline
+// and the number of lobes are illustrative, not a cast of the carving.
 drum(centre,0,9.78,.56,.69,red,16)
 for(let j=0;j<9;j++) {
   const a=40*j
   solid('column',move([centre,0],.368,0,a),9.69,.49,.24,.18,a,{sides:10,...trim})
+  solid('column',move([centre,0],.206,0,a+20),9.59,.32,.17,.15,a+20,{sides:10,...trim})
 }
-drum(centre,0,9.6,.21,.26,trim)
+drum(centre,0,9.51,.127,.27,red)
 box(-.03,0,3.46,1.32,6.5,.027,dye)
 for(const sign of [-1,1])box(-.03+.53*sign,0,3.49,.046,6.5,.014,linen)
 // Raised grille and a small open boat, at a high tide chosen for the tour.
 for(let i=-5;i<=5;i++)box(5.22,i*.369,1.87,.124,.112,1.08,beam)
 box(5.22,0,2.14,.18,4.05,.13,lead)
+const startHull=parts.length
 box(9.76,.3,-1.91,4.3,1.13,.44,beam)
 for(const s of [-1,1]) {
   box(9.76,.3+s*.57,-1.77,4.31,.12,.54,oak)
@@ -423,27 +471,44 @@ for(const s of [-1,1]) {
   }
 }
 for(const x of [8.23,9.77,11.3])box(x,.3,-1.39,.27,1.11,.09,oak)
+// A scale cue in the dock view. Stow two oars across the thwarts so
+// neither crosses the line of the stone jambs.
+for(const s of [-1,1]) {
+  box(9.76,.3+s*.57,-1.26,4.31,.16,.08,beam)
+  box(9.68,.3+s*.29,-1.30,3.65,.054,.056,oak)
+  box(11.5,.3+s*.29,-1.30,.68,.13,.05,oak)
+}
+const hull=parts.slice(startHull)
 
 // The gallery between the central tower and the south lodging. Preserve a
 // clear passage behind three lights and interrupt the west wall for access.
 wall([0,-24.84],[0,-5.23],-5.21,7.95,1.04,[[4.99,.87,4.93,6.59,.44],
   [9.57,.87,4.93,6.59,.44],[14.27,.87,4.93,6.59,.44]],red)
 for(const z of [.42,1.06,3.89,7.36])box(0,-15.01,z,1.08,19.57,.17,trim)
-for(let i=0;i<9;i++)box(0,-23.73+2.18*i,7.95,2.18,1,.21+.23*abs(cos(i*2)),ruin,90)
+for(let i=0;i<9;i++)box(.05,-23.73+2.18*i,7.95,2.18,.86,.18+.48*abs(cos(i*2)),ruin,90)
 box(-1.25,-15.06,3.83,2.73,19.48,.22,rubble)
 wall([-2.34,-24.85],[-2.34,-5.32],-.58,7.86,.48,[[16.26,1.67,4.05,6.14,.63]],rubble)
 box(-1.07,-15.03,7.49,2.99,19.51,.3,beam)
 box(-1.08,-15.03,7.79,3.16,19.51,.18,slate)
 for(let i=0;i<10;i++)box(-1.21,-23.97+i*1.94,7.24,2.14,.2,.25,oak)
 crest([.15,-25.1],[.15,-5.3],7.95,.61,9)
-wall([-10.43,-25.22],[-10.43,-5.19],-.47,7.46,.83,[
-  [3.18,1.88,0,2.16,.62],[8.55,2.12,1.13,2.59,.71],[12.31,2.15,.02,2.48,.92],
-  [17.1,1.61,4.15,5.97,.73,1]],rubble)
+// The catalogue photo and Irma Hale's west view show a low return
+// beside the great arch. Its extent and the openings here are inferred.
+wall([-10.43,-25.22],[-10.43,-5.19],-.47,3.67,.83,[
+  [3.18,1.88,0,2.16,.62],[8.55,2.12,1.13,2.59,.71],[12.31,2.15,.02,2.48,.92]])
+box(-6.73,-5.07,-.47,7.8,.76,3.92,remnantStone)
+box(-7.56,-24.93,-.47,6.03,.77,3.39,remnantStone)
+for(const [i,h] of [.33,.17,.29,.15,.27,.42,.32,.16,.21,.37].entries())
+  box(-10.43,-24.21+i*2,3.67,.76,2,h,remnantStone)
+wall([-10.43,-25.22],[-10.43,-5.19],3.67,7.46,.83,[[17.1,1.61,4.15,5.97,.73,1]],rubble)
 wall([-10.67,-10.65],[-2.41,-10.65],-.49,7.46,.73,[[3.41,1.74,0,2.12,.69]],rubble)
 box(-6.34,-15.21,-.39,8.44,20.3,.41,cream)
 box(-6.34,-7.9,3.84,8.44,5.39,.21,oak)
 solid('roof',[-6.36,-15.15],7.46,20.58,9.15,2.66,90,slate)
 box(-6.36,-15.15,10.12,.2,20.58,.18,tile)
+// Close the gap between the south curtain and the kitchen eaves. Keep
+// the end of the gallery clear for the passage to the tower.
+box(-6.47,-24.94,6.45,8.73,.73,1.01,rubble)
 for(const y of [-23,-19,-15,-11])box(-6.34,y,6.86,8.52,.29,.39,beam)
 // A low oven beside a preparation table. The stacked rings suggest a dome
 // whose historical relationship to the kitchen remains unresolved.
@@ -525,9 +590,9 @@ for(const [x,y,t] of [[-29,10,9],[-32,1,6],[-32,-8,-10]]) {
 
 const camera=(key,eye,look)=>({key,eye:world(eye),look:world(look)})
 const views=[
-  camera('usk',[72,-41,17.6],[.7,-3,5.97]),
+  camera('usk',[54,-23,4],[2,-1,5.78]),
   camera('tide',[-108,62,87],[-28,1,1.44]),
-  camera('gate',[-14.92,46.54,2.87],[-9.84,27.63,3.88]),
+  camera('gate',[-14.92,46.54,2.35],[-10.74,27.63,3.62]),
   camera('steward',[25.17,48.85,6.32],[0,29.7,6.8]),
   camera('undercroft',[-6.27,12.87,1.62],[-3.04,22.76,1.75]),
   camera('hall',[-8.44,12.57,5.94],[-.89,18.04,6.38]),
@@ -535,11 +600,35 @@ const views=[
   camera('dock',[26.18,-8.84,3.9],[5.92,0,3.21]),
   camera('vault',[-3.04,.55,4.52],[1.67,0,9.29]),
   camera('gallery',[-1.72,-8.18,5.62],[-.74,-14.59,5.7]),
-  camera('kitchen',[-5.61,-12.04,1.68],[-6.44,-18.23,1.33]),
+  camera('kitchen',[-6.32,-12.04,1.68],[-6.17,-18.23,1.33]),
   camera('lodgings',[-2.23,-30.78,10.03],[2.23,-27.97,10.86]),
   camera('crossing',[63,-97,84],[-5,-25.74,3.65])
 ]
 const scene={finish:'castle',terrain:true,ground:'#839063',parts,views,groves}
+
+// Match camera.js in metres. Rotating these coordinates into Three's
+// Y-up space does not change distances or the shape of the curve.
+const shots=[{key:'entrance',...entrance},...views]
+function cameraEye(key,portrait) {
+  const {eye,look}=shots.find(view=>view.key===key)
+  const scale=portrait ? portraitDistance[key]??1 : 1
+  return new Vector3(...look).lerp(new Vector3(...eye),scale)
+}
+const routes=[]
+for(const [key,via] of Object.entries(approaches))for(const portrait of [false,true]) {
+  const [from,to]=key.split('-')
+  const line=new CatmullRomCurve3([cameraEye(from,portrait),...via.map(p=>new Vector3(...p)),cameraEye(to,portrait)])
+  for(const point of line.getSpacedPoints(120)) {
+    const {x,y,z}=point
+    // Bound the two terrain triangles by the highest vertex in their cell.
+    const n=grid.size, mid=(n-1)/2
+    const col=Math.floor(mid+x/grid.step), row=Math.floor(mid-y/grid.step), i=row*n+col
+    const h=grid.heights
+    const floor=col<0||row<0||col>=n-1||row>=n-1?ringHeight(grid,x,y):max(h[i],h[i+1],h[i+n],h[i+n+1])
+    assert(z>floor+.25,key+' touches terrain')
+    routes.push([point.toArray(),key])
+  }
+}
 
 // Use the viewer's actual rotation order, arch cut and pitch. Conservative
 // bounding cylinders cover all of the polygonal turrets and conical roofs.
@@ -548,6 +637,10 @@ function inside(part,[x,y,z]) {
   const [u,v]=move([0,0],x-px,y-py,-part.rotate)
   const [i,k]=move([0,0],u,z-pz,-(part.pitch||0))
   if(k<=0||k>=h||abs(i)>=w/2||abs(v)>=d/2)return false
+  if(part.type==='ring') {
+    const radius=hypot(i,v)
+    return radius<w/2&&radius>(w/2-part.thickness)*cos(PI/part.sides)
+  }
   if(part.type==='column'||part.type==='cone')return hypot(i/w,v/d)<.5
   if(part.type==='arch') {
     const edge=min(w*.1,h*.24)
@@ -555,14 +648,30 @@ function inside(part,[x,y,z]) {
   }
   return true
 }
+assert.deepEqual(parts.filter(p=>onBoat(...p.at,p.material)),hull)
+// Sweep a conservative envelope all the way from the skiff’s approach
+// to the end of its travel. Check the low tide keel against the bed.
+const dockWalls=parts.filter(p=>p.phase!=='present' && p.material!=='water' && !hull.includes(p))
+for(let i=0;i<=128;i++)for(const y of [-.4,.3,1]) {
+  const x=6.28-dockTravel+(dockTravel+6.96)*i/128
+  const [e,n]=world([x,y,0])
+  const cell=Math.floor(128-n)*grid.size+Math.floor(e+128)
+  for(const offset of [0,1,grid.size,grid.size+1])
+    assert(grid.heights[cell+offset]<-3.71,'Not enough water under the boat')
+  for(const z of [-3.71,-2.8,-1.91,-1.02])
+    assert(!dockWalls.some(p=>inside(p,world([x,y,z]))),'Boat meets the dock')
+}
 for(const era of ['past','present']) {
   const solids=parts.filter(p=>!p.phase||p.phase===era)
   function clear(pt,label) {
     const hit=solids.find(p=>inside(p,pt))
     assert(!hit,era+' '+label+' at '+pt+' obstructed by '+JSON.stringify(hit))
   }
-  for(const {key,eye,look} of views)for(const k of [1,1.08,1.13]) {
-    clear(eye.map((x,i)=>look[i]+k*(x-look[i])),key)
+  for(const [point,key] of routes)clear(point,key)
+  for(const {key,eye,look} of shots) {
+    for(const k of [.965,1,1.08,1.13,portraitDistance[key]].filter(Boolean)) {
+      clear(eye.map((x,i)=>look[i]+k*(x-look[i])),key)
+    }
   }
   for(const [name,p,q,z] of [
     ['garden gate',[-11.53,31],[-11.53,22],1.66],
@@ -587,4 +696,4 @@ for(const [name,data] of [['terrain.json',grid],['scene.json',scene]]) {
   } else writeFileSync(file(name),json)
 }
 siteRecord(fileURLToPath(folder).slice(0,-1))
-console.log('Newport ·',parts.length,'parts,',views.length,'views, camera and passage checks passed in both eras')
+console.log('Newport ·',parts.length,'parts,',views.length,'stops plus entrance,',routes.length,'route samples and passage checks passed in both eras')
