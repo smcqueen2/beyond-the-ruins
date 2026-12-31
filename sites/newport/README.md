@@ -100,7 +100,7 @@ OpenAI Codex assisted with comparing sources and plans, interpreting uncertain f
 
 ## Local review
 
-OpenAI Codex also assisted with the city research, geometry, introduction and visual checks. Compare the roadway against the railway and the river in both eras. The [city test](../../scripts/heritage/newport/city-test.mjs) checks the initial lines of sight and the five camera paths against the street geometry in both detail modes. It samples the starting positions of the traffic. Human review of the setting and interpretation remains outstanding.
+OpenAI Codex also assisted with the city research, geometry, introduction, traffic and visual checks. Compare the roadway against the railway and the river in both eras. The [city test](../../scripts/heritage/newport/city-test.mjs) checks the lines of sight and the five camera paths against the streets in both detail modes. Every 50 milliseconds of the one-minute cycle it checks vehicle spacing, movement, direction around Old Green and camera clearance. The [routes](../../scripts/heritage/newport/routes.mjs), speeds, covered street ends and timing of gaps are illustrative. Human review of the setting and interpretation remains outstanding.
 
 OpenAI Codex also compared the castle with Knight’s article and assisted with the corrections to the moat, stonework, household and guide. No illustration from that article is included. See the [before and after views, tide and household checks](../../docs/review/newport/README.md) for a walkthrough. The [environment test](../../scripts/heritage/newport-environment-test.mjs) samples the terrain triangles along three parallel tracks through the ditch at both water levels in full and lighter graphics.
 

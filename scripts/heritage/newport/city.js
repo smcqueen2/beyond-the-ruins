@@ -1,4 +1,5 @@
 import {streetscape} from './streetscape.js'
+import {traffic} from './traffic.js'
 import {oldGreen} from './old-green.js'
 import {bridges} from './bridges.js'
 import {eastBank} from './east-bank.js'
@@ -7,7 +8,7 @@ import {eastBank} from './east-bank.js'
 // principal crossings and public landmarks are individually represented.
 export function newportCity(lite=false) {
   const kit=streetscape(lite)
-  kit.city.traffic=oldGreen(kit)
+  oldGreen(kit)
   bridges(kit)
   kit.batch('Town and railway bridges')
   riverside(kit)
@@ -20,12 +21,13 @@ export function newportCity(lite=false) {
     skyline(kit)
     kit.batch('Distant streets',false)
   }
+  kit.city.traffic=traffic(kit)
   return kit.city
 }
 
 const glass='#364954', trim='#d6cab5', slate='#525866'
 const walls=['#ad795c','#927063','#ae6b4f','#bdad92','#975c4c','#bba28b','#bc987a','#d4c8ac']
-function riverside({box,beam,car,tree,lite}) {
+function riverside({box,beam,tree,lite}) {
   // The strip of grass and railings around the inaccessible ruins.
   box(-14.72,3,-.14,23.45,78,.19,'#61783b')
   for(const s of [-1,1]) box(-1.55,s*20,-.14,2.91,32,.19,'#61783b')
@@ -53,9 +55,6 @@ function riverside({box,beam,car,tree,lite}) {
     }
     fence([.55,lo],[.55,hi])
   }
-  const a=-Math.atan(40/164)
-  for(const [u,v,c] of [[11,5,'#2a4257'],[35,-1.83,'#e4d8ba'],[61,1.8,'#526c7d'],[88,1.8,'#ebe3dc'],[103,-5.1,'#77312a'],[132,5,'#53606c']])
-    car(-7+Math.cos(a)*u-Math.sin(a)*v,-53+Math.sin(a)*u+Math.cos(a)*v,2.14,a+(v>0 ? 0 : Math.PI),c)
 }
 
 // Façade panels use an outwards facing quad per window. Keep the distant
@@ -117,22 +116,28 @@ function centre({box,beam,quad,tree,random,lite}) {
     block(-154,-74-i*11.7,23,11.22,3+i%2,walls[(i+4)%8],true,false)
     if(!(i%2)) tree(-90,-74-i*11.7,.05,6.2)
   }
-  box(-117,-139,.02,7.3,168,.05,'#53565a')
+  // Run the side street beneath the parking decks and the southern canopy.
+  box(-118,-130,.02,7.3,180,.05,'#414447')
+  // Screen the ends of the trips from the view through the open columns.
+  for(const x of [-121.6,-114.4]) box(x,-46,0,.44,14,7.15,'#89877e')
+  box(-118,-46,3.2,7.2,14,.34,'#a7a49c')
+  box(-118,-203,4,12,12,.65,'#a7a49c')
+  for(const x of [-123,-113]) box(x,-198,0,.65,.65,4,'#89877e')
   for(let i=0;i<4;i++) block(-187-i*31,-55,27,33,4+i%3,walls[i+2],false,i<2)
-  // A pitched hall among the surrounding roofs.
+  // Fit both pitched spans between the shop backs and the side street.
   for(let i=0;i<2;i++) {
-    const x=-133+i*12
-    block(x,-111,11.96,64,2,'#b57f68',true,false)
+    const x=-137.15+i*10
+    block(x,-111,9.96,64,2,'#b57f68',true,false)
     box(x,-111,10.43,1.9,55,.54,'#9eb2b1')
   }
-  for(const [x,y,w,d,f] of [[-34,-239,20,54,5],[-110,-241,57,65,4],[-116,152,43,56,4],
+  for(const [x,y,w,d,f] of [[-29,-239,20,54,5],[-110,-241,57,65,4],[-116,152,43,56,4],
     [-181,203,71,47,3],[-26,171,32,55,3],[-96,259,32,67,4],[-186,-143,29,39,5]]) block(x,y,w,d,f,walls[f],false,false)
 }
 
 function skyline({box,tree,random}) {
   for(let i=-11;i<=11;i++) for(let j=-11;j<=11;j++) {
     const x=i*42,y=j*42
-    if(x>-32 && x<168 || Math.abs(y)<(x>0 ? 320 : 289) && x>-278 && x<338) continue
+    if(x>-65 && x<168 || Math.abs(y)<(x>0 ? 320 : 289) && x>-278 && x<338) continue
     if(x>318 && Math.abs(y+138)<25 || x<-278 && Math.abs(y-15)<20) continue
     const h=6+random()*17
     box(x,y,-1,24+random()*14,26+random()*12,h,walls[Math.floor(random()*8)])

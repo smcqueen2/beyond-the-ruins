@@ -84,6 +84,7 @@ async function start() {
   function paint(amount) {
     restored = amount
     era = amount>=.5 ? 'past' : 'present'
+    $('motion').hidden = !model.time && era==='past'
     model.era(era,amount,river.state)
     river.show(stops[index].key,amount===1)
     renderer.shadowMap.needsUpdate = true
@@ -116,7 +117,7 @@ async function start() {
       const animate = motion && !dialog.open
       if (animate) clock += dt
       if (model.time) model.time.value = clock
-      if (restored<.5 && model.time) city.traffic.rotation.y = -clock*.196
+      if (restored<.5) city.traffic(clock)
       const occupied = restored===1 && people.checked
       const moving = household?.update(camera,era,clock,animate,occupied)
       if (household?.shadowDirty) renderer.shadowMap.needsUpdate = true
@@ -138,7 +139,7 @@ async function start() {
         link.click()
         capture = false
       }
-      if (journey || moving || animate && model.time) request()
+      if (journey || moving || animate && (model.time || restored<.5)) request()
     } catch (error) { fallback(error) }
   }
 
@@ -335,7 +336,6 @@ async function start() {
     $('motion').setAttribute('aria-label',$('motion').title)
     request()
   }
-  $('motion').hidden = !model.time
   $('motion').onclick = ()=>play(!motion)
   reduced.addEventListener('change',()=>{if (reduced.matches) {play(false);finish()}})
   $('full').hidden = !document.fullscreenEnabled
