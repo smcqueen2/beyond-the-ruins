@@ -1,6 +1,7 @@
 import {burden} from './burden.js'
 import {smallFace} from './face-compact.js'
 import {compactCloth,jointMail} from './cloth-compact.js'
+import {movingCloth} from './people-cloth.js'
 import {linenJoints} from './linen.mjs'
 import {roadGoods} from './road-goods.js'
 import {shoulders} from './people-collar.js'
@@ -104,6 +105,17 @@ const garmentLook={...residentLook,jointMail,roughness:residentLook.roughness+`
 function tailor(T,close,skin){
   const xyz=[],rgb=[],kinds=[],joints=[],weights=[],index=[],tint=new T.Color()
   const wide=close?48:14,medium=close?20:8,fine=close?10:5
+  const cuts=[]
+  // Register one continuous cut and its adjacent decorated strips. The
+  // first strip supplies the rest shape. Keep no cloth data at distance.
+  function sheet(kind,width,height){
+    const uv=[],first=xyz.length/3
+    cuts.push({kind,width,height,first,from:index.length,uv})
+    return (u,v)=>{
+      if(first+uv.length/2!==xyz.length/3)throw Error('Discontinuous cloth cut')
+      uv.push(u,v)
+    }
+  }
   // Surface ids match Ogmore's dress shader (wool, linen, hide, brass,
   // skin, mail and steel). Wood and hair use directional grain above.
   function strip(bone,dye,kind,n,rows,sample,open=false){
@@ -173,7 +185,7 @@ function tailor(T,close,skin){
     g.dispose()
     part.material.dispose()
   }
-  function finish(name,bones,face){
+  function finish(name,bones,face,look){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
     g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
@@ -185,17 +197,18 @@ function tailor(T,close,skin){
     const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.88,side:T.DoubleSide})
     const body=new T.SkinnedMesh(g,m)
     body.name=name
+    const fabric=movingCloth(T,g,bones,look,cuts)
     if(close){
       dress(body,garmentLook)
-      m.customProgramCacheKey=()=>'living-garment-6'
+      m.customProgramCacheKey=()=>fabric?'living-garment-dynamic-1':'living-garment-6'
     }else compactCloth(T,m,face?.fit)
     body.add(...bones)
     body.bind(new T.Skeleton(bones))
     body.boundingSphere=new T.Sphere(new T.Vector3(0,1.05,0),1.36)
     body.castShadow=body.receiveShadow=true
-    return body
+    return {body,fabric}
   }
-  return {strip,layers,oval,rod,attach,finish,wide,medium,fine,close}
+  return {strip,layers,oval,rod,attach,finish,wide,medium,fine,close,sheet:close?sheet:null}
 }
 
 function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking,garden,seat,lady,artisan,rider,stance}){
@@ -289,7 +302,7 @@ function legs({layers,strip,oval,medium,close},{mounted,armour,role,step,walking
   }
 }
 
-function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking,garden,artisan,rider,service}){
+function skirt({strip,layers,oval,wide,close,sheet},{coat,trim,lady,rich,role,armour,mounted,apron,cut,walking,garden,artisan,rider,service}){
   if(mounted){
     // A split surcoat lies on each thigh. Keep the centre clear of
     // the pommel so the saddle and both hands read separately.
@@ -297,8 +310,10 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
     else layers(fixed,coat,0,[[.77,.092,.114,-.03],[.789,.136,.16,-.023],
       [.826,.178,.165,-.01],[.898,.188,.167],[.956,.178,.139],[1.006,.158,.125]],.006)
     for(const sign of [-1,1]){
+      const bind=sheet?.('flap',wide,8)
       function flap(a,j,u,extra=0){
         const f=j/7,b=.04+u*2.88,k=.008*sin(8*b+2*f)
+        bind?.(u,f)
         const x=.17*sin(b)*(1-.34*f)+f*.328+.073*sin(PI*f)
         const z=.14*cos(b)*(1-.061*f)+f*.21
         return [sign*(x+k*sin(b)+extra),.986-.398*f+.068*f*sin(b)+.033*f*cos(b)+.009*sin(5*b)*f,
@@ -312,7 +327,9 @@ function skirt({strip,layers,oval,wide,close},{coat,trim,lady,rich,role,armour,m
     const bottom=walking?.594+cut*.049:kitchen?(lady?.195+.054*cut:.429):
       lady?.084:role==='scribe'||role==='pilgrim'?.184:rich?.331:armour?.512:.532+cut*.097
     const n=close?15:7
+    const bind=sheet?.('skirt',wide,n)
     const pleat=(a,f,extra=0)=>{
+      bind?.(a/(2*PI),f)
       // The compact cut has fourteen samples around the skirt. Use
       // broader pleats so its coarser folds stay beneath the apron.
       const bias=close?sin(7*a-.53*f)+.47*cos(12*a+.38*f)+.22*sin(19*a-1.7*f)
@@ -533,7 +550,9 @@ function bodice(kit,look){
     if(rich||mounted){
       // The weight falls behind both arms, ending above the cantle on horseback.
       const n=close?16:7
+      const bind=kit.sheet?.('cape',wide,n)
       const capePoint=(u,f,extra)=>{
+        bind?.(u,f)
         const t=(u-.5)*2,w=.178+.129*Math.sqrt(f)
         const fold=sin(35*u+1.7*f)+.42*cos(61*u-.66*f)
         return [w*t,1.404-f*(mounted?.59:1.12)+.042*f*t*t+.013*f*fold,
@@ -953,15 +972,24 @@ function millinery(kit,look){
       return [w*sin(b),-.027+.226*f+.003*cos(11*b),
         (w+.022)*cos(b)+.009,.78+.09*cos(8*b)]
     },true)
-    layers(skull,iron,6,[[.202,.097,.112,.006],[.192,.145,.168,.005],
-      [.176,.177,.195,.005],[.18,.18,.197,.005],[.189,.176,.195,.005],
-      [.207,.133,.15,.006],[.212,.115,.135,.006],[.229,.114,.133,.006],
-      [.263,.108,.126,.004],[.292,.096,.102,.004],[.316,.061,.074],[.322,.026,.033],[.323,0,0]])
-    layers(skull,0x575149,6,[[.177,.177,.196,.005],[.184,.181,.198,.005],[.189,.177,.196,.005]])
-    layers(skull,leather,2,[[.207,.13,.148,.006],[.221,.117,.136,.006]])
+    // Pitch the brim up at the brow and down across the nape. Keep a
+    // turned edge on the thinner lip and seat the bowl over the mail.
+    const crown=[[.196,.095,.111,.006],[.182,.132,.154,.005],
+      [.169,.154,.177,.005],[.172,.158,.18,.005],[.176,.155,.177,.005],
+      [.196,.121,.144,.006],[.202,.107,.128,.006],[.218,.105,.125,.006],
+      [.249,.099,.118,.004],[.274,.082,.099,.002],[.292,.055,.068,0],
+      [.299,.026,.033,-.002],[.301,0,0,-.003]]
+    function plate(a,j,extra=0){
+      const [y,w,d,z]=crown[j],c=cos(a)
+      const slope=.013*c*Math.min(1,w/.13)
+      return [(w+extra)*sin(a),y+slope,(d+extra)*c+z,j<3?.56:.96+.042*cos(5*a)]
+    }
+    strip(skull,iron,6,wide,crown.length,(a,j)=>plate(a,j))
+    strip(skull,0x575149,6,wide,3,(a,j)=>plate(a,j+2,.001))
+    strip(skull,leather,2,wide,2,(a,j)=>plate(a,j+6,.0016))
     if(close)for(let i=0;i<14;i++){
-      const a=i*2*PI/14
-      oval(skull,gold,3,.124*sin(a),.214,.143*cos(a)+.006,.0042,.0042,.0042)
+      const a=i*2*PI/14,p=plate(a,6,.0016),q=plate(a,7,.0016)
+      oval(skull,gold,3,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,.0038,.0038,.0038)
     }
   }else if(hat==='brim'){
     const straw=role==='pilgrim'?0x735537:0xb58b50
@@ -1519,6 +1547,6 @@ export function costume(T,look,close,traits){
   const count=kit.clavicles?12:fruit==='chepstow'?16+linenJoints:look.stance||fruit==='kenfig'?17:
     look.walking||look.garden||look.artisan?16:look.road||look.service?11:10
   const bones=Array.from({length:count},()=>new T.Bone())
-  const body=kit.finish(look.role+(close?' · portrait':' · distance'),bones,face)
-  return {body,bones,clavicles:kit.clavicles,respond:face?.bind(T,body.geometry)}
+  const {body,fabric}=kit.finish(look.role+(close?' · portrait':' · distance'),bones,face,look)
+  return {body,bones,fabric,clavicles:kit.clavicles,respond:face?.bind(T,body.geometry)}
 }

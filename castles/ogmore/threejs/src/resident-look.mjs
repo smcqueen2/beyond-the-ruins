@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {refine,fitPortrait} from './portrait-geometry.mjs'
 
 // Shared by the four viewer builds. The lightweight cast has no face maps.
 // Time, horizontal target and vertical target within a pair of blink
@@ -36,23 +37,33 @@ const reflectionGLSL=`
  }`
 
 export const residentLook={
- focus,
+ focus,refine,fitPortrait,
  skin(shader,tex,steelLight){
   shader.uniforms.steelProbe={value:tex['ward-steel']}
   shader.uniforms.steelLight=steelLight
+  // The eye moves beneath a fixed lid shadow. Keep freckles and skin
+  // colour attached to the face as the cheeks and mouth move.
   shader.vertexShader='attribute float cornea; varying vec4 complexion;\n'+shader.vertexShader
-   .replace('#include <begin_vertex>','#include <begin_vertex>\ncomplexion=vec4(position,cornea);')
-  shader.fragmentShader='uniform float brim; varying vec4 complexion;\n'+reflectionGLSL+'\n'+shader.fragmentShader
+   .replace('#include <morphtarget_vertex>',`#include <morphtarget_vertex>
+    complexion=vec4(mix(position,transformed,cornea),cornea);`)
+  shader.fragmentShader='uniform float brim,eyeHeight; varying vec4 complexion;\n'+reflectionGLSL+'\n'+shader.fragmentShader
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
     float eye=smoothstep(.35,.85,complexion.w);
     vec3 local=vec3(abs(complexion.x),complexion.yz);
     float flesh=(1.-eye)*smoothstep(.026,.16,diffuseColor.r);
     float thin=smoothstep(.071,.097,local.x)+smoothstep(.132,.156,local.z);
     float nose=smoothstep(.122,.151,local.z)*smoothstep(.105,.131,local.y);
-    float cheek=1.-smoothstep(.008,.039,length(local.xy-vec2(.046,.142)));
+    float cheek=1.-smoothstep(.008,.039,length(local.xy-vec2(.046,eyeHeight-.034)));
+    float eyeY=local.y-eyeHeight;
+    float corner=smoothstep(.007,.016,abs(local.x-.032));
+    float lid=smoothstep(-.003,.010,eyeY+.004*corner);
+    // Warm the corners of the sclera under the lashes and soften
+    // the edge of the wet highlight where it meets the lower lid.
+    float tearLine=1.-smoothstep(.001,.004,abs(eyeY+.006-.002*corner));
+    diffuseColor.rgb*=1.-eye*(vec3(.28,.30,.31)*lid+vec3(.045,.13,.15)*corner);
     float shade=brim*smoothstep(.141,.226,local.y);
     float neck=1.-smoothstep(.026,.085,local.y);
-    roughnessFactor=mix(clamp(roughnessFactor-.1*nose,.42,.85),.21,eye);
+    roughnessFactor=mix(clamp(roughnessFactor-.1*nose-.04*cheek,.42,.85),.19+.06*lid,eye);
     diffuseColor.rgb*=mix(vec3(1.035,1.,.985),vec3(.51,.55,.61),shade);
     diffuseColor.rgb*=1.-.46*neck;
     diffuseColor.rgb*=1.+vec3(.095,-.052,-.06)*flesh*(cheek+.7*nose);
@@ -77,8 +88,7 @@ export const residentLook={
     vec3 reflected=wardReflection(normal,vViewPosition,mix(2.2,.15,eye));
     // Skin has a broad oil film. The much smoother cornea reflects the
     // sky above the ward and darkens where the upper lid covers it.
-    float lid=smoothstep(.172,.19,local.y);
-    float film=mix((.023+.025*nose+.061*rim)*flesh,(.078+.16*rim)*(1.-.78*lid),eye);
+    float film=mix((.023+.025*nose+.061*rim)*flesh,(.072+.16*rim+.036*tearLine)*(1.-.78*lid),eye);
     outgoingLight+=reflected*film*(1.-.67*shade)*(1.-neck);
     #include <opaque_fragment>`)
  },

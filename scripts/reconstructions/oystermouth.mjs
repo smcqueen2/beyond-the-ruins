@@ -621,7 +621,8 @@ function lights(f,n,w,z,t,h,outer) {
   for(let i=0;i<n;i++) {
     const u=(i-(n-1)/2)*pitch
     f.arch(u,y,t-.25,pitch+.04,.27,.64,sutton)
-    // Keep central glazing open to the bay. Coloured edge pieces are a hypothesis.
+    // The viewer fits translucent glazing to these restored edge markers.
+    // Leave the centre clear for the masonry checks below.
     f.box(u+.407*pitch,y+.05,z,.13,.08,t-z+.077,['glass',i%2?'#73958a':'#658291'],past)
     if(n===3) f.box(u,y+.13,z+1.09,pitch,.04,.034,iron,past)
   }

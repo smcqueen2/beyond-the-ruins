@@ -15,6 +15,8 @@ const built=await require('esbuild').build({
     export {company,scenes,actorSeed} from './company.js'
     export {identity,head,fitFace} from './people.js'
     export {features,shape,matchSkin} from './face-detail.js'
+    export {skin,portrait} from '../../castles/ogmore/threejs/src/resident-materials.js'
+    export {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
   `},
   platform:'node',bundle:true,write:false,format:'cjs',external:['three'],
   plugins:[{name:'portraits',setup(build){
@@ -25,7 +27,7 @@ const built=await require('esbuild').build({
 })
 const lib={}
 new Function('module','require',built.outputFiles[0].text)(lib,require)
-const {company,scenes,identity,actorSeed,head,fitFace,features,shape,matchSkin}=lib.exports
+const {company,scenes,identity,actorSeed,head,fitFace,features,shape,matchSkin,skin,portrait,residentLook}=lib.exports
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:512,height:512,close(){}})
 globalThis.ProgressEvent??=class extends Event{}
@@ -42,6 +44,89 @@ const states=body=>body.skeleton.bones.slice(0,9).flatMap(b=>[...b.position.toAr
 const profiles=['lookout','archer','bowman','sentry']
 const weight=(face,name)=>face.morphTargetInfluences[face.morphTargetDictionary[name]]
 let repairs=0,steepest=0,pairs=0,newSources=0
+
+// Refinement keeps all source samples and splits only shared edges.
+// Compare the directed boundary edges and the original UV coordinates.
+function checkSurface(g,original){
+  const p=g.attributes.position,uv=g.attributes.uv,n=original.attributes.position.count
+  const extra=p.count-n
+  assert(extra>500&&extra<1300)
+  assert.equal(g.index.count,original.index.count+extra*6)
+  assert.equal(uv.count,p.count)
+  assert.deepEqual(uv.array.slice(0,n*2),original.attributes.uv.array)
+  function edges(geometry){
+    const index=geometry.index.array,boundary=new Set()
+    for(let i=0;i<index.length;i+=3)for(let j=0;j<3;j++){
+      const a=index[i+j],b=index[i+(j+1)%3]
+      assert(a!==b&&a<geometry.attributes.position.count)
+      const side=a*65536+b
+      if(!boundary.delete(b*65536+a))boundary.add(side)
+    }
+    return boundary
+  }
+  assert.deepEqual(edges(g),edges(original))
+  assert(g.attributes.position.array.every(Number.isFinite))
+  assert(g.userData.eyeHeight>.166&&g.userData.eyeHeight<.19)
+}
+
+function checkSkin(face,lip){
+  const {vertexShader,fragmentShader}=T.ShaderLib.standard
+  const shader={uniforms:{},vertexShader,fragmentShader}
+  face.material.onBeforeCompile(shader)
+  assert.equal(shader.uniforms.eyeHeight.value,face.geometry.userData.eyeHeight)
+  assert(shader.vertexShader.includes('mix(position,transformed,cornea)'))
+  assert(shader.fragmentShader.includes('eyeY=local.y-eyeHeight'))
+  if(!lip)return
+  assert.equal(shader.uniforms.lipHeight.value,lip*1000)
+  const g=face.geometry,p=g.attributes.position
+  const jaw=g.morphAttributes.position[face.morphTargetDictionary.Speak]
+  let corner=0,roll=0
+  for(let i=0;i<jaw.count;i++){
+    if(p.getY(i)>lip+.002)assert.equal(abs(jaw.getY(i)),0)
+    corner=max(corner,-Math.sign(p.getX(i))*jaw.getX(i))
+    roll=max(roll,jaw.getZ(i))
+  }
+  assert(corner>.0001&&roll>.0001,'lip motion')
+}
+
+// Compare the GPU's rest + normal delta with normals reconstructed
+// independently from each posed surface, including the static identity.
+function checkExpression(face,name){
+  const g=face.geometry,k=face.morphTargetDictionary[name]
+  const weights=face.morphTargetInfluences,saved=weights.slice()
+  const p=g.attributes.position.clone(),point=new T.Vector3()
+  for(const [key,index] of Object.entries(face.morphTargetDictionary)){
+    if(!profiles.includes(key))weights[index]=index===k?1:0
+  }
+  for(let i=0;i<p.count;i++){
+    face.getVertexPosition(i,point)
+    p.setXYZ(i,point.x,point.y,point.z)
+  }
+  weights.splice(0,weights.length,...saved)
+  const test=new T.BufferGeometry().setIndex(g.index).setAttribute('position',p)
+  test.computeVertexNormals()
+  const delta=g.morphAttributes.normal[k].array,base=g.attributes.normal.array
+  assert(delta.some(v=>abs(v)>.01),name+' stationary normals')
+  for(const key of profiles)if(key in face.morphTargetDictionary){
+    assert(g.morphAttributes.normal[face.morphTargetDictionary[key]].array.every(v=>v===0))
+  }
+  assert(test.attributes.normal.array.every((v,i)=>abs(v-base[i]-delta[i])<.001),name+' lighting')
+}
+
+for(const [id,{face:source,original}] of Object.entries(sources)){
+  const face=source.clone()
+  face.material=face.material.clone()
+  if(id==='watchman')portrait(face,'archer',residentLook)
+  skin(face,id==='watchman',residentLook)
+  assert.notEqual(face.geometry,source.geometry)
+  assert.deepEqual(face.geometry.attributes.position.array.slice(0,original.attributes.position.array.length),
+    original.attributes.position.array)
+  assert.equal(face.morphTargetInfluences.reduce((a,b)=>a+b),id==='watchman'?1:0)
+  if(id==='watchman')assert.equal(weight(face,'archer'),1)
+  checkSurface(face.geometry,original)
+  checkSkin(face)
+  for(const key of ['Blink','Left','Right','Down','Up','Lift','Focus','Smile'])checkExpression(face,key)
+}
 
 function checkProfile(label,face,look,rest,dialogue=false){
   // Guard is the base with the residual weight. All four other identities
@@ -88,7 +173,9 @@ function checkSpeaker({id,colour,trim},role,seed,body){
   const {face:base,original}=sources[source]
   const face=body.getObjectByName('Face'),g=face.geometry
   assert.equal(face.material.map,base.material.map,label+' map')
-  assert.equal(g.attributes.position.count,original.attributes.position.count,label+' base')
+  checkSurface(g,original)
+  checkSkin(face,features(look).lip)
+  if(counts[source]===1)for(const key of ['Blink','Smile','Speak'])checkExpression(face,key)
   assert.notEqual(g.attributes.position,base.geometry.attributes.position)
   const neutral=base.clone()
   neutral.morphTargetInfluences.fill(0)
@@ -166,6 +253,8 @@ for(const [profile,second] of [['guard','guard'],['bowman','bowman'],['lookout',
   assert.equal(weight(face,'Speak'),0)
 }
 for(const {face,original,weights} of Object.values(sources)){
+  assert.equal(face.geometry.morphAttributes.normal,undefined)
+  assert.equal(face.geometry.attributes.cornea,undefined)
   assert.deepEqual(face.morphTargetInfluences,weights)
   for(const k of ['position','normal'])assert.deepEqual(face.geometry.attributes[k].array,original.attributes[k].array)
   const deltas=face.geometry.morphAttributes.position

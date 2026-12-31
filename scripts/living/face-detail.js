@@ -68,11 +68,36 @@ export function matchSkin(T,look){
   return f
 }
 
+// The local heads have no talking control. Hinge the mandible from
+// behind the cheeks and ease the rotation into the soft tissue. Pull
+// the corners together a little and roll the lower lip forward over
+// the teeth. Each GLB has a different lip seam in its neck frame.
+function speakingJaw(face,line){
+  const p=face.geometry.attributes.position,delta=p.clone()
+  const angle=.048,s=Math.sin(angle),c=Math.cos(angle)-1
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=abs(x)
+    const jaw=ease((line+.002-y)/.005)*ease((y-.031)/.035)
+      *ease((z-.021)/.079)*ease((.076-u)/.051)
+    const lip=ease((z-.105)/.024)*band(y,line-.004,.011)*ease((.044-u)/.023)
+    const corner=lip*ease(u/.024)
+    const dy=y-.151,dz=z-.014
+    delta.setXYZ(i,-.0016*sign(x)*corner,(c*dy-s*dz)*jaw,
+      (s*dy+c*dz)*jaw+.0021*lip-.0007*corner)
+  }
+  delta.name='Speak'
+  const index=face.morphTargetInfluences.length
+  face.geometry.morphAttributes.position.push(delta)
+  face.morphTargetDictionary.Speak=index
+  face.morphTargetInfluences.push(0)
+}
+
 // Fit in the GLB's neck frame before the common 0.84 scale. Carry the
 // eyeball, both lids and lashes together under a small shear, leaving
 // their opening and closure distances unchanged. Fade out before hair,
 // shoulders, caps and helmets. The original UVs and maps stay shared.
-export function shape(face,look,f){
+export function shape(face,look,f,speaking=false){
+  residentLook.refine(face)
   const g=face.geometry,p=g.attributes.position
   const morph=name=>g.morphAttributes.position[face.morphTargetDictionary[name]]
   const smile=morph('Smile'),lift=morph('Lift')
@@ -102,27 +127,29 @@ export function shape(face,look,f){
     const dy=.0048*chin*f.chin+.0028*cheek*f.cheek+.0036*nose*f.tip
       +mouthCorner*(.0017*f.smirk+.001*sign(x)*f.sides)
       +orbit*(u-.031)*.075*f.slant+brow*(.0037*f.brow+.0024*f.browArc*band(u,.039,.02))
+    // Project the cheekbone over a slightly hollow lower cheek. Shape
+    // the fold beside the mouth, the two columns above the upper lip
+    // and the hollow between lip and chin on the outward skin only.
+    const surface=front*ease((z-.095)/.025)
+    const high=cheek*band(y,f.eye-.032,.023)
+    const hollow=front*band(u,.055,.029)*band(y,f.lip-.004,.029)
+    const fold=surface*band(u,.031-.48*(y-f.lip),.01)*band(y,f.lip+.012,.026)
+    const philtrum=surface*(band(u,.005,.005)-band(x,0,.005))*band(y,f.lip+.012,.009)
+    const groove=surface*band(x,0,.028)*band(y,f.lip-.016,.009)
     const dz=.0041*ridge*f.bridge+.0033*chin*f.mouth+.0023*lips*f.smirk
+      +(.0028+.0013*f.cheek)*high-(.0012+.0028*f.age)*hollow
+      -(.0007+.0014*f.age)*fold+.00083*philtrum-.0013*groove
     p.setXYZ(i,(x*(1+.87*jaw*look.jaw+.153*cheek*look.cheeks+.245*nose*look.nose)+dx)*taper,
       y+dy,(z+look.depth*jaw+.013*nose*look.nose+.01*cheek*look.cheeks+dz)*taper)
     // Let one side respond slightly more without adding a morph target.
-    smile.setY(i,smile.getY(i)*(1+.17*sign(x)*f.sides))
+    smile.setY(i,(smile.getY(i)+.0027*high)*(1+.17*sign(x)*f.sides))
+    smile.setZ(i,smile.getZ(i)+.0024*high-.0016*fold)
     lift.setY(i,lift.getY(i)*(1-.19*sign(x)*f.sides))
   }
-  // The watchman's static profiles displace vertices without normals.
-  // Before animating, sample the final profile once for the lighting.
-  // Restore the private rest positions so the GPU applies the blend once.
-  const profile=look.source==='watchman'
-  if(profile){
-    const fitted=p.clone(),point=face.position.clone()
-    for(let i=0;i<p.count;i++){
-      face.getVertexPosition(i,point)
-      fitted.setXYZ(i,point.x,point.y,point.z)
-    }
-    g.setAttribute('position',fitted)
-  }
-  g.computeVertexNormals()
-  if(profile)g.setAttribute('position',p)
+  // Re-evaluate the hinge on the final vertices. Interpolating jaw
+  // offsets across a long triangle can drag the upper lip downward.
+  if(speaking)speakingJaw(face,f.lip)
+  residentLook.fitPortrait(face)
 }
 
 // Keep Ogmore's filtered whisker and clump functions. Fit the moustache
@@ -149,6 +176,14 @@ const colour=`
   #endif
   vec2 facePoint=vec2(abs(mm.x),mm.y-faceTone.w);
   float skinWeight=flesh*smoothstep(74.,117.,mm.z);
+  // Roll the upper and lower lips into the painted skin. Soften the
+  // specular highlight on the lower lip as it falls below one pixel.
+  float lipY=mm.y-lipHeight+.6*cos(.34*mm.x);
+  float vermilion=skinWeight*(1.-smoothstep(13.,29.,abs(mm.x)));
+  vermilion*=1.-smoothstep(3.,8.,abs(lipY)+.004*mm.x*mm.x);
+  float lowerLip=vermilion*(1.-smoothstep(-3.,.5,lipY));
+  diffuseColor.rgb*=1.+vec3(.054,-.085,-.041)*vermilion;
+  roughnessFactor-=min(.17,max(0.,roughnessFactor-.36))*lowerLip*(1.-smoothstep(1.,6.,fwidth(lipY)));
   float orbit=1.-smoothstep(4.,16.,abs(facePoint.x-34.)*.38+abs(facePoint.y+13.));
   float brow=1.-smoothstep(4.,12.,abs(facePoint.x-34.)*.21+abs(facePoint.y-17.));
   diffuseColor.rgb*=1.-skinWeight*(faceTone.z*orbit+faceTone.y*brow);
@@ -167,14 +202,6 @@ const colour=`
 `
 
 export function complexion(face,look,f){
-  // Left includes a little supporting lid motion. Only the two eye
-  // spheres travel over 0.8 mm in all four GLBs. Keep the wet corneal
-  // reflection and iris colour off the lashes and the closed lids.
-  const g=face.geometry,shift=g.morphAttributes.position[face.morphTargetDictionary.Left]
-  for(let i=0;i<shift.count;i++){
-    const travel=Math.hypot(shift.getX(i),shift.getY(i),shift.getZ(i))
-    g.attributes.cornea.setX(i,travel>.0008?1:0)
-  }
   const material=face.material,prepare=material.onBeforeCompile
   const key=material.customProgramCacheKey()
   material.customProgramCacheKey=()=>key+'-living-portrait-1'
@@ -186,6 +213,7 @@ export function complexion(face,look,f){
     prepare.call(material,shader,renderer)
     const u=shader.uniforms
     u.irisTint={value:tint}
+    u.lipHeight={value:f.lip*1000}
     u.faceTone={value:[f.flush,.18*f.browArc+.075,.165*f.age,1000*f.eye]}
     u.sunSpots={value:[.85*f.freckles**2,91*f.iris]}
     if(look.lady){
@@ -200,6 +228,7 @@ export function complexion(face,look,f){
       }
     }
     shader.fragmentShader=`uniform vec4 faceTone, beardCut;
+      uniform float lipHeight;
       uniform vec2 sunSpots;
       uniform vec3 irisTint;
     `+shader.fragmentShader.replace('#include <metalnessmap_fragment>',

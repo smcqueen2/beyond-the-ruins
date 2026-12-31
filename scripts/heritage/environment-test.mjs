@@ -105,12 +105,66 @@ const require = createRequire(new URL('../../castles/ogmore/threejs/package.json
 const T = require('three')
 const chunks = {...T.ShaderChunk}
 const bundle = require('esbuild').buildSync({
-  stdin:{contents:"export {welshEnvironment} from './welsh-environment.js'",resolveDir:import.meta.dirname},
+  stdin:{contents:`
+    export {welshEnvironment} from './welsh-environment.js'
+    export {batchParts} from './finish.js'
+    export {restoration} from './restoration.js'`,resolveDir:import.meta.dirname},
   bundle:true,write:false,platform:'node',format:'cjs',external:['three','three/*']
 })
 const library = {}
 new Function('module','require',bundle.outputFiles[0].text)(library,require)
-const {welshEnvironment} = library.exports
+const {welshEnvironment,batchParts,restoration} = library.exports
+
+// As in the reconstruction's masonry check, look through each of the
+// eleven light centres. Only the restored chapel should intercept the rays.
+function checkGlass(args) {
+  const sky = new T.Texture()
+  for (const [mobile,finish] of [[false,{sky}],[true,{sky}],[false,null]]) {
+    const env = welshEnvironment('oystermouth')
+    const raw = new T.Group()
+    const {windows,replaced} = env.glaze(args.parts,finish,mobile)
+    assert.equal(windows.length,5)
+    assert.equal(replaced.size,11)
+    for (const p of replaced) assert.equal(p.phase,'past')
+    // A structurally similar opening without its full set of authored
+    // markers falls back to the original parts, never inferred glazing.
+    const [first] = replaced
+    const incomplete = args.parts.filter(p=>p!==first)
+    assert.equal(env.glaze(incomplete,finish,mobile).windows.length,4)
+    raw.add(...windows)
+    const {children} = batchParts(raw)
+    assert.equal(children.length,1)
+    const [mesh] = children
+    const reveal = restoration(children)
+    reveal('present')
+    assert(!mesh.visible)
+    reveal('past')
+    assert(mesh.visible && mesh.material.clippingPlanes.length===1)
+    assert(mesh.material.transparent && !mesh.material.depthWrite && mesh.material.forceSinglePass)
+    assert(mesh.geometry.attributes.position.count<=(mobile ? 300 : 540))
+    const hits = (x,z,dx,dz,height=25.16)=>new T.Raycaster(new T.Vector3(x,height,z),
+      new T.Vector3(dx,0,dz),0,2).intersectObject(mesh).length
+    for (const y of [-1.03,0,1.03]) assert.equal(hits(19.91,-.2-y,1,0),1)
+    for (const y of [-1.88,1.88]) assert.equal(hits(19.91,-.2-y,1,0),0)
+    assert.equal(hits(19.91,-.2,1,0,27.5),1)
+    assert.equal(hits(19.91,-.2,1,0,28.5),0)
+    for (const x of [10.23,17.15]) for (const side of [-1,1]) {
+      for (const u of [-.48,.48]) assert.equal(hits(x+u,-.2+2.75*side,0,side),1)
+      assert.equal(hits(13.69,-.2+2.75*side,0,side),0)
+      assert.equal(hits(x,-.2+2.75*side,0,side,26.6),1)
+    }
+    const shader = {...T.ShaderLib.basic,uniforms:{}}
+    mesh.material.onBeforeCompile(shader)
+    assert.match(shader.fragmentShader,/quarryHash\(seed\)/)
+    assert.equal(shader.fragmentShader.includes('refract('),!!finish && !mobile)
+    assert.equal(shader.uniforms.chapelSky?.value,finish && !mobile ? sky : undefined)
+    const climate = env(args)
+    for (const index of [1,3,0]) {
+      climate.light(index)
+      assert.equal(shader.uniforms.chapelSun.value.w,args.light.intensity)
+    }
+  }
+}
 
 // Check each exposed bed before the renderer applies the part's tilt
 // and placement. The polygonal ledges must fit all original faces, even
@@ -148,10 +202,12 @@ for (const [id,{entrance}] of Object.entries(routes)) {
   const original = require('../../../sites/'+id+'/terrain.json')
   const env = welshEnvironment(id,entrance)
   assert.equal(!!env.outcrop,id==='pembroke',id)
+  assert.equal(!!env.glaze,id==='oystermouth',id)
   if (env.outcrop) checkWogan(data.parts,env.outcrop)
   const scene = new T.Scene(), light = new T.DirectionalLight(), ambient = new T.HemisphereLight()
   const args = {scene,light,ambient,center:new T.Vector3(),radius:96,
     meshes:[],base:{material:new T.MeshStandardMaterial()},parts:data.parts,views:data.views,mobile:true,grid:original}
+  if (env.glaze) checkGlass(args)
   const lite = env(args)
   assert.ok(!lite.sky && !lite.time && !lite.mirror && !scene.children.length,id)
   for (const mobile of [false,true]) {
@@ -197,4 +253,4 @@ for (const [id,{entrance}] of Object.entries(routes)) {
     Object.assign(T.ShaderChunk,chunks)
   }
 }
-console.log('PASS Wogan rock profiles, shoreline clearance, terrain continuity, lite fallback and repeated lighting across Welsh tours')
+console.log('PASS Wogan rock profiles, Oystermouth glazing, shoreline clearance, terrain continuity, lite fallback and repeated lighting across Welsh tours')

@@ -116,6 +116,22 @@ for(const [id,seconds] of [['walker',25.4],['shepherd',25],['carrier',14]]){
   }
   if(frame%30===0)assert.ok(normal.array.every(Number.isFinite))
  }
+ // Compare the same skeleton with a running cloth history and a seek
+ // straight to that pose. A plain rerender must preserve the settled cut.
+ if(points.length){
+  const settled=position.array.slice()
+  draw(seconds)
+  assert.deepEqual(position.array,settled)
+  draw(0)
+  draw(seconds)
+  let movement=0
+  for(const i of points){
+   const difference=p.fromBufferAttribute(position,i).distanceTo(q.fromArray(settled,3*i))
+   if(cutPattern.getY(i)>=.955)assert.ok(difference<1e-6,'loose waistband')
+   movement=Math.max(movement,difference)
+  }
+  assert.ok(movement>.005&&movement<.06,'unbounded or inactive simulated hem at '+movement+' m')
+ }
  draw(0)
  assert.deepEqual(position.array,first)
  assert.deepEqual(normal.array,initial)
