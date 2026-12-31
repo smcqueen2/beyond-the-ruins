@@ -84,7 +84,7 @@ for (const id of ['walker','carrier','watchman','shepherd']) {
   models[id] = 'data:model/gltf-binary;base64,' + bytes.toString('base64');
 }
 const output = 'window.RESIDENTS=' + JSON.stringify(models) + ';\n/*! ' + licence + ' */\n' +
-  bundle.outputFiles[0].text.replace(/[ \t]+$/gm, '').replaceAll('</script', '<\\/script');
+  bundle.outputFiles[0].text.replace(/^ +(?=\t)|[ \t]+$/gm, '').replaceAll('</script', '<\\/script');
 await writeFile(reviewOutput ? resolve(reviewOutput) : process.env.BTR_STAGING ? resolve(process.env.BTR_STAGING,'Newcastle.html') : new URL('Newcastle.html', root),
   template.replace('/*BUNDLE*/', () => output));
 if (!reviewOutput && !process.env.BTR_STAGING) await writeFile(new URL('THREE-LICENSE.txt', root), await readFile(new URL('THREE-LICENSE.txt', ogmore)));
