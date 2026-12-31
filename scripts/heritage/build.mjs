@@ -66,6 +66,7 @@ export async function buildViewer({site, dir, out, chapters = [], sharedSurfaces
     glb && put('model.glb', glb),
     terrain && put('terrain.json', JSON.stringify(terrain))
   ])
+  return tour ? routes[site.id] : undefined
 }
 
 function hasCourses(scene) {

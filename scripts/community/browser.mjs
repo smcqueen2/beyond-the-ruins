@@ -219,6 +219,7 @@ async function communityChecks(page, record) {
     assert.equal(await page.locator('a.scene').count(), viewer ? await page.locator('article').count() : 0)
   }
   if (!viewer) return
+  const opening = record.guide && await page.locator('article#entrance > p').allTextContents()
   const start = performance.now()
   if (record.guide) await page.locator('a.scene').first().click()
   else await page.goto('/' + viewer)
@@ -232,6 +233,11 @@ async function communityChecks(page, record) {
   await checkWidth(page)
   assert.equal(new URL(page.url()).pathname, '/' + viewer)
   if (record.guide) {
+    if (await page.locator('body[data-tour]').count()) {
+      assert.equal(new URL(page.url()).hash,'#entrance')
+      assert.deepEqual(await page.locator('article:visible .chapter > p').allTextContents(),opening)
+      assert.equal(await page.locator('article:visible a.guide').getAttribute('href'),'Guide.html#entrance')
+    }
     if (await page.locator('#next').isVisible()) await page.locator('#next').tap()
     const key = await page.locator('#reading article:visible').getAttribute('data-key')
     await page.locator('#reading article:visible a.guide').tap()
@@ -244,9 +250,35 @@ async function fallbacks(record) {
   const plain = await newPage(true, false)
   await plain.goto('/' + record.guide)
   assert(await plain.locator('article').first().isVisible())
+  const guide = await plain.locator('article').evaluateAll(items=>items.map(a=>({
+    key:a.id, title:a.querySelector('h2')?.textContent,
+    paragraphs:[...a.querySelectorAll(':scope > p')].map(p=>p.textContent),
+    visit:a.querySelector('aside p')?.textContent,
+    scene:a.querySelector('a.scene')?.getAttribute('href'),
+    links:[...a.querySelectorAll('details a')].map(link=>link.getAttribute('href'))
+  })))
   await plain.goto('/' + (record.destination || record.preview))
   const count = await plain.locator('#reading article:visible').count()
   assert(count > 0)
+  if (await plain.locator('body[data-tour]').count()) {
+    assert.equal(guide.length,count,record.id+' incomplete script-free reader')
+    const tour = await plain.locator('#reading article:visible').evaluateAll(items=>items.map(a=>({
+      key:a.dataset.key, title:a.querySelector('h2').textContent,
+      paragraphs:[...a.querySelectorAll('.chapter > p')].map(p=>p.textContent),
+      visit:a.querySelector('.encounter p')?.textContent,
+      guide:a.querySelector('a.guide').getAttribute('href'),
+      links:[...a.querySelectorAll('details a')].map(link=>link.getAttribute('href'))
+    })))
+    for (const [i,chapter] of guide.entries()) {
+      const {scene,links,...text}=chapter
+      const {guide:back,links:references,...transcript}=tour[i]
+      const label=record.id+'#'+chapter.key
+      assert.deepEqual(text,transcript,label+' transcript')
+      assert.equal(scene,'Explore.html#'+chapter.key,label)
+      assert.equal(back,'Guide.html#'+chapter.key,label)
+      assert(links.length && links.every(href=>references.includes(href)),label+' missing evidence')
+    }
+  }
   await plain.close()
   const unsupported = await newPage(true)
   await unsupported.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })

@@ -32,6 +32,7 @@ try {
     assert(!html.includes('{{') && !html.includes('undefined'),id+' unresolved template')
     assert.deepEqual([...html.matchAll(/<article [^>]*data-key="([^"]+)"/g)].map(m=>m[1]),['entrance',...keys])
     assert.equal((html.match(/class="encounter"/g)||[]).length,encounters.length)
+    assert(html.includes('href="Guide.html#entrance"'),id+' missing introduction in the reader')
     assert.equal((html.split('<figure>')[1].split('</figure>')[0].match(/<circle cx=/g)||[]).length,keys.length+1,id+' missing plan position')
     for(const c of chapters) {
       assert(html.includes('href="Guide.html#'+c.key+'"'))

@@ -19,7 +19,7 @@ export async function guidedTour({site,chapters,scene,terrain,out,shared,escape:
     assert(note,'Missing '+id+' evidence for '+key)
     const links = [...(sources || [])]
     for (const s of note.sources) if (!links.some(link=>link.url===s.url)) links.push(s)
-    const guide = key==='entrance' ? 'Guide.html' : 'Guide.html#'+key
+    const guide = 'Guide.html#'+key
     return `<article lang="en-GB" data-key="${esc(key)}">
       <h2 id="title-${esc(key)}">${esc(title)}</h2>
       <div class="chapter" tabindex="0" role="region" aria-labelledby="title-${esc(key)}">
