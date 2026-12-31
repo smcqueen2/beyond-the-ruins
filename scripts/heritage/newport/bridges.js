@@ -1,7 +1,9 @@
 // Newport's modern crossings. All lengths in the model frame, metres.
 // Positions and levels are illustrative. See sites/newport/README.md.
+import {bridgeStart,bridgeEnd} from './roads.mjs'
+
 export function bridges(kit) {
-  townBridge(frame(kit,[-7,-53],[157,-93]))
+  townBridge(frame(kit,bridgeStart,bridgeEnd))
   railway(frame(kit,[-128,96.96],[221,-14.72]))
 }
 

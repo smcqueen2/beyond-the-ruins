@@ -1,7 +1,9 @@
 // Newport today, east of the Usk. Use the same local river axes as the
 // bridge, before rotation to grid north. These are illustrative masses and
 // sightlines, not surveyed footprints. See sites/newport/README.md.
-export function eastBank({box,beam,cylinder,quad,car,tree,lite}) {
+import {bridgeEnd,grade,heading} from './roads.mjs'
+
+export function eastBank({box,beam,cylinder,quad,tree,lite}) {
   const stone = '#c8b699', brick = '#924e40', slate = '#4c5360', iron = '#364249'
   const concrete = '#aaa595', paving = '#aa9f8d', road = '#414447', paint = '#e1ded1'
   const glass = ['#39505f','#607381','#445662','#758592','#2b3b49']
@@ -32,17 +34,16 @@ export function eastBank({box,beam,cylinder,quad,car,tree,lite}) {
 
   // Clarence Place falls from the Town Bridge into the street. Keep
   // continuous carriageway, pavement and kerb edges through the slope.
-  const heading = Math.atan2(-40,164)
-  const street = frame(157,-93,heading)
-  const grade = u => 2.1-2.02*Math.min(1,u/64)
+  const street = frame(...bridgeEnd,heading)
   const surface = (u,v,dz=0) => street.at(u,v,grade(u)+dz)
   function strip(a,b,v,w,dz,colour) {
     quad(surface(a,v-w/2,dz),surface(b,v-w/2,dz),surface(b,v+w/2,dz),surface(a,v+w/2,dz),colour)
   }
-  for (const [a,b] of [[0,64],[64,165]]) {
+  for (const [a,b] of [[0,10],[10,64],[64,165]]) {
     strip(a,b,0,14,0,road)
     for (const sign of [-1,1]) {
       strip(a,b,.125*sign,.11,.018,paint)
+      if(a===0 && sign<0) continue
       strip(a,b,6.76*sign,.105,.018,'#d1ad57')
       strip(a,b,8.4*sign,2.8,.13,paving)
       strip(a,b,7.09*sign,.18,.16,'#cecabf')
@@ -54,27 +55,27 @@ export function eastBank({box,beam,cylinder,quad,car,tree,lite}) {
   }
   for (const sign of [-1,1]) {
     for (let i=1;i<162;i+=6) strip(i,i+2.1,sign*3.5,.16,.02,paint)
-    for (let i=8;i<165;i+=24) {
+    for (let i=12;i<165;i+=24) {
       const foot = surface(i,sign*8.1,.13)
       cylinder(...foot,.085,7.8,'#676e72',7,.051)
       beam(surface(i,sign*8.1,7.9),surface(i,sign*6.6,8.27),.13,.11,iron)
       street.block(i,sign*6.3,grade(i)+8.2,.39,1.04,.13,'#c9cbc9')
     }
   }
-  for (const [u,v,colour] of [[66,1.75,'#373d46'],[87,5.2,'#a33631'],[114,-5.2,'#e2e3e3'],
-    [130,-1.75,'#415365'],[143,1.75,'#707b85']]) car(...surface(u,v),heading+(v<0 ? Math.PI : 0),colour)
 
   // A falling side street (Rodney Road) turns past the Institute into
   // St Vincent Road. Drop to street grade before the waterfront flats.
-  const sideStreet = (u,v) => street.at(u,v,.07+Math.max(0,v+45)*(grade(u)-.07)/35.2)
-  quad(sideStreet(0,-45),sideStreet(8,-45),sideStreet(8,-9.8),sideStreet(0,-9.8),road)
-  for (const [a,v,w] of [[0,-9.8,-45],[8,-45,-9.8]]) {
+  const sideStreet = (u,v) => street.at(u,v,.07+Math.max(0,v+45)*(grade(u)-.07)/38)
+  quad(sideStreet(0,-45),sideStreet(10,-45),sideStreet(10,-7),sideStreet(0,-7),road)
+  for (const [a,v,w] of [[0,-7,-45],[10,-45,-7]]) {
     quad(street.at(a,v,0),street.at(a,w,0),sideStreet(a,w),sideStreet(a,v),concrete)
   }
-  street.block(4,-60,0,8,30,.07,road)
-  street.block(53,-71,0,90,8,.07,road)
-  car(...street.at(5.7,-54,.07),heading-Math.PI/2,'#647487')
-  car(...street.at(37,-69.4,.07),heading,'#844d3e')
+  street.block(5,-60,0,10,30,.07,road)
+  street.block(48,-71,0,76,8,.07,road)
+  // A covered entrance conceals the end of the modelled side street.
+  street.block(78,-65,4.2,16,20,.55,concrete)
+  street.block(78,-60,0,16,10,4.2,brick)
+  for(const u of [71,84]) street.block(u,-74.5,0,.48,.48,4.2,stone)
 
   // Clarence House, between the bridges. Model the tall strip windows
   // against the pale end panels, low glazed lobby and open parking decks.
@@ -227,11 +228,10 @@ export function eastBank({box,beam,cylinder,quad,car,tree,lite}) {
       box(x,side*(start+298)/2,0,8,298-start,.06,road)
       for(let y=start+12;y<293;y+=55) {
         tree(x-6,side*(y+5*Math.sin(x+y)),0,6+Math.sin(y))
-        car(x+2.65,side*y,.06,Math.PI/2,glass[(x+y)%5])
-        if (!lite) car(x-2.65,side*(y+23),.06,-Math.PI/2,cladding[(x+y)%5])
       }
     }
-    for(const x of [208,250,292]) for(let y=side<0?215:54;y<=275;y+=55) {
+    // Centre each row between the cross streets, clear of turning cars.
+    for(const x of [208,250,292]) for(let y=side<0?215:57;y<=277;y+=55) {
       const row = frame(x,side*y,-Math.PI/2)
       row.block(0,0,0,48,12,6.42,cladding[(x+y)%5])
       row.roof(48,12,6.42,3.25,5.8)

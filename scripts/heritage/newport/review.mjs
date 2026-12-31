@@ -188,6 +188,7 @@ async function review(width,height) {
   downloads.length = 0
   await page.goto(url+'?lite&explore=1#dock')
   await page.waitForSelector('body.flying[data-finish=lite]')
+  assert(await page.locator('#motion').isHidden())
   await silent()
   assert(!downloads.some(path=>path.endsWith('.mp3')))
   await press('#resume')
@@ -198,6 +199,12 @@ async function review(width,height) {
   await press('#present')
   await pressed('#present')
   assert(await page.locator('#visit').isHidden())
+  // The light renderer has no animated water, but the streets still move.
+  await page.waitForSelector('#motion[aria-pressed=false]')
+  await press('#motion')
+  await pressed('#motion')
+  await press('#motion')
+  await page.waitForSelector('#motion[aria-pressed=false]')
   if (!phone) {
     await page.emulateMedia({reducedMotion:'no-preference'})
     await press('#next')
