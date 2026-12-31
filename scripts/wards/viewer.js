@@ -185,13 +185,13 @@ async function main(){
     era.compare(t,settled)
     $('#section').disabled=!settled||t!==1
     if(settled&&t===1)advance()
-  })
+  },{after:$('#arrival h1'),pause:stop,entry:site.household})
   function compareStop(intro=false){
     $('#section').disabled=false
     $('#guide').setAttribute('aria-pressed',String(guided&&!fly))
     if(guided&&!fly){
       if(document.body.dataset.ready)daily.startTour()
-      comparison.show(intro,intro?step:undefined)
+      comparison.show(intro,intro?step:undefined,entrance)
     }
     else comparison.hide()
   }

@@ -49,7 +49,7 @@ export function panel() {
     if(!settings.contains(event.target)) settings.open=false;
   });
   document.addEventListener('keydown',event=>{
-    if(event.altKey || event.metaKey || event.ctrlKey || stops.open || notes.open || body.dataset.era==='building') return;
+    if(event.altKey || event.metaKey || event.ctrlKey || document.querySelector('dialog[open]') || body.dataset.era==='building') return;
     if(event.key==='Escape' && (settings.open || body.classList.contains('quiet') || reader.classList.contains('expanded'))) {
       if (settings.open) {
         settings.open=false;

@@ -22,7 +22,7 @@ function paragraph(parts) {
 export function guide({ select, restore, compare, leaveFlight, views, travel, onTour }) {
   const $ = id => document.getElementById(id);
   const voice = narrator($("listen"), $("listen-more"));
-  const comparison = tourEra($("era-slot"), compare);
+  const comparison = tourEra($("era-slot"), compare, { after: $("stop-title"), entry: TOUR_HOUSEHOLD, pause: voice.stop });
   const last = stops.length-1;
   let current = 0;
   let guided = false;
@@ -118,7 +118,7 @@ export function guide({ select, restore, compare, leaveFlight, views, travel, on
     buttons.forEach((b,k) => b.setAttribute("aria-current",String(i === k)));
     restore(i === 0);
     // The introduction and stop 1 share the same west gate camera.
-    comparison.show(!i, i ? undefined : next);
+    comparison.show(!i, i ? undefined : next, i === 1);
     select(s.view || s.id,false);
     if (update) history.replaceState(null,"",i ? "#tour-"+s.id : "#entrance");
     voice.visit(s);
