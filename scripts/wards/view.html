@@ -270,6 +270,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
 }
 </style>
 <canvas aria-label="Interactive castle reconstruction"></canvas>
+<audio id="narration" hidden preload="none"></audio>
 <div id="points" hidden></div>
 <header>
 <div class="brand">
@@ -292,7 +293,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
 <p>This cut shows the proposed buildings at different heights. The surviving masonry may differ.</p>
 </div>
 <label>Daylight <select id="light" aria-label="Daylight"></select></label>
-<label><input id="voices" type="checkbox">Listen to the tour</label>
+<label><input id="voices" type="checkbox" autocomplete="off">Listen to the tour</label>
 <label><input id="pins" type="checkbox" checked>Numbered viewpoints</label>
 <label><input id="people" type="checkbox" checked>Household</label>
 <label><input id="notes" type="checkbox" checked>View captions</label>
@@ -321,6 +322,7 @@ progress{width:min(32vw,260px);accent-color:var(--gold)}
     <section id="caption" aria-live="polite"><h1></h1><p></p><div class="detail"></div></section>
     <a id="book">Read the illustrated guide →</a>
   </div>
+  <small id="speech" role="status"></small>
   <div class="reading">
     <button id="sources"><svg viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 0-5-2-10 0zM12 6v14"/></svg>Sources</button>
     <button id="listen" aria-pressed="false">Listen</button>

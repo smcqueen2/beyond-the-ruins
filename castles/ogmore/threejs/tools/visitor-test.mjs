@@ -12,7 +12,9 @@ await launch(async({page:p,get})=>{
  await p.evaluate(()=>{
   HTMLMediaElement.prototype.play=()=>Promise.reject(new Error('Simulated recording failure'))
   window.spoken=[]
+  window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}}
   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+   getVoices:()=>[{lang:'en-GB',localService:true}],
    speak(utterance){window.lastLine=utterance;spoken.push(utterance.text)},
    cancel:()=>spoken.push('cancel')
   }})

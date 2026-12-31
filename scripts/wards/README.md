@@ -20,6 +20,10 @@ Open a viewer directly or choose **Guided 3D tour** to face the surviving entran
 
 The guide includes source links in the text. **Expand** opens the current reading, **Sources** gives its evidence and **All stops** opens the plan and transcript. The illustrated reader links each chapter back to the matching camera. **Introduction** and **Return to the ruins** in Settings return to the opening. **Explore freely** (`?explore=1`), section and flight links still go directly to the reconstruction.
 
+**Listen** starts the synthetic Storyteller narration. The hosted viewer requests only the current stop after you opt in. **Mute** stops the voice independently of music and ambience. With **Autoplay** on, the camera waits for the reading to finish. If the recording is missing or the words have changed, the viewer tries an installed English voice, then falls back to timed reading. The extra **Life** views use a device voice.
+
+The recording scripts come from [the same chapters as the viewer](readings.mjs). Each track includes its heading and the two paragraphs where present. The optional gate walk uses a separate `inside` track while retaining the `#restored` bookmark. When revising captions or guide text, check [the recording register](../../docs/narration.json) and arrange a new reading for the affected stop.
+
 At each guided stop, **Present day** and **Beyond the ruins** compare the two 3D models from the current camera. Both buttons work while reading at your own pace or playing the tour. The walls rise or fall over 1.55 seconds. Tap the other button to reverse the change. Reduced motion skips the animation. Autoplay waits while the present-day view is selected. Moving to another stop restores its usual scene. The switch is absent in free flight, independent exploration, architectural sections and during the entrance walk.
 
 `scripts/tour-era.js` provides the two buttons and transition timing for all 28 sites. Each viewer draws its own masonry and lighting. After a shared change, rebuild the tracked Coity and Newcastle standalone pages as well as the staged Ogmore and ward viewers.
@@ -132,7 +136,7 @@ node scripts/wards/build.mjs --local
 node scripts/readers/build.mjs --local
 ```
 
-Serve the root over HTTP as described in the [main guide](../../README.md). The local launcher expects the staged assets to remain under `_build/pages`. Pages uses hashed bundles and shares the same photos, maps and licensed models across sites. To produce a single file for offline use, run `node scripts/wards/build.mjs --offline=harlech`. Open `_build/offline/harlech.html` directly in a WebGL 2 browser. Use `--offline=all` for all 25 files, allow about 600 MB. The photo, confidence notes, credit files, models, elevation grid and textures travel with the file. External reference links and the catalogue require internet access. Narration depends on voices installed in the browser or operating system.
+Serve the root over HTTP as described in the [main guide](../../README.md). The local launcher expects the staged assets to remain under `_build/pages`. Pages uses hashed bundles and shares the same photos, maps and licensed models across sites. To produce a single file for offline use, run `node scripts/wards/build.mjs --offline=harlech`. Open `_build/offline/harlech.html` directly in a WebGL 2 browser. Use `--offline=all` for all 25 files. The recordings, photo, confidence notes, credit files, models, elevation grid and textures travel with the file. External reference links and the catalogue require internet access.
 
 ## Repeatable checks
 
@@ -189,6 +193,10 @@ node scripts/wards/sunlight-test.mjs
 node scripts/wards/stone-contact-test.mjs
 node scripts/wards/bake-test.mjs
 node scripts/wards/entrance-test.mjs
+node scripts/narration/player-test.mjs
+node scripts/wards/listen-test.mjs
+node scripts/wards/review.mjs --listen --mobile --lite
+node scripts/wards/review.mjs harlech --listen --offline
 node scripts/wards/routes.mjs
 node scripts/wards/review.mjs --mobile --routes --lite
 node scripts/readers/test.mjs
