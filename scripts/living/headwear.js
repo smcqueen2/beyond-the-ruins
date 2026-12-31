@@ -34,14 +34,18 @@ function locks({strip,close,wide},look,style){
   for(const s of [-1,1])for(let k=0;k<n;k++){
     // The first few wisps trace the hairline, the others turn back
     // over them. Lose the ends in the hair beneath the head covering.
-    const lift=k/n
+    const lift=k/n,phase=6*look.fringe+1.45*k+.53*s
     strip(skull,colour,hair,5,12,(a,j)=>{
-      const t=j/11,b=part*(1-t)+s*t*(1.29+.105*lift)
-      const r=.0044*sin(PI*t)**.51
-      const y=.184+.019*lift-.052*t*t+.005*sin(PI*t)-.005*t*s*style.side
+      const t=j/11,h=sin(PI*t),wave=sin(8*t+phase)
+      const b=part*(1-t)+s*t*(1.29+.105*lift)+.04*h*wave
+      const r=(.0042+.0007*cos(phase))*h**.61
+      const y=.184+.019*lift-.052*t*t+(.005+.0024*wave)*h-.005*t*s*style.side
       const tuck=.006*Math.max(0,Math.min(1,100*(y-.178+.013*(1-cos(b)))))+.0018*t
-      const d=.0014+cos(a)*r-tuck
-      return [(.086+d)*sin(b),y+r*sin(a),.012+(.11+d)*cos(b),.62+.17*cos(2*a+k)]
+      // Flatten each lock against the skull. Wind the lighter and
+      // darker fibres with it from the part to the tucked end.
+      const d=.0014+.63*cos(a)*r-tuck
+      return [(.086+d)*sin(b),y+1.22*r*sin(a),.012+(.11+d)*cos(b),
+        .59+.21*cos(a+1.3*t+phase)+.11*cos(2*a+k)]
     })
   }
   // A few swept locks soften the blunt cutoff at the ear of the
@@ -86,11 +90,12 @@ function plaits({strip,close,rod},look,style){
     for(let k=0;k<(close?3:1);k++){
       strip(skull,look.hair,hair,5,steps+1,(a,j)=>{
         const t=j/steps,[x,y,z,dy,dz]=path[j]
-        const phase=2*PI*(t*turns+k/3)
-        const r=.0128*(.47+.53*sin(PI*t)**.43)
+        const phase=2*PI*(t*turns+k/3)+.16*sin(11*t+look.fringe)*sin(PI*t)
+        const r=.0128*(.47+.53*sin(PI*t)**.43)*(1-.19*t*t)
         const across=r*((close?.594:1)*cos(a)+(close?.55*sin(phase):0))
         const depth=r*((close?.61:.91)*sin(a)+(close?.41*sin(phase*2):0))
-        return [sign*(x+depth),y+across*dy,z+across*dz,.75+.24*cos(a+k*2)]
+        return [sign*(x+depth),y+across*dy,z+across*dz,
+          .69+.19*cos(a+k*2)+.145*sin(phase*2)]
       })
     }
     if(close&&loop){

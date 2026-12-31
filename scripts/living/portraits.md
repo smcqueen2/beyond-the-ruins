@@ -31,22 +31,42 @@ is the neutral shape and takes the weight remaining after the displacements
 for lookout, archer, bowman and sentry. The blink and expression controls
 are driven separately by the clock.
 
-Those profile targets contain positions only. [Face fitting](face-detail.js)
-computes normals once from the displaced triangles before the first
-expression. Restoring the fitted base positions lets the renderer apply
-the profile once. The original meshes, textures and shaders are unchanged.
+The four GLBs have position targets only. On loading a close head,
+[portrait geometry](../../castles/ogmore/threejs/src/portrait-geometry.mjs)
+divides long interior edges along curves guided by the two end normals.
+Each new point shares its edge's UV midpoint and expression deltas.
+The four neutral heads gain about 950 to 1,020 points each. The seam at the
+neck, UV borders and eye surfaces retain their original topology. This
+uses the existing material and draw call. Compact faces skip the refinement.
+
+The fitter samples normals on each person's blended profile, then again
+for every expression. Three.js interpolates the differences with the
+same weights as the position targets, including the eyelids, moving eyes
+and smile. Static targets have zero normal deltas so their effects apply
+only once. The shared skin material also fits the eye reflections of
+Ogmore's residents, the heritage households and the gate attendants.
+
+[Face fitting](face-detail.js) shapes the cheeks and chin around the
+painted mouth. The lower jaw rotates through a small arc during speech,
+with a softer roll at the lip and inward motion at the corners. A smile
+lifts the cheeks and deepens the folds beside the mouth. These movements
+interpret the scene clock and do not track individual spoken sounds.
+The facial choices, swept locks and fitted helmet profiles are artistic
+interpretations. No new portraits or textures are distributed.
 
 ## Review
 
 Run `node scripts/living/portrait-test.mjs` with Node 24. It loads both
 people at every site, checks the selected source meshes, reconstructs
-the blended normals and replays the dialogue through a change of detail.
-It checks the shape of the fitted head and the moving eye masks. It does
-not decode the maps or test the lighting in a browser.
+the blended and posed normals and replays the dialogue through a change of
+detail. It checks UV preservation, boundary edges, the moving eye masks
+and the four source heads through the shared skin hook. It does not
+decode the maps or test the lighting in a browser.
 
 Compare the six pairs in the wide and close views. Check the coif at
 Skenfrith, both hoods at Flint and Montgomery, and the edge of the helmet
 at Chepstow. Look for consistent cheek and nose highlights through a turn,
 and for clear eyelids at both extremes of a blink. Review at phone size
-and with motion paused. Selecting another source may load another local
-head on the first visit to a pair.
+and with motion paused. Check the steel cap on Flint's rider and the
+plaits and linen on the women in the household. Selecting another source
+may load another local head on the first visit to a pair.

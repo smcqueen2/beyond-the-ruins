@@ -136,24 +136,6 @@ export function eyeLevel(role,seed){
   return eyes*identity(role,seed).size-(role==='rider'?.767:0)
 }
 
-// These portraits have smile and cheek controls but no speaking jaw.
-// Fit a small lower-lip and chin movement to the fitted portrait only.
-// The four lip seams sit at different heights in the local GLB meshes.
-function speakingJaw(face,line){
-  const p=face.geometry.attributes.position,delta=p.clone()
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-    const weight=ease((line+.002-y)/.005)*ease((y-.031)/.035)
-      *ease((z-.05)/.076)*ease((.065-Math.abs(x))/.044)
-    delta.setXYZ(i,0,-.0061*weight,-.0013*weight)
-  }
-  delta.name='Speak'
-  const index=face.morphTargetInfluences.length
-  face.geometry.morphAttributes.position.push(delta)
-  face.morphTargetDictionary.Speak=index
-  face.morphTargetInfluences.push(0)
-}
-
 function fitFace(source,look,f,visit){
   const face=source.clone()
   face.geometry=source.geometry.clone()
@@ -161,7 +143,7 @@ function fitFace(source,look,f,visit){
   // blinks and the four mutually exclusive watchman identities. Start
   // each private fit at rest before applying its chosen profiles.
   face.morphTargetInfluences.fill(0)
-  if(look.partner||look.cook||look.seat||look.artisan||look.rider||look.road||look.service||look.linen||visit)speakingJaw(face,f.lip)
+  const speaking=look.partner||look.cook||look.seat||look.artisan||look.rider||look.road||look.service||look.linen||visit
   if(look.lady)face.material=source.material.clone()
   else portrait(face,look.profile,portraitLook)
   if(look.source==='watchman'&&look.profile!==look.second){
@@ -169,7 +151,7 @@ function fitFace(source,look,f,visit){
     if(keys[look.profile]!==undefined)shape[keys[look.profile]]=1-look.blend
     if(keys[look.second]!==undefined)shape[keys[look.second]]=look.blend
   }
-  shape(face,look,f)
+  shape(face,look,f,speaking)
   skin(face,look.armour||look.hat==='brim',residentLook)
   complexion(face,look.rider&&look.mounted&&!look.visor?{...look,armour:false}:look,f)
   face.position.set(0,0,0)
@@ -755,12 +737,14 @@ export function person(T,{role='merchant',seed=1,coat,trim,urls={},redraw=()=>{}
     far.body.visible=rig===far
     const expression=rig===close?animate:near?far.respond:null
     if(lastTime===t&&lastRig===rig&&lastRoute===route&&lastExpression===expression)return
+    const changed=lastRig!==rig
     if(!expression)far.respond?.()
     lastExpression=expression
     lastTime=t
     lastRig=rig
     lastRoute=route
     articulate(T,look,rig,t,expression,rig===close,route,shade)
+    rig.fabric?.(t,changed,Math.abs(route?.speed||0))
   }
   update(0,false)
   function palm(out,right=false){

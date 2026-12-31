@@ -424,7 +424,10 @@ export async function architecture(scene, mobile, environment) {
   const raw = new T.Group()
   const edges = finish ? arrises(parts) : null
   const build = p=>part(p,material,detailed,edges,finish && fabric,environment?.outcrop)
+  const glazing = environment?.glaze?.(parts,finish,mobile)
+  if (glazing) raw.add(...glazing.windows)
   for (const p of parts) {
+    if (glazing?.replaced.has(p)) continue
     if (p.pastColour) {
       raw.add(build({...p,phase:'past',colour:p.pastColour}))
       raw.add(build({...p,phase:'present'}))
@@ -437,13 +440,16 @@ export async function architecture(scene, mobile, environment) {
   if (finish) dressJoinery(raw,fabric)
   const building = detailed ? batchParts(raw,environment?.assembly) : raw
   const meshes = building.children.slice()
-  const fill = finish && daylight(meshes,mobile,!!environment)
-  if (fill) for (const mesh of meshes) fill.shade(mesh.material)
+  // A translucent light must not seal its opening in the sky field or
+  // the opaque contact pass. Keep it in the normal restoration clip.
+  const solids = meshes.filter(m=>m.material?.name!=='chapel-glass')
+  const fill = finish && daylight(solids,mobile,!!environment)
+  if (fill) for (const mesh of solids) fill.shade(mesh.material)
   if (data.model) building.add(await importedModel(data.model))
   const layers = []
   building.traverse(o => {
     if (o.isMesh) {
-      o.castShadow = !['water','path'].includes(o.material.name)
+      o.castShadow = !['water','path','chapel-glass'].includes(o.material.name)
       o.receiveShadow = true
     }
     if (o.userData.phase && o.userData.phase !== 'both') layers.push(o)
@@ -472,7 +478,7 @@ export async function architecture(scene, mobile, environment) {
   if (finish && grid && !data.model) footings(landscape,base,grid,parts,detailViews,mobile)
   const grass = finish && grid && !data.model && meadow(landscape,grid,parts,detailViews,mobile,layers,data.ground,fabric)
   fill?.shade(base.material)
-  const contact = finish && !data.model ? recesses(meshes,base,mobile) : null
+  const contact = finish && !data.model ? recesses(solids,base,mobile) : null
   const ambient = new T.HemisphereLight(0xddecff,0xe4c89c,1.7)
   landscape.add(base)
   if (landscape!==scene) scene.add(landscape)

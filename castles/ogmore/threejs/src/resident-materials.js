@@ -6,22 +6,28 @@ import {tex} from './model.js'
 export {tex}
 export const steelLight={value:0}
 
-// The gaze key moves only the eyeballs. Derive the mask once from its
-// displacement so the wet highlight follows the eyes beneath the eyelids.
+// The shared cast arrives already fitted. Legacy actors may share a
+// source head with the entire garrison. Keep their fits private too.
 export function skin(face,helmet,look){
+ if(look?.fitPortrait&&!face.geometry.hasAttribute('cornea')){
+  face.geometry=face.geometry.clone()
+  look.refine(face)
+  look.fitPortrait(face)
+ }
  const geometry=face.geometry
  if(!geometry.hasAttribute('cornea')){
   const gaze=geometry.morphAttributes.position[face.morphTargetDictionary.Left]
   const eye=new T.BufferAttribute(new Float32Array(gaze.count),1)
   for(let i=0;i<gaze.count;i++)
-   eye.setX(i,Math.hypot(gaze.getX(i),gaze.getY(i),gaze.getZ(i))>.00004?1:0)
+   eye.setX(i,Math.hypot(gaze.getX(i),gaze.getY(i),gaze.getZ(i))>.0008?1:0)
   geometry.setAttribute('cornea',eye)
  }
  const m=face.material,prepare=m.onBeforeCompile,key=m.customProgramCacheKey()
- m.customProgramCacheKey=()=>key+(look?'-skin-2':'-skin')
+ m.customProgramCacheKey=()=>key+(look?'-skin-3':'-skin')
  m.onBeforeCompile=(shader,renderer)=>{
   prepare.call(m,shader,renderer)
   shader.uniforms.brim={value:helmet?1:0}
+  shader.uniforms.eyeHeight={value:geometry.userData.eyeHeight??.176}
   if(look)return look.skin(shader,tex,steelLight)
   shader.vertexShader='attribute float cornea; varying vec2 complexion;\n'+shader.vertexShader
    .replace('#include <begin_vertex>','#include <begin_vertex>\ncomplexion=vec2(cornea,position.y);')
@@ -50,6 +56,8 @@ export function portrait(face,id,look){
  }
  const [density,grey,hair]=options[id]
  const morph=face.morphTargetDictionary[id]
+ // The source GLB has unit weights on all mutually exclusive identities.
+ face.morphTargetInfluences.fill(0)
  if(morph!==undefined)face.morphTargetInfluences[morph]=1
  const m=face.material=face.material.clone()
  m.customProgramCacheKey=()=>'garrison-portrait'
