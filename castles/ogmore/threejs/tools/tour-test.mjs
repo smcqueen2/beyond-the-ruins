@@ -39,7 +39,8 @@ await launch(async({page:p,get})=>{
  }
  await opening()
  assert.equal(await $('#motion').getAttribute('aria-pressed'),'false')
- assert.equal(await $('#viewpoint option').count(),80)
+ assert.equal(await $('#viewpoint optgroup:not([label="Daily life"]) option').count(),80)
+ assert.equal(await $('#viewpoint optgroup[label="Daily life"] option').count(),14)
  assert.deepEqual(await $('#viewpoint optgroup[label="Paths and courtyard"] option').allTextContents(),
   ['Across the yard','Wheel tracks','Facing the palisade'])
  assert.deepEqual(await $('#viewpoint optgroup[label="Household"] option').allTextContents(),[
@@ -52,6 +53,7 @@ await launch(async({page:p,get})=>{
  for(const [i,stop] of [ruins,...stops].entries()){
   assert.equal(await $('body').getAttribute('data-stop'),stop.key)
   assert.deepEqual(await $('#chapter p').allTextContents(),chapters[stop.key].text)
+  assert.equal(await $('#crossing-note').isVisible(),stop.key==='stones')
   const links=$('#chapter p a')
   const expected=chapters[stop.key].paragraphs.flat().filter(part=>part.href)
   assert.ok(expected.length>0)
@@ -73,9 +75,12 @@ await launch(async({page:p,get})=>{
   }
   await p.waitForTimeout(230)
   await shot('read-'+stop.key)
-  await $('#chapter').evaluate(el=>{el.scrollTop=el.scrollHeight})
   if(i>0){
+   // The first household card only appears in the reconstruction. Test
+   // scroll retention at an offset both reading pane heights can reach.
+   await $('#chapter').evaluate(el=>{el.scrollTop=el.scrollHeight/3})
    const url=p.url(),scroll=await $('#chapter').evaluate(el=>el.scrollTop)
+   assert.ok(scroll>0)
    for(const era of ['ruin','castle']){
     await choice(era).click()
     assert.equal(await choice(era).getAttribute('aria-pressed'),'true')
@@ -89,6 +94,7 @@ await launch(async({page:p,get})=>{
     }
    }
   }
+  await $('#chapter').evaluate(el=>{el.scrollTop=el.scrollHeight})
   assert.ok(await $('#book').evaluate(a=>{
    const r=a.getBoundingClientRect()
    return document.elementFromPoint(r.left+5,r.top+r.height/2)===a

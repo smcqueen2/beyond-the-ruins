@@ -335,6 +335,8 @@ body:not([data-era=castle]) :is(#gateBridge,#compare,#points,#tourTide,#bridgeSe
 #chapter.more{mask-image:linear-gradient(black calc(100% - 22px),transparent)}
 #chapter p{font:inherit;text-wrap:pretty;margin:0 0 .82em}
 #chapter #intro{font-weight:500;color:#fff2d8}
+#crossing-note{display:none}
+[data-stop=stones] #crossing-note{display:block;margin:0 0 6px;color:var(--gold);font-size:14px;line-height:1.35}
 /* Keep the full opening invitation above the fade in the compact reading pane. */
 [data-stop=ruins] .narrative:has(#expand[aria-expanded=false]) #chapter{max-height:max(clamp(110px,19dvh,220px),var(--invitation,0px))}
 @media(max-width:380px),(max-height:510px){
@@ -465,6 +467,7 @@ body:not([data-era=castle]) :is(#gateBridge,#compare,#points,#tourTide,#bridgeSe
   </div>
   <h2 id="title" aria-live="polite" aria-atomic="true"></h2>
   <div id="chapter" role="region" tabindex="0" aria-labelledby="title">
+   <div id="crossing-note" role="note">Both eras show today’s line of stones.</div>
    <p id="intro"></p><div id="copy"></div>
    <a id="book" href="Guide.html">Read the illustrated guide →</a>
   </div>

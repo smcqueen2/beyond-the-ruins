@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { chapters } from '../src/chapters.mjs';
+import { cast } from '../../../../scripts/living/cast.mjs';
 
 const root = new URL('../', import.meta.url);
 const require = createRequire(new URL('../../ogmore/threejs/package.json', root));
@@ -25,7 +26,16 @@ const stops = chapters.map(c => c.key === 'ruins' ? 'entrance' : c.key);
 const cells = new Map(), radius = .55, hz = 60;
 const key = (x, z) => x * 1000 + z;
 const report = {};
+// The bread customer is placed by company.js in local stall coordinates.
+// The household isn't part of the static triangle checks below.
+const [, stallEast, stallNorth, yaw] = cast.newcastle.find(row => Array.isArray(row) && row[0].startsWith('bread:'));
+const customer = new T.Vector3(.86, 0, 1.31)
+  .applyAxisAngle(new T.Vector3(0, 1, 0), T.MathUtils.degToRad(yaw))
+  .add(new T.Vector3(stallEast, 0, -stallNorth));
 for (const [width, screen] of [[390,844],[320,568],[844,390],[1400,900]]) {
+  const { position, target } = viewpoint('ward', width, screen, true);
+  const heading = target.sub(position).setY(0).normalize();
+  assert.ok(customer.clone().sub(position).dot(heading) < -.6, 'Keep the bread customer behind the ward camera');
   for (let n = 1; n < stops.length; n++) {
     const from = stops[n - 1], to = stops[n];
     const forward = route(from, to, width, screen), reverse = route(to, from, width, screen);

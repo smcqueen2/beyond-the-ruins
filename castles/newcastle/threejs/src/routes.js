@@ -24,7 +24,9 @@ export const views = {
   gateway: [eye(0.2, 10.1, 1.77), gatePoint(0, 2.55, 0.6)],
   west: [towerPoint(west, -22.25, 8.8, 9.4), towerPoint(west, 0.65, 5.47, 0.10)],
   'west-ward': [towerPoint(west, 18.9, 4.1, 2.0), towerPoint(west, 1.25, 5.1, -0.55)],
-  ward: [eye(-3.3, -16.8), gatePoint(-2.5, 2.6, -0.5)],
+  // Look back from just beyond the bread stall. Its customer used to
+  // stand between this stop and the south gate, almost against the lens.
+  ward: [eye(-3.3, -15.05), gatePoint(-2.5, 2.6, -0.5)],
   walker: [eye(-3.15, -14.1, 1.4), eye(-3.58, -10.4, 1)],
   attendant: [gatePoint(.84, post.y+1.38, -1.32), gatePoint(.98, post.y+1.04, -4.47)],
   north: [[8, 12.5, -49], [0.5, 2.2, -18.8]],

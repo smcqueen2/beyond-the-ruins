@@ -18,7 +18,7 @@ export function walkerOffset(time, out = new THREE.Vector3()) {
 // From the west, the long axis of both wards fits without retreating into fog.
 const narrowTour = {
   overview: {eye:[-82, 15, 88], target:[-10, 2, 4.5], fov:80},
-  west: {eye:[-58, 7.8, 1.72], target:[-37, 7.4, 4.85], fov:64},
+  west: {eye:[-58, 7.8, 1.72], target:[-37, 7.4, 4.85]},
   barn: {eye:[-2, 16, 10.5], target:[-17, -4, 4.3], fov:72},
   middle: {eye:[-3, 6.7, 3.2], target:[20, -1.5, 4.54], fov:69},
   keep: {eye:[8, 34, 17], target:[29.5, 7, 7], fov:68},
@@ -63,19 +63,37 @@ const tourAngles = {
 
 export const maxPolarAngle = Math.PI * .49;
 
+// Fit the whole C08 gable and a strip of approach between the era control
+// and the first stop's household card. Keep the opening eye unchanged.
+// These are the upper and lower ray slopes in the resolved camera frame,
+// padded for roof trim and the crossfall at the front of the threshold.
+export function westFrame(height) {
+  const compact = height <= 640;
+  const top = compact ? 176 : 183;
+  const bottom = height - (compact ? 260 : 282) - THREE.MathUtils.clamp(.12 * height, 74, 120);
+  const room = bottom - top;
+  const margin = THREE.MathUtils.clamp(.1 * room, 9, 27);
+  const focal = THREE.MathUtils.clamp((room - 2 * margin) / .48, .18 * height, .8 * height);
+  return {
+    fov: THREE.MathUtils.radToDeg(2 * Math.atan(.5 * height / focal)),
+    shift: (.5 * height - (top + bottom) / 2 - .12 * focal) / height
+  };
+}
+
 export function vector([e,n,h]) {
   return new THREE.Vector3(e, h, -n);
 }
 
 // Resolve exactly the same lens, ground heights and orbit limits for a
 // direct jump and for the two ends of a camera move.
-export function viewpoint(id, aspect, guided = true) {
+export function viewpoint(id, aspect, guided = true, height = globalThis.innerHeight) {
   const narrow = guided && aspect < .85;
   const view = guided ? {...views[id], ...tourAngles[id], ...(narrow && narrowTour[id])} : views[id];
+  if (narrow && id === "west") Object.assign(view,westFrame(height ?? 763));
   if (narrow && id === "carrier") {
     // Keep the hood and lowered basket between the date and the guide.
     // The shorter mobile controls at 640px free another strip of space.
-    const h = globalThis.innerHeight ?? 844;
+    const h = height ?? 844;
     const compact = THREE.MathUtils.clamp((844 - h - (h<=640 ? 60 : 0))/204, 0, 1.2);
     view.target = [-18.72, 2.16, .32 - .34*compact];
     view.fov = 61 + 24*compact;
@@ -97,5 +115,5 @@ export function viewpoint(id, aspect, guided = true) {
   orbit.phi = Math.min(orbit.phi, maxPolarAngle);
   orbit.radius = Math.min(orbit.radius, 190);
   eye.setFromSpherical(orbit).add(target);
-  return { eye, target, fov, vault:view.vault };
+  return { eye, target, fov, shift:view.shift ?? 0, vault:view.vault };
 }
