@@ -429,7 +429,7 @@ async function start() {
     const guided = !opening.hidden || !tourChapter.hidden;
     opening.hidden = true;
     tour.close();
-    if (guided || view.startsWith('daily-') || view === 'walker' || view === 'attendant') showEra(true);
+    if (guided || view.startsWith('daily-') || view === 'walker' || view === 'attendant' || view === 'buildings') showEra(true);
     if (view === 'foundations' && !footings.checked) {
       footings.checked = true;
       updateLayers();

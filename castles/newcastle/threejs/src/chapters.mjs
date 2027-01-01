@@ -12,14 +12,26 @@ const interior = ['Photograph · the gate from inside', 'https://commons.wikimed
 const tower = ['Photograph · west tower', 'https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-west-tower.html'];
 const east = ['Photograph · east wall', 'https://www.uksouthwest.net/bridgend/newcastle-castle/newcastle-east-wall.html'];
 
-function chapter(key, title, primary, write) {
+// Visual prompts and source notes sit outside the recorded reading.
+const courtyard = {
+  today: 'Watch the gap beside the gravel. Choose Beyond the ruins to see it become a doorway.',
+  castle: 'The long roof could have sheltered a hall. Both timber buildings are conjectural.',
+  evidence: 'The 1949 guide describes one hearth above another and suggests a timber-framed hall here in the 1100s. Cadw puts the surviving hall foundations a little later, perhaps in the early 1200s. We have imagined an earlier hall with its door facing the yard. Only short stretches of wall survive from the detached building to the north. Its date and use are unknown. The low curved wall shows what might have been left when the curtain went up.',
+  sources: [
+    ['Ministry of Works · O’Neil, Description, PDF p. 6', 'https://archive.org/download/newcastle-bridgend-glamorgan/NewcastleBridgendGlamorgan_Images.pdf#page=6'],
+    ['Medieval Heritage · courtyard buildings, end of Architecture', survey[1]],
+  ],
+};
+
+function chapter(key, title, primary, write, comparison) {
   const sources = [primary];
   const link = (text, source) => {
     if (!sources.includes(source)) sources.push(source);
     return { text, href: source[1] };
   };
   const paragraphs = write(link);
-  return { key, title, paragraphs, sources };
+  if (comparison) sources.push(...comparison.sources);
+  return { key, title, paragraphs, sources, comparison, evidence: comparison?.evidence };
 }
 
 export const chapters = [
@@ -77,5 +89,5 @@ export const chapters = [
     ['Compare the ', link('scheduled monument record', monument), ' with the ', link('listed building description', listing), '. One suggests a keep here. The other places its remains to the west. We’ve left the question open.'],
     ['The ', link('1949 plan', plan), ' shows walls from several periods. The smaller building further north on the same side may date to the early 1200s. The gravel marks out the rooms as you see them today.'],
     ['In ', link('1217', monument), ', Newcastle passed to the lords of Coity. They already had a home nearby and little reason to rebuild this one. That may help explain why, after more than eight centuries, you can still find both arches over a single doorway.'],
-  ]),
+  ], courtyard),
 ];

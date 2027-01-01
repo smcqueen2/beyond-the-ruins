@@ -130,6 +130,13 @@ try {
       assert.ok((await get('#interpretation').textContent()).length > 60);
       assert.match(await get('#references a').first().getAttribute('href'), /^https:\/\/(cadwpublic-api\.azurewebsites\.net|medievalheritage\.eu)\//);
       const ruins = stop === 'foundations';
+      assert.equal(await get('#compare-note').isVisible(), ruins);
+      if (ruins) {
+        assert.ok(await get('#compare-today').isVisible());
+        assert.equal(await get('#model-note').textContent(), chapters.at(-1).evidence);
+        assert.equal(await get('#model-reading').textContent(), chapters.at(-1).evidence);
+        assert.ok(await get('#references a[href$="#page=6"]').count());
+      }
       assert.equal(await get('#tour-era [aria-pressed=true]').getAttribute('data-era'), ruins ? 'ruin' : 'castle');
       if (!mobile && stop === 'overview') {
         await get('#tour-era [data-era=ruin]').click();
@@ -143,6 +150,11 @@ try {
       await page.evaluate(() => new Promise(done => requestAnimationFrame(done)));
       assert.ok(await get('#marker').isHidden());
       assert.ok(await get('#tour').isVisible());
+      if (ruins) {
+        assert.ok(await get('#compare-today').isHidden());
+        assert.ok(await get('#compare-castle').isVisible());
+        await capture('court-rebuilt');
+      }
       if (stop === 'bluff') await capture('bluff-ruins');
       await compare(ruins ? 'ruin' : 'castle');
       assert.equal(await lighting(), ruins ? 'live' : 'baked');
@@ -183,6 +195,13 @@ try {
     else await page.keyboard.press('Escape');
     await get('#finish').waitFor({ state: 'hidden' });
     await page.waitForURL('**#overview');
+    await choose('[data-view=foundations]');
+    assert.ok(await get('#footings').isChecked());
+    await choose('[data-view=buildings]');
+    await page.waitForURL('**#buildings');
+    assert.ok(!(await get('#footings').isChecked()));
+    assert.equal(await get('body').getAttribute('data-era'), 'castle');
+    await capture('buildings');
     await choose('[data-view=attendant]');
     await page.waitForURL('**#attendant');
     await page.waitForSelector('body[data-attendant=ready][data-walker=paused]');
