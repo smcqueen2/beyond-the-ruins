@@ -224,7 +224,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   gap: 0.4rem 1rem;
 }
 
-#hero-tour, #film-control, #clear-visits {
+#hero-tour, #clear-visits {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -246,7 +246,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   color: var(--water-accent);
 }
 .hero-actions .button:hover { background: transparent; text-decoration: underline; }
-#film-control, #clear-visits {
+#clear-visits {
   cursor: pointer;
   padding: 0.6rem 1rem;
   color: var(--ink);
@@ -254,24 +254,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   border: 1px solid var(--card-border);
   border-radius: 2rem;
 }
-#film-control {
-  position: absolute;
-  inset: 1rem 1rem auto auto;
-  box-shadow: var(--card-shadow);
-}
-#film-control::before {
-  content: "";
-  margin-right: 0.5rem;
-  border-block: 0.36rem solid transparent;
-  border-left: 0.6rem solid currentColor;
-}
-#film-control[data-playing]::before {
-  width: 0.5rem;
-  height: 0.76rem;
-  border: 0;
-  border-inline: 0.18rem solid currentColor;
-}
-#film-control:hover, #clear-visits:hover { background: var(--surface-hover); }
+#clear-visits:hover { background: var(--surface-hover); }
 #visit-preferences { margin-top: 1rem; }
 #visit-preferences label { padding-block: 0.75rem; }
 #continue-tour, .next-castle {

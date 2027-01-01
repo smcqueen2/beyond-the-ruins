@@ -4,7 +4,7 @@ The [historical review](../evidence-and-names.md) lists the names, claims and so
 
 ## Try the collection
 
-1. From the homepage, start Ogmore in 3D, or browse all sites. With reduced motion or data saving enabled the film waits for Play. Pause should persist as you scroll away and return.
+1. The homepage film starts muted when it comes into view. Scroll past it or hide the tab to pause it. Return to resume it at the same point. Follow **Experience Ogmore in 3D** or **Explore all sites**. Opening the collection directly at `#explore` should leave the film unloaded until you scroll up.
 2. Search for **Castell Harlech**. Try **Castell Coety** and **Castell Casnewydd** in List and Map. Check that the result still belongs to the selected area. Open its card and copy the page address. Without JavaScript the same page still has the site summary, guide and evidence.
 3. Take a tour, move beyond the opening and return to the collection. Continue the last tour there or choose **Resume tour** on the castle page. **Start from the beginning** keeps the original route available. A visit saves the stop, not the exact camera position or audio playhead.
 4. Finish a tour. The homepage stays the main action. The nearby link points to another castle’s history page. It uses the nearest published map point by great-circle distance. It provides no directions or assurance of public access.
@@ -12,11 +12,11 @@ The [historical review](../evidence-and-names.md) lists the names, claims and so
 
 ## Matched views
 
-Edge on Windows at 1366 × 820 and 390 × 844, with reduced motion. The small viewport emulates touch. The comparison uses the same poster frame on both sides by blocking film requests during capture. Playback and the absence of automatic requests are tested separately. The earlier pages come from the r188 build at `dca1afd`. The later version includes the updated catalogue on top of `cc83fd3`.
+Edge on Windows at 1366 × 820 and 390 × 844, with reduced motion. The small viewport emulates touch. The comparison uses the same poster frame on both sides by blocking film requests during capture. Automatic playback and deferred loading below the film are tested separately. The earlier pages come from the r188 build at `dca1afd`. The later version includes the updated catalogue on top of `cc83fd3`.
 
 | Page | Before | After |
 | --- | --- | --- |
-| Home on desktop | ![Earlier homepage](home-desktop-before.webp) | ![Ogmore tour link and film control](home-desktop-after.webp) |
+| Home on desktop | ![Earlier homepage](home-desktop-before.webp) | ![Ogmore tour and collection links with an unobstructed film](home-desktop-after.webp) |
 | Home on phone | ![Earlier phone homepage](home-phone-before.webp) | ![Two routes into the collection](home-phone-after.webp) |
 | Harlech on desktop | ![Earlier Harlech page](harlech-desktop-before.webp) | ![Duration, local name, period and nearby link](harlech-desktop-after.webp) |
 | Harlech on phone | ![Harlech actions before](harlech-phone-before.webp) | ![Harlech actions and facts on the static page](harlech-phone-after.webp) |

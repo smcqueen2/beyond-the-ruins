@@ -9,41 +9,10 @@ const stages = {
 // visit to #explore. Pausing retains the playhead for the return journey.
 function setUpHeroVideo(video) {
   let active = false;
-  const control = document.querySelector("#film-control");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const data = matchMedia("(prefers-reduced-data: reduce)");
-  const connection = navigator.connection;
-  let saving = Boolean(connection?.saveData);
-  let requested = !(motion.matches || data.matches || saving);
-
-  function updateControl() {
-    control.textContent = requested ? "Pause film" : "Play film";
-    control.toggleAttribute("data-playing", requested);
-  }
-  control.hidden = false;
-  updateControl();
-  control.addEventListener("click", () => {
-    requested = !requested;
-    updateControl();
-    sync();
-  });
-  function pauseFilm() {
-    requested = false;
-    updateControl();
-    sync();
-  }
-  for (const media of [motion, data]) {
-    media.addEventListener?.("change", () => { if (media.matches) pauseFilm(); });
-  }
-  // Unrelated changes to the estimated connection speed must not override Play.
-  connection?.addEventListener?.("change", () => {
-    if (!saving && connection.saveData) pauseFilm();
-    saving = Boolean(connection.saveData);
-  });
 
   function sync() {
     const rect = video.getBoundingClientRect();
-    if (!requested || !active || document.hidden || rect.bottom <= 0 || rect.top >= innerHeight) {
+    if (!active || document.hidden || rect.bottom <= 0 || rect.top >= innerHeight) {
       video.pause();
       return;
     }
@@ -53,17 +22,17 @@ function setUpHeroVideo(video) {
       video.src = mobile ? video.dataset.mobileSrc : video.dataset.src;
     }
     video.play().catch(error => {
-      // Keep explicit playback available when the browser blocks autoplay.
+      // Scrolling out during loading interrupts play. A browser that blocks
+      // autoplay can try again on the visitor's first interaction.
       if (error.name === "NotAllowedError") {
-        requested = false;
-        updateControl();
+        document.addEventListener("click", sync, { once: true });
       } else if (error.name !== "AbortError") {
-        control.hidden = video.hidden = true;
+        video.hidden = true;
       }
     });
   }
 
-  video.addEventListener("error", () => { control.hidden = video.hidden = true; });
+  video.addEventListener("error", () => { video.hidden = true; });
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("pagehide", () => {
     active = false;

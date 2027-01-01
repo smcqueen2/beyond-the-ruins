@@ -21,10 +21,23 @@ try {
     return url.origin===baseURL ? route.continue() : route.abort()
   })
   await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}))
-  await page.goto('/')
-  await page.waitForFunction(()=>document.readyState==='complete')
-  assert.equal(await page.locator('#film-control').textContent(),'Play film')
+  await page.goto('/#explore')
+  // Give fragment navigation and the pageshow visibility check time to run.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  assert.equal(await page.locator('#film-control, .hero button').count(),0)
   assert.equal(await page.locator('#hero-video').getAttribute('src'),null)
+  assert(await page.locator('#hero-video').evaluate(film=>
+    film.paused && !!film.poster && film.getBoundingClientRect().bottom <= 0))
+  assert.deepEqual(films,[],'Direct entry to the catalogue should not download the offscreen film')
+  // Data saver does not override the banner's viewport policy.
+  await page.evaluate(()=>scrollTo(0,0))
+  await page.waitForFunction(()=>{
+    const film = document.querySelector('#hero-video')
+    return !film.paused && film.currentTime > 0
+  })
+  assert(films.length > 0)
+  await page.locator('#explore').evaluate(heading=>heading.scrollIntoView())
+  await page.waitForFunction(()=>document.querySelector('#hero-video').paused)
   const tours = await page.evaluate(()=>catalogue.ruins.filter(s=>s.tour))
   assert(tours.length>=50)
   for (const {id,tour} of tours) {
@@ -69,7 +82,6 @@ try {
   await page.goto('/castles/harlech/')
   assert(await page.locator('#resume-tour').isHidden())
   assert(await page.locator('#ruin-viewer.primary').isVisible())
-  assert.deepEqual(films,[])
   assert.deepEqual(errors,[])
   console.log('PASS saved visits, blocked storage, Welsh list and map searches, data saver and '+tours.length+' tour summaries')
 } finally {

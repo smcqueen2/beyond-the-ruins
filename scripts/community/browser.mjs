@@ -121,32 +121,34 @@ async function catalogueChecks(page, mobile) {
   const records = await page.evaluate(() => catalogue.ruins)
   assert.equal(await page.locator('#ruin-grid a.ruin-card').count(), records.length)
   const video = page.locator('#hero-video')
-  const control = page.locator('#film-control')
-  assert.equal(await video.getAttribute('src'),null,'Reduced motion should keep the poster')
-  assert.equal(await control.innerText(),'Play film')
-  if (mobile) await control.tap()
-  else await control.press('Enter')
-  await page.waitForFunction(() => {
+  assert.equal(await page.locator('#film-control, .hero button').count(),0)
+  // The silent banner follows visibility even when reduced motion is on.
+  const playing = (previous = 0) => page.waitForFunction(time => {
     const film = document.querySelector('#hero-video')
-    return !film.paused && film.currentTime > 0
-  })
+    return !film.paused && film.currentTime > 0 && film.currentTime !== time
+  }, previous, {timeout:30000})
+  await playing()
   assert(await video.evaluate((film, small) => film.loop && film.muted && film.playsInline && !film.controls
     && film.getAttribute('src') === (small ? film.dataset.mobileSrc : film.dataset.src), mobile))
-  // A bandwidth estimate change should not cancel the visitor's Play choice.
+  // Unrelated connection events should leave playback alone.
   await page.evaluate(()=>navigator.connection?.dispatchEvent(new Event('change')))
-  assert.equal(await control.innerText(),'Pause film')
+  assert(await video.evaluate(film => !film.paused))
   assert.equal(await page.locator('#hero-tour').getAttribute('href'), 'castles/ogmore/threejs/Ogmore.html#entrance')
   assert.equal(await page.locator('.hero .button').getAttribute('href'), '#explore')
+  // No click, tap or keypress should be needed to resume after scrolling.
   await page.locator('#explore').evaluate(heading => heading.scrollIntoView())
-  await page.waitForFunction(() => document.querySelector('#hero-video').paused)
+  await page.waitForFunction(() => {
+    const film = document.querySelector('#hero-video')
+    return film.getBoundingClientRect().bottom <= 0 && film.paused
+  })
   const pausedAt = await video.evaluate(film => film.currentTime)
+  assert(pausedAt > 0, 'Leaving the viewport should retain the playhead')
   await page.evaluate(() => scrollTo(0, 0))
-  await page.waitForFunction(t => document.querySelector('#hero-video').currentTime > t, pausedAt)
-  await control.click()
-  await page.locator('#explore').evaluate(heading => heading.scrollIntoView())
-  await page.evaluate(() => scrollTo(0, 0))
-  assert.equal(await control.innerText(),'Play film')
-  assert(await video.evaluate(film=>film.paused))
+  await playing(pausedAt)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await playing(await video.evaluate(film => film.currentTime))
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await playing(await video.evaluate(film => film.currentTime))
   assert.equal(await page.locator('.site-footer a').first().getAttribute('href'), 'https://github.com/smcqueen2/beyond-the-ruins')
   assert.match(await page.locator('#contribute .button').getAttribute('href'), /template=propose\.yml/)
   await checkWidth(page)
