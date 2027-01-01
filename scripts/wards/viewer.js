@@ -307,6 +307,12 @@ async function main(){
   function optics(i,inside=entrance&&arrived){
     const r=camera.aspect
     if(fly)return [1,0,0]
+    function panelFit(scale,[above,below,across=0,span=0]){
+      const h=innerHeight,compact=h<=680
+      const top=compact?166:189,bottom=h-(compact?147+.18*h:175+Math.min(.25*h,219))
+      const fit=Math.min(scale,(bottom-top-16)/(h*(above+below)),span?(innerWidth-24)/(h*span):Infinity)
+      return [fit,across*fit/r,(h-bottom-top)/(2*h)+(below-above)*fit/2]
+    }
     if(i<0){
       const zoom=site.entrance.zoom??.84,h=innerHeight
       const panel=innerWidth<=900&&h>540
@@ -315,11 +321,7 @@ async function main(){
       if(!panel||inside)return [r>=1?zoom:scale,r>=1?-.105:0,r>=1?.045:.134]
       // A single fit for both eras. Size for the full collapsed reader even
       // when the introduction is shorter or the controls fade during a walk.
-      const [above,below,across=0]=site.entrance.portrait
-      const compact=h<=680
-      const top=compact?166:189,bottom=h-(compact?147+.18*h:175+Math.min(.25*h,219))
-      const fit=Math.min(scale,(bottom-top-16)/(h*(above+below)))
-      return [fit,across*fit/r,(h-bottom-top)/(2*h)+(below-above)*fit/2]
+      return panelFit(scale,site.entrance.portrait)
     }
     const [key,,eye,look]=views[i],people=i>=site.landmarks
     const phone=innerWidth<=900&&innerHeight>540
@@ -352,6 +354,12 @@ async function main(){
     if(radius)zoom*=Math.min(1,radius/4.25)
     if(r<1&&Math.hypot(...eye.map((x,j)=>x-look[j]))>24)zoom/=Math.min(2.18,1.03*zoom/r)
     if(document.body.classList.contains('muted')||people&&document.body.classList.contains('clean'))return [zoom,shift*zoom,0]
+    if(phone&&!people&&!document.body.classList.contains('clean')){
+      // Show both internal splays, and the stair at the side of the gate
+      // respectively. The fourth limit is the width between outer edges.
+      if(id==='candleston'&&key==='cellar')return panelFit(zoom,[.33,.39,-.03,1.53])
+      if(id==='kidwelly'&&key==='lodgings')return panelFit(zoom,[.51,.58,-.28,1.69])
+    }
     if(people&&!phone)zoom*=.88
     if(people&&!sheet.classList.contains('expanded')){
       // Extents above and below the target at unit zoom. Allow for the

@@ -73,6 +73,27 @@ for(const {id} of sites){
     context.fly=true
     assert.deepEqual(frame(),[1,0])
     assert.equal(camera.view.offsetX,0)
+    // At two later stops the features are well away from the sight line.
+    const detail=id==='candleston'?['cellar',[[15,-14.26,.55],[16.92,-14.26,1.45],
+      [18.55,-11.16,.74],[18.55,-13.08,1.48]]]:
+      id==='kidwelly'?['lodgings',[[12.74,-25.83,0],[12.74,-35.36,7.6],
+        [5.9,-35.7,0],[5.9,-35.7,15.14]]]:null
+    if(detail){
+      const [key,anchors]=detail,index=site.views.findIndex(v=>v[0]===key)
+      const [,,from,target]=site.views[index]
+      const empty=new Map()
+      Object.assign(context,{index,views:site.views,site:{...site,landmarks:site.views.length},
+        entrance:false,fly:false,porter:{},handlers:empty,wagons:empty,exchange:null,
+        document:{body:{classList:{contains:()=>false}}}})
+      camera.position.copy(point(...from))
+      camera.lookAt(point(...target))
+      camera.updateMatrixWorld()
+      context.lens()
+      for(const coord of anchors)visible(key,coord)
+      camera.position.copy(point(...eye))
+      camera.lookAt(point(...look))
+      camera.updateMatrixWorld()
+    }
   }
   const context={camera,site,id,innerWidth:1366,innerHeight:768,entrance:true,arrived:false,fly:false,walking:false,clearTimeout}
   runInNewContext(lens,context)
