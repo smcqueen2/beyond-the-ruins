@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {buildSync} from 'esbuild'
 import * as T from 'three'
+import {checkBow} from '../../../../scripts/living/check-bow.mjs'
 
 const brake=t=>drape(t,d=>({angle:0,spin:d>t?1:0,stride:0}),0)
 assert.ok(brake(.1).hang>.02)
@@ -23,7 +24,9 @@ const source=buildSync({stdin:{contents:`
  export {signal,armPose} from './src/gestures.js'
  export {flock} from './src/flock.js'
  export {sentry,ramparts} from './src/patrols.js'
- export {provisions,spearhead,greatHelm,trainingSword,kneeCop,armGuard,buckler,heater} from './src/equipment.js'
+ export {observers} from './src/onlookers.js'
+ export {standIns} from './src/stand-ins.js'
+ export {bow,provisions,spearhead,greatHelm,trainingSword,kneeCop,armGuard,buckler,heater} from './src/equipment.js'
  export {axis,plan} from './src/model.js'
  export {surfaceHeight} from './src/land.js'
 `,resolveDir:process.cwd()},platform:'node',bundle:true,packages:'external',write:false})
@@ -298,6 +301,7 @@ console.log('Both walking routes, terrain and arm and leg lengths passed')
 const watchScene=new T.Scene(),guardPose=household(watchScene)
 const tracks=new Map(mod.exports.ramparts.map(route=>[route.id,route]))
 const distances=new Map(),checks=new Set(),previousCheck={}
+const cord=checkBow(mod.exports.bow().geometry,1)
 let stringHand
 for(let i=0;i<2100;i++){
  const time=i/60
@@ -331,7 +335,7 @@ for(let i=0;i<2100;i++){
       const age=(time+route.offset)%(2*(route.seconds+route.rest))-route.seconds
       if(age>.97&&age<route.rest*.55-.92){
        const p=stringHand.sub(hand).applyQuaternion(action.rotation.clone().invert())
-       assert.ok(Math.hypot(p.x-.11,p.z+.144)<1e-6&&p.y>.08&&p.y<.23)
+       assert.ok(Math.hypot(p.x-cord.x,p.z-cord.z)<1e-6&&p.y>.08&&p.y<.23)
        checks.add(id)
       }
      }
@@ -351,6 +355,28 @@ assert.equal(distances.size,4)
 assert.ok([...distances.values()].every(d=>d>2))
 assert.deepEqual(watchScene.children.map(o=>o.count),[223,62])
 console.log('Wall patrols and partial swaps passed',Object.fromEntries(distances))
+
+// The compact coat follows the rising knee farther than the detailed one.
+// Check the bottom half of the string against the animated hem triangles.
+for(const route of [...tracks.values(),...mod.exports.observers].filter(r=>r.bow)){
+ const cast=mod.exports.standIns(new T.Scene(),[route]),resolve=cast.replace()
+ const {geometry,skeleton}=cast.mesh
+ const {skinIndex}=geometry.attributes,indices=geometry.index.array
+ const {x,z}=checkBow(geometry,1,16)
+ const ray=new T.Ray(new T.Vector3(x,0,z),new T.Vector3(0,-1,0))
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),hit=new T.Vector3()
+ const inverse=new T.Matrix4()
+ const vertex=(i,p)=>cast.mesh.getVertexPosition(indices[i],p).applyMatrix4(inverse)
+ for(let i=0;i<=390;i++){
+  guardPose.perform(i/12,{posts:[route]},resolve)
+  inverse.copy(skeleton.bones[16].matrixWorld).invert()
+  for(let j=0;j<indices.length;j+=3){
+   if(skinIndex.getX(indices[j])!==0)continue
+   if(ray.intersectTriangle(vertex(j,a),vertex(j+1,b),vertex(j+2,c),false,hit))
+    assert(hit.y<-.84,route.id+' string crossed coat at '+i/12)
+  }
+ }
+}
 
 // Follow the entire performance, including the return to the starting pose.
 const drillStance=new Map()

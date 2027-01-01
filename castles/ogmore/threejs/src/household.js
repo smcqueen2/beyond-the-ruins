@@ -9,6 +9,7 @@ import motion from './household-motion.json'
 import {axis,plan} from './model.js'
 import {sentry,ramparts,distanceFraction,walkerPath} from './patrols.js'
 import {armPose,cue,signal} from './gestures.js'
+import {bowstring,guardBow,stave} from './longbow.js'
 import {attend,turnToWatch} from './onlookers.js'
 import {landmarks} from './attention.js'
 
@@ -278,8 +279,9 @@ export function household(scene,posts=ramparts,surfaceHeight=localGround){
   const stop=phase-seconds
   const inspect=watching?reaction.check:route?.bow&&!back?cue(stop,.04,.78,inspectTime-.72,inspectTime):0
   const check=watching?reaction.check:inspect?cue(stop,.24,.96,inspectTime-.91,inspectTime-.14):0
-  const bowGrip=route?.bow?v(.319-.212*inspect,1.218+carry-.038*inspect,.313+.119*inspect):null
-  const bowAngle=route?.bow?new T.Quaternion().setFromEuler(new T.Euler(tilt+.12*inspect,.81*inspect,.14*inspect,'YXZ')):null
+  // The yeoman takes longer strides across the yard. Tip the lower
+  // limb forward so the string clears his tunic as the knee rises.
+  const bow=route?.bow?guardBow(carry,.40,.18*tilt-(watching?.17:0),inspect):null
   if(armed){
    turn=glance(t,angle)*(1-raise)+direction*.43*lead-.22*raise
    nod=.045*Math.sin(t*1.34)-.08*angle+.09*raise*Math.sin(clock*5)
@@ -297,7 +299,7 @@ export function household(scene,posts=ramparts,surfaceHeight=localGround){
    const depth=d=>.313+d*Math.sin(tilt)
    if(route.bow){
     if(!rig){
-     const tip=h=>v(.11*h*h,.84*h,-.144*h*h).applyQuaternion(bowAngle).add(bowGrip)
+     const tip=h=>stave(h).applyQuaternion(bow.rotation).add(bow.grip)
      for(let i=-4;i<4;i++)limb(0x945c2e,tip(i/4),tip((i+1)/4),.038)
      limb(0xdbc99d,tip(-1),tip(1),.009)
      limb(leather,v(.223,.61+lift,-.19),v(.234,1.08+lift,-.27),.145)
@@ -349,8 +351,8 @@ export function household(scene,posts=ramparts,surfaceHeight=localGround){
     // Lock the curled hand to the tilted grip. Solve backwards from
     // the wrist so shoulder roll never pulls the elbow off the sleeve.
     hand.set(staffX,1.218+carry,.313)
-    if(bowGrip)hand.copy(bowGrip)
-    const rotation=bowAngle||new T.Quaternion().setFromAxisAngle(v(1,0,0),tilt)
+    if(bow)hand.copy(bow.grip)
+    const rotation=bow?.rotation||new T.Quaternion().setFromAxisAngle(v(1,0,0),tilt)
     const wrist=v(-.011,-.018,-.055).applyQuaternion(rotation).add(hand)
     const elbow=hinge(shoulder,wrist,Math.hypot(.071,.295,.025),
      Math.hypot(.06,.098,.233),v(.24,-1,-.49))
@@ -371,7 +373,7 @@ export function household(scene,posts=ramparts,surfaceHeight=localGround){
     }
     if(check){
      const along=.16+.068*Math.cos(3*stop)
-     waving.touch(v(.11,along,-.144).applyQuaternion(bowAngle).add(bowGrip),check)
+     waving.touch(bowstring(along).applyQuaternion(bow.rotation).add(bow.grip),check)
     }
     shoulder.copy(waving.base)
     hand.copy(waving.hand)

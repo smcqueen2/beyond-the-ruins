@@ -5,6 +5,7 @@ import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { householdAssets, householdPlugin } from './household-assets.mjs'
+import { checkBow } from '../living/check-bow.mjs'
 
 const ogmore = join(import.meta.dirname,'../../castles/ogmore/threejs')
 const require = createRequire(join(ogmore,'package.json'))
@@ -30,6 +31,7 @@ for (const {task,rotate} of placements) {
   camera.position.set(0,1.48,3.65)
   camera.lookAt(0,1.1,0)
   const mesh = scene.getObjectByName('Household')
+  const cord = bridge && checkBow(mesh.geometry,1,16)
   const sole = id => mesh.skeleton.bones[id]
   const sample = () => mesh.skeleton.bones.flatMap(b => b.matrixWorld.toArray())
   assert(!cast.update(camera,'past',0,false))
@@ -42,6 +44,12 @@ for (const {task,rotate} of placements) {
     assert(cast.update(camera,'past',i/10,true))
     assert(!cast.shadowDirty)
     assert(sample().every(Number.isFinite),task)
+    if (cord && i>=30 && i<40) {
+      // Read the inspecting hand in the bow hand's frame on the sloped deck.
+      const p = new T.Vector3().setFromMatrixPosition(sole(10).matrixWorld)
+        .applyMatrix4(sole(16).matrixWorld.clone().invert())
+      assert(Math.hypot(p.x-cord.x,p.z-cord.z)<1e-6 && p.y>0 && p.y<.2,'Missed bowstring')
+    }
     const spear = scene.getObjectByName('Spear shaft')
     if (spear) {
       const heel = spear.localToWorld(new T.Vector3(0,-1.06,0))
