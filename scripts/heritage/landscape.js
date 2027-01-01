@@ -1,3 +1,32 @@
+import * as T from 'three'
+import { contours } from './contours.mjs'
+
+// Keep the relief registered to the actual ground triangles in the
+// direct and reflected views. The flat extension has the same material
+// but no local terrain data. A change of era only moves a uniform.
+export function groundCover(base,grid,parts) {
+  const {geometry,material} = base
+  const field = contours(grid,parts,geometry.attributes.position.count)
+  geometry.setAttribute('bankCover',new T.BufferAttribute(field,3,true))
+  for (const {geometry:g} of base.children) {
+    g.setAttribute('bankCover',new T.BufferAttribute(new Int8Array(3*g.attributes.position.count),3,true))
+  }
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey()
+  const rebuilt = {value:0}
+  material.customProgramCacheKey = ()=>key+'-contours'
+  material.onBeforeCompile = function(shader,renderer) {
+    before.call(this,shader,renderer)
+    shader.uniforms.rebuilt = rebuilt
+    shader.vertexShader = 'attribute vec3 bankCover; uniform float rebuilt; varying vec2 vBank;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        vBank = vec2(bankCover.x,mix(bankCover.z,bankCover.y,rebuilt));
+      `)
+    shader.fragmentShader = '#define BANK_COVER\nvarying vec2 vBank;\n'+shader.fragmentShader
+  }
+  return (phase,progress = phase==='past' ? 1 : 0)=>{rebuilt.value = progress}
+}
+
 // Use the existing grass scan at the scale of individual leaves, small
 // patches and broad sweeps of pasture. Use the same world-space projection
 // where grass returns through an authored path, including at a turn.
@@ -70,6 +99,22 @@ export const strata = /* glsl */ `
   ledge = mix(ledge,soil,.57*shoulder);
   vec3 carpet = vec3(.061,.081,.025)*(.41+1.29*grit+.64*fine);
   ledge = mix(ledge,carpet,.73*moss);
+  #ifdef BANK_COVER
+    // Exposed shoulders carry drier tips. The colder grass below a
+    // bank follows the hollow even where the local slope runs flat.
+    float contour = vBank.x*(.87+.54*tuft+.43*sweep);
+    float straw = smoothstep(.015,.68,contour);
+    float lush = smoothstep(.015,.64,-contour);
+    layer.rgb *= mix(vec3(1.),vec3(1.48,1.05,.74),straw);
+    layer.rgb *= mix(vec3(1.),vec3(.47,.82,.85),lush);
+    // Break the sheltered edge into cool moss and flecks of earth
+    // before the waterline pass. Leave open tracks and bare rock clear.
+    float fringe = vBank.y*(.73+.37*tuft+.35*fine);
+    float root = smoothstep(.045,.89,fringe);
+    vec3 underWall = mix(carpet,soil,smoothstep(.27,.84,.64*fine+.36*tuft));
+    vec3 verge = mix(layer.rgb*diffuseColor.rgb,underWall,.58);
+    layer.rgb = mix(layer.rgb,.63*verge/max(diffuseColor.rgb,vec3(.01)),root);
+  #endif
   float gritHeight = .052*ridge*exposed-.022*joint*fracture+.018*moss;
   layer.rgb = mix(layer.rgb,ledge/max(diffuseColor.rgb,vec3(.01)),rockCover);
 `

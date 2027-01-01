@@ -5,6 +5,7 @@ import { portalBeds, portalContact, panelSeats, panelContact } from './mortar.js
 import { shade, shelter } from './shelter.js';
 import { randomStream } from './habitat.js';
 import { rainGround } from '../../../ogmore/threejs/src/rain-ground.js';
+import { turfMargin } from '../../../ogmore/threejs/src/turf-margin.js';
 import { groundScatter } from '../../../ogmore/threejs/src/ground-scatter.js';
 
 const { smoothstep, clamp } = T.MathUtils;
@@ -413,6 +414,7 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
     cover:'(1.-vCover.w*showComparison)*smoothstep(1.,1.65,abs(lane.y)+max(abs(lane.x)-1.3,0.))',
     // Only a sliver of open sky is reflected near the tall gate reveals.
     sky:'(.28+.72*smoothstep(1.2,8.6,length(lane)))*(1.-vYard.x*.78)*(1.-vCanopy*.63)*(1.-vCover.y*.67)', lite,
+    turfMargin:turfMargin(lite),
   });
   function cover(x,n,y) {
     const z=-n, [u,v]=gateOffset(x,z);

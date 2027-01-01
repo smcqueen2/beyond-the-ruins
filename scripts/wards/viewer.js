@@ -144,7 +144,7 @@ async function main(){
   stonework(site,model,tex,lite)
   // The sky dome belongs outside the static lightmap receiver list.
   const alignSky=atmosphere(scene,sky)
-  clouds(scene)
+  const cloudDrift=clouds(scene)
   horizon(T.ShaderChunk,site)
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
@@ -457,6 +457,7 @@ async function main(){
     shut(complete,open)
     document.body.dataset.gates=open===1?'open':open===0?'closed':'moving'
     land.tick(time)
+    cloudDrift.at(time)
     for(const [p,original] of flags){
       for(let i=0;i<p.count;i++)p.setZ(i,original[3*i+2]+.113*Math.sin(3.5*time+original[3*i]*3.78+original[i*3+1]*.74))
       p.needsUpdate=true

@@ -1,6 +1,7 @@
 import {shingle} from './shingle.js'
 import {footprints} from './footprints.js'
 import {rainGround} from './rain-ground.js'
+import {turfMargin} from './turf-margin.js'
 import {ogmoreScatter} from './ogmore-scatter.js'
 
 // Extend only Ogmore's own materials. The base surface library is shared
@@ -117,7 +118,8 @@ export function groundFinish(scene,images,reconstruction){
  }
  rainGround(m,images['ground-nor_gl'],{
   soil:'blend',rut:'max(compacted,walked*.51)',
-  cover:'smoothstep(.08,.81,vColor.g)',sky:'contactLight*relief',screen:true
+  cover:'smoothstep(.08,.81,vColor.g)',sky:'contactLight*relief',screen:true,
+  turfMargin:turfMargin(new URLSearchParams(globalThis.location?.search).has('lite'))
  })
  ogmoreScatter(scene,images)
 }

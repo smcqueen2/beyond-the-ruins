@@ -67,7 +67,7 @@ function glass(material,sky,bay){
   material.onBeforeCompile=function(s,r){
     prior.call(this,s,r)
     Object.assign(s.uniforms,{
-      hallSky:sky.panorama,hallKey:sky.keyDir,hallGain:sky.gain,
+      hallSky:sky.panorama,hallKey:sky.keyDir,hallGain:sky.gain,cloudDrift:sky.cloudDrift,
       hallTint:sky.tint,hallSoft:sky.soft
     })
     if(!bay)s.vertexShader='varying vec2 hallUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`

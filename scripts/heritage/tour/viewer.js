@@ -132,6 +132,7 @@ async function start(environment,visits,activity) {
       const animate = motion && !dialog.open
       if (animate) clock += dt
       if (model.time) model.time.value = clock
+      model.cloudDrift?.at(clock)
       if (presentMotion()) demo.animatePresent(clock)
       const occupied = restored===1 && people.checked
       const moving = household?.update(camera,era,clock,animate,occupied)

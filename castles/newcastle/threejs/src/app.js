@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { architecture } from './architecture.js';
 import { compactFacing, packFacingNormals } from './facing.js';
 import daylight from './daylight.json';
+import { cloudDrift, driftRay } from '../../../../scripts/cloud-drift.mjs';
 import { installGateLight, readGateLight } from './gate-light.js';
 import { gate, height, landscape } from './site.js';
 import { lens, post, viewpoint, views, wideViews } from './routes.js';
@@ -50,6 +51,7 @@ function addSky(scene, map) {
     side: T.BackSide,
     depthWrite: false,
     uniforms: { sky: { value: map }, horizon: { value: scene.fog.color }, cloud: { value: 0 },
+      cloudDrift: cloudDrift(),
       toSun: { value: new T.Vector3().fromArray(daylight.sun.position).normalize() } },
     vertexShader: `
       varying vec3 vDirection;
@@ -62,13 +64,15 @@ function addSky(scene, map) {
       uniform sampler2D sky;
       uniform vec3 horizon, toSun;
       uniform float cloud;
+      ${driftRay}
       varying vec3 vDirection;
       void main() {
         vec3 direction = normalize(vDirection);
         // Register the panorama's brightest cloud with the raking key.
         // Keep the horizon level and both poles fixed.
-        float angle = atan(direction.z, direction.x) - atan(toSun.z, toSun.x);
-        float elevation = asin(clamp(direction.y, 0., 1.)) / 1.5707963;
+        vec3 sampleDir = cloudRay(direction, toSun);
+        float angle = atan(sampleDir.z, sampleDir.x) - atan(toSun.z, toSun.x);
+        float elevation = asin(clamp(sampleDir.y, 0., 1.)) / 1.5707963;
         float bend = 1. + 3.72 * (1.-cloud) * pow(max(0., cos(angle)), 3.);
         vec2 uv = vec2(angle / 6.283185 + .608,
                        .5 + .5 * elevation * bend / (1. + (bend-1.) * elevation));
@@ -301,6 +305,7 @@ async function start() {
     }
     daily(camera,actorTime,occupied);
     sky.position.copy(camera.position);
+    sky.material.uniforms.cloudDrift.at(actorTime);
     if (cast) {
       camera.updateMatrixWorld();
       cast.update(actors, actorTime);
