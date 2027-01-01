@@ -12,6 +12,8 @@ To skip the introduction, open [the seven-stop guided tour](threejs/Newcastle.ht
 
 At each stop, choose **Expand** or select the + on the scene for a closer look at the evidence. Open **Sources** and then **How do we know?** for links to the records. The explanations work offline. Use **All stops** to jump to another chapter or explore on your own. The eye button or H hides the controls. [Evidence for the seven stops](evidence/README.md#guided-tour)
 
+At [stop 7](threejs/Newcastle.html#tour-foundations), find the gap in the wall beside the gravel. Choose **Beyond the ruins** to see a doorway in the same spot. The [possible hall and north building](threejs/Newcastle.html#buildings) show one interpretation of the yard. Two hearths suggest successive uses of the eastern site, but the surviving walls may be later than 1190. The northern building is undated. [Compare the accounts](evidence/README.md#interpreting-the-courtyard).
+
 At the entrance and each guided stop, switch between **Present day** and **Beyond the ruins** without moving the camera. Try the [east bluff](threejs/Newcastle.html#tour-bluff) to see the missing stone facing. The last stop opens on the recorded foundations. Moving to another stop restores its intended layers. The switch disappears when you leave the tour. The sliders button opens **Scene settings** for independent control of layers and lighting. The plain URL and [#ruins](threejs/Newcastle.html#ruins) also open at the present-day entrance.
 
 [Meet the ward walker](threejs/Newcastle.html#walker) follows an imagined resident across the yard. Drag to release the camera, or pause to look at his clothing. **Inside the ward** also shows him from a fixed viewpoint. Reduced motion starts the figure paused. An attendant stands beside the route through the gate. Both figures, the cart, casks and pots give a sense of scale. They disappear when you select the ruins or recorded foundations. [Visitor review and limitations](threejs/review/visitor/README.md)
@@ -43,6 +45,7 @@ npm --prefix castles/ogmore/threejs ci
 node castles/newcastle/threejs/build.mjs
 node castles/newcastle/threejs/tools/check-sentry.mjs
 node castles/newcastle/threejs/tools/check-casks.mjs
+node castles/newcastle/threejs/tools/tour-path-test.mjs
 node castles/newcastle/threejs/tools/visitor-test.mjs
 ```
 

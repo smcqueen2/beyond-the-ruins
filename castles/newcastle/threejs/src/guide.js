@@ -74,6 +74,8 @@ export function guide({ show, transition, stage, comparison }) {
     book.href = 'Guide.html#' + chapter.key;
     get('stop-evidence').open = false;
     get('interpretation').replaceChildren(...chapter.paragraphs.at(-2).map(inline));
+    get('model-note').hidden = !chapter.evidence;
+    get('model-note').textContent = chapter.evidence ?? '';
     get('references').replaceChildren(...chapter.sources.map(([name, href]) => inline({ text: name + ' ↗', href })));
   }
   opening.querySelector('h2').textContent = intro.title;
@@ -109,6 +111,11 @@ export function guide({ show, transition, stage, comparison }) {
     select(i);
     const parts = chapter.paragraphs;
     get('story-title').textContent = chapter.title;
+    get('compare-note').hidden = !chapter.comparison;
+    get('compare-today').textContent = chapter.comparison?.today ?? '';
+    get('compare-castle').textContent = chapter.comparison?.castle ?? '';
+    get('model-reading').hidden = !chapter.evidence;
+    get('model-reading').textContent = chapter.evidence ?? '';
     get('lead').replaceChildren(...parts[0].map(inline));
     get('story').replaceChildren(...parts.slice(1, -2).map(paragraph));
     get('confidence').replaceChildren(...parts.at(-2).map(inline));

@@ -42,7 +42,11 @@ async function difference(a, b) {
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', args: ['--enable-gpu'] });
 try {
-  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+  // Hold the household still through the doorway. Otherwise characters
+  // move between the reference frame and the restored daylight capture.
+  const context = await browser.newContext({
+    viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1, reducedMotion: 'reduce',
+  });
   const errors = [];
   await context.route(/^https?:/, request => {
     errors.push(request.request().url());

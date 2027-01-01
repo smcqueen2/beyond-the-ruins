@@ -4,6 +4,7 @@ import { gate, gatePoint, point, height, towerAngle, towerPoint } from './site.j
 import { gateMaterials } from './gate-materials.js';
 import { randomStream } from './habitat.js';
 import { surface } from './finish.js';
+import { wardBuildings } from './ward-buildings.js';
 
 const { sin, cos, PI } = Math;
 const [south, west] = layout.plan.towers;
@@ -205,9 +206,10 @@ function equipment(yard, maps) {
 
 export function courtyard(scene, maps) {
   const yard=new T.Group();
-  yard.name='Illustrative ward equipment and access';
+  yard.name='Illustrative ward buildings, equipment and access';
   chamberAccess(scene,yard,maps);
   equipment(yard,maps);
+  wardBuildings(yard,maps);
   scene.add(yard);
   return yard;
 }

@@ -29,10 +29,11 @@ export const views = {
   attendant: [gatePoint(.84, post.y+1.38, -1.32), gatePoint(.98, post.y+1.04, -4.47)],
   north: [[8, 12.5, -49], [0.5, 2.2, -18.8]],
   bluff: [[61, 14, -15.5], [17, 0.1, -4.0]],
-  foundations: [[-10, 30, 11], [11.5, -0.6, -1.1]],
+  buildings: [[-8.6, 9.6, 4.1], [7.8, 1.9, -9.9]],
+  foundations: [[-12, 42, 16], [11.5, 0, -4.8]],
 };
 export const wideViews = new Map([['overview', 1.35], ['bluff', 1.35], ['south', 0.74], ['west', 1.0],
-  ['west-ward', 0.72], ['north', 1.03], ['foundations', 0.79]]);
+  ['west-ward', 0.72], ['north', 1.03], ['buildings', 1.8], ['foundations', 0.79]]);
 
 // Build the same resolved endpoint for orbit, jumping, skipping and travelling.
 // Give the reading card room without changing the actual drawing buffer.
@@ -48,6 +49,9 @@ export function lens(view, width, height, reading) {
     x = view === 'overview' ? -.067 : -.112;
     y = .037;
     if (view === 'overview') fov = 55;
+  } else if (view === 'buildings' && portrait) {
+    fov = 68;
+    x = -.034;
   } else if (view === 'daily-errand') {
     fov = portrait ? 101 : 84;
     if (portrait) y = .095;
@@ -62,6 +66,10 @@ export function lens(view, width, height, reading) {
   } else if (view === 'walker' && portrait) {
     fov = 66;
     y = .047;
+  }
+  if (reading && view === 'foundations') {
+    if (height <= 510) x = -.225;
+    if (portrait && height <= 680) y -= .065;
   }
   return { fov, x, y };
 }

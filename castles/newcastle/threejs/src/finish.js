@@ -93,7 +93,11 @@ export function yardWear(x,z) {
   };
   const track = Math.min(strip(-5,-4.15,-1.45,-7.1), strip(-11.9,-20.5,-19.55,-28.45));
   const court = Math.hypot((x+3.2)*.75, (z+14)*.54);
-  return Math.max(1-smoothstep(track,.24,1.43), .72*(1-smoothstep(court,2.8,6.3)));
+  // Lighter foot traffic branches from the court to the two timber doors.
+  const paths = Math.min(strip(-3,-14,1,-21),strip(1,-21,6.54,-25.32),
+    strip(1,-21,-1.6,-30.6),strip(-1.6,-30.6,1.4,-35.37));
+  return Math.max(1-smoothstep(track,.24,1.43), .72*(1-smoothstep(court,2.8,6.3)),
+    .77*(1-smoothstep(paths,.15,1.18)));
 }
 
 // Sample the surveyed grade (including the illustrative gate ramp) at 0.5 m.

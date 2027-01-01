@@ -27,6 +27,7 @@ function clip(group, up = false) {
 export function restoration(scene, layers, today, reduced, refresh) {
   const tower = clip(scene.getObjectByName('South tower survey envelope'));
   const build = clip(layers.completion);
+  const buildings = clip(scene.getObjectByName('Interpreted courtyard buildings'));
   const broken = clip(today.ruins, true);
   const timeline = document.getElementById('timeline'), year = document.getElementById('year');
   const present = new Date().getFullYear();
@@ -36,6 +37,9 @@ export function restoration(scene, layers, today, reduced, refresh) {
     // Reach the highest merlon just before the clock stops.
     const line = t * 13.35;
     build.constant = line;
+    // The modern traces give way to the yard at t = .41. Start at the
+    // stone beds there, so the roofs rise into view with the curtain.
+    buildings.constant = (t - .41) * 15 - 1.1;
     tower.constant = Math.max(today.join, line);
     broken.constant = -tower.constant;
     const remove = Math.min(1, 4 * t);
