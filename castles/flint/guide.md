@@ -36,7 +36,7 @@ Trace a path sideways through the dividing walls. It would have been possible to
 
 ## court
 
-The three smaller towers may look much alike from here. Look towards the far western corner and imagine a fire burning upstairs. A large fireplace still survives in the north west tower, above a basement equipped for archers. Guarding the approaches and keeping a household warm could both occupy the same stretch of wall, just one floor apart.
+The three smaller towers may look much alike from here. Look towards the far western corner and imagine a fire burning upstairs. A large fireplace still survives in the north-west tower, above a basement equipped for archers. Guarding the approaches and keeping a household warm could both occupy the same stretch of wall, just one floor apart.
 
 ## plan
 

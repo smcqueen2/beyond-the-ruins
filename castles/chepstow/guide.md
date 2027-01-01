@@ -40,4 +40,4 @@ Think of the household arriving at one of the earl’s many homes. Fine cloth, p
 
 ## plan
 
-Start in the middle this time. The Great Tower measures about thirty six metres by fourteen. Its long sides fit the narrow ridge, leaving just enough space for the gallery beside it. Look towards the town and you can pick out two very different courtyards. William Marshal strengthened this end of the castle. About a century later, Roger Bigod filled much of the lower yard with rooms for his household.
+Start in the middle this time. The Great Tower measures about thirty-six metres by fourteen. Its long sides fit the narrow ridge, leaving just enough space for the gallery beside it. Look towards the town and you can pick out two very different courtyards. William Marshal strengthened this end of the castle. About a century later, Roger Bigod filled much of the lower yard with rooms for his household.

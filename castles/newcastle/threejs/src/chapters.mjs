@@ -5,7 +5,7 @@ const listing = ['Cadw · architectural listing 11313', 'https://cadwpublic-api.
 const visit = ['Cadw · visiting Newcastle Castle', 'https://cadw.gov.wales/visit/places-to-visit/newcastle-castle'];
 const afan = ['Calon Afan · the princes of Afan, 1183–89', 'https://calonafan.org/en/our-projects/princes-of-afan/chapter-8-time-line-of-events-relating-to-the-princes-of-afan/'];
 const gerald = ['Gerald of Wales · A journey through Wales, chapter VIII', 'https://www.gutenberg.org/cache/epub/1148/pg1148-images.html#citation65'];
-const survey = ['Royal Commission · west tower plan, drawing g', 'https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/'];
+const survey = ['Royal Commission · west tower plan, drawing (g) at bottom right', 'https://medievalheritage.eu/en/main-page/heritage/wales/bridgend-newcastle-castle/'];
 const plan = ['Ministry of Works · 1949 castle plan', 'https://commons.wikimedia.org/wiki/File:Newcastle_Bridgend_Plan.jpg'];
 const exterior = ['Photograph · doorway detail', 'https://commons.wikimedia.org/wiki/File:Romanesque_gateway_to_Bridgend_Castle_-_geograph.org.uk_-_7823273.jpg'];
 const interior = ['Photograph · the gate from inside', 'https://commons.wikimedia.org/wiki/File:Newcastle_Castle,_Bridgend,_Interior_of_south_wall,_Portal_with_mural_towers,_St_Illtyd_Church_behind.JPG'];
@@ -71,7 +71,7 @@ export const chapters = [
   ]),
   chapter('west', 'A slit in the stone', survey, link => [
     ['Find the narrow slit on the outer face. How much daylight could it possibly let in?'],
-    ['Look at ', link('drawing g', survey), ', the little plan of the west tower. See how the sides of the opening fan out towards the room? That widening is called a splay. It allows light to spread and gives someone inside room to change their angle of view.'],
+    ['Look at ', link('drawing (g)', survey), ', the little plan of the west tower. See how the sides of the opening fan out towards the room? That widening is called a splay. It allows light to spread and gives someone inside room to change their angle of view.'],
     ['In our model the gap outside is about the span of a hand, 24 centimetres. Inside, it opens to more than a metre.'],
     ['Those widths are estimates from the plan. The heights of the top and bottom of the slit are more uncertain.'],
     ['Compare the ', link('ruin', tower), ' with the complete tower. The upper floor and battlements are one possible solution. The opposite side of the castle presents a different puzzle. There, a whole wall has lost its outer skin.'],

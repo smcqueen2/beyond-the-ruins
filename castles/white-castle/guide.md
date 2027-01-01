@@ -1,6 +1,6 @@
 ## hill
 
-On a clear day a watchman here could look down towards Llanvetherine. White Castle belonged to a group of three strongholds with Grosmont and Skenfrith, built to hold land taken by the Normans in Gwent. All three changed hands together. In twelve fifty four the king gave them to his eldest son, Edward. Whether Edward or his younger brother Edmund paid for the great round towers is still in question.
+On a clear day a watchman here could look down towards Llanvetherine. White Castle belonged to a group of three strongholds with Grosmont and Skenfrith, built to hold land taken by the Normans in Gwent. All three changed hands together. In twelve fifty-four the king gave them to his eldest son, Edward. Whether Edward or his younger brother Edmund paid for the great round towers is still in question.
 
 ## ditch
 
@@ -16,11 +16,11 @@ Watch where the rails end. If the whole bridge were lifted, the guards would hav
 
 ## gate
 
-Imagine standing here while the men on either side climbed to their posts. Each of the great gate towers had a stair of its own. Inside the better preserved tower the narrow slits widen into deep recesses, giving an archer room to move. Above them comes a puzzle, a whole storey without a window. It may have been a place for stores.
+Imagine standing here while the men on either side climbed to their posts. Each of the great gate towers had a stair of its own. Inside the better-preserved tower the narrow slits widen into deep recesses, giving an archer room to move. Above them comes a puzzle, a whole storey without a window. It may have been a place for stores.
 
 ## hall
 
-In twelve forty four a royal officer called Waleran the German built a new hall here. The record names the pantry and buttery too. Bread would come from one, drink from the other. Stand in the middle of the yard and picture the traffic through those doors at mealtimes. This household was already at work before the great round towers went up.
+In twelve forty-four a royal officer called Waleran the German built a new hall here. The record names the pantry and buttery too. Bread would come from one, drink from the other. Stand in the middle of the yard and picture the traffic through those doors at mealtimes. This household was already at work before the great round towers went up.
 
 ## oven
 

@@ -12,11 +12,11 @@ Try following the line of a long cart through here. The driver would have to swi
 
 ## passage
 
-The narrow strip of daylight ahead gives a sense of how much masonry you have to pass through. A survey in thirteen eighty six tells us something a plan cannot show. By then the castle gates were rotting. Even behind thick stone walls, the people responsible for Tenby still had to find money for timber and skilled hands to keep an entrance secure.
+The narrow strip of daylight ahead gives a sense of how much masonry you have to pass through. A survey in thirteen eighty-six tells us something a plan cannot show. By then the castle gates were rotting. Even behind thick stone walls, the people responsible for Tenby still had to find money for timber and skilled hands to keep an entrance secure.
 
 ## museum
 
-A child coming to school on Castle Hill in the nineteenth century would have walked into part of the old castle. The builders had used the shell of a domestic building, already roofless in early pictures. When the museum opened here in eighteen seventy eight, the walls found another use. Imagine stripping away those later changes. A gable gives us a roof line, but who ate or slept beneath it?
+A child coming to school on Castle Hill in the nineteenth century would have walked into part of the old castle. The builders had used the shell of a domestic building, already roofless in early pictures. When the museum opened here in eighteen seventy-eight, the walls found another use. Imagine stripping away those later changes. A gable gives us a roof line, but who ate or slept beneath it?
 
 ## neck
 

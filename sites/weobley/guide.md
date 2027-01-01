@@ -123,7 +123,7 @@ In 1304 David de la Bere received land here. His builders seem to have aimed hig
 
 Look through the low arch to the grass of the yard. Switch to the ruin and the beams overhead disappear with the room they carried. A carved stone basin found here helps explain what may have occupied the upper floor. In a chapel a priest could use such a basin to wash the vessels used at Mass.
 
-Was there already a chapel in the time of the de la Bere family? The Royal Commission's account suggests there was. Cadw links the middle of this range to the later work of Sir Rhys. Either reading leaves room for worship here around 1500.
+Was there already a chapel in the time of the de la Bere family? The Royal Commission’s account suggests there was. Cadw links the middle of this range to the later work of Sir Rhys. Either reading leaves room for worship here around 1500.
 
 - [Cadw, 11534, Exterior, undercroft and piscina](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en)
 - [Cadw, scheduled monument GM010, Description](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=137&lang=en)

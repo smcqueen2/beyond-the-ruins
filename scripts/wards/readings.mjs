@@ -1,4 +1,5 @@
 import {chapters} from './chapters.mjs'
+import {spokenTitle} from './reading.js'
 import {entranceFor} from './entrances.mjs'
 import {evidence} from './evidence.mjs'
 import {passage} from './passage.mjs'
@@ -15,7 +16,7 @@ export async function wardSite({id,name,summary,status}){
 
 export function readings(site){
   const stops=site.chapters.map(({key,title,paragraphs})=>({
-    key,parts:[title+'.',...paragraphs.map(row=>row.map(part=>part.text??part).join(''))]
+    key,parts:[spokenTitle(title),...paragraphs.map(row=>row.map(part=>part.text??part).join(''))]
   }))
   // Walking through the gate changes the caption but keeps #restored in the URL.
   stops.push({key:'inside',parts:['Inside the entrance.',passage(site).inside]})

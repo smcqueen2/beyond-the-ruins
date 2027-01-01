@@ -2,6 +2,10 @@ import {localEnglish,narration} from '../narration/player.js'
 
 // All strings are plain text. Narration uses the same paragraphs as the
 // visitor, without speaking URLs or the controls that surround the reading.
+export function spokenTitle(title){
+  return /[.!?]$/.test(title) ? title : title+'.'
+}
+
 export function write(el,parts){
   el.replaceChildren(...parts.map(part=>{
     if(typeof part==='string')return part

@@ -1237,7 +1237,7 @@ const catalogue = {
         {
           feature: "An entrance that changed ends",
           level: "documented",
-          basis: "The first stone entrance lay beside the keep at the southern end. When the keep came down the approach shifted to the north-west, where a pair of round towers guarded the way in.",
+          basis: "The first stone entrance lay beside the keep at the southern end. When the keep came down, the approach shifted to the north-west, where a pair of round towers guarded the way in.",
           sources: [whiteCastleSchedule],
         },
         {
@@ -1296,7 +1296,7 @@ const catalogue = {
         {
           feature: "A hall and a private room",
           level: "inferred",
-          basis: "The upper floor appears to have divided into two rooms. The larger southern one would suit a hall where people gathered, with a more private chamber at the far end.",
+          basis: "The upper floor appears to have been divided into two rooms. The larger southern one would suit a hall where people gathered, with a more private chamber at the far end.",
           sources: [grosmontSchedule, castleEvidence("grosmont")],
         },
         {

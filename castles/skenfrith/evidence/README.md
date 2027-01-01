@@ -23,7 +23,7 @@ Hubert de Burgh rebuilt Skenfrith in 1219–32. This scene precedes the stone re
 | --- | --- |
 | The Monnow valley | [Schedule] places the castle beside the Monnow and links it with Grosmont and White Castle. The river fed the moat. The model estimates the channel, banks and water level around 1250. |
 | Above the wharf | [Schedule] records an excavated stone wharf north of the castle. The outer enclosure’s western limit remains uncertain. The quay dimensions, stairs, posts and boat are illustrative. |
-| The landward gate | The surviving fragments and an early engraving suggest a high arch over the wall foot. [Schedule] [Listing] The bridge design, grille and reconstructed arch dimensions are conjectural. |
+| The landward gate | The surviving fragments and an early engraving suggest a high arch over the wall foot (see [Schedule] and [Listing]). The bridge design, grille and reconstructed arch dimensions are conjectural. |
 | The water gate | [Listing] describes the low curve of the surviving doorway. [Schedule] connects it to the riverbank. The model uses a segmental arch with an estimated span and rise. Neither a mooring nor a particular cargo is established here. |
 | From the river | The descending steps and raised yard are recorded in [Listing] and [Schedule]. The model tests a drop of 1.1 metres from the yard to the threshold. The treads and the waterside landing are estimates. |
 | The high door | [Listing] places the round-headed entrance on the north side above ground. [Schedule] describes earth banked against the tower and probable ladder access to the basement. The external timber stair and rails are a proposal. |
