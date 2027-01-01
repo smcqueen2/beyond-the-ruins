@@ -131,15 +131,23 @@
     {
       "feature": "Gate and upper chamber",
       "level": "documented",
-      "basis": "Projecting side walls, the rebate for a raised bridge, a small opening on the west, remains of a hearth and access towards the hall survive. The bridge deck, means of lifting it and decoration are proposals.",
+      "basis": "Projecting side walls, the ends of the gate arch, the rebate for a raised bridge, a small opening on the west, remains of a hearth and access towards the hall survive. The shape of the breaks and the modern path are approximate. The earlier bridge deck, lifting arrangement and decoration are proposals.",
       "sources": [
         {
           "label": "Cadw, MM056, gatehouse, western rebate and stair",
           "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
         },
         {
-          "label": "Medieval Heritage, exterior view of the gatehouse",
+          "label": "Medieval Heritage, side of the gatehouse",
           "url": "https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-24.jpg"
+        },
+        {
+          "label": "Medieval Heritage, gatehouse from the town side",
+          "url": "https://medievalheritage.eu/wp-content/uploads/2018/03/Abergavenny-67.jpg"
+        },
+        {
+          "label": "Cadw, listed ruins 2376, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2376&lang=en"
         }
       ]
     },

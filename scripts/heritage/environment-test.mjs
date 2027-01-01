@@ -196,6 +196,39 @@ function checkWogan(parts,outcrop) {
   assert.ok(triangles>0 && triangles<=14000)
 }
 
+// Exercise both banks in their final position, including the tilt about
+// the base. The unfilled ditch must never carry the modern verge detail.
+function checkApproach(env,args) {
+  const raw = new T.Group(), grass = new T.MeshStandardMaterial({name:'grass'})
+  for (const part of args.parts.filter(p=>p.material==='grass' && p.phase==='present')) {
+    const [w,d,h] = part.size, [x,y,z] = part.at
+    const group = new T.Group()
+    group.position.set(x,z,-y)
+    group.rotation.set(0,part.rotate*Math.PI/180,part.pitch*Math.PI/180)
+    group.userData.phase = part.phase
+    group.add(new T.Mesh(new T.BoxGeometry(w,h,d).translate(0,h/2,0),grass))
+    raw.add(group)
+  }
+  const meshes = batchParts(raw).children
+  for (const mobile of [false,true]) {
+    const scene = new T.Scene()
+    const {restore} = env({...args,scene,meshes,mobile,finish:{sky:new T.Texture()}})
+    const cover = scene.getObjectByName('Track chips and stubble')
+    assert(cover && cover.geometry.index.count>0 && cover.geometry.index.count<24000)
+    const p = cover.geometry.attributes.position
+    const path = args.parts.find(p=>p.material==='earth' && p.phase==='present')
+    const a = path.rotate*Math.PI/180
+    for(let i=0;i<p.count;i++) {
+      const side = (p.getX(i)-path.at[0])*Math.cos(a)-(p.getZ(i)+path.at[1])*Math.sin(a)
+      assert(Math.abs(side)>path.size[0]/2 && p.getY(i)>20.6,'cover on path or under bank')
+    }
+    for (const t of [0,.1,1,.5,0]) {
+      restore(t===1?'past':'present',t)
+      assert.equal(cover.parent.visible,t===0)
+    }
+  }
+}
+
 for (const [id,{entrance}] of Object.entries(routes)) {
   if (id==='newport') continue
   const data = require('../../../sites/'+id+'/scene.json')
@@ -210,6 +243,7 @@ for (const [id,{entrance}] of Object.entries(routes)) {
   if (env.glaze) checkGlass(args)
   const lite = env(args)
   assert.ok(!lite.sky && !lite.time && !lite.mirror && !scene.children.length,id)
+  if (id==='abergavenny') checkApproach(env,args)
   for (const mobile of [false,true]) {
     const grid = env.surround(original,mobile)
     if (original.rings) assert.equal(grid,original,id)

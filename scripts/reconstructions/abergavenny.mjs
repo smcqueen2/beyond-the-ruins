@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { checkScene, checkTerrain } from '../heritage/model.mjs'
+import { routes as tours } from '../heritage/tour/routes.mjs'
 import { parseGuide, siteRecord } from '../community/content.mjs'
 
 const dir = new URL('../../sites/abergavenny/',import.meta.url)
@@ -25,15 +26,19 @@ const smooth=t=>t*t*(3-2*t)
 const ramp=(a,b,x)=>smooth(clamp((x-a)/(b-a)))
 let seed=1420
 const random=()=>((seed=Math.imul(1103515245,seed)+12345)>>>0)/4294967296
-const stone={material:'coursed',colour:'#796964',pastColour:'#9e8274'}
-const dressed={material:'coursed',colour:'#a88977',pastColour:'#caa281'}
+// Cadw 2376, Exterior. Rough rubble through most of the circuit, finer
+// courses on the angular tower and buff cut work around the openings.
+const stone={material:'stone',colour:'#787579',pastColour:'#917e78'}
+const ashlar={material:'coursed',colour:'#827978',pastColour:'#9e8274'}
+const dressed={material:'coursed',colour:'#a49480',pastColour:'#c0a087'}
 const deep={material:'stone',colour:'#6e5651',pastColour:'#845e50'}
 const rock={material:'rock',colour:'#675d54'}
-const lost={material:'coursed',colour:'#987769',phase:'past'}
+const lost={material:'stone',colour:stone.pastColour,phase:'past'}
 const edge={material:'stone',colour:'#b5967a',phase:'past'}
-const remnant={material:'stone',colour:'#766764',phase:'present'}
+const remnant={material:'stone',colour:'#797372',phase:'present'}
+const crown={...remnant,broken:true}
 const lichen={material:'stone',colour:'#747254',phase:'present'}
-const salvaged={material:'coursed',colour:'#897469',phase:'present'}
+const salvaged={material:'stone',colour:'#807876',phase:'present'}
 const roof={material:'slate',colour:'#676669',phase:'past'}
 const cover={material:'slate',colour:'#52575d',phase:'present'}
 const lime={material:'plaster',colour:'#dfceb3',phase:'past'}
@@ -109,8 +114,10 @@ function cask(p,z,r=.36) {
   drum(p,z,r,.92,oak,undefined,14)
   for(const s of [.13,.752])drum(p,z+s,r+.016,.05,iron,.025,14)
 }
-function fragment(center,z,w,d,h,turn=0,style=remnant) {
-  make('box',center,z,w,d,h,turn,{...style,pitch:rnd(9*random()-4)})
+function fragment(center,z,w,d,h,turn=0,style=remnant,broken=false) {
+  // Keep the same random sequence on the next wall in either treatment.
+  const pitch=rnd(9*random()-4)
+  make('box',center,z,w,d,h,turn,broken?{...style,broken:true}:{...style,pitch})
 }
 
 
@@ -137,13 +144,13 @@ function wall(f,w,d,z,h,openings=[],style=stone) {
   fill((left+w/2)/2,w/2-left,z,h)
 }
 // Functions below face outward along -y.
-function cracked(f,w,d,z,n,height=.51) {
+function cracked(f,w,d,z,n,height=.51,brokenEnds=0) {
   n=Math.max(3,Math.round(n*.51))
   const size=w/n
   for(let j=0;j<n;j++) {
     const p=f.at(size*(j+.5-n/2),.014*random())
     fragment(p,z-size*.067,size+.052,d*(.86+.15*random()),height*(.48+random())+size*.067,
-      f.a+random()*3-1.5,j%4===2?lichen:remnant)
+      f.a+random()*3-1.5,j%4===2?lichen:remnant,j>=n-brokenEnds)
   }
 }
 function surround(f,w,z,spring,t=.13,style=dressed) {
@@ -260,7 +267,16 @@ function relief(e,n) {
   z=mix(z,-.161,band(4.12,k)*ramp(5.12,6.34,m)*(1-ramp(19.33,22.41,m)))
   z=mix(z,-.17,band(2.521,u)*ramp(-6,-.5,v)*(1-ramp(10.61,12.42,v)))
   z=mix(z,-3.41,band(2.68,u)*ramp(11.48,14.17,v)*(1-ramp(18.239,20.97,v)))
-  z=mix(z,-.294,band(3.433,u)*ramp(18.9,21.325,v)*(1-ramp(23.71,32,v)))
+  // Continue the ridge towards the town. Keep the ditch open beneath the
+  // earlier timber span. Only the modern approach fills the centre of it.
+  const verge=Math.abs(u)+.23*wave
+  const shoulder=.032-.056*Math.max(0,verge-1.65)-.088*Math.max(0,verge-3.8)**2
+  z=mix(z,shoulder,(1-ramp(5.1,8.2,verge))*ramp(18.9,21.325,v)*(1-ramp(33,43,v)))
+  // Let the outer edge of the modern turf run into solid ground at
+  // both sides of the cut, allowing for the coarse terrain triangles.
+  const side=Math.abs(u)
+  z=mix(z,Math.max(z,-.205-.018*Math.max(0,side-4.3)),
+    ramp(2.42,3.31,side)*(1-ramp(6.7,9.2,side))*ramp(7.5,9.8,v)*(1-ramp(23,25,v)))
   // A gently sloping stair cut and the floor below the present lawn.
   // Recessed apron beside the round tower and projecting latrines.
   // Carry the swale under both outlet sills. Leave a two-cell skirt
@@ -303,10 +319,11 @@ const groves=[[-45,-3,19,8],[-26,3,7,5],[18,43,16,6],[49,12,17,8],[-27,36,18,8],
  [75,-16,14,6],[82,14,17,8],[91,-39,21,7],[119,-79,23,6],[153,-86,23,7],
  [35,72,16,6],[5,54,12,5],[8,96,16,7],[105,87,41,6],[112,51,19,7],
  [143,12,26,9],[-83,123,31,9],[41,142,30,7],[-57,-128,32,7],[22,-141,43,8],
- [-137,-99,26,9],[-142,92,24,8],[-85,-86,17,7],[123,-169,33,8],[10,-67,8,5],[34,-61,9,4],[36,-50,9,4],[-12,43,8,6],[124,73,28,7],[71,72,36,8],[54,118,41,8]]
+ [-137,-99,26,9],[-142,92,24,8],[-85,-86,17,7],[123,-169,33,8],[10,-67,8,5],[34,-61,9,4],[36,-50,9,4],[-12,43,8,6],[124,73,28,7],[71,72,36,8],[54,118,41,8],
+ [33,43,7,11],[34,14,4,10],[11,35,8,8],[33,6,2,14],[29,36,4,7]]
 
 // A plain passage in the old line. The later gate sits beyond it at an angle.
-// The stepped plinth follows the ditch. A bridge spans the cut in both eras.
+// The stepped plinth follows the ditch below the timber crossing.
 const gd=gate.draw
 // A fixed trestle takes most of the dry ditch. Only the short inner leaf
 // swings up into the rebate. The pivot is at its inboard top edge.
@@ -335,14 +352,20 @@ for(const s of [-1,1]){
   gd(x,hoist-.308,sillTop,.163,.948,.024,iron)
   movePanel()
 }
-gd(0,16.26,-1.414,3.682,9.711,1.47,salvaged)
-for(const x of [-1.71,1.71]) {
-  gd(x,16.26,-3.78,.392,9.702,2.45,salvaged)
-  gd(x,16.21,.919,.063,9.719,.052,rail)
-  for(let i=0;i<4;i++)gd(x,11.496+3.14*i,.05,.05,.053,.91,rail)
+// The present path has narrow kerbs and grass on either side. Model the
+// fill separately so a change of era reveals the trestle and the dry cut.
+const turf={material:'grass',colour:'#717e52',phase:'present'}
+const springer={material:'coursed',colour:dressed.colour,phase:'present'}
+const pathTop=.056
+gd(0,21.45,-3.62,3.048,20.11,3.62+pathTop,{material:'earth',colour:'#78797b',phase:'present'},'floor')
+for(const s of [-1,1]) {
+  gd(s*1.573,21.45,-.215,.136,20.11,.285,remnant)
+  // Pitch rotates around the base. Offset the bank so the upper edge
+  // nestles beneath the kerb instead of pulling away from it.
+  const bankHeight=3.61, tilt=5.4
+  gd(s*(3.22-bankHeight*sin(tilt)),16.255,-3.719,3.58,11.49,bankHeight,{...turf,pitch:-s*tilt})
 }
-gd(0,21.56,-.939,4.173,1.969,.998,floor)
-gd(0,24.46,-1.681,3.63,4.675,1.632,floor)
+gd(0,26.19,-.526,4.069,10.192,.581,{...worn,phase:'past'},'floor')
 for(const s of [-1,1]) {
   const f=gate.sub(3.145*s,5.696,90)
   f.draw(0,0,-4.193,11.992,1.749,7.743)
@@ -351,24 +374,30 @@ for(const s of [-1,1]) {
     const b=gate.sub(s*4.223,y)
     b.draw(0,0,-3.682,1.325,1.38,6.112)
     b.draw(-.12*s,0,2.425,.991,1.27,3.152)
-    b.draw(-.28*s,0,5.573,.712,1.148,1.925)
-    b.draw(-.28*s,0,7.491,.711,1.148,.426,remnant)
+    const top=y<1 ? 7.49 : s>0 ? 5.97 : 6.86
+    b.draw(-.28*s,0,5.573,.712,1.148,top-5.573)
+    b.draw(-.28*s,0,top-.02,.711,1.148,.426,crown)
+    if(y>1)b.draw(-.28*s,0,top,.712,1.148,7.5-top,lost)
   }
   // The facing stones at the shoulder of upper side windows start below
   // the head. The lower part of one light has lost its outer dressing.
-  wall(f,11.992,1.749,3.546,7.719,[[-2.518,1.451,4.357,6.318,.82],[2.291,1.598,4.36,6.284,.848]])
+  wall(f.sub(-1.11,0),9.772,1.749,3.546,7.719,[[-1.408,1.451,4.357,6.318,.82],[3.401,1.598,4.36,6.284,.848]])
+  const breakAt=s>0?5.96:6.92
+  f.draw(4.883,0,3.546,2.226,1.749,breakAt-3.546)
+  f.draw(4.883,0,breakAt-.017,2.226,1.73,.599,crown)
+  f.draw(4.883,0,breakAt,2.226,1.749,7.719-breakAt,lost)
   for(const x of [-2.518,2.291]) {
     f.draw(x,.37*s,4.193,1.668,1.544,.168,dressed)
     f.draw(x,-.58*s,4.34,.128,.178,2.326,edge)
     f.draw(x+.654,-.574*s,4.364,.217,.108,1.956,oak)
   }
-  cracked(f,11.994,1.737,7.707,10,.735)
+  cracked(f.sub(-1.11,0),9.774,1.737,7.707,10,.735,2)
   f.draw(0,0,7.716,11.993,1.748,.876,lost)
   merlons(f.sub(0,-.416*s),11.986,8.58,5)
   // Narrow dressed hole beside the rebate on its western side.
   const cheek=gate.sub(2.179*s,11.427)
-  cheek.draw(0,0,-3.823,1.241,.677,6.565,dressed)
-  cheek.draw(.081*s,0,2.738,.844,.668,.781,dressed)
+  cheek.draw(0,0,-3.823,1.241,.677,6.565)
+  cheek.draw(.081*s,0,2.738,.844,.668,.781)
   cheek.draw(-.191*s,.421,-.527,.299,.427,4.246,dressed)
   cheek.draw(-.392*s,.262,.013,.204,.194,3.86,deep)
   if(s<0) {
@@ -381,11 +410,26 @@ for(const s of [-1,1]) {
   gd(1.599*s,9.914,.067,.126,1.623,2.788,board)
   for(const z of [.557,2.274])gd(1.524*s,9.913,z,.054,1.433,.121,iron)
   gd(s*1.706,10.69,.024,.148,.204,2.942,beam)
-  gd(1.769*s,11.166,2.637,.595,.897,.408,dressed)
-  gd(1.626*s,11.138,3.04,.484,.84,.287,dressed)
+  // Broken segmental arch (MM056). Leave the middle open to the sky.
+  // These surviving ends sit behind the plane of the raised drawbridge.
+  const spring=[[1.55,2.698],[1.34,3.053],[1.02,3.279],[s>0?.643:.517,3.423]]
+  for(let i=1;i<spring.length;i++) {
+    const [x,z]=spring[i-1], [u,h]=spring[i]
+    slope(gAt(s*x,11.257),gAt(s*u,11.257),z,h,.963,.295,springer,.025)
+  }
+  const inner=s>0?.655:.546
+  gd(1.612*s,11.183,3.08,.534,.988,.467,remnant)
+  const ledge=s>0?4.59:5.48
+  gd((2.675+inner)*s/2,11.235,3.461,2.675-inner,1.024,ledge-3.461,crown)
+  // Seat the narrower shoulder on the bed, leaving the fractured lip exposed.
+  gd((2.86+inner)*s/2,11.221,ledge-.299,2.45-inner,1.045,breakAt-ledge+.299,salvaged)
+  gd((inner+.728)*s,11.229,breakAt-.031,.969,1.016,.397,crown)
+  gd((1.934+inner/2)*s,11.238,breakAt-.032,1.157,1.014,.799,crown)
 }
 for(const y of [11.072,-.198]) {
-  wall(gate.sub(0,y),5.719,.981,.047,lift,[ [0,3.27,.059,2.719,.799] ],lost)
+  // The complete earlier ring replaces the two broken ends. Bring its
+  // outer face up to the same rebate without entering the leaf's sweep.
+  wall(gate.sub(0,y),5.719,y>0?1.282:.981,.047,lift,[ [0,3.27,.059,2.719,.799] ],lost)
   wall(gate.sub(0,y),5.68,1.038,lift,8.592,
     y<0?[[-1.438,1.241,lift,5.49,.489],[1.105,1.183,4.405,6.11,.763]]:[[0,1.424,4.41,6.23,.628]],lost)
   merlons(gate.sub(0,y),6.34,8.589,3)
@@ -443,7 +487,7 @@ wall(rear.sub(0,.075),27.28,.941,lift,8.862,[[.091,2.065,lift,5.894,.16]])
 rear.draw(.761,.106,lift,.496,.82,.53,stone)
 rear.draw(.777,.126,lift+.526,.538,.854,.067,oak)
 rear.draw(.765,.124,lift+.592,.307,.293,.021,pitch,'column')
-cracked(rear,27.23,2.224,8.851,23,.68)
+cracked(rear,27.23,2.224,8.851,23,.68,3)
 rear.draw(0,0,8.858,27.235,2.297,.907,lost)
 merlons(rear.sub(0,.738),27.25,9.76,10)
 rear.draw(0,-1.042,lift-.303,27.23,.349,.304)
@@ -543,12 +587,12 @@ const west=sun.sub(-4.226,-1.042,90)
 const east=sun.sub(4.226,-1.042,90)
 const frontSun=sun.sub(0,-4.217)
 const groundDoor=-.687
-wall(face,5.946,1.787,-4.413,lift,[[-.461,1.782,-.585,2.426,.81]])
+wall(face,5.946,1.787,-4.413,lift,[[-.461,1.782,-.585,2.426,.81]],ashlar)
 face.draw(-.461,0,-.631,1.789,1.793,3.886,lost)
 wall(face,5.946,1.787,lift,13.406,[
  [-1.181,1.166,10.861,12.194,.612],[.326,1.694,4.178,6.064,.677,7.335,9.302,.775]
-])
-cracked(face,5.939,1.823,13.367,6,.611)
+],ashlar)
+cracked(face,5.939,1.823,13.367,6,.611,3)
 merlons(face,5.974,13.392,3)
 for(const z of tiers.slice(0,2)) {
   const a=face.sub(.326,.581)
@@ -567,18 +611,18 @@ for(const s of [-1,1]) {
   const f=sun.sub(s*3.56,3.14,-s*45)
   // A broad segmental opening on the inside, narrow chamfered light
   // to the outside. Place stone seats on both returns.
-  f.draw(0,0,-4.377,3.383,1.795,7.906)
+  f.draw(0,0,-4.377,3.383,1.795,7.906,ashlar)
   for(const z of tiers.slice(0,2)) {
     const x=f.sub(0,-.464),cap=z===lift?tiers[1]:tiers[2]
-    wall(f.sub(0,.429),3.381,.924,z,cap,[[0,.844,z+.766,z+2.382,.392]])
+    wall(f.sub(0,.429),3.381,.924,z,cap,[[0,.844,z+.766,z+2.382,.392]],ashlar)
     wall(x,3.381,.899,z,cap,[[0,1.973,z+.071,z+2.039,.803]])
     for(const j of [-1,1])x.draw(j*.783,0,z+.058,.422,1.013,.466,dressed)
     f.draw(0,.439,z+.698,1.215,.937,.123,dressed)
     f.draw(0,.371,z+.772,.068,.134,1.754,edge)
     f.draw(0,.366,z+1.773,.838,.123,.093,edge)
   }
-  f.draw(0,0,10.231,3.383,1.786,2.847)
-  cracked(f,3.386,1.819,13.042,3,.47)
+  f.draw(0,0,10.231,3.383,1.786,2.847,ashlar)
+  cracked(f,3.386,1.819,13.042,3,.47,3)
   merlons(f.sub(0,.454),3.346,13.059,2)
   f.draw(0,.941,-3.797,1.031,.769,4.776,dressed)
   f.draw(0,1.141,.853,.999,.452,.721,dressed)
@@ -660,7 +704,7 @@ for(let i=0;i<towerPanels;i++) {
     const slit=i===7?[[.17,.329,7.762,8.036,0]]:i===10?[[0,.593,4.52,6.013,.391,8.233,9.423,.419]]:
       i===11?[[-.146,.686,10.816,11.441,.161]]:i===12?[[-.163,.482,1.758,3.318,.506]]:[]
     wall(f,width,1.341,.121,h,slit)
-    fragment(f.center,h-.083,1.793,1.246,.277+.29*random(),f.a)
+    fragment(f.center,h-.083,1.793,1.246,.277+.29*random(),f.a,remnant,true)
     f.draw(0,0,h-.009,1.812,1.347,13.138-h+.018,lost)
   } else f.draw(0,0,.124,1.812,1.342,13.024,lost)
   if(!(i%2))f.draw(0,-.03,13.751,1.193,.693,.746,lost)
@@ -875,8 +919,8 @@ make('cone',lodge.center,17.439,9.823,9.823,3.669,0,{...roof,sides:28})
 
 // A few roof groups suggest scale and the direction of the borough.
 // No plot or individual private building is modelled.
-for(const [x,y,a,w,d] of [[-18,58,6,10,7],[19,57,17,11,6],[29,47,-9,8,8],[39,39,9,13,7],
- [48,29,12,8,6],[58,19,19,9,6],[69,15,17,11,6],[71,33,19,10,7],[73,43,41,9,6],
+for(const [x,y,a,w,d] of [[-18,58,6,10,7],[19,57,17,11,6],
+ [58,19,19,9,6],[69,15,17,11,6],[71,33,19,10,7],[73,43,41,9,6],
  [49,62,46,14,8],[8,68,46,8,5]]) {
   const f=frame(local([x,y]),a-turn)
   const z=ground([x,y]),eaves=z+3.64+w*.13
@@ -904,7 +948,7 @@ const views=[
  ['steps',localPoint(cellar,.047,9.781,.57),localPoint(cellar,.072,4.969,-2.321)],
  ['lodge',[-53.332,-21.714,14.56],[-11.486,-50.251,8.388]]
 ].map(([key,eye,look])=>({key,eye:pos(eye,eye[2]),look:pos(look,look[2])}))
-const scene={finish:'castle',terrain:true,ground:'#8b955f',parts,views,groves}
+const scene={finish:'castle',terrain:true,ground:turf.colour,parts,views,groves}
 
 function includes(p,[x,y,z]) {
   const [cx,cy,cz]=p.at,[w,d,h]=p.size
@@ -962,6 +1006,8 @@ function screen(view,point,factor=1) {
 }
 
 const checks=[
+ ['entrance',gAt(0,11.84),.14],['entrance',gAt(-2.258,12.239),3.961],
+ ['entrance',gAt(0,11.86),2.31],
  ['spur',[-16,-4],14.079],['spur',[-7,6.6],15.521],['spur',lAt(0,0),21.211],
  ['rebate',gAt(-2.258,12.239),3.961],['rebate',gAt(.181,12.136),1.754],
  ['rebate',gAt(-1.492,hoist+.074),.133,'past'],
@@ -1024,7 +1070,8 @@ for(const era of ['past','present']) {
       }
     }
   }
-  for(const view of views) {
+  const entrance={key:'entrance',...tours.abergavenny.entrance}
+  for(const view of [entrance,...views]) {
     const {key,eye,look}=view
     for(const factor of [1,1.06,1.13]) {
       const start=eye.map((x,i)=>mix(look[i],x,factor))
@@ -1038,6 +1085,28 @@ for(const era of ['past','present']) {
     }
   }
   const wallAt=(p,z)=>!!obstacles(active,pos(p,z))
+  // Look up through the broken centre and out along the passage. Keep
+  // the changing approach above solid support and below the visitors.
+  assert.equal(wallAt(gAt(0,11.2),4.02),era==='past','missing centre of the gate arch')
+  for(const s of [-1,1]) {
+    assert(wallAt(gAt(s*1.12,11.22),3.345),'unseated springer')
+    assert(wallAt(gAt(s*1.18,11.22),4.02),'missing spandrel')
+    assert.equal(wallAt(gAt(s*2.1,15),-.26),era==='present','grass over the ditch')
+    for(let y=10.51;y<=22;y+=.05)
+      assert(ground(world(gAt(s*5,y)))>-.293,'exposed bank end')
+  }
+  for(let y=11.6;y<=31;y+=.1)for(const x of [-1.25,0,1.25]) {
+    const p=gAt(x,y)
+    // The moving leaf needs a narrow seam at both ends.
+    const seam=era==='past'&&((y>11.775&&y<hinge)||(y>tip&&y<start))
+    assert(seam||wallAt(p,.019),'gap in the approach at '+[era,x,y])
+    for(const z of [.16,1.76,2.36])clear(pos(p,z),'approach')
+  }
+  if(era==='present'){
+    const [x,y,z]=entrance.eye
+    const standing=z-base-pathTop
+    assert(standing>1.5&&standing<1.85&&obstacles(active,[x,y,base+pathTop-.015]),'opening eye height')
+  }
   assert.equal(wallAt([6.774,-5.01],lift-.067),era==='past','hall floor')
   assert.equal(wallAt([8.721,-9.851],5.722),era==='past','inner elevation')
   assert.equal(wallAt(link.at(.366,.148),4.273),era==='present','passage repair')

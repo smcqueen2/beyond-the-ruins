@@ -16,7 +16,7 @@ Imagine lifting just the short section of bridge nearest the gate. We’ve left 
 High on the right is a much smaller hole. A rope or chain may have run through it. That’s our clue to how the bridge worked. The gate itself seems to have grown out from a simple opening in the wall.
 
 - [Cadw, MM056, gatehouse, western rebate and stair](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en)
-- [Medieval Heritage, exterior view of the gatehouse](https://medievalheritage.eu/wp-content/uploads/2025/07/Abergavenny-24.jpg)
+- [Medieval Heritage, gatehouse from the town side](https://medievalheritage.eu/wp-content/uploads/2018/03/Abergavenny-67.jpg)
 - [MonLife, Abergavenny Museum and Castle, History of the Castle](https://www.monlife.co.uk/heritage/abergavenny-museum-castle/)
 
 ## chamber | A fire over the gateway
