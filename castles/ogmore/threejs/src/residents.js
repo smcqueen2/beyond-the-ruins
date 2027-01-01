@@ -4,6 +4,7 @@ import {expression} from './expression.mjs'
 import {provisions} from './equipment.js'
 import {cue} from './gestures.js'
 import {tunic} from './tunic.js'
+import {residentSleeves} from './resident-sleeves.js'
 
 const sides=['L','R']
 const bind=(x,y)=>new T.Vector3(-x,-y,0)
@@ -23,6 +24,7 @@ export function fitResident(group,id,look){
  const basket=id==='carrier'?provisions():null
  if(basket)group.add(basket)
  const wool=basket?null:tunic(body),pose=[{},{}]
+ const sleeves=residentSleeves(body,!!basket)
  // The actor moves inside the original bind sphere when kneeling.
  body.boundingSphere=new T.Sphere(new T.Vector3(0,.94,0),1.23)
  const head=joint('Head'),torso=joint('Torso'),belt=joint('Belt'),skirt=joint('Skirt'),hem=joint('Hem')
@@ -97,6 +99,7 @@ export function fitResident(group,id,look){
    const plane=basket?null:axis.crossVectors(offset.subVectors(wrist,elbow),delta.subVectors(elbow,shoulder)).normalize()
    segment(upper,a,1.39,.3,shoulder,elbow,plane)
    segment(lower,a,1.09,.28,elbow,wrist,plane)
+   sleeves(sign,time,shoulder,elbow,wrist)
    palm.quaternion.copy((basket&&grip)||lower.quaternion)
    if(!basket){
     // Rest beside the thigh, turn the fingers over the fleece, or

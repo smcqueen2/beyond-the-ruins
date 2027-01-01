@@ -10,6 +10,7 @@ import {court} from '../placement.mjs'
 import {guidedTour} from './build.mjs'
 import {readings} from './readings.mjs'
 import {routes} from './routes.mjs'
+import './orbit-test.mjs'
 
 const {CatmullRomCurve3,Vector3} = createRequire(join(root,'castles/ogmore/threejs/package.json'))('three')
 const point = v=>new Vector3(...v)

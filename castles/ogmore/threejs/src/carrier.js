@@ -150,6 +150,7 @@ function hands(body){
 export function fitCarrier(root,rig){
  const body=root.getObjectByName('Garment')
  const curl=hands(body)
+ body.geometry.setAttribute('cutPattern',body.geometry.attributes.position.clone())
  rig.grasp=carrierGrip(body,curl)
  rig.fold=carrierFold(body,rig.basket)
 }

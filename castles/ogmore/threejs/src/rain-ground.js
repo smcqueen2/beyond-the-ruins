@@ -1,10 +1,10 @@
 // Ground in world metres. Retain the site's existing path edges, contact
 // shadows and surface normal, and leave distant survey colours untouched.
 // One sampler even on the wards with daylight, cliff and tree-root maps.
-export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moisture='0.',lite=false,screen=false,roadAir=null}){
+export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moisture='0.',lite=false,screen=false,roadAir=null,turfMargin}){
  const trackPools=!!roadAir
  const prior=material.onBeforeCompile,key=material.customProgramCacheKey()
- material.customProgramCacheKey=()=>key+'-rain-'+[soil,rut,cover,sky,moisture,lite,screen].join('/')+(trackPools?'-road':'')
+ material.customProgramCacheKey=()=>key+'-rain-'+[soil,rut,cover,sky,moisture,lite,screen].join('/')+(trackPools?'-road':'')+(turfMargin?.key??'')
  material.onBeforeCompile=function(s,r){
   prior.call(this,s,r)
   s.uniforms.soilAtlas={value:atlas}
@@ -21,7 +21,7 @@ export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moi
     vec2 earthPos=(cameraPosition-earthEye).xz;
     vec2 earthDx=dFdx(earthPos),earthDy=dFdy(earthPos);
     float earthReach=(1.-smoothstep(12.,42.,length(earthEye)))*smoothstep(.81,.976,earthBase.y)*clamp(${cover},0.,1.);
-    float earthWear=clamp(${soil},0.,1.);
+    float earthWear=clamp(${soil},0.,1.);${turfMargin?'vec2 sodStep=vec2(dFdx(earthWear),dFdy(earthWear));':''}
     float earthRut=clamp(${rut},0.,1.);
     float earthSky=clamp(${sky},0.,1.);
     float earthFilm=0.,earthPool=0.;
@@ -77,7 +77,7 @@ export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moi
      float seam=smoothstep(-.13,.16,.67*basin+.47*wash+.37*(reliefB.b-reliefA.b)-.066);
      float rise=mix(reliefA.b,reliefB.b,seam);
      vec2 tilt=mix(reliefA.xy-.5,(reliefB.xy-.5)*turn,seam);
-     vec3 body=mix(pigment,tintB,seam);
+     vec3 body=mix(pigment,tintB,seam);${turfMargin?.shader??''}
      float levelBed=1.-smoothstep(.0025,.023,1.-earthBase.y);
      float level=.327+1.11*basin+.43*wash+.157*earthRut+.09*(${moisture});
      float hollow=level-rise;
@@ -104,7 +104,7 @@ export function rainGround(material,atlas,{soil,rut='0.',cover='1.',sky='1.',moi
      float thatch=clamp(.71+1.84*(tintB.g-.34)+1.09*(rise-.5),.32,1.52);
      vec3 moss=diffuseColor.rgb*vec3(.89,.76,.94)*mix(.95,thatch,.82);
      moss=mix(moss,vec3(dot(moss,vec3(.24,.61,.15))),.21);
-     diffuseColor.rgb=mix(diffuseColor.rgb,mix(moss,mud,tread),earthReach);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(moss,mud,tread)${turfMargin?'*sodLight':''},earthReach);
      vec3 bend=mat3(viewMatrix)*vec3(tilt.x,0.,-tilt.y);
      vec3 grain=normalize(nonPerturbedNormal+bend*(3.17-.66*earthRut));
      normal=normalize(mix(normal,grain,earthReach*(.35+.56*tread)));

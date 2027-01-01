@@ -146,7 +146,7 @@ function paving(mesh,tex,kinds,sky){
     Object.assign(s.uniforms,{
       aggregate:{value:tex['rock_pitted_mossy-Diffuse']},renderedWall:{value:tex['white_plaster_rough_01-Diffuse']},
       grainNormal:{value:tex['stony_dirt_path-nor_gl']},citySky:sky.panorama,skyKey:sky.keyDir,
-      skyGain:sky.gain,skyTint:sky.tint,skySoft:sky.soft
+      skyGain:sky.gain,skyTint:sky.tint,skySoft:sky.soft,cloudDrift:sky.cloudDrift
     })
     s.vertexShader=header+'attribute float cityPart;\n'+s.vertexShader
       .replace('#include <begin_vertex>',`

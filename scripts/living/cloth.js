@@ -1,19 +1,25 @@
+import {clothContact} from './cloth-contact.js'
+
 // Position-based dynamics on a regular cut, in metres. Row zero is sewn
 // to the rig. A wrapped skirt has one shared column across the back seam.
 const dt=1/60
 const {sin,cos,sqrt,min,max}=Math
 
-export function createSheet(cols,rows,closed,rest,{travel=.105,phase=0}={}){
+export function createSheet(cols,rows,closed,rest,{
+  travel=.105,phase=0,thickness=.008,pinEnd=false,floor=.032,exposure=1,project
+}={}){
   const positions=rest.slice(),previous=rest.slice(),guide=rest.slice(),last=rest.slice()
   const pinned=3*cols,links=[],limit=new Float32Array(rest.length/3)
+  const end=positions.length-(pinEnd?pinned:0)
+  const contact=thickness>0?clothContact(cols,rows,closed,thickness,end):null
   function link(i,j,stiffness){
-    if(j<pinned)return
+    if(j<pinned||i>=end||i<pinned&&j>=end)return
     const length=Math.hypot(rest[i]-rest[j],rest[i+1]-rest[j+1],rest[i+2]-rest[j+2])
-    links.push(i,j,length,i<pinned?stiffness:.5*stiffness)
+    links.push(i,j,length,i<pinned||j>=end?stiffness:.5*stiffness)
   }
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
     const i=3*(y*cols+x),right=3*(y*cols+(x+1)%cols)
-    limit[i/3]=travel*y/(rows-1)
+    limit[i/3]=travel*(pinEnd?2*min(y,rows-1-y):y)/(rows-1)
     // Warp, weft, both bias diagonals and softer two-edge bend springs.
     if(closed||x+1<cols)link(i,right,.89)
     if(y+1<rows){
@@ -30,6 +36,13 @@ export function createSheet(cols,rows,closed,rest,{travel=.105,phase=0}={}){
   let time,tick
   const obstacles=[],old=[]
   const seam=guide.subarray(0,pinned)
+  const cuff=guide.subarray(end)
+  const held=positions.subarray(0,pinned),hem=positions.subarray(end)
+
+  function pin(){
+    positions.set(seam)
+    if(pinEnd)positions.set(cuff,end)
+  }
 
   function colliders(capsules,f){
     for(let j=0;j<capsules.length;j++){
@@ -42,11 +55,13 @@ export function createSheet(cols,rows,closed,rest,{travel=.105,phase=0}={}){
 
   function step(speed){
     const p=positions
-    const gust=2.6*sin(2.14*tick+phase)+1.4*sin(4.7*tick)
-    const drag=1.36*cos(2.87*tick+phase)-min(6,3.1*speed)
-    p.set(seam)
-    for(let i=pinned;i<p.length;i+=3){
-      const ripple=sin(6.8*tick+9*rest[i]+6*rest[i+1]+phase)
+    const gust=exposure*(2.6*sin(2.14*tick+phase)+1.4*sin(4.7*tick))
+    const drag=exposure*(1.36*cos(2.87*tick+phase)-min(6,3.1*speed))
+    previous.set(held)
+    if(pinEnd)previous.set(hem,end)
+    pin()
+    for(let i=pinned;i<end;i+=3){
+      const ripple=exposure*sin(6.8*tick+9*rest[i]+6*rest[i+1]+phase)
       const x=p[i],y=p[i+1],z=p[i+2]
       // Damped Verlet. A soft spring towards the animated lining retains
       // the volume of the cut without prescribing the fold motion.
@@ -60,10 +75,13 @@ export function createSheet(cols,rows,closed,rest,{travel=.105,phase=0}={}){
     solve()
   }
 
-  function solve(){
+  function solve(reset=false){
     const p=positions
-    for(let pass=0;pass<3;pass++){
-      for(let k=0;k<pairs.length;k+=4){
+    // A plain seek must preserve the exact fitted pose if nothing is
+    // touching. The final pass alone enforces contact and movement limits.
+    const fitOnly=reset&&!obstacles.length&&!project
+    for(let pass=fitOnly?2:0;pass<3;pass++){
+      if(!fitOnly)for(let k=0;k<pairs.length;k+=4){
         const a=pairs[k],b=pairs[k+1]
         const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2]
         const d=sqrt(x*x+y*y+z*z)
@@ -74,11 +92,16 @@ export function createSheet(cols,rows,closed,rest,{travel=.105,phase=0}={}){
           p[a+1]+=s*y
           p[a+2]+=s*z
         }
-        p[b]-=s*x
-        p[b+1]-=s*y
-        p[b+2]-=s*z
+        if(b<end){
+          p[b]-=s*x
+          p[b+1]-=s*y
+          p[b+2]-=s*z
+        }
       }
-      for(let i=pinned;i<p.length;i+=3){
+      // Resolve folds on the relaxed cut. Body, prop and travel limits
+      // have final say if there is no room between layers.
+      if(pass===2)contact?.(p,previous)
+      for(let i=pinned;i<end;i+=3){
         const x=p[i]-guide[i],y=p[i+1]-guide[i+1],z=p[i+2]-guide[i+2]
         const d=x*x+y*y+z*z,r=limit[i/3]
         if(d>r*r){
@@ -103,7 +126,11 @@ export function createSheet(cols,rows,closed,rest,{travel=.105,phase=0}={}){
             p[i+2]+=s*dz
           }
         }
-        p[i+1]=max(.032,p[i+1])
+        p[i+1]=max(floor,p[i+1])
+      }
+      if(project){
+        project(p,guide)
+        pin()
       }
     }
   }
@@ -124,10 +151,9 @@ export function createSheet(cols,rows,closed,rest,{travel=.105,phase=0}={}){
       }
       // A seek can land halfway through a stride. Fit over the current
       // legs even on this first frame, then discard any starting velocity.
-      if(capsules.length){
-        colliders(capsules,1)
-        solve()
-      }
+      previous.set(targets)
+      colliders(capsules,1)
+      solve(true)
       previous.set(positions)
       return true
     }

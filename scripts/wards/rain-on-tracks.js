@@ -18,19 +18,76 @@ function approachWear(site){
       const u=(2*x-a-c)/length,v=(2*y-b-d)/length
       const reach=(east-x)*u+(north-y)*v
       if(reach< -5||reach>8||Math.abs((east-x)*v-(north-y)*u)>w||!openEnd(site,path,x,y))continue
-      const vec=(p,q)=>'vec2('+p.toFixed(4)+','+q.toFixed(4)+')'
-      const offset='(landPos.xz-'+vec(x,-y)+')',half=(w*.5).toFixed(3)
       return {
+        // Keep the original rounding and convert north to world -Z.
+        line:[x,-y,u,-v].map(n=>Number(n.toFixed(4))),
+        half:Number((w*.5).toFixed(3)),
         // The ground under Castle Square can carry scuff marks but
         // plants or loose stones would poke through its modern paving.
         outer:site.id==='swansea'?null:[x,y,x+9*u,y+9*v,w,end,end],
         soil:`max(trodden,
-          (1.-smoothstep(5.,11.,abs(dot(${offset},${vec(u,-v)}))))*
-          (1.-smoothstep(${half}-.72,${half}+.32,
-            abs(dot(${offset},${vec(v,u)})+.36*(swale-.5))+.62*(blade-.5)+.29*(chips-.2)))*
+          (1.-smoothstep(5.,11.,abs(dot(landPos.xz-vergePath.xy,vergePath.zw))))*
+          (1.-smoothstep(vergeHalf-.72,vergeHalf+.32,
+            abs(dot(landPos.xz-vergePath.xy,vec2(-vergePath.w,vergePath.z))+.36*(swale-.5))+.62*(blade-.5)+.29*(chips-.2)))*
           (.69+.25*swale+.27*(blade-.5)))`
       }
     }
+  }
+}
+
+// Shallow clods gather above the wet track. Keep their shade and broken
+// edges registered to the same relief as the rain. The broad, interpolated
+// road trace also picks up the eroded shoulders beyond the wheel marks.
+// Use the gravel and grass already sampled by the ward's terrain material.
+const roadMargin={key:'-lane',shader:`
+     float closeLane=1.-smoothstep(5.,23.,radius);
+     float roadWidth=max(earthWear,clamp(trace.x,0.,1.)*endWear);
+     float shoulder=4.*roadWidth*(1.-roadWidth)*(1.-earthRut);
+     float clods=clamp(1.74*(rise-.54)+1.32*(body.g-.404)+.74*(chips-.56),-.62,.78);
+     float straw=clamp(2.57*(tuft-.30)+1.93*(meadow-.23)+.55*(blade-.5),-.55,.66);
+     float fray=.53*clods-.67*straw+.91*wash-.54*basin;
+     tread=mix(tread,smoothstep(.13,.85,tread+fray),closeLane*shoulder);
+     float lipShade=4.*tread*(1.-tread)*shoulder;
+     vec3 grassLight=mix(vec3(.51,.74,.66),vec3(1.46,1.22,.89),smoothstep(-.31,.32,straw));
+     vec3 fineEarth=vec3(1.+clods*(1.-.58*earthRut));
+     vec3 sodLight=mix(vec3(1.),mix(grassLight,fineEarth,tread)*(1.-.45*lipShade),closeLane);
+     vec2 bankFall=sodStep.x*earthDy-sodStep.y*earthDx;
+     float area=earthDx.x*earthDy.y-earthDx.y*earthDy.x;
+     float bendScale=inversesqrt(dot(bankFall,bankFall)+56.*area*area+1e-16);
+     tilt+=.184*lipShade*closeLane*sign(area)*bankFall.yx*bendScale;
+`}
+
+// On worn ground, let the same two tracks that collect rain turn towards
+// the light. Sample both sides of the line in plan metres so a bend keeps
+// its profile in a reflected view and while the visitor walks round it.
+// A screen derivative of the interpolated wear would jump at every texel.
+// A narrow lip of displaced grit rolls into a compressed bed. Differentiate
+// the profile h = .047 t - .091 t², with t the wheel mask. A patch of
+// loose stones softens the indentation.
+function wheelRelief(material){
+  const before=material.onBeforeCompile,key=material.customProgramCacheKey()
+  material.customProgramCacheKey=()=>key+'-wheel-relief'
+  material.onBeforeCompile=function(s,r){
+    before.call(this,s,r)
+    const hook='#include <lights_physical_fragment>'
+    s.fragmentShader=s.fragmentShader.replace(hook,`
+      float wheelSpan=max(dot(earthDx,earthDx),dot(earthDy,earthDy));
+      float wheelCover=earthReach*endWear*(1.-earthPool)*(1.-smoothstep(.0036,.04,wheelSpan));
+      if(wheelCover>.001&&track>.001){
+        vec2 centre=(vec2(landPos.x,-landPos.z)-boundsXY.xy)/boundsXY.z;
+        vec2 stepUV=vec2(.085,0.)/boundsXY.z;
+        vec2 across=vec2(textureLod(lanes,centre+stepUV.xy,0.).r-textureLod(lanes,centre-stepUV.xy,0.).r,
+                         textureLod(lanes,centre+stepUV.yx,0.).r-textureLod(lanes,centre-stepUV.yx,0.).r);
+        float firmness=clamp(1.21-.76*chips-.43*grain.g,.54,1.);
+        float fall=wheelCover*firmness*smoothstep(.001,.12,track);
+        vec2 tilt=across*((.182*track-.047)/.17);
+        vec3 turn=mat3(viewMatrix)*vec3(tilt.x,0.,-tilt.y);
+        turn-=nonPerturbedNormal*dot(nonPerturbedNormal,turn);
+        normal=normalize(normal+turn*fall);
+        float rim=1.-smoothstep(.04,.33,abs(track-.27));
+        diffuseColor.rgb*=1.+fall*(rim*(.08+.39*chips)-.15*track*track);
+      }
+      `+hook)
   }
 }
 
@@ -41,14 +98,27 @@ export function rainOnTracks(site,scene,land,fixed,tex,{shadedCourt,modest,lite,
   const atlas=tex['ground-nor_gl'],dunes=site.terrain==='dunes'
   const moisture=dunes?'-.93':site.terrain==='valley'?'.31':'0.'
   const approach=approachWear(site)
+  // Inlining each approach as constants produced black and violet grass
+  // at Denbigh on Intel HD 4600 in lite mode. Share one expression and
+  // supply the road as data. Its presence is part of rainGround's soil key.
+  if(approach){
+    const m=land.material,before=m.onBeforeCompile
+    m.onBeforeCompile=function(s,r){
+      before.call(this,s,r)
+      s.uniforms.vergePath={value:approach.line}
+      s.uniforms.vergeHalf={value:approach.half}
+      s.fragmentShader='uniform vec4 vergePath; uniform float vergeHalf;\n'+s.fragmentShader
+    }
+  }
   // On dune sites trace.y starts at .61, including on worn roads. Use
   // the exposed sand mask and the signed depth of buried paths instead.
   rainGround(land.material,atlas,{
     soil:approach?.soil??'trodden',rut:'track*endWear',sky:'1.-.85*occluded-.56*loss',
     cover:dunes?'(1.-bank)*(1.-rippled)*smoothstep(-.96,.0,trace.x)*(1.-smoothstep(.7,.99,trace.y))':
       '(1.-bank)*(1.-smoothstep(.17,.91,trace.y))',
-    moisture,lite,screen,roadAir:dunes?null:scene.fog?.color
+    moisture,lite,screen,roadAir:dunes?null:scene.fog?.color,turfMargin:lite?null:roadMargin
   })
+  if(!lite)wheelRelief(land.material)
   const floor=fixed.find(m=>m.material.surfaceId===21)
   if(floor)rainGround(floor.material,atlas,{
     soil:'1.-.36*occluded',moisture:'-.27-occluded',

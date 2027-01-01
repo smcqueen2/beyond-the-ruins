@@ -23,6 +23,7 @@ for(const [id,seconds] of [['walker',25.4],['shepherd',25],['carrier',14]]){
  const bytes=readFileSync('assets/'+id+'.glb')
  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  const body=scene.getObjectByName('Garment'),face=scene.getObjectByName('Face')
+ const pattern=body.geometry.attributes.position.array.slice()
  const rig=fitResident(scene,id),legs=[],world=new T.Matrix4()
  const proxy={...rig,side(...args){
   const [s,hip,knee]=args
@@ -50,10 +51,14 @@ for(const [id,seconds] of [['walker',25.4],['shepherd',25],['carrier',14]]){
  const first=position.array.slice(),initial=normal.array.slice()
  const previous=new Float32Array(first.length)
  const palm=body.skeleton.getBoneByName('HandR'),old=new T.Quaternion()
- const points=[],fingers=[],soles=[]
+ const points=[],fingers=[],soles=[],sleeves=[],deflection=[0,0]
  for(let i=0;i<position.count;i++){
   const bone=body.skeleton.bones[skinIndex.getX(i)]
   if(bone===palm)fingers.push(i)
+  if(/^(Upper|Lower)[LR]$/.test(bone.name)){
+   const y=pattern[i*3+1]
+   sleeves.push({i,side:bone.name.endsWith('R')?1:0,sewn:y<.875||y>1.37})
+  }
   if(bone.name.startsWith('Boot')&&position.getY(i)<.01)soles.push(i)
   if(cutPattern&&['Hem','Skirt'].includes(bone.name))points.push(i)
  }
@@ -114,7 +119,15 @@ for(const [id,seconds] of [['walker',25.4],['shepherd',25],['carrier',14]]){
    }
    travel=Math.max(travel,p.fromBufferAttribute(position,i).distanceTo(q.fromBufferAttribute(cutPattern,i)))
   }
-  if(frame%30===0)assert.ok(normal.array.every(Number.isFinite))
+  if(frame%30===0){
+   assert.ok(normal.array.every(Number.isFinite))
+   for(const {i,side,sewn} of sleeves){
+    const d=p.fromBufferAttribute(position,i).distanceTo(q.fromArray(pattern,i*3))
+    assert.ok(d<.02201&&!Number.isNaN(d),'sleeve beyond its fitted lining')
+    if(sewn)assert.equal(d,0,'detached shoulder or cuff')
+    deflection[side]=Math.max(deflection[side],d)
+   }
+  }
  }
  // Compare the same skeleton with a running cloth history and a seek
  // straight to that pose. A plain rerender must preserve the settled cut.
@@ -135,7 +148,8 @@ for(const [id,seconds] of [['walker',25.4],['shepherd',25],['carrier',14]]){
  draw(0)
  assert.deepEqual(position.array,first)
  assert.deepEqual(normal.array,initial)
- console.log(id,{speed,acceleration,ground})
+ console.log(id,{speed,acceleration,ground,deflection})
+ assert.ok(deflection.every(d=>d>.002),'inactive resident sleeve')
  assert.ok(speed<8&&acceleration<55&&ground<.005)
  if(id==='carrier'){
   assert.ok(right.x-left.x>.12&&right.z-left.z>.10)

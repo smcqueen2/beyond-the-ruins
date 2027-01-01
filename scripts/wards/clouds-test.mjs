@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {driftRay} from '../cloud-drift.mjs'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -14,6 +15,7 @@ const bundle=await build({stdin:{contents:`
   import {clouds,cloudProjection} from './clouds.js'
   import {horizon} from './aerial.js'
   export {cloudProjection}
+  export {glazing} from './glazing.js'
   export function atmosphere(scene,sky){
     const set=daylight(scene,sky)
     clouds(scene)
@@ -26,7 +28,7 @@ const bundle=await build({stdin:{contents:`
     return chunks.fog_fragment
   }
 `,resolveDir:dir},alias:{'@og':join(og,'src')},nodePaths:[join(og,'node_modules')],write:false,bundle:true,platform:'node',format:'esm',minify:true})
-const {atmosphere,cloudProjection,sample}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
+const {atmosphere,cloudProjection,sample,glazing}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 const scene=new T.Scene(),pano=new T.DataTexture(new Uint8Array([48,86,142,255]),1,1)
 const set=atmosphere(scene,pano)
 // Exercise the live fog chunk with the same daylight hook as the viewer.
@@ -38,7 +40,7 @@ for(const id of Object.keys(routes)){
   assert.equal(fog.match(/float wardDistance=/g)?.length,1,id)
   assert.ok(fog.includes('length(surfaceM.xz)-'+Math.max(...site.radius).toFixed(2)),id)
   assert.ok(fog.indexOf('float forward=')<fog.indexOf('float cool='),id)
-  assert.ok(fog.indexOf('float farEdge=')<fog.indexOf('hazeColour*=mix(vec3(.91'),id)
+  assert.ok(fog.indexOf('float farEdge=')<fog.indexOf('hazeColour*=mix(valleyTint,'),id)
   const edge=Number(fog.match(/float farEdge=smoothstep\([\d.]+,([\d.]+),wardDistance\)/)?.[1])
   assert.ok(edge>0&&edge<.53*40**2,id+' exposed terrain cut')
   assert.doesNotMatch(fog,/texture\w*\(/)
@@ -53,11 +55,49 @@ assert.equal(m.depthFunc,T.LessEqualDepth)
 assert.ok(dome.renderOrder>0)
 assert.ok(m.vertexShader.includes('.xyww'))
 assert.ok(m.fragmentShader.includes(cloudProjection))
+assert.ok(cloudProjection.includes(driftRay))
+const wind=m.uniforms.cloudDrift
+assert.deepEqual(Array.from(wind.value),[0,0])
+const key=new T.Vector3(1,.49,-.81).normalize()
+const horizon=new T.Vector3(.8,0,-.6)
+const zenith=new T.Vector3(0,1,0)
+const advect=ray=>{
+  const shift=Math.max(0,ray.y)*T.MathUtils.smoothstep(1-ray.dot(key),.002,.18)
+  const [x,z]=wind.value
+  return ray.clone().addScaledVector(new T.Vector3(x,0,z),-shift).normalize()
+}
+let prior=zenith
+for(let tick=0;tick<=240*2;tick++){
+  wind.at(tick/2)
+  assert.ok(advect(key).distanceTo(key)<1e-7)
+  assert.ok(advect(horizon).distanceTo(horizon)<1e-7)
+  const next=advect(zenith)
+  assert.ok(next.distanceTo(prior)<.002)
+  assert.ok(next.y>.98)
+  prior=next
+}
+assert.ok(prior.distanceTo(zenith)<1e-7)
+wind.at(12)
+const offset=wind.value.slice()
+assert.ok(advect(zenith).distanceTo(zenith)>.03)
+for(const t of [12,300,0,12])wind.at(t)
+assert.deepEqual(wind.value,offset)
+wind.at(0)
 assert.ok(m.fragmentShader.includes('#include <tonemapping_fragment>'))
 assert.ok(m.fragmentShader.includes('#include <colorspace_fragment>'))
 assert.equal(m.fragmentShader.match(/textureGrad\(/g).length,1)
+const pane=new T.MeshStandardMaterial()
+pane.surfaceId=5
+glazing({lights:[{}]},scene,[{material:pane}])
+const shader={...T.ShaderLib.standard,uniforms:{}}
+pane.onBeforeCompile(shader)
+assert.equal(shader.uniforms.cloudDrift,wind)
+assert.equal(shader.uniforms.hallKey,m.uniforms.keyDir)
+assert.match(shader.fragmentShader,/ray\.xz\+=[^;]+;[^{}]*ray=normalize\(ray\);[^{}]*cloudUV\(ray,hallKey\)/)
 for(const file of ['water.js','swansea.js']){
-  assert.ok((await readFile(join(dir,file),'utf8')).includes('cloudUV(ray,skyKey)'))
+  const source=await readFile(join(dir,file),'utf8')
+  assert.ok(source.includes('cloudUV(ray,skyKey)'))
+  assert.ok(source.includes('cloudDrift:sky.cloudDrift'))
 }
 const {hypot,sin,cos,PI,atan2,atan,max,asin}=Math
 const {lerp,smoothstep}=T.MathUtils

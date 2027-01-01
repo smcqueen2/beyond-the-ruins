@@ -67,7 +67,7 @@ function glass(material,sky,bay){
   material.onBeforeCompile=function(s,r){
     prior.call(this,s,r)
     Object.assign(s.uniforms,{
-      hallSky:sky.panorama,hallKey:sky.keyDir,hallGain:sky.gain,
+      hallSky:sky.panorama,hallKey:sky.keyDir,hallGain:sky.gain,cloudDrift:sky.cloudDrift,
       hallTint:sky.tint,hallSoft:sky.soft
     })
     if(!bay)s.vertexShader='varying vec2 hallUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -112,6 +112,9 @@ function glass(material,sky,bay){
         `:''}
         ray.y+=.052*wobble.x*fade;
         ray.xz+=vec2(-face.z,face.x)*.056*wobble.y*fade;
+        // Wavy glass changes the ray length. The sky uses its cosine
+        // with the sun to hold the bright opening still as clouds move.
+        ray=normalize(ray);
         float top=smoothstep(-.18,.2,ray.y);
         vec3 skyGlass=textureLod(hallSky,cloudUV(ray,hallKey),3.).rgb;
         ${bay?`

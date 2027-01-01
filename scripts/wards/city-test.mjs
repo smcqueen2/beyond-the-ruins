@@ -67,7 +67,8 @@ for(const lite of [true,false]){
   scene.fog.color.setHex(0xd8d3cb)
   assert.equal(s.uniforms.roadAir.value.getHex(),0xd8d3cb)
   assert.match(s.fragmentShader,/earthWear=clamp\(max\(trodden,/)
-  assert.ok(s.fragmentShader.includes('landPos.xz-vec2(-33.0000,-4.0000)'))
+  assert.deepEqual(s.uniforms.vergePath.value.slice(0,2),[-33,-4])
+  assert.ok(s.fragmentShader.includes('landPos.xz-vergePath.xy'))
   assert.ok(s.fragmentShader.includes('float earthRut=clamp(track*endWear,'))
 }
 console.log('West approach wear preserves the surface and leaves the modern paving clear.')

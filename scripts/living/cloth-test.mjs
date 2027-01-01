@@ -91,12 +91,30 @@ for(const [role,panels] of [['lady',2],['noble',2],['porter',1],['mason',1],['ba
   const cut=cutPattern.array.slice(),p=position.array,initial=p.slice()
   const travel=peaks[role]=new Array(panels).fill(0)
   const speed=role==='porter'||role==='rider'?1.24:0
+  // The rider wears mail. Other cuts add two independent wool sleeves
+  // after the hanging panels. Check every upload, including the cuffs.
+  const sleeves=role==='rider'?0:2
   for(let frame=1;frame<=240;frame++){
     const t=frame/60
     actor.update(t,true,{distance:t*speed,speed})
-    assert.equal(position.updateRanges.length,panels)
+    assert.equal(position.updateRanges.length,panels+sleeves)
     assert.deepEqual(position.updateRanges,normal.updateRanges)
     for(const [j,{start,count}] of position.updateRanges.entries()){
+      if(j>=panels){
+        assert.equal(count%(20*3),0)
+        const upper=j===panels?3:6
+        const arm=body.skeleton.bones
+        // Both ends of the tube must land on their own joint after the
+        // elbow rotation has been expressed in upper-arm coordinates.
+        for(let k=0;k<60;k+=3){
+          assert.equal(length(p,start+k,cut,start+k),0,role+' loose shoulder seam')
+          const i=start+count-60+k
+          point.fromArray(p,i).applyMatrix4(arm[upper].matrix)
+          nearest.fromArray(cut,i).applyMatrix4(arm[upper+1].matrix)
+          assert(point.distanceTo(nearest)<1e-6,role+' loose cuff')
+        }
+        continue
+      }
       const cape=role==='rider'?j===2:j===1
       const flap=role==='rider'&&!cape
       const hem=start+(flap?7*48*3:0)

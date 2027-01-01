@@ -165,13 +165,25 @@ at Pennard and other [hand props](handler-props.js) are generated in
 the existing costume mesh. The tasks and contents of each load are
 illustrative. No goods change hands or disappear from the baskets.
 
+Up close, each [cloth panel](cloth.js) checks its folds against
+[other parts of the same cut](cloth-contact.js). The solver uses the
+previous pose to keep the two sides apart. Tight fits against a body
+or prop take priority. Separate garments can still intersect.
+[Fitted sleeves](sleeve-cloth.js) keep both ends sewn down. Between
+those seams, rings turn around the elbow and the fabric settles
+against the upper arm and forearm. Mail and distant sleeves follow the
+rig. The [Ogmore residents](../../castles/ogmore/threejs/src/resident-sleeves.js)
+use the same sleeve solver on their existing skinned meshes.
+
 The five [passengers](passenger-motion.mjs) take the carriage's second
 casting seed and `seat.site`. Their [seated clothes](people-passenger.js)
 follow the bent knees, flatten over the bench and fall just ahead of the
-edge. Both soles stay on the deck. The waist, boots and lap have a fixed
-shape in the wagon frame while the upper body shifts weight. The hand
-poses hold the seal and folded letter at Chepstow, the clerk's roll at
-Denbigh and the apple at Laugharne. The Kidwelly traveller opens her
+edge. Both soles stay on the deck. Up close, the [fabric over the
+lap](seated-cloth.js) hangs from the belt, settles under gravity and
+responds to pressure from the hands. The knees, boots and cushion support
+the cloth. The edging moves with the hem. Distant garments keep the
+fitted pose. The hands hold the seal and folded letter at Chepstow,
+the clerk's roll at Denbigh and the apple at Laugharne. The Kidwelly traveller opens her
 hand to greet someone. A guest at Raglan wears an embroidered coat, a
 ring and a jewelled clasp. All five visits and their belongings are
 imagined. No identification of a traveller or seal is intended.
@@ -256,6 +268,13 @@ offsets. These checks cover selected contacts and positions.
 
 Run `node scripts/living/headwear-test.mjs` to check the fit of all six
 styles over the eyes and hair at both levels of detail.
+`node scripts/living/cloth-contact-test.mjs` folds a strip back over
+itself and checks contact, free edges and the wrapped seam.
+`node scripts/living/sleeve-cloth-test.mjs` tests the elbow, shoulder
+and cuff through motion, pauses and changes in frame rate.
+`node scripts/living/seated-cloth-test.mjs` checks the moving lap, belt
+seam, trim, cushion and sampled crossings with shoes, hose, hands and
+props. It also checks a pause, a seek and a return from the distant rig.
 `node scripts/living/passenger-test.mjs` checks both wagon meshes and
 their passengers. It measures the seat, deck and canopy in bench
 coordinates, tests both wrists through a gesture cycle and samples

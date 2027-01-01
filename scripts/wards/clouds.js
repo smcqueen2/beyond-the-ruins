@@ -1,8 +1,12 @@
+import {driftRay} from '../cloud-drift.mjs'
+
 // Keep the panorama's bright spot aligned with the key, including in
 // the low resolution water fallback. Below it, relax the angular stretch
 // so the photograph's low clouds stay clear of the horizon haze.
 export const cloudProjection=`
-  vec2 cloudUV(vec3 d,vec3 key){
+  ${driftRay}
+  vec2 cloudUV(vec3 ray,vec3 key){
+    vec3 d=cloudRay(ray,key);
     float turn=atan(d.z,d.x)-atan(key.z,key.x);
     float tilt=1.59*length(key.xz)/max(.15,key.y);
     tilt=mix(1.,tilt,smoothstep(.03,key.y,d.y));
@@ -45,4 +49,5 @@ export function clouds(scene){
         *mix(vec3(.91,.96,1.05),vec3(1.38,1.2,1.04),pow(bloom,4.)*(1.-soft));
       gl_FragColor.rgb=mix(horizon,gl_FragColor.rgb,smoothstep(.005,.116,d.y));
     }`
+  return dome.material.uniforms.cloudDrift
 }

@@ -342,6 +342,7 @@ async function start() {
       if (picker.value === "attendant") note.textContent = "The attendant could not load. Choose another viewpoint to continue.";
     }
     skyDome.dome.position.copy(camera.position);
+    skyDome.uniforms.cloudDrift.at(elapsed);
     draw(focus);
   }
 

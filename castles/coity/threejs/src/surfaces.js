@@ -251,7 +251,8 @@ function mineralRelief(texture) {
 // Tie the mineral scale to metres even on irregular soffits, quoins and
 // flagstones. The two oblique projections are independent of block UVs.
 function sandstone(material, maps, relief, strength, compact, rubble, shelter, jointed=false) {
-  material.customProgramCacheKey = () => "coity-sandstone-"+strength+"-"+compact+"-"+rubble+"-"+!!maps.mineral.userData.coityRelief+"-"+jointed;
+  const packed = !!maps.mineral.userData.coityRelief;
+  material.customProgramCacheKey = () => "coity-sandstone-"+strength+"-"+compact+"-"+rubble+"-"+packed+"-"+jointed;
   material.onBeforeCompile = shader => {
     shader.uniforms.pits = { value:maps.mineral };
     shader.uniforms.siteRelief = { value:relief };
@@ -294,7 +295,10 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
       float exposed = (1.-level.g)*(1.-smoothstep(.55,.87,plane.y));
       float runoff = texture2D(pits,chips*vec2(.46,.051)+.036*bands).r;
       runoff = mix(.38,runoff,exposed);
-      float sand = ${compact ? "crust" : "texture2D(pits,chips*3.45+vein*.041).r"};
+      vec3 fine = ${compact ? "rind" : "texture2D(pits,chips*3.45+vein*.041).rgb"};
+      float sand = fine.r;
+      float pixel = max(length(dFdx(P)),length(dFdy(P)));
+      float fade = 1.-smoothstep(.014,.064,pixel);
       float mineral = smoothstep(.245,.585,.74*bands+.33*vein+.11*runoff);
       float rain = smoothstep(.19,.45,.72*runoff+.28*crust);
       float fleck = clamp(1.+1.15*(crust-.38)+.64*(vein-.38)+.39*(sand-.38),.43,1.62);
@@ -342,8 +346,6 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
         float edge = min(sides.x,sides.y)-max(.0,.027-.36*(sides.x+sides.y));
         float grain = .58*crust+.23*vein+.19*sand;
         float lip = edge*${rubble ? "1." : "1.65"}+.061*(grain-.38)+.021*(bands-.38);
-        float pixel = max(length(dFdx(P)),length(dFdy(P)));
-        float fade = 1.-smoothstep(.014,.064,pixel);
         float chip = (1.-smoothstep(-.004,.022,lip))*fade;
         ${rubble ? `
           vec3 fill = mix(lime,vec3(.068,.087,.044),moss)*(.70+.50*grain);
@@ -365,10 +367,16 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
       float film=max(damp,exposed*wash*(1.-rain));
       roughnessFactor=clamp(roughnessFactor-.28*film+.22*(crust-.36),.49,.99);
       roughnessFactor=mix(roughnessFactor,.96,moss);
-    `).replace("#include <normal_fragment_maps>", maps.mineral.userData.coityRelief ? `
+    `).replace("#include <normal_fragment_maps>", packed ? `
       // Use the same world projection as the pits. A second, broader
       // layer follows the tilted mineral beds across adjoining faces.
       vec2 ripple = rind.gb-vec2(.5);
+      ${compact ? "" : `
+        // Keep the fine grains registered with their own slopes. The
+        // dressed surfaces carry less broad relief than broken rubble.
+        float grit = 1.-smoothstep(.003,.016,pixel);
+        ripple += (fine.gb-vec2(.5))*grit*${rubble ? ".53" : ".72"};
+      `}
       vec3 relief = plane.y > .75 ? vec3(ripple.x,0.,ripple.y) :
         plane.x > plane.z ? vec3(0.,ripple.y,ripple.x) : vec3(ripple,0.);
       vec2 tilt = bedding.gb-vec2(.5);
@@ -390,6 +398,14 @@ function sandstone(material, maps, relief, strength, compact, rubble, shelter, j
       irradiance *= mix(vec3(.67,.73,.88),vec3(.055,.075,.101),enclosure);
       irradiance *= 1.-.47*(1.-smoothstep(.01,.78,above));
       #include <lights_fragment_end>
+      ${packed ? `
+        // The site probes cannot resolve the sky cut off beneath a
+        // split lip. Compare against the unworked face so broad slopes
+        // keep their own lighting. Fade out under a roof and at distance.
+        float lipSky = dot(normal-nonPerturbedNormal,viewMatrix[1].xyz);
+        float split = fade*(1.-.56*level.g)*(1.-.53*moss);
+        reflectedLight.indirectDiffuse *= 1.+split*clamp(1.22*lipSky,-.35,.25);
+      ` : ""}
     `);
   };
 }

@@ -1,10 +1,14 @@
 import {createSheet} from './cloth.js'
+import {panelNormals} from './cloth-normals.js'
+import {seatedPanel} from './seated-cloth.js'
+import {sleevePanel} from './sleeve-cloth.js'
 
 // A coarse cloth follows the posed lining. Transfer only the change from
 // that fit back to the dense, pleated cut. The apron, woven bands and trim
 // use the same continuous coordinates, including across the skirt seam.
-function panel(T,geometry,bones,look,{kind,first,from,width,height,uv}){
-  const {position,normal,cutPattern,skinWeight}=geometry.attributes
+function panel(T,geometry,bones,look,cut){
+  const {kind,first,width,height,uv}=cut
+  const {position,cutPattern,skinWeight}=geometry.attributes
   const closed=kind==='skirt',cape=kind==='cape'
   const cols=closed?16:cape?13:9,rows=cape?9:8
   const rest=new Float32Array(3*rows*cols),weight=new Float32Array(rows)
@@ -29,12 +33,7 @@ function panel(T,geometry,bones,look,{kind,first,from,width,height,uv}){
     const top=Math.min(Math.floor(y),rows-2)
     grid.set([3*(cols*top+l),3*(cols*top+r),x-l,y-top],4*i)
   }
-  // Restrict normal reconstruction and GPU uploads to these adjacent
-  // strips. A costume can also contain many thousands of rigid vertices.
-  const index=geometry.index.array
-  let end=from
-  while(end<index.length&&index[end]<first+count)end+=3
-  const triangles=index.subarray(from,end),begin=3*first,length=3*count
+  const refresh=panelNormals(T,geometry,cut)
   const a=new T.Vector3(),b=new T.Vector3(),p=new T.Vector3(),inverse=new T.Matrix3()
   const matrix=new T.Matrix4()
   function pose(){
@@ -64,7 +63,7 @@ function panel(T,geometry,bones,look,{kind,first,from,width,height,uv}){
       }
     }
     const line=3*cols,xyz=position.array,cut=cutPattern.array
-    for(let i=0,k=begin;i<grid.length;i+=4){
+    for(let i=0,k=first*3;i<grid.length;i+=4){
       const left=grid[i],right=grid[i+1],x=grid[i+2],y=grid[i+3]
       for(let j=0;j<3;j++,k++){
         const top=delta[left+j]*(1-x)+delta[right+j]*x
@@ -72,22 +71,7 @@ function panel(T,geometry,bones,look,{kind,first,from,width,height,uv}){
         xyz[k]=cut[k]+top*(1-y)+bottom*y
       }
     }
-    const n=normal.array
-    n.fill(0,begin,begin+length)
-    for(let i=0;i<triangles.length;i+=3){
-      const x=3*triangles[i],y=3*triangles[i+1],z=3*triangles[i+2]
-      a.fromArray(xyz,x)
-      b.fromArray(xyz,y).sub(a).cross(p.fromArray(xyz,z).sub(a))
-      for(let j=i;j<i+3;j++){
-        const k=3*triangles[j]
-        n[k]+=b.x
-        n[k+1]+=b.y
-        n[k+2]+=b.z
-      }
-    }
-    for(let i=begin;i<begin+length;i+=3)a.fromArray(n,i).normalize().toArray(n,i)
-    position.addUpdateRange(begin,length)
-    normal.addUpdateRange(begin,length)
+    refresh()
   }
   return (time,legs,back,reset,speed)=>{
     pose()
@@ -103,7 +87,10 @@ export function movingCloth(T,geometry,bones,look,cuts){
   geometry.setAttribute('cutPattern',position.clone())
   position.setUsage(T.DynamicDrawUsage)
   normal.setUsage(T.DynamicDrawUsage)
-  const panels=cuts.map(cut=>panel(T,geometry,bones,look,cut))
+  const panels=cuts.map(cut=>{
+    const make=cut.kind==='sleeve'?sleevePanel:cut.kind==='seated'?seatedPanel:panel
+    return make(T,geometry,bones,look,cut)
+  })
   const legs=Array.from({length:4},()=>new Float32Array(7))
   const back=[new Float32Array(7),new Float32Array(7)]
   const v=new T.Vector3()
@@ -142,9 +129,13 @@ export function movingCloth(T,geometry,bones,look,cuts){
     back[1][6]=look.mounted?.152:.214
   }
   return (time,reset,speed)=>{
-    bones[0].updateMatrix()
-    bones[9].updateMatrix()
-    contact()
+    // Seated actors have a separate leg and cushion profile. Their
+    // sleeves and lap use only the posed upper body and hand targets.
+    if(!look.seat){
+      bones[0].updateMatrix()
+      bones[9].updateMatrix()
+      contact()
+    }
     position.clearUpdateRanges()
     normal.clearUpdateRanges()
     let changed=false

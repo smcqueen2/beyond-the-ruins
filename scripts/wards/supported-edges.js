@@ -234,5 +234,5 @@ export function supportedEdges(site,model){
     if(mesh.customDepthMaterial)changed.add(mesh.customDepthMaterial)
   }
   changed.forEach(m=>patch(m,crest,bay))
-  return {walls,crest,open}
+  return {walls,crest,open,bay}
 }

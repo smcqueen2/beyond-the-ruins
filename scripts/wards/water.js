@@ -319,6 +319,7 @@ export function water(site,scene,land,tex,modest,post,skyAccess){
     coastForce:{value:site.id==='flint'||site.id==='laugharne' ? .32:1},
     waveField:{value:ripples()},shoreGrit:{value:tex['stony_dirt_path-Diffuse']},
     skyMap:sky.panorama,skyKey:sky.keyDir,skyAir:sky.air,skyTint:sky.tint,skySoft:sky.soft,skyGain:sky.gain,
+    cloudDrift:sky.cloudDrift,
     waterClock:{value:0},lakeWeight:{value:0},lakeMirror:{value:null},lakeProjection:{value:new T.Matrix4()}}
   const reflect=!modest&&post&&mirror(level,planes,common)
   let rendered=false,travelling=false

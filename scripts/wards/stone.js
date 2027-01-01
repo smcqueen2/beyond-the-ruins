@@ -111,6 +111,17 @@ function masonry(m,paths,lite){
         roughnessFactor=clamp(roughnessFactor-.15*damp+.12*pointing*surfaceDetail-.12*soak,.51,.98);
         #include <metalnessmap_fragment>
       `)
+    if(!lite)shader.fragmentShader=shader.fragmentShader
+      // Keep the pale pointing distinct from the stone, but retain
+      // shade in the deepest gaps. Apply it beneath the lichen layer.
+      .replace('float cavities=',`float jointDetail=surfaceDetail*(1.-wash)*(1.-smoothstep(.35,.89,abs(wallAxis.y)));
+        float recess=pointing*(1.-smoothstep(.38,.70,ledge.r));
+        diffuseColor.rgb*=1.+jointDetail*(.24*pointing-.069-.15*recess*seam);
+        float cavities=`)
+      // Steepen the scanned slopes at the margins and inside the bed.
+      // Both texture offsets already agree with the parallax correction.
+      .replace('mapN.xy *= normalScale',`mapN.xy*=1.+.55*jointDetail*max(recess,4.*pointing*(1.-pointing));
+        mapN.xy *= normalScale`)
     if(paths)shader.fragmentShader=paving(shader.fragmentShader)
   }
 }

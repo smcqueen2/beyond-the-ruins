@@ -108,9 +108,9 @@ function tailor(T,close,skin){
   const cuts=[]
   // Register one continuous cut and its adjacent decorated strips. The
   // first strip supplies the rest shape. Keep no cloth data at distance.
-  function sheet(kind,width,height){
+  function sheet(kind,width,height,params){
     const uv=[],first=xyz.length/3
-    cuts.push({kind,width,height,first,from:index.length,uv})
+    cuts.push({...params,kind,width,height,first,from:index.length,uv})
     return (u,v)=>{
       if(first+uv.length/2!==xyz.length/3)throw Error('Discontinuous cloth cut')
       uv.push(u,v)
@@ -1280,7 +1280,7 @@ function hawkingGlove(strip,hand,s,close){
   })
 }
 
-function sleeve({strip,medium,close},look,s,upper){
+function sleeve({strip,medium,close,sheet},look,s,upper){
   const {armour,rich,coat,trim,skin,grips,lady}=look
   const grip=grips[s>0?1:0],hand=upper+2
   // Straight sleeve in bind pose. The elbow moves on the intersection of
@@ -1304,11 +1304,17 @@ function sleeve({strip,medium,close},look,s,upper){
   }
   const cloth=look.seat?.kind==='guest'?.08+.14*look.cut:plain?-.1:0
   const rolled=look.cook||look.artisan||look.road?.rolled||look.service
-  if(look.role==='falconer'&&s<0){
-    strip(upper,coat,cloth,medium,17,(a,j)=>ring(a,j))
-    return hawkingGlove(strip,hand,s,close)
-  }
-  strip(upper,armour?mail:coat,armour?5:cloth,medium,rolled?15:rows.length,(a,j)=>ring(a,j))
+  const gauntlet=look.role==='falconer'&&s<0
+  const count=gauntlet?17:rolled?15:rows.length
+  // Keep the head of the sleeve sewn to the shoulder. The last fixed
+  // ring tucks into the turn-up or stops before the braid and cuffs.
+  const start=plain?4:3,stop=start+(rolled?9:11)
+  const bind=!armour&&sheet?.('sleeve',medium,count,{start,stop,upper})
+  strip(upper,armour?mail:coat,armour?5:cloth,medium,count,(a,j,u)=>{
+    if(bind)bind(u,j/(count-1))
+    return ring(a,j)
+  })
+  if(gauntlet)return hawkingGlove(strip,hand,s,close)
   if(rolled)rolledSleeve({strip,medium,close},look,upper+1)
   else strip(upper,cuff,armour?2:0,medium,armour?6:look.seat?4:3,(a,j)=>ring(a,j+(armour?13:plain?17:16),.004))
   if(close&&!rolled&&(rich||armour))for(const k of [15,17]){

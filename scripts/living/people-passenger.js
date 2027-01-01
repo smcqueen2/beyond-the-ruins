@@ -25,7 +25,7 @@ export function seatedHose(strip,n,x,z,hose){
   })
 }
 
-export function lap({strip,wide,close,layers,oval},{lady,rich,coat,trim,cut,seat}){
+export function lap({strip,wide,close,layers,oval,sheet},{lady,rich,coat,trim,cut,seat}){
   const end=lady?-.303:seat.kind==='guest'?-.232:seat.kind==='scroll'?-.16:-.131
   const broad=lady?0:.016
   // Front and back points of each cross section (y,z), half-width.
@@ -42,9 +42,13 @@ export function lap({strip,wide,close,layers,oval},{lady,rich,coat,trim,cut,seat
     [end+.027,lady?.51:.486,end+.026,.244,.239],
     [end,lady?.517:.485,end,.242,.242]
   ]
+  // Every strip, including the narrow brass edging, stays on its
+  // original fold when the coat moves. The belt below remains rigid.
+  const bind=sheet?.('seated',wide,rows.length)
   function cloth(a,j,extra=0){
     const [y,z,back,base,width]=rows[j]
     const s=sin(a),c=cos(a),f=j/(rows.length-1)
+    bind?.(a/(2*PI),f)
     const knee=Math.exp(-((j-5)**2)/6)
     const w=width+broad*min(1,j/3)
     const bias=close?sin(11*a+.8*f)+.45*sin(16*a-1.7*f)+.28*cos(21*a-.5*f):
