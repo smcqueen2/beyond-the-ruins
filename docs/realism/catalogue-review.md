@@ -47,6 +47,7 @@ node scripts/quality/ratings-test.mjs
 node scripts/quality/sources.mjs
 node scripts/quality/capture.mjs
 node scripts/quality/fallback.mjs
+node scripts/quality/bookmarks.mjs
 ```
 
 The harness serves the staged site on loopback. It uses Edge by default. Set `CHANNEL=chrome` for a separate Chrome pass. Capture all sites or pass one or more IDs, for example `node scripts/quality/capture.mjs ogmore abergavenny`. Use `--phone`, `--desktop` or `--lite` for a single mode. Use `--resume` only for an interrupted run of the same unmodified build and test harness. The HTML check cannot detect every changed dependency. Start a fresh capture after a rebuild. A nonzero status calls for inspection of the logged cases. Rerun a timed-out case in isolation. Preserve reproducible defects and explain discrepancies.
@@ -61,6 +62,8 @@ The harness serves the staged site on loopback. It uses Edge by default. Set `CH
 The two main runs use reduced motion for settled views. On the opening use the real era control, then activate it again on the next view. Subsequent stops use their normal shortcuts or selectors and invoke the two era buttons. The ward walkthrough also checks the inside landing. The optional Life views outside the narrated route are listed separately in the raw results. The intro can move the visitor to a different place. Compare the two states of the resulting **same stop** when judging what was rebuilt.
 
 Run `node scripts/quality/sources.mjs --list` to inspect the additional checks before running them. They include the scene-file generators, eye proximity, shared Welsh approaches, routes and the three individual camera suites. Keep the command log. A test of a specific gate, path or fixture establishes only what it exercises.
+
+For check 9, compare guide fragment names with element IDs in each viewer template. A browser can automatically open a closed Settings panel to reveal a matching element. The bookmark test loads these particular matches in fresh desktop and phone tabs. Confirm the stop is correct and the scene remains visible. A picker-based test can miss this problem. Inspect other overlaps and dynamic elements separately. Keep `bookmarks.json` alongside the matrix.
 
 The CLI stores full opening images, small canvas-only contact images for each pair, the browser version, per-view statistics and flags in `_build/quality/`. Look at the pictures in addition to the numbers. The following thresholds prompt investigation.
 

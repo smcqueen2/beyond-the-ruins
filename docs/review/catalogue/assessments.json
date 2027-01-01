@@ -11,6 +11,7 @@
     "ewloe",
     "harlech",
     "holt",
+    "kenfig",
     "kidwelly",
     "laugharne",
     "llansteffan",
@@ -23,7 +24,10 @@
     "white-castle"
   ],
   "dispositions": {
-    "ogmore": "Stepping stones faces across the river away from the castle. The two settled samples match. The controls and render submissions change. Treat this as a landscape view and check whether visitors need an explanation."
+    "ogmore": "Stepping stones faces across the river away from the castle. The two settled samples match. The controls and render submissions change. Treat this as a landscape view and check whether visitors need an explanation.",
+    "candleston": "The Under the tower bookmark opens Settings over the viewer. It covers the centre and guide on the phone. Keep #gate for the tour and give the gate control its own id.",
+    "kenfig": "The Over the ditch bookmark selects the right stop but opens Settings. Change the gate control id in the shared viewer, preserve #gate links and test in a fresh tab.",
+    "white-castle": "The Under the portcullis bookmark opens Settings over the tour. Choosing the stop in the viewer still works. Check direct navigation again after separating the control id from #gate."
   },
   "reviews": {
     "abergavenny": [
@@ -158,8 +162,8 @@
     ],
     "kenfig": [
       "AAAAB",
-      "The low walls among the dunes are intentionally subtle. The second doorway lines up inside the reconstructed arch and both fit the phone opening. A bright arch in the later walk loses some contrast.",
-      "Retain the entrance framing as a useful comparison for other gates. Check the view from the dark passage towards the bright courtyard."
+      "Both doorways align in the phone opening. A bright arch loses a little contrast. The direct link to Over the ditch opens Settings across the phone view, putting this tour high on the repair list.",
+      "Preserve the entrance framing as a control. Separate the gate button id from the stop name and check the passage in alternate light."
     ],
     "kidwelly": [
       "CAAAB",

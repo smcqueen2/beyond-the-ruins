@@ -30,7 +30,8 @@ assert.deepEqual(Object.keys(reviews).sort(),sites.map(s=>s.id).sort(),'Review e
 assert(blockers.every(id=>Object.hasOwn(reviews,id)),'Unknown blocker')
 const sourceChanges=git('diff','--name-only',revision,'--','sites','castles','assets','scripts',':(exclude)scripts/quality')
 assert(!sourceChanges,'Rebuild and review changed source files before reporting: '+sourceChanges)
-const recover=load('fallback'),clearance=load('clearance')
+const recover=load('fallback'),clearance=load('clearance'),bookmarks=load('bookmarks')
+assert.deepEqual(bookmarks.map(r=>r.id).sort(),sites.map(s=>s.id).sort(),'Missing bookmark checks')
 assert.deepEqual(recover.map(r=>r.id).sort(),sites.map(s=>s.id).sort(),'Missing fallback results')
 assert.deepEqual(clearance.errors,[])
 const modes=['phone','desktop','lite']
@@ -51,6 +52,10 @@ for(const s of sites){
   const hash=createHash('sha256').update(source).digest('hex')
   counts.stops+=stops.length
   const remarks=[]
+  const links=bookmarks.find(r=>r.id===id)
+  assert.deepEqual(links.cases.map(r=>[r.key,r.mode]),
+    links.collisions.filter(c=>c.drawer).flatMap(c=>[[c.key,'phone'],[c.key,'desktop']]),id+' missing bookmark samples')
+  for(const c of links.cases)if(c.error)remarks.push(c.mode+' direct link #'+c.key+' '+c.error)
   if(s.fallback.error)remarks.push('Fallback '+s.fallback.error)
   if(subjects.some(p=>p.flag))remarks.push('Review clearance')
   for(const mode of modes){
@@ -98,7 +103,7 @@ save('pairs.csv',csv([['id','layout','stop','present_mean','present_sd','past_me
 save('report.json',json({revision,date,counts,sites}))
 const lines=['# Castle comparisons','',date+' · revision `'+revision.slice(0,10)+'` · '+sites.length+
   ' tours · '+counts.stops+' guided positions including introductions · '+counts.pairs+' pairs across both layouts.',
-  '','[Review protocol](../../realism/catalogue-review.md) · [Opening and run measurements](measurements.csv) · [All guided pairs](pairs.csv)',
+  '','[Review protocol](../../realism/catalogue-review.md) · [Opening and run measurements](measurements.csv) · [All guided pairs](pairs.csv) · [Direct links](bookmarks.json)',
   '','Open a castle name for its phone and desktop captures. The phone views run left to right, the desktop views top to bottom. Both start with the present and then show the first reconstruction. The two lower strips compare each subsequent desktop stop in order, with the present above the reconstruction. The lower strips omit controls.',
   '','Read the five letters in order as **framing, silhouette, masonry, ground and lighting**. A means comparable clarity, B a local weakness, C a conspicuous gap and ? an unresolved comparison. The span is the projected width of an imaginary 3 m reference at the phone camera’s aim depth. It describes scale at that distance.',
   '','## Reference and priorities','']

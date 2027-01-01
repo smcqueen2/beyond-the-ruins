@@ -2,7 +2,7 @@
 
 2027-01-01 · revision `7375b5b41f` · 50 tours · 591 guided positions including introductions · 1082 pairs across both layouts.
 
-[Review protocol](../../realism/catalogue-review.md) · [Opening and run measurements](measurements.csv) · [All guided pairs](pairs.csv)
+[Review protocol](../../realism/catalogue-review.md) · [Opening and run measurements](measurements.csv) · [All guided pairs](pairs.csv) · [Direct links](bookmarks.json)
 
 Open a castle name for its phone and desktop captures. The phone views run left to right, the desktop views top to bottom. Both start with the present and then show the first reconstruction. The two lower strips compare each subsequent desktop stop in order, with the present above the reconstruction. The lower strips omit controls.
 
@@ -16,7 +16,7 @@ Read the five letters in order as **framing, silhouette, masonry, ground and lig
 | --- | --- | ---: | --- | --- |
 | [Ogmore Castle](frames/ogmore.webp) · [sources](../../../castles/ogmore/evidence/README.md) | AAAAA | 45.2 | The bridge rails converge on an open arch. Small stones, broken wall tops and shadow under the arch remain legible between the phone panels. | Keep the bridge shot as the reference. At the stepping stones, explain why the landscape may look unchanged when switching eras. |
 
-### High · 20
+### High · 21
 
 | Castle | Ratings | Span (px) | What is visible | Next check or change |
 | --- | --- | ---: | --- | --- |
@@ -30,6 +30,7 @@ Read the five letters in order as **framing, silhouette, masonry, ground and lig
 | [Ewloe Castle](frames/ewloe.webp) · [sources](../../../sites/ewloe/README.md) | CBBBA | 60.5 | The curve is clear in the introduction. At the first reconstruction just part of the round tower remains at the left edge. The desktop panel hides much of it too. | Frame both tower plans together for the comparison. Inspect the stepped breaks and the grey bank behind the court separately. |
 | [Harlech Castle](frames/harlech.webp) · [sources](../../../castles/harlech/evidence/README.md) | CAAAA | 44.9 | The gatehouse fills the phone view. The panel hides the deck where the visitor is asked to watch the change from wood to stone. | Give the crossing and its material change room below the portal. Recheck both the initial view and the walk through it. |
 | [Holt Castle](frames/holt.webp) · [sources](../../../sites/holt/README.md) | CBCCA | 37.0 | The phone view loses the bend of the Dee. The red base reads as flat rectangular panels. The striped bank and simple houses compete with the doorway. | Include the river bend and towers together. Check the cut rock, bank and edge of the water against the site record. |
+| [Kenfig Castle](frames/kenfig.webp) · [sources](../../../castles/kenfig/evidence/README.md) | AAAAB | 55.3 | Both doorways align in the phone opening. A bright arch loses a little contrast. The direct link to Over the ditch opens Settings across the phone view, putting this tour high on the repair list. | Preserve the entrance framing as a control. Separate the gate button id from the stop name and check the passage in alternate light. |
 | [Kidwelly Castle](frames/kidwelly.webp) · [sources](../../../castles/kidwelly/evidence/README.md) | CAAAB | 60.3 | The phone controls cover the group of dark openings the visitor is asked to find above the arch. All three are distinct on desktop. The stair view is also deep in shadow. | Reframe the gate to show all three openings and the arch together. Check the lodgings stair under a second light. |
 | [Laugharne Castle](frames/laugharne.webp) · [sources](../../../castles/laugharne/evidence/README.md) | CAAAA | 71.0 | The projecting window bay is clear at its base. The phone controls obscure its upper tier, so visitors cannot count the full stack from the first stop. | Fit all three window levels between the controls and the reading panel without losing the gateway beneath. |
 | [Llansteffan Castle](frames/llansteffan.webp) · [sources](../../../sites/llansteffan/README.md) | CBABA | 39.8 | The blocked gate and smaller entrance are both visible in portrait. The desktop reading panel covers the smaller doorway. Smooth cliff bands stand out below the wall. | Move the smaller gate clear of the desktop panel while keeping the blocked arch visible. Inspect the scarp from a lower side view. |
@@ -61,7 +62,7 @@ Read the five letters in order as **framing, silhouette, masonry, ground and lig
 | [Newcastle Emlyn Castle](frames/newcastle-emlyn.webp) · [sources](../../../sites/newcastle-emlyn/README.md) | ABABA | 47.0 | The paired openings are distinct and the path leads into the narrowed court. The tower ends are squared off and the edge of the grass is very even. | Check the breaks either side of the entrance and vary the verge where it meets the path, retaining the view through to the river side. |
 | [Pembroke Castle](frames/pembroke.webp) · [sources](../../../sites/pembroke/README.md) | BABBB | 30.2 | The gate and flanking towers stand apart cleanly. The phone loses the tip of the headland, the lawn and path give few scale cues and haze softens the far curtain. | Give the keep more room in the overview. Check the approach, ground contact and contrast across the far wall. |
 
-### Low · 14
+### Low · 13
 
 | Castle | Ratings | Span (px) | What is visible | Next check or change |
 | --- | --- | ---: | --- | --- |
@@ -71,7 +72,6 @@ Read the five letters in order as **framing, silhouette, masonry, ground and lig
 | [Dolbadarn Castle](frames/dolbadarn.webp) · [sources](../../../sites/dolbadarn/README.md) | AAABA | 43.2 | The round tower, stair and high arched door read together. The broader grass and cliff surfaces in the overview are comparatively smooth. | Keep the tower view and check the transition between turf and the rocky slope beneath the smaller buildings. |
 | [Dolforwyn Castle](frames/dolforwyn.webp) · [sources](../../../castles/dolforwyn/evidence/README.md) | BAAAA | 108.6 | The masonry directly behind the arch explains the turn. A close portrait view leaves just the tips of the bridge rails visible. | Retain the sightline into the blank wall and leave enough deck for visitors to follow its direction. |
 | [Flint Castle](frames/flint.webp) · [sources](../../../castles/flint/evidence/README.md) | BAAAA | 64.5 | The bridge and broken wall ends frame the crossing well. In portrait the restored gate rises behind the upper controls and the pedestrian approach is shortened. | Give the first reconstructed view a little more headroom while keeping the bridge and deep doorway aligned. |
-| [Kenfig Castle](frames/kenfig.webp) · [sources](../../../castles/kenfig/evidence/README.md) | AAAAB | 55.3 | The low walls among the dunes are intentionally subtle. The second doorway lines up inside the reconstructed arch and both fit the phone opening. A bright arch in the later walk loses some contrast. | Retain the entrance framing as a useful comparison for other gates. Check the view from the dark passage towards the bright courtyard. |
 | [Llanblethian Castle](frames/llanblethian.webp) · [sources](../../../castles/llanblethian/evidence/README.md) | BAAAA | 73.1 | The angled towers show the cross slits on either side of the entrance. On the phone both sit immediately above the reading panel and little bridge is visible. | Give the paired slits and deck more space below the arch and keep both marks in view at small heights. |
 | [Llawhaden Castle](frames/llawhaden.webp) · [sources](../../../sites/llawhaden/README.md) | BAAAA | 46.4 | The strongly banded gateway and stone approach read well. The tops of the towers sit just under the controls. At guests, the hearth stays visible despite a very close camera. | Give the gateway skyline a small margin. Inspect the 0.158 m clearance at guests while turning, especially near the wall on a phone. |
 | [Newport Castle](frames/newport.webp) · [sources](../../../sites/newport/README.md) | BAAAA | 9.1 | The deliberate city aerial explains the river setting, though the roundabout competes with the small ruins. The next view clearly separates the towers and their reflections. | Keep the aerial context. Compare a tighter phone composition with more emphasis on the river wall before the descent. |
@@ -86,7 +86,10 @@ Read the five letters in order as **framing, silhouette, masonry, ground and lig
 
 | Site | Flag | Assessment |
 | --- | --- | --- |
+| candleston | phone direct link #gate Unexpected open panel, desktop direct link #gate Unexpected open panel | The Under the tower bookmark opens Settings over the viewer. It covers the centre and guide on the phone. Keep #gate for the tour and give the gate control its own id. |
+| kenfig | phone direct link #gate Unexpected open panel, desktop direct link #gate Unexpected open panel | The Over the ditch bookmark selects the right stop but opens Settings. Change the gate control id in the shared viewer, preserve #gate links and test in a fresh tab. |
 | ogmore | phone tour-stones similar eras, desktop tour-stones similar eras | Stepping stones faces across the river away from the castle. The two settled samples match. The controls and render submissions change. Treat this as a landscape view and check whether visitors need an explanation. |
+| white-castle | phone direct link #gate Unexpected open panel, desktop direct link #gate Unexpected open panel | The Under the portcullis bookmark opens Settings over the tour. Choosing the stop in the viewer still works. Check direct navigation again after separating the control id from #gate. |
 
 ## Opening measurements
 

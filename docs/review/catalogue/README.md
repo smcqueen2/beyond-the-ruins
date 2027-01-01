@@ -8,9 +8,9 @@ The most common problem was **framing**. At Ogmore, the bridge, opening and brok
 
 | Priority | Tours | How to use it |
 | --- | ---: | --- |
-| High | 20 | 19 obstructed tasks or major defects plus Aberystwyth, where the silhouette and setting both need work. Start here. |
+| High | 21 | 19 obstructed views or major defects, Aberystwyth for silhouette and setting, and Kenfig for a blocked direct link. Start here. |
 | Medium | 15 | Check the named feature before editing. A local change to viewing angle or lighting may be enough. |
-| Low | 14 | Retain the strongest views. Check the remaining detail at the next visit. |
+| Low | 13 | Retain the strongest views. Check the remaining detail at the next visit. |
 | Reference | 1 | Keep Ogmore in every run, including checks on its own limitations. |
 
 ### How often each issue came up
@@ -34,6 +34,14 @@ These are judgements about the 49 other castles in the inspected views. A castle
 **Chepstow** asks which tower is wider. Desktop shows both. In the phone reconstruction, the outside edges fall beyond the screen. The era control works and the threshold geometry passes its tests. The comparison is still impossible from that view.
 
 ![The outer edges of the Chepstow towers are cropped in portrait](frames/chepstow.webp)
+
+## A separate problem with direct links
+
+Opening a fresh tour link ending in `#gate` selected the intended stop at **Candleston, Kenfig and White Castle**, but also opened Settings. It covered most of the view and text on the phone and part of the scene on desktop. The same stops were reachable in the normal tour. The [shared gate button](../../../scripts/wards/view.html#L306) inside Settings has the same ID as the stop. Preserve the public bookmark, give the control a separate ID and recheck the gate action, direct links and stop picker across all 25 shared tours.
+
+![Settings covering the three tours, in the same order from left to right on phone and top to bottom on desktop](bookmarks.webp)
+
+The [bookmark check](bookmarks.json) compared the guide keys of all 50 tours with their interface templates. Nine keys also belonged to page elements. Only three matched elements in a closed details panel. All six fresh loads of those three links reproduced the panel opening, so `node scripts/quality/bookmarks.mjs` returned a nonzero status. This targeted test does not exercise every possible deep link. The finding raises Kenfig’s priority while leaving its entrance assessment intact. The other two were already high priority.
 
 ## Suggested order of work
 
