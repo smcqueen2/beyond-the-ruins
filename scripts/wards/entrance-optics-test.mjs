@@ -1,10 +1,11 @@
-// Project real entrance landmarks through the viewer's lens at the two
-// phone layouts and a portrait tablet. No renderer or layout engine needed.
+// Project real entrance landmarks through the viewer's lens at each
+// reader breakpoint. No renderer or layout engine needed.
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
 import {runInNewContext} from 'node:vm'
 import {entranceFor} from './entrances.mjs'
+import {passage} from './passage.mjs'
 
 const require=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))
 const T=require('three')
@@ -14,13 +15,18 @@ const point=(x,y,z)=>new T.Vector3(x,z,-y)
 // CSS widths, heights, bottom of the era switch and top of the reading sheet.
 const frames=[[320,541,166,296],[320,568,166,318],[375,667,166,399],
   [360,681,189,335],[360,740,189,380],
-  [390,844,189,458],[430,932,189,538],[768,1024,189,630]]
-for(const id of ['kenfig','criccieth','rhuddlan','harlech']){
-  const site={entrance:entranceFor(id)}
+  [412,763,189,397],[390,844,189,458],[430,932,189,538],
+  [768,1024,189,630],[500,660,166,394],[820,650,166,386]]
+const {ruins}=runInNewContext(await readFile(new URL('../../assets/ruins.js',import.meta.url),'utf8')+';catalogue',{})
+const template=await readFile(new URL('./view.html',import.meta.url),'utf8')
+// Navigating to a matching id inside a details element opens it, hiding the stop.
+const menus=template.match(/<details\b[\s\S]*?<\/details>/g).join(' ')
+const sites=ruins.filter(r=>r.preview?.endsWith('/Explore.html'))
+for(const {id} of sites){
+  const site={...(await import('../../castles/'+id+'/scene.mjs')).default,id,entrance:entranceFor(id)}
+  for(const [key] of site.views)assert.ok(!menus.includes('id="'+key+'"'),id+' #'+key+' bookmark collision')
   const {eye,look,zoom=.84}=site.entrance
-  const {gates}=(await import('../../castles/'+id+'/scene.mjs')).default
-  const [x,y,,depth,height,angle=0,z=0,width]=gates[0]
-  const bearing=angle*Math.PI/180,d=depth/2
+  const {at,front,h:height,width}=passage(site)
   const camera=new T.PerspectiveCamera(48,1,.08,2000)
   camera.position.copy(point(...eye))
   camera.lookAt(point(...look))
@@ -32,32 +38,41 @@ for(const id of ['kenfig','criccieth','rhuddlan','harlech']){
     const frame=()=>{
       context.lens()
       assert.equal(camera.aspect,w/h)
-      assert.equal(camera.view.offsetX,0)
       assert.deepEqual(camera.position,point(...eye))
       return [camera.zoom,camera.view.offsetY/h]
     }
     const ordinary=Math.min(zoom,Math.max(.47,w/h*1.28))
-    const outside=frame()
-    if(id==='harlech')assert.deepEqual(outside,[ordinary,.134])
-    else{
-      const pixel=(level,s=d)=>{
-        const p=point(x+s*Math.sin(bearing),y-s*Math.cos(bearing),z+level)
-        return h*(1-p.project(camera).y)/2
-      }
-      // Kenfig's gate merlons, or the outer arch of the taller gatehouses.
-      const high=id==='kenfig'?pixel(height+1.688,d+.034):pixel(2.9+width/2+.37,d+.16)
-      assert.ok(high>top+3,id+' '+w+'×'+h+' top '+high)
-      assert.ok(pixel(0)<bottom-3,id+' '+w+'×'+h+' foot '+pixel(0))
+    frame()
+    function visible(name,coords){
+      const p=point(...coords).project(camera)
+      const x=w*(1+p.x)/2,y=h*(1-p.y)/2
+      assert.ok(x>3&&x<w-3&&y>top+3&&y<bottom-3,id+' '+w+'×'+h+' '+name+' at '+[x,y])
     }
+    visible('threshold',at(0,front,0))
+    visible('crown',id==='kenfig'?at(0,front-.034,height+1.688):
+      at(0,front-.16,Math.min(height,2.9+width/2+.37)))
+    if(id==='chepstow'){
+      const drums=site.towers.filter(t=>t[1]>109)
+      assert.equal(drums.length,2)
+      for(const [,x,y,diameter] of drums){
+        const r=diameter/2
+        for(let i=0;i<32;i++){
+          const a=i*Math.PI/16
+          visible('drums',[x+r*Math.cos(a),y+r*Math.sin(a),5])
+        }
+      }
+    }
+    if(id==='harlech')visible('wood to stone',[53.7,0,0])
     context.walking=true
     const last=frame()
     context.walking=false
     context.arrived=true
     assert.deepEqual(frame(),last)
-    assert.deepEqual(last,[ordinary,.134])
+    assert.deepEqual(last,w>=h?[zoom,.045]:[ordinary,.134])
     context.arrived=false
     context.fly=true
     assert.deepEqual(frame(),[1,0])
+    assert.equal(camera.view.offsetX,0)
   }
   const context={camera,site,id,innerWidth:1366,innerHeight:768,entrance:true,arrived:false,fly:false,walking:false,clearTimeout}
   runInNewContext(lens,context)
@@ -66,4 +81,4 @@ for(const id of ['kenfig','criccieth','rhuddlan','harlech']){
   assert.equal(camera.view.offsetX,-.105*1366)
   assert.equal(camera.view.offsetY,.045*768)
 }
-console.log('Entrance landmarks clear phone controls. Desktop, flight and interior endpoints preserved.')
+console.log(sites.length,'entrances ×',frames.length,'reader layouts. Desktop, flight and interior endpoints preserved.')

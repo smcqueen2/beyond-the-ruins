@@ -83,7 +83,7 @@ async function main(){
   let site=archive?.site
   if(!site){
     try{
-      const response=await fetch(base+id+'.json?entrance=6')
+      const response=await fetch(base+id+'.json?entrance=7')
       if(!response.ok)throw Error('Scene unavailable ('+response.status+')')
       site=await response.json()
     }catch(error){return journey.fail(error,'assets')}
@@ -309,26 +309,17 @@ async function main(){
     if(fly)return [1,0,0]
     if(i<0){
       const zoom=site.entrance.zoom??.84,h=innerHeight
-      if(r>=1)return [zoom,h<=540?-.18:-.105,.045]
-      let scale=Math.min(zoom,Math.max(.47,r*1.28)),y=.134
-      // Leave the gate walk's interior endpoint alone. Use the same
-      // exterior framing for both dates, including throughout the reveal.
-      const compact=innerWidth<=480&&h<=680
-      if(!inside&&innerWidth<=900&&h>540&&(compact||h>680)){
-        // Bottom of the era switch and top of the collapsed reading panel.
-        const top=compact?166:189,bottom=h-(compact?147+.18*h:175+Math.min(.25*h,219))
-        if(id==='kenfig'){
-          // At unit zoom the gate spans .53 frame heights. Its midpoint
-          // is .087 above the sight line. Fit it with a small margin.
-          scale=Math.min(scale,(bottom-top-14)/(.535*h))
-          y=(h-bottom-top)/(2*h)-.087*scale
-        }else if(id==='criccieth'||id==='rhuddlan'){
-          // Keep the threshold visible between the flanking towers.
-          const drop=id==='criccieth' ? .39 : .335
-          y=Math.max(y,Math.min(compact ? .236 : .267,.5+drop*scale-(bottom-24)/h))
-        }
-      }
-      return [scale,0,y]
+      const panel=innerWidth<=900&&h>540
+      if(!panel&&r>=1)return [zoom,h<=540?-.18:-.105,.045]
+      const scale=Math.min(zoom,Math.max(.47,r*1.28))
+      if(!panel||inside)return [r>=1?zoom:scale,r>=1?-.105:0,r>=1?.045:.134]
+      // A single fit for both eras. Size for the full collapsed reader even
+      // when the introduction is shorter or the controls fade during a walk.
+      const [above,below,across=0]=site.entrance.portrait
+      const compact=h<=680
+      const top=compact?166:189,bottom=h-(compact?147+.18*h:175+Math.min(.25*h,219))
+      const fit=Math.min(scale,(bottom-top-16)/(h*(above+below)))
+      return [fit,across*fit/r,(h-bottom-top)/(2*h)+(below-above)*fit/2]
     }
     const [key,,eye,look]=views[i],people=i>=site.landmarks
     const phone=innerWidth<=900&&innerHeight>540
@@ -650,10 +641,10 @@ async function main(){
   $('#wash').onchange=request
   const bridge=site.paths.some(path=>path[8])
   const gateLabel=()=>bridge?(desired?'Raise bridges and close gates':'Lower bridges and open gates'):(desired?'Lower grilles':'Raise grilles')
-  $('#gate').textContent=gateLabel()
-  $('#gate').hidden=!site.gates.length&&!bridge
-  $('#gate').onclick=()=>{
-    desired=1-desired;$('#gate').textContent=gateLabel()
+  $('#gate-action').textContent=gateLabel()
+  $('#gate-action').hidden=!site.gates.length&&!bridge
+  $('#gate-action').onclick=()=>{
+    desired=1-desired;$('#gate-action').textContent=gateLabel()
     $('details').open=false
     last=performance.now();request()
   }
@@ -677,7 +668,7 @@ async function main(){
     $('#arrival .detail').textContent=restored&&!arrived?site.summary:''
     $('#walk').hidden=!restored
     $('#walk').textContent=arrived?'Replay entry':'Enter gate'
-    $('#gate').disabled=walking
+    $('#gate-action').disabled=walking
     narrate()
     $('#step span').textContent=restored?'Next stop':'Step beyond the ruins'
     $('#today').hidden=!restored
@@ -695,7 +686,7 @@ async function main(){
     document.body.classList.add('entrance')
     index=0;track=null
     open=desired=1
-    $('#gate').textContent=gateLabel()
+    $('#gate-action').textContent=gateLabel()
     build.reset()
     era.reset(!restored)
     camera.position.copy(V(...site.entrance.eye))
@@ -727,7 +718,7 @@ async function main(){
     canvas.style.opacity=''
     document.body.classList.remove('walking')
     $('#journey').hidden=true
-    $('#gate').disabled=false
+    $('#gate-action').disabled=false
     control.enabled=true
     motion(playBeforeWalk)
   }
@@ -760,9 +751,9 @@ async function main(){
     $('details').open=false
     clean(false)
     open=desired=1
-    $('#gate').textContent=gateLabel()
+    $('#gate-action').textContent=gateLabel()
     if(preference.matches){finish();return}
-    $('#gate').disabled=true
+    $('#gate-action').disabled=true
     move={...clip,to,finish}
     walkSeconds=move.seconds
     playBeforeWalk=!paused
@@ -841,7 +832,7 @@ async function main(){
     if(e.key==='Escape'){stop();clean(false)}
     if(e.key==='ArrowRight')next()
     if(e.key==='ArrowLeft')previous()
-    if(e.key.toLowerCase()==='b'&&(site.gates.length||bridge))$('#gate').click()
+    if(e.key.toLowerCase()==='b'&&(site.gates.length||bridge))$('#gate-action').click()
   })
   addEventListener('resize',()=>{if(!walking&&!entrance&&!fly&&!moving)frameStop();else lens();request()})
   addEventListener('pagehide',stop)

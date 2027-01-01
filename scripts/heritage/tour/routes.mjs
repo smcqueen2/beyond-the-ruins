@@ -1,5 +1,6 @@
 import {newport} from '../newport/build.mjs'
 import {paths} from './paths.mjs'
+import {subjects} from './subjects.mjs'
 
 // Each opening is a separate view of the surviving fabric. East, north and
 // elevation use the local scene grid. Feature names bind the guide to the
@@ -484,7 +485,9 @@ export const routes = {
     },
     entrance: {
       eye: [-42, -40, 40.6],
-      look: [-22, -20, 44]
+        look: [-22, -20, 44],
+        // The return of the next room is 0.77 m from the orbit centre.
+        orbitLimits: {guests:.6}
     },
     features: {
       entrance: "The high gate",
@@ -714,6 +717,12 @@ export const routes = {
       "entrance-marsh": [[-28, -8, 72]]
     }
   }
+}
+
+// The entrance and first chapter are the two ends of the opening journey.
+// Keep their framing with the route, independent of historical geometry.
+for (const [id,frames] of Object.entries(subjects)) {
+  routes[id].entrance = {...routes[id].entrance,frames}
 }
 
 // The approaches from today's ruins belong to the invitations above.
