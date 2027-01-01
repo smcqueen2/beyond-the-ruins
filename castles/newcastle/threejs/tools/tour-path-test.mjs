@@ -1,4 +1,4 @@
-// Trace the actual camera against the wall, tower and courtyard meshes.
+// Trace the camera against the wall, tower and courtyard meshes and the market figures.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -14,20 +14,47 @@ const bundle = buildSync({
     export { height } from './src/site.js';
     export { architecture } from './src/architecture.js';
     export { courtyard } from './src/courtyard.js';
+    export { surface } from './src/finish.js';
+    export { scenes, settlement } from '../../../scripts/living/company.js';
   `, resolveDir: fileURLToPath(root) },
   loader: { '.bin': 'binary' }, bundle: true, platform: 'node', target: 'es2020', packages: 'external', write: false,
 });
 const mod = {};
 new Function('module', 'require', bundle.outputFiles[0].text)(mod, require);
-const { route, viewpoint, height, architecture, courtyard } = mod.exports;
+const { route, viewpoint, height, architecture, courtyard, surface, scenes, settlement } = mod.exports;
 const stops = chapters.map(c => c.key === 'ruins' ? 'entrance' : c.key);
 const cells = new Map(), radius = .55, hz = 60;
 const key = (x, z) => x * 1000 + z;
+
+// Load the actual sellers and customers, including their position within
+// each stall. The market is created lazily when the camera can see it.
+globalThis.document = { body: { dataset: {} } };
+globalThis.location = { search: '' };
+const market = new T.Scene(), overhead = new T.PerspectiveCamera(60, 1, .08, 100);
+overhead.position.set(3, 20, 0);
+overhead.lookAt(3, 0, 0);
+const stalls = scenes('newcastle', (x, n) => surface(x, -n)).filter(p => p.kind === 'bread' || p.kind === 'produce');
+settlement(T, market, stalls, { lite: true })(overhead, 0, true);
+const people = stalls.flatMap(({ label, role, guest }) => [role, guest].map(name =>
+  market.getObjectByName(label).getObjectByName('Household · ' + name).getWorldPosition(new T.Vector3())));
+assert.equal(people.length, 4);
+// Allow 35 cm either side of each standing figure, up to 1.9 m high.
+function marketGap({ x, y, z }) {
+  return Math.min(...people.map(p => {
+    const horizontal = Math.max(0, Math.hypot(x - p.x, z - p.z) - .35);
+    const vertical = Math.max(0, p.y - y, y - p.y - 1.9);
+    return Math.hypot(horizontal, vertical);
+  }));
+}
+
 const report = {};
 for (const [width, screen] of [[390,844],[320,568],[844,390],[1400,900]]) {
   for (let n = 1; n < stops.length; n++) {
     const from = stops[n - 1], to = stops[n];
     const forward = route(from, to, width, screen), reverse = route(to, from, width, screen);
+    // Include the independent walk through the gateway as well as the guided tour.
+    const marketPaths = from === 'ward' || to === 'ward'
+      ? [forward, reverse, route(from, to, width, screen, false), route(to, from, width, screen, false)] : [];
     const { seconds, sample } = forward;
     assert.equal(seconds, reverse.seconds);
     assert.deepEqual(sample(0), viewpoint(from, width, screen, true));
@@ -44,6 +71,9 @@ for (const [width, screen] of [[390,844],[320,568],[844,390],[1400,900]]) {
       const heading = target.clone().sub(position).normalize();
       assert.ok(fov > 35 && fov < 105 && heading.length() > .99 && Math.abs(heading.y) < .989);
       assert.ok(reverse.sample(seconds - t).position.distanceTo(position) < 1e-6);
+      for (const path of marketPaths) {
+        stats.marketGap = Math.min(stats.marketGap ?? Infinity, marketGap(path.sample(t).position));
+      }
       if (prev) {
         const speed = position.distanceTo(prev) * hz;
         const pan = T.MathUtils.radToDeg(heading.angleTo(last)) * hz;
@@ -64,6 +94,7 @@ for (const [width, screen] of [[390,844],[320,568],[844,390],[1400,900]]) {
 console.table(report);
 for (const [to, stats] of Object.entries(report)) {
   assert.ok(stats.peakSpeed < 20 && stats.peakPan < 40 && stats.minHeight > .7, to);
+  if (stats.marketGap !== undefined) assert.ok(stats.marketGap >= radius, to + ' too close to a market figure');
 }
 
 const scene = new T.Scene();
