@@ -49,11 +49,18 @@ const normals = /* glsl */ `
   #ifdef USE_NORMALMAP_TANGENTSPACE
     vec3 rockNormal = mix(texture2D(normalMap,bedA).xyz,
                           texture2D(normalMap,bedB).xyz,relay)*2.-1.;
+    // Let the steep sides of a joint exclude more sky than a shallow lip.
+    // Shade the turn only. Across the centre, preserve the pale pointing
+    // in the rubble scan and the darker beds in the generated courses.
+    float shoulder = 4.*joint*(1.-joint);
+    float steep = smoothstep(.025,.24,1.-rockNormal.z);
+    float recess = nearStone*stoneRelief*shoulder*(.14+.29*steep);
+    rockNormal.xy *= 1.+.24*nearStone*shoulder;
     rockNormal.xy *= normalScale*mix(.70,1.08,nearStone)*stoneRelief;
     normal = normalize(tbn * rockNormal);
     // Even on the shady side, a downward-facing lip receives less sky.
     float lip = dot(normal-nonPerturbedNormal,viewMatrix[1].xyz);
-    diffuseColor.rgb *= 1.+nearStone*clamp(.36*lip,-.24,.12);
+    diffuseColor.rgb *= (1.-recess)*(1.+nearStone*clamp(.54*lip,-.24,.12));
   #endif
 `
 

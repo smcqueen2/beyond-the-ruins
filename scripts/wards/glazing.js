@@ -112,6 +112,9 @@ function glass(material,sky,bay){
         `:''}
         ray.y+=.052*wobble.x*fade;
         ray.xz+=vec2(-face.z,face.x)*.056*wobble.y*fade;
+        // Wavy glass changes the ray length. The sky uses its cosine
+        // with the sun to hold the bright opening still as clouds move.
+        ray=normalize(ray);
         float top=smoothstep(-.18,.2,ray.y);
         vec3 skyGlass=textureLod(hallSky,cloudUV(ray,hallKey),3.).rgb;
         ${bay?`

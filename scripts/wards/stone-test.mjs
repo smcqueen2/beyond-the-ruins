@@ -88,6 +88,26 @@ assert.doesNotMatch(tangent,/vNormalMapUv/)
 assert.ok(fs.includes('normalScale*(1.-.61*wash)')&&fs.includes('nearStone*(1.-wash)'))
 assert.ok(fs.includes('stoneUV=vMapUv+runShift')&&fs.includes('patched=vMapUv+vec2(.406+.046*p.x,.173+.072*vMapUv.y)-runShift'))
 assert.doesNotMatch(fs,/skyFace/)
+// The joint follows the parallax-corrected bed. Steepen both axes
+// together, before the lime and paving masks soften the stone normal.
+const joints=fs.match(/float jointDetail=[\s\S]*?(?=float cavities=)/)[0]
+const slopes=tangent.match(/mapN\.xy\*=1\.\+\.55\*jointDetail[^;]+;\s*/)[0]
+assert.ok(fs.indexOf(joints)>fs.indexOf('float pointing=')&&fs.indexOf(joints)<fs.indexOf('#include <color_fragment>'))
+assert.ok(tangent.indexOf(slopes)>tangent.indexOf('vec3 mapN = mix(')&&tangent.indexOf(slopes)<tangent.indexOf('normalScale*'))
+assert.doesNotMatch(joints+slopes,/texture\w*\(|sampler|dFdx|dFdy|fwidth/)
+assert.ok(joints.includes('surfaceDetail*(1.-wash)*(1.-smoothstep(.35,.89,abs(wallAxis.y)))'))
+assert.ok(joints.includes('pointing*(1.-smoothstep(.38,.70,ledge.r))'))
+assert.ok(joints.includes('.24*pointing-.069-.15*recess*seam'))
+assert.ok(slopes.includes('max(recess,4.*pointing*(1.-pointing))'))
+// Even at the steepest transition, the adjustment turns the normal
+// through less than 13 degrees. Flat stone and horizontal caps stay flat.
+for(let i=0;i<=64;i++)for(let j=0;j<=64;j++){
+  const p=i/64,depth=p*(1-T.MathUtils.smoothstep(j/64,.38,.70))
+  const gain=1+.55*Math.max(depth,4*p*(1-p))
+  const maxTurn=Math.atan(Math.sqrt(gain))-Math.atan(1/Math.sqrt(gain))
+  assert.ok(maxTurn>=0&&maxTurn<13*Math.PI/180)
+  assert.ok(1+.24*p-.069-.15*depth>=.93&&1+.24*p-.069<=1.18)
+}
 const atlas=new Uint16Array(2*position.count).fill(310)
 const meta={width:32,height:32,ranges:[[0,position.count,g.index.count]],ground:{x:1,y:1,width:6,bound:10}}
 const maps={meta,uv:atlas,sky:new T.Texture(),sun:new T.Texture()}
@@ -541,6 +561,8 @@ for(const lite of [true,false]){
   surfaces(scene,tex)
   stonework(site,scene.children,tex,lite)
   const {exposureM:e}=g.attributes,walk=compile(m).fragmentShader
+  assert.equal(walk.includes('float jointDetail='),!lite)
+  assert.equal(walk.includes(slopes),!lite)
   assert.deepEqual(g.attributes.position.array,new Float32Array(pos))
   assert.deepEqual(Array.from(g.index.array),index)
   for(let i=0;i<count;i++){
@@ -548,7 +570,7 @@ for(const lite of [true,false]){
     if(lite||i>=4&&(i<12||i>=15))assert.equal(e.getX(i),10)
   }
   if(lite){
-    assert.equal(walk,fs.replace(broad,'.342+.23*(salt-.56)').replace(trails,'.342+.14*(salt-.56)+.24*(rough-.342)'))
+    assert.equal(walk,fs.replace(joints,'').replace(slopes,'').replace(broad,'.342+.23*(salt-.56)').replace(trails,'.342+.14*(salt-.56)+.24*(rough-.342)'))
     continue
   }
   const across=d=>e.getX(0)+(e.getX(3)-e.getX(0))*d/2

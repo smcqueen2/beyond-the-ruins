@@ -15,6 +15,7 @@ const bundle=await build({stdin:{contents:`
   import {clouds,cloudProjection} from './clouds.js'
   import {horizon} from './aerial.js'
   export {cloudProjection}
+  export {glazing} from './glazing.js'
   export function atmosphere(scene,sky){
     const set=daylight(scene,sky)
     clouds(scene)
@@ -27,7 +28,7 @@ const bundle=await build({stdin:{contents:`
     return chunks.fog_fragment
   }
 `,resolveDir:dir},alias:{'@og':join(og,'src')},nodePaths:[join(og,'node_modules')],write:false,bundle:true,platform:'node',format:'esm',minify:true})
-const {atmosphere,cloudProjection,sample}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
+const {atmosphere,cloudProjection,sample,glazing}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 const scene=new T.Scene(),pano=new T.DataTexture(new Uint8Array([48,86,142,255]),1,1)
 const set=atmosphere(scene,pano)
 // Exercise the live fog chunk with the same daylight hook as the viewer.
@@ -85,9 +86,17 @@ wind.at(0)
 assert.ok(m.fragmentShader.includes('#include <tonemapping_fragment>'))
 assert.ok(m.fragmentShader.includes('#include <colorspace_fragment>'))
 assert.equal(m.fragmentShader.match(/textureGrad\(/g).length,1)
-for(const file of ['water.js','swansea.js','glazing.js']){
+const pane=new T.MeshStandardMaterial()
+pane.surfaceId=5
+glazing({lights:[{}]},scene,[{material:pane}])
+const shader={...T.ShaderLib.standard,uniforms:{}}
+pane.onBeforeCompile(shader)
+assert.equal(shader.uniforms.cloudDrift,wind)
+assert.equal(shader.uniforms.hallKey,m.uniforms.keyDir)
+assert.match(shader.fragmentShader,/ray\.xz\+=[^;]+;[^{}]*ray=normalize\(ray\);[^{}]*cloudUV\(ray,hallKey\)/)
+for(const file of ['water.js','swansea.js']){
   const source=await readFile(join(dir,file),'utf8')
-  assert.ok(source.includes('cloudUV(ray,'+ (file==='glazing.js'?'hallKey':'skyKey') +')'))
+  assert.ok(source.includes('cloudUV(ray,skyKey)'))
   assert.ok(source.includes('cloudDrift:sky.cloudDrift'))
 }
 const {hypot,sin,cos,PI,atan2,atan,max,asin}=Math

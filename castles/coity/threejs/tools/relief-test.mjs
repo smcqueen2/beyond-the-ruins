@@ -7,7 +7,7 @@ const require=createRequire(new URL('package.json',root)),T=require('three'),sha
 const src=new URL('src/',root)
 const bundle=await require('esbuild').build({
   stdin:{resolveDir:fileURLToPath(src),contents:await readFile(new URL('surfaces.js',src),'utf8')+`
-    export {mineralRelief}
+    export {mineralRelief,sandstone}
     export {courses,compactFacing} from "../../../newcastle/threejs/src/facing.js"
     export {gatePassage,gatePaving,northGateCrossing,gatePortcullis} from "./north-east-gate.js"
     export {slateCover} from "./slate.js"
@@ -67,6 +67,28 @@ for(const axis of [1,2]){
   const mean=sum/(width*height),rms=Math.sqrt(square/(width*height))
   assert.ok(Math.abs(mean)<.005&&rms>.08&&rms<.16)
   console.log('Slope',axis,'mean',mean.toFixed(4),'RMS',rms.toFixed(4))
+}
+
+// Exercise the real material hooks on both rock types. A blocked canvas
+// leaves three greyscale channels, never valid directions. Compact uses
+// the broad face only, and full detail reuses the existing grain lookup.
+for(const compact of [false,true]) for(const rubble of [false,true]){
+  const keys=new Set()
+  for(const packed of [false,true]){
+    const stone=new T.MeshStandardMaterial(), mineral=new T.Texture()
+    if(packed)mineral.userData.coityRelief=true
+    mod.exports.sandstone(stone,{mineral},new T.Texture(),rubble?1:.81,compact,rubble,{value:1},true)
+    const shader={...T.ShaderLib.standard,uniforms:{}}
+    stone.onBeforeCompile(shader)
+    keys.add(stone.customProgramCacheKey())
+    const src=shader.fragmentShader
+    assert.equal(shader.uniforms.pits.value,mineral)
+    assert.equal(src.match(/texture2D\(pits,/g).length,compact?4:5)
+    assert.equal(src.includes("fine.gb"),packed&&!compact)
+    assert.equal(src.includes("float lipSky"),packed)
+    if(packed)assert.ok(src.indexOf("float lipSky")>src.indexOf("#include <lights_fragment_end>"))
+  }
+  assert.equal(keys.size,2,"Never share the packed shader with a readback fallback")
 }
 
 // Reconstruct the display shader's distances. Offsets from separate

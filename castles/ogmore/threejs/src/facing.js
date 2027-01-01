@@ -114,8 +114,22 @@ export function facingMaterial(object,tex,washStrength){
    // antialiasing above. Nested derivatives are undefined in GLSL.
    float chip=1.-smoothstep(width-.004,width+.003,joint+worn);
    float height=bumpScale*mix(.16*cleft+.05*vein,.05*pore-.083,chip);
-   vec2 relief=vec2(dFdx(height),dFdy(height))/max(vec2(.0015),vec2(length(dFdx(stoneP.xyz)),length(dFdy(stoneP.xyz))));
+   // Round the face into the existing bevel. Follow the chipped edge,
+   // letting hard veins stand proud of the surrounding softer rock.
+   // Differentiate the smooth roll analytically. Taking screen differences
+   // of the grit here leaves bright pairs of pixels along the bed.
+   float acrossBed=clamp((joint+.24*worn-width)/.026,0.,1.);
+   float edgeRise=6.*acrossBed*(1.-acrossBed);
+   float splitRock=bevel*(1.-.72*wash)*(1.-.68*moss);
+   float rounding=bumpScale/.026*edgeRise*splitRock*clamp(.16-.12*vein,.085,.16);
+   float visibleEdge=1.-smoothstep(.008,.035,pixel);
+   vec2 slope=vec2(dFdx(height),dFdy(height))+visibleEdge*rounding*vec2(dFdx(joint),dFdy(joint));
+   vec2 relief=slope/max(vec2(.0015),vec2(length(dFdx(stoneP.xyz)),length(dFdy(stoneP.xyz))));
    normal=perturbNormalArb(-vViewPosition,normal,clamp(relief,-.32,.32)*bevel*(1.-.54*wash-.29*moss),faceDirection);
+   // Let the upper lip catch the sky and shade the underside, including
+   // in open shade. At distance leave that job to the geometric bevel.
+   float bedSky=dot(normal-nonPerturbedNormal,viewMatrix[1].xyz);
+   diffuseColor.rgb*=1.+visibleEdge*splitRock*(1.-acrossBed)*(clamp(.56*bedSky,-.18,.16)-.08);
   `)
  }
 }

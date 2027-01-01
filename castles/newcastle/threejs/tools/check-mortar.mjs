@@ -117,6 +117,14 @@ for (const compact of [false,true]) {
   assert.match(pocket.vertexShader, /attribute vec2 panelSpan/);
   assert.match(pocket.fragmentShader, /halfPanel-abs\(seat\+shift\)/);
   assert.ok(!pocket.uniforms.gateBed.value);
+  // The flake and its cavity share a single normal read. The local sky
+  // correction must coexist with the panel shadow and the wall shelter.
+  const surface = pocket.fragmentShader;
+  assert.equal(surface.match(/texture2D\(normalMap,/g).length, 1);
+  assert.match(surface, /float recess = \(relief\.a/);
+  assert.match(surface, /reflectedLight\.indirectDiffuse \*= 1\.\+split\*clamp\([^;]*lipSky[^;]*recess/);
+  assert.ok(surface.indexOf('float lipSky') > surface.indexOf('#include <lights_fragment_end>'));
+  assert.ok(surface.indexOf('float lipSky') < surface.indexOf('float openSky'));
   let panelVertices = 0;
   for (const [i, panel] of panels.entries()) {
     const [floor, side, end, ...trim] = panel.children;
