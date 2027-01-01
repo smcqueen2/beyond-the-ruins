@@ -5,11 +5,12 @@ import {readFile} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
 import {fileURLToPath} from 'node:url'
 import {entranceFor} from './entrances.mjs'
+import {passage} from './passage.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url)),input=join(root,'scripts/wards'),og=join(root,'castles/ogmore/threejs'),source=join(og,'src')
 const require=createRequire(join(og,'package.json')),T=require('three'),{build}=require('esbuild')
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue',{})
 const bundle=await build({
-  stdin:{contents:"export {construct} from './fabric.js';export {restoration} from './restoration.js';export {scene} from '@og/model.js'",resolveDir:input},
+  stdin:{contents:"export {construct} from './fabric.js';export {restoration} from './restoration.js';export {scene} from '@og/model.js';export {sweepWalls} from '../orbit-clearance.js'",resolveDir:input},
   alias:{'@og':source},platform:'node',format:'cjs',bundle:true,write:false,nodePaths:[join(og,'node_modules')],external:['three'],
   plugins:[{name:'constructors',setup(api){
     api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(input,'level.js')}))
@@ -23,6 +24,7 @@ const warn=console.warn
 console.warn=(...args)=>{if(!/^THREE.Material: parameter '(?:normalMap|map)' has value of undefined/.test(args[0]))warn(...args)}
 // Only skip childless meshes entirely above the reveal's clipping height
 // in the present. Exercise repeated comparisons and intermediate gate poses.
+const world=([x,north,h])=>new T.Vector3(x,h,-north)
 let count=0,total=0,tris=0,lowest=Infinity
 for(const {id,preview} of ruins){
   if(!preview?.endsWith('/Explore.html'))continue
@@ -39,6 +41,29 @@ for(const {id,preview} of ruins){
   }
   const threshold=Math.min(-1,bounds.min.y-.1)
   const era=restoration(site,scene,model,()=>{},true,false)
+  const sweep=lib.exports.sweepWalls(era.walls,era.standingWall)
+  const path=passage(site)
+  const at=t=>world(path.pose(t/10).eye)
+  for(let i=0;i<10;i++)assert(!sweep(at(i),at(i+1)),id+' passage obstructed')
+  if(id==='dinefwr'){
+    // At the entrance a single 42 px drag used to carry the eye right
+    // through the outer wall. In the ruin that wall is below eye height.
+    const eye=world(site.entrance.eye),focus=world(site.entrance.look)
+    const turn=px=>eye.clone().sub(focus).applyAxisAngle(new T.Vector3(0,1,0),-2*Math.PI*px/600).add(focus)
+    assert(!sweep(eye,turn(28)))
+    for(const px of [35,42]){
+      const end=turn(px)
+      assert(sweep(eye,end))
+      const ray=new T.Raycaster(eye,end.clone().sub(eye).normalize(),0,eye.distanceTo(end)+.23)
+      assert.equal(ray.intersectObjects(era.walls,false).length,0,'Camera inside the wall')
+    }
+    assert(sweep.enclosed(turn(35),eye),'Raised curtain should surround the uncorrected eye')
+    assert(!sweep.enclosed(turn(42),eye),'An eye already beyond the wall should stay there')
+    era.reset(true)
+    assert(!sweep.enclosed(turn(35),eye))
+    assert(!sweep(eye,turn(42)),'Hidden curtain obstructs the present day')
+    era.reset()
+  }
   const removed=model.filter(m=>m.customDepthMaterial&&![0,1,11,12,13,14,19,20,21].includes(m.material.surfaceId))
   const expected=model.map(m=>m.visible)
   for(const t of [0,0,1e-6,.37,.58,1,.34,0,1,0,1]){

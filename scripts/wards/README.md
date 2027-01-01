@@ -8,6 +8,8 @@ Each of the 25 site studies has a measured or estimated plan, individual cameras
 
 ## A visit starts at the entrance
 
+While you drag to turn the view, the camera slides along stone walls and stops short of corners. Turning back during the same drag unwinds the slide. Try moving right at Dinefwr's restored entrance. The gate should stay in sight past the wall on the left. The same gap is open in the present-day view. If a wall rises around the camera, the viewer moves it back to the clear side when the change finishes. The check uses the existing masonry and an approximate surviving skyline. It leaves flight, gate walks and guided camera moves to their own controls.
+
 In present-day views the wall scan also supplies grain for pale patches of lichen and darker moss. The exposed crest, sheltered mortar, orientation and damp strip near the ground affect the cover. Check the side light at Harlech and White Castle, then wind back the clock. The patches should fade well before the new wall reaches its full height. These details are illustrative.
 
 The exposed tops of cut walls use the same height field as the masonry. They follow simple curtains, tower rings and large convex stone panels. Gate openings, halls, steps and splayed window openings stay clear. Complex fragments can still have gaps at a close viewing distance. The individual rubble, timber joints and wear patterns are illustrative.

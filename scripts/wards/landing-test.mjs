@@ -16,6 +16,7 @@ const bundle=await require('esbuild').build({
     export {landing} from './landing.js'
     export {towerBanks} from './tower-banks.js'
     export {greenstone} from './greenstone.js'
+    export {sweepWalls} from '../orbit-clearance.js'
     export {flightGround} from './outcrops.js'
     export {landscape} from './landscape.js'
     export {tex} from '@og/model.js'`},
@@ -143,6 +144,19 @@ function checkGreenstone(site,ground,compact){
   const cover=greenstone(site,ground,compact)
   assert.equal(cover.material,ground.land.material)
   const floor=flightGround(ground.height,cover)
+  // Turning right at the bridge used to put the camera under the bank
+  // in three short steps, before it reached the masonry behind it.
+  const sweep=lib.exports.sweepWalls([cover])
+  const world=([x,y,h])=>new T.Vector3(x,h,-y)
+  const eye=world(site.entrance.eye),target=world(site.entrance.look),up=new T.Vector3(0,1,0)
+  for(let i=1;i<=3;i++){
+    const goal=eye.clone().sub(target).applyAxisAngle(up,-2*Math.PI*7/600).add(target)
+    assert.equal(sweep(eye,goal),i===3)
+    assert(goal.y>floor(goal.x,-goal.z),'Orbit passed through the approach')
+    eye.copy(goal)
+  }
+  const route=passage(site)
+  for(let i=0;i<10;i++)assert(!sweep(world(route.pose(i/10).eye),world(route.pose((i+1)/10).eye)))
   const {index,attributes:{position:p,normal,color}}=cover.geometry
   assert.ok(index.count/3<(compact?7800:16000))
   const slope=new T.Vector3()

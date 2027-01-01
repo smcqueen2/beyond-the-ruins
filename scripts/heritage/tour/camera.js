@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {watchOrbit} from '../../orbit-clearance.js'
 import {position} from '../architecture.js'
 import {householdWidth} from '../placement.mjs'
 
@@ -15,18 +16,25 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
   let key, visit, moved = false, orbiting = false
   const {target} = control
   const eye = camera.position
+  const floor = point=>model.terrainHeight(point)+.42
   control.addEventListener('start',()=>{orbiting = moved = true})
   control.addEventListener('change',()=>{
     if (orbiting) {
-      const floor = model.terrainHeight(eye)+.42
-      if (eye.y < floor) {
-        eye.y = floor
+      const ground = floor(eye)
+      if (eye.y < ground) {
+        eye.y = ground
         camera.lookAt(target)
       }
     }
     invalidate()
   })
   control.addEventListener('end',()=>{orbiting = false; invalidate()})
+  // During an era change both batches can be visible. Respect the same
+  // moving cut as the restoration shader, including on the way back.
+  const {syncCamera,recover} = watchOrbit(control,model.masonry,undefined,(mesh,point)=>{
+    const cut = mesh.material.clippingPlanes?.[0]
+    return !cut || cut.distanceToPoint(point)>=0
+  },floor)
 
   // Reserve the unobstructed space between era controls and the reader.
   // Zoom out optically in small rooms rather than placing a camera through
@@ -89,7 +97,10 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
     eye.copy(from)
     target.copy(look)
     frame(fov)
-    control.update()
+    const held = orbiting
+    orbiting = false
+    syncCamera()
+    orbiting = held
     invalidate()
   }
   function resize(flying) {
@@ -130,5 +141,5 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
       camera.lookAt(target)
     }}
   }
-  return {camera,control,set,resize,journey,get moving(){return orbiting}}
+  return {camera,control,set,resize,journey,recover,get moving(){return orbiting}}
 }

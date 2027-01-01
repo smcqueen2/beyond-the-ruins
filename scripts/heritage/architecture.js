@@ -496,6 +496,10 @@ export async function architecture(scene, mobile, environment) {
     reflect:finish ? waterReflection(parts,meshes,mobile,climate?.mirror) : null,
     contact,
     shelter:fill?.shelter,
+    // The batches already contain world-space triangles, including the
+    // openings. Named assemblies (Newport's skiff) can move independently.
+    masonry:detailed ? meshes.filter(m=>!m.name &&
+      ['stone','coursed','brick','plaster','dressing'].includes(m.material.name)) : [],
     decks:parts.filter(p=>p.type==='box' && p.material==='timber' && p.pitch &&
       Math.abs(p.pitch)<30 && p.phase!=='present'),
     terrainHeight:climate?.terrainHeight ?? (detailed && grid ? eye => heightAt(grid,eye.x,-eye.z) : null),
