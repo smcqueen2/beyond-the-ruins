@@ -11,7 +11,8 @@ const T = require('three');
 const bundle = buildSync({
   stdin: { contents: `
     export { route, viewpoint } from './src/routes.js';
-    export { height } from './src/site.js';
+    export { height, point } from './src/site.js';
+    export { default as layout } from './src/Layout.json';
     export { architecture } from './src/architecture.js';
     export { courtyard } from './src/courtyard.js';
   `, resolveDir: fileURLToPath(root) },
@@ -19,7 +20,7 @@ const bundle = buildSync({
 });
 const mod = {};
 new Function('module', 'require', bundle.outputFiles[0].text)(mod, require);
-const { route, viewpoint, height, architecture, courtyard } = mod.exports;
+const { route, viewpoint, height, point, layout, architecture, courtyard } = mod.exports;
 const stops = chapters.map(c => c.key === 'ruins' ? 'entrance' : c.key);
 const cells = new Map(), radius = .55, hz = 60;
 const key = (x, z) => x * 1000 + z;
@@ -68,9 +69,39 @@ for (const [to, stats] of Object.entries(report)) {
 
 const scene = new T.Scene();
 const maps = Object.fromEntries(['path','gateStone','gateNormal','pores','bark'].map(k => [k, new T.Texture()]));
-architecture(scene, maps);
-courtyard(scene, maps);
+const { footings } = architecture(scene, maps);
+const yard = courtyard(scene, maps);
 scene.updateMatrixWorld(true);
+
+// Compare the physical buildings with the original survey, independently of
+// the chapter captions. No new volume should be on the modern layer.
+const buildings = yard.getObjectByName('Interpreted courtyard buildings');
+const [north, hall, remnant] = buildings.children;
+const traces = layout.plan.footings;
+assert.equal(footings.children.length, 3);
+assert.equal(buildings.children.length, 3);
+function ray(group, origin, direction, far) {
+  return new T.Raycaster(origin, direction.normalize(), 0, far).intersectObject(group, true);
+}
+function crest(group, p) {
+  const [x,z] = point(p);
+  const hit = ray(group, new T.Vector3(x,12,z), new T.Vector3(0,-1,0), 16)[0];
+  assert.ok(hit, 'Missing structure over plan point '+p);
+  return hit.point.y-height(x,z);
+}
+assert.ok(crest(north,[710,470])>3);
+assert.ok(crest(hall,[818,680])>5);
+assert.ok(crest(remnant,[719,829])<1);
+const gap = traces[1].runs[0].axis.at(-1), next = traces[1].runs[1].axis[0];
+const [doorX,doorZ] = point([(gap[0]+next[0])/2,(gap[1]+next[1])/2]);
+const across = new T.Vector3(0,0,-1).transformDirection(hall.matrixWorld);
+const along = new T.Vector3(1,0,0).transformDirection(hall.matrixWorld);
+const threshold = new T.Vector3(doorX,hall.position.y+1.45,doorZ).addScaledVector(across,-1);
+for (const offset of [-1.1,0,1.1]) {
+  const hits = ray(hall,threshold.clone().addScaledVector(along,offset),across,2);
+  assert.equal(hits.length===0,offset===0,'A clear doorway between two solid wall panels');
+}
+console.log('Both roofs, the low return and the west doorway match their plan locations.');
 const face = new T.Triangle(), near = new T.Vector3(), matrix = new T.Matrix4();
 const { a, b, c } = face;
 // At less than 20 m/s the eye can move at most 17 cm between any point

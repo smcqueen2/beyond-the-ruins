@@ -50,7 +50,7 @@ export const cast={
     ['pack:groom',5.5,-5,345],['talk:knight:archer',5.5,-15.5,210],['produce:merchant:porter',0,-14.5,135],['hound',5.6,-10.1,116],
     ['workshop:cooper',12,-17,90]],
   newcastle:['Supplies on the hill',0x78513a,0xc69d61,'A packhorse, its groom and a group of traders imagine the work of provisioning Newcastle above the river.',
-    ['pack:groom',11,-3,100],['bread:baker:porter',3,-4,85],['talk:knight:archer',-3,3,120],['produce:merchant:villager',5,6,350],['kitchen:cook',8.25,3.25,108]],
+    ['pack:groom',10.2,-3.35,100],['bread:baker:porter',3,-4,85],['talk:knight:archer',-3,3,120],['produce:merchant:villager',5,6,350],['kitchen:cook',8.25,3.25,290]],
   ogmore:['The Ogmore riding party',0x80352b,0xc69e57,'A rider and a knight meet inside the palisade. Provisions arrive by cart before the crossing to the inner ward.',
     ['mount:knight',-18,-28,295],['cart:porter',-31,-29,65],['stable:groom',-34,-24,110],['produce:merchant:lady',-20,-35,180],['talk:noble:scribe',4.1,10.5,25],['cloth:weaver:villager',-7,16,90],['poultry',-24,-33,100],['falcon:falconer',-21,-30,330]],
   pennard:['Crocks above the burrows',0x466359,0xb18b5d,'A trader offers pots for the hall. Beyond the walls, wind and drifting sand would make the journey to this high court hard work.',

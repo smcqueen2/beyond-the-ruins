@@ -549,6 +549,15 @@ const catalogue = {
           sources: [newcastlePlan, newcastleSchedule, newcastleFoundations],
         },
         {
+          feature: "Timber buildings around 1190",
+          level: "speculative",
+          basis: "O’Neil described two successive hearths and suggested a 12th-century hall on the east side. Cadw tentatively dates the visible foundations to the early 1200s. The model imagines an earlier timber hall and a detached building to the north, whose date and purpose are unknown. The curved wall in the south-east may have belonged to an older building.",
+          sources: [newcastleSchedule, newcastlePlan, {
+            label: "Ministry of Works · O’Neil, Description, PDF p. 6",
+            url: "https://archive.org/download/newcastle-bridgend-glamorgan/NewcastleBridgendGlamorgan_Images.pdf#page=6",
+          }],
+        },
+        {
           feature: "Completed curtain and approach",
           level: "inferred",
           basis: "Surviving wall and batter sections guide the massing. The entry uses an illustrative earth grade. The steps at the ruins today are modern.",

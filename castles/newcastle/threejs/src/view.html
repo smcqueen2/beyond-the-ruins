@@ -106,6 +106,8 @@
       #distance{grid-column:1/-1}
     }
     .lead{font-weight:680;color:#fff4dc}
+    #compare-note{font-size:14px;color:var(--gold);border-left:2px solid currentColor;padding-left:10px}
+    body[data-era=castle] #compare-today,body:not([data-era=castle]) #compare-castle{display:none}
     .card p,dialog p{margin-top:12px}
     .context{border-top:1px solid var(--line);margin-top:15px;padding-top:13px;color:var(--cream);font-size:15px}
     .context strong{font-size:13px;color:var(--gold);letter-spacing:.05em;text-transform:uppercase}
@@ -295,7 +297,7 @@
             <label class="choice"><input type="checkbox" id="reflected-light" checked disabled aria-describedby="gateway-light-note"> Baked daylight</label>
             <p id="gateway-light-note" class="explanation" role="status" hidden></p>
           </div>
-        <p class="explanation">Turn off reconstructed masonry to see the lower curtain profile and exposed east wall core. The foundations show remains recorded across different periods.</p>
+        <p class="explanation">The two timber buildings are one possible layout around 1190. Recorded foundations replaces them with the remains from several periods. Turn off reconstructed masonry to see the broken curtain.</p>
           <p>Drag to orbit. Scroll or pinch to zoom. In free flight, drag one finger to look around. Spread two fingers to fly forward or pinch them together to fly back. Hold an arrow to move, + to rise or − to descend. With a mouse, drag to look. Use WASD to move and Q or E to change height.</p>
         </div>
       </details>
@@ -335,11 +337,13 @@
         </section>
         <section id="tour" hidden>
           <h2 id="story-title"></h2>
+          <p id="compare-note" hidden><span id="compare-today"></span><span id="compare-castle"></span></p>
           <p class="lead" id="lead"></p>
           <div id="story"></div>
           <div class="context">
             <strong>What the evidence tells us</strong>
             <p id="confidence"></p>
+            <p id="model-reading" hidden></p>
             <p id="field-note"></p>
           </div>
         </section>
@@ -382,6 +386,7 @@
             <button type="button" data-view="west-ward" aria-pressed="false" disabled>West curtain from the ward</button>
             <button type="button" data-view="north" aria-pressed="false" disabled>North curtain</button>
             <button type="button" data-view="bluff" aria-pressed="false" disabled>East bluff</button>
+            <button type="button" data-view="buildings" aria-pressed="false" disabled>Possible hall and north building</button>
             <button type="button" data-view="foundations" aria-pressed="false" disabled>Courtyard foundations</button>
             <button type="button" data-view="ward" aria-pressed="false" disabled>Inside the ward</button>
             <button type="button" data-view="walker" aria-pressed="false" disabled>Meet the ward walker</button>
@@ -405,6 +410,7 @@
     <details id="stop-evidence">
             <summary>How do we know?</summary>
             <p id="interpretation"></p>
+            <p id="model-note" hidden></p>
             <div id="references"></div>
           </details>
           <a id="sources" href="../../../ruin.html?castle=newcastle#historical-confidence">Explore the evidence ↗</a>
