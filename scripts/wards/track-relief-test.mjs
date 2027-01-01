@@ -38,6 +38,18 @@ for(const id of ids){
     rainOnTracks(site,scene,land,[floor],{},{modest:lite,lite,screen:!lite})
     const {uniforms,fragmentShader:f}=shader(land.material)
     assert.equal(uniforms.lanes.value,lanes)
+    // The same road projection must reach the foreground in both tiers.
+    // In particular, do not specialise the fragment program on the
+    // oblique approach that turned the grass black on Denbigh's lite view.
+    if(id==='denbigh'){
+      assert.deepEqual(uniforms.vergePath.value,[42.2,-77.6372,.5,-.866])
+      assert.equal(uniforms.vergeHalf.value,1.65)
+      assert.match(f,/dot\(landPos\.xz-vergePath\.xy,vergePath\.zw\)/)
+      assert.match(f,/vec2\(-vergePath\.w,vergePath\.z\)/)
+      assert.doesNotMatch(f,/77\.6372/)
+    }
+    assert.equal(f.includes('uniform vec4 vergePath'),!!uniforms.vergePath)
+    assert.equal(f.includes('uniform float vergeHalf'),!!uniforms.vergePath)
     assert(lanes.image.data.some((x,k)=>!(k%2)&&x>220),id)
     assert.deepEqual(geometry.attributes.position.array,positions)
     assert.doesNotMatch(shader(floor.material).fragmentShader,/wheelCover|sodLight/)

@@ -18,16 +18,17 @@ function approachWear(site){
       const u=(2*x-a-c)/length,v=(2*y-b-d)/length
       const reach=(east-x)*u+(north-y)*v
       if(reach< -5||reach>8||Math.abs((east-x)*v-(north-y)*u)>w||!openEnd(site,path,x,y))continue
-      const vec=(p,q)=>'vec2('+p.toFixed(4)+','+q.toFixed(4)+')'
-      const offset='(landPos.xz-'+vec(x,-y)+')',half=(w*.5).toFixed(3)
       return {
+        // Keep the original rounding and convert north to world -Z.
+        line:[x,-y,u,-v].map(n=>Number(n.toFixed(4))),
+        half:Number((w*.5).toFixed(3)),
         // The ground under Castle Square can carry scuff marks but
         // plants or loose stones would poke through its modern paving.
         outer:site.id==='swansea'?null:[x,y,x+9*u,y+9*v,w,end,end],
         soil:`max(trodden,
-          (1.-smoothstep(5.,11.,abs(dot(${offset},${vec(u,-v)}))))*
-          (1.-smoothstep(${half}-.72,${half}+.32,
-            abs(dot(${offset},${vec(v,u)})+.36*(swale-.5))+.62*(blade-.5)+.29*(chips-.2)))*
+          (1.-smoothstep(5.,11.,abs(dot(landPos.xz-vergePath.xy,vergePath.zw))))*
+          (1.-smoothstep(vergeHalf-.72,vergeHalf+.32,
+            abs(dot(landPos.xz-vergePath.xy,vec2(-vergePath.w,vergePath.z))+.36*(swale-.5))+.62*(blade-.5)+.29*(chips-.2)))*
           (.69+.25*swale+.27*(blade-.5)))`
       }
     }
@@ -97,6 +98,18 @@ export function rainOnTracks(site,scene,land,fixed,tex,{shadedCourt,modest,lite,
   const atlas=tex['ground-nor_gl'],dunes=site.terrain==='dunes'
   const moisture=dunes?'-.93':site.terrain==='valley'?'.31':'0.'
   const approach=approachWear(site)
+  // Inlining each approach as constants produced black and violet grass
+  // at Denbigh on Intel HD 4600 in lite mode. Share one expression and
+  // supply the road as data. Its presence is part of rainGround's soil key.
+  if(approach){
+    const m=land.material,before=m.onBeforeCompile
+    m.onBeforeCompile=function(s,r){
+      before.call(this,s,r)
+      s.uniforms.vergePath={value:approach.line}
+      s.uniforms.vergeHalf={value:approach.half}
+      s.fragmentShader='uniform vec4 vergePath; uniform float vergeHalf;\n'+s.fragmentShader
+    }
+  }
   // On dune sites trace.y starts at .61, including on worn roads. Use
   // the exposed sand mask and the signed depth of buried paths instead.
   rainGround(land.material,atlas,{
