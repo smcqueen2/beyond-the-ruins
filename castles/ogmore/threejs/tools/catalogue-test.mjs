@@ -85,7 +85,8 @@ try{
  for(const name of ['Coity','Newcastle']){
   await open('castles/'+name.toLowerCase()+'/threejs/'+name+'.html')
   const coity=name==='Coity'
-  await p.waitForSelector(coity?'#status':'#loading',{state:'hidden',timeout:60000})
+  // Coity's empty status span can already be hidden while the viewer loads.
+  await p.waitForSelector('#loading',{state:'hidden',timeout:60000})
   assert.ok(await p.locator(coity?'#gate-bounce':'#reflected-light').isChecked(),name+' bake')
   const lighting=()=>coity?p.getAttribute('#gate-light-state','data-mode'):p.getAttribute('.stage','data-gateway-light')
   assert.equal(await p.getAttribute('body','data-era'),'ruin')
