@@ -4,6 +4,8 @@
 
 [Current Coity and Newcastle assignments](studies.md) · [Copyable task and review record](brief.md) · [Evidence and contribution rules](../../CONTRIBUTING.md) · [Material kit](../../tools/realism/)
 
+For a whole collection, follow the [repeatable visual checks](catalogue-review.md). The [first catalogue review](../review/catalogue/README.md) compares each entrance and guided route with Ogmore.
+
 This guide follows the public Ogmore **Three.js south range** source at `2badb4b`. Its metric model drives both the browser and the offline lighting export. The [Blender film](../../castles/ogmore/README.md) is a separate production with its own scripts, cameras and packed master. You can reproduce the interactive workflow without the film archive. Open local HTML from a checkout in a WebGL 2 browser. GitHub displays source for HTML links.
 
 ## 1 · Establish what the scene can claim
