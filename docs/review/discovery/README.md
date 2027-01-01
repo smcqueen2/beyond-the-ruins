@@ -10,6 +10,19 @@ The [historical review](../evidence-and-names.md) lists the names, claims and so
 4. Finish a tour. The homepage stays the main action. The nearby link points to another castle’s history page. It uses the nearest published map point by great-circle distance. It provides no directions or assurance of public access.
 5. Under **Credits and privacy**, clear saved visits or turn off saving. In a browser that blocks storage the catalogue, guides and tours still work.
 
+## Matched views
+
+Edge on Windows at 1366 × 820 and 390 × 844, with reduced motion. The small viewport emulates touch. The comparison uses the same poster frame on both sides by blocking film requests during capture. Playback and the absence of automatic requests are tested separately. The earlier pages come from the r188 build at `dca1afd`. The later version includes the updated catalogue on top of `cc83fd3`.
+
+| Page | Before | After |
+| --- | --- | --- |
+| Home on desktop | ![Earlier homepage](home-desktop-before.webp) | ![Ogmore tour link and film control](home-desktop-after.webp) |
+| Home on phone | ![Earlier phone homepage](home-phone-before.webp) | ![Two routes into the collection](home-phone-after.webp) |
+| Harlech on desktop | ![Earlier Harlech page](harlech-desktop-before.webp) | ![Duration, local name, period and nearby link](harlech-desktop-after.webp) |
+| Harlech on phone | ![Harlech actions before](harlech-phone-before.webp) | ![Harlech actions and facts on the static page](harlech-phone-after.webp) |
+
+The Ogmore still shows the project’s interpretation. See the [model credits](../../../castles/ogmore/threejs/assets/credits.json). Harlech’s photograph is [Jeff Buck’s Harlech Castle](https://commons.wikimedia.org/wiki/File:Harlech_Castle_%28geograph_4561829%29_%28cropped%29.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), resized and cropped for the page and shown in these WebP captures. Individual asset terms continue to apply alongside the [project licence](../../../LICENSE-CONTENT.md).
+
 ## How it is built
 
 The built catalogue links to `castles/<id>/` for castles and `sites/<id>/` for other building types. [The static generator](../../../scripts/community/details.mjs) fills the shared template from the same records used by the original query-string pages. Existing site and castle query links remain valid. The homepage contains a text directory for browsers without JavaScript. The sitemap lists the homepage and one canonical page per site. Preview metadata uses the existing photograph where the licence is recognised, with its creator, licence and source in the structured data. External services decide what to show.
