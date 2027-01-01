@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { insideFabric, surfaceHeight, terrainStyle } from "./ground.js";
 import { block, drum } from "./masonry.js";
 import { rainGround } from "../../../ogmore/threejs/src/rain-ground.js";
+import { turfMargin } from "../../../ogmore/threejs/src/turf-margin.js";
 import { groundScatter } from "../../../ogmore/threejs/src/ground-scatter.js";
 import { barkTexture } from "../../../ogmore/threejs/src/bark.js";
 import { thinLeaves } from "../../../ogmore/threejs/src/leaf-light.js";
@@ -509,7 +510,7 @@ export function wornGround(scene, ground, maps, compact, lite, beds) {
   };
   rainGround(material,maps.soilAtlas,{
     soil:"path", rut:"max(rut,.29*silt)", moisture:"style.y", cover:"exposureToRain",
-    sky:"contact*vColor.g", lite,
+    sky:"contact*vColor.g", lite, turfMargin:turfMargin(lite),
   });
   // Keep the working timber, sentry, delivery and moving feet clear.
   const [x,y,dx,dy]=crossing;

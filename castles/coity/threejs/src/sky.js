@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cloudDrift, driftRay } from "../../../../scripts/cloud-drift.mjs";
 
 // Remap the panorama's longitude and solar altitude while keeping its
 // horizon level. The brightest cloud opening follows the live sun direction.
@@ -6,6 +7,7 @@ export function coitySky(texture) {
   texture.wrapS = THREE.RepeatWrapping;
   const uniforms = {
     panorama: { value: texture },
+    cloudDrift: cloudDrift(),
     sunDirection: { value: new THREE.Vector3() },
     overcast: { value: 0 },
     brightness: { value: .88 },
@@ -23,12 +25,14 @@ export function coitySky(texture) {
       uniform vec3 sunDirection;
       uniform float overcast, brightness;
       varying vec3 ray;
+      ${driftRay}
       void main() {
         vec3 q = normalize(ray);
-        float bearing = atan(q.z,q.x);
+        vec3 sampleDir = cloudRay(q,sunDirection);
+        float bearing = atan(sampleDir.z,sampleDir.x);
         float sunBearing = atan(sunDirection.z,sunDirection.x);
         float solarAltitude = max(.20,asin(sunDirection.y));
-        float altitude = asin(q.y);
+        float altitude = asin(clamp(sampleDir.y,-1.,1.));
         float imageSun = 1.01;
         float imageAltitude = altitude;
         if (altitude >= 0.) {
@@ -47,7 +51,7 @@ export function coitySky(texture) {
         float neutral = dot(sky,vec3(.2126,.7152,.0722));
         sky = mix(sky,mix(vec3(.43,.51,.57),vec3(neutral),.42),overcast);
         vec3 haze = mix(vec3(.43,.52,.61),vec3(.74,.69,.61),pow(toward,4.)*(1.-overcast));
-        sky = mix(haze,sky,smoothstep(.005,.186,altitude));
+        sky = mix(haze,sky,smoothstep(.005,.186,asin(clamp(q.y,-1.,1.))));
         gl_FragColor = vec4(sky*brightness,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

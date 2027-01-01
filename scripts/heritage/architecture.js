@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { batchParts, castleFinish, daylight, waterReflection } from './finish.js'
 import { footings } from './footings.js'
+import { groundCover } from './landscape.js'
 import { banks, heightAt } from './banks.js'
 import { recesses } from './recesses.js'
 import { dressJoinery } from './carpentry.js'
@@ -473,6 +474,7 @@ export async function architecture(scene, mobile, environment) {
   light.shadow.normalBias = radius/res*1.5
   light.shadow.bias = -.00015
   const base = ground(grid,data.ground,radius,material,center,detailed)
+  const cover = finish && grid && environment && !data.model ? groundCover(base,grid,parts) : null
   const landscape = environment ? new T.Group() : scene
   const canopy = finish && grid && data.groves && banks(landscape,base,grid,data.groves,data.views || [],parts,mobile,environment?.woodland)
   if (finish && grid && !data.model) footings(landscape,base,grid,parts,detailViews,mobile)
@@ -490,9 +492,14 @@ export async function architecture(scene, mobile, environment) {
   if (!climate?.sky) scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {
     time:climate?.time, light:climate?.light, addCity:climate?.addCity,
+    cloudDrift:climate?.sky?.uniforms.cloudDrift,
     reflect:finish ? waterReflection(parts,meshes,mobile,climate?.mirror) : null,
     contact,
     shelter:fill?.shelter,
+    // The batches already contain world-space triangles, including the
+    // openings. Named assemblies (Newport's skiff) can move independently.
+    masonry:detailed ? meshes.filter(m=>!m.name &&
+      ['stone','coursed','brick','plaster','dressing'].includes(m.material.name)) : [],
     decks:parts.filter(p=>p.type==='box' && p.material==='timber' && p.pitch &&
       Math.abs(p.pitch)<30 && p.phase!=='present'),
     terrainHeight:climate?.terrainHeight ?? (detailed && grid ? eye => heightAt(grid,eye.x,-eye.z) : null),
@@ -501,6 +508,7 @@ export async function architecture(scene, mobile, environment) {
       for (const layer of layers) layer.visible = layer.userData.phase === phase
       if (reveal) reveal(phase,progress)
       const tide = climate?.restore?.(phase,progress,controls)
+      cover?.(phase,progress)
       finish?.era(phase,progress,tide)
       fill?.era(phase,progress)
     }

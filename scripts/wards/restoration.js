@@ -5,6 +5,7 @@ import {plinths} from './plinths.js'
 import {supportedEdges} from './supported-edges.js'
 import {approach} from './approach.js'
 import {skyline} from './skyline.js'
+import {standing} from './stone-contact.js'
 import {wellFrames} from './wells.js'
 
 // Use the original geometry, including openings and moving parts. Only
@@ -71,7 +72,7 @@ export function restoration(site,scene,model,request,reduced,modest){
     reveal(m,stone,uniforms)
     return m
   })
-  const assigned=new Set(),fittings=[]
+  const assigned=new Set(),fittings=[],walls=[]
   for(const mesh of model.concat(wellFrames(site,scene,model))){
     const m=mesh.material
     // Surface numbers are assigned in construct() and masonry.prepare().
@@ -79,6 +80,7 @@ export function restoration(site,scene,model,request,reduced,modest){
     // the hill to the ruin height removes the ground under the lookout.
     if(site.id==='tenby'&&m.surfaceId===20)continue
     const stone=[0,1,11,12,13,14,19,20,21].includes(m.surfaceId)
+    if(stone&&!mesh.userData.option)walls.push(mesh)
     if(!stone&&mesh.visible)fittings.push(mesh)
     if(!assigned.has(m)){reveal(m,stone,uniforms);assigned.add(m)}
     mesh.customDepthMaterial=depth[+stone]
@@ -124,7 +126,20 @@ export function restoration(site,scene,model,request,reduced,modest){
     paint(t,settled?(t?'castle':'ruin'):'building')
   }
   const survival={map:uniforms.skyline.value,extent,limit:edges?.crest,phase}
-  return {reset,restore,compare,survival,get whole(){return phase.value===1},
+  const crest=standing(survival)
+  // The shader clips the same triangles in both eras. Use its underlying
+  // skyline and supported-edge limits, omitting the decorative chips.
+  function standingWall(mesh,p,vertex){
+    if(mesh.material.clippingPlanes?.[0]?.distanceToPoint(p)<0)return false
+    if(phase.value===1)return true
+    const code=mesh.geometry.attributes.edgeCode?.getX(vertex)
+    let h=crest(code===2?p.x-edges.bay:p.x,-p.z)
+    if(code===1)h=Math.min(h,edges.crest)
+    if(code===3)h=uniforms.lowerLimit.value
+    if(code>=4)h=Math.min(h,(code-4)/6)
+    return p.y<=T.MathUtils.lerp(h,uniforms.upperLimit.value,phase.value)
+  }
+  return {reset,restore,compare,survival,walls,standingWall,get whole(){return phase.value===1},
     // Bring the enclosed-room lighting in gradually as the roofs return.
     get shade(){return T.MathUtils.smoothstep(phase.value,.56,1)}}
 }

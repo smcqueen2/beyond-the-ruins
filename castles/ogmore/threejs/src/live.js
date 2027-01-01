@@ -49,6 +49,12 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
  })))
  const animated=o=>o===water||o.name==='Hearth smoke'||o.name==='Household'||o.geometry.userData.panels||o.geometry.hasAttribute('leverage')
  const meshes=scene.children.filter(o=>o.isMesh)
+ // The still camera reuses the masonry, including antialiased edges.
+ // Keep the sky in that first capture, then refresh only the far-plane
+ // pixels against the restored depth. A changed cloud position must not
+ // invalidate the static scene or paint over a tower.
+ const sky=scene.getObjectByName('Sky')
+ if(sky)sky.material.depthTest=true
  const dynamic=new Set(meshes.filter(animated)),visible=new Set()
  const mirror=water.onBeforeRender,after=water.onAfterRender
  const target=water.material.uniforms.mirrorSampler.value.renderTarget
@@ -147,7 +153,7 @@ export function liveRenderer(renderer,scene,camera,sun,water,pass){
    }
    // Restore linear HDR colour and depth, so the water, cloth, smoke and
    // wind-blown vegetation can move both in front of and behind masonry.
-   for(const o of meshes)if(!dynamic.has(o))o.visible=false
+   for(const o of meshes)if(o!==sky&&!dynamic.has(o))o.visible=false
    renderer.render(follow?upsample:copyScene,ortho)
    renderer.autoClear=false
   }

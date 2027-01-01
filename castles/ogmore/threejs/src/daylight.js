@@ -1,11 +1,14 @@
 import * as T from 'three'
+import {cloudDrift,driftRay} from '../../../../scripts/cloud-drift.mjs'
 // Use the same projection, colour treatment and horizon on the dome
 // and in open water. The water material already has direct sun glints.
 export const skyRadiance = /* glsl */ `
+  ${driftRay}
   vec3 skyRadiance(vec3 d, sampler2D panorama, float bloom, float solarDisc) {
-   float turn=atan(d.z,d.x)-atan(keyDir.z,keyDir.x);
+   vec3 sampleDir=cloudRay(d,keyDir);
+   float turn=atan(sampleDir.z,sampleDir.x)-atan(keyDir.z,keyDir.x);
    float tilt=1.59*length(keyDir.xz)/max(.15,keyDir.y);
-   float elevation=atan(max(.001,d.y)*tilt,length(d.xz));
+   float elevation=atan(max(.001,sampleDir.y)*tilt,length(sampleDir.xz));
    vec2 uv=vec2(.596+turn/6.2831853,.5+elevation/3.1415926);
    #ifdef WATER_SKY
    // The reflected ray already contains screen-space derivatives. The
@@ -34,6 +37,7 @@ export const skyRadiance = /* glsl */ `
 // Align that bearing and altitude with the key light in the world and mirror.
 export function daylight(scene,panorama){
  const u={panorama:{value:panorama},keyDir:{value:new T.Vector3()},air:{value:new T.Color()},soft:{value:0},gain:{value:1},tint:{value:new T.Color()}}
+ u.cloudDrift=cloudDrift()
  scene.background=null
  scene.fog=new T.FogExp2(0xc9d1da,.0036)
  // Keep vertical density per fragment, including in the water reflection.

@@ -5,6 +5,7 @@ import { portalBeds, portalContact, panelSeats, panelContact } from './mortar.js
 import { shade, shelter } from './shelter.js';
 import { randomStream } from './habitat.js';
 import { rainGround } from '../../../ogmore/threejs/src/rain-ground.js';
+import { turfMargin } from '../../../ogmore/threejs/src/turf-margin.js';
 import { groundScatter } from '../../../ogmore/threejs/src/ground-scatter.js';
 
 const { smoothstep, clamp } = T.MathUtils;
@@ -242,7 +243,7 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
   for (const [m, rough] of materials) {
     const previous = m.onBeforeCompile, key = m.customProgramCacheKey();
     const depth = seats.get(m);
-    m.customProgramCacheKey = () => key + '|limestone-v6' + (depth ? '|panel' : '');
+    m.customProgramCacheKey = () => key + '|limestone-v7' + (depth ? '|panel' : '');
     m.onBeforeCompile = (shader, renderer) => {
       previous.call(m, shader, renderer);
       shader.uniforms.hillGrade = { value: grade };
@@ -322,6 +323,15 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
         `).replace('#include <lights_fragment_end>', `
           #include <lights_fragment_end>
           reflectedLight.indirectDiffuse *= vec3(.81,.91,1.12);
+          #ifdef USE_NORMALMAP_TANGENTSPACE
+            // Resolve the sky above each flake separately from the
+            // shelter of the whole wall. Use the registered cavity in
+            // the normal map and keep the sun and panel shadows intact.
+            float lipSky = dot(normal-nonPerturbedNormal,viewMatrix[1].xyz);
+            float span = max(dot(sx,sx),dot(sy,sy));
+            float split = (1.-smoothstep(.000144,.002304,span))*(1.-.58*moss);
+            reflectedLight.indirectDiffuse *= 1.+split*clamp(1.08*lipSky+.74*recess,-.36,.24);
+          #endif
         `);
       portalContact(shader, receivers.has(m));
       if (depth) panelContact(shader, depth);
@@ -413,6 +423,7 @@ export function finish(scene, maps, today, layers, compact, contacts, lite = fal
     cover:'(1.-vCover.w*showComparison)*smoothstep(1.,1.65,abs(lane.y)+max(abs(lane.x)-1.3,0.))',
     // Only a sliver of open sky is reflected near the tall gate reveals.
     sky:'(.28+.72*smoothstep(1.2,8.6,length(lane)))*(1.-vYard.x*.78)*(1.-vCanopy*.63)*(1.-vCover.y*.67)', lite,
+    turfMargin:turfMargin(lite),
   });
   function cover(x,n,y) {
     const z=-n, [u,v]=gateOffset(x,z);

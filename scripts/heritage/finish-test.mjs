@@ -39,6 +39,16 @@ for (const [fabric,mobile] of [[true,false],[true,true],[false,false]]) {
     const fragment = shader.fragmentShader
     if (name==='glass') assert(fragment.includes('vec3 ray = reflect(sight,paneNormal)'))
     if (name==='metal') assert.match(fragment,/float oxide =[^]*metalnessFactor = mix/)
+    // Only the walls with mapped joints have a recessed bed. Individual
+    // cut stones have real edges and must never acquire a second pattern.
+    const bedded = name==='stone' || name==='coursed'
+    assert.equal(fragment.includes('float recess = nearStone*stoneRelief*shoulder'),bedded,name)
+    if (bedded) {
+      assert(fragment.includes('float shoulder = 4.*joint*(1.-joint)'))
+      assert(fragment.includes('diffuseColor.rgb *= (1.-recess)'))
+      assert.equal(fragment.match(/texture2D\(normalMap,/g)?.length,2)
+      assert.equal(fragment.match(/texture2D\(map,/g)?.length,2)
+    }
     if (!['stone','coursed','facing'].includes(name)) continue
     assert.equal(fragment.includes('float moss = ruin*exposure'),fabric)
     assert.equal(fragment.includes('float coat ='),fabric && name!=='coursed')

@@ -15,6 +15,39 @@ const parts = [
   {type:'floor',at:[19,0,3],size:[10,46,.5],material:'water',phase:'present'}
 ]
 
+// The old folded fan could expose only narrow slivers to a visitor.
+// Test the actual planes after the lean and taper of each instance.
+function checkCrown(mesh,mobile) {
+  const {index,attributes:{position,normal,uv}} = mesh.geometry
+  assert.equal(mesh.count,mobile ? 9 : 11) // one near tree and one distant
+  assert.equal(index.count,18)
+  assert(mesh.instanceMatrix.array.every(Number.isFinite))
+  const local = i=>new T.Vector3().fromBufferAttribute(position,i)
+  const axes = []
+  for (let i=0;i<index.count;i+=6) {
+    const a = index.getX(i), b = index.getX(i+1), c = index.getX(i+2)
+    // The wind shader holds the centre of each spray at the fork.
+    assert(local(a).add(local(c)).length()<1e-6)
+    assert.equal(uv.getX(a)+uv.getX(c),1)
+    assert.equal(uv.getY(a)+uv.getY(c),1)
+    axes.push(new T.Triangle(local(a),local(b),local(c)).getNormal(new T.Vector3()))
+  }
+  for (let i=0;i<normal.count;i++) {
+    const n = new T.Vector3().fromBufferAttribute(normal,i)
+    assert(n.z>0 && Math.abs(n.lengthSq()-1)<1e-5)
+  }
+  const stems = new T.Matrix4(), eye = new T.Vector3()
+  for (let i=0;i<mesh.count;i++) {
+    mesh.getMatrixAt(i,stems)
+    const normals = new T.Matrix3().getNormalMatrix(stems)
+    const faces = axes.map(a=>a.clone().applyNormalMatrix(normals))
+    for (let j=0;j<128;j++) {
+      eye.setFromSphericalCoords(1,Math.acos(1-2*j/127),j*2.4)
+      assert(faces.some(n=>Math.abs(n.dot(eye))>.44),'All sprays edge-on')
+    }
+  }
+}
+
 function inspect(mobile,detailed = false) {
   const scene = new T.Scene(), layers = []
   const grass = meadow(scene,grid,parts,views,mobile,layers,undefined,detailed)
@@ -65,8 +98,7 @@ function inspect(mobile,detailed = false) {
   assert.equal(sprays,detailed ? Math.ceil(roots.size/7) : 0)
   if (detailed) {
     const canopy = woodland(scene,[[4,9,1,8,17],[148,120,23,14,132]],mobile,.22)
-    assert.equal(canopy.count,mobile ? 11 : 17)
-    assert.ok(canopy.instanceMatrix.array.every(Number.isFinite))
+    checkCrown(canopy,mobile)
     const {map,alphaTest} = canopy.material
     const {data,width:n} = map.image
     assert.equal(n,384)

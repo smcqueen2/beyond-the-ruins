@@ -49,31 +49,44 @@ function trunk() {
 }
 
 function branches() {
-  // As in Ogmore's habitat, twist the lobes around a raised centre and
-  // soften the edge-on strips only where each spray is still resolved.
+  // Folded fans could show just two thin edges above the battlements.
+  // Cross three sprays at the fork instead. The three planes meet at right
+  // angles, so at least one presents a broad face in any direction.
   const g = new T.BufferGeometry()
-  const positions = [0,0,.167], uv = [.5,.5], indices = []
-  for (let j=0;j<6;j++) {
-    const a = tau*j/6, x = Math.cos(a), y = Math.sin(a)
-    const r = .516+.078*Math.sin(a*2+.9)+.037*Math.cos(a-.6)
-    positions.push(x*r,y*r,.042*Math.cos(a*3))
-    uv.push(.5+.54*x,.5+.54*y)
-    indices.push(0,j+1,1+(j+1)%6)
+  const positions = [], normals = [], uv = [], indices = []
+  function spray(u,v) {
+    const base = positions.length/3
+    for (const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+      const point = u.clone().multiplyScalar(x).addScaledVector(v,y)
+      positions.push(...point)
+      // Light all three as one rounded lobe with a common outward axis.
+      point.z += .35
+      normals.push(...point.normalize())
+      uv.push(.5+.5*x,.5+.5*y)
+    }
+    indices.push(base,base+1,base+2,base,base+2,base+3)
   }
+  const vec = (x,y,z)=>new T.Vector3(x,y,z)
+  spray(vec(.40,0,0),vec(0,.37,0))
+  spray(vec(-.23,-.23,0),vec(0,0,.32))
+  spray(vec(.21,-.21,0),vec(0,0,-.30))
   g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   g.setIndex(indices)
-  g.computeVertexNormals()
   const leaves = new T.MeshLambertMaterial({map:sprig(true),side:T.DoubleSide,alphaTest:.29})
   leaves.onBeforeCompile = shader => {
     thinLeaves(shader)
-    // Keep both sides of each spray facing out from the crown.
+    // Fade narrow edge views. At a distance, filtering fills the gaps
+    // between the outer leaves first. Thin those tips but keep the fork.
     shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>',`
       vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv);
-      float area = abs(dx.x*dy.y-dx.y*dy.x);
-      float ratio = area/max(1.e-9,dot(dx,dx)+dot(dy,dy));
-      float visibleFace = max(smoothstep(.068,.267,ratio),smoothstep(.00016,.00083,ratio*area));
-      diffuseColor.a *= .16+.84*visibleFace;
+      float footprint = abs(dx.x*dy.y-dx.y*dy.x);
+      float facing = footprint/max(1.e-9,dot(dx,dx)+dot(dy,dy));
+      float tips = smoothstep(.30,.46,length(vMapUv-.5));
+      float face = smoothstep(.026,.31,facing);
+      float coverage = mix(.18+.82*face,.07+.93*face*face,tips);
+      diffuseColor.a *= coverage*(1.-.52*tips*smoothstep(.00019,.00037,footprint));
       #include <alphatest_fragment>
     `).replace('#include <normal_fragment_begin>',`
       #include <normal_fragment_begin>
@@ -87,9 +100,9 @@ function branches() {
 
 export function woodland(scene,roots,mobile,meanHue) {
   const logs = new T.InstancedMesh(...trunk(),roots.length)
-  // A grove on a distant ring needs fewer lobes. Decide this once, so
-  // crowns do not pop or change shape as the eye travels.
-  const counts = roots.map(([x,y,,h])=>Math.hypot(x,y)<90+2*h ? (mobile ? 7 : 11) : (mobile ? 4 : 6))
+  // Each lobe still costs six triangles. Fewer lobes offset the extra
+  // vertices and overlap. Keep the count fixed as the camera moves.
+  const counts = roots.map(([x,y,,h])=>Math.hypot(x,y)<90+2*h ? (mobile ? 5 : 7) : 4)
   const leaves = new T.InstancedMesh(...branches(),counts.reduce((a,b)=>a+b,0))
   logs.name = 'Branching trunks'
   leaves.name = 'Tree crowns'
@@ -104,16 +117,19 @@ export function woodland(scene,roots,mobile,meanHue) {
     obj.updateMatrix()
     logs.setMatrixAt(i,obj.matrix)
     const hue = meanHue+.012+(random()-.5)*.064, density = .112+random()*.062
-    const spread = (.91+.22*random())*(counts[i]<7 ? 1.2 : 1)
-    // A common lean and taper for each crown. The first three lobes
-    // stay on their physical branch tips, the leader breaks the skyline.
+    const spread = (.91+.22*random())*(counts[i]===4 ? 1.2 : 1)
+    // Three existing forks and a more upright leader over the trunk
+    // support even the smallest crown. Only the extra lobes lean away.
     const lean = .067*Math.sin(seed*2.41), taper = .12*Math.cos(seed*1.73)
     for (let j=0;j<counts[i];j++,k++) {
-      const [angle,radius,rise] = forks[j] || [j*2.4,.04+random()*.19,j===3 ? .77 : .46+.37*random()]
-      const a = angle+spin
-      const drift = j<3 ? 0 : lean*(rise-.46)*3
-      obj.position.set(x+h*(radius*Math.cos(a)+drift),z+h*(rise+(j===3 ? .5*taper : 0)),-y+h*radius*Math.sin(a))
-      obj.rotation.set(-.16-random()*1.18,Math.PI/2-a,random()*tau,'YXZ')
+      const leader = j===3
+      const [angle,radius,rise] = forks[j] || [j*2.4,.04+random()*.19,leader ? .77 : .46+.37*random()]
+      const a = angle+spin+(leader ? Math.PI/2 : 0)
+      const drift = j<4 ? 0 : lean*(rise-.46)*3
+      const reach = leader ? radius*.24 : radius
+      obj.position.set(x+h*(reach*Math.cos(a)+drift),z+h*(rise+(leader ? .5*taper : 0)),-y+h*reach*Math.sin(a))
+      const tilt = leader ? -.13-random()*.28 : -.16-random()*1.18
+      obj.rotation.set(tilt,Math.PI/2-a,random()*tau,'YXZ')
       const span = h*(.49+random()*.18)*spread*(j<4 ? 1 : .79)
       obj.scale.set(span*(1+taper),span*(1-taper),span)
       obj.updateMatrix()

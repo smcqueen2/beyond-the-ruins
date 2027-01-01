@@ -118,6 +118,7 @@ async function start(){
  tex.banks.colorSpace=T.NoColorSpace;tex.banks.flipY=false;tex.banks.wrapS=tex.banks.wrapT=T.ClampToEdgeWrapping;tex.banks.needsUpdate=true
  const sky=tex['kloppenheim_03_puresky-tonemapped']
  const alignSky=daylight(scene,sky)
+ const clouds=scene.getObjectByName('Sky').material.uniforms.cloudDrift
  const light=new T.HemisphereLight(rig.skyColor,rig.groundColor,modes[0][4])
  const sun=new T.DirectionalLight(modes[0][2],modes[0][3])
  sun.position.copy(dir).multiplyScalar(98);sun.castShadow=true
@@ -188,7 +189,7 @@ async function start(){
  const render=()=>{actors();live.reset();renderer.info.reset();pass()}
  let movingView=false
  const air=weather(scene,renderer,water)
- const pose=t=>{air(t);sceneTime=t}
+ const pose=t=>{air(t);clouds.at(t);sceneTime=t}
  const era=restoration(scene,modern,reconstruction,()=>{
   live.invalidate()
   renderer.shadowMap.needsUpdate=true

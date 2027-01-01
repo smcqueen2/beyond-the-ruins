@@ -24,6 +24,7 @@ import {daylight as atmosphere} from '@og/daylight.js'
 import {steelLight} from '@og/watchman.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {watchOrbit} from '../orbit-clearance.js'
 import {scene,V,tex} from '@og/model.js'
 import {washStrength} from '@og/surfaces.js'
 import {flight} from '@og/flight.js'
@@ -144,7 +145,7 @@ async function main(){
   stonework(site,model,tex,lite)
   // The sky dome belongs outside the static lightmap receiver list.
   const alignSky=atmosphere(scene,sky)
-  clouds(scene)
+  const cloudDrift=clouds(scene)
   horizon(T.ShaderChunk,site)
   const skyAccess=lightField(fixed,modest)
   document.body.dataset.context=sample?'lidar':'fallback'
@@ -166,8 +167,9 @@ async function main(){
   const ledges=!lite&&stacks(site,scene,land,modest)
   const summit=site.id==='tenby'&&fixed.find(m=>m.material.surfaceId===20)
   if(summit)summitCover(summit.material,tex)
+  const banks=greenstone(site,land,modest)
   const height=flightGround(land.height,cliffs,ledges,summit,landing(site,land.land),
-    keepBank(site,land),towerBanks(site,land.land),greenstone(site,land,modest),
+    keepBank(site,land),towerBanks(site,land.land),banks,
     sample&&teifiBank(site,scene,land))
   skyAccess.add(land.land)
   const cycles=bindBounce(maps,fixed,land.land)
@@ -448,6 +450,8 @@ async function main(){
     if(!paused&&era.whole&&!comparison.moving)time+=dt
     if(open!==desired)open=reduced?desired:open+Math.sign(desired-open)*Math.min(Math.abs(desired-open),dt*.43)
     const complete=build.whole&&era.whole
+    if(complete&&!wasWhole)recover()
+    wasWhole=complete
     const shade=build.whole?era.shade:0
     skyAccess.strength.value=$('#shade').checked?shade:0
     contact.value=build.whole&&$('#shade').checked?1-shade:0
@@ -457,6 +461,7 @@ async function main(){
     shut(complete,open)
     document.body.dataset.gates=open===1?'open':open===0?'closed':'moving'
     land.tick(time)
+    cloudDrift.at(time)
     for(const [p,original] of flags){
       for(let i=0;i<p.count;i++)p.setZ(i,original[3*i+2]+.113*Math.sin(3.5*time+original[3*i]*3.78+original[i*3+1]*.74))
       p.needsUpdate=true
@@ -550,7 +555,7 @@ async function main(){
       key===exchange?.key?exchange.track||exchange:tracks.get(key)
     offset.setScalar(0)
     camera.position.copy(V(...eye));control.target.copy(V(...look))
-    control.update()
+    syncCamera()
   }
   function visit(n){
     cancelWalk()
@@ -591,6 +596,12 @@ async function main(){
     button.querySelector('path').setAttribute('d',on?'M8 4v16M16 4v16':'M6 3l14 9L6 21z')
     last=performance.now();lens();request()
   }
+  let wasWhole=true
+  // Montgomery's approach banks rise above the stone shelves and
+  // remain in both eras. Reuse the same surface as the flight controls.
+  const obstacles=banks?[...era.walls,banks]:era.walls
+  const {syncCamera,recover}=watchOrbit(control,obstacles,()=>!walking&&!fly,
+    (mesh,p,v)=>mesh===banks||era.standingWall(mesh,p,v))
   control.addEventListener('change',request)
   control.addEventListener('start',()=>{stop();track=null;moving=true})
   control.addEventListener('end',()=>{moving=false;request()})
@@ -700,7 +711,7 @@ async function main(){
     camera.position.copy(V(...site.entrance.eye))
     control.target.copy(V(...site.entrance.look))
     control.enabled=true
-    control.update()
+    syncCamera()
     arrival(restored)
     playLife()
   }
@@ -796,7 +807,7 @@ async function main(){
       seconds:Math.max(5,Math.min(12,route.distance/3)),
       sample:t=>route.pose(ease(t))
     },()=>{arrived=true;const {eye,look}=route.pose(1)
-      camera.position.copy(V(...eye));control.target.copy(V(...look));control.update()
+      camera.position.copy(V(...eye));control.target.copy(V(...look));syncCamera()
       lens();arrival(true)
     })
   }

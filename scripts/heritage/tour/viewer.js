@@ -91,6 +91,7 @@ async function start(environment,visits,activity) {
     era = amount>=.5 ? 'past' : 'present'
     $('motion').hidden = !model.time && !household && !presentMotion()
     model.era(era,amount,demo?.state)
+    if(!flying&&!journey&&(amount===0||amount===1))lens.recover()
     demo?.show(stops[index].key,amount===1)
     renderer.shadowMap.needsUpdate = true
     // A few chapters explicitly ask for the ruin first. Make the visit
@@ -132,6 +133,7 @@ async function start(environment,visits,activity) {
       const animate = motion && !dialog.open
       if (animate) clock += dt
       if (model.time) model.time.value = clock
+      model.cloudDrift?.at(clock)
       if (presentMotion()) demo.animatePresent(clock)
       const occupied = restored===1 && people.checked
       const moving = household?.update(camera,era,clock,animate,occupied)
