@@ -1,0 +1,18 @@
+diff --git a/scripts/quality/inventory-test.mjs b/scripts/quality/inventory-test.mjs
+index e38933f..1234f98 100644
+--- a/scripts/quality/inventory-test.mjs
++++ b/scripts/quality/inventory-test.mjs
+@@ -40,10 +40,9 @@ for (const {id,name,path,family,keys,stops,levels,framing,approach,threshold} of
+       assert(p.z<1 && p.z>-1 && projected.x>0 && projected.x<w,id+' threshold in view')
+       // Account for the reading panel offset in the actual entrance lens.
+-      // Three portrait exceptions deliberately lift the gate farther.
++      // Use the vertical midpoint of the two authored framing limits.
+       const scale=Math.tan(24*Math.PI/180)/Math.tan(verticalFov*Math.PI/360)
+       const top=189, bottom=h*.75-175
+-      const shift=mode==='desktop' ? .045 :
+-        id==='kenfig' ? (h-bottom-top)/(2*h)-.087*scale :
+-        id==='criccieth'||id==='rhuddlan' ? .5+(id==='criccieth' ? .39 : .335)*scale-(bottom-24)/h : .134
++      const [above,below]=entranceFor(id).portrait
++      const shift=mode==='desktop' ? .045 : (h-bottom-top)/(2*h)+(below-above)*scale/2
+       assert(Math.abs(projected.y-((1-p.y)/2-shift)*h)<.08,id+' '+mode+' threshold height, shift '+((1-p.y)/2-projected.y/h))
+     }

@@ -1,0 +1,282 @@
+[
+  {
+    "id": "abergavenny",
+    "collisions": [
+      {
+        "key": "passage",
+        "drawer": false
+      }
+    ],
+    "cases": []
+  },
+  {
+    "id": "aberystwyth",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "beaumaris",
+    "collisions": [
+      {
+        "key": "passage",
+        "drawer": false
+      }
+    ],
+    "cases": []
+  },
+  {
+    "id": "caernarfon",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "caerphilly",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "candleston",
+    "collisions": [
+      {
+        "key": "walk",
+        "drawer": false
+      }
+    ],
+    "cases": []
+  },
+  {
+    "id": "carew",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "carreg-cennen",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "castell-y-bere",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "chepstow",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "cilgerran",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "coity",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "conwy",
+    "collisions": [
+      {
+        "key": "passage",
+        "drawer": false
+      }
+    ],
+    "cases": []
+  },
+  {
+    "id": "criccieth",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "denbigh",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "dinas-bran",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "dinefwr",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "dolbadarn",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "dolforwyn",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "dolwyddelan",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "dryslwyn",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "ewloe",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "flint",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "grosmont",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "harlech",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "holt",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "kenfig",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "kidwelly",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "laugharne",
+    "collisions": [
+      {
+        "key": "arrival",
+        "drawer": false
+      }
+    ],
+    "cases": []
+  },
+  {
+    "id": "llanblethian",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "llandovery",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "llansteffan",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "llawhaden",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "loughor",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "montgomery",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "newcastle",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "newcastle-emlyn",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "newport",
+    "collisions": [
+      {
+        "key": "tide",
+        "drawer": false
+      }
+    ],
+    "cases": []
+  },
+  {
+    "id": "ogmore",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "oystermouth",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "pembroke",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "pennard",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "raglan",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "rhuddlan",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "skenfrith",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "swansea",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "tenby",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "tretower",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "weobley",
+    "collisions": [],
+    "cases": []
+  },
+  {
+    "id": "white-castle",
+    "collisions": [],
+    "cases": []
+  }
+]
