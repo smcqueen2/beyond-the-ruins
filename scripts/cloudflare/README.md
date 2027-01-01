@@ -63,7 +63,7 @@ for `beyond-the-ruins.pages.dev`. Check the exact hostname, with no regional
 exclusion. The [automatic free configuration](https://developers.cloudflare.com/speed/observatory/rum-beacon/)
 can exclude the UK, EEA and Switzerland. Use only the **public site token**
 from the manual snippet in [the loader](../../assets/analytics.js). Never use
-an API token. An empty site token leaves collection off.
+an API token. The loader contains the public ID registered for this hostname.
 
 Visitors can opt in under **Analytics settings** in the footer and withdraw
 there. All pages work without consent. The production host checks the saved
@@ -72,6 +72,13 @@ loads it. Global Privacy Control, Do Not Track and unavailable storage
 suppress it. The same rules apply worldwide. When changing the purpose or
 provider, review the notice and change the preference key so an old choice
 cannot authorise new collection. See [ICO guidance on consent](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/how-do-we-manage-consent-in-practice/).
+
+The [UK statistical purposes exception](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/)
+requires any third party receiving the measurements to use them solely to
+help improve this site. Cloudflare has [analysed performance across sites](https://blog.cloudflare.com/inp-get-ready-for-the-new-core-web-vital/)
+and its [self-serve terms](https://www.cloudflare.com/terms/) allow it to
+use derived statistics. We have no assurance of exclusive use for this
+site, so keep analytics off until the visitor opts in.
 
 Run `node scripts/community/analytics-browser.mjs` after building. This
 intercepts every request, including a simulated beacon. Before release check

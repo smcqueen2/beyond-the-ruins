@@ -19,13 +19,13 @@ const detail = '/castles/chepstow/'
 const viewer = detail+'threejs/Explore?tour=1'
 const pages = ['/', detail, viewer, detail+'threejs/Guide']
 const loader = read('assets/analytics.js')
-const tokenSlot = /const token = "(?:[a-f0-9]{32})?";/
-assert(tokenSlot.test(loader),'Review the public analytics token slot in the staged loader')
-const configured = loader.replace('const token = "";', 'const token = "'+'a'.repeat(32)+'";')
+const tokenSlot = /const token = "([a-f0-9]{32})";/
+const siteToken = loader.match(tokenSlot)?.[1]
+assert(siteToken,'Expected a public Web Analytics site ID in the staged loader')
 const unconfigured = loader.replace(tokenSlot,'const token = "";')
 const errors = []
 
-async function session({mobile=false, origin=production, policy='', source=configured}={}) {
+async function session({mobile=false, origin=production, policy='', source=loader}={}) {
   const viewport = mobile ? {width:390,height:844} : {width:1280,height:820}
   const context = await browser.newContext({baseURL:origin, viewport, isMobile:mobile, hasTouch:mobile,
     locale:'en-GB', timezoneId:'Europe/London', reducedMotion:'reduce', serviceWorkers:'block'})
@@ -59,7 +59,7 @@ async function session({mobile=false, origin=production, policy='', source=confi
       requests.push('script')
       // Verify the shipped connect-src policy with an intercepted synthetic payload.
       return route.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:
-        'window.testBeacon = JSON.parse(document.currentScript.dataset.cfBeacon);'+
+        'window.testBeacon = JSON.parse(document.querySelector("script[data-cf-beacon]").dataset.cfBeacon);'+
         'navigator.sendBeacon("'+endpoint+'","test")'})
     }
     if (url.href===endpoint && request.method()==='POST' && request.postData()==='test') {
@@ -88,7 +88,8 @@ async function session({mobile=false, origin=production, policy='', source=confi
     assert.equal(await tab.locator('dialog[open], [role="dialog"]:visible').count(),0)
     if (allowed) {
       const beacon = await tab.evaluate(()=>window.testBeacon)
-      assert.match(beacon.token,/^[a-f0-9]{32}$/)
+      assert.equal(await tab.locator('script[data-cf-beacon]').getAttribute('type'),'module')
+      assert.equal(beacon.token,siteToken)
       assert.equal(beacon.spa,false)
     }
   }
@@ -145,7 +146,7 @@ try {
   }
   for (const policy of ['dnt','gpc','blocked','preview','unconfigured']) {
     const origin = policy==='preview' ? 'https://preview.beyond-the-ruins.pages.dev' : production
-    const {context,visit} = await session({origin,policy,source:policy==='unconfigured'?unconfigured:configured})
+    const {context,visit} = await session({origin,policy,source:policy==='unconfigured'?unconfigured:loader})
     await visit(detail)
     await visit(settings)
     await context.close()

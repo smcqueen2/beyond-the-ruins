@@ -1,7 +1,7 @@
 // Cloudflare Web Analytics, manual installation only. This is the public site
 // token from the snippet, never an API key. An empty value disables collection.
 (() => {
-  const token = "";
+  const token = "e28bd90084174f8ea72f028917b35f04";
   const key = "btr.analytics.v1";
   const settings = document.getElementById("analytics");
   const configured = location.origin === "https://beyond-the-ruins.pages.dev" &&
@@ -68,6 +68,7 @@
   window.addEventListener("storage", stopIfWithdrawn);
   window.addEventListener("pageshow", stopIfWithdrawn);
   const script = document.createElement("script");
+  script.type = "module";
   script.async = true;
   script.src = "https://static.cloudflareinsights.com/beacon.min.js";
   script.dataset.cfBeacon = JSON.stringify({ token, spa: false });
