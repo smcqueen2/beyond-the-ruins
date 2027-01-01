@@ -6,7 +6,11 @@ Each ruin page has **Historical confidence** notes that explain which features a
 
 [Explore the live site](https://beyond-the-ruins.pages.dev/) · [Map of the ruins](https://beyond-the-ruins.pages.dev/?view=map#explore) · [Fly through Ogmore Castle](https://beyond-the-ruins.pages.dev/castles/ogmore/threejs/Ogmore.html?fly=1#entrance)
 
-Search by name or place and choose an area in **List** or **Map**. The featured ruin comes first whenever it matches your search and area. Other results start in A–Z order. Choose **Oldest first** or **Newest first** to see [when each building began](docs/building-dates.md). On the map, select a number to separate nearby sites, then choose a castle pin for its photograph. In either view, select the card to open the ruin’s page. The top map button brings all matching sites back into view.
+Search for an English or [Welsh name](docs/review/evidence-and-names.md), such as **Castell Coety**, and choose an area in **List** or **Map**. The featured ruin comes first whenever it matches your search and area. Other results start in A–Z order. Choose **Oldest first** or **Newest first** to see [when each building began](docs/building-dates.md). On the map, select a number to separate nearby sites, then choose a castle pin for its photograph. In either view, select the card to open the ruin’s page. The top map button brings all matching sites back into view.
+
+Every castle has a shareable page with its photograph, evidence and guide links, even when JavaScript is off. The existing `ruin.html?site=` and `?castle=` bookmarks still work. The [catalogue review](docs/review/discovery/README.md) explains how these pages are generated and checked.
+
+Choose **Experience Ogmore in 3D** for a first visit. Tour times estimate the spoken guide at normal speed. Explore at your own pace and return to the last guided stop using **Resume tour**. Visits stay in this browser. In **Credits and privacy** you can clear them or turn off saving. **Explore nearby** uses the castles’ published map positions and never needs your location.
 
 On a touch screen, choose **Free flight** at any of the original Welsh castles. Drag one finger to look around in place through a full 360°. Spread two fingers to fly straight forward or pinch them together to fly backwards. Tap or hold the arrows to move. Use + to rise and − to descend.
 

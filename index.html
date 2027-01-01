@@ -20,9 +20,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/gate.png" type="image/png">
   <script src="assets/theme.js"></script>
-  <link rel="stylesheet" href="assets/site.css?v=world5">
-  <script src="assets/ruins.js?v=world3" defer></script>
-  <script src="assets/site.js?v=world4" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=world7">
+  <script src="assets/ruins.js?v=world6" defer></script>
+  <script src="assets/tour-memory.js" defer></script>
+  <script src="assets/site.js?v=world7" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -60,8 +61,11 @@
       <div class="hero-inner">
         <div class="hero-copy">
           <h1 id="site-title">Beyond <span>the Ruins</span></h1>
-          <p id="hero-intro">What did these places look like in their prime? Step inside a Welsh castle in 3D or help us tell the story of a historic building anywhere in the world.</p>
-          <a class="button" href="#explore">Explore all sites <span aria-hidden="true">→</span></a>
+          <p id="hero-intro">What did these places look like in their prime? Step inside a Welsh castle in 3D and hear its story as the walls rise around you.</p>
+          <div class="hero-actions">
+            <a id="hero-tour" href="castles/ogmore/threejs/Ogmore.html#entrance"><span>Experience Ogmore in 3D</span></a>
+            <a class="button" href="#explore">Explore all sites <span aria-hidden="true">→</span></a>
+          </div>
         </div>
       </div>
     </section>
@@ -82,6 +86,7 @@
           </div>
         </div>
       </div>
+      <p id="continue-tour" hidden></p>
       <div class="catalogue-filters" role="search" aria-label="Search the collection" hidden>
         <label class="site-search">
           <span class="visually-hidden">Search by name or place</span>

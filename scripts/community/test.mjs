@@ -32,7 +32,7 @@ try {
     if(status==='researching'||status==='ready') cpSync(join(sample.dir,'guide.md'),join(folder,'guide.md'))
   }
   const set=records(base)
-  assert.equal(routesFor(set.map(s=>s.entry)).length,4)
+  assert.equal(routesFor(set.map(s=>s.entry)).length,4+set.length)
   await publish(set,output)
   const staged=runInNewContext(readFileSync(join(output,'assets/ruins.js'),'utf8')+';catalogue.ruins',{}, {timeout:1000})
   for(const {site:{id}} of set) {

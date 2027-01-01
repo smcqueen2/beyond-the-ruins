@@ -7,7 +7,8 @@
   <title>Credits and privacy | Beyond the Ruins</title>
   <link rel="icon" href="assets/gate.png" type="image/png">
   <script src="assets/theme.js"></script>
-  <link rel="stylesheet" href="assets/site.css?v=world3">
+  <script src="assets/tour-memory.js" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=world6">
   <meta name="description" content="Find contributor and photo credits for each site and read how Beyond the Ruins handles your privacy.">
 </head>
 <body>
@@ -40,6 +41,12 @@
     <p id="castle-audio">The castle tours feature a <a href="https://github.com/smcqueen2/beyond-the-ruins/blob/main/docs/narration.md">synthetic Storyteller voice</a> created locally with Qwen3-TTS. See the <a href="https://github.com/smcqueen2/beyond-the-ruins#acknowledgements">music and sound acknowledgements</a>.</p>
     <h2 id="privacy">Privacy</h2>
     <p>You can browse without an account. This site is hosted by <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, which receives your IP address and the pages you request. Your light or dark theme choice stays in this browser.</p>
+    <p>We remember the castles you explore in 3D and your last guided stop in this browser so you can continue later. Anyone using this browser profile can see them. Turning this off also clears saved visits.</p>
+    <div id="visit-preferences" hidden>
+      <label><input type="checkbox" id="remember-visits"> Remember my tours</label>
+      <button type="button" id="clear-visits">Clear saved visits</button>
+      <span role="status"></span>
+    </div>
     <p>Search runs in your browser. Your filters and search words appear in the address, so they may be saved in your history, shared with a link or sent to the host when you reload. Keep personal details out of searches.</p>
     <p>Opening Map loads tiles from <a href="https://versatiles.org/">VersaTiles</a>. The provider receives your IP address and requests for the parts of the map you view. Stay in List to avoid these requests.</p>
     <p>Contributions go through <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>. Issues, comments and pull requests are public. Keep private details, sensitive locations and identifying photo metadata out of submissions.</p>

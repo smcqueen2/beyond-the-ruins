@@ -52,7 +52,7 @@ async function check(page, touch) {
   assert.equal(await page.locator("#view-list").getAttribute("aria-pressed"), "true");
   assert.equal(await cards.count(), ruins.length);
   assert.equal(await cards.locator("a.ruin-card").count(), ruins.length);
-  assert.equal(await page.locator('#ruin-grid a:not(.ruin-card), #ruin-grid button, a[href^="castles/"]').count(), 0);
+  assert.equal(await page.locator('#ruin-grid a:not(.ruin-card), #ruin-grid button, #ruin-grid a[href*="/threejs/"]').count(), 0);
   assert.ok(await page.locator("#ruin-map").isHidden());
   assert.deepEqual(requests, [], "List view fetched map assets");
 
@@ -89,7 +89,8 @@ async function check(page, touch) {
   await page.waitForFunction(name => ![...document.querySelectorAll(".place-label.castle")]
     .some(label => label.textContent === name), ruin.name);
   assert.equal(await preview.locator(".leaflet-popup-content a").count(), 1);
-  assert.equal(await preview.locator("a.ruin-card").getAttribute("href"), "ruin.html?site=" + id);
+  const detail = ruin.page || "ruin.html?site=" + id;
+  assert.equal(await preview.locator("a.ruin-card").getAttribute("href"), detail);
   if (ruin.image) await preview.locator(".ruin-media img").evaluate(img => img.decode());
   await page.waitForFunction(() => {
     const card = document.querySelector(".map-preview").getBoundingClientRect();
@@ -101,7 +102,7 @@ async function check(page, touch) {
   await activate(pin);
   await activate(touch ? preview.locator(".status") : preview.locator("a.ruin-card"));
   await page.locator("#ruin-detail").waitFor();
-  assert.equal(new URL(page.url()).searchParams.get("site"), id);
+  assert.equal(page.url(), new URL(detail, base).href);
   assert.equal(await page.locator("#ruin-name").textContent(), ruin.name);
   if (ruin.status === "ready") {
     const tour = new URL(ruin.destination, base);
@@ -133,7 +134,8 @@ async function check(page, touch) {
   await activate(page.locator("#view-list"));
   assert.equal(new URL(page.url()).searchParams.get("area"), "Bridgend");
   assert.equal(await cards.count(), ruins.filter(r => r.area === "Bridgend").length);
-  const ogmore = cards.locator('a[href="ruin.html?site=ogmore"]');
+  const ogmoreHref = ruins.find(r => r.id === "ogmore").page || "ruin.html?site=ogmore";
+  const ogmore = cards.locator('a[href="' + ogmoreHref + '"]');
   assert.equal(await ogmore.locator(".card-area").innerText(), "Bridgend");
   await activate(touch ? ogmore.locator("img") : ogmore);
   await page.locator("#ruin-detail").waitFor();

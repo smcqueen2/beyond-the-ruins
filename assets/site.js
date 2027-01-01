@@ -150,7 +150,7 @@ function showCatalogue(grid) {
   function createCard(ruin) {
     const card = template.content.firstElementChild.cloneNode(true);
     const link = card.querySelector(".ruin-card");
-    link.href = `ruin.html?site=${encodeURIComponent(ruin.id)}`;
+    link.href = ruin.page || `ruin.html?site=${encodeURIComponent(ruin.id)}`;
     link.querySelector("h3").textContent = ruin.name;
     if (ruin.language) link.querySelector("h3").lang = ruin.language;
     const cardArea = link.querySelector(".card-area");
@@ -171,6 +171,11 @@ function showCatalogue(grid) {
       showStatus(status, ruin.status);
     } else {
       status.textContent = hasPhoto(ruin.image) ? "History and photograph" : "History";
+    }
+    if (ruin.tour) {
+      status.textContent = `3D tour · About ${ruin.tour.minutes} min · Guide`;
+      link.dataset.visit = ruin.id;
+      labelVisit(link);
     }
     return card;
   }
@@ -291,6 +296,85 @@ function showCatalogue(grid) {
     search.focus({ preventScroll: true });
   });
   window.addEventListener("pageshow", render);
+  function refreshVisits() {
+    for (const card of document.querySelectorAll("[data-visit]")) labelVisit(card);
+    const recent = document.querySelector("#continue-tour");
+    const last = ruins.map(ruin => ({ruin, visit: savedVisit(ruin.id)}))
+      .filter(({ruin,visit}) => resumeURL(ruin,visit))
+      .sort((a, b) => b.visit.time - a.visit.time)[0];
+    recent.hidden = !last;
+    recent.replaceChildren();
+    if (last) {
+      const link = document.createElement("a");
+      link.href = resumeURL(last.ruin, last.visit);
+      link.textContent = `Continue ${last.ruin.name} →`;
+      recent.append("Last tour · ", link);
+    }
+  }
+  refreshVisits();
+  window.addEventListener("pageshow", refreshVisits);
+  window.addEventListener("storage", refreshVisits);
+}
+
+function savedVisit(id) {
+  if (typeof tourMemory === "undefined") return;
+  const visit = tourMemory.read(id);
+  if (visit?.stop && !catalogue.ruins.find(ruin => ruin.id === id)?.tour?.stops.includes(visit.stop)) return;
+  return visit;
+}
+
+function labelVisit(link) {
+  const visit = savedVisit(link.dataset.visit);
+  const badge = link.querySelector(".visit-label") || document.createElement("span");
+  if (!visit) return badge.remove();
+  badge.className = "visit-label";
+  badge.textContent = visit.done ? "Tour complete" : visit.stop ? "In progress" : "Visited";
+  if (!badge.parentElement) link.querySelector(".ruin-media").append(badge);
+}
+
+function resumeURL(ruin, visit) {
+  if (!ruin.tour) return;
+  const stop = visit?.stop;
+  if (!stop) return;
+  const url = new URL((document.body.dataset.root || "") + ruin.destination, location.href);
+  url.hash = stop;
+  return url.href;
+}
+
+function enhanceDetail(ruin) {
+  if (!ruin?.tour) return;
+  const status = document.querySelector("#ruin-status");
+  const viewer = document.querySelector("#ruin-viewer");
+  const resume = document.createElement("a");
+  resume.id = "resume-tour";
+  resume.className = "ruin-action primary";
+  resume.textContent = "Resume tour";
+  viewer.before(resume);
+  indicateDeparture(resume);
+  function refresh() {
+    const visit = savedVisit(ruin.id);
+    const url = resumeURL(ruin,visit);
+    status.textContent = (visit?.done ? "Tour complete" : url ? "In progress" : "Guided tour")
+      + ` · About ${ruin.tour.minutes} min of narration`;
+    resume.hidden = !url;
+    if (url) resume.href = url;
+    viewer.classList.toggle("primary", !url);
+    viewer.classList.toggle("restart", !!url);
+    viewer.querySelector(".viewer-label").textContent = url ? "Start from the beginning" : "Take the 3D tour";
+  }
+  refresh();
+  window.addEventListener("pageshow", refresh);
+  window.addEventListener("storage", refresh);
+  const next = catalogue.ruins.find(item => item.id === ruin.tour.nearby);
+  if (next) {
+    const link = document.createElement("a");
+    link.href = (document.body.dataset.root || "") + next.page;
+    link.textContent = next.name + " →";
+    const suggestion = document.createElement("p");
+    suggestion.className = "next-castle";
+    suggestion.append("Explore nearby · ", link);
+    document.querySelector("#ruin-detail").after(suggestion);
+  }
 }
 
 function showConfidence(ruin) {
@@ -399,6 +483,12 @@ function showDetail(detail) {
   }
 
   document.title = `${ruin.name} | Beyond the Ruins`;
+  if (ruin.page) {
+    const canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    canonical.href = "https://beyond-the-ruins.pages.dev/" + ruin.page;
+    document.head.append(canonical);
+  }
   document.querySelector("#ruin-name").textContent = ruin.name;
   document.querySelector("#ruin-area").textContent = ruin.community
     ? [ruin.area, ruin.country].filter(Boolean).join(" · ") : ruin.area;
@@ -467,8 +557,8 @@ function showDetail(detail) {
     document.querySelector("#ogmore-data").hidden = id !== "ogmore";
   }
   showConfidence(ruin);
+  showBackground(ruin);
   if (ruin.community) {
-    showBackground(ruin);
     if (ruin.language) {
       for (const element of document.querySelectorAll("#ruin-name, #ruin-summary, #ruin-significance, .site-facts dd, #confidence-notes .confidence-feature, .confidence-basis")) {
         element.lang = ruin.language;
@@ -481,14 +571,24 @@ function showDetail(detail) {
   }
   detail.hidden = false;
   showResearch(ruin);
+  enhanceDetail(ruin);
   if (["#historical-confidence", "#credits"].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
 }
 
 const heroVideo = document.querySelector("#hero-video");
-if (heroVideo) setUpHeroVideo(heroVideo);
+if (heroVideo) {
+  setUpHeroVideo(heroVideo);
+  const tour = document.querySelector("#hero-tour");
+  if (tour) indicateDeparture(tour);
+}
 
 const grid = document.querySelector("#ruin-grid");
 if (grid) showCatalogue(grid);
 
 const detail = document.querySelector("#ruin-detail");
-if (detail) showDetail(detail);
+if (detail && document.body.dataset.site) {
+  for (const link of detail.querySelectorAll("#ruin-viewer:not([hidden]), #ruin-preview:not([hidden])")) {
+    indicateDeparture(link);
+  }
+  enhanceDetail(catalogue.ruins.find(item => item.id === document.body.dataset.site));
+} else if (detail) showDetail(detail);

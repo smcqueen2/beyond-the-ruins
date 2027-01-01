@@ -2,7 +2,8 @@ import {mkdir,writeFile,readFile,copyFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
-import {legacy,root,source} from './content.mjs'
+import {legacy,root,source,detailPath} from './content.mjs'
+import {publishDetails} from './details.mjs'
 import {validateModel,buildViewer} from '../heritage/build.mjs'
 import {chapterParagraphs} from '../heritage/tour/build.mjs'
 import {packSurfaces} from '../heritage/surfaces.mjs'
@@ -34,7 +35,7 @@ function guide({site,entry,chapters,files},route) {
     '<!doctype html><html lang="'+esc(site.language||'en-GB')+'"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(site.name)+' · Beyond the Ruins</title>',
     '<link rel="stylesheet" href="../../assets/reading.css"></head><body><main>',
-    '<header><a href="../../ruin.html?site='+site.id+'">← Site history</a><p>'+esc(site.area)+' · '+esc(site.period)+'</p>',
+    '<header><a href="../../'+detailPath(entry)+'">← Site history</a><p>'+esc(site.area)+' · '+esc(site.period)+'</p>',
     '<h1>'+esc(site.name)+'</h1><p>'+esc(site.summary)+'</p></header>',
     '<nav aria-label="Chapters">'+(route ? '<p>'+link('#entrance','Introduction · '+route.opening.title)+'</p>' : '')+
       '<ol>'+chapters.map(c=>'<li>'+link('#'+c.key,c.title)+'</li>').join('')+'</ol></nav>',
@@ -64,12 +65,12 @@ async function listCredits(records,output,isolated) {
   const credits=await readFile(path,'utf8').catch(e=>{if(e.code!=='ENOENT') throw e})
   if (credits===undefined) return // standalone publishing test without the page shell
   assert(credits.includes('<!-- site-credits -->'),'Missing contributor list in credits.html')
-  const sites=[...(isolated?[]:legacy), ...records.map(r=>r.site)]
+  const sites=[...(isolated?[]:legacy), ...records.map(r=>({...r.site,community:true}))]
   const items=sites.sort((a,b)=>a.name.localeCompare(b.name,'en')).map(site=>{
     const people=(site.contributors||[]).map(esc)
     if(site.image) people.push(credit({changes:'Resized and converted to WebP. Display crop varies.',...site.image}))
     for (const item of site.media||[]) people.push(credit(item))
-    const name=link('ruin.html?site='+site.id,site.name)
+    const name=link(detailPath(site),site.name)
     return '<li><strong>'+name+'</strong><br>'+people.join('<br>')+'</li>'
   })
   const list='<details class="site-credits"><summary>Credits by site ('+items.length+')</summary><ul>'+items.join('\n')+'</ul></details>'
@@ -83,10 +84,15 @@ export async function publish(records,output,{isolated=false}={}) {
   const periods={ogmore:'Around 1280',coity:'Around 1500',newcastle:'Around 1190'}
   for(const {id,preview} of legacy) if(preview?.endsWith('/Explore.html'))
     periods[id]=(await import('../../castles/'+id+'/scene.mjs')).default.period
-  const data=source+(isolated?'\ncatalogue.ruins.splice(0)':'')+'\nfor(const entry of catalogue.ruins){entry.country="United Kingdom"; entry.type="Castle"; entry.period='+JSON.stringify(periods)+'[entry.id]}\n'+
-    records.map(({entry})=>'catalogue.ruins.push('+JSON.stringify(entry).replaceAll('<','\\u003c')+');').join('\n')+'\n'
+  const entries=[
+    ...(isolated ? [] : legacy.map(entry=>({...entry,country:'United Kingdom',type:'Castle',period:periods[entry.id]}))),
+    ...records.map(r=>r.entry)
+  ].map(entry=>({...entry,page:detailPath(entry)}))
+  const data=source+(isolated?'\ncatalogue.ruins.splice(0)':'')+'\nfor(const entry of catalogue.ruins){entry.country="United Kingdom"; entry.type="Castle"; entry.period='+JSON.stringify(periods)+'[entry.id]; entry.page="castles/"+entry.id+"/"}\n'+
+    entries.filter(entry=>entry.community).map(entry=>'catalogue.ruins.push('+JSON.stringify(entry).replaceAll('<','\\u003c')+');').join('\n')+'\n'
   await mkdir(join(output,'assets'),{recursive:true})
   await writeFile(join(output,'assets/ruins.js'),data)
+  await publishDetails(entries,output)
   for(const r of records) {
     const {site,entry,dir,files,chapters}=r
     const out=join(output,'sites',site.id)

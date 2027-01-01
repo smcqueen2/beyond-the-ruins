@@ -4,6 +4,7 @@ import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import {root,records} from './content.mjs'
 import {publish,linkGuides,verifyRecords} from './publish.mjs'
+import {publishTourInfo} from './tour-info.mjs'
 
 export function run(file,args=[],cwd=root,env={}) {
   console.log('→',file,...args)
@@ -23,6 +24,7 @@ export async function check(items=records()) {
   run('scripts/community/policy.mjs')
   await verifyRecords(items)
   run('scripts/community/test.mjs')
+  run('scripts/community/details-test.mjs')
   run('scripts/heritage/test.mjs')
   run('scripts/heritage/tour/listen-test.mjs')
   run('scripts/narration/player-test.mjs')
@@ -87,6 +89,7 @@ export async function build() {
   run('scripts/readers/build.mjs')
   await linkGuides(output)
   await publish(items,output)
+  await publishTourInfo(items,output)
   run('scripts/households/test.mjs',['--built'])
   run('scripts/cloudflare/check.mjs')
   run('scripts/cloudflare/verify.mjs',['--local'])
