@@ -6,7 +6,7 @@
     "@mapbox/vector-tile": "2.0.5",
     "leaflet": "1.9.4",
     "pbf": "4.0.2",
-    "supercluster": "8.0.1"
+    "supercluster": "9.1.0"
   },
   "devDependencies": { "esbuild": "0.28.2" }
 }
