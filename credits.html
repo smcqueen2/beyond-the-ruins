@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/gate.png" type="image/png">
   <script src="assets/theme.js"></script>
   <script src="assets/tour-memory.js" defer></script>
-  <link rel="stylesheet" href="assets/site.css?v=world6">
+  <link rel="stylesheet" href="assets/site.css?v=world8">
   <meta name="description" content="Find contributor and photo credits for each site and read how Beyond the Ruins handles your privacy.">
 </head>
 <body>
@@ -41,6 +41,16 @@
     <p id="castle-audio">The castle tours feature a <a href="https://github.com/smcqueen2/beyond-the-ruins/blob/main/docs/narration.md">synthetic Storyteller voice</a> created locally with Qwen3-TTS. See the <a href="https://github.com/smcqueen2/beyond-the-ruins#acknowledgements">music and sound acknowledgements</a>.</p>
     <h2 id="privacy">Privacy</h2>
     <p>You can browse without an account. This site is hosted by <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, which receives your IP address and the pages you request. Your light or dark theme choice stays in this browser.</p>
+    <section id="analytics" aria-labelledby="analytics-title">
+      <h3 id="analytics-title">Optional analytics</h3>
+      <p id="analytics-purpose">Help us see which castles people visit and where pages load slowly. If you opt in, <a href="https://developers.cloudflare.com/speed/observatory/rum-beacon/">Cloudflare Web Analytics</a> reports page views, referring sites, country, device and browser type, and performance. It uses no tracking cookies.</p>
+      <p id="analytics-choice">Analytics are off by default. This browser remembers your permission until you untick the box here or clear site data. Your saved tours stay separate.</p>
+      <label hidden><input type="checkbox" id="allow-analytics" aria-describedby="analytics-purpose analytics-choice" autocomplete="off"> Allow Cloudflare Web Analytics</label>
+      <span role="status"></span>
+      <noscript><p>Analytics are off because JavaScript is disabled.</p></noscript>
+    </section>
+    <p>Google Search Console shows how often our pages appear in Google Search and which results people click. We use a verification tag on the homepage. It sends no visitor data to Google.</p>
+    <h3>Saved tours and searches</h3>
     <p>We remember the castles you explore in 3D and your last guided stop in this browser so you can continue later. Anyone using this browser profile can see them. Turning this off also clears saved visits.</p>
     <div id="visit-preferences" hidden>
       <label><input type="checkbox" id="remember-visits"> Remember my tours</label>
@@ -48,6 +58,7 @@
       <span role="status"></span>
     </div>
     <p>Search runs in your browser. Your filters and search words appear in the address, so they may be saved in your history, shared with a link or sent to the host when you reload. Keep personal details out of searches.</p>
+    <h3>Maps and contributions</h3>
     <p>Opening Map loads tiles from <a href="https://versatiles.org/">VersaTiles</a>. The provider receives your IP address and requests for the parts of the map you view. Stay in List to avoid these requests.</p>
     <p>Contributions go through <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>. Issues, comments and pull requests are public. Keep private details, sensitive locations and identifying photo metadata out of submissions.</p>
     <p>For a privacy or removal concern, <a href="https://github.com/smcqueen2/beyond-the-ruins/issues/new?template=contact.yml">request a private contact route</a>. This request will show your GitHub username publicly. Wait for a private channel before sending details.</p>

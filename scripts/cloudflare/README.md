@@ -53,6 +53,52 @@ Follow a chapter link into a 3D tour and back. Check playback and seeking
 on a phone. When a recording has no usable seek range, Ogmore buffers that
 track on the first seek. A chapter change releases the temporary audio URL.
 
+## Optional visitor statistics
+
+Keep the Pages Web Analytics switch and automatic snippet injection **off**.
+They run outside the site's visitor preference. In the owner's [Web Analytics
+dashboard](https://dash.cloudflare.com/?to=/:account/web-analytics) use the
+[manual JS snippet](https://developers.cloudflare.com/web-analytics/get-started/)
+for `beyond-the-ruins.pages.dev`. Check the exact hostname, with no regional
+exclusion. The [automatic free configuration](https://developers.cloudflare.com/speed/observatory/rum-beacon/)
+can exclude the UK, EEA and Switzerland. Use only the **public site token**
+from the manual snippet in [the loader](../../assets/analytics.js). Never use
+an API token. An empty site token leaves collection off.
+
+Visitors can opt in under **Analytics settings** in the footer and withdraw
+there. All pages work without consent. The production host checks the saved
+choice before loading the script on the next page. The privacy page never
+loads it. Global Privacy Control, Do Not Track and unavailable storage
+suppress it. The same rules apply worldwide. When changing the purpose or
+provider, review the notice and change the preference key so an old choice
+cannot authorise new collection. See [ICO guidance on consent](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/how-do-we-manage-consent-in-practice/).
+
+Run `node scripts/community/analytics-browser.mjs` after building. This
+intercepts every request, including a simulated beacon. Before release check
+that no automatic injection is configured. After owner publication test from
+a UK connection in a fresh browser. Expect no analytics request until opting
+in. Visit a castle, guide and 3D viewer. Check that the manual script loads
+only once per page and that Cloudflare accepts the reports. Inspect payloads
+for search text and saved stops. Withdraw and repeat. Verify UK coverage in
+the dashboard's country filter before drawing conclusions. The statistics
+cover consenting page loads only. Use them to improve the site. Visits cannot
+establish audience size, guided tour starts or completion rates.
+
+## Google Search Console
+
+The [ownership tag](analytics.mjs) belongs to the URL-prefix property
+`https://beyond-the-ruins.pages.dev/`. Only a Cloudflare Pages build of
+`main` on this project adds the tag to the homepage. Local, fork and branch
+builds omit it. Keep it after verification. No Google script is needed.
+
+After owner publication, confirm the exact tag in the live homepage source.
+Use **HTML tag** in [Search Console](https://search.google.com/search-console)
+to [verify ownership](https://support.google.com/webmasters/answer/9008080?hl=en).
+Submit `sitemap.xml` under **Sitemaps** if missing and check that Google can
+read it. The catalogue build already writes the sitemap and robots.txt.
+Search Console counts Google search impressions and clicks separately from
+opted-in visits.
+
 ## Previous addresses
 
 The old [GitHub Pages address](https://smcqueen2.github.io/beyond-the-ruins/)

@@ -49,6 +49,7 @@ jobs:
       - name: Verify the accessible guides, catalogue and mixed publication stages
         run: |
           node scripts/readers/test.mjs
+          node scripts/community/analytics-browser.mjs
           node scripts/community/samples.mjs
           node scripts/community/browser.mjs
           node scripts/community/browser.mjs _build/samples

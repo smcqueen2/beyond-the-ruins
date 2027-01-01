@@ -9,6 +9,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { gunzipSync } from 'node:zlib'
+import { production, productionBuild, verifiedHome, verification } from './analytics.mjs'
 
 const args = process.argv.slice(2)
 const dry = args.includes('--local')
@@ -43,6 +44,11 @@ function page(file, query = '') {
   if (pages.has(file)) return
   pages.add(file)
   const html = read(file).toString()
+  assert(!/data-cf-beacon|<script[^>]+src=["']https?:\/\//i.test(html), 'Unexpected external script in '+file)
+  const loaders = [...html.matchAll(/<script defer src="([^"]*assets\/analytics\.js)"><\/script>/g)]
+  assert.equal(loaders.length, 1, 'Expected a single local analytics check on '+file)
+  assert.equal(new URL(loaders[0][1], new URL(file,root)).href, root.href+'assets/analytics.js',file)
+  if (file !== 'index.html') assert(!html.includes('google-site-verification'), file)
   // Resolve links relative to the *final* Cloudflare URL, after .html removal.
   const here = new URL(file.replace(/(index)?\.html$/, '') + query, root)
   for (const [, ref] of html.matchAll(/\s(?:href|src|data-src|data-mobile-src|poster)="([^"]+)"/gi)) {
@@ -58,6 +64,7 @@ function page(file, query = '') {
 }
 
 const homeHTML = page('index.html')
+assert.equal(homeHTML.includes(verification), productionBuild(process.env), 'Search Console build scope')
 page('index.html', '?view=map')
 page('about.html')
 page('credits.html')
@@ -175,7 +182,10 @@ async function get(url) {
   }
 }
 function same(file, actual) {
-  const expected = read(file)
+  // A local build omits the ownership tag. Still require a byte-for-byte
+  // match, including the exact production tag, on the live homepage.
+  const expected = file === 'index.html' && root.href === production && !homeHTML.includes(verification)
+    ? Buffer.from(verifiedHome(homeHTML)) : read(file)
   if (actual.equals(expected)) return
   // Node's gzip header may encode a different OS on Linux than on Windows.
   // Accept only if the uncompressed light-map pixels and all other fields match.
