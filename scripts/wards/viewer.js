@@ -30,7 +30,7 @@ import {flight} from '@og/flight.js'
 import {finish} from '@og/finish.js'
 import rig from '@og/rig.json'
 import {guide} from './guide.js'
-import {caption,write,guideURL,listening} from './reading.js'
+import {caption,write,guideURL,listening,spokenTitle} from './reading.js'
 import {marks,shot,ease} from './shots.mjs'
 import {lighting,bindBounce} from './bounce.js'
 import {lightField} from './daylight.js'
@@ -527,7 +527,7 @@ async function main(){
   }
   function transcript(){
     const panel=$(entrance?'#arrival':'#caption')
-    return [panel.querySelector('h1').textContent+'.',panel.querySelector('p').textContent,
+    return [spokenTitle(panel.querySelector('h1').textContent),panel.querySelector('p').textContent,
       panel.querySelector('.detail').textContent].filter(Boolean).join(' ')
   }
   function narrate(){

@@ -13,7 +13,7 @@
   "phases": [
     "Early Iron Age occupation and banks",
     "Twelfth-century ringwork and bailey",
-    "Stone upper court around 1200 and early thirteenth century",
+    "Stone upper court around 1200 and in the early thirteenth century",
     "Lower court and great gatehouse in the later thirteenth century",
     "Late medieval conversion and later farming"
   ],
@@ -107,7 +107,7 @@
     {
       "feature": "Plan, dimensions and terrain origin",
       "level": "inferred",
-      "basis": "Two published plans give independent scale bars for the whole castle and its great gatehouse. The roughly 17 by 10.5 metre gatehouse, 6.5 metre square inner gate, tower centres and wall thicknesses are approximate. The pin uses the listed castle’s location. The terrain grid uses the Royal Commission reference. There is no survey registration.",
+      "basis": "Two published plans give independent scale bars for the whole castle and its great gatehouse. The gatehouse measures roughly 17 by 10.5 metres and the inner gate about 6.5 metres square. Tower centres and wall thicknesses are approximate. The pin uses the listed castle’s location. The terrain grid uses the Royal Commission reference. There is no survey registration.",
       "sources": [
         {
           "label": "Castle plan attributed to Cadw · ten-metre scale and phase key, via Medieval Heritage",

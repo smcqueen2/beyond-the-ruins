@@ -28,7 +28,7 @@ Picture the work of cutting a trench across solid rock, then the decision to run
 
 ## spur
 
-From here you can judge the size of the southern tower. It measures some twenty four metres from end to end, nearly twice its width. Walk round in your imagination to the flat back facing the ditch yard. There was a way in at ground level. Anyone standing in the rectangular tower beyond could have looked down towards that entrance.
+From here you can judge the size of the southern tower. It measures some twenty-four metres from end to end, nearly twice its width. Walk round in your imagination to the flat back facing the ditch yard. There was a way in at ground level. Anyone standing in the rectangular tower beyond could have looked down towards that entrance.
 
 ## plan
 

@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {legacy} from '../community/content.mjs'
 import {readings,wardSite} from './readings.mjs'
-const {listening} = createRequire(import.meta.url)('./reading.js')
+const {listening,spokenTitle} = createRequire(import.meta.url)('./reading.js')
+
+assert.equal(spokenTitle('Well or cistern?'),'Well or cistern?')
+assert.equal(spokenTitle('The inner ward'),'The inner ward.')
+assert.equal(spokenTitle('The inner ward.'),'The inner ward.')
 
 for(const row of legacy.filter(r=>r.preview?.endsWith('/Explore.html')&&r.status==='ready')){
   const source=await wardSite(row)
@@ -12,7 +16,8 @@ for(const row of legacy.filter(r=>r.preview?.endsWith('/Explore.html')&&r.status
   assert.deepEqual(stops[0].parts,[row.name+' today.',source.entrance.text])
   assert.equal(stops[1].parts.at(-1),row.summary)
   for(const [i,[key,title,,,text]] of source.views.entries()){
-    assert.deepEqual(stops[i+2],{key,parts:[title+'.',text,source.history[key]]},row.id+' '+key)
+    const heading=title.endsWith('?') ? title : title+'.'
+    assert.deepEqual(stops[i+2],{key,parts:[heading,text,source.history[key]]},row.id+' '+key)
   }
   assert.equal(stops.at(-1).key,'inside')
 }

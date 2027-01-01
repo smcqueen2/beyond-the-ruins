@@ -1,6 +1,6 @@
 ## town
 
-Imagine arriving here towards the end of the thirteenth century. The lord of Glamorgan had founded a castle by this river nearly two centuries earlier. The water curled around the low rise on which it stood, protecting two sides. Follow our straight stretch of blue towards the town. Even that familiar landmark has moved. A bend shown on a nineteenth century map was cut off when a railway came through.
+Imagine arriving here towards the end of the thirteenth century. The lord of Glamorgan had founded a castle by this river nearly two centuries earlier. The water curled around the low rise on which it stood, protecting two sides. Follow our straight stretch of blue towards the town. Even that familiar landmark has moved. A bend shown on a nineteenth-century map was cut off when a railway came through.
 
 ## streets
 
