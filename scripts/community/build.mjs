@@ -34,6 +34,8 @@ export async function check(items=records()) {
   run('scripts/households/test.mjs')
   run('scripts/living/cloth-test.mjs')
   run('scripts/living/portrait-test.mjs')
+  run('castles/coity/threejs/tools/glazing-test.mjs')
+  run('castles/ogmore/threejs/tools/glazing-test.mjs')
   for(const name of ['wheel','ground-relief','heath','cloud-light'])
     run('scripts/wards/'+name+'-test.mjs')
 }

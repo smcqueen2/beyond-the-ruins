@@ -1,8 +1,10 @@
 // Carew Castle. Run with Node 24, optionally --check. See the site README for the evidence.
+import { pane } from './glazing.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync, writeFileSync} from 'node:fs'
 import {checkScene, checkTerrain} from '../heritage/model.mjs'
 import {parseGuide} from '../community/content.mjs'
+const glazing=[]
 const dir = new URL('../../sites/carew/',import.meta.url)
 const parts=[], rad=Math.PI/180, round=n=>Math.round(n*1000)/1000
 const past='past',now='present',wood='timber'
@@ -265,6 +267,8 @@ function hallWall(p,a,w,d,lights){
   for(const s of [-1,1])box(f(s*(opening+w)*.25),5.64,(w-opening)*.5,d,5.44,a)
   add('arch',p,9.66,opening,d,1.42,a)
   light(p,a,5.65,opening,4.12,lights,2,false)
+  const facing=a+(p[0]>-16?180:a===0?180:0)
+  glazing.push(pane([...p,5.65],facing,opening,9.66-5.65,1.42))
   for(let i=0;i<lights;i++){
     const q=f(opening*((i+.5)/lights-.5))
     add('arch',q,9.32,opening/lights,.51,.67,a)
@@ -295,6 +299,7 @@ for(let i=0;i<3;i++){
   const {at,l,a}=frame(bow[i],bow[i+1])
   box(at(),-.6,l+.43,.91,6.18,a)
   light(at(),a,5.54,l,4.51,i===1?3:2,2,i!==1)
+  if(i===1)glazing.push(pane([...at(),5.54],a+180,l,4.51))
   ashlar(bow[i],5.45,.46,.64,4.71,a)
   box(at(),10.01,l+.43,.93,1.28,a)
 }
@@ -417,6 +422,7 @@ for(const s of [-1,1]){
       for(const t of [-1,1])box(E(x,y+t*1.68),level+1,1.41,1.07,2.48,A)
       box(E(x,y),level+3.44,1.41,4.42,1.66,A)
       light(E(x,y),A+90,level+1,2.36,2.48,3,2,i%2===1)
+      if(i%2===0)glazing.push(pane([...E(x,y),level+1],A-90*s,2.36,2.48))
       ashlar(E(x,y),level+.87,2.71,1.65,.19,A+90)
     }
     cren(E(x,y),A+90,4.48,13.99)
@@ -625,7 +631,7 @@ for(const [key,targets] of [
     for(const to of targets)for(let t=0;t<.97;t+=.023)clear(from.map((n,i)=>n+(to[i]-n)*t),key+' outline')
   }
 }
-const scene={finish:'castle',ground:'#7b925d',terrain:true,groves,parts,views}
+const scene={finish:'castle',ground:'#7b925d',terrain:true,groves,parts,glazing,views}
 console.log(parts.length+' parts, '+views.length+' views')
 const chapters=parseGuide(readFileSync(new URL('guide.md',dir),'utf8'))
 assert.deepEqual(chapters.map(c=>c.key),views.map(v=>v.key))

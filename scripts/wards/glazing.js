@@ -60,10 +60,20 @@ export function slateWindows(site,scene,model){
   if(count)glass(slate.material,sky,site.id)
 }
 
-function glass(material,sky,bay){
+// Separate, two-sided sheets spanning true openings. Unlike the opaque
+// slate and iron batches, these let a little of the room show through.
+export function leadedGlass(material,sky){
+  material.transparent=true
+  material.depthWrite=false
+  material.forceSinglePass=true
+  glass(material,sky,false,true)
+  return material
+}
+
+function glass(material,sky,bay,sheet=false){
   const prior=material.onBeforeCompile,key=material.customProgramCacheKey()
   const arch=bay==='kidwelly'
-  material.customProgramCacheKey=()=>key+(bay?'-'+bay+'-glazing':'-glazing')
+  material.customProgramCacheKey=()=>key+(sheet?'-leaded-sheet':bay?'-'+bay+'-glazing':'-glazing')
   material.onBeforeCompile=function(s,r){
     prior.call(this,s,r)
     Object.assign(s.uniforms,{
@@ -93,7 +103,7 @@ function glass(material,sky,bay){
         vec2 hallUV=slatePart.yz*vec2(3.38,2.14);
         hallUV.x-=1.69;
         `}
-      `:'if(vColor.b>1.55 && vColor.r<1.1){'}
+      `:sheet?'{':'if(vColor.b>1.55 && vColor.r<1.1){'}
         vec2 lead=vec2(hallUV.x*4.4+hallUV.y*2.86,hallUV.y*2.86-hallUV.x*4.4);
         vec2 cell=floor(lead)${bay?'+slatePart.w*31.':''};
         vec3 h=fract(cell.xyx*vec3(.1031,.1030,.0973));
@@ -104,7 +114,7 @@ function glass(material,sky,bay){
         vec3 ray=reflect(dir,face);
         vec2 px=clamp(fwidth(lead),vec2(.002),vec2(2.));
         float fade=1.-smoothstep(.26,.94,max(px.x,px.y));
-        ${bay?`
+        ${bay||sheet?`
           // Let the reflected cloud bend slightly across each light.
           // Fade the bend with the lead when the diamonds are unresolved.
           vec2 bow=(fract(lead)-.5)*(.72+.61*wobble);
@@ -114,7 +124,7 @@ function glass(material,sky,bay){
         ray.xz+=vec2(-face.z,face.x)*.056*wobble.y*fade;
         float top=smoothstep(-.18,.2,ray.y);
         vec3 skyGlass=textureLod(hallSky,cloudUV(ray,hallKey),3.).rgb;
-        ${bay?`
+        ${bay||sheet?`
           // Match the sky dome's diffuse ceiling under cloud. A little
           // of the broad sky scatters through the uneven outer surface.
           float luma=dot(skyGlass,vec3(.213,.715,.072));
@@ -127,7 +137,18 @@ function glass(material,sky,bay){
         vec2 coverage=(1.-smoothstep(.024-.5*px,.024+.5*px,seam))*min(vec2(1.),.055/px);
         float pane=1.-max(coverage.x,coverage.y)*fade;
         vec3 reflection=viewLight*fresnel*(1.+.28*wobble.y*fade);
-        ${bay?`
+        ${sheet?`
+          // Opaque lead, slightly uneven glass and a softer transmission
+          // at grazing angles. Filter the lattice away in distant views.
+          vec3 tint=mix(vec3(.74,.96,.87),vec3(1.,1.,.95),.5+wobble.x*fade);
+          // A downward view still catches diffuse skylight on the ripples.
+          vec3 scatter=mix(vec3(.22,.29,.32),skyGlass,.36)*hallTint*hallGain;
+          vec3 body=outgoingLight*.24+scatter*.16+viewLight*.036;
+          vec3 leadLight=vec3(.004,.005,.005)+.055*totalDiffuse;
+          vec3 quarry=tint*(body+reflection*1.48)*(1.+.52*wobble.y*fade);
+          outgoingLight=mix(leadLight,quarry,pane*pane);
+          diffuseColor.a=mix(1.,mix(diffuseColor.a,1.,fresnel),pane);
+        `:bay?`
           ${arch?`
           // Trace the chapel's parabolic head and the gate's
           // elliptical head inside their stepped masonry surrounds.

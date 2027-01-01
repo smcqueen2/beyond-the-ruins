@@ -7,6 +7,7 @@ function source(label,href){
 }
 
 export const listing=source('Cadw · Castle architecture','https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=21793&lang=en')
+export const chepstowWindows=source('Cadw · Chepstow’s great tower, p. 4','https://cadw.gov.wales/sites/default/files/2019-05/Chepstowteachersnotes_EN.pdf#page=4')
 export const monument=source('Cadw · Castle archaeology','https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2234&lang=en')
 export const crossing=source('Cadw · The stepping stones','https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2875&lang=en')
 export const visit=source('Cadw · Visiting Ogmore','https://cadw.gov.wales/visit/places-to-visit/ogmore-castle')

@@ -1,11 +1,13 @@
 // Newcastle Emlyn Castle, c.1532. All dimensions and judgements in sites/newcastle-emlyn/README.md.
 // Run from the project root with Node 24. Uses only the local guide and authoring checks.
+import { pane } from './glazing.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync, writeFileSync} from 'node:fs'
 import {parseGuide,siteRecord} from '../community/content.mjs'
 import {fileURLToPath} from 'node:url'
 import {checkScene, checkTerrain} from '../heritage/model.mjs'
 
+const glazing=[]
 const file = name=>new URL('../../sites/newcastle-emlyn/'+name,import.meta.url)
 const parts=[], views=[]
 const bearing=0, court=24
@@ -242,7 +244,9 @@ function fragment(f,l,r,y,d,z,h,m=ruin){
     if(top>.219&&random()>.51)f.box(x+vary(-.131,.131),y+d*.093,z-.081+top,w*.751,d*.631,vary(.088,.182),random()<.5?m:grey,vary(-9,8))
   }
 }
-function opening(f,x,y,w,b,h,m=dress) {
+function opening(f,x,y,w,b,h,outside=-1,rise=0,spring=b+h) {
+  glazing.push(pane(place(f(x,y-outside*.033,b)),bearing+f.a+(outside<0?180:0),w,spring-b,rise))
+  const m=dress
   f.box(x,y,b-.075,w+.198,.238,.15,m)
   jambs(f,x,y,b,w,h,.097,.22,m)
   f.box(x,y,b+h-.067,w+.031,.248,.14,m)
@@ -364,7 +368,7 @@ for(const s of [-1,1]){
   else for(const j of [-1,1])fragment(G,u+j*1.14-.444,u+j*1.14+.444,.641,1.161,h,.337)
   G.box(u,.789,h,3.37,1.527,8.163-h,lost)
   G.box(u,n?5.977:5.45,8.162,6.838,n?11.792:10.92,.156,slate)
-  opening(G,u,.006,hole,4.545,1.835)
+  opening(G,u,.006,hole,4.545,1.835,-1,n?.143:0)
   G.box(u,.806,.864,.042,1.532,1.67,iron)
   G.box(u,.905,.871,1.191,1.472,.151,pale)
   // Flanking returns are own wall panels. The small side slits are real.
@@ -396,7 +400,7 @@ for(const s of [-1,1]){
     fragment(f,breach+1,11.536,0,depth,.489,.59)
     face(f,0,3.355,n?11.579:11.017,step,8.173,depth,inner?[[7.439,1.162,step,6.16,.483,dress]]:[[5.346,1.139,5.071,6.897]],lost)
     if(!inner){
-      opening(f,5.346,-side*s*.531,1.124,5.071,1.833)
+      opening(f,5.346,-side*s*.531,1.124,5.071,1.833,-side*s)
       f.box(9.27,-side*s*.631,-.428,1.512,1.529,8.323,lost)
       f.box(9.289,-side*s*1.382,.413,.562,.04,1.166,{...lost,colour:'#454036'})
     }
@@ -544,7 +548,7 @@ for(const s of [-1,1]) {
   const lights=s>0?[-5.129,-1.411,2.127,5.148]:[-4.321,4.031]
   face(H,y,-7.479,7.615,gallery,high,1.299,lights.map(x=>[x,1.64,4.137,6.835,.426,dress]),lost)
   for(const x of lights){
-    opening(H,x,s*(upper+1.214),1.632,4.143,2.617)
+    opening(H,x,s*(upper+1.214),1.632,4.143,2.617,s,.426,6.835)
     H.box(x,s*3.589,4.033,1.783,.461,.122,dress)
     H.box(x,s*3.516,4.121,.103,.151,2.874,oak)
   }
@@ -621,7 +625,7 @@ face(back,0,-3.236,4.526,.122,5.92,1.02,[[1.331,1.214,.152,2.125,.362,dress]],lo
 face(back,0,-3.236,4.528,5.911,8.796,1.021,[[2.326,1.393,6.563,8.192]],lost)
 face(K,4.296,-.109,width,.119,5.814,.951,[[2.911,.733,3.218,4.788],[5.917,1.58,.142,2.165,.394,dress]],lost)
 face(K,4.296,-.109,width,5.814,8.871,.951,[[2.13,1.264,6.677,8.256],[5.324,1.284,6.667,8.198]],lost)
-for(const x of [2.13,5.324])opening(K,x,4.75,1.235,6.658,1.521)
+for(const x of [2.13,5.324])opening(K,x,4.75,1.235,6.658,1.521,1)
 face(K,1.513,-.036,width,.126,5.794,.46,[[.69,1.083,gallery,4.989,.417,dress]],lost)
 face(K,-3.117,-.363,width,.142,6.017,1.236,[[1.06,.534,1.244,2.023],[3.731,1.373,3.746,5.31]],lost)
 K.box(width/2,-3.117,-.549,width,1.221,1.839,ruin)
@@ -676,7 +680,7 @@ for(const s of [-1,1]){
   face(f,0,-eastD/2,eastD/2,.138,3.347,1.087,s>0?[[-2.163,.524,1.014,2.125],[2.248,.469,1.12,2.114]]:[[-2.02,1.18,.156,2.139,.387,dress],[1.758,.971,1.21,2.21]],lost)
   face(f,0,-eastD/2,eastD/2,3.347,6.61,1.087,[[-2.082,1.413,4.182,5.871],[2.022,1.324,4.186,5.914]],lost)
   face(f,0,-eastD/2,eastD/2,6.61,9.752,1.087,[[.113,1.161,7.442,8.936]],lost)
-  for(const x of [-2.082,2.022])opening(f,x,-s*.539,1.31,4.19,1.687)
+  for(const x of [-2.082,2.022])opening(f,x,-s*.539,1.31,4.19,1.687,-s)
   face(E,s*(eastD/2-.46),-4.331,4.32,.141,9.749,.931,[[-2.313,1.119,4.319,5.876],[1.672,1.211,4.317,5.895]],lost)
   E.box(0,s*4.893,9.568,eastW+.192,.164,.168,lead)
 }
@@ -985,7 +989,7 @@ const chapters=parseGuide(readFileSync(file('guide.md'),'utf8'))
 const record=siteRecord(fileURLToPath(file('')).replace(/[\\/]$/,''))
 assert(record.chapters.every(c=>c.sources.length>=3),'Chapter sources')
 assert.deepEqual(views.map(v=>v.key),chapters.map(c=>c.key))
-const scene={finish:'castle',terrain:true,ground:'#889b5c',parts,views,groves}
+const scene={finish:'castle',terrain:true,ground:'#889b5c',parts,glazing,views,groves}
 checkScene(scene,chapters)
 checkTerrain(grid)
 for(const [name,data] of [['terrain.json',grid],['scene.json',scene]]) {

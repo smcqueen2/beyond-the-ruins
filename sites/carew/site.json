@@ -140,6 +140,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "The large stone windows of the occupied house suggest extensive glazing. We have tried pale panes in the Great Hall, the projecting bay and the eastern rooms. The newer gallery remains only partly glazed.",
+      "sources": [
+        {
+          "label": "Cadw 5937, exterior · construction phases",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5937&lang=en"
+        },
+        {
+          "label": "Cadw, Windows and Doors, Historical introduction",
+          "url": "https://cadw.gov.wales/windows-and-doors"
+        }
+      ]
+    },
+    {
       "feature": "Long Gallery fit-out",
       "level": "inferred",
       "basis": "The masonry, fireplace and large openings survive. Glass and lead were reported, but there is no certainty about the completion of the floors, roof and glazing in 1592.",

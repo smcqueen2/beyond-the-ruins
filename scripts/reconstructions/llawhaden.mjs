@@ -1,11 +1,13 @@
 // Llawhaden Castle, c.1405. All dimensions and judgements in sites/llawhaden/README.md.
 // Run from the project root with Node 24. Uses only the local guide and authoring checks.
+import { pane } from './glazing.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync, writeFileSync} from 'node:fs'
 import {parseGuide,siteRecord} from '../community/content.mjs'
 import {fileURLToPath} from 'node:url'
 import {checkScene, checkTerrain} from '../heritage/model.mjs'
 
+const glazing=[]
 const file = name=>new URL('../../sites/llawhaden/'+name,import.meta.url)
 const parts=[], views=[]
 const bearing=0, court=38
@@ -181,6 +183,9 @@ function cusps(f,x,y,z,w,m=pale) {
   f.arch(x,y,z,w*.58,.16,w*.28,m)
   for(const s of [-1,1])f.arch(x+s*w*.313,y,z-w*.18,w*.378,.16,w*.197,m)
 }
+function glaze(f,x,y,w,sill,spring,rise=0) {
+  glazing.push(pane(place(f(x,y,sill)),bearing+f.a+(y<0?180:0),w,spring-sill,rise))
+}
 function window(f,x,y,sill,w,top,mat=pale) {
   f.box(x,y,sill-.079,w+.16,.25,.158,mat)
   jambs(f,x,y,sill,w,top-sill,.116,.174,mat)
@@ -228,6 +233,7 @@ for(const sign of [-1,1]) {
     if(i===0){
       face(F,u,-w/2,w/2,6.286,h,1.14,[[0,1.372,7.431,10.726]],ash)
       window(F,0,-r+.034,7.431,1.357,10.475,dress)
+      glaze(F,0,-r+.07,1.372,7.431,10.726)
       F.box(0,-r,9.284,1.371,.255,.148,dress)
       F.box(0,-r,10.732,1.64,.232,.178,pale)
       F.box(0,1.334-r,7.27,1.726,.63,.157,ash)
@@ -285,6 +291,7 @@ for(let j=0;j<3;j++)G.box(0,front,5.677+.481*j,1.656,1.232,.482,j===1?purple:ash
 G.box(0,front,10.618,1.654,1.236,.394,ash)
 G.box(0,front,10.924,3.806,1.256,1.909,ash)
 window(G,0,-.928,7.12,1.632,10.432,dress)
+glaze(G,0,-.928,1.656,7.12,10.618)
 G.box(0,-.924,9.191,1.654,.244,.137,dress)
 for(let i=-1;i<=1;i++)G.arch(i*.9,-1.38,11.407,.935,.782,.505,dress)
 for(const x of [-1.35,-.45,.45,1.35]){
@@ -396,6 +403,8 @@ for(const s of [-1,1]){
   face(H,9.313,x,r,5.174,11.723,1.643,kitchen?[[u,.87,6.715,8.711,.431,dress]]:[[u,3.126,6.391,9.406,1.465,dress]],lost)
   if(!kitchen){
     window(H,u,8.49,6.389,3.113,9.497,dress)
+    glaze(H,u,8.55,3.126,6.391,9.406,1.465)
+    glaze(H,u,-5.105,1.774,6.41,9.52,.833)
     H.box(u,8.488,8.114,3.099,.18,.116,dress)
     for(const j of [-1,1]) {
       H.box(u+j*2.883,7.685,5.117,1.24,1.874,5.969,lost)
@@ -429,6 +438,10 @@ face(H,4.35,-12,12,5.167,eaves,1.707,[-9.174,-3.04,3.04,9.174].map(x=>[x,2.162,6
 for(const x of [-9.174,-3.04,3.04,9.174])H.box(x,3.483,6.66,.142,.159,3.633,dress)
 for(const x of [-.18,5.276])window(H,x,-3.552,6.671,2.144,9.502,dress)
 H.box(10.018,-3.559,6.668,.143,.177,3.492,dress)
+for(const x of [-9.174,-3.04,3.04,9.174])glaze(H,x,3.533,2.162,6.66,9.487,1.03)
+for(const x of [-.18,5.276])glaze(H,x,-3.59,2.16,6.668,9.472,1.027)
+glaze(H,10.018,-3.59,1.816,6.668,9.472,.88)
+glaze(H,-9.21,-3.59,1.68,6.901,9.179,.85)
 H.roof(0,0,11.455,24.65,10.911,3.592)
 for(const x of [-10.834,-6.13,-.01,6.119,11.057]) {
   H.box(x,0,10.949,.263,7.82,.371,dark)
@@ -515,7 +528,10 @@ for(const [f,l,r,hx,pass,wy] of [[D,-7.21,9.231,3.546,6.585,-3.917],[C,-7.617,3.
     const offset=f===D?1.33:-2.366
     const w=f===D?[offset-5,offset+4.71]:[offset]
     face(f,3.588,l,r,z,z+4.079,1.191,[...w.map(x=>[x,1.71,z+.891,z+2.827,.705,dress]),...(f===D?[[2.371,1.296,z,z+1.889,.632,dress]]:[])].sort((a,b)=>a[0]-b[0]),lost)
-    for(const x of w)f.box(x,4.143,z+.891,.142,.229,2.371,dress)
+    for(const x of w){
+      f.box(x,4.143,z+.891,.142,.229,2.371,dress)
+      glaze(f,x,4.10,1.71,z+.891,z+2.827,.705)
+    }
   }
   f.box(hx,-3.475,12.291,1.064,1.664,3.561,pastAsh)
   f.box(hx,-3.471,15.811,1.216,1.811,.198,dress)
@@ -605,6 +621,7 @@ face(C,-4.086,2.984,16.039,chapel,chapelTop,.736,lights.map(x=>[x,1.437,5.314,8.
 face(C,-3.293,2.984,16.042,chapel,chapelTop,.866,[[5.357,2.783,5.018,8.915,1.439],[10.523,5.796,5.018,8.965,2.467]],wall)
 for(const x of lights){
   window(C,x,-3.721,5.32,1.431,8.662,warm)
+  glaze(C,x,-3.761,1.437,5.314,8.654,.836)
   C.box(x,-3.726,7.34,1.396,.183,.093,warm)
   C.box(x,-3.591,5.244,1.641,.437,.142,pale)
 }
@@ -612,6 +629,8 @@ broken(C,-3.654,3.016,16.018,chapelTop,1.516,.761)
 const chapelDoor=5.141
 face(C,3.493,2.994,18.913,chapel,chapelTop,1.49,[[chapelDoor,1.327,chapel,6.212,.687,pale],
   [8.94,3.637,5.31,8.901,1.184,dress],[14.269,2.042,5.491,8.538,1.122,dress]],lost)
+glaze(C,8.94,3.729,3.637,5.31,8.901,1.184)
+glaze(C,14.269,3.729,2.042,5.491,8.538,1.122)
 // Return the short end beside the tower, meeting its full octagonal face.
 C.box(18.539,.284,.061,1.19,8.038,12.243,lost)
 C.box(17.684,1.528,.063,.663,5.264,1.719,ruin)
@@ -974,7 +993,7 @@ const chapters=parseGuide(readFileSync(file('guide.md'),'utf8'))
 const record=siteRecord(fileURLToPath(file('')).replace(/[\\/]$/,''))
 assert(record.chapters.every(c=>c.sources.length>=3),'Chapter sources')
 assert.deepEqual(views.map(v=>v.key),chapters.map(c=>c.key))
-const scene={finish:'castle',terrain:true,ground:'#889257',parts,views,groves}
+const scene={finish:'castle',terrain:true,ground:'#889257',parts,glazing,views,groves}
 checkScene(scene,chapters)
 checkTerrain(grid)
 for(const [name,data] of [['terrain.json',grid],['scene.json',scene]]) {

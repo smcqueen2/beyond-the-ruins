@@ -178,6 +178,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "We have tried pale glass in four windows of the proposed royal hall. The position of the room, the windows and the diamond pattern all depend on this interpretation.",
+      "sources": [
+        {
+          "label": "Cadw, Grade I 10313, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=10313"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "A mint in the ruins",
       "level": "documented",
       "basis": "Cadw places Thomas Bushell’s royal mint in the hall in 1637. The record does not establish how much of an earlier building survived into the seventeenth century.",

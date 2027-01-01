@@ -220,6 +220,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "A crossbar survives in the eastern window of the hall. We have tried small panes above the crossbars of all four windows. The lower openings are left for shutters. The extent and colour of the glass are uncertain.",
+      "sources": [
+        {
+          "label": "Cadw, 5574, north gatehouse south elevation and first-floor hall",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=5574"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "North stair and lost joinery",
       "level": "inferred",
       "basis": "The stone stair follows Cadw’s interpretation. Others propose timber. The reconstructed window divisions draw on surviving stonework. The handrail, rise of each step, shutters, bridge chains, tracks and floor levels are estimates.",

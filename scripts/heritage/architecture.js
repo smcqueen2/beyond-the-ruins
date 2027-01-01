@@ -13,6 +13,7 @@ import { movePlants } from './plant-wind.js'
 import { restoration } from './restoration.js'
 import { facing } from './facing.js'
 import { arrises } from './arrises.js'
+import { paleGlass } from './chapel-glass.js'
 
 // JSON uses local east, north, elevation. Three.js has Y up.
 export const position = ([x, y, z]) => new T.Vector3(x, z, -y)
@@ -426,6 +427,8 @@ export async function architecture(scene, mobile, environment) {
   const build = p=>part(p,material,detailed,edges,finish && fabric,environment?.outcrop)
   const glazing = environment?.glaze?.(parts,finish,mobile)
   if (glazing) raw.add(...glazing.windows)
+  const panes = data.glazing?.length ? paleGlass(data.glazing,finish,mobile) : null
+  if (panes) raw.add(...panes.windows)
   for (const p of parts) {
     if (glazing?.replaced.has(p)) continue
     if (p.pastColour) {
@@ -487,9 +490,14 @@ export async function architecture(scene, mobile, environment) {
   const climate = environment?.({scene,light,ambient,center,radius,finish,parts,meshes,base,mobile,grid,landscape,views:data.views || []})
   if (climate?.time) movePlants(grass,canopy,climate.time,climate.wind)
   const reveal = fabric && restoration(meshes)
+  panes?.light(light)
   if (!climate?.sky) scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {
-    time:climate?.time, light:climate?.light, addCity:climate?.addCity,
+    time:climate?.time, addCity:climate?.addCity,
+    light:climate?.light && (index=>{
+      climate.light(index)
+      panes?.light(light)
+    }),
     reflect:finish ? waterReflection(parts,meshes,mobile,climate?.mirror) : null,
     contact,
     shelter:fill?.shelter,

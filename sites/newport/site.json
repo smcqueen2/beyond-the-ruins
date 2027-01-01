@@ -216,6 +216,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "The stone divisions and window seats in the hall suggest a comfortable room. We have tried pale glass there and in the larger divided windows of the adjoining rooms. The precise extent and design are unknown.",
+      "sources": [
+        {
+          "label": "Jeremy K. Knight · Newport Castle, pp. 31–34, hall windows and adjoining room",
+          "url": "https://maa.wales/wp-content/uploads/The-Monmouthshire-Antiquary_vol7-redacted.pdf#page=33"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "A vaulted cellar below the hall",
       "level": "inferred",
       "basis": "Knight places the first-floor hall over a vaulted cellar. The curve of the vault and the use of the space for provisions are interpretations.",

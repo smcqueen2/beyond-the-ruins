@@ -92,6 +92,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "We have tried pale panes above the timber crossbars of both halls and in the arches above the keep’s glazed windows. The lower parts of the hall windows stay clear for shutters. The extent of medieval glazing, its colour and pattern remain uncertain.",
+      "sources": [
+        {
+          "label": "Cadw 6314 · Description and restoration history",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6314&lang=en"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "Entry route",
       "level": "inferred",
       "basis": "The offset towers and gate passage survive. The barbican was rebuilt. The timberwork, the internal crossing and the levels shown are proposals.",

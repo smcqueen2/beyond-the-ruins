@@ -1,8 +1,10 @@
 // Local study, late Welsh occupation. See the evidence limits in the site README.
+import { pane } from './glazing.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {checkScene,checkTerrain} from '../heritage/model.mjs'
 import {parseGuide} from '../community/content.mjs'
+const glazing=[]
 const dir=new URL('../../sites/dryslwyn/',import.meta.url)
 const parts=[]
 const rad=Math.PI/180, sin=a=>Math.sin(a*rad), cos=a=>Math.cos(a*rad)
@@ -388,6 +390,7 @@ for (const [u,w] of openings) {
   const door=u>6, low=door?50.77:51.72, spring=door?53.17:53.91
   const peak=spring+(w>2?1.46:.91)
   if (!door) {
+    glazing.push(pane(local(u,5.05,low),-20,w,spring-low,peak-spring))
     H(u,5.05,50.77,w,1.14,low-50.77,chalk)
     H(u,5.05,low-.14,w+.33,1.49,.18,dress)
   }
@@ -587,6 +590,7 @@ let lip=g-4.51
 for (const u of [g-2.19,g,g+2.19]) {
   const edge=u-.68
   H((lip+edge)/2,apse,54.61,edge-lip,1.44,3.61)
+  glazing.push(pane(local(u,apse-.39,54.61),160,1.36,56.67-54.61,1.13))
   pointed(u,apse,1.36,1.44,56.67,1.13,pale,54.57)
   for (const s of both) {
     H(u+s*.625,apse,54.67,.2,1.5,.69,pale)
@@ -667,7 +671,7 @@ const views=[
   ['three-lights',local(g,-8.92,55.54),local(g,apse,56.01)],
   ['return-wall',local(4.23,-36.27,54.28),local(-4.67,-12.84,53.19)]
 ].map(([key,eye,look])=>({key,eye,look}))
-const scene={finish:'castle',terrain:true,ground:'#839253',groves,parts,views}
+const scene={finish:'castle',terrain:true,ground:'#839253',groves,parts,glazing,views}
 const chapters=parseGuide(readFileSync(new URL('guide.md',dir),'utf8'))
 console.log('Dryslwyn ·',parts.length,'parts ·',views.length,'paired views')
 checkTerrain(terrain)

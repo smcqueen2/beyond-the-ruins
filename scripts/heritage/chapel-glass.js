@@ -42,18 +42,41 @@ export function chapelGlass() {
   }
 }
 
+// The other castle studies specify each panel at its own sill. They use
+// the same optical treatment but do not inherit Oystermouth's colours.
+export function paleGlass(glazing,finish,mobile) {
+  const sun = {value:new T.Vector4()}
+  const material = leaded(sun,!mobile && finish?.sky,true)
+  const windows = glazing.map(({at:[x,y,z],rotate,width,height,rise})=>{
+    const group = new T.Group()
+    group.userData.phase = 'past'
+    group.position.set(x,z,-y)
+    group.rotation.y = T.MathUtils.degToRad(rotate)
+    group.add(new T.Mesh(panel(width,rise,height,mobile,width/2+.008),material))
+    return group
+  })
+  const direction = new T.Vector3()
+  return {
+    windows,
+    light(source) {
+      direction.subVectors(source.position,source.target.position).normalize()
+      sun.value.set(direction.x,direction.y,direction.z,source.intensity)
+    }
+  }
+}
+
 // Match the intrados in architecture.part with a small overlap under
 // the stonework. One continuous sheet also catches the upper openings.
-function panel(w,h,spring,mobile) {
+function panel(w,h,spring,mobile,span=w*.807/2+.018) {
   const bed = Math.min(w*.1,h*.24)
   // lights() distributes its jambs over .807 of the wall opening.
   // Don't glaze the narrow gaps between the outer shafts and the wall.
-  const span = w*.807/2+.018, rx = w/2-bed, ry = h-bed
+  const rx = w/2-bed, ry = h-bed
   const shape = new T.Shape()
   shape.moveTo(-span,0)
   shape.lineTo(span,0)
   shape.lineTo(span,spring)
-  shape.absellipse(0,spring,rx+.016,ry+.016,0,Math.PI,false)
+  if (h) shape.absellipse(0,spring,rx+.016,ry+.016,0,Math.PI,false)
   shape.lineTo(-span,spring)
   shape.closePath()
   const geometry = new T.ShapeGeometry(shape,mobile ? 8 : 16)
@@ -80,10 +103,10 @@ const optics = /* glsl */ `
   uniform sampler2D chapelSky;
 `
 
-function leaded(sun,sky) {
+function leaded(sun,sky,pale=false) {
   const material = new T.MeshBasicMaterial({name:'chapel-glass',side:T.DoubleSide,
     transparent:true,depthWrite:false,forceSinglePass:true})
-  material.customProgramCacheKey = () => sky ? 'quarries-sky' : 'quarries'
+  material.customProgramCacheKey = () => (sky ? 'quarries-sky' : 'quarries')+(pale ? '-pale' : '')
   material.onBeforeCompile = shader => {
     shader.uniforms.chapelSun = sun
     if (sky) shader.uniforms.chapelSky = {value:sky}
@@ -112,22 +135,27 @@ function leaded(sun,sky) {
       float detail = 1.-smoothstep(.29,.98,max(pixel.x,pixel.y));
       float lead = mix(.13,1.-clear.x*clear.y,detail);
       float rim = min(revealSize.x-abs(quarry.x)-.012,quarry.y-.025);
-      if (quarry.y>revealSize.y)
+      if (revealSize.w==0.) rim = min(rim,revealSize.y-quarry.y);
+      else if (quarry.y>revealSize.y)
         rim = (1.-length(vec2(quarry.x,quarry.y-revealSize.y)/revealSize.zw))*revealSize.z;
       float blur = max(.0005,.55*length(fwidth(quarry)));
       lead = max(lead,1.-smoothstep(.008-blur,.008+blur,rim));
 
-      // Green predominates. Exact hues and distribution are unknown.
       vec3 tangentU = vec3(glassNormal.z,0.,-glassNormal.x);
       vec3 origin = glassPoint-quarry.x*tangentU;
       vec2 seed = floor(grid)+floor(origin.xz*4.+.5);
       float tone = quarryHash(seed);
+      ${pale ? `
+      vec3 tint = mix(vec3(.30,.41,.37),vec3(.55,.61,.55),mix(.5,tone,detail));
+      ` : `
+      // Green predominates at Oystermouth. Exact hues and distribution are unknown.
       vec3 tint = mix(vec3(.035,.38,.115),vec3(.18,.655,.276),quarryHash(seed+8.));
       if (tone<.21) tint = vec3(.012,.364,.447);
       if (tone<.064) tint = vec3(.024,.087,.53);
       tint = mix(vec3(.094,.46,.248),tint,detail);
       // Pale quarries above the heads are an analogy, not a known design.
       if (quarry.y>revealSize.y+.36) tint = vec3(.4,.53,.49)*(.76+.23*tone);
+      `}
 
       vec3 look = normalize(glassPoint-cameraPosition);
       float inside = gl_FrontFacing ? 1. : 0.;
@@ -153,7 +181,7 @@ function leaded(sun,sky) {
       vec3 transmitted = tint*body*mix(.26+.04*direct,1.+.18*direct,inside);
       vec3 sheet = mix(transmitted,skyLight,fresnel*(1.-.8*inside));
       outgoingLight = mix(sheet,vec3(.037,.041,.042)+.048*fresnel,lead);
-      diffuseColor.a = mix(mix(.81,.93,fresnel),1.,lead);
+      diffuseColor.a = mix(mix(${pale ? '.59' : '.81'},.93,fresnel),1.,lead);
       #include <opaque_fragment>
     `)
   }

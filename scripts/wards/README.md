@@ -70,6 +70,8 @@ In the full viewer, the short grass and gravel scans have finer detail for the f
 
 At Swansea, look up from the eastern cellar, then compare the south windows and the parapet in both eras. Each cellar has a continuous lighting chart from one spring to the other. Check the angled return above the river and the point where the wall meets the slope. The upper hall is a shell with open windows. The doors and glazing return with the roof.
 
+See [Glass in the 25 shared Welsh castle tours](../../docs/review/glazing/wards.md) for the room choices and sources. The additional glazing follows the existing openings and crossbars. After editing a range in `scene.mjs`, check its indices in `windows.js` and run `node scripts/wards/restoration-test.mjs` to catch missing panes, accidental duplicates and changes in the selected sightlines.
+
 Across 14 sites, window surrounds and chimneys built as part of a timber range now follow that range through the reconstruction. The footings and neighbouring walls remain in the ruin. At 56 level foundations, soil and a broken rim of stones replace the stretched wall texture under the missing rooms. This finish is illustrative. At Montgomery, check the kitchen from the courtyard and from above.
 
 The build pairs the faces of the main stone mesh to find exposed corners and stores distances to them in each tour. The close view softens the lighting across those corners without changing the silhouette or the baked shadows. Check window returns and battlements in raking light. The lean rendering path skips this detail.

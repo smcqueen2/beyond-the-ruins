@@ -81,7 +81,7 @@ export const chapters = [
       ["The ", cite("Turbervilles",monument), " already had a stone keep here by the end of the twelfth century. Two centuries later the tower had gained an annexe on its north side. Traces of lime plaster still cling to the inside of the walls. Imagine how different these rooms would look in a pale coat of plaster."],
       ["Look at a ", cite("slice through the keep",keep), " and trace a line straight down through the middle of the tower. What carries the weight of two stone ceilings, one above the other? Let’s go inside."]
     ],
-    evidence:"The sections and surviving masonry guide the lower walls. The roof and upper openings are provisional. Later Tudor windows and an extra storey are omitted from this interpretation.",
+    evidence:"The sections and surviving masonry guide the lower walls. The roof, upper openings and leaded glass are inferred. Later Tudor windows and an extra storey are omitted from this interpretation.",
     source:keep
   },
   {
@@ -111,7 +111,7 @@ export const chapters = [
       ["To reach the hall you turned into a ", cite("passage",south), " from the yard and climbed a winding stair. Guests ate above a vaulted cellar. Nearby, a tower projected over the ditch. It housed the household’s ", cite("latrines",monument), "."],
       ["What would you have to drink? Under the kitchen, a circle of masonry survives with flues spreading out like spokes. Cadw identifies it as the base of a ", cite("kiln for drying malt",cadw), ", an ingredient in ale."]
     ],
-    evidence:"The plan shows how the rooms connect. The stair and kiln are described here but omitted from the model. The roofs, upper walls, doors, shutters and hall chimney remain provisional.",
+    evidence:"The plan shows how the rooms connect. The stair and kiln are described here but omitted from the model. The roofs, upper walls, doors, glazing and hall chimney remain provisional.",
     source:south
   },
   {
@@ -121,7 +121,7 @@ export const chapters = [
       ["The lower line belongs to the fourteenth century. A later gable gives the chapel a steeper profile. We’ve chosen that higher line for our visit to Coity around 1500."],
       ["In the 3D tour, try changing the chapel roof in Settings. Watch the ridge move against the same stretch of curtain wall. Then compare the ", cite("east window drawing",chapel), " with the ", cite("plan of the chapel",south), ". One tells you how the building rose above the yard. The other tells you how little floor space it occupied."]
     ],
-    evidence:"The taller gable is our choice for around 1500. The model raises the ridge by 1.1 metres at the same eaves. That difference is an estimate.",
+    evidence:"The taller gable is our choice for around 1500. We estimate a rise of 1.1 metres from the earlier ridge. Cadw suggests the east window had two lights. The pale glass and diamond pattern are our interpretation.",
     source:cadw
   },
   {
@@ -142,7 +142,7 @@ export const chapters = [
       ["The builders took care over the face people saw coming from the church. Think back to the plain arch on the inside. The gate that gave the household its shortest route also gave visitors a handsome first impression."],
       ["By the middle of the eighteenth century, Coity was ", cite("largely in ruins",cadw), ". Yet you can still compare those two entrances and work out which road a carter might have chosen."]
     ],
-    evidence:"The outer doorway, recess and paired lights follow the measured elevation. The parapet, stone colours, individual courses and deck remain provisional.",
+    evidence:"The outer doorway, recess and paired lights follow the measured elevation. The glazing, parapet, stone colours, individual courses and deck remain provisional.",
     source:portal
   }
 ];

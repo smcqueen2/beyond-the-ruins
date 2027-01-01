@@ -182,6 +182,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "We show pale panes in the divided windows of the hall and solar. The kitchen keeps its smaller barred openings. The arrangement of glass and shutters is conjectural.",
+      "sources": [
+        {
+          "label": "Cadw, 11534, Exterior, hall windows, doorway and corbels",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11534&lang=en"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "The private room and the stores",
       "level": "documented",
       "basis": "The solar window facing the yard has branching stonework and a transom. Two entrances survive below. The restored roof is retained in the modern view.",

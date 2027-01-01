@@ -1,9 +1,11 @@
 // Two eras at Caerphilly. See the site README for the limits of these dimensions.
+import { pane } from './glazing.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {checkScene,checkTerrain} from '../heritage/model.mjs'
 import {parseGuide} from '../community/content.mjs'
 
+const glazing=[]
 const dir = new URL('../../sites/caerphilly/',import.meta.url)
 const parts = []
 const d = Math.PI/180
@@ -413,6 +415,7 @@ for (const [u,w] of openings) {
   }
   northHall(u,0,4.2,w,1.02,1.72,bristol)
   northHall(u,0,9.04,w,1.02,1.54,bristol,'arch')
+  glazing.push(pane([centre+u, -11.64, 5.92],0,w,9.04-5.92,1.54))
   northHall(u,0,10.58,w,1.02,.48,bristol)
   northHall(u,0,5.91,.14,.42,3.34,bristol)
   for (const s of both) {
@@ -561,7 +564,7 @@ const views = [
   ['lean',[13.5,-58.9,11.65],[33.92,-28.21,11.92]],
   ['hornwork',[-156,25,69],[-15,0,7]]
 ].map(([key,eye,look])=>({key,eye,look}))
-const scene={finish:'castle',terrain:true,ground:'#869859',groves,parts,views}
+const scene={finish:'castle',terrain:true,ground:'#869859',groves,parts,glazing,views}
 const chapterText=readFileSync(new URL('guide.md',dir),'utf8')
 const chapters=parseGuide(chapterText)
 assert.deepEqual(chapters.map(c=>c.key),views.map(v=>v.key))

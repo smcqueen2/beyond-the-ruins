@@ -1,10 +1,12 @@
 // Castell Dinas Brân, c.1270. All dimensions and judgements in sites/dinas-bran/README.md.
 // Run from the project root with Node 24. Uses only the local guide and authoring checks.
+import { pane } from './glazing.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync, writeFileSync} from 'node:fs'
 import {parseGuide} from '../community/content.mjs'
 import {checkScene, checkTerrain} from '../heritage/model.mjs'
 
+const glazing=[]
 const file = name=>new URL('../../sites/dinas-bran/'+name,import.meta.url)
 const parts=[], views=[]
 const bearing=19, court=76
@@ -188,7 +190,7 @@ function aperture(p,axis,w,d,sill,spring,rise,mat=pale,dressing=.17) {
 }
 // A face with a real opening. Head and sill leave both reveals clear.
 // Shared walls take a height for the surviving section and an upper lift.
-function pierced(a,b,depth,z0,h,ops,surface=lost) {
+function pierced(a,b,depth,z0,h,ops,surface=lost,reverse=false) {
   const {length,angle,pt}=span(a,b)
   const segment=(l,r,z,top)=> {
     if (r-l>.001 && top-z>.001) box(pt((l+r)/2),z,r-l,depth,top-z,angle,surface)
@@ -200,6 +202,7 @@ function pierced(a,b,depth,z0,h,ops,surface=lost) {
     segment(u-w/2,u+w/2,z0,sill)
     segment(u-w/2,u+w/2,spring+rise,h)
     if(rise) aperture(pt(u),angle,w,depth,sill,spring,rise,surface.phase?dress:pale)
+    if(glazed && rise) glazing.push(pane(place([...pt(u),spring-.06]),bearing+angle+(reverse?180:0),w,.06,rise))
     if(glazed) put('window',pt(u),sill,w-.34,.093,spring-sill,angle,{material:'glass',colour:'#667778',phase:'past'})
     left=u+w/2
   }
@@ -249,7 +252,7 @@ for (const side of [-1,1]) {
     remnant([36.96,y],[nose+.25,y],1.1,-.7,lower+.2,4.36,3)
     if(edge>0) {
       pierced([29.84,y],[nose+.1,y],1.1,4.36,crown,
-        [[2.4,.23,5.16,6.84],[5.52,.97,5.45,6.45,.58,true],[8.46,.23,5.16,6.84]])
+        [[2.4,.23,5.16,6.84],[5.52,.97,5.45,6.45,.58,true],[8.46,.23,5.16,6.84]],lost,south)
       battlement([29.84,y],[nose+.05,y],crown,.26*side)
     }
   }
@@ -320,7 +323,7 @@ for(const side of [-1,1]) {
 for(let i=-4;i<=4;i++) box([38.23,gateY+i*.386],2.56,.131,.117,1.76,0,dark)
 for(const z of [2.86,3.46]) box([38.22,gateY],z,.156,3.38,.127,0,iron)
 for(const x of [30.12,39.37]) {
-  pierced([x,9.68],[x,14.4],.94,4.41,crown,[[2.36,1.86,5.18,6.72,.9,true]])
+  pierced([x,9.68],[x,14.4],.94,4.41,crown,[[2.36,1.86,5.18,6.72,.9,true]],lost,x>39)
   battlement([x,9.83],[x,14.25],crown,.09)
 }
 // Pitched roof sits behind the parapet. Keep their surface below the ridge.
@@ -390,7 +393,7 @@ remnant([44.6,ks],[49.03,ks],2.22,-1.21,5.26,keepTop,5)
 for(const [x,end,h] of [[49.03,50.77,5.48],[50.77,53.43,5.04],[53.43,56.53,4.67]]) {
   remnant([x,ks],[end,ks],2.22,-1.13,h,5.48,3)
 }
-pierced([49.03,ks],[56.53,ks],2.22,5.48,keepTop,[[3.56,1.71,5.48,7.13,.93,true]])
+pierced([49.03,ks],[56.53,ks],2.22,5.48,keepTop,[[3.56,1.71,5.48,7.13,.93,true]],lost,true)
 for(const x of [43.22,45.21,47.2]) box([x,-15.17],-1.5,.99,1.78,4.18,0,shale)
 for(const x of [44.215,46.205]) {
   box([x,-15.16],-1.5,1,1.8,1.93,0,shale)
@@ -403,7 +406,7 @@ remnant([ke,-12.2],[ke,-7.68],2.28,-1.47,.61,.88,4)
 remnant([ke,-7.68],[ke,.12],2.28,-1.47,.07,.88,3)
 pierced([ke,-12.2],[ke,.12],2.28,.88,highFloor,[[2.5,.22,1.2,2.54],[9.6,.22,1.2,2.54]])
 pierced([ke,-12.2],[ke,.12],2.28,highFloor,keepTop,
-  [[2.83,1.66,4.98,7.15,.86,true],[9.2,1.66,4.98,7.15,.86,true]])
+  [[2.83,1.66,4.98,7.15,.86,true],[9.2,1.66,4.98,7.15,.86,true]],lost,true)
 remnant([44.6,kn],[56.53,kn],2.23,-1.36,.12,highFloor,3)
 pierced([44.6,kn],[56.53,kn],2.23,highFloor,keepTop,
   [[3.1,1.56,4.95,6.87,.8,true],[8.51,1.56,4.95,6.87,.8,true]])
@@ -490,7 +493,7 @@ for(let i=0;i<11;i++) {
   const h=[1.25,.61,.18,.06,.05,.11,.09,.22,.46,.82,1.43][i]
   remnant(edge(-1),edge(1),1.76,-2.36,h,4.31,h>.45?2:0)
   if([2,5,8].includes(i)) pierced(edge(-1),edge(1),1.76,4.31,bowTop,
-    [[width/2,1.05,5.19,6.82,.64,true]])
+    [[width/2,1.05,5.19,6.82,.64,true]],lost,true)
   else bar(edge(-1),edge(1),4.31,1.76,bowTop-4.31,lost)
   box(shift(p,.52,0,a),bowTop,width,.63,i%2===0?1.56:.68,a+90,lost)
 }
@@ -538,6 +541,8 @@ for(const [x,east] of [[17.32,false],[23.78,true]]) {
     put('door',[x+side*.901,south+.54],1.3,.83,.07,1.94,90,oak)
     for(const z of [1.61,2.98]) box([x+side*.901,south+.54],z,.86,.099,.072,90,iron)
   }
+  // Keep the folded shutters and the lower view through both recesses.
+  glazing.push(pane(place([x,south+.12,3.27]),bearing+180,2.76,3.55-3.27,1.41))
   box([x,south+.12],1.14,.17,.36,2.96,0,dress)
   box([x,south+.04],1.13,2.96,2.21,.15,0,dress)
 }
@@ -771,7 +776,7 @@ for(const phase of ['past','present']) for(const bias of [1,426/390]) {
 }
 const chapters=parseGuide(readFileSync(file('guide.md'),'utf8'))
 assert.deepEqual(views.map(v=>v.key),chapters.map(c=>c.key))
-const scene={finish:'castle',terrain:true,ground:'#929962',parts,views,groves}
+const scene={finish:'castle',terrain:true,ground:'#929962',parts,glazing,views,groves}
 checkScene(scene,chapters)
 checkTerrain(grid)
 for(const [name,data] of [['terrain.json',grid],['scene.json',scene]]) {

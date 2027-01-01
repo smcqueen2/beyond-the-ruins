@@ -8,6 +8,7 @@ import { groundHeight, surfaceHeight, landscape } from "./ground.js";
 import { landscapeDetail, workingMaterials, wornGround } from "./landscape-detail.js";
 import { occupiedGround } from "./occupied-ground.js";
 import { coitySky } from "./sky.js";
+import { windowGlass } from "./glazing.js";
 import { gateStoneFinish } from "./facing.js";
 import { compactFacing } from "../../../newcastle/threejs/src/facing.js";
 import { contactPass, settleCorners } from "./finish.js";
@@ -212,7 +213,8 @@ async function start() {
   if (finish) finishes(palette, maps, compact, shelter);
   else if (compact) palette.gate.mortar.color.multiplyScalar(.73);
   await milestone(.42,"Building the walls and gatehouses");
-  const layers = castle(palette, (group, source, geometry) => {
+  const glass = windowGlass(skyDome.uniforms);
+  const layers = castle({ ...palette, glaze: glass.glaze }, (group, source, geometry) => {
     gateCoordinates.attach(group, source, geometry);
     if (finish && source.material === palette.slateFace) slatePitch(geometry);
     if (finish && source.material === palette.gate.rubble) jointWidth(geometry, compact);
@@ -242,6 +244,7 @@ async function start() {
   const detail = landscapeDetail(maps,ground,compact,beds);
   wornGround(scene,ground,maps,compact,lite,beds);
   const mappedDaylight = gateCoordinates.ready() ? bakedSiteMaterials(layers, ground, gateBake) : new Map();
+  layers.set("window-glass", glass.layer());
   await milestone(.80,"Setting the light and viewpoint");
   scene.add(ground, detail.group, ...layers.values());
   const [keepE, keepN] = plan.buildings.keep.center;

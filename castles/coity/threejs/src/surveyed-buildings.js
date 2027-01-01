@@ -24,7 +24,7 @@ function apertureOutline(spec) {
     .map(([u, v]) => [u + x, v + y]);
 }
 
-export function dressOpening(frame, material, spec) {
+export function dressOpening(frame, material, spec, glaze) {
   const { x, y, width, height, style, dressing = .14, hood = false, mullion = false } = spec;
   const inset = .03;
   const face = .045;
@@ -64,6 +64,9 @@ export function dressOpening(frame, material, spec) {
     }
   }
   if (mullion) block(frame, material, .115, height - .04, .29, x, y + (height - .04) / 2, -.08);
+  // Reuse the cut in the wall, including its curved head, for selected
+  // reconstructed windows. The optional fitting stays out of the stone bake.
+  glaze?.(frame, spec, apertureOutline({ ...spec, x: 0, y: 0 }));
 }
 
 // Face quads with a repeatable masonry UV scale, independent of their shape.
@@ -319,7 +322,7 @@ export function keepMasonry(anchored, reconstructed, roofs, m) {
     wallPanel(upper, m.gate.mortar, from, to, 3.35, keep.height, keep.wall, midOpenings[side],
       { material: m.gate.rubble, seed: 270 + side, gate: true });
     for (const opening of baseOpenings[side]) dressOpening(lower, m.dressed, opening);
-    for (const opening of midOpenings[side]) dressOpening(upper, m.dressed, opening);
+    for (const opening of midOpenings[side]) dressOpening(upper, m.dressed, opening, m.glaze);
     if (side === 0) {
       batterBetween(lower, m.gate, from + .06, 2.64);
       batterBetween(lower, m.gate, 4.50, to - .06);
@@ -379,7 +382,7 @@ export function keepMasonry(anchored, reconstructed, roofs, m) {
       { material: m.gate.rubble, seed: 309 + side, gate: true, kind: "plinth" });
     wallPanel(top, m.gate.mortar, -w / 2, w / 2, 3.5, annexe.height, annexe.wall, openings,
       { material: m.gate.rubble, seed: 322 + side, gate: true });
-    for (const opening of openings) dressOpening(top, m.dressed, opening);
+    for (const opening of openings) dressOpening(top, m.dressed, opening, side === 1 ? m.glaze : undefined);
     quoins(bottom, m.dressed, -w / 2, w / 2, 0, 3.5);
     quoins(top, m.dressed, -w / 2, w / 2, 3.5, annexe.height);
   }
@@ -412,7 +415,7 @@ export function chapelMasonry(anchored, reconstructed, m) {
       { material: m.gate.rubble, seed: 670 + side, gate: true, kind: "plinth" });
     quoins(facade(dressing, side, d / 2), m.gate.ashlar[1], -w / 2, w / 2, -.15, height);
   }
-  dressOpening(facade(dressing, 1, width / 2), m.dressed, eastWindow);
+  dressOpening(facade(dressing, 1, width / 2), m.dressed, eastWindow, m.glaze);
   block(walls, m.stone, width - .3, .22, depth - .3, 0, 3.94, 0);
 }
 
@@ -479,10 +482,11 @@ function gateFront(root, additions, m, spec, detail, side, key) {
     // The west outer arch and middle gate upper arch are inferred completions.
     dressOpening((west && front) || key === "middle" ? upper : lower, ashlar, doorway);
   }
-  for (const opening of lowerWindows) dressOpening(lower, ashlar, opening);
+  const glaze = front && (northeastern || key === "south") ? m.glaze : undefined;
+  for (const opening of lowerWindows) dressOpening(lower, ashlar, opening, glaze);
   wallPanel(northeastern ? lower : upper, core, from, to, detail.join, spec.height, .76, upperWindows,
     facing && { ...facing, seed: facing.seed + 27 });
-  for (const opening of upperWindows) dressOpening(upper, ashlar, opening);
+  for (const opening of upperWindows) dressOpening(upper, ashlar, opening, glaze);
   if (key === "south") {
     quoins(lower, m.dressed, from, to, -.28, detail.join);
     if (front) {
