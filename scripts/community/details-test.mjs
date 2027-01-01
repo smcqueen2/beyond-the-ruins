@@ -16,20 +16,23 @@ try {
   const entries = [...legacy, ...records().map(r=>r.entry)]
   await publishDetails(entries,temp)
   const home = await read('index.html')
+  const origin = 'https://beyond-the-ruins.pages.dev/'
   const sitemap = await read('sitemap.xml')
+  const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1])
+  assert.deepEqual(locations.sort(), [origin, ...entries.map(entry => origin + detailPath(entry))].sort())
+  assert.equal(await read('robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + origin + 'sitemap.xml\n')
   const titles = new Set()
   assert(home.includes('id="hero-tour"'))
   for (const entry of entries) {
     const path = detailPath(entry)
     const page = await read(path+'index.html')
-    const canonical = 'https://beyond-the-ruins.pages.dev/'+path
+    const canonical = origin + path
     const array = page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)
     const data = JSON.parse(array[1])
     assert.equal(data.url,canonical)
     assert.equal(data.description,entry.summary)
     assert.equal(data.mainEntity.name,entry.name)
     assert(home.includes('<li><a href="'+path+'">'))
-    assert(sitemap.includes('<loc>'+canonical+'</loc>'))
     assert(page.includes('rel="canonical" href="'+canonical+'"'))
     assert(page.includes('property="og:url" content="'+canonical+'"'))
     assert(page.includes('id="ruin-detail">') || !entry.image)

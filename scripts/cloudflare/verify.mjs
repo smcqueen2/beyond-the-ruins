@@ -64,15 +64,17 @@ page('credits.html')
 asset('sitemap.xml')
 asset('robots.txt')
 const publicSite = 'https://beyond-the-ruins.pages.dev/'
-const sitemap = Array.from(read('sitemap.xml').toString().matchAll(/<loc>([^<]+)<\/loc>/g), m=>m[1])
-assert.equal(sitemap.length, ruins.length + 1)
-assert.equal(new Set(sitemap).size, sitemap.length)
-assert(sitemap.includes(publicSite))
-assert(read('robots.txt').toString().includes('Sitemap: '+publicSite+'sitemap.xml'))
+const locations = Array.from(read('sitemap.xml').toString().matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1])
+const sitemap = new Set(locations)
+assert.equal(locations.length, ruins.length + 1, 'Unexpected sitemap entry count')
+assert.equal(sitemap.size, locations.length, 'Duplicate sitemap entry')
+assert(sitemap.has(publicSite), 'Missing homepage in sitemap')
+const directives = read('robots.txt').toString().split(/\r?\n/).filter(line => /^\s*Sitemap:/i.test(line))
+assert.deepEqual(directives, ['Sitemap: ' + publicSite + 'sitemap.xml'], 'Unexpected robots.txt sitemap directive')
 let legacyPairs = 0, extraPages = 0
 for (const { id, name, summary, page:path, destination, image, community, guide:reader, preview, status } of ruins) {
   const canonical = publicSite + path
-  assert(sitemap.includes(canonical), 'Missing sitemap entry '+id)
+  assert(sitemap.has(canonical), 'Missing sitemap entry '+id)
   assert(homeHTML.includes('href="'+path+'"'), 'Missing static directory link '+id)
   const detail = page(path+'index.html')
   assert(detail.includes('rel="canonical" href="'+canonical+'"'))
