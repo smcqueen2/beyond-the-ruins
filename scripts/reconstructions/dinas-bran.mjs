@@ -528,15 +528,19 @@ for(const [x,east] of [[17.32,false],[23.78,true]]) {
   box([x,south],-1.43,2.76,1.96,2.57,0,shale)
   put('arch',[x,south],3.55,2.76,1.96,1.41,0,east?lost:shale)
   if(east) {
+    // The exposed core slopes up into the torn head. Keep the two
+    // shoulders incomplete, with their outer edges buried in the wall.
     for(const side of [-1,1])
-      for(let j=0;j<3;j++) box([x+side*(1.19-.28*j),south],3.45+.43*j,.54+j*.16,
-        1.84+j*.05,1.54-.43*j,0,ruin)
+      for(let j=0;j<3;j++) box([x+side*(1.19-.28*j),south],3.45+.43*j,.6+j*.15,
+        1.84+j*.05,1.61-.43*j,0,{...ruin,pitch:-side*([22,27,14][j]+side*3)})
   }
   remnant([x-1.38,south],[x+1.38,south],1.96,4.96,east?5.21:5.49,wallTop,4)
   for(const side of [-1,1]) {
     box([x+side*1.18,south],1.14,.4,2,2.41,0,dress)
     put('arch',[x+.47*side,south+.12],3.27,1.08,.31,.89,0,dress)
-    box([x+side*1.22,south],1.14,.21,1.67,1.78,side*6,ruin)
+    // Keep the inner arris, but seat the back of the surviving jamb
+    // into the return even at the narrow end of the angled reveal.
+    box([x+side*1.31,south],1.14,.39,1.67,1.78,side*6,ruin)
     // Paired opening shutters are folded back against the deep reveals.
     put('door',[x+side*.901,south+.54],1.3,.83,.07,1.94,90,oak)
     for(const z of [1.61,2.98]) box([x+side*.901,south+.54],z,.86,.099,.072,90,iron)

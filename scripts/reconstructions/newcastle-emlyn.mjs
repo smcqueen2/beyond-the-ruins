@@ -240,8 +240,12 @@ function fragment(f,l,r,y,d,z,h,m=ruin){
   for(let i=0;i<count;i++){
     const x=l+(i+.5)*w
     const top=vary(.11,h)
-    f.box(x,y,z-.042,w+.042,d*vary(.79,.99),top,m,vary(-3,3))
-    if(top>.219&&random()>.51)f.box(x+vary(-.131,.131),y+d*.093,z-.081+top,w*.751,d*.631,vary(.088,.182),random()<.5?m:grey,vary(-9,8))
+    const depth=d*vary(.79,.99), angle=vary(-3,3)
+    const cap=top>.219 && random()>.51
+    // Keep a solid bed under every loose fragment. Cut into exposed
+    // upper courses of the gatehouse where there is no separate cap.
+    f.box(x,y,z-.042,w+.042,depth,top,!cap && z>1.8 ? {...m,broken:true} : m,angle)
+    if(cap)f.box(x+vary(-.131,.131),y+d*.093,z-.081+top,w*.751,d*.631,vary(.088,.182),random()<.5?m:grey,vary(-9,8))
   }
 }
 function opening(f,x,y,w,b,h,outside=-1,rise=0,spring=b+h) {

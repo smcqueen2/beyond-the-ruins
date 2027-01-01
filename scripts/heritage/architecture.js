@@ -238,8 +238,8 @@ function part(p, material, detailed, edges, fabric, outcrop) {
     mesh.position.set(x,y,z)
     group.add(mesh)
   }
-  const rock = fabric && type==='rock' && outcrop?.(p)
-  if (rock) group.add(new T.Mesh(rock,surface))
+  const relief = fabric && outcrop?.(p)
+  if (relief) group.add(new T.Mesh(relief,surface))
   else if (p.type === 'roof') {
     const shape = new T.Shape()
     shape.moveTo(-d/2,0)

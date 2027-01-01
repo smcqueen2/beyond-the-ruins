@@ -298,8 +298,11 @@ for(const radius of [224,241,256,279,302,331,368,413,475,540,610,691,783,904,102
     const t=(e+n)*Math.SQRT1_2,v=(e-n)*Math.SQRT1_2
     const high=24+68*ramp(122,413,Math.abs(v+83*sin(.429*t)))
     const span=high+22*sin(.545*t)+16*cos(.834*v+.512*t)+6.49*sin(1.34*e-1.47*n)
-    const crown=span+45*ramp(220,650,radius)+27*sin(.298*n+e*.079)
-    const h=mix(relief(e,n),crown,ramp(213.5,394,radius))
+    // Let overlapping spurs climb over a longer distance. A transition
+    // based only on the square ring radius made a single straight rim.
+    const reach=Math.hypot(e,n)+36*sin(.71*t)+23*cos(.98*v)
+    const crown=span+45*ramp(310,790,reach)+27*sin(.298*n+e*.079)
+    const h=mix(relief(e,n),crown,ramp(213.5,351,radius)*ramp(209,561,reach))
     heights.push(rnd(Math.max(1.4,h)*(1-ramp(1149,1610,radius))))
   }
   terrain.rings.push({radius,heights})

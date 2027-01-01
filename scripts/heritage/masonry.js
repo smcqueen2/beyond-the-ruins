@@ -118,6 +118,12 @@ const patina = /* glsl */ `
   float moisture = max(ledge,.58*damp*side+.65*wet);
   float moss = ruin*exposure*min(1.,moisture)*smoothstep(.43,.76,colony+.22*joint);
   layer.rgb *= mix(vec3(.83,.87,.92),vec3(1.18,1.13,1.07),deposits);
+  // Break up long pale runs between openings. The rough face weathers
+  // around the pointing and along drainage lines below exposed ledges.
+  float rind = smoothstep(.45,.74,.43*channel+.34*span+.23*flecks+.18*stipple);
+  float crust = ruin*openSky*(1.-joint)*rind*(.39+.36*wet+.25*damp);
+  layer.rgb *= mix(vec3(1.),vec3(.57,.55,.58),crust);
+  layer.rgb *= 1.-.17*ruin*joint*side*(damp+runOff);
   layer.rgb *= mix(vec3(1.),vec3(.26,.53,.21)*(1.+.51*stipple),moss);
   stoneRelief *= 1.-.31*moss;
   // Retain the colour break across ashlar bands at a distance without

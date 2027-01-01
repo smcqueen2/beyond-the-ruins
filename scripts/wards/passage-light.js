@@ -30,11 +30,18 @@ export function passageLight(modest){
       return `
         uniform float shelter;
         vec3 interior(vec3 colour,vec3 p,float noise){
-          if(shelter<.001)return colour;
           float y=dot(colour,vec3(.21,.72,.07));
-          float adapt=.044/(.039+y)*(1.-.74*smoothstep(7.,25.,length(p)));
+          // Separate shaded stone at an entrance before the eye is under
+          // cover. Keep true black, taper out towards daylight and leave
+          // the sky and distant terrain alone. No extra texture samples.
+          float distanceM=length(p);
+          float nearField=1.-smoothstep(32.,52.,distanceM);
+          float fill=.014/(.052+max(0.,y))-.08*smoothstep(.42,1.35,y);
+          colour*=1.+nearField*fill;
+          if(shelter<.001)return colour;
+          float adapt=.044/(.039+y)*(1.-.74*smoothstep(7.,25.,distanceM));
           colour*=1.+shelter*adapt;
-          float lengthM=min(18.,length(p));
+          float lengthM=min(18.,distanceM);
           if(beam<=.001||lengthM<=.05)return colour;
           vec3 dir=mat3(fromView)*normalize(p);
           vec3 start=(toSun*fromView[3]).xyz;

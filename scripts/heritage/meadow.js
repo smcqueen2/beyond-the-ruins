@@ -145,12 +145,22 @@ export function meadow(scene,grid,parts,views,mobile,layers,ground,detailed = fa
     phase, points:[], uv:[], colours:[], indices:[], bend:[]
   }))]
   const low = views.slice(0,20).filter(({eye:[x,y,z]})=>Math.abs(z-heightAt(grid,x,y))<13)
+  // Reserve a share of the same budget for turf along the approach.
+  // A camera on the far side of a millpond has no grass at its feet.
+  // Use the existing clearance, slope and phase checks at each new root.
+  const approach = low[0]
   const limit = mobile ? 2300 : 7200
   let count = 0
   for (let k=0;k<4200 && count<limit;k++) {
     const near = low.length && rand()<.74
-    const [x,y] = near ? low[Math.floor(rand()*low.length)].eye : [0,0]
-    const r = near ? 2+rand()*25 : Math.sqrt(rand())*96
+    const ahead = near && k%4===0 && approach.look
+    let [x,y] = ahead ? approach.eye : near ? low[Math.floor(rand()*low.length)].eye : [0,0]
+    if (ahead) {
+      const t = .27+.65*rand()
+      x += t*(approach.look[0]-x)
+      y += t*(approach.look[1]-y)
+    }
+    const r = near ? 2+rand()*(ahead ? 13 : 25) : Math.sqrt(rand())*96
     const azimuth = rand()*6.283
     const cx = x+r*Math.cos(azimuth), cy = y+r*Math.sin(azimuth)
     if (!clear(cx,cy)) continue

@@ -393,7 +393,7 @@ for(let j=0;j<18;j++) {
   if(j<7)box(p(5.3),survive,.5,width,10.12-survive,a,newWork)
   else box(p(5.17),Math.max(survive,9.32),.74,width,10.12-Math.max(survive,9.32),a,newWork)
   if(j%2===0)box(p(5.17),10.12,.74,width,.82,a,newWork)
-  if(j>=8)fall(p(4.53),survive,1.76,width*.88,.085+.11*random(),a)
+  if(j>=8)box(p(4.53),survive,1.76,width*.88,Math.max(.10,.085+.11*random()),a,{...moss,broken:true})
 }
 console.log('Welsh Tower shell',parts.length)
 
@@ -536,7 +536,7 @@ for(let j=0;j<24;j++) {
   } else {
     box(p,wFloor,w,2.17,h-wFloor,a+90)
     if(h<7.37)box(p,h,w,2.17,7.37-h,a+90,newWork)
-    fall(p,h,.83+.43*random(),1.94,.09+random()*.23,a+90)
+    box(p,h,.83+.43*random(),1.94,Math.max(.10,.09+random()*.23),a+90,{...moss,broken:true})
   }
   const top=Math.max(h,7.37)
   box(westPoint(a,6.09),top,1.7,.59,8.02-top,a+90,newWork)

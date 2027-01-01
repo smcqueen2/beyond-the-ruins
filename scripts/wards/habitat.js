@@ -246,7 +246,14 @@ export function habitat(site,grade,modest){
       blades(...stand,R(0,2*pi),R,false,true)
     }else blades(x,y,z,len,R(0,2*pi),R)
   }
+  // The square tower is built from individual walls. Its cellar, stair
+  // and the adjoining hall have no generic tower footprint to filter
+  // the dune scatter. Allow for the longest blade leaning over a sill.
+  const floored=(x,y)=>site.id==='candleston'&&(
+    x>11.45&&x<20.76&&y>-15.6&&y<-8.47||
+    x>10.8&&x<18.2&&y>=-8.47&&y<17)
   function blades(x,y,z,len,angle,rand,short=false,reed=false){
+    const hidden=floored(x,y)
     // Keep twelve triangles per plant. Give each blade a tapering tip,
     // a curve and a different wind response from the rooted lower half.
     for(let i=0;i<4;i++){
@@ -254,6 +261,7 @@ export function habitat(site,grade,modest){
       const span=reed?rand(.012,.026):rand(.007,.017)
       const lean=short?rand(.025,.053):reed?rand(.054,.214):rand(.06,.16)
       const h=len*rand(short?.85:.61,1.22)
+      if(hidden)continue // consume the random draws so the other dunes stay put
       // Narrow short grazed blades more than long seed grass. Turn
       // the shoulders about their midpoint without disturbing the
       // rest lengths, gust phase or four-blade root used by the meadow.
@@ -367,8 +375,10 @@ export function habitat(site,grade,modest){
       q.position.copy(V(u,v,h-(.082+.032*rise)*size))
       q.scale.set(size,(.39+.36*rise)*size,size*R(.48,1.05))
       q.rotation.set(R(-.27,.27),R(0,pi),R(-.21,.21));q.updateMatrix()
+      shade.setHSL(R(.065,.106),R(.13,.32),R(.045,.18))
+      if(floored(u,v))continue
       gravel.setMatrixAt(chips,q.matrix)
-      gravel.setColorAt(chips++,shade.setHSL(R(.065,.106),R(.13,.32),R(.045,.18)))
+      gravel.setColorAt(chips++,shade)
     }
     gravel.count=chips;gravel.receiveShadow=true
     scene.add(gravel)

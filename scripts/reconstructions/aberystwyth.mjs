@@ -577,8 +577,11 @@ crown(...S,3.38,1.79,7.14,3.54,true)
 for(let i=-3;i<=2;i++) {
   const t=frame(...wi,i*15-99)
   const h=[1.94,3.88,5.57,6.77,5.25,3.26][i+3]
-  t.box(0,-3.1,1.74,1.17,1.99,h,stone,now)
-  t.box(0,-3.19,1.67+h,.95,1.36,.53,core,now).pitch=i*4
+  // Within the existing stepped profile, carry exposed core out to
+  // the edges of the drum and let the fracture run across each facet.
+  const loss=[.39,.68,.51,.23,.84,.35][i+3]
+  t.box(0,-3.1,1.74,1.17,1.99,h-loss,stone,now)
+  t.box(0,-3.1,1.67+h-loss,1.16,1.94,.53+loss,core,now).broken=true
 }
 
 // The surviving northern drum. Its cross loop is a void through a facet,

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { limestone } from './wogan.js'
+import { limestone, quarry } from './wogan.js'
 import { lights, skyColor, groundColor } from '../../castles/ogmore/threejs/src/rig.json'
 import { steelLight } from '../../castles/ogmore/threejs/src/resident-materials.js'
 import { skyLight, mirrorView, reflectedSky } from './atmosphere.js'
@@ -18,9 +18,9 @@ const settings = {
   abergavenny:      [158,.69,1.14,.207],
   aberystwyth:      [6,1.37,1.08,.191],
   beaumaris:        [-76,.82,.85,.212],
-  caernarfon:       [-105,1.08,.87,.204],
-  caerphilly:       [-76,.68,.77,.207],
-  carew:            [46,.74,1.18,.196],
+  caernarfon:       [-91,1.08,.82,.204],
+  caerphilly:       [-53,.68,.77,.207],
+  carew:            [27,.74,1.03,.196],
   conwy:            [51,1.16,.92,.209],
   'dinas-bran':     [66,0,1.28,.187],
   dolbadarn:        [151,.91,1.08,.228],
@@ -30,10 +30,10 @@ const settings = {
   llandovery:       [-141,.81,.98,.208],
   llansteffan:      [48,1.25,1.13,.187],
   llawhaden:        [-101,0,1.24,.216],
-  loughor:          [111,1.08,1.16,.202],
+  loughor:          [58,1.08,1.06,.202],
   'newcastle-emlyn':[149,.78,1.03,.224],
   oystermouth:      [-39,1.06,.95,.198],
-  pembroke:         [-24,.77,1.03,.21],
+  pembroke:         [-12,.77,.84,.21],
   tretower:         [131,.51,1.24,.214],
   weobley:          [-123,.98,1.17,.19]
 }
@@ -110,7 +110,7 @@ function gateVerges(scene,meshes,parts,grid,mobile) {
     cover(x,y,z) {
       const u = Math.abs(c*(x-east)+s*(y-north))-width/2
       const v = c*(y-north)-s*(x-east)+length/2
-      if (u<.25 || v<1 || z<heightAt(grid,x,y)) return 0
+      if (u<.19+.062*Math.sin(2.64*v) || v<.81 || z<heightAt(grid,x,y)) return 0
       return -(.42+.54*Math.exp(-u))
     }
   })
@@ -161,7 +161,8 @@ export function welshEnvironment(id,entrance) {
   }
   environment.fabric = true
   if (glass) environment.glaze = glass.fit
-  if (id==='pembroke') environment.outcrop = limestone
+  if (['pembroke','dryslwyn','ewloe'].includes(id)) environment.outcrop = limestone
+  if (id==='holt') environment.outcrop = quarry
   environment.detailViews = cameras
   environment.woodland = {
     planting(grid,groves,views,parts,mobile) {

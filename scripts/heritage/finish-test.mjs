@@ -22,7 +22,7 @@ new Function('module','require','document','fetch',bundle.outputFiles[0].text)(
   })
 
 const minerals = ['stone','coursed','dressing','facing','plaster']
-const finishes = [...minerals,'slate','timber','glass','metal']
+const finishes = [...minerals,'slate','timber','glass','metal','rock','grass']
 for (const [fabric,mobile] of [[true,false],[true,true],[false,false]]) {
   const finish = await library.exports.castleFinish(finishes.map(material=>({material})),mobile,null,null,fabric)
   assert.equal(typeof finish.joints,fabric && !mobile ? 'function' : 'undefined')
@@ -39,8 +39,15 @@ for (const [fabric,mobile] of [[true,false],[true,true],[false,false]]) {
     const fragment = shader.fragmentShader
     if (name==='glass') assert(fragment.includes('vec3 ray = reflect(sight,paneNormal)'))
     if (name==='metal') assert.match(fragment,/float oxide =[^]*metalnessFactor = mix/)
+    if (name==='rock' || name==='grass') {
+      const relief = fabric || name==='grass'
+      assert.equal(fragment.includes('float gritHeight ='),relief)
+      assert.equal(fragment.includes('vec2 heights = vec2(grit,gritHeight)'),relief)
+      assert.equal(fragment.includes('float stubble ='),fabric && name==='grass')
+    }
     if (!['stone','coursed','facing'].includes(name)) continue
     assert.equal(fragment.includes('float moss = ruin*exposure'),fabric)
+    assert.equal(fragment.includes('float crust = ruin*openSky'),fabric)
     assert.equal(fragment.includes('float coat ='),fabric && name!=='coursed')
     assert.equal(fragment.includes('material.diffuseRoughness *='),fabric)
     assert.deepEqual(Object.keys(shader.uniforms).sort(),name==='coursed' ? ['grit','ruin'] : ['ruin'])
