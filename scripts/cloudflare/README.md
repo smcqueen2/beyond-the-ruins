@@ -65,11 +65,13 @@ can exclude the UK, EEA and Switzerland. Use only the **public site token**
 from the manual snippet in [the loader](../../assets/analytics.js). Never use
 an API token. The loader contains the public ID registered for this hostname.
 
-Visitors can opt in under **Analytics settings** in the footer and withdraw
-there. All pages work without consent. The production host checks the saved
-choice before loading the script on the next page. The privacy page never
-loads it. Global Privacy Control, Do Not Track and unavailable storage
-suppress it. The same rules apply worldwide. When changing the purpose or
+On the first visit to a public page, a modal offers **Allow analytics** and
+**No thanks**. Only Allow loads the manual script on that page. Escape
+declines. The browser remembers either choice in `btr.analytics.v1` until
+changed in **Analytics settings** in the footer or cleared with site data.
+The privacy page itself never asks or reports. All pages work without consent.
+Global Privacy Control, Do Not Track and blocked storage suppress the prompt
+and reporting. The same rules apply worldwide. When changing the purpose or
 provider, review the notice and change the preference key so an old choice
 cannot authorise new collection. See [ICO guidance on consent](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/how-do-we-manage-consent-in-practice/).
 
@@ -83,8 +85,10 @@ site, so keep analytics off until the visitor opts in.
 Run `node scripts/community/analytics-browser.mjs` after building. This
 intercepts every request, including a simulated beacon. Before release check
 that no automatic injection is configured. After owner publication test from
-a UK connection in a fresh browser. Expect no analytics request until opting
-in. Visit a castle, guide and 3D viewer. Check that the manual script loads
+a UK connection in a fresh browser. Check that declining keeps analytics off
+on subsequent pages. With a fresh profile, allow analytics and check that
+reporting starts on that first page. Visit a castle, guide and 3D viewer.
+Check that the manual script loads
 only once per page and that Cloudflare accepts the reports. Inspect payloads
 for search text and saved stops. Withdraw and repeat. Verify UK coverage in
 the dashboard's country filter before drawing conclusions. The statistics

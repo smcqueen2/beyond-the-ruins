@@ -17,7 +17,7 @@ const preference = 'btr.analytics.v1'
 const settings = '/credits#analytics'
 const detail = '/castles/chepstow/'
 const viewer = detail+'threejs/Explore?tour=1'
-const pages = ['/', detail, viewer, detail+'threejs/Guide']
+const guide = detail+'threejs/Guide'
 const loader = read('assets/analytics.js')
 const tokenSlot = /const token = "([a-f0-9]{32})";/
 const siteToken = loader.match(tokenSlot)?.[1]
@@ -38,14 +38,13 @@ async function session({mobile=false, origin=production, policy='', source=loade
         line.text().includes('https://cloudflareinsights.com')) return
     errors.push(line.text())
   })
-  await context.addInitScript(({policy,preference})=>{
+  await context.addInitScript(policy=>{
     if (location.protocol!=='https:') return // A new about:blank tab has no storage origin.
     addEventListener('securitypolicyviolation',event=>console.error('CSP violation', event.effectiveDirective, event.blockedURI))
     Object.defineProperty(navigator,'doNotTrack',{value:policy==='dnt'?'1':null})
     Object.defineProperty(navigator,'globalPrivacyControl',{value:policy==='gpc'})
-    if (policy) localStorage.setItem(preference,'yes')
     if (policy==='blocked') Object.defineProperty(window,'localStorage',{get(){throw Error('Blocked')}})
-  },{policy,preference})
+  },policy)
 
   const requests = []
   await context.routeWebSocket('**/*',socket=>{
@@ -81,28 +80,73 @@ async function session({mobile=false, origin=production, policy='', source=loade
     return route.fulfill({headers,path:join(root,file)})
   })
   const page = await context.newPage()
-  async function visit(path,allowed=false,tab=page) {
+  async function visit(path,state='off',tab=page) {
     const before = requests.length
-    await tab.goto(path,{waitUntil:'networkidle'})
-    assert.deepEqual(requests.slice(before),allowed?['script','post']:[],origin+path+' '+policy)
-    assert.equal(await tab.locator('dialog[open], [role="dialog"]:visible').count(),0)
-    if (allowed) {
-      const beacon = await tab.evaluate(()=>window.testBeacon)
-      assert.equal(await tab.locator('script[data-cf-beacon]').getAttribute('type'),'module')
-      assert.equal(beacon.token,siteToken)
-      assert.equal(beacon.spa,false)
-    }
+    if (path) await tab.goto(path,{waitUntil:'networkidle'})
+    else await tab.reload({waitUntil:'networkidle'})
+    assert.deepEqual(requests.slice(before),state==='on'?['script','post']:[],tab.url()+' '+policy)
+    assert.equal(await tab.locator('#analytics-dialog[open]').isVisible(),state==='ask',tab.url())
+    assert.equal(await tab.locator('dialog[open], [role="dialog"]:visible').count(),state==='ask'?1:0)
+    if (state==='on') await checkBeacon(tab)
   }
-  return {context,page,visit,requests}
+  const activate = control=>mobile ? control.tap() : control.press('Enter')
+  const choice = ()=>page.evaluate(key=>localStorage.getItem(key),preference)
+  return {context,page,visit,requests,activate,choice}
+}
+
+async function checkBeacon(tab) {
+  const beacon = await tab.evaluate(()=>window.testBeacon)
+  assert.equal(await tab.locator('script[data-cf-beacon]').getAttribute('type'),'module')
+  assert.equal(beacon.token,siteToken)
+  assert.equal(beacon.spa,false)
+}
+
+async function firstVisit(mobile) {
+  const {context,page,visit,requests,activate,choice} = await session({mobile})
+  await visit('/','ask')
+  const dialog = page.locator('#analytics-dialog')
+  const title = await dialog.getByRole('heading').first().innerText()
+  assert(title.trim() && await page.getByRole('dialog',{name:title}).isVisible())
+  assert(await dialog.evaluate(node=>node.contains(document.activeElement) && node.scrollWidth<=node.clientWidth))
+  if (process.argv.includes('--screenshots'))
+    await page.screenshot({path:'_build/analytics/dialog-'+(mobile?'phone':'desktop')+'.png'})
+  await activate(dialog.locator('summary'))
+  const link = dialog.locator('details[open] a[href$="#analytics"]')
+  assert(await link.isVisible())
+  assert.equal(await link.evaluate(a=>a.href.replace('credits.html#','credits#')),production+settings)
+  assert.equal(await choice(),null)
+  const passive = await context.newPage()
+  await visit(guide,'ask',passive)
+  await page.bringToFront()
+  assert.deepEqual(requests,[])
+  const loaded = await page.evaluate(()=>performance.timeOrigin)
+  await Promise.all([page.waitForRequest(endpoint),activate(dialog.getByRole('button',{name:'Allow analytics',exact:true}))])
+  await passive.locator('#analytics-dialog').waitFor({state:'hidden'})
+  assert(await dialog.isHidden())
+  assert.equal(await choice(),'yes')
+  assert.equal(await page.evaluate(()=>performance.timeOrigin),loaded)
+  await checkBeacon(page)
+  assert.equal(await passive.locator('script[data-cf-beacon]').count(),0)
+  assert.deepEqual(requests,['script','post'])
+  await visit(null,'on')
+  await context.close()
 }
 
 let withdrawnTab
 const browser = await chromium.launch({channel:process.env.CHANNEL||'msedge'})
 try {
   for (const mobile of [false,true]) {
-    const {context,page,visit,requests} = await session({mobile})
-    for (const path of pages) await visit(path)
-    await visit(settings)
+    await firstVisit(mobile)
+    const {context,page,visit,requests,activate,choice} = await session({mobile})
+    await visit(mobile?detail:viewer,'ask')
+    if (mobile) await activate(page.getByRole('button',{name:'No thanks',exact:true}))
+    else await page.keyboard.press('Escape')
+    await page.locator('#analytics-dialog').waitFor({state:'hidden'})
+    assert.equal(await choice(),'no')
+    await visit(null)
+    await visit('/')
+    await activate(page.locator('footer').getByRole('link',{name:'Analytics settings'}))
+    await page.waitForURL(/\/credits(?:\.html)?#analytics$/)
     const checkbox = page.locator('#allow-analytics')
     assert(await checkbox.isVisible())
     assert(await page.getByRole('checkbox',{name:/analytics/i}).isVisible())
@@ -111,19 +155,20 @@ try {
     const toggle = async()=>mobile ? checkbox.tap() : checkbox.press('Space')
     await toggle()
     assert(await checkbox.isChecked())
-    assert.equal(await page.evaluate(key=>localStorage.getItem(key),preference),'yes')
+    assert.equal(await choice(),'yes')
     if (process.argv.includes('--screenshots'))
       await page.screenshot({path:'_build/analytics/'+(mobile?'phone':'desktop')+'.png'})
     assert.deepEqual(requests,[])
-    for (const path of pages) await visit(path,true)
+    await visit(detail,'on')
+    await visit(guide,'on')
     await visit(settings)
     assert(await checkbox.isChecked())
     const tour = await context.newPage()
-    await visit(viewer,true,tour)
+    await visit(viewer,'on',tour)
     await page.bringToFront()
     await toggle()
     assert(!(await checkbox.isChecked()))
-    assert.notEqual(await page.evaluate(key=>localStorage.getItem(key),preference),'yes')
+    assert.equal(await choice(),'no')
     // An open tab must lose its external reporting permission without reloading.
     await tour.waitForFunction(()=>[...document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')]
       .some(meta=>meta.content.startsWith('connect-src ') && !meta.content.includes('cloudflareinsights.com')),
@@ -141,18 +186,22 @@ try {
     },endpoint)
     await tour.waitForFunction(()=>window.reportBlocked,null,{polling:100})
     await visit(detail)
-    assert.equal(requests.length,2*(pages.length+1))
+    assert.equal(requests.length,6)
     await context.close()
   }
   for (const policy of ['dnt','gpc','blocked','preview','unconfigured']) {
     const origin = policy==='preview' ? 'https://preview.beyond-the-ruins.pages.dev' : production
-    const {context,visit} = await session({origin,policy,source:policy==='unconfigured'?unconfigured:loader})
+    const {context,page,visit} = await session({origin,policy,source:policy==='unconfigured'?unconfigured:loader})
     await visit(detail)
+    if (policy!=='blocked') {
+      await page.evaluate(key=>localStorage.setItem(key,'yes'),preference)
+      await visit(null)
+    }
     await visit(settings)
     await context.close()
   }
   assert.deepEqual(errors,[])
-  console.log('PASS analytics choice, revocation, UK locale, privacy signals, blocked storage, preview, CSP and mocked beacon on desktop and emulated phone')
+  console.log('PASS first visit, Allow, No thanks, Escape, settings, cross-tab withdrawal, privacy signals, blocked storage, preview, CSP and mocked beacon on desktop and emulated phone')
 } finally {
   await browser.close()
 }

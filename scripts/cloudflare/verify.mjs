@@ -70,6 +70,7 @@ page('about.html')
 page('credits.html')
 asset('sitemap.xml')
 asset('robots.txt')
+asset('assets/analytics.css')
 const publicSite = 'https://beyond-the-ruins.pages.dev/'
 const locations = Array.from(read('sitemap.xml').toString().matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1])
 const sitemap = new Set(locations)

@@ -141,7 +141,7 @@ export function castleSound(groups,enabled,{base='../../../assets/audio/',toolba
     retry?.abort()
     retry=new AbortController()
     const resume=event=>{
-      if(!event.isTrusted||document.hidden||button.contains(event.target)||
+      if(!event.isTrusted||document.hidden||document.querySelector('#analytics-dialog[open]')||button.contains(event.target)||
         music.labels[0].contains(event.target))return
       toggle(music)
     }
