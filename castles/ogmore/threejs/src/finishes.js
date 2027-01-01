@@ -87,7 +87,9 @@ export function finishes(scene,sky){
     // Fold the grain inside the centre of the source boards, away from the
     // photographed nail rows. Apply the identical UV to the normal map.
     s.fragmentShader='vec2 timberUV(vec2 uv){return vec2(uv.x,.616+.192*abs(2.*fract(uv.y*1.74)-1.));}\n'+s.fragmentShader
-    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replaceAll('vNormalMapUv','timberUV(vNormalMapUv)'))
+    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps
+     .replaceAll('vNormalMapUv','timberUV(vNormalMapUv)')
+     .replace('mapN.xy *= normalScale;', 'mapN.y*=sign(fract(vNormalMapUv.y*1.74)-.5); mapN.xy *= normalScale;'))
      .replace('#include <map_fragment>',`
      vec3 grain=texture2D(map,timberUV(vMapUv)).rgb;
      vec3 second=texture2D(map,timberUV(vMapUv*vec2(.94,1.25)+vec2(.12,.42))).rgb;
@@ -96,6 +98,9 @@ export function finishes(scene,sky){
      float pale=smoothstep(.18,.47,second.r+.21*fine);
      oak=mix(oak,vec3(dot(oak,vec3(.31,.56,.13)))*vec3(1.21,1.16,1.07),.13+.46*pale);
      diffuseColor.rgb*=oak*(.87+.52*fine+.24*pale);
+    `).replace('#include <roughnessmap_fragment>',`
+     #include <roughnessmap_fragment>
+     roughnessFactor=clamp(roughnessFactor+.045-.16*pale+.11*(fine-.24),.47,.98);
     `)
    }
   }

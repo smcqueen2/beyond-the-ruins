@@ -7,6 +7,7 @@ import { planting } from './groves.mjs'
 import { woodland } from './woodland.js'
 import { foreshore } from './foreshore.js'
 import { horizon, outlyingGroves } from './horizon.mjs'
+import { chapelGlass } from './chapel-glass.js'
 
 // Artistic lighting studies. The raking light favours one face of the
 // approach. Wind, colour and mist suggest the setting, never a dated
@@ -90,6 +91,7 @@ function fadeDistantShadows(material) {
 }
 
 export function welshEnvironment(id,entrance) {
+  const glass = id==='oystermouth' ? chapelGlass() : null
   const cameras = views => entrance ? [entrance,...views] : views
   const [bearing,wind,haze,hue] = settings[id]
   function environment({scene,light:sun,ambient,center,radius,finish,parts,meshes,base,mobile,views,grid}) {
@@ -112,6 +114,7 @@ export function welshEnvironment(id,entrance) {
       steelLight.value = index
       sun.color.setHex(colour)
       sun.intensity = power*.88
+      glass?.light(direction,sun.intensity)
       sun.position.copy(center).addScaledVector(direction,3*radius)
       ambient.intensity = fill*1.08
       sky?.align(index,direction)
@@ -124,9 +127,10 @@ export function welshEnvironment(id,entrance) {
       }
     }
     light(1)
-    return {light,time,sky,mirror:time && mirrorView(mobile,time)}
+    return {light,time,wind,sky,mirror:time && mirrorView(mobile,time)}
   }
   environment.fabric = true
+  if (glass) environment.glaze = glass.fit
   if (id==='pembroke') environment.outcrop = limestone
   environment.detailViews = cameras
   environment.woodland = {

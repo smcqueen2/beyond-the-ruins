@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { daylight } from '../../castles/ogmore/threejs/src/daylight.js'
+import { daylight, skyRadiance } from '../../castles/ogmore/threejs/src/daylight.js'
 import { cloudLight } from '../wards/cloud-light.js'
 
 // A local bundle per viewer keeps Ogmore's atmospheric scattering and
@@ -50,13 +50,10 @@ export function mirrorView(mobile,time) {
 export const reflectedSky = /* glsl */ `
   uniform float riverSeconds,soft,gain;
   uniform vec3 keyDir,tint,air;
+  #define WATER_SKY
+  ${skyRadiance}
+  #undef WATER_SKY
   vec3 cloudReflection(vec3 ray, sampler2D panorama) {
-    float turn = atan(ray.z,ray.x)-atan(keyDir.z,keyDir.x);
-    float tilt = 1.59*length(keyDir.xz)/max(.15,keyDir.y);
-    float rise = atan(max(.001,ray.y)*tilt,length(ray.xz));
-    vec3 c = texture2D(panorama,vec2(.596+turn/6.2831853,.5+rise/3.1415926)).rgb;
-    float l = dot(c,vec3(.213,.715,.072));
-    c = mix(c,vec3(.76,.84,.92)*(.23+.66*l),soft);
-    return mix(air,c*tint*gain,smoothstep(.012,.195,ray.y));
+    return skyRadiance(ray,panorama,clamp(dot(keyDir,ray),0.,1.),0.);
   }
 `

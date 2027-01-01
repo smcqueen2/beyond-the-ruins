@@ -30,6 +30,8 @@ export async function check(items=records()) {
   run('scripts/wards/listen-test.mjs')
   run('scripts/narration/catalogue.mjs')
   run('scripts/households/test.mjs')
+  run('scripts/living/cloth-test.mjs')
+  run('scripts/living/portrait-test.mjs')
   for(const name of ['wheel','ground-relief','heath','cloud-light'])
     run('scripts/wards/'+name+'-test.mjs')
 }

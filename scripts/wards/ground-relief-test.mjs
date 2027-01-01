@@ -58,6 +58,8 @@ for(const id of ['swansea','cilgerran','carreg-cennen','kenfig','pennard','candl
     assert.equal(shader.split(flakes).length,2,'one shared chip texture sample')
     assert.equal(shader.includes('vec2 chipsXY=chipFace.yz-.5'),cliff)
     assert.equal(shader.includes('float faceRange='),cliff)
+    assert.equal(shader.includes('vec3 crumbSoil='),cliff)
+    assert.equal(shader.includes('float moss=stain*'),cliff)
     if(cliff){
       assert.ok(shader.indexOf('vec3 chipFace=')<shader.indexOf('float chipScale='))
       assert.ok(shader.indexOf('float faceRange=')<shader.indexOf('tilt+=faceRange'))

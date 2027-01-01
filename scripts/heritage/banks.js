@@ -95,7 +95,7 @@ export function banks(scene,land,grid,groves,views,parts,mobile,woodland) {
     const roots = woodland.planting(grid,groves,views,parts,mobile)
     if (roots.length) {
       groundShade(land,grid,roots)
-      woodland.draw(scene,roots,mobile)
+      return woodland.draw(scene,roots,mobile)
     }
     return
   }
@@ -171,4 +171,5 @@ export function banks(scene,land,grid,groves,views,parts,mobile,woodland) {
   woodland?.(leaves,logs,roots,cards)
   logs.castShadow = leaves.castShadow = leaves.receiveShadow = true
   scene.add(logs,leaves)
+  return leaves
 }

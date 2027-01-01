@@ -98,13 +98,15 @@ export function facingMaterial(object,tex,washStrength){
    chalk*=mix(1.,.63+.38*bevel,filling);
    float groundDist=stoneP.y-abs(minerals.w);
    float damp=1.-smoothstep(.035,1.18,groundDist+.60*(vein-.23)+.33*(flint-.26));
-   float moss=smoothstep(.18,.56,.74*strata+.66*flint+.3*pore);
-   chalk*=mix(vec3(1.),mix(vec3(.54,.57,.55),vec3(.44,.57,.31),moss),damp);
+   float moss=damp*smoothstep(.31,.62,.68*strata+.57*flint+.31*pore+.16*filling);
+   chalk*=mix(vec3(1.),vec3(.54,.57,.55),damp);
+   chalk*=mix(vec3(1.),vec3(.61,.93,.41),moss);
    chalk*=mix(vec3(1.),vec3(.56,.59,.54),runOff);
    diffuseColor.rgb*=chalk*mix(.82,1.,bevel)/mix(1.,minerals.y,.75);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
    roughnessFactor=clamp(.94-.18*localSun+.095*filling-.19*runOff-.17*damp,.53,1.);
+   roughnessFactor=mix(roughnessFactor,.96,max(moss,wash));
   `).replace('#include <normal_fragment_maps>',`
    // The same height field shades the chips, shallow lime and rock.
    // Gradients have physical units. Limit the tilt across grazing bevels.
@@ -113,7 +115,7 @@ export function facingMaterial(object,tex,washStrength){
    float chip=1.-smoothstep(width-.004,width+.003,joint+worn);
    float height=bumpScale*mix(.16*cleft+.05*vein,.05*pore-.083,chip);
    vec2 relief=vec2(dFdx(height),dFdy(height))/max(vec2(.0015),vec2(length(dFdx(stoneP.xyz)),length(dFdy(stoneP.xyz))));
-   normal=perturbNormalArb(-vViewPosition,normal,clamp(relief,-.32,.32)*bevel,faceDirection);
+   normal=perturbNormalArb(-vViewPosition,normal,clamp(relief,-.32,.32)*bevel*(1.-.54*wash-.29*moss),faceDirection);
   `)
  }
 }

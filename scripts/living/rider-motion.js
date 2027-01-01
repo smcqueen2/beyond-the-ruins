@@ -57,22 +57,40 @@ function meeting(rider,time,aboard){
   const lead=rider.role==='groom'
   const heading=aboard?(lead?-.573:-.692):lead?.58:.46
   const pitch=aboard?(lead?.515:.425):lead?-.464:-.40
+  // A brief look at the reins between replies. The attendant follows
+  // the rider's glance a little later, then checks again before speaking.
+  // Only the wrist angle and shoulder load change, never the grip point.
+  const inspect=t=>aboard?cue(t,5.15,5.67,6.04,6.91):
+    cue(t,5.49,5.96,6.31,6.95)+.68*cue(t,10.76,11.01,11.12,11.52)
+  const chin=inspect(p),eyes=inspect(p+.16)
+  const gather=aboard?cue(p,5.68,6.22,6.48,7.35):0
+  const toward=aboard?-.135:heading-.068,below=aboard?.87:-.15
   // A downward turn is especially visible in profile. Bring the chin
   // almost to the eye line, leaving only the last few degrees to the eyes.
   const yawShare=aboard?.96:.91,downShare=aboard?.966:.76
   const gaze={
     yaw:heading*(glance-yawShare*listen)/.35,down:pitch*(glance-downShare*listen)/.35,
-    focus:.12+.29*listen,lift:.053+.215*speech+.097*nod,
+    focus:.12+.29*listen+.13*eyes,lift:.053+.215*speech+.097*nod,
     speak:speech*(.42+.27*sin(22*p)+.16*cos(11.85*p)),smile:.13*nod+.068*speech,
-    blink:cue(p,5.35,5.43,5.51,5.65)+cue(p,12.99,13.08,13.14,13.27)
+    blink:aboard?cue(p,4.96,5.03,5.07,5.19)+cue(p,12.99,13.08,13.14,13.27):
+      cue(p,5.28,5.35,5.38,5.52)+cue(p,10.56,10.64,10.68,10.81)
   }
-  return {gaze,listen,nod,speech,heading,pitch,yawShare,downShare}
+  function reins(pose){
+    if(!chin&&!eyes)return
+    const yaw=pose.turn+gaze.yaw*.35,down=pose.dip+gaze.down*.35
+    pose.turn+=chin*(toward-pose.turn)*.81
+    pose.dip+=chin*(below-pose.dip)*(aboard?.67:.79)
+    gaze.yaw=(yaw+eyes*(toward-yaw)-pose.turn)/.35
+    gaze.down=(down+eyes*(below-down)-pose.dip)/.35
+  }
+  return {gaze,listen,nod,speech,heading,pitch,yawShare,downShare,reins,gather}
 }
 
 export function answer({rider},pose,time){
-  const {gaze,listen,nod,speech,heading,pitch}=meeting(rider,time,false)
+  const {gaze,listen,nod,speech,heading,pitch,reins}=meeting(rider,time,false)
   pose.turn=heading*.91*listen+pose.turn*(1-listen)+.017*sin(pose.t)
   pose.dip=pitch*.76*listen+.124*nod+pose.dip*(1-listen)
+  reins(pose)
   pose.twist=.22*pose.turn
   pose.lean=.018*pose.breath+.023*speech
   pose.gaze=gaze
@@ -91,7 +109,7 @@ export function watch({rider:r,visor,cut},time,t,route){
   const look=sin(.61*t+.43*cos(.35*t))
   let turn=.211*look+.64*bend*walk,dip=.076+.048*wave
   let lean=.054+.034*walk+.016*cos(.98*t),twist=.23*turn,roll=.011*wave
-  let gaze,check=0
+  let gaze,reins,gather=0,check=0
   if(!r.patrol){
     const m=meeting(r,time,true)
     const {listen,nod,pitch,heading}=m
@@ -101,7 +119,9 @@ export function watch({rider:r,visor,cut},time,t,route){
     twist=.31*turn
     roll+=.021*listen
     gaze=m.gaze
-    check=.055*nod
+    reins=m.reins
+    gather=m.gather
+    check=.055*nod+.093*gather
   }else{
     // Scan towards the bend, then lift the chin at a halt. No extra
     // clock or stored pose is needed on a seek or a change of detail.
@@ -126,5 +146,7 @@ export function watch({rider:r,visor,cut},time,t,route){
     return [p.x,p.y+.767,p.z,-.17+.027*wave+s*check,
       -s*(.38+.023*look),s*.045+.029*sin(t*1.41+s)]
   }
-  return {left:hand(-1),right:hand(1),turn,dip,lean,twist,roll,gaze}
+  const pose={left:hand(-1),right:hand(1),turn,dip,lean,twist,roll,gaze,gather}
+  reins?.(pose)
+  return pose
 }

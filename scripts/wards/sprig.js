@@ -23,7 +23,7 @@ export function roundLeaves(mesh,crowns){
 // The small shrubs and the distant crowns use one leaf spray. Keep its
 // original 384px footprint and cutout density. The light and dark sides
 // of the leaf meet along the midrib, even on a bent shoot.
-export function sprig(){
+export function sprig(broadleaf=false){
   const n=384,mid=n/2,pixels=new Uint8ClampedArray(n*n*4)
   let seed=6029
   const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
@@ -71,13 +71,19 @@ export function sprig(){
         const run=length*(.18+.74*k/6),side=k%2?1:-1
         if(run>limit)break
         const u=x+dx*run,v=y+dy*run
-        const angle=b+side*(.47+.84*random()),size=9+7*random()
+        const angle=b+side*(.47+.84*random()),size=(9+7*random())*(broadleaf?1.17:1)
         const tone=105+98*random()+29*run/length+.28*dist
         stroke(u,v,angle,size,size*(.17+.15*random()),tone,side*(.34+.89*random()))
       }
     }
   }
+  // The sRGB broadleaves are filtered next to clear pixels. Preserve the
+  // pigment in those texels so distant, sparse sprays don't turn black.
+  if(broadleaf)for(let i=0;i<pixels.length;i+=4){
+    if(!pixels[i+3])pixels.set([171,178,146],i)
+  }
   const map=new T.DataTexture(new Uint8Array(pixels.buffer),n,n)
+  if(broadleaf)map.colorSpace=T.SRGBColorSpace
   map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter
   map.generateMipmaps=map.needsUpdate=true

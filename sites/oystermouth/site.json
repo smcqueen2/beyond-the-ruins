@@ -227,9 +227,39 @@
       ]
     },
     {
+      "feature": "Coloured glass in the chapel",
+      "level": "inferred",
+      "basis": "Rowena Hart identified green and turquoise among the excavated glass. Much was too damaged to judge. The five chapel windows offer one possible setting for these finds. No fragment has been assigned here to a particular opening or dated precisely to 1350.",
+      "sources": [
+        {
+          "label": "Glamorgan-Gwent Archaeological Trust, Oystermouth Community Project, Post-excavation work, final paragraph",
+          "url": "https://heneb.org.uk/archive/ggat/oystermouth_excav/oystermouth_postex.html"
+        },
+        {
+          "label": "Cadw, 11518, chapel block and upper storey",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "Friends of Oystermouth Castle, Alina’s Chapel",
+          "url": "https://oystermouthcastle.org.uk/virtual-tour"
+        }
+      ]
+    },
+    {
+      "feature": "The pattern of the glass",
+      "level": "speculative",
+      "basis": "The small diamond panes, called quarries, their lead joints, the occasional deep blue and the paler glass above the stone bars illustrate one possible arrangement. Gloucester Cathedral provides a comparison from the mid-fourteenth century. The original layout here remains unknown.",
+      "sources": [
+        {
+          "label": "Léonie Seliger, Gloucester Cathedral’s Great East Window, pp. 17–18, 110–111 and 114, fig. 81",
+          "url": "https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-6150-1/dissemination/text/Dissertations_and_Documents/Gloucester_Cathedral/GloucesterCathedralEW.pdf#page=18"
+        }
+      ]
+    },
+    {
       "feature": "Chapel colour",
       "level": "speculative",
-      "basis": "Conservators identified fragments of painted decoration. A possible wing and halo, and geometric motifs recorded elsewhere, leave much unresolved. The marks, coloured glazing, altar furnishings and use of the recess are suggestions. No lost scene has been completed.",
+      "basis": "Conservators identified fragments of painted decoration. A possible wing and halo, and geometric motifs recorded elsewhere, leave much unresolved. The marks, altar furnishings and use of the recess are suggestions. No lost scene has been completed.",
       "sources": [
         {
           "label": "Royal Commission, NPRN 94508, Period V",

@@ -313,8 +313,9 @@ function finish(m,tex,modest,mode,count,straps){
     if(instance){
       s.fragmentShader='vec2 oakUV(vec2 p){return '+strip+';}\n'+s.fragmentShader
         .replace('#include <map_fragment>',instanceWood)
-        .replace('#include <normal_fragment_maps>',
-          T.ShaderChunk.normal_fragment_maps.replaceAll('vNormalMapUv','oakUV(vNormalMapUv)'))
+        .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps
+          .replaceAll('vNormalMapUv','oakUV(vNormalMapUv)')
+          .replace('mapN.xy *= normalScale;', 'mapN.y*=sign(fract(vNormalMapUv.y)-.5); mapN.xy *= normalScale;'))
     }else{
       // Keep the shared oak, sky, reveal and bounce hooks. Avoid sampling
       // the next photographed seam in the fine fibre layer.
@@ -323,12 +324,6 @@ function finish(m,tex,modest,mode,count,straps){
         .replace('vMapUv*vec2(2.65,.43)+.317','vMapUv*vec2(1.,1.57)+vec2(.40,.31)')
     }
     s.fragmentShader=varying+(stone?'uniform sampler2D keepMap,keepNormal,keepRelief;\n':'')+(straps?'uniform vec3 straps;\n':'')+s.fragmentShader
-      // oakUV mirrors the clear length of the board. Reverse the slope
-      // with the grain while keeping the tangent basis for the bevels.
-      .replace('mapN.xy *= normalScale;',`
-        mapN.y*=sign(fract(vNormalMapUv.y)-.5);
-        mapN.xy *= normalScale;
-      `)
       .replace('#include <clearcoat_normal_fragment_begin>',`
         float plankJoint=0.;
         ${stone?`
@@ -401,7 +396,9 @@ function iron(m,tex,door=false){
       `).replace('#include <clearcoat_normal_fragment_begin>',`
         normal=normalize(normal+tbn*vec3(lip*.91,0.));
         roughnessFactor=clamp(.48+.28*oxide-.21*edge,.26,.85);
-        metalnessFactor=.31+.16*edge;
+        // Oxide is a rough dielectric. Keep the exposed edge metallic.
+        float burnish=clamp(edge,0.,1.);
+        metalnessFactor=mix(.46+.34*burnish,.085,oxide*(1.-.72*burnish));
         #include <clearcoat_normal_fragment_begin>
       `).replace('#include <opaque_fragment>',`
         // Use the same prefiltered daylight as the guard's mail. These
@@ -409,7 +406,7 @@ function iron(m,tex,door=false){
         vec3 reflected=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
         float u=atan(reflected.z,reflected.x)/6.2831853+.5;
         float v=clamp(.5-asin(clamp(reflected.y,-1.,1.))/3.1415926,.053,.947);
-        vec3 light=textureLod(steelProbe,vec2(u,1.-(steelLight+v)/8.),2.2).rgb;
+        vec3 light=textureLod(steelProbe,vec2(u,1.-(steelLight+v)/8.),1.45+1.24*oxide-.51*burnish).rgb;
         outgoingLight+=light*(.045+.20*edge)*(1.-.72*oxide);
         #include <opaque_fragment>
       `)

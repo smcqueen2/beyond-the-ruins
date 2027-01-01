@@ -3,5 +3,6 @@
 *.jpg binary
 *.hdr binary
 *.npz binary
+scripts/heritage/pointing/*.bin binary
 *.mp3 binary
 *.mp4 binary

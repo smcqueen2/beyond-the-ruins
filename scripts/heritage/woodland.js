@@ -1,57 +1,9 @@
 import * as T from 'three'
+import { sprig } from '../wards/sprig.js'
+import { thinLeaves } from '../../castles/ogmore/threejs/src/leaf-light.js'
 
 const tau = 2*Math.PI
 const sequence = seed => () => ((seed = Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
-
-// One cutout for every branch. Draw forks and leaf pairs into the spray,
-// with light collecting at the ends of the shoots. The colours of empty
-// pixels matter when linear filtering mixes neighbouring texels in a mip.
-function brush() {
-  const random = sequence(2875)
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 384
-  const ctx = canvas.getContext('2d')
-  function twig(x,y,u,v,width) {
-    ctx.lineWidth = width
-    ctx.strokeStyle = '#665c47'
-    ctx.beginPath()
-    ctx.moveTo(x,y)
-    ctx.lineTo(x+u,y+v)
-    ctx.stroke()
-  }
-  for (let i=0;i<30;i++) {
-    const angle = i*2.4+.3*random(), radius = 79+65*random()
-    const u = radius*Math.cos(angle), v = radius*Math.sin(angle)
-    twig(192,192,u,v,2.6)
-    for (let j=0;j<12;j++) {
-      const t = .24+.065*j, sun = (.68+.34*t)*(.82+.28*random())
-      const a = angle+(j%2 ? 1 : -1)*(.45+.89*random())
-      const len = Math.min(161-t*radius,25+35*random())
-      const x = 192+u*t, y = 192+v*t, dx = len*Math.cos(a), dy = len*Math.sin(a)
-      twig(x,y,dx,dy,1.55)
-      for (let k=0;k<10;k++) {
-        const b = a+(k%2 ? 1 : -1)*(.26+1.21*random())
-        const s = (k+1)/10, r = 4+6*random()
-        const tone = Math.floor((137+110*random()+24*s)*sun)
-        ctx.fillStyle = 'rgb('+tone+','+Math.min(255,tone+9)+','+Math.floor(.88*tone)+')'
-        ctx.beginPath()
-        ctx.ellipse(x+s*dx+r*.83*Math.cos(b),y+s*dy+r*.83*Math.sin(b),r,r*.39,b,0,tau)
-        ctx.fill()
-      }
-    }
-  }
-  const pixels = ctx.getImageData(0,0,384,384).data
-  for (let i=0;i<pixels.length;i+=4) {
-    if (!pixels[i+3]) pixels.set([173,184,160],i)
-  }
-  const map = new T.DataTexture(new Uint8Array(pixels.buffer),384,384)
-  map.colorSpace = T.SRGBColorSpace
-  map.flipY = true
-  map.magFilter = T.LinearFilter
-  map.minFilter = T.LinearMipmapLinearFilter
-  map.generateMipmaps = map.needsUpdate = true
-  return map
-}
 
 // The forks below are in tree-height units, measured from the root.
 const forks = [[.13,.19,.55],[2.34,.22,.61],[4.21,.18,.50]]
@@ -103,7 +55,7 @@ function branches() {
   const positions = [0,0,.167], uv = [.5,.5], indices = []
   for (let j=0;j<6;j++) {
     const a = tau*j/6, x = Math.cos(a), y = Math.sin(a)
-    const r = .51+.058*Math.sin(a*2+.9)
+    const r = .516+.078*Math.sin(a*2+.9)+.037*Math.cos(a-.6)
     positions.push(x*r,y*r,.042*Math.cos(a*3))
     uv.push(.5+.54*x,.5+.54*y)
     indices.push(0,j+1,1+(j+1)%6)
@@ -112,8 +64,10 @@ function branches() {
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   g.setIndex(indices)
   g.computeVertexNormals()
-  const leaves = new T.MeshLambertMaterial({map:brush(),side:T.DoubleSide,alphaTest:.29})
+  const leaves = new T.MeshLambertMaterial({map:sprig(true),side:T.DoubleSide,alphaTest:.29})
   leaves.onBeforeCompile = shader => {
+    thinLeaves(shader)
+    // Keep both sides of each spray facing out from the crown.
     shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>',`
       vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv);
       float area = abs(dx.x*dy.y-dx.y*dy.x);
@@ -123,7 +77,9 @@ function branches() {
       #include <alphatest_fragment>
     `).replace('#include <normal_fragment_begin>',`
       #include <normal_fragment_begin>
-      normal = normalize(viewMatrix[1].xyz + .54*normal);
+      normal = normalize(.82*viewMatrix[1].xyz + .91*normal*faceDirection);
+      float edge = smoothstep(.18,.49,length(vMapUv-.5));
+      diffuseColor.rgb *= mix(vec3(.81,.84,.82),vec3(1.20,1.17,1.04),edge);
     `)
   }
   return [g,leaves]
@@ -149,19 +105,24 @@ export function woodland(scene,roots,mobile,meanHue) {
     logs.setMatrixAt(i,obj.matrix)
     const hue = meanHue+.012+(random()-.5)*.064, density = .112+random()*.062
     const spread = (.91+.22*random())*(counts[i]<7 ? 1.2 : 1)
+    // A common lean and taper for each crown. The first three lobes
+    // stay on their physical branch tips, the leader breaks the skyline.
+    const lean = .067*Math.sin(seed*2.41), taper = .12*Math.cos(seed*1.73)
     for (let j=0;j<counts[i];j++,k++) {
       const [angle,radius,rise] = forks[j] || [j*2.4,.04+random()*.19,j===3 ? .77 : .46+.37*random()]
       const a = angle+spin
-      obj.position.set(x+h*radius*Math.cos(a),z+h*rise,-y+h*radius*Math.sin(a))
+      const drift = j<3 ? 0 : lean*(rise-.46)*3
+      obj.position.set(x+h*(radius*Math.cos(a)+drift),z+h*(rise+(j===3 ? .5*taper : 0)),-y+h*radius*Math.sin(a))
       obj.rotation.set(-.16-random()*1.18,Math.PI/2-a,random()*tau,'YXZ')
-      obj.scale.setScalar(h*(.49+random()*.18)*spread*(j<4 ? 1 : .79))
+      const span = h*(.49+random()*.18)*spread*(j<4 ? 1 : .79)
+      obj.scale.set(span*(1+taper),span*(1-taper),span)
       obj.updateMatrix()
       leaves.setMatrixAt(k,obj.matrix)
-      const sun = .5+.3535*(Math.sin(a)-Math.cos(a))
-      const shade = .58+1.41*(rise-.5)+.21*sun
+      const shade = .69+1.41*(rise-.5)
       leaves.setColorAt(k,tint.setHSL(hue,.36+random()*.17,density*shade*(.88+random()*.24)))
     }
   }
   logs.castShadow = leaves.castShadow = leaves.receiveShadow = true
   scene.add(logs,leaves)
+  return leaves
 }

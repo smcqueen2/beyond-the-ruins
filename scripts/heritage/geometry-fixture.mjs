@@ -10,6 +10,8 @@ const bundle = require('esbuild').buildSync({
       export {arrises} from './arrises.js'
       export {dressJoinery,finishJoinery} from './carpentry.js'
       export {meadow} from './meadow.js'
+      export {woodland} from './woodland.js'
+      export {movePlants} from './plant-wind.js'
       export {recesses} from './recesses.js'
     `,
     resolveDir:import.meta.dirname
@@ -18,4 +20,4 @@ const bundle = require('esbuild').buildSync({
 })
 const lib = {}
 new Function('module','require',bundle.outputFiles[0].text)(lib,require)
-export const {arrises,dressJoinery,finishJoinery,meadow,recesses} = lib.exports
+export const {arrises,dressJoinery,finishJoinery,meadow,woodland,movePlants,recesses} = lib.exports

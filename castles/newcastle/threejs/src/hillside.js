@@ -4,6 +4,7 @@ import { planting, randomStream } from './habitat.js';
 import daylight from './daylight.json';
 import { bluff, toWall, yardWear, surface } from './finish.js';
 import { barkTexture } from '../../../ogmore/threejs/src/bark.js';
+import { thinLeaves } from '../../../ogmore/threejs/src/leaf-light.js';
 
 const { cos, sin, PI } = Math;
 const turn = 2*PI;
@@ -135,7 +136,8 @@ function grasses(group, compact) {
     patches.get(key).push(plant);
   }
   const tuftMesh = clump(compact);
-  const material = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:'#181d10'});
+  const material = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  material.onBeforeCompile=thinLeaves;
   for(const patch of patches.values()){
     const leaves = new T.BufferGeometry();
     leaves.setIndex(tuftMesh.index);
@@ -296,8 +298,8 @@ function groves(group,leaves,bark,compact,terrain) {
   }
   const spray=crown(compact);
   const crownMaterial = leaves.clone();
-  crownMaterial.emissive.set('#162414');
   crownMaterial.onBeforeCompile=s=>{
+    thinLeaves(s);
     const n='#include <normal_fragment_begin>';
     s.fragmentShader=s.fragmentShader.replace(n,n+'\nnormal*=faceDirection;');
   };
@@ -376,11 +378,11 @@ export function hillside(scene, compact) {
   const bark=scene.getObjectByName('Tapered branches and roots').material;
   leaves.alphaToCoverage=!compact;
   leaves.alphaTest=compact ? .30 : .19;
-  leaves.emissive.set('#121e0f');
   leaves.color.set('#ced9cc');
   // The detailed sprays in habitat.js wind downwards. Light both
   // sides towards the sky, with a warmer tip on the raised edge.
   leaves.onBeforeCompile=shader=>{
+    thinLeaves(shader);
     const tint='#include <color_vertex>';
     const normal='#include <normal_fragment_begin>';
     const light='#include <lights_fragment_end>';

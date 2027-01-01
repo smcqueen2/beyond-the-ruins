@@ -1,14 +1,11 @@
 import * as T from 'three'
 
-// Take a small, filtered sample of the local CC0 stone scan once. Pale
-// pointing is a proxy for recess depth. There is no measured height map.
-export function pointing(texture) {
-  const canvas = document.createElement('canvas')
-  const n=canvas.width=canvas.height=192
-  const ctx=canvas.getContext('2d')
-  ctx.drawImage(texture.image,0,0,n,n)
-  const pixels = ctx.getImageData(0,0,n,n).data
-  const green = Float32Array.from({length:n*n},(_,i)=>((pixels[4*i+1]/255+.055)/1.055)**2.4)
+// Keep the r188 sample transfer, orientation and wrapping. Pale pointing
+// is a proxy for recess depth. There is no measured height map.
+export function pointing(pixels) {
+  const n=192
+  if (pixels.length!==n*n) throw new Error('Invalid pointing field')
+  const green = Float32Array.from(pixels,value=>((value/255+.055)/1.055)**2.4)
   return (u,v) => green[Math.floor(fract(-v)*n)*n+Math.floor(fract(u)*n)]
 }
 

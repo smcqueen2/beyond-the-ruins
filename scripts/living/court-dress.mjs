@@ -38,6 +38,13 @@ const rings=[
 ]
 const tau=2*PI,fullness=[0,0,.002,.006,.011,.014,.0065,.003,0]
 
+// Only riders and court speakers use this pair of joints after the hem.
+// A signed weight picks the side. Panel seams at 0 and pi have zero pull,
+// so any one triangle uses at most the chest and one moving shoulder.
+export function shoulderPanel(x,y,z,light,pull){
+  return [x,y,z,light,pull<0?10:11,Math.abs(pull)]
+}
+
 export function courtMantle({strip,wide,close},look,cut){
   const [drop,bias,pleats,edging,angle,stone,clasp]=cut
   const metal=clasp==='stud'||clasp==='pair'?silver:brass
@@ -60,8 +67,11 @@ export function courtMantle({strip,wide,close},look,cut){
       (drape+.0047*crease-.013*behind*s)*t*t
     const x=(width*(1+.43*t*(look.broad-1))+r)*s
     const z=(depth+.042*t*s*s+r+.009*t*forward**2)*c-.012*s*s*t+
-      .063*t*t*sleeve*forward
+      .079*t*t*sleeve*forward
     const value=.89+.135*fold*(.39+.61*t)-.12*(1-t)**5-.095*(j===1)
+    // The lower wool follows the sleeve most closely over the shoulder.
+    // Ease the pull towards the pin and sew the last ring to the neck.
+    const pullWeight=s*(1-.42*c*c)*[.81,.89,.96,1,1,1,.69,.23,0][j]
     if(!close){
       // Fourteen samples around the shoulders cannot resolve the fine
       // pleats. Let two broad folds fan out below the pin instead. The
@@ -71,11 +81,11 @@ export function courtMantle({strip,wide,close},look,cut){
       const pleat=-cos(5.8*u+.34*t)+.31*sin(3*u+phase)
       const contact=Math.exp(-8*u*u-1.1*(j-4)**2)
       const tone=.94+.16*t*pleat-.25*contact-.17*(1-t)**4
-      return [x,y+.008*fall*pleat,z+.007*fall*pleat,value*tone]
+      return [x,y+.008*fall*pleat,z+.007*fall*pleat,value*tone,pullWeight]
     }
-    return [x,y,z,value]
+    return [x,y,z,value,pullWeight]
   }
-  const band=(colour,start,count)=>strip(chest,colour,0,n,count,(a,j,u,i)=>point(i,start+j))
+  const band=(colour,start,count)=>strip(chest,colour,0,n,count,(a,j,u,i)=>shoulderPanel(...point(i,start+j)))
   // Contiguous bands replace two superimposed skins. No coincident faces.
   band(edging,0,2)
   band(look.trim,1,8)
@@ -84,8 +94,8 @@ export function courtMantle({strip,wide,close},look,cut){
     strip(chest,metal,3,n,2,(a,j,u,i)=>{
       const p=point(i,1),q=point(i,j?2:0)
       const f=j?.126:.166
-      return [p[0]+f*(q[0]-p[0])+.0011*sin(a),p[1]+f*(q[1]-p[1]),
-        p[2]+f*(q[2]-p[2])+.0011*cos(a),.71+.18*cos(2*a)+.11*sin(15*a)]
+      return shoulderPanel(p[0]+f*(q[0]-p[0])+.0011*sin(a),p[1]+f*(q[1]-p[1]),
+        p[2]+f*(q[2]-p[2])+.0011*cos(a),.71+.18*cos(2*a)+.11*sin(15*a),p[4]+f*(q[4]-p[4]))
     })
   }
 
@@ -94,7 +104,7 @@ export function courtMantle({strip,wide,close},look,cut){
   function on(a,row){
     const i=floor(a/turn),u=a/turn-i,j=floor(row),v=row-j
     const p=point(i,j),q=u>v?point(i+1,j):point(i,j+1),r=point(i+1,j+1)
-    return [0,1,2].map(k=>p[k]*(1-max(u,v))+q[k]*Math.abs(u-v)+r[k]*min(u,v))
+    return [0,1,2,4].map(k=>p[k]*(1-max(u,v))+q[k]*Math.abs(u-v)+r[k]*min(u,v))
   }
   function mount(a,row,size,gem){
     const p=on(a,row)
@@ -103,8 +113,8 @@ export function courtMantle({strip,wide,close},look,cut){
       const [radius,h,light]=profile[j]
       const x=size*radius*sin(b),y=size*radius*cos(b)
       const z=size*h*cos(tilt)-y*sin(tilt)
-      return [p[0]+x*cos(yaw)+z*sin(yaw),p[1]+y*cos(tilt)+size*h*sin(tilt),
-        p[2]+z*cos(yaw)-x*sin(yaw),light]
+      return shoulderPanel(p[0]+x*cos(yaw)+z*sin(yaw),p[1]+y*cos(tilt)+size*h*sin(tilt),
+        p[2]+z*cos(yaw)-x*sin(yaw),light,p[3])
     })
     if(!close){
       // Keep the coloured stone visible in the smaller fastening.
@@ -134,8 +144,8 @@ export function courtMantle({strip,wide,close},look,cut){
       const p=on(a,pin+(row-pin)*f-sag*sin(PI*f))
       const rad=(clasp==='braid'?.0038:.0027)*(j%2?.76:1)
       const offset=rad*sin(b)
-      return [p[0]+(pendant?offset:0),p[1]+(pendant?0:offset)+.002,
-        p[2]+.0046+rad*cos(b),j%2?.83:1.06]
+      return shoulderPanel(p[0]+(pendant?offset:0),p[1]+(pendant?0:offset)+.002,
+        p[2]+.0046+rad*cos(b),j%2?.83:1.06,p[3])
     })
   }
 }

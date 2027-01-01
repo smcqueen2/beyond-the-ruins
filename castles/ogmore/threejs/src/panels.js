@@ -3,6 +3,7 @@ import {practiceDuration,exercise} from './drill.js'
 import {receive} from './partner.js'
 import {surfaceHeight} from './land.js'
 import {skirtContact} from './skirt-contact.js'
+import {fitSheet} from './cloth-fit.js'
 import {hinge} from './joints.js'
 
 // The two performers follow a repeatable score. Solve it once when a
@@ -147,6 +148,17 @@ export function panelMotion(mesh,id){
   }
  }
  const collide=mesh.skeleton?skirtContact(mesh,moving,mail):null
+ // Keep the two free edges of the slit independent. The rehearsed pair
+ // already has a cloth simulation synchronised with their weapons.
+ const panels=practice?[]:[-1,1].map(side=>{
+  const points=[]
+  for(const [n,a,w] of map){
+   const i=n/3
+   if((bind.getX(i)>0?1:-1)!==side)continue
+   points.push({i,u:((a/3)%columns+w)/(columns-1),v:T.MathUtils.clamp((1.01-bind.getY(i))/.46,0,1)})
+  }
+  return fitSheet(mesh,points,9,5,false,.034,side)
+ })
  const index=g.index.array
  for(let i=0;i<index.length;i+=3)
   if(moving.has(index[i])||moving.has(index[i+1])||moving.has(index[i+2]))
@@ -172,6 +184,7 @@ export function panelMotion(mesh,id){
    // Patrols already have gait-driven morphs and wind. Start from the
    // cut pattern each time, without building the paired combat cache.
    for(const [n] of map)position.copyAt(n/3,bind,n/3)
+   for(const solve of panels)solve(time)
   }
   if(collide){
    for(const i of mail)position.copyAt(i,bind,i)

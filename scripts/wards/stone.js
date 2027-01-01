@@ -88,6 +88,9 @@ function masonry(m,paths,lite){
         float cut=smoothstep(.33,.59,.67*runnel+.47*run+.14*salt);
         float bleed=(1.-smoothstep(.09,3.8,edge))*(.14+.86*cut);
         float damp=max(bleed,.28*base);
+        // Water darkens porous pointing first. The same parallax-shifted
+        // joint controls the break in the highlight on the harder stone.
+        float soak=pointing*max(damp,base)*surfaceDetail*(1.-wash);
         vec3 mineral=mix(vec3(.62,.74,.87),vec3(1.19,1.12,1.06),dry);
         diffuseColor.rgb*=mineral*mix(vec3(1.),vec3(.63,.69,.71),damp);
         float crust=smoothstep(.41,.62,.67*spreading+.25*salt+.41*stain);
@@ -96,7 +99,7 @@ function masonry(m,paths,lite){
         // rubble. Preserve the lime skin over both where it survives.
         diffuseColor.rgb*=mix(.88,1.09,smoothstep(.08,.31,laid.g));
         diffuseColor.rgb*=1.+vec3(.32,.16,-.09)*iron*(1.-pointing)*(1.-wash);
-        diffuseColor.rgb*=1.-(.12+.19*seam)*pointing*(1.-wash);
+        diffuseColor.rgb*=1.-(.12+.19*seam)*pointing*(1.-wash)-.13*soak;
         diffuseColor.rgb*=1.+(.12*(flake-.5)-.13*seam)*(1.-wash);
         diffuseColor.rgb*=mix(vec3(.83,.99,1.18),vec3(1.),.42+.57*flake);
         float nearStone=1.-smoothstep(13.,42.,length(vViewPosition));
@@ -105,7 +108,7 @@ function masonry(m,paths,lite){
         #include <color_fragment>
       `)
       .replace('#include <metalnessmap_fragment>',`
-        roughnessFactor=max(.54,roughnessFactor-.093*damp);
+        roughnessFactor=clamp(roughnessFactor-.15*damp+.12*pointing*surfaceDetail-.12*soak,.51,.98);
         #include <metalnessmap_fragment>
       `)
     if(paths)shader.fragmentShader=paving(shader.fragmentShader)
@@ -393,10 +396,14 @@ function dressings(m){
         float closeGrain=1.-smoothstep(.028,.092,length(fwidth(vMapUv)));
         vec3 cutStone=vec3(1.)+.41*(fleck-1.)+.49*(grainLight-1.)+.79*closeGrain*(bed-1.);
         diffuseColor.rgb*=averageRock*clamp(cutStone,.25,1.96);
+        // Pick out the pale ridges from the recesses in the
+        // existing stone sample. Keep each jamb's authored base tone.
+        float cutRidge=closeGrain*(smoothstep(.71,1.31,grainLight+.26*(bed.g-1.))-.5);
+        diffuseColor.rgb*=1.+vec3(.11,.14,.18)*cutRidge;
       `)
       .replace('#include <roughnessmap_fragment>',`
         #include <roughnessmap_fragment>
-        roughnessFactor=clamp(roughnessFactor+.08*(1.-grainLight),.66,.95);
+        roughnessFactor=clamp(roughnessFactor+.08*(1.-grainLight)-.24*cutRidge,.59,.97);
       `)
       .replace('#include <bumpmap_pars_fragment>',T.ShaderChunk.bumpmap_pars_fragment
         .replace('dHdxy_fwd()','dHdxy_fwd(float centre)')

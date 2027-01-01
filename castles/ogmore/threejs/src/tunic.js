@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {skirtContact} from './skirt-contact.js'
+import {fitSheet,panelNormals} from './cloth-fit.js'
 
 // The short tunics have a separate skirt and a cape over the shoulders.
 // Find the connected cape from its wide shoulder seam, independent of the
@@ -43,18 +44,19 @@ export function tunic(mesh){
   const angle=Math.atan2(x,z)
   pieces.push({i,x,y,z,cape,free,side,wave:Math.sin(7*angle+3*y),front:smoothstep(z,-.04,.15)})
  }
- const index=g.index.array,patch=new T.BufferGeometry()
- const lookup=new Map(pieces.map(({i},j)=>[i,j]))
- const faces=[]
- for(let i=0;i<index.length;i+=3)if(moving.has(index[i]))
-  faces.push(lookup.get(index[i]),lookup.get(index[i+1]),lookup.get(index[i+2]))
- const points=new T.BufferAttribute(new Float32Array(pieces.length*3),3)
- patch.setAttribute('position',points).setIndex(faces)
  g.setAttribute('cutPattern',bind)
  const position=bind.clone().setUsage(T.DynamicDrawUsage)
  g.setAttribute('position',position)
- const normal=g.attributes.normal.setUsage(T.DynamicDrawUsage)
+ g.attributes.normal.setUsage(T.DynamicDrawUsage)
+ const normals=panelNormals(g,pieces)
  const collide=skirtContact(mesh,skirt,new Set(),'Skirt')
+ const cut=wide=>pieces.filter(p=>p.cape===wide).map(({i,x,y,z})=>{
+  const angle=Math.atan2(x,wide?1.4*z:1.2*z)
+  const drop=wide?.145+.17*Math.abs(Math.cos(angle))**2:.375
+  return {i,u:.5+angle/(2*Math.PI),v:T.MathUtils.clamp(((wide?1.5:.955)-y)/drop,0,1)}
+ })
+ const skirtFlow=fitSheet(mesh,cut(false),16,5,true,.042,1.3)
+ const capeFlow=fitSheet(mesh,cut(true),16,4,true,.022,2.1)
  let last
  return (time,sides,cloth)=>{
   if(time===last)return
@@ -82,10 +84,9 @@ export function tunic(mesh){
      z*(1+free*(across-.32))+free*(.67*sweep+.036*drag))
    }
   }
+  skirtFlow(time)
+  capeFlow(time)
   collide(sides)
-  for(let j=0;j<pieces.length;j++)points.copyAt(j,position,pieces[j].i)
-  patch.computeVertexNormals()
-  for(let j=0;j<pieces.length;j++)normal.copyAt(pieces[j].i,patch.attributes.normal,j)
-  position.needsUpdate=normal.needsUpdate=true
+  normals()
  }
 }

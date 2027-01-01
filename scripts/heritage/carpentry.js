@@ -1,22 +1,29 @@
-import { BufferGeometry, Float32BufferAttribute } from 'three'
+import { BufferGeometry, Float32BufferAttribute, Int16BufferAttribute } from 'three'
 import { hew, slateCone } from './roof-beams.js'
 
 // Measure in the member's frame before rotation, pitching or batching.
 // The fourth component is negative on sawn ends. The third is negative
 // for broad faces, where the original scan supplies the plank joints.
-function boards(g, cut, seed) {
+function boards(g, cut, section, seed) {
   if (g.type !== 'BoxGeometry' && !g.userData.stock) return
   const {position:p,normal:n,uv} = g.attributes
   const {width,height,depth} = g.userData.stock || g.parameters
   const size = [width,height,depth]
   const long = size.indexOf(Math.max(...size))
+  const a = (long+1)%3, b = (long+2)%3
+  const breadth = Math.max(size[a],size[b])
+  const solid = breadth<.68 && size[long]>breadth*1.4 && Math.min(size[a],size[b])<=.48
+  // The growth centre belongs to the beam, not a particular face.
+  // A hewn edge, the end and both returns meet the same annual rings.
+  const cx = (.7-seed)*size[a], cy = (.63-(seed*7)%1)*size[b]
   for (let i=0;i<p.count;i++) {
     const axis = n.getX(i) ? 0 : n.getY(i) ? 1 : 2
     let u = (axis+1)%3, v = (axis+2)%3
     if (size[u]>size[v]) [u,v]=[v,u]
     const across = p.getComponent(i,u), along = p.getComponent(i,v)
     const narrow = size[u]<=.48
-    const end = narrow && axis===long && size[v]<.68 && size[long]>size[v]*1.4
+    const end = solid && axis===long
+    if (solid) section.setXY(i,p.getComponent(i,a)-cx,p.getComponent(i,b)-cy)
     cut.setXYZW(i,across,along,(narrow ? .5 : -.5)*size[u],(end ? -.5 : .5)*size[v])
     if (narrow) {
       // The clear strip between the rows of bolts lies between .036
@@ -134,8 +141,13 @@ export function dressJoinery(raw,fabric = false) {
     // All faces in a material batch need the same layout, including
     // cylinder caps and non-roof stonework using the slate palette.
     const cut = new Float32BufferAttribute(new Float32Array(g.attributes.position.count*4),4)
-    if (name==='timber') boards(g,cut,seed)
-    else pitchedPanel(g,cut,seed,group.rotation.z)
+    if (name==='timber') {
+      // The broadest solid stock plus its offset stays inside ±1 m.
+      // Signed, normalized components keep the cost to four bytes/vertex.
+      const section = new Int16BufferAttribute(g.attributes.position.count*2,2,true)
+      boards(g,cut,section,seed)
+      g.setAttribute('section',section)
+    } else pitchedPanel(g,cut,seed,group.rotation.z)
     g.setAttribute('joinery',cut)
   }
 }
@@ -151,6 +163,12 @@ const oak = `
   float salt = grainNoise(vMapUv*vec2(3.5,1.2))-.5;
   float polish = 0.;
   vec2 bevel = vec2(0.);
+  // Non-beams have a zero section. Filter the annual rings at their
+  // projected frequency to prevent crawl along a receding wall plate.
+  float radius = length(vSection*vec2(.94,1.07));
+  float ring = 93.*radius + .27*sin(54.*vSection.x+16.*vSection.y);
+  float ringDetail = 1.-smoothstep(.13,.5,fwidth(ring));
+  float latewood = ringDetail*sin(6.283185*ring);
   if (face.x>0.) {
     vec2 rim = 1.-smoothstep(vec2(0.),vec2(.011)+pixel*.42,gap);
     rim *= min(vec2(1.),vec2(.019)/pixel);
@@ -160,11 +178,7 @@ const oak = `
     float tone = 1.06+.17*salt+.31*fibre*shortScale;
     vec3 glaze = vec3(1.);
     if (vCut.w<0.) {
-      // Heartwood rings across the sawn end, with uneven radii.
-      vec2 q = vCut.xy+face*vec2(.57,-.42);
-      float ring = length(q)*87.+.25*salt+.13*fibre;
-      float endDetail = 1.-smoothstep(.003,.014,max(pixel.x,pixel.y));
-      tone *= .72+.18*endDetail*sin(6.283185*ring);
+      tone *= .72+.16*latewood;
     } else {
       float endDark = 1.-smoothstep(.0,min(.18,face.y*.38),gap.y);
       tone *= 1.-.23*endDark;
@@ -175,7 +189,7 @@ const oak = `
       float grain = smoothstep(.06,.35,layer.g);
       polish = season*(.53+.37*grain+.16*salt);
       glaze = mix(vec3(1.),vec3(1.06,1.18,1.29),polish);
-      tone *= 1.-.13*side;
+      tone *= 1.-.13*side+.095*latewood;
       if (vCut.z<0.) {
         // Keep the exposed ends and the inner boards distinct. Fade
         // between boards before the scan resolves into dotted lines.
@@ -185,7 +199,7 @@ const oak = `
       }
     }
     diffuseColor.rgb *= glaze*(tone+.21*edgeLight);
-    roughnessFactor -= .19*polish+.08*edgeLight;
+    roughnessFactor -= .19*polish+.08*edgeLight+.061*latewood;
   }
 `
 
@@ -238,8 +252,13 @@ const slate = `
     vec3 tile = textureGrad(map,tileUV,tileDx*scaleUV,tileDy*scaleUV).rgb;
     float soot = .15*verge+.17*rain+.21*crest;
     vec3 stone = tile*mix(vec3(1.),tint,finishFade)*lap;
+    // Water follows the pitch from the surface into the lap. Key it to
+    // the same joint and tile as the bevel so it wraps a conical roof.
+    float track = smoothstep(.28,.5,abs(joint.x-.5))*(.43+.57*selection);
+    float weather = (track+.43*under)*finishFade*(.24+.76*streak);
+    stone *= mix(vec3(1.),vec3(.72,.78,.81),weather);
     diffuseColor.rgb = diffuse*stone*(1.-soot)*(.79+.35*wash+.14*streak+.09*patchiness);
-    roughnessFactor = .68+.17*soot+.12*(selection-.5)*finishFade;
+    roughnessFactor = .68+.17*soot+.12*(selection-.5)*finishFade-.18*weather;
     bevel = vec2(.49*sign(joint.x-.5)*seam,-.31*edge)*finishFade;
   } else {
     // The pale ridge in the scan must not repeat across flat panels,
@@ -276,11 +295,13 @@ const weatheredSlate = `
 `
 
 export function finishJoinery(shader,name,fabric = false) {
-  shader.vertexShader = 'attribute vec4 joinery; varying vec4 vCut;\n' +
-    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCut = joinery;')
   const wood = name==='timber'
+  const varying = 'varying vec4 vCut;\n'+(wood ? 'varying vec2 vSection;\n' : '')
+  const attributes = 'attribute vec4 joinery;\n'+(wood ? 'attribute vec2 section;\n' : '')
+  shader.vertexShader = attributes+varying+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nvCut = joinery;'+(wood ? ' vSection = section;' : ''))
   const weather = fabric ? (wood ? weatheredOak : weatheredSlate) : ''
-  shader.fragmentShader = 'varying vec4 vCut;\n' + shader.fragmentShader
+  shader.fragmentShader = varying + shader.fragmentShader
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n'+(wood ? oak : slate)+weather)
     .replace('#include <normal_fragment_maps>',wood ? `
       #include <normal_fragment_maps>

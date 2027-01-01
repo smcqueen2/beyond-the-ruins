@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fitSheet,panelNormals} from './cloth-fit.js'
 
 // Fit a continuous curved surface to each finger. Work in millimetres
 // about the wrist, then mirror the finished right hand for the left.
@@ -198,19 +199,24 @@ function carrierFold(body,basket){
  const bones=body.skeleton.bones,hem=body.skeleton.getBoneByName('Hem'),skirt=body.skeleton.getBoneByName('Skirt')
  const edge=bones.indexOf(hem),top=bones.indexOf(skirt)
  const gather=body.morphTargetDictionary.Gather,settle=body.morphTargetDictionary.Settle
- const shapes=geometry.morphAttributes.position,front=[]
+ const shapes=geometry.morphAttributes.position,front=[],panels=[]
  const p=new T.Vector3(),a=p.clone(),b=p.clone()
  for(let i=0;i<position.count;i++){
   const bone=skinIndex.getX(i)
-  if((bone!==edge&&bone!==top)||position.getZ(i)<.05)continue
-  const mix=bone===edge?skinWeight.getX(i):1-skinWeight.getX(i)
+  if(bone!==edge&&bone!==top)continue
   const bind=p.fromBufferAttribute(position,i).clone()
+  const u=.5+Math.atan2(bind.x,1.15*bind.z)/(2*Math.PI)
+  panels.push({i,bind,u,v:T.MathUtils.clamp((.972-bind.y)/.778,0,1)})
+  if(bind.z<.05)continue
+  const mix=bone===edge?skinWeight.getX(i):1-skinWeight.getX(i)
   const pleat=a.fromBufferAttribute(shapes[gather],i).clone()
   const release=b.fromBufferAttribute(shapes[settle],i).clone()
   const clearance=(pleat.y||pleat.z) ? .015 : .039
   front.push({i,bind,pleat,release,clearance,mix})
  }
  if(!front.length)return
+ const flow=fitSheet(body,panels,16,8,true,.038,.65)
+ const normals=panelNormals(geometry,panels)
  let last
  return t=>{
   if(t===last)return
@@ -218,8 +224,10 @@ function carrierFold(body,basket){
   skirt.updateMatrix()
   hem.updateMatrix()
   const g=body.morphTargetInfluences[gather],s=body.morphTargetInfluences[settle]
+  for(const {i,bind} of panels)position.setXYZ(i,bind.x,bind.y,bind.z)
+  flow(t)
   for(const {i,bind,pleat,release,clearance,mix}of front){
-   p.copy(bind).addScaledVector(pleat,g).addScaledVector(release,s)
+   p.fromBufferAttribute(position,i).addScaledVector(pleat,g).addScaledVector(release,s)
    a.copy(p).applyMatrix4(hem.matrix)
    b.copy(p).applyMatrix4(skirt.matrix)
    b.lerp(a,mix).sub(basket.position)
@@ -231,9 +239,10 @@ function carrierFold(body,basket){
    // Ease through the last 4 cm, then undo the blended z scale.
    // Always work from the original folds so seeking stays reversible.
    const shift=depth>.04?depth:Math.max(0,depth+.04)**2/.16
-   position.setZ(i,bind.z-shift/(1+mix*(hem.matrix.elements[10]-1)))
+   position.setZ(i,position.getZ(i)-shift/(1+mix*(hem.matrix.elements[10]-1)))
   }
-  position.addUpdateRange(3*front[0].i,3*(front.at(-1).i-front[0].i+1))
-  position.needsUpdate=true
+  normals()
+  for(const attr of [position,geometry.attributes.normal])
+   attr.addUpdateRange(3*panels[0].i,3*(panels.at(-1).i-panels[0].i+1))
  }
 }

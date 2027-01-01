@@ -80,7 +80,7 @@ try {
       await page.goto('/'+entry.preview)
       await page.locator('body.active[data-finish="castle"]').waitFor()
       const loadMs = Math.round(performance.now()-start)
-      assert(downloads.size && [...downloads].every(s=>s.endsWith('-small.jpg')===phone))
+      assert(downloads.size && [...downloads].every(s=>/-small\.(?:jpg|bin)$/.test(s)===phone))
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
         document.getElementById('tour').scrollWidth<=document.getElementById('tour').clientWidth))
       const card = {id,mode,viewport,loadMs,files:downloads.size,pairs:[]}

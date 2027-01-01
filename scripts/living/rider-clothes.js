@@ -1,5 +1,7 @@
 // Cut in the same joint frames as people-tailor.js. All fittings remain
 // in the single skinned costume draw, including the moving cuff borders.
+import {shoulderPanel} from './court-dress.mjs'
+
 const {PI,sin,cos,sqrt,abs,min,max}=Math
 const mail=0x77746e,leather=0x523324,brass=0xc5974e,iron=0x969899
 const linen=0xd4bd93,body=1,skull=2
@@ -68,19 +70,22 @@ export function ridingHood({strip,layers,oval,close,wide,medium},look){
   // a shallow raised comb along the fore-and-aft centre line.
   const pointed=head==='cone',rib=head==='ridge'
   const steel=pointed?0x8b8981:rib?0x81848a:iron
-  const crown=[[.184,.105,.13],[.19,.109,.131],[.202,.107,.13],[.228,.102,.126],
-    [.253,.092,.108],[.275,.073,.094],[.292,.044,.059],[.299,0,0]]
+  const crown=[[.178,.098,.12],[.183,.103,.124],[.194,.101,.122],[.219,.097,.117],
+    [.245,.089,.108],[.267,.068,.084],[.283,.039,.051],[.29,0,0]]
   const cap=(a,j,extra=0)=>{
-    const [y,w,d]=crown[j],u=j/7
-    const taper=pointed?1-.256*u:1
-    const spine=rib?.007*sin(a*3)**2:0
-    return [(w*taper+extra)*sin(a),y+(pointed?.045*u*u:0)-.019*max(0,-cos(a))*(1-u)+spine*u*(1-u),
-      (d*taper+extra)*cos(a)+.005,.98+.037*cos(a*11)]
+    const [y,w,d]=crown[j],u=j/7,c=cos(a)
+    // Sweep up over the brow, then down behind the ears. Carry the
+    // leaning profile into the band, comb and fasteners as one sheet.
+    const sweep=(.012*max(0,c)**2-.022*max(0,-c))*(1-u)
+    const taper=pointed?1-.165*u:1
+    const spine=rib?.004*abs(c)**18*sin(PI*u):0
+    return [(w*taper+extra)*sin(a),y+(pointed?.054*u*u:0)+sweep+spine*u,
+      (d*taper+extra+spine)*c+.005-.009*u,.97+.04*cos(a*11)-.26*(j===0)]
   }
   strip(skull,steel,6,wide,8,(a,j)=>cap(a,j))
   strip(skull,0x534d44,6,wide,2,(a,j)=>cap(a,j,.002))
   strip(skull,rib?brass:leather,rib?3:2,wide,2,(a,j)=>cap(a,j+1,.0018))
-  if(pointed)oval(skull,iron,6,0,.342,.005,.011,.011,.011)
+  if(pointed)oval(skull,iron,6,0,.342,-.004,.009,.01,.009)
   if(rib)for(const front of [0,PI])strip(skull,0xb49b71,3,5,7,(a,j,u)=>{
     const p=cap(front,j+1,.001)
     p[0]=.02*(u-.5)
@@ -89,8 +94,9 @@ export function ridingHood({strip,layers,oval,close,wide,medium},look){
     return p
   },true)
   if(close)for(let i=0;i<13;i++){
-    const a=2*PI*(i+.5)/13,p=cap(a,1,.002)
-    oval(skull,rib?0x474640:brass,3,p[0],p[1]+.005,p[2],.0038,.004,.0037,6)
+    const a=2*PI*(i+.5)/13,p=cap(a,1,.002),q=cap(a,2,.002)
+    oval(skull,rib?0x474640:brass,3,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,
+      .0034,.0036,.0034,6)
   }
 }
 
@@ -133,10 +139,13 @@ export function riderShoulders(kit,look,seam){
     const rise=cloth?(.022+.017*s)*s*s*sin(PI*j/7):0
     const tuck=narrow?0:low
     const weight=(cloth?.021:.014)*c*c+.009*gather
-    return [(w-widths+loose+r+.4*rise-.017*tuck)*s,
+    // Keep the pin, chain and collar on the chest while lifting the
+    // outer cloth and binding with the arm that gathers the reins.
+    const pull=s*max(0,1-2*c*c)*min(1,drop*2.6)
+    return shoulderPanel((w-widths+loose+r+.4*rise-.017*tuck)*s,
       y+hem*drop+.01*fold*drop+.014*s*s+rise-weight*tuck,
       (d+(narrow?-.021*drop:0)+.036*s*s+loose+r-.013*tuck)*c-.007*s*s,
-      .88+.14*fold-.144*gather*drop-.217*(1-drop)**4-.094*(j===1)]
+      .88+.14*fold-.144*gather*drop-.217*(1-drop)**4-.094*(j===1),pull)
   }
   strip(body,colour,cut==='mantle'?0:5,wide,8,(a,j)=>collar(a,j))
   strip(body,cut==='mail'?leather:binding,cut==='mail'?2:1,wide,2,(a,j)=>collar(a,j,.002))
@@ -158,7 +167,9 @@ export function riderShoulders(kit,look,seam){
   // Keep the centre over the saddle roll, with more length in the side
   // folds. Anchor the top edge to the body and let the hem bone trail it.
   const n=close?12:6
+  const bind=kit.sheet?.('cape',wide,n)
   const back=(u,f,extra=0)=>{
+    bind?.(u,f)
     const t=(u-.5)*2,edge=abs(t)
     const pleat=sin(24*u+2*f)+.36*sin(46*u-.4*f)
     const fall=sin(PI*f),pull=cos(13*u-.69*f+.67*t*t)

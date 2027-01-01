@@ -67,7 +67,14 @@ function timber(m){
    float silver=smoothstep(.18,.56,fibre+grainB.g*.48);
    oak=mix(oak,vec3(dot(oak,vec3(.32,.6,.08)))*vec3(1.16,1.13,1.05),.21+.47*silver);
    diffuseColor.rgb*=oak*(.93+.59*fibre)*vec3(1.05,1.06,1.07);
-  `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replaceAll('vNormalMapUv','oakUV(vNormalMapUv)'))
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   // Worn fibres catch a narrower highlight along the lighter streaks.
+   roughnessFactor=clamp(roughnessFactor+.045-.14*silver-.07*(grainA.g-grainB.g),.5,.98);
+  `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps
+   .replaceAll('vNormalMapUv','oakUV(vNormalMapUv)')
+   // The photographed length is mirrored. Reverse only its slope.
+   .replace('mapN.xy *= normalScale;', 'mapN.y*=sign(fract(vNormalMapUv.y)-.5); mapN.xy *= normalScale;'))
  }
 }
 export const washStrength={value:1}
@@ -116,6 +123,10 @@ function wall(m,tex){
    vec3 plaster=texture2D(limeMap,q*.52).rgb;
    float wash=smoothstep(.16,.54,.39*rough+.42*stain+.37*salt-.08*run);
    wash*=washStrength*.39*smoothstep(8.1,13.2,P.y+stain*2.1);
+   // Lime persists in recesses, exposing the proud face of each block.
+   // Use the registered height field so the edges follow parallax too.
+   float surfaceDetail=1.-smoothstep(.008,.036,length(fwidth(vMapUv)));
+   wash*=1.+surfaceDetail*(.51*seam-.22*flake+.28*(plaster.g-.48));
    vec3 chalk=vec3(.495,.445,.365)*(.61+.69*plaster.g);
    vec3 lime=mix(laid*vec3(1.15,1.23,1.28),chalk,clamp(wash,0.,.67));
    diffuseColor.rgb*=lime*clamp(.59+.79*stain+.6*rough,.61,1.33);
@@ -126,8 +137,17 @@ function wall(m,tex){
    diffuseColor.rgb*=mix(vec3(1.),vec3(.61,.76,.44),base*smoothstep(.23,.53,rough+.27*stain));
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(.84+.14*seam-.085*flake-.21*base+.12*rough,.44,.99);
-  `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )','mix(texture2D(normalMap,stoneUV),texture2D(normalMap,patched),areaMix)').replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-.61*wash);'))
+   float stoneWet=max(base,.84*streak);
+   roughnessFactor=clamp(.84+.14*seam-.085*flake-.21*stoneWet+.12*rough,.44,.99);
+   roughnessFactor=mix(roughnessFactor,.96,wash);
+  `).replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps
+   .replaceAll('texture2D( normalMap, vNormalMapUv )','mix(texture2D(normalMap,stoneUV),texture2D(normalMap,patched),areaMix)')
+   .replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-.61*wash);')+`
+   // Give the underside of a projecting bed less sky, even on walls
+   // facing away from the sun. Fade when the lip is subpixel.
+   float lipSky=dot(normal-nonPerturbedNormal,viewMatrix[1].xyz);
+   diffuseColor.rgb*=1.+surfaceDetail*(1.-wash)*clamp(.39*lipSky,-.21,.12);
+  `)
  }
 }
 // Ogmore has a continuous photographed roof. The shared tours have

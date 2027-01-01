@@ -4,7 +4,7 @@ import { skyLight, mirrorView, reflectedSky } from './atmosphere.js'
 import { lights, skyColor, groundColor } from '../../castles/ogmore/threejs/src/rig.json'
 import { steelLight } from '../../castles/ogmore/threejs/src/resident-materials.js'
 import { heightAt } from './banks.js'
-import {onBoat,drift,bearing} from './newport/river.mjs'
+import {onBoat,drift,bearing,approach,dockTravel} from './newport/river.mjs'
 import {cityGround} from './newport/city-ground.js'
 
 // The tidal range comes from Newport's two authored water surfaces.
@@ -15,6 +15,31 @@ const ripples = /* glsl */ `
   float swell = grainNoise(q*vec2(.78,2.46)+riverSeconds*vec2(-.13,.85))-.5;
   float ripple = .77+chop*detail+.43*body*swell;
   float rim = .5+body*(grainNoise(q*vec2(.34,1.03)+riverSeconds*vec2(.07,.43))-.5);
+`
+
+// A contact shadow follows the tapered hull even at rest. Two low
+// diverging waves start at the moving shoulders and reverse on casting
+// off. Distort the actual reflected scene, without another water pass.
+const wake = /* glsl */ `
+  vec2 axis = vec2(${-drift[0]/dockTravel},${-drift[1]/dockTravel});
+  vec2 lateral = vec2(-axis.y,axis.x);
+  float along = dot(point.xz,axis)-skiff.x;
+  float across = dot(point.xz,lateral);
+  float hullShade = 0., crest = 0.;
+  if (skiff.z>0. && abs(along)<10. && abs(across)<4.) {
+    float section = abs(across)+.49*max(0.,abs(along)-2.1);
+    hullShade = skiff.z*(1.-smoothstep(.55,1.04,section))*(1.-smoothstep(3.1,3.7,abs(along)));
+    float course = sign(skiff.y);
+    float run = 2.8-course*along;
+    float offset = abs(across)-(.37+.235*run);
+    float strength = skiff.z*smoothstep(.1,3.6,abs(skiff.y))*smoothstep(-.45,1.,run)
+                   * (1.-smoothstep(4.,12.,run))*(1.-smoothstep(.1,.62,abs(offset)))
+                   * (1.-smoothstep(.08,.36,stepAt));
+    float wave = offset*14.+chop*.8;
+    n.xz += strength*.145*sin(wave)*(sign(across)*lateral+.235*course*axis);
+    n = normalize(n);
+    crest = strength*smoothstep(.33,.99,cos(wave))*(.56+chop);
+  }
 `
 
 // Keep the landmark red stone. Cooler silt, a dark wicking margin at
@@ -56,6 +81,7 @@ function dress(material, time, uniforms, high) {
   if (!water && !wall && !land) return
   if (water) {
     material.userData.ripples = ripples
+    material.userData.wake = wake
     material.userData.skySample = 'cloudReflection(mirror,castleSky)'
   }
   const before = material.onBeforeCompile, key = material.customProgramCacheKey()
@@ -64,7 +90,7 @@ function dress(material, time, uniforms, high) {
     before.call(this,shader,renderer)
     if (water) {
       Object.assign(shader.uniforms,uniforms,{riverSeconds:time})
-      shader.fragmentShader = reflectedSky + shader.fragmentShader
+      shader.fragmentShader = 'uniform vec3 skiff;\n' + reflectedSky + shader.fragmentShader
     } else {
       shader.uniforms.tideMark = {value:high}
       shader.fragmentShader = 'uniform float tideMark;\n'+shader.fragmentShader
@@ -73,16 +99,19 @@ function dress(material, time, uniforms, high) {
   }
 }
 
-function restoreTide(meshes,low,high) {
+function restoreTide(meshes,low,high,skiff) {
   const reveal = restoration(meshes)
   const water = meshes.filter(m=>m.material.name==='water' && m.userData.phase!=='both')
   const hull = meshes.filter(m=>m.name==='skiff')
-  return (phase,t = phase==='past' ? 1 : 0,{waterLevel=1,berth=0}={}) => {
+  return (phase,t = phase==='past' ? 1 : 0,{waterLevel=1,berth=0,hullSpeed=0}={}) => {
     const {y,base} = reveal(phase,t)
     // Reach high water before the boat appears. The two levels represent
     // different tides, not an inferred change across the centuries.
     const tide = waterLevel*T.MathUtils.smoothstep(y,base,high-.3)
     const level = T.MathUtils.lerp(low,high,tide)
+    // The low hull clears the reveal plane well before the roof.
+    const visible = hull.length && t>0 ? T.MathUtils.smoothstep(y,level-.1,level+.25) : 0
+    skiff.set(approach-dockTravel*berth,hullSpeed,visible)
     for (const mesh of hull) mesh.position.set(drift[0]*berth,level-high,drift[1]*berth)
     for (const mesh of water) {
       mesh.position.y = level-(mesh.userData.phase==='past' ? high : low)
@@ -96,9 +125,11 @@ export function newportEnvironment({scene,light:sun,ambient,center,radius,finish
   const low = Math.min(...levels), high = Math.max(...levels)
   const sky = finish && skyLight(scene,finish.sky,[82,3])
   const time = finish ? {value:0} : undefined
+  const skiff = new T.Vector3()
   if (finish) {
     const surfaces = new Set([base.material,...meshes.map(m=>m.material)])
-    for (const material of surfaces) dress(material,time,sky.uniforms,high)
+    const uniforms = {...sky.uniforms,skiff:{value:skiff}}
+    for (const material of surfaces) dress(material,time,uniforms,high)
     base.material.color.multiply(new T.Color(.68,.71,.76))
     margin(landscape,(x,y)=>heightAt(grid,x,y),low,high,mobile)
   }
@@ -122,7 +153,7 @@ export function newportEnvironment({scene,light:sun,ambient,center,radius,finish
     }
   }
   light(1)
-  const rebuild = restoreTide(meshes,low,high)
+  const rebuild = restoreTide(meshes,low,high,skiff)
   const {addCity,terrainHeight,reveal} = cityGround(scene,landscape,base,grid,meshes,high,finish)
   if (finish) {
     const bank = new T.Group()

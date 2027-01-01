@@ -49,7 +49,7 @@ const normals = /* glsl */ `
   #ifdef USE_NORMALMAP_TANGENTSPACE
     vec3 rockNormal = mix(texture2D(normalMap,bedA).xyz,
                           texture2D(normalMap,bedB).xyz,relay)*2.-1.;
-    rockNormal.xy *= normalScale*mix(.70,1.08,nearStone);
+    rockNormal.xy *= normalScale*mix(.70,1.08,nearStone)*stoneRelief;
     normal = normalize(tbn * rockNormal);
     // Even on the shady side, a downward-facing lip receives less sky.
     float lip = dot(normal-nonPerturbedNormal,viewMatrix[1].xyz);
@@ -88,7 +88,7 @@ const relief = /* glsl */ `
   vec3 u = cross(upFace,normal), v = cross(normal,acrossFace);
   float area = dot(acrossFace,u);
   vec3 slope = (dFdx(pitting)*u + dFdy(pitting)*v)*sign(area)/max(abs(area),1.e-8);
-  vec3 detail = nearStone*clamp(.0036*slope,vec3(-.26),vec3(.26));
+  vec3 detail = nearStone*stoneRelief*clamp(.0036*slope,vec3(-.26),vec3(.26));
   normal = normalize(normal-detail);
   diffuseColor.rgb *= 1.+clamp(dot(normal-nonPerturbedNormal,viewMatrix[1].xyz)*.32,-.12,.09);
 `
@@ -110,25 +110,72 @@ const cutGrain = /* glsl */ `
 const patina = /* glsl */ `
   float exposure = openSky * smoothstep(.10,.77,.41*span+.36*streak+.23*patchiness);
   float deposits = smoothstep(.40,.83,.55*wash+.34*span+.21*flecks);
-  float algae = ruin*exposure*smoothstep(.52,.86,.67*patchiness+.48*flecks)
-    *(.62*pavingFace+.35*damp+.31*wet+.36*joint);
+  // Let growth collect on upward ledges, in pointing and along the toe.
+  // A soffit can share the UVs of a coping but cannot hold rain like one.
+  float ledge = smoothstep(.36,.92,blockAxis.y);
+  float stipple = nearStone*(grainNoise(23.*vec2(run.x,cut.x)+4.*run.y)-.5);
+  float colony = .48*patchiness+.27*flecks+.25*channel+.29*stipple;
+  float moisture = max(ledge,.58*damp*side+.65*wet);
+  float moss = ruin*exposure*min(1.,moisture)*smoothstep(.43,.76,colony+.22*joint);
   layer.rgb *= mix(vec3(.83,.87,.92),vec3(1.18,1.13,1.07),deposits);
-  layer.rgb *= mix(vec3(1.),vec3(.38,.62,.32),min(.86,algae));
+  layer.rgb *= mix(vec3(1.),vec3(.26,.53,.21)*(1.+.51*stipple),moss);
+  stoneRelief *= 1.-.31*moss;
   // Retain the colour break across ashlar bands at a distance without
   // turning the pointing into bright stripes in low, grazing light.
   layer.rgb *= 1.+.16*(1.-nearStone)*(deposits-.5)+.16*runOff;
 `
 
+// Preserve the authored palette. Only the palest reconstruction stone
+// (e.g. Conwy's pale wash) veils the scan. Let the substrate show through
+// where water drains. The cut faces already carry their pigment per vertex.
+function wash(name) {
+  const facing = name==='facing'
+  const mean = facing ? 'quarryMean' : 'vec3(.2423,.1845,.1248)'
+  return /* glsl */ `
+    float pigment = ${facing ? 'vColor.g' : 'diffuse.g*.1845/.76'};
+    float coat = smoothstep(.55,.79,pigment)*(1.-ruin)*(.81-.38*wet-.14*joint);
+    vec3 chalk = ${mean}*(.84+.17*wash+.08*patchiness+.08*stipple);
+    layer.rgb = mix(layer.rgb,chalk,coat);
+    stoneRelief *= 1.-.57*coat;
+  `
+}
+
+// Plaster has no normal texture. Use its own scanned aggregate and the
+// same view-space gradient as worked stone, at a shallower depth.
+const plaster = fields + /* glsl */ `
+  vec4 layer = texture2D(map,vMapUv);
+  float pitting = smoothstep(.064,.30,layer.g);
+  float stoneRelief = .35;
+`
+
 export function masonry(shader,name,fabric = false) {
+  if (name==='plaster') {
+    shader.fragmentShader = shader.fragmentShader
+      .replace('vec4 layer = texture2D(map, vMapUv);',plaster)
+      .replace('#include <normal_fragment_maps>',relief)
+    return
+  }
   const cutStone = name === 'dressing' || name==='facing'
   const cut = dressing + (fabric ? cutGrain : '') + (name==='facing' ? ' float joint=0.;' : '')
-  const weather = name==='dressing' ? '' : rainfall + (fabric ? patina : '')
+  const wall = name!=='dressing'
+  const weather = wall ? rainfall + (fabric ? patina : '') : ''
+  const coating = fabric && (name==='stone' || name==='facing') ? wash(name) : ''
   shader.fragmentShader = shader.fragmentShader
     .replace('vec4 layer = texture2D(map, vMapUv);',cutStone ? cut : courses(name === 'stone'))
-    .replace('diffuseColor *= layer;', weather+'\n diffuseColor *= layer;')
+    .replace('diffuseColor *= layer;', 'float stoneRelief = 1.;\n'+weather+coating+'\n diffuseColor *= layer;')
     .replace('#include <normal_fragment_maps>',cutStone ? relief : normals)
     .replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
-      roughnessFactor -= ${cutStone ? '.16*pitting' : '.15*wet+.054*(1.-joint)'};
+      roughnessFactor -= ${cutStone ? '.16*pitting*nearStone' : '.054*(1.-joint)'};
+      ${wall ? 'roughnessFactor -= wet*(.29-.13*joint);' : ''}
+      ${fabric && wall ? 'roughnessFactor = mix(roughnessFactor,.97,moss);' : ''}
+      ${coating ? 'roughnessFactor = mix(roughnessFactor,.94,coat);' : ''}
+    `)
+  if (fabric && wall) shader.fragmentShader = shader.fragmentShader
+    .replace('#include <lights_physical_fragment>',`
+      #include <lights_physical_fragment>
+      #ifdef USE_DIFFUSE_ROUGHNESS
+        material.diffuseRoughness *= 1.-.63*wet*(1.-moss);
+      #endif
     `)
 }

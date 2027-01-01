@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { pointing, rubblePanel } from './rubble.js'
+import { rubblePanel } from './rubble.js'
 import { courseLayout } from './coursed.mjs'
 
 // Sample a coarse fan of sightlines from the recorded cameras before batching.
@@ -128,7 +128,7 @@ function cutPanel({mesh,axis,side,w,d,h,center},remaining,beds) {
   return {geometry,count:positions.length/9}
 }
 
-export function facing(raw,views,mobile,material,scan=pointing) {
+export function facing(raw,views,mobile,material,sample) {
   const panels = []
   for (const group of raw.children) {
     if (group.rotation.z) continue
@@ -145,11 +145,11 @@ export function facing(raw,views,mobile,material,scan=pointing) {
     }
   }
   let remaining = mobile ? 28500 : 72000
-  let sample, beds
+  let beds
   for (const panel of rank(panels,views)) {
     if (remaining<24) break
     if (panel.mesh.material.name==='stone') {
-      sample ??= scan(panel.mesh.material.map)
+      if (!sample) continue
       const result = rubblePanel(panel,sample,remaining,mobile)
       if (!result) continue
       remaining-=result.count

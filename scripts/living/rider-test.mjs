@@ -140,7 +140,7 @@ function mantle(body){
   for(let j=0;j<index.length;j+=3){
     const i=index[j]
     if(skinIndex.getX(i)!==1||_surface.getX(i)!==0)continue
-    cloth.push([i,index[j+1],index[j+2]].map(k=>v().fromBufferAttribute(position,k)))
+    cloth.push([i,index[j+1],index[j+2]])
   }
   for(let i=0;i<position.count;i++){
     if([3,6].includes(skinIndex.getX(i))&&position.getY(i)>=-.04)sleeves.push(i)
@@ -149,13 +149,14 @@ function mantle(body){
   const inverse=new T.Matrix4()
   return ()=>{
     inverse.copy(distance(body,1)).invert().multiply(body.matrixWorld)
+    const panels=cloth.map(row=>row.map(i=>body.getVertexPosition(i,v()).applyMatrix4(inverse)))
     ray.direction.set(0,-1,0)
     for(const i of sleeves){
       const p=body.getVertexPosition(i,a).applyMatrix4(inverse)
       if(p.y<.34)continue
       ray.origin.set(p.x,.7,p.z)
       let top=0
-      for(const tri of cloth)if(ray.intersectTriangle(...tri,false,hit))top=max(top,hit.y)
+      for(const tri of panels)if(ray.intersectTriangle(...tri,false,hit))top=max(top,hit.y)
       if(top>0)assert(p.y-top<.001,'sleeve through mantle '+(p.y-top))
     }
   }
@@ -190,7 +191,18 @@ for(const id of Object.keys(cast)){
     const checkMantle=lookAt.rider.cut==='mantle'?mantle(rider):null
     const original=[rider,mate].map(body=>body.skeleton.bones.map(b=>b.matrixWorld.clone()))
     const speak=body=>body.getObjectByName('Face')
+    const profile=()=>{
+      const face=speak(rider)
+      return ['lookout','archer','bowman','sentry'].map(k=>face.morphTargetInfluences[face.morphTargetDictionary[k]])
+    }
+    const initial=lite?null:profile()
+    if(!lite){
+      assert(initial.every(w=>w>=0&&w<=1)&&initial.reduce((a,b)=>a+b,0)<=1+1e-8,id+' overlapping identities')
+      assert(initial.filter(Boolean).length<=2,id+' unintended profile')
+      if(id==='ogmore')assert.deepEqual(initial,[0,0,0,0],id+' neutral face')
+    }
     let greeting=0,reply=0,listening=0,release=0,open=0,closest=2
+    let glance=0,gather=0
     for(let j=0;j<=380;j++){
       pose(j/20)
       frames++
@@ -202,6 +214,18 @@ for(const id of Object.keys(cast)){
       if(error>.54)release++
       if(j===0)assert(error<.32,id+' opening '+error)
       if(j===0&&!lookAt.visor)assert(down<.13,id+' listening angle '+down)
+      // The rider checks the reins before loading the left arm. The
+      // wrist counter-rotation must wait for the glance at both LODs.
+      const phase=(j/20+lookAt.rider.phase)%16.9,bones=rider.skeleton.bones
+      const pressure=bones[8].rotation.x-bones[5].rotation.x
+      if(phase>=5.58&&phase<=5.68){
+        assert(bones[2].rotation.x>.56&&abs(pressure)<1e-6,id+' early grip')
+        glance++
+      }
+      if(phase>=6.22&&phase<=6.48){
+        assert(glance&&pressure>.18,id+' missed reins')
+        gather++
+      }
       if(j%24===0)checkMantle?.()
       if(lead)assert(mate.skeleton.bones[5].getWorldPosition(a).distanceTo(lead.getWorldPosition(b))<1e-6)
       for(const start of [3,6]){
@@ -213,6 +237,7 @@ for(const id of Object.keys(cast)){
         bend=max(bend,fist.sub(wrist).angleTo(wrist.sub(elbow)))
       }
       if(!lite){
+        assert.deepEqual(profile(),initial,id+' identity changed during speech')
         const lip=body=>speak(body).morphTargetInfluences[speak(body).morphTargetDictionary.Speak]
         const up=lip(rider),down=lip(mate)
         assert(up*down<.001,id+' simultaneous reply')
@@ -221,7 +246,7 @@ for(const id of Object.keys(cast)){
         if(speak(rider).morphTargetInfluences[0]<.25)open++
       }
     }
-    assert(listening>80&&release>45,id+' meeting '+[listening,release])
+    assert(glance&&gather&&listening>80&&release>45,id+' meeting '+[listening,release])
     if(!lite){
       assert(reply>25&&greeting>25&&open>300,id+' expressions')
       if(!lookAt.visor)opens++
