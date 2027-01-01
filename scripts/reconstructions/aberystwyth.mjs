@@ -573,15 +573,40 @@ crown(...si,3.88,1.91,10.41,.47)
 crown(...southwest,3.23,1.74,9.72,.63)
 crown(...southeast,2.42,1.24,5.97,.36)
 crown(...S,3.38,1.79,7.14,3.54,true)
-// Surviving curved tooth of the inner western tower.
-for(let i=-3;i<=2;i++) {
-  const t=frame(...wi,i*15-99)
-  const h=[1.94,3.88,5.57,6.77,5.25,3.26][i+3]
-  // Within the existing stepped profile, carry exposed core out to
-  // the edges of the drum and let the fracture run across each facet.
-  const loss=[.39,.68,.51,.23,.84,.35][i+3]
-  t.box(0,-3.1,1.74,1.17,1.99,h-loss,stone,now)
-  t.box(0,-3.1,1.67+h-loss,1.16,1.94,.53+loss,core,now).broken=true
+// Inner western tower. Keep the six upright facets on the existing
+// drum. The fracture across the exposed core is illustrative. Each
+// row gives the height control, direction of fall and horizontal run.
+const tooth=[[1.94,35,.91],[3.88,53,.82],[5.57,49,.93],
+  [6.77,0,0],[5.25,-54,.91],[3.26,-36,.97]]
+const startTooth=parts.length
+for(const [i,[h,pitch,run]] of tooth.entries()) {
+  const t=frame(...wi,i*15-144)
+  const top=1.74+h+.33
+  if(!pitch) {
+    // A narrow bed of loose stone preserves the original high point.
+    t.box(0,-3.1,1.74,1.17,1.99,h-.46,stone,now)
+    t.box(-.06,-3.1,top-.88,.77,1.52,1.01,core,now,-9).broken=true
+    continue
+  }
+  const a=pitch*rad, rise=run*Math.abs(Math.tan(a)), depth=rise*Math.cos(a)+.14
+  // Pitch pivots about the lower face. Offset the sloping piece so
+  // its lip stays on this bed and its back seats in the next facet.
+  const u=Math.sign(pitch)*(run/2-.56)+depth*Math.sin(a)
+  t.box(0,-3.1,1.74,1.17,1.99,top-rise+.042-1.74,i===2||i===4 ? block : stone,now)
+  t.box(u,-3.01,top-rise/2-depth*Math.cos(a),run/Math.cos(a),1.76,depth,core,now).pitch=pitch
+}
+// Test the rounded geometry, including the joint between adjacent
+// facets. A clear underside here would read as floating masonry.
+const beds=parts.slice(startTooth).filter((_,i)=>i%2===0)
+for(const [i] of tooth.entries()) {
+  const cap=parts[startTooth+2*i+1]
+  const [x,y,z]=cap.at, [w,d]=cap.size
+  const f=frame(x,y,cap.rotate), a=(cap.pitch||0)*rad
+  for(let j=0;j<=50;j++) for(let k=0;k<=50;k++) {
+    const u=w*(j/50-.5), v=d*(k/50-.5)
+    const point=[...f.xy(u*Math.cos(a),v),z+u*Math.sin(a)]
+    assert(beds.some(b=>contains(point,b)),'West tower cap outside its bed')
+  }
 }
 
 // The surviving northern drum. Its cross loop is a void through a facet,
