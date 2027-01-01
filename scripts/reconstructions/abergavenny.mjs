@@ -2,6 +2,7 @@
 // Use Node 24 in the repository root. Sources in sites/abergavenny/README.md.
 // Local axes follow the hall from its high end to the town entrance.
 // The origin is the junction of the rear curtain and the hall's western end.
+import { pane } from './glazing.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
@@ -9,6 +10,7 @@ import { checkScene, checkTerrain } from '../heritage/model.mjs'
 import { routes as tours } from '../heritage/tour/routes.mjs'
 import { parseGuide, siteRecord } from '../community/content.mjs'
 
+const glazing=[]
 const dir = new URL('../../sites/abergavenny/',import.meta.url)
 const path = name => new URL(name,dir)
 const parts = []
@@ -386,7 +388,8 @@ for(const s of [-1,1]) {
   f.draw(4.883,0,3.546,2.226,1.749,breakAt-3.546)
   f.draw(4.883,0,breakAt-.017,2.226,1.73,.599,crown)
   f.draw(4.883,0,breakAt,2.226,1.749,7.719-breakAt,lost)
-  for(const x of [-2.518,2.291]) {
+  for(const [x,w,b,t,h] of [[-2.518,1.451,4.357,6.318,.82],[2.291,1.598,4.36,6.284,.848]]) {
+    glazing.push(pane(pos(f.at(x,-.58*s),b),turn+f.a+(s>0?180:0),w,t-b,h))
     f.draw(x,.37*s,4.193,1.668,1.544,.168,dressed)
     f.draw(x,-.58*s,4.34,.128,.178,2.326,edge)
     f.draw(x+.654,-.574*s,4.364,.217,.108,1.956,oak)
@@ -434,6 +437,9 @@ for(const y of [11.072,-.198]) {
     y<0?[[-1.438,1.241,lift,5.49,.489],[1.105,1.183,4.405,6.11,.763]]:[[0,1.424,4.41,6.23,.628]],lost)
   merlons(gate.sub(0,y),6.34,8.589,3)
 }
+// Silled upper lights on either side of the heated gate chamber.
+glazing.push(pane(pos(gate.at(0,11.34),4.41),turn+gate.a,1.424,6.23-4.41,.628),
+  pane(pos(gate.at(1.105,-.47),4.405),turn+gate.a+180,1.183,6.11-4.405,.763))
 gd(0,11.423,3.656,4.133,.48,.173,edge)
 gd(0,11.69,lipBottom,4.163,.396,.151,edge)
 gd(0,5.614,lift-.234,5.991,12.09,.238,board)
@@ -501,6 +507,7 @@ wall(front,27.316,1.273,.208,lift,[[-9.55,.413,1.219,2.137,.343],
 const bays=[-10.791,-6.262,-1.738,6.87]
 wall(front,27.319,1.28,lift,9.203,[...bays.map(x=>[x,1.628,4.249,6.667,.859]),[10.669,1.573,lift,5.715,.688]],lost)
 for(const x of bays) {
+  glazing.push(pane(pos(front.at(x,-.289),4.249),turn+front.a+180,1.628,6.667-4.249,.859))
   front.draw(x,-.289,4.222,.129,.247,3.027,edge)
   front.draw(x,-.289,5.328,1.632,.229,.134,edge)
   front.draw(x,.568,4.064,1.841,.642,.189,edge)
@@ -594,6 +601,8 @@ wall(face,5.946,1.787,lift,13.406,[
 ],ashlar)
 cracked(face,5.939,1.823,13.367,6,.611,3)
 merlons(face,5.974,13.392,3)
+for(const [sill,spring,rise] of [[4.178,6.064,.677],[7.335,9.302,.775]])
+  glazing.push(pane(pos(face.at(.326,.581),sill),turn+face.a,1.694,spring-sill,rise))
 for(const z of tiers.slice(0,2)) {
   const a=face.sub(.326,.581)
   a.draw(0,0,z+.598,.119,.183,2.477,edge)
@@ -620,6 +629,7 @@ for(const s of [-1,1]) {
     f.draw(0,.439,z+.698,1.215,.937,.123,dressed)
     f.draw(0,.371,z+.772,.068,.134,1.754,edge)
     f.draw(0,.366,z+1.773,.838,.123,.093,edge)
+    glazing.push(pane(pos(f.at(0,.371),z+.766),turn+f.a,.844,2.382-.766,.392))
   }
   f.draw(0,0,10.231,3.383,1.786,2.847,ashlar)
   cracked(f,3.386,1.819,13.042,3,.47,3)
@@ -948,7 +958,7 @@ const views=[
  ['steps',localPoint(cellar,.047,9.781,.57),localPoint(cellar,.072,4.969,-2.321)],
  ['lodge',[-53.332,-21.714,14.56],[-11.486,-50.251,8.388]]
 ].map(([key,eye,look])=>({key,eye:pos(eye,eye[2]),look:pos(look,look[2])}))
-const scene={finish:'castle',terrain:true,ground:turf.colour,parts,views,groves}
+const scene={finish:'castle',terrain:true,ground:turf.colour,parts,glazing,views,groves}
 
 function includes(p,[x,y,z]) {
   const [cx,cy,cz]=p.at,[w,d,h]=p.size

@@ -133,6 +133,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "A bishop’s household could have afforded glass in the chapel, hall, lodgings and upper rooms over the gate. We have tried pale panes in the principal windows. Their extent and pattern are uncertain.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 6065, Exterior, Great Hall, vaults and doorway",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=6065&lang=en"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "level": "inferred",
       "feature": "Levels of hospitality",
       "basis": "Chutes suggest a kitchen at one end. A large outward window points to a private chamber at the other. Four heated rooms across the yard could have accommodated visitors.",

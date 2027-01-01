@@ -152,6 +152,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "The hearth above the gate, the great hall and the western lodgings suggest rooms worth keeping warm. We show pale leaded glass in their larger windows. Its extent, tint and pattern remain uncertain.",
+      "sources": [
+        {
+          "label": "Cadw, MM056, gatehouse, western rebate and stair",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2970&lang=en"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "Floor of the great hall",
       "level": "documented",
       "basis": "The rear curtain preserves a long offset, substantial corbels higher up and a passage into the wall. Below the high end a doorway and a lancet survive. The front towards the court is largely lost.",

@@ -175,6 +175,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "The palace project makes glazing plausible. We show pale glass above the stone crossbars in the gate towers and the proposed hall. Whether that hall ever reached this stage remains an open question.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 3814, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3814&lang=en"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "High approach to the Queen’s Gate",
       "level": "inferred",
       "basis": "The surviving gateway sits above a tall basement. The earlier mound survived in the upper ward until nineteenth-century levelling. Its shape and profile here are estimates. No completed external ramp is assumed.",

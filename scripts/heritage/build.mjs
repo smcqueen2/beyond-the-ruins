@@ -76,7 +76,7 @@ function hasCourses(scene) {
 
 function render(site, chapters, scene, terrain, shared) {
   const hasGuide = chapters.length > 0
-  const compare = scene.model || scene.parts?.some(part => part.pastColour || part.phase && part.phase !== 'both')
+  const compare = scene.model || scene.glazing?.length || scene.parts?.some(part => part.pastColour || part.phase && part.phase !== 'both')
   const stops = hasGuide ? chapters : [{key:'overview', title:site.name, text:site.summary}]
   const articles = stops.map(s => [
     '<article lang="' + escape(site.language || 'en-GB') + '" dir="auto" data-key="' + escape(s.key) + '">',

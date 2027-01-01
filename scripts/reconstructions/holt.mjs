@@ -1,10 +1,12 @@
 // Holt Castle on the Dee, around 1495. Run with Node 24 in the repository root.
 // Read sites/holt/README.md for the dimensional conflicts and choices.
+import { pane } from './glazing.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { checkScene, checkTerrain } from '../heritage/model.mjs'
 import { parseGuide } from '../community/content.mjs'
 
+const glazing=[]
 const both='both', past='past', now='present'
 const sides=[-1,1], parts=[]
 const grade=12, rad=Math.PI/180
@@ -332,7 +334,8 @@ for(const [index,f] of faces.entries()) {
   for(const [u,w] of upper) {
     f.box(u,v,floor+1.19,.17,outside+.14,2.73,trim,past)
     f.box(u,-depth,floor+.99,w+.38,.51,.21,cap,past)
-    // Leave the shuttered lights open. The glazing scheme is unknown.
+    // The exact glazing scheme is unknown. Keep the folded shutters.
+    glazing.push(pane([...f.xy(u,v),grade+floor+1.19],f.a+180,w,7.21-floor-1.19,.67))
   }
   f.box((l+r)/2,-depth+.38,head-.13,r-l,.83,.71,stone,past)
   f.box((l+r)/2,-depth+.15,head-.35,r-l,.74,.23,trim,past)
@@ -347,6 +350,7 @@ for(const [index,f] of faces.entries()) {
   f.wall(-.24,wid+.23,.48,1.11,floor,head,inner,stone,past)
   for(const [u,w,z,t,h] of inner) {
     if(z===floor) continue
+    glazing.push(pane([...f.xy(u,.59),grade+z],f.a,w,t-z,h))
     f.box(u,.52,z,.17,1.26,t-z+h,trim,past)
     f.box(u,1.1,z-.13,w+.42,.46,.18,trim,past)
   }
@@ -662,6 +666,7 @@ for(const u of [-.52,.52]) {
 }
 watergate.box(0,.78,-3.72,.14,1.91,3.16,cap,past)
 watergate.box(0,1.76,-3.72,2.19,.07,2.64,['glass','#a7ad9d'],past)
+glazing.push(pane([...watergate.xy(0,1.76),grade-1.38],watergate.a+180,2.18,.06,1.12))
 shrine.box(0,chapelLength+.28,chapelFloor,chapelBreadth,.56,6.24,foot,past)
 shrine.box(0,.87,chapelFloor,1.77,.72,.97,trim,past)
 watergate.box(0,4.46,.76,4.08,8.91,.51,stone,past)
@@ -900,7 +905,7 @@ assert(views.length===14 && parts.length<=1500,`${parts.length} parts`)
 const dir = new URL('../../sites/holt/',import.meta.url)
 const chapters=parseGuide(readFileSync(new URL('guide.md',dir),'utf8'))
 assert.deepEqual(chapters.map(ch=>ch.key),views.map(v=>v.key))
-const data={finish:'castle',ground:'#799354',terrain:true,parts,views,groves}
+const data={finish:'castle',ground:'#799354',terrain:true,parts,glazing,views,groves}
 checkTerrain(terrain)
 checkScene(data,chapters)
 for (const [name,record] of [['terrain.json',terrain],['scene.json',data]]) {

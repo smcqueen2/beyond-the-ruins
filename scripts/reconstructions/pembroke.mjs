@@ -1,8 +1,10 @@
 // Pembroke Castle. Run with Node 24, optionally --check. See the site README for the evidence.
+import { pane } from './glazing.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync, writeFileSync} from 'node:fs'
 import {checkScene, checkTerrain} from '../heritage/model.mjs'
 import {parseGuide} from '../community/content.mjs'
+const glazing=[]
 const dir = new URL('../../sites/pembroke/',import.meta.url)
 const parts=[], rad=Math.PI/180, round=n=>Math.round(n*1000)/1000
 const past='past',now='present',wood='timber',rock='rock'
@@ -211,6 +213,7 @@ function tier(z,h,t,holes){
     if(z>6){
       box(off(K,a,7.95),z,.15,.38,h-.38,a)
       box(off(K,a,6.2),z,1.44,.07,h-.39,a+90,past,'glass',{colour:'#819099'})
+      glazing.push(pane([...off(K,a,6.2),z+h-.75],a-90,1.62,.06,.69))
     }
   }
 }
@@ -359,6 +362,8 @@ function hall(x,y,w,d,h,n,old=false){
     const q=loc(u,v), wid=old?1.43:2.67
     box(q,-.63,step,1.39,sill+.63,ca)
     passage(q,ca,step,1.4,sill,wid,2.26,h-sill)
+    // The horizontal timber marks the division above the shutters.
+    glazing.push(pane([...q,sill+1.21],ca+(old?180:0),wid,2.26-1.21,wid*.48))
     box(loc(u,v+.7*face),sill-.2,wid+.5,.59,.21,ca)
     if(!old){
       box(q,sill,.21,.96,2.69,ca)
@@ -442,7 +447,7 @@ const views=[
   ['wogan',[...c(4.4,41.1),-11.55],[...c(0,7.3),-5.85]],
   ['wall-walk',[93,55,38],[32,-21,5.4]]
 ].map(([key,eye,look])=>({key,eye:eye.map(round),look:look.map(round)}))
-const scene={finish:'castle',ground:'#7e8e57',terrain:true,groves,parts,views}
+const scene={finish:'castle',ground:'#7e8e57',terrain:true,groves,parts,glazing,views}
 console.log(parts.length+' parts, '+views.length+' views')
 const chapters=parseGuide(readFileSync(new URL('guide.md',dir),'utf8'))
 assert.deepEqual(chapters.map(c=>c.key),views.map(v=>v.key))

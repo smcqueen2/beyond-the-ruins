@@ -162,6 +162,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "We have tried glass above the stone crossbars facing the court in the gatehouse rooms. Its extent and design remain uncertain. The openings beneath the crossbars stay clear.",
+      "sources": [
+        {
+          "label": "Cadw · Listed building 9405, gatehouse Exterior and Interior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=9405&lang=en"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "The entrance moves east",
       "level": "documented",
       "basis": "A later conversion blocked the outer entrance, reduced the rear opening and added a smaller arch to the east. Cadw associates the change with the late fifteenth century. The commissioned metal gates now at the site are modern. The view suggests them with plain rails.",

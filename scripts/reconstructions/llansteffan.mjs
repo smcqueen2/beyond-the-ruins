@@ -1,11 +1,13 @@
 // Castell Llansteffan, about 1300. Evidence and caveats in sites/llansteffan/README.md.
 // Local east and north in metres relative to the Great Gate, heights relative to its floor.
+import { pane } from './glazing.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { checkScene, checkTerrain } from '../heritage/model.mjs'
 import { parseGuide, siteRecord } from '../community/content.mjs'
 
+const glazing=[]
 const dir = new URL('../../sites/llansteffan/',import.meta.url)
 const path = name => new URL(name,dir)
 const parts = []
@@ -301,6 +303,8 @@ for(const s of [-1,1]) {
     g(s*3.84,-4.41,lo-.1,w+.29,1.813,.14,dressed)
     g(s*3.84,-4.85,lo,.102,.184,head-lo+.22,cap)
     g(s*3.84,-4.84,head-.34,w,.21,.095,cap)
+    // Upper panes above the crossbars of the rooms with fireplaces.
+    glazing.push(pane(pos(gAt(s*3.84,-4.84),head-.30),gate.a+180,w,.30,rise))
     if(s===1&&z===upper)g(s*3.84,-4.78,lo,.14,.12,head-lo,remnant)
   }
   // The small rear drums outlast the roofs. Uneven, broken lips in the ruin.
@@ -912,7 +916,7 @@ const views=[
   ['vaults',[-33.319,-37.773,8.106],[-45,-44.138,10.096]],
   ['well',[-24.88,-43.2,17.9],[-31.9,-58.38,7.68]]
 ].map(([key,eye,look])=>({key,eye:pos(eye,eye[2]),look:pos(look,look[2])}))
-const scene={finish:'castle',terrain:true,ground:'#8b965b',parts,views,groves}
+const scene={finish:'castle',terrain:true,ground:'#8b965b',parts,glazing,views,groves}
 
 // Interrogate the authored construction in scene coordinates. The arch
 // equation follows the clear underside, not the raised facing stones.

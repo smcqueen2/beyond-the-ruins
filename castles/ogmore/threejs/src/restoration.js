@@ -94,7 +94,7 @@ export function restoration(scene,modern,phase,refresh){
    temporary.push(o)
    continue
   }
-  if(!(id<=22||m.name==='Ogmore trial facing'||o.name.startsWith('Drawbridge')))continue
+  if(!(id<=22||m.name==='Ogmore trial facing'||o.name.startsWith('Drawbridge')||o.name==='Keep window heads'))continue
   const stone=id===19?'reveal':[0,1,11,12,13,14,20,22].includes(id)||m.name==='Ogmore trial facing'
   if(!materials.has(m)){clip(m,stone,phase);materials.add(m)}
   o.customDepthMaterial=depth[stone==='reveal'?3:+stone]

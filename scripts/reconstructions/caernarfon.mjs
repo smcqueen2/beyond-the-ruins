@@ -1,3 +1,4 @@
+import { pane } from './glazing.mjs'
 import { setting } from './relief/setting.mjs'
 // Rebuild the two JSON files with Node 24. See sites/caernarfon/README.md for evidence.
 // Coordinates in this file are modelling choices in metres, never survey observations.
@@ -7,6 +8,7 @@ import { checkScene, checkTerrain } from '../heritage/model.mjs'
 import { fileURLToPath } from 'node:url'
 import { parseGuide, siteRecord } from '../community/content.mjs'
 
+const glazing=[]
 const dir = new URL('../../sites/caernarfon/', import.meta.url)
 const parts = []
 const angle = 16 // local long axis turns north of east
@@ -146,6 +148,8 @@ function gateHead(t,apothem) {
       draw(0,depth/2,shoulder,1.64,depth,crown-shoulder,coping,'arch')
       draw(0,.057,foot,.146,.21,2.72,coping)
       draw(0,.057,foot+1.26,1.655,.21,.123,coping)
+      glazing.push(pane(point(at(shift(pos,a,apothem-.057),foot+1.32)),angle+a-90,
+        1.64,shoulder-foot-1.32,crown-shoulder))
       draw(0,-.08,foot-.17,1.94,.38,.17,coping)
       for(const side of [-1,1])draw(.31*side,.065,foot+2.26,.83,.21,.112,
         {...coping,pitch:side*36},'box')
@@ -495,6 +499,8 @@ for (const [start,end,lights] of [[-16.3,8.7,5],[10.67,14.32,1]]) {
     const width = (span-1.63)/2
     for (const s of [-1,1]) range(x+s*(span-width)/2,13.23,8.29,width,.94,3.65,built)
     range(x,13.23,8.29,.16,.77,3.65,built)
+    // Only the external lights of the proposed hall, above the transom.
+    glazing.push(pane(point(at(shift(hall.origin,hall.a,x,13.23),10.68)),angle+hall.a,1.63,11.94-10.68))
     range(x,13.23,10.55,1.64,.77,.16,built)
     range(x,13.23,8.16,1.96,1.39,.15,built)
     range(x-span/2+.26,13.77,5.93,.5,.62,7.39,built)
@@ -702,7 +708,7 @@ groves.push(
   [-282,-299,62,12],[-213,-321,98,10],[-45,-271,68,10],[36,-268,44,8],
   [114,-327,71,10],[146,-417,78,12],[-412,-338,84,11],[389,-90,83,11]
 )
-const scene = {finish:'castle',ground:'#83905c',terrain:true,parts,views,groves}
+const scene = {finish:'castle',ground:'#83905c',terrain:true,parts,glazing,views,groves}
 // Sample both phases in the generated metric frame. Treat arch heads as solid
 // from springing to crown. These checks identify obvious obstructions only.
 function atPoint(part,[x,y,z]) {

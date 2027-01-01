@@ -1,3 +1,4 @@
+import { pane } from './glazing.mjs'
 import { setting } from './relief/setting.mjs'
 // Oystermouth around 1350. Run with Node 24 from the project root.
 // Dimensions and source conflicts are recorded in sites/oystermouth/README.md.
@@ -6,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { checkScene, checkTerrain } from '../heritage/model.mjs'
 import { parseGuide } from '../community/content.mjs'
 
+const glazing=[]
 const both='both', past='past', now='present'
 const sides=[-1,1], parts=[]
 const grade=16, rad=Math.PI/180
@@ -261,6 +263,7 @@ gate.box(0,-5.27,4.37,.16,.19,1.36,dark)
 gate.wall(-7.84,7.84,4.73,1.09,3.38,7.82,[
   [-5.52,1.46,deck,5.21,.74],[0,1.7,3.97,5.91,.79]
 ])
+glazing.push(pane([...gate.xy(0,4.92),grade+3.97],25,1.7,5.91-3.97,.79))
 gate.box(0,4.09,3.38,1.97,.57,.59,foot)
 gate.jambs(0,4.18,3.97,1.58,5.91,.83)
 for(const j of sides) {
@@ -371,6 +374,8 @@ box(6.17,.85,upper,4.46,thick,1.45,stone,now)
 broken(world,-4.69,3.92,.85,thick,upper,1.08,1.48)
 jambs(2.28,-.04,6.96,1.99,9,1.29,dressed,past)
 box(2.28,.29,6.96,.13,.28,3.19,dressed,past)
+glazing.push(pane([2.28,.29,grade+6.96],180,2.05,9-6.96,1.41),
+  pane([-7.95,5.08,grade+6.91],90,1.81,9.15-6.91,1.03))
 wall(-8.4,8.4,9.15,1.7,-2.24,upper,[[-4.32,1.55,lower,4.62,.91]])
 wall(-8.4,8.4,9.15,1.7,upper,10.72,[[-4.32,1.54,upper,8.23,.92]],stone,past)
 for(const x of [-7.02,7.02]) box(x,9.15,upper,2.76,1.7,4.18,stone,now)
@@ -411,7 +416,12 @@ box(0,13.51,-2.38,13.67,7.53,1.37,foot)
 wall(-8.38,8.38,17.31,1.72,-4.85,2.75,[-4.3,0,4.3].map(x=>[x,.61,.05,1.63,.43]))
 wall(-8.38,8.38,17.31,1.72,lower-.01,upper,[-4.3,0,4.3].map(x=>[x,1.17,3.45,4.98,.89]))
 wall(-8.22,8.22,17.23,1.54,upper,10.72,[[-3.54,1.35,6.96,8.99,1],[3.54,1.35,6.96,8.99,1]])
+// The broader lights in the north range. Keep the low slits and the
+// chapel's five separately fitted, coloured windows out of this group.
+for(const x of [-4.3,0,4.3])glazing.push(pane([x,17.7,grade+3.45],0,1.17,4.98-3.45,.89))
+for(const x of [-3.54,3.54])glazing.push(pane([x,17.59,grade+6.96],0,1.35,8.99-6.96,1))
 for(const x of [-7.54,7.54]) {
+  glazing.push(pane([x,13.63,grade+3.47],x>0?-90:90,1.61,5.1-3.47,.92))
   flank.wall(10,16.57,-x,1.69,-4.88,10.73,[[13.63,1.61,3.47,5.1,.92]])
   box(x,13.34,7.11,1.89,1.48,1.71,foot)
 }
@@ -888,7 +898,7 @@ assert(views.length===12)
 const dir = new URL('../../sites/oystermouth/',import.meta.url)
 const chapters=parseGuide(readFileSync(new URL('guide.md',dir),'utf8'))
 assert.deepEqual(chapters.map(ch=>ch.key),views.map(v=>v.key))
-const data={finish:'castle',ground:'#869151',terrain:true,parts,views,groves}
+const data={finish:'castle',ground:'#869151',terrain:true,parts,glazing,views,groves}
 checkTerrain(terrain)
 checkScene(data,chapters)
 for (const [name,record] of [['terrain.json',terrain],['scene.json',data]]) {

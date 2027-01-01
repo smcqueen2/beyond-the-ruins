@@ -134,6 +134,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "The stone arches frame the missing upper parts of the windows. We have continued the glazing into the heads above the wooden frames. The shape, colour and arrangement of the panes remain uncertain.",
+      "sources": [
+        {
+          "label": "Cadw · listed building 3250, Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=3250"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "Paint and masonry",
       "level": "inferred",
       "basis": "Surviving render supports an originally pale exterior. This view assumes much of it still covered the rubble after the repairs. Cadw identifies pink sandstone dressings.",

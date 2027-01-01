@@ -158,6 +158,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "The four richly dressed windows beside the hall fireplace suggest an important room. We have shown pale glass in the two lights of each window. The colour, leading and extent are conjectural.",
+      "sources": [
+        {
+          "label": "Cadw · Grade I 13539, History and Exterior",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13539&lang=en"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "Household fittings",
       "level": "speculative",
       "basis": "The hall’s braces, simplified tracery, timber furniture and table settings illustrate a possible arrangement. The apartments’ upper floor, roof and stairs are estimates. Footing 206 could have served a stair or a threshold.",

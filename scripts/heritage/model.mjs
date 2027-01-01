@@ -26,9 +26,20 @@ function placement(p, label) {
 }
 
 export function checkScene(scene, chapters = []) {
-  fields(scene, ['parts', 'views', 'model', 'terrain', 'ground', 'finish', 'groves'], 'scene.json')
+  fields(scene, ['parts', 'views', 'model', 'terrain', 'ground', 'finish', 'groves', 'glazing'], 'scene.json')
   if (scene.finish !== undefined) assert.equal(scene.finish, 'castle', 'Unknown surface finish')
   colour(scene.ground, 'ground')
+  if (scene.glazing !== undefined) {
+    assert(scene.finish==='castle' && Array.isArray(scene.glazing) && scene.glazing.length<=96,
+      'Use up to 96 restored window panels with the castle finish')
+    for (const pane of scene.glazing) {
+      fields(pane,['at','rotate','width','height','rise'],'glazing panel')
+      vector(pane.at,'glazing sill')
+      assert(Number.isFinite(pane.rotate) &&
+        [pane.width,pane.height,pane.rise].every(v=>Number.isFinite(v) && v<=30) &&
+        pane.width>.05 && pane.height>.05 && pane.rise>=0, 'Invalid glazing dimensions or angle')
+    }
+  }
   if (scene.terrain !== undefined) assert.equal(typeof scene.terrain, 'boolean', 'Use terrain: true for terrain.json')
   if (scene.groves !== undefined) {
     assert(scene.terrain && scene.finish === 'castle' && Array.isArray(scene.groves) && scene.groves.length <= 48,

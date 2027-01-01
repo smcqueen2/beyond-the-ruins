@@ -189,6 +189,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "We have tried pale panes in the larger windows of the hall, north range and heated gate chamber. Their appearance is conjectural. The coloured glass in the chapel has its own evidence.",
+      "sources": [
+        {
+          "label": "Cadw, 11518, hall and north range",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11518"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "A higher block over the cellars",
       "level": "inferred",
       "basis": "Two adjacent cellars in the west contrast with the stacked pair at the northwest corner. The northwest building rose in the fourteenth century. Its new height and an extra pier under the upper vault are included by 1350 as a working choice.",

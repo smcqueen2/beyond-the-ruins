@@ -152,7 +152,10 @@ function building(group, roofs, m, name, options = {}) {
       wallPanel(top, m.gate.mortar, from, to, division, height, .76,
         holes.filter(hole => hole.y >= division), { material: m.gate.rubble, seed: seed + 21, gate: true, kind: "plinth" });
     }
-    for (const hole of holes) dressOpening(hole.y < division ? lower : top, m.gate.ashlar[2], hole);
+    for (const hole of holes) {
+      const glaze = name === "hall" && hole.y >= division ? m.glaze : undefined;
+      dressOpening(hole.y < division ? lower : top, m.gate.ashlar[2], hole, glaze);
+    }
     if (height > 3) coping(top, m.gate, from, to, height - .16, -.06, .28, .10);
   }
   if (windows.length) {

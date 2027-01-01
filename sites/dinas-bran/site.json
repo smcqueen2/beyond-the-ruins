@@ -242,6 +242,21 @@
       ]
     },
     {
+      "feature": "Pale leaded glass",
+      "level": "speculative",
+      "basis": "The two tall openings might have lit a hall or a chapel. We have tried pale glass above the shutters and continued the glass above other framed windows. The extent and pattern are guesses.",
+      "sources": [
+        {
+          "label": "Cadw · DE021, site and surviving masonry",
+          "url": "https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=2300&lang=en"
+        },
+        {
+          "label": "English Heritage, Old Soar Manor, solar and chapel",
+          "url": "https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/"
+        }
+      ]
+    },
+    {
       "feature": "Materials and daily work",
       "level": "speculative",
       "basis": "Local shale and some sandstone dressings survive. Roof shapes and coverings, timberwork, glazing, tracks, stable fittings, vessels, furniture and the precise occupation of the western buildings are conjectural.",

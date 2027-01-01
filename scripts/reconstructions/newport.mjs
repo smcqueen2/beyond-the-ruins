@@ -1,5 +1,6 @@
 // Castell Casnewydd, about 1450. See sites/newport/README.md for the plan
 // comparisons, limits of the fabric model and reasons for the two water levels.
+import { pane } from './glazing.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
@@ -10,6 +11,7 @@ import {ringHeight,ringPoint} from '../heritage/rings.mjs'
 import {entrance,portraitDistance,approaches} from '../heritage/newport/entrance.mjs'
 import {bearing,onBoat,approach,dockTravel} from '../heritage/newport/river.mjs'
 
+const glazing=[]
 const {CatmullRomCurve3,Vector3}=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))('three')
 const folder=new URL('../../sites/newport/',import.meta.url)
 const file=name=>new URL(name,folder)
@@ -135,7 +137,7 @@ for(const [phase,z] of [['past',-1.65],['present',-3.45]]) {
 // Wall sections in a local frame. Openings run through the full thickness.
 // Each cut has a centre, overall width, sill, springing, rise and optional
 // mullions. One part spans the distance between consecutive bays.
-function wall(p,q,bottom,top,d,cuts=[],mat=stone) {
+function wall(p,q,bottom,top,d,cuts=[],mat=stone,courtFacing=false) {
   const {at,len,a}=span(p,q)
   const dress=mat.phase?cream:trim
   // Slightly bed the masonry in its neighbours. Millimetre-rounded
@@ -155,6 +157,9 @@ function wall(p,q,bottom,top,d,cuts=[],mat=stone) {
     if(sill>bottom+.15)add(x,sill-.14,w+.25,.14,dress,d+.21)
     if(bars) {
       // The missing stone tracery is suggested by inset pairs of cusped lights.
+      // Only the mullioned rooms. The east-facing range runs upstream,
+      // the court-facing openings and the western return face the yard.
+      glazing.push(pane(world([...at(x),sill]),bearing+a+(courtFacing?0:180),w,spring-sill,rise))
       const aperture=w-2*jamb, n=bars+1
       for(let i=1;i<n;i++)add(x+aperture*(i/n-.5),sill,.11,spring-sill+.09,cream,.34)
       for(let i=0;i<n;i++)solid('arch',at(x+aperture*((i+.5)/n-.5)),spring-.41,
@@ -314,7 +319,7 @@ wall([courtWall,5.03],[courtWall,25.94],-.52,4.05,1.02,[
   [4,1.75,.03,2.23,.58],[10.51,1.07,.96,1.94,.47],[17.6,1.92,.03,2.22,.71]],rubble)
 wall([courtWall,5.03],[courtWall,25.94],4.05,9.69,1.02,[
   [3.88,1.48,4.94,6.04,.72],[9.71,2.37,4.94,7.03,1.32,1],
-  [14.25,2.37,4.94,7.03,1.32,1],[18.49,1.51,4.94,6.09,.58]],rubble)
+  [14.25,2.37,4.94,7.03,1.32,1],[18.49,1.51,4.94,6.09,.58]],rubble,true)
 for(const y of [5.23,10.86,25.6]) {
   wall([-10.52,y],[-.45,y],-.51,4.04,.74,y===10.86?[[5,1.8,0,2.1,.8]]:[],rubble)
   wall([-10.52,y],[-.45,y],4.04,9.66,.74,y===25.6?[[8.42,1.49,4.05,6.12,.65]]:[[3,1.64,4.05,6.12,.65]],rubble)
@@ -426,7 +431,7 @@ box(1.61,0,2.99,9.75,10.48,.46,trim)
 wall([5.87,-4.32],[5.87,4.32],3.45,11.53,1.27,[[4.32,3.72,4.11,7.85,2.27,2]])
 wall([-2.72,-4.83],[-2.72,4.83],3.45,11.53,1.23,[[4.83,5.34,3.45,7.59,2.44]])
 for(const x of [-2.72,5.87]) {
-  wall([x,-5.09],[x,5.09],11.53,16.35,1.22,[[5.09,2.27,12.38,14.16,1.41,1]],rubble)
+  wall([x,-5.09],[x,5.09],11.53,16.35,1.22,[[5.09,2.27,12.38,14.16,1.41,1]],rubble,x<0)
   box(x,0,16.35,1.38,10.33,.24,cream)
   crest([x,-5.1],[x,5.1],16.59,.78,5)
 }
@@ -444,7 +449,7 @@ for(const z of [3.11,7.26,11.39,17.24])drum(-3.21,4.49,z,1.59,.22,z<12?trim:crea
 for(const z of [1.09,5.47,9.42,13.73])box(-4.62,4.49,z,.064,.33,1.17,z<11?dark:lost(dark))
 solid('cone',[-3.21,4.49],17.49,3.64,3.64,2.43,22.5,{...slate,sides:8})
 wall([-10.25,-5.25],[-10.25,5.22],-.58,9.85,1.13,[[1.83,1.79,3.45,5.68,.89],
-  [5.25,2.79,.01,2.05,1.14],[8.22,1.59,4.46,6.41,.96,1]],rubble)
+  [5.25,2.79,.01,2.05,1.14],[8.22,1.59,4.46,6.41,.96,1]],rubble,true)
 box(-6.6,0,3.21,7.5,10.28,.24,oak)
 // Morgan pp. 277–279, S. Keep the court dry behind the landing. A low
 // store opens to the north, opposite the stair on the south side. The
@@ -583,7 +588,7 @@ box(-6.73,-5.07,-.47,7.8,.76,3.92,remnantStone)
 box(-7.56,-24.93,-.47,6.03,.77,3.39,remnantStone)
 for(const [i,h] of [.33,.17,.29,.15,.27,.42,.32,.16,.21,.37].entries())
   box(-10.43,-24.21+i*2,3.67,.76,2,h,remnantStone)
-wall([-10.43,-25.22],[-10.43,-5.19],3.67,7.46,.83,[[17.1,1.61,4.15,5.97,.73,1]],rubble)
+wall([-10.43,-25.22],[-10.43,-5.19],3.67,7.46,.83,[[17.1,1.61,4.15,5.97,.73,1]],rubble,true)
 wall([-10.67,-10.65],[-2.41,-10.65],-.49,7.46,.73,[[3.41,1.74,0,2.12,.69]],rubble)
 box(-6.34,-15.21,-.39,8.44,20.3,.41,cream)
 box(-6.34,-7.9,3.84,8.44,5.39,.21,oak)
@@ -692,7 +697,7 @@ const views=[
   camera('lodgings',[-2.23,-30.78,10.03],[2.23,-27.97,10.86]),
   camera('crossing',[63,-97,84],[-5,-25.74,3.65])
 ]
-const scene={finish:'castle',terrain:true,ground:'#839063',parts,views,groves}
+const scene={finish:'castle',terrain:true,ground:'#839063',parts,glazing,views,groves}
 
 // Match camera.js in metres. Rotating these coordinates into Three's
 // Y-up space does not change distances or the shape of the curve.

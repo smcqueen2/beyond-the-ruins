@@ -1,0 +1,45 @@
+# Glass in the 25 shared Welsh castle tours
+
+Each link below leads to the site's evidence register. The table names the relevant record, drawing or stop. These sources often identify the room or opening without establishing its fittings. All new pane layouts, leadwork and colours are **speculative**. The dates are the periods shown in each tour.
+
+## How to read the windows
+
+[Cadw's Chepstow notes, pp. 2 and 4](https://cadw.gov.wales/sites/default/files/2019-05/Chepstowteachersnotes_EN.pdf#page=4) distinguish the kitchen from the ornate Great Tower windows with glass above and shutters below. [Harlech's architectural account, gatehouse chambers](https://medievalheritage.eu/en/main-page/heritage/wales/harlech-castle/) also describes glazed upper sections. Where earlier elite rooms have horizontal bars the model often shows only this upper portion glazed. The opening below lets in air.
+
+[English Heritage's Old Soar Manor, solar and chapel](https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/) gives a contemporary comparison for fully glazed chapel windows. [The Royal Commission's account of Sycharth, excavations of 1962–63](https://rcahmw.gov.wales/on-the-trail-of-owain-glyndwr-sycharth-and-machynlleth/) records glass at an elite Welsh household. [The St Donat's comparison in Vidimus](https://www.vidimus.org/features/feature-70/) discusses a late fifteenth-century hall in Glamorgan. These comparisons support the possibility of glazing in other high-status buildings. No decorative designs have been transferred.
+
+## Decisions
+
+| Site and period | Treatment and limits |
+| --- | --- |
+| [Candleston](../../../castles/candleston/evidence/README.md) c. 1510 | Fully glazed mullioned windows of the upper hall range and solar. Cadw 11230 and the Royal Commission plans support the rooms. Leave the cellar, stair and latrine openings clear. |
+| [Carreg Cennen](../../../castles/carreg-cennen/evidence/README.md) c. 1320 | Full glass in the framed upper lights of the proposed chapel projection. Upper panes in the hall and private rooms. See CM001 and the Lewis plan, second-floor inset. |
+| [Castell y Bere](../../../castles/castell-y-bere/evidence/README.md) c. 1290 | Unchanged. ME023 and the plan leave important phasing and upper room uses open. Keep the model's shutters. |
+| [Chepstow](../../../castles/chepstow/evidence/README.md) c. 1300 | Three glazed heads on the Great Tower's river face, following Cadw above. The existing generic top row only approximates the elevation and storey. Upper panes also suggested in Marshal's lodging and Bigod's hall and chamber. Full panes in Marten's projecting chapel. See MM003 and listing 2475. Kitchen omitted. |
+| [Cilgerran](../../../castles/cilgerran/evidence/README.md) late 1200s | Upper panes in the hall and apartments on the cliff side, following the schedule at “From kitchen to hall”. The two defensive drums retain their open loops. |
+| [Criccieth](../../../castles/criccieth/evidence/README.md) c. 1275 | Unchanged. The plan at “South-west tower” supports splays. The sequence and function of reconstructed lights are too uncertain to glaze them. |
+| [Denbigh](../../../castles/denbigh/evidence/README.md) c. 1363 | Upper panes in the hall, Green Chambers and White Chamber Tower. See Hemp, pp. 97–101 and listing 968. The north range remains shuttered. |
+| [Dinefwr](../../../castles/dinefwr/evidence/README.md) c. 1300 | Upper panes in the proposed northern chamber above the landing. See “Rooms along the north wall”. The timber hall's form is particularly uncertain. |
+| [Dolforwyn](../../../castles/dolforwyn/evidence/README.md) c. 1276 | A tentative upper strip of glazing in the possible upstairs hall. See “The north range”. The model predates the later aisled hall. |
+| [Dolwyddelan](../../../castles/dolwyddelan/evidence/README.md) c. 1290 | Upper panes over the transoms of the three seated windows in the keep. See the schedule and listing at “Climb to the keep”. The illustrated bars are estimates. |
+| [Flint](../../../castles/flint/evidence/README.md) c. 1300 | Only the outward light in the probable eastern chapel. The listing identifies the stoup and vault springing. Other radial openings and lower loopholes remain clear. |
+| [Grosmont](../../../castles/grosmont/evidence/README.md) c. 1350 | Glass above the wooden bars of the upper hall, northern chambers and remodelled south-west tower. The plan's inset locates upper openings. The eleven lower lights and chimney vents stay open. |
+| [Harlech](../../../castles/harlech/evidence/README.md) c. 1330 | Upper glass in all six gatehouse windows over closed lower shutters. See Ashbee, pp. 198–200, 206 and the architectural account above. Glaze the chapel and suggest glass above the hall transoms. |
+| [Kenfig](../../../castles/kenfig/evidence/README.md) late 1200s | Unchanged. See the Commission and GM042 at “mound” and “keep”. The court ranges and borough houses are conjectural. |
+| [Kidwelly](../../../castles/kidwelly/evidence/README.md) c. 1430 | Keep the existing chapel and central gatehouse glass. Add full panes to the principal hall storey and the upper chamber on the gatehouse's west side. See CM002 and the ground plan at “hall” and “lodgings”. |
+| [Laugharne](../../../castles/laugharne/evidence/README.md) c. 1592 | Retain the existing glazed bays. Glaze the windows of the northern range, south hall and residential wing. See “Northern range” and “Hall and kitchen”. Service windows remain shuttered. |
+| [Llanblethian](../../../castles/llanblethian/evidence/README.md) c. 1314 | Unchanged. The two conjectural high court windows have closed shutters. Leave cross-loops clear. See “Gate towers” and “Completed skyline”. |
+| [Montgomery](../../../castles/montgomery/evidence/README.md) c. 1290 | Glass at four recessed panels of the proposed timber chapel above the passage. See “Chapel on posts”. [Knight's finds report](https://archaeologydataservice.ac.uk/library/browse/details.xhtml?recordId=3049341&recordType=Journal) includes window glass. Its assignment to this chapel and date is speculative. |
+| [Pennard](../../../castles/pennard/evidence/README.md) early 1300s | Unchanged. The gate window already has closed boards. Keep the splays and defensive slits clear. See “East front” and “North tower”. |
+| [Raglan](../../../castles/raglan/evidence/README.md) c. 1469 | Full panes in the chapel, hall, residential ranges, upper lights of the Great Tower, gate towers and Closet Tower, and seated top-floor lights of the Kitchen Tower. [Cadw 2101, exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=2101) records window types and later alterations. Leave basement defences, kitchen level and service ranges clear. |
+| [Rhuddlan](../../../castles/rhuddlan/evidence/README.md) c. 1290 | A possible glazed head above the shutters in each principal window of the two large northern timber ranges. FL004 supports rooms for two royal households. The precise placement of both ranges is speculative. |
+| [Skenfrith](../../../castles/skenfrith/evidence/README.md) c. 1250 | Unchanged. See “Looking out to the river”. The projecting window is recorded but its paired lights are already a tentative restoration. There is no modelled upper transom to carry a separate glazed head. |
+| [Swansea](../../../castles/swansea/evidence/README.md) mid-1300s | Existing hall and solar glazing retained. See GM012 and “Windows over vaults”. No new glass in the arcade, loops or service buildings. |
+| [Tenby](../../../castles/tenby/evidence/README.md) c. 1300 | Unchanged. The identification of the hall remains tentative at “Where the museum stands”. Keep the isolated lookout and stair lights clear. |
+| [White Castle](../../../castles/white-castle/evidence/README.md) late 1200s | Full panes in the proposed chapel nave only. The plan and MM006 support a chapel. The chancel level is disputed and the towers retain their open slits. |
+
+## Repeating the checks
+
+Run `node scripts/wards/restoration-test.mjs` and `node scripts/wards/tower-test.mjs`. The first constructs all 25 models and checks the fitting counts, section planes, selected sightlines and reversals to the present day. The second checks the underlying tower openings. For a visual check compare the six windows at Harlech's **Gatehouse stairs**, the four at Montgomery's **Chapel on posts** and Candleston's **Across the court**. Compare both eras, including the lighter viewer.
+
+The panels in [windows.js](../../../scripts/wards/windows.js) form one extra mesh per changed model. Some reconstructed ranges meet other buildings, so some panes are obscured. These fittings transmit light without casting new opaque shadows. The existing static light maps do not simulate coloured light through individual panes. The material reuses the viewer sky and [procedural leadwork](../../../scripts/wards/glazing.js). No source illustrations or new assets are included. AI assisted the source comparison, implementation and checks. Human review is still required.

@@ -1,3 +1,4 @@
+import { pane } from './glazing.mjs'
 import { setting } from './relief/setting.mjs'
 // Conwy, c.1350. Run with Node 24. Evidence, dimensional limits and phases in sites/conwy/README.md.
 import assert from 'node:assert/strict'
@@ -5,6 +6,7 @@ import {readFileSync, writeFileSync} from 'node:fs'
 import {parseGuide} from '../community/content.mjs'
 import {checkScene,checkTerrain} from '../heritage/model.mjs'
 
+const glazing=[]
 const output = file => new URL('../../sites/conwy/' + file, import.meta.url)
 const parts = [], views = []
 const rad = Math.PI/180, round = n => Math.round(n*1000)/1000
@@ -40,7 +42,7 @@ function bar(a,b,z,d,h,surface=rubble,extra=0) {
 }
 
 // Each opening cuts the entire depth. Sills, jambs and the arched head are separate.
-function wall(a,b,bottom,top,depth,openings=[],surface=rubble,drum=false) {
+function wall(a,b,bottom,top,depth,openings=[],surface=rubble,{drum=false,reverse=drum}={}) {
   const {length,angle,pt} = span(a,b)
   let from = 0
   function panel(lo,hi,z,end) {
@@ -58,6 +60,9 @@ function wall(a,b,bottom,top,depth,openings=[],surface=rubble,drum=false) {
     }
     if (panes) {
       const width = w-(rise && !drum ? .36 : 0)
+      // The existing framed glass ends at the spring. Finish just the head,
+      // bedding the base within the top rail. Never select a new opening.
+      if (rise) glazing.push(pane(place([...pt(u),spring-.06]),bearing+angle+(reverse?180:0),w,.06,rise))
       put('window',pt(u),sill,width,.1,spring-sill,angle,{material:'glass',colour:'#657679',phase:'past'})
       if(w>1.65) block(pt(u),sill,.12,.24,spring-sill,angle,{...trim,phase:'past'})
       if (!drum && w>=1.5) block(pt(u),sill-.16,w+.22,depth+.28,.16,angle,trim)
@@ -159,7 +164,7 @@ for (const [id,c] of Object.entries(tower)) {
       const z=i===5 ? 3.65 : 9.7
       windows.push([width/2,.2,z,z+1.82])
     }
-    wall(shift(fc,0,-width/2,angle),shift(fc,0,width/2,angle),2.79,high,1.8,windows,rubble,true)
+    wall(shift(fc,0,-width/2,angle),shift(fc,0,width/2,angle),2.79,high,1.8,windows,rubble,{drum:true})
   }
   circle(c,high,6.21,.24,rubble,2.1)
   circle(c,high+.24,6.13,.72,rubble,.8)
@@ -186,7 +191,7 @@ console.log('Outcrop and round towers',parts.length)
 // two towers. Recessed crossing and open slots keep the view into the yard clear.
 const curtain = 10.3
 function stretch(a,b,side,openings=[],z=curtain,depth=3,finish=rubble) {
-  wall(a,b,-1,z,depth,openings)
+  wall(a,b,-1,z,depth,openings,rubble,{reverse:side<0})
   battlements(a,b,z,side,finish)
 }
 stretch([-39.1,13],[-20,12],1.12,[[5,.22,5,6.7],[13.5,.22,4.4,6.1]])
@@ -441,7 +446,7 @@ for(const x of [19.1,23.42,29.78,35.6]) {
 wall([30,-4.76],[30,10.5],0,4.24,1.22,[[2.5,2.37,0,2.42,1.11],[6.8,2.23,1.2,2.81,.61],[10.8,1.32,1.31,2.79,.47]])
 wall([30,-4.76],[30,10.5],4.24,9.37,1.22,[[3,1.65,4.24,6.8,.61],[8.32,2.48,5.38,7.62,.7,true]])
 wall([39,-10],[39,9],-1,4.24,3,[[7.74,2.1,0,2.48,.64]])
-wall([39,-10],[39,9],4.24,10.3,3,[[3,1.41,5.7,7.62,.39,true],[6.7,1.41,5.7,7.62,.39,true],[10.4,1.41,5.7,7.62,.39,true],[14.1,1.41,5.7,7.62,.39,true]])
+wall([39,-10],[39,9],4.24,10.3,3,[[3,1.41,5.7,7.62,.39,true],[6.7,1.41,5.7,7.62,.39,true],[10.4,1.41,5.7,7.62,.39,true],[14.1,1.41,5.7,7.62,.39,true]],rubble,{reverse:true})
 battlements([39,-9],[39,9],10.3,-1.33,lost)
 for(let y=-8;y<9;y+=1.55) block([40.67,y],9,1,.53,1.32,0,trim)
 bar([30,-.48],[39,-.48],0,.56,4.24)
@@ -535,7 +540,7 @@ groves.push(
   [-252,284,65,9],[-270,379,79,12],[-410,412,92,13],[-469,143,74,11],
   [-508,41,78,10],[-394,-131,50,11],[-236,34,38,6]
 )
-const scene={finish:'castle',terrain:true,ground:'#969965',parts,views,groves}
+const scene={finish:'castle',terrain:true,ground:'#969965',parts,glazing,views,groves}
 checkTerrain(grid)
 checkScene(scene,chapters)
 for (const [file,record] of [['terrain.json',grid],['scene.json',scene]]) {

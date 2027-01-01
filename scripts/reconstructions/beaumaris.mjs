@@ -1,3 +1,4 @@
+import { pane } from './glazing.mjs'
 import { setting } from './relief/setting.mjs'
 // Beaumaris, late in the building campaign. Run with Node 24 from the repository root.
 // See sites/beaumaris/README.md for evidence and the limits of these approximations.
@@ -6,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { checkScene, checkTerrain } from '../heritage/model.mjs'
 import { parseGuide } from '../community/content.mjs'
 
+const glazing=[]
 const parts = []
 const grade = 1.2
 const stone = ['coursed', '#a29e8f', '#b9b4a4']
@@ -488,6 +490,8 @@ for (let j=-2; j<=2; j++) {
   arch(x,22,8.71,2.63,2.48,1.19,trim)
   box(x,22,9.9,2.64,2.45,1.99)
   if (!door) {
+    // Above the transom only. Keep the doorway and lower shutters clear.
+    glazing.push(pane([x,21.04,grade+7.65],180,2.63,8.71-7.65,1.19))
     box(x,21.04,5.48,.17,.22,4.11,trim,past)
     box(x,21.04,7.53,2.14,.23,.17,trim,j===2?both:past)
     for (const side of sides) box(x+side*.88,21.56,5.53,.21,1.03,3.24,wood,past)
@@ -706,7 +710,7 @@ groves.push(
   [192,332,66,11],[186,379,81,11],[83,471,92,13],[-79,421,71,10],
   [-134,484,68,12]
 )
-const data = {finish:'castle',ground:'#809052',terrain:true,parts,views,groves}
+const data = {finish:'castle',ground:'#809052',terrain:true,parts,glazing,views,groves}
 checkTerrain(terrain)
 checkScene(data,chapters)
 for (const [name,record] of [['terrain.json',terrain],['scene.json',data]]) {

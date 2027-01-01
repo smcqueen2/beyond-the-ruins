@@ -1,12 +1,14 @@
 import {Vector3} from 'three'
+import {chepstowWindows,sourceNames} from './citations.js'
 
 // Local east, north and elevation in metres. Keep each annotation tied to a
 // feature as the camera moves. Leave a clear view on the far side of a stop.
 const features={
  entrance:[
   [-5.7,-9.2,10.4,'The lifting span','Watch the last section of the crossing when you raise the bridge. The stone supports survive, but the chains and pivot are a possible solution.'],
-  [-8.7,-.6,19.8,'The keep windows','Deep recesses let light into the thick-walled tower. Imagine sitting in the window seat, looking out over the approach.',{
-   evidence:'The surviving keep helps us place the windows. The view from a furnished seat is imagined.'
+  [-8.7,-.6,16.7,'The keep windows','Deep recesses let light into the thick-walled tower. Imagine sitting in the window seat, looking out over the approach.',{
+   evidence:'Two first-floor windows survive beside the fireplace. We’ve imagined a window seat and borrowed an idea from Chepstow Castle. Glass at the top lets in light even when the shutters below are closed.',
+   reading:[[sourceNames.get(chepstowWindows),chepstowWindows]]
   }],
   [4,-12.8,13.8,'The parapet','The gaps let defenders look out while sheltering behind the stone. The spacing and height here are reconstructed.',{
    evidence:'Parts of the curtain wall survive, especially on the east. The wall walk and the pattern of the battlements are inferred.'

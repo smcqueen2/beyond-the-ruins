@@ -1,12 +1,14 @@
 // Castell Weble, about 1500. Evidence and caveats in sites/weobley/README.md.
 // Original dimensions and trial levels. The main frame faces a little north of east.
 // The origin for height is the west entrance. Site grid centred within the court.
+import { pane } from './glazing.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { checkScene, checkTerrain } from '../heritage/model.mjs'
 import { parseGuide, siteRecord } from '../community/content.mjs'
 
+const glazing=[]
 const dir = new URL('../../sites/weobley/',import.meta.url)
 const path = name => new URL(name,dir)
 const parts = []
@@ -354,6 +356,7 @@ function crossLight(f,z,w,h,bay=false,simple=false) {
   const transom=z+h*.427
   const lip=bay?.551:.69
   const spring=z+h-lip
+  if(simple)glazing.push(pane(pos(at(0,.051),z+.04),turn+f.a+180,w,spring-z-.04,lip))
   surround(f,w,z,spring,.141)
   draw(0,0,z-.09,w+.493,.578,.147,dressed)
   draw(0,0,z,.127,.213,h-(bay?.091:.455),dressed)
@@ -470,6 +473,8 @@ wall(eastHall.sub(0,.264),9.51,.824,sy,8.821,[
   [-1.91,1.141,sy,4.084,.581],[.46,2.138,3.081,5.61,1.033],[2.791,1.078,sy,4.192,.682]
 ])
 crossLight(eastHall.sub(.46,-.376),3.121,1.418,3.103,true)
+// Continue the glass of the east pair into the cusped head.
+glazing.push(pane(pos(eastHall.at(.46,-.353),5.59),turn+eastHall.a+180,1.418,5.657-5.59,.728))
 for(const s of [-1,1]) {
   hd(5.983,.46+s*.892,3.063,.711,.326,.436,dressed)
   hd(5.992,.46+s*.81,3.527,.568,.086,2.128,oak)
@@ -833,7 +838,7 @@ const views=[
   ['chapel',[...cAt(.736,-1.119),1.426],[...cAt(1.737,2.431),1.235]],
   ['tide',[...hAt(.665,-5.311),16.872],[...hAt(6.632,5.304),10.912]]
 ].map(([key,eye,look])=>({key,eye:pos(eye,eye[2]),look:pos(look,look[2])}))
-const scene={finish:'castle',terrain:true,ground:'#8b955f',parts,views,groves}
+const scene={finish:'castle',terrain:true,ground:'#8b955f',parts,glazing,views,groves}
 
 // Interrogate the authored construction in scene coordinates. The arch
 // equation follows the clear underside, excluding small raised facing stones.

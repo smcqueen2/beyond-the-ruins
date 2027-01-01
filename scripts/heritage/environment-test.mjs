@@ -5,6 +5,7 @@ import { margin } from './margin.mjs'
 import { heightAt, planting } from './groves.mjs'
 import { horizon, outlyingGroves } from './horizon.mjs'
 import { tracks } from './tracks.mjs'
+import { checkScene } from './model.mjs'
 
 // Diagonal courses have opposing slopes. Keep the roots on the same
 // triangles as the viewer, including near the edge of each square.
@@ -107,13 +108,76 @@ const chunks = {...T.ShaderChunk}
 const bundle = require('esbuild').buildSync({
   stdin:{contents:`
     export {welshEnvironment} from './welsh-environment.js'
+    export {paleGlass} from './chapel-glass.js'
     export {batchParts} from './finish.js'
     export {restoration} from './restoration.js'`,resolveDir:import.meta.dirname},
   bundle:true,write:false,platform:'node',format:'cjs',external:['three','three/*']
 })
 const library = {}
 new Function('module','require',bundle.outputFiles[0].text)(library,require)
-const {welshEnvironment,batchParts,restoration} = library.exports
+const {welshEnvironment,batchParts,restoration,paleGlass} = library.exports
+
+// Full windows and partial panels (upper lights or arched heads). Keep
+// both the glazing and the deliberate omissions under review by site.
+const expectedPanels = {
+  abergavenny:16, aberystwyth:4, beaumaris:4, caernarfon:10, caerphilly:4,
+  carew:12, conwy:44, 'dinas-bran':19, dolbadarn:0, dryslwyn:6, ewloe:0,
+  holt:21, llandovery:0, llansteffan:4, llawhaden:24, loughor:0,
+  'newcastle-emlyn':18, newport:15, oystermouth:10, pembroke:13, tretower:0, weobley:5
+}
+for (const [id,count] of Object.entries(expectedPanels)) {
+  const {parts,glazing=[]} = require('../../../sites/'+id+'/scene.json')
+  assert.equal(glazing.length,count,id)
+  if (!count) continue
+  const sky = new T.Texture()
+  for (const [mobile,finish] of [[false,{sky}],[true,{sky}],[false,null]]) {
+    const panes = paleGlass(glazing,finish,mobile)
+    assert.equal(panes.windows.length,count)
+    const raw = new T.Group().add(...panes.windows)
+    const {children} = batchParts(raw)
+    assert.equal(children.length,1,id)
+    const [mesh] = children
+    const reveal = restoration(children)
+    reveal('present')
+    assert.equal(mesh.visible,false,id)
+    reveal('past')
+    assert(mesh.visible && mesh.material.transparent && !mesh.material.depthWrite,id)
+    assert.equal(mesh.material.clippingPlanes.length,1)
+    const shader = {...T.ShaderLib.basic,uniforms:{}}
+    mesh.material.onBeforeCompile(shader)
+    assert.equal(shader.uniforms.chapelSky?.value,finish && !mobile ? sky : undefined)
+    assert(!shader.fragmentShader.includes('tone<.064'),'No chapel blues in pale glass')
+    const light = new T.DirectionalLight()
+    light.position.set(0,0,1)
+    panes.light(light)
+    assert.equal(shader.uniforms.chapelSun.value.z,1)
+    for (const {at:[x,y,z],rotate,width,height,rise} of glazing) {
+      const a = rotate*Math.PI/180
+      const front = new T.Vector3(Math.sin(a),0,Math.cos(a))
+      const eye = new T.Vector3(x,z+height*.64,-y).addScaledVector(front,-.08)
+      const ray = new T.Raycaster(eye,front,0,.16)
+      const hit = () => ray.intersectObject(mesh).length>0
+      assert(hit(),id+' sill')
+      if (rise) {
+        eye.y = z+height+rise*.4
+        assert(hit(),id+' head')
+      }
+      eye.y = z+height+rise+.08
+      assert(!hit(),id+' above arch')
+      eye.y = z+height*.52
+      eye.x += Math.cos(a)*(width/2+.04)
+      eye.z -= Math.sin(a)*(width/2+.04)
+      assert(!hit(),id+' outside jamb')
+    }
+  }
+  if (id==='dryslwyn') {
+    const scene = glazing=>checkScene({finish:'castle',parts,glazing})
+    scene(glazing)
+    for (const bad of [{phase:'present'},{width:NaN},{height:0},{rise:-1},{rotate:Infinity}])
+      assert.throws(()=>scene([{...glazing[0],...bad}]))
+    assert.throws(()=>scene(Array(97).fill(glazing[0])))
+  }
+}
 
 // As in the reconstruction's masonry check, look through each of the
 // eleven light centres. Only the restored chapel should intercept the rays.
@@ -287,4 +351,4 @@ for (const [id,{entrance}] of Object.entries(routes)) {
     Object.assign(T.ShaderChunk,chunks)
   }
 }
-console.log('PASS Wogan rock profiles, Oystermouth glazing, shoreline clearance, terrain continuity, lite fallback and repeated lighting across Welsh tours')
+console.log('PASS Wogan rock profiles, pale panels, Oystermouth chapel glazing, shoreline clearance, terrain continuity, lite fallback and repeated lighting across Welsh tours')

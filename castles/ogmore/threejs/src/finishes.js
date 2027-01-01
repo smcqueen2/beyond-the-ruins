@@ -1,8 +1,40 @@
 import * as T from 'three'
-import {tex,axis,plan} from './model.js'
+import {tex,axis,plan,sides} from './model.js'
 import {barkTexture} from './bark.js'
+import {leadedGlass} from '../../../../scripts/wards/glazing.js'
+
+// Only the two first-floor openings on the high west wall. See the glazing
+// review for the Chepstow comparison. Keep the shuttered lower part clear.
+function keepHeads(scene){
+ const [west]=sides(...axis(plan.keep))[3]
+ // Match tower() and opening() in architecture.js, down to the nine
+ // segments in each arch. ShapeGeometry keeps these metre UVs.
+ const r=.427,spring=14.03+1.54
+ const outline=new T.Shape()
+ outline.moveTo(-r,-.08)
+ outline.lineTo(r,-.08)
+ for(let i=0;i<=9;i++){
+  const a=i*Math.PI/9
+  outline.lineTo(r*Math.cos(a),r*Math.sin(a))
+ }
+ const glass=leadedGlass(new T.MeshStandardMaterial({
+  color:0x53685c,roughness:.86,side:T.DoubleSide,opacity:.73
+ }),scene.getObjectByName('Sky').material.uniforms)
+ const lights=new T.InstancedMesh(new T.ShapeGeometry(outline),glass,2)
+ lights.name='Keep window heads'
+ lights.receiveShadow=true
+ // Set the panes into the timber rail, behind the iron bars. They do
+ // not cast an opaque shadow or change any of the baked surfaces.
+ const pose=new T.Matrix4().makeRotationY(west.a)
+ for(const [index,x] of [0,3.5].entries()){
+  lights.setMatrixAt(index,pose.setPosition(west.pt(x,.31,spring)))
+ }
+ scene.add(lights)
+}
+
 // Display materials only. Cycles uses the corresponding mean albedos in cycles.py.
 export function finishes(scene,sky){
+ keepHeads(scene)
  // The display limbs use .29 UV units around the trunk and .19 per metre
  // along its spine. Keep the sawn-wood texture on architectural timber.
  const trees=scene.getObjectByName('Branching trees')

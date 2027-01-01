@@ -4,6 +4,18 @@ Desk study and architectural reconstruction updated **2026-12-17**. The pack cov
 
 AI assistance was used to find and summarise sources, cross-check measurements and draft the original schematics. The records linked below are the evidence for the claims. No site survey or new field measurements were made for this pack.
 
+## Reconstructed windows · c. 1500
+
+The east window in the chapel is the strongest candidate for glass. [Cadw 11254, Exterior](https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=11254) identifies a fifteenth-century window, probably divided into two lights. The [Royal Commission drawing, detail a](https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-detal-03.jpg) shows how much of the opening has been lost. Neither establishes the colour or arrangement of glass. [Old Soar Manor, solar and chapel](https://www.english-heritage.org.uk/visit/places/old-soar-manor/history/) provides a comparison for full chapel glazing and the use of glass alongside shutters.
+
+| Part | What the reconstruction shows | Basis and limits |
+| --- | --- | --- |
+| C06, chapel and hall | Glass in the chapel east window and five windows above the hall undercroft | Glazing is inferred. Cadw records later domestic improvements. The [south range plans](https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-plan-33.jpg) distinguish the hall from the cellars. The late fifteenth-century dais bay at St Donat’s offers a [Glamorgan comparison](https://www.vidimus.org/features/feature-70/). |
+| C02, keep and annexe | Four upper keep windows and the two prominent annexe windows | The [keep sections](https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-plan-06.jpg) distinguish the storeys. The window completions and glazing are speculative. The narrow lower openings and small square side lights remain clear. |
+| C05 and C08, gate chambers | Two windows on the churchward elevation and the pair with trefoil heads on the south gate | More tentative. The [north-east elevation](https://medievalheritage.eu/wp-content/uploads/2022/02/Coity-plan-22.jpg) and [south gate interpretation](https://medievalheritage.eu/wp-content/uploads/2025/08/Coity-plan-88.jpg) suggest formal chamber windows. The plain rear and guard openings stay clear. |
+
+The pale tint and diamond panes in all 16 openings are illustrative. [SPAB explains the lead strips](https://www.spab.org.uk/advice/leaded-lights). The same glass stays in place when comparing the two roof pitches. **Highlight inferred details** marks it in ochre. Present day removes it. No new photographs, drawings or textures were incorporated.
+
 ## Passes 8–10 landscape and lighting · 2026-12-17
 
 The final visual passes retain the surveyed modern terrain and add illustrative tracks, paving and vegetation. Cycles daylight now reaches the ground and exposed architecture across both wards. The north-east gate retains its finer daylight charts and the keep vaults use representative aperture lights. [Landscape decisions and unresolved levels](pass-8-10-landscape-and-light.md) · [Matched views](../threejs/Review.html#release-review)

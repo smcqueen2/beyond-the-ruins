@@ -1,10 +1,12 @@
 // Aberystwyth Castle, around 1290. Run with Node 24 in the repository root.
 // Read sites/aberystwyth/README.md for the dimensional conflicts and choices.
+import { pane } from './glazing.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { checkScene, checkTerrain } from '../heritage/model.mjs'
 import { parseGuide } from '../community/content.mjs'
 
+const glazing=[]
 const both='both', past='past', now='present'
 const sides=[-1,1], parts=[]
 const grade=12, rad=Math.PI/180
@@ -622,9 +624,10 @@ world.add('cone',...N,6.99,6.38,6.38,2.59,slate,past).sides=12
 const hall=line(si,southJoin), h0=5.41, h1=h0+15, centre=(h0+h1)/2
 hall.box(hall.length/2,0,-1.61,hall.length+.29,2.4,2.13)
 crest(hall,0,hall.length,0,2.4,.52,2.89,.61)
-hall.wall(0,hall.length,0,2.4,.52,8.88,[
-  [7.29,1.25,1.27,3.12,.81],[16.46,1.16,1.32,3.12,.81]
-],stone,past)
+const outerLights=[[7.29,1.25,1.27,3.12,.81],[16.46,1.16,1.32,3.12,.81]]
+hall.wall(0,hall.length,0,2.4,.52,8.88,outerLights,stone,past)
+for(const [x,w,sill,t,h] of outerLights)
+  glazing.push(pane([...hall.xy(x,-.63),grade+sill],hall.a+180,w,t-sill,h))
 hall.box(hall.length/2,-.83,8.88,hall.length,.77,.58,stone,past)
 teeth(hall,0,hall.length,-.83,9.46)
 for(const x of [7.29,16.46]) {
@@ -647,9 +650,10 @@ for(const u of [6.47,9.98,13.53,17.05]) {
   hall.box(u,4.23,5.25,.21,.23,2.93,wood,past)
   for(const s of sides) hall.rake([u,4.23+s*3.39,5.17],[u,4.23,7.82],.25,.22,oak)
 }
-hall.wall(3.18,20.36,7.75,1.09,-.52,5.43,[
-  [6.24,1.76,1.26,3.22,.97],[11.74,1.67,1.09,3.21,1.05],[17.45,1.98,0,2.36,1.24]
-],stone,past)
+const innerLights=[[6.24,1.76,1.26,3.22,.97],[11.74,1.67,1.09,3.21,1.05]]
+hall.wall(3.18,20.36,7.75,1.09,-.52,5.43,[...innerLights,[17.45,1.98,0,2.36,1.24]],stone,past)
+for(const [x,w,sill,t,h] of innerLights)
+  glazing.push(pane([...hall.xy(x,7.92),grade+sill],hall.a,w,t-sill,h))
 for(const [a,b] of [[3.18,16.44],[18.46,20.36]]) {
   hall.box((a+b)/2,7.75,-.66,b-a,1.09,1.02,foot,now)
   crest(hall,a,b,7.75,1.09,.36,2.54,.27)
@@ -958,7 +962,7 @@ assert(views.length===12 && parts.length<=1500)
 const dir = new URL('../../sites/aberystwyth/',import.meta.url)
 const chapters=parseGuide(readFileSync(new URL('guide.md',dir),'utf8'))
 assert.deepEqual(chapters.map(ch=>ch.key),views.map(v=>v.key))
-const data={finish:'castle',ground:'#819051',terrain:true,parts,views,groves}
+const data={finish:'castle',ground:'#819051',terrain:true,parts,glazing,views,groves}
 checkTerrain(terrain)
 checkScene(data,chapters)
 for (const [name,record] of [['terrain.json',terrain],['scene.json',data]]) {
