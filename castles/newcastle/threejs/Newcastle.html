@@ -6526,7 +6526,7 @@ vDeck = deckMargin;`),p.fragmentShader=w+`uniform sampler2D drift;
           vec3 fibres = dx*dFdx(relief)/max(.000006,dot(dx,dx))
                       + dy*dFdy(relief)/max(.000006,dot(dy,dy));
           normal = normalize(normal+clamp(fibres,vec3(-.21),vec3(.21)));
-        `)}}}function Wy(o,t,e,n,i,s,r=!1,a){let c=e.weathering,A=qy(o,n,e,i),f=Xk(),l=Jk();Zk(n.completion,t.bark,l);let h=Wk(s),g=new Set(e.stairs.children.map(P=>P.material)),u=Ry(o),d=Oy(o),p=new Map;o.traverse(P=>{if(!P.isMesh||P.material.map!==t.gateStone||P.isInstancedMesh)return;let M=/^(gateRubble|gatePlinth|exposedCore|rubbleCrown)/.test(P.name),E=P.material;p.set(E,M||p.get(E)||!1)});for(let[P,M]of p){let E=P.onBeforeCompile,y=P.customProgramCacheKey(),b=d.get(P);P.customProgramCacheKey=()=>y+"|limestone-v6"+(b?"|panel":""),P.onBeforeCompile=(Q,I)=>{E.call(P,Q,I),Q.uniforms.hillGrade={value:f},Q.uniforms.drift={value:l},Q.uniforms.age=c,Q.uniforms.weathering={value:M?1:.48},Q.uniforms.rainfall={value:g.has(P)?.28:1};let T=`varying vec3 stonePosition;
+        `)}}}function Wy(o,t,e,n,i,s,r=!1,a){let c=e.weathering,A=qy(o,n,e,i),f=Xk(),l=Jk();Zk(n.completion,t.bark,l);let h=Wk(s),g=new Set(e.stairs.children.map(P=>P.material)),u=Ry(o),d=Oy(o),p=new Map;o.traverse(P=>{if(!P.isMesh||P.material.map!==t.gateStone||P.isInstancedMesh)return;let M=/^(gateRubble|gatePlinth|exposedCore|rubbleCrown)/.test(P.name),E=P.material;p.set(E,M||p.get(E)||!1)});for(let[P,M]of p){let E=P.onBeforeCompile,y=P.customProgramCacheKey(),b=d.get(P);P.customProgramCacheKey=()=>y+"|limestone-v7"+(b?"|panel":""),P.onBeforeCompile=(Q,I)=>{E.call(P,Q,I),Q.uniforms.hillGrade={value:f},Q.uniforms.drift={value:l},Q.uniforms.age=c,Q.uniforms.weathering={value:M?1:.48},Q.uniforms.rainfall={value:g.has(P)?.28:1};let T=`varying vec3 stonePosition;
 `;Q.vertexShader=T+Q.vertexShader.replace("#include <begin_vertex>",`
         #include <begin_vertex>
         stonePosition = (modelMatrix * vec4(position, 1.)).xyz;
@@ -6597,6 +6597,15 @@ vDeck = deckMargin;`),p.fragmentShader=w+`uniform sampler2D drift;
         `).replace("#include <lights_fragment_end>",`
           #include <lights_fragment_end>
           reflectedLight.indirectDiffuse *= vec3(.81,.91,1.12);
+          #ifdef USE_NORMALMAP_TANGENTSPACE
+            // Resolve the sky above each flake separately from the
+            // shelter of the whole wall. Use the registered cavity in
+            // the normal map and keep the sun and panel shadows intact.
+            float lipSky = dot(normal-nonPerturbedNormal,viewMatrix[1].xyz);
+            float span = max(dot(sx,sx),dot(sy,sy));
+            float split = (1.-smoothstep(.000144,.002304,span))*(1.-.58*moss);
+            reflectedLight.indirectDiffuse *= 1.+split*clamp(1.08*lipSky+.74*recess,-.36,.24);
+          #endif
         `),zy(Q,u.has(P)),b&&jy(Q,b),M9(Q,A,"stonePosition")}}let w=o.getObjectByName("2022 LiDAR terrain with illustrative approach");w.renderOrder=2;let B=w.geometry.attributes.position,x=new Uint8Array(B.count*3);for(let P=0;P<B.count;P++){let M=B.getX(P),E=B.getZ(P);if(Math.abs(M)>34||Math.abs(E)>36)continue;let[y,b]=Ds(M,E),Q=1-ba(Ec(M,B.getY(P),E),-.05,1.06),I=(1-ba(Math.abs(y-Tr.toe),.17,1.55))*ba(Math.min(b-Tr.start,Tr.end-b),-1.5,.45);x[P*3]=Math.round(255*Math.max(Q,I)),x[P*3+1]=Math.round(255*Y4(y,b)),x[P*3+2]=Math.round(255*Kk(M,B.getY(P),E))}w.geometry.setAttribute("yard",new le(x,3,!0));let m=w.material,C=m.onBeforeCompile;m.onBeforeCompile=(P,M)=>{C(P,M),P.uniforms.age=c,P.uniforms.drift={value:l},P.uniforms.contactMap={value:h},P.uniforms.gatePlan={value:new Me(...Ot.position,Math.cos(Ot.angle),Math.sin(Ot.angle))};let E=`varying vec3 vYard; varying vec3 hill; varying float vCanopy;
 `;P.vertexShader=E+`attribute vec3 yard; attribute float canopy;
 `+P.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
