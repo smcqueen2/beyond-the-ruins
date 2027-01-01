@@ -136,7 +136,8 @@ function inspect({role,handler:h},t,breath){
     turn+=.31*raise-.325*offer
     dip-=.085*raise
   }else if(role==='archer'){
-    left=[-.321,1.095+.017*wave,.291,.058*breath]
+    // Hold the inward-facing string clear of the raised hasp.
+    left=[-.38,1.095+.017*wave,.321,.038*breath]
     right=[.18-.14*raise+.038*offer,1.038+.281*raise+.164*offer,.239+.117*raise+.235*offer,
       .186-.29*raise-.347*offer,-.32-.28*raise+.68*offer,.148*raise+.109*wave]
     turn-=.115*raise-.19*offer

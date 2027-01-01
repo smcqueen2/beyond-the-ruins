@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {cast} from './cast.mjs'
+import {checkBow} from './check-bow.mjs'
 import {marketSubject} from './trade-market.js'
 
 // Exercise the exact viewer geometry and poses. As in Ogmore's outfit
@@ -49,6 +50,7 @@ for(const [i,role] of occupations.entries()){
   assert(face.material.normalMap&&face.material.roughnessMap)
   for(const model of [body,far]){
     const g=model.geometry
+    if(role==='archer')checkBow(g,-1,5)
     const {position,skinWeight,skinIndex}=g.attributes
     maxTriangles=Math.max(maxTriangles,g.index.count/3)
     assert(g.index.count%3===0&&g.index.array.every(x=>x<position.count))

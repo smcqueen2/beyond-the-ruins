@@ -19,6 +19,22 @@ turned brim. These general comparisons do not document any castle's
 household. The shared costume library spans different dates and regions.
 A period-specific dress review remains necessary.
 
+### Carrying a longbow
+
+In the [Luttrell Psalter, British Library Add MS 42130, fol. 147v](https://www.wcof.org.uk/index.php/history/item/165-luttrellpsalter),
+the archer at the far right holds an upright, undrawn bow. Its string
+lies between him and the curve of the wood. [Steve Purkiss, *Shooting the
+Longbow*, p. 1, “Bows”](https://www.foxarchers.co.uk/PDF/LongbowCoaching.pdf#page=1)
+describes the same relationship when holding a braced bow to shoot.
+The illustration shows archery practice. Carrying the bow this way on
+patrol is an interpretation. The exact grip, tilt and string inspection
+are artistic choices.
+
+The [bow profile](../../castles/ogmore/threejs/src/longbow.js) mirrors
+the bend for the opposite hand. The grip stays with the fist as the
+free hand follows the string. Compare the [two levels of detail and
+the inspection pose](../../docs/review/archers/README.md).
+
 ## Design and reuse
 
 The public description of [SkillBay's Through the Slits](https://skillbay.dev/skills/medieval-knight-pov-battle)
@@ -108,7 +124,7 @@ In the lightweight viewer, try the portrait at Raglan and turn motion
 on. Watch for the blink, the glance towards the other speaker and the
 movement of the lower lip. The [compact fitting](complexion.md#lightweight-viewer)
 keeps the face and clothing in the same draw. At Kenfig compare the
-archer’s grip on the staff with the cook’s hand on the spoon. In the
+archer’s grip on the bow with the cook’s hand on the spoon. In the
 Raglan carriage look at the guest’s fingers resting across the lap.
 
 For a stationary actor `ground(x,z)` gives the height relative to the

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {stave} from './longbow.js'
 
 // Centre grip, rolled iron rim and a fluted boss on a painted buckler.
 // The handle is at the origin, along the local Y axis.
@@ -496,18 +497,24 @@ export function spearhead(){
  return mesh('Spearhead')
 }
 
-// The grip sits at the watchman's finger centre. Cant the stave so the
-// string clears the forearm. The two horn nocks share its end points.
-export function bow(){
+// Keep the grip at the finger centre. The nocks, bindings and string
+// follow the same bend in either hand.
+export function bow(side=1){
  const {strip,mesh}=builder()
+ const tip=stave(1,side)
  strip(12,42,0xa76c37,2,(a,v)=>{
   const t=2*v-1,r=.019-.012*Math.abs(t)**1.45
-  return [.11*t*t+r*sin(a),.84*t,-.144*t*t+r*cos(a),.91+.26*cos(a+.6)]
+  const {x,y,z}=stave(t,side)
+  return [x+r*sin(a),y,z+r*cos(a),.91+.26*cos(a+.6)]
  })
- strip(6,1,0xe2d3ad,1,(a,v)=>[.11+.0016*sin(a),1.68*v-.84,-.144+.0016*cos(a)])
+ strip(6,1,0xe2d3ad,1,(a,v)=>[tip.x+.0016*sin(a),tip.y*(2*v-1),tip.z+.0016*cos(a)])
  for(const s of [-1,1]){
-  strip(9,4,0x493524,2,(a,v)=>[.11+.009*sin(a)+.004*v,s*(.826+.025*v),-.144+.009*cos(a)])
-  strip(10,2,0xcfb279,1,(a,v)=>[.1+.011*sin(a),s*(.794+.014*v),-.131+.011*cos(a)])
+  for(const [edges,rows,dye,kind,r,base,h] of [[9,4,0x493524,2,.009,.826,.025],[10,2,0xcfb279,1,.011,.794,.014]]){
+   strip(edges,rows,dye,kind,(a,v)=>{
+    const {x,y,z}=stave(s*(base+h*v)/tip.y,side)
+    return [x+r*sin(a),y,z+r*cos(a)]
+   })
+  }
  }
  strip(12,15,0x49311d,2,(a,v,i,j)=>{
   const r=j%2?.022:.020

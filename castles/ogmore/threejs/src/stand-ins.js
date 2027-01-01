@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {cue} from './gestures.js'
+import {stave} from './longbow.js'
 
 const civilians={
  walker:{id:'walker',coat:0x854534,hood:0x435563},
@@ -203,10 +204,12 @@ export function standIns(scene,roles,pasture){
     profile(leather,[[-105,15,16],[71,15,16]],6)
    }else if(s>0&&!civilian){
     if(bow){
-     const curve=[]
-     for(let j=-5;j<=5;j++)curve.push([j*168,13,15,-5.76*j*j,1,4.4*j*j])
-     profile(0x945c2e,curve,6)
-     profile(0xbca581,[[-840,3,3,-144,1,110],[840,3,3,-144,1,110]],4)
+     const section=(t,w,d)=>{
+      const {x,y,z}=stave(t).multiplyScalar(1000)
+      return [y,w,d,z,1,x]
+     }
+     profile(0x945c2e,Array.from({length:11},(_,i)=>section(i/5-1,13,15)),6)
+     profile(0xbca581,[section(-1,3,3),section(1,3,3)],4)
     }else profile(steel,[[877,16,16,0,.51],[917,20,20],[950,37,23],[998,24,12],[1097,0,0]],8)
    }
    let board

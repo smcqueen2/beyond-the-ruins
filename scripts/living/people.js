@@ -309,7 +309,7 @@ function bargain({role,cut,size,partner},pair,t,breath){
       twist+=.253*ask+.174*price
     }else{
       if(role==='pilgrim')left=[-.341,1.13,.327]
-      else if(role==='archer')left=[-.281,1.095+.017*wave,.229,.017*breath]
+      else if(role==='archer')left=[-.321,1.095+.017*wave,.30,.017*breath]
       else left=[-.171+.047*reconsider-.119*price,1.027+.111*price+.012*wave,
         .192+.143*price,.233-.274*price,.634-.436*price,.132+.95*price]
       right=[(lady?.088:.179)+(.089+.065*cut)*ask+.063*price-.035*reach,
@@ -426,7 +426,7 @@ function actions(look,time,near,route){
       dip+=role==='pilgrim'?.176:.012
       break
     case 'archer':
-      left=[-.321,1.095+.017*wave,.291,.058*breath]
+      left=[-.354,1.095+.017*wave,.351,.038*breath]
       right=[.219-.126*b,.906+.378*b,.152+.073*b,.86-1.06*b,-.64]
       turn*=1.41
       break

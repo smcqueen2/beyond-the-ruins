@@ -116,7 +116,7 @@ function carter({road:r},time,t,breath,visit){
     // Keep the bow well away from the shaft while raising the staple.
     place(.218-.109*weigh+.052*offer,y-.111+.329*weigh+.143*offer,
       z-.074+.129*weigh+.088*offer,.112-.382*weigh,-.46+.51*weigh,-.24+.39*weigh)
-    left=[-.293,1.094+.018*wave,.258,.037*breath]
+    left=[-.321,1.094+.018*wave,.30,.018*breath]
     right=palm(0,.074,0,0,.036-.31*weigh-.13*offer)
     turn+=.143*weigh+.81*offer
     dip-=.127*weigh

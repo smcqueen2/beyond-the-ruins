@@ -18,6 +18,7 @@ import {saddleSeat,riderShoulders,ridingHood,gloveEdge} from './rider-clothes.js
 import {dress} from '../../castles/ogmore/threejs/src/resident-materials.js'
 import {residentLook} from '../../castles/ogmore/threejs/src/resident-look.mjs'
 import {arrows,bow,greatHelm,sidearm} from '../../castles/ogmore/threejs/src/equipment.js'
+import {stave} from '../../castles/ogmore/threejs/src/longbow.js'
 
 // One draw for a costume including held objects. Each piece is cut in its
 // joint's rest frame. Blend the sleeve across the hinge, the hem towards
@@ -1425,8 +1426,12 @@ function tools({strip,layers,rod,oval,close,medium,attach,wide},look){
   if(look.handler&&look.role==='porter')return packWares({strip,layers,rod,oval,close,medium,wide},look)
   const left=5,right=8,wood=0x895326
   if(role==='archer'){
-    if(close)attach(left,bow(),0,0,0,0,PI,0)
-    else rod(left,wood,7,[0,-.84,0],[0,.84,0],.016)
+    if(close)attach(left,bow(-1))
+    else{
+      const curve=Array.from({length:9},(_,i)=>stave(i/4-1,-1))
+      layers(left,wood,7,curve.map(({x,y,z})=>[y,.016,.016,z,x]),0,6)
+      rod(left,0xbca581,1,curve[0].toArray(),curve.at(-1).toArray(),.003,.003,4)
+    }
     if(look.handler)packWares({strip,layers,rod,oval,close,medium,wide},look)
   }else if(role==='knight'||role==='pilgrim'){
     rod(left,wood,7,[0,-1.13,0],[0,role==='knight'?.957:.556,0],.02,.018)

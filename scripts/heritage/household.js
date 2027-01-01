@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { standIns } from '../../castles/ogmore/threejs/src/stand-ins.js'
 import { armPose, cue } from '../../castles/ogmore/threejs/src/gestures.js'
+import { bowstring, guardBow } from '../../castles/ogmore/threejs/src/longbow.js'
 import { hinge } from '../../castles/ogmore/threejs/src/joints.js'
 import { fitResident } from '../../castles/ogmore/threejs/src/residents.js'
 import { fitCarrier } from '../../castles/ogmore/threejs/src/carrier.js'
@@ -173,8 +174,10 @@ function pose(actor,rig,clock,task) {
   const fruit = v(.002+.135*check,.358+.305*check,-.005+.039*check)
   // Bring the second sentry's spear just inside the shoulder. A grip as
   // wide as the first sentry's would cross the face from the visitor side.
-  const grip = v(id==='lookout' ? .244 : .319-.212*bow,1.218+carry-.038*bow,.313+.119*bow)
-  const rotation = new T.Quaternion().setFromEuler(new T.Euler(tilt+.12*bow,.81*bow,.14*bow,'YXZ'))
+  const {grip,rotation} = role.bow ? guardBow(carry,.36,.45*tilt,bow) : {
+    grip:v(id==='lookout' ? .244 : .319,1.218+carry,.313),
+    rotation:new T.Quaternion().setFromAxisAngle(v(1,0,0),tilt)
+  }
   if (shaft) {
     // The iron socket is .902 m above the palm. Extend to the current
     // ground under the heel of the shaft, including a sloping path.
@@ -200,7 +203,7 @@ function pose(actor,rig,clock,task) {
       action = {rotation,wrist,upper:elbow.clone().sub(shoulder).normalize(),forearm:wrist.clone().sub(elbow).normalize()}
     } else if (guard) {
       arm.solve(0,lift,sway,0,clock,0,twist)
-      if (inspect) arm.touch(v(.11,.14+.056*sin(clock*3),-.144).applyQuaternion(rotation).add(grip),inspect)
+      if (inspect) arm.touch(bowstring(.14+.056*sin(clock*3)).applyQuaternion(rotation).add(grip),inspect)
       else if (signal) arm.touch(v(-.36,1.74,.32),signal)
       else if (hear) arm.touch(v(-.115,1.32,.216),hear)
       else if (speak && !role.bow) arm.touch(v(-.24,1.11,.48),speak)
