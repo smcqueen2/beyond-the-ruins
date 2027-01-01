@@ -1,0 +1,280 @@
+{
+  "revision": "7375b5b41f426b9e328d8ae9bbf2f2148dfb9a75",
+  "date": "2027-01-01",
+  "blockers": [
+    "abergavenny",
+    "candleston",
+    "chepstow",
+    "cilgerran",
+    "dolwyddelan",
+    "dryslwyn",
+    "ewloe",
+    "harlech",
+    "holt",
+    "kidwelly",
+    "laugharne",
+    "llansteffan",
+    "montgomery",
+    "oystermouth",
+    "rhuddlan",
+    "swansea",
+    "tretower",
+    "weobley",
+    "white-castle"
+  ],
+  "dispositions": {
+    "ogmore": "Stepping stones faces across the river away from the castle. The two settled samples match. The controls and render submissions change. Treat this as a landscape view and check whether visitors need an explanation."
+  },
+  "reviews": {
+    "abergavenny": [
+      "CAABA",
+      "The revised gate, broken arch ends and path lead convincingly into the passage. At the next view, A house on the ridge, the desktop panel covers the paired towers on the left. The green path edges remain straight.",
+      "Keep the gate approach. Reframe the desktop overview so the round and angular towers can be compared above or beside the reader. Inspect the kerb from the side."
+    ],
+    "aberystwyth": [
+      "BCBCB",
+      "The stepped tower remnant dominates the entrance. Its squared steps, repeated courses and abrupt grass horizon are unusually exposed beside the sea.",
+      "Check the seaward skyline against the site evidence. Break up supported edges and reconnect the foreground to the coast in the opening view."
+    ],
+    "beaumaris": [
+      "AABAA",
+      "The timber approach, moat reflection and dark entry give the round towers convincing depth. The pale masonry repeats across large faces.",
+      "Preserve the bridge framing and vary the stone response around the slit reveals and waterline."
+    ],
+    "caernarfon": [
+      "AABBB",
+      "The polygonal towers read clearly across the water. The quay has a sharp straight edge and pale banding loses relief in the bright overview.",
+      "Check the quay against the recorded shoreline. Separate the faces of the banded towers under diffuse light."
+    ],
+    "caerphilly": [
+      "BAAAB",
+      "The leaning tower is easy to pick out, but the foreground curtain fills the lower phone view and the broad faces catch very similar light.",
+      "Test a slightly wider phone crop that keeps the lean visible while exposing a strip of water or ground. Check shadow separation across the two walls."
+    ],
+    "candleston": [
+      "CBACB",
+      "The phone crops the square tower and shows a sharp notch behind the path. At cellar, plant-like tufts appear across the reconstructed interior floor.",
+      "Widen the portrait view to show the tower projection. Check the landscape seam and exclude outside planting from the cellar if confirmed."
+    ],
+    "carew": [
+      "BABCB",
+      "The bays and tower are clear. The phone reconstruction loses the water. A broad smooth bank separates the wall from its reflection on desktop, with little contact detail or shadow.",
+      "Keep some water beneath the bays. Check the bank profile and waterline, adding contact shade where supported."
+    ],
+    "carreg-cennen": [
+      "BAAAA",
+      "On desktop the gate towers, foreground route and inner wall align well. The phone trims both tower tops but the view through the arch still shows the wall across the yard.",
+      "Retain the view through the gateway. Allow more sky above the paired towers in portrait."
+    ],
+    "castell-y-bere": [
+      "BAAAA",
+      "The steps remain visible through the reconstructed arch. The foreground crossing and upper gate are squeezed between the two phone panels.",
+      "Adjust portrait distance to retain one more length of bridge and check that the dark steps remain legible."
+    ],
+    "chepstow": [
+      "CAAAA",
+      "The first stop asks which round tower is wider. Both outer edges fall outside the phone frame, so the visitor cannot make the comparison. Desktop shows the pair.",
+      "Fit both outside edges and the doorway between the phone controls. Repeat the width question with an unfamiliar viewer."
+    ],
+    "cilgerran": [
+      "CAAAA",
+      "The first instruction points down to the ditch beside the bridge. The phone panel covers it and the right tower is only a sliver. Desktop shows the relationship.",
+      "Use a wider, slightly higher portrait position that includes ditch, deck and tower. Recheck the paired towers at drums."
+    ],
+    "coity": [
+      "CABAA",
+      "The desktop approach has convincing wet earth and tree shadows. On the restored phone view the era selector cuts into the gable while the reading panel hides the threshold.",
+      "Fit the full arch and its ground line between the two phone panels. Keep the detailed wet approach visible."
+    ],
+    "conwy": [
+      "BAABA",
+      "The high round tower reads well against the sky. The turn below it is tight against the phone panel, and the grass ends sharply at the exposed cliff.",
+      "Keep the passage bend clear of the reading sheet and check the grass-to-rock boundary in the wide view."
+    ],
+    "criccieth": [
+      "BAAAB",
+      "Both towers and their wet approach read well on desktop. On the phone their crowns disappear and shaded rubble merges around the arch, though the passage remains legible.",
+      "Compare a wider portrait view and a slight increase in reflected light inside the gate. Check that the arch stays narrow."
+    ],
+    "denbigh": [
+      "CBAAA",
+      "The niche stays visible, but the phone reading panel cuts through the arch below it. The two selectors also obscure the central skyline.",
+      "Frame the niche and full arch together and check the approach below the threshold at short portrait heights."
+    ],
+    "dinas-bran": [
+      "BCBBA",
+      "The openings read as a pair on the phone. Sharp square steps break the left opening, narrow gaps flank the jambs and the desktop panel overlaps the left sill.",
+      "Check the reveals and support at both springings against the recorded breaks. Bring the left sill above the desktop panel."
+    ],
+    "dinefwr": [
+      "CAAAA",
+      "The arch and turn remain legible. In portrait the controls cut across the keep on the right and the sheet conceals most of the approach.",
+      "Fit the keep crown above the wall and outside the era selector, retaining the turning path."
+    ],
+    "dolbadarn": [
+      "AAABA",
+      "The round tower, stair and high arched door read together. The broader grass and cliff surfaces in the overview are comparatively smooth.",
+      "Keep the tower view and check the transition between turf and the rocky slope beneath the smaller buildings."
+    ],
+    "dolforwyn": [
+      "BAAAA",
+      "The masonry directly behind the arch explains the turn. A close portrait view leaves just the tips of the bridge rails visible.",
+      "Retain the sightline into the blank wall and leave enough deck for visitors to follow its direction."
+    ],
+    "dolwyddelan": [
+      "CAAAA",
+      "The arch frames the inner doorway, but the top of the gable the visitor is asked to find falls behind the phone controls.",
+      "Reframe the right gable and arch as a pair. Keep the tower peak and the turn visible at the same time."
+    ],
+    "dryslwyn": [
+      "CBBCA",
+      "The phone view loses the river bend named in the first reconstruction. The stepped wall ends in tan rectangular blocks projecting below the stonework over the cliff.",
+      "Show the river and ridge together. Inspect the supports below the wall and check how the cut ends should merge with the slope."
+    ],
+    "ewloe": [
+      "CBBBA",
+      "The curve is clear in the introduction. At the first reconstruction just part of the round tower remains at the left edge. The desktop panel hides much of it too.",
+      "Frame both tower plans together for the comparison. Inspect the stepped breaks and the grey bank behind the court separately."
+    ],
+    "flint": [
+      "BAAAA",
+      "The bridge and broken wall ends frame the crossing well. In portrait the restored gate rises behind the upper controls and the pedestrian approach is shortened.",
+      "Give the first reconstructed view a little more headroom while keeping the bridge and deep doorway aligned."
+    ],
+    "grosmont": [
+      "CAAAA",
+      "The bridge directs attention well into the arch. The upper controls cut across the gable containing the chimney that the first stop asks visitors to find.",
+      "Move the gable and both neighbouring windows clear of the controls, retaining the bridge alignment."
+    ],
+    "harlech": [
+      "CAAAA",
+      "The gatehouse fills the phone view. The panel hides the deck where the visitor is asked to watch the change from wood to stone.",
+      "Give the crossing and its material change room below the portal. Recheck both the initial view and the walk through it."
+    ],
+    "holt": [
+      "CBCCA",
+      "The phone view loses the bend of the Dee. The red base reads as flat rectangular panels. The striped bank and simple houses compete with the doorway.",
+      "Include the river bend and towers together. Check the cut rock, bank and edge of the water against the site record."
+    ],
+    "kenfig": [
+      "AAAAB",
+      "The low walls among the dunes are intentionally subtle. The second doorway lines up inside the reconstructed arch and both fit the phone opening. A bright arch in the later walk loses some contrast.",
+      "Retain the entrance framing as a useful comparison for other gates. Check the view from the dark passage towards the bright courtyard."
+    ],
+    "kidwelly": [
+      "CAAAB",
+      "The phone controls cover the group of dark openings the visitor is asked to find above the arch. All three are distinct on desktop. The stair view is also deep in shadow.",
+      "Reframe the gate to show all three openings and the arch together. Check the lodgings stair under a second light."
+    ],
+    "laugharne": [
+      "CAAAA",
+      "The projecting window bay is clear at its base. The phone controls obscure its upper tier, so visitors cannot count the full stack from the first stop.",
+      "Fit all three window levels between the controls and the reading panel without losing the gateway beneath."
+    ],
+    "llanblethian": [
+      "BAAAA",
+      "The angled towers show the cross slits on either side of the entrance. On the phone both sit immediately above the reading panel and little bridge is visible.",
+      "Give the paired slits and deck more space below the arch and keep both marks in view at small heights."
+    ],
+    "llandovery": [
+      "BABCA",
+      "The tower crown is clear. Only the edge of the river bend remains on the phone. Repeated bands run round the mound, with a sharp boundary between hillside and distance.",
+      "Keep the bend beside the mound visible in portrait. Check the foundation and vary the rock faces along the slope."
+    ],
+    "llansteffan": [
+      "CBABA",
+      "The blocked gate and smaller entrance are both visible in portrait. The desktop reading panel covers the smaller doorway. Smooth cliff bands stand out below the wall.",
+      "Move the smaller gate clear of the desktop panel while keeping the blocked arch visible. Inspect the scarp from a lower side view."
+    ],
+    "llawhaden": [
+      "BAAAA",
+      "The strongly banded gateway and stone approach read well. The tops of the towers sit just under the controls. At guests, the hearth stays visible despite a very close camera.",
+      "Give the gateway skyline a small margin. Inspect the 0.158 m clearance at guests while turning, especially near the wall on a phone."
+    ],
+    "loughor": [
+      "BAAAB",
+      "The detached corner is legible on the phone. Its shadowed stones merge with the tower in places and the desktop panel covers the left end.",
+      "Allow more space beside the desktop reader and check the fallen stair in alternate light before altering the geometry."
+    ],
+    "montgomery": [
+      "CAAAA",
+      "The phone shows the gate and the end of the deck but cuts off the drop beside it. The desktop view shows the exposed rock clearly.",
+      "Show a length of bridge and the cliff on its right before the visitor is asked to follow the drop."
+    ],
+    "newcastle": [
+      "CAAAA",
+      "The south gate has strong arch depth and ground contact. At the ward stop a foreground head is cropped into the lower left on both layouts, particularly on desktop.",
+      "Check the third stop, tour-ward, in motion. Stage the nearby figure just outside the camera path so the reverse gateway and yard stay visible."
+    ],
+    "newcastle-emlyn": [
+      "ABABA",
+      "The paired openings are distinct and the path leads into the narrowed court. The tower ends are squared off and the edge of the grass is very even.",
+      "Check the breaks either side of the entrance and vary the verge where it meets the path, retaining the view through to the river side."
+    ],
+    "newport": [
+      "BAAAA",
+      "The deliberate city aerial explains the river setting, though the roundabout competes with the small ruins. The next view clearly separates the towers and their reflections.",
+      "Keep the aerial context. Compare a tighter phone composition with more emphasis on the river wall before the descent."
+    ],
+    "ogmore": [
+      "AAAAA",
+      "The bridge rails converge on an open arch. Small stones, broken wall tops and shadow under the arch remain legible between the phone panels.",
+      "Keep the bridge shot as the reference. At the stepping stones, explain why the landscape may look unchanged when switching eras."
+    ],
+    "oystermouth": [
+      "CAABA",
+      "Both hollows are visible in the phone introduction. The desktop reading panel hides the lower left recess just as the guide asks about the pair. The bank meets the stone in a smooth line.",
+      "Move the gateway clear of the desktop reader and check the grass against both returns. Preserve the uncertainty about the towers."
+    ],
+    "pembroke": [
+      "BABBB",
+      "The gate and flanking towers stand apart cleanly. The phone loses the tip of the headland, the lawn and path give few scale cues and haze softens the far curtain.",
+      "Give the keep more room in the overview. Check the approach, ground contact and contrast across the far wall."
+    ],
+    "pennard": [
+      "BAAAA",
+      "The difference between the window and slit is clear. The close phone crop removes most of the bridge and the upper parts of the towers.",
+      "Keep both examples of openings clear and allow a little more room below the arch for the deck."
+    ],
+    "raglan": [
+      "BAAAA",
+      "The polygonal corners and their projecting brackets read cleanly on desktop. A narrow band of brackets is still visible to the left of the phone controls, but they interrupt the outline.",
+      "Give one whole corner room from shaft to projecting battlement and keep the shadow beneath the brackets."
+    ],
+    "rhuddlan": [
+      "CAAAA",
+      "The opening arch and threshold are clear. In the restored phone view the upper controls obscure rows of openings, making the requested count unreliable.",
+      "Test a portrait position that fits all window levels in both towers and preserves the sightline along the passage."
+    ],
+    "skenfrith": [
+      "BAAAA",
+      "The bridge and arch stay aligned and the stair is visible beyond them. The stair occupies a small part of the opening and a nearby figure competes for attention.",
+      "Keep the doorway alignment. Check that the stair remains distinguishable from the figure at compact widths."
+    ],
+    "swansea": [
+      "CBAAA",
+      "The office blocks dominate the present-day phone view. In the reconstruction the pointed gable to the right of the gateway is visible on desktop but the phone cuts it off at the edge.",
+      "Frame the gable and gate together in portrait. Keep enough of the same wall in the modern view to orient the visitor."
+    ],
+    "tenby": [
+      "BAAAA",
+      "The contrasting arch stones and wall beyond are clear in both eras. The phone shows so little of the approach that the turn is hard to anticipate.",
+      "Preserve the blank wall straight ahead and allow a little ground beneath the guard to indicate the change of direction."
+    ],
+    "tretower": [
+      "CCBBA",
+      "The broken ring drops in broad rectangular steps with regular courses and an even ground line. At the first reconstruction the phone cuts off the two smaller towers needed to trace the triangle.",
+      "Fit all three points above the panel. Check the surviving ring profile and the junction between mound and masonry against the record."
+    ],
+    "weobley": [
+      "CABBA",
+      "The phone sheet cuts off the near end of the house, preventing the corner comparison in the reconstruction. The entrance has repetitive stone bands and the bank meets the path at a sharp crease.",
+      "Frame both ends of the house and keep the marsh visible. Inspect the coping and path edge from a lower angle."
+    ],
+    "white-castle": [
+      "CAAAB",
+      "The first phone prompt asks visitors to follow the bridge. The sheet hides the deck and the shaded gate sits low between the towers.",
+      "Fit the bridge, lifting section and passage into the clear strip. Compare shadow detail around the arch with an alternate light."
+    ]
+  }
+}
