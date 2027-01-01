@@ -13,6 +13,7 @@ const headers = Object.fromEntries(read('_headers').trim().split('\n').slice(1).
 const production = 'https://beyond-the-ruins.pages.dev'
 const script = 'https://static.cloudflareinsights.com/beacon.min.js'
 const endpoint = 'https://cloudflareinsights.com/cdn-cgi/rum'
+const withdrawnPolicy = "connect-src 'self' blob: data: https://tiles.versatiles.org"
 const preference = 'btr.analytics.v1'
 const settings = '/credits#analytics'
 const detail = '/castles/chepstow/'
@@ -33,10 +34,16 @@ async function session({mobile=false, origin=production, policy='', source=loade
   context.on('weberror',event=>errors.push(event.error().message))
   context.on('dialog',dialog=>{ errors.push('Unexpected '+dialog.type()); return dialog.dismiss() })
   context.on('console',line=>{
-    if (!/Content Security Policy|^CSP violation/i.test(line.text())) return
-    if (line.page()===withdrawnTab && line.text().includes('connect-src') &&
-        line.text().includes('https://cloudflareinsights.com')) return
-    errors.push(line.text())
+    const message = line.text()
+    if (!/Content Security Policy|^CSP violation/i.test(message)) return
+    // Chromium prints the blocked URL before the policy's own list of sources.
+    // Only the deliberate, delayed report may trigger a violation.
+    if (line.page()===withdrawnTab) {
+      if (message==='CSP violation connect-src '+endpoint) return
+      const target = message.match(/^(?:Connecting|Refused to connect) to '([^']+)'/)?.[1]
+      if (target===endpoint && message.includes('connect-src')) return
+    }
+    errors.push(message)
   })
   await context.addInitScript(policy=>{
     if (location.protocol!=='https:') return // A new about:blank tab has no storage origin.
@@ -170,21 +177,21 @@ try {
     assert(!(await checkbox.isChecked()))
     assert.equal(await choice(),'no')
     // An open tab must lose its external reporting permission without reloading.
-    await tour.waitForFunction(()=>[...document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')]
-      .some(meta=>meta.content.startsWith('connect-src ') && !meta.content.includes('cloudflareinsights.com')),
-      null,{polling:100})
+    await tour.waitForFunction(policy=>[...document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')]
+      .some(meta=>meta.content===policy),withdrawnPolicy,{polling:100})
     assert(await tour.evaluate(()=>!!window.testBeacon))
     withdrawnTab = tour
     // Simulate the beacon's delayed report after consent is withdrawn.
     await tour.evaluate(url=>{
       addEventListener('securitypolicyviolation',event=>{
-        if (event.effectiveDirective==='connect-src' && event.blockedURI.startsWith(new URL(url).origin)) {
+        if (event.effectiveDirective==='connect-src' && event.disposition==='enforce' && event.blockedURI===url) {
           window.reportBlocked = true
         }
       })
       navigator.sendBeacon(url,'test')
     },endpoint)
     await tour.waitForFunction(()=>window.reportBlocked,null,{polling:100})
+    withdrawnTab = null
     await visit(detail)
     assert.equal(requests.length,6)
     await context.close()
