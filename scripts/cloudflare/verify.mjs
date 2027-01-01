@@ -29,7 +29,7 @@ let refs = 0, sceneLinks = 0, wards = 0
 
 function relative(url) {
   assert.equal(url.origin, root.origin)
-  return decodeURIComponent(url.pathname.slice(1)) || 'index.html'
+  return decodeURIComponent(url.pathname.slice(1)) + (url.pathname.endsWith('/') ? 'index.html' : '')
 }
 function asset(file, query = '') {
   assert(files.has(file), 'Missing asset ' + file)
@@ -57,12 +57,34 @@ function page(file, query = '') {
   return html
 }
 
-page('index.html')
+const homeHTML = page('index.html')
 page('index.html', '?view=map')
 page('about.html')
 page('credits.html')
+asset('sitemap.xml')
+asset('robots.txt')
+const publicSite = 'https://beyond-the-ruins.pages.dev/'
+const sitemap = Array.from(read('sitemap.xml').toString().matchAll(/<loc>([^<]+)<\/loc>/g), m=>m[1])
+assert.equal(sitemap.length, ruins.length + 1)
+assert.equal(new Set(sitemap).size, sitemap.length)
+assert(sitemap.includes(publicSite))
+assert(read('robots.txt').toString().includes('Sitemap: '+publicSite+'sitemap.xml'))
 let legacyPairs = 0, extraPages = 0
-for (const { id, destination, image, community, guide:reader, preview, status } of ruins) {
+for (const { id, name, summary, page:path, destination, image, community, guide:reader, preview, status } of ruins) {
+  const canonical = publicSite + path
+  assert(sitemap.includes(canonical), 'Missing sitemap entry '+id)
+  assert(homeHTML.includes('href="'+path+'"'), 'Missing static directory link '+id)
+  const detail = page(path+'index.html')
+  assert(detail.includes('rel="canonical" href="'+canonical+'"'))
+  assert(detail.includes('property="og:url" content="'+canonical+'"'))
+  const structured = JSON.parse(detail.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])
+  assert.equal(structured.url,canonical)
+  assert.equal(structured.mainEntity.name,name)
+  assert.equal(structured.description,summary)
+  if (structured.primaryImageOfPage) {
+    assert.equal(structured.primaryImageOfPage.contentUrl,publicSite+image.path)
+    assert.equal(structured.primaryImageOfPage.license,image.license.url)
+  }
   page('ruin.html', '?site=' + id)
   page('ruin.html', '?castle=' + id)
   if(image) asset(image.path)
@@ -120,7 +142,7 @@ for (const { id, destination, image, community, guide:reader, preview, status } 
 }
 const dedicated=legacyPairs-wards
 assert.equal(bundles.size, dedicated + Number(wards>0))
-assert.equal(pages.size, 4 + 2 * legacyPairs + extraPages)
+assert.equal(pages.size, 4 + ruins.length + 2 * legacyPairs + extraPages)
 for (const file of files) {
   if ((file.startsWith('sites/') && !file.endsWith('.html')) || file.startsWith('assets/') || /^castles\/[^/]+\/threejs\/(scene|guide)\//.test(file)) asset(file)
 }

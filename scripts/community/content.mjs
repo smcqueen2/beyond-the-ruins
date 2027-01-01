@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm'
 
 export const root = fileURLToPath(new URL('../../', import.meta.url))
 export const source = readFileSync(join(root,'assets/ruins.js'),'utf8')
-export const legacy = runInNewContext(source + '\n;catalogue.ruins', {}, {timeout: 1500})
+export const {legacy, confidenceLevels} = runInNewContext(source + '\n;({legacy:catalogue.ruins,confidenceLevels})', {}, {timeout: 1500})
 export const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 export function checkID(id) {
   assert(typeof id === 'string' && slug.test(id) && id.length <= 72 &&
@@ -174,11 +174,17 @@ export function records(base=join(root,'sites'),options) {
   })
 }
 
+// A non-castle community record should never acquire a castle URL.
+export function detailPath({id,community,type}) {
+  checkID(id)
+  return (community && type.toLowerCase() !== 'castle' ? 'sites/' : 'castles/') + id + '/'
+}
+
 export function routesFor(entries) {
-  return entries.flatMap(({id,preview,destination,community,guide,status})=>{
-    checkID(id)
+  return entries.flatMap(entry=>{
+    const {id,preview,destination,community,guide,status}=entry
     const viewer=(preview||destination||'').split(/[?#]/)[0]
-    const pages=[]
+    const pages=[detailPath(entry)+'index.html']
     if(viewer.startsWith('castles/') || viewer.startsWith('sites/')) {
       assert(new RegExp('^(?:castles/'+id+'/threejs|sites/'+id+')/[A-Za-z]+\\.html$').test(viewer),'Invalid viewer route')
       pages.push(viewer)

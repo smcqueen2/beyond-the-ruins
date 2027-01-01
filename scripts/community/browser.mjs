@@ -63,7 +63,7 @@ async function checkSorting(page, records) {
   if (featured) {
     assert.equal(await cards.first().locator('.featured-label').innerText(), 'Featured')
     const link = cards.first().locator('a.ruin-card')
-    assert.equal(await link.getAttribute('href'), 'ruin.html?site=' + featured.id)
+    assert.equal(await link.getAttribute('href'), featured.page)
     const border = card => card.locator('a.ruin-card').evaluate(el => getComputedStyle(el).borderColor)
     assert.notEqual(await border(cards.first()), await border(cards.nth(1)))
   }
@@ -121,19 +121,32 @@ async function catalogueChecks(page, mobile) {
   const records = await page.evaluate(() => catalogue.ruins)
   assert.equal(await page.locator('#ruin-grid a.ruin-card').count(), records.length)
   const video = page.locator('#hero-video')
+  const control = page.locator('#film-control')
+  assert.equal(await video.getAttribute('src'),null,'Reduced motion should keep the poster')
+  assert.equal(await control.innerText(),'Play film')
+  if (mobile) await control.tap()
+  else await control.press('Enter')
   await page.waitForFunction(() => {
     const film = document.querySelector('#hero-video')
     return !film.paused && film.currentTime > 0
   })
   assert(await video.evaluate((film, small) => film.loop && film.muted && film.playsInline && !film.controls
     && film.getAttribute('src') === (small ? film.dataset.mobileSrc : film.dataset.src), mobile))
-  assert.equal(await page.locator('.hero a, .hero button').count(), 1)
-  assert.equal(await page.locator('.hero a').getAttribute('href'), '#explore')
+  // A bandwidth estimate change should not cancel the visitor's Play choice.
+  await page.evaluate(()=>navigator.connection?.dispatchEvent(new Event('change')))
+  assert.equal(await control.innerText(),'Pause film')
+  assert.equal(await page.locator('#hero-tour').getAttribute('href'), 'castles/ogmore/threejs/Ogmore.html#entrance')
+  assert.equal(await page.locator('.hero .button').getAttribute('href'), '#explore')
   await page.locator('#explore').evaluate(heading => heading.scrollIntoView())
   await page.waitForFunction(() => document.querySelector('#hero-video').paused)
   const pausedAt = await video.evaluate(film => film.currentTime)
   await page.evaluate(() => scrollTo(0, 0))
   await page.waitForFunction(t => document.querySelector('#hero-video').currentTime > t, pausedAt)
+  await control.click()
+  await page.locator('#explore').evaluate(heading => heading.scrollIntoView())
+  await page.evaluate(() => scrollTo(0, 0))
+  assert.equal(await control.innerText(),'Play film')
+  assert(await video.evaluate(film=>film.paused))
   assert.equal(await page.locator('.site-footer a').first().getAttribute('href'), 'https://github.com/smcqueen2/beyond-the-ruins')
   assert.match(await page.locator('#contribute .button').getAttribute('href'), /template=propose\.yml/)
   await checkWidth(page)
@@ -153,7 +166,7 @@ async function catalogueChecks(page, mobile) {
   await select(page.locator('[data-ruin="ogmore"]'))
   await select(page.locator('.map-preview a.ruin-card'))
   await page.locator('#ruin-detail').waitFor()
-  assert.equal(new URL(page.url()).searchParams.get('site'), 'ogmore')
+  assert.equal(new URL(page.url()).pathname, '/castles/ogmore/')
   await checkWidth(page)
   await select(page.getByRole('link', { name: 'About', exact: true }))
   await page.locator('.about-links').waitFor()
@@ -240,7 +253,7 @@ async function communityChecks(page, record) {
     await page.goto('/' + record.guide)
     await checkWidth(page)
     assert.equal(await page.locator('header h1').textContent(), record.name)
-    assert.equal(await page.locator('header a').getAttribute('href'), '../../ruin.html?site=' + record.id)
+    assert.equal(await page.locator('header a').getAttribute('href'), '../../' + record.page)
     assert.equal(await page.locator('a.scene').count(), viewer ? await page.locator('article').count() : 0)
   }
   if (!viewer) return

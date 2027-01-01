@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {createReadStream,readFileSync,statSync,realpathSync} from 'node:fs'
 import {join,extname,resolve,sep} from 'node:path'
 import assert from 'node:assert/strict'
-const mime={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',json:'application/json',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',mp3:'audio/mpeg',mp4:'video/mp4',glb:'model/gltf-binary',ico:'image/x-icon',txt:'text/plain',woff2:'font/woff2'}
+const mime={html:'text/html; charset=utf-8',xml:'application/xml; charset=utf-8',css:'text/css',js:'text/javascript',json:'application/json',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',mp3:'audio/mpeg',mp4:'video/mp4',glb:'model/gltf-binary',ico:'image/x-icon',txt:'text/plain',woff2:'font/woff2'}
 export async function serve(directory,port=8783) {
   const base=realpathSync(directory)
   const headers=readFileSync(join(base,'_headers'),'utf8').trim().split('\n').slice(1).map(s=>s.trim().split(/: (.+)/))

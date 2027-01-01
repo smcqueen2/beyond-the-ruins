@@ -16,8 +16,11 @@ const files = readdirSync(dir, {recursive: true})
   .map(f => f.replaceAll('\\', '/'))
 const { ruins } = runInNewContext(readFileSync(new URL('../../assets/ruins.js', import.meta.url), 'utf8') +
   '\n;catalogue', {}, {timeout: 2000})
-assert.equal(files.length, 9 + routesFor([...ruins, ...records().map(r=>r.entry)]).length)
+// Same eleven fixed pages as github-redirects-test.mjs, excluding 404.html.
+assert.equal(files.length, 10 + routesFor([...ruins, ...records().map(r=>r.entry)]).length)
 const links = files.map(f => [f, f])
+for (const file of files) if (/^(?:castles|sites)\/[^/]+\/index\.html$/.test(file))
+  links.push([file.slice(0,-10),file])
 links.push(['', 'index.html'], ['castles/ogmore/threejs/review/household/', 'castles/ogmore/threejs/review/household/index.html'])
 links.push(['castles/ogmore/threejs/review/realism/ground/', 'castles/ogmore/threejs/review/realism/ground/index.html'], ['?view=map', 'index.html'])
 for (const {id, destination: viewer} of ruins) {

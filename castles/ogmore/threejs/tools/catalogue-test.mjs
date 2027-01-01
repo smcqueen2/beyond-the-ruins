@@ -34,28 +34,28 @@ try{
  const {ruins:results,featuredId}=await p.evaluate(()=>catalogue)
  const links=await p.locator('#ruin-grid a.ruin-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')))
  assert.equal(await p.locator('#ruin-grid a, #ruin-grid button').count(),results.length)
- assert.equal(await p.locator('a[href^="castles/"]').count(),0)
+ assert.equal(await p.locator('#ruin-grid a[href*="/threejs/"]').count(),0)
  const sorted=results.filter(r=>r.id!==featuredId).sort((a,b)=>a.name.localeCompare(b.name,'en-GB',{numeric:true}))
  const featured=results.find(r=>r.id===featuredId)
  if(featured)sorted.unshift(featured)
- assert.deepEqual(links,sorted.map(r=>'ruin.html?site='+r.id))
+ assert.deepEqual(links,sorted.map(r=>r.page||'ruin.html?site='+r.id))
  assert.equal(links.length,results.length)
  assert.equal(new Set(links).size,links.length)
  const models=results.filter(r=>r.preview||r.status==='ready').map(r=>r.id)
  assert.equal(models.length,links.length,'Every current castle has a working viewer')
  assert.equal(await p.locator('.ruin-card .status').filter({hasText:'3D'}).count(),models.length)
- for(const href of links){
-  assert.match(href,/^ruin\.html\?site=[a-z0-9-]+$/)
+ for(const [i,href] of links.entries()){
+  const entry=sorted[i]
+  const slug=entry.id
+  assert.match(href,/^(?:ruin\.html\?site=[a-z0-9-]+|(?:sites|castles)\/[a-z0-9-]+\/)$/)
   await open(href)
   assert.ok(await p.locator('#historical-confidence').isVisible())
   assert.ok(await p.locator('#ruin-credit').isVisible())
-  const slug=href.split('=')[1]
-  const entry=results.find(r=>r.id===slug)
   assert.equal(await p.locator('#ruin-name').textContent(),entry.name)
   if(entry.community){
    assert.equal(await p.locator('#ruin-area').textContent(),entry.area+' · '+entry.country)
-   assert.equal(await p.locator('#ruin-viewer').getAttribute('href'),entry.preview)
-   assert.equal(await p.locator('#ruin-guide').getAttribute('href'),entry.guide)
+   assert.equal(await p.locator('#ruin-viewer').evaluate(a=>a.href),new URL(entry.preview,base).href)
+   assert.equal(await p.locator('#ruin-guide').evaluate(a=>a.href),new URL(entry.guide,base).href)
    continue
   }
   assert.equal(await p.locator('#ruin-area').textContent(),entry.area)
@@ -66,13 +66,13 @@ try{
    const tour=p.locator(entry.status==='ready'?'#ruin-viewer':'#guided-preview')
    assert.ok(await tour.isVisible(),slug)
    if(entry.status==='ready'){
-    assert.equal(await tour.getAttribute('href'),entry.destination)
-    assert.equal(await p.locator('.detail-links a[href$="Guide.html"]').getAttribute('href'),
+    assert.equal(await tour.evaluate(a=>a.href),new URL(entry.destination,base).href)
+    assert.equal(await p.locator('#ruin-guide').evaluate(a=>a.href),
       new URL('Guide.html',new URL(entry.destination,base)).href)
    }else assert.match(await tour.getAttribute('href'),/\?tour=1$|#entrance$/)
-   if(entry.preview)assert.match(await preview.getAttribute('href'),new RegExp('^castles/'+slug+'/threejs/'))
+   if(entry.preview)assert.equal(await preview.evaluate(a=>a.href.split(/[?#]/)[0]),new URL(entry.preview,base).href)
   }
-  if(href.endsWith('=ogmore')){
+  if(slug==='ogmore'){
    assert.equal(await p.locator('#crossing a').last().getAttribute('href'),'https://ogmore-stepping-stones.github.io/')
    await p.screenshot({path:'work/history.jpg'})
   }
