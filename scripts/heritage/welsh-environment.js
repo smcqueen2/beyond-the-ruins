@@ -3,7 +3,8 @@ import { limestone } from './wogan.js'
 import { lights, skyColor, groundColor } from '../../castles/ogmore/threejs/src/rig.json'
 import { steelLight } from '../../castles/ogmore/threejs/src/resident-materials.js'
 import { skyLight, mirrorView, reflectedSky } from './atmosphere.js'
-import { planting } from './groves.mjs'
+import { heightAt, planting } from './groves.mjs'
+import { groundScatter } from '../../castles/ogmore/threejs/src/ground-scatter.js'
 import { woodland } from './woodland.js'
 import { foreshore } from './foreshore.js'
 import { horizon, outlyingGroves } from './horizon.mjs'
@@ -90,6 +91,34 @@ function fadeDistantShadows(material) {
   }
 }
 
+// The modern approach at Abergavenny sits over an open medieval ditch.
+// Ordinary terrain planting would put the roots several metres underground.
+// Work on the batched, world-space banks and leave the paved strip clear.
+function gateVerges(scene,meshes,parts,grid,mobile) {
+  const path = parts.find(p=>p.phase==='present' && p.material==='earth' && p.type==='floor')
+  const bank = meshes.find(m=>m.userData.phase==='present' && m.material.name==='grass')
+  if (!path || !bank || !grid) return
+  const {geometry} = bank
+  geometry.computeBoundingBox()
+  const {min,max} = geometry.boundingBox
+  if (max.x-min.x>20 || max.z-min.z>20 || geometry.attributes.position.count>96) return
+  const [east,north] = path.at, [width,length] = path.size
+  const angle = (path.rotate || 0)*Math.PI/180, c = Math.cos(angle), s = Math.sin(angle)
+  const verge = new T.Group()
+  groundScatter(verge,geometry,{
+    bounds:[min.x,-max.z,max.x,-min.z],seed:1420,lite:mobile,density:mobile ? 37 : 22,
+    cover(x,y,z) {
+      const u = Math.abs(c*(x-east)+s*(y-north))-width/2
+      const v = c*(y-north)-s*(x-east)+length/2
+      if (u<.25 || v<1 || z<heightAt(grid,x,y)) return 0
+      return -(.42+.54*Math.exp(-u))
+    }
+  })
+  scene.add(verge)
+  // Remove the fine cover as the fill gives way to the trestle.
+  return (phase,progress)=>{verge.visible = phase==='present' && !progress}
+}
+
 export function welshEnvironment(id,entrance) {
   const glass = id==='oystermouth' ? chapelGlass() : null
   const cameras = views => entrance ? [entrance,...views] : views
@@ -127,7 +156,8 @@ export function welshEnvironment(id,entrance) {
       }
     }
     light(1)
-    return {light,time,wind,sky,mirror:time && mirrorView(mobile,time)}
+    const restore = finish && id==='abergavenny' ? gateVerges(scene,meshes,parts,grid,mobile) : undefined
+    return {light,time,wind,sky,restore,mirror:time && mirrorView(mobile,time)}
   }
   environment.fabric = true
   if (glass) environment.glaze = glass.fit

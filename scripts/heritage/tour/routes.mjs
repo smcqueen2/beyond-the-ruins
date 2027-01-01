@@ -13,8 +13,8 @@ export const routes = {
       text: "Start at the gate. A visitor could pass straight through here. To reach the room overhead, where would you have to turn?\n\nStep back to about 1420. We’ll trace a way through the gate, past the hall and into the rooms shared by two very different towers."
     },
     entrance: {
-      eye: [10, 48, 23.2],
-      look: [25, 28, 25]
+      eye: [17.38, 46.54, 22.77],
+      look: [24.987, 29.19, 24.58]
     },
     features: {
       entrance: "Gate and upper chamber",
