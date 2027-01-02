@@ -47,6 +47,7 @@ import {landscape} from './landscape.js'
 import {towerBanks} from './tower-banks.js'
 import {greenstone} from './greenstone.js'
 import {landing} from './landing.js'
+import {buildingWorks} from '../../castles/llanblethian/works.js'
 import {keepBank,keepStair} from './skenfrith.js'
 import {craft} from '../living/craft.mjs'
 import {careFrame,careView} from '../living/horse-care.mjs'
@@ -136,6 +137,7 @@ async function main(){
   await journey.paint()
   const slider=construct(site)
   keepStair(site,scene)
+  if(site.id==='llanblethian')buildingWorks(site)
   journey.progress(.76,'Building the walls and surroundings')
   await journey.paint()
   const build=section(scene,renderer,requestSection,reduced)

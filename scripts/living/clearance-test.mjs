@@ -29,6 +29,7 @@ const {Box3,Vector3,Triangle,Ray,Texture}=T
 const code=await require('esbuild').build({
  stdin:{resolveDir:here,contents:[
  "export {construct} from './fabric.js'",
+ "export {buildingWorks} from '../../castles/llanblethian/works.js'",
  "export {landscape} from './landscape.js'",
  "export {scene,tex,V} from '@og/model.js'",
  "export {locate} from './life.js'",
@@ -138,7 +139,8 @@ function reviewGuide(site,targets,warn){
  fixed('inside gate',gate.pose(1))
  sweep('enter gate',{sample:gate.pose},Math.ceil(gate.distance*16))
  sweep('inside to first stop',shot(gate.pose(1),points[1],null),32)
- for(const [i,[key]] of site.views.entries()){
+ for(const [key,,eye,look] of site.views.slice(site.landmarks))fixed(key,{eye,look})
+ for(const [i,[key]] of site.views.slice(0,site.landmarks).entries()){
    const from=points[i],to=points[i+1],profile=profiles[site.id][key]
    fixed(key,to)
    assert.notEqual(profile,undefined,'Missing guide transition '+site.id+'/'+key)
@@ -166,7 +168,8 @@ for(const id of ids){
  const {construct,landscape,scene,tex,V,scenes,hash,company,riding,crossing,crossesRoute,locate,viewpoints}=lib.exports
  for(const key of ['leafy_grass-Diffuse','leafy_grass-nor_gl','stony_dirt_path-nor_gl'])tex[key]=new Texture()
  construct(site)
- const meshes=scene.children.filter(m=>m.isMesh&&!m.userData.option)
+ if(id==='llanblethian')lib.exports.buildingWorks(site)
+ const meshes=scene.children.filter(m=>m.isMesh&&(!m.userData.option||m.userData.option==='building-works'))
  const lands=[false,true].map(mode=>landscape(site,mode,sample))
  // Two-metre bins bound the triangle tests even for distant town streets.
  const all=[],alerts=new Map(),buckets=new Map(),targets=[]
