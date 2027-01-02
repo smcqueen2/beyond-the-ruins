@@ -493,7 +493,7 @@ export async function architecture(scene, mobile, environment) {
   panes?.light(light)
   if (!climate?.sky) scene.add(sky(center,radius,scene.fog.color,finish?.sky))
   return {
-    time:climate?.time, addCity:climate?.addCity,
+    time:climate?.time, addCity:climate?.addCity, grid,
     light:climate?.light && (index=>{
       climate.light(index)
       panes?.light(light)

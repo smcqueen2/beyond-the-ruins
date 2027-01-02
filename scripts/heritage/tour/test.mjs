@@ -48,6 +48,7 @@ try {
         'Newport opening narration must include link labels')
     }
     assert.equal(html.includes('id="boat"'),id==='newport')
+    assert.equal(html.includes('id="follow"'),id==='newport')
     assert(!html.includes('{{') && !html.includes('undefined'),id+' unresolved template')
     assert.deepEqual([...html.matchAll(/<article [^>]*data-key="([^"]+)"/g)].map(m=>m[1]),['entrance',...keys])
     assert.equal((html.match(/class="encounter"/g)||[]).length,encounters.length)

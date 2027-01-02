@@ -5,7 +5,7 @@ import {householdWidth} from '../placement.mjs'
 
 export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,portraitWidth={},approaches},placements) {
   const newport = document.body.hasAttribute('data-newport')
-  const camera = new T.PerspectiveCamera(48,1,.045,model.radius*100)
+  const camera = new T.PerspectiveCamera(48,1,newport ? .13 : .045,model.radius*100)
   const control = new OrbitControls(camera,canvas)
   control.enablePan = false
   control.minDistance = .28
@@ -130,5 +130,14 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
       camera.lookAt(target)
     }}
   }
-  return {camera,control,set,resize,journey,get moving(){return orbiting}}
+  // An optional guided activity can end at an orbitable view of the same stop.
+  // Treat it like an orbit so later journeys never assume the original eye.
+  function pose({eye:from,look,fov}) {
+    moved = true
+    eye.copy(position(from))
+    target.copy(position(look))
+    frame(fov)
+    camera.lookAt(target)
+  }
+  return {camera,control,set,resize,journey,pose,get moving(){return orbiting}}
 }

@@ -72,7 +72,7 @@ async function start(environment,visits,activity) {
   const guests = placements.map(p=>({plan:{guest:true},bounds:{center:position(p.at)}}))
   sound = castleSound(guests,!!household,{base:'../../assets/audio/'})
   const people = $('people'), menu = $('layers')
-  const demo = activity?.(reduced,request,model)
+  const demo = activity?.(reduced,request,model,{scene,renderer,mobile,lens,travel})
   let reflect = model.reflect
   people.parentElement.hidden = !household
   let index = 0, flying = false, visiting = false, motion = !reduced.matches
@@ -111,7 +111,8 @@ async function start(environment,visits,activity) {
   function draw(now) {
     frame = 0
     if (failed) return
-    const dt = previous ? Math.min(.12,(now-previous)/1000) : 0
+    const interval = previous ? (now-previous)/1000 : 0
+    const dt = Math.min(.12,interval)
     previous = now
     try {
       // Edge can expose a new motion preference to the animation frame
@@ -125,7 +126,8 @@ async function start(environment,visits,activity) {
         else {
           $('distance').value = t
           j.tick(t)
-          if (j.start!==j.end) paint(T.MathUtils.lerp(j.start,j.end,T.MathUtils.smoothstep(t,.04,.9)))
+          if (j.activity) paint(restored)
+          else if (j.start!==j.end) paint(T.MathUtils.lerp(j.start,j.end,T.MathUtils.smoothstep(t,.04,.9)))
         }
       }
       if (demo?.update(now)) paint(restored)
@@ -133,19 +135,22 @@ async function start(environment,visits,activity) {
       if (animate) clock += dt
       if (model.time) model.time.value = clock
       if (presentMotion()) demo.animatePresent(clock)
+      const transit = !capture && !!(journey || lens.moving || comparison.moving || flying && demo?.inFlight())
+      const pixels = demo?.budget?.(interval,transit,!!journey?.activity) ??
+        (transit ? (mobile ? 410000 : 920000) : (mobile ? 1150000 : 3500000))
       const occupied = restored===1 && people.checked
       const moving = household?.update(camera,era,clock,animate,occupied)
       if (household?.shadowDirty) renderer.shadowMap.needsUpdate = true
       sound?.(camera,clock,occupied)
-      const transit = !capture && (journey || lens.moving || comparison.moving)
-      const pixels = transit ? (mobile ? 410000 : 920000) : (mobile ? 1150000 : 3500000)
       const w = canvas.clientWidth, h = canvas.clientHeight
       const ratio = Math.min(devicePixelRatio,mobile ? 1.6 : 2,Math.sqrt(pixels/(w*h)))
       if (Math.floor(w*ratio)!==canvas.width || Math.floor(h*ratio)!==canvas.height)
         renderer.setDrawingBufferSize(w,h,ratio)
       renderer.toneMappingExposure = exposure + 1.1*(model.shelter?.(era,camera.position) || 0)
-      if (model.contact) model.contact(renderer,scene,camera,era,reflect)
-      else reflect?.(renderer,scene,camera,era)
+      const mirrors = demo?.surfaces?.({camera,time:clock,progress:restored,tier:model.tier,
+        moving:transit,reduced:reduced.matches,reflect}) ?? reflect
+      if (model.contact) model.contact(renderer,scene,camera,era,mirrors)
+      else mirrors?.(renderer,scene,camera,era)
       renderer.render(scene,camera)
       if (capture) {
         const link = document.createElement('a')
@@ -282,6 +287,7 @@ async function start(environment,visits,activity) {
   }
   function arrive(i) {
     index = i
+    demo?.reset?.()
     const {key} = stops[i]
     body.dataset.stop = key
     articles.forEach((a,n)=>{
@@ -305,12 +311,18 @@ async function start(environment,visits,activity) {
   }
   function finish() {
     if (!journey) return
-    const {to,done,focus} = journey
+    const {to,done,focus,activity} = journey
     journey = null
     canvas.style.opacity = ''
     body.classList.remove('travelling')
     $('passage').hidden = true
     control.enabled = true
+    if (activity) {
+      activity.tick(1)
+      paint(restored)
+      activity.button.focus({preventScroll:true})
+      return
+    }
     arrive(to)
     if (focus) $('next').focus({preventScroll:true})
     done?.()
@@ -335,9 +347,22 @@ async function start(environment,visits,activity) {
     comparison.hide()
     journey = {...lens.journey(stops[to].key),to,done,elapsed:0,start:restored,end:opensInRuins(to) ? 0 : 1,
       focus:document.activeElement.matches('button')}
+    depart(stops[to].title)
+  }
+  // The same speed, skip and reduced-motion behaviour applies to a trip
+  // within a stop. It keeps the current article, era and bookmark.
+  function travel(activity) {
+    playback.stop()
+    expand(false)
+    menu.open = false
+    journey = {...activity,activity,elapsed:0,focus:true}
+    if (reduced.matches || $('instant').checked) return finish()
+    depart(activity.title)
+  }
+  function depart(title) {
     control.enabled = false
     body.classList.add('travelling')
-    $('destination').textContent = stops[to].title
+    $('destination').textContent = title
     $('distance').value = 0
     $('passage').hidden = false
     if (journey.focus) $('skipWalk').focus()

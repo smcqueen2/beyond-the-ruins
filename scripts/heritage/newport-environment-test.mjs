@@ -45,6 +45,7 @@ const T = require('three')
 const bundle = require('esbuild').buildSync({
   stdin:{
     contents:`export {newportEnvironment} from './newport-environment.js'
+      export {courtyard} from './newport/courtyard.js'
       export {daylight} from './finish.js'
       export {heightAt} from './banks.js'`,
     resolveDir:import.meta.dirname
@@ -65,6 +66,39 @@ const low = level('present'), high = level('past')
 assert(high>low)
 const turn = new T.Matrix4().makeRotationY(T.MathUtils.degToRad(bearing))
 const site = (x,y) => new T.Vector3(x,10,-y).applyMatrix4(turn)
+for (const mobile of [false,true]) {
+  const scene = new T.Scene(), model = {grid,textured:false}
+  const renderer = {extensions:{has:name=>name==='EXT_color_buffer_float'}}
+  const settings = {scene,model,renderer,mobile}
+  const sky = new T.Group()
+  sky.name = 'Sky'
+  sky.material = {uniforms:{panorama:{value:null}}}
+  scene.add(sky)
+  for (const name of ['grass','path'])
+    scene.add(new T.Mesh(new T.PlaneGeometry(),new T.MeshStandardMaterial({name,map:new T.Texture()})))
+  assert.equal(library.exports.courtyard(settings),undefined)
+  model.textured = true
+  const update = library.exports.courtyard(settings)
+  const camera = new T.PerspectiveCamera(58,1,.13,12000)
+  camera.position.copy(site(-24,-4)).setY(3)
+  camera.lookAt(site(-17,8).setY(0))
+  const frame = {camera,time:1,progress:1,tier:2,moving:false}
+  const grass = ()=>scene.getObjectByName('Newport courtyard grass')
+  update({...frame,progress:0})
+  assert(!grass())
+  for (const tier of [0,1,2,1,0]) {
+    const reflect = update({...frame,tier})
+    assert.equal(!!reflect,!mobile && tier===2)
+    assert.equal(grass().count,(mobile ? [650,1800,2400] : [1200,3800,8400])[tier])
+    assert(grass().visible)
+  }
+  assert.equal(update({...frame,moving:true}),undefined)
+  update({...frame,progress:0})
+  assert(!grass().visible)
+  camera.position.copy(site(70,0))
+  assert.equal(update(frame),undefined)
+  assert(!grass().visible)
+}
 for (const lite of [true,false]) {
   const stone = new T.MeshStandardMaterial({name:'stone'})
   function make(phase,material) {

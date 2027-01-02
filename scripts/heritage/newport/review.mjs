@@ -53,7 +53,7 @@ async function review(width,height) {
   }
   async function layout() {
     const issues = await page.evaluate(()=>{
-      const visible = [...document.querySelectorAll('header, nav, .tools, #eras, #tour, .navigation, #visit, #expand, #next, #all, #listen')]
+      const visible = [...document.querySelectorAll('header, nav, .tools, #eras, #tour, .navigation, #visit, #expand, #next, #all, .extras, .extras button')]
         .filter(e=>e.clientHeight && e.clientWidth)
       const bad = visible.filter(e=>{
         const r = e.getBoundingClientRect()
@@ -167,6 +167,22 @@ async function review(width,height) {
   await active('dock')
   await layout()
   await capture('river')
+  // Reduced motion keeps the two ends of the optional journey accessible.
+  await press('#follow')
+  assert(await page.locator('#passage').isHidden())
+  assert.equal(await page.locator('#follow').textContent(),'Back to dock')
+  assert(new URL(page.url()).hash==='#dock')
+  await layout()
+  await capture('courtyard')
+  await press('#layers>summary')
+  await page.locator('#people').uncheck()
+  await page.waitForSelector('body[data-household=hidden]')
+  await page.locator('#people').check()
+  await page.keyboard.press('Escape')
+  await press('#follow')
+  assert.equal(await page.locator('#boat').textContent(),'Cast off')
+  await press('#boat')
+  await page.waitForFunction(()=>document.querySelector('#follow').textContent==='Follow boat')
   await press('#tide')
   await press('#boat')
   assert.equal(await page.locator('#tide').textContent(),'Raise tide')
@@ -175,6 +191,7 @@ async function review(width,height) {
   await press('#present')
   assert(await page.locator('#boat').isHidden())
   assert(await page.locator('#tide').isHidden())
+  assert(await page.locator('#follow').isHidden())
   await press('#past')
   await press('#tide')
   await press('#boat')
@@ -209,6 +226,17 @@ async function review(width,height) {
   await press('#resume')
   await active('dock')
   await playing()
+  assert.equal(await page.locator('body').getAttribute('data-detail'),null)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await press('#follow')
+  await page.locator('#passage').waitFor()
+  await page.keyboard.press('4')
+  await pressed('[data-speed="4"]')
+  await page.keyboard.press('Escape')
+  await active('dock')
+  assert.equal(await page.locator('#follow').textContent(),'Back to dock')
+  await press('#follow')
+  await page.emulateMedia({reducedMotion:'reduce'})
   await press('#boat')
   await press('#tide')
   await press('#present')
@@ -268,7 +296,7 @@ async function review(width,height) {
 }
 try {
   await mkdir(out,{recursive:true})
-  browser = await chromium.launch({channel:process.env.CHANNEL || 'msedge',args:['--enable-unsafe-swiftshader']})
+  browser = await chromium.launch({channel:process.env.CHANNEL || 'msedge',args:['--enable-unsafe-swiftshader','--mute-audio']})
   for (const [w,h] of [[1440,900],[390,844],[844,390]]) await review(w,h)
 } finally {
   await browser?.close()

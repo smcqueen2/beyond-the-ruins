@@ -10,6 +10,7 @@ import {checkScene,checkTerrain} from '../heritage/model.mjs'
 import {ringHeight,ringPoint} from '../heritage/rings.mjs'
 import {entrance,portraitDistance,approaches} from '../heritage/newport/entrance.mjs'
 import {bearing,onBoat,approach,dockTravel} from '../heritage/newport/river.mjs'
+import {passage,passageDuration} from '../heritage/newport/passage.mjs'
 
 const glazing=[]
 const {CatmullRomCurve3,Vector3}=createRequire(new URL('../../castles/ogmore/threejs/package.json',import.meta.url))('three')
@@ -320,9 +321,13 @@ wall([courtWall,5.03],[courtWall,25.94],-.52,4.05,1.02,[
 wall([courtWall,5.03],[courtWall,25.94],4.05,9.69,1.02,[
   [3.88,1.48,4.94,6.04,.72],[9.71,2.37,4.94,7.03,1.32,1],
   [14.25,2.37,4.94,7.03,1.32,1],[18.49,1.51,4.94,6.09,.58]],rubble,true)
-for(const y of [5.23,10.86,25.6]) {
+// The tower's south face and the former hall lining both lay at 25.23.
+// Project the reconstructed lining, including the doorway and cellar,
+// 115 mm into the hall so the two materials cannot fight for depth.
+const hallEnd=25.6-.115
+for(const y of [5.23,10.86,hallEnd]) {
   wall([-10.52,y],[-.45,y],-.51,4.04,.74,y===10.86?[[5,1.8,0,2.1,.8]]:[],rubble)
-  wall([-10.52,y],[-.45,y],4.04,9.66,.74,y===25.6?[[8.42,1.49,4.05,6.12,.65]]:[[3,1.64,4.05,6.12,.65]],rubble)
+  wall([-10.52,y],[-.45,y],4.04,9.66,.74,y===hallEnd?[[8.42,1.49,4.05,6.12,.65]]:[[3,1.64,4.05,6.12,.65]],rubble)
 }
 box(-5.22,15.5,-.32,10.37,21,.33,cream)
 solid('arch',[-5.19,18.21],2.24,9.84,14.81,1.62,0,rubble)
@@ -707,38 +712,43 @@ function cameraEye(key,portrait) {
   const scale=portrait ? portraitDistance[key]??1 : 1
   return new Vector3(...look).lerp(new Vector3(...eye),scale)
 }
+// Bound the two terrain triangles by the highest vertex in their cell.
+function groundLimit(x,y) {
+  const n=grid.size, mid=(n-1)/2
+  const col=Math.floor(mid+x/grid.step), row=Math.floor(mid-y/grid.step), i=row*n+col
+  const h=grid.heights
+  return col<0||row<0||col>=n-1||row>=n-1?ringHeight(grid,x,y):max(h[i],h[i+1],h[i+n],h[i+n+1])
+}
 const routes=[]
 for(const [key,via] of Object.entries(approaches))for(const portrait of [false,true]) {
   const [from,to]=key.split('-')
   const line=new CatmullRomCurve3([cameraEye(from,portrait),...via.map(p=>new Vector3(...p)),cameraEye(to,portrait)])
   for(const point of line.getSpacedPoints(120)) {
     const {x,y,z}=point
-    // Bound the two terrain triangles by the highest vertex in their cell.
-    const n=grid.size, mid=(n-1)/2
-    const col=Math.floor(mid+x/grid.step), row=Math.floor(mid-y/grid.step), i=row*n+col
-    const h=grid.heights
-    const floor=col<0||row<0||col>=n-1||row>=n-1?ringHeight(grid,x,y):max(h[i],h[i+1],h[i+n],h[i+n+1])
-    assert(z>floor+.25,key+' touches terrain')
+    assert(z>groundLimit(x,y)+.25,key+' touches terrain')
     routes.push([point.toArray(),key])
   }
 }
 
 // Use the viewer's actual rotation order, arch cut and pitch. Conservative
 // bounding cylinders cover all of the polygonal turrets and conical roofs.
-function inside(part,[x,y,z]) {
+function inside(part,[x,y,z],margin=0) {
   const [px,py,pz]=part.at,[w,d,h]=part.size
   const [u,v]=move([0,0],x-px,y-py,-part.rotate)
   const [i,k]=move([0,0],u,z-pz,-(part.pitch||0))
-  if(k<=0||k>=h||abs(i)>=w/2||abs(v)>=d/2)return false
+  if(k<=-margin||k>=h+margin||abs(i)>=w/2+margin||abs(v)>=d/2+margin)return false
+  // Keep the entire camera margin within the clear part of an arch.
+  // For all other shapes the expanded oriented box is conservative.
+  if(part.type==='arch') {
+    const edge=min(w*.1,h*.24)
+    return hypot((abs(i)+margin)/(w/2-edge),(k+margin)/(h-edge))>=1
+  }
+  if(margin)return true
   if(part.type==='ring') {
     const radius=hypot(i,v)
     return radius<w/2&&radius>(w/2-part.thickness)*cos(PI/part.sides)
   }
   if(part.type==='column'||part.type==='cone')return hypot(i/w,v/d)<.5
-  if(part.type==='arch') {
-    const edge=min(w*.1,h*.24)
-    return hypot(i/(w/2-edge),k/(h-edge))>=1
-  }
   return true
 }
 assert.deepEqual(parts.filter(p=>onBoat(...p.at,p.material)),hull)
@@ -757,6 +767,16 @@ for(const p of hull) {
   }
 }
 assert(bow>7.54 && stern-dockTravel<5.22 && bow-dockTravel>landing,'Boat must clear the turrets and berth inside the grille')
+// The restored-only camera passes above the full hull envelope at high
+// water (and therefore at lower tides). Keep a 20 cm buffer through both
+// arches, over the landing and past the stairs and stalls in the court.
+const samples=Math.ceil(passageDuration*60/1000)
+for(const portrait of [false,true])for(let i=0;i<=samples;i++) {
+  const {eye}=passage(i/samples,portrait), [x,y,z]=eye
+  assert(z>max(-1.02,groundLimit(x,y))+.25,'Passage touches boat or terrain')
+  const hit=dockWalls.find(p=>inside(p,eye,.2))
+  assert(!hit,'Passage at '+eye+' obstructed by '+JSON.stringify(hit))
+}
 for(let i=0;i<=192;i++)for(const y of [-.67,0,.67]) {
   const x=bow-dockTravel+(dockTravel+stern-bow)*i/192
   const [e,n]=world([x,y,0])
@@ -773,6 +793,11 @@ for(const era of ['past','present']) {
     assert(!hit,era+' '+label+' at '+pt+' obstructed by '+JSON.stringify(hit))
   }
   for(const [point,key] of routes)clear(point,key)
+  // Sample between the two faces on either side of the hall floor.
+  for(const z of [2,5.5]) {
+    const between=world([-4,25.17,z])
+    assert.equal(solids.some(p=>inside(p,between)),era==='past','North lining must stand proud of the surviving tower')
+  }
   if(era==='past') {
     // A boat fitting beneath the outer arch does not prove a usable
     // landing. Check tread support and headroom right up to the yard.
@@ -812,6 +837,7 @@ for(const era of ['past','present']) {
   }
 }
 const chapters=parseGuide(readFileSync(file('guide.md'),'utf8'))
+assert.equal(glazing.length,15,'Newport mullioned openings')
 assert.deepEqual(views.map(v=>v.key),chapters.map(c=>c.key))
 checkScene(scene,chapters)
 checkTerrain(grid)
