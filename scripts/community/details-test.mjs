@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {detailPath, legacy, records, root} from './content.mjs'
 import {detailHTML, publishDetails} from './details.mjs'
+import {productionBuild, verifiedHome, verification} from '../cloudflare/analytics.mjs'
 
 const temp = await mkdtemp(join(tmpdir(),'btr-details-'))
 const read = path => readFile(join(temp,path),'utf8')
@@ -17,6 +18,18 @@ try {
   await publishDetails(entries,temp)
   const home = await read('index.html')
   const origin = 'https://beyond-the-ruins.pages.dev/'
+  const release = {CF_PAGES:'1', CF_PAGES_BRANCH:'main', CF_PAGES_URL:origin}
+  assert(productionBuild(release))
+  assert(productionBuild({...release,CF_PAGES_URL:'https://1234abcd.beyond-the-ruins.pages.dev'}))
+  assert(!productionBuild({}))
+  assert(!productionBuild({...release,CF_PAGES_BRANCH:'preview'}))
+  for (const url of ['https://another.pages.dev',origin+'path',origin.replace('dev/','dev.example.org/')]) {
+    assert(!productionBuild({...release,CF_PAGES_URL:url}))
+  }
+  assert(!home.includes('google-site-verification'))
+  const verified = verifiedHome(home)
+  assert(verified.split('</head>')[0].includes(verification))
+  assert.throws(()=>verifiedHome(verified))
   const sitemap = await read('sitemap.xml')
   const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1])
   assert.deepEqual(locations.sort(), [origin, ...entries.map(entry => origin + detailPath(entry))].sort())

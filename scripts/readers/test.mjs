@@ -47,7 +47,8 @@ try {
       return {
         ids:$$('[id]').map(el=>el.id),
         jumps:$$('ol a').map(a=>a.hash.slice(1)),
-        errors:$$('script,canvas,video,audio,a[href^="https:"]:not([target="_blank"][rel~="noopener"][rel~="noreferrer"])').length,
+        scripts:$$('script').map(s=>s.outerHTML),
+        errors:$$('canvas,video,audio,a[href^="https:"]:not([target="_blank"][rel~="noopener"][rel~="noreferrer"])').length,
         images:$$('img').map(img=>({name:img.getAttribute('src'),loaded:!!img.naturalWidth&&!!img.alt})),
         credits:$$('article:first-of-type figcaption a').map(a=>a.getAttribute('href')),
         stops:$$('article').map(a=>({
@@ -62,6 +63,9 @@ try {
     })
     assert.equal(new Set(info.ids).size,info.ids.length,id+' duplicate IDs')
     assert.equal(info.errors,0,id)
+    // Hosted copies allow only the local preference check. This entire
+    // reading and navigation test still runs with JavaScript switched off.
+    assert.deepEqual(info.scripts,['<script defer="" src="../../../assets/analytics.js"></script>'],id)
     assert.deepEqual(info.jumps,chapters.map(c=>c.key),id)
     assert.deepEqual(info.credits,[image.source,image.license.url],id)
     const names = [image.path,'assets/entrances/'+id+'-ruin.webp','assets/entrances/'+id+'-castle.webp']

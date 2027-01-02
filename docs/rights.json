@@ -440,6 +440,19 @@
       ]
     },
     {
+      "id": "cloudflare-web-analytics",
+      "use": "service",
+      "author": "Cloudflare",
+      "scope": "Optional page counts and performance measurements",
+      "terms": "Cloudflare service terms",
+      "source": "https://developers.cloudflare.com/web-analytics/",
+      "changes": "Loaded from Cloudflare after opt-in. No third-party script is distributed with the site.",
+      "records": [
+        "assets/analytics.js",
+        "credits.html"
+      ]
+    },
+    {
       "id": "tiles",
       "use": "service",
       "author": "OpenStreetMap contributors and VersaTiles",

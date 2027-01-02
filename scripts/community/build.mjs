@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {root,records} from './content.mjs'
 import {publish,linkGuides,verifyRecords} from './publish.mjs'
 import {publishTourInfo} from './tour-info.mjs'
+import {prepareAnalytics} from '../cloudflare/analytics.mjs'
 
 export function run(file,args=[],cwd=root,env={}) {
   console.log('→',file,...args)
@@ -92,6 +93,7 @@ export async function build() {
   await linkGuides(output)
   await publish(items,output)
   await publishTourInfo(items,output)
+  await prepareAnalytics(items,output)
   run('scripts/households/test.mjs',['--built'])
   run('scripts/cloudflare/check.mjs')
   run('scripts/cloudflare/verify.mjs',['--local'])
