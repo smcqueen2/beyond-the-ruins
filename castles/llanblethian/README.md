@@ -10,7 +10,7 @@ Vale of Glamorgan · **Around 1314** · [Scene](scene.mjs) · [Evidence and sour
 
 At St Quintin’s Castle near Cowbridge, the entrance looks quite different from either side. Approach between the projecting towers, pass under the outer arch and turn round inside the courtyard. The smaller rear opening makes a useful check on the depth and proportions of the passage.
 
-Gilbert de Clare died in 1314 with building work probably still underway. The scene explores how a formidable eastern entrance might have looked within a partially finished circuit. Follow the northern walk towards the rectangular tower and look back at the row of stone brackets carrying its inner parapet. Across the gate, the southern walk begins a storey lower.
+Gilbert de Clare died in 1314 with building work probably still underway. The scene imagines a household already using the eastern rooms while masons work on the walls. The evidence allows more than one sequence of construction. Follow the northern walk towards the rectangular tower and look back at the row of stone brackets carrying its inner parapet. Across the gate, the southern walk begins a storey lower.
 
 ## Reading the plan
 
@@ -20,6 +20,14 @@ The local origin lies in the open ward, with east and north positive. The gate p
 
 ## Limits of the reconstruction
 
-Pages 3–4 of the leaflet describe two portcullises, the unequal walks and a possible residential upper floor. The gatehouse is shown to an estimated upper level. Both eastern corner towers stop near their foundations to expose their contrasting plans. This cutaway leaves the higher walk ending above the north-east footing. The solid north-west turret and discontinuous northern ditch follow the same account.
+Pages 3–4 of the leaflet describe the missing upper level of the north-east tower and its connection to the second floor of the gatehouse. Follow **All stops → Life → A room above the high walk** to find the door at the far end. We have placed the room here by 1314. That date, its roof, the shutters and the chimney are interpretations. The opposite, south-east corner is still at foundation level. The wall heights differ as work proceeds around the enclosure.
 
-The [scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3389&lang=en) leaves the identification of the central keep open. Only a low shell appears on the mound. Its actual height in 1314 is unknown. The bridge, carts, tents, ditch profile, wall heights and straight reach of the River Thaw give an impression of the site. Their dimensions and placements are conjectural.
+Choose **Raising the south wall** for a close view of the fixed treadwheel, lifting cradle and scaffold. Two timber buildings, a mason’s shelter, supplies and a stall show how a household and a building yard could have shared the enclosure. No surviving plan identifies these structures here. The twin slate roofs above the gate, their windows, the parapet details and pennants are also conjectural.
+
+The [scheduled monument record](https://cadwpublic-api.azurewebsites.net/reports/sam/FullReport?id=3389&lang=en) leaves the identification of the central keep open. A tall fragment recorded in 1905 and a difference in mortar suggest a possible repair. The model shows scaffolding beside a stepped shell with its eastern return still low. Neither the height in 1314 nor the date of a repair is known. Compare **Present day** at the same stop to see the lower remains.
+
+[Scene geometry](scene.mjs) includes the buildings and their daylight bake inputs. [Temporary works](works.js) adds timber frames, a stationary hoist, supplies and the two optional views. These fittings use live lighting and disappear in the modern view. The nine original historical stops and their recordings retain their order. See the [evidence register](evidence/README.md) for the distinction between local evidence and comparisons.
+
+## Comparing the reconstruction
+
+The [desktop view](threejs/review/ward.webp) and [phone view](threejs/review/ward-phone.webp) show **Two different corners** with the previous model on the left and the revised 1314 scene on the right. Both use the same camera. The phone capture uses touch emulation at 390 × 844 with reduced motion.

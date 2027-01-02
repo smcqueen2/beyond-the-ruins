@@ -807,7 +807,7 @@ const catalogue = {
         {
           feature: "An earlier keep?",
           level: "inferred",
-          basis: "Thick walls rise from a mound inside the enclosure. The listing identifies a 12th-century keep. The scheduled monument record is more cautious. The low shell in the tour leaves its later height open.",
+          basis: "Thick walls rise from a mound inside the enclosure. The listing identifies a 12th-century keep. The scheduled monument record is more cautious. Scaffolding against the taller fragment suggests a possible repair. We do not know the height of this building in 1314.",
           sources: [llanblethianSchedule, llanblethianListing, castleEvidence("llanblethian")],
         },
         {
@@ -815,6 +815,18 @@ const catalogue = {
           level: "documented",
           basis: "Look for the contrast around the gate. The builders used grey local limestone for the main walls and buff Sutton stone to frame the openings. Cross-shaped arrow slits survive at ground level.",
           sources: [llanblethianListing],
+        },
+        {
+          feature: "A room at the end of the wall walk",
+          level: "inferred",
+          basis: "Cadw describes a lost upper room in the north-east tower, reached from the gatehouse. The tour imagines the household using it by 1314. Its roof, chimney and shutters are conjectural.",
+          sources: [{label: "Cadw · St Quentin’s Castle, pp. 3–4", url: "https://www.peoplescollection.wales/sites/default/files/chs06289StQuentinscastleLlanblethianCADWleaflet_0.pdf#page=3"}, castleEvidence("llanblethian")],
+        },
+        {
+          feature: "A working building yard",
+          level: "speculative",
+          basis: "The ditch and low walls suggest the builders still had work to do. The wheel crane, scaffolding, timber buildings and mason’s shelter show how construction and daily life might have shared this space.",
+          sources: [castleEvidence("llanblethian"), {label: "Matthies · Medieval Treadwheels, pp. 515 and 533", url: "https://www.jstor.org/stable/3106635"}],
         },
         {
           feature: "Who commissioned the gate?",

@@ -9,7 +9,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url)),input=join(root,'scr
 const require=createRequire(join(og,'package.json')),T=require('three'),{build}=require('esbuild')
 const {ruins}=runInNewContext(await readFile(join(root,'assets/ruins.js'),'utf8')+';catalogue',{})
 const bundle=await build({
-  stdin:{contents:"export {construct} from './fabric.js';export {wardWindows} from './windows.js';export {restoration} from './restoration.js';export {scene} from '@og/model.js'",resolveDir:input},
+  stdin:{contents:"export {construct} from './fabric.js';export {buildingWorks} from '../../castles/llanblethian/works.js';export {wardWindows} from './windows.js';export {restoration} from './restoration.js';export {scene} from '@og/model.js'",resolveDir:input},
   alias:{'@og':source},platform:'node',format:'cjs',bundle:true,write:false,nodePaths:[join(og,'node_modules')],external:['three'],
   plugins:[{name:'constructors',setup(api){
     api.onResolve({filter:/^\.\/land\.js$/},()=>({path:join(input,'level.js')}))
@@ -112,7 +112,17 @@ for(const {id,preview} of ruins){
   new Function('module','require','document','cancelAnimationFrame',bundle.outputFiles[0].text)(
     lib,require,{body:{dataset:{}},getElementById:()=>({style:{setProperty(){}}})},()=>{})
   const {construct,scene,restoration}=lib.exports
-  const slide=construct(site),model=scene.children.filter(o=>o.isMesh)
+  const slide=construct(site)
+  if(id==='llanblethian'){
+    lib.exports.buildingWorks(site)
+    const works=scene.children.filter(m=>m.userData.option==='building-works')
+    assert.deepEqual(site.views.slice(-2).map(v=>v[0]),['building-yard','lodging'])
+    assert.ok(works.length>0&&works.length<=4,'Batch temporary works by material')
+    for(const mesh of works){
+      for(const attr of Object.values(mesh.geometry.attributes))assert.ok(attr.array.every(Number.isFinite))
+    }
+  }
+  const model=scene.children.filter(o=>o.isMesh)
   checkWindows(site,scene,model,lib.exports.wardWindows)
   const bounds=new T.Box3()
   for(const m of model){
@@ -128,6 +138,7 @@ for(const {id,preview} of ruins){
     for(let i=0;i<model.length;i++)assert.equal(model[i].visible,expected[i]&&(t!==0||!removed.includes(model[i])),id+' reveal '+t)
   }
   era.reset(true)
+  assert.ok(model.every(m=>m.userData.option!=='building-works'||!m.visible),'Modern yard must be clear')
   const p=new T.Vector3()
   for(const f of [0,.25,.5,.75,1]){
     slide(f)
