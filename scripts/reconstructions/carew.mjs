@@ -92,7 +92,14 @@ function height(x,y){
   const meadow=Math.max(0,-y-25,x-65,-x-68)
   let z=-.1+meadow*(.031+.03*Math.sin(x*.08)+.014*Math.sin(y*.1))
   if(x< -34&&y> -25)z-=Math.min(5,(-34-x)*.064)
-  if(y>bank-3)z-=Math.max(0,y-bank+3)*.37
+  if(y>bank-3){
+    const down=y-bank+3
+    z-=down*.37
+    // Small folds in the illustrative grassy bank above the pond.
+    // Fade to the original crest and stop before the waterline.
+    const slope=Math.min(1,down/4,Math.max(0,(-1-z)/2),Math.max(0,(z+6.6)/2))
+    z+=slope*(.38*Math.sin(.39*x+.23*y)+.21*Math.cos(.94*x-.73*y)+.17*Math.sin(1.58*y+.65*x))
+  }
   if(y>opposite-12)z=Math.max(z,-10+(y-opposite+12)*.31+1.36*Math.sin(.1*x)*Math.sin(.138*y))
   // Cut the eastern ditch below the crossing without opening it under the gate.
   if(v> -10&&v<22)z-=Math.max(0,2.05-.78*Math.abs(u-25.45))

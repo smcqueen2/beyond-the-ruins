@@ -485,8 +485,12 @@ function fabric(a,b,z,h,d,base=-1.59,chips=2,stone=wall){
   if(h>z)bar(a,b,z,d,h-z,lost,.05)
   for(let i=0;i<chips;i++){
     const width=length/chips*vary(.65,1.14)
-    box(pt((i+.51)*length/chips,vary(-.18,.18)*d),z-.137,width,d*vary(.47,.95),
-      vary(.22,.467),angle+vary(-4,4),{...ruin,pitch:round(vary(-7,7))})
+    // Show a crumbled course on the high surviving stretches of
+    // curtain. Retain the isolated tipped pieces at the lower breaks.
+    const centre=pt((i+.51)*length/chips,vary(-.18,.18)*d), depth=d*vary(.47,.95)
+    const height=vary(.22,.467), direction=angle+vary(-4,4), pitch=round(vary(-7,7))
+    const finish=z>3 && width<=4 ? {...ruin,broken:true} : {...ruin,pitch}
+    box(centre,z-.137,width,depth,height,direction,finish)
   }
 }
 function stroke(a,b,d,station,side=1,top=walk,base=-1.5){

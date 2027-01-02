@@ -233,11 +233,11 @@ function checkGlass(args) {
 // Check each exposed bed before the renderer applies the part's tilt
 // and placement. The polygonal ledges must fit all original faces, even
 // at the narrowing tip of a cone. Leave the cave supports untouched.
-function checkWogan(parts,outcrop) {
+function checkOutcrops(id,parts,outcrop) {
   let triangles = 0
   for (const p of parts.filter(p=>p.material==='rock')) {
     const g = outcrop(p)
-    if (p.type==='box' && !p.pitch) {
+    if (id==='holt' ? p.type!=='box' : p.type==='box' && !p.pitch) {
       assert.equal(g,undefined)
       continue
     }
@@ -258,6 +258,21 @@ function checkWogan(parts,outcrop) {
     }
   }
   assert.ok(triangles>0 && triangles<=14000)
+  if (id==='holt') {
+    const banks = parts.filter(p=>p.material==='grass' && p.type==='roof')
+    assert.equal(banks.length,6)
+    for (const p of banks) {
+      const [w,d,h] = p.size
+      const {position,normal,uv} = outcrop(p).attributes
+      assert.ok(position.count<600 && normal.array.every(Number.isFinite) && uv.array.every(Number.isFinite))
+      assert.equal(outcrop({...p,phase:'past'}),undefined)
+      for (let i=0;i<position.count;i++) {
+        const x = position.getX(i), y = position.getY(i), z = position.getZ(i)
+        assert.ok(y>=0 && Math.abs(x)<=w/2+.00001 && y/h+2*Math.abs(z)/d<=1.00001)
+        if (Math.abs(x)>w/2-.01) assert.ok(Math.abs(z)<.02*d)
+      }
+    }
+  }
 }
 
 // Exercise both banks in their final position, including the tilt about
@@ -298,9 +313,9 @@ for (const [id,{entrance}] of Object.entries(routes)) {
   const data = require('../../../sites/'+id+'/scene.json')
   const original = require('../../../sites/'+id+'/terrain.json')
   const env = welshEnvironment(id,entrance)
-  assert.equal(!!env.outcrop,id==='pembroke',id)
+  assert.equal(!!env.outcrop,['pembroke','holt','dryslwyn','ewloe'].includes(id),id)
   assert.equal(!!env.glaze,id==='oystermouth',id)
-  if (env.outcrop) checkWogan(data.parts,env.outcrop)
+  if (env.outcrop) checkOutcrops(id,data.parts,env.outcrop)
   const scene = new T.Scene(), light = new T.DirectionalLight(), ambient = new T.HemisphereLight()
   const args = {scene,light,ambient,center:new T.Vector3(),radius:96,
     meshes:[],base:{material:new T.MeshStandardMaterial()},parts:data.parts,views:data.views,mobile:true,grid:original}

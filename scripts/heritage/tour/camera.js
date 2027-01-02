@@ -9,7 +9,7 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
   const control = new OrbitControls(camera,canvas)
   control.enablePan = false
   control.minDistance = .28
-  control.maxDistance = Math.max(310,model.radius*6)
+  const maxDistance = Math.max(310,model.radius*6)
   const views = new Map(model.views.map(v=>[v.key,v]))
   views.set('entrance',entrance)
   let key, visit, moved = false, orbiting = false
@@ -51,15 +51,59 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
     // Widen the lens inside instead of pulling the eye through a wall.
     const cast = placements.find(p=>p.key===name)
     const minimum = name==='kitchen' || name==='entrance' && !newport ? 1.05 : .87
-    const span = householdWidth(view,cast,shift(name,false).x)
+    const fit = !close && subject(name)
+    const span = householdWidth(view,cast,fit ? fit.offset.x : shift(name,false).x)
     const horizontal = close ? .84 : Math.max(minimum,span,portrait ? portraitWidth[name] || 0 : 0)
-    const scale = Math.max(1,close ? visitWindow().scale : 0,horizontal/(camera.aspect*(1-2*margin(close))))
+    const scale = fit ? fit.scale : Math.max(1,close ? visitWindow().scale : 0,horizontal/(camera.aspect*(1-2*margin(close))))
     const fov = 2*Math.atan(Math.tan(Math.PI*24/180)*scale)*180/Math.PI
     if (portrait && !close) {
       const distance = portraitDistance[name]
       if (distance) from.sub(look).multiplyScalar(distance).add(look)
     }
     return {from,look,fov}
+  }
+  // Fit the requested landmarks between the controls without moving an
+  // eye, target or flight path. During a journey the destination article
+  // has no layout yet. Reserve the collapsed reader, including the first
+  // stop's household card, then respect actual safe areas and wrapped text.
+  function subject(name) {
+    const guide = views.get('entrance').frames?.[name]
+    if (!guide) return
+    const {clientWidth:w,clientHeight:h,ownerDocument:doc} = canvas
+    const phone = w<=780 && h>510
+    if (phone ? guide.side : guide.phone) return
+    const current = doc?.body.dataset.stop===name && !doc.body.classList.contains('expanded')
+    const sheet = current && doc.getElementById('tour').getBoundingClientRect()
+    const controls = doc?.getElementById('eras').getBoundingClientRect()
+    const small = h<=700
+    const intro = name==='entrance'
+    const inset = Math.min(16,w*.03)
+    let left,right,top,bottom
+    if (phone) {
+      const copy = small ? .11*h : Math.min(.14*h,150)
+      const reader = copy+(small ? 179 : 200)+(intro ? 0 : 78)+(guide.tall ? 38 : 0)
+      left = inset
+      right = w-inset
+      top = Math.max(controls?.bottom || 0,small ? 150 : 169)+10
+      bottom = Math.min(sheet.top || h,h-reader)-10
+    } else {
+      const edge = T.MathUtils.clamp(w*.0365,26,88)
+      const panel = h<=510 ? Math.min(.44*w,435)+8 : Math.min(542,w-2*edge-344)+edge-16
+      left = Math.max(sheet.right || 0,panel)+inset
+      right = w-inset
+      top = Math.max(controls?.bottom || 0,h<=510 ? 100 : 150)+10
+      bottom = h-(h<=510 ? 73 : 104)
+    }
+    const [x0,y0,x1,y1] = guide.box
+    // Retain a little surrounding landscape and avoid extreme lenses if
+    // text or a very short screen leaves almost no room for the picture.
+    const minimum = phone ? newport ? .74 : intro ? 1.05 : .87 : 0
+    const scale = Math.max(1,minimum*h/w,(x1-x0)*h/Math.max(.25*w,right-left),
+      (y1-y0)*h/Math.max(.16*h,bottom-top))
+    const offset = new T.Vector2(
+      (w-left-right+(x0+x1)*h/scale)/(2*w),
+      (h-top-bottom+(y0+y1)*h/scale)/(2*h))
+    return {scale,offset}
   }
   function margin(close) {
     if (!close || canvas.clientWidth<=780 && canvas.clientHeight>510) return 0
@@ -69,6 +113,8 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
   function shift(name,close) {
     const {clientWidth:w,clientHeight:h} = canvas
     if (close) return new T.Vector2(-margin(close),visitWindow().y)
+    const fit = subject(name)
+    if (fit) return fit.offset
     if (w<=780 && h>510) return new T.Vector2(0,.105)
     if (newport && name==='entrance') return new T.Vector2(-.082,.066)
     // Keep the southern mouth of Newport's moat left of the era switch.
@@ -86,6 +132,7 @@ export function viewpoint(canvas,model,invalidate,{entrance,portraitDistance,por
     visit = close
     moved = false
     const {from,look,fov} = shot(key,visit)
+    control.maxDistance = visit ? maxDistance : entrance.orbitLimits?.[key] ?? maxDistance
     eye.copy(from)
     target.copy(look)
     frame(fov)

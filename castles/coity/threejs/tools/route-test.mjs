@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { Triangle, Vector3 } from "three";
+import { PerspectiveCamera, Triangle, Vector3 } from "three";
+import plan from "../src/Layout.json" with { type:"json" };
 import { exportGateScene } from "./export-gate.mjs";
 import { stops } from "../src/stories.js";
 
@@ -13,13 +14,29 @@ const bundle = await build({
   stdin:{resolveDir:fileURLToPath(new URL("../",import.meta.url)), contents:`
     export {route} from "./src/route.js";
     export {viewpoint,walkerOffset} from "./src/views.js";
-    export {surfaceHeight} from "./src/ground.js";`},
+    export {surfaceHeight,groundHeight} from "./src/ground.js";`},
   nodePaths:[fileURLToPath(new URL("../node_modules/",import.meta.url))],
   bundle:true, platform:"node", write:false, define:{GROUND:JSON.stringify(ground)}
 });
 const api = {};
 new Function("module",bundle.outputFiles[0].text)(api);
-const {route,viewpoint,surfaceHeight,walkerOffset} = api.exports;
+const {route,viewpoint,surfaceHeight,walkerOffset,groundHeight} = api.exports;
+// Project the front ridge and sill between the era switch and the opening
+// household card. The bounds are CSS pixels measured on the collapsed guide.
+const gate = plan.gates.west;
+const [e,n] = gate.center.map((c,i) => c + gate.outward[i]*gate.depth/2);
+const sill = groundHeight(...gate.center)-.1;
+for (const [w,h,top,bottom] of [[320,568,176,257],[360,640,176,327],[412,763,183,390],[390,844,183,463]]) {
+  const {eye,target,fov,shift} = viewpoint("west",w/h,true,h);
+  const camera = new PerspectiveCamera(fov,w/h,.12,1200);
+  camera.position.copy(eye);
+  camera.lookAt(target);
+  camera.setViewOffset(w,h,0,h*shift,w,h);
+  camera.updateMatrixWorld();
+  const row = y => (1-new Vector3(e,y,-n).project(camera).y)*h/2;
+  assert.ok(row(sill+gate.height+gate.roof+.12)>top+3, "west ridge at "+h);
+  assert.ok(row(sill)<bottom-8, "west sill at "+h);
+}
 const cells = new Map();
 const cell = (east,north) => east*1024+north;
 const hz = 60;
@@ -34,9 +51,11 @@ for (let i=1;i<stops.length-1;i++) {
     for (let n=0;n<=frames;n++) {
       const t = n/frames, previous = b.sample(1-t), now = a.sample(t);
       const {eye,target,fov,opacity} = now;
+      assert.ok(Math.abs((now.shift??0)-(previous.shift??0))<1e-7);
       if (n===0||n===frames) {
         const mark = viewpoint(stops[n===0?i:i+1].view,aspect);
         assert.equal(fov,mark.fov);
+        assert.equal(now.shift,mark.shift);
         assert.ok(eye.equals(mark.eye)&&target.equals(mark.target));
       }
       if (opacity>0) {

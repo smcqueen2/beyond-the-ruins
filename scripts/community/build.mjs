@@ -26,6 +26,8 @@ export async function check(items=records()) {
   run('scripts/community/test.mjs')
   run('scripts/community/details-test.mjs')
   run('scripts/heritage/test.mjs')
+  run('scripts/heritage/tour/framing-test.mjs')
+  run('scripts/wards/entrance-optics-test.mjs')
   run('scripts/heritage/tour/listen-test.mjs')
   run('scripts/narration/player-test.mjs')
   run('scripts/narration/chapters-test.mjs')

@@ -132,7 +132,7 @@ for (const { id, name, summary, page:path, destination, image, community, guide:
     wards++
     const dir = 'assets/ward-runtime/'
     const data = dir + id + '.json'
-    asset(data, '?entrance=6')
+    asset(data, '?entrance=7')
     const info = JSON.parse(read(data))
     assert.equal(info.id, id)
     for (const entry of [info.grid, ...Object.values(info.bounce.resources)]) {

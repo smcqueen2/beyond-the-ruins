@@ -355,17 +355,17 @@ try{
     await p.click('#motion')
     await p.click('#motion')
     await p.click('summary')
-    if(await p.isVisible('#gate')){
-      const bridge=(await p.textContent('#gate')).includes('bridges')
+    if(await p.isVisible('#gate-action')){
+      const bridge=(await p.textContent('#gate-action')).includes('bridges')
       if(bridge){
         const key=['pit','gatehouse','town','crossing','bridge','approach','gate'].find(k=>stops.includes(k))
         if(key)await p.selectOption('#stops',key)
       }
-      await p.click('#gate')
+      await p.click('#gate-action')
       await p.waitForSelector('body[data-gates="closed"]',{state:'attached'})
       if(bridge)await p.screenshot({type:'jpeg',path:join(out,id+'-raised.jpg')})
       await p.click('summary')
-      await p.click('#gate')
+      await p.click('#gate-action')
       await p.waitForSelector('body[data-gates="open"]',{state:'attached'})
       await p.click('summary')
     }

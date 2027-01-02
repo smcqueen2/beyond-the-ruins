@@ -21,7 +21,7 @@ import { ward } from "./ward.js";
 import { tex, steelLight } from "../../../ogmore/threejs/src/resident-materials.js";
 import { bakedSiteMaterials, gateLightCoordinates, readGateLight } from "./gate-light.js";
 
-import { views, viewpoint, vector, maxPolarAngle, walkerOffset } from "./views.js";
+import { views, viewpoint, vector, maxPolarAngle, walkerOffset, westFrame } from "./views.js";
 import { passages } from "./passage.js";
 
 const viewer = document.querySelector("#coity");
@@ -348,6 +348,19 @@ async function start() {
     draw(focus);
   }
 
+  function offsetLens(shift) {
+    if (shift) {
+      const {clientWidth:w,clientHeight:h} = canvas;
+      camera.setViewOffset(w,h,0,h*shift,w,h);
+    } else if (camera.view?.enabled) camera.clearViewOffset();
+    else camera.updateProjectionMatrix();
+  }
+  function releaseGuideLens() {
+    if (!camera.view?.enabled) return;
+    // With the portrait guide gone, return to the original west approach.
+    camera.fov = 64;
+    camera.clearViewOffset();
+  }
   function resize() {
     const { clientWidth, clientHeight } = canvas;
     if (camera.aspect === clientWidth / clientHeight && canvas.width === Math.floor(clientWidth*renderer.getPixelRatio()) &&
@@ -359,7 +372,11 @@ async function start() {
       return;
     }
     camera.aspect = aspect;
-    camera.updateProjectionMatrix();
+    if (ready && !travel.active && document.body.classList.contains("guided") && picker.value === "west" && aspect < .85) {
+      const frame = westFrame(clientHeight);
+      camera.fov = frame.fov;
+      offsetLens(frame.shift);
+    } else camera.updateProjectionMatrix();
     render();
   }
 
@@ -433,7 +450,7 @@ async function start() {
         Math.max(94, THREE.MathUtils.radToDeg(2 * Math.atan(.64 / camera.aspect))) :
       id === ride.seat.key && camera.aspect < 1 ? 94 :
       id.startsWith('daily-') && camera.aspect < 1 ? Math.min(90,mark.fov/camera.aspect) : mark.fov;
-    camera.updateProjectionMatrix();
+    offsetLens(mark.shift);
     picker.value = id;
     note.textContent = views[id].note;
     activeVault = mark.vault;
@@ -466,6 +483,7 @@ async function start() {
       return;
     }
     guidebook.suspend();
+    releaseGuideLens();
     leaveFlight();
     running = true;
     document.querySelector("#fly").disabled = true;
@@ -694,7 +712,7 @@ async function start() {
       controls.target.copy(mark.target);
       camera.lookAt(controls.target);
       camera.fov = mark.fov;
-      camera.updateProjectionMatrix();
+      offsetLens(mark.shift);
       canvas.style.opacity = mark.opacity;
       scaleTravel(now);
       render();
@@ -716,7 +734,7 @@ async function start() {
     resize:() => {}, request:render,
     busy:() => running || travel.active || !!rebuilding || !!document.querySelector("dialog[open]"),
     mode:on => {
-      if (on) { following = false; guidebook.suspend(); render(); }
+      if (on) { following = false; guidebook.suspend(); releaseGuideLens(); render(); }
       document.querySelector("#fly span").textContent = on ? "Exit flight" : "Free flight";
     },
     resume:() => guidebook.resume()

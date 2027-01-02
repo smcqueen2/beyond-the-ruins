@@ -70,7 +70,9 @@ export function route(from,to,aspect) {
       return {eye,target,fov,opacity:1};
     }
     const pitch = lerp(a.pitch,b.pitch,u) + degToRad(tilt)*4*u*(1-u);
-    return frame(eye,a.pan+turn*u,pitch,lerp(a.distance,b.distance,u),fov);
+    const mark = frame(eye,a.pan+turn*u,pitch,lerp(a.distance,b.distance,u),fov);
+    mark.shift = lerp(start.shift,end.shift,u);
+    return mark;
   }
   return {seconds,sample};
 }

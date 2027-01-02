@@ -2,7 +2,7 @@ import * as T from 'three'
 import { masonry } from './masonry.js'
 import { pointing } from './rubble.js'
 import { finishJoinery } from './carpentry.js'
-import { strata, outcropNormal, pasture } from './landscape.js'
+import { strata, cutBank, outcropNormal, pasture } from './landscape.js'
 import { tracks } from './tracks.mjs'
 import { shoreField } from './shore.mjs'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -263,6 +263,8 @@ function surface(name, colour, maps, ground, shore, field, ruin, fabric, paths, 
         vec3 fieldTint = mix(vec3(.36,.48,.55),vec3(1.28,1.19,1.03),mottling);
         fieldTint *= mix(vec3(.58,.76,.86),vec3(1.17,1.04,.82),smoothstep(.13,.88,heath+.35*(sweep-.5)));
         fieldTint = mix(fieldTint,vec3(.79,.86,.76),.41*smoothstep(.26,1.15,pixelSize));
+        // The rock height must precede the screen-space fades in fieldTint.
+        ${fabric && name === 'rock' ? cutBank : ''}
         layer.rgb *= fieldTint;
         ${name === 'path' ? `
           // The footprint is authored. Only the wear inside it is illustrative.
@@ -373,7 +375,7 @@ function surface(name, colour, maps, ground, shore, field, ruin, fabric, paths, 
       diffuseColor *= layer;
     `)
     if (wall || name==='dressing' || (fabric && name==='plaster')) masonry(shader,name,fabric)
-    if (name === 'grass') shader.fragmentShader = shader.fragmentShader
+    if (name === 'grass' || (fabric && name === 'rock')) shader.fragmentShader = shader.fragmentShader
       .replace('#include <normal_fragment_maps>',outcropNormal)
     if (name === 'timber' || name === 'slate') finishJoinery(shader,name,fabric)
   }

@@ -87,6 +87,38 @@ const entrances={
   }
 }
 
+// Projected framing guides, in frame heights at unit zoom (48°). The first
+// two numbers measure up and down from the optical axis. The third, where
+// present, places an off-centre feature beside the gate. These are visual
+// extents for both dates, not measurements of the medieval structures.
+const portraits={
+  candleston:[.42,.33,.17],             // projecting square tower and track
+  'carreg-cennen':[.43,.35],
+  'castell-y-bere':[.24,.46],          // stair and crossing
+  chepstow:[.46,.32],                   // unequal outer edges
+  cilgerran:[.18,.63,.09],              // ditch beside the deck
+  criccieth:[.60,.46],
+  denbigh:[.29,.36],                    // niche and foot of arch
+  dinefwr:[.44,.29,.11],
+  dolforwyn:[.23,.41],
+  dolwyddelan:[.62,.33,.15],            // west gable
+  flint:[.32,.36,.13],
+  grosmont:[.46,.29,.16],               // chimney between tall windows
+  harlech:[.15,.59],                    // wood to stone on the causeway
+  kenfig:[.354,.181],
+  kidwelly:[.49,.36],
+  laugharne:[.47,.38],                  // three window tiers
+  llanblethian:[.31,.41],
+  montgomery:[.16,.59,.1],              // rock face below the bridge
+  pennard:[.38,.36],
+  raglan:[.42,.33],
+  rhuddlan:[.52,.39],                   // all rows of tower windows
+  skenfrith:[.245,.295],
+  swansea:[.38,.32,.16],
+  tenby:[.185,.36],
+  'white-castle':[.16,.58]
+}
+
 export function entranceFor(id){
   const e=entrances[id]
   assert.ok(e,id+' needs a present-day entrance')
@@ -98,5 +130,7 @@ export function entranceFor(id){
   assert.ok(Number.isInteger(e.year)&&e.year>=1000&&e.year<1700,id+' restoration year')
   const bridges=e.bridge?(Array.isArray(e.bridge[0])?e.bridge:[e.bridge]):[]
   assert.ok(bridges.every(a=>row(a,7)&&a[6]>0),id+' footbridge')
-  return {...e,bridge:bridges}
+  const portrait=portraits[id]
+  assert.ok(portrait?.length>=2&&portrait.every(Number.isFinite),id+' entrance composition')
+  return {...e,bridge:bridges,portrait}
 }

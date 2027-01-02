@@ -82,6 +82,18 @@ for(const id of ids){
     if(site.terrain==='dunes'||id==='swansea')assert.equal(roadside,0)
     assert.ok(roadside>=0&&roadside<=(modest?32:96))
     const clear=lib.exports.clearGround(site,.059),wet=wetMargins(site)
+    if(id==='candleston'){
+      function floor(x,y){
+        assert.ok(!(x>=11.65&&x<=20.56&&y>=-15.4&&y<=-8.67),'Tower floor '+[x,y])
+        assert.ok(!(x>=11&&x<=18&&y>=-9&&y<=16.8),'Hall floor '+[x,y])
+      }
+      for(let i=0;i<roots.count;i++)floor(roots.getX(i),-roots.getZ(i))
+      const stones=scene.getObjectByName('Road gravel'),matrix=new T.Matrix4()
+      for(let i=0;i<stones.count;i++){
+        stones.getMatrixAt(i,matrix)
+        floor(matrix.elements[12],-matrix.elements[14])
+      }
+    }
     if(id==='kenfig'){
       // The lower stands replace tufts from the outer scatter. Verify
       // contacts on both actual grids, including the narrow bridge gap.

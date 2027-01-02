@@ -534,7 +534,7 @@ for (let i=0;i<2;i++) {
 }
 for (let i=0;i<10;i++) {
   const u=-10.31+.77*i, z=i<8?57.43:54.54
-  H(u,south,z-.11,.78,1.37,.21+.24*sin(109*i)**2,ruin)
+  H(u,south,z-.11,.78,1.37,.21+.24*sin(109*i)**2,{...ruin,material:'stone',broken:true})
 }
 roof(H,0,-8.88,57.74,22.2,9.92,2.79)
 for (let j=0;j<7;j++) {
@@ -601,7 +601,8 @@ for (const u of [g-2.19,g,g+2.19]) {
 }
 H((lip+g+4.51)/2,apse,54.61,g+4.51-lip,1.44,3.61)
 H(g,apse,58.22,9.02,1.44,.56,lime)
-for (let j=0;j<11;j++) H(g-4.1+.82*j,apse,58.16,.83,1.27,.14+.28*cos(j*31)**2,ruin)
+for (let j=0;j<11;j++) H(g-4.1+.82*j,apse,58.16,.83,1.27,.14+.28*cos(j*31)**2,
+  {...ruin,material:'stone',broken:true})
 roof(H,g,-13.74,58.78,10.09,7.86,2.33)
 H(g,-14.89,53.83,2.69,.77,.94,{phase:'past',colour:'#b3a79a'})
 H(g,-14.88,54.76,2.86,.94,.12,chalk)
@@ -617,8 +618,11 @@ for (const [x,y,r,n] of [[39.1,29.5,2.5,6],[32.1,14.12,2.34,4],[15.18,7.2,3.16,7
   [-37.5,-15.8,2.77,5],[-40.3,-13.7,2.45,4],[-46.1,2.11,2.03,4]]) {
   for(let i=0;i<n;i++) {
     const u=x+r*sin(i*139),v=y+r*cos(i*62)
-    draw(u,v,ground(u,v)-2.57,r*(.67+sin(63*i)**2),r*.83,2.76+r*.36*cos(i*94)**2,
-      {...rock,sides:5+i%3},'column',31*i)
+    // Below the south apartments let the exposed limestone recede
+    // into the scarp. These pieces carry no masonry or stair treads.
+    const scarp = x<0 && y<0
+    draw(u,v,ground(u,v)-2.57,r*(.67+sin(63*i)**2),r*.83,2.76+r*(scarp ? .16 : .36)*cos(i*94)**2,
+      {...rock,sides:5+i%3,colour:scarp?'#797973':rock.colour},'column',31*i)
   }
 }
 for (const [p,q,high] of [[[38.7,33],[40.08,26.7],2.17],[[40.08,26.7],[42.57,27.41],1.65],[[60.36,68.4],[63.88,69.2],1.09]]) {
