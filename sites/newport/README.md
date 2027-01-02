@@ -103,6 +103,14 @@ OpenAI Codex assisted with comparing sources and plans, interpreting uncertain f
 
 OpenAI Codex assisted with reopening the medieval dock, modelling the landing and checking the hull and tide animation. At stop 8, dock the boat at each tide and look through to the court. In free flight, follow the boat below the grille and back out. Switch to the modern view to check the flood wall. The interpretation needs human review.
 
+### From the river to the courtyard
+
+At stop 8 in the reconstruction, choose **Follow boat**. The skiff stops in the dock. The camera continues across the landing and through the doors, then turns towards the hall windows. **Back to dock** restores the river view. If the boat is already moored, **Enter court** takes the same route. Reduced motion and **Skip camera journeys** show the destination directly.
+
+The landing and window references above inform the route. The camera movement, people, stall goods, worn tracks and rainwater are illustrative. The hall and cellar lining projects 115 mm clear of an overlapping tower face in the model to prevent flicker. This offset is a rendering adjustment. The existing fifteen glazed openings and surviving fabric are unchanged.
+
+OpenAI Codex helped adapt the showcase staging and check the [desktop and touch views](../../docs/review/newport/courtyard.md). The additional residents and fittings reuse the same project assets and notices as the household visits. No video, new recordings or photographs are loaded for this journey.
+
 OpenAI Codex also assisted with the city research, geometry, introduction, traffic and visual checks. Compare the roadway against the railway and the river in both eras. The [city test](../../scripts/heritage/newport/city-test.mjs) checks the lines of sight and the five camera paths against the streets in both detail modes. Every 50 milliseconds of the one-minute cycle it checks vehicle spacing, movement, direction around Old Green and camera clearance. The [routes](../../scripts/heritage/newport/routes.mjs), speeds, covered street ends and timing of gaps are illustrative. Human review of the setting and interpretation remains outstanding.
 
 OpenAI Codex also compared the castle with Knight’s article and assisted with the corrections to the moat, stonework, household and guide. No illustration from that article is included. See the [before and after views, tide and household checks](../../docs/review/newport/README.md) for a walkthrough. The [environment test](../../scripts/heritage/newport-environment-test.mjs) samples the terrain triangles along three parallel tracks through the ditch at both water levels in full and lighter graphics.

@@ -6,6 +6,8 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { householdAssets, householdPlugin } from './household-assets.mjs'
 import { checkBow } from '../living/check-bow.mjs'
+import { court, local } from './placement.mjs'
+import { passage } from './newport/passage.mjs'
 
 const ogmore = join(import.meta.dirname,'../../castles/ogmore/threejs')
 const require = createRequire(join(ogmore,'package.json'))
@@ -13,7 +15,10 @@ const { build } = require('esbuild')
 const T = require('three')
 const args = {bundle:true,write:false,plugins:[householdPlugin],nodePaths:[join(ogmore,'node_modules')]}
 const bundle = await build({...args,stdin:{resolveDir:import.meta.dirname,
-  contents:"export {household} from './household.js'; export {visits} from './visits.js'"},
+  contents:`export {household} from './household.js'
+    export {visits} from './visits.js'
+    export {newportHousehold} from './newport-household.js'
+    export {stations} from './newport/stock.js'`},
   platform:'node',format:'cjs',metafile:true,external:['three','three/*']})
 assert(!Object.keys(bundle.metafile.inputs).some(path => /\/(land\.js|household-motion\.json|drill\.json)$/.test(path)))
 const library = {}
@@ -137,6 +142,76 @@ for (const [task,goods,held,hand] of [
   }
 }
 console.log('Visits · letter and key grips, 6 kinds of goods seated on a slope, partial and present views empty')
+{
+  const {newportHousehold,stations} = library.exports
+  const site = createRequire(new URL('../../sites/newport/site.json',import.meta.url))
+  const scene = new T.Scene(), rows = site('./household.json')
+  const {parts,views} = site('./scene.json')
+  // The conservative column test fills arches. Test the opening in the
+  // inner dock vault separately using the generator's elliptical intrados.
+  const vault = parts.find(p=>p.type==='arch' && p.at[2]===.03 && p.size[0]===10.1)
+  assert(vault)
+  const {column,stands} = court({parts:parts.filter(p=>p!==vault)},site('./terrain.json'))
+  const model = {textured:true,terrainHeight:p=>column(p.x,-p.z)[0][1]}
+  const cast = newportHousehold(scene,model,false,()=>{},rows)
+  const position = ([x,n,z])=>new T.Vector3(x,z,-n)
+  const eyes = [...views,...rows.map(p=>cast.view(p.key)),
+    ...Array.from({length:201},(_,i)=>passage(i/200))].map(p=>position(p.eye))
+  const extras = stations(model.terrainHeight)
+  for (const tier of [0,1,2]) {
+    const count = extras.filter(p=>p.minimum<=tier).reduce((n,p)=>n+(p.solo ? 1 : 2),0)
+    assert.equal(count,[4,8,17][tier])
+  }
+  const feet = []
+  for (const p of extras) for (const u of p.solo ? [-.68] : [-.68,.68]) {
+    const at = local(p,u,0)
+    if (at[2]<0) at[2] = model.terrainHeight(position(at))
+    assert(stands(at),p.task+' needs a floor with clear space above')
+    if (at[2]===.03) {
+      const [width,,height] = vault.size, edge = Math.min(width*.1,height*.24)
+      const a = T.MathUtils.degToRad(vault.rotate)
+      const across = (at[0]-vault.at[0])*Math.cos(a)+(at[1]-vault.at[1])*Math.sin(a)
+      assert(Math.hypot((Math.abs(across)+.35)/(width/2-edge),1.95/(height-edge))<1)
+    }
+    const body = new T.Line3(position(at),position(at).add(new T.Vector3(0,2,0)))
+    for (const eye of eyes) assert(body.closestPointToPoint(eye,true,new T.Vector3()).distanceTo(eye)>.8)
+    feet.push(at)
+  }
+  assert.equal(feet.length,17)
+  const dock = views.find(p=>p.key==='dock')
+  camera.aspect = 16/9
+  camera.updateProjectionMatrix()
+  camera.position.copy(position(dock.eye))
+  camera.lookAt(position(dock.look))
+  assert(!cast.update(camera,'present',0,true))
+  assert(!cast.update(camera,'past',0,true,false))
+  assert.equal(scene.children.length,0)
+  const visibleCounts = []
+  let built = 0
+  for (const tier of [0,1,2,1,0,2]) {
+    model.tier = tier
+    assert(!cast.update(camera,'past',6,false))
+    assert(cast.shadowDirty)
+    assert(!cast.update(camera,'past',6,false))
+    assert(!cast.shadowDirty)
+    let goods = 0, actors = 0
+    scene.traverseVisible(o=>{
+      if (o.name==='Newport provisions') goods+=o.children.length
+      if (o.name==='Household') actors++
+    })
+    assert.equal(goods,3)
+    built = Math.max(built,rows.length+extras.filter(p=>p.minimum<=tier).length)
+    assert.equal(scene.getObjectsByProperty('name','Household').length,built)
+    visibleCounts[tier] ??= actors
+    assert.equal(actors,visibleCounts[tier])
+  }
+  assert(visibleCounts[2]>visibleCounts[1] && visibleCounts[1]>visibleCounts[0])
+  for (const [era,visible] of [['past',false],['present',true]]) {
+    assert(!cast.update(camera,era,6,true,visible))
+    scene.traverseVisible(o=>assert(!o.isMesh))
+  }
+}
+console.log('Newport · 17 residents, tour and dock clearance, three adaptive levels, goods and era visibility')
 if (import.meta.main && process.argv.includes('--browser')) await browserCheck()
 
 async function browserCheck() {

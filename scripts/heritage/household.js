@@ -306,8 +306,11 @@ function company(scene,row,terrainHeight,index,decks,stage) {
   }}
 }
 
-export function household(scene,placements,terrainHeight,mobile,invalidate,decks=[],stage) {
-  const companies = placements.map((row,i) => company(scene,row,terrainHeight,i,decks,stage))
+export function household(scene,placements,terrainHeight,mobile,invalidate,decks=[],stage,{quality,prepare}={}) {
+  // Adaptive casts can delay building an optional group until first shown.
+  // All groups share the same portrait cache and report one loading state.
+  const build = (row,i) => company(scene,row,terrainHeight,i,decks,stage)
+  const companies = quality ? [] : placements.map(build)
   const data = globalThis.document?.body.dataset
   const options = new URLSearchParams(globalThis.location?.search)
   const files = data?.residents && JSON.parse(data.residents)
@@ -315,7 +318,9 @@ export function household(scene,placements,terrainHeight,mobile,invalidate,decks
   const frustum = new T.Frustum(), view = new T.Matrix4()
   function request(pair,actor) {
     actor.requested = true
-    load(actor).then(detail => {
+    load(actor).then(async detail => {
+      // Keep drawing the compact rig until the portrait shaders are ready.
+      if (prepare) await prepare(detail.mesh)
       actor.detail = detail
       pair.group.add(detail.mesh)
       invalidate()
@@ -331,23 +336,31 @@ export function household(scene,placements,terrainHeight,mobile,invalidate,decks
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     let moving = false, shown = false, near = false, pending = false, failed = false
-    for (const pair of companies) {
+    for (let i=0;i<placements.length;i++) {
+      const row = placements[i], mode = quality?.(row)
+      const active = era==='past' && mode!=='hidden'
+      if (!active && !companies[i]) continue
+      const pair = companies[i] ??= build(row,i)
       const distance = pair.bounds.center.distanceTo(camera.position)
-      const visible = era==='past' && distance<120 && frustum.intersectsSphere(pair.bounds)
+      const visible = active && distance<120 && frustum.intersectsSphere(pair.bounds)
       dirty ||= pair.group.visible!==visible
       pair.group.visible = visible
       if (!pair.group.visible) continue
       shown = true
-      const close = load && distance < (mobile ? 10 : 16)
-      if (close) {
-        near = true
+      const limited = mobile || mode==='near' || mode==='compact'
+      const close = load && mode!=='compact' && distance < (limited ? 10 : 16)
+      // On a known approach, start streaming before the close-up. Leave
+      // distant figures on the compact rig and out of the loading status.
+      if (close || load && mode==='approach' && distance<50) {
+        near ||= !!close
         for (const actor of pair.actors) {
           if (!actor.requested) request(pair,actor)
+          if (!close) continue
           failed ||= !!actor.failed
           pending ||= !actor.detail
         }
       }
-      const local = distance < (mobile ? 15 : 24)
+      const local = distance < (limited ? 15 : 24)
       moving ||= animate && local
       // The caller owns the paused clock. Keep this pose when the visitor
       // pauses, or when a late portrait arrives after movement has stopped.

@@ -23,6 +23,8 @@ import './meadow-test.mjs'
 import './recesses-test.mjs'
 import './newport-environment-test.mjs'
 import './newport/city-test.mjs'
+import './newport/passage-test.mjs'
+import './newport/detail-test.mjs'
 import './placement-test.mjs'
 import './household-test.mjs'
 

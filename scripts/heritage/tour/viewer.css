@@ -86,6 +86,13 @@ main{bottom:0;padding-block:110px max(24px,calc(5vh - 12px),env(safe-area-inset-
 #tide{margin-left:auto}
 #boat{padding-left:10px;position:relative}
 #boat:before{content:"";position:absolute;left:0;height:16px;border-left:1px solid var(--rule)}
+#follow{border:1px solid var(--gold);padding-inline:11px;line-height:1.15}
+.extras:has(#boat:not([hidden])) svg{display:none}
+.extras:has(#boat:not([hidden])) button{line-height:1.14}
+@media(max-width:960px),(max-height:510px){
+ .extras:has(#boat:not([hidden])){gap:4px}
+ .extras:has(#boat:not([hidden])) :is(#listen,#follow){padding-inline:5px}
+}
 #visit[aria-pressed=true]{text-decoration:underline}
 .navigation{gap:14px;margin-bottom:18px}
 #prev,#close{width:44px;height:44px;border:1px solid var(--rule);background:var(--pane)}

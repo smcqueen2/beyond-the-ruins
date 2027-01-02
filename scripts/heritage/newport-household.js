@@ -3,6 +3,7 @@ import {household} from './household.js'
 import {furnish} from './objects.js'
 import {local} from './placement.mjs'
 import {visitView} from './newport/entrance.mjs'
+import {stations,stock} from './newport/stock.js'
 
 // A broad contact under each trestle or chest. Follow the ground outside
 // the tower, while respecting the raised timber floor inside the lodgings.
@@ -26,12 +27,21 @@ function shadow(pair, p, terrainHeight) {
 function stage(scene, placements, model, mobile, invalidate) {
   const pairs = new T.Group()
   scene.add(pairs)
-  const cast = household(pairs,placements,model.terrainHeight,mobile,invalidate)
   const timber = scene.getObjectsByProperty('isMesh',true).find(m=>m.material.name==='timber')?.material.map
+  // Keep the four named encounters at their normal portrait distances.
+  function quality(p) {
+    if (p.minimum===undefined) return
+    const tier = model.tier ?? 0
+    if (tier<p.minimum) return 'hidden'
+    if (tier===0) return 'compact'
+    if (tier===1) return 'near'
+    if (!mobile && model.crossing) return 'approach'
+  }
   // Each pair has its own culling group. Keep its objects with it and
   // sample roof cover at head height once, including for late portraits.
-  pairs.children.forEach((pair,i) => {
-    const p = placements[i], [x,n,h] = p.at
+  function prepare(pair,p,roles) {
+    if (p.solo) roles.pop()
+    const [x,n,h] = p.at
     if (p.goods) {
       const {material} = furnish(pair,[p]).children[0]
       if (timber) {
@@ -49,33 +59,43 @@ function stage(scene, placements, model, mobile, invalidate) {
       shadow(pair,p,model.terrainHeight)
     }
     const cover = model.shelter?.('past',{x,y:h+1.55,z:-n})
-    if (!cover) return
-    const shade = node => node.traverse(o => o.material?.color?.multiplyScalar(1-.42*cover))
-    shade(pair)
-    pair.addEventListener('childadded',e=>shade(e.child))
-  })
-  return cast
+    if (cover) {
+      const shade = node => node.traverse(o => o.material?.color?.multiplyScalar(1-.42*cover))
+      shade(pair)
+      pair.addEventListener('childadded',e=>shade(e.child))
+    }
+    return p.start
+  }
+  const rows = placements.concat(stations(model.terrainHeight))
+  return household(pairs,rows,model.terrainHeight,mobile,invalidate,[],prepare,
+    {quality,prepare:model.preparePortrait})
 }
 
 // Keep the opening ruin view free of both the cast and their belongings.
-// Build the compact rigs on first entering 1450. Portraits then stream only
-// when a pair is close enough to see, independently of the rest of the tour.
+// Build compact rigs on first entering 1450. Stream nearby portraits, with
+// extra lead time on the known route through the gate on fast desktops.
 export function newportHousehold(scene, model, mobile, invalidate, placements) {
   if (!model.textured || !placements.length) return null
-  let cast
+  let cast,goods,dirty = false
   return {
     view(key) {
       const p = placements.find(p => p.key === key)
       if (p) return visitView(p)
     },
-    get shadowDirty() { return !!cast?.shadowDirty },
+    get shadowDirty() { return dirty },
     update(camera, era, seconds, animate, visible = true) {
       const show = visible && era === 'past'
       if (!cast) {
         if (!show) return false
         cast = stage(scene,placements,model,mobile,invalidate)
+        goods = stock(model.terrainHeight)
+        goods.visible = false
+        scene.add(goods)
       }
-      return cast.update(camera,show ? 'past' : 'present',seconds,animate)
+      const moving = cast.update(camera,show ? 'past' : 'present',seconds,animate)
+      dirty = cast.shadowDirty || goods.visible!==show
+      goods.visible = show
+      return moving
     }
   }
 }
